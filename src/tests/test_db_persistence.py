@@ -1047,8 +1047,8 @@ def test_insert_system_config_round_trips_slots_child_rows(mysql_config):
     cfg.STAR_TYPE = "G2V"
     cfg.SLOTS = [
         None,
-        {"type": "planet", "planet_class": "M", "moons": 2},
-        {"type": "asteroid_belt", "planet_class": None, "moons": None},
+        {"type": "planet", "conditions": "mass_earth>=0.5, mass_earth<2.0", "moons": 2},
+        {"type": "asteroid_belt", "conditions": None, "moons": None},
     ]
 
     conn = store.get_connection(mysql_config)

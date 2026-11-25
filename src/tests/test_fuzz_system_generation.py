@@ -506,9 +506,9 @@ def test_explicit_slot_lists(seed, slots, star_type):
                 assert obj.moons == []
 
 
-def test_invalid_slot_type_and_unknown_planet_class_raise_value_error():
-    for bad in ({"type": "comet"}, {"type": "planet", "planet_class": "1"},
-                {"type": "planet", "planet_class": "m"}):
+def test_invalid_slot_type_and_conditions_that_are_not_conditions_raise_value_error():
+    for bad in ({"type": "comet"}, {"type": "planet", "planet_class": "M"},
+                {"type": "planet", "conditions": "mass_earth ~ 1"}, {"type": "planet", "conditions": [{"quantity": "nothing", "min": 1}]}):
         cfg = SystemConfig()
         cfg.STAR_TYPE = "G2V"
         cfg.BINARY_SYSTEM = False

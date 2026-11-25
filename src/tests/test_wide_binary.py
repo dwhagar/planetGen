@@ -21,7 +21,7 @@ from planetgen.util import draw
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
 from planetgen.generation.wide_binary import sample_wide_binary_eccentricity, sample_wide_binary_separation_au
-from planetgen.generation import place_terms, validation
+from planetgen.generation import condition_request, place_terms, validation
 from planetgen.generation.comet import Comet
 from planetgen.physics.orbits import hill_radius_in_pair_au, holman_wiegert_critical_semimajor_axis, mutual_hill_radius_au
 from tests import render_support
@@ -198,7 +198,7 @@ def test_apply_guarantees_false_ignores_slots_and_forced_habitable_world():
     star = system.star
     slotted_config = make_config(
         "G2V", HABITABLE_WORLD=True,
-        SLOTS=[{"type": "planet", "planet_class": "J", "moons": 0}],
+        SLOTS=[{"type": "planet", "conditions": condition_request.conditions_of_class("J"), "moons": 0}],
     )
     system.system_config = slotted_config
 

@@ -80,10 +80,10 @@ _FORMAT_MIMETYPES = {fmt: mimetype for fmt, _label, _extension, mimetype in FORM
 SYSTEM_FILE_EXAMPLE = """{
   "num_orbits": 5,
   "slots": [
-    {"type": "planet", "planet_class": "M", "moons": 1},
+    {"type": "planet", "conditions": "mass_earth>=0.5, mass_earth<2, pressure_pa>=50000", "moons": 1},
     {"type": "asteroid_belt"},
     null,
-    {"type": "planet", "planet_class": "J", "moons": 4},
+    {"type": "planet", "conditions": "mass_earth>=100", "moons": 4},
     null
   ]
 }"""
@@ -119,7 +119,7 @@ def _starless_request(form, result_kind):
     so any other option that is filled in is refused instead of ignored."""
     others = [name for name, _label in TRISTATE_FIELDS if _tristate(form, name) is not None]
     others += [key for key in ("star_type", "age", "num_orbits", "stars", "max_stars", "flavor_chance_system", "flavor_chance_planet",
-                               "system_file", "weirdness_dial", "force_oddities", "force_class", "force_life_class") if _text(form, key)]
+                               "system_file", "weirdness_dial", "force_oddities", "planet_class", "condition", "force_life_class") if _text(form, key)]
     if form.get("max_planet_flavor"):
         others.append("max_planet_flavor")
     if others:
@@ -172,13 +172,14 @@ def system_request(form):
     max_flavor = bool(form.get("max_planet_flavor"))
     stars = _number(form, "stars", "Number of stars", int, minimum=1, maximum=MAX_STARS_CEILING)
     max_stars = _number(form, "max_stars", "Most stars", int, minimum=1, maximum=MAX_STARS_CEILING)
-    force_class = _text(form, "force_class").upper()
+    planet_class = _text(form, "planet_class").upper()
+    condition = _text(form, "condition")
     force_life_class = _text(form, "force_life_class").lower()
-    problem = class_request_problem(force_class, force_life_class)
+    problem = class_request_problem(planet_class, force_life_class, [condition] if condition else None)
     if problem:
         raise FormError(f"Class request: {problem}.")
-    if force_class and _slots_of(form):
-        raise FormError("A class letter can't be combined with a system file's slots: a slot already names its class.")
+    if (planet_class or condition) and _slots_of(form):
+        raise FormError("A class letter or conditions can't be combined with a system file's slots: a slot already names its conditions.")
     weirdness = _number(form, "weirdness_dial", "Weirdness dial", float, minimum=0.0)
     oddity_ids = _text(form, "force_oddities")
     if oddity_ids:
@@ -238,8 +239,10 @@ def system_request(form):
         argv.append(f"--stars={stars}")
     if max_stars is not None:
         argv.append(f"--max-stars={max_stars}")
-    if force_class:
-        argv.append(f"--force-class={force_class}")
+    if planet_class:
+        argv.append(f"--class={planet_class}")
+    if condition:
+        argv.append(f"--condition={condition}")
     if force_life_class:
         argv.append(f"--force-life-class={force_life_class}")
     if weirdness is not None:
@@ -263,7 +266,7 @@ def system_request(form):
             raise FormError(f"Debug areas: {exc}.") from None
         if debug:
             argv.append(f"--debug-areas={areas}")
-    return {"argv": argv, "debug": debug, "system_file": system_file, "asks": bool(force_class or force_life_class)}
+    return {"argv": argv, "debug": debug, "system_file": system_file, "asks": bool(planet_class or condition or force_life_class)}
 
 
 def _read(path):

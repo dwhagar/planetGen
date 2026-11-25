@@ -1251,7 +1251,7 @@ overrides).
 | `config_id` | INTEGER | FK -> `system_configs.id`, `ON DELETE CASCADE` | |
 | `orbit_index` | INTEGER | NOT NULL | Position in the `SLOTS` list. |
 | `type` | TEXT | nullable, CHECK IN ('planet','asteroid_belt') | |
-| `planet_class` | TEXT | nullable | Specific class letter, planet slots only. |
+| `conditions` | TEXT | nullable | v276 (GEN.688): what a planet slot asks for, as the text `condition_request.parse` reads (`mass_earth>=1.0, mass_earth<10.0`), planet slots only; replaces the class letter. |
 | `moons` | INTEGER | nullable | Exact moon count override for this slot. |
 
 ### `star_systems`

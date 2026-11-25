@@ -2058,7 +2058,7 @@ CREATE TABLE IF NOT EXISTS system_config_slots (
     config_id     BIGINT UNSIGNED NOT NULL,
     orbit_index   INT NOT NULL,
     type          VARCHAR(16) CHECK (type IN ('planet', 'asteroid_belt')),
-    planet_class  VARCHAR(16),
+    conditions    TEXT,
     moons         INT,
 
     CONSTRAINT fk_system_config_slots_config

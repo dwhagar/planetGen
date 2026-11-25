@@ -37,20 +37,19 @@ SERIALIZABLE_FIELDS = [
 
 
 class SystemConfig:
-    FORCE_CLASS = None
+    CONDITIONS = None
     """
-    str or None: A planet class letter (e.g. "O") the system must hold at least one planet of (GEN.791). A test and admin
-    option for a sample that needs every class (`generation/class_sample.py`), not a recipe field: a class attribute, so a
-    config holds it only when a caller sets it, it is not saved with the system and a default run never sets it. The first
-    orbital slot is that class, and a system
-    whose attempts all lost the planet reports "a planet of class X" in `StarSystem.unmet_requirements`. It cannot be
-    combined with `SLOTS` (slots already name classes). Defaults to None.
+    tuple or None: The conditions (`generation/condition_request.py`: `quantity` with `min`, `lt` or `equals`) at least one planet of the system should meet (GEN.688,
+    GEN.791). A test and admin option, not a recipe field: a class attribute, so a config holds it only when a caller sets it, it is not saved with the system and a default
+    run never sets it. A request raises the odds and forces nothing (GEN.1130): the first orbital slot is drawn until it meets them or its draws run out, and a system whose
+    attempts all lost the planet reports "a planet that meets ..." in `StarSystem.unmet_requirements`. A class is asked for with `condition_request.conditions_of_class(letter)`;
+    the letter itself is never a request. It cannot be combined with `SLOTS` (slots already name their conditions). Defaults to None.
     """
 
     FORCE_LIFE_CLASS = None
     """
     str or None: A life class (`"6"`, a number, or `"4c"`, a number and variant; `physics/life_classes.py`) the system must hold a planet or moon
-    living under (GEN.1620). Like `FORCE_CLASS` a class attribute: not saved with the system, off by default (a default run never sets it, so a
+    living under (GEN.1620). Like `CONDITIONS` a class attribute: not saved with the system, off by default (a default run never sets it, so a
     seeded system is unchanged). The class is judged on the finished bodies, so a system without it is drawn again by the caller's tries and
     one that never gets it says "a world with life class X" in `StarSystem.unmet_requirements`. Defaults to None.
     """
@@ -58,21 +57,21 @@ class SystemConfig:
     FORCE_ODDITIES = None
     """
     tuple[str] or None: Oddity ids (`physics/oddities.py`, e.g. `("W10",)`) every body whose conditions allow them is given, without the roll
-    (GEN.1047). A test and admin option like `FORCE_CLASS`: a class attribute, not saved with the system. The gate still applies: a body that
+    (GEN.1047). A test and admin option like `CONDITIONS`: a class attribute, not saved with the system. The gate still applies: a body that
     does not meet a row's conditions does not get it. Defaults to None.
     """
 
     WEIRDNESS_DIAL = None
     """
     float or None: This run's weirdness dial (GEN.1047), which multiplies every oddity rate (0 turns them all off, 1 is the table's own rates);
-    `None` takes `tuning.WEIRDNESS_DIAL`. A class attribute like `FORCE_CLASS`: not saved with the system. Defaults to None.
+    `None` takes `tuning.WEIRDNESS_DIAL`. A class attribute like `CONDITIONS`: not saved with the system. Defaults to None.
     """
 
     ABUNDANCE_TIER = None
     """
     str or None: The Class M abundance tier the system is made under (GEN.1704, `generation.abundance_tier.TIERS`: "abundant", the box "More Habitable Worlds"
     ticked), which moves the water and envelope draws of rocky planets in the ecosphere and the share of systems given the
-    habitable request. None is "science": nothing is moved. A class attribute like `FORCE_CLASS`, so a config holds it only when it is set: a
+    habitable request. None is "science": nothing is moved. A class attribute like `CONDITIONS`, so a config holds it only when it is set: a
     galaxy sector sets it from the galaxy's stored choice when that is not science (`FillContext.apply_population`), a config made on science
     carries no field of it, and a seeded system and its golden digest are what they were before the tier existed. Not saved with the system.
     """
@@ -245,9 +244,12 @@ class SystemConfig:
         `None` (meaning that slot is left to normal random generation) or a
         dict with the keys:
             - "type": "planet" or "asteroid_belt" (required).
-            - "planet_class": a specific planet class letter (e.g. "M"),
-              only used when type is "planet". Optional; if omitted, a class
-              is chosen normally for the slot's zone.
+            - "conditions": what the planet should meet, a list of
+              {"quantity", "min" | "lt" | "equals"} entries or the text
+              `generation/condition_request.parse` reads, only used when type
+              is "planet" (GEN.688). Optional; it raises the odds of such a
+              planet and forces none. A class letter is no request: a slot
+              that names "planet_class" is refused.
             - "moons": an exact integer number of moons to generate for the
               planet (0 for none). Optional; if omitted, moon generation
               falls back to the MOONS setting/random chance.

@@ -26,6 +26,7 @@ from planetgen.generation import bodybeat, irregular_moons
 from planetgen.generation.belt import AsteroidBelt, star_al26_ratio
 from planetgen.names.bodies import CLOSE_PAIR_LETTERS, generate_star_word, name_bodies, node_pair_label, wide_pair_first_word
 from planetgen.generation.comet import Comet
+from planetgen.generation import condition_request
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.hosts import MEMBER, NODE, PRIMARY, SECONDARY, Host
 from planetgen.generation.binary import BinaryStarProxy
@@ -321,11 +322,16 @@ class StarSystem:
         """
         self.system_config = system_config # Assign the passed SystemConfig instance
         self.lost_reservoirs = {}       # GEN.1493 slice 2: `{id(star): [late_supply.Early]}`, the stretches of a star no belt is left of (runtime only, not stored)
-        # A bad FORCE_CLASS request is refused here, before any draw: a check made after the star was drawn never ran for the stars that return early (a pulsar's planets, a post-AGB pair, a diskless black hole).
-        if system_config.FORCE_CLASS and system_config.SLOTS:
-            raise ValueError("FORCE_CLASS cannot be combined with SLOTS: a slot already names its class.")
-        if system_config.FORCE_CLASS and system_config.FORCE_CLASS not in tuning.PLANET_CLASSES:
-            raise ValueError(f"FORCE_CLASS {system_config.FORCE_CLASS!r} is not a planet class.")
+        # A bad CONDITIONS request or slot is refused here, before any draw: a check made after the star was drawn never ran for the stars that return early (a pulsar's planets, a post-AGB pair, a diskless black hole).
+        if system_config.CONDITIONS and system_config.SLOTS:
+            raise ValueError("CONDITIONS cannot be combined with SLOTS: a slot already names its conditions.")
+        if system_config.CONDITIONS:
+            try:
+                condition_request.checked(system_config.CONDITIONS)
+            except condition_request.ConditionError as error:
+                raise ValueError(f"CONDITIONS: {error}.") from None
+        for slot in system_config.SLOTS or ():
+            condition_request.slot_conditions(slot)        # a slot that asks wrongly (an old class letter, a quantity that is not one) is refused before any draw
         # A run's prevalences (GEN.52) decide the measured features' flags
         # for this system before anything is drawn.
         prevalence.resolve(self.system_config)
@@ -404,7 +410,6 @@ class StarSystem:
         self.build_ledger()
         if self._draw_tier_request():      # set only when given: a system on science holds no field of it (the golden digests list every field an object holds)
             self._tier_request = True
-        self._request_unreachable = False
         self._request_draws_left = tuning.REQUEST_PLANET_DRAW_BUDGET
         for _attempt in range(tuning.MAX_SYSTEM_GENERATION_ATTEMPTS):
             with log.timed_phase(f"planet generation attempt {_attempt + 1}"):
@@ -423,7 +428,7 @@ class StarSystem:
                     host.orbiters = self._generate_node_planets(host.star)
 
                 habitable_stands = self._habitable_request_stands()      # draws once under a request, so it runs on every attempt
-            if habitable_stands and self._belt_found() and self._forced_class_present():
+            if habitable_stands and self._belt_found() and self._conditions_present():
                 log.debug(f"Planet generation attempt {_attempt + 1}: kept ({len(self.primary.orbiters)} primary + "
                           f"{len(self.secondary.orbiters) if self.secondary else 0} secondary bodies; HABITABLE_WORLD="
                           f"{self.system_config.HABITABLE_WORLD}, ASTEROID_BELT={self.system_config.ASTEROID_BELT}).")
@@ -432,8 +437,6 @@ class StarSystem:
             log.debug(f"Planet generation attempt {_attempt + 1}/{tuning.MAX_SYSTEM_GENERATION_ATTEMPTS}: "
                       f"retrying (habitable world required and found: {self._habitable_found()}, asteroid belt "
                       f"required and found: {self._belt_found()}).")
-            if self._request_unreachable:
-                break
 
         if remnant_orbits.is_post_agb_pair(self.star):
             remnant_orbits.post_agb_disk(self.primary_star, self._orbit_floor_au(self.star))
@@ -1413,12 +1416,12 @@ class StarSystem:
         else:
             self.architectures.append((star, plan.architecture))
 
-        forced_class = self.system_config.FORCE_CLASS if apply_guarantees else None
-        if forced_class:
+        forced_conditions = self.system_config.CONDITIONS if apply_guarantees else None
+        if forced_conditions:
             system_objects = max(system_objects, 1)
         slots = (self.system_config.SLOTS or []) if apply_guarantees else []
-        if forced_class and not slots:
-            slots = [{"type": "planet", "planet_class": forced_class}]
+        if forced_conditions and not slots:
+            slots = [{"type": "planet", "conditions": forced_conditions}]
         disk_edge_au = self._disk_outer_edge_au(star)
 
         if system_objects > 0:
@@ -1760,8 +1763,8 @@ class StarSystem:
         return radius_au
 
     def _explicit_request(self):
-        """Whether the config asks for a class, or lists its slots."""
-        return bool(self.system_config.SLOTS) or bool(self.system_config.FORCE_CLASS)
+        """Whether the config asks for conditions, or lists its slots."""
+        return bool(self.system_config.SLOTS) or bool(self.system_config.CONDITIONS)
 
     _tier_request = False
     """bool: Whether the Class M abundance tier gave this system the request for a habitable world (`_draw_tier_request`, GEN.1704). Drawn by the system, never kept in the config
@@ -1808,15 +1811,15 @@ class StarSystem:
 
     def _unmet_requirements(self):
         """
-        What the config asked for that the finished system lacks, as the words `StarSystem.unmet_requirements` reports: a belt, a planet of the
-        forced class, the forced number of stars (GEN.631, GEN.899, GEN.706), a comet and a world with the forced life class (GEN.1620), in that
+        What the config asked for that the finished system lacks, as the words `StarSystem.unmet_requirements` reports: a belt, a planet that meets the
+        forced conditions, the forced number of stars (GEN.631, GEN.899, GEN.706), a comet and a world with the forced life class (GEN.1620), in that
         order.
         """
         unmet = []
         if not self._belt_found():
             unmet.append("an asteroid belt")
-        if not self._forced_class_present():
-            unmet.append(f"a planet of class {self.system_config.FORCE_CLASS}")
+        if not self._conditions_present():
+            unmet.append(f"a planet that meets {condition_request.words(self.system_config.CONDITIONS)}")
         forced = self._forced_star_count()
         if forced is not None and len(self.stars) != forced and forced > 1:
             # A star under the hydrogen-burning limit has no lighter star to be its companion (GEN.631); a brown dwarf is no star of the count
@@ -1848,10 +1851,10 @@ class StarSystem:
                     found.append(body)
         return found
 
-    def _forced_class_present(self):
-        """Whether the system holds a planet of `system_config.FORCE_CLASS` (True when none is forced)."""
-        letter = self.system_config.FORCE_CLASS
-        return not letter or any(class_outcome.has_class(planet, letter) for planet in self.primary.orbiters)
+    def _conditions_present(self):
+        """Whether the system holds a planet that meets `system_config.CONDITIONS` (True when none are asked for)."""
+        conditions = self.system_config.CONDITIONS
+        return not conditions or any(condition_request.meets(planet, conditions) for planet in self.primary.orbiters if planet.body_type != "a")
 
     def _too_young_for_planets(self, star):
         """Whether `star` is younger than `tuning.PLANET_MIN_STAR_AGE_GY`, so it holds a debris disk (belts) and no planets, unless the config asks for a class or lists its slots."""
@@ -2198,7 +2201,7 @@ class StarSystem:
             star: The star the slot orbits (a belt reads its stored snow line, GEN.442).
             slot_spec (dict): The slot specification, with a required "type"
                               key ("planet" or "asteroid_belt") and optional
-                              "planet_class"/"moons" keys (see `SystemConfig.SLOTS`).
+                              "conditions"/"moons" keys (see `SystemConfig.SLOTS`).
             estimated_distance (float): The orbital distance (in AU) computed
                                         for this slot by the generation loop.
             planets (list, optional): Objects already placed earlier in this same loop.
@@ -2207,7 +2210,7 @@ class StarSystem:
             Planet or AsteroidBelt: The generated object for this slot.
 
         Raises:
-            ValueError: If `slot_spec["type"]` is not "planet" or "asteroid_belt", or a planet slot names an unknown class.
+            ValueError: If `slot_spec["type"]` is not "planet" or "asteroid_belt", or a planet slot's conditions are not a list of conditions.
         """
         slot_type = slot_spec.get("type", "planet")
 
@@ -2217,52 +2220,36 @@ class StarSystem:
             return AsteroidBelt(self.system_config, star, estimated_distance, min_distance, max_distance)
 
         if slot_type == "planet":
-            planet_class = slot_spec.get("planet_class")
-            return self.build_planet(self.star, self.star.habitable_zone, estimated_distance, planet_class=planet_class,
+            return self.build_planet(self.star, self.star.habitable_zone, estimated_distance, conditions=condition_request.slot_conditions(slot_spec),
                                      moon_count=slot_spec.get("moons"))
 
         raise ValueError(f"Invalid slot type '{slot_type}'; expected 'planet' or 'asteroid_belt'.")
 
-    def build_planet(self, star, habitable_zone, distance, planet_class=None, moon_count=None, planned_objects=None):
+    def build_planet(self, star, habitable_zone, distance, conditions=None, moon_count=None, planned_objects=None):
         """
-        A planet at `distance`, drawn again until it is the one a slot names (GEN.688): its derived class is `planet_class`. Each draw is a
-        whole planet (a new mass, make and air from the stream); after `CLASS_REQUEST_FREE_ATTEMPTS` misses the mass is drawn log-uniformly
-        over all the masses a planet has. With no class this is one `Planet`. The last draw is kept when `REQUEST_MAX_PLANET_ATTEMPTS` draws
-        miss, and the system's own retry (`MAX_SYSTEM_GENERATION_ATTEMPTS`) then judges the request. A request for a habitable world is no
-        class and is not built here: it only raises the odds (`_planet_in_ecosphere`, GEN.1130).
+        A planet at `distance`, as a slot asks for it (GEN.688): a request for `conditions` (`generation.condition_request`) only raises the odds, as a request for a
+        habitable world does (`_planet_in_ecosphere`, GEN.1130). Each draw is a whole planet as it would be without the request (a new mass, make and air from the stream); it
+        is kept when it meets the conditions and otherwise one time in `tuning.REQUEST_ODDS` (`util.request_odds.keeps`), else drawn again, up to
+        `REQUEST_MAX_PLANET_ATTEMPTS` draws for the place, and the last stands. Nothing is aimed at a class: a slot that is not reached stays as drawn, and the system's own
+        retry (`MAX_SYSTEM_GENERATION_ATTEMPTS`) judges a request for the whole system (`CONDITIONS`). With no conditions this is one `Planet`.
 
         Args:
             star (Star): The star the planet orbits.
             habitable_zone (tuple): `(inner_au, outer_au)`.
             distance (float): Its orbital distance in AU.
-            planet_class (str, optional): The class the finished planet must have.
+            conditions (tuple, optional): The conditions the finished planet should meet.
             moon_count (int, optional): As `Planet`'s; the moons are added to the planet that is kept, not to every draw.
 
         Returns:
             Planet: The planet.
         """
-        if planet_class is not None and planet_class not in tuning.PLANET_CLASSES:
-            raise ValueError(f"Unknown planet class {planet_class!r}; expected one of {''.join(sorted(tuning.PLANET_CLASSES))}.")
-        if planet_class is None:
+        if not conditions:
             return Planet(self.system_config, star, habitable_zone, distance, moon_count=moon_count, planned_objects=planned_objects)
-        for attempt in range(tuning.REQUEST_MAX_PLANET_ATTEMPTS):
-            # A request for a class is left to chance, and then draws a mass log-uniformly over all the masses a planet has (the
-            # architecture's disk makes few ice giants at a cold slot, so chance alone can miss that class for the whole run of draws).
-            given = {}
-            if attempt >= tuning.CLASS_REQUEST_FREE_ATTEMPTS:
-                given["mass"] = _mearth_to_kg(math.exp(draw.uniform(*(math.log(m) for m in tuning.CLASS_REQUEST_MASS_EARTH))))
-                # GEN.1323: every rocky planet of 1 to 20 Earth masses captures an envelope that only a close star strips, so a class that needs a
-                # dense bare core (V, 2 g or more) is out of reach of the envelope draw at most places; every other draw after the free ones is a
-                # core that finished growing after the gas disk went (rare in the population, so a request is its only way to it)
-                given["late_core"] = (attempt - tuning.CLASS_REQUEST_FREE_ATTEMPTS) % tuning.CLASS_REQUEST_LATE_CORE_EVERY == tuning.CLASS_REQUEST_LATE_CORE_EVERY - 1
-            planet = Planet(self.system_config, star, habitable_zone, distance, moon_count=DEFER_MOONS, planned_objects=planned_objects, **given)
-            if class_outcome.has_class(planet, planet_class):      # GEN.1315: the class with a match that counts, not a poor fit of it
+        for _ in range(tuning.REQUEST_MAX_PLANET_ATTEMPTS):
+            planet = Planet(self.system_config, star, habitable_zone, distance, moon_count=DEFER_MOONS, planned_objects=planned_objects)
+            if request_odds.keeps(condition_request.meets(planet, conditions)):
                 break
             draw.redrawn("planet.request_missed")
-        else:
-            # No draw at this place made what was asked: drawing the whole system again at the same star would miss the same way, so the
-            # request is left unmet.
-            self._request_unreachable = True
         planet.add_moons(moon_count)
         return planet
 
@@ -2898,5 +2885,4 @@ from planetgen.generation import object_timing  # noqa: E402 -- registers the ge
 _kg_to_msun = units.converter("kg", "Msun")
 _msun_to_kg = units.converter("Msun", "kg")
 _kg_to_mearth = units.converter("kg", "Mearth")
-_mearth_to_kg = units.converter("Mearth", "kg")
 object_timing.track(StarSystem, "system")
