@@ -97,7 +97,7 @@ CLOSE_COMPANION_AXIS_AU = 10.0
 """float: The axis inside which a star's [Fe/H] moves its chance of a companion (GEN.103; [R3109] measured
 the trend for periods under 10^4 days, which is 10 AU for two solar masses)."""
 ROOT_MIN_AXIS_AU = 0.05
-"""float: The lower edge of the axes the per-decade companion law is counted over (the close range of `companion_classes`)."""
+"""float: The lower edge of the axes the per-decade companion law is counted over (the bottom of the close range, `PairHost`'s)."""
 
 ROOT_MAX_AXIS_AU = 20_000.0
 """float: The widest root pair (0.1 pc), a directive raises it."""

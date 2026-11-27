@@ -5,8 +5,8 @@ The companions-per-decade law of Moe and Di Stefano (2017, Table 13) as a densit
 primary of a given birth mass (GEN.448, GEN.1869). `tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS` holds the values at log P 1, 3, 5
 and 7 for five primary masses, joined by straight lines in log P and log mass, held flat under the first point and carried on past the last (see `companions_per_decade`).
 
-This module is the law and nothing else, so the tree draw (`multistar`, which draws the period of a pair) and the shares of the
-companion chances (`companion_classes`, which imports `multistar` for its axes) can both read it.
+This module is the law and nothing else: `multistar` draws the period of a pair from it (`sample_log_period`) and works out the share of a star's
+companions that are inside 10 AU from it (`inside_share`), which the [Fe/H] trend of GEN.103 and GEN.705 moves.
 """
 
 import functools
@@ -78,7 +78,7 @@ def weights_in_out(born_mass_solar, log_lo, log_mid, log_hi):
 def inside_share(born_mass_solar, total_mass_solar, edge_au, low_au, high_au):
     """The share of the companions between `low_au` and `high_au` that are inside `edge_au`."""
     whole = weight(born_mass_solar, total_mass_solar, low_au, high_au)
-    return weight(born_mass_solar, total_mass_solar, low_au, edge_au) / whole if whole > 0.0 else 0.0
+    return weight(born_mass_solar, total_mass_solar, low_au, min(edge_au, high_au)) / whole if whole > 0.0 else 0.0
 
 
 def sample_log_period(born_mass_solar, log_lo, log_hi, u, edge=None, inside_weight=1.0, tight_weight=1.0):

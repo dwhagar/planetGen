@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2055 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2056 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2028 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2029 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -55,10 +55,10 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T4 | 96 | 17 | 11 | 25 | 13 | 162 |
 | T5 | 119 | 31 | 8 | 1 | 2 | 161 |
 | T6 | 258 | 146 | 42 | 85 | 8 | 539 |
-| T7 | 78 | 48 | 11 | 31 | 0 | 168 |
+| T7 | 79 | 48 | 11 | 31 | 0 | 169 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1168 | 434 | 108 | 279 | 66 | 2055 |
+| All | 1169 | 434 | 108 | 279 | 66 | 2056 |
 
 ## How the labels were given
 
@@ -334,6 +334,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | MS6 | B | T3 | L0 | tuning.YOUNG_GROUP_VELOCITY_DISPERSION_KMS | 2.5 km/s, one dimension, fixed | a young group while it holds | test_gen_young_groups::test_a_group_is_one_node_of_flying_members_around_a_barycenter_at_rest | the measured dispersion of the Trapezium (proper-motion work), read | RECALLED (the Orion Trapezium cluster is some 2 to 3 km/s, not read in the repository) | predicted only | - | - |
 | MS7 | P | T4 | L0 | tuning.YOUNG_GROUP_REMNANT_MAX_AXIS_AU | 300 AU, fixed | the hierarchy a decayed group leaves | test_gen_young_groups::test_a_group_older_than_its_decay_age_is_never_drawn_but_its_remnant_is | an N-body result for the remnant axes of a decayed trapezium (the decay papers of MS3 report them) | design: the remnant is the group's hierarchy hardened after the lightest member is ejected; the 300 AU cap is a guess with no source | predicted only | - | - |
 | MS8 | P | T9 | L2 | system_types.TUNING_KNOBS | tight_tail_weight 8.0 (6.0 at GEN.270; 1.0 is the plain draw) | primaries under the massive limit, periods under a day | test_system_type_rates::test_the_tuning_knobs_are_the_calibrated_defaults | a period law that carries its own tight tail, or a measured share of solar-type pairs under a day that this weight misses | design note 13.2 and 13.7, GEN.270, GEN.1855: the weight on the density of periods under a day for a star under the massive limit, tuned until the Algol share of a disk of constant star formation (0.05 to 10 Gy, living stars, any semi-detached pair) reaches the registry's lower limit of 0.1 percent (the `algol` row, "a lower limit"); measured over 1.5 million such systems (sigma 0.0025 percent): 6.0 gives 0.0881 percent, 7.0 0.0952 percent, 8.0 0.1002 percent; the contact share of FGK dwarfs goes 0.165 to 0.181 percent over the same two weights, inside its 0.2 to 0.77 percent window at 4 sigma | predicted only | - | - |
+| MS9 | P | T7 | L0 | tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS | the last line of each row carried on past log P 7 at its own slope (`generation.companion_law.companions_per_decade`), never under zero | pairs wider than log P 7, about 1,000 AU for two solar masses | test_companion_law::test_past_the_last_point_the_last_line_carries_on_while_it_falls_and_never_goes_under_zero | a measured count of wide companions per decade of period by primary mass past 1,000 AU (common proper motion pairs of Gaia, by mass) | design note multistar-and-compact-systems 4 and placement-by-population 3.1, GEN.448, GEN.1869: Moe and Di Stefano's Table 13 stops at log P 7 (a = 1,000 AU for a pair of two solar masses) and every one of its five rows falls from log P 5 to 7; the tree draws pairs out to the place's widest axis (up to 20,000 AU, log P about 8.2 to 8.4), so the last line of each row is carried on past log P 7 at its own slope and held at zero, the form of the table's own fall, not a value of a paper; for a Sun-like primary it leaves 0.065 companions per decade at log P 8 (0.075 at 7) and puts 10 percent of the pairs in the last decade, where Raghavan 2010's log-normal puts 5.6 percent | predicted only | - | - |
 
 ## 6.12 Stand-ins of the orbit elements
 
