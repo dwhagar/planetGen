@@ -41,6 +41,7 @@ import numpy as np
 from planetgen import tuning
 from planetgen.galaxy import component_field as componentField
 from planetgen.galaxy import core_gas as coreGas
+from planetgen.galaxy import density_modulation as densityModulation
 from planetgen.galaxy import star_formation as starFormation
 from planetgen.galaxy import system_mass as systemMass
 from planetgen.galaxy import structure as galaxyStructure
@@ -86,8 +87,9 @@ thick disk's amplitude are `None` for "as the structure draw gives it from the s
 or a number that pins it (`with_family_columns` puts it in `structure` as well). The Sersic spheroid's fields are the
 spheroid family's (GEN.381): an amplitude of 0 has no spheroid, and the model has no spheroid component yet. `body_clump_share`
 is the irregular family's young clump share (GEN.385). `bubbles` is the galaxy's `galaxy.bubble_field.BubbleField` (GEN.392: the superbubbles' handle, which carries the
-galaxy's seed so a density read can find the bubbles a point lies in), `None` for a shape built with no seed; it is not part of the stored row and takes no part in the
-density until the call sites of GEN.393 read it."""
+galaxy's seed so a density read can find the bubbles a point lies in), `None` for a shape with none; it is not part of the stored row. A shape that carries one has its young population multiplied by the
+bubbles' factor (`galaxy.density_modulation`, GEN.393) in every form of the density. No stored galaxy carries one until the sector fill
+follows the bubbles (GEN.395), which attaches it where the shape is read and planned."""
 
 FAMILY_COLUMNS = ("family", "bar_present", "bar_axis_ratio_b", "bar_axis_ratio_c", "bar_angle_rad", "thick_disk_amplitude",
                   "spheroid_amplitude", "spheroid_sersic_n", "spheroid_effective_radius_pc", "spheroid_axis_ratio_b",
@@ -401,6 +403,15 @@ def _halo(r_cyl, z, terms):
     return terms["halo_amplitude"] * np.power(ratio, -slope)
 
 
+def bubble_free(shape):
+    """
+    `shape` without its superbubble handle (`GalaxyShape.bubbles`, GEN.392): the shape the bubbles' own placement and the gas the
+    bubbles clear are read from, and the one the young stars' change is measured against (GEN.393), so the factor never feeds
+    back into where the bubbles are and is never applied twice. A shape with and without the handle share one cache entry there.
+    """
+    return shape if shape.bubbles is None else shape._replace(bubbles=None)
+
+
 def halo_density(position_pc, shape):
     """The halo's `relative_density` at `position_pc` (`k_norm` applied): what the halo adds to a cell."""
     x, y, z = position_pc
@@ -627,6 +638,8 @@ def population_densities(position_pc, shape):
         moved = min(shape.k_norm * coreGas.young_density(r_cyl, z, core), densities["nuclear_disk"])
         densities["young"] += moved
         densities["nuclear_disk"] -= moved
+    if shape.bubbles is not None:      # the superbubbles' factor on the young stars (GEN.393), applied once here
+        densities["young"] *= densityModulation.young_factor(shape, position_pc)
     return densities
 
 
@@ -711,6 +724,8 @@ def population_densities_array(x, y, z, shape):
         moved = np.minimum(shape.k_norm * coreGas.young_density_array(r_cyl, z, core), densities["nuclear_disk"])
         densities["young"] = densities["young"] + moved
         densities["nuclear_disk"] = densities["nuclear_disk"] - moved
+    if shape.bubbles is not None:      # the superbubbles' factor on the young stars (GEN.393), applied once here
+        densities["young"] = densities["young"] * densityModulation.young_factor_array(shape, x, y, z)
     return densities
 
 
@@ -950,7 +965,12 @@ def relative_density(position_pc, shape):
               (bulge, spiral arm crests near the core); `< 1.0` in sparser
               ones (outer disk, inter-arm, off-plane).
     """
-    return shape.k_norm * _raw_density(position_pc, shape) + _component_density(position_pc, shape)
+    total = shape.k_norm * _raw_density(position_pc, shape) + _component_density(position_pc, shape)
+    if shape.bubbles is not None:      # the young stars' change by the superbubbles' factor (GEN.393)
+        factor = densityModulation.young_factor(shape, position_pc)
+        if factor != 1.0:
+            total += (factor - 1.0) * population_densities(position_pc, shape._replace(bubbles=None))["young"]
+    return total
 
 
 def total_density_array(x, y, z, shape):
@@ -964,8 +984,13 @@ def total_density_array(x, y, z, shape):
     disk = shape.k_norm * values.thin_profile * shape.arm_level * (1 + shape.arm_amplitude * values.arm_cosine)
     halo = shape.k_norm * values.halo
     nuclear = shape.k_norm * (values.nuclear_cluster + values.nuclear_disk)
-    return (np.maximum(disk, 0.0) + np.maximum(shape.k_norm * values.thick_disk, 0.0)
-            + np.maximum(halo, 0.0) + np.maximum(shape.k_norm * values.bulge, 0.0) + np.maximum(nuclear, 0.0))
+    total = (np.maximum(disk, 0.0) + np.maximum(shape.k_norm * values.thick_disk, 0.0)
+             + np.maximum(halo, 0.0) + np.maximum(shape.k_norm * values.bulge, 0.0) + np.maximum(nuclear, 0.0))
+    if shape.bubbles is not None:      # the young stars' change by the superbubbles' factor (GEN.393)
+        factor = densityModulation.young_factor_array(shape, x, y, z)
+        if np.any(factor != 1.0):
+            total = total + (factor - 1.0) * population_densities_array(x, y, z, shape._replace(bubbles=None))["young"]
+    return total
 
 
 def with_system_richness(shape, systems_per_solar_mass):

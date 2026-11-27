@@ -25,11 +25,13 @@ every depth it is a mix of 1, the interior factor and the peak, so it never goes
 A bubble's age comes from its radius by Weaver's [R5374] expansion law at one driving power for all (Boss, 2026-11-26): the
 law's radius `0.76 * (power * age ** 3 / density) ** (1 / 5)` solved for the age, no more than the 40 Myr the cluster's winds and
 supernovae drive it for [R5373]. No real bubble is the anchor. The bubbles' own placement reads the
-density with no bubbles in it (`bubble_free`, `superbubble_field.bubble_free`), so the factor never feeds back into where the
+density with no bubbles in it (`galaxy.density.bubble_free`), so the factor never feeds back into where the
 bubbles are.
 """
 
 import math
+
+import numpy as np
 
 from planetgen import tuning
 from planetgen.galaxy import density as galaxyDensity, superbubble_field
@@ -103,9 +105,22 @@ def young_factor(bubble, depth):
     return (1.0 - on_shell) * inside + on_shell * shell_factor()
 
 
-def bubble_free(shape):
-    """`shape` without its bubble handle: the shape the bubbles' own placement reads, so no factor feeds back into where the bubbles are."""
-    return superbubble_field.bubble_free(shape)
+def young_factor_array(bubble, depth):
+    """`young_factor` at an array of depths (the same terms in the same order, PERF.89); a test compares it with the one-point form."""
+    depth = np.asarray(depth, dtype=float)
+    half = tuning.SUPERBUBBLE_SHELL_THICKNESS * tuning.SUPERBUBBLE_EDGE_SHARE
+    inner = 1.0 - tuning.SUPERBUBBLE_SHELL_THICKNESS
+    rise = _smoothstep_array((depth - (inner - half)) / (2.0 * half))
+    fall = _smoothstep_array((depth - (1.0 - half)) / (2.0 * half))
+    inside = 1.0 - (1.0 - interior_factor(bubble)) * (1.0 - rise)
+    on_shell = rise * (1.0 - fall)
+    return (1.0 - on_shell) * inside + on_shell * shell_factor()
+
+
+def _smoothstep_array(x):
+    """`nodecut.smoothstep` on an array."""
+    t = np.clip(x, 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
 
 
 class BubbleField:
@@ -137,7 +152,7 @@ class BubbleField:
         Every bubble whose smooth edge (`reach_depth` radii) comes within the axis-aligned box `low_pc`..`high_pc`, by column and
         draw order: the same list for the same galaxy and box on every run.
         """
-        bare = superbubble_field.bubble_free(shape)
+        bare = galaxyDensity.bubble_free(shape)
         span = tuning.SUPERBUBBLE_RADIUS_RANGE_PC[1] * reach_depth()
         first = superbubble_field.cell_index((low_pc[0] - span, low_pc[1] - span))
         last = superbubble_field.cell_index((high_pc[0] + span, high_pc[1] + span))
@@ -156,6 +171,24 @@ class BubbleField:
             factor *= young_factor(bubble, bubble.depth(point_pc))
         return factor
 
+    def young_factor_array(self, shape, x, y, z):
+        """
+        `young_factor` at arrays of points `x`, `y` and a height `z` (one, or an array that broadcasts against them): the bubbles
+        that reach the points' box are read once and each multiplies its factor in where the points are within its edge.
+        """
+        x, y, z = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float), np.asarray(z, dtype=float))
+        factor = np.ones(x.shape)
+        if not x.size:
+            return factor
+        low = (float(x.min()), float(y.min()), float(z.min()))
+        high = (float(x.max()), float(y.max()), float(z.max()))
+        reach = reach_depth()
+        for bubble in self.bubbles_in_box(shape, low, high):
+            cx, cy, cz = bubble.center_pc
+            depth = np.sqrt((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / bubble.radius_pc
+            factor = np.where(depth < reach, factor * young_factor_array(bubble, depth), factor)
+        return factor
+
     def max_young_factor(self, shape, low_pc, high_pc):
         """
         A bound the young factor never exceeds anywhere in the box `low_pc`..`high_pc` (certified): the shell's peak for every
@@ -167,9 +200,9 @@ class BubbleField:
     def density_without_bubbles(self, shape, position_pc):
         """
         The stellar density at `position_pc` by population with no bubble in it (`galaxy.density.population_densities` on
-        `bubble_free(shape)`): the read the bubbles' placement and the factor's own bound are made against.
+        `galaxyDensity.bubble_free(shape)`): the read the bubbles' placement and the factor's own bound are made against.
         """
-        return galaxyDensity.population_densities(position_pc, bubble_free(shape))
+        return galaxyDensity.population_densities(position_pc, galaxyDensity.bubble_free(shape))
 
 
 def _box_distance(point_pc, low_pc, high_pc):

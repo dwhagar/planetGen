@@ -124,17 +124,14 @@ def test_the_certified_maximum_bounds_the_factor_at_every_point_of_the_box():
 def test_the_handle_compares_and_hashes_by_seed_and_a_shape_with_it_finds_the_same_bubbles():
     assert bubble_field.BubbleField(SEED) == bubble_field.BubbleField(bytes(SEED))
     assert hash(bubble_field.BubbleField(SEED)) == hash(FIELD) and FIELD != bubble_field.BubbleField(bytes(range(16, 32)))
-    assert superbubble_field.bubble_free(WITH_HANDLE).bubbles is None
-    assert superbubble_field.bubble_free(MILKY_WAY) is MILKY_WAY
+    assert density.bubble_free(WITH_HANDLE).bubbles is None
+    assert density.bubble_free(MILKY_WAY) is MILKY_WAY
     assert (superbubble_field.all_bubbles(SEED, WITH_HANDLE, 3000.0) == superbubble_field.all_bubbles(SEED, MILKY_WAY, 3000.0))
-    assert bubble_field.bubble_free(WITH_HANDLE) == MILKY_WAY
 
 
-def test_the_bubble_free_density_is_the_density_with_no_handle_and_a_handle_changes_nothing_yet():
+def test_the_bubble_free_density_is_the_density_of_the_shape_with_no_handle():
     point = (8000.0, 0.0, 30.0)
-    bare = density.population_densities(point, MILKY_WAY)
-    assert FIELD.density_without_bubbles(WITH_HANDLE, point) == bare
-    assert density.population_densities(point, WITH_HANDLE) == bare      # GEN.393 is the step that reads the factor
+    assert FIELD.density_without_bubbles(WITH_HANDLE, point) == density.population_densities(point, MILKY_WAY)
 
 
 def test_the_shape_carries_the_handle_and_it_is_not_part_of_the_map_prisms_shape():
