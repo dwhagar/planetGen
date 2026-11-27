@@ -495,6 +495,22 @@ def test_sector_map_screen_reader_list_selects(page, map_site):
     assert _info_title(page) == "Fixture Pulsar"
 
 
+def _shot_when_still(page, selector, tries=40):
+    """A picture of the canvas once two in a row are alike (the stars of a first visit arrive after the stage is ready, TEST.844)."""
+    last = _shot(page, selector)
+    for _ in range(tries):
+        page.wait_for_timeout(150)
+        now = _shot(page, selector)
+        if now == last:
+            return now
+        last = now
+    return last
+
+
+NODES_DRAWN = "() => { const c = document.querySelector('#galaxymap3d-canvas'); return !!c && !!c.galaxyNodeStars && c.galaxyNodeStars().length > 0; }"
+"""True once the map has drawn the stars of at least one node (they arrive after the stage is ready)."""
+
+
 def test_sector_page_map_keeps_to_its_sector(page, map_site):
     """MAP.68: the sector page's map is the Galaxy Map's engine locked to the
     sector: no breadcrumb, steps or history of its own, and Escape and Home
@@ -504,12 +520,12 @@ def test_sector_page_map_keeps_to_its_sector(page, map_site):
                  '[data-action="back"]', '[data-action="reset"]'):
         assert page.locator(gone).count() == 0, gone
     url = _raw_query(page)
-    first = _shot(page, SECTOR_CANVAS)
+    first = _shot_when_still(page, SECTOR_CANVAS)
     page.locator(SECTOR_CANVAS).focus()
     for key in ("Escape", "Backspace", "Home"):
         page.keyboard.press(key)
     assert _raw_query(page) == url
-    assert _shot(page, SECTOR_CANVAS) == first, "no key leaves the sector"
+    assert _shot_when_still(page, SECTOR_CANVAS) == first, "no key leaves the sector"
     _x, _y, name = _click_a_star(page)
     assert name in SYSTEM_NAMES and _raw_query(page) == url, "picking a star adds no history entry"
 
@@ -3374,7 +3390,7 @@ def test_hovering_a_group_of_nebulae_says_what_it_holds_and_a_click_flies_the_ca
     before = page.evaluate(CAMERA)["dist"]
     page.mouse.move(where[0] + 1, where[1])
     page.mouse.move(*where)
-    page.wait_for_timeout(300)
+    page.wait_for_function("() => { const t = document.querySelector('#galaxymap3d-tooltip').innerText; return t.includes(' nebula') && t.includes('mostly'); }", timeout=20000)
     text = page.locator("#galaxymap3d-tooltip").inner_text()
     assert " nebula" in text and "mostly" in text, text
     page.mouse.click(*where)
@@ -6062,8 +6078,11 @@ def test_galaxy_map_shows_a_progress_bar_for_each_level_of_nodes_on_a_slow_netwo
 
 def test_galaxy_map_shows_no_bar_for_nodes_it_kept_from_an_earlier_visit(page, map_site):
     """MAP.364: a level served from this browser's store shows no flash of a bar."""
+    first = _node_requests(page)
     _open_galaxy(page, map_site, f"?sector={PRIME_CODE}")
-    page.wait_for_timeout(2500)
+    page.wait_for_function(NODES_DRAWN, timeout=30000)
+    asked = {key for _at, keys in first for key in keys}
+    page.wait_for_function(f"async () => (await ({STORED_NODES})()) >= {len(asked)}", timeout=30000)
     page.add_init_script("""(() => {
         window.__flash = 0;
         new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => {
@@ -6073,7 +6092,7 @@ def test_galaxy_map_shows_no_bar_for_nodes_it_kept_from_an_earlier_visit(page, m
     page.reload(wait_until="load")
     page.wait_for_selector(GALAXY_CANVAS, state="attached")
     _settle(page)
-    page.wait_for_timeout(2500)
+    page.wait_for_function(NODES_DRAWN, timeout=30000)
     assert page.evaluate("() => window.__flash") == 0
 
 
