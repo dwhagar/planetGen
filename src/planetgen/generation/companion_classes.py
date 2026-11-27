@@ -27,7 +27,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from planetgen import tuning
-from planetgen.generation import close_binary_trend, mass_ratio, multistar, place_terms
+from planetgen.generation import close_binary_trend, companion_law, mass_ratio, multistar, place_terms
 from planetgen.util import draw
 from planetgen.physics import unit_registry as units
 
@@ -51,31 +51,9 @@ def mean_mass_ratio(primary_born_mass_solar):
     return mass_ratio.mean_ratio(primary_born_mass_solar)
 
 
-def log_period_days(separation_au, total_mass_solar):
-    """log10 of the period in days of a pair of this axis and total mass (Kepler's third law)."""
-    return math.log10(math.sqrt(separation_au ** 3 / total_mass_solar) * _DAYS_PER_YEAR)
-
-
-def separation_au(log_period, total_mass_solar):
-    """The axis in AU of a pair of this total mass and log10 period in days."""
-    years = 10.0 ** log_period / _DAYS_PER_YEAR
-    return (years * years * total_mass_solar) ** (1.0 / 3.0)
-
-
-@functools.lru_cache(maxsize=512)
-def _anchors(born_mass_solar):
-    """The four companions-per-decade values for a primary of this mass: straight in log mass between the table's
-    bins, flat past the first and last."""
-    table = tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS
-    masses = [math.log10(mass) for mass, _values in table]
-    columns = list(zip(*[values for _mass, values in table]))
-    where = math.log10(max(born_mass_solar, 1e-6))
-    return tuple(float(np.interp(where, masses, column)) for column in columns)
-
-
-def companions_per_decade(log_period, born_mass_solar):
-    """The companions per decade of period at `log_period` (array or number) for this primary mass."""
-    return np.interp(log_period, tuning.COMPANION_LOG_PERIODS_DAYS, _anchors(round(born_mass_solar, 4)))
+log_period_days = companion_law.log_period_days
+separation_au = companion_law.separation_au
+companions_per_decade = companion_law.companions_per_decade
 
 
 def _grid(low_au, high_au, total_mass_solar):
