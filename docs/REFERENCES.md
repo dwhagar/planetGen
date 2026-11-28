@@ -8,7 +8,7 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5237 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5238 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
@@ -4808,6 +4808,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 - <a id="paper-r4447"></a>**R4447** Tumlinson, J., et al. 2011, The Large, Oxygen-Rich Halos of Star-Forming Galaxies Are a Major Reservoir of Galactic Metals, Science, 334, 948, doi:10.1126/science.1209840. [paper](https://doi.org/10.1126/science.1209840) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1126/science.1209840/abstract)
 - <a id="paper-r4448"></a>**R4448** Turbet, M., et al. 2020, Revised mass-radius relationships for water-rich rocky planets more irradiated than the runaway greenhouse limit, A&A, 638, A41, doi:10.1051/0004-6361/201937151, arXiv:1911.08878. [paper](https://doi.org/10.1051/0004-6361/201937151) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1051/0004-6361/201937151/abstract)
 - <a id="paper-r4449"></a>**R4449** Turcotte, D. & Schubert, G. 2014, Geodynamics, Cambridge University Press, doi:10.1017/cbo9780511843877. [paper](https://doi.org/10.1017/cbo9780511843877) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1017/cbo9780511843877/abstract)
+- <a id="paper-r5380"></a>**R5380** Turk, P. J. & Lorimer, D. R. 2013, An empirical Bayesian analysis applied to the globular cluster pulsar population, MNRAS, 436, 3720, doi:10.1093/mnras/stt1850, arXiv:1309.7317. [paper](https://doi.org/10.1093/mnras/stt1850) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnras/stt1850/abstract)
 - <a id="paper-r4450"></a>**R4450** Turner, A. J., Henze, D. K., Martin, R. V., & Hakami, A. 2012a, The spatial extent of source influences on modeled column concentrations of short‐lived species, GeoRL, 39, 2012GL051832, doi:10.1029/2012gl051832. [paper](https://doi.org/10.1029/2012gl051832) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1029/2012gl051832/abstract)
 - <a id="paper-r4451"></a>**R4451** Turner, D. G. 2010, The PL calibration for Milky Way Cepheids and its implications for the distance scale, Ap&SS, 326, 219, doi:10.1007/s10509-009-0258-5. [paper](https://doi.org/10.1007/s10509-009-0258-5) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1007/s10509-009-0258-5/abstract)
 - <a id="paper-r4452"></a>**R4452** Turner, D. L., et al. 2012b, Radial distributions of equatorial phase space density for outer radiation belt electrons, GeoRL, 39, 2012GL051722, doi:10.1029/2012gl051722. [paper](https://doi.org/10.1029/2012gl051722) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1029/2012gl051722/abstract)

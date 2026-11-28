@@ -26790,6 +26790,11 @@
       "kind": "web",
       "label": "Equilibrium of water and hydrocarbon systems with hydrates",
       "title": "Equilibrium of water and hydrocarbon systems with hydrates"
+    },
+    "R5380": {
+      "kind": "paper",
+      "label": "Turk and Lorimer 2013",
+      "title": "An empirical Bayesian analysis applied to the globular cluster pulsar population"
     }
   }
 }

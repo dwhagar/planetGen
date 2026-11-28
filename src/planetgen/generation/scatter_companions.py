@@ -105,7 +105,7 @@ def phenomenon_companion(kind, subtype, seed, cluster=None):
     if placed_kind is None:
         return None
     recycled = (placed_kind == "neutron-star"
-                and screen_unit(seed, "recycled") < phenomenon_scatter.NEUTRON_STAR_RECYCLED_SHARE)
+                and screen_unit(seed, "recycled") < phenomenon_scatter.recycled_share(cluster))
     total, steps = _odds(placed_kind, recycled, kind == "planetary-nebula", _cluster_key(cluster))
     pick = screen_unit(seed)
     if pick >= total:

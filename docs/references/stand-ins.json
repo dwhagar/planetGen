@@ -80853,6 +80853,120 @@
           "tweak": "L3",
           "unread": null,
           "what": "tuning.CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 1000: the half-mass density at which a cluster's black hole pair share is half its maximum, in the form x / (1 + x)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS 30: how many times the field's share of neutron stars that are millisecond pulsars (PULSAR_RECYCLED_CHANCE, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is 1 + (30 - 1) (Gamma / Gamma_ref)^b (the field's channel stays, the encounters add)"
+            ],
+            [
+              "The range it moves in",
+              "10 to 100"
+            ],
+            [
+              "Where it holds",
+              "the globular clusters of a galaxy"
+            ],
+            [
+              "What would show it wrong",
+              "a census of the pulsars of the Galactic clusters outside 790 to 5,000 for all of them, or per cluster against Gamma outside the scatter of the fit"
+            ],
+            [
+              "What replaces it",
+              "a per-cluster pulsar count from the clusters' own encounter history and neutron star retention"
+            ],
+            [
+              "Evidence",
+              "calibrated to the Galactic cluster total: 2,280 (790 to 5,000) pulsars for all the clusters ([R5380], 94 clusters, second hand, the paper not read past its abstract); the generated 157 clusters hold about 2,400 at 30 and 800 at the design's rough 10 (Lane 05, GEN.1844, report); TODO ruled physics wins over the 10"
+            ]
+          ],
+          "id": "CB6",
+          "key": "6.340:CB6",
+          "kind": "P",
+          "slug": "6-340-cb6",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS 30: how many times the field's share of neutron stars that are millisecond pulsars (PULSAR_RECYCLED_CHANCE, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is 1 + (30 - 1) (Gamma / Gamma_ref)^b (the field's channel stays, the encounters add)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10)"
+            ],
+            [
+              "The range it moves in",
+              "0.4 to 1.0"
+            ],
+            [
+              "Where it holds",
+              "globular clusters with Gamma over 1e5 (the units of CLUSTER_ENCOUNTER_RATE_REFERENCE)"
+            ],
+            [
+              "What would show it wrong",
+              "a fit of the pulsar counts of the clusters against Gamma with a power outside the 95 percent interval of [R5380]"
+            ],
+            [
+              "What replaces it",
+              "a fit with a mass term and the clusters' own retention"
+            ],
+            [
+              "Evidence",
+              "[R5380]: \"the mean number of pulsars is proportional to exp(1.5 log Gamma)\" with log base 10 (abstract, second hand); the correlation with Gamma is also found by [R2046, R4980] (the exponents not read); a 10-cluster analysis found none that is strong (second hand)"
+            ]
+          ],
+          "id": "CB7",
+          "key": "6.340:CB7",
+          "kind": "P",
+          "slug": "6-340-cb7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE 1.7e9: the Gamma, rho_0^2 r_0^3 / sigma of the King table of the cluster (cluster_compact_binaries.encounter_rate, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars"
+            ],
+            [
+              "The range it moves in",
+              "1e9 to 3e9"
+            ],
+            [
+              "Where it holds",
+              "clusters of the generator's laws (Gamma 1.8e5 to 3.6e9 from the 5th to the 95th percentile)"
+            ],
+            [
+              "What would show it wrong",
+              "a change of the cluster laws that moves the mass-weighted mean excess off 30 by over 10 percent (test_gen_cluster_pulsar_excess)"
+            ],
+            [
+              "What replaces it",
+              "the cluster's own central dispersion and core radius, and a core-collapse flag"
+            ],
+            [
+              "Evidence",
+              "tuned so the clusters' excess averaged by mass over 471 generated clusters (three seeds) is 30; Gamma ~ rho_c^2 r_c^3 / sigma as the item and the design name it"
+            ]
+          ],
+          "id": "CB8",
+          "key": "6.340:CB8",
+          "kind": "P",
+          "slug": "6-340-cb8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE 1.7e9: the Gamma, rho_0^2 r_0^3 / sigma of the King table of the cluster (cluster_compact_binaries.encounter_rate, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars"
         }
       ],
       "slug": "6-340-stand-ins-of-the-compact-binaries-of-the-globular-clusters-gen-330",

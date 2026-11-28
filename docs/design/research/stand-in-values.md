@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2066 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2069 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2039 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2042 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
 | T2 | 191 | 78 | 5 | 0 | 0 | 274 |
-| T3 | 138 | 72 | 12 | 10 | 0 | 232 |
+| T3 | 139 | 72 | 12 | 10 | 0 | 233 |
 | T4 | 97 | 17 | 11 | 25 | 13 | 163 |
 | T5 | 119 | 31 | 8 | 1 | 2 | 161 |
-| T6 | 260 | 148 | 42 | 88 | 8 | 546 |
+| T6 | 260 | 148 | 44 | 88 | 8 | 548 |
 | T7 | 78 | 48 | 11 | 31 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1173 | 437 | 108 | 282 | 66 | 2066 |
+| All | 1174 | 437 | 110 | 282 | 66 | 2069 |
 
 ## How the labels were given
 
@@ -3686,3 +3686,6 @@ The tier says how good the source of a number is; the **evidence status** says w
 | CB3 | P | T6 | L3 | `tuning.CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS` 0.025: the share of a cluster's millisecond pulsars that have a neutron star for a companion (the field's is 0.002); the other states keep the field's proportions inside the rest | 0.01 to 0.05 | millisecond pulsars of a globular cluster | the share of cluster pulsars with a neutron-star companion, counted from the catalogue, outside 1 to 5 percent | the catalogue's own count of the double neutron star systems of the clusters | an educated guess: the design says "a higher neutron-star share" and gives no number; exchange encounters leave the heavier companion, so a few percent end beside a neutron star; hand-set between the field's value and the dozen or so double neutron star candidates among the cluster binaries, second hand | predicted only | - | - |
 | CB4 | P | T6 | L3 | `tuning.CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS` 0.05: the most black holes that have a black hole for a companion in a cluster, as a share of its black holes | 0.02 to 0.15 | black holes of a globular cluster | the share of cluster black holes in black hole pairs, from the merger-rate and the black hole count of the clusters, over 15 percent or under 1 percent | the pair share of a cluster black hole population from a cluster simulation or from the observed gravitational wave merger rate of the clusters | an educated guess: a pair of black holes in a core forms dynamically and most pairs are ejected, so the share saturates; the field's 0.2 percent is below the sparse clusters' and under a fortieth of this | predicted only | - | - |
 | CB5 | P | T6 | L3 | `tuning.CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3` 1000: the half-mass density at which a cluster's black hole pair share is half its maximum, in the form `x / (1 + x)` | 300 to 3000 | black holes of a globular cluster | the black hole pair share does not rise with density across the clusters of a simulation | a density law of the pair share from the simulations of cluster black holes | an educated guess: the three-body and exchange rate rises with the density, and the form saturates; the design asks for the pairs "from the cluster density" and gives no law; between the half-mass density of a typical cluster (190 solar masses per cubic parsec) and a compact one (4,400) | predicted only | - | - |
+| CB6 | P | T6 | L2 | `tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS` 30: how many times the field's share of neutron stars that are millisecond pulsars (`PULSAR_RECYCLED_CHANCE`, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is `1 + (30 - 1) (Gamma / Gamma_ref)^b` (the field's channel stays, the encounters add) | 10 to 100 | the globular clusters of a galaxy | a census of the pulsars of the Galactic clusters outside 790 to 5,000 for all of them, or per cluster against `Gamma` outside the scatter of the fit | a per-cluster pulsar count from the clusters' own encounter history and neutron star retention | calibrated to the Galactic cluster total: 2,280 (790 to 5,000) pulsars for all the clusters ([R5380], 94 clusters, second hand, the paper not read past its abstract); the generated 157 clusters hold about 2,400 at 30 and 800 at the design's rough 10 (Lane 05, GEN.1844, report); TODO ruled physics wins over the 10 | predicted only | - | - |
+| CB7 | P | T3 | L0 | `tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT` 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10) | 0.4 to 1.0 | globular clusters with Gamma over 1e5 (the units of `CLUSTER_ENCOUNTER_RATE_REFERENCE`) | a fit of the pulsar counts of the clusters against Gamma with a power outside the 95 percent interval of [R5380] | a fit with a mass term and the clusters' own retention | [R5380]: "the mean number of pulsars is proportional to exp(1.5 log Gamma)" with log base 10 (abstract, second hand); the correlation with Gamma is also found by [R2046, R4980] (the exponents not read); a 10-cluster analysis found none that is strong (second hand) | predicted only | - | - |
+| CB8 | P | T6 | L2 | `tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE` 1.7e9: the Gamma, `rho_0^2 r_0^3 / sigma` of the King table of the cluster (`cluster_compact_binaries.encounter_rate`, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars | 1e9 to 3e9 | clusters of the generator's laws (Gamma 1.8e5 to 3.6e9 from the 5th to the 95th percentile) | a change of the cluster laws that moves the mass-weighted mean excess off 30 by over 10 percent (`test_gen_cluster_pulsar_excess`) | the cluster's own central dispersion and core radius, and a core-collapse flag | tuned so the clusters' excess averaged by mass over 471 generated clusters (three seeds) is 30; `Gamma ~ rho_c^2 r_c^3 / sigma` as the item and the design name it | predicted only | - | - |

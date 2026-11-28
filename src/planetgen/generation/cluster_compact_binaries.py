@@ -26,10 +26,11 @@ a cluster black hole's tenfold star odds make tenfold the X-ray binaries per bla
 """
 
 import functools
+import math
 
 from planetgen import tuning
 from planetgen.generation import mass_ratio, multistar
-from planetgen.physics import cluster_unbinding
+from planetgen.physics import cluster_unbinding, king
 
 def black_hole_pair_odds(mass_solar, half_mass_radius_pc):
     """
@@ -78,6 +79,44 @@ def tables(cluster):
     if cluster is None:
         return multistar.MEMBER_STATE_BY_PLACED
     return tables_of(float(cluster.mass_solar), float(cluster.half_mass_radius_pc))
+
+
+def encounter_rate(mass_solar, half_mass_radius_pc, king_w0=None):
+    """
+    The stellar encounter rate Gamma of a cluster (GEN.1844), `rho_0^2 r_0^3 / sigma`: the King model's central density `rho_0` (solar masses per cubic parsec) and King radius `r_0` (parsecs) from its mass and
+    half-mass radius (`king.king_table`), over the virial dispersion `sigma` (km/s, `cluster_unbinding.virial_dispersion_km_s`). A cluster without a King profile (`king_w0` `None`) takes a Plummer sphere's central density and scale radius
+    for the same mass and half-mass radius. Only ratios of it are used (`CLUSTER_ENCOUNTER_RATE_REFERENCE`).
+    """
+    if king_w0 is None:
+        r0 = half_mass_radius_pc / 1.305
+        rho0 = 3.0 * mass_solar / (4.0 * math.pi * r0 ** 3)
+    else:
+        table = king.king_table(int(king_w0))
+        r0 = half_mass_radius_pc / table.half_mass_x
+        rho0 = mass_solar / (4.0 * math.pi * r0 ** 3 * table.mass_over_central)
+    return rho0 ** 2 * r0 ** 3 / cluster_unbinding.virial_dispersion_km_s(mass_solar, half_mass_radius_pc)
+
+
+@functools.lru_cache(maxsize=4096)
+def _millisecond_pulsar_excess_of(mass_solar, half_mass_radius_pc, king_w0):
+    ratio = encounter_rate(mass_solar, half_mass_radius_pc, king_w0) / tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE
+    return 1.0 + (tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS - 1.0) * ratio ** tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT
+
+
+def millisecond_pulsar_excess(cluster):
+    """
+    How many times the field's share of neutron stars are millisecond pulsars in `cluster` (GEN.1844): `1 + (CLUSTER_MILLISECOND_PULSAR_EXCESS - 1) (Gamma / Gamma_ref)^b`, the field's pulsars (1) and those the
+    encounters make, which follow the encounter rate to the power `CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT`. 1 for `None` (the field).
+    """
+    if cluster is None:
+        return 1.0
+    w0 = getattr(cluster, "king_w0", None)
+    return _millisecond_pulsar_excess_of(float(cluster.mass_solar), float(cluster.half_mass_radius_pc), None if w0 is None else int(w0))
+
+
+def recycled_share(field_share, cluster):
+    """The share of the neutron stars of `cluster` that are millisecond pulsars: `field_share` (`phenomenon_scatter.NEUTRON_STAR_RECYCLED_SHARE`) times `millisecond_pulsar_excess`, at most 1."""
+    return min(1.0, field_share * millisecond_pulsar_excess(cluster))
 
 
 def axis_limit_au(cluster, placed_mass_solar):

@@ -1181,6 +1181,20 @@ CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS = 0.05
 in a core is dynamical (it forms by three-body and exchange encounters, whose rate follows the density) and the cluster ejects most of them, so the share saturates; the field's 0.2 percent has no density to follow."""
 CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 = 1000.0
 """float: The half-mass density, solar masses per cubic parsec, at which a cluster's share of black holes with a black hole is half its maximum (GEN.330, registry row CB5 of 6.340): 1,000, between the typical cluster (2e5 solar masses, 5 pc, 190) and a compact one (1e6, 3 pc, 4,400); the typical one reaches a sixth of the maximum. The form `x / (1 + x)` in the density over this is an educated guess; the dependence is on density, as the design says."""
+CLUSTER_MILLISECOND_PULSAR_EXCESS = 30.0
+"""float: How many times the field's share of neutron stars that are recycled millisecond pulsars (`PULSAR_RECYCLED_CHANCE`) a globular cluster holds, averaged over the cluster
+system by mass (GEN.1844, registry row CB6 of 6.340): 30, calibrated to the Galactic cluster total: the generated system of 157 clusters then holds about 2,400 pulsars against 2,280 (790 to 5,000)
+estimated for the Galactic clusters ([R5380], second hand). The design's rough "10 times the field rate per unit stellar mass" (globular-clusters.md) gives about 800, the low edge of that
+range (TODO and Lane 05: physics wins, so 30). The excess of one cluster is `1 + (this - 1) (Gamma / Gamma_ref)^b`: the field's channel (primordial binaries recycled as in the field) always stays and the
+encounters add to it (`CLUSTER_ENCOUNTER_RATE_REFERENCE`, `CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT`)."""
+CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT = 0.651
+"""float: The power of the stellar encounter rate Gamma that a cluster's millisecond pulsar count follows (GEN.1844, registry row CB7 of 6.340): 0.651 = 1.5 / ln 10, from the fit of
+94 Galactic clusters in which the mean number of pulsars is proportional to `exp(1.5 log10 Gamma)` ([R5380], second hand; [R2046, R4980] find
+the correlation with Gamma; a second analysis of 10 clusters finds none that is strong (second hand))."""
+CLUSTER_ENCOUNTER_RATE_REFERENCE = 1.7e9
+"""float: The stellar encounter rate Gamma, `rho_0^2 r_0^3 / sigma` with the cluster's King central density in solar masses per cubic parsec, King radius in parsecs and virial dispersion in km/s
+(`cluster_compact_binaries.encounter_rate`), at which a cluster's encounter channel adds `CLUSTER_MILLISECOND_PULSAR_EXCESS - 1` times the field's pulsars (GEN.1844, registry row CB8 of 6.340):
+1.7e9, set so the clusters' excess averaged by mass is `CLUSTER_MILLISECOND_PULSAR_EXCESS` over 471 generated clusters (a tuned value; their Gamma runs 1.8e5 to 3.6e9 from the 5th to the 95th percentile)."""
 RUNAWAY_HISTORY_START_YR = 30.0e6
 """float: The age the water-loss history starts at (GEN.639): 30 Myr, when the last giant impacts of the rocky planets are
 done (Earth's Moon-forming impact, 30 to 100 Myr after the disk; [R2132]) and a surface

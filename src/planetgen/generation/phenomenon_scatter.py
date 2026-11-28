@@ -235,6 +235,14 @@ NEUTRON_STAR_RECYCLED_SHARE = tuning.PULSAR_RECYCLED_CHANCE * tuning.PULSAR_RATE
 """float: The share of scattered neutron stars that are recycled millisecond pulsars (pulsing, then recycled)."""
 
 
+def recycled_share(cluster=None):
+    """The share of scattered neutron stars that are millisecond pulsars: `NEUTRON_STAR_RECYCLED_SHARE` in the field, the cluster's (`cluster_compact_binaries.recycled_share`, GEN.1844: the encounters of its dense core
+    recycle more of them, in proportion to its stellar encounter rate) in a globular cluster."""
+    if cluster is None:
+        return NEUTRON_STAR_RECYCLED_SHARE
+    return cluster_compact_binaries.recycled_share(NEUTRON_STAR_RECYCLED_SHARE, cluster)
+
+
 def row_density_divisor(kind, subtype, cluster=None):
     """
     `1 + p_placed`, the divisor of a class's object rate for the scatter (multi-star-systems.md 6.4): a row is a
@@ -245,7 +253,7 @@ def row_density_divisor(kind, subtype, cluster=None):
     placed = PLACED_KINDS.get((kind, subtype))
     if placed is None or kind == "planetary-nebula":      # a white dwarf companion is not a planetary nebula
         return 1.0
-    return 1.0 + multistar.same_class_companions(placed, NEUTRON_STAR_RECYCLED_SHARE if placed == "neutron-star" else 0.0, cluster_compact_binaries.tables(cluster))
+    return 1.0 + multistar.same_class_companions(placed, recycled_share(cluster) if placed == "neutron-star" else 0.0, cluster_compact_binaries.tables(cluster))
 
 
 PAIR_COMPANIONS = {"neutron-star": ("neutron-star",), "black-hole": ("black-hole", "neutron-star")}
@@ -267,7 +275,7 @@ def pair_odds(kind, subtype, cluster=None):
     placed = PLACED_KINDS[(kind, base_subtype(kind, subtype))]
     if placed != "neutron-star":
         return sum(_pair_table(placed, False, cluster).values())
-    share = NEUTRON_STAR_RECYCLED_SHARE
+    share = recycled_share(cluster)
     return (1.0 - share) * sum(_pair_table(placed, False, cluster).values()) + share * sum(_pair_table(placed, True, cluster).values())
 
 
@@ -277,7 +285,7 @@ def pair_recycled_share(kind, subtype, cluster=None):
     placed = PLACED_KINDS[(kind, base_subtype(kind, subtype))]
     if placed != "neutron-star":
         return 0.0
-    return NEUTRON_STAR_RECYCLED_SHARE * sum(_pair_table(placed, True, cluster).values()) / pair_odds(kind, subtype, cluster)
+    return recycled_share(cluster) * sum(_pair_table(placed, True, cluster).values()) / pair_odds(kind, subtype, cluster)
 
 
 def cluster_rate_ratio(kind, subtype, cluster):
