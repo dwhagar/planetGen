@@ -69911,6 +69911,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "ground_albedo.weathered_albedo: the fresh albedo times 1 - d (1 - exp(-t / tau_w)) with t the body's age, tau_w log-uniform 1 to 2 Gyr and d uniform 0.3 to 0.7, applied only to a body that ends with no air (the placeholders of the design note, ground_albedo.TAU_W_GY, DEPTH)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "surface_composition.ALBEDO_ROWS[\"intermediate\"]: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands)"
+            ],
+            [
+              "The range it moves in",
+              "the two weights 0.45 to 0.55 (the silica widths of the two fields, 5 and 6 percent); one sample of each rock"
+            ],
+            [
+              "Where it holds",
+              "the intermediate volcanic ground (andesitic melt of a stored mantle), powder"
+            ],
+            [
+              "What would show it wrong",
+              "a measured andesite or basaltic andesite powder spectrum outside 0.1 of either sample in a band, or the two samples differing by more than a factor of 2 between rocks of one field"
+            ],
+            [
+              "What replaces it",
+              "a reflectance spectrum of the melt's own norm (mineral spectra mixed by the assemblage of rock_assemblage)"
+            ],
+            [
+              "Evidence",
+              "part E table 2.6 (Paragas basaltic andesite and STM 101 andesite powders, [R3425] hemispherical reflectance), computed over the bands; test_surface_composition::test_the_intermediate_ground_has_a_measured_colour"
+            ]
+          ],
+          "id": "GA4",
+          "key": "6.290:GA4",
+          "kind": "P",
+          "slug": "6-290-ga4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "surface_composition.ALBEDO_ROWS[\"intermediate\"]: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands)"
         }
       ],
       "slug": "6-290-stand-ins-of-the-bond-albedo-of-a-dry-body-s-ground",

@@ -330,3 +330,14 @@ def test_the_ground_dose_follows_the_stored_ground():
                                       sc.RESERVOIRS["basaltic"]["u_ppm"])
     ocean_only = types.SimpleNamespace(**{f"ground_{name}_fraction": 1.0 if name == "ocean" else 0.0 for name in sc.GROUND_FRACTION_TYPES})
     assert sc.land_rock_ppm(ocean_only) == sc.land_rock_ppm(none)
+
+
+def test_the_intermediate_ground_has_a_measured_colour():
+    """GEN.1899: the intermediate ground (52 to 63 percent silica, an andesite) takes the lab powder spectra of the basaltic andesite and the andesite (part E table 2.6), so it is covered (its colour was left out of the average before)."""
+    def bands(ground):
+        found, covered = sc.band_albedo(sc.SurfaceComposition(ground_type=ground, mix={ground: 1.0}, components={}, grain=sc.POWDER))
+        assert covered == 1.0
+        return [found[band] for band in sc.BANDS]
+    middle = bands("intermediate")
+    assert middle == pytest.approx([(0.149 + 0.247) / 2, (0.153 + 0.280) / 2, (0.166 + 0.297) / 2])
+    assert all(mid < granite for mid, granite in zip(middle, bands("felsic")))

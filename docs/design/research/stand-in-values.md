@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2061 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2062 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2034 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2035 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -54,11 +54,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T3 | 138 | 72 | 12 | 10 | 0 | 232 |
 | T4 | 97 | 17 | 11 | 25 | 13 | 163 |
 | T5 | 119 | 31 | 8 | 1 | 2 | 161 |
-| T6 | 258 | 148 | 42 | 85 | 8 | 541 |
+| T6 | 259 | 148 | 42 | 85 | 8 | 542 |
 | T7 | 78 | 48 | 11 | 31 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1171 | 437 | 108 | 279 | 66 | 2061 |
+| All | 1172 | 437 | 108 | 279 | 66 | 2062 |
 
 ## How the labels were given
 
@@ -3082,6 +3082,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | GA1 | P | T5 | L1 | `ground_albedo.VISIBLE_TO_BOND` 1.0: the factor from the mean laboratory reflectance of the three visible bands to a Bond albedo (the conversion over the whole spectrum is an open gap) | 0.8 to 1.3 | a dry rocky ground (basalt powder 0.215) | a measured Bond albedo of an airless basalt surface outside 0.09 to 0.14 at 3 to 4.5 Gyr, or a measured fresh basalt outside 0.17 to 0.27 | the band-integrated Bond albedo of the table's spectra over the star's spectrum and the phase integral | the Moon's Bond albedo 0.11 and Mercury's 0.088 against 0.117 for the table's basalt after 3.5 Gyr at the middle of the weathering ranges; [R3425] for the table | predicted only | - | - |
 | GA2 | B | T6 | L0 | `ground_albedo.dry_ground_type`: a carbon rock is carbon, a body with a metal share of `surface_composition.RANGES["metal_stripped"]` (0.7) or more is metal (the stand-in ground albedo 0.15), else basalt, the ground the melt of an ordinary mantle makes | none (a rule) | a rocky body with no surface water, before its air and heat flow are solved | a dry airless body whose later drawn ground is mostly felsic, ultramafic or oxidised, which is brighter or darker than basalt | the dominant ground of the draw (`surface_composition.draw_surface`) made before the air, from the melt (`volcanic_ground_type`), once the heat flow is known earlier | the table of dominant grounds (`surface_composition.DOMINANT_TABLE`) and its gates | predicted only | - | - |
 | GA3 | P | T6 | L3 | `ground_albedo.weathered_albedo`: the fresh albedo times `1 - d (1 - exp(-t / tau_w))` with t the body's age, tau_w log-uniform 1 to 2 Gyr and d uniform 0.3 to 0.7, applied only to a body that ends with no air (the placeholders of the design note, `ground_albedo.TAU_W_GY`, `DEPTH`) | tau_w 0.5 to 4 Gyr; d 0.2 to 0.8 | an airless dry surface older than 0.5 Gyr | a measured spread of airless Bond albedos wider than 0.07 to 0.16 for basalt | a fit of the darkening to lunar and asteroid reflectance by age | the decay of the unweathered fraction [R4713]; the placeholders are not fitted; the Moon 0.11 and Mercury 0.088 sit inside the range they give | predicted only | - | no data |
+| GA4 | P | T6 | L0 | `surface_composition.ALBEDO_ROWS["intermediate"]`: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands) | the two weights 0.45 to 0.55 (the silica widths of the two fields, 5 and 6 percent); one sample of each rock | the intermediate volcanic ground (andesitic melt of a stored mantle), powder | a measured andesite or basaltic andesite powder spectrum outside 0.1 of either sample in a band, or the two samples differing by more than a factor of 2 between rocks of one field | a reflectance spectrum of the melt's own norm (mineral spectra mixed by the assemblage of `rock_assemblage`) | part E table 2.6 (Paragas basaltic andesite and STM 101 andesite powders, [R3425] hemispherical reflectance), computed over the bands; test_surface_composition::test_the_intermediate_ground_has_a_measured_colour | predicted only | - | - |
 
 ## 6.291 Stand-ins of the rogue planets that stay a pair
 
