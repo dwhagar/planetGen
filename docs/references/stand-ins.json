@@ -35447,6 +35447,82 @@
           "tweak": "L3",
           "unread": null,
           "what": "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+            ],
+            [
+              "The range it moves in",
+              "0.95 to 1"
+            ],
+            [
+              "Where it holds",
+              "stripped icy bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped body measured with a rock fraction above it (none is)"
+            ],
+            [
+              "What replaces it",
+              "the share of ice a stripped body keeps from the impact's shock heating of the remnant"
+            ],
+            [
+              "Evidence",
+              "the old limit of the row; nothing in a source sets a trace"
+            ]
+          ],
+          "id": "CP11",
+          "key": "6.119:CP11",
+          "kind": "P",
+          "slug": "6-119-cp11",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
+            ],
+            [
+              "The range it moves in",
+              "any"
+            ],
+            [
+              "Where it holds",
+              "the gravity regime of the law"
+            ],
+            [
+              "What would show it wrong",
+              "a rock fraction that changes with the reference radius (none: it is scale-free)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "the scaling of [R2867: Eq. 4] with radius, checked in the tests by a change of the density"
+            ]
+          ],
+          "id": "CP12",
+          "key": "6.119:CP12",
+          "kind": "D",
+          "slug": "6-119-cp12",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
         }
       ],
       "slug": "6-119-stand-ins-of-the-composition-of-captured-bodies",

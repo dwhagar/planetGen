@@ -526,9 +526,9 @@ STRIP_X_MIN = 0.2
 """float: The energy ratio `x = Q_R / Q*_RD` from which an impact counts as stripping the body: a tenth of the mass is gone (`1 - x / 2`, [R2867: Eq. 2]); under it a body keeps its ice and
 is an intact one. [Stand-in 6.119 CP10, tier T4, tweak L3: the edge between the two rows.]"""
 STRIP_REFERENCE_RADIUS_KM = 1000.0
-"""float: The target radius the impact is worked at: the law is scale-free in gravity (the energy ratio goes as the target's radius squared in both its numerator and its threshold), and only the mixture's density enters."""
+"""float: The target radius the impact is worked at: the law is scale-free in gravity (the energy ratio goes as the target's radius squared in both its numerator and its threshold), and only the mixture's density enters, so no value changes the result. [Stand-in 6.119 CP12, tier T4, tweak L0.]"""
 STRIPPED_ROCK_MAX = 0.98
-"""float: The most rock a stripped body holds: a body that lost all its ice keeps the odd trace (CP6)."""
+"""float: The most rock a stripped body holds: a body that lost all its ice keeps the odd trace; the upper limit the stripped row had before it was derived. [Stand-in 6.119 CP11, tier T4, tweak L3.]"""
 
 
 def _strip_ratio_at(radius_ratio, target_kg, target_radius_m):
