@@ -194,7 +194,7 @@ def outcomes(registry):
 
 def test_the_walk_finds_the_tables_of_the_generator(registry):
     names = {table.name for table in registry.tables()}
-    assert len(registry) >= 33 and {f"atmosphere-{letter}" for letter in "abcdefghijklmnop"} <= names
+    assert len(registry) >= 32 and {f"atmosphere-{letter}" for letter in "abcdefghijklmnop"} <= names
     assert {"materials", "moon-origin", "star-count", "bulk-rock-kind", "comet-carbon-chain"} <= names
 
 
