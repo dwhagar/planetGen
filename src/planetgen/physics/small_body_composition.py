@@ -525,7 +525,7 @@ ICY_TABLE = pt.REGISTRY.register(pt.Table(
     "icy-body-rock-fraction", 1, [
         pt.Row("icy-intact", ICY_KINDS, 0.5, "[R0390] (read in full): a constant 70 percent rock mass fraction matches 14 of 17 Kuiper belt objects within 2 sigma; "
                "the weight against the stripped row is stand-in CP6 (a dwarf planet takes either at a half; the other kinds have only this row)",
-               state=pt.STAND_IN, replacement="the rock fraction derived from formation physics (GEN.1903)",
+               state=pt.PARTLY_VERIFIED,
                limit="the center is a fit to the 17 Kuiper belt objects of one system (flagged Solar System only); the width 0.08 and the limits 0.45 to 0.95 are "
                      "the repository's; the three objects it misses (the two densest and the one under pure ice) are outside it",
                notes="rock mass fraction N(0.70, 0.08) on [0.45, 0.95]: the center is [R0390] (Icarus 326, 10), the width and limits are the repository's "

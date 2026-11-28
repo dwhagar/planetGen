@@ -57,7 +57,7 @@ def test_the_loader_accepts_the_table_with_these_targets():
 
 def test_the_rows_carry_their_states_and_the_dwarf_planet_takes_each_at_a_half():
     states = {row.name: row.state for row in sb.ICY_TABLE.rows}
-    assert states == {"icy-intact": pt.STAND_IN, "icy-stripped": pt.STAND_IN}      # TEST.859: the center is a Solar System fit, a flagged stand-in (GEN.1903)
+    assert states == {"icy-intact": pt.PARTLY_VERIFIED, "icy-stripped": pt.STAND_IN}
     dwarf = [(row.name, p) for row, p in sb.ICY_TABLE.probabilities(pt.Subject(sb.DWARF_PLANET, {}))]
     assert dwarf == [("icy-intact", 0.5), ("icy-stripped", 0.5)]
     for kind in (sb.KUIPER_BELT_OBJECT, sb.CLASS_D):
