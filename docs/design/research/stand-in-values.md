@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2061 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2065 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2034 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2038 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
 | T2 | 191 | 78 | 5 | 0 | 0 | 274 |
-| T3 | 138 | 72 | 12 | 10 | 0 | 232 |
-| T4 | 97 | 17 | 11 | 25 | 13 | 163 |
+| T3 | 140 | 72 | 12 | 10 | 0 | 234 |
+| T4 | 98 | 17 | 11 | 26 | 13 | 165 |
 | T5 | 119 | 31 | 8 | 1 | 2 | 161 |
 | T6 | 258 | 148 | 42 | 85 | 8 | 541 |
 | T7 | 78 | 48 | 11 | 31 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1171 | 437 | 108 | 279 | 66 | 2061 |
+| All | 1174 | 437 | 108 | 280 | 66 | 2065 |
 
 ## How the labels were given
 
@@ -1462,7 +1462,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | CP3 | P | T6 | L3 | captured_composition.PARENT_LUMPS 4: a family's parent is this many lumps, each from its own distance in the annulus with its own taxon, and a fragment is one lump | 3 to 8 | families of irregular moons | a family whose members are far more or less alike than the lumps give | the parent's formation as a rubble of the disc's bodies (belt design) | [R4041] abstract (read): the Himalia group's members differ in phyllosilicate content; the number is the group's four known members | predicted only | - | no data |
 | CP4 | D | T6 | L1 | a captured body's composition is belt_member.member (the GEN.473 taxon kernel) at its source distance and mass, then its water ice is reduced by moon_composition.CAPTURE_ICE_LOSS (uniform 0 to 0.5), one loss for a whole parent | loss 0 to 0.5 | every captured small body | a captured body whose volatiles are far from the kernel at its source after the loss | a heating model of the capture (energy deposited in the gas era or by the encounters) | [R0269], qualitative (the existing captured-moon rule); the kernel is GEN.473 (rows TK1 to TK6) | predicted only | - | - |
 | CP5 | P | T3 | L0 | small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about `intact_rock_center`, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (`disk_condensation.rock_share_of_rock_and_water`, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's | width 0.05 to 0.12; lower limit 0.45 (the one object under pure ice is reached only there) | icy bodies of 60 to 480 km radius with a density from the compaction law, flagged beyond it | the share of the covered Kuiper belt objects within 2 sigma of the drawn density falls more than 2 sigma from 14 of 17 (test_kbo_rock_fraction) | a count of rock fractions of icy bodies of another system | [R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only; the derived center agrees with them (dwarf-planet mean 0.767, spread 0.126, covered objects within 2 sigma 0.885) and was not tuned to them | predicted only | - | - |
-| CP6 | B | T4 | L0 | small_body_composition.STRIPPED_LAW (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.77 and spread 0.13 match the seven measured dwarf planets (0.78, 0.12) | weight 0.3 to 0.6 (two of the seven densest are collisional) | dwarf planets and the binary partners of one | the draw's mean or spread of the dwarf-planet rock fraction falls more than 2 sigma from 0.78 or 0.12 (test_kbo_rock_fraction) | a count of dwarf planets that lost their ice in another system (none exists; NO FIXED CONTENT) | [R0269] qualitative (Haumea and Eris); the weight is no source's | predicted only | - | - |
+| CP6 | B | T4 | L0 | small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation) | weight 0.3 to 0.6 | dwarf planets and the binary partners of one | the draw's mean or spread of the dwarf-planet rock fraction falls more than 2 sigma from 0.78 or 0.12 (test_kbo_rock_fraction) | the weight from the disk's collision rate (impactor numbers, the time a body sits in the disk, the share within 30 degrees of head-on `mantle_stripping.strip_probability`) | the seven dwarf planets of one system (two of them the densest): a test point, never a target (NO FIXED CONTENT) | predicted only | - | - |
+| CP7 | P | T3 | L0 | small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (`dN/dr` as `r^-3.5`, a collisional cascade's steady state) | 2 to 3 (the stripped rock fraction moves by under 0.02) | impactors of 0.05 to 1 of a dwarf planet's radius | a stripped dwarf planet whose impactor spectrum is far from a cascade's (a mass-dominated one is shallower) | the size spectrum of the disk's planetesimals from the formation model | theory: a cascade of bodies of one strength; no Kuiper belt count (slopes 2 to 3 move the stripped mean by 0.01, kbo-rock-fraction-tuning.md section 6) | predicted only | - | - |
+| CP8 | P | T3 | L0 | small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (`mantle_stripping.contact_speed_ms`) | 0.5 to 2 | a disk stirred by its own large bodies | a stripped dwarf planet that formed in a disk stirred far beyond its own escape speed (a giant planet's resonance) | the speed from the stirring of the disk's embryos and the giant planets' secular and resonant excitation | Safronov number near 1 for a self-stirred disk (velocity dispersion about the escape speed of the largest bodies); no Kuiper belt measurement | predicted only | - | - |
+| CP9 | P | T4 | L0 | small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches | 0.02 to 0.1 | below the energy threshold CP10 sets (never reached) | an impactor under this size that strips the body (none: the threshold binds first) | none | a number set far under the threshold; it only bounds the bisection | predicted only | - | - |
+| CP10 | P | T4 | L3 | small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: `1 - x / 2`, [R2867: Eq. 2]); under it the body is an intact one | 0.1 to 0.3 (0.1 against 0.2 moves the stripped mean by 0.04) | head-on impacts on icy dwarf planets, flagged beyond a 1500 km radius | a body that lost under a tenth of its mass and is counted as stripped (or the reverse) | the loss of the ice layer from the shock physics of an icy body (a shock-physics study of icy bodies) | the edge between two rows; the stripping law is a law for rocky planets and the icy one is taken from its scale-free gravity regime ([R2867: Eq. 4]) | predicted only | - | - |
 
 ## 6.120 Stand-ins of the asteroid belt page
 
