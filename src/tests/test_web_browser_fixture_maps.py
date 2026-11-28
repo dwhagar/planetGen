@@ -1786,7 +1786,14 @@ WINDOW = "() => document.querySelector('#galaxymap3d-canvas').__mapNebulaWindow(
 def _click_nebula_name(page):
     """Clicks the fixture nebula's name where the label engine placed it (a label takes no pointer events: the map finds it under the pointer)."""
     page.wait_for_function(f"() => ({LABELS})().some((label) => label.kind === 'nebula' && label.text === 'Fixture Cloud')")
-    label = page.evaluate(f"() => ({LABELS})().find((l) => l.kind === 'nebula' && l.text === 'Fixture Cloud')")
+    find = f"() => ({LABELS})().find((l) => l.kind === 'nebula' && l.text === 'Fixture Cloud')"
+    label = page.evaluate(find)
+    for _ in range(40):     # TEST.844: the label engine places a label after a flight lands; click where it holds still
+        page.wait_for_timeout(100)
+        again = page.evaluate(find)
+        if again == label:
+            break
+        label = again
     canvas = page.locator("#galaxymap3d-canvas")
     canvas.scroll_into_view_if_needed()
     box = canvas.bounding_box()
