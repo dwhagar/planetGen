@@ -170,8 +170,9 @@ def system_request(form):
     chance_system = _number(form, "flavor_chance_system", "System flavor chance", float, minimum=0.0, maximum=1.0)
     chance_planet = _number(form, "flavor_chance_planet", "Planet flavor chance", float, minimum=0.0, maximum=1.0)
     max_flavor = bool(form.get("max_planet_flavor"))
-    stars = _number(form, "stars", "Number of stars", int, minimum=1, maximum=MAX_STARS_CEILING)
-    max_stars = _number(form, "max_stars", "Most stars", int, minimum=1, maximum=MAX_STARS_CEILING)
+    # The range of both is `run_system`'s to judge (below), so the page's words are the command line's.
+    stars = _number(form, "stars", "Number of stars", int)
+    max_stars = _number(form, "max_stars", "Most stars", int)
     planet_class = _text(form, "planet_class").upper()
     condition = _text(form, "condition")
     force_life_class = _text(form, "force_life_class").lower()
