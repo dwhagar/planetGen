@@ -104,7 +104,7 @@ def test_the_gas_the_bubbles_clear_is_read_with_no_bubble_in_it():
 def test_over_the_disk_the_bubbles_move_young_stars_to_shells_and_the_census_is_reported():
     """
     The galaxy-wide check of GEN.391 (a test target, never an input): the young stars on bubble shells, as a share of all the
-    young stars, against the 14 to 30 percent of massive stars that form triggered ([R4347]); and the young stars' total against
+    young stars, against the 14 to 30 percent of massive stars that form triggered [R4347]; and the young stars' total against
     what it was with no bubble.
     """
     rng = np.random.default_rng(1)
