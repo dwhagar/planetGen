@@ -4471,10 +4471,12 @@ biospheres keep their life chemistry but get no `species` row."""
 CIVILIZATION_CHANCE = 0.001
 """float: The chance that a planet whose timeline reached the
 `technological_civilization` milestone (which only says the window for one
-has opened -- about one generated system in seven reaches it) actually has
-a civilization now. 1 in 1,000 gives about one civilization per 7,000
-systems, so spacefaring neighbors sit roughly 150-200 ly apart and their
-territories (`TERRITORY_REACH_CAP_LY`) just about meet. A system generated
+has opened -- about 0.06 percent of generated systems reach it, GEN.1888: a
+civilization step of 60 Gyr mean and animals of grade 3) actually has
+a civilization now. 1 in 1,000 gives about one civilization per 1.7 million
+systems, so the nearest neighbor of a civilization is about 460 ly away and
+territories (`TERRITORY_REACH_CAP_LY`) do not touch
+(docs/design/habitability/population-and-politics.md, "Civilization age"). A system generated
 with intelligent life requested (`system_configs.intelligent_life = 1`)
 has the odds of that chance multiplied by `REQUEST_ODDS` and no more (GEN.1130). The rest still get a named dominant species, with no
 civilization."""

@@ -124,8 +124,7 @@ neighbor, 1.7 others inside 100 ly) and its older text ("roughly 150 to 200 ly
 apart", territories at the 100 ly cap "just about meet") are replaced:
 at this density the territories do not touch, and the weighted Voronoi split
 below (`reach / distance`) only matters in a galaxy with civilizations forced or
-raised. The docstring of `tuning.CIVILIZATION_CHANCE` still repeats the old
-figures (see the notes at the end). Only the spacefaring
+raised. The docstring of `tuning.CIVILIZATION_CHANCE` gives the new figures (GEN.1906). Only the spacefaring
 civilizations (about 83%) hold territory, and a polity reaches the cap
 only at about 800,000 years (25 ly at 50,000 years, 50 ly at 200,000), so
 younger polities are smaller; about 46% of civilizations (the Ancient and
@@ -958,8 +957,6 @@ recommendation until Boss decides.
 - The module docstring of `planetgen/population/model.py` still says the
   pass runs "after every `galaxy`/`sector` run"; since 7.58.2 it does
   only with `--population`.
-- The docstring of `tuning.CIVILIZATION_CHANCE` repeats the "150-200 ly /
-  just about meet" wording corrected under "Civilization age".
 - "Technological Assessment.md" has pasted LaTeX debris in its title and
   first paragraph and "an species"; it is Boss's upload and was left alone.
 
