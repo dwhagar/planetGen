@@ -311,9 +311,6 @@ star_systems
 | `is_binary` | TINYINT(1) | NOT NULL |  |
 | `binary_configuration` | VARCHAR(8) | NULL |  |
 | `binary_separation_km` | DOUBLE | NULL |  |
-| `binary_eccentricity` | DOUBLE | NULL |  |
-| `binary_periapsis_km` | DOUBLE | NULL |  |
-| `binary_apoapsis_km` | DOUBLE | NULL |  |
 | `binary_type` | VARCHAR(64) | NULL |  |
 | `binary_temperature_k` | DOUBLE | NULL |  |
 | `binary_radius_km` | DOUBLE | NULL |  |
@@ -328,24 +325,6 @@ star_systems
 | `binary_galactic_orbital_period_gy` | DOUBLE | NULL |  |
 | `binary_galactic_orbital_phase_deg` | DOUBLE | NULL | v13, see header comment |
 | `binary_galactic_min_update_interval_years` | DOUBLE | NULL | v13, see header comment |
-| `binary_mutual_orbital_period_years` | DOUBLE | NULL |  |
-| `binary_mutual_orbital_speed_kms` | DOUBLE | NULL |  |
-| `binary_mutual_orbital_inclination_deg` | DOUBLE | NULL |  |
-| `binary_mutual_orbital_ascending_node_deg` | DOUBLE | NULL |  |
-| `binary_mutual_orbital_phase_deg` | DOUBLE | NULL |  |
-| `binary_epoch_unix` | DOUBLE | NULL | v66 (GEN.106) |
-| `binary_next_update_due` | DOUBLE | NULL |  |
-| `binary_mutual_min_update_interval_years` | DOUBLE | NULL |  |
-| `binary_mutual_position_x_km` | DOUBLE | NULL |  |
-| `binary_mutual_position_y_km` | DOUBLE | NULL |  |
-| `binary_mutual_position_z_km` | DOUBLE | NULL |  |
-| `binary_primary_position_x_km` | DOUBLE | NULL |  |
-| `binary_primary_position_y_km` | DOUBLE | NULL |  |
-| `binary_primary_position_z_km` | DOUBLE | NULL |  |
-| `binary_secondary_position_x_km` | DOUBLE | NULL |  |
-| `binary_secondary_position_y_km` | DOUBLE | NULL |  |
-| `binary_secondary_position_z_km` | DOUBLE | NULL |  |
-| `binary_secondary_mass_fraction` | DOUBLE | NULL |  |
 | `binary_planetary_wobble_x_km` | DOUBLE | NULL |  |
 | `binary_planetary_wobble_y_km` | DOUBLE | NULL |  |
 | `binary_planetary_wobble_z_km` | DOUBLE | NULL |  |
@@ -367,7 +346,7 @@ star_systems
 
 ## `stars`
 
-stars -- one row per single star, two rows (primary/secondary) per binary. Never a row for the BinaryStarProxy itself (its snapshot lives on star_systems above). Fields verified against starData.py:399-445 / Star.__init__.
+stars -- one row per single star, two rows (primary/secondary) per binary. Never a row for the PairHost itself (its snapshot lives on star_systems above). Fields verified against starData.py:399-445 / Star.__init__.
 
 | Column | Type | Null | Meaning |
 |---|---|---|---|
@@ -2983,6 +2962,8 @@ Companions of a scatter point (v93, docs/design/systems/multi-star-systems.md se
 | `radius_au` | DOUBLE | NULL | v184 (GEN.952): the extent of the member in AU, NULL on a row made before v184 |
 | `radius_max_au` | DOUBLE | NULL | v189 (GEN.1009): the largest radius the member has had, in AU, NULL on a row made before v187 |
 | `mass_max_solar` | DOUBLE | NULL | v189 (GEN.1009): the largest mass the member has had, in solar masses, NULL on a row made before v187 |
+| `tree_age_yr` | DOUBLE | NULL | v282 (GEN.1893): the age in years the tree was drawn at, kept by a phenomenon row's members so a build makes the same stars, NULL for a star row's (its row holds the age) and for a row made before v282 |
+| `tree_fe_h` | DOUBLE | NULL | v282 (GEN.1893): the birth [Fe/H] the tree's stars were evolved at (the row's place, `MemberTree.fe_h`), NULL as tree_age_yr |
 
 ## `scatter_nodes`
 
