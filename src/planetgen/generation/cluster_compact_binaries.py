@@ -18,7 +18,7 @@ the field is drawn exactly as before.
 * every other class (the young neutron stars, the white dwarfs, the stars) as the field's.
 
 **The soft pairs** are cut by the hard-soft rule of the cluster's planets (GEN.162:a, `cluster_unbinding`): a pair whose circular speed is under the relative speed of the cluster's
-stars (the virial dispersion of its mass and half-mass radius, `virial_dispersion_km_s`, `relative_speed_km_s`) is soft and has been ionised, so the tree is drawn with
+stars (the virial dispersion of its mass and half-mass radius, `virial_dispersion_km_s`, `relative_speed_km_s`) is soft and has been ionized, so the tree is drawn with
 `max_axis_au` at the orbit where the two speeds are equal (`hard_soft_axis_au`). A pair inside it is hard and survives.
 
 Not drawn from the cluster: the low-mass X-ray binary share of a black hole's star companions (`multistar.draw_low_mass_xray_pair`) stays the field's share of the star odds, so
@@ -84,7 +84,7 @@ def axis_limit_au(cluster, placed_mass_solar):
     """
     The widest axis a pair of a placed object of `placed_mass_solar` keeps in `cluster` (the hard-soft rule of GEN.162:a applied to the pair): the orbit whose circular speed about
     the placed object and a companion of the mean mass ratio equals the relative speed of the cluster's stars (`cluster_unbinding.relative_speed_km_s` of the virial dispersion), `G M / V^2`.
-    A wider pair is soft against the cluster's encounters and has been ionised (a pair inside it is hard and survives, hardened by them).
+    A wider pair is soft against the cluster's encounters and has been ionized (a pair inside it is hard and survives, hardened by them).
     """
     speed = cluster_unbinding.relative_speed_km_s(cluster_unbinding.virial_dispersion_km_s(cluster.mass_solar, cluster.half_mass_radius_pc))
     total = placed_mass_solar * (1.0 + mass_ratio.mean_ratio(placed_mass_solar))
