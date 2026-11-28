@@ -17,8 +17,8 @@ of the one shared materials table (GEN.427), a porosity, and from them `physics.
   porosity (65 to 79 percent, Choukroun), and the volatile percentages of water of the population of GEN.495
   (`comet_population.draw_volatiles`), turned into mass fractions of the ice. The mass is the density times the nucleus sphere.
 * **An icy body** (`draw_icy_body`): a Kuiper belt object, a dwarf planet or a class D body. Its rock fraction is a truncated
-  normal about 0.70 ([R0390]: 70 percent rock matches 14 of 17 Kuiper belt objects within 2 sigma; the width and
-  limits are the repository's), or for a dwarf planet that lost its ice in a collision a second row (the weights are open); the bulk density is the
+  normal about the rock share of the solids its star's disk freezes into rock and water ice (`intact_rock_center`: `disk_condensation.rock_share_of_rock_and_water`, GEN.1903, with
+  the star's carbon and oxygen; no Solar System body is a center), or for a dwarf planet that lost its ice in a collision a second row (the weights are open); the bulk density is the
   tapered brittle law of `physics.compaction`.
 * **The ice fraction of disk-born material** rises with the formation distance past the circumplanetary disk's ice line (`disk_ice_fraction`, decision S8; [R0804] sets the bracket 0.5 to 0.85 for the
   moons); the moons read it (`moon_composition`). A ring has no draw of its own here: `rings.build_ring` draws its ice share by kind (GEN.1523).
@@ -33,7 +33,7 @@ Use:
     makeup = draw_belt(distance_au=3.1, luminosity_w=3.828e26, al26_ratio=5.2e-5)    # SmallBodyMakeup, taxon_shares in makeup.detail
     comet = draw_comet("jupiter_family")                            # refractory_ice_ratio, volatiles in comet.detail
     mass_kg = comet.mass_kg(nucleus_diameter_km=3.5)
-    body = draw_icy_body("dwarf-planet")                            # then body.bulk_density_kg_m3(radius_km)
+    body = draw_icy_body("dwarf-planet", (1.0, 1.0))                # the star's (carbon, oxygen) over the Sun's, then body.density_at(radius_km)
 """
 
 import math
@@ -42,7 +42,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, elements, materials, meteorite_groups, taxon_kernel
+from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, disk_condensation, elements, materials, meteorite_groups, taxon_kernel
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -510,25 +510,43 @@ def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
 # ---------------------------------------------------------------------------------------------------------------------
 # Icy bodies and rings
 
-ROCK_FRACTION_LAWS = {
-    # row name: (center, sd, low, high) of a truncated normal in the rock mass fraction
-    "icy-intact": (0.70, 0.08, 0.45, 0.95),
-    "icy-stripped": (0.88, 0.05, 0.75, 0.98),
-}
-"""dict: The rock fraction of an icy body by row. The center of the first is Bierson and Nimmo's 70 percent ([R0390], read in full, GEN.522: a constant 70
-percent with the porosity of the compaction law matches 10 of 17 Kuiper belt objects within 1 sigma and 14 within 2); its width and limits are the
-repository's (stand-in CP5). The second is the collisional tail of [R0269] (the two densest dwarf planets), centered where a body that lost ice would sit
-(stand-in CP6). The draw of a dwarf planet (both rows at a half) has mean 0.787 and spread 0.111 against 0.78 and 0.12 of the seven dwarf planets (a test
-point: the value is Solar System only, NO FIXED CONTENT, so it is reported and never tuned to; `docs/design/composition/kbo-rock-fraction-tuning.md`)."""
+INTACT_SPREAD = (0.08, 0.45, 0.95)
+"""tuple: The width and the lower and upper limits of the `icy-intact` rock fraction, a truncated normal about the center of `intact_rock_center`. Registry row CP5 (the repository's: the
+measured Kuiper belt objects of one system, [R0390], are a test point and not a source; the lower limit 0.45 is the one place the 652 km object, under pure ice, is reached)."""
+STRIPPED_LAW = (0.88, 0.05, 0.75, 0.98)
+"""tuple: The rock fraction of a dwarf planet that lost its ice in a collision, a truncated normal `(center, sd, low, high)`: the collisional tail of [R0269] (the two densest dwarf planets), centered where a body
+that lost ice would sit (stand-in CP6). The draw of a dwarf planet (both rows at a half) is a test point against the seven dwarf planets (a test point: the value is Solar System only, NO FIXED CONTENT, so it is reported and never tuned to;
+`docs/design/composition/kbo-rock-fraction-tuning.md`)."""
+
+
+def intact_rock_center(carbon, oxygen):
+    """
+    The center of the `icy-intact` rock fraction (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that a disk of the star freezes below the water line
+    (`disk_condensation.rock_share_of_rock_and_water`, which holds back the oxygen the carbon oxides and the rock carry), 0.659 for the Sun's composition and the same at any distance beyond the water line,
+    because the other ices freeze out of the same gas and leave the rock-to-water ratio alone. A star short of oxygen freezes no water and makes a rocky small body, held at the upper limit.
+
+    Args:
+        carbon, oxygen (float): The star's C and O per atom of the rock-forming metal Mg, over the Sun's (`bulk_draw.ice_forming_ratios`).
+    """
+    cold = math.nextafter(disk_condensation.LINES_K["H2O"], 0.0)
+    return min(disk_condensation.rock_share_of_rock_and_water(cold, carbon=carbon, oxygen=oxygen), INTACT_SPREAD[2])
+
+
+def rock_fraction_law(row, carbon, oxygen):
+    """The truncated normal `(center, sd, low, high)` of the rock fraction of the row `row` of `ICY_TABLE` for a star of these (carbon, oxygen) ratios."""
+    if row == "icy-intact":
+        return (intact_rock_center(carbon, oxygen), *INTACT_SPREAD)
+    return STRIPPED_LAW
+
 
 ICY_TABLE = pt.REGISTRY.register(pt.Table(
     "icy-body-rock-fraction", 1, [
-        pt.Row("icy-intact", ICY_KINDS, 0.5, "[R0390] (read in full): a constant 70 percent rock mass fraction matches 14 of 17 Kuiper belt objects within 2 sigma; "
-               "the weight against the stripped row is stand-in CP6 (a dwarf planet takes either at a half; the other kinds have only this row)",
+        pt.Row("icy-intact", ICY_KINDS, 0.5, "the center is the rock share of the rock, carbon grains and water ice a disk freezes (disk_condensation, [R2726: Table 11], [R3322: Table 1]; GEN.1903), "
+               "from the star's carbon and oxygen; the weight against the stripped row is stand-in CP6 (a dwarf planet takes either at a half; the other kinds have only this row)",
                state=pt.PARTLY_VERIFIED,
-               limit="the center is a fit to the 17 Kuiper belt objects of one system (flagged Solar System only); the width 0.08 and the limits 0.45 to 0.95 are "
-                     "the repository's; the three objects it misses (the two densest and the one under pure ice) are outside it",
-               notes="rock mass fraction N(0.70, 0.08) on [0.45, 0.95]: the center is [R0390] (Icarus 326, 10), the width and limits are the repository's "
+               limit="the width 0.08 and the limits 0.45 to 0.95 are the repository's (stand-in CP5); the center holds back no rock-ice sorting inside the body and counts no loss of ice "
+                     "after it formed; the 17 Kuiper belt objects of [R0390] and the seven dwarf planets are test points of one system and tune nothing",
+               notes="rock mass fraction N(center, 0.08) on [0.45, 0.95]: the center is `intact_rock_center` (0.659 for the Sun's carbon and oxygen), the width and limits are the repository's "
                      "stand-in CP5"),
         pt.Row("icy-stripped", (DWARF_PLANET,), 0.5, "stand-in CP6: no count of collisionally stripped dwarf planets outside one system exists",
                state=pt.STAND_IN, replacement="CP6: an extrasolar count of dwarf planets that lost their ice (none exists; NO FIXED CONTENT)",
@@ -546,9 +564,13 @@ def _truncated_normal(center, sd, low, high):
     return min(max(normal.inv_cdf(q), low), high)
 
 
-def draw_icy_body(kind=DWARF_PLANET):
+def draw_icy_body(kind, ice_ratios):
     """
-    The composition of an icy body: a row of `ICY_TABLE` for its kind, then the rock fraction of that row.
+    The composition of an icy body: a row of `ICY_TABLE` for its kind, then the rock fraction of that row (`rock_fraction_law`, the center of the intact row from the star's disk).
+
+    Args:
+        kind (str): `ICY_KINDS`.
+        ice_ratios (tuple): `(carbon, oxygen)` of the star the body formed round, over the Sun's (`bulk_draw.ice_forming_ratios`; `(1.0, 1.0)` for a star with no abundances, as the icy planets take it).
 
     The ice is water ice (the other volatile ices a cold body keeps are the exosphere's business, GEN.455), and the body has no
     metal (a differentiated core is the planetary bulk draw's, GEN.428). The density depends on the size: `density_at(radius_km)`.
@@ -557,7 +579,7 @@ def draw_icy_body(kind=DWARF_PLANET):
         SmallBodyMakeup: With `detail["row"]`, `detail["rock_fraction"]`; `bulk_density_kg_m3` is `None`.
     """
     possibility = ICY_TABLE.draw(kind)
-    rock = _truncated_normal(*ROCK_FRACTION_LAWS[possibility.name])
+    rock = _truncated_normal(*rock_fraction_law(possibility.name, *ice_ratios))
     components = {"forsterite": rock * 0.5, "enstatite": rock * 0.5, "water_ice": 1.0 - rock}
     return _makeup(kind, components, draw.uniform(*KUIPER_POROSITY_RANGE), detail={"row": possibility.name, "rock_fraction": rock},
                    size_dependent=True)

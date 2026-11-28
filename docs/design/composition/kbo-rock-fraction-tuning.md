@@ -1,6 +1,6 @@
 # The rock fraction of an icy body (GEN.522, row T19)
 
-Status: built 2026-11-24 (builder B14 of [tunable-gaps.md](tunable-gaps.md), row T19; the moon rows T17 and T18 went to the design-flag registry, GEN.525). Code `src/planetgen/physics/small_body_composition.py` (`ROCK_FRACTION_LAWS`, `ICY_TABLE`), targets `t19-dwarf-rock-mean`, `t19-dwarf-rock-sd` and `t19-kbo-density-share` in `physics/data/tuning_targets.json`, test `src/tests/test_kbo_rock_fraction.py`, stand-ins CP5 and CP6 of [stand-in-values.md](../research/stand-in-values.md). The data are read in [tunable-gaps-sources/group5-small-bodies-moons.md](tunable-gaps-sources/group5-small-bodies-moons.md) section 2.4 and now in full from the author copy of Bierson and Nimmo ([R0390], Table A.2 of 17 diameters and densities, the porosity model and the fit).
+Status: built 2026-11-24 (builder B14 of [tunable-gaps.md](tunable-gaps.md), row T19; the moon rows T17 and T18 went to the design-flag registry, GEN.525). Code `src/planetgen/physics/small_body_composition.py` (`intact_rock_center`, `INTACT_SPREAD`, `STRIPPED_LAW`, `ICY_TABLE`), targets `t19-dwarf-rock-mean`, `t19-dwarf-rock-sd` and `t19-kbo-density-share` in `physics/data/tuning_targets.json`, test `src/tests/test_kbo_rock_fraction.py`, stand-ins CP5 and CP6 of [stand-in-values.md](../research/stand-in-values.md). The data are read in [tunable-gaps-sources/group5-small-bodies-moons.md](tunable-gaps-sources/group5-small-bodies-moons.md) section 2.4 and now in full from the author copy of Bierson and Nimmo ([R0390], Table A.2 of 17 diameters and densities, the porosity model and the fit).
 
 ## 1. What was asked and what the data allow
 
@@ -31,3 +31,17 @@ Nothing a draw reads. The rows were open (no weight, no source); they now carry 
 - The small bodies' porosity-free rock fraction is 0.3 to 0.45 (tunable-gaps.md section 3.5); it is a different quantity from the rock fraction of a body at its density with its porosity, and nothing here uses it.
 - The width 0.08 and the lower limit 0.45 are the repository's; the three objects the constant 70 percent misses (the two densest, which the law does not cover, and the 652 km object) say the lower tail matters and the upper does not. Neither is tuned to.
 - No extrasolar icy-body density exists. Replace the test points with targets when one does (CP5, CP6).
+
+## 5. The center is derived, not fitted (GEN.1903, 2026-11-28)
+
+The center 0.70 of the `icy-intact` row was a fit to the 17 Kuiper belt objects of one system, which the rule of NO FIXED CONTENT does not allow in a generator. It is now the rock share of what the star's disk freezes (`small_body_composition.intact_rock_center`, from `disk_condensation.rock_share_of_rock_and_water`): the rock and the refractory carbon grains over those and the water ice, at the star's own carbon and oxygen (`bulk_draw.ice_forming_ratios`, as an icy planet takes them). For the Sun's ratios it is 0.659. It does not depend on the distance: below the water line the other ices (ammonia, carbon dioxide, methane, and the rest) freeze out of the same gas and leave the ratio of rock to water as it is, and a body that keeps only water ice (the other volatile ices are the exosphere's business, GEN.455) holds that ratio. What moves it is the star: more oxygen per atom of rock-forming metal gives more water and a lower rock fraction (1.5 times the Sun's gives 0.37), more carbon takes oxygen into the carbon oxides and raises it, and a star with too little oxygen freezes no water and holds the center at the upper limit 0.95. The width 0.08 and the limits 0.45 and 0.95 stay the repository's (CP5); the stripped row stays CP6 (its center 0.88 is still the Solar System's two densest dwarf planets, and is the next place the rule applies).
+
+The three test points, with the Sun's carbon and oxygen (the drawers took no star before, so `draw_icy_body` now requires the carbon and oxygen ratios and has no default; the captured and binary moons of `moon_composition` pass their star's):
+
+| Test point | Published | Simulated (before) | Simulated (after) |
+|---|---|---|---|
+| dwarf-planet mean | 0.78, standard error 0.045 | 0.790 | 0.767 (z -0.3) |
+| dwarf-planet spread | 0.12, standard error 0.035 | 0.109 | 0.126 (z 0.2) |
+| covered Kuiper belt objects within 2 sigma | 14 of 17 (0.82) | 0.880 | 0.885 (z 0.8) |
+
+None was tuned to: the derived center lands inside the published scatter, and the draw's generator epoch is a new one (captured moons and binary partners draw a different rock fraction).
