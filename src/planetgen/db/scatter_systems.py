@@ -170,7 +170,7 @@ StoredMember.__doc__ = """One stored member with the columns a build needs: its 
 mass, the seed its star is built from, and the radius the tree drew it with (`generation.multistar.Member` less the largest
 radius and mass, which only the history rule reads); a row made before v184 has no radius (None). `offset_au` and `velocity_kms`
 are the `(x, y, z)` of a member of a group node (`physics.system_tree.TreeMember`), `None` for one on an orbit. `tree_age_yr` and `tree_fe_h` are the age and
-birth [Fe/H] the tree was drawn at, kept by a phenomenon row's members (GEN.1893; `None` for a star row's, and for a row made before v283)."""
+birth [Fe/H] the tree was drawn at, kept by a phenomenon row's members (`None` for a star row's, and for a row made before v283)."""
 
 StoredTree = collections.namedtuple("StoredTree", "members nodes")
 StoredTree.__doc__ = """A row's stored tree: `members` (`StoredMember`s by member number, the placed object first) and

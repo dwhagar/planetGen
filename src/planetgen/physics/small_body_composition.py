@@ -594,7 +594,7 @@ def intact_rock_law(carbon, oxygen):
 
 ICY_TABLE = pt.REGISTRY.register(pt.Table(
     "icy-body-rock-fraction", 1, [
-        pt.Row("icy-intact", ICY_KINDS, 0.5, "the center is the rock share of the rock, carbon grains and water ice a disk freezes (disk_condensation, [R2726: Table 11], [R3322: Table 1]; GEN.1903), "
+        pt.Row("icy-intact", ICY_KINDS, 0.5, "the center is the rock share of the rock, carbon grains and water ice a disk freezes (disk_condensation, [R2726: Table 11], [R3322: Table 1]), "
                "from the star's carbon and oxygen; the weight against the stripped row is stand-in CP6 (a dwarf planet takes either at a half; the other kinds have only this row)",
                state=pt.PARTLY_VERIFIED,
                limit="the width 0.08 and the limits 0.45 to 0.95 are the repository's (stand-in CP5); the center holds back no rock-ice sorting inside the body and counts no loss of ice "
@@ -602,7 +602,7 @@ ICY_TABLE = pt.REGISTRY.register(pt.Table(
                notes="rock mass fraction N(center, 0.08) on [0.45, 0.95]: the center is `intact_rock_center` (0.659 for the Sun's carbon and oxygen), the width and limits are the repository's "
                      "stand-in CP5"),
         pt.Row("icy-stripped", (DWARF_PLANET,), 0.5, "the weight is stand-in CP6: no collision rate of the disk is read, so how many dwarf planets met a stripping impact is open "
-               "(the rock fraction itself is derived, GEN.1905: the law of mantle_stripping [R2867: Eq. 2], a collisional size spectrum, impact speeds from the disk's own stirring)",
+               "(the rock fraction itself is derived: the law of mantle_stripping [R2867: Eq. 2], a collisional size spectrum, impact speeds from the disk's own stirring)",
                state=pt.STAND_IN, replacement="CP6: the weight from the disk's collision rate (impactor numbers and the time a body sits in the disk) with the share of impacts within 30 degrees of head-on (`mantle_stripping.strip_probability`)",
                notes="a dwarf planet whose outer ice a head-on impact removed: the intact rock fraction over `1 - x / 2` of the mass remaining, `x` the energy ratio of an impactor drawn from "
                      "the cascade's size spectrum at the disk's stirred speed, at least `STRIP_X_MIN` (CP7 to CP10); the weight is a half"),
