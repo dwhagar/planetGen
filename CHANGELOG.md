@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4895+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The registry records that the heaviest close-in planets are about twice as common as the surveys find (a known gap in row PA8).
+
+### Changed
+- Row PA8 of the stand-in registry (the planet merger retention) now carries the measured gap of the planets over 3 Earth radii and of 10 to 30 Earth masses against the California-Kepler Survey and [R5371], the joint fit that found no retention and mass scale to repair it, and the scatter-instead-of-merge measurement. No value, no generated output changes.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4894+db283.gen150.api14] - 2026-11-29
 
 **Headline:** Close-in planets no longer pile up at 12 Earth masses; they thin out toward 20, and a system holds fewer excess warm sub-Neptunes.
