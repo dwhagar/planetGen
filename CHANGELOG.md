@@ -2,6 +2,28 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4879+db281.gen150.api14] - 2026-11-29
+
+**Headline:** The placement tests of a system's bodies draw fixed seeds, and the comet test makes comets certain, so none of them can fail by the draw (TEST.860).
+
+### Fixed
+- `test_spatial_position.py` searched up to 200 unseeded random systems for one that fits each test (a planet, a moon, two stars, a comet) and failed with "no system matching" when the draw ran dry; the comet test did on Train 65. The helper now tries the same 200 fixed seeds on every run.
+- The comet test sets `COMETS` on the system, because a star holds comets only where its outer disk scattered them and the first seeds hold none; the check on the comet's place is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4878+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The comet species row that failed the calibration fence is classified as reviewed, and the sweep-table count floor matches the generator (TEST.859).
+
+### Fixed
+- `test_sweep_tables` expected at least 33 registered tables; the generator has 32 (16 named tables and the 16 atmosphere letters), so the floor is now 32.
+- `atmosphere-k:k7` follows the comets measured since GEN.1021 and GEN.1022 and is no longer a one-comet stand-in, so it moves in `solar_system_rows.json` from the stand-in list to the reviewed list, with the registered stand-in rows it still uses named and its replacement item (GEN.1904).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4877+db281.gen150.api14] - 2026-11-28
 
 **Headline:** Tests now check that every galaxy the generator can draw falls inside the sourced ranges for its family.
