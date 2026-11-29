@@ -38,7 +38,7 @@ import math
 
 from planetgen import tuning
 from planetgen.db import contention, scatter_systems, store
-from planetgen.generation import cluster_compact_binaries, multistar, phenomenon_scatter
+from planetgen.generation import bright_stars, cluster_compact_binaries, multistar, phenomenon_scatter, star_population
 from planetgen.physics import imf, remnant_mass
 from planetgen.physics import stellar_evolution as evolution, unit_registry as units
 from planetgen.util import draw
@@ -146,17 +146,43 @@ def _planetary_nebula_star(rng):
     return multistar.Placed("white-dwarf", mass, initial, planetary_nebula=True), age_yr
 
 
-def phenomenon_tree(row, cluster=None):
+PLACE_FE_H_SALTS = ("population", "fe-h")
+"""tuple: The suffixes of a row's seed that name the streams its population and its [Fe/H] are drawn from (`phenomenon_fe_h`)."""
+
+
+def phenomenon_fe_h(row, shape):
+    """
+    The birth [Fe/H] of the stars around a `phenomenon_scatter` row (GEN.1893), as any star at its position gets one: the population
+    of the position is picked in proportion to the galaxy's `population_densities` there, and the [Fe/H] is the population's at the
+    row's distance from the galactic center (`stellar_evolution.birth_fe_h`, GEN.651), both from streams of the row's own seed so the
+    row's tree is a pure function of the row. `None` without a `shape` (a standalone call: the tree is then drawn at the reference
+    composition, 0) and for a point the galaxy has no stars at.
+    """
+    if shape is None:
+        return None
+    seed = row[_PHENOMENON_COLUMN["seed"]]
+    point = tuple(row[_PHENOMENON_COLUMN[f"position_{axis}_mpc"]] / bright_stars.MPC_PER_PC for axis in "xyz")
+    population = star_population.pick_population(bright_stars._densities(point, shape), draw.Stream(f"{seed}:{PLACE_FE_H_SALTS[0]}"))
+    if population is None:
+        return None
+    distance_ly = units.convert(math.sqrt(sum(value * value for value in point)), "pc", "ly")
+    return evolution.birth_fe_h(draw.Stream(f"{seed}:{PLACE_FE_H_SALTS[1]}"), population, None, distance_ly)
+
+
+def phenomenon_tree(row, cluster=None, shape=None):
     """
     The member tree of one `phenomenon_scatter` row (`store.PHENOMENON_SCATTER_COLUMNS` order), or `None` when the
     row has no companion or no room for one. A compact object's system age is drawn from the compact remnant age
     range (`tuning.COMPACT_REMNANT_AGE_RANGE_GY`, the age the fill gives such a remnant); a planetary nebula's from its
-    progenitor's life.
+    progenitor's life. The tree's stars are evolved at the birth [Fe/H] of the row's place (`phenomenon_fe_h`, GEN.1893), which
+    the tree keeps (`MemberTree.fe_h`) with its age so a build makes the same stars; a cluster's stars were born together, so a row of a
+    cluster takes the cluster's [Fe/H].
 
     Args:
         row (tuple): The row.
         cluster (galaxy.components.Component, optional): The globular cluster the row belongs to (its `cluster_id`), when it has one (GEN.330): the companion is drawn at the cluster's odds
-            (`cluster_compact_binaries.tables`), the system is as old as the cluster, and a pair wider than the cluster keeps (`cluster_compact_binaries.axis_limit_au`) is not drawn. `None`: the field's.
+            (`cluster_compact_binaries.tables`), the system is as old as the cluster and as metal-rich, and a pair wider than the cluster keeps (`cluster_compact_binaries.axis_limit_au`) is not drawn. `None`: the field's.
+        shape (galaxy.shape.GalaxyShape, optional): The galaxy, for the birth [Fe/H] of the row's place (`phenomenon_fe_h`); `None`: the reference composition.
     """
     kind, subtype = row[_PHENOMENON_COLUMN["kind"]], row[_PHENOMENON_COLUMN["subtype"]]
     seed = row[_PHENOMENON_COLUMN["seed"]]
@@ -164,14 +190,17 @@ def phenomenon_tree(row, cluster=None):
     if hit is None:
         return None
     placed_kind, recycled, state = hit
+    cluster_fe_h = getattr(cluster, "metallicity_fe_h", None)
+    fe_h = float(cluster_fe_h) if cluster_fe_h is not None else phenomenon_fe_h(row, shape)
     rng = draw.Stream(f"{seed}:{MEMBERS_STREAM}")
     if kind == "planetary-nebula":
         placed, age_yr = _planetary_nebula_star(rng)
+        placed = dataclasses.replace(placed, fe_h=fe_h)
     else:
         mass = row[_PHENOMENON_COLUMN["mass_solar"]]
         if mass is None:
             return None
-        placed = multistar.Placed(placed_kind, float(mass), recycled=recycled)
+        placed = multistar.Placed(placed_kind, float(mass), recycled=recycled, fe_h=fe_h)
         age_yr = rng.uniform(*tuning.COMPACT_REMNANT_AGE_RANGE_GY) * 1.0e9
     max_axis_au = math.inf
     if cluster is not None and kind != "planetary-nebula":
@@ -219,19 +248,20 @@ def star_tree(row, keep_single=False):
     return tree
 
 
-def star_trees(rows, conn=None):
-    """`[(index, tree), ...]` for the rows of `rows` (`store.BRIGHT_STAR_COLUMNS` order) that have members. `conn` is read by `phenomenon_trees` and not here (the writers pass it to both)."""
+def star_trees(rows, conn=None, shape=None):
+    """`[(index, tree), ...]` for the rows of `rows` (`store.BRIGHT_STAR_COLUMNS` order) that have members. `conn` and `shape` are read by `phenomenon_trees` and not here (the writers pass them to both; a star row stores its own [Fe/H])."""
     return [(i, tree) for i, row in enumerate(rows) if (tree := star_tree(row)) is not None]
 
 
-def phenomenon_trees(rows, conn=None):
+def phenomenon_trees(rows, conn=None, shape=None):
     """
     `[(index, tree), ...]` for the rows of `rows` (`store.PHENOMENON_SCATTER_COLUMNS` order) that have members. With a connection, a row of a globular cluster is drawn at its cluster's odds
-    (`phenomenon_tree`, GEN.330): the clusters of the batch are read once, by id; without one (or a cluster the table does not hold) every row is the field's.
+    (`phenomenon_tree`, GEN.330): the clusters of the batch are read once, by id; without one (or a cluster the table does not hold) every row is the field's. `shape` is the galaxy's
+    (`phenomenon_fe_h`, GEN.1893).
     """
     clusters = _clusters_of(conn, rows)
     cluster_at = _PHENOMENON_COLUMN["cluster_id"]
-    return [(i, tree) for i, row in enumerate(rows) if (tree := phenomenon_tree(row, clusters.get(row[cluster_at]))) is not None]
+    return [(i, tree) for i, row in enumerate(rows) if (tree := phenomenon_tree(row, clusters.get(row[cluster_at]), shape)) is not None]
 
 
 def _clusters_of(conn, rows):
@@ -375,6 +405,9 @@ def write_once(conn, write, rows, epoch_unix, label="Scatter write"):
     if once is None or not rows:
         return write_committed(conn, write, rows, epoch_unix, label)
     table, trees_of, seed_index = once
+    shape = getattr(write, "shape", None)
+    if shape is not None:
+        trees_of = functools.partial(trees_of, shape=shape)
     conn.commit()           # a connection that just read has a transaction open: the check must see what the earlier try committed
     found = [_landed(conn, table, row, seed_index) for row in (rows[0], rows[-1])]
     if all(found):
@@ -384,10 +417,23 @@ def write_once(conn, write, rows, epoch_unix, label="Scatter write"):
     return write_committed(conn, write, rows, epoch_unix, label)
 
 
-def insert_phenomenon_scatter(conn, rows, epoch_unix=None, batch_size=5000):
+def insert_phenomenon_scatter(conn, rows, epoch_unix=None, batch_size=5000, shape=None):
     """
     `store.insert_phenomenon_scatter` that also draws and stores the members of the rows that have them
-    (`phenomenon_tree`). The caller commits. Arguments and result as `insert_bright_stars`.
+    (`phenomenon_tree`). The caller commits. Arguments and result as `insert_bright_stars`; `shape` is the galaxy's, which gives
+    the rows' places their [Fe/H] (`phenomenon_fe_h`, GEN.1893).
     """
-    return _insert(conn, "phenomenon_scatter", rows, phenomenon_trees, _PHENOMENON_COLUMN["seed"], store.insert_phenomenon_scatter,
-                   epoch_unix, batch_size)
+    return _insert(conn, "phenomenon_scatter", rows, functools.partial(phenomenon_trees, shape=shape), _PHENOMENON_COLUMN["seed"],
+                   store.insert_phenomenon_scatter, epoch_unix, batch_size)
+
+
+def phenomenon_writer(shape):
+    """
+    `insert_phenomenon_scatter` for the galaxy of `shape`, as the callable `write_once` and `write_committed` take (it has the
+    name `write_once` looks the table up by, and carries the shape its trees are drawn at).
+    """
+    def insert_phenomenon_scatter_at(conn, rows, epoch_unix=None, batch_size=5000):
+        return insert_phenomenon_scatter(conn, rows, epoch_unix, batch_size, shape=shape)
+    insert_phenomenon_scatter_at.__name__ = "insert_phenomenon_scatter"
+    insert_phenomenon_scatter_at.shape = shape
+    return insert_phenomenon_scatter_at

@@ -380,6 +380,8 @@ class MemberTree:
     age_yr: float
     dropped: int = 0
     ejected: tuple = ()
+    fe_h: float = 0.0
+    """float: The birth [Fe/H] the tree's stars were evolved at (`Placed.tree_fe_h`, GEN.1893): a scatter row stores it with the age, so a build makes the same stars."""
 
     @property
     def member_count(self):
@@ -2206,10 +2208,11 @@ def draw_member_tree(placed, age_yr, rng=draw, max_stars=MAX_MEMBERS, n_stars=No
     if groups and placed.kind == "star":
         group = draw_young_group(placed, age_yr, rng, max_stars, prevalence, bound_runaway, max_axis_au, pair_placed)
         if group is not None:
-            return group
+            return dataclasses.replace(group, fe_h=placed.tree_fe_h)
     weights, inside_weight = close_trend(placed.birth_mass_solar, placed.fe_h, prevalence) if placed.kind == "star" else (None, 1.0)
     leaves, units = _roster(placed, age_yr, rng, max_stars, n_stars, prevalence, companion, bound_runaway, weights)
-    return _grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight, placed.tree_fe_h)
+    return dataclasses.replace(_grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight, placed.tree_fe_h),
+                               fe_h=placed.tree_fe_h)
 
 
 def _grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight=1.0, fe_h=0.0):
