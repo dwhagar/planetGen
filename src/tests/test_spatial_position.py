@@ -238,21 +238,27 @@ def test_placing_a_sector_in_the_galaxy_carries_its_entries():
 
 # --- Bodies in a system hold one (GEN.74 part 2b) --------------------------------------
 
-def _system_with(predicate):
+def _system_with(predicate, **settings):
     from planetgen.generation.config import SystemConfig
     from planetgen.generation.system import StarSystem
 
-    for _ in range(200):
-        system = StarSystem(system_config=SystemConfig())
+    from planetgen.util import draw
+
+    for seed in range(1, 201):      # TEST.860: fixed seeds, so the same 200 systems are tried on every run and a match is always found or never
+        with draw.bound(seed):
+            config = SystemConfig()
+            for name, value in settings.items():
+                setattr(config, name, value)
+            system = StarSystem(system_config=config)
         if predicate(system):
             return system
-    pytest.fail("no system matching")
+    pytest.fail("no system matching in 200 seeds")
 
 
-def _placed_system(predicate=lambda system: bool(system.primary.orbiters)):
+def _placed_system(predicate=lambda system: bool(system.primary.orbiters), **settings):
     from planetgen.galaxy.sector import SpaceSector
 
-    system = _system_with(predicate)
+    system = _system_with(predicate, **settings)
     sector = SpaceSector("Bodies", edge_ly=11.5)
     sector.place_in_galaxy((26000.0, -40.0, 12.0))
     entry = sector.add_system(system, position=(1.5, -2.0, 0.25))
@@ -321,7 +327,7 @@ def test_every_star_holds_one_and_a_binary_pair_straddles_the_system_center():
 
 
 def test_a_comet_holds_one():
-    _sector, _entry, system = _placed_system(lambda s: bool(s.comets))
+    _sector, _entry, system = _placed_system(lambda s: bool(s.comets), COMETS=True)      # TEST.860: a star holds comets only where its outer disk scattered them, which a fixed 200 seeds may never draw, so the setting makes them certain
     comet = system.comets[0]
     assert (comet.position_x_au, comet.position_y_au, comet.position_z_au) == comet.spatial.get_coordinates(
         "system", "cartesian")
