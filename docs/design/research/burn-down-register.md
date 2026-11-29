@@ -154,6 +154,8 @@ The test fails when a row at L3 or L4 has no line (so a new hand-tuned constant 
 | 6.118:IP8 | no data | - | no binary-exchange run gives the size of the captured body for a general disc; the design's few hundred km is the only guide |
 | 6.118:IP10 | no data | - | the disruption size ratio is an energy argument from recalled strengths, not a measurement; the size-dependent strength of a cascade run of the generator's own population replaces it |
 | 6.119:CP3 | no data | - | no source gives how many pieces a captured parent was made of; the Himalia group's four known members are the only guide, and a parent built from the disc's own bodies (belt design) replaces it |
+| 6.119:CP10 | no data | - | where a collision takes enough ice to count as stripping a dwarf planet is a definition of the row (a tenth of the mass gone); no shock-physics run of an icy dwarf planet is read, and one that gives the ice lost against the energy ratio replaces the edge |
+| 6.119:CP11 | no data | - | the trace of ice a body keeps after losing all it can is not measured; a heating model of the remnant after the impact replaces the limit |
 | 6.121:TJ4 | no data | - | no source read gives the leading share of a swarm; the capture history of the generated giant replaces it |
 | 6.121:TJ5 | no data | - | no source read gives the eccentricity and inclination limits; an N-body map of the trojan region by mass ratio replaces them |
 | 6.121:TJ7 | no data | - | L4, no survey of how a swarm's stable share climbs past the neighbour limit exists; an N-body run of the survival of a swarm against separation would replace the ramp of 1.0 |
