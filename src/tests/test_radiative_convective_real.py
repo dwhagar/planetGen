@@ -181,3 +181,20 @@ def test_the_runaway_belongs_to_the_saturated_air_not_to_the_opacity():
     dry_aloft = _saturated_air(330.0, saturated=False)
     assert dry_aloft.surface_temperature_k < 320.0
     assert saturated.surface_temperature_k - dry_aloft.surface_temperature_k > 40.0
+
+
+HOT_HYDROGEN_STEAM = {"H2": 71753.0, "He": 14209.0, "H2O": 7001.0, "CH4": 3047.0, "Ne": 1960.0, "NH3": 1020.0, "CO": 743.0, "H2S": 218.0, "Ar": 43.0}
+"""dict: Partial pressures in Pa of a hot class T air the generator made (72 percent hydrogen, 7 kPa of water vapor), under 11.6 m/s2 and 212.8 W/m2 absorbed: the air GEN.1781 found the cloud jumping at 640 K in."""
+
+
+def test_the_balance_of_a_hot_air_has_one_root_across_the_water_tables_top():
+    """GEN.1781: the outgoing flux of a hot hydrogen air with water vapor, as the surface warms across 640 K, had a step of 46 W/m2 (the full cloud above it, none just under it) and two surface
+    temperatures that balance; with the cloud thinning to nothing the balance crosses zero once, and the surface it finds is the lower of the two roots."""
+    residual = []
+    for temperature in (500.0, 560.0, 620.0, 680.0, 740.0):
+        solver = rc._Solver(rc.Column(HOT_HYDROGEN_STEAM, 11.6), 212.8)
+        residual.append(solver.residual(temperature))
+    crossings = sum(1 for before, after in zip(residual, residual[1:]) if (before < 0.0 <= after) or (after < 0.0 <= before))
+    assert crossings == 1, residual
+    assert residual[0] < 0.0 < residual[-1]
+    assert rc.solve(HOT_HYDROGEN_STEAM, 11.6, 212.8).surface_temperature_k < 600.0
