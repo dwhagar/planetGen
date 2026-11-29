@@ -2,6 +2,26 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4917+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The saved-system life class test looks for a life class on planets only, not on belts.
+
+### Fixed
+- **`test_a_saved_system_keeps_the_class_and_the_classes_it_supports` was red on MySQL (TEST.865).** Its seed scan read `p.life_class` on every body of `all_planets`, and a belt (`body_type` "a") has no life class; the rest of the test already skips belts. The scan now skips them the same way. No generator change.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4916+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The test that pins the model galaxy's speed at the Sun now follows the lighter spiral halo of GEN.618.
+
+### Fixed
+- **`test_the_whole_galaxy_turns_at_the_sun_at_the_speed_the_model_gives` was red on main (TEST.864).** The pin was 215.8 km/s; GEN.618 (Train 61) bent a spiral's halo onto the largest spirals' halos, so the test galaxy's halo is 2.24e12 solar masses, not 3.18e12, and its pull at the Sun is 132.49 km/s, not 139.95. The whole is 211.0 km/s (the stars' 164.2 and the halo's 132.5 in quadrature) and the stars-and-halo figure 193.5; the tolerance stays 3. The star formation coefficient change (GEN.1202) moves nothing here. No generator change.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4915+db283.gen150.api14] - 2026-11-29
 
 **Headline:** The memory gate's line in a stage log counts the claims of every lane and names who holds the memory: the biggest claims by job, and the biggest processes outside the claims.
