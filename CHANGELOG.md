@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4915+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The memory gate's line in a stage log counts the claims of every lane and names who holds the memory: the biggest claims by job, and the biggest processes outside the claims.
+
+### Fixed
+- **The gate line read "0 claim(s) of the bulk lanes" through a 120 second drop of the host's memory and did not say who held it (OPS.303, job-20261123-233807-f58a).** `memorygate.gate_words` counted only the bulk and maintenance lanes, so a host whose memory was held by the short lanes' claims (a visitor's search, the long jobs) or by a process that no claim covers (the database server, a browser, another run) read as empty. The line now adds the claims of the short lanes and what they hold, names the three claims that hold the most (`unit:scatter (job-..., bulk) 2.5 GB`), and names the three processes outside every claim that hold 256 MB or more, with their process numbers (`outside the claims mysqld (pid 206) holds 2.4 GB`), or says that none holds that much, or that the processes could not be read.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4914+db283.gen150.api14] - 2026-11-29
 
 **Headline:** The bright-star backfill says a time left only once 5 percent of its work is in finished parts, and then from those parts, not from the counts inside working parts.
