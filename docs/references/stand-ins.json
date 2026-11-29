@@ -5725,7 +5725,7 @@
           "fields": [
             [
               "Evidence",
-              "TUNED (the integration of the hydro-based rate of [R2512] starts at this age; from the 10 Myr of disc dispersal every core under 15 Earth masses strips inside 30 days and no valley comes out, so the start that puts the radius valley at 1.84 Earth radii and its slope at -0.11 is taken; the loss before it is folded into the starting envelope); source tier 9, tweak level 3"
+              "TUNED (the integration of the hydro-based rate of [R2512] starts at this age; from the 10 Myr of disc dispersal every core under 15 Earth masses strips inside 30 days and no valley comes out, so the start that puts the radius valley at 1.84 Earth radii and its slope at -0.11 is taken; the loss before it is folded into the starting envelope; GEN.1860 measured it again, with the core-powered loss of [R1734] as the alternative, and kept 1 Gyr: the later starts that flatten the slope at the generator's own core-mass spread (-0.200 at 1 Gyr, -0.180 at 2 Gyr) lower the valley below its target (1.84 at 2 Gyr, 1.73 at 3 Gyr) and fail the slope and Berger mass-slope tests at the tuned width); source tier 9, tweak level 3"
             ],
             [
               "What it is",
@@ -7163,7 +7163,7 @@
           "fields": [
             [
               "What it is",
-              "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
+              "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; the width of the generator's own inner planets is about 0.65 and at it the survey gives slope -0.20 and valley 1.91 Earth radii (GEN.1860), so the slope target holds only at this tuned width; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
             ],
             [
               "The range it moves in",
@@ -7194,7 +7194,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": "by design",
-          "what": "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
+          "what": "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; the width of the generator's own inner planets is about 0.65 and at it the survey gives slope -0.20 and valley 1.91 Earth radii (GEN.1860), so the slope target holds only at this tuned width; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
         },
         {
           "burn_down": [
@@ -12557,7 +12557,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass)"
+              "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass; inside the snow line too since GEN.1861, which retired the tuned 12 Earth-mass inner cap)"
             ],
             [
               "The range it moves in",
@@ -12565,7 +12565,7 @@
             ],
             [
               "Where it holds",
-              "beyond the snow line"
+              "any solid core, inside or beyond the snow line"
             ],
             [
               "What would show it wrong",
@@ -12577,7 +12577,7 @@
             ],
             [
               "Evidence",
-              "READ-level facts (Uranus 14.5 and Neptune 17.1 Earth masses) with a recalled microlensing occurrence [R4271]"
+              "READ-level facts (Uranus 14.5 and Neptune 17.1 Earth masses) with a recalled microlensing occurrence [R4271]; the generated 10 to 30 Earth-mass share at orbits under 50 days (0.14 a star) runs about 3 times the integrated radial-velocity occurrence [R5371], and the mass function of [R5372] is still to be compared (GEN.1870)"
             ]
           ],
           "id": "PM8",
@@ -12588,7 +12588,7 @@
           "tier_code": "T5",
           "tweak": "L1",
           "unread": null,
-          "what": "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass)"
+          "what": "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass; inside the snow line too since GEN.1861, which retired the tuned 12 Earth-mass inner cap)"
         },
         {
           "burn_down": null,
@@ -18373,7 +18373,7 @@
             ],
             [
               "Evidence",
-              "Pu and Wu 2015 eq. 11 (READ, the law); the age and the retention are the lane's (the later change of orbits is the orbital update, GEN.105)"
+              "Pu and Wu 2015 eq. 11 (READ, the law); the age and the retention are the lane's (the later change of orbits is the orbital update, GEN.105) KNOWN GAP (GEN.1870, 11-28, held at 0.9): the planets over 3 Earth radii inside 100 days are 0.155 a star against the 0.081 of the California-Kepler Survey ([R1478: Table 4]) and the planets of 10 to 30 Earth masses inside 50 days are 0.095 against the 0.048 of [R5371], about twice each. Retention 0.55 fixes both but breaks the Earth-size share of the inner systems ([R1459], 0.55 against a limit of 0.42) and the M dwarf to Sun ratio of inner systems (1.44 against 1.8); raising INNER_PLANET_MASS_EARTH to 4.5 to repair those hands the heavy end back and lifts the total 20 percent over the survey (grid: reports/gen1870-joint-fit-2026-11-28/grid.md). The heavy planets are survivors of 3 to 4 mergers whatever the starting count (9 to 3 moves them 8 percent). Letting a merger of two planets whose mass ratio is over Q scatter instead (a measurement on a branch, nothing merged) cuts the heavy end at most 20 percent: over 3 Earth radii 0.458 to 0.453, 0.387 and 0.358 at Q 3, 2 and 1.5, 10 to 30 Earth masses 0.262 to 0.263, 0.229 and 0.209, while the Earth-size share rises from 0.366 to 0.357, 0.385 and 0.431, so the heavy end is not an artefact of the merge law alone."
             ]
           ],
           "id": "PA8",
@@ -22552,16 +22552,16 @@
           "burn_down": [
             "no data",
             "-",
-            "no survey measures the dust of the disks this generator builds; the limit at the Sun's temperature stands where the A, F, G and K dwarfs hold a disk as often as the surveys find (GEN.1278 made it fall with the cube of the star's temperature and summed the dust of a wide belt's rings), and goes when the outer disk's mass and width come from a planetesimal-formation model or each survey's own flux limit is used"
+            "no survey measures the dust of the disks this generator builds; the flux cut stands where G dwarfs hold a disk as often as the surveys find, with the sample's distance by luminosity from the survey's own F, G and K distances (GEN.1892), and goes when the outer disk's mass and width come from a planetesimal-formation model or each survey's own flux limit is used"
           ],
           "fields": [
             [
               "What it is",
-              "debris_dust.DETECTABLE_FRACTIONAL_LUMINOSITY 5e-5: the dust, over the star's light, a survey finds around a star of the Sun's temperature, at which the generator's outer disks are as common as the surveys' (the survey limit itself is near 1e-5); it falls as the cube of the star's temperature (DU5)"
+              "debris_dust.DETECTABLE_DUST_FLUX 1.9e-7: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
             ],
             [
               "The range it moves in",
-              "3e-5 to 7e-5"
+              "1e-7 to 4e-7"
             ],
             [
               "Where it holds",
@@ -22577,7 +22577,7 @@
             ],
             [
               "Evidence",
-              "GEN.1278 sweep of 100 systems each, 11-07: A1V 17, F5V 20, G2V 17, K3V 18 percent hold a disk (the single-ring dust and the Sun's limit 3e-5 gave 0, 8, 20 and 27 percent; A and F were short, G and K over)"
+              "GEN.1884 and GEN.1892, 11-28, 100 systems each (seeds 1000 to 1099), the real code: A1V 13, F5V 28, G2V 17, K3V 7 percent hold a disk (bands A 20 to 33, F 19 to 29, G 10 to 19, K 9 to 17: F and G inside, K 2 points and A 7 under; the A gap is GEN.1895: the belts of hot stars sit far out, a median 95 AU for A stars, and their small grains run hotter than blackbody). At the earlier cut (the cube of the temperature, 5e-5) the same belts gave 4, 26, 40 and 54 percent: since GEN.1797 (Train 49) planned the planets' spacing the belts start nearer and are heavier. GEN.1278 sweep, 11-07 (the earlier belts): 17, 20, 17 and 18 percent at 5e-5 with the cube"
             ]
           ],
           "id": "DU1",
@@ -22588,7 +22588,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "debris_dust.DETECTABLE_FRACTIONAL_LUMINOSITY 5e-5: the dust, over the star's light, a survey finds around a star of the Sun's temperature, at which the generator's outer disks are as common as the surveys' (the survey limit itself is near 1e-5); it falls as the cube of the star's temperature (DU5)"
+          "what": "debris_dust.DETECTABLE_DUST_FLUX 1.9e-7: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
         },
         {
           "burn_down": null,
@@ -22653,7 +22653,7 @@
             ],
             [
               "Evidence",
-              "the nominal Dc of [R4785] (Fig. 2 and Eq. 21)"
+              "the nominal Dc of [R4785] (Fig. 2 and Eq. 21). ALTERNATIVE MEASURED, NOT TAKEN (GEN.1897, 11-28, 400 belts, the best cut DU1 at each setting, shares A, F, G, K in percent against bands 20 to 33, 19 to 29, 10 to 19, 9 to 17): 2000 km 13, 28, 17, 7 (miss 9 points); 1000 km 21, 37, 13, 3 (14); 500 km 24, 28, 4, 0 (15); 200 km, the nominal cutoff of [R5253] (planetesimals born small, a model value varied in that paper, not a measured largest body of the cascade) 34, 18, 5, 0 at the survey distances of DU5 (16), and 30, 29, 16, 3 (6) only with the distance exponent bent from 0.164 to 0.25 (the F distance 28 pc against the published 24). Kept at 2000 km so that every constant stays tied to a published number"
             ]
           ],
           "id": "DU3",
@@ -22709,38 +22709,38 @@
           "fields": [
             [
               "What it is",
-              "debris_dust.DETECTION_TEMPERATURE_EXPONENT 3 and REFERENCE_TEMPERATURE_K 5772: the fractional luminosity a survey can tell from the star goes as the star's temperature to the minus 3 (the dust against the photosphere at a long wavelength goes as f T^3: Rayleigh-Jeans flux R^2 T over luminosity R^2 T^4)"
+              "debris_dust.SURVEY_DISTANCE_PC 21 and SURVEY_DISTANCE_LUMINOSITY_EXPONENT 0.164: the distance to which a survey's volume-limited sample of stars of luminosity L reaches, 21 pc times L^0.164 (the Herschel DEBRIS sample, 'the nearest 90 or so targets of each spectral type', has its farthest F, G and K star at 24, 21 and 16 pc, [R4081] section 2.1 and 2.2); a brighter star is seen farther, so the dust a survey can find around it is fainter as a share of its light (f_min goes as d^2 / L). It replaced the cube of the star's temperature (the dust against the photosphere at a long wavelength, T1, derived from the Rayleigh-Jeans law), which needed a cut rising 4 times from A to K stars (GEN.1884, GEN.1892)"
             ],
             [
               "The range it moves in",
-              "2 to 3"
+              "0.1 to 0.25 for the exponent; 18 to 24 pc at 1 solar luminosity"
             ],
             [
               "Where it holds",
-              "surveys at a long wavelength on the Rayleigh-Jeans tail of the star (70 to 160 micrometres)"
+              "volume-limited surveys of a flux limit, F, G and K stars from 0.3 to 3.3 solar luminosities; extended to an A star (36 pc at 30 solar luminosities, the survey gives no number but says the A stars are the farthest)"
             ],
             [
               "What would show it wrong",
-              "a survey whose limit in f is the same for A and K stars"
+              "a survey whose sample is not volume limited by type, or an F, G or K distance more than 20 percent from the law"
             ],
             [
               "What replaces it",
-              "the survey's flux limit and each star's spectrum"
+              "a distance from each star's own space density (the nearest N stars of its type in the galaxy model)"
             ],
             [
               "Evidence",
-              "derived from the Rayleigh-Jeans law, not read from a survey; a hot A star at 9,200 K shows a disk a quarter of the Sun's fractional luminosity (1.2e-5 against 5e-5), a K3 star at 4,800 K needs 1.7 times"
+              "READ ([R4081] section 2.2: F 24, G 21, K 16 pc); the exponent is a fit through the F and K distances at the generator's luminosities of 3.3 and 0.28 solar (L1); GEN.1892 measured the cube against the law on 100 systems each: the cut each type needs relative to G was A 0.07, F 0.49, K 2.1 under the cube and A 0.71, F 1.0, K 0.85 under this law. Dust temperature and wavelength were tried first and rejected: at 70 micrometres they remove the G to K climb, but the survey observed at 100 and 160 micrometres (and 70 only as follow-up), where they do not"
             ]
           ],
           "id": "DU5",
           "key": "6.53:DU5",
           "kind": "P",
           "slug": "6-53-du5",
-          "tier": "T1",
-          "tier_code": "T1",
+          "tier": "T3",
+          "tier_code": "T3",
           "tweak": "L1",
           "unread": null,
-          "what": "debris_dust.DETECTION_TEMPERATURE_EXPONENT 3 and REFERENCE_TEMPERATURE_K 5772: the fractional luminosity a survey can tell from the star goes as the star's temperature to the minus 3 (the dust against the photosphere at a long wavelength goes as f T^3: Rayleigh-Jeans flux R^2 T over luminosity R^2 T^4)"
+          "what": "debris_dust.SURVEY_DISTANCE_PC 21 and SURVEY_DISTANCE_LUMINOSITY_EXPONENT 0.164: the distance to which a survey's volume-limited sample of stars of luminosity L reaches, 21 pc times L^0.164 (the Herschel DEBRIS sample, 'the nearest 90 or so targets of each spectral type', has its farthest F, G and K star at 24, 21 and 16 pc, [R4081] section 2.1 and 2.2); a brighter star is seen farther, so the dust a survey can find around it is fainter as a share of its light (f_min goes as d^2 / L). It replaced the cube of the star's temperature (the dust against the photosphere at a long wavelength, T1, derived from the Rayleigh-Jeans law), which needed a cut rising 4 times from A to K stars (GEN.1884, GEN.1892)"
         }
       ],
       "slug": "6-53-stand-ins-of-the-debris-disks",
@@ -35187,7 +35187,7 @@
           "fields": [
             [
               "What it is",
-              "small_body_composition.ROCK_FRACTION_LAWS icy-intact (0.70, 0.08, 0.45, 0.95): the rock mass fraction of a Kuiper belt object, class D body or dwarf planet is a truncated normal; the center is [R0390] read in full (a constant 70 percent matches 14 of 17 objects within 2 sigma, one system's objects), the width and limits are the repository's"
+              "small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about intact_rock_center, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (disk_condensation.rock_share_of_rock_and_water, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's"
             ],
             [
               "The range it moves in",
@@ -35207,7 +35207,7 @@
             ],
             [
               "Evidence",
-              "[R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only"
+              "[R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only; the derived center agrees with them (dwarf-planet mean 0.767, spread 0.126, covered objects within 2 sigma 0.885) and was not tuned to them"
             ]
           ],
           "id": "CP5",
@@ -35218,18 +35218,18 @@
           "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.ROCK_FRACTION_LAWS icy-intact (0.70, 0.08, 0.45, 0.95): the rock mass fraction of a Kuiper belt object, class D body or dwarf planet is a truncated normal; the center is [R0390] read in full (a constant 70 percent matches 14 of 17 objects within 2 sigma, one system's objects), the width and limits are the repository's"
+          "what": "small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about intact_rock_center, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (disk_condensation.rock_share_of_rock_and_water, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "small_body_composition.ROCK_FRACTION_LAWS icy-stripped (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.79 and spread 0.11 match the seven measured dwarf planets (0.78, 0.12)"
+              "small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation)"
             ],
             [
               "The range it moves in",
-              "weight 0.3 to 0.6 (two of the seven densest are collisional)"
+              "weight 0.3 to 0.6"
             ],
             [
               "Where it holds",
@@ -35241,11 +35241,11 @@
             ],
             [
               "What replaces it",
-              "a count of dwarf planets that lost their ice in another system (none exists; NO FIXED CONTENT)"
+              "the weight from the disk's collision rate (impactor numbers, the time a body sits in the disk, the share within 30 degrees of head-on mantle_stripping.strip_probability)"
             ],
             [
               "Evidence",
-              "[R0269] qualitative (Haumea and Eris); the weight is no source's"
+              "the seven dwarf planets of one system (two of them the densest): a test point, never a target (NO FIXED CONTENT)"
             ]
           ],
           "id": "CP6",
@@ -35256,7 +35256,243 @@
           "tier_code": "T4",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.ROCK_FRACTION_LAWS icy-stripped (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.79 and spread 0.11 match the seven measured dwarf planets (0.78, 0.12)"
+          "what": "small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (dN/dr as r^-3.5, a collisional cascade's steady state)"
+            ],
+            [
+              "The range it moves in",
+              "2 to 3 (the stripped rock fraction moves by under 0.02)"
+            ],
+            [
+              "Where it holds",
+              "impactors of 0.05 to 1 of a dwarf planet's radius"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped dwarf planet whose impactor spectrum is far from a cascade's (a mass-dominated one is shallower)"
+            ],
+            [
+              "What replaces it",
+              "the size spectrum of the disk's planetesimals from the formation model"
+            ],
+            [
+              "Evidence",
+              "theory: a cascade of bodies of one strength; no Kuiper belt count (slopes 2 to 3 move the stripped mean by 0.01, kbo-rock-fraction-tuning.md section 6)"
+            ]
+          ],
+          "id": "CP7",
+          "key": "6.119:CP7",
+          "kind": "P",
+          "slug": "6-119-cp7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (dN/dr as r^-3.5, a collisional cascade's steady state)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (mantle_stripping.contact_speed_ms)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 2"
+            ],
+            [
+              "Where it holds",
+              "a disk stirred by its own large bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped dwarf planet that formed in a disk stirred far beyond its own escape speed (a giant planet's resonance)"
+            ],
+            [
+              "What replaces it",
+              "the speed from the stirring of the disk's embryos and the giant planets' secular and resonant excitation"
+            ],
+            [
+              "Evidence",
+              "Safronov number near 1 for a self-stirred disk (velocity dispersion about the escape speed of the largest bodies); no Kuiper belt measurement"
+            ]
+          ],
+          "id": "CP8",
+          "key": "6.119:CP8",
+          "kind": "P",
+          "slug": "6-119-cp8",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (mantle_stripping.contact_speed_ms)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches"
+            ],
+            [
+              "The range it moves in",
+              "0.02 to 0.1"
+            ],
+            [
+              "Where it holds",
+              "below the energy threshold CP10 sets (never reached)"
+            ],
+            [
+              "What would show it wrong",
+              "an impactor under this size that strips the body (none: the threshold binds first)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "a number set far under the threshold; it only bounds the bisection"
+            ]
+          ],
+          "id": "CP9",
+          "key": "6.119:CP9",
+          "kind": "P",
+          "slug": "6-119-cp9",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "where a collision takes enough ice to count as stripping a dwarf planet is a definition of the row (a tenth of the mass gone); no shock-physics run of an icy dwarf planet is read, and one that gives the ice lost against the energy ratio replaces the edge"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.3 (0.1 against 0.2 moves the stripped mean by 0.04)"
+            ],
+            [
+              "Where it holds",
+              "head-on impacts on icy dwarf planets, flagged beyond a 1500 km radius"
+            ],
+            [
+              "What would show it wrong",
+              "a body that lost under a tenth of its mass and is counted as stripped (or the reverse)"
+            ],
+            [
+              "What replaces it",
+              "the loss of the ice layer from the shock physics of an icy body (a shock-physics study of icy bodies)"
+            ],
+            [
+              "Evidence",
+              "the edge between two rows; the stripping law is a law for rocky planets and the icy one is taken from its scale-free gravity regime ([R2867: Eq. 4])"
+            ]
+          ],
+          "id": "CP10",
+          "key": "6.119:CP10",
+          "kind": "P",
+          "slug": "6-119-cp10",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the trace of ice a body keeps after losing all it can is not measured; a heating model of the remnant after the impact replaces the limit"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+            ],
+            [
+              "The range it moves in",
+              "0.95 to 1"
+            ],
+            [
+              "Where it holds",
+              "stripped icy bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped body measured with a rock fraction above it (none is)"
+            ],
+            [
+              "What replaces it",
+              "the share of ice a stripped body keeps from the impact's shock heating of the remnant"
+            ],
+            [
+              "Evidence",
+              "the old limit of the row; nothing in a source sets a trace"
+            ]
+          ],
+          "id": "CP11",
+          "key": "6.119:CP11",
+          "kind": "P",
+          "slug": "6-119-cp11",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
+            ],
+            [
+              "The range it moves in",
+              "any"
+            ],
+            [
+              "Where it holds",
+              "the gravity regime of the law"
+            ],
+            [
+              "What would show it wrong",
+              "a rock fraction that changes with the reference radius (none: it is scale-free)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "the scaling of [R2867: Eq. 4] with radius, checked in the tests by a change of the density"
+            ]
+          ],
+          "id": "CP12",
+          "key": "6.119:CP12",
+          "kind": "D",
+          "slug": "6-119-cp12",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
         }
       ],
       "slug": "6-119-stand-ins-of-the-composition-of-captured-bodies",
@@ -43771,7 +44007,7 @@
           "fields": [
             [
               "What it is",
-              "envelope_capture.MEDIAN_START 0.04: the median envelope a rocky planet of 2.7 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711)"
+              "envelope_capture.MEDIAN_START 0.025: the median envelope a rocky planet of 2.3 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711), then 0.04, the fitted value itself; GEN.1845 moved it to 0.025, the low edge of the fitted interval (L1), because heavy cores (8 to 12 Earth masses) were untuned in the valley survey (core-mass width 0.25 against the generator's 1.06 in ln) and kept 3 percent at 40 days: 3.33 to 4.12 Earth radii held 0.089 planets a star against 0.034 of [R1478]"
             ],
             [
               "The range it moves in",
@@ -43779,7 +44015,7 @@
             ],
             [
               "Where it holds",
-              "rocky planets of 2.7 to 20 Earth masses"
+              "rocky planets of 2.3 to 20 Earth masses"
             ],
             [
               "What would show it wrong",
@@ -43791,7 +44027,7 @@
             ],
             [
               "Evidence",
-              "both valley targets are inside 1 sigma at 0.04 (slope z 0.02, radius at 10 days z 0.8, 24 surveys of 4000 planets, envelope-escape-wiring.md section 1); the radius law gives 2.5 to 2.75 Earth radii for 3 to 4 percent on a 4 Earth-mass core against the Kepler sub-Neptunes' 2.1 to 2.6 (reports/gen1711-hz-sub-neptune-radii-2026-11-16.md)"
+              "both valley targets are inside 1 sigma at 0.04 (slope z 0.02, radius at 10 days z 0.8) and at 0.025 (z 0.16 and 0.64; 0.02 fails at z 2.4; 24 surveys of 4000 planets; 24 surveys of 4000 planets, envelope-escape-wiring.md section 1); the radius law gives 2.5 to 2.75 Earth radii for 3 to 4 percent on a 4 Earth-mass core against the Kepler sub-Neptunes' 2.1 to 2.6 (reports/gen1711-hz-sub-neptune-radii-2026-11-16.md)"
             ]
           ],
           "id": "EC1",
@@ -43800,9 +44036,9 @@
           "slug": "6-206-ec1",
           "tier": "T1",
           "tier_code": "T1",
-          "tweak": "L0",
+          "tweak": "L1",
           "unread": null,
-          "what": "envelope_capture.MEDIAN_START 0.04: the median envelope a rocky planet of 2.7 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711)"
+          "what": "envelope_capture.MEDIAN_START 0.025: the median envelope a rocky planet of 2.3 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711), then 0.04, the fitted value itself; GEN.1845 moved it to 0.025, the low edge of the fitted interval (L1), because heavy cores (8 to 12 Earth masses) were untuned in the valley survey (core-mass width 0.25 against the generator's 1.06 in ln) and kept 3 percent at 40 days: 3.33 to 4.12 Earth radii held 0.089 planets a star against 0.034 of [R1478]"
         },
         {
           "burn_down": [
@@ -43813,7 +44049,7 @@
           "fields": [
             [
               "What it is",
-              "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.7 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, the planets of 1 to 2.7 Earth masses keep their starts)"
+              "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.3 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, then 0.025 at GEN.1845, the planets of 1 to 2.3 Earth masses keep their starts)"
             ],
             [
               "The range it moves in",
@@ -43844,7 +44080,7 @@
           "tier_code": "T7",
           "tweak": "L3",
           "unread": null,
-          "what": "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.7 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, the planets of 1 to 2.7 Earth masses keep their starts)"
+          "what": "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.3 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, then 0.025 at GEN.1845, the planets of 1 to 2.3 Earth masses keep their starts)"
         },
         {
           "burn_down": null,
@@ -69911,6 +70147,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "ground_albedo.weathered_albedo: the fresh albedo times 1 - d (1 - exp(-t / tau_w)) with t the body's age, tau_w log-uniform 1 to 2 Gyr and d uniform 0.3 to 0.7, applied only to a body that ends with no air (the placeholders of the design note, ground_albedo.TAU_W_GY, DEPTH)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "surface_composition.ALBEDO_ROWS[\"intermediate\"]: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands)"
+            ],
+            [
+              "The range it moves in",
+              "the two weights 0.45 to 0.55 (the silica widths of the two fields, 5 and 6 percent); one sample of each rock"
+            ],
+            [
+              "Where it holds",
+              "the intermediate volcanic ground (andesitic melt of a stored mantle), powder"
+            ],
+            [
+              "What would show it wrong",
+              "a measured andesite or basaltic andesite powder spectrum outside 0.1 of either sample in a band, or the two samples differing by more than a factor of 2 between rocks of one field"
+            ],
+            [
+              "What replaces it",
+              "a reflectance spectrum of the melt's own norm (mineral spectra mixed by the assemblage of rock_assemblage)"
+            ],
+            [
+              "Evidence",
+              "part E table 2.6 (Paragas basaltic andesite and STM 101 andesite powders, [R3425] hemispherical reflectance), computed over the bands; test_surface_composition::test_the_intermediate_ground_has_a_measured_colour"
+            ]
+          ],
+          "id": "GA4",
+          "key": "6.290:GA4",
+          "kind": "P",
+          "slug": "6-290-ga4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "surface_composition.ALBEDO_ROWS[\"intermediate\"]: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands)"
         }
       ],
       "slug": "6-290-stand-ins-of-the-bond-albedo-of-a-dry-body-s-ground",
@@ -80085,7 +80359,7 @@
           "fields": [
             [
               "Evidence",
-              "[R5354] reads the secondary peak from stars of 0.7 to 1 solar masses; no source gives the lowest mass of a merger product, so 0.7 is the lower edge of that range, not a measurement"
+              "[R5354] reads the secondary peak from stars of 0.7 to 1 solar masses; no source gives the lowest mass of a merger product, so the floor is nudged from that range's lower edge (0.7) to 0.65 inside its 0.6 to 0.8 uncertainty (GEN.1896): the census of the white dwarf types (TEST.164) found 7.4 percent of old white dwarfs flagged at 0.7, under the 8 to 12 percent of [R5354], and 0.65 gives 10.8 percent (9.7 to 11.9 over the region classes)"
             ],
             [
               "What it is",
@@ -80093,7 +80367,7 @@
             ],
             [
               "The range it moves in",
-              "0.7 solar masses (0.6 to 0.8)"
+              "0.65 solar masses (0.6 to 0.8)"
             ],
             [
               "Where it holds",
@@ -80114,7 +80388,7 @@
           "slug": "6-330-wm3",
           "tier": "T4",
           "tier_code": "T4",
-          "tweak": "L0",
+          "tweak": "L1",
           "unread": null,
           "what": "tuning.WHITE_DWARF_MERGER_FLOOR_SOL"
         }
@@ -80697,6 +80971,330 @@
       ],
       "slug": "6-338-stand-in-of-the-heaviest-star-that-holds-planets-gen-1866",
       "title": "Stand-in of the heaviest star that holds planets (GEN.1866)"
+    },
+    {
+      "key": "6.340",
+      "number": "6.340",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BLACK_HOLE_STAR_ODDS 0.10: the share of a cluster's black holes that have a star for a companion (the field's is 0.01)"
+            ],
+            [
+              "The range it moves in",
+              "0.03 to 0.2"
+            ],
+            [
+              "Where it holds",
+              "black holes of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "a spectroscopic survey of a cluster that finds black holes with a star well under 3 percent or over 20 percent of its black holes"
+            ],
+            [
+              "What replaces it",
+              "the observed share of the cluster black holes in binaries from a radial-velocity survey of several clusters"
+            ],
+            [
+              "Evidence",
+              "the design's default (multi-star-systems.md 13.4); NGC 3201: three detached black hole candidates among about 100 black holes in the cluster (the detected ones only, a lower bound), second hand, the paper not read; a cluster's core swaps a black hole's companion for a heavier star"
+            ]
+          ],
+          "id": "CB1",
+          "key": "6.340:CB1",
+          "kind": "P",
+          "slug": "6-340-cb1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_BLACK_HOLE_STAR_ODDS 0.10: the share of a cluster's black holes that have a star for a companion (the field's is 0.01)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS 0.80: the share of a cluster's millisecond pulsars that have a companion (the field's is 0.78)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 0.9"
+            ],
+            [
+              "Where it holds",
+              "millisecond pulsars of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the binary fraction of the cluster pulsars, counted from a pulsar catalogue, outside 50 to 90 percent"
+            ],
+            [
+              "What replaces it",
+              "the catalogue's own count of binary and isolated pulsars of the clusters"
+            ],
+            [
+              "Evidence",
+              "the design's default (multi-star-systems.md 13.4); the dynamical formation of the cluster pulsars by exchange into a binary that recycles them [R2046]; second hand, the catalogue not read"
+            ]
+          ],
+          "id": "CB2",
+          "key": "6.340:CB2",
+          "kind": "P",
+          "slug": "6-340-cb2",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS 0.80: the share of a cluster's millisecond pulsars that have a companion (the field's is 0.78)"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no catalogue counts the neutron-star companions of the millisecond pulsars of globular clusters against the field's 0.002, and the design gives only \"a higher neutron-star share\"; the 0.025 is a few percent set by hand from exchange encounters leaving the heavier companion; the catalogue's own count of the double neutron star systems of the clusters replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS 0.025: the share of a cluster's millisecond pulsars that have a neutron star for a companion (the field's is 0.002); the other states keep the field's proportions inside the rest"
+            ],
+            [
+              "The range it moves in",
+              "0.01 to 0.05"
+            ],
+            [
+              "Where it holds",
+              "millisecond pulsars of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the share of cluster pulsars with a neutron-star companion, counted from the catalogue, outside 1 to 5 percent"
+            ],
+            [
+              "What replaces it",
+              "the catalogue's own count of the double neutron star systems of the clusters"
+            ],
+            [
+              "Evidence",
+              "an educated guess: the design says \"a higher neutron-star share\" and gives no number; exchange encounters leave the heavier companion, so a few percent end beside a neutron star; hand-set between the field's value and the dozen or so double neutron star candidates among the cluster binaries, second hand"
+            ]
+          ],
+          "id": "CB3",
+          "key": "6.340:CB3",
+          "kind": "P",
+          "slug": "6-340-cb3",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS 0.025: the share of a cluster's millisecond pulsars that have a neutron star for a companion (the field's is 0.002); the other states keep the field's proportions inside the rest"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no simulation or merger-rate count in hand gives the share of a cluster's black holes that have a black hole for a companion; the 0.05 maximum is set by hand between the field's 0.2 percent and the few percent a cluster simulation leaves (most pairs are ejected); a pair share from a cluster simulation or the observed merger rate replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS 0.05: the most black holes that have a black hole for a companion in a cluster, as a share of its black holes"
+            ],
+            [
+              "The range it moves in",
+              "0.02 to 0.15"
+            ],
+            [
+              "Where it holds",
+              "black holes of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the share of cluster black holes in black hole pairs, from the merger-rate and the black hole count of the clusters, over 15 percent or under 1 percent"
+            ],
+            [
+              "What replaces it",
+              "the pair share of a cluster black hole population from a cluster simulation or from the observed gravitational wave merger rate of the clusters"
+            ],
+            [
+              "Evidence",
+              "an educated guess: a pair of black holes in a core forms dynamically and most pairs are ejected, so the share saturates; the field's 0.2 percent is below the sparse clusters' and under a fortieth of this"
+            ]
+          ],
+          "id": "CB4",
+          "key": "6.340:CB4",
+          "kind": "P",
+          "slug": "6-340-cb4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS 0.05: the most black holes that have a black hole for a companion in a cluster, as a share of its black holes"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no law gives the pair share of a cluster's black holes against its density; the 1000 solar masses per cubic parsec at which the share is half its maximum, in the form x / (1 + x), is set by hand between a typical cluster's half-mass density and a compact one's; a density law from the cluster black hole simulations replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 1000: the half-mass density at which a cluster's black hole pair share is half its maximum, in the form x / (1 + x)"
+            ],
+            [
+              "The range it moves in",
+              "300 to 3000"
+            ],
+            [
+              "Where it holds",
+              "black holes of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the black hole pair share does not rise with density across the clusters of a simulation"
+            ],
+            [
+              "What replaces it",
+              "a density law of the pair share from the simulations of cluster black holes"
+            ],
+            [
+              "Evidence",
+              "an educated guess: the three-body and exchange rate rises with the density, and the form saturates; the design asks for the pairs \"from the cluster density\" and gives no law; between the half-mass density of a typical cluster (190 solar masses per cubic parsec) and a compact one (4,400)"
+            ]
+          ],
+          "id": "CB5",
+          "key": "6.340:CB5",
+          "kind": "P",
+          "slug": "6-340-cb5",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 1000: the half-mass density at which a cluster's black hole pair share is half its maximum, in the form x / (1 + x)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS 30: how many times the field's share of neutron stars that are millisecond pulsars (PULSAR_RECYCLED_CHANCE, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is 1 + (30 - 1) (Gamma / Gamma_ref)^b (the field's channel stays, the encounters add)"
+            ],
+            [
+              "The range it moves in",
+              "10 to 100"
+            ],
+            [
+              "Where it holds",
+              "the globular clusters of a galaxy"
+            ],
+            [
+              "What would show it wrong",
+              "a census of the pulsars of the Galactic clusters outside 790 to 5,000 for all of them, or per cluster against Gamma outside the scatter of the fit"
+            ],
+            [
+              "What replaces it",
+              "a per-cluster pulsar count from the clusters' own encounter history and neutron star retention"
+            ],
+            [
+              "Evidence",
+              "calibrated to the Galactic cluster total: 2,280 (790 to 5,000) pulsars for all the clusters ([R5380], 94 clusters, second hand, the paper not read past its abstract); the generated 157 clusters hold about 2,400 at 30 and 800 at the design's rough 10 (Lane 05, GEN.1844, report); TODO ruled physics wins over the 10"
+            ]
+          ],
+          "id": "CB6",
+          "key": "6.340:CB6",
+          "kind": "P",
+          "slug": "6-340-cb6",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS 30: how many times the field's share of neutron stars that are millisecond pulsars (PULSAR_RECYCLED_CHANCE, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is 1 + (30 - 1) (Gamma / Gamma_ref)^b (the field's channel stays, the encounters add)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10)"
+            ],
+            [
+              "The range it moves in",
+              "0.4 to 1.0"
+            ],
+            [
+              "Where it holds",
+              "globular clusters with Gamma over 1e5 (the units of CLUSTER_ENCOUNTER_RATE_REFERENCE)"
+            ],
+            [
+              "What would show it wrong",
+              "a fit of the pulsar counts of the clusters against Gamma with a power outside the 95 percent interval of [R5380]"
+            ],
+            [
+              "What replaces it",
+              "a fit with a mass term and the clusters' own retention"
+            ],
+            [
+              "Evidence",
+              "[R5380]: \"the mean number of pulsars is proportional to exp(1.5 log Gamma)\" with log base 10 (abstract, second hand); the correlation with Gamma is also found by [R2046, R4980] (the exponents not read); a 10-cluster analysis found none that is strong (second hand)"
+            ]
+          ],
+          "id": "CB7",
+          "key": "6.340:CB7",
+          "kind": "P",
+          "slug": "6-340-cb7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE 1.7e9: the Gamma, rho_0^2 r_0^3 / sigma of the King table of the cluster (cluster_compact_binaries.encounter_rate, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars"
+            ],
+            [
+              "The range it moves in",
+              "1e9 to 3e9"
+            ],
+            [
+              "Where it holds",
+              "clusters of the generator's laws (Gamma 1.8e5 to 3.6e9 from the 5th to the 95th percentile)"
+            ],
+            [
+              "What would show it wrong",
+              "a change of the cluster laws that moves the mass-weighted mean excess off 30 by over 10 percent (test_gen_cluster_pulsar_excess)"
+            ],
+            [
+              "What replaces it",
+              "the cluster's own central dispersion and core radius, and a core-collapse flag"
+            ],
+            [
+              "Evidence",
+              "tuned so the clusters' excess averaged by mass over 471 generated clusters (three seeds) is 30; Gamma ~ rho_c^2 r_c^3 / sigma as the item and the design name it"
+            ]
+          ],
+          "id": "CB8",
+          "key": "6.340:CB8",
+          "kind": "P",
+          "slug": "6-340-cb8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE 1.7e9: the Gamma, rho_0^2 r_0^3 / sigma of the King table of the cluster (cluster_compact_binaries.encounter_rate, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars"
+        }
+      ],
+      "slug": "6-340-stand-ins-of-the-compact-binaries-of-the-globular-clusters-gen-330",
+      "title": "Stand-ins of the compact binaries of the globular clusters (GEN.330)"
     }
   ]
 }

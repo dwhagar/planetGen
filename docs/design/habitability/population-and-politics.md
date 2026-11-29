@@ -78,30 +78,53 @@ Species names are unique across the galaxy, like stars and systems: after
 ### Civilization age (54)
 
 The timeline's `technological_civilization` milestone only says the
-window for a civilization has opened, and it opens on about one generated
-system in seven (measured on 150 generated sectors: 235 such worlds among
-1,639 systems). Taken literally that would fill the galaxy with empires, so a world past
-the milestone has a civilization now only with `CIVILIZATION_CHANCE`
-(default 1 in 1,000, moved by the generating run's intelligent-life
-prevalence, `system_configs.prevalence_intelligent_life`), or always when
-its system was generated with intelligent life forced on
+window for a civilization has opened. It opens on very few generated
+systems: about 0.06 percent, one in 1,700 (GEN.1888; measured on the
+class censuses of 11-15 and 11-22, 3 technological bodies in 5,000 default
+systems and 1 in 1,500, and on 600 systems of 11-28 with each class's
+schedule recorded, 0 at the stage; `reports/gen1888-tech-milestone-2026-11-28/`).
+An earlier version of this document said one system in seven (235 such
+worlds among 1,639 systems, 150 sectors); that was before two rules that
+cut it: the civilization step of the life timeline has a mean wait of 60 Gyr
+(`LIFE_STEP_MEANS_GYR`, Boss 10-28: animals common, a civilization rare; a
+schedule of that mean finishes inside the star's age on about 2 percent of
+worlds at the reference temperature, 0.3 percent on a cold one and 12 percent
+on the warmest), and a civilization needs animals of grade 3
+(`LIFE_COMPLEXITY` thresholds: complexity index 0.1 and 6 kPa of oxygen,
+which 22 of 2,442 life classes in the 600 systems reached). The two are nearly
+independent: the schedule finishes on warm worlds, grade 3 animals need a
+productive one, and no class row had both. A class counts as past the milestone
+by its own stored stage, which includes the complexity cap
+(`_scan_batch` reads each `planet_life` row at `technological_civilization`);
+a class whose schedule has run out but whose complexity is under the grade 3
+threshold has no large animals and founds nothing.
+
+A world past the milestone then has a civilization only with
+`CIVILIZATION_CHANCE` (default 1 in 1,000, moved by the generating run's
+intelligent-life prevalence, `system_configs.prevalence_intelligent_life`),
+or always when its system was generated with intelligent life forced on
 (`system_configs.intelligent_life`). That gives about one civilization per
-7,000 systems. Every other world past the milestone gets no species: since
-GEN.80 (PR #448) species, polities and population are made only for
-worlds with a technological civilization, and a population pass removes
-any stored species without one.
+1.7 million systems in a default galaxy (the count of milestone worlds rests
+on 4 events, so it is good to a factor of about 2 either way). Every other world
+past the milestone gets no species: since GEN.80 (PR #448) species, polities and
+population are made only for worlds with a technological civilization, and a
+population pass removes any stored species without one. A galaxy of any size
+under 100,000 systems therefore has no civilization unless one is forced
+(the Generate page's intelligent-life request raises the odds only; the
+force-a-civilization switch is TEST.853 and the population summary line UX.324).
 
 **Spacing.** At the disk's local density (about 0.1 systems per cubic
-parsec) one civilization per 7,000 systems is 1.4e-5 civilizations per
-cubic parsec [C]. That is a mean spacing of 134 ly (n^(-1/3)), a mean
-nearest-neighbor distance of 74 ly, an 82% chance that the nearest other
-civilization is within 100 ly, and 1.7 other civilizations inside a 100 ly
-sphere on average. This document (and the docstring of
-`tuning.CIVILIZATION_CHANCE`, which still says so) used to say neighbors
-sit "roughly 150 to 200 ly apart" and that territories at the 100 ly cap
-"just about meet". That was optimistic: 150 to 200 ly is above the mean spacing, and territories at
-the cap overlap on average instead of touching. The overlap is resolved by
-the weighted Voronoi split below (`reach / distance`). Only the spacefaring
+parsec) one civilization per 1.7 million systems is 6e-8 civilizations per
+cubic parsec [C]. That is a mean spacing of about 255 pc or 830 ly (n^(-1/3)), a
+mean nearest-neighbor distance of about 140 pc or 460 ly, and a 0.7% chance
+that the nearest other civilization is within 100 ly (0.007 other
+civilizations inside a 100 ly sphere on average). The earlier figures of this
+document (one civilization per 7,000 systems: 134 ly spacing, 74 ly nearest
+neighbor, 1.7 others inside 100 ly) and its older text ("roughly 150 to 200 ly
+apart", territories at the 100 ly cap "just about meet") are replaced:
+at this density the territories do not touch, and the weighted Voronoi split
+below (`reach / distance`) only matters in a galaxy with civilizations forced or
+raised. The docstring of `tuning.CIVILIZATION_CHANCE` gives the new figures (GEN.1906). Only the spacefaring
 civilizations (about 83%) hold territory, and a polity reaches the cap
 only at about 800,000 years (25 ly at 50,000 years, 50 ly at 200,000), so
 younger polities are smaller; about 46% of civilizations (the Ancient and
@@ -934,8 +957,6 @@ recommendation until Boss decides.
 - The module docstring of `planetgen/population/model.py` still says the
   pass runs "after every `galaxy`/`sector` run"; since 7.58.2 it does
   only with `--population`.
-- The docstring of `tuning.CIVILIZATION_CHANCE` repeats the "150-200 ly /
-  just about meet" wording corrected under "Civilization age".
 - "Technological Assessment.md" has pasted LaTeX debris in its title and
   first paragraph and "an species"; it is Boss's upload and was left alone.
 
