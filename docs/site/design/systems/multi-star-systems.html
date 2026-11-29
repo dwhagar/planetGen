@@ -906,7 +906,7 @@ main{padding:16px 16px 60px}}
 <li><strong>White-dwarf binary types</strong> (Core; extends GEN.253): close double white dwarf, post-common-envelope pair, cataclysmic variable, AM CVn, symbiotic and barium stars, white dwarf with brown dwarf. Prerequisites: item 13, GEN.253.</li>
 <li><strong>Accreting compact binaries</strong> (Core; GEN.130 slice c): high-mass and low-mass X-ray binaries, Be/X-ray, microquasar flag, accretion luminosity and the Eddington limit, spider millisecond pulsars (black widow, redback) replacing the old 10% &quot;other&quot;. Prerequisites: items 7 and 13.</li>
 <li><strong>Young groups and trapezia</strong> (Core, with GEN.241 and GEN.244): the <code>group</code> node, offset and velocity columns, decay age, the decayed-remnant draw, and the sector-page lifetime note. Prerequisites: items 1 and 2.</li>
-<li><strong>Cluster-hosted compact binaries and runaway bookkeeping</strong> (Core; GEN.159 to GEN.164): cluster rates for black holes with stars and millisecond pulsars, <code>runaway_origin</code>, the compact companion left behind by a supernova runaway. Prerequisites: item 12.</li>
+<li><strong>Cluster-hosted compact binaries and runaway bookkeeping</strong> (Core; GEN.159 to GEN.164): cluster rates for black holes with stars and millisecond pulsars, <code>runaway_origin</code>, the compact companion left behind by a supernova runaway. Prerequisites: item 12. <strong>Built:</strong> the runaway bookkeeping (GEN.329) and the cluster rates (GEN.330, 13.4).</li>
 <li><strong>Substellar and circumbinary types</strong> (Core; GEN.252, GEN.94, GEN.95): wide and close brown-dwarf companions, brown-dwarf pairs, planetary-mass companions, circumbinary disk descriptor and planet zone. Prerequisites: item 12.</li>
 <li><strong>Type audit and docs</strong> (Quality): section 15 tests 10 to 14, the catalogue table in <code>database-schema.md</code> and <code>multistar-and-compact-systems.md</code>, the <code>theoretical</code> flag shown on the sector page. Prerequisites: items 12 to 19.</li>
 </ol>
@@ -1171,7 +1171,7 @@ main{padding:16px 16px 60px}}
 <td>Close double white dwarf</td>
 <td><strong>9.5% of white dwarfs</strong> within 4 AU [S, Maoz et al.]</td>
 <td>high</td>
-<td>old</td>
+<td>intermediate, old</td>
 <td>F: conditional fraction of a white dwarf; axis log-uniform 0.001 to 4 AU; Peters rule; two <code>white-dwarf</code> members</td>
 <td>none</td>
 </tr>
@@ -1187,7 +1187,7 @@ main{padding:16px 16px 60px}}
 <td>White dwarf plus main-sequence star, post-common-envelope pair</td>
 <td>most close white-dwarf binaries with a star are post-CE [R]; 22% wide, never interacted</td>
 <td>medium</td>
-<td>old</td>
+<td>intermediate, old</td>
 <td>F: <code>interaction</code> = <code>post-common-envelope</code>; axis 0.005 to 2 AU, log-uniform</td>
 <td>none</td>
 </tr>
@@ -1349,7 +1349,7 @@ main{padding:16px 16px 60px}}
 <td>high</td>
 <td>globular clusters, young clusters</td>
 <td>F (clusters are fill-time, GEN.159 to GEN.164); cluster rates replace the field fractions: black hole with a star 10%, millisecond pulsar with a companion 80% with a higher neutron-star share, dynamical black-hole pairs from the cluster density</td>
-<td>cluster flag on the system</td>
+<td>cluster flag on the system. <strong>As built (GEN.330):</strong> <code>generation/cluster_compact_binaries.py</code> gives the cluster's table (stand-ins 6.340 CB1 to CB5: a black hole with a star 10%, a millisecond pulsar with a companion 80% and a neutron star 2.5%, black holes with a black hole at <code>0.05 x / (1 + x)</code> of the half-mass density over 1,000 solar masses per cubic parsec); a scatter row with a <code>cluster_id</code> is drawn at it, as old as its cluster, with the pairs wider than the cluster's hard-soft orbit (GEN.162:a, <code>cluster_unbinding.hard_soft_axis_au</code>) not drawn, and the cluster's rows per system follow its odds (<code>phenomenon_scatter.cluster_rate_ratio</code>). A field row is as before. The cluster's pulsar count by encounter rate is GEN.1844</td>
 </tr>
 <tr>
 <td>Intermediate-mass black hole with a star</td>

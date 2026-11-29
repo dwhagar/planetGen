@@ -13,18 +13,18 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.321 |
-| MAP | MAP.434 |
-| NAV | NAV.78 |
-| GEN | GEN.1838 |
-| PERF | PERF.288 |
+| UX | UX.325 |
+| MAP | MAP.437 |
+| NAV | NAV.82 |
+| GEN | GEN.1913 |
+| PERF | PERF.293 |
 | DB | DB.136 |
 | API | API.52 |
 | ADM | ADM.156 |
 | SEC | SEC.51 |
-| TEST | TEST.827 |
+| TEST | TEST.862 |
 | USR | USR.33 |
-| OPS | OPS.297 |
+| OPS | OPS.324 |
 | DOC | DOC.121 |
 | VIEW | VIEW.49 |
 | POP | POP.52 |
@@ -516,7 +516,7 @@ Parents marked "new parent" had no old number of their own.
 | ADM.125 | Generate: named recipes saved per admin in the control database | none | done, PR #2646 |
 | ADM.126 | Generate: a live 'how big' count while typing a command or filling the form | none | done, PR #2677 |
 | ADM.127 | Generate form for a new galaxy: tighter star brightness section, sliders above their boxes, a box that invokes no scatters, one degrees on arm pitch, Edge as one typed value with units (bug) | none | done, PR #2608 |
-| ADM.128 | The admin one-off system page and the API schema offer the star count and the cap (stars and max_stars) | none | open |
+| ADM.128 | The admin one-off system page and the API schema offer the star count and the cap (stars and max_stars) | none | done (retired in the TODO docs pass of 2026-11-29) |
 | ADM.129 | Admin page buttons that start the habitability re-score and the map luminosity fill through the queue | none | done, PR #3181 |
 | ADM.130 | Aspects for civilizations: species, nations, cities, ports and stations in the aspect catalogue, with keep marks and locks | none | open |
 | ADM.131 | Editable civilizations: edit a species, rename or split a nation, move a city, transfer a city between nations, set the dominant nation and place or remove a port, as approved plans | none | open |
@@ -566,7 +566,7 @@ Parents marked "new parent" had no old number of their own.
 | API.35 | Region names on the wire: a name on charted nodes and the stage and node endpoints, galaxy-map-wire-format.md (regions chain, step 2) | none | done, PR #3396 |
 | API.36 | Optional: a region_names search table and a "Go to" box, refilled when the naming key changes (regions chain, step 6) | none | open |
 | API.37 | API fields for the life class: life_class, variant, best, best score, per-class scores and the animal grade, with an API version bump | none | done, PR #3871 |
-| API.38 | API and search for local names: name is the local name, a new sector field carries the place, a typed name returns every match with its sector, an ID typed in full still opens its object | none | open |
+| API.38 | API and search for local names: name is the local name, a new sector field carries the place, a typed name returns every match with its sector, an ID typed in full still opens its object | none | done (retired in the TODO docs pass of 2026-11-29) |
 | API.39 | /api/galaxy/nodes lists marked systems by row id, so "View system" says "no system with ID 345604" (bug) | none | done, PR #4975 |
 | API.40 | Audit every link to a system or body page for row ids that should be object IDs | none | done, PR #4975 |
 | API.41 | Headline of 8.9: remote build: build a galaxy on a local machine, upload it and have the server verify it, with backups and repair as the second feature | none | open |
@@ -596,7 +596,7 @@ Parents marked "new parent" had no old number of their own.
 | DB.14 | Sector stats keep the raw star statistics (mean age, summed luminosity, star count) and no baked color | none | done, PR #556 |
 | DB.15 | A migration progress bar with the time remaining | none | done, PR #924 |
 | DB.16 | Store the generator epoch and run id on each sector instead of four version text columns | none | done, PR #2522 |
-| DB.17 | Repair by regenerating a damaged sector from its seed when parity cannot rebuild it | none | open |
+| DB.17 | Repair by regenerating a damaged sector from its seed when parity cannot rebuild it | none | done (retired in the TODO docs pass of 2026-11-29) |
 | DB.18 | Migration helpers for slow DDL: online indexes, instant columns and batched updates | none | done, PR #1901 |
 | DB.19 | Compact or derive phenomenon rows (needed only if the mass cut is lowered to 10 solar masses or less) | none | closed, not needed at the 20 solar mass cut (PR #866); reopen if the cut is lowered to 10 solar masses or less |
 | DB.20 | Object IDs in the schema: uid becomes BINARY(10), unique on its own, plus an id_counters table | none | done, PR #1055 |
@@ -741,7 +741,7 @@ Parents marked "new parent" had no old number of their own.
 | DOC.47 | Rebuild docs/design/architecture/architecture.html from the new architecture.md | none | done, PR #2037 |
 | DOC.48 | Docs: the reach, the halo, the profile rules and the Wolf-Rayet and nebula-contents rules in the design notes | none | done, PR #3537 |
 | DOC.49 | Docs: point the rate, anomaly, multi-star and nebula notes at the phenomena catalogue | none | merged into DOC.50 (Boss, 2026-10-16, 11:58 PM EDT: consolidation sweep) |
-| DOC.50 | Docs: the schema, the multi-star note and the catalogue say where the members live | none | open |
+| DOC.50 | Docs: the schema, the multi-star note and the catalogue say where the members live | none | done (PR 7565, Train 66, 2026-11-29) |
 | DOC.51 | Docs: the cell key in the coordinate system and schema docs, the region note moves to built, the API states the cap and the ladder | none | done, PR #5500 |
 | DOC.52 | A docs index page: links to every HTML page under docs/, each with a description of what it contains | none | done, PR #2154 |
 | DOC.53 | The tuning module header names the rule for a new signed constant: the fuzz tests accept only a dict or a positive "fall" | none | done, PR #2070 |
@@ -890,7 +890,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.88 | Hydrosphere and ocean chemistry | none | done, PR #963 |
 | GEN.89 | The habitability score for every planet and moon | none | done, PR #1025 |
 | GEN.90 | Refactor the planet classes around the habitability index | none | dropped (classes are derived from the finished body (cut-over epoch 121); Lane 14 classifier re-read 2026-10-30, reports/core4-classifier-reread-2026-10-30.md: the clause is a fixed letter rule the derived classes make moot) |
-| GEN.91 | Classes like S and V in the hot and cold zones | none | open |
+| GEN.91 | Classes like S and V in the hot and cold zones | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.92 | Life and its highest stage follow the habitability score | none | done, PR #2833 |
 | GEN.93 | Nebula conditions in planet generation | none | dropped, folded into GEN.358 |
 | GEN.94 | Feasibility study: can planets form in each nebula class, and what changes | none | done, PR #823 |
@@ -928,7 +928,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.126 | Run an orbital update as the last step of a generation run | none | done, PR #771 |
 | GEN.127 | A sector generated around a backfilled bright star gives that star a planetary system (bug) | none | done, PR #805 |
 | GEN.128 | Design: multi-star hierarchies and compact-object primaries | none | done, PR #1186 |
-| GEN.129 | Multi-star systems of up to twelve stars | none | open |
+| GEN.129 | Multi-star systems of up to twelve stars | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.130 | Compact-remnant systems at sector fill: companions and pulsar planets for neutron stars and black holes | none | done, PR #2307 |
 | GEN.131 | Bright-star scatter logs how many stars it added to each layer, by type | none | done, PR #805 |
 | GEN.132 | Per-sector regional rates for neutron stars and black holes, extended system-wide where the research supports it | none | done, PR #807 |
@@ -960,9 +960,9 @@ Parents marked "new parent" had no old number of their own.
 | GEN.158 | Add a metallicity value to stars | none | done, PR #1789 |
 | GEN.159 | Globular clusters: cluster table, King tables and the Milky Way catalogue | none | done, PR #1810 |
 | GEN.160 | Cluster density in the sector gate, with a "cluster" population | none | done, PR #1817 |
-| GEN.161 | Bright-first fill for cluster sectors | none | open |
+| GEN.161 | Bright-first fill for cluster sectors | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.162 | Planet cull and blue stragglers in clusters | none | dropped, folded into GEN.326 |
-| GEN.163 | Type-B pulsar planets in globular clusters (GEN.130 follow-on) | none | open |
+| GEN.163 | Type-B pulsar planets in globular clusters (GEN.130 follow-on) | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.164 | Synthetic globular-cluster systems for generated galaxies | none | done, PR #5500 |
 | GEN.165 | A comet's time-0 scene position disagrees with its stored position in a rare random system (bug) | none | done, PR #948 |
 | GEN.166 | A mass_range argument on NeutronStar and BlackHole, and intermediate-mass black holes as their own kind | none | done, PR #866 |
@@ -978,7 +978,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.176 | A nebula or remnant is born in the sector holding the centre of the space it occupies | none | done, PR #1075 |
 | GEN.177 | Planetary magnetic fields: a stagnant-lid factor | none | done, PR #1410 |
 | GEN.178 | Magnetic fields: the induced field of an ocean moon | none | done, PR #1447 |
-| GEN.179 | Store each sector's generation directive and attempt record with the sector | none | open |
+| GEN.179 | Store each sector's generation directive and attempt record with the sector | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.180 | Directives: a forced fill (met_forced) after K failed draws, and refusal of impossible requests up front | none | done, PR #3188 |
 | GEN.181 | Directives: refuse impossible requests up front from the compound-Poisson tables | none | merged into GEN.180 (Boss, 2026-10-16, 11:58 PM EDT: consolidation sweep) |
 | GEN.182 | Some comets' orbits do not bring them back: they are ejected into space (bug) | none | done, PR #938 |
@@ -1001,7 +1001,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.199 | Per-zone gravity grid for a sector: stored in a cache and rebuilt when the orbits update | none | open |
 | GEN.200 | One shared function for the "map luminosity" of a mass: the luminosity a main-sequence star of that mass would have | none | done, PR #1252 |
 | GEN.201 | Fill the map luminosity in the scatter and in existing galaxies | none | done, PR #1365 |
-| GEN.202 | Scattered nebulae (planetary nebulae and remnants) join the nebula index, deduplicated by object id | none | open |
+| GEN.202 | Scattered nebulae (planetary nebulae and remnants) join the nebula index, deduplicated by object id | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.203 | Supernova-remnant and planetary-nebula scatter densities set to the catalogued counts | none | done, PR #1239 |
 | GEN.204 | Nebula host chance per O and B star lowered to the catalogued one-per-few-O-stars | none | done, PR #1239 |
 | GEN.205 | `planetgen plan --redo-nebula-field`: apply the new nebula rate to an existing galaxy | none | done, PR #1325 |
@@ -1062,8 +1062,8 @@ Parents marked "new parent" had no old number of their own.
 | GEN.260 | Scatter member columns and tables: a scatter row is a system with a barycentre, a total mass and a stored tree of members | none | done, PR #1757 |
 | GEN.261 | The member-tree generator: stars, brown dwarfs, remnants and protostars in stable hierarchies up to twelve members | none | done, PR #1705 |
 | GEN.262 | Companions in the scatter passes: the mass, luminosity and phenomenon passes draw members, with a rate correction so pairs are not double counted | none | done, PR #1793 |
-| GEN.263 | Promote every bound compact pair to the scatter, whatever its mass | none | open |
-| GEN.264 | The fill builds a system from its stored members; the system pass keeps only planets, moons and belts | none | open |
+| GEN.263 | Promote every bound compact pair to the scatter, whatever its mass | none | done (retired in the TODO docs pass of 2026-11-29) |
+| GEN.264 | The fill builds a system from its stored members; the system pass keeps only planets, moons and belts | none | done (PR 7565, Train 66, 2026-11-29) |
 | GEN.265 | Nightly motion of a system: the barycentre moves with the system mass, members are computed from their stored phase on read | none | done, PR #1766 |
 | GEN.266 | Compact-binary orbit rules: a black hole or neutron star with a star, tight compact pairs and tertiaries | none | done, PR #1771 |
 | GEN.267 | A MAX_STARS setting and a --stars N directive, with a prevalence knob for five or more stars | none | done, PR #2704 |
@@ -1073,7 +1073,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.271 | White-dwarf binary types: close double white dwarfs, post-common-envelope pairs, cataclysmic variables, AM CVn, symbiotic and barium stars | none | done, PR #2928 |
 | GEN.272 | Accreting compact binaries: X-ray binaries, accretion luminosity, microquasars, spider pulsars and compact triples | none | done, PR #3055 |
 | GEN.273 | Young groups and trapezia: the `group` node, offset and velocity columns, a decay age and the remnant draw | none | done, PR #5500 |
-| GEN.274 | Cluster-hosted compact binaries and runaway bookkeeping: `runaway_origin` and the compact companion left by a supernova | none | open |
+| GEN.274 | Cluster-hosted compact binaries and runaway bookkeeping: `runaway_origin` and the compact companion left by a supernova | none | done (PR 7554, Train 66, 2026-11-29) |
 | GEN.275 | Substellar and circumbinary types: brown-dwarf and planetary-mass companions, circumbinary disks and planets | none | dropped, superseded by GEN.331, GEN.332 |
 | GEN.276 | The sphere-to-key-runs cover: `sphere_runs` over the existing cell key (at most 256 merged runs) | none | done, PR #1966 |
 | GEN.277 | Design note: which of the later phenomena are scattered, backfilled or stay sector-fill-only | none | done, PR #1721 |
@@ -1096,7 +1096,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.294 | Every object in the galaxy is held as one SpatialPosition3D with its position, point mass and movement vector stored as columns | none | done, PR #1952 |
 | GEN.295 | Nebulae as point groups whose shape follows the orbital update (design and research) | none | open |
 | GEN.296 | The uncharted-star information panel shows the star's metallicity [Fe/H], which is already stored on bright_stars | none | open |
-| GEN.297 | Calibrate the cluster generator against the Harris file: its distributions guide the laws, and no real cluster is placed in any galaxy | none | open |
+| GEN.297 | Calibrate the cluster generator against the Harris file: its distributions guide the laws, and no real cluster is placed in any galaxy | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.298 | Remnants read the superbubble: the remnant size at build and the remnant factor use the bubble a supernova sits in | none | done, PR #2132 |
 | GEN.299 | The Quantity class (the unit class): one value, every unit version always available, all conversions and the shared ladders | none | done, PR #2490 |
 | GEN.300 | Every quantity in the code moves onto the Quantity class, and hand conversions are removed | none | dropped, folded into GEN.349 |
@@ -1111,11 +1111,11 @@ Parents marked "new parent" had no old number of their own.
 | GEN.309 | The backfill picks the draw path per block and gives the same stars wherever it lands | none | done, PR #2934 |
 | GEN.310 | Fill a whole block of the shell ladder: planetgen generate --block and the queue job | none | done, PR #3159 |
 | GEN.311 | Built systems store and load their orbit tree: insert_star_system, load_star_system and serialization read and write orbit_nodes | none | done, PR #2481 |
-| GEN.312 | Naming for trees: path codes (Aa, Ab, Ba) with branch words at wide splits, and planet stems such as Pikkita Ba I | none | open |
-| GEN.313 | Orbital update of built systems: advance_orbital_phases for nodes and the GEN.109 hooks | none | open |
+| GEN.312 | Naming for trees: path codes (Aa, Ab, Ba) with branch words at wide splits, and planet stems such as Pikkita Ba I | none | done (retired in the TODO docs pass of 2026-11-29) |
+| GEN.313 | Orbital update of built systems: advance_orbital_phases for nodes and the GEN.109 hooks | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.314 | Planet zones in a hierarchy and flux sums: S-type and P-type windows per node (Holman-Wiegert) and the flux a planet receives from every member | none | done, PR #2125 |
-| GEN.315 | A fill builds a system from its stored members and nodes; the system pass keeps only planets, moons, belts and disks | none | open |
-| GEN.316 | Stages D and G draw a member tree for every object the fill creates, and the two-star classes are retired | none | open |
+| GEN.315 | A fill builds a system from its stored members and nodes; the system pass keeps only planets, moons, belts and disks | none | done (PR 7565, Train 66, 2026-11-29) |
+| GEN.316 | Stages D and G draw a member tree for every object the fill creates, and the two-star classes are retired | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.317 | Pulsar planets and the radiation environment of neutron stars | none | done, PR #2265 |
 | GEN.318 | White-dwarf and planetary-nebula-star rows of the system pass: engulfment of inner planets and the planetary nebula's circumbinary disk | none | done, PR #2307 |
 | GEN.319 | Nebula rates read the profile: young and old shares, the cell's gas and the Type Ia share as profile fields | none | done, PR #2003 |
@@ -1125,12 +1125,12 @@ Parents marked "new parent" had no old number of their own.
 | GEN.323 | The phenomena pass runs on the object-first sampler | none | done, PR #1992 |
 | GEN.324 | A component pass: clusters, the Clouds and Sagittarius place their stars, and the fill adds the component's density to lambda | none | done, PR #1993 |
 | GEN.325 | Planet cull in dense components by the survival formula and the metallicity factor | none | done, PR #2624 |
-| GEN.326 | Blue stragglers in clusters: N_BSS scales as the core mass to the 0.4 | none | open |
+| GEN.326 | Blue stragglers in clusters: N_BSS scales as the core mass to the 0.4 | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.327 | The group node and the remnant draw: offset and velocity columns, a decay age, and the lightest member ejected | none | done, PR #3217 |
 | GEN.328 | Groups at fill in star-forming cores and OB regions | none | done, PR #3920 |
 | GEN.329 | Runaway bookkeeping: runaway_origin and the compact companion left by a supernova | none | done, PR #2634 |
-| GEN.330 | Cluster-hosted compact binaries: the cluster rates replace the field fractions | none | open |
-| GEN.331 | Substellar companions: brown-dwarf close (the desert) and wide companions, brown-dwarf pairs and planetary-mass companions | none | open |
+| GEN.330 | Cluster-hosted compact binaries: the cluster rates replace the field fractions | none | done (PR 7554, Train 66, 2026-11-29) |
+| GEN.331 | Substellar companions: brown-dwarf close (the desert) and wide companions, brown-dwarf pairs and planetary-mass companions | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.332 | Circumbinary and S-type planets, circumbinary disks and rogue planet pairs at fill | none | done, PRs #6387, #6388, #6430 (Train 27), #6495 (11:23 AM EST 11-14), #6494 in Train 28 PR #6546 (6:54 PM EST 11-14, epoch 150) |
 | GEN.333 | Scatter limits by place: the tier chosen per band by the dominant lambda term, applied in the passes, the backfill and the fill | none | done, PR #1904 |
 | GEN.334 | Pair closest-approach library: sweep, pair windows, window cap and chunking | none | done, PR #2473 |
@@ -1175,8 +1175,8 @@ Parents marked "new parent" had no old number of their own.
 | GEN.373 | Massive multiples sit in young regions: set `prevalence` from the cell's young share, with a derived cap on the rise | none | dropped (Boss, 2026-10-17, 10:07 AM EDT, his card answer as Lane 14 reported it) |
 | GEN.374 | Orbit phase formulas reduce first, and the JavaScript Kepler solver uses tolerance 1e-12: Python, SQL and JavaScript agree | none | done, PR #2473 |
 | GEN.375 | Field kernel subtracts a local origin before its loop in `physics/sector_path.py` | none | done, PR #4892 |
-| GEN.376 | Region test uses the haversine form for angles under 1e-3 rad in `galaxy/region.py` | none | open |
-| GEN.377 | Scatter limits by place for the neutron star and black hole scatter below the cut: the core and halo tiers apply to it, not one global mass cut | none | open |
+| GEN.376 | Region test uses the haversine form for angles under 1e-3 rad in `galaxy/region.py` | none | done (retired in the TODO docs pass of 2026-11-29) |
+| GEN.377 | Scatter limits by place for the neutron star and black hole scatter below the cut: the core and halo tiers apply to it, not one global mass cut | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.378 | The galaxy type families: the checked design with its scaling relation table and the draw order | none | done, PR #2368 |
 | GEN.379 | The density model as a list of components, each with an amplitude that may be 0, and a mass for each component | none | done, PR #2531 |
 | GEN.380 | The galaxy type draw: stellar mass from a Schechter function, then the family from the mass-dependent fractions, then the halo mass | none | open |
@@ -1191,11 +1191,11 @@ Parents marked "new parent" had no old number of their own.
 | GEN.389 | Galaxy creation draws the family from the seed and stores it, with the family in the log, the API and the version check | none | open |
 | GEN.390 | Headline of 9.4: generate a galaxy of any known type, with spiral, lenticular, elliptical, irregular and dwarf families from one set of rules | none | open |
 | GEN.391 | Superbubbles shape the stars: the design of the bubble field as a density modulation, with its bounds and touch points checked | none | open |
-| GEN.392 | A bubble field handle on the galaxy shape: seed-carried bubbles with a box cut, a certified maximum factor and a bubble-free density read | none | open |
+| GEN.392 | A bubble field handle on the galaxy shape: seed-carried bubbles with a box cut, a certified maximum factor and a bubble-free density read | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.393 | The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density | none | open |
 | GEN.394 | The scatter bounds and the phenomena pass respect the bubble factor: a certified bound in band_majorants and per-position thinning | none | open |
 | GEN.395 | Sector build follows the bubbles: the fill count from the cell mean, star positions weighted by the factor, shown in the profile and the region query | none | open |
-| GEN.396 | Revisit the Yerkes class III luminosity range: 50 to 1000 solar luminosities sits above many dim red giants | none | open |
+| GEN.396 | Revisit the Yerkes class III luminosity range: 50 to 1000 solar luminosities sits above many dim red giants | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.397 | `planetgen plan` stage 2 prints the progress weight as the number of phenomena to place (bug) | none | done, PR #2124 |
 | GEN.398 | The massive-star and bright-star passes place more stars than their log lines expect: 70 and 12 percent over (bug) | none | done, PR #3162 |
 | GEN.399 | Research the halo mass function and compare it with the halo mass approximation GEN.368 uses | none | done, report gen399-halo-mass-function-2026-10-31.md |
@@ -1254,7 +1254,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.452 | The condensation table is replaced by the checked saturation curves: the hydrogen sulphide row is a copy of the sulphur dioxide row, and carbon dioxide, sulphur dioxide and the cold gases are 2 to 20 K off (bug) | none | done, PR #3041 |
 | GEN.453 | The radiation constants are corrected: the dipole cutoff scales with moment over radius squared, the dose curve against the column and the field factor follow the measured and simulated tables (bug) | none | done, PR #2726 |
 | GEN.454 | Giant planets, ice giants and brown dwarfs draw their atmosphere mixture from the equilibrium chemistry sequence: by temperature, pressure, metallicity and quench | none | done, PR #2820 |
-| GEN.455 | Airless bodies and comets draw an exosphere or coma from their surface composition, temperature and the star's wind: the sodium and potassium tails and the production rates | none | open |
+| GEN.455 | Airless bodies and comets draw an exosphere or coma from their surface composition, temperature and the star's wind: the sodium and potassium tails and the production rates | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.456 | Lava worlds and hot rocky planets draw a vapour atmosphere over the magma from the surface composition and temperature: sodium, potassium, silicon monoxide, magnesium, iron and the oxides | none | done, PR #2820 |
 | GEN.457 | The small bodies and moons composition design: the taxon and comet draws, compaction, the moon origin types and the ice fraction | none | done, PR #2374 |
 | GEN.458 | Each system draws its snow line, 0.2 dex around the 170 K blackbody position, and stores it once; the fixed 2.7 AU constant goes | none | done, PR #2655 |
@@ -1270,10 +1270,10 @@ Parents marked "new parent" had no old number of their own.
 | GEN.468 | Settle the water share beyond the snow line: the Marboeuf-derived 0.14 to 0.39 of the solids against the convention of about 0.5 | none | done, PR #2644 |
 | GEN.469 | The disk's star-formation history from the gas law: the local B-star share is 0.2 percent against the observed 0.04 percent | none | done, PR #2139 |
 | GEN.470 | One saturation-pressure function p_sat(species, T) for the gases and ices: the Fray and Schmitt polynomials, water by Feistel and Wagner, and its tests | none | done, PR #2590 |
-| GEN.471 | Clathrate hydrates and eutectic brines for icy crusts and ocean moons: the dissociation pressures and the liquid range below 273 K | none | open |
+| GEN.471 | Clathrate hydrates and eutectic brines for icy crusts and ocean moons: the dissociation pressures and the liquid range below 273 K | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.472 | One gated possibility-table format and loader: every composition category is a table of possibilities with a class gate and a weight, drawn by the normalised weights of the rows that pass | none | done, PR #2061 |
 | GEN.473 | Replace the asteroid taxon shares and the zone kernel, measured in the Solar System belt, by a derived or general distribution | none | open |
-| GEN.474 | Replace the Earth rock-type library, measured on Earth, by ground types derived from the bulk composition and the melting of the mantle | none | open |
+| GEN.474 | Replace the Earth rock-type library, measured on Earth, by ground types derived from the bulk composition and the melting of the mantle | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.475 | Meteorite groups become outputs and not inputs: regions of composition space reachable from the drawn bulk, with the measured groups kept as calibration | none | open |
 | GEN.476 | Aluminium-26 and iron-60 follow from the star's formation environment, not from the Solar System's own value and range | none | done, PR #5500 |
 | GEN.477 | The asteroid belt and field composition is drawn from the star, the distance and the belt's mass, not four names drawn uniformly from a list of 84 (bug) | none | done, found built (Lane 06 check 9:38 AM EST 11-16: physics/small_body_composition.py draw_belt and draw_field from taxon tables, called from generation/belt.py and phenomena/asteroid_field.py; makeup stored in asteroid_belts.makeup; tests test_small_body_composition, test_db124_small_body_makeup, test_small_body_wiring) |
@@ -1309,19 +1309,19 @@ Parents marked "new parent" had no old number of their own.
 | GEN.507 | The comet admission model by heliocentric distance | none | done, PR #2756 |
 | GEN.508 | The white-dwarf pollution detection and settling model | none | done, PR #2756 |
 | GEN.509 | Tuned draw builder B1: the radius valley and the envelope | none | done, PR #3025 |
-| GEN.510 | Tuned draw builder B2: delivery and water worlds | none | open |
+| GEN.510 | Tuned draw builder B2: delivery and water worlds | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.511 | Tuned draw builder B3: retention and lava worlds | none | done, PR #2756 |
 | GEN.512 | Tuned draw builder B4: the iron branch | none | done, PR #3250 |
 | GEN.513 | Tuned draw builder B5: redox and white-dwarf debris | none | done, PR #2756 |
 | GEN.514 | Tuned draw builder B6: radioisotopes | none | done, PR #2756 |
-| GEN.515 | Tuned draw builder B7: ground and petrology | none | open |
+| GEN.515 | Tuned draw builder B7: ground and petrology | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.516 | Tuned draw builder B8: giant planets | none | done, PR #2756 |
 | GEN.517 | Tuned draw builder B9: brown dwarfs | none | done, PR #2756 |
 | GEN.518 | Tuned draw builder B10: the chemistry module | none | done, PR #2765 |
 | GEN.519 | Tuned draw builder B11: aerosol amplitude | none | open |
 | GEN.520 | Tuned draw builder B12: the comet sampler | none | done, PR #2760 |
 | GEN.521 | Tuned draw builder B13: belts | none | dropped, superseded by GEN.473, GEN.475, GEN.1068 |
-| GEN.522 | Tuned draw builder B14: moons and Kuiper belt objects | none | open |
+| GEN.522 | Tuned draw builder B14: moons and Kuiper belt objects | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.523 | Tuned draw builder B15: host-star activity | none | open |
 | GEN.524 | Tuned draw builder B16: halogens and trace gases | none | done (PR 7286, Lane 05, GEN.1559 slice, merged 11:42 AM EST 11-19: draw_trace_gases retired, design_flags kept by design) |
 | GEN.525 | Tuned draw builder B17: the design-flag registry | none | done, PR #2756 |
@@ -1330,10 +1330,10 @@ Parents marked "new parent" had no old number of their own.
 | GEN.528 | The rest of GEN.319: a Magellanic cell shows every class, and the scatter's planetary nebulae are weighted by the old share | none | done, PR #2077 |
 | GEN.529 | The pre-main-sequence track takes its Hayashi temperature, birthline radius and energy factor from a sourced table, and the state reaches stars still contracting after 10 Myr | none | done, PR #2112 |
 | GEN.530 | A pre-placed star's hosted nebula shows from its scatter row on the maps and pages | none | done, PR #2388 |
-| GEN.531 | Boss's research requests from the galaxy laws research (R1 to R15): the observed stellar halo, the dwarf range, the thick disk fits and the cluster system | none | open |
+| GEN.531 | Boss's research requests from the galaxy laws research (R1 to R15): the observed stellar halo, the dwarf range, the thick disk fits and the cluster system | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.532 | The galaxy shape's thick disk, scale heights and stellar halo come from the research laws instead of the tuning.py numbers (the GEN.401 follow-up) | none | done, PR #2186 |
 | GEN.533 | The galaxy shape draws bar presence, axis ratios and angle from the seed, rebuilt each time and not stored in a column | none | done, PR #2186 |
-| GEN.534 | A satellite's young stars reach the system-type tables: the young-star system types name `satellite_young` | none | open |
+| GEN.534 | A satellite's young stars reach the system-type tables: the young-star system types name `satellite_young` | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.535 | Check the Magellanic gas fraction and supernova-remnant count against the observed Clouds, and the dwarfs that still come out with gas (Leo I) | none | done, report gen535 (GEN.1191, GEN.1192, GEN.1193, TEST.508) |
 | GEN.536 | Research the velocity dispersion of molecular gas (CO) in nearby spirals to set the young stars' scale height | none | done, report gen536 (GEN.1181, GEN.1182) |
 | GEN.537 | Design the plan configuration: the boundaries of the sector plan, how far scatters go, which sector addresses are valid, and the two switches halo and satellite galaxies (both default off) | none | done, design is section 10 of intergalactic-and-halo-contents.md |
@@ -1352,8 +1352,8 @@ Parents marked "new parent" had no old number of their own.
 | GEN.550 | Umbrella (placeholder): one recursive generation process for anything that can have something else orbiting it, from a planet with moons up to a group of star-like objects that each have a system | none | open |
 | GEN.551 | Approve the unified orbited-body design note and its eight cards (D1 to D8) before any build of the chain | none | done, PR #2171 |
 | GEN.552 | Host registry: the five fixed `system_model` values become pointers to one gated orbiter table per host class, with no change in behaviour | none | done, PR #2214 |
-| GEN.553 | One star-like body draw: origin, birth, state and [Fe/H], with the initial-final relation, the remnant mass, radius and age rules in one place | none | open |
-| GEN.554 | Remnant counts follow from the mass function and the star formation history, with a kick step, and Boss's research densities become test targets | none | open |
+| GEN.553 | One star-like body draw: origin, birth, state and [Fe/H], with the initial-final relation, the remnant mass, radius and age rules in one place | none | done (retired in the TODO docs pass of 2026-11-29) |
+| GEN.554 | Remnant counts follow from the mass function and the star formation history, with a kick step, and Boss's research densities become test targets | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.555 | The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test | none | open |
 | GEN.556 | `populate(host)`: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed | none | open |
 | GEN.557 | Wanderers: a rogue planet becomes a planet with no parent, drawn by the one body chain with an origin table, a notional formation host, the population's age and motion | none | dropped, superseded by GEN.553 |
@@ -1392,7 +1392,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.590 | Wire the downloaded isochrones, white-dwarf sequences and neutron-star tables into star composition (after Boss answers the Require / Stand-in card) | none | done, PR #2282 |
 | GEN.591 | An elliptical comet's aphelion can exceed its star's Hill sphere in about 10% of runs: the comet bound test fails on main (bug) | none | done, PR #2306 |
 | GEN.592 | A capped dense-core cell generates 0 systems when the star scatter was not drawn, while the resolution says 4 to 30 (observation, not traced) | none | done, PR #2327 |
-| GEN.593 | Pulsar planets: the disc range stops short of PSR B1257+12's planets, and two of the three formation paths (a captured giant, an ablated companion) leave a pulsar with no planets | none | open |
+| GEN.593 | Pulsar planets: the disc range stops short of PSR B1257+12's planets, and two of the three formation paths (a captured giant, an ablated companion) leave a pulsar with no planets | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.594 | Each AD dataset (AD1 to AD8) ships its best possible fallback, used only when a run is told explicitly to disregard missing files | none | open |
 | GEN.595 | Replace the Solar System comet population shape (GEN.520 D6) with a derived distribution | none | done (PR 6870, Lane 06, merged 10:41 AM EST 11-16: the hand-set comet shape is registered as stand-in rows CMT1 to CMT8, section 6.303, tagged in tuning.py; a derived draw was left unfiled) |
 | GEN.596 | A companion below 0.01 solar masses makes multistar.draw_member_tree raise 'no cooling track' (bug) | none | done, PR #2428 |
@@ -1411,13 +1411,13 @@ Parents marked "new parent" had no old number of their own.
 | GEN.609 | Shape dials: check the range source of every slider (size-law mass span, flatness, bulge share, bulge size, edge, halo ratios) and record each as verified, derived, bracket or placeholder | none | done, PR #2403 |
 | GEN.610 | The `--nuclear-amplitude` help text defines 1 as 'the observed' nuclear cluster and disc (2.5e7 and 1.5e9 solar masses), which are Milky Way values: replace them with a draw from the galaxy's own laws | none | done, PR #2403 |
 | GEN.611 | Shape dials: the pattern dial: arm contrast (crest minus trough over crest plus trough, default 0.4), with arm count and pitch angle, replacing the two arm densities | none | done, PR #2403 |
-| GEN.612 | Extend the halo, stellar-to-halo and size laws down to dwarf and ultra-faint masses (below 1e8 solar masses), so the shape dials' minimum mass is reachable | none | open |
+| GEN.612 | Extend the halo, stellar-to-halo and size laws down to dwarf and ultra-faint masses (below 1e8 solar masses), so the shape dials' minimum mass is reachable | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.613 | Investigate the limits of the density algorithm: for which mass, size, flatness and bulge share the galaxy density model stays valid, and what it does outside them | none | done, PR #5500 |
 | GEN.614 | The nuclear disc is not softened to the grid: switch it off when its length (0.057 times the bulge radius) is under 2 pc, or soften it like the nuclear cluster | none | done, PR #5096 |
 | GEN.615 | Galaxies below the low-mass cut are one disc plus a bulge: no thick disc, bar, stellar halo or nuclear structures | none | done, PR #4830 |
 | GEN.616 | Average the galaxy density over each planned sector (or a 3 by 3 by 3 sample) instead of taking its centre point, for galaxies under 28 pc scale length | none | dropped (Boss, 2026-10-21 8:08 PM EDT, replaced by GEN.619) |
 | GEN.617 | Show the density ratio D, the share of stars in planned sectors and the outline size under the dials and in the plan output | none | done, PR #2469 |
-| GEN.618 | The stellar-to-halo inversion gives a 6e13 solar-mass halo for 2e11 solar masses of stars, the shape dials' mass ceiling: check the Moster inversion at the top end | none | open |
+| GEN.618 | The stellar-to-halo inversion gives a 6e13 solar-mass halo for 2e11 solar masses of stars, the shape dials' mass ceiling: check the Moster inversion at the top end | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.619 | A variable sector edge for small galaxies: 4, 2 or 1 pc chosen by the thin disc scale length, with the one-star outline rule as a density threshold | none | open |
 | GEN.620 | The region removal command: its own admin command that deletes the halo or the satellite galaxies from a made galaxy and makes their cells invalid addresses (region argument halo or satellites, needs the switch already off) | none | open |
 | GEN.621 | The Scale dial's Auto default draws a galaxy about half the Milky Way's size, with an epoch bump | none | done, PR #2418 |
@@ -1439,7 +1439,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.637 | Re-run the GEN.625 1,000-seed all-Auto sweep on main after GEN.624 and GEN.403 (#2638) | none | done, sweep report gen637-all-auto-sweep-2026-10-28.md, no code |
 | GEN.638 | Planets and belts can sit past the survival ceiling because the age is raised after they are placed, so test_wide_binary_system_generates_and_stays_within_bounds[G2V] fails in about 0.4 percent of draws (bug) | none | done, PR #2695 |
 | GEN.639 | The planet-mass habitable zone limits and the pre-main-sequence runaway history left open by GEN.146 (design note 4.1) | none | done, PR #3020 |
-| GEN.640 | GEN.316 part (c): delete BinaryStarProxy, WideBinaryPair and the writers of the binary_* columns, once circumbinary and S-type planets come from the tree | none | open |
+| GEN.640 | GEN.316 part (c): delete BinaryStarProxy, WideBinaryPair and the writers of the binary_* columns, once circumbinary and S-type planets come from the tree | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.641 | Research: the interior of a giant planet, ice giant and brown dwarf: the layers (molecular, liquid and metallic hydrogen and helium, helium rain, a dilute core), whether there is a rocky or icy core, and what the core is made of | none | done, PR #2800 |
 | GEN.642 | Giants, ice giants and brown dwarfs get a full interior composition: the molecular envelope, the liquid and metallic hydrogen and helium layers, the dilute zone, and a rocky, iron or icy core with its own composition, drawn and described | none | done, PR #2912 |
 | GEN.643 | Habitable means PHI-6 overall Blue or Green: one rule, one function, read by the sector counts, the markers, the lists, the search and the descriptions | none | done, PR #2886 |
@@ -1506,8 +1506,8 @@ Parents marked "new parent" had no old number of their own.
 | GEN.704 | Moons of a moved planet keep the dose, solar particle exposure, UV and habitability of their old distance from the star (bug) | none | done, PR #2989 |
 | GEN.705 | The metallicity ([Fe/H]) factor on close companions no longer reaches the fill since the tree draw replaced the old companion draw (bug) | none | done, PR #4385 |
 | GEN.706 | Low-mass M dwarfs get fewer companions than the star-count table, forced pairs around M8 primaries come back unmet, and compact companions of living stars are cut from fill trees (bug) | none | done, PR #4385 |
-| GEN.707 | Register the white dwarf binary stand-ins in the gap plan registry: kind, evidence label, knobs, validity range and falsifier test for each | none | open |
-| GEN.708 | White dwarf merger products draw their 0.8 to 1.1 solar mass bump: the star model gives the white dwarf its mass before the member tree, so the tree only flags 10 percent as merger products | none | open |
+| GEN.707 | Register the white dwarf binary stand-ins in the gap plan registry: kind, evidence label, knobs, validity range and falsifier test for each | none | done (retired in the TODO docs pass of 2026-11-29) |
+| GEN.708 | White dwarf merger products draw their 0.8 to 1.1 solar mass bump: the star model gives the white dwarf its mass before the member tree, so the tree only flags 10 percent as merger products | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.709 | Stored close-pair star positions disagree with the orbit_nodes tree after the multi-star work: a circular pair keeps a random arg_periapsis, and deeper trees are far off (bug) | none | done, PR #3017 |
 | GEN.710 | A pre-placed row with a stored tree can have a member heavier than the row star at stars[0], so the nebula it lights and the star page disagree with the built sector (bug) | none | done, PR #3033 |
 | GEN.711 | Register the planet mass law stand-ins in the gap plan registry: kind, evidence label, knobs, validity range and falsifier test for each | none | done, PR #3596 |
@@ -1619,7 +1619,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.817 | Rogue and starless bodies: their air goes through the same fixed point (finding 7) | none | folded into GEN.557 |
 | GEN.818 | Aluminium in the melt model: an Al2O3 activity (with a tier) so a lava draw can make aluminium vapour (GEN.751 follow-up) | none | done, PR #3264 |
 | GEN.819 | Wire impact_inventory (GEN.739) into the pressure supply law: late delivery and impact erosion enter the air of a rocky planet | none | done, PR #4655 |
-| GEN.820 | Residuals of the bulk iron branch table (GEN.512): the coreless branch, a slope other than 1, the 0.05 dex scatter stand-in and a larger tuning sample | none | open |
+| GEN.820 | Residuals of the bulk iron branch table (GEN.512): the coreless branch, a slope other than 1, the 0.05 dex scatter stand-in and a larger tuning sample | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.821 | Ice-moon nitrogen inventory: ammonia ice as the nitrogen source for Titan-like moons, so the titan family derives its air instead of taking its pressure | none | done, PR #4655 |
 | GEN.822 | Wire hydro_based_mass_loss_g_s (GEN.738) into the sub-Neptune envelope rows (radius_valley, runaway_history): escape loss changes the stored radii | none | done, PR #3354 |
 | GEN.823 | Wire the water-world carbon sink (GEN.814, waterworld_carbon) into the air solve and show the water-world temperatures sit inside the published range | none | done, PR #3504 |
@@ -1721,7 +1721,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.919 | White dwarfs are 8.1% of stars against 4.5% to 7% expected once the low-mass slope is 1.1; their share follows the old-population age spread, not the slope (bug) | none | absorbed by GEN.925 (white dwarfs fall out of the present-day populations) |
 | GEN.920 | Giants around F, G and K stars are too rare after the class cut-over: 0.03 cold and 0.07 in all per star against 0.05 to 0.25 and 0.08 to 0.35 observed; retune the mass-law gas share (bug) | none | done, PR #4105 |
 | GEN.921 | Moons per planet rose after the class cut-over (G2V 1.90 against 1.25): find out why and whether it is right (bug) | none | done (diagnosed by Lane 04, no defect: the planet mix and the 1e20 kg moon floor; report /mnt/project-files/reports/bug1/moons-per-planet-gen921-2026-10-30.md; the rocky-planet rate is GEN.962) |
-| GEN.922 | The star mass function is built right: initial mass function and present-day populations match the observed curve segment by segment, for every mass range and every star-like object type (parent, replaces the one-number GEN.914 tweak) | none | open |
+| GEN.922 | The star mass function is built right: initial mass function and present-day populations match the observed curve segment by segment, for every mass range and every star-like object type (parent, replaces the one-number GEN.914 tweak) | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.923 | Observed star-population targets, with sources, for every mass segment and star-like object type (the table the star mass function must match) | none | dropped, replaced by TEST.454 and GEN.926 to GEN.932 (Lane 04 plan) |
 | GEN.924 | A segmented initial mass function with sourced breakpoints and slopes replaces the single low-mass slope, for the whole mass range down to the brown dwarfs and up to the most massive stars | none | dropped, replaced by GEN.927 and GEN.928 (Lane 04 plan) |
 | GEN.925 | Present-day star populations follow from the initial mass function, the star-formation history, main-sequence lifetimes and remnant masses: white dwarfs, neutron stars and black holes fall out, not tuned | none | dropped, replaced by GEN.929 and GEN.930 (Lane 04 plan) |
@@ -1813,10 +1813,10 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1011 | Overlap-free stars P5: truncated sampling of period and eccentricity, deleting the 60-try loop and the tree restart loop | none | done, PR #4321 |
 | GEN.1012 | Overlap-free stars P6: a general history rule replacing the white-dwarf-only engulfment test in classify_pair | none | done, PR #4385 |
 | GEN.1013 | Overlap-free stars P7: keep compact members and brown dwarfs in the tree for the orbit draw | none | done, PR #4385 |
-| GEN.1014 | Overlap-free stars P8: a clearance ledger and planet, moon and belt sampling from it | none | open |
-| GEN.1015 | Overlap-free stars P9: delete the GEN.1004 quick fix (built_tree_clears, the clearance branch of _companions_fit, _built_stars_clear), no shim | none | open |
+| GEN.1014 | Overlap-free stars P8: a clearance ledger and planet, moon and belt sampling from it | none | done (retired in the TODO docs pass of 2026-11-29) |
+| GEN.1015 | Overlap-free stars P9: delete the GEN.1004 quick fix (built_tree_clears, the clearance branch of _companions_fit, _built_stars_clear), no shim | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1016 | Overlap-free stars P10: per-level hierarchical stability margin and the 2+2 quadruple fit, if the verifier shows it is needed | none | done, Train 25 PR 6236, 2:55 AM EST 11-13 |
-| GEN.1017 | Overlap-free stars P0: give the star tree the primary's [Fe/H] (and the build's age and mass) so the tree and the build evolve each companion the same way (replaces the dropped GEN.1007) | none | open |
+| GEN.1017 | Overlap-free stars P0: give the star tree the primary's [Fe/H] (and the build's age and mass) so the tree and the build evolve each companion the same way (replaces the dropped GEN.1007) | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1018 | Overlap-free stars research part: port a 3+1 quadruple stability criterion and verify the sources from the papers (GEN.1006) | none | done, PR #4043 |
 | GEN.1019 | Venus clouds and the CO2 far-wing line shape in the infrared model (the IR3 far wing is a labelled stand-in) | none | done, PR #6217 (no refit needed: the shipped greenhouse table already includes the CO2 far wing, Venus 92 bar table 532.0 K vs model 531.6 K; co2_far_wing and cloud_infrared by design) |
 | GEN.1020 | Infrared opacity of the acid cloud and the SO2, CO and H2O line wings, so a Venus-like air reaches its published surface temperature once the sourced CO2 far wing replaces IR3 | none | done, PR #4061 |
@@ -1902,7 +1902,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1100 | physics/field_dispersal.py: expansion radius from age, age from radius, freeze-out radius per size, shear term, retirement age, and a body position from (seed, rank, age) | none | done, PR #4200 |
 | GEN.1101 | physics/field_rates.py: the four source rates (collision, supernova-unbound belts, and the others), the hosted rule for unbound belts, the labelled floor dial keeping both figures | none | done, PR #4205 |
 | GEN.1102 | Field composition from two differentiated parents (iron, silicate, ice shards) replacing draw_field("collisional") | none | done, PR #4209 |
-| GEN.1103 | AsteroidField columns, radius derived from age, the field density leaving 0, registry text changed | none | open |
+| GEN.1103 | AsteroidField columns, radius derived from age, the field density leaving 0, registry text changed | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1104 | Supernova host rule: a young supernova remnant and its remnant core draw the unbound belt as a field, like NEBULA_HOST_RULES | none | done, PR #5540 |
 | GEN.1105 | Field members (individual bodies by the belt cut rule) with `<field ID>.<rank hex>` designations, status flags, and the sector and field pages | none | open |
 | GEN.1106 | Field render: a 3D view for the field page (today _NO_VIEW), the sector map drawing the cloud or annulus plus the individual points at v x age, the render seed from the uid not the database id | none | dropped, folded into GEN.361 |
@@ -1958,7 +1958,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1156 | Raise the belt share after the GEN.728 disc architecture (3 to 12 percent of systems) toward the documented 4 to 14 percent with a physics-driven change | none | done, PR #4880 |
 | GEN.1157 | Earth-type moons around gas giants: how often a giant has a moon the size of a planet, and how big, from the physics of moon formation and capture | none | done, Train 26 PR #6402 (10:56 PM EST 11-13, epoch 148) |
 | GEN.1158 | Roundness engine: a pure module physics/roundness.py with yield strength from ice fraction, the round radius from density and strength by the Lineweaver and Norman law, the roundness ratio, the 10 percent sphericity rule and the binding energy of a sphere | none | done, PR #4338 |
-| GEN.1159 | Store ice fraction, bulk density, roundness ratio, yield strength and binding energy on planets, moons, asteroids and belt or field members (columns, migration, API version) | none | open |
+| GEN.1159 | Store ice fraction, bulk density, roundness ratio, yield strength and binding energy on planets, moons, asteroids and belt or field members (columns, migration, API version) | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1160 | Class D and C rules read the roundness ratio and the 0.1 Earth mass line, and the Asteroid object type (no class letter, moon-capable) for bodies under roundness ratio 1 | none | done, PR #4880 |
 | GEN.1161 | Asteroid field mass rule and a member ledger like the belts' (individual bodies above 1e19 kg stored, the rest drawn on demand) | none | dropped, duplicate of GEN.1105 |
 | GEN.1162 | Store bulk density and binding energy (and roundness ratio, yield strength and ice fraction where they apply) on stars, brown dwarfs, giant planets, white dwarfs, neutron stars and black holes; a black hole's binding energy is stored as -1, meaning infinite | none | done, PR #4880 |
@@ -1966,7 +1966,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1164 | About 3 percent of moons (70 of 2,273) sit in a 3:2 or 2:1 spin-orbit state, all captured moons with eccentricity 0.2 to 0.5, where real moons have none apart from chaotic Hyperion: find out whether the tide damps the eccentricity before the spin settles | none | done, answered by Lane 23 (GEN.1172) |
 | GEN.1165 | Giant planet obliquity never exceeds 60 degrees (312 giants) and locked planets have exactly 0 degrees tilt: draw a wider, physically derived obliquity and a small non-zero tilt for locked bodies | none | done, PR #4385 |
 | GEN.1166 | A forced F5V star gets 1.24 to 1.69 solar masses at a fixed 6500 K: the forced-type temperature override overrules the mass, as GEN.365 found for hot types (bug) | none | dropped (withdrawn by Aux 7: a forced F5V is an exact model star; the 6500 K was rounding and the mass spread is main-sequence evolution) |
-| GEN.1167 | The stellar-to-halo relation [R3181] has 0.3 to 0.4 dex more stars than [R0319] in halos of 1e10.75 to 1e11.5 and 0.06 to 0.26 dex fewer in halos of 1e12.5 to 1e14.5: compare the published fits and pick the best-supported relation | none | open |
+| GEN.1167 | The stellar-to-halo relation [R3181] has 0.3 to 0.4 dex more stars than [R0319] in halos of 1e10.75 to 1e11.5 and 0.06 to 0.26 dex fewer in halos of 1e12.5 to 1e14.5: compare the published fits and pick the best-supported relation | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1168 | No white dwarf is lighter than 0.56 solar masses in the generated population while field samples go down to 0.45: check whether the low-mass white dwarf channel is missing | none | done, report gen1168 (GEN.996 targets the shares) |
 | GEN.1169 | Pre-main-sequence stars are 2.5 percent of living stars at the Sun's position (late M dwarfs, median age 0.45 Gy): check the share against the contraction times of the tracks and a published fraction | none | done, report gen1169 (GEN.1173, GEN.1174) |
 | GEN.1170 | Spin of A and B stars follows mass: the fast-rotator mode rises from 160 km/s at 1.6 to 2 solar masses to 238 km/s at 3.15 to 3.85 (about 46 km/s per solar mass), where the generator keeps one 180 km/s median for every hot star from 1.8 solar masses up | none | done, PR #4385 |
@@ -2001,9 +2001,9 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1199 | A small moon of a giant carries a hydrogen air and is called class T: can a 0.1 Earth-mass moon keep a hydrogen air at all? | none | done, PR #4436 |
 | GEN.1200 | The galactic-centre ring inflow of the generator is 0.044 solar masses per year against the measured 0.07 | none | done, PR #4549 |
 | GEN.1201 | A per-body shape-setting temperature: the roundness engine uses the temperature a body took its shape at, but no body stores one, so strength is the cold strength today | none | done, Train 25 PR 6236, 2:55 AM EST 11-13 |
-| GEN.1202 | The generator's disc gas surface density at 8 kpc is 4.3 solar masses per pc2 against 13 measured, which holds the disc cluster maximum mass too low | none | open |
+| GEN.1202 | The generator's disc gas surface density at 8 kpc is 4.3 solar masses per pc2 against 13 measured, which holds the disc cluster maximum mass too low | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1203 | Polluted white dwarf census: 25 to 50 percent of white dwarf systems polluted once belt birth sees the giants | none | dropped, folded into GEN.1231 |
-| GEN.1204 | Dark members of an orbit tree (brown dwarf, neutron star, black hole in dark_members) store density, binding energy and the shape values the stars, rogues and comets store | none | open |
+| GEN.1204 | Dark members of an orbit tree (brown dwarf, neutron star, black hole in dark_members) store density, binding energy and the shape values the stars, rogues and comets store | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1205 | Best-fit classes, step 1: every class gets its own full positive conditions (temperature, pressure, gravity, water, air chemistry) as new data, with shoulder widths registered in GEN.725 | none | done, PR #4469 |
 | GEN.1206 | Best-fit classes, step 2: a read-only shadow scorer prints the confusion table (stored letter against best-fit letter), the share at 100 percent and the low-match list | none | done, PR #4473 |
 | GEN.1207 | Best-fit classes, step 3: the classifier replaces the first-match tree, stores class_match and the runner-up letter and match, and the class pages show the percent match | none | done, PR #5334 |
@@ -2026,7 +2026,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.1224 | Research: envelope share against mass and metallicity ([R4352] mass-metallicity relation) to replace the envelope-share guesses of the giant and transitional class rows | none | done, research report written (reports/gen1224-giant-heavy-element-and-envelope-share-2026-10-31.md) |
 | GEN.1225 | Research: tune the ammonia life gate and the nitrogen ice amount from physics and chemistry (instead of guesses) | none | done, research report written (reports/gen1225-ammonia-gate-and-nitrogen-ice-2026-10-31.md) |
 | GEN.1226 | Store the envelope share for EVERY body, so hydrogen-air dwarfs (about 400 class T bodies) are typed and classed correctly | none | done, PR #5096 |
-| GEN.1227 | Store the coma class and the dominant volatiles of an interstellar comet, so the map can colour its coma | none | open |
+| GEN.1227 | Store the coma class and the dominant volatiles of an interstellar comet, so the map can colour its coma | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1228 | Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug) | none | open |
 | GEN.1229 | Methane haze depth per unit of mass flux: the fall term in aerosols.haze_fall (eddy speed replacing fall speed) and the aggregate cross section give Titan its depth only through an oversized mass flux (bug) | none | done, PR #4881 |
 | GEN.1230 | The disc star formation history should decline to the present for a Milky Way mass galaxy: the model gives 0.49 to 0.55 of the ten Gy mean, measured is 0.20 to 0.3 (bug) | none | done, PR #4886 |
@@ -2471,7 +2471,7 @@ Parents marked "new parent" had no old number of their own.
 | MAP.137 | Rogue planets are easy to see, with the right default filters (bug) | none | done, PR #797 |
 | MAP.138 | Recenter the camera in every 3D view (bug) | none | done, PR #797 |
 | MAP.139 | The Galaxy View uses its spare space: an info box with a Details link, and menu items | none | done, PR #2468 |
-| MAP.140 | Double-click on a selected object goes there and opens its information | none | open |
+| MAP.140 | Double-click on a selected object goes there and opens its information | none | done (retired in the TODO docs pass of 2026-11-29) |
 | MAP.141 | Context around the selection: faint neighbours, and the sectors above and below | none | open |
 | MAP.142 | Nebulae have fuzzy, fading boundaries | none | done, PR #5030 |
 | MAP.143 | Color sectors by their number of habitable locations | none | done, PR #2742 |
@@ -2520,7 +2520,7 @@ Parents marked "new parent" had no old number of their own.
 | MAP.186 | A binary pair is drawn in different places on the Galaxy Map and the Sector Map (bug) | none | done, PR #1283 |
 | MAP.187 | The see-through "tunnel" in front of the camera leaves a visible halo and hides stars (bug) | none | done, PR #1288 |
 | MAP.188 | Sector and slab borders add up to a near-opaque cube grid when zooming in (bug) | none | done, PR #1289 |
-| MAP.189 | The Galaxy Map opens flown in to the created sectors | none | open |
+| MAP.189 | The Galaxy Map opens flown in to the created sectors | none | done (retired in the TODO docs pass of 2026-11-29) |
 | MAP.190 | Several separate regions of created sectors: which one the Galaxy Map opens on | none | done, PR #3445 |
 | MAP.191 | Galaxy Map default view: no density shading, only nebulae shade the stars behind them | none | done, PR #4856 |
 | MAP.192 | See the objects whose positions changed in the last orbital update | none | dropped, folded into MAP.216 |
@@ -2588,7 +2588,7 @@ Parents marked "new parent" had no old number of their own.
 | MAP.254 | One shared info box: selecting anything on any view opens the same box, with a View button that opens the item's own page | none | done, PR #2514 |
 | MAP.255 | The browser twin orbitpositions.js draws a wide pair as a circle: move it onto the stored orbit tree (bug) | none | done, PR #4015 |
 | MAP.256 | The map shows the information box twice when an object is selected: once in the window and once to its right (bug) | none | done, PR #2852 |
-| MAP.257 | Infinite zoom is still clunky: the zoom zones and segments other than sectors get in the way (bug) | none | open |
+| MAP.257 | Infinite zoom is still clunky: the zoom zones and segments other than sectors get in the way (bug) | none | done (retired in the TODO docs pass of 2026-11-29) |
 | MAP.258 | N1: the sector-block ladder above 243 sectors and drillChildren in JavaScript | none | done, PR #2896 |
 | MAP.259 | N2: node aggregates for the pre-placed bright stars and scattered phenomena | none | done, PR #2937 |
 | MAP.260 | N3: node read and cache: GET /galaxy/nodes, the node cache, the change feed and the warm-up | none | done, PR #2937 |
@@ -3066,7 +3066,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.244 | Job engine stage 5: Generate page jobs join the ledger (job folder files, private queue and third cancel path deleted); finishes PERF.203 | none | done (slice A PR 7107, slice B PR 7163, slice C PR 7168 merged 11:47 PM EST 11-17: Generate page jobs are ledger runs; Lane 15 re-measures the cold one-off request after the Train 45 gate) |
 | OPS.245 | Job engine stage 5: proof (simulator: random graphs with crashes anywhere; nothing runs before its needs or twice) | none | done (PR 7191, Lane 16, merged 2:04 AM EST 11-18: seeded random runs with windows, holds, kills; no engine bug found) |
 | OPS.246 | Job engine stage 6: the full kill matrix and a soak in the gate (in full at the end-of-version hunt) | none | done (PRs 7244, 7246 and 7247, Lane 13, merged by 4:15 AM EST 11-19: launcher window kills, seeded chain kill test with seed and kill switches for the end-of-version hunt, TRANSITIONS table, cancel while killed) |
-| OPS.247 | Job engine stage 6: full-galaxy trial on the lane machine under the new engine, with its report (PERF.254's 16 GB check answered from Boss's next full-run log, nothing asked of him); absorbs the trial half of OPS.143 | none | open |
+| OPS.247 | Job engine stage 6: full-galaxy trial on the lane machine under the new engine, with its report (PERF.254's 16 GB check answered from Boss's next full-run log, nothing asked of him); absorbs the trial half of OPS.143 | none | done (retired in the TODO docs pass of 2026-11-29) |
 | OPS.248 | Job engine stage 6: MySQL as a signal (admission slows when statement latency says the database is the limit) | none | done (PR 7094 merged 12:41 PM EST 11-17: ledger-read latency is a second signal for the memory controller's hold) |
 | OPS.249 | Job engine stage 6: controller pressure thresholds learned from recorded runs; answers OPS.151's question | none | done (PR 7308, Lane 13, merged 7:33 PM EST 11-19: a SIGKILL reaches the learner as killed_memory; pressure run reports/ops249-pressure-run-2026-11-20/REPORT.md moved the edges both ways; the 2.0 clamp kept) |
 | OPS.250 | Job engine stage 6: typed tables retired as primary figures where the profile has run a full galaxy on Boss's server; absorbs OPS.160 | none | done (PR 7143 merged 9:19 PM EST 11-17: a kind with 30 finished units on this machine shape and epoch leads with its learned memory claim and unit seconds; the typed figure is the default and a 4x clamp) |
@@ -3116,6 +3116,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.294 | (bug) A plain SIGKILL is recorded as lost, not as a memory kill | OPS.247 | done (Lane 13, PR 7401, 2026-11-22) |
 | OPS.295 | (bug) A stopped reset logs its last line at a real level | OPS.247 | done (Lane 14, PR 7412, 2026-11-23) |
 | OPS.296 | Find what removes a running job's row | OPS.247 | open (Lane 14) |
+| OPS.323 | (bug) see PR 7547 | none | done (PR 7547) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -3634,7 +3635,7 @@ Parents marked "new parent" had no old number of their own.
 | UX.147 | The Generate page has no clear way to generate only a galaxy plan, with no scatter, to see the sector layout on the galaxy screen and add sectors by hand (bug) | none | done, PR #2729 |
 | UX.148 | Log output from Generate is no longer in a fixed-width font (bug) | none | done, PR #2838 |
 | UX.149 | Chemical names and formulas in the HTML output use subscripts and superscripts, as water (H2O) with a subscript 2 (bug) | none | done, PR #2767 |
-| UX.150 | Pages, lists, search, filters, the API and the map markers show and filter by the derived class and the PHI-6 colour; the class wording and the descriptions follow the rule table | none | open |
+| UX.150 | Pages, lists, search, filters, the API and the map markers show and filter by the derived class and the PHI-6 colour; the class wording and the descriptions follow the rule table | none | done (retired in the TODO docs pass of 2026-11-29) |
 | UX.151 | Icons for Microbial, Flora, Fauna and Sentient life, with a 0 to 9 digit, drawn as a small cluster next to the PHI-6 icons, both themes | none | done, PR #2733 |
 | UX.152 | Planet and moon pages, lists, the system page and the API show the four life scores in the cluster; the old Microbial, Complex life and Human operability line goes | none | done, PR #3038 |
 | UX.153 | Search offers a Needs tick per equipment item, the habitability levels help page and the describer sentences read the needs list, and no sentence says none | none | done, PR #3038 |
@@ -3864,7 +3865,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1497 | The effect ledger's kind-4 per-body numbers: store the history numbers that cannot be recomputed | none | done (Train 22 or earlier, 2026-11-11) |
 | GEN.1498 | The refill-effect-ledger job: fill ledger rows for systems drawn before the ledger existed, changing no result | GEN.1497 | done, Train 24 PR #6033 (b8a0163b7) |
 | GEN.1499 | Planets forced by a companion star: the companion's stellar term in the planets' secular exchange | GEN.1492 | done (slice 1 wired in Train 42 (PR 7003, 1:32 AM EST 11-17), PR 6961) |
-| GEN.1500 | Mutual inclination of the orbits of the stars in a binary or triple, so a companion can force inclination and Kozai pumping has an input | none | open |
+| GEN.1500 | Mutual inclination of the orbits of the stars in a binary or triple, so a companion can force inclination and Kozai pumping has an input | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1501 | Dark members of the orbit tree give light: neutron star cooling, black hole accretion disk, brown dwarf cooling, into the radiation field and the sky text | GEN.1443 | done, Train 24 PR #6033 (b8a0163b7) |
 | GEN.1502 | Tidal locking and spin-down torques from every body of a system, not only the host (GEN.1446 part 2) | GEN.1446 | done (Train 23, 2026-11-11) |
 | GEN.1503 | Tidal heating from every body of a system (GEN.1446 part 3) | GEN.1446 | done (Train 23, 2026-11-11) |
@@ -3915,9 +3916,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1549 | Census re-tag after the forward build (items 1 to 3): re-measure the class, life, star and age census shares and re-baseline the ranges the new order moved | GEN.1548 | done (census, Lane 05, 11:14 PM EST 11-17: reports/gen1549-census-after-forward-build-2026-11-17; M-dwarf age pile gone, disk curve kept, life shift relayed to Boss and GEN.1791) |
 | GEN.1550 | (bug) StarSystem._set_debris_disk clears a young star's class 0, I or II disk before its class check, so a young star that gets a belt loses its disk | none | done, Train 25 PR 6236, 2:55 AM EST 11-13 |
 | GEN.1551 | Each star gets its own disk dispersal time, drawn once from its own stream: a star holds a class 0, I or II disk only while younger than that time, and a close companion shortens it (GEN.1475 reads this time) | GEN.1546, GEN.1550 | done (slices 0 to 2; slice 2 in Train 42 (PR 7003, 1:32 AM EST 11-17), PR 6975; the 10 Myr planet cut stays GEN.1552) |
-| GEN.1552 | Bodies appear only once the star's own disk is gone: the fixed 10 Myr planet cut becomes the star's own dispersal time, with belts as the debris that follows | GEN.1551, GEN.1546 | open |
+| GEN.1552 | Bodies appear only once the star's own disk is gone: the fixed 10 Myr planet cut becomes the star's own dispersal time, with belts as the debris that follows | GEN.1551, GEN.1546 | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1553 | Census (add to GEN.1549): share of stars with a disk, with bodies, with neither, by age bin 0 to 1, 1 to 3, 3 to 6, 6 to 10 and 10 to 30 Myr, against the survey curve | GEN.1549, GEN.1551, GEN.1552 | retired, folded into GEN.1549 (the disk-age census row) |
-| GEN.1554 | K and M dwarf zone edges against the greenhouse spectrum: K5V worlds are cold in the inner third of the zone | none | open |
+| GEN.1554 | K and M dwarf zone edges against the greenhouse spectrum: K5V worlds are cold in the inner third of the zone | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1555 | (bug) The surface air solver has two stable answers near the moist limit and water's boiling point, and the fixed point flips or never settles (a hot CO2 air against a cool one, or a steam air against a frozen airless body) | none | done (PR 6800, Lane 03, 2:34 AM EST 11-16: solver work landed in GEN.1716, GEN.1718 and GEN.1646; start-dependent air bodies 2.5 percent, down from 15; 6800 adds start-independence tests; the 375 K pin is GEN.1579; PR 6103 closed as superseded) |
 | GEN.1556 | The Cassini state of a moon's tilt from its real nodal regression (the planet's bulge and the star), part 2 of GEN.1536 | GEN.1536 | done, Train 25 PR 6236, 2:55 AM EST 11-13 |
 | GEN.1557 | (bug) The class T and class I sentences describe a small core and mostly ices, but the stored bodies are rock-dominated (class T rock 50 to 70 percent, envelope 1 to 18 percent), and the day-counter line says "No solid surface" without saying the rock lies deep under the envelope | none | done, PR #6095 |
@@ -4203,8 +4204,83 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1833 | Research: the nitrogen sinks of a rocky world's air | GEN.1831 | done (Lane 07, answered; reports/gen1833-nitrogen-sinks-2026-11-22.md; ocean sink built as GEN.1834) |
 | GEN.1834 | Oceans dissolve nitrogen out of the air | GEN.1833 | done (Lane 07, PR 7407, Train 59, 2026-11-23) |
 | GEN.1835 | Research: why a true Earth copy is cold and oxygen-poor | GEN.1829 | done (Lane 05, answered 2026-11-22: wet albedo centre, oxygen source per Earth's ocean area, weathering land reference; reports/gen1835-earth-copy-2026-11-23/; Boss cards open) |
-| GEN.1836 | A wet world's albedo centres on the Earth's 0.30 | GEN.1835 | open (Lane 05) |
+| GEN.1836 | A wet world's albedo centres on the Earth's 0.30 | GEN.1835 | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.1837 | The oxygen source scales by the world's own ocean area | GEN.1835 | done (Lane 02, PR 7410, Train 59, 2026-11-23; Boss yes 11:25 PM EST 2026-11-22; stand-in row BO16) |
+| GEN.1838 | (bug) A fixture fauna count fails after Trains 58 and 59 | none | done (PR 7419, 2026-11-23) |
+| GEN.1839 | Density modes of small planets (Luque and Palle) | none | done (Lane 04, PR 7439, 2026-11-23) |
+| GEN.1840 | The smallest ice mass scales with the star's mass | none | open (8.2, Lane 04) |
+| GEN.1841 | A test of the white dwarf mantle range | none | done (Lane 04, PR 7441, 2026-11-23) |
+| GEN.1842 | Central ring maximum cluster calibration | none | done (Lane 16, Train 62) |
+| GEN.1843 | Bubble radius power law | GEN.391 | done (Lane 06, with GEN.392, PR 7522) |
+| GEN.1844 | Cluster millisecond pulsars follow the encounter rate | GEN.330 | done (PR 7554, Train 66, 2026-11-29) |
+| GEN.1845 | The median starting envelope of a heavy core is 0.025 | none | done (PR 7506, Train 66, 2026-11-29) |
+| GEN.1846 | Nuclear ring radius distribution | GEN.282 | done (Lane 16, Train 62) |
+| GEN.1847 | Ring gas dispersion by ring size | none | done (Lane 16, Train 62) |
+| GEN.1848 | A moon's stable range after Kozai and resonance pumps | none | done (Lane 07, Train 61) |
+| GEN.1849 | Free brown dwarfs get a star-like table | none | open (8.2, Lane 05) |
+| GEN.1850 | Peculiar velocities and non-circular galactic orbits | GEN.554 | open (8.2) |
+| GEN.1851 | (bug) Neutron star and white dwarf pairs skip the gravitational-wave survival check | none | done (Lane 16, Train 63) |
+| GEN.1852 | Life ages end at a 60 percent extinction | none | done (Lane 02, Train 65) |
+| GEN.1853 | (bug) Carbon burial left dose and UV stale after rebalancing | none | done (Lane 14, Train 64) |
+| GEN.1854 | (bug) The greenhouse table was not monotone in minor gases at high CO2 | none | done (Lane 02, Train 65) |
+| GEN.1855 | (bug) The Algol share fell below the observed floor | none | done (Lane 16, Train 63) |
+| GEN.1856 | (bug) A null rotation period in parallel generation | none | done (Lane 07, Train 62) |
+| GEN.1857 | Small-planet count after the envelope change | none | done (Lane 04, report) |
+| GEN.1858 | Hot-zone planet share window | TEST.838 | done (Lane 16, PR 7509) |
+| GEN.1859 | Inner-planet core mass spread | none | done (Lane 04, report) |
+| GEN.1860 | The radius valley's loss law and period slope | none | open (Lane 04) |
+| GEN.1861 | The inner core mass cap is 20 Earth masses | none | done (PR 7506, Train 66, 2026-11-29) |
+| GEN.1862 | Bare cores follow a sourced mass-radius law | none | open (Lane 04, rework) |
+| GEN.1863 | (bug) The polar orbit's final roll plane | none | done (Lane 17) |
+| GEN.1864 | Two steady states by start: the solver fixed | none | done (Lane 02, Train 65) |
+| GEN.1865 | (bug) Kozai-pumped eccentricity passed the orbit bound | none | done (Lane 07, Train 63) |
+| GEN.1866 | (bug) A Wolf-Rayet system got planets | none | done (Lane 05, Train 64) |
+| GEN.1867 | (bug) An encounter window moon read back differently | none | done (Lane 07) |
+| GEN.1868 | (bug) Steam-start worlds above 2,000 K | none | done (Lane 02, Train 65) |
+| GEN.1869 | GEN.448's companion laws are called only by tests | GEN.448 | open (Lane 17) |
+| GEN.1870 | Planet masses against the RV mass function | none | done (PR 7537, Train 66, 2026-11-29) |
+| GEN.1871 | Too few small planets at 256 to 500 days | none | open (Lane 04, study) |
+| GEN.1872 | (bug) The sulfur cloud UV-C used a blackbody share | none | done (Lane 02, Train 65) |
+| GEN.1873 | (bug) Bug sweep finds (supervisor and engine) | none | done (PR 7518) |
+| GEN.1874 | (bug) Chaotic tilt and fallen moons were not restored on load | none | done (Lane 07, Train 65) |
+| GEN.1875 | The kill curve reaches the end-Permian | none | done (Lane 02, Train 65) |
+| GEN.1876 | M dwarf activity lifetimes | none | open (Lane 05, docs PR) |
+| GEN.1877 | (bug) Too many tidally locked planets | none | done (Lane 07, Train 65) |
+| GEN.1878 | (bug) A planet without life returned a life-air history | none | done (PR 7521, test stale) |
+| GEN.1879 | (bug) class_census.py failed every system | none | done (Lane 17, Train 64) |
+| GEN.1880 | Class T super-puffs | none | done (not a bug, by design) |
+| GEN.1881 | (bug) A moon's star exposure came from its distance to its planet | none | done (Lane 02, Train 64) |
+| GEN.1882 | (bug) The clearance verifier ignored Lagrange columns | none | done (Lane 17, Train 64) |
+| GEN.1883 | (bug) The sample galaxy was not deterministic | none | done (Lane 16, PR 7526) |
+| GEN.1884 | Too many debris disks around Sun-like stars | none | done (PR 7549, Train 66, 2026-11-29) |
+| GEN.1885 | (bug) Generated systems overlapped in test_clearance | GEN.1882 | done (Lane 07, PR 7532) |
+| GEN.1886 | Porous-core tidal heating of small water-rich bodies | GEN.1877 | done (Lane 07, Train 65) |
+| GEN.1887 | Inner small-planet radius bins | GEN.1870 | folded into GEN.1870 |
+| GEN.1888 | Fewer civilizations than the design doc said | none | done (PR 7554, Train 66, 2026-11-29) |
+| GEN.1889 | M5V air-poor bodies | GEN.1890 | folded into GEN.1890 |
+| GEN.1890 | The M dwarf EUV to X-ray ratio | none | done (Lane 02, Train 65) |
+| GEN.1891 | (bug) The abiotic oxygen test bound | none | done (Lane 02, PR 7541) |
+| GEN.1892 | The debris detection cut toward cool stars | none | done (PR 7549, Train 66, 2026-11-29) |
+| GEN.1893 | Remnant phenomenon rows build their stored trees | none | done (PR 7565, Train 66, 2026-11-29) |
+| GEN.1894 | The greenhouse table is monotone in every infrared gas | none | done (PR 7568, Train 66, 2026-11-29) |
+| GEN.1895 | A and F debris belts too dim | none | done (measured, not a bug) |
+| GEN.1896 | The double white dwarf merger share | TEST.164 | done (PR 7553, Train 66, 2026-11-29) |
+| GEN.1897 | The cascade top size | none | done (measured, kept) |
+| GEN.1898 | Old metal-poor stars and the red giant branch | none | done (withdrawn, measurement error) |
+| GEN.1899 | The intermediate ground albedo | none | done (PR 7562, Train 66, 2026-11-29) |
+| GEN.1900 | The felsic ground from the haplogranite minimum | none | open (Lane 04, PR 7570) |
+| GEN.1901 | The oxidized ground from iron and oxygen | none | open (Lane 04, PR 7571) |
+| GEN.1902 | The galaxy shape draw keeps to its limits | none | done (PR 7557, Train 66, 2026-11-29) |
+| GEN.1903 | Icy rock fraction from formation physics | GEN.522 | done (PR 7558, Train 66, 2026-11-29) |
+| GEN.1904 | Comet volatiles from formation temperature | none | open (Lane 06, PR 7575) |
+| GEN.1905 | Stripped icy rock fraction from collisions | GEN.1903 | done (PR 7559, Train 66, 2026-11-29) |
+| GEN.1906 | The CIVILIZATION_CHANCE docstring | GEN.1888 | done (PR 7554, Train 66, 2026-11-29) |
+| GEN.1907 | (bug) A hydrogen giant cycles unsettled | GEN.1894 | open (Lane 02) |
+| GEN.1908 | (bug) Two steam-start airs depend on the start | GEN.1864 | open (Lane 02) |
+| GEN.1909 | Stored rock alkalis | none | done (by design: outer-zone rocks keep chondritic alkalis) |
+| GEN.1910 | Deep steam water worlds, class X | GEN.1868 | open (Lane 02) |
+| GEN.1911 | One disk temperature law | none | open (Lane 06) |
+| GEN.1912 | Builders pass the formation temperature | GEN.1904 | open (Lane 06) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4256,6 +4332,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.285 | Find why generation is 4.5 times slower than on 11-15 | none | closed (explained: about 85 percent is the GEN.1745 air history Boss approved, build time irrelevant per Boss 2026-11-16; Lane 13 2026-11-22) |
 | PERF.286 | The galaxy fingerprint streams its rows | OPS.247 | done (Lane 13, PR 7403, 2026-11-22; the output side is PERF.287) |
 | PERF.287 | The galaxy fingerprint keeps its output out of memory | OPS.247 | open (Lane 13) |
+| PERF.292 | Duplicate of PERF.289 | PERF.289 | retired as duplicate |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
 | SEC.2.3 | SEC.5 |
@@ -4459,9 +4536,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.159 | Whole-sphere tests: required stars per nebula kind, Wolf-Rayet counts, tiling at the reach, profile and empty-sector determinism, and the pre-placed share per population | none | done, PR #2504 |
 | TEST.160 | Representation audit: seeded sectors in each region class show every kind at its expected frequency, with systems and required contents checked | none | done, PR #2504 |
 | TEST.161 | Fill-stage and system-pass tests: stream independence, same seed same system, and the probability table | none | done, PR #3957 |
-| TEST.162 | Multiplicity audit: companion states, row bookkeeping, stability, determinism, no planets in a scatter, fill reuse, motion and the census anchors | none | open |
+| TEST.162 | Multiplicity audit: companion states, row bookkeeping, stability, determinism, no planets in a scatter, fill reuse, motion and the census anchors | none | done (retired in the TODO docs pass of 2026-11-29) |
 | TEST.163 | test_nav_ends_picked_from_bookmarks_on_every_page fails: #course-heading count is 0 on the nav route page (bug) | none | done, PR #1801 |
-| TEST.164 | Catalogue type audit: type counts, region gates, the N tail, interaction consistency and group decay | none | open |
+| TEST.164 | Catalogue type audit: type counts, region gates, the N tail, interaction consistency and group decay | none | done (PR 7553, Train 66, 2026-11-29) |
 | TEST.165 | Re-measure the region query on a real generated galaxy, warm and cold | none | done, PR #3980 |
 | TEST.166 | The cell key follows an object across a cube boundary, and the point columns and the key round-trip bit for bit | none | done, PR #1881 |
 | TEST.167 | test_random_start_mode_respects_min_start_density hit a 900 s timeout in a full run and passes alone (bug) | none | merged into TEST.111 (Boss, 2026-10-16, 11:58 PM EDT: consolidation sweep) |
@@ -4678,7 +4755,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.377 | test_cache_warmup::test_a_big_unit_stops_part_way_when_the_cache_fills_and_counts_the_rest_as_left_out is red on clean main (bug) | none | done, PR #3291 |
 | TEST.378 | test_no_todo_codes_shown fails on main: the composition_origin reason in describe/sheet.py names UX.202 in a shown string (bug) | none | done, PR #3196 |
 | TEST.379 | Twelve unrelated tests fail on main: description_splits_into_every_body, eta_estimator queue page, protection describers, wheel scroll, web search star link (bug) | none | done, PR #3291 |
-| TEST.380 | First live test pass of species, civilizations, polities and territories on a generated galaxy, before the 8.1 stamp | none | open |
+| TEST.380 | First live test pass of species, civilizations, polities and territories on a generated galaxy, before the 8.1 stamp | none | done (retired in the TODO docs pass of 2026-11-29) |
 | TEST.381 | First live test pass of nations, cities and ports on a generated galaxy, before the 8.4 stamp | none | open |
 | TEST.382 | First live test pass of the world population and the trade routes on a generated galaxy, before the 8.5 stamp | none | open |
 | TEST.383 | test_web_browser_sector_reach::test_the_wheel_anchor_on_empty_space_is_where_the_column_of_stars_passes_the_threshold fails alone on main (bug) | none | done, PR #3385 |
@@ -5111,6 +5188,22 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.824 | The fresh-after-CLI galaxy test marks its stamp check as just made after the slow run | none | done (Lane 06, PR 7413, 2026-11-23) |
 | TEST.825 | The fresh-after-CLI tests plan a seeded galaxy | TEST.824 | done (Lane 16, PR 7417, 2026-11-23) |
 | TEST.826 | The train gate runs both pre-gate set files; the no-TODO-codes guard joins the pre-gate set | none | done (Lane 01, PR 7416, 2026-11-23) |
+| TEST.840 | (bug) The queue page phone accessibility check under load | none | open (Lane 13) |
+| TEST.847 | Gate stall watchdog | none | done (PR 7525) |
+| TEST.848 | (bug) see PR 7536 | none | done (Lane 15, PR 7536) |
+| TEST.849 | (bug) see PR 7527 | none | done (PR 7527) |
+| TEST.850 | (bug) see PR 7528 | none | done (PR 7528) |
+| TEST.851 | (bug) duplicate | TEST.822 | folded into TEST.822 |
+| TEST.852 | Test database sweep of abandoned databases | none | done (PR 7529) |
+| TEST.853 | A supported way to force a civilization into a test galaxy | none | open (9.2, Lane 15) |
+| TEST.854 | (bug) see PR 7534 | none | done (PR 7534) |
+| TEST.855 | (bug) see PR 7543 | none | done (PR 7543) |
+| TEST.856 | see PR 7544 | none | done (PR 7544) |
+| TEST.857 | (bug) Bubbles KeyError after GEN.392 | GEN.392 | done (Lane 06, PR 7548) |
+| TEST.858 | (bug) Close pair stars both at the system center | GEN.640 | done (PR 7550, product fix) |
+| TEST.859 | (bug) The calibration fence classifies every Solar System row | none | open (Lane 15; k7 done in PR 7560) |
+| TEST.860 | The spatial position comet test is seeded | TEST.858 | done (Lane 15, PR 7561) |
+| TEST.861 | JS test files red when run bare | none | closed (not a bug: wrong runner) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
@@ -5293,6 +5386,8 @@ Each citation below resolves to one item by its date.
 | UX.318 | (bug) Every generation log, progress line, queue page and warning shows rates, durations, sizes and memory through the project's units code: a slow rate reads as time per item ("0.0 per s" becomes seconds per sector), and memory never mixes bytes, MB and GB by hand | none | done, PR #6574 (9:10 PM EST 11-14) |
 | UX.319 | (bug) Every time output uses standard hours, minutes and seconds, never decimal hours, minutes or seconds ("1.25 minutes", "3.5 days", "seconds=12.3") | none | done, PR #6764 (9:38 PM EST 11-15) |
 | UX.320 | Queue page lists waiting light jobs | OPS.230 | done (PR 7079, 11-17) |
+| UX.323 | (bug) Empty species and polities pages said the pass had not run | none | done (Lane 14, PR 7546) |
+| UX.324 | Population summary line | none | open (9.2, Lane 15) |
 
 ### Code tags `TODO(<area> #N)`
 
