@@ -60,7 +60,7 @@ import math
 from planetgen import tuning
 from planetgen.physics import (adaptation_traits, aerosols, aquifers, atmosphere, constants, equipment, giant_draw, habitability, life_scores,
                                outside_hours, phosphorus_budget, planet_type, protection_limits, radiation, radiation_field, regional_temperature,
-                               sulfur_cloud_set, temperature_coverage, unit_registry as units)
+                               stellar_library, sulfur_cloud_set, temperature_coverage, unit_registry as units)
 
 _pa_to_kpa = units.converter("Pa", "kPa")
 _kpa_to_pa = units.converter("kPa", "Pa")
@@ -220,6 +220,7 @@ def values_from_body(body):
         "tidal_flux_w_m2": getattr(body, "tidal_flux_w_m2", None),
         "mantle_redox": getattr(body, "mantle_redox", None),
         "star_teff_k": getattr(getattr(body, "star", None), "temperature", None),
+        "star_logg": stellar_library.logg_of(body.star) if getattr(body, "star", None) is not None else None,
     }
     values[atmosphere.GAS_FIELD] = atmosphere.gas_partials_pa(body)
     return values
