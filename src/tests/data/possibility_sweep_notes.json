@@ -1,8 +1,8 @@
 {
  "open_rows": {
   "icy-body-rock-fraction": {
-   "icy-intact": "the width and limits of the rock fraction are not sourced; the center is [R0390]",
-   "icy-stripped": "a dwarf planet whose ice a collision removed [R0269]; the share of such bodies is not measured"
+   "icy-intact": "the width and limits of the rock fraction are not sourced; the center is derived from the disk's condensation (GEN.1903)",
+   "icy-stripped": "a dwarf planet whose outer ice a head-on impact removed (the rock fraction is derived, GEN.1905); the share of such bodies is not derived"
   },
   "moon-origin": {
    "disk": "regular moon of a circumplanetary disk; the odds of each origin share the probability equally until a population study gives them",

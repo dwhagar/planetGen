@@ -2984,6 +2984,8 @@ Companions of a scatter point (v93, docs/design/systems/multi-star-systems.md se
 | `radius_au` | DOUBLE | NULL | v184 (GEN.952): the extent of the member in AU, NULL on a row made before v184 |
 | `radius_max_au` | DOUBLE | NULL | v189 (GEN.1009): the largest radius the member has had, in AU, NULL on a row made before v187 |
 | `mass_max_solar` | DOUBLE | NULL | v189 (GEN.1009): the largest mass the member has had, in solar masses, NULL on a row made before v187 |
+| `tree_age_yr` | DOUBLE | NULL | v283 (GEN.1893): the age in years the tree was drawn at, kept by a phenomenon row's members so a build makes the same stars, NULL for a star row's (its row holds the age) and for a row made before v282 |
+| `tree_fe_h` | DOUBLE | NULL | v283 (GEN.1893): the birth [Fe/H] the tree's stars were evolved at (the row's place, `MemberTree.fe_h`), NULL as tree_age_yr |
 
 ## `scatter_nodes`
 

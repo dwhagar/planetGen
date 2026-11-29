@@ -18,6 +18,7 @@ from planetgen.util import draw
 SUN_W = 3.828e26
 WATER_LINE_AU = condensate_shares.ice_line_au(SUN_W)        # where a blackbody round the Sun is as cold as the water line of the derived kernel
 AL26 = 5.2e-5
+SOLAR_ICE = (1.0, 1.0)    # the star's carbon and oxygen over the Sun's: an explicit test input, never a default of the draw
 
 
 def _belts(x, count, seed, al26=AL26):
@@ -173,11 +174,11 @@ def test_the_ice_of_a_longer_period_comet_carries_more_carbon_monoxide():
 
 # --- icy bodies and rings ----------------------------------------------------------------------------------------
 
-def test_an_icy_body_draws_its_rock_fraction_about_seventy_percent_and_its_density_from_the_compaction_law():
+def test_an_icy_body_draws_its_rock_fraction_about_the_disks_rock_share_and_its_density_from_the_compaction_law():
     with draw.bound(21):
-        bodies = [sb.draw_icy_body(sb.KUIPER_BELT_OBJECT) for _ in range(300)]
+        bodies = [sb.draw_icy_body(sb.KUIPER_BELT_OBJECT, SOLAR_ICE) for _ in range(300)]
     rocks = [b.rock for b in bodies]
-    assert all(0.45 <= r <= 0.95 for r in rocks) and statistics.median(rocks) == pytest.approx(0.70, abs=0.02)
+    assert all(0.45 <= r <= 0.95 for r in rocks) and statistics.median(rocks) == pytest.approx(sb.intact_rock_center(*SOLAR_ICE), abs=0.02)
     assert {b.detail["row"] for b in bodies} == {"icy-intact"}
     for body in bodies[:20]:
         assert body.metal == 0.0 and body.rock + body.water == pytest.approx(1.0) and body.bulk_density_kg_m3 is None
@@ -187,18 +188,49 @@ def test_an_icy_body_draws_its_rock_fraction_about_seventy_percent_and_its_densi
         bodies[0].mass_kg(10.0)
 
 
+def test_the_rock_fraction_of_an_icy_body_is_the_rock_share_of_the_solids_its_disk_freezes_and_moves_with_the_star():
+    """GEN.1903: no fixed center; the Sun's carbon and oxygen give 0.659 (water 0.341 of the rock, grains and water), the same at every temperature below the water line."""
+    from planetgen.physics import disk_condensation
+    assert sb.intact_rock_center(1.0, 1.0) == pytest.approx(0.6593, abs=1e-3)
+    assert {round(disk_condensation.rock_share_of_rock_and_water(t), 9) for t in (170.0, 120.0, 60.0, 30.0, 12.0)} == {round(sb.intact_rock_center(1.0, 1.0), 9)}
+    assert disk_condensation.rock_share_of_rock_and_water(200.0) == 1.0              # warm of the water line: no water ice
+    more_oxygen, less_oxygen = sb.intact_rock_center(1.0, 1.5), sb.intact_rock_center(1.0, 0.7)
+    assert more_oxygen < sb.intact_rock_center(1.0, 1.0) < less_oxygen               # more oxygen, more water, less rock
+    assert sb.intact_rock_center(1.0, 0.3) == sb.INTACT_SPREAD[2]                    # a star short of oxygen: no water, held at the upper limit
+    assert sb.intact_rock_center(2.0, 1.0) > sb.intact_rock_center(1.0, 1.0)         # carbon oxides take oxygen from the water
+    with draw.bound(23):
+        wet = statistics.median(sb.draw_icy_body(sb.KUIPER_BELT_OBJECT, (1.0, 1.5)).rock for _ in range(200))
+        dry = statistics.median(sb.draw_icy_body(sb.KUIPER_BELT_OBJECT, (1.0, 0.7)).rock for _ in range(200))
+    assert wet < dry
+
+
+def test_a_stripped_body_is_the_intact_one_after_the_impact_that_takes_its_outer_ice():
+    """GEN.1905: rock / (1 - x / 2) with x from the Marcus law at an impactor drawn from the cascade's sizes among those that reach `STRIP_X_MIN`."""
+    density = 1900.0
+    rock = 0.66
+    smallest = sb.stripped_rock_fraction(rock, 0.0, density)       # u = 0: the smallest impactor that strips
+    largest = sb.stripped_rock_fraction(rock, 1.0, density)        # u = 1: an impactor as big as the target
+    assert smallest == pytest.approx(rock / (1.0 - 0.5 * sb.STRIP_X_MIN), rel=1e-6)
+    assert rock < smallest < largest <= sb.STRIPPED_ROCK_MAX
+    ladder = [sb.stripped_rock_fraction(rock, u / 10.0, density) for u in range(11)]
+    assert ladder == sorted(ladder)
+    assert sb.stripped_rock_fraction(0.9, 1.0, density) == sb.STRIPPED_ROCK_MAX         # a body of little ice loses it all
+    # the law is scale-free in gravity: the density moves it only through the mass the law reads, by a few thousandths
+    assert sb.stripped_rock_fraction(rock, 0.5, 1500.0) == pytest.approx(sb.stripped_rock_fraction(rock, 0.5, 2500.0), abs=0.01)
+
+
 def test_a_dwarf_planet_may_be_a_stripped_one_and_a_class_d_body_may_not():
     with draw.bound(22):
-        dwarfs = [sb.draw_icy_body(sb.DWARF_PLANET) for _ in range(400)]
-        class_d = [sb.draw_icy_body(sb.CLASS_D) for _ in range(100)]
+        dwarfs = [sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE) for _ in range(400)]
+        class_d = [sb.draw_icy_body(sb.CLASS_D, SOLAR_ICE) for _ in range(100)]
     assert {b.detail["row"] for b in dwarfs} == {"icy-intact", "icy-stripped"}
     stripped = [b.rock for b in dwarfs if b.detail["row"] == "icy-stripped"]
-    assert statistics.median(stripped) == pytest.approx(0.88, abs=0.03)
+    assert 0.74 <= statistics.median(stripped) <= 0.84 and max(stripped) <= sb.STRIPPED_ROCK_MAX    # GEN.1905: derived, not the 0.88 of two Solar System bodies
     assert {b.detail["row"] for b in class_d} == {"icy-intact"}
     # design note F3: a class D body whose rock fraction is under 0.9 is lighter than 3000 kg/m3
     assert all(b.density_at(250.0) < 3000.0 for b in class_d if b.rock < 0.9)
     with pytest.raises(pt.PossibilityError):
-        sb.draw_icy_body("planet")
+        sb.draw_icy_body("planet", SOLAR_ICE)
 
 
 def test_the_disk_ice_fraction_gains_ice_with_the_distance_past_the_ice_line():
@@ -231,7 +263,7 @@ def _worker(seed):
     with draw.bound(seed):
         belt = sb.draw_belt(3.1, SUN_W, AL26)
         comet = sb.draw_comet("halley_type")
-        icy = sb.draw_icy_body(sb.DWARF_PLANET)
+        icy = sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE)
     return (belt.detail["taxon_shares"], belt.bulk_density_kg_m3, comet.components, comet.bulk_density_kg_m3, icy.rock,
             icy.detail["row"])
 

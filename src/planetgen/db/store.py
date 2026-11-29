@@ -5158,8 +5158,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
         elif isinstance(star_system.star, NeutronStar):
             insert_neutron_star(conn, star_system.star, star_id=primary_star_id)
 
-    member_ids = [insert_star(conn, member, star_system_id, "member", *place)
-                  for member, place in zip(star_system.member_stars, places[2:])]
+    member_ids = [insert_star(conn, member, star_system_id, "member", *place)           # the stars after the pair, or after the one compact primary (GEN.1893)
+                  for member, place in zip(star_system.member_stars, places[len(star_system.stars) - len(star_system.member_stars):])]
 
     # One loop over the hosts (GEN.1664), each its own orbital-index space told apart by its star_id: the primary's (a close pair's, which orbit the proxy, have none), a wide
     # binary's secondary, each member star (GEN.332), and the circumbinary planets of an inner pair node (GEN.332, slice A), which have no star row and name the node in `host_node_id`.
@@ -8573,6 +8573,7 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         bright_star_links = []
         cluster_links = []
         built_tree_ids = []
+        built_phenomenon_tree_ids = []
         built_scatter_ids = []
         nearest = sector.all_nearest_neighbors(3)   # PERF.81: one spatial tree, not a distance to every system each
         for entry, neighbors in zip(sector.entries, nearest):
@@ -8595,6 +8596,10 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
                     built_tree_ids.append(bright_star_id)
             if getattr(entry, "scatter_id", None) is not None:
                 built_scatter_ids.append(entry.scatter_id)
+                if getattr(entry.star_system, "tree_built", False):
+                    built_phenomenon_tree_ids.append(entry.scatter_id)       # GEN.1893: a remnant row's system holds its tree
+            if getattr(entry, "scatter_tree_id", None) is not None and getattr(entry.star_system, "tree_built", False):
+                built_phenomenon_tree_ids.append(entry.scatter_tree_id)      # GEN.1893: a planetary nebula's central system holds its row's tree
             _save_progressed(conn)
 
         for entry in sector.phenomena:
@@ -8633,6 +8638,8 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         _update_by_id(conn, "bright_stars", ("star_system_id",), bright_star_links, touch=True)
     if built_tree_ids:  # GEN.315: a built row's members and nodes are its system's stars and orbit_nodes now
         scatter_systems.delete_member_trees(conn, "bright_stars", built_tree_ids)
+    if built_phenomenon_tree_ids:       # GEN.1893: the same for a remnant row whose companions the system holds
+        scatter_systems.delete_member_trees(conn, "phenomenon_scatter", built_phenomenon_tree_ids)
     mark_phenomena_built(conn, built_scatter_ids)
     if _address_of(galaxy_position) is not None:
         fingerprintTree.store_leaf(conn, sector_id, _address_of(galaxy_position),
@@ -10694,7 +10701,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     if member_rows or system.dark_members:    # (GEN.1013: a tree with a dark member says where its stars hang too)
         places = (primary_row, secondary_row, *member_rows) if binary_configuration in ("close", "wide") else (
             conn.execute("SELECT parent_node_id, slot FROM stars WHERE star_system_id = ? AND role = 'single'",
-                         (star_system_id,)).fetchone(),)
+                         (star_system_id,)).fetchone(), *member_rows)     # (a compact primary's companion stars follow it, GEN.1893)
         system.star_slots = tuple((place["parent_node_id"], place["slot"]) for place in places)
     name_nodes, name_members = system._name_inputs()
     # DB.125, GEN.312: the branch words are not a column; the names of the stars under the wide splits hold them

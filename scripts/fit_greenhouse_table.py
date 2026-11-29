@@ -628,18 +628,18 @@ NEAR_AIR = ({"H2O": 4971.489333229643, "SO2": 61.464628203349136, "H2S": 0.04221
 the table cooled the ground for twice the infrared-active gases and stood 50 K under the model. The generator's own airs of this kind carry these gases at these shares, which the broad families (`SLOPE_FAMILIES`) draw less often."""
 
 
-def near_airs(count, rng):
-    """GEN.1854: `count` bases around `NEAR_AIR` (each gas times a log-normal factor of a spread of 1.2 in the logarithm, the gravity by up to 1.4, the flux from a third to three times) and the twins of `slope_airs`."""
+def near_airs(count, rng, centers=None):
+    """GEN.1854: `count` bases around `NEAR_AIR` (GEN.1894: around each of `centers`, `(partials, gravity, flux)` tuples, when `slope --near-file` gives them; each gas times a log-normal factor of a spread of 1.2 in the logarithm, the gravity by up to 1.4, the flux from a third to three times) and the twins of `slope_airs`."""
     from planetgen.physics import gases
 
-    partials, gravity, flux = NEAR_AIR
     airs, pairs = [], []
-    for _ in range(count):
+    for partials, gravity, flux in [center for center in (centers or [NEAR_AIR]) for _ in range(count)]:
         added = {formula: amount * math.exp(rng.gauss(0.0, 1.2)) for formula, amount in partials.items()}
-        added["CO2"] = partials["CO2"] * math.exp(rng.uniform(-1.2, 1.2))
-        added["N2"] = partials["N2"] * math.exp(rng.uniform(-1.5, 1.5))
+        for formula, spread in (("CO2", 1.2), ("N2", 1.5)):
+            if formula in partials:
+                added[formula] = partials[formula] * math.exp(rng.uniform(-spread, spread))
         active = [formula for formula in added if gases.gas(formula).is_infrared_active]
-        one = rng.choice([formula for formula in active if formula != "CO2"])
+        one = rng.choice([formula for formula in active if formula != "CO2"] or active)
         base = len(airs)
         airs.append((added, gravity * math.exp(rng.uniform(-0.33, 0.33)), flux * math.exp(rng.uniform(-1.1, 1.1)), 0.0, None))
         for doubled in (active, [one]):
@@ -659,7 +659,12 @@ def slope(args):
     if os.path.exists(pair_path):
         with open(pair_path, encoding="utf-8") as handle:
             pairs = json.load(handle)
-    airs, new_pairs = (near_airs if args.near else slope_airs)(args.count, random.Random(PERTURB_SEED + 13 + len(samples) + 1000 * args.rng_offset))
+    rng = random.Random(PERTURB_SEED + 13 + len(samples) + 1000 * args.rng_offset)
+    if args.near_file:
+        with open(args.near_file, "rb") as handle:
+            airs, new_pairs = near_airs(args.count, rng, pickle.load(handle))
+    else:
+        airs, new_pairs = (near_airs if args.near else slope_airs)(args.count, rng)
     pairs.extend([len(samples) + a, len(samples) + b] for a, b in new_pairs)
     samples.extend(airs)
     with open(path, "wb") as handle:
@@ -1148,6 +1153,15 @@ def solved_airs(work, name):
     return airs, np.array(kelvin)
 
 
+def sweep_rows(path):
+    """GEN.1894: the airs of the radiation sweep (`(partials, gravity, flux)` and the class of the body, from `--sweep-airs`, a pickle) the doubling rule is checked on, kept as they were drawn so that
+    `tests/test_greenhouse_validation.py` checks the table on the same airs every run (the sweep's own sample moves with every change of the generator and finds a fault by luck)."""
+    with open(path, "rb") as handle:
+        airs = pickle.load(handle)
+    return [{"partials": {gas: float(f"{value:.6g}") for gas, value in partials.items()}, "gravity": float(f"{gravity:.6g}"), "flux": float(f"{flux:.6g}"), "class": body_class, "seed": seed}
+            for partials, gravity, flux, body_class, seed in airs]
+
+
 def fixture(args):
     """GEN.1854: writes the validation airs the table file states its accuracy on (`--name`, and `--envelope-name`) with the model's surface temperature and the class each cool air counts in
     (`clear`, `other_infrared_gases`, `haze`, as `validate_set` takes them) to `--out` (a gzip JSON file kept in the repository, `tests/fixtures/greenhouse_validation.json.gz`), so that
@@ -1171,7 +1185,8 @@ def fixture(args):
         return out
 
     data = {"what": "airs of the generator of 11-26 (seeds 5000 to 5060) the radiative-convective model solved, and the hydrogen envelope and giant airs of the envelope set; the table file states its accuracy on them (GEN.1854)",
-            "validation": rows(args.name), "envelope": rows(args.envelope_name) if args.envelope_name else []}
+            "validation": rows(args.name), "envelope": rows(args.envelope_name) if args.envelope_name else [],
+            "thick": {name: rows(name) for name in args.thick_names}, "sweep": sweep_rows(args.sweep_airs) if args.sweep_airs else []}
     with gzip.open(args.out, "wt", encoding="utf-8", compresslevel=9) as handle:
         json.dump(data, handle, separators=(",", ":"))
     print(f"{len(data['validation'])} validation airs and {len(data['envelope'])} envelope airs written to {args.out}")
@@ -1293,6 +1308,9 @@ def main():
     parser.add_argument("--hold", nargs="*", default=[], help="fit with --start --distill: sample sets whose every air (solved or not) is held at the starting file's answer")
     parser.add_argument("--runtime-hold", action="store_true", help="fit with --distill: a held air is held at the repository table's answer (and the cache `<name>.held.json` of it if one was written), not at the starting file's network read on the new inputs (GEN.1621)")
     parser.add_argument("--near", action="store_true", help="slope: the airs around the air of the radiation sweep that cooled for twice the infrared gases (`NEAR_AIR`, GEN.1854)")
+    parser.add_argument("--thick-names", nargs="*", default=[], help="fixture: sets of solved thick airs (made by `solve`; GEN.1894: ocsxv coxv hotdv) kept under `thick` with the model's answer")
+    parser.add_argument("--sweep-airs", default=None, help="fixture: a pickle of the radiation sweep's airs `(partials, gravity, flux, class, seed)` kept under `sweep` for the doubling check")
+    parser.add_argument("--near-file", default=None, help="slope: a pickle of `(partials, gravity, flux)` centers; `--count` bases are drawn around each (GEN.1894: the airs of the radiation sweep at which the table cooled the ground for twice the infrared gases)")
     parser.add_argument("--pair-boost", type=float, default=10.0, help="fit: how much more a doubled twin reading under its base air counts than the base air's own error (GEN.1854)")
     parser.add_argument("--distill", action="store_true", help="fit with --start: an air the model was not asked about takes the starting file's answer")
     args = parser.parse_args()

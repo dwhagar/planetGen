@@ -1498,6 +1498,80 @@
    "limit": "rho_grain_g_cm3: second-hand; debye_k: second-hand"
   },
   {
+   "id": "basaltic_andesite_powder",
+   "name": "basaltic andesite powder",
+   "family": "rock",
+   "formula": null,
+   "composition": "basaltic andesite",
+   "aliases": [],
+   "members": null,
+   "gas_formula": null,
+   "gate": "any",
+   "props": {
+    "alb_040_050": {
+     "value": 0.149,
+     "unit": "1",
+     "source": "e-table-2.6",
+     "code": "C"
+    },
+    "alb_050_060": {
+     "value": 0.153,
+     "unit": "1",
+     "source": "e-table-2.6",
+     "code": "C"
+    },
+    "alb_060_070": {
+     "value": 0.166,
+     "unit": "1",
+     "source": "e-table-2.6",
+     "code": "C"
+    }
+   },
+   "eos": [],
+   "labels": "alb=C",
+   "note": "",
+   "source": "e-table-2.6",
+   "state": "verified",
+   "limit": ""
+  },
+  {
+   "id": "andesite_powder",
+   "name": "andesite powder",
+   "family": "rock",
+   "formula": null,
+   "composition": "andesite",
+   "aliases": [],
+   "members": null,
+   "gas_formula": null,
+   "gate": "any",
+   "props": {
+    "alb_040_050": {
+     "value": 0.247,
+     "unit": "1",
+     "source": "e-table-2.6",
+     "code": "C"
+    },
+    "alb_050_060": {
+     "value": 0.28,
+     "unit": "1",
+     "source": "e-table-2.6",
+     "code": "C"
+    },
+    "alb_060_070": {
+     "value": 0.297,
+     "unit": "1",
+     "source": "e-table-2.6",
+     "code": "C"
+    }
+   },
+   "eos": [],
+   "labels": "alb=C",
+   "note": "",
+   "source": "e-table-2.6",
+   "state": "verified",
+   "limit": ""
+  },
+  {
    "id": "komatiite",
    "name": "komatiite",
    "family": "rock",
