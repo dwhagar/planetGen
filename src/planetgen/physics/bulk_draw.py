@@ -631,7 +631,7 @@ def _draw_moon(body, origin, part, mass_given):
     system = getattr(body, "moon_disk_system", None)
     if origin == "disk" and system is None:    # a moon built on its own: the disk of a body of its parent's mass
         system = moon_composition.draw_disk_system(body.primary_mass_kg)
-    makeup = moon_composition.draw_moon(origin, body.distance * constants.AU_TO_KM, system)
+    makeup = moon_composition.draw_moon(origin, body.distance * constants.AU_TO_KM, system, ice_forming_ratios(body.star) or (1.0, 1.0))
     ice_shares = None
     if makeup.ice > 0.0:    # GEN.1603: the other ices of a moon with some are a draw of the comet volatiles, as an icy planet's, not every moon's median
         percent = _with_nitrogen_ice(body, comet_population.draw_volatiles(RANGES["other_ice_comet_class"]).percent)

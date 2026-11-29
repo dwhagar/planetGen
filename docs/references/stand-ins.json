@@ -35149,7 +35149,7 @@
           "fields": [
             [
               "What it is",
-              "small_body_composition.ROCK_FRACTION_LAWS icy-intact (0.70, 0.08, 0.45, 0.95): the rock mass fraction of a Kuiper belt object, class D body or dwarf planet is a truncated normal; the center is [R0390] read in full (a constant 70 percent matches 14 of 17 objects within 2 sigma, one system's objects), the width and limits are the repository's"
+              "small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about intact_rock_center, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (disk_condensation.rock_share_of_rock_and_water, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's"
             ],
             [
               "The range it moves in",
@@ -35169,7 +35169,7 @@
             ],
             [
               "Evidence",
-              "[R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only"
+              "[R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only; the derived center agrees with them (dwarf-planet mean 0.767, spread 0.126, covered objects within 2 sigma 0.885) and was not tuned to them"
             ]
           ],
           "id": "CP5",
@@ -35180,14 +35180,14 @@
           "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.ROCK_FRACTION_LAWS icy-intact (0.70, 0.08, 0.45, 0.95): the rock mass fraction of a Kuiper belt object, class D body or dwarf planet is a truncated normal; the center is [R0390] read in full (a constant 70 percent matches 14 of 17 objects within 2 sigma, one system's objects), the width and limits are the repository's"
+          "what": "small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about intact_rock_center, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (disk_condensation.rock_share_of_rock_and_water, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "small_body_composition.ROCK_FRACTION_LAWS icy-stripped (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.79 and spread 0.11 match the seven measured dwarf planets (0.78, 0.12)"
+              "small_body_composition.STRIPPED_LAW (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.77 and spread 0.13 match the seven measured dwarf planets (0.78, 0.12)"
             ],
             [
               "The range it moves in",
@@ -35218,7 +35218,7 @@
           "tier_code": "T4",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.ROCK_FRACTION_LAWS icy-stripped (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.79 and spread 0.11 match the seven measured dwarf planets (0.78, 0.12)"
+          "what": "small_body_composition.STRIPPED_LAW (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.77 and spread 0.13 match the seven measured dwarf planets (0.78, 0.12)"
         }
       ],
       "slug": "6-119-stand-ins-of-the-composition-of-captured-bodies",
