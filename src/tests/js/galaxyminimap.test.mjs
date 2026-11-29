@@ -92,3 +92,12 @@ test("a click on the square lands on the galaxy plane under the pointer, and now
   assert.equal(M.planePointAt(eye, 50, rect, 800, mid[0], 800 - rect.y + 1, 0, 15000), null, "below the square");
   assert.equal(M.planePointAt(eye, 50, rect, 800, mid[0] + rect.side / 2 - 1, mid[1], 0, 1000), null, "past the galaxy's radius");
 });
+
+test("stripRect: a narrow canvas gets the strip below the map, a wide one the corner, a tiny one nothing (MAP.75)", () => {
+  const narrow = M.stripRect(390, 700);
+  assert.deepEqual({ x: narrow.x, y: narrow.y }, { x: 0, y: 0 });
+  assert.ok(narrow.side >= M.MINI_MIN_SIDE && narrow.side <= M.STRIP_MAX_SIDE && narrow.side <= 390 * 0.6 + 1, narrow.side);
+  assert.equal(M.stripRect(M.STRIP_BELOW, 700), null, "a canvas as wide as the limit keeps the corner square");
+  assert.equal(M.stripRect(1200, 800), null);
+  assert.equal(M.stripRect(390, 90), null, "no room for a square");
+});
