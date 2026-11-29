@@ -1189,7 +1189,8 @@ class _Served:
                 if os.path.basename(folder) != "" and os.path.dirname(folder) != str(self.tiles):
                     for name in files:
                         if name != "stamp.json":
-                            os.remove(os.path.join(folder, name))
+                            with contextlib.suppress(FileNotFoundError):    # a tile the last test's server is still writing is renamed under the walk
+                                os.remove(os.path.join(folder, name))
             patch.setenv("PLANETGEN_TILE_CACHE_DIR", str(self.tiles))
             patch.delenv("PLANETGEN_CACHE_MAX_MB", raising=False)
             yield
