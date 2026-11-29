@@ -26810,6 +26810,11 @@
       "kind": "paper",
       "label": "Ribas et al. 2017",
       "title": "The full spectral radiative properties of Proxima Centauri"
+    },
+    "R5380": {
+      "kind": "paper",
+      "label": "Turk and Lorimer 2013",
+      "title": "An empirical Bayesian analysis applied to the globular cluster pulsar population"
     }
   }
 }
