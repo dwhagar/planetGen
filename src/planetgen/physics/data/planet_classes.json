@@ -343,11 +343,11 @@
     },
     {
       "letter": "X",
-      "name": "Ammonia-water world",
-      "phrase": "an ammonia-water world, its ocean often under an ice lid",
+      "name": "Water world",
+      "phrase": "a water world, its water either an ammonia-water ocean often under an ice lid or a supercritical envelope with no ground",
       "kind": "t",
-      "sentence": "An ammonia-water world: a body with a cover of ammonia and water, often under an ice lid, with an air above it or none.",
-      "basis": "design (GEN.1221, Boss confirmed the letter at 11:59 AM EDT 2026-10-31); the conditions are its row of physics/data/planet_class_fit.json"
+      "sentence": "A water world: a body whose surface is water, either a cover of ammonia and water, often under an ice lid, with an air above it or none, or a supercritical water envelope (a steam-dominated air at the top of water over its critical temperature) with no ground under it.",
+      "basis": "design (GEN.1221, Boss confirmed the letter at 11:59 AM EDT 2026-10-31); the conditions are its row of physics/data/planet_class_fit.json; GEN.1910 (Boss, 1:59 AM EST 2026-11-29, the GEN.1868 card): the supercritical water envelope worlds are X too; the conditions are its row of physics/data/planet_class_fit.json"
     }
   ],
   "core": [

@@ -59,6 +59,7 @@ LIQUID_WORDS = {
     "sea_methane_ethane": "seas of liquid methane or ethane cover at least half a percent of the surface",
     "acid_pool": "liquid sulfuric acid lies at the ground",
     "ammonia_ocean": "the ocean's liquid holds ammonia",
+    "water_envelope": "the water over the rock is one supercritical fluid with no ground, a steam-dominated air at its top, over the critical temperature of water",
     "volcanic_heat": "the interior's heat is enough to melt rock and resurface the ground",
 }
 """dict: A yes-or-no condition of the liquid classes (U, Y, X) and the volcanic class (A) in plain words (GEN.1617)."""

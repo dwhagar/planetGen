@@ -529,6 +529,26 @@ def test_every_start_over_the_critical_temperature_of_water_is_the_steam_start(m
             assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start, again.temperature_k)
 
 
+ENVELOPE_KEYS = (8, 16, 76, 144, 153)
+"""tuple: Seeded keys of `_first_air_of` whose steam would stand at 1.0 to 16 GPa (3.4, 6.1, 16.1, 1.05 and 1.02 GPa on the table of GEN.1894; key 114 with its 3.0 GPa falls to a 309 K air with an ocean once the air is held at 1,000 bar, because
+its 1,000 bar level is under the critical temperature of water and the steam condenses there)."""
+
+
+def test_a_steam_air_of_more_than_1000_bar_is_stored_at_the_1000_bar_level_of_a_water_envelope(monkeypatch):
+    """GEN.1910: over its critical point water has no gas and no liquid, so the steam air of a body whose water would stand over 1,000 bar is stored at the 1,000 bar level of the same mixture and the rest is the envelope;
+    the temperature is the table's at 1,000 bar, not the adiabat that `greenhouse_table._deep_air_rise` carries a 1 to 16 GPa air up (2,000 to 3,500 K)."""
+    for key in ENVELOPE_KEYS:
+        setting, first = _first_air_of(key, monkeypatch)
+        assert first.converged and first.pressure_pa == pytest.approx(tuning.ENVELOPE_START_PA), (key, first.pressure_pa)
+        assert first.partials_pa["H2O"] >= 0.99 * first.pressure_pa and not first.ocean_present, key
+        assert 647.0 < first.temperature_k < 2000.0, (key, first.temperature_k)
+        draw.setstate(first.entry_state)
+        again = sa.solve(setting, 1000.0)
+        assert again.pressure_pa == pytest.approx(first.pressure_pa) and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), key
+    setting, cool = _first_air_of(114, monkeypatch)
+    assert cool.converged and cool.pressure_pa < 1.0e7 and cool.temperature_k < 647.0
+
+
 def test_no_ocean_flag_stands_over_the_critical_temperature_of_water(monkeypatch):
     """GEN.1864: the flips of the ocean across the critical point of water made the ocean permanent (`MAX_OCEAN_FLIPS`) and a body at 911 K or 990 K kept the albedo and the weathering of an ocean; over 647 K no ocean stands."""
     for key in (39, 45, 77, 144, 153):

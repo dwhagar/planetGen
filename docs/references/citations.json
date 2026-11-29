@@ -26835,6 +26835,16 @@
       "kind": "paper",
       "label": "Weinberg et al. 1987",
       "title": "The dynamical fate of wide binaries in the solar neighborhood"
+    },
+    "R5383": {
+      "kind": "paper",
+      "label": "Pierrehumbert 2023",
+      "title": "The Runaway Greenhouse on Sub-Neptune Waterworlds"
+    },
+    "R5384": {
+      "kind": "paper",
+      "label": "Mousis et al. 2020",
+      "title": "Irradiated Ocean Planets Bridge Super-Earth and Sub-Neptune Populations"
     }
   }
 }
