@@ -80935,6 +80935,90 @@
       "title": "Stand-in of the heaviest star that holds planets (GEN.1866)"
     },
     {
+      "key": "6.341",
+      "number": "6.341",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED 0.26: the share of its circular speed that the passes' summed kicks must give a body, against its star, to take it out; the edge is a = f^2 M v / (4 pi n G m^2 T) (galactic_edge.encounter_edge_au), tuned so a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr"
+            ],
+            [
+              "The range it moves in",
+              "0.15 to 0.5 (a factor of 3 in the edge's size either way is a factor of 2 in f)"
+            ],
+            [
+              "Where it holds",
+              "orbits smaller than the closest pass, a place of stars of one rms mass and one pass speed"
+            ],
+            [
+              "What would show it wrong",
+              "a widest surviving separation of old wide binaries, at a known density, far from 0.1 parsec (recalled, not read)"
+            ],
+            [
+              "What replaces it",
+              "a pass-by-pass integration of the orbit over the place's own stars, with the mass spectrum"
+            ],
+            [
+              "Evidence",
+              "[R0399] the impulse approximation (second-hand); [R0229, R5382] the survival of wide binaries (second-hand, the papers are not read); the 0.1 parsec reach is recalled"
+            ]
+          ],
+          "id": "TD1",
+          "key": "6.341:TD1",
+          "kind": "T",
+          "slug": "6-341-td1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": "GEN.1466",
+          "what": "tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED 0.26: the share of its circular speed that the passes' summed kicks must give a body, against its star, to take it out; the edge is a = f^2 M v / (4 pi n G m^2 T) (galactic_edge.encounter_edge_au), tuned so a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit (the orbit ceiling of the system reads the Hill sphere itself)"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "a star that moves on a near-circular galactic orbit, smooth field"
+            ],
+            [
+              "What would show it wrong",
+              "a tidal radius from a field integrated over a star's orbit, far from the closed form"
+            ],
+            [
+              "What replaces it",
+              "the integrated radius of [R5381]'s cloud at the place"
+            ],
+            [
+              "Evidence",
+              "[R5381] (second-hand): the tide limits the cloud to about a parsec at the Sun's place; the form is the rotating frame's Jacobi radius"
+            ]
+          ],
+          "id": "TD2",
+          "key": "6.341:TD2",
+          "kind": "D",
+          "slug": "6-341-td2",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit (the orbit ceiling of the system reads the Hill sphere itself)"
+        }
+      ],
+      "slug": "6-341-stand-ins-of-the-galactic-tide-and-the-passing-stars-on-a-system-s-edge-gen-1466",
+      "title": "Stand-ins of the galactic tide and the passing stars on a system's edge (GEN.1466)"
+    },
+    {
       "key": "6.340",
       "number": "6.340",
       "rows": [
