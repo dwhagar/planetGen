@@ -32,3 +32,5 @@ The fixed settlements of the 8.x chain become dynamic (Boss, 9:27 PM EDT 2026-10
 | UX.271 | The polity history page: a timeline of its territory, cohesion, splits and trade totals, and the journal feed on the API | POP.50, POP.51 |  |
 | DOC.105 | Docs for politics: the help page for borders, contested systems, splits and the map time control, and the design note | MAP.390, UX.271 |  |
 | POP.24 | Settlements become dynamic: nations and cities grow, borders and dominance shift and cities change hands over time | ADM.131, TEST.381, DB.104, POP.26, POP.27, POP.48, POP.49, POP.50, POP.51, MAP.390, UX.271, DOC.105 | Boss, 9:27 PM EDT 2026-10-24: settlements tree; fixed until 9.2. |
+| TEST.853 | A supported way to force a civilization into a test galaxy | none | TODO, 2026-11-29 |
+| UX.324 | The population summary says how many life worlds reached the technological stage | none | TODO, 2026-11-29 |

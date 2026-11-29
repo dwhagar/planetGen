@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2077 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2079 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2050 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2052 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -53,12 +53,12 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T2 | 192 | 78 | 5 | 0 | 0 | 275 |
 | T3 | 141 | 74 | 12 | 10 | 0 | 237 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
-| T5 | 121 | 31 | 8 | 1 | 2 | 163 |
-| T6 | 261 | 148 | 45 | 88 | 8 | 550 |
+| T5 | 122 | 31 | 8 | 1 | 2 | 164 |
+| T6 | 261 | 148 | 46 | 88 | 8 | 551 |
 | T7 | 75 | 48 | 11 | 31 | 0 | 165 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1177 | 439 | 111 | 284 | 66 | 2077 |
+| All | 1178 | 439 | 112 | 284 | 66 | 2079 |
 
 ## How the labels were given
 
@@ -3684,6 +3684,13 @@ The tier says how good the source of a number is; the **evidence status** says w
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | PH1 | B | T3 | L1 | `tuning.PLANET_HOST_MAX_MASS_SOLAR` 10: a star of 10 solar masses at birth or more holds no planet; below it the generator is unchanged | 6 to 15 solar masses | stars with a birth mass at and above the cut, single or the primary of a pair | a planet found around a single star over 10 solar masses, or a disk survey of O stars with disks past 1 Myr | a smooth decline of the share of stars that hold giants from 3 to 10 solar masses (the radial-velocity occurrence falls off above about 2.5 to 3), and a formation-time model of the disks of the O and early B stars | b Cen (AB)b: host 6 to 10 solar masses, one giant at 556 AU [R5369]; mu2 Sco b: host about 9 solar masses [R5370]; the occurrence of giants falls above 2.5 to 3 solar masses [R2172, R5368]; all second hand, the papers not read; the generator holds no giant-core growth time and the disk law is flat above 1.3 solar masses, so the cut cannot be derived from them | predicted only | - | - |
+
+## 6.341 Stand-ins of the galactic tide and the passing stars on a system's edge (GEN.1466)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| TD1 | T | T6 | L2 | `tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED` 0.26: the share of its circular speed that the passes' summed kicks must give a body, against its star, to take it out; the edge is `a = f^2 M v / (4 pi n G m^2 T)` (`galactic_edge.encounter_edge_au`), tuned so a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr | 0.15 to 0.5 (a factor of 3 in the edge's size either way is a factor of 2 in f) | orbits smaller than the closest pass, a place of stars of one rms mass and one pass speed | a widest surviving separation of old wide binaries, at a known density, far from 0.1 parsec (recalled, not read) | a pass-by-pass integration of the orbit over the place's own stars, with the mass spectrum | [R0399] the impulse approximation (second-hand); [R0229, R5382] the survival of wide binaries (second-hand, the papers are not read); the 0.1 parsec reach is recalled | predicted only | GEN.1466 | - |
+| TD2 | D | T5 | L0 | `galactic_edge.tidal_radius_au`: the Jacobi radius `(G M / (stretch + omega^2))^(1/3)` from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit (the orbit ceiling of the system reads the Hill sphere itself) | none | a star that moves on a near-circular galactic orbit, smooth field | a tidal radius from a field integrated over a star's orbit, far from the closed form | the integrated radius of [R5381]'s cloud at the place | [R5381] (second-hand): the tide limits the cloud to about a parsec at the Sun's place; the form is the rotating frame's Jacobi radius | predicted only | - | - |
 
 ## 6.340 Stand-ins of the compact binaries of the globular clusters (GEN.330)
 
