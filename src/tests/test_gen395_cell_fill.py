@@ -80,3 +80,14 @@ def test_no_bound_where_no_bubble_reaches_and_none_without_a_handle():
     assert bright_stars._cell_young_bound(BARE, *address, EDGE) == 1.0
     far = sector_address_at((0.0, 0.0, 8000.0), EDGE)
     assert bright_stars._cell_young_bound(SHAPE, *far, EDGE) == 1.0
+
+
+def test_a_point_or_a_cell_takes_the_bubbles_the_columns_would_give_in_the_same_order():
+    """The tile lookup of a point (`bubble_field._tile_bubbles`) is a faster way to the list the column walk makes, not a different list."""
+    cx, cy, cz = BIG.center_pc
+    for depth in (0.0, 0.5, 0.95, 1.05, 3.0):
+        point = (cx + depth * BIG.radius_pc, cy, cz)
+        walked = bubble_field._bubbles_in(SEED, BARE, point, point)
+        assert FIELD.bubbles_in_box(SHAPE, point, point) == walked
+        low, high = tuple(c - 10.0 for c in point), tuple(c + 10.0 for c in point)
+        assert FIELD.bubbles_in_box(SHAPE, low, high) == bubble_field._bubbles_in(SEED, BARE, low, high)
