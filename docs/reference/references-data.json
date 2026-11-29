@@ -90600,6 +90600,29 @@
    "volume": "97",
    "year": 2012
   },
+  "10.1016/j.gca.2013.02.020": {
+   "authors": [
+    [
+     "Fedkin",
+     "A. V."
+    ],
+    [
+     "Grossman",
+     "L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.gca.2013.02.020",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "226",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Vapor saturation of sodium: Key to unlocking the origin of chondrules",
+   "type": "journal-article",
+   "volume": "112",
+   "year": 2013
+  },
   "10.1016/j.gca.2013.03.028": {
    "authors": [
     [
@@ -102879,6 +102902,29 @@
    "type": "journal-article",
    "volume": "63",
    "year": 1999
+  },
+  "10.1016/s0016-7037(99)00284-7": {
+   "authors": [
+    [
+     "Ebel",
+     "D. S."
+    ],
+    [
+     "Grossman",
+     "L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/s0016-7037(99)00284-7",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "339",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Condensation in dust-enriched systems",
+   "type": "journal-article",
+   "volume": "64",
+   "year": 2000
   },
   "10.1016/s0019-1035(03)00002-2": {
    "authors": [
@@ -126129,6 +126175,49 @@
    "publisher": "Springer Science and Business Media LLC",
    "src": "crossref",
    "title": "Formation of diamonds in laser-compressed hydrocarbons at planetary interior conditions",
+   "type": "journal-article",
+   "volume": "1",
+   "year": 2017
+  },
+  "10.1038/s41550-017-0289-8": {
+   "authors": [
+    [
+     "Choblet",
+     "G."
+    ],
+    [
+     "Tobie",
+     "G."
+    ],
+    [
+     "Sotin",
+     "C."
+    ],
+    [
+     "Běhounková",
+     "M."
+    ],
+    [
+     "Čadek",
+     "O."
+    ],
+    [
+     "Postberg",
+     "F."
+    ],
+    [
+     "Souček",
+     "O."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-017-0289-8",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "841",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Powering prolonged hydrothermal activity inside Enceladus",
    "type": "journal-article",
    "volume": "1",
    "year": 2017
@@ -288795,53 +288884,10 @@
    "type": "report",
    "url": "https://ntrs.nasa.gov/citations/20020085330",
    "year": 2002
-  },
-  "10.1038/s41550-017-0289-8": {
-   "authors": [
-    [
-     "Choblet",
-     "G."
-    ],
-    [
-     "Tobie",
-     "G."
-    ],
-    [
-     "Sotin",
-     "C."
-    ],
-    [
-     "Běhounková",
-     "M."
-    ],
-    [
-     "Čadek",
-     "O."
-    ],
-    [
-     "Postberg",
-     "F."
-    ],
-    [
-     "Souček",
-     "O."
-    ]
-   ],
-   "book": "",
-   "doi": "10.1038/s41550-017-0289-8",
-   "editors": [],
-   "journal": "NatAs",
-   "page": "841",
-   "publisher": "Springer Science and Business Media LLC",
-   "src": "crossref",
-   "title": "Powering prolonged hydrothermal activity inside Enceladus",
-   "type": "journal-article",
-   "volume": "1",
-   "year": 2017
   }
  },
  "id_aliases": {},
- "id_next": 5380,
+ "id_next": 5388,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -289446,6 +289492,7 @@
   "10.1016/j.gca.2010.08.005": "R0087",
   "10.1016/j.gca.2011.12.011": "R0270",
   "10.1016/j.gca.2012.08.035": "R2066",
+  "10.1016/j.gca.2013.02.020": "R5387",
   "10.1016/j.gca.2013.03.028": "R0136",
   "10.1016/j.gca.2013.03.030": "R1597",
   "10.1016/j.gca.2014.02.019": "R3121",
@@ -289795,6 +289842,7 @@
   "10.1016/s0016-7037(97)00304-9": "R0821",
   "10.1016/s0016-7037(98)00134-3": "R5216",
   "10.1016/s0016-7037(98)00293-2": "R4210",
+  "10.1016/s0016-7037(99)00284-7": "R5386",
   "10.1016/s0019-1035(03)00002-2": "R2262",
   "10.1016/s0019-1035(03)00043-5": "R0895",
   "10.1016/s0019-1035(03)00076-9": "R3180",
@@ -290507,6 +290555,7 @@
   "10.1038/s41550-017-0102": "R0885",
   "10.1038/s41550-017-0148": "R3668",
   "10.1038/s41550-017-0219-9": "R2475",
+  "10.1038/s41550-017-0289-8": "R5377",
   "10.1038/s41550-017-0325-8": "R0567",
   "10.1038/s41550-018-0397-0": "R2009",
   "10.1038/s41550-018-0420-5": "R3915",
@@ -295529,8 +295578,7 @@
   "web:https://www.nfpa.org/codes-and-standards/nfpa-1991-standard-development/1991": "R5023",
   "web:https://www.seeles.ai/resources/blogs/unreal-engine-dither-temporal-aa-lod-fade-guide": "R5060",
   "web:https://xtermjs.org/": "R5035",
-  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038",
-  "10.1038/s41550-017-0289-8": "R5377"
+  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038"
  },
  "setup_datasets": [
   {

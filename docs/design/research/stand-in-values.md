@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2061 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2064 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2034 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2037 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 192 | 78 | 5 | 0 | 0 | 275 |
+| T2 | 193 | 78 | 5 | 0 | 0 | 276 |
 | T3 | 138 | 73 | 12 | 10 | 0 | 233 |
 | T4 | 97 | 16 | 11 | 25 | 13 | 162 |
 | T5 | 120 | 31 | 8 | 1 | 2 | 162 |
 | T6 | 258 | 148 | 43 | 85 | 8 | 542 |
 | T7 | 75 | 48 | 11 | 31 | 0 | 165 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
-| T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1170 | 437 | 109 | 279 | 66 | 2061 |
+| T9 | 56 | 21 | 8 | 120 | 42 | 247 |
+| All | 1171 | 438 | 110 | 279 | 66 | 2064 |
 
 ## How the labels were given
 
@@ -787,7 +787,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | TK3 | P | T6 | L2 | taxon_kernel.IMPLANT_FRACTION 0.08 (the share of each family's mass moved to its neighbours by giant-planet scattering) | 0 to 0.2 | belts with a giant; none without | a C share of the inner belt or an S share of the outer one more than 0.1 from Table 6 | a scattering model of the system's own giants ([R3681, R4603], not read) | test_taxon_kernel::test_the_solar_systems_zones_come_back_as_one_realisation_of_the_derived_kernel | predicted only | - | - |
 | TK4 | P | T5 | L0 | taxon_kernel.MELT_ENERGY_J_PER_KG 1.2e6 and ALUMINIUM_MASS_FRACTION 0.0100 (the heat that melts a chondritic body and its aluminium, which with the decay energy of 26Al give the melting ratio 1.1e-5) | energy 0.8e6 to 2e6; aluminium 0.0086 to 0.0113 | dry chondritic bodies | a melting ratio more than 3 times from the isotopic modelling of planetesimal heating [R2679] | the heat balance of the planetesimal with its size and conduction | test_taxon_kernel::test_the_melting_ratio_is_a_few_times_the_galactic_mean_and_a_third_of_the_solar_systems | predicted only | - | - |
 | TK5 | P | T3 | L2 | taxon_kernel.ACCRETION_SPREAD_MYR 3 (the spread of the accretion times of the planetesimals of a zone after the isotope formed; the irons of the Solar System accreted under 0.5 Myr after the first solids and core formation was done by about 1 Myr, the chondrite reservoir began differentiating at 1.1 to 1.8 Myr and peaked at 1.8 to 4 Myr: [R2677], READ, which matches the meteorite ages; checked on 2026-11-11 (GEN.946): the 3 Myr lies inside the read 1.8 to 4 Myr of the chondrite reservoir and gives the melted share of 0.544 at the Solar System's aluminium-26 ratio against the 0.55 it is tuned to (1.8 gives 0.91 and 4 gives 0.41), so it is tuned to a published statistic inside a read range, not by hand; `test_stand_in_tweaks_held_to_sources.py` holds both | 1 to 4 Myr | all zones | a melted share more than a third from the iron meteorite parent body count against the chondrites | a planetesimal formation model (streaming instability, the time of first formation) | test_taxon_kernel::test_the_melting_ratio_is_a_few_times_the_galactic_mean_and_a_third_of_the_solar_systems | predicted only | - | replaced |
-| TK6 | P | T9 | L4 | taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass | each within 0.1 | all belts | the mass of the taxa of a measured belt outside these shares by more than 0.2 | the chondrite group fractions by mass and the metal and crust fractions of a melted body (the map of GEN.475 names the group of the mix but cannot give the splits, which stay a stand-in) | test_taxon_kernel::test_a_belt_round_a_star_born_without_aluminium_26_has_no_igneous_taxa | predicted only | - | no data |
+| TK6 | P | T9 | L4 | taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass | each within 0.1 | all belts | the mass of the taxa of a measured belt outside these shares by more than 0.2 | the chondrite group fractions by mass and the metal and crust fractions of a melted body (the map of GEN.475 names the group of the mix but cannot give the splits, which stay a stand-in) | test_taxon_kernel::test_a_belt_round_a_star_born_without_aluminium_26_has_no_igneous_taxa | predicted only | - | no data |
 
 ## 6.42 Stand-ins of the brackets the research items GEN.480 and GEN.489 to GEN.493 leave
 
@@ -3676,3 +3676,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | PH1 | B | T3 | L1 | `tuning.PLANET_HOST_MAX_MASS_SOLAR` 10: a star of 10 solar masses at birth or more holds no planet; below it the generator is unchanged | 6 to 15 solar masses | stars with a birth mass at and above the cut, single or the primary of a pair | a planet found around a single star over 10 solar masses, or a disk survey of O stars with disks past 1 Myr | a smooth decline of the share of stars that hold giants from 3 to 10 solar masses (the radial-velocity occurrence falls off above about 2.5 to 3), and a formation-time model of the disks of the O and early B stars | b Cen (AB)b: host 6 to 10 solar masses, one giant at 556 AU [R5369]; mu2 Sco b: host about 9 solar masses [R5370]; the occurrence of giants falls above 2.5 to 3 solar masses [R2172, R5368]; all second hand, the papers not read; the generator holds no giant-core growth time and the disk law is flat above 1.3 solar masses, so the cut cannot be derived from them | predicted only | - | - |
+
+## 6.342 Stand-ins of the oxidation of a belt's dry material (GEN.475)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| DO1 | D | T2 | L0 | dry_oxidation.FAYALITE_AT_REFERENCE 0.019 at REFERENCE_ENRICHMENT 100 and FAYALITE_EXPONENT 0.93: the mole fraction of fayalite in the olivine at the end of direct condensation in dust enriched E times over solar, `0.019 (E / 100)^0.93`, a power law through the paper's three cases (0.019, 0.088 and 0.164 at E 100, 500 and 1000; log fO2 -3.1, -1.7 and -1.2 over the iron-wustite buffer) [R5386] | exponent 0.90 to 0.95 (the paper's own two intervals); the law is held at L1 outside E 100 to 1000 | condensation of a solar gas with enriched dust at 1e-3 bar, E 20 to 2000 | a condensation run at another pressure or with another dust giving a fayalite more than 30 percent from the law at the same E | the solar-gas end (E 1 to 10), which the part of the paper read does not give | test_dry_oxidation::test_the_law_gives_the_three_cases_of_the_paper_within_a_tenth_of_each | predicted only | - | - |
+| DO2 | P | T9 | L2 | dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled) | lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500 | belts of dry bodies | a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls) | a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours) | test_dry_oxidation::test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts | predicted only | - | - |
+| DO3 | P | T9 | L1 | dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur) | matrix 8.5 to 12.5; sulfur 0.2 to 0.5 | dry bodies of a silicate disk | a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2 | a sulfur ratio in the star's ratios (`bulk_draw.HostRatios`) and the matrix of a derived body | test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one | predicted only | - | - |

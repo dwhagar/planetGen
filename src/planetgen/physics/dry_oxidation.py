@@ -1,0 +1,154 @@
+# planetgen/physics/dry_oxidation.py
+
+"""
+How oxidized the dry material of a belt formed, from the dust it condensed in, so the ordinary and the enstatite taxa are outputs and not a fixed split (GEN.475,
+slice 1; also the TK6 part of GEN.473; docs/design/composition/small-bodies-composition.md section 15).
+
+`taxon_kernel.DRY_SPLIT` gave the undifferentiated dry bodies of every belt as 85 percent S and none E, a table of analogues (stand-in TK6, tier T9, tweak L4). The
+meteorites say the two are one family at two oxidation states: the ordinary chondrites hold their iron in the olivine (fayalite 19 to 31 mol percent) and little as metal,
+the enstatite chondrites hold almost none (0.4 mol percent) and 10 volume percent metal. What sets the state is the oxygen the grains condensed with, and Ebel and Grossman
+[R5386] worked it out for a gas of solar composition with dust added: the more the dust is enriched over solar (`E`), the higher the oxygen fugacity and the more iron the
+condensing olivine holds. This module is that law and what follows from it:
+
+1. **`fayalite_fraction(E)`** is the law: the olivine's fayalite mole fraction at the end of direct condensation, 0.019 at `E` 100, 0.088 at 500 and 0.164 at 1000
+   (log of the oxygen fugacity -3.1, -1.7 and -1.2 over the iron-wustite buffer), a power law through the three. Fedkin and Grossman [R5387] agree in kind and say an
+   enrichment of several hundred is a plume or a transient, so `E` is the oxidation of the place the grains formed, not a nebula average.
+2. **`draw_enrichment()`** draws the belt's `E` (log-uniform over `ENRICHMENT_RANGE`); a belt shares one, as the bodies of a family formed in one place.
+3. **`oxidation(E, host)`** gives the belt's oxidation: the fayalite, the metal that is left of the star's iron once the olivine and pyroxene have taken their share
+   (`bulk_draw.dry_partition`, the planets' own mass balance), and the nearest chondrite group (`meteorite_groups.nearest_group`). A belt whose group is an enstatite one is
+   `reduced`: its undifferentiated dry bodies are taxon E, not S (`taxon_kernel.kernel`). A star with C/O of 0.8 or more makes carbide rock (`bulk_draw.ROCK_KIND_TABLE`,
+   [R0455]), which holds no FeO: its belt is reduced whatever the draw.
+
+Limits. The paper was read in part (the abstract and the section of the three cases above); the solar-gas end (`E` of 1 to 10) is not in what was read, so the reduced end
+rests on the enstatite chondrites' 0.4 mol percent. The minor oxides of the rock are left out of the iron balance (`rock_feo` is found from the Mg, Si, Ca and Al oxides alone,
+a few percent too high in FeO). Metal here is iron-nickel metal: the troilite of a real chondrite is not tracked (its sulfur is the volatile-loss row's). The belt's members
+(`belt_member`, `captured_composition`, the belt page) still read the ordinary column of the kernel until the belt records its enrichment.
+"""
+
+import dataclasses
+import math
+
+from planetgen import tuning
+from planetgen.physics import compaction, elements, meteorite_groups
+from planetgen.util import draw
+from planetgen.util.checks import finite_domain
+
+REFERENCE_ENRICHMENT = 100.0
+"""float: The dust enrichment over solar at which `FAYALITE_AT_REFERENCE` is read (the first of the paper's three cases). [Stand-in 6.342 DO1, tier T2, tweak L0.]"""
+
+FAYALITE_AT_REFERENCE = 0.019
+"""float: The mole fraction of fayalite in the olivine at the end of direct condensation at `REFERENCE_ENRICHMENT`, 0.019 ([R5386]; 0.088 at 500 and 0.164 at 1000). [Stand-in 6.342 DO1, tier T2, tweak L0.]"""
+
+FAYALITE_EXPONENT = 0.93
+"""float: The exponent of the power law through the paper's three cases (0.95 between 100 and 500, 0.90 between 500 and 1000). [Stand-in 6.342 DO1, tier T2, tweak L0 for 100 to 1000, L1 beyond.]"""
+
+ENRICHMENT_RANGE = (560.0, 2000.0)
+"""tuple: The range a belt's dust enrichment is drawn from, log-uniform: the oxidation of the places the dry bodies formed. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H 19, L 25 and LL 31, and a thin tail at the enstatite end); the lower end is where the enstatite chondrites are 2 or 3 percent of the dry belts, their share of the meteorite falls against the
+ordinary chondrites' 80 (recalled, falls of the collections). Open: no source gives the spread of the oxidation of the places that made dry bodies. [Stand-in 6.342 DO2, tier T9, tweak L2.]"""
+
+DRY_MATRIX_VOL_PERCENT = 10.5
+"""float: The matrix volume percent a dry body is placed at on the group map, the middle of the enstatite chondrites' 8.5 and the ordinary chondrites' 12.5 ([R4658: Table 1]), so the
+matrix axis does not choose between them. [Stand-in 6.342 DO3, tier T9, tweak L1.]"""
+
+REDUCED_GROUPS = ("EH", "EL")
+"""tuple: The groups of the map that make a belt reduced: its undifferentiated dry bodies are taxon E (the enstatite chondrites and the aubrites made of them)."""
+
+REFERENCE_C_OVER_O = 0.55
+"""float: The carbon over oxygen of the reference disk a belt with no host star is read at (the Sun's, 0.55). [Stand-in 6.342 DO3, tier T9, tweak L1.]"""
+
+SOLAR_SULFUR_OVER_SILICON = 10.0 ** (tuning.STELLAR_SOLAR_LOG_EPS["S"] - tuning.STELLAR_SOLAR_LOG_EPS["Si"])
+"""float: The sulfur atoms per silicon atom of the Sun's reference mix (0.41, `tuning.STELLAR_SOLAR_LOG_EPS`), which a belt's iron meets as troilite whatever the star's own sulfur: the star has no sulfur ratio of its own in
+`bulk_draw.HostRatios`, so its sulfur is taken in the Sun's proportion to its silicon. [Stand-in 6.342 DO3, tier T9, tweak L1.]"""
+
+
+def reference_ratios():
+    """
+    The `bulk_draw.HostRatios` of a belt with no host star: the refractories in the Sun's proportions (as `bulk_draw.REMNANT_DISK_RATIOS` has them) and a silicate disk (C/O `REFERENCE_C_OVER_O`).
+    `bulk_draw` is imported here, not at the top: it reaches `small_body_composition`, which calls this module.
+    """
+    from planetgen.physics import bulk_draw
+    return dataclasses.replace(bulk_draw.REMNANT_DISK_RATIOS, c_over_o=REFERENCE_C_OVER_O)
+
+
+
+@dataclasses.dataclass(frozen=True)
+class Oxidation:
+    """
+    The oxidation of a belt's dry material (`oxidation`).
+
+    Attributes:
+        enrichment (float): The dust enrichment over solar the grains formed in.
+        fayalite_mol_percent (float): The olivine's mol percent fayalite (0 for carbide rock).
+        metal_vol_percent (float or None): The iron-nickel metal's volume percent of the dry grains (None for carbide rock, which the group map does not read).
+        group (str): The nearest chondrite group of the map (`meteorite_groups.NONE` for carbide rock or a body far from every group).
+        reduced (bool): Whether the undifferentiated dry bodies are the enstatite taxon E (a reduced group or carbide rock) and not the ordinary taxon S.
+    """
+
+    enrichment: float
+    fayalite_mol_percent: float
+    metal_vol_percent: float | None
+    group: str
+    reduced: bool
+
+
+@finite_domain()
+def fayalite_fraction(enrichment):
+    """The mole fraction of fayalite in the olivine of grains that condensed in dust enriched `enrichment` times over solar: `0.019 (E / 100)^0.93` ([R5386]), at most 1."""
+    if not enrichment > 0.0:
+        raise ValueError("the enrichment must be positive")
+    return min(FAYALITE_AT_REFERENCE * (enrichment / REFERENCE_ENRICHMENT) ** FAYALITE_EXPONENT, 1.0)
+
+
+def draw_enrichment():
+    """A belt's dust enrichment, log-uniform over `ENRICHMENT_RANGE` (one draw)."""
+    low, high = ENRICHMENT_RANGE
+    return math.exp(draw.uniform(math.log(low), math.log(high)))
+
+
+def _grams(formula):
+    return elements.molar_mass(formula) * 1000.0
+
+
+def rock_feo(fayalite, ratios):
+    """
+    FeO as a mass fraction of the rock for olivine and pyroxene of this fayalite mole fraction, per Mg atom: `Fa / (1 - Fa)` FeO for each MgO, over the rock of the Mg, Si, Ca and
+    Al oxides (`bulk_draw.dry_partition` takes this and adds the minor oxides itself).
+    """
+    shell = _grams("MgO") + ratios.si * _grams("SiO2") + ratios.ca * _grams("CaO") + 0.5 * ratios.al * _grams("Al2O3")
+    feo = fayalite / (1.0 - fayalite) * _grams("FeO") / shell
+    return feo / (1.0 + feo)
+
+
+def _metal_vol_percent(part, fayalite, ratios):
+    """
+    The kamacite and taenite's volume percent of the dry grains: the partition's metal over its rock, in grams per Mg atom, less the iron the star's sulfur takes as troilite (FeS, the sulfur
+    in the Sun's proportion to silicon, `SOLAR_SULFUR_OVER_SILICON`), over the grain densities of metal, troilite and an olivine of this fayalite.
+    """
+    feo = rock_feo(fayalite, ratios)
+    shell = _grams("MgO") + ratios.si * _grams("SiO2") + ratios.ca * _grams("CaO") + 0.5 * ratios.al * _grams("Al2O3")
+    rock_g = shell / (1.0 - feo)
+    metal_g = part.metal / part.rock * rock_g
+    troilite_iron_g = min(SOLAR_SULFUR_OVER_SILICON * ratios.si * _grams("Fe"), metal_g)
+    troilite_g = troilite_iron_g / _grams("Fe") * _grams("FeS")
+    metal_g -= troilite_iron_g
+    fayalite_mass = fayalite * _grams("Fe2SiO4") / (fayalite * _grams("Fe2SiO4") + (1.0 - fayalite) * _grams("Mg2SiO4"))
+    rock_density = compaction.grain_density_kg_m3({"fayalite": fayalite_mass, "forsterite": 1.0 - fayalite_mass})
+    metal = metal_g / compaction.grain_density_kg_m3({"kamacite": 1.0})
+    troilite = troilite_g / compaction.grain_density_kg_m3({"troilite": 1.0})
+    return 100.0 * metal / (metal + troilite + rock_g / rock_density)
+
+
+def oxidation(enrichment, host=None):
+    """
+    The oxidation of dry material that condensed in dust enriched `enrichment` times over solar round a star with the ratios `host` (`bulk_draw.HostRatios`; None is the reference
+    disk of `reference_ratios`): `Oxidation`.
+    """
+    from planetgen.physics import bulk_draw         # here, not at the top (see `reference_ratios`)
+    ratios = reference_ratios() if host is None else host
+    if ratios.c_over_o >= bulk_draw.CARBON_OVER_OXYGEN:
+        return Oxidation(enrichment, 0.0, None, meteorite_groups.NONE, True)
+    fayalite = fayalite_fraction(enrichment)
+    part = bulk_draw.dry_partition(ratios, rock_feo(fayalite, ratios), 0.0, False)
+    metal = _metal_vol_percent(part, fayalite, ratios)
+    group, _distance = meteorite_groups.nearest_group(100.0 * fayalite, metal, 0.0, DRY_MATRIX_VOL_PERCENT)
+    return Oxidation(enrichment, 100.0 * fayalite, metal, group, group in REDUCED_GROUPS)
