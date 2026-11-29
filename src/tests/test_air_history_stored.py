@@ -18,6 +18,8 @@ def _bodies():
         with deterministic_entropy(7500 + seed):
             system = StarSystem(system_config=config)
         for planet in system.primary.orbiters:
+            if planet.body_type == "a":      # TEST.863: a belt is not a body with an air (the record is a column of a planet, a moon and a rogue planet); `orbiters` holds it among the planets
+                continue
             yield planet
             yield from getattr(planet, "moons", ())
 
