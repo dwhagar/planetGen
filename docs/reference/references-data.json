@@ -95581,6 +95581,26 @@
    "volume": "257",
    "year": 2015
   },
+  "10.1016/j.icarus.2015.06.008": {
+   "arxiv": "1504.04574",
+   "authors": [
+    [
+     "Beuthe",
+     "M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.icarus.2015.06.008",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "239",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Tidal Love numbers of membrane worlds: Europa, Titan, and Co.",
+   "type": "journal-article",
+   "volume": "258",
+   "year": 2015
+  },
   "10.1016/j.icarus.2015.06.024": {
    "arxiv": "1510.07677",
    "authors": [
@@ -142684,6 +142704,38 @@
    "title": "Chemical evolution of the Galactic bulge as traced by microlensed dwarf and subgiant stars",
    "type": "journal-article",
    "volume": "605",
+   "year": 2017
+  },
+  "10.1051/0004-6361/201730582": {
+   "arxiv": "1704.08449",
+   "authors": [
+    [
+     "Ribas",
+     "I."
+    ],
+    [
+     "Gregg",
+     "M. D."
+    ],
+    [
+     "Boyajian",
+     "T. S."
+    ],
+    [
+     "Bolmont",
+     "E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1051/0004-6361/201730582",
+   "editors": [],
+   "journal": "A&A",
+   "page": "A58",
+   "publisher": "EDP Sciences",
+   "src": "crossref",
+   "title": "The full spectral radiative properties of Proxima Centauri",
+   "type": "journal-article",
+   "volume": "603",
    "year": 2017
   },
   "10.1051/0004-6361/201730728": {
@@ -280337,6 +280389,68 @@
    "volume": "",
    "year": 2016
   },
+  "arXiv:1608.06813": {
+   "arxiv": "1608.06813",
+   "authors": [
+    [
+     "Ribas",
+     "I."
+    ],
+    [
+     "Bolmont",
+     "E."
+    ],
+    [
+     "Selsis",
+     "F."
+    ],
+    [
+     "Reiners",
+     "A."
+    ],
+    [
+     "Leconte",
+     "J."
+    ],
+    [
+     "Raymond",
+     "S. N."
+    ],
+    [
+     "Engle",
+     "S. G."
+    ],
+    [
+     "Guinan",
+     "E. F."
+    ],
+    [
+     "Morin",
+     "J."
+    ],
+    [
+     "Turbet",
+     "M."
+    ],
+    [
+     "Forget",
+     "F."
+    ],
+    [
+     "Anglada-Escude",
+     "G."
+    ]
+   ],
+   "doi": "",
+   "journal": "",
+   "journal_ref": "A&A 596, A111 (2016)",
+   "page": "",
+   "src": "arxiv",
+   "title": "The habitability of Proxima Centauri b. I. Irradiation, rotation and volatile inventory from formation to the present",
+   "type": "preprint",
+   "volume": "",
+   "year": 2016
+  },
   "arXiv:1609.05344": {
    "arxiv": "1609.05344",
    "authors": [
@@ -288681,10 +288795,53 @@
    "type": "report",
    "url": "https://ntrs.nasa.gov/citations/20020085330",
    "year": 2002
+  },
+  "10.1038/s41550-017-0289-8": {
+   "authors": [
+    [
+     "Choblet",
+     "G."
+    ],
+    [
+     "Tobie",
+     "G."
+    ],
+    [
+     "Sotin",
+     "C."
+    ],
+    [
+     "Běhounková",
+     "M."
+    ],
+    [
+     "Čadek",
+     "O."
+    ],
+    [
+     "Postberg",
+     "F."
+    ],
+    [
+     "Souček",
+     "O."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-017-0289-8",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "841",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Powering prolonged hydrothermal activity inside Enceladus",
+   "type": "journal-article",
+   "volume": "1",
+   "year": 2017
   }
  },
  "id_aliases": {},
- "id_next": 5375,
+ "id_next": 5380,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -289443,6 +289600,7 @@
   "10.1016/j.icarus.2014.12.012": "R0711",
   "10.1016/j.icarus.2015.01.024": "R2473",
   "10.1016/j.icarus.2015.05.004": "R1822",
+  "10.1016/j.icarus.2015.06.008": "R5376",
   "10.1016/j.icarus.2015.06.024": "R3187",
   "10.1016/j.icarus.2015.09.039": "R1144",
   "10.1016/j.icarus.2015.10.001": "R5070",
@@ -290608,6 +290766,7 @@
   "10.1051/0004-6361/201730535": "R1062",
   "10.1051/0004-6361/201730547": "R4478",
   "10.1051/0004-6361/201730560": "R0346",
+  "10.1051/0004-6361/201730582": "R5379",
   "10.1051/0004-6361/201730728": "R4413",
   "10.1051/0004-6361/201730743": "R4248",
   "10.1051/0004-6361/201731004": "R4024",
@@ -294222,6 +294381,7 @@
   "arxiv:1504.03320": "R1135",
   "arxiv:1504.04379": "R3903",
   "arxiv:1504.04546": "R4443",
+  "arxiv:1504.04574": "R5376",
   "arxiv:1505.00280": "R4469",
   "arxiv:1505.02221": "R2028",
   "arxiv:1505.03516": "R3193",
@@ -294337,6 +294497,7 @@
   "arxiv:1608.05284": "R1965",
   "arxiv:1608.06286": "R0536",
   "arxiv:1608.06772": "R1501",
+  "arxiv:1608.06813": "R5378",
   "arxiv:1608.08620": "R3014",
   "arxiv:1609.01626": "R2787",
   "arxiv:1609.01785": "R0518",
@@ -294393,6 +294554,7 @@
   "arxiv:1704.05413": "R4438",
   "arxiv:1704.06308": "R0826",
   "arxiv:1704.07345": "R0885",
+  "arxiv:1704.08449": "R5379",
   "arxiv:1704.08749": "R0258",
   "arxiv:1705.03555": "R3496",
   "arxiv:1705.03999": "R4490",
@@ -295367,7 +295529,8 @@
   "web:https://www.nfpa.org/codes-and-standards/nfpa-1991-standard-development/1991": "R5023",
   "web:https://www.seeles.ai/resources/blogs/unreal-engine-dither-temporal-aa-lod-fade-guide": "R5060",
   "web:https://xtermjs.org/": "R5035",
-  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038"
+  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038",
+  "10.1038/s41550-017-0289-8": "R5377"
  },
  "setup_datasets": [
   {
