@@ -84562,6 +84562,25 @@
    "volume": "63",
    "year": 1985
   },
+  "10.1016/0019-1035(86)90060-6": {
+   "authors": [
+    [
+     "Heisler",
+     "J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/0019-1035(86)90060-6",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "13",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The influence of the Galactic tidal field on the Oort comet cloud",
+   "type": "journal-article",
+   "volume": "65",
+   "year": 1986
+  },
   "10.1016/0019-1035(86)90125-9": {
    "authors": [
     [
@@ -126133,6 +126152,49 @@
    "volume": "1",
    "year": 2017
   },
+  "10.1038/s41550-017-0289-8": {
+   "authors": [
+    [
+     "Choblet",
+     "G."
+    ],
+    [
+     "Tobie",
+     "G."
+    ],
+    [
+     "Sotin",
+     "C."
+    ],
+    [
+     "Běhounková",
+     "M."
+    ],
+    [
+     "Čadek",
+     "O."
+    ],
+    [
+     "Postberg",
+     "F."
+    ],
+    [
+     "Souček",
+     "O."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-017-0289-8",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "841",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Powering prolonged hydrothermal activity inside Enceladus",
+   "type": "journal-article",
+   "volume": "1",
+   "year": 2017
+  },
   "10.1038/s41550-017-0325-8": {
    "authors": [
     [
@@ -156359,6 +156421,33 @@
    "via": "crossref search on first author, year and the citing sentence",
    "volume": "297",
    "year": 1985
+  },
+  "10.1086/164883": {
+   "authors": [
+    [
+     "Weinberg",
+     "M. D."
+    ],
+    [
+     "Shapiro",
+     "S. L."
+    ],
+    [
+     "Wasserman",
+     "I."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/164883",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "367",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The dynamical fate of wide binaries in the solar neighborhood",
+   "type": "journal-article",
+   "volume": "312",
+   "year": 1987
   },
   "10.1086/166645": {
    "authors": [
@@ -288795,53 +288884,10 @@
    "type": "report",
    "url": "https://ntrs.nasa.gov/citations/20020085330",
    "year": 2002
-  },
-  "10.1038/s41550-017-0289-8": {
-   "authors": [
-    [
-     "Choblet",
-     "G."
-    ],
-    [
-     "Tobie",
-     "G."
-    ],
-    [
-     "Sotin",
-     "C."
-    ],
-    [
-     "Běhounková",
-     "M."
-    ],
-    [
-     "Čadek",
-     "O."
-    ],
-    [
-     "Postberg",
-     "F."
-    ],
-    [
-     "Souček",
-     "O."
-    ]
-   ],
-   "book": "",
-   "doi": "10.1038/s41550-017-0289-8",
-   "editors": [],
-   "journal": "NatAs",
-   "page": "841",
-   "publisher": "Springer Science and Business Media LLC",
-   "src": "crossref",
-   "title": "Powering prolonged hydrothermal activity inside Enceladus",
-   "type": "journal-article",
-   "volume": "1",
-   "year": 2017
   }
  },
  "id_aliases": {},
- "id_next": 5380,
+ "id_next": 5383,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -289232,6 +289278,7 @@
   "10.1016/0019-1035(84)90105-2": "R2296",
   "10.1016/0019-1035(84)90142-8": "R2335",
   "10.1016/0019-1035(85)90048-x": "R0266",
+  "10.1016/0019-1035(86)90060-6": "R5381",
   "10.1016/0019-1035(86)90125-9": "R1557",
   "10.1016/0019-1035(86)90126-0": "R0923",
   "10.1016/0019-1035(87)90022-4": "R2051",
@@ -290507,6 +290554,7 @@
   "10.1038/s41550-017-0102": "R0885",
   "10.1038/s41550-017-0148": "R3668",
   "10.1038/s41550-017-0219-9": "R2475",
+  "10.1038/s41550-017-0289-8": "R5377",
   "10.1038/s41550-017-0325-8": "R0567",
   "10.1038/s41550-018-0397-0": "R2009",
   "10.1038/s41550-018-0420-5": "R3915",
@@ -291127,6 +291175,7 @@
   "10.1086/161872": "R1368",
   "10.1086/162953": "R0229",
   "10.1086/163541": "R0612",
+  "10.1086/164883": "R5382",
   "10.1086/166645": "R5256",
   "10.1086/166834": "R0807",
   "10.1086/167192": "R1249",
@@ -295529,8 +295578,7 @@
   "web:https://www.nfpa.org/codes-and-standards/nfpa-1991-standard-development/1991": "R5023",
   "web:https://www.seeles.ai/resources/blogs/unreal-engine-dither-temporal-aa-lod-fade-guide": "R5060",
   "web:https://xtermjs.org/": "R5035",
-  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038",
-  "10.1038/s41550-017-0289-8": "R5377"
+  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038"
  },
  "setup_datasets": [
   {

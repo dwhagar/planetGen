@@ -1167,6 +1167,12 @@ PLANET_HOST_MAX_MASS_SOLAR = 10.0
 """float: The birth mass of a star at and above which it holds no planets (GEN.1866, registry row PH1 of 6.338): 10 solar masses, the upper edge of the hosts seen. b Cen (AB) (6 to 10 solar masses, one giant at 556 AU) and mu2 Sco
 (about 9) are the heaviest stars with a planet found, and the radial-velocity occurrence of giants falls off above about 2.5 to 3 solar masses, so a star at the cut holds none. The decline between 3 and 10 is not modelled
 (the replacement row). A star at the cut keeps its belts, the debris of what was there. A config that asks for a class or lists its slots overrides it. Second-hand citations ([R2172, R5368, R5369, R5370]; the papers are not read). [Stand-in 6.338 PH1, tier T3, tweak L1.]"""
+ENCOUNTER_KICK_OVER_ORBIT_SPEED = 0.26
+"""float: The share of its circular speed that the passing stars' summed kicks must give a body, against its star, to take its orbit out of the system (GEN.1466, registry row TD1 of 6.341): the edge of the
+system from the passes is `a = f^2 M v / (4 pi n G m^2 T)` (`physics/galactic_edge.encounter_edge_au`), the random walk of the impulse approximation's kicks (distant passes only, the orbit smaller than the pass). The
+form is physics; the size is tuned so that a pair of 2 solar masses, among stars of 1 solar mass rms at 0.1 a parsec cubed and 40 km/s, loses its separations over 0.1 parsec (20,600 AU) in 10 Gyr, the widest the wide
+binaries reach (0.1 parsec, recalled from the binary-disruption papers, not read here: the factor absorbs the orbit-averaged coefficient of the kick, the pass's inner cut and the mass spectrum). Second-hand citations
+([R0399, R0229, R5382]; the papers are not read). [Stand-in 6.341 TD1, tier T6, tweak L2.]"""
 RUNAWAY_HISTORY_START_YR = 30.0e6
 """float: The age the water-loss history starts at (GEN.639): 30 Myr, when the last giant impacts of the rocky planets are
 done (Earth's Moon-forming impact, 30 to 100 Myr after the disk; [R2132]) and a surface

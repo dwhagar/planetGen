@@ -26810,6 +26810,16 @@
       "kind": "paper",
       "label": "Ribas et al. 2017",
       "title": "The full spectral radiative properties of Proxima Centauri"
+    },
+    "R5381": {
+      "kind": "paper",
+      "label": "Heisler 1986",
+      "title": "The influence of the Galactic tidal field on the Oort comet cloud"
+    },
+    "R5382": {
+      "kind": "paper",
+      "label": "Weinberg et al. 1987",
+      "title": "The dynamical fate of wide binaries in the solar neighborhood"
     }
   }
 }
