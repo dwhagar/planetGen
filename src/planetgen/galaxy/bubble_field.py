@@ -197,6 +197,50 @@ class BubbleField:
         """
         return shell_factor() ** len(self.bubbles_in_box(shape, low_pc, high_pc))
 
+    def region_bounds(self, shape, inner_pc, z_near_pc, z_far_pc, outer_pc):
+        """
+        A bound the young factor never exceeds in each of many regions (certified, GEN.394): region `k` is the points whose cylindrical
+        radius runs from `inner_pc[k]` to `outer_pc[k]` and whose `|z|` from `z_near_pc[k]` to `z_far_pc[k]` (a band of a shell is one),
+        and the answer, one number per region (1 for a region no bubble reaches), is `max(1, peak)` to the power of the most bubbles
+        that can hold a point of it at once. That count is at most the bubbles that reach the region, and at most one more than the
+        most bubbles any one of them touches (the bubbles that hold one point all touch one another), so the bound stays near
+        the peak where the bubbles are few and far between, which is what they are. A region is reached by a bubble when the
+        bubble's sphere of reach (`reach_depth` radii) overlaps the region's intervals of radius and of `|z|` (a superset of
+        the reach: the bound only loosens).
+        """
+        inner, z_near, z_far, outer = (np.asarray(a, dtype=float) for a in np.broadcast_arrays(inner_pc, z_near_pc, z_far_pc, outer_pc))
+        bound = np.ones(inner.shape)
+        if inner.size == 0:
+            return bound
+        reach = reach_depth()
+        peak = max(1.0, shell_factor())
+        if peak == 1.0:
+            return bound
+        span = float(np.max(outer))
+        found = self.bubbles_in_box(shape, (-span, -span, -float(np.max(z_far))), (span, span, float(np.max(z_far))))
+        if not found:
+            return bound
+        centers = np.array([bubble.center_pc for bubble in found], dtype=float)
+        sphere = np.array([bubble.radius_pc for bubble in found], dtype=float) * reach
+        rho = np.hypot(centers[:, 0], centers[:, 1])
+        height = np.abs(centers[:, 2])
+        # the bubbles that touch each bubble: the bubbles that hold one point of a region all touch one another
+        gap = np.linalg.norm(centers[:, None, :] - centers[None, :, :], axis=2)
+        touching = (gap <= sphere[:, None] + sphere[None, :]).sum(axis=1)       # itself included
+        active = np.flatnonzero(z_near <= np.max(height + sphere))
+        if active.size == 0:
+            return bound
+        count = np.zeros(active.size)
+        most = np.zeros(active.size)
+        low_r, high_r, low_z, high_z = inner[active], outer[active], z_near[active], z_far[active]
+        for k in range(len(found)):
+            reached = ((rho[k] - sphere[k] <= high_r) & (rho[k] + sphere[k] >= low_r)
+                       & (height[k] - sphere[k] <= high_z) & (height[k] + sphere[k] >= low_z))
+            count += reached
+            most = np.where(reached, np.maximum(most, touching[k]), most)
+        bound[active] = peak ** np.minimum(count, most)
+        return bound
+
     def density_without_bubbles(self, shape, position_pc):
         """
         The stellar density at `position_pc` by population with no bubble in it (`galaxy.density.population_densities` on
