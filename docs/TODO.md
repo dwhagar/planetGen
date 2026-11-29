@@ -6642,6 +6642,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   rows yet.
   Prerequisites: NAV.4. Related: USR.29, POP.21.
 
+- [ ] **PERF.289 Generation slowed down: tests over their limits**
+  Filed 3:25 AM EST 11-24: test_gen_resume band, fingerprint_tree, the orbital_motion fixture and the forced triple run over their limits. Step 1 merged (PR 7530: interior heat takes up an earlier run instead of restarting from formation). Further steps open; TEST.831 part 2, TEST.832 and TEST.822 c wait on it.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: TEST.831, TEST.832, PERF.291, PERF.292.
+  Filed by the TODO thread.
+
 ## API: The JSON API
   Owner (TODO sweep, 2026-11-12): Lane 15 (storage).
 
@@ -8961,6 +8966,15 @@ clears each one.
   Version 9.2. Owner (TODO, 2026-11-27): Lane 15.
   Filed by the TODO thread.
 
+- [ ] **TEST.831 (bug) test_moon_composition runs over its limit**
+  Filed 7:20 AM EST 11-24: the moon composition fixture runs the climate and life stages it does not read. Part 1 merged (PR 7465: the origin test builds without the air-history record). Part 2, the fixture, waits for PERF.289. Same seeds, no raised limit.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 06, lock-free. Related: PERF.289.
+  Filed by the TODO thread.
+
+- [ ] **TEST.832 (bug) test_region_order_independence runs over its limit on main**
+  Filed 7:25 AM EST 11-24. Blocked on PERF.289, then rerun; never a raised limit or a cut in seeds.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 06, lock-free. Related: PERF.289.
+  Filed by the TODO thread.
 
 ## USR: User accounts
 
@@ -9554,6 +9568,106 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   lists the step in its log.
   Prerequisites: ADM.88. Related: OPS.16, ADM.87,
   ADM.91.
+
+- [ ] **OPS.299 (bug) After a reload the site health check reads HTTP 000 for about 60 s**
+  Filed 6:15 PM EST 11-23 (log /mnt/project-files/bugs/update-2026-11-23/). Recording merged (PR 7427, masked by Boss's rule: first 4 and last 2 characters). Stays open until a slow update names the cause; a per-probe health log was added to the ask (11-24).
+  Version 8.1. Owner (TODO, 2026-11-23): Lane 13, lock-free. Related: OPS.300, OPS.310.
+  Filed by the TODO thread.
+
+- [ ] **OPS.300 (bug) The empty-galaxy warm-up takes about 64 s for each part**
+  Filed 6:15 PM EST 11-23. Recording merged (PR 7428: the warm-up says where its first seconds go). Stays open until a slow update names the cause.
+  Version 8.1. Owner (TODO, 2026-11-23): Lane 13, lock-free. Related: OPS.299.
+  Filed by the TODO thread.
+
+- [ ] **OPS.302 (bug) The backfill shows no ETA**
+  From Boss's job log job-20261123-233807-f58a (11-24): the backfill step shows no time left. Durations in HMS.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.303, OPS.304, OPS.305.
+  Filed by the TODO thread.
+
+- [ ] **OPS.303 (bug) The gate line shows 0 claims and memory has no owner in the log**
+  From job-20261123-233807-f58a: the gate line read 0 claims during a 120 s drop; log the memory owner.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
+  Filed by the TODO thread.
+
+- [ ] **OPS.304 (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet**
+  From job-20261123-233807-f58a: the New galaxy plan queues refresh-block-lights without its run-blocks prerequisite.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
+  Filed by the TODO thread.
+
+- [ ] **OPS.305 (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts**
+  From job-20261123-233807-f58a. Every long stage reports real counts (Boss's standing order).
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
+  Filed by the TODO thread.
+
+- [ ] **OPS.306 (bug) The Workers active tile reads 0**
+  From Boss's Work Queue paste, 6:31 PM EST 11-24: light jobs are not counted and an error reads as 0.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.314.
+  Filed by the TODO thread.
+
+- [ ] **OPS.307 (bug) A run's cancel route is not recorded**
+  Boss cancelled Run 42 himself at 6:26 PM EST 11-24; the run record does not say how it was stopped. Narrowed: record the route only.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.309.
+  Filed by the TODO thread.
+
+- [ ] **OPS.308 (bug) A supervisor restart does not carry a held run's live rows on**
+  From Boss's Work Queue paste, 11-24.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.307.
+  Filed by the TODO thread.
+
+- [ ] **OPS.309 (bug) The run page shows made-so-far counts by stage**
+  The run page shows the counts made so far by stage from stored rows, with the time of the count, without cancelling the run.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.307.
+  Filed by the TODO thread.
+
+- [ ] **OPS.310 (bug) The update's Recording the version key step went from 14 s to 13 min**
+  Between 8.0.4750 and 8.0.4783, with no progress shown. Find the cause and report progress with real counts.
+  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.299.
+  Filed by the TODO thread.
+
+- [ ] **OPS.311 (bug) test_longest_silence is red on main**
+  44 s of silence in generate-neighborhood/sectors against the 5 s budget. Fix the beat inside the step so it reports real counts at least every 5 s; the budget stays.
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 15 (moved from Lane 13), lock-free.
+  Filed by the TODO thread.
+
+- [ ] **OPS.313 (bug) Run 60's page says the job process ended and nothing said how**
+  Seen three times (Boss's Queue page, 11-26). Record the cause.
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13. Related: OPS.314.
+  Filed by the TODO thread.
+
+- [ ] **OPS.314 (bug) A dead run shows Running with no worker**
+  Run 57 Generation showed Running since 12:29 AM EST 11-25 at 21 of 233 with 1 failed and no worker. The supervisor must reconcile dead runs; the Workers and Runs live cards disagree (with OPS.306).
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13. Related: OPS.306, OPS.313.
+  Filed by the TODO thread.
+
+- [ ] **OPS.315 (bug) 372 jobs wait with 0 ready on dead parents and held runs**
+  322 bulk and 50 maintenance jobs waited (oldest 11d 4h) on dead parents or held runs from 11-20 to 11-24. Release or cancel orphans and show why a job waits.
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13. Related: OPS.314.
+  Filed by the TODO thread.
+
+- [ ] **OPS.317 (bug) The engine's _hold_while_paused ignores a halt**
+  Bug sweep (11-26).
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
+  Filed by the TODO thread.
+
+- [ ] **OPS.318 (bug) Link.send reads EMSGSIZE on a big payload as SupervisorGone**
+  Bug sweep (11-26): a SEQPACKET send of a big payload fails with EMSGSIZE and is read as the supervisor gone; chunk or cap the payload.
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
+  Filed by the TODO thread.
+
+- [ ] **OPS.319 (bug) The supervisor judges a stale claim by PID only**
+  Bug sweep (11-26): a reused PID or another host makes a stale claim look live.
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
+  Filed by the TODO thread.
+
+- [ ] **OPS.320 (bug) secrets_mask shows a short secret almost whole**
+  Bug sweep (11-26): Boss's rule (first 4 and last 2 characters, the rest X) shows 6 characters, so a short secret is nearly all shown. Keep the rule and mask fully when the secret is too short for it to hide anything.
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
+  Filed by the TODO thread.
+
+- [ ] **OPS.322 Unused imports in the queue code**
+  queue/dispatch.py Ticket, runstore.py time, wrapper.py commandgaps, unitrates and unitwatch (check for import-for-effect first). Low priority.
+  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
+  Filed by the TODO thread.
 
 ## DOC: Documentation
 
