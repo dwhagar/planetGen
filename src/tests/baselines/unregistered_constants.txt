@@ -625,7 +625,6 @@ planetgen.physics.gas_equilibrium:TRACE_ELEMENT_FRACTIONS
 planetgen.physics.gases:HENRY_RANGE_K
 planetgen.physics.gases:HENRY_REFERENCE_K
 planetgen.physics.gases:MOLAR_MASS_TOLERANCE_G_MOL
-planetgen.physics.gases:NEUFELD_RANGE
 planetgen.physics.gases:_WAVELENGTHS
 planetgen.physics.giant_branch:_BASE_C2
 planetgen.physics.giant_branch:_BASE_C3
