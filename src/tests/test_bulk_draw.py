@@ -244,7 +244,7 @@ def test_gen1603_a_moon_with_ice_draws_the_other_ices_and_does_not_leave_the_med
     """GEN.1603: a moon that holds its origin had `ice_shares=None`, so every such moon stored the median species; it draws the volatiles as an icy planet does."""
     from planetgen.physics import compaction, moon_composition
     makeup = SimpleNamespace(metal=0.1, rock=0.5, water=0.3, ice=0.1, porosity=0.0, grain_density_kg_m3=2500.0)
-    monkeypatch.setattr(moon_composition, "draw_moon", lambda origin, distance_km, system: makeup)
+    monkeypatch.setattr(moon_composition, "draw_moon", lambda origin, distance_km, system, ice_ratios: makeup)
     monkeypatch.setattr(moon_composition, "mass_from_radius_kg", lambda made, radius: 1.0e20)
     seen = []
     monkeypatch.setattr(bulk_draw, "_store", lambda body, bulk: seen.append(bulk))
