@@ -93,7 +93,7 @@ class Oxidation:
 
 @finite_domain()
 def fayalite_fraction(enrichment):
-    """The mole fraction of fayalite in the olivine of grains that condensed in dust enriched `enrichment` times over solar: `0.019 (E / 100)^0.93` ([R5386]), at most 1."""
+    """The mole fraction of fayalite in the olivine of grains that condensed in dust enriched `enrichment` times over solar: `0.019 (E / 100)^0.93` [R5386], at most 1."""
     if not enrichment > 0.0:
         raise ValueError("the enrichment must be positive")
     return min(FAYALITE_AT_REFERENCE * (enrichment / REFERENCE_ENRICHMENT) ** FAYALITE_EXPONENT, 1.0)
