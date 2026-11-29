@@ -5126,6 +5126,47 @@ STORED_NODES = """() => new Promise(resolve => {
 })"""
 
 
+def _stored_keys(page):
+    """The keys (`1.10.10.20`) of the nodes kept in IndexedDB right now."""
+    return set(page.evaluate("""() => new Promise(resolve => {
+        const open = indexedDB.open("planetgen-nodes");
+        open.onerror = () => resolve([]);
+        open.onsuccess = () => {
+            const all = open.result.transaction("nodes").objectStore("nodes").getAllKeys();
+            all.onsuccess = () => resolve(all.result.map((id) => String(id).split("|").pop()));
+            all.onerror = () => resolve([]);
+        };
+    })"""))
+
+
+def _wait_until_loaded(page, requests, seconds=60):
+    """Waits until the map has finished loading its nodes: no level bar is up and no node request has come for a whole second (the first
+    visit goes on a good while after the stage is ready, and the store trims the oldest nodes once it is over its size, TEST.844)."""
+    import time
+
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        count = len(requests)
+        page.wait_for_timeout(1000)
+        if len(requests) == count and not page.evaluate("() => !!document.querySelector('.map-level-progress')"):
+            return
+    raise AssertionError("the map was still loading nodes")
+
+
+def _wait_until_stored(page, keys, seconds=30):
+    """Waits until every node in `keys` is in IndexedDB (they are written after they arrive; a count of the rows can be met by others, TEST.844)."""
+    wanted = sorted(keys)
+    page.wait_for_function("""(wanted) => new Promise(resolve => {
+        const open = indexedDB.open("planetgen-nodes");
+        open.onerror = () => resolve(false);
+        open.onsuccess = () => {
+            const all = open.result.transaction("nodes").objectStore("nodes").getAllKeys();
+            all.onsuccess = () => { const have = new Set(all.result.map((id) => String(id).split("|").pop())); resolve(wanted.every((key) => have.has(key))); };
+            all.onerror = () => resolve(false);
+        };
+    })""", arg=wanted, timeout=seconds * 1000)
+
+
 def _node_requests(page):
     """A list that fills with (seconds since now, [node keys]) for each /galaxy/nodes request."""
     import time
@@ -5145,23 +5186,24 @@ def test_galaxy_map_keeps_its_nodes_in_indexeddb_for_a_revisit(page, map_site):
     localStorage), so a reload finds them and asks the server for none of them."""
     first = _node_requests(page)
     _open_galaxy(page, map_site, f"?sector={PRIME_CODE}")
-    page.wait_for_timeout(2500)
+    _wait_until_loaded(page, first)
     asked = {key for _at, keys in first for key in keys}
     assert asked, "the first visit fetched nodes"
     # The nodes are written to IndexedDB after they arrive; under load the fixed wait above is not always enough (TEST.126).
-    deadline = time.monotonic() + 20
-    while page.evaluate(STORED_NODES) < len(asked) and time.monotonic() < deadline:
-        page.wait_for_timeout(250)
-    assert page.evaluate(STORED_NODES) >= len(asked)
+    _wait_until_stored(page, asked)
     assert not page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('planetgen:node:') && !k.endsWith('@stamp'))"), \
         "no node is kept in localStorage any more"
 
+    # The first visit goes on loading (and the store trims the nodes used longest ago once it is over its size) while this runs, so the
+    # nodes a revisit must find are the ones of the first visit that the store holds as the page is left (TEST.844).
+    kept = asked & _stored_keys(page)
+    assert kept, "the store kept nodes of the first visit"
     again = _node_requests(page)
     page.reload(wait_until="load")
     page.wait_for_selector(GALAXY_CANVAS, state="attached")
     _settle(page)
     page.wait_for_timeout(2500)
-    assert not asked & {key for _at, keys in again for key in keys}, "a revisit found the nodes it kept"
+    assert not kept & {key for _at, keys in again for key in keys}, "a revisit found the nodes it kept"
 
 
 def test_galaxy_map_prefetches_only_the_way_in_and_only_when_still(page, map_site):
@@ -6088,8 +6130,9 @@ def test_galaxy_map_shows_no_bar_for_nodes_it_kept_from_an_earlier_visit(page, m
     first = _node_requests(page)
     _open_galaxy(page, map_site, f"?sector={PRIME_CODE}")
     page.wait_for_function(NODES_DRAWN, timeout=30000)
+    _wait_until_loaded(page, first)
     asked = {key for _at, keys in first for key in keys}
-    page.wait_for_function(f"async () => (await ({STORED_NODES})()) >= {len(asked)}", timeout=30000)
+    _wait_until_stored(page, asked)
     page.add_init_script("""(() => {
         window.__flash = 0;
         new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => {
