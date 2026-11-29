@@ -2,6 +2,36 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4891+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Galaxy Map mini map: coarse stars, the outline of the blocks in view, and a click that recenters the map
+
+### Added
+
+- MAP.75: the mini map in the Galaxy Map's corner now draws a coarse star layer (a point for each of the galaxy's blocks, brighter where the block can hold more sectors) and the outline of the blocks the main view shows, in the accent color. A click or touch on the mini map flies the main view's middle to the point of the galaxy's plane under it, keeping the angle and the zoom, and does not click the map beneath it. The phone placement (the mini map below the map on a narrow screen) is still open; a canvas under 320 px has none.
+
+generation-output: unchanged
+
+## [8.0.4890+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Map browser tests: each test starts from an empty tile cache, so the file passes in order
+
+### Changed
+
+- TEST.844 (with MAP.436): in `tests/test_web_browser_fixture_maps.py` four Galaxy Map tests failed only in a full in-order run, because every test of the run served the same fixture tile stamp and read the tiles an earlier test had left in the shared cache (the real site's stamp is derived from the database contents, so it cannot hit this stale read). `routed()` in `tests/map_site_support.py` now empties each site's cached tile files before a test and keeps each stamp. The tests this exposed now wait on the event they need and not on a clock: the sector page's first picture is taken once two in a row match, the nebula group tooltip is awaited by its text, the two node-store revisit tests wait until the first visit has finished loading (no level bar up and no node request for a second, because the store trims its oldest nodes once it is over its size while a visit is still loading) and until its nodes are stored, and the "no bar" test waits for the revisit's nodes to be drawn, a nebula's name is clicked where its label holds still, the black hole dots are awaited until drawn equals held, and the resize test waits for the map's height as well as its width.
+
+generation-output: unchanged
+
+## [8.0.4889+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The minerals of a body's volcanic and primary crusts are now the norm of its own rock, not the Earth's and the Moon's lists.
+
+### Changed
+- **GEN.474: the ultramafic, anorthositic, basaltic and intermediate grounds have no recipe.** The volcanic crust is the CIPW norm of the melt of the body's stored mantle; a magma ocean's primary crusts are the plagioclase of the norm that floated (anorthositic) and the rest of it that sank and overturned (ultramafic). Which ground a body has, its stored shares and its albedo do not change (the minerals are not stored yet); the felsic and oxidized recipes stay until GEN.1900 and GEN.1901 derive them.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4888+db282.gen150.api14] - 2026-11-29
 
 **Headline:** The docs site and reference pages are rebuilt after Train 65, and the EV6b kill-curve row moves into the air-history stand-in section its code tag names.
