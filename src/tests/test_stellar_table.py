@@ -189,11 +189,17 @@ def test_the_table_agrees_with_the_ring_sum_at_the_bulge_the_solar_circle_the_di
 
 
 def test_the_whole_galaxy_turns_at_the_sun_at_the_speed_the_model_gives(galaxy):
-    """The Sun's circular speed of the test galaxy (`representation.SHAPE`) with the stars, the dark halo, and the central hole is 215.8 km/s; the analytic stars
-    alone gave 198.7. The stars-only part of that is held to the ring sum above; the halo and the hole are closed forms, so the whole is the sum in quadrature."""
+    """The Sun's circular speed of the test galaxy (`representation.SHAPE`) with the stars, the dark halo, and the central hole is 211.0 km/s; the analytic stars
+    alone (the halo kept, no tabulated correction) give 193.5. The stars-only part of that is held to the ring sum above; the halo and the hole are closed forms, so the
+    whole is the sum in quadrature: 164.2 km/s of stars with 132.5 km/s of halo make sqrt(164.2^2 + 132.5^2) = 211.0.
+
+    The pin was 215.8 (and 198.7) until GEN.618 (Train 61, 2dd16bd89) bent a spiral's halo onto the largest spirals' halos: this galaxy's 5e10 solar masses of stars sit in a
+    halo of 2.24e12 solar masses now, not the 3.18e12 of [R3181]'s all-galaxy relation, so the halo's 139.95 km/s at the Sun is 132.49 and the whole falls from 215.8 to 211.0. The
+    stars' own 164.2 km/s did not move. (GEN.1202's 0.95 of the star formation coefficient, the first suspect, moves nothing here: the speed is 211.0 with it and without it.)
+    The tolerance stays 3 km/s."""
     whole = float(P.circular_speed_kms(galaxy, 8128.0))
-    assert whole == pytest.approx(215.8, abs=3.0)
-    assert float(P.circular_speed_kms(dataclasses.replace(galaxy, correction=None), 8128.0)) == pytest.approx(198.7, abs=3.0)
+    assert whole == pytest.approx(211.0, abs=3.0)
+    assert float(P.circular_speed_kms(dataclasses.replace(galaxy, correction=None), 8128.0)) == pytest.approx(193.5, abs=3.0)
     stars_only = dataclasses.replace(galaxy, halo=P.Halo(0.0, 1.0, 1.0), black_hole_solar=0.0)
     dark_only = dataclasses.replace(galaxy, spheres=(), disks=(), correction=None, black_hole_solar=0.0)
     assert math.hypot(float(P.circular_speed_kms(stars_only, 8128.0)), float(P.circular_speed_kms(dark_only, 8128.0))) == pytest.approx(whole, rel=0.01)
