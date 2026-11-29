@@ -445,6 +445,8 @@ felsic_granite_powder_b,rock,UCC oxides,,2.7,,,,,,,,,,,101.1,,0.395,0.436,0.451,
 ultramafic_dunite_powder,rock,DMM oxides,,3.3,,,,,,,,,,,100.8,,0.629,0.690,0.706,ground,rho=Q;lamI=C;alb=C;debye=N
 ultramafic_pyroxenite_powder,rock,DMM oxides,,3.3,,,,,,,,,,,100.8,,0.348,0.371,0.370,ground,rho=Q;lamI=C;alb=C;debye=N
 anorthosite_powder,rock,CaAl2Si2O8,278.203,2.7652,,,,,,,,,,,103.3,752.39,0.710,0.734,0.750,ground,M=H;rho=H;debye=H;lamI=C;alb=C
+basaltic_andesite_powder,rock,basaltic andesite,,,,,,,,,,,,,,,0.149,0.153,0.166,ground,alb=C
+andesite_powder,rock,andesite,,,,,,,,,,,,,,,0.247,0.280,0.297,ground,alb=C
 komatiite,rock,ultramafic lava,,,,,,,,,,,,,,,,,,ground,all=N
 carbon_black,carbon,C,12.011,,,,,,,,,,,,,,0.019,0.019,0.019,ground,M=C;alb=C;rho=N
 kerogen,carbon,CxHy,,,,,,,,,,,,,,,0.013,0.016,0.021,ground,alb=C;rho=N
