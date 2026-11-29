@@ -883,28 +883,6 @@ pages and takes load off 8.2.
 Prerequisites: none. Related: DB.79, UX.141, MAP.139, UX.144, MAP.254.</p>
 </li>
 <li>
-<p>[ ] <strong>UX.150 Pages, lists, search, filters, the API and the map markers show and filter by the derived class and the PHI-6 colour; the class wording and the descriptions follow the rule table</strong>
-Decided (Boss, 6:09 PM EDT 2026-10-23, card option 3 of GEN.644, 'A
-then D', relayed by the coordinator): 'Let's go with 3, since we're
-doing compositions, let's leave out the class designation until planet
-generation is completed, then fill in the classes based on the
-atmosphere (even no atmosphere) composition / pressure, average
-surface temperature, terrestrial composition (i.e. a rocky planet
-composition), gas composition (for gas giants), same for moons. The
-reason I did classes the way they are now is because I didn't know how
-to get the compositions correct.' Proposal and options:
-/mnt/project-files/reports/phi6-and-planet-classes-proposal-2026-10-23.md
-(options A, B, C are retired). Part of GEN.644 (design) and GEN.643
-(the habitable rule). Owner: Habitability lane D unless stated. The
-derived class (DB column from the item before) replaces the stored
-letter in the planet and moon pages, lists (UX.100), search, the map
-marker classes (MAP.220), the API field and the descriptions
-(GEN.430). Old letter filters map or go, no shim. Owner: Habitability
-lane B with lane D. Done: every reader shows the same class, a browser
-test filters by class and by colour.
-Prerequisites: DB.90. Related: UX.100, MAP.220, GEN.430.</p>
-</li>
-<li>
 <p>[ ] <strong>UX.179 Sitemap entries and an Open Graph image for object pages (optional, can wait)</strong>
 Boss's ask, 12:43 AM EDT 2026-10-24 (message
 cmsg_01RuNTFUNB92A8cm5CbojQAi4dRxcfhF9DdeTRzuf3HXzq): planet and star
@@ -1192,6 +1170,12 @@ heading (UX.277); Boss chose this for later. Version later. Lock-free,
 no migration, no epoch. Owner: none yet. Filed by the TODO thread.
 Prerequisites: UX.281. Related: UX.274.</p>
 </li>
+<li>
+<p>[ ] <strong>UX.324 The population summary says how many life worlds reached the technological stage</strong>
+One line: N life worlds, M at the technological stage, K refused at placement.
+Version 9.2. Owner (TODO, 2026-11-27): Lane 15.
+Filed by the TODO thread.</p>
+</li>
 </ul>
 <h2 id="map-galaxy-map-sector-map-system-map">MAP: Galaxy Map, Sector Map, System Map</h2>
 <p>MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.</p>
@@ -1214,29 +1198,6 @@ assignment
 Boss (2026-10-03 05:38Z): &quot;Add bright star backfill to block menus in
 galactic view.&quot; Done: the admin menu on a block, slab or wedge runs
 the bright-star backfill for it as a job.</p>
-</li>
-<li>
-<p>[ ] <strong>MAP.140 Double-click on a selected object goes there and opens its information</strong>
-Boss (GitHub issue <a href="https://github.com/dwhagar/planetGen/issues/714">#714</a>, 2026-10-09 00:26Z): &quot;Double clicking on a
-selected object goes there and pulls up its information.&quot; Done: on
-every map a double-click on the selected object moves the view to it
-(the next stage down, or the object's page) and opens its information;
-the single click keeps selecting; a browser test covers it on the
-Galaxy, Sector and System views.
-Research (2026-10-09, map-ui-and-frontend-libraries.md): specify the
-pointerup-based recogniser in <code>createPointerControl</code> (350 ms, 24 px),
-the 350 ms deferral of the MAP.113 deselect (open question for Boss,
-default yes), and a non-gesture &quot;Go to&quot; alternative (MAP.139's button
-beside the Details link).
-Extended (2026-10-09, fly-through-view-distance.md): the go-to flight
-is extended by MAP.150 (the free camera): double-click flies to the
-thing clicked, with the wheel zooming to the cursor.
-The flight on the Galaxy Map (double-click to the thing clicked, &quot;Go
-to&quot;, Enter) is MAP.226; this item keeps the select-and-open behaviour
-on every map (2026-10-16).
-Owner: Lane 12 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.</p>
 </li>
 <li>
 <p>[ ] <strong>MAP.141 Context around the selection: faint neighbours, and the sectors above and below</strong>
@@ -1411,42 +1372,6 @@ cell budget. Default: not built for the first release. Owner:
 Foundations lane 2 if Boss asks.
 Prerequisites: none. Related: DB.24, MAP.173.
 Design: <a href="design/systems/nebula-density-vs-reality.html">docs/design/systems/nebula-density-vs-reality.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>MAP.189 The Galaxy Map opens flown in to the created sectors</strong>
-GitHub issue <a href="https://github.com/dwhagar/planetGen/issues/1232">#1232</a>
-(Boss, 2026-10-13 23:16Z): one big reason for the infinite zoom is to
-restrict the field to the created sectors: &quot;Ideally when galactic map
-is loaded, it should fly into the zoom where the user can see all of
-the sectors in a region.&quot; Boss: get one group (the neighbourhood fill)
-working first. Done: when the Galaxy Map loads and sectors have been
-created, the camera flies in to a view that frames the group of
-created sectors (their bounding box plus a margin) and the field shows
-only that region at the start; the user can still zoom out to the
-whole galaxy. A browser test loads a galaxy with one neighbourhood and
-finds the camera framed on it. Owner: Foundations lane 2, after
-MAP.152 (MAP.150 done, #1382); part of the fly-through headline.
-Scope after the review (2026-10-16 review): fly the camera in to the
-frame of the largest group of created sectors and show only that
-region at the start; the frame comes from the charted-regions library
-(MAP.190), one group being the first case.
-Prerequisites: MAP.190. Related: MAP.146, MAP.151 (done, PR
-#1539), MAP.190.
-Consolidation sweep (Boss, 2026-10-16, 11:58 PM EDT; applied
-2026-10-17): needs MAP.190 (the regions library gives the frame); the
-earlier text that MAP.190 needs this item is gone.
-Owner: Lane 12 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Research (2026-10-09): MAP.190 retired as done (Aux 2 read main at
-8:39 PM EDT 2026-10-28): the jump list exists (charted-regions list in
-the Menu, MAP.316/317, GET /galaxy/regions and
-/api/galaxy/charted-regions, regions largest share first, a click
-flies to the region). The one missing piece is the open-on rule: the
-map still opens at the origin (initialCenter [0,0,0] in
-maps/galaxymap3d.py) and nothing frames the largest group; it belongs
-here with the region landing (the largest region is regions[0] of the
-endpoint; a user's home overrides it later, USR.11). Owner: Lane 12.</p>
 </li>
 <li>
 <p>[ ] <strong>MAP.193 Show every object's axis of rotation, direction of rotation and axial tilt</strong>
@@ -1702,63 +1627,6 @@ GEN.315, GEN.565.
 Design: <a href="design/architecture/unified-system-barycentre.html">docs/design/architecture/unified-system-barycentre.md</a>
 Owner (TODO sweep, 2026-11-12): Lane 16 (maps).
 Moved to 8.2 with the barycentre items it needs (GEN.576 to GEN.578), under Boss's 9:19 PM EST plan (TODO, 2026-11-12).</p>
-</li>
-<li>
-<p>[ ] <strong>MAP.257 Infinite zoom is still clunky: the zoom zones and segments other than sectors get in the way (bug)</strong>
-Boss's live observation (relayed 5:27 PM EDT 2026-10-23, typed in the
-project chat): infinite zoom is still really clunky. Boss asks to get
-rid of the whole idea of segments other than sectors, and to
-investigate how the structure of the 3D map interface could better
-accommodate starting at the galaxy level, zooming in with the scroll
-wheel and seeing anything in the galaxy easily. The different zoom
-zones are now in the way; he wants one space that is filtered for what
-is displayed, the way a game world is one rendered space where the
-system manages what is visible. Kind: design bug against the
-fly-through map (MAP.146 area). A design thread is investigating a
-redesign and will send its items; this item stays as the user-visible
-symptom and the home for that thread's result, and is not to be built
-on until the design is chosen. Fails on main: yes, as Boss sees it.
-Related live reports: MAP.249 (lag when the zoom level changes) and
-MAP.209 and MAP.210 (waiting on Boss's retest). Do: take the design
-thread's report, break it into items under this one (the single space,
-the visibility filter by distance and size instead of zones, what
-stays of sectors as the unit of data), and get Boss's word on the
-design before building. Done: scrolling from the galaxy level in to a
-single star works in one continuous space with nothing popping between
-zones, anything in the galaxy can be reached by zooming to it, and
-Boss confirms it by retest. Owner: the design thread first (report),
-then Lane 12 (maps).
-Prerequisites: MAP.266. Related: MAP.146, MAP.249, MAP.209, MAP.210.
-Decision (Boss, 5:51 PM EDT 2026-10-23, answering the four zoom
-cards): 1 the full single space, 2 only a sector plus an optional grid
-tool, 3 a soft glow switchable, 4 sector-block nodes first (not the
-default). Split (design report sections 5.2 and 8) into MAP.258 to
-MAP.262 (N1 to N5, the node layer, then the cube tiles retire), then
-MAP.263 to MAP.268 (S1 to S6: the camera is the only state, nothing
-clipped, cells as a tool, the glow, one star buffer with MAP.240
-folded in, labels and selection), all 8.1 phase 2. Owners: the lane
-Map nodes takes N1 to N5, S4 and S5; Lane 12 takes S1, S<sub>2</sub>, S3 and S6
-(it owns galaxymap3d.js and galaxystageview.js). S1 to S3 do not
-depend on the nodes and may run beside N1 to N3. Per the design report
-these are replaced or changed once the slices land: MAP.121, MAP.141,
-MAP.156 (becomes a section-plane tool), MAP.189 and MAP.190 (a
-fly-to), MAP.209 and MAP.210 (verify after S1), MAP.249, MAP.195,
-MAP.237, MAP.212; each is decided when its slice merges. This umbrella
-closes with its subitems.
-Research (2026-10-09, Update 7:34 PM EDT): Update 7:34 PM EDT
-2026-10-24 (Boss live observation, 7:31 PM EDT): clicks still land on
-a sector block, filled space is hard to zoom into and names are not
-clickable; chain filed: TEST.368, MAP.295 to MAP.303 (see MAP.297 for
-the removal of the sector boxes, which only drops the clickable block,
-not the optional grid tool).
-Research (2026-10-09): Closes with the zoom redesign Z0 to Z5 (MAP.333
-to MAP.338, Boss answers 6:19 PM EDT 2026-10-28, owner Lane 12);
-re-read MAP.299 to MAP.302, MAP.311, MAP.318 and MAP.322 against them.
-Research (2026-10-09): Split (Boss 6:28 PM EDT 2026-10-28): this item
-closes with Z0 (MAP.333) in 8.1. The rebuild Z1 to Z5 (MAP.334 to
-MAP.338) and the preferences screen UX.236 are headline features of
-8.2.
-Boss (2026-11-07, answering whether infinite zoom now works in one continuous space): not really, it kind of does. The item stays open as a minor item: not fixed and not a bug to defer.</p>
 </li>
 <li>
 <p>[ ] <strong>MAP.280 Cloud layer, terminator and cover on solid worlds; cloud-deck worlds paint the deck as the surface</strong>
@@ -2356,54 +2224,6 @@ Prerequisites: TEST.182.
 Owner (TODO sweep, 2026-11-12): Lane 16 (galaxy fill).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.91 Classes like S and V in the hot and cold zones</strong>
-Boss (2026-10-03 05:38Z): &quot;We need a planet class for like Class S
-and V but in the other zones, so that will require research on when
-an atmosphere is possible and when it isn't.&quot; Candidates from the
-research: a desiccated post-runaway super-Earth (hot), a
-hydrogen-rich Hycean super-Earth (cold or outer). Done: atmosphere
-retention rules (escape velocity, XUV, temperature) written down,
-then the classes added one per PR under GEN.33's rule.
-Research (2026-10-09, atmospheres-retention-and-classes.md): (1)
-<code>planetgen/physics/atmosphere_retention.py</code> with the shoreline,
-Jeans-species, condensation and energy-limited functions and a
-solar-system plus exoplanet test table (design doc section 3.6); the
-XUV history and exposure index come from GEN.86's activity module,
-not the stand-in. (2) Classes follow in the PR order of section 5.2.
-Record the answer to &quot;when is an atmosphere possible&quot;: shoreline
-ratio below 30, species by lambda (30 kept), the cold side by vapour
-pressure, H<sub>2</sub> and water by energy-limited XUV. &quot;S and V in the other
-zones&quot; is mostly S itself with air plus a re-scoped N (hot) and an
-extended X or an R Hycean flag (cold). Letters: none are free after
-R, U, W, X, Y, Z; Q must not be reused until the database is checked
-for Q rows. Decided (Boss, 2026-10-10 18:44Z, defaults approved;
-default Option A): re-scope N,
-extend X, Hycean as an R flag and retire T, or two-character class
-codes.
-Split (2026-10-16, Boss 1:07 PM EDT: look at each item for smaller
-chunks and shared work): this item is now the umbrella and is done
-when its subitems are: GEN.355, GEN.356. Its first deliverable (the
-retention module) is a pure library that GEN.28's R and Y and
-GEN.145 need, but it is bundled with class work and sits after
-GEN.28 in the thread; the class work it describes (Hycean flag,
-extended X, retire T) is already inside GEN.28's R and X.
-Trimmed (2026-10-29 8:30 PM EDT): Boss, 8:16 PM EDT 2026-10-29 (full
-build in 8.1): classes are conditions-based and derived from the
-finished body (GEN.644 to GEN.648, cut-over epoch 121), and all 20
-letters stay; new class letters are revoked (GEN.28 and its
-children). Lane 14: re-read this item against the derived classes,
-drop any clause that asks for a fixed letter rule, and tell TODO
-which parts stand; the physics clauses (retention, zones, sense of
-each class) stand. Moved into 8.1. Owner: Lane 14.
-Lane 14 re-read (as the lane reported) (2026-10-30 2:50 AM EDT): now an
-umbrella over GEN.355 and GEN.963 only (GEN.356 and GEN.145 dropped as
-fixed letter rules; GEN.90 dropped). The physics answer stands:
-shoreline ratio below 30, species by lambda, cold side by vapour
-pressure, H<sub>2</sub> and water by energy-limited XUV; that is GEN.355
-Prerequisites: GEN.963.
-Design: <a href="design/habitability/habitability-index.html">docs/design/habitability/habitability-index.md</a></p>
-</li>
-<li>
 <p>[ ] <strong>GEN.105 Orbital updates</strong>
 Boss (2026-10-03 and 2026-10-07) asked for an orbital update that
 moves only what has visibly moved, counts what changed, and lets
@@ -2789,127 +2609,6 @@ Prerequisites: GEN.344.
 Design: <a href="design/orbits/orbital-updates.html">docs/design/orbits/orbital-updates.md</a></p>
 </li>
 <li>
-<p>[ ] <strong>GEN.129 Multi-star systems of up to twelve stars</strong>
-Boss (GitHub issue <a href="https://github.com/dwhagar/planetGen/issues/777">#777</a>): &quot;We need to add scientifically accurate star
-systems with up to 7 stars, this is going to be complex but that is
-the highest number of stars we've seen in orbit around each other.&quot;
-Done as GEN.128's design says: generation draws hierarchies of three
-to seven stars that satisfy the stability limits, stores them, names
-them (GEN.62), and the maps and the orbital update handle them.
-Research (2026-10-09, multistar-and-compact-systems.md): replace
-&quot;three to seven stars&quot; with &quot;two to seven&quot; so the new model replaces
-the two-star classes. Sub-steps: (a) the period and mass-ratio redraw
-and eccentric pair orbits on the existing two-star code (no schema
-change; ships first and alone, it changes every new binary: a 0.26 to
-50 AU range appears and the close/wide coin flip goes); (b) the
-<code>orbit_nodes</code> schema, the N=2 migration and readers and writers; (c)
-the naming extension of GEN.62 (path codes such as Aa, Ab, Ba with
-branch words at wide splits, planet stems like <code>Pikkita Ba I</code>; branch
-words come from the seeded stream in a fixed order); (d) the hierarchy
-generator for N=3, then N=4 to 7, with the Mardling-Aarseth,
-Eggleton-Kiseleva and Kozai-Lidov checks (recreate the generator from
-design 5.1 to 5.3; the research scripts live only in a session
-scratchpad); (e) the scene, maps (per-node zoom, log-radial overview)
-and the JavaScript twin; (f) the orbital update
-(<code>advance_orbital_phases</code> for nodes) and the GEN.109 hooks; (g) planet
-zones and flux sums (design 5.6, 6.5). Raise the B and A binary
-probabilities in <code>BINARY_SYSTEM_PROBABILITY_BY_SPECTRAL_CLASS</code> (0.65,
-0.55) to about 0.75 and 0.60 when the N table replaces the binary
-yes/no; the table's mean is 1.38 stars per system. Decided (Boss,
-2026-10-10 18:44Z, defaults approved; defaults taken): faithful rarity
-(about 1 in 33,000 systems have
-seven stars) with a directive to force N and a prevalence knob; the
-path-code naming; REBOUND stays out (dev script outside the package,
-leapfrog or <code>DOP853</code> regression in the suite).
-Research (2026-10-09,
-exotic-environments-planets-and-compact-binaries.md): Extend the Kozai
-screen with the relativistic-precession quench: reject the hierarchy,
-or mark it <code>kl_active</code>, only if the inclination is 39.2 to 140.8
-degrees, the Kozai-Lidov timescale is shorter than the system's age,
-and it is also shorter than the inner orbit's general-relativity
-precession period.
-Verified (2026-10-09,
-exotic-environments-planets-and-compact-binaries.md): Boss's engine
-verified the triple-stability criteria (2026-10-09): [R1221, R2868] stay the implemented
-forms. Acceptance tests: (1) P-type, m1 = m2 = 1, m3 close to 0, outer
-eccentricity 0, inclination 0 gives R_p / a_in = 2.80; (2) S-type, m1
-= 1, m2 close to 0, m3 = 1, outer eccentricity 0.5, inclination 0
-gives R_p / a_in = 2.8 x 2^0.4 x (1.5 / sqrt(0.5))^0.4 = 4.99 and
-a_out / a_in = 9.98.
-Update (2026-10-09, after Boss supplied the paper): the implementable
-[R4574] form (MNRAS 516, 4146; [R4574]) is
-its Equation 4: q_out = m3 / (m1 + m2); e_in,max = sqrt(1 - 5/3 cos^2
-i); e_in,avg = 0.5 e_in,max^2; the effective inner eccentricity is
-max(e_in, e_in,avg), and equals e_in where cos^2 i &gt; 3/5 (our choice;
-the paper is silent); Y = a_out (1 - e_out) / [a_in (1 + e_in_eff)];
-Y_crit = 2.4 [(1 + q_out) / ((1 + e_in_eff) (1 - e_out)^(1/2))]^(2/5)
-x [((1 - 0.2 e_in_eff + e_out) / 8) (cos i - 1) + 1]; stable if Y &gt;
-Y_crit. It was fitted for 0.01 &lt;= q_in &lt;= 1, 0.01 &lt;= q_out &lt;= 100 and
-1e-4 &lt; alpha &lt; 1. Accuracy against N-body runs (paper Table 4): EK95
-0.86, MA01 0.90, Equation 4 0.93, the paper's neural net 0.95 (its
-weights were not reachable, so it is not implementable). Decided by
-Boss (2026-10-09 18:56Z): one function with a switch; Mardling-Aarseth
-for planets (q about 1e-3 is outside Equation 4's fitted range),
-Equation 4 for star-only triples inside the fitted range, EK95 as a
-cross-check; unit tests for both formulas. Extra tests, a_out / a_in needed (MA01
-/ Equation 4): P-type coplanar circular m1 = m2 = 1, m3 close to 0:
-2.80 / 2.40; S-type m1 = 1, m2 close to 0, m3 = 1, e_out = 0.5, i = 0:
-9.98 / 7.28; q_out = 0.5, all e = 0, i = 0: 3.29 / 2.82; i = 90
-degrees: 2.80 / 3.19; i = 180 degrees: 2.31 / 2.12; q_out = 0.5, e_in
-= 0.6, i = 0: 3.29 / 3.74. Do not repeat the earlier engine
-descriptions (a constant 2.8 replaced by f(e_in), a piecewise f(i),
-97% accuracy): they were wrong. The Tory-Grishin-Mandel boundary as
-pasted contradicts the test-particle limit. Full text and transcribed
-code: exotic-environments-planets-and-compact-binaries.md section 2.3
-and /mnt/project-files/research/scripts/exotic/vynatheya2022.py.
-Boss asked (2026-10-15) whether a black hole or neutron star can have
-a star system. Today a scattered or rolled one is a standalone row
-with no system (<code>run_sector.py:449</code>); a system is built around one
-only on request with <code>phenomenon --anchor-system</code>, and a remnant
-passed to <code>StarSystem</code> skips binary generation (<code>system.py:255</code>). The
-design note (section 5.12) points at this item for the rules: the same
-fractions let a Wolf-Rayet star's companions (GEN.243) and the
-remnants' companions (GEN.130) be drawn as trees.
-Decided (Boss, 2026-10-15 5:39 PM EDT): scatters and backscatters get
-no systems, planets or moons, so bright stars, massive stars, neutron
-stars, black holes and the other scattered objects are bare rows;
-planets and moons are made only when a sector is being filled with
-everything; a sector fill must represent every kind of object, and
-when a fill meets a phenomenon that can have a system (or makes one
-that can) it generates that system if the real-world probabilities
-give it one; nebulae need stars and phenomena, not planets. For this
-item: multi-star systems around a scattered object appear at sector
-fill only.
-Reworded (Boss, 2026-10-15 5:51 PM EDT;
-docs/design/systems/multi-star-systems.md): companions of stars and star-like
-objects are generated at scatter time, planets, moons and belts at
-sector fill; a scatter row is a system with a barycentre, a total mass
-and stored members. This item's steps (a) to (d) are built as the
-member-tree generator GEN.261 (with the scatter columns GEN.260); what
-stays here is the scene and map work (e), the orbital update of built
-systems (f) and the planet zones and flux sums (g). Replaces the
-earlier &quot;multi-star systems around a scattered object appear at sector
-fill only&quot;.
-Catalogue (Boss 2026-10-15 6:08 PM EDT;
-docs/design/systems/multi-star-systems.md sections 13 to 16): 'up to seven'
-becomes 'up to twelve' (the cap is a setting, GEN.267, default 12).
-Add a trapezia sentence: young non-hierarchical groups under their
-decay age are the one exception to hierarchical trees, stored as a
-<code>group</code> node (GEN.273).
-Split (2026-10-16, Boss 1:07 PM EDT: look at each item for smaller
-chunks and shared work): this item is now the umbrella and is done
-when its subitems are: DB.53, GEN.311, GEN.312, MAP.213, GEN.313,
-GEN.314. GEN.129's text says its steps (a) to (d) are built as GEN.261
-and GEN.260, but those built only the member-tree generator and the
-scatter_members and scatter_nodes tables.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Mutual-effects scope (Boss, 2:58 PM EST on 2026-11-08, 'everything in a system effects everything else in the system'; docs/design/generation/system-interactions.md): every star of the system acts on every other star, planet, moon and belt by 3D position: light and dose by GEN.1441, tides by GEN.1446, Kozai and secular effects by GEN.1447.
-Prerequisites: GEN.312, GEN.313.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.157 The <code>neighbor_galaxies</code> table drawn from the seed (the real Local Group list is a test reference only, no shipped content)</strong>
 One Alembic revision, no change to existing tables, and the data file
 checked against [R2972] (VizieR J/AJ/144/4) and NED. Hold
@@ -2934,73 +2633,6 @@ object ID is 96 bits.
 Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): rewrite as the seed-drawn neighbour table; the list of about 25 real galaxies lives only in a test file, never as shipped data. The data-file wording above is replaced.
 Prerequisites: none.
 Design: <a href="design/galaxy/multiple-galaxies.html">docs/design/galaxy/multiple-galaxies.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>GEN.161 Bright-first fill for cluster sectors</strong>
-Research (2026-10-09, globular-clusters.md, PR #824; handoff in
-/mnt/project-files/research/handoff/globular-clusters.md): giants,
-blue stragglers and horizontal-branch stars first, by luminosity level
-(GEN.44); the dim main sequence on demand. The cost reason: every
-system of a 157-cluster Milky Way is 1.8e8 systems, 10 to 34 days of
-single-worker time at 5 to 16.6 ms each.
-Whole-sphere train (docs/design/galaxy/intergalactic-and-halo-contents.md,
-Boss 2026-10-15): step 5. No cluster star reaches the bright floor or
-the mass limit, so a cluster is entirely fill-time; this item is its
-fill order.
-Built-on note (Lane 12, 2026-10-16, 10:10 AM EDT, GEN.160 merged as #1817):
-<code>planetgen plan</code> draws and stores the 157 globular clusters
-(galaxy_components); GalaxyShape has a <code>clusters</code> field (array density
-forms leave clusters out); this item places their stars.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Owner: Lane 13, in its multi-star and cluster line (the 3:15 PM EDT
-lane queue); a line here that named Lane 14 was the TODO thread's
-counting error, corrected 2026-10-16, 4:50 PM EDT.
-Design: <a href="design/galaxy/globular-clusters.html">docs/design/galaxy/globular-clusters.md</a>
-Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Prerequisites: none.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.163 Type-B pulsar planets in globular clusters (GEN.130 follow-on)</strong>
-Research (2026-10-09, globular-clusters.md, PR #824; handoff in
-/mnt/project-files/research/handoff/globular-clusters.md): enable
-GEN.130's captured-circumbinary-giant type only for millisecond
-pulsars inside a cluster: pulsar plus white-dwarf companion plus
-circumbinary giant, exempt from the metallicity cull. Rate 0.7% x 25%
-= 0.175% of cluster millisecond pulsars (PSR B1620-26 b: 1 of about
-340 = 0.29%, computed). Pulsar counts per cluster scale with the
-encounter rate Gamma ~ rho_c^2 r_c^3 / sigma; default 10 times the
-field rate per star, by Gamma rank.
-Whole-sphere train (docs/design/galaxy/intergalactic-and-halo-contents.md,
-Boss 2026-10-15): step 7.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Owner: Lane 13, in its multi-star and cluster line (the 3:15 PM EDT
-lane queue); a line here that named Lane 14 was the TODO thread's
-counting error, corrected 2026-10-16, 4:50 PM EDT.
-Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Prerequisites: none.
-Design: <a href="design/galaxy/globular-clusters.html">docs/design/galaxy/globular-clusters.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>GEN.179 Store each sector's generation directive and attempt record with the sector</strong>
-Left over from GEN.96 (PR #915, Foundations lane 1). Done: the
-directive a sector was generated under and the record of its attempts
-are saved with the sector (a schema migration, numbered after the
-migrations already in flight), so the sector page and the check can
-show what was asked and what was drawn.
-Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: none. Related: GEN.96, GEN.97.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.198 The gravity field evaluator: pull, potential and tidal gradient at any point from the point masses and the galaxy potential</strong>
@@ -3063,24 +2695,6 @@ zone is thrown away only when a source passes its own threshold, the
 same event that sets its next update due time (GEN.106). PERF.72 sets
 the multiples.
 Prerequisites: GEN.198. Related: GEN.105, PERF.72, MAP.167.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.202 Scattered nebulae (planetary nebulae and remnants) join the nebula index, deduplicated by object id</strong>
-Boss (2026-10-10 21:46Z): nebulae must be visible on the Galaxy Map,
-by colour or by combined regions; Phase 2 for the feature, foundations
-in Phase 1. From the research (docs/design/interface/nebula-map-visibility.md
-section 9, PR #1180; report
-/mnt/project-files/research/nebula-map-visibility/report.md):
-planetary nebulae and supernova remnants from <code>phenomenon_scatter</code> go
-into the same nebula index as the field and stored nebulae,
-de-duplicated by object id, using the scatter index that PERF.68 adds.
-Done: one query gives every nebula kind in a box with no object twice,
-and a test shows it. Owner: Foundations lane 1.
-Owner: Lane 13 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: none. Related: GEN.176, PERF.71.
-Design: <a href="design/interface/nebula-map-visibility.html">docs/design/interface/nebula-map-visibility.md</a></p>
 </li>
 <li>
 <p>[ ] <strong>GEN.209 Globular clusters are parent objects for their stars and are named when their sector is filled</strong>
@@ -3270,34 +2884,6 @@ Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
 held it before; this replaces any earlier owner line).
 Prerequisites: none. Related: GEN.113.
 Design: <a href="design/systems/phenomena-catalogue-and-fill.html">docs/design/systems/phenomena-catalogue-and-fill.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>GEN.263 Promote every bound compact pair to the scatter, whatever its mass</strong>
-Step 4 (design note 4.5 and 11 item 4). A neutron star never passes
-the 14 solar mass cut, so a double neutron star would be a fill-time
-object. Scatter every bound compact pair (neutron star with neutron
-star, with black hole, black hole with black hole) whatever its mass,
-about 3e5 extra rows, and remove its members from the fill's below-cut
-draws. Default on (Boss may switch it off). Done: neutron star pairs
-exist as scatter rows with their members and the below-cut draw no
-longer makes them twice. Owner: Core (2026-10-15). Boss (2026-10-15
-5:51 PM EDT): stellar companions of stars and star-like objects,
-including neutron star and black hole pairs, are generated at scatter
-time because they matter for gravity; planets, moons and belts stay at
-sector fill. Defaults taken (reversible): compact pairs promoted to
-the scatter, black hole companion fraction 1.25%, cap 12 stars (7
-before the 6:08 PM EDT catalogue), hierarchical trees only, a row's
-members deleted when its sector builds it, pair rates from the middle
-of the evidence.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Owner: Lane 13, in its multi-star and cluster line (the 3:15 PM EDT
-lane queue); a line here that named Lane 14 was the TODO thread's
-counting error, corrected 2026-10-16, 4:50 PM EDT.
-Prerequisites: none. Related: GEN.130.
-Design: <a href="design/systems/multi-star-systems.html">docs/design/systems/multi-star-systems.md</a></p>
 </li>
 <li>
 <p>[ ] <strong>GEN.264 The fill builds a system from its stored members; the system pass keeps only planets, moons and belts</strong>
@@ -3623,83 +3209,6 @@ held it before; this replaces any earlier owner line).
 Prerequisites: none. Related: GEN.158, MAP.211.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.297 Calibrate the cluster generator against the Harris file: its distributions guide the laws, and no real cluster is placed in any galaxy</strong>
-Boss (2026-10-16, 4:11 PM EDT, in the TODO thread): &quot;There should be
-no option to pick a Milky Way preset. The Harris file is designed to
-give you an idea of how to build the procedure to generate a realistic
-galaxy.&quot; Follow-up from Lane 12 (2026-10-16, 7:52 AM EDT, GEN.159
-merged as #1810, migration 0097): the cluster table
-(galaxy_components), the King tables and solver and a seeded generator
-are built. Done: the Harris file (kept at
-/mnt/project-files/data/harris/mwgc.dat) is read by a reference reader
-used by the tests and the design note, never loaded into a galaxy; the
-generator's laws (the count from the halo mass, the mass
-function, the radial profiles of the halo and bulge groups, the
-bimodal [Fe/H], the King concentration, the age spread) are calculated
-or derived from published science and checked against the file's
-distributions statistically, not row for row; a test shows the
-generated population matches the file's medians and spreads within
-stated bounds; the design note records the file's version, licence and
-the mass-to-light assumption. There is no Milky Way option and no real
-cluster (47 Tuc, Omega Centauri, M13) appears by name. Owner: Lane 13,
-in the cluster line. The file arrived 2026-10-16, 3:04 PM EDT. The
-file: [R1827] (2010 edition), December 2010 revision, 157 clusters
-in three parts. Part I has the name, RA and Dec, galactic longitude
-and latitude, the distance from the Sun and from the Galactic centre
-(R0 = 8.0 kpc) and X, Y, Z; Part II the [Fe/H], reddening, V magnitude
-of the horizontal branch, distance modulus, integrated V, M_V, the
-colours, spectral type and ellipticity; Part III the radial velocity,
-dispersion, King concentration c (a &quot;c&quot; marks a core-collapsed
-cluster), core and half-light radii in arcminutes, central surface
-brightness and luminosity density, and the relaxation times. It has no
-mass and no age: the reader takes mass from M_V with a stated
-mass-to-light ratio and says so; gaps in a column fall back to the
-generator's own laws. Licence: free to use if the original source is
-named; cite &quot;[R1827] (2010 edition)&quot; in the design note and the
-file header. GEN.237 merged (#1851, 2026-10-16, 3:15 PM EDT): the
-component table exists.
-Boss (2026-10-16, 4:14 PM EDT, in the TODO thread): &quot;I want to
-reiterate that the idea is that we generate a scientifically accurate
-galaxy as best we can. We generate the sectors of that, again as
-accurately as we can, with what we can actually do processing-wise and
-what we actually know. Astrophysics-wise that can be implemented I
-don't want any fixed content. Everything should be procedurally
-generated based on the random seeds that we already use. Random
-numbers are used where we can. Things are derived everywhere we can or
-calculated everywhere we can. If needed you should ask me to do
-research if there are pieces missing that you can't look up yourself.&quot;
-Gemini batch 1 check (2026-10-17, finished 11:49 AM EDT as the lane
-clock reported; docs/design/research/gemini-batch1-check.md): cluster
-half-light radius 2.7 ± 0.35 pc after correction for galactocentric
-radius, surface brightness and host colour, red about 17 percent
-smaller than blue [R2193]; invariance holds over a factor of
-about 350 in host luminosity, not 10^5.
-Decided (Boss, contradiction sweep card, tapped 7:28 AM EDT 2026-10-21
-and &quot;Halo mass only&quot;, as the coordinator reported it): the cluster
-count law is the halo mass alone (GEN.403); &quot;and bulge mass&quot; is
-dropped from the generator's laws above.
-Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Research (2026-10-09): Correction from the data-use audit (10-29,
-/mnt/project-files/reports/data-use-audit-2026-10-29.md): the 'Done'
-text above says the Harris reference reader and a test exist; neither
-is in the repo, and the Harris file is never opened. The work is open:
-add the Harris file to the setup catalogue (or a reduced committed
-table; Boss decides, the licence is free if the source is named) so a
-fresh server has it, then the reader and the calibration test.
-Setup entry (2026-10-29 8:35 PM EDT): The setup catalogue entry for
-the Harris file is built by Sources 1 (with the NOAA and Baraffe
-entries), then the reader and the calibration test are Lane 14's.
-Data we hold (2026-10-29 8:55 PM EDT): [R1827] (2010 edition), 157
-globular clusters and about 50 columns, is held in
-/mnt/project-files/data/harris/mwgc.dat and read by nothing (Sources 1
-is building its setup entry); galaxy tables from Courteau, Comeron,
-Pizzella and Munoz are in the VizieR folder. Catalog sections 1 and 3.
-Prerequisites: none. Related: GEN.160, GEN.237, GEN.326.
-Folded in (2026-11-07, Boss approved the TODO plan): GEN.635 The cluster system has no radial profile yet, and the dwarf end of the globular cluster count uses no occupation draw (the Carlsten fits are not built in GEN.403). Its Done line: the cluster radii follow the stated profile over many seeds (a test), a dwarf-mass halo can hold none or a few, and the stand-ins it replaces are retired in the registry.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.301 Headline of 8.1: the new generate scatters, accurate galactic generation and scattering including the halo</strong>
 Boss (2026-10-16, 1:07 PM EDT): &quot;I also want the new generate scatters
 as a headline of 8.1 as well as infinite zoom. Accurate galactic
@@ -3796,38 +3305,6 @@ Prerequisites: none. Related: ADM.57, NAV.60.
 Design: <a href="design/interface/edit-everything.html">docs/design/interface/edit-everything.md</a></p>
 </li>
 <li>
-<p>[ ] <strong>GEN.312 Naming for trees: path codes (Aa, Ab, Ba) with branch words at wide splits, and planet stems such as Pikkita Ba I</strong>
-Split from GEN.129 (2026-10-16, Boss 1:07 PM EDT: look at each item
-for smaller chunks and shared work). GEN.62 names a primary and one
-companion; a tree needs a name per member and per planet host. Extend
-it with path codes from the tree (Aa, Ab, Ba), branch words at wide
-splits drawn from the seeded stream in a fixed order, and planet stems
-that carry the host's code. Done: every member of a generated tree has
-a unique, deterministic name, two builds of one seed give the same
-names, and an old two-star system keeps its names.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Prerequisites: none. Related: GEN.129.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.313 Orbital update of built systems: advance_orbital_phases for nodes and the GEN.109 hooks</strong>
-Split from GEN.129 (2026-10-16, Boss 1:07 PM EDT: look at each item
-for smaller chunks and shared work). The nightly update advances the
-mean anomaly of each built orbit. Make store.advance_orbital_phases
-advance the nodes of orbit_nodes (not the old binary columns) and let
-the Hill-sphere rule of GEN.109 read a system's total mass. Done:
-after an update every node's mean anomaly has advanced by 360 times
-the elapsed time over its period, a scatter row's nodes are still
-never written, and a binary behaves as before.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Prerequisites: none. Related: GEN.129.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.315 A fill builds a system from its stored members and nodes; the system pass keeps only planets, moons, belts and disks</strong>
 Split from GEN.264 (2026-10-16, Boss 1:07 PM EDT: look at each item
 for smaller chunks and shared work). StarSystem(member_tree=...) skips
@@ -3907,62 +3384,6 @@ items wait on it; goes to Blocker 4 once its current item merges.
 Prerequisites: none. Related: GEN.264.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.316 Stages D and G draw a member tree for every object the fill creates, and the two-star classes are retired</strong>
-Split from GEN.264 (2026-10-16, Boss 1:07 PM EDT: look at each item
-for smaller chunks and shared work). A system made at fill (stage D,
-the cell's other systems; stage G, below-cut remnants) must have
-companions at the same odds as a scatter row, from the same function.
-Call draw_member_tree for each, replace BinaryStarProxy,
-WideBinaryPair and BINARY_SYSTEM_PROBABILITY_BY_SPECTRAL_CLASS with
-the N table (B and A binaries raised to about 0.75 and 0.60, table
-mean 1.38 stars per system). Done: a fill-created system draws its
-members from draw_member_tree at the table's odds, no code path uses
-the old two-star draw, and the census of stars per system matches the
-table.
-Split (Lane 13's proposal, relayed 1:21 AM EDT 2026-10-23 as the lane
-reported, after GEN.315 slice 1 showed the item is about 12 files and a
-migration): this item is now the umbrella and is done when its
-subitems are: GEN.630 (the N-star StarSystem host and the stars.role
-'member' migration, no epoch), GEN.631 (stages D and G call
-draw_member_tree and the two-star classes are deleted, takes an epoch
-at merge) and GEN.332 (circumbinary and S-type planets on top).
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Convention added (Boss's cards S10 to S18, 12:30 to 12:32 AM EDT,
-2026-10-18, as the coordinator relayed;
-docs/design/architecture/unified-system-barycentre.md, section 12.2 point 1):
-retiring the two-star classes removes three of the four copies of the
-heavier-star swap (<code>generation/system.py:299-308</code>,
-<code>generation/wide_binary.py:119-121</code>, <code>generation/binary.py</code>), leaving
-only the tree's copy in <code>multistar._Builder.place</code>, which becomes a
-caller of <code>primary_first</code> (GEN.581) later. No new copy is added.
-Re-cut (Lane 13, relayed 2:20 PM EDT 2026-10-23 as the lane reported):
-the umbrella is now done when GEN.630, the narrowed GEN.631, GEN.332
-and GEN.640 (the pair classes deleted) are done.
-Prerequisites: GEN.315, GEN.332, GEN.640. Related: GEN.264.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.326 Blue stragglers in clusters: N_BSS scales as the core mass to the 0.4</strong>
-Split from GEN.162 (2026-10-16, Boss 1:07 PM EDT: look at each item
-for smaller chunks and shared work). Blue stragglers are main-sequence
-stars of 1 to 1.7 solar masses drawn within the core radius, their
-number N_BSS about M_core^0.4 (nearly independent of the encounter
-rate at fixed core mass; Boss's default taken). Done: a cluster's blue
-straggler count follows the law within Poisson bounds, they sit in the
-core, and none appear outside clusters.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Prerequisites: GEN.161. Related: GEN.326.
-Folded in (2026-11-07, Boss approved the TODO plan): GEN.162 Planet cull and blue stragglers in clusters.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.330 Cluster-hosted compact binaries: the cluster rates replace the field fractions</strong>
 Split from GEN.274 (2026-10-16, Boss 1:07 PM EDT: look at each item
 for smaller chunks and shared work). In a cluster the compact-binary
@@ -3981,27 +3402,6 @@ Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
 in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
 owner line).
 Prerequisites: GEN.163. Related: GEN.274.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.331 Substellar companions: brown-dwarf close (the desert) and wide companions, brown-dwarf pairs and planetary-mass companions</strong>
-Split from GEN.275 (2026-10-16, Boss 1:07 PM EDT: look at each item
-for smaller chunks and shared work). Brown dwarf close companions
-(under 0.6% inside 3 to 10 AU, the desert), wide companions (3.2% at
-28 to 1,590 AU), brown dwarf pairs (15% of brown dwarfs) and
-planetary-mass companions (under 13 Jupiter masses, flagged
-planetary-mass), as member rows of the tree generator using GEN.252's
-state. Done: counts within four Poisson sigma of the defaults (brown
-dwarf wide companion 3.2%) and no brown dwarf in the desert beyond the
-stated rate.
-Owner: Lane 13 (Boss, 2026-10-16, 2:42 PM EDT: Lane 13 takes the 8.1 new
-generate scatters line after GEN.280; the multi-star train follows its
-spine, 3:00 PM EDT). This replaces any earlier Core or Lane 11 owner
-line on this item.
-Research (2026-10-09, 10-24 reorg): Lane reorganisation (Boss 2:11 PM
-EDT 2026-10-24, reports/lane-reorg-2026-10-24.md): top blocker 8, 14
-wait; Blocker 4.
-Mutual-effects scope (Boss, 2:58 PM EST on 2026-11-08, 'everything in a system effects everything else in the system'; docs/design/generation/system-interactions.md): a brown-dwarf or planetary-mass companion counts as a source and a perturber for every body of the system: light and dose by GEN.1441, tides by GEN.1446, Kozai by GEN.1447.
-Prerequisites: none. Related: GEN.275.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.339 Generated and stored galactic velocities follow the potential: the old curve is replaced, dispersions are seeded, stored velocities are reseeded</strong>
@@ -4207,40 +3607,6 @@ selects the whole belt or field. A test compares the shader positions
 with the Python solver for a few bodies.
 Prerequisites: GEN.362. Related: GEN.112, GEN.105.
 Design: <a href="design/systems/nebula-and-asteroid-field-classes.html">docs/design/systems/nebula-and-asteroid-field-classes.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>GEN.376 Region test uses the haversine form for angles under 1e-3 rad in <code>galaxy/region.py</code></strong>
-From the GEN.372 precision audit (Lane 11,
-docs/design/architecture/numeric-precision-audit.md section 5, 2026-10-16, 7:39 PM
-EDT), filed by the TODO thread; verdict: 64-bit is enough for every
-stored value. Done: the angle in the region test of
-<code>src/planetgen/galaxy/region.py</code> is computed with the haversine form
-below 1e-3 rad (the arccos form loses all precision there); a test
-with two points a few parsecs apart at 262 kpc gives the right angle
-within a stated relative bound. Owner: Lane 14 (region query).
-Prerequisites: none. Related: GEN.372, GEN.276, NAV.60.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.377 Scatter limits by place for the neutron star and black hole scatter below the cut: the core and halo tiers apply to it, not one global mass cut</strong>
-Found by Lane 13 (2026-10-16, 8:34 PM EDT, after GEN.333 merged as
-#1904), filed by the TODO thread at its request as a later 8.1 item.
-GEN.333 applies the tiers (core, baseline, halo) to the star scatter;
-the phenomena scatter below the cut (neutron stars and black holes
-from stellar density) still keeps ONE global mass cut, so the core and
-halo tiers do not apply to it. Done: the neutron star and black hole
-scatter below the cut takes its mass limit by place (core, baseline,
-halo) the same way GEN.333 does for stars, with the tier chosen per
-band by the dominant lambda term; the three limits are the same
-settings the Generate page already shows (UX.116), with no extra
-setting; a test shows that a core band and a halo band cut the
-phenomena at their own tier limits and the baseline is unchanged.
-Changed behaviour recorded with GEN.333: the brightest white dwarf is
-now 50 solar luminosities (it was 100), so the luminosity floors and
-caps may go as low as 50. Owner: Lane 13.
-Owner: Lane 14 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Prerequisites: none. Related: GEN.333, GEN.283, UX.116, GEN.301.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.380 The galaxy type draw: stellar mass from a Schechter function, then the family from the mass-dependent fractions, then the halo mass</strong>
@@ -4642,33 +4008,6 @@ assignment
 Design: <a href="design/galaxy/superbubble-density.html">docs/design/galaxy/superbubble-density.md</a></p>
 </li>
 <li>
-<p>[ ] <strong>GEN.392 A bubble field handle on the galaxy shape: seed-carried bubbles with a box cut, a certified maximum factor and a bubble-free density read</strong>
-Boss (2026-10-16, 9:27 PM EDT): instead of drawing the bubbles, store
-the regions and let them adjust the star density function for the
-space they occupy, so a sector builds following the bubbles without
-drawing them. <code>galaxy/superbubble_field.py</code> gains
-<code>bubbles_in_box(handle, lo, hi)</code> (the bubbles that reach a cell, a
-band or a wedge, from the cached 250 pc columns), <code>factor_at(handle, population, x)</code>, <code>factor_cell_mean(handle, population, cell)</code> (a short
-sub-sampled quadrature) and <code>factor_max(handle, population, box)</code> (the
-certified bound over a box, the product of 1 + A of the bubbles that
-reach it). A <code>BubbleField</code> handle carries the galaxy seed on the shape
-the way <code>ComponentField</code> does (attached by <code>shape._replace</code> where
-components are attached today, hashed by identity). The bubbles' own
-placement reads a bubble-free density so that
-<code>nebula_field.gas_factor</code> and the modulation never recurse. Done: the
-same seed gives the same factors on every call and every worker; the
-cell mean matches a fine grid within 1e-3; the maximum bounds a random
-sample of 10^6 points; a shape without the handle gives a factor of
-exactly 1; no import cycle. No fixed content (Boss, 4:11 and 4:14 PM
-EDT): the bubbles stay derived from the seed; every strength is a
-calculated or drawn law with its source named.
-Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: GEN.391. Related: GEN.254, GEN.393.
-Design: <a href="design/galaxy/superbubble-density.html">docs/design/galaxy/superbubble-density.md</a></p>
-</li>
-<li>
 <p>[ ] <strong>GEN.393 The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density</strong>
 Boss (2026-10-16, 9:27 PM EDT): instead of drawing the bubbles, store
 the regions and let them adjust the star density function for the
@@ -4754,27 +4093,6 @@ assignment
 Prerequisites: GEN.393. Related: DB.38, ADM.94, GEN.298.
 Design: <a href="design/galaxy/superbubble-density.html">docs/design/galaxy/superbubble-density.md</a>
 Folded in (2026-11-07, Boss approved the TODO plan): DOC.61 Docs: how the bubbles shape the stars, the setting values and what the drawn layer now is.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.396 Revisit the Yerkes class III luminosity range: 50 to 1000 solar luminosities sits above many dim red giants</strong>
-Lane 13's finding on GEN.286 and GEN.287 (merged #1932, 2026-10-16,
-10:00 PM EDT): <code>constants.YERKES_LUMINOSITY_RANGES</code> gives class III 50
-to 1,000 solar luminosities, but the red giant branch now starts near
-3 solar luminosities (the law of GEN.287), so classification by that
-range mislabels many dim giants. Done: the class III range, and the
-neighbouring classes if they overlap it, follow from the evolved
-star's own luminosity and mass (calculated, not set); a test
-classifies stars along a 1 to 2 solar mass red giant branch at several
-metallicities and gets class III for the giants; the classref tests
-keep their coverage; no hand-set range stays. The generator epoch rule
-applies if the class of any generated star changes; it rides the epoch
-bump of GEN.407 (the red giant branch law this range is derived from)
-instead of taking its own. Not Lane 13's: it
-left the table alone.
-Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: none. Related: GEN.286, GEN.287, GEN.259.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.405 Metallicity and rates by position from the galaxy's own model: the mass-metallicity relation and the local rates replace the fixed gradient and the quoted-at-the-Sun values</strong>
@@ -4872,193 +4190,6 @@ word.
 Prerequisites: GEN.446, TEST.210,
 TEST.211, TEST.212, DOC.66. Related: GEN.416,
 GEN.417, GEN.418, GEN.419, DOC.63.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.455 Airless bodies and comets draw an exosphere or coma from their surface composition, temperature and the star's wind: the sodium and potassium tails and the production rates</strong>
-Finding of the Atmosphere research lane (GEN.431; 2026-10-17, about
-1:00 AM EDT as the lane reported; merged as
-docs/design/composition/atmosphere-composition.md section 3), filed by the TODO
-thread. Parts 04 section 5 and 05 give the sources and losses of thin
-exospheres (sputtering, impact vaporisation, thermal release,
-photon-stimulated desorption), the sodium and potassium data, the
-exospheric columns of airless bodies and the comet coma abundances and
-production rates ([R0436, R3206], Dello
-[R0048, R1063] and Combi and Meech rates are on the research
-list, section 6 item 10). Today an airless body has no atmosphere data
-at all and a comet carries no abundance table. Do: from the stored
-surface composition (GEN.441, GEN.442), surface temperature and the
-star's wind and XUV, draw the exosphere's species and column for
-airless bodies and the coma's species and production rate against
-distance for comets; species from the gas table, no fixed list per
-class; where a per-comet abundance table is missing the draw uses the
-seeded range of part 05. Stored values: the shares go in the
-surface-composition columns of DB.70 or a table the design chooses.
-Changes stored values, so it ships with a generator epoch bump. Done:
-a test checks the species against the source composition, the column
-against the source and loss rates of part 04 within the stated spread,
-and that a body with an atmosphere of any pressure never gets an
-exosphere. Owner: Lane 14 (proposed).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Prerequisites: GEN.441. Related:
-GEN.409,
-GEN.410,
-GEN.441, GEN.442, DB.70, GEN.446.
-Boss-supplied research (2026-10-17, 1:22 AM EDT, posted in the body
-composition thread and routed by the coordinator to the Atmosphere
-research lane to verify): comet volatile ratios to water: CO 0.15 to
-30 percent, CO<sub>2</sub> 2 to 30, CH<sub>4</sub> 0.2 to 1.5, NH<sub>3</sub> 0.2 to 1.0, production
-rate Q(H2O) 1e26 to 1e31 molecules per second (Mumma and Charnley
-2011, [R0436], Dello [R0048, R1063]), and the
-advice to sample a distribution and never an average composition.
-Boss-supplied and since checked by the lanes (sections 3c and 10 of docs/design/composition/atmosphere-composition.md); every number stays labelled by what the lane read.
-Checked by the Body composition research lane (part F, 1:28 AM EDT as
-the lane reported): Boss's comet ranges are consistent with what part
-D read (CO/H2O median 3.3 with range 0.3 to 26 and CO<sub>2</sub>/H2O median 12
-with range 2 to 30 in Harrington [R3535]; 67P CH<sub>4</sub> 0.34 and NH<sub>3</sub> 0.67
-percent), but the lower CO bound of 0.15 percent was not found.
-Boss's gated possibility-table rule (1:38 AM EDT, section 4b of
-docs/design/composition/composition-model.md; format and loader GEN.472, the sum
-test TEST.214): the exosphere and coma recipes are gated rows by body
-kind (airless rocky, comet, icy moon), with the weights from the
-surface composition (GEN.441) and the star's wind.
-Atmosphere research lane, update of about 2:00 AM EDT as the lane
-reported (findings 11 to 20 and section 3b of
-docs/design/composition/atmosphere-composition.md; parts 08A, 08B and 09), filed
-by the TODO thread. Comet coma ratios (row k of part 09): CO 0.3 to 26
-percent of water (median 3.3), CO<sub>2</sub> 2 to 30 (median 12), CH<sub>4</sub> 0.15 to
-2.7, NH<sub>3</sub> 0.1 to 3.6 (the note's 0.2 to 1.0 is contradicted), Q(H2O)
-5.1e26 to 1.41e31 per second in the SWAN sample.
-Boss-supplied research, second note (2026-10-17, 2:11 AM EDT, posted
-in the project chat; routed by the coordinator to the Atmosphere and
-Body composition research lanes to verify; summary in section 10 of
-docs/design/composition/atmosphere-composition.md), recorded by the TODO thread as not a verified input (both lanes have since checked it; sections 3c and 10 of docs/design/composition/atmosphere-composition.md and section 15 of docs/design/composition/body-composition-research.md say what held): the comet volatile table
-(CO, CO<sub>2</sub>, CH<sub>4</sub>, C<sub>2</sub>H<sub>6</sub>, NH<sub>3</sub>, HCN against water, with photochemical
-lifetimes at 1 AU); the NH<sub>3</sub> range disagrees with finding 17.
-Checked by the Body composition research lane against Boss's second
-note (2:43 AM EDT as the lane reported; section 15 and parts G1 to G4
-of docs/design/composition/body-composition-research.md; the earlier 'awaiting
-verification' note on this item is superseded for the body-related
-claims): (part G1) comet ranges: CO 0.3 to 26 percent of water (0.15
-for 103P), CO<sub>2</sub> 2 to 30, HCN from 0.03; NH<sub>3</sub> photolysis lifetime at 1 AU
-is about 6.7e3 s (5.4e3 to 7.7e3), not 2.5e4 s, and there is no 1.15
-mm NH<sub>3</sub> line (the ground rotational line is 572.498 GHz); the lifetimes
-are quiet-Sun values and the active Sun shortens H<sub>2</sub>O by 1.7 and CO<sub>2</sub> by
-2.35 (items GEN.495 and GEN.496).
-Checked against Boss's 2:11 AM EDT note by the Atmosphere research
-lane (about 2:55 AM EDT as the lane reported; findings 21 to 30, part
-10A to 10D of atmosphere-composition.md): NH<sub>3</sub> photolysis lifetime at 1 AU: default 1.5e-4 per s (6.7e3 s), range 1.3e-4 to 1.8e-4 per s (5.6e3 to 7.7e3 s), settled by the two lanes in part 10E (GEN.496 stores the quiet-Sun rate and an activity factor of 1.05 to 1.10); comet CO<sub>2</sub> ratios confirmed, other comet ranges
-per finding 27.
-Contradiction sweep (Boss's request, 2026-10-18, 5:44 PM EDT; the
-newer note wins, report todo-contradictions-2026-10-18.md): the NH<sub>3</sub>
-range 0.1 to 3.6 percent is superseded by the [R3206]
-values (1.5, 0.5, 0.7 and under 0.3 percent in four comets; Boss's
-papers, GEN.488 and GEN.495, 2026-10-17, 12:10 to 12:13 PM EDT; the
-3.6 percent bound is unsupported), flagged a stand-in at the widest
-bracket.
-Decided (Boss, contradiction sweep cards, taps 6:08 to 6:10 PM EDT
-2026-10-18, as the coordinator reported them): fork 1, &quot;One bump for
-the chain&quot;: the whole 8.4 stored-value chain takes ONE generator epoch
-bump, carried by GEN.428 to GEN.430 plus DB.69 (GEN.427's rule); where
-this item says it &quot;ships with a generator epoch bump&quot; it rides that
-one bump and does not take an epoch of its own.
-Data we hold (2026-10-29 8:55 PM EDT): comet_population.json and
-comet_admission.json are in the repo; the Exoplanet Archive and JWST
-selection fits are in the harness JSONs. Catalog section 4.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.471 Clathrate hydrates and eutectic brines for icy crusts and ocean moons: the dissociation pressures and the liquid range below 273 K</strong>
-Part F of the Body composition research lane
-(docs/design/composition/body-composition-parts/F-boss-note-check.md; 2026-10-17,
-1:28 AM EDT as the lane reported; checks Boss's research note of 1:22
-AM EDT), filed by the TODO thread. Item F4 (the note names [R0779, R4242] for clathrates, and perchlorate and
-sulfate eutectics for brines; neither paper was read). In icy crusts
-clathrate hydrates hold CH<sub>4</sub>, CO<sub>2</sub> and N<sub>2</sub> in water-ice cages and buffer
-an atmosphere's methane supply over gigayears (Titan-type crusts), and
-eutectic brines keep water liquid below 273 K (perchlorates below 200
-K) on Mars-like and icy bodies. Do: from the ice and water table
-(GEN.427) and the hydrosphere (GEN.461), add the dissociation pressure
-of the clathrates as ln(P / P0) = A + B / T by structure (I and II)
-and the liquid range of the brines by salt, with every constant read
-from its source and marked open where not found (a seeded range
-meanwhile), and let the surface (GEN.441), the moons (GEN.466) and the
-atmosphere's methane supply read them. Changes stored values, so it
-ships with a generator epoch bump. Done: a test checks each
-dissociation curve against its source points within the stated error,
-that a brine's liquid range lies below the pure-water freezing point,
-and determinism. Owner: Lane 14 (proposed, with the composition chain).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Prerequisites: none. Related: GEN.427, GEN.441, GEN.461,
-GEN.466, GEN.456.
-Boss-supplied research, second note (2026-10-17, 2:11 AM EDT, posted
-in the project chat; routed by the coordinator to the Atmosphere and
-Body composition research lanes to verify; summary in section 10 of
-docs/design/composition/atmosphere-composition.md), recorded by the TODO thread as not a verified input (both lanes have since checked it; sections 3c and 10 of docs/design/composition/atmosphere-composition.md and section 15 of docs/design/composition/body-composition-research.md say what held): the CO<sub>2</sub> clathrate
-quadruple point (271.60 K, 1.044 MPa), the van der Waals and Platteeuw
-model, salt shifts, perchlorate deliquescence and the eutectic near
-205 K for Mg(ClO<sub>4</sub>)<sub>2</sub>, and the Venus H<sub>2</sub>SO<sub>4</sub>-H2O activity sources.
-Checked by the Body composition research lane against Boss's second
-note (2:43 AM EDT as the lane reported; section 15 and parts G1 to G4
-of docs/design/composition/body-composition-research.md; the earlier 'awaiting
-verification' note on this item is superseded for the body-related
-claims): (part G4) the CO<sub>2</sub> hydrate Q1 of 271.60 K and 1.044 MPa is
-[R4015] with +/- 0.021 MPa (not +/- 0.002), and Q2 is 283.13 K at
-4.494 MPa; the deliquescence relative humidity sources [R1642, R3320] and the JPL copyright page were not reached.
-Checked against Boss's 2:11 AM EDT note by the Atmosphere research
-lane (about 2:55 AM EDT as the lane reported; findings 21 to 30, part
-10A to 10D of atmosphere-composition.md): the CO<sub>2</sub> hydrate quadruple
-point Q1 271.60 K at 1.044 MPa is confirmed; the brine and H<sub>2</sub>SO<sub>4</sub>-H2O
-remarks carry no constants and stay unadopted until [R0210, R4289, R4877] are read.
-Decided (Boss, 2026-10-17, between 11:19 AM and 11:23 AM EDT, card
-answers relayed in words by the coordinator;
-docs/design/research/gap-filling-plan.md section 8): AD7 vapour pressure:
-[R4289, R4877] are on Boss's own list; the nearest
-reachable fits stay meanwhile.
-Papers list (2026-10-17, filed by the TODO thread;
-docs/design/research/papers-to-fetch.md; Boss asked at 11:24 AM EDT for the
-papers he can download himself, the coordinator posted the list at
-11:32 AM EDT as it reported): AD7: Tabazadeh, Toon, Clegg and Hamill
-1997 is bronze open access at [R4877] and Ayers et al.
-1980 are closed (Boss fetches).
-Boss's papers (uploaded 12:10 to 12:13 PM EDT on 2026-10-17, read by
-the paper-filing thread; report docs/design/research/boss-papers-2026-10-17.md,
-summary in the gap plan section 4.10; V read, R recomputed, D
-digitized, FIG read off a plot): AD7: water side filled, acid side
-partly. [R4289: Eq. 1]: ln P0_H2O = 18.452406985 -
-3505.1578807/T - 330918.55082/T^2 + 12725068.262/T^3 (mbar, 185 to 260
-K); Table 1: P_H2O = exp(a + b/T + c/T^2) for 15 compositions of 10 to
-80 weight percent H<sub>2</sub>SO<sub>4</sub> (40 percent: a 20.379, b -4828.5, c -112550;
-60 percent: 20.405, -5252.1, -100840), within 2 percent of Clegg and
-Brimblecombe, linear interpolation between compositions [V]. Eq. 2 to
-3 and Table 2 (acid weight percent against water activity) have three
-branches discontinuous at a_w 0.05 and 0.85 (steps of 0.2 to 1 weight
-percent); test at 200 K and 60 weight percent: P0 3.165e-3 mbar and
-a_w 0.0735 [R]. [R4877] gives the Gibbs energy function (Eq. 12
-to 13, 50 parameters, Table 6A) and activities and osmotic
-coefficients at 200 to 350 K: no vapour phase and no partial
-pressures; against Tabazadeh the water activity differs by 10 to 22
-percent at 60 to 70 weight percent and 200 to 220 K and under 5
-percent at 40 to 50 percent and 250 K. Printing faults: Zeleznik Eq.
-12 should read ln x_j and Eq. 11 lacks a minus sign. No paper here
-prints the acid vapour pressure: it needs [R0210] (paid) or the
-Kulmala-Laaksonen form already in the files; the stand-in stays.
-Decided (Boss, contradiction sweep cards, taps 6:08 to 6:10 PM EDT
-2026-10-18, as the coordinator reported them): fork 1, &quot;One bump for
-the chain&quot;: the whole 8.4 stored-value chain takes ONE generator epoch
-bump, carried by GEN.428 to GEN.430 plus DB.69 (GEN.427's rule); where
-this item says it &quot;ships with a generator epoch bump&quot; it rides that
-one bump and does not take an epoch of its own.
-Research (2026-10-09, Update): Lane K (7:50 AM EDT 2026-10-24, as the
-lane reported): the clathrate and brine curves merged in #2956 but are
-UNWIRED (no draw uses them yet). Do not mark done.
-Research (2026-10-09, Wiring): The module physics/clathrate_brine.py
-is built (merged earlier) and is imported only by atmosphere_recipes;
-its wiring into the icy body draws is GEN.762 (TODO, 2026-10-24 5:36
-PM EDT). This item stays open for the constants still marked open and
-the source check.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.473 Replace the asteroid taxon shares and the zone kernel, measured in the Solar System belt, by a derived or general distribution</strong>
@@ -5162,77 +4293,6 @@ Lock-free step first; the wiring step rides train 6. Brief:
 Owner (TODO sweep, 2026-11-12): Lane 04 (composition).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.474 Replace the Earth rock-type library, measured on Earth, by ground types derived from the bulk composition and the melting of the mantle</strong>
-Decided (Boss, 2026-10-17, as the coordinator relayed his card taps):
-(1) 1:43 AM EDT, &quot;Weights, Dirichlet where unsure&quot;: the mixture
-proportions of a drawn possibility use the table weights directly
-where a sourced kernel exists, and a Dirichlet draw around those
-weights, with the concentration taken from the known spread, where
-only a range is known. (2) 1:43 AM EDT, &quot;Stand-in only&quot;: measured
-Solar System shapes (the asteroid taxon shares and the zone kernel,
-the Earth rock-type library) enter a table only as flagged temporary
-stand-ins, each with its own research item that replaces it with a
-derived or general distribution. The stand-in is the ground-type
-library of part E
-(docs/design/composition/body-composition-parts/E-ground-radiogenic-shielding.md:
-the Earth rock types with their measured K, Th, U, density and
-shielding values, such as the granites and basalts of its tables) and
-any crust rock-type shares the surface rows use (GEN.441), carried as
-rows flagged <code>stand-in</code> in the possibility tables (GEN.472) until this
-item lands. Research: derive the ground types a rocky world can have
-from its bulk silicate composition (GEN.428), its temperature and age
-and the melting and differentiation of its mantle (the crust a given
-mantle produces and its incompatible-element content), or find a
-general distribution of crust compositions from sources that do not
-rest on the Earth alone; each source is opened and read before use.
-Then replace the library with rows whose composition and radiogenic
-content (GEN.459) follow from that, with every number sourced. Done: a
-note names the derivation with its sources, the stand-in rows are
-replaced or the reason one stays is written down, and the test of the
-possibility tables (TEST.214) no longer lists the rows as stand-ins.
-Owner: unowned (research; Boss or a read-only research lane).
-Remaining parts (real-material gaps, 2026-11-07, filed by TODO at 5:40 PM EST):
-the mantle oxides Na<sub>2</sub>O, K<sub>2</sub>O, TiO<sub>2</sub>, Cr<sub>2</sub>O<sub>3</sub>, MnO, NiO and P<sub>2</sub>O<sub>5</sub>
-(GEN.1362) and the minerals the ground recipes and the norm already
-name but the table lacks (GEN.1355 to GEN.1357). The item does not
-close until they land.
-Prerequisites: GEN.441. Related:
-GEN.441, GEN.459, GEN.428, GEN.472, TEST.214.
-Body composition research lane, section 14.4 of
-docs/design/composition/body-composition-research.md (2026-10-17, 1:45 AM EDT as
-the lane reported; replacement research R1 to R5 for Boss's ruling of
-1:43 AM EDT, Stand-in only), filed by the TODO thread. R2 in the
-lane's words: derive crust and mantle end-members from the body's own
-bulk oxides (the mantle oxides of part B) by melting and
-differentiation, with partial-melt and fractional-crystallisation
-models from an open petrology code (check what is reachable: pyMelt,
-burnman or Perple_X type tools) and the magma-ocean crust literature;
-the eight Earth reservoirs of part E section 2.3 become test targets.
-Output: an oxide table per body from its own bulk, with the rock-type
-names as labels of the result. Size: large. Depends on the stored
-oxides and the crust types.
-Rescoped (2026-10-29 8:30 PM EDT): Boss, 8:16 PM EDT 2026-10-29 (full
-build in 8.1): this is no longer a research-only item waiting for Boss
-or a read-only lane. Take the best published value, secondary sources
-accepted, build it into the generator, and register any stand-in with
-tier and tweak level (GEN.725). Owner: Sources 1 (new lane, proposed
-by TODO). Nothing fixed from the Solar System or the Milky Way
-(standing rule).
-Data we hold (2026-10-29 8:55 PM EDT): Second-hand citation files
-([R1464] buffers, JPL 19-5 rate lines, Leiden photo rates, Vainio
-2017 SEP bands) and the gap plan scripts are held; [R2726, R4658] and UNSCEAR 2008 extracts are in
-design-drafts/gen465-second-pass; the stand-in registry
-(stand-in-values.md, 316 rows) lists every constant with its source.
-Catalog sections 3 and 4.
-Owner (Sources 2) (2026-10-29 9:57 PM EDT): Sources 2 (new lane,
-thread cmsg_01RuNTFUNB92A8cm5CbojQAiN6CXyAjqAz7nJVv4N9Nzf9), split
-from Sources 1 at its request. This replaces any earlier owner line.
-Lock-free step first; the wiring step rides train 6. Brief:
-/mnt/project-files/handoffs/sources-2-brief-2026-10-29.md.
-Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
-Part 2 built, lock-free and unwired (PR 6179, Lane 21, 2026-11-12: rock_assemblage.py, a ground's mineral mix as the norm of its own oxides). Wiring replaces four stand-in recipes (oxidized stays a recipe) and moves ground shares and albedo: lock item.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.475 Meteorite groups become outputs and not inputs: regions of composition space reachable from the drawn bulk, with the measured groups kept as calibration</strong>
 Body composition research lane, section 14.4 of
 docs/design/composition/body-composition-research.md (2026-10-17, 1:45 AM EDT as
@@ -5329,78 +4389,6 @@ Prerequisites: none. Related: GEN.478, GEN.472, TEST.214.
 Owner (TODO sweep, 2026-11-12): Lane 02 (air).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.510 Tuned draw builder B2: delivery and water worlds</strong>
-Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
-as the coordinator reported; docs/design/composition/tunable-gaps.md), filed by
-the TODO thread. Builder group B2 of section 4 (one worker). Rows: b1
-to b6, e3, e4, T9, T11, switch. Shared data and fit: NGPPS NG76
-extraction, Luque and Palle, Parc, Dainese, TRAPPIST-1 (Agol). Needs:
-decision D1; DACE formation-stage tables. Decision D1 (default): keep
-the formation model as a switch with the NGPPS logistic as the MODEL
-default and the flagged bracket 0 to 0.87. Do: replace the seeded
-bracket of each DESIGN row of GEN.478 in these rows by a seeded draw
-whose knobs are tuned through the harness to the published statistics
-of section 3 of the report (knob, statistic, target with N,
-uncertainty, source and label), inside the validity range of the data
-and flagged outside it; rows of class P become formulas of their
-inputs and rows of class S or X are not tuned. Solar System values are
-test points only (NO FIXED CONTENT). Done: every tuned row has a
-target-table entry the loader checks, the simulate-and-compare test
-passes within the stated sigma, no value rests on a Solar System body
-alone, and the part 09 row carries its state (Decided 3:02 AM EDT
-rule). A retune changes the table version and is a generator epoch
-bump. Owner: Lane 14 (proposed, with the composition chain).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Research (2026-10-09, 10-24 Lane Draws): In part (Lane Draws, #3027,
-about 2:19 PM EDT 2026-10-24 as the lane reported): recipe row b4, the
-water-rich share, follows the Bern logistic in mass with plateau
-bracket 0 to 1; no epoch (recipes are not read by the generator yet).
-Still open: the Luque and Palle density-mode comparison; rows b1 to
-b3, b5 and b6 stay stand-ins.
-Stand-in (2026-10-09): Best-guess stand-in (Update 4:12 PM EDT
-2026-10-24, from reports/best-guess-standins-2026-10-24.md, written about 4:15 PM EDT as the lane reported; relayed by the stand-ins thread): section 8: the
-water-rich share and the sub-percent water fraction, to use in the
-delivery draws until GEN.481 sources them. Each row carries its source
-tier and tweak level in the report; record both in the registry
-(GEN.725) in the same PR that uses the value. Nothing changes a
-generated world until the owning item uses it.
-Data we hold (2026-10-29 8:55 PM EDT): Bern population synthesis
-[R4529] as ngpps_formation_water.json is the validation
-target for delivered water; bulk composition source checks are in
-reports/bulk-composition-sources-check-2026-10-17; materials.json and
-elements.json are in the repo. Catalog sections 3 and 4.
-Prerequisites: GEN.505. Related: GEN.503, GEN.478, GEN.472.
-Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/tunable-gaps.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>GEN.515 Tuned draw builder B7: ground and petrology</strong>
-Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
-as the coordinator reported; docs/design/composition/tunable-gaps.md), filed by
-the TODO thread. Builder group B7 of section 4 (one worker). Rows:
-T20, T22, T21, R2. Shared data and fit: petrology on the stored bulk;
-Putirka and Xu, Trierweiler, Paragas. Needs: Putirka and Xu Table A1.
-Do: replace the seeded bracket of each DESIGN row of GEN.478 in these
-rows by a seeded draw whose knobs are tuned through the harness to the
-published statistics of section 3 of the report (knob, statistic,
-target with N, uncertainty, source and label), inside the validity
-range of the data and flagged outside it; rows of class P become
-formulas of their inputs and rows of class S or X are not tuned. Solar
-System values are test points only (NO FIXED CONTENT). Done: every
-tuned row has a target-table entry the loader checks, the
-simulate-and-compare test passes within the stated sigma, no value
-rests on a Solar System body alone, and the part 09 row carries its
-state (Decided 3:02 AM EDT rule). A retune changes the table version
-and is a generator epoch bump. Owner: Lane 14 (proposed, with the
-composition chain).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Prerequisites: GEN.503. Related: GEN.503, GEN.478, GEN.472.
-Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/tunable-gaps.md</a></p>
-</li>
-<li>
 <p>[ ] <strong>GEN.519 Tuned draw builder B11: aerosol amplitude</strong>
 Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
 as the coordinator reported; docs/design/composition/tunable-gaps.md), filed by
@@ -5449,35 +4437,6 @@ Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/t
 Owner (TODO sweep, 2026-11-12): Lane 02 (air).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.522 Tuned draw builder B14: moons and Kuiper belt objects</strong>
-Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
-as the coordinator reported; docs/design/composition/tunable-gaps.md), filed by
-the TODO thread. Builder group B14 of section 4 (one worker). Rows: T19. Shared data and fit: Canup and Ward, Sasaki, Cilibrasi,
-Quintana, Brown, Barr and Schwamb. Needs: Bierson and Nimmo.  Do:
-replace the seeded bracket of each DESIGN row of GEN.478 in these rows
-by a seeded draw whose knobs are tuned through the harness to the
-published statistics of section 3 of the report (knob, statistic,
-target with N, uncertainty, source and label), inside the validity
-range of the data and flagged outside it; rows of class P become
-formulas of their inputs and rows of class S or X are not tuned. Solar
-System values are test points only (NO FIXED CONTENT). Done: every
-tuned row has a target-table entry the loader checks, the
-simulate-and-compare test passes within the stated sigma, no value
-rests on a Solar System body alone, and the part 09 row carries its
-state (Decided 3:02 AM EDT rule). A retune changes the table version
-and is a generator epoch bump. Owner: Lane 14 (proposed, with the
-composition chain).
-Decided (Boss, contradiction sweep card, tapped 7:31 AM EDT 2026-10-21
-&quot;Apply all 29&quot;, as the coordinator reported it): each row belongs to
-one builder: T17 and T18 are stand-in-only rows and move to B17
-(GEN.525), so this item's Rows line keeps only T19.
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Prerequisites: GEN.503. Related: GEN.503, GEN.478, GEN.472.
-Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/tunable-gaps.md</a></p>
-</li>
-<li>
 <p>[ ] <strong>GEN.523 Tuned draw builder B15: host-star activity</strong>
 Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
 as the coordinator reported; docs/design/composition/tunable-gaps.md), filed by
@@ -5510,334 +4469,6 @@ lane (handoff reports/lane-m-handoff-2026-10-24.md).
 Prerequisites: GEN.503. Related: GEN.503, GEN.478, GEN.472.
 Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/tunable-gaps.md</a>
 Owner (TODO sweep, 2026-11-12): Lane 05 (stars).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.531 Boss's research requests from the galaxy laws research (R1 to R15): the observed stellar halo, the dwarf range, the thick disk fits and the cluster system</strong>
-Filed by the TODO thread from the GEN.406 research thread (2026-10-17,
-finished 10:38 AM EDT as it reported;
-docs/design/galaxy/galaxy-laws-research.md, the section Requests for Boss's
-research list). Nothing below could be found in a reachable source;
-each names the paper or dataset and the quantity, and until it is
-answered the build items carry the labelled placeholders or proposed
-defaults of the note. R1: observed stellar halo mass against M* for
-3e9 to 3e10 (GEN.401). R2: numeric curves from [R3790]
-Fig 3, [R1169] Fig 16 and [R0338] Fig 10.
-R3: the thick/thin mass and length ratios as formulas ([R0865]
-and the S4G papers), to settle conflicts 5 and 6. R4: the age-velocity
-relation normalisation for other galaxies (GEN.447, GEN.401). R5: the
-scatter of the [R0908] Vc-sigma0 relation. R6: the oldest thick
-disk age against host mass (GEN.386). R7: the radius ratio of
-metal-poor to metal-rich cluster systems (GEN.403). R8: cluster system
-radii at stellar masses 10^8.5 to 10^10.3. R9: extragalactic cluster
-half-light radii, cluster ages against host mass and nuclear
-populations (GEN.297, GEN.280). R10: halo age against halo mass with
-more than six haloes. R11: the dwarf-range stellar-to-halo relation
-and its scatter (Fitts 0.5 dex against Nadler 0.19 dex). R12: the
-reionization redshift spread. R13: the ultrafaint size relation. R14:
-the halo mass law above 1e11. R15: the occupation fraction and its
-width against halo mass [R1386, R1670]. Done: each request
-is answered by a read source (or Boss says to keep the placeholder),
-the number goes to the item named and the note's status moves from
-placeholder to verified. It does not gate GEN.301: the placeholders
-are labelled and the laws build on them. Owner: the research lane (a research list; a read-only research thread reads each source on request; Boss supplies sources only).
-Owner: Lane 13 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Prerequisites: none. Related: GEN.401, GEN.403, GEN.405, GEN.369,
-GEN.386, GEN.447, GEN.297, GEN.280. Boss (2026-10-17, 10:44 AM EDT,
-typed in the project chat; relayed by the coordinator): some things
-are simply not known. He is sending a Gemini agent to search for these
-fifteen items and has asked it to include theories and speculation;
-its results will arrive here and are checked claim by claim like any
-source (verified wins on a contradiction, the usability rule of 3:02
-AM EDT stands). A new read-only thread, &quot;Gap-filling plan
-(2026-10-17)&quot;, plans how the generator fills the gaps itself with
-approximations and theories; its report is
-/mnt/project-files/reports/gap-filling-plan-2026-10-17.md and the TODO
-thread files it when the coordinator says it is done. Until a request
-is answered, the stand-in or placeholder in the build item is labelled
-as such (source marker stand-in or placeholder, with this item as its
-replacement research) so it can be replaced without a search through
-the code. Gemini batch 1 (2026-10-17, arrived at 10:52 AM EDT as the
-coordinator reported; Boss pasted it into the &quot;Gap-filling plan
-(2026-10-17)&quot; thread): galactic structural scaling laws, kinematics,
-assembly histories and ex situ halo fractions. It is unverified input:
-no claim in it replaces a placeholder until it is checked claim by
-claim against the paper (verified wins on a contradiction). The
-gap-filling thread will say how large the verification job is.
-Gap-filling plan filed (2026-10-17, about 11:16 AM EDT;
-docs/design/research/gap-filling-plan.md), sizing and answers. Gemini batch 1
-holds about 110 distinct claims, about 45 checkable; the plan checked
-20 of them: 8 agree with verified sources, 7 are contradicted by a
-verified figure (the occupation mass, the occupation edges, the
-thick-disc formula, three age-velocity numbers, the nuclear cluster
-slope) and 5 are unsupported, misattributed or internally
-inconsistent. A separate checking thread for the other 25 checkable
-claims is recommended and waits on Boss's card answer. Already
-answered by reading: R4 for the Milky Way (age-velocity values, [R4043: Table 2]; other galaxies stay a
-derived or bracketed fill) and R9a (cluster half-light radius, Jordan
-2005, astro-ph/0508219, abstract read). Of the 17 lines (R9 splits in
-three): 2 done (R4 for the Milky Way, R9a), 10 are class A reading
-jobs a research thread can do (R2, R3 then C, R7, R8, R9b, R9c, R10,
-R11, R12, R13), 3 are class B searches (R5, R6, R15) and 2 are class C
-with no public source, so derived or bracketed (R1, R14). No galaxy
-request needs Boss's own research. Seven items need Boss or a data set
-(plan section 8): 1 whether the generator has an environment (field,
-group, cluster); 2 the policy when two verified sources disagree
-(widen or pick); 3 accepting three labelled placeholders (rogue-planet
-loss fraction, sub-percent water, haze yield); 4 the licence for
-downloaded line lists and star catalogues (HITRAN, ExoMol, Brewer
-2016, Hypatia); 5 papers behind refused publishers; 6 the Courteau
-2007 64-galaxy table and the Comeron fit equations; 7 external-galaxy
-thick-disc histories ([R3531, R3532] and similar). Boss (11:17 AM EDT,
-card tap &quot;One checking thread&quot; as the coordinator reported) chose a
-single read-only thread to check the other checkable claims of Gemini
-batch 1; &quot;Gemini batch 1 check (2026-10-17)&quot; started at 11:19 AM EDT
-as the coordinator reported and writes
-/mnt/project-files/reports/gemini-batch1-check-2026-10-17.md. The
-recommendation in the previous note is taken. Until it reports, every
-Gemini claim stays unverified. Decided (Boss, 2026-10-17, between
-11:19 AM and 11:23 AM EDT, card answers relayed in words by the
-coordinator; docs/design/research/gap-filling-plan.md section 8): all seven
-open points of the gap-filling plan. 1 Environment (GX4, GR11 scatter,
-AT.j): drawn from the halo mass, no new environment concept now, the
-0.3 dex cluster-count factor applies with the group probability. 2
-Verified against verified (GX2, GX3, GR7): widen and keep both,
-neither dropped: GX2 sign 50/50, GX3 uniform 0.48 to 1.36, GR7
-log-uniform from 1.0 to the largest printed ratio (1.5 until read). 3
-Placeholders BC11, AT.b5, AT.n7 ship as labelled placeholders (BC11
-uniform 0 to 1 loss fraction, the draw is the fill; the others
-log-uniform). 4 Licences ([R0535], Hypatia):
-downloaded at build time, no derived tables stored; builds need the
-network, so the design states how tests run offline and group X9 is
-gated on that design (plan 6.5). 5 Boss fetches the papers behind
-refused publishers himself; the stand-ins stay meanwhile and the items
-that need the originals wait for his files. 6 [R0908] (GR5) and
-[R0861], 2012, 2014 (GR3): ship the fills and run the quick
-VizieR search first (a short read-only thread; GEN.401 carries both
-gaps and GEN.402 carries GR5, so a result lands as a replacement after
-GEN.401 merges). 7 Thick-disc start in other galaxies (GR6): the halo
-formation epoch plus a 0 to 1 Gyr delay, a labelled placeholder until
-S0 histories are found. Papers for Boss's own research list (decision
-5; titles from the Crossref record unless marked; stand-ins stay until
-a thread reads the file): BC3 [R4233],
-&quot;Thermodynamics of mantle minerals III: the role of iron&quot;, GJI 237,
-1699, [R4233] (base paper: 2005, &quot;Thermodynamics of
-mantle minerals I. Physical properties&quot;); BC4 [R3417],
-&quot;Cosmochemical Estimates of Mantle Composition&quot;, Treatise on
-Geochemistry 2nd ed., [R3417], and
-[R3842], &quot;Composition of the Continental Crust&quot;, [R3842]; BC7 and BC12 Fray and Schmitt
-2009, &quot;Sublimation of ices of astrophysical interest: A bibliographic
-review&quot;, Planetary and Space Science 57, 2053, [R1445]; BC7 [R0390], &quot;Using the
-density of Kuiper Belt Objects to constrain their composition and
-formation history&quot;, Icarus 326, 10, [R0390];
-BC13 ICRP Publication 103, &quot;The 2007 Recommendations of the
-International Commission on Radiological Protection&quot;, Annals of the
-ICRP 37 (2-4), 2007 (citation not confirmed in Crossref); AD4 [R0443], &quot;Rayleigh scattering depolarization ratio
-and molecular polarizability anisotropy for gases&quot;, J. Chem. Soc.
-Faraday Trans. 2, [R0443], with Sneep and Ubachs
-2005, &quot;Direct measurement of the Rayleigh scattering cross section in
-various gases&quot;, JQSRT 92, 293, [R4138], Bates
-1984, &quot;Rayleigh scattering by air&quot;, Planetary and Space Science 32,
-785, [R0282], and [R0575] (title not
-checked); AD7 [R4289], &quot;A new parameterization
-of H<sub>2</sub>SO<sub>4</sub>/H2O aerosol composition: Atmospheric implications&quot;, GRL, [R4289], and [R4877], &quot;Thermodynamic Properties of the
-Aqueous Sulfuric Acid System to 350 K&quot;, JPCRD, [R4877];
-AD8 JPL Publication 19-5, &quot;Chemical Kinetics and Photochemical Data
-for Use in Atmospheric Studies, Evaluation No. 19&quot; (title from memory,
-not found in Crossref). Papers list (2026-10-17, filed by the TODO
-thread; docs/design/research/papers-to-fetch.md; Boss asked at 11:24 AM EDT for
-the papers he can download himself, the coordinator posted the list at
-11:32 AM EDT as it reported): Boss fetches the nine papers of section
-A (Stixrude and Lithgow-Bertelloni, Palme and O'Neill, Rudnick and
-Gao, Fray and Schmitt, Tabazadeh, Zeleznik, JPL 19-5, ICRP 103, King)
-and the rest of section B if he wants; the full list with Crossref
-DOIs and free-copy links replaces the paper list of the earlier note.
-Corrections to that note: Stixrude and Lithgow-Bertelloni has Part I
-(GJI 162, 610, 2005, bronze open access) and Part II (GJI 184, 1180,
-2011); Palme and O'Neill and Rudnick and Gao have 2014 second editions
-(prefer them); the AD4 numbers are in [R0443] (J. Chem.
-Soc., Faraday Trans. 1, not Trans. 2) with [R2360, R2361] the origin of the
-factor, so the item names both; Tabazadeh has four authors (Tabazadeh,
-Toon, Clegg and Hamill, GRL 24, 1931); JPL 19-5 is Burkholder et al.
-2020; the ICRP 103 free extract stops before the wR and wT tables
-(section 4, pages 61 to 78). Not for Boss: these are on arXiv, so a
-research thread reads them and R4 (beyond the Milky Way), R6 and R15 move from class B to class A: [R0202] (0905.2512), [R1863] (1305.4663),
-[R0349] (1309.2631), [R3531] and b (1901.04310, 1904.01260),
-[R1669] (1808.03654, an inference) and Graus's FIRE age-gradient
-paper (1901.05487). Free copies exist for [R2726] (IOP, BC1),
-[R0390] (PMC7058130) and [R4154] (already read). The
-VizieR table search for GR5 and GR3 started at 11:29 AM EDT as the
-coordinator reported (reports file
-vizier-courteau-comeron-2026-10-17.md). VizieR search result
-(2026-10-17, finished 11:39 AM EDT as the coordinator reported;
-docs/design/research/vizier-courteau-comeron.md): R5 ([R0908] scatter) is
-not answerable from VizieR: the data table is not there, the authors'
-file is refused, and the paper is ApJ 655, L21 (astro-ph/0610721; its
-samples are 154, 24, 54 and 11 galaxies, there is no &quot;64&quot;). The raw
-scatter of log10(Vc/sigma0) of two source samples is 0.104 to 0.123
-dex ([R3619] J/A+A/366/68; [R3540]),
-inside or at the top of the plan's 0.06 to 0.12 bracket, so the fill
-stays. R3 (thick-disc formulas) is answered by the [R0865] table J/A+A/610/A5 [R0865]:
-log10(M_thick/M_thin) = 2.113 - 1.086 log10(Vc), scatter 0.27 dex,
-median height ratio 4.2, median length ratio 1.46. Corrections: A&amp;A
-562, A121 is the ARRAKIS ring atlas, the 2014 thick-disc paper is A&amp;A
-571, A58 [R0864]; the [R0861] and 2012 tables are not
-on VizieR (superseded by 2018). Gemini batch 1 check (2026-10-17,
-finished 11:49 AM EDT as the lane clock reported;
-docs/design/research/gemini-batch1-check.md): 51 claims checked: 10 agree, 17
-partly, 16 contradicted by a read source, 4 unsupported, 4
-misattributed (the theory section of the paste was not screened).
-Answered by a usable table: R2 (digitised [R3790] Fig 3,
-[R1169] Figs 13(b) and 16(b), [R0338] Figs
-10 and 11), R5 (Courteau scatter 0.097 dex about the paper's own line,
-79 markers digitised from its Fig 2; this supersedes the raw 0.104 to
-0.123 of the VizieR note as the centre candidate inside the plan's
-0.06 to 0.12 bracket), R12 (the z_re table with Busha's spread of 6.3
-to 11.6), R13 ([R3209] ultra-faint sizes: 15 objects, 27.7 to 234
-pc, geometric mean 58 pc, sigma 0.29 dex, r_h rises with brightness)
-and parts of R3 ([R0865] fit), R6 [R0860, R3531, R3928], R10 ([R0894] analytic z50). Still open for Boss's
-list: R1, R4 beyond the Milky Way, R7, R8, R14, and parts of R6 (the
-oldest thick-disc ages), R9 (cluster ages), R10 (a simulation fit),
-R11 (the dwarf relation's scatter). Corrections carried on the items:
-the occupation centre is 10^9.33 Msun/h with width 0.21 dex (Gemini's
-10^8.6 is the no-reionization limit); the 1.9 stellar-to-halo slope is
-[R1522, R1523] (1.92), not UniverseMachine; halo formation z50
-is 1.02 at 1e10 (not 1.9); the age-velocity normalisations are 21.1
-and 39.4 km/s (not 38.5 and 62.0); the nuclear cluster slope is 0.48
-(Neumayer), not 0.65; the cluster half-light radius invariance holds
-over a factor of about 350 in host luminosity, not 10^5. Three
-conflicts between two verified sources are DECIDED, widen and keep
-both (Boss's cards, tapped 12:02 PM EDT (read from the session log and
-relayed in words by the coordinator)): thick-to-thin height ratio 2.5
-(Yoachim and Dalcanton) against a median 4.24 [R0865];
-thick-to-thin mass ratio against Vc, 0.53 (Vc/100)^-2.3 against 0.87
-(Vc/100)^-1.09; cluster system radius about 3.5 (Hudson and Robison,
-Forbes) against about 6 [R2268] times the galaxy's.
-Boss's papers (uploaded 12:10 to 12:13 PM EDT on 2026-10-17, read by
-the paper-filing thread; report docs/design/research/boss-papers-2026-10-17.md,
-summary in the gap plan section 4.10; V read, R recomputed, D
-digitized, FIG read off a plot): 28 distinct papers filed in
-/mnt/project-files/papers/ (INDEX.md there; one upload was a
-byte-identical copy). Filled: AD4 (Rayleigh for air, N<sub>2</sub>, O<sub>2</sub>, Ar, CO<sub>2</sub>;
-Earth test value 0.09721), AD7 water side and the acid and water
-activities, AD3 (Myhre forcing), AD5 Mars surface dose, BC4
-continental crust (Rudnick and Gao matches every value in our files),
-BC7 ice compaction, BC3 Part II Table A1, GR4 and GR6 and GR3 for the
-Milky Way (plus one other galaxy), GR15 form and width. Still open,
-labelled stand-ins stay: AD4 for SO<sub>2</sub>, H<sub>2</sub>S, H<sub>2</sub>, He, NH<sub>3</sub> [R0443],
-AD1 (Karkoschka, paid), AD2 Titan (Tomasko, paid), AD8 (JPL 19 not
-uploaded), BC12 (Fray and Schmitt, paid), BC13 (ICRP tables missing
-from the extract), comet N<sub>2</sub>, O<sub>2</sub>, Ar, Kr, Xe, the mantle redox mass
-law, the acid vapour pressure [R0210], GR1, GR10, GR12, GR14, GX5
-and the rows the Knapen book and Gowanlock leave untouched. Twelve
-places where the paper wins over our files are listed on the items
-that use them (report section 3). Wolff's Mars dust spectra are
-digitized from Figures 12 to 14: label them that way. The Irwin Uranus
-H<sub>2</sub>S numbers (0.4 to 0.8 ppm at the cloud top, deep S/N 4.4 to 5.0
-times solar) carry nothing to compare. The Knapen book's [R3041]
-halo-fraction scatter (1.01 dex, 8 galaxies) is about three times the
-Harmsen 0.33 dex in the plan: two sources in conflict, widened and
-kept once the primary paper is read. Missing and still on the fetch
-list: [R0443], JPL Evaluation 19, Stixrude Part I, [R1489, R1953, R2726, R3417] and 2022,
-[R0349, R3532].
-Boss's general rules (typed in the project chat at 12:39 PM EDT on
-2026-10-17, relayed by the coordinator): when in doubt, verified wins;
-when two verified sources are in doubt, the newest wins; when two
-sources are both in question, the one that takes the most permission
-wins (his words 'most permission take wins'; Boss confirmed by card at
-1:12 PM EDT, relayed in words, that it means the widest range of the
-two sources: Decided). At 12:40 PM EDT,
-by card (relayed in words), his six earlier 'widen and keep both'
-answers stand; the newest-wins rule applies to every conflict after
-them. Recorded in the gap plan section 6.4 and 6, composition-model.md
-section 4a item 12 and atmosphere-composition.md section 11.
-Open-gaps report (docs/design/research/open-gaps-closest-laws-2026-10-17.md,
-filed 2026-10-17 about 1:16 PM EDT; summary in the gap plan section
-4.11): 64 open lines by area with the nearest law, the free tool and
-the stand-in quality; twelve laws cover most rows. Boss confirmed at
-1:12 PM EDT by card that 'most permission take wins' means the widest
-range of the two sources (Decided). The one outcome it changes today
-is the halo scatter: where both sources are in doubt the Dragonfly
-1.01 dex applies, not Harmsen's 0.33 dex (R1). No free source exists
-for the visible methane and ammonia bands (AD1). [R2726] is
-behind a captcha (nothing blocked). BC13 weights and limits are free
-from IAEA GSR Part 3, and the SO<sub>2</sub> and H<sub>2</sub>S Rayleigh numbers can be
-computed, so [R0443] leaves the fetch list.
-Boss, 1:23 PM EDT (typed in the project chat, relayed by the
-coordinator): AD1 (the visible methane and ammonia absorption of the
-giants, GEN.422) he will research himself ([R2265]
-and the related papers, B5 and B6 of papers-to-fetch.md); the stand-in
-stays until then. The lines where math cannot help (GR7, BC6, BC11,
-BC18, AT.b5, AT.n7, AT.m3, m4 and m11, AT.k7, T15) he reads as having
-no data to find: each stays a labelled stand-in at the widest bracket
-under the widest-range rule. GR7 stays widened with both kept (11:19
-AM EDT answer).
-AD1 update (1:55 PM EDT as the coordinator relayed;
-docs/design/research/ad1-methane-sources-check-2026-10-17.md, gap plan section
-4.11): methane is filled from free data, partly verified: the Oxford
-k-tables built from [R2265] (3,689 wavelengths,
-400 nm to 5.0 micron, 100, 198 and 296 K; [R0855] prints the
-temperature formula) and the PDS volume gbat_0001 ([R2258] and
-1998, 300 to 1050 nm). Still open, each a labelled stand-in in the gap
-registry: ammonia in the visible (four equivalent widths read from a
-figure), water in the visible, methane 5.0 to 5.5 micron, and the 1e-5
-floor below 450 nm. Boss, 3:07 PM EDT 2026-10-18 (typed in the project
-chat, relayed by the coordinator): he has already provided all the AD1
-data he can, so none of these is a request to him.
-The Oxford page says 'not yet fully verified' and states no licence.
-Contradiction sweep (Boss's request, 2026-10-18, 5:44 PM EDT; the
-newer note wins, report todo-contradictions-2026-10-18.md): the
-&quot;missing and still on the fetch list&quot; lines are stale: [R0443]
-leaves the fetch list (SO<sub>2</sub> and H<sub>2</sub>S Rayleigh numbers can be computed,
-open-gaps report 2026-10-17, 1:16 PM EDT), BC13 weights and limits are
-free from IAEA GSR Part 3 (only the neutron weighting function stays
-open), and AD1 methane is filled; the AD1 papers are not requests to
-Boss (Boss, 2026-10-18, 3:07 PM EDT).
-Decided (Boss, contradiction sweep card, tapped 7:29 AM EDT 2026-10-21
-and &quot;Relabel / Use 1.45 / Close from IAEA&quot;, as the coordinator
-reported it): (1) GR4 keeps the value 0.54 and is relabelled
-sigma_z/sigma_R = 0.54 (7:29 AM, &quot;Relabel as sigma_z/sigma_R&quot;); (2)
-the HB to RGB ratio is 1.45 (measured 1.47 +- 0.025), the open-gaps
-note corrected (7:29 AM, &quot;Use 1.45&quot;); (3) BC13 weights and limits are
-closed from IAEA GSR Part 3 except the neutron function (7:29 AM,
-&quot;Close from IAEA&quot;); (4) the stellar halo mass keeps the GEN.532
-placeholder as a labelled stand-in, the &quot;fixed 1.5e9 anchor&quot; wording
-reworded (7:30 AM, &quot;Keep placeholder&quot;); (5) the 750 solar luminosity
-nebula backfill of GEN.99 is kept for the other stars of a nebula's
-volume (7:29 AM, &quot;Keep for other stars&quot;).
-Decided (Boss, contradiction sweep card, tapped 7:31 AM EDT 2026-10-21
-&quot;Apply all 29&quot;, as the coordinator reported it): (1) the owner is the
-research lane, and &quot;Boss's list&quot; means the sources Boss supplies, not
-research Boss does himself; the &quot;Owner: Boss&quot; line is replaced. (2)
-The class B search list reads R4 beyond the Milky Way (R4 for the
-Milky Way is already done), so the second list says &quot;R4 (beyond the
-Milky Way), R6 and R15 move from class B to class A&quot;.
-Data we hold (2026-10-29 8:55 PM EDT): [R1827] (2010 edition), 157
-globular clusters and about 50 columns, is held in
-/mnt/project-files/data/harris/mwgc.dat and read by nothing (Sources 1
-is building its setup entry); galaxy tables from Courteau, Comeron,
-Pizzella and Munoz are in the VizieR folder. Catalog sections 1 and 3.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.534 A satellite's young stars reach the system-type tables: the young-star system types name <code>satellite_young</code></strong>
-Residual of GEN.528 (merged #2077, 2026-10-17, about 3:02 PM EDT as
-Lane 13 reported), filed by the TODO thread from Lane 13's report.
-GEN.528 built the satellite's gas, remnants, magnetars and planetary
-nebulae, but not the young stars in the system-type tables:
-<code>satellite_young</code> is in <code>system_types.POPULATIONS</code>, yet no system-type
-row names it and the young-star types list only the disk's young
-population (finding from GEN.526, Lane 13, 12:16 PM EDT). Lane 13 left
-it because nothing in <code>system_types</code> keys on <code>satellite_young</code> today.
-Do: let the young-star system types (the types that need a young
-population) draw from <code>satellite_young</code> in a Magellanic cell, with the
-weight derived from the satellite's young share, not set by hand.
-Done: a system asked inside the Large Cloud can be a young-star type,
-a system in a dwarf with no young stars cannot, a test shows both, and
-the epoch rule applies (a stored-value change joins the pending epoch
-and the one rescatter). Owner: Lane 13 (proposed, GEN.528's author;
-behind its queue).
-Prerequisites: none. Related: GEN.528, GEN.526, GEN.319.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.538 The plan configuration is the single source of the plan's boundaries, scatter reach and valid sector addresses: scatter and sector generation read it and never decide them</strong>
@@ -6216,260 +4847,6 @@ open as the umbrella until its children (GEN.553 to GEN.559 and
 GEN.565) are finished; the TODO thread retires it then, as its Done
 line says.
 Moved to 8.2 by Boss, 9:19 PM EST on 2026-11-11 ('plan approved', unified-chain cross-check, reports/unified-chain-crossref-2026-11-12/): the full recursion and the code and storage rebuild wait until the 8.1 fixes are in.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.553 One star-like body draw: origin, birth, state and [Fe/H], with the initial-final relation, the remnant mass, radius and age rules in one place</strong>
-Part of GEN.550 (Boss's request, 2026-10-17, 11:19 and 11:21 PM EDT as
-the coordinator relayed). Design draft
-/mnt/project-files/design-drafts/unified-star-like-objects.md (the
-design thread 'Unify star-like objects (2026-10-17)'; now
-docs/design/architecture/unified-star-like-objects.md, approved by Boss's eight
-cards on the design draft, taps 11:28 to 11:31 PM EDT, 2026-10-17, as
-the coordinator relayed (each the draft's recommended option)). Owners
-are Boss's card D7. U4 of the draft. Today the white dwarf
-initial-final relation is applied in four files (<code>stellar_evolution</code>,
-<code>multistar</code>, <code>scatter_companions</code>, <code>place_terms</code>), the neutron star
-and black hole mass in five, the Schwarzschild radius in two, and the
-age rule in three; a hot central star uses a separate Gaussian and a
-cool one a uniform draw; a free-floating brown dwarf is a
-<code>RoguePlanet</code> row with a canned composition sentence and an age
-uniform in 0.1 to 10 Gy that ignores the population (all read from the
-repository by the design thread). Do: one body draw with five steps,
-each on a stream derived from the body's seed
-(<code>Stream(f&quot;{seed}:birth&quot;)</code> and so on): origin (a gated table: formed
-in a system, formed in isolation, ejected from a system, remnant of a
-star), birth (IMF continued below 0.08 Msun by the brown-dwarf mass
-function; birth time from the star formation history of GEN.469,
-merged; [Fe/H] from the population and place, GEN.158, merged), state
-at the present (<code>evolve_star</code>, the neutron star radius law,
-<code>brown_dwarf.state</code> of GEN.252), composition (GEN.439 and GEN.440),
-motion (the population's dispersion plus a kick for remnants). The
-free-floating brown dwarf moves into it and leaves <code>rogue_planets</code>;
-the rogue surface module's duplicated Burrows constants are replaced
-by the <code>brown_dwarf</code> module. Done: each rule lives in one function,
-the duplicated copies are gone with no shim, a brown dwarf takes the
-population's age, and the tests for each kind pass. Owner: Lane 14
-(Boss's card D7, 2026-10-17, 11:28 to 11:31 PM EDT as the coordinator
-relayed; Lane 14's 8.4 items stay held until its 8.1 chain is built),
-8.4 phase 1. Standing rules for the whole chain: NO FIXED CONTENT
-(nothing copied from the Solar System or the Milky Way), the database
-schema is not a constraint, no backward-compatibility shims, every
-draw through the one wrapper <code>util/draw.py</code> (GEN.56), every recalled
-source verified by a lane before use under the standing source rules,
-and any change to a drawn value bumps the generator epoch (OPS.56
-rule).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Prerequisites: none. Related: GEN.550, GEN.252, GEN.463, GEN.467,
-GEN.469. Back-scatter answer (Boss's back-scatter cards, taps 11:38 to
-11:40 PM EDT, 2026-10-17, as the coordinator relayed): the relation
-function for the white dwarf initial-final relation and the neutron
-star and black hole mass draw moves to 8.1 as GEN.562 with no
-behaviour change; the rest of this item (the five-step body draw, the
-free brown dwarf, ages from the population) stays in 8.4. The object
-classes this draw feeds (GEN.565, the mass object core and its three
-family classes) are built with this item (card E3, 11:48 PM EDT as
-relayed). In progress (Lane 14, reported 1:31 PM EDT 2026-10-18 on the
-lane's clock, starting in the draft order of GEN.550 with card E3):
-sliced plan, each slice its own gate and PR, golden output unchanged
-until the value-changing slice: (1) GEN.565a the MassObject core
-(identity, mass, radius, parent-relative state, age, spin, galactic
-motion) with table-driven to_dict and from_dict, Star becoming the
-StellarObject family with CompactRemnant, BlackHole and NeutronStar as
-states so the <code>_skip_property_init</code> workaround and the duplicated
-constructor tails go; (2) GEN.565b PlanetaryObject (Planet, moon,
-RoguePlanet) and SmallBody (Comet, InterstellarComet) on the same
-core; (3) GEN.553 the five-step body draw (origin table, birth with
-the IMF below 0.08 solar masses and the population's age and [Fe/H],
-present state, a composition hook for GEN.439 and GEN.440, motion with
-the remnant kick), value-changing and taking a new epoch; the free
-brown dwarf leaves <code>rogue_planets</code> there, which needs Lane 11's DB.73
-and DB.74 table shape agreed first; (4) GEN.554 after GEN.553, with
-the explosion-map sources verified before use. GEN.555 is Lane 13's;
-GEN.568 and GEN.569 are Lane 14's too (GEN.569 assigned by the
-coordinator, 8:16 AM EDT 2026-10-22).
-Merged in part: the first slice (Lane 14, #2284, release 8.0.1843,
-reported 6:11 PM EDT 2026-10-18 on the lane's clock, generator epoch
-36 stamped): a free-floating brown dwarf gets its age from its place's
-population window and age law (<code>FillContext.apply_population</code> split
-out; docs/design/systems/brown-dwarf-state.md updated). Still open: remnant
-birth, [Fe/H], the composition hook, and the brown dwarf leaving
-<code>rogue_planets</code>.
-Decided (Boss, contradiction sweep card, tapped 7:31 AM EDT 2026-10-21
-&quot;Apply all 29&quot;, as the coordinator reported it): the Owner line's
-wording &quot;Lane 14's 8.4 items stay held until its 8.1 chain is built&quot; is
-stale: the hold is lifted. Lane 14 started its 8.4 items in the draft
-order of GEN.550 (in progress, reported 1:31 PM EDT 2026-10-18 on the
-lane's clock, on GEN.553 and GEN.565) and GEN.565a merged as #2274
-(reported 4:33 PM EDT 2026-10-18). Lane report (Lane 14, 7:36 AM EDT
-2026-10-21 as the lane reported, filed by the TODO thread): slice 2 is
-PR #2303 (draft, claims epoch 37, gate started 7:17 AM EDT, 42% at
-7:36 AM EDT): a neutron star's or stellar black hole's age follows its
-population (progenitor from the IMF over its range, birth age from the
-population's window and age law, less the time to collapse);
-intermediate and supermassive black holes and given ages keep theirs;
-<code>youngest_progenitor_sol</code> moves from multistar into stellar_evolution
-and the three progenitor ranges move into tuning; new note
-docs/design/systems/remnant-age.md. Still open: the remnant row as star state,
-[Fe/H], the composition hook (GEN.439, GEN.440), the free brown dwarf
-leaving <code>rogue_planets</code> (needs Lane 11's DB.73 and DB.74 shape), motion
-and kick.
-Merged in part: the second slice (Lane 14, #2303, about 9:11 AM EDT
-2026-10-21 as the lane reported, generator epoch 39, stamped by
-release 8.0.1850): a neutron star's or stellar black hole's age
-follows its population (progenitor from the IMF over its range, birth
-age from the population's window and age law, less the time to
-collapse); intermediate and supermassive black holes and given ages
-keep theirs; new note docs/design/systems/remnant-age.md. Epochs through 39
-are taken (37 GEN.591, 8.0.1848; 38 GEN.318, 8.0.1849), so the next
-free epoch is 40.
-Moved into 8.1 phase 5 (the radiation chain for habitability) by Boss,
-5:42 PM EDT 2026-10-23: 'All of it, the entire GEN.445, we're still in
-testing mode, not production, so do what you have to do to get the job
-done as best as you can, new epochs, DB versions, API versions, etc'.
-This overrides the 8.1-only pause for it and any earlier owner line,
-and allows new generator epochs, database versions and API versions.
-Owner: Habitability lane A (symbols).
-Decided (Boss, 6:39 PM EDT 2026-10-23, pipeline card 4, option 1):
-stars become composition-first: this item's order, [Fe/H] drawn at
-birth, one main-sequence source (MIST, replacing the piecewise laws),
-lifetimes and the giant branch reading the star's Z; one epoch and a
-rescatter of every star; GEN.651 and GEN.652 ride it. Owner: Lane 14
-(from the TODO thread's hand-out, 6:40 PM EDT 2026-10-23), after its
-current queue; replaces 'Owner: none' above. Moved to Habitability
-lane A at 7:53 PM EDT 2026-10-23 (lane A is free and Lane 14 is busy
-on its critical path; no branch existed; Lane 14 was told and keeps it
-only if it already had local work).
-Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check): the birth step stays in 8.1 and is built with GEN.1611 (the formation snow line needs the star's birth luminosity) and GEN.1546 (age from the birth time, no raise). Owner: Lane 21 with Lane 11.
-Lane 11 (as the lane reported 1:30 AM EST on 2026-11-12): the birth luminosity function is PR 6180 (physics/birth_luminosity.py, birth_luminosity_sol(initial_mass_sol, fe_h, age_gy), lock-free, unwired), for GEN.1611 slice 1 (Lane 21). It has a 1.8x step at 1.4 Msun from the track mismatch in GEN.1640.
-Second-pass layered-fix scan (/mnt/project-files/reports/layered-fixes-second-pass-2026-11-12.md, N10, 2026-11-12): fold the three Schwarzschild-radius functions into one here.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.554 Remnant counts follow from the mass function and the star formation history, with a kick step, and Boss's research densities become test targets</strong>
-Part of GEN.550 (Boss's request, 2026-10-17, 11:19 and 11:21 PM EDT as
-the coordinator relayed). Design draft
-/mnt/project-files/design-drafts/unified-star-like-objects.md (the
-design thread 'Unify star-like objects (2026-10-17)'; now
-docs/design/architecture/unified-star-like-objects.md, approved by Boss's eight
-cards on the design draft, taps 11:28 to 11:31 PM EDT, 2026-10-17, as
-the coordinator relayed (each the draft's recommended option)). Owners
-are Boss's card D7. U5 of the draft. A neutron star or black hole
-becomes a star-like object whose state is 'remnant', with a progenitor
-mass and a birth time like every other star. Quick check by the design
-thread (its own computation with the generator's IMF breaks 0.08, 0.5,
-150 Msun and slopes 1.3, 2.3, not sourced): 0.45% of stars born above
-0.08 Msun have progenitors in 8 to 20 Msun, 0.53% in 8 to 30 Msun and
-0.17% in 20 to 100 Msun, against the generator's fixed 0.4% for
-neutron stars and 0.05% for black holes (densities 5.6e-4 and 7e-5 per
-pc^3). So the neutron star count is already the right size and the
-black hole count needs a verified failed-supernova and direct-collapse
-share and a kick-escape share (about 40% of neutron stars and 2% of
-black holes leave the galaxy per <code>compact-remnant-regions.md</code>). Do:
-derive the counts from the body draw's origin row 'remnant of a star';
-<code>remnant_distribution.py</code> keeps its role as the placement of the kick
-(thicker layer, black hole core excess, the Lorimer pulsar profile); a
-remnant above the mass cut (default 14 Msun in code) is still a
-scatter row and one below is still drawn at fill (the GEN.168
-pattern); intermediate and supermassive black holes keep their own
-origin rows. The progenitor ranges 8 to 30 and 20 to 100 and the
-explosion maps need verified sources first (recalled and unverified:
-[R1466, R3327, R4251]).
-Decided (card D2): derive the counts from the mass function and the
-verified explosion maps, Boss's densities become test targets, and the
-black hole share needs a verified source first. Done: counts are
-outputs, the old densities are tests with the gap shown, each source
-is verified or the row is labelled a placeholder. Owner: Lane 14
-(Boss's card D7, 2026-10-17, 11:28 to 11:31 PM EDT as the coordinator
-relayed; Lane 14's 8.4 items stay held until its 8.1 chain is built),
-8.4 phase 1. Standing rules for the whole chain: NO FIXED CONTENT
-(nothing copied from the Solar System or the Milky Way), the database
-schema is not a constraint, no backward-compatibility shims, every
-draw through the one wrapper <code>util/draw.py</code> (GEN.56), every recalled
-source verified by a lane before use under the standing source rules,
-and any change to a drawn value bumps the generator epoch (OPS.56
-rule).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Prerequisites: GEN.553. Related: GEN.550, GEN.463, GEN.467, GEN.469,
-GEN.377. Back-scatter answer (Boss's back-scatter cards, taps 11:38 to
-11:40 PM EDT, 2026-10-17, as the coordinator relayed): the black hole
-density constant alone moves to 8.1 as GEN.563 (needs GEN.560); the
-derived counts for every remnant, the kick step and the rest of this
-item stay in 8.4; the neutron star count already matches and does not
-change. Contradiction sweep (Boss's request, 2026-10-18, 5:44 PM EDT;
-the newer note wins, report todo-contradictions-2026-10-18.md):
-[R1466, R3327, R4251] are verified (GEN.560 finding,
-2026-10-17, 11:55 PM EDT); &quot;recalled and unverified&quot; no longer applies
-to them. The kick-escape share stays unverified.
-Decided (Boss, contradiction sweep card, tapped 7:31 AM EDT 2026-10-21
-&quot;Apply all 29&quot;, as the coordinator reported it): the Owner line's
-wording &quot;Lane 14's 8.4 items stay held until its 8.1 chain is built&quot; is
-stale: the hold is lifted. Lane 14 started its 8.4 items in the draft
-order of GEN.550 (in progress, reported 1:31 PM EDT 2026-10-18 on the
-lane's clock, on GEN.553 and GEN.565) and GEN.565a merged as #2274
-(reported 4:33 PM EDT 2026-10-18). Slice 1 merged as #2314 (Lane 14,
-1:15 PM EDT 2026-10-21 as the lane reported): the neutron star count
-is the massive stars minus the black holes, <code>remnant_density.py</code>
-replaces <code>black_hole_density.py</code>, the unbound share of neutron stars
-is a structure field, and the generator epoch 40 is pending (it takes
-its stamp at the next release). Boss chose 'Keep the cap' on the black
-hole cap card (12:39 PM EDT 2026-10-21, as Lane 14 reported). The item
-stays open for the mass islands and the kick step. Boss's 1:17 PM EDT
-2026-10-21 note (as the coordinator relayed; he opened the network at
-3:05 PM EDT 2026-10-22): Network access to
-arxiv.org, doi.org and crossref stays closed until he opens it, and
-information already included in the repository or in files he provided
-is valid; so the kick-escape share and any other source this step
-cannot read stay labelled recalled or placeholder in the gap registry
-and do not block the step. Slices 2 and 3 in flight (Lane 14, 4:40 PM
-EDT 2026-10-21 as the lane reported): explosion islands, the natal
-kick and the black hole cap at the reference unbound share; docs
-explosion-islands.md and natal-kick.md are new and four design notes
-are edited; its <code>changed</code> gate on MySQL 8 started 3:54 PM EDT (51
-percent at 4:39 PM EDT). Epoch: the branch stamps 41, but 41 is taken
-on main by GEN.544 (8.0.1855), so it renumbers at merge to the next
-free one. Stand-ins for the gap registry that this slice adds: nesting
-of failure windows above the verified islands (stand-in); kick sigma
-265 km/s (recalled, [R1966], unverified); black hole unbound share
-2 percent (placeholder); a single Maxwellian instead of two
-components; birth only in the thin disc; ejecta speed not yet the kick
-tail above escape; <code>remnant_distribution</code> placement still empirical;
-the neutron star and black hole mass function unchanged (a later
-slice); magnetars still use the tuning rate as their stand-in.
-Reference neutron star unbound share is 16 percent (the old 20 to 40
-percent is a test target only; the published Milky Way halo gives 27
-percent). Perturber mass changes from 1.44 to 0.88 and the encounter
-limit from 1.1e4 to 1.9e4 AU because of the new rates. Network access
-was closed (Boss, 1:17 PM EDT) and is open since 3:05 PM EDT
-2026-10-22 (Boss), so the owner can now verify the sources that stayed
-labelled recalled. Slices 2 and 3 merged as #2399 (Lane 14, about 11:43 PM EDT
-2026-10-21 as the lane reported; GEN.597 was fixed inside it), release
-8.0.1873, generator epoch 43. Effects: the standalone neutron star
-rate is 4.66e-3 per star (Boss's 4.0e-3 stays a test target), the
-black hole rate 8.6e-4, the perturber mass changes from 1.44 to 1.01
-solar masses (not the 0.88 reported while the branch was in flight).
-The stand-ins this slice adds are labelled in
-docs/design/systems/explosion-islands.md and docs/design/systems/natal-kick.md:
-nesting of failure windows above the verified islands [stand-in]; kick
-sigma 265 km/s [recalled, [R1966]]; black hole unbound share 2
-percent [placeholder]; one Maxwellian [stand-in]; birth in the thin
-disc only [stand-in]; the black hole ejecta speed range [stand-in].
-Still open in this item: the neutron star mass function, the placement
-of kicked remnants, the ejected neutron star speed (slice 4, merged
-below) and the magnetar rate stand-in.
-Slice 4 merged as #2452 (Lane 14, about 8:03 AM EDT 2026-10-22 as the
-lane reported), release 8.0.1899, generator epoch 47: an ejected
-neutron star leaves at the speed its natal kick leaves above the
-escape speed (a galaxy's own quantiles; mean about 386 km/s for a
-Milky Way structure, the coordinator's figure; the epoch note says
-about 390) instead of a uniform 300 to 500 km/s; the field is
-<code>Structure.neutron_star_ejecta_speeds_kms</code>. Still open in this item:
-the neutron star mass function, the black hole mass from the
-progenitor, the placement of kicked remnants and the magnetar
-stand-in.
-Boss approved, 9:19 PM EST on 2026-11-11 (unified-chain cross-check): the remaining slices stay in 8.1 with Lane 11's dark-member items (GEN.1528 to GEN.1531, GEN.1501). Owner: Lane 11.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.555 The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test</strong>
@@ -7508,34 +5885,6 @@ Prerequisites: none. Related: GEN.550, GEN.568, GEN.569.
 Design: <a href="design/architecture/unified-unit-quantity.html">docs/design/architecture/unified-unit-quantity.md</a></p>
 </li>
 <li>
-<p>[ ] <strong>GEN.593 Pulsar planets: the disc range stops short of PSR B1257+12's planets, and two of the three formation paths (a captured giant, an ablated companion) leave a pulsar with no planets</strong>
-Design gaps in GEN.317 found by Lane 13 while building it (reported
-11:18 AM EDT 2026-10-18, real clock; its GEN.317 gate started 11:17 AM
-EDT; branch claude/pr-gen317-pulsar-planets, epoch 32 pending, no
-migration), filed by the TODO thread. GEN.317 builds the disc origin
-of a millisecond pulsar's planets (25 percent), the spin-down power
-and the pulsar wind pressure on the magnetopause. Gap 1: the disc mass
-range 0.01 to 10 Earth masses is cut at planet class C's top radius,
-3.3 Earth masses, so planets as heavy as PSR B1257+12's 4.3 and 3.9
-Earth masses are never drawn (the test target, never an input: NO
-FIXED CONTENT). Gap 2: the captured giant (25 percent, with GEN.163
-off) and the ablated companion (50 percent, 0.001 to 0.05 solar
-masses, beyond class J's 13 Jupiter masses, with no stripped-core
-class) give the pulsar no planets, so 25 percent of the pulsars that
-roll planets hold them. Do: gap 1, either a larger carbon-rich class
-or raise class C's 10,000 km radius ceiling from the sources, so the
-disc range reaches its own top; gap 2, Lane 13 suggests the ablated
-companion rides GEN.555 (the pair builder, 8.4) and the captured giant
-waits for GEN.163, and the item says which stand-in the pulsar gets
-until then (a labelled placeholder, tunable, per the gap plan). Done:
-a disc-origin pulsar can draw planets up to the top of its mass range,
-and each unbuilt path is named with its prerequisite and its stand-in.
-Owner: Lane 13 (proposed). Default (stands unless Boss overrules): not
-a prerequisite of GEN.301; value-changing, so it takes the next free
-epoch at its merge.
-Prerequisites: none. Related: GEN.317, GEN.555, GEN.163.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.594 Each AD dataset (AD1 to AD8) ships its best possible fallback, used only when a run is told explicitly to disregard missing files</strong>
 Filed at the coordinator's request after GEN.590 merged (#2282,
 release 8.0.1838; Blocker 1 reported 3:34 PM EDT 2026-10-18 as the
@@ -7589,144 +5938,6 @@ k-tables at 100, 198, 296 K, PDS gbat_0001, NMSU
 planetary datasets) and read by nothing; the licence entry is Boss's.
 Catalog sections 1 and 3.
 Prerequisites: none. Related: GEN.548, GEN.590, GEN.422, GEN.600, DOC.72.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.612 Extend the halo, stellar-to-halo and size laws down to dwarf and ultra-faint masses (below 1e8 solar masses), so the shape dials' minimum mass is reachable</strong>
-Found by the Galaxy dials lane (7:16 PM EDT 2026-10-21 as the lane
-reported), filed by the TODO thread. Boss's size limits (7:05 to 7:13
-PM EDT: the minimum is half of Ursa Major III / UNIONS 1, the maximum
-about 1.5 times Andromeda, for scale length, scale height and mass)
-put the Scale dial's mass floor at 8 solar masses, but the mass
-chain's halo law and the size-mass law are valid only from 1e8 solar
-masses, so the dial refuses masses below what the laws cover.
-Placeholder limits reported by the Galaxy dials lane (7:16 PM EDT
-2026-10-21 as the lane reported, all placeholders until Boss gives
-sources): scale length 0.9 to 8000 pc, scale height 0.3 to 750 pc,
-mass 8 to 2e11 solar masses (floor half of Ursa Major III / UNIONS 1,
-ceiling 1.5 times Andromeda); Auto default about 1.3 kpc and 3e9 to
-4e9 solar masses. Do: extend the stellar-to-halo relation, the halo
-law and the size-mass law to dwarf and ultra-faint masses, or state
-which relation holds there; the gaps GR11 (dwarf stellar-to-halo
-relation and scatter, 1e8.5 to 1e10.5) and GR13 (ultra-faint size
-relation, below log M* 5.5) in docs/design/research/gap-filling-plan.md are the
-same missing laws. Sources found since (report
-/mnt/project-files/reports/galaxy-size-sources-2026-10-21.md): dwarf
-size-mass law log(r_e/pc) = 1.071 + 0.247 log(M*/Msun), scatter 0.181
-dex, fitted 5.5 &lt; log M* &lt; 8.5 ([R0655], V);
-dwarf size by halo size [R3232]; the halo
-occupation (50 percent of halos host galaxies at log M50 7.5 to 7.93;
-[R3232]); the stellar-to-halo relation for 5e5 to 1e8 solar masses
-is monotonic with little scatter [R3689]; halo
-concentration down to 1e6 solar masses ([R4611], a
-fit with six coefficients). Do not use the [R0319] fit below
-1e10.5 or extend the Dutton and Macciò concentration below its fitted
-range. Still unsourced: a size law below log M* 5.5 (ultra-faint
-dwarfs fall below the power law: Segue 1 is 0.37 dex under it), a
-stellar-to-halo formula below 5e5 solar masses, and any dwarf scale
-height as a disc (these are spheroids; the observed flattening is the
-only height). Needs Boss: only those three gaps (or his word that a
-labelled placeholder bracket stands there). Until it lands, the lowest
-mass the Scale dial accepts is the lowest the laws cover and the lower
-limit of Boss's rule is recorded in the lever table but refused with
-the reason (to be confirmed by the Galaxy dials lane). Done: the laws
-are defined down to the lever table's minimum with a source or a
-placeholder label for each range; a test sweeps mass from the minimum
-to the maximum and every law returns a finite, ordered value; the dial
-accepts the whole range. Default (Boss's open-question rule, decided
-10-17 9:54 PM EDT): a labelled placeholder bracket stands until Boss
-gives sources, so this item does not hold the 8.1 stamp for sources;
-it still has to land with a placeholder bracket and the sweep test.
-Decided (Boss, 2026-10-21, 7:31 PM EDT, card
-cmsg_01RuNTFUNB92A8cm5CbojQAi3fuYsuMA8F7uwsFPFmekeV): Segue 1 is the
-floor example, replacing the Ursa Major III / UNIONS 1 placeholder
-(argued to be a star cluster). The floors are half the example:
-stellar mass 281 solar masses (about 1,000 stars), scale length 7.1
-pc, scale height 4.8 pc (report
-/mnt/project-files/reports/galaxy-size-sources-2026-10-21.md, sections
-4 and 7; Segue 1 from the Local Volume Database v1.1.1 and [R4098] confirmed dwarf galaxy; the example's M_V -1.30, 562 solar masses,
-half-light radius 23.9 pc, ellipticity 0.33). Open flag: the floor's
-half-light radius, 12 pc, sits in the extended star cluster range
-(report section 4); the lane decides whether that needs a warning.
-This item's lower end is therefore 281 solar masses (log M* 2.45),
-well below the [R0655] law's fitted range (log M* 5.5 to 8.5):
-Segue 1 sits 0.37 dex under that power law, and a size law for
-ultra-faint dwarfs below log M* 5.5 is still unsourced.
-Decided (Boss, 2026-10-21, 7:33 PM EDT, via the coordinator):
-&quot;anything under a reasonable galaxy to have a halo (the lowest size
-our functions work for reliably) does not run any halo functions.&quot; A
-galaxy below the lowest size where the halo functions work reliably
-(today the lowest mass the halo laws cover, 1e8 solar masses; the
-Galaxy dials lane confirms the number) skips ALL halo functions: no
-dark halo, no stellar halo, no r200, no halo scatter, no satellites
-that need a halo; the mass is accepted, not refused. This replaces the
-earlier plan to refuse masses below the laws' coverage: the halo and
-stellar-to-halo extensions listed here are no longer needed for the
-dial to accept the floor; what remains is the size law below log M*
-5.5 and dwarf scale heights, plus the halo laws only for masses above
-the skip threshold that are still thinly covered. Done (changed): the
-dial accepts the whole range down to 281 solar masses, below the
-threshold with no halo function run.
-Dwarf-mass laws already worked out in docs/design/galaxy/galaxy-types.md
-sections 6.4 and 6.5 (the [R0655] fits, GEN.378, #2368): reuse
-them.
-Decided (Boss, 7:58 PM EDT 2026-10-21, on the low-mass cut card,
-relayed by the galaxy size research thread): the thick disc, the bar,
-the stellar halo and the nuclear cluster and disc switch off below 3e8
-solar masses of stars; below it a galaxy is one disc plus a bulge. The
-structure laws of this item stop at the cut (GEN.615); below it a
-galaxy is one disc plus a bulge.
-Decided (Boss, 8:08 PM EDT 2026-10-21, on the Segue floor length card,
-relayed by the galaxy size research thread): the scale length floor is
-28 pc, replacing the Segue-half 7.1 pc, so that about 7 cells of the
-fixed 4 pc edge span the scale length. The mass floor 281 solar
-masses, the scale height floor 4 pc and the bulge floor 2 pc are
-unchanged. GEN.619 (a variable sector edge) may lower the scale length
-floor later.
-Decided (Boss, 9:05 PM EDT 2026-10-21, tapped &quot;Labelled placeholder
-brackets&quot;, card cmsg_01RuNTFUNB92A8cm5CbojQAiThueq5RtgKafJmWNFrqMvQ):
-the three unsourced gaps (the size law below log M* 5.5, the
-stellar-to-halo formula below 5e5 solar masses, and dwarf scale
-height) use labelled placeholder brackets; the dials accept the whole
-range now and the item no longer waits on Boss for sources.
-Second note (the Galaxy dials lane, about 10:20 PM EDT 2026-10-21 as
-the lane reported): the Shen size law is extrapolated far below its
-range in the dial's current limits, so this item needs its own dwarf
-size law (the Carlsten law above) and not an extension of Shen.
-Owner: Lane 13 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Data we hold (2026-10-29 8:55 PM EDT): VizieR galaxy tables (Courteau
-and Comeron c18, [R3540], digitised occupation, size and cluster
-figures) and the Harris file are held under
-reports/vizier-courteau-comeron-2026-10-17-files and data/harris; the
-galaxy-laws research is in docs/design/galaxy/galaxy-laws-research.md.
-Catalog section 3.
-Prerequisites: none. Related: GEN.603, GEN.609, GEN.369, GEN.380.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.618 The stellar-to-halo inversion gives a 6e13 solar-mass halo for 2e11 solar masses of stars, the shape dials' mass ceiling: check the Moster inversion at the top end</strong>
-Found by the galaxy size research thread's density limits report
-(/mnt/project-files/reports/density-limits-2026-10-21.md, GEN.613,
-section 4; 2026-10-21, 7:56 PM EDT as the thread reported), filed by
-the TODO thread. At the dials' ceiling of 2e11 solar masses of stars
-the inversion returns a halo of about 6e13 solar masses (report
-section 2.4), far above any galaxy halo (Andromeda's is 0.6 to 2.8e12,
-GEN.609). Do: find whether the inversion is outside its fitted range,
-and cap or replace it above the range with a sourced law, labelled.
-Done: the halo mass for 1.5e11 to 2e11 solar masses of stars lies
-inside the sourced halo range of the largest spirals, with a test.
-Owner: none yet (whoever owns the Moster inversion; the coordinator
-assigns).
-Owner: Lane 13 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Data we hold (2026-10-29 8:55 PM EDT): VizieR galaxy tables (Courteau
-and Comeron c18, [R3540], digitised occupation, size and cluster
-figures) and the Harris file are held under
-reports/vizier-courteau-comeron-2026-10-17-files and data/harris; the
-galaxy-laws research is in docs/design/galaxy/galaxy-laws-research.md.
-Catalog section 3.
-Prerequisites: none. Related: GEN.606, GEN.609, GEN.612, GEN.380.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.619 A variable sector edge for small galaxies: 4, 2 or 1 pc chosen by the thin disc scale length, with the one-star outline rule as a density threshold</strong>
@@ -7827,22 +6038,6 @@ needed for 8.1: Boss may pull it forward.
 Prerequisites: none. Related: GEN.627, GEN.624, GEN.403, GEN.369.</p>
 </li>
 <li>
-<p>[ ] <em><em>GEN.640 GEN.316 part (c): delete BinaryStarProxy, WideBinaryPair and the writers of the binary_</em> columns, once circumbinary and S-type planets come from the tree</em>*
-Split from GEN.631 (Lane 13's re-cut, relayed 2:20 PM EDT 2026-10-23 as
-the lane reported; TODO thread agreed). BinaryStarProxy and
-WideBinaryPair are the only code that hosts planets around a two-star
-system today (the circumbinary floor, each star's stability ceiling,
-the secondary's own planet list, the barycentre wobble). Giving those
-planets back through physics/planet_zones.py is GEN.332's content, so
-the classes can go only after GEN.332. Do: delete BinaryStarProxy,
-WideBinaryPair and the writers of the binary_* columns (no shim), so
-that the heavier-star swap keeps one copy in multistar.<em>Builder.place.
-Done: no code path uses the pair classes, the binary</em>* columns have no
-writer, and the output is unchanged (no epoch) or the PR names the
-epoch it takes. Owner: Lane 13, after GEN.332.
-Prerequisites: GEN.332. Related: GEN.316, GEN.631.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.669 Residuals of the generator laws after GEN.450 and GEN.270: the star-formation profile shares and the Algol rate against their observed windows</strong>
 Finding of Lane 14 (10:20 PM EDT 2026-10-23 as the lane reported), left
 open on purpose. (1) GEN.450 (merged as #2776, epoch 64): the radial
@@ -7915,46 +6110,6 @@ Boss 5:49 PM EDT 10-30 (2026-10-30 5:50 PM EDT): Superseded in part:
 GEN.1130); the PHI-6 steering is not built.
 Prerequisites: GEN.684.
 Owner (TODO sweep, 2026-11-12): Lane 03 (classes).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.707 Register the white dwarf binary stand-ins in the gap plan registry: kind, evidence label, knobs, validity range and falsifier test for each</strong>
-Found by Lane 14 while merging GEN.271 (#2928, epoch 73), report
-/mnt/project-files/reports/core4-gen271-report-2026-10-24.md, relayed
-6:24 AM EDT 2026-10-24 (as the lane reported). The stand-ins, all in
-tuning.py, are CATACLYSMIC_DONOR_MASS_RANGE_SOL (0.08 to 0.7),
-AM_CVN_DONOR_MASS_RANGE_SOL, AM_CVN_DONOR_RADIUS_SOL_AT_0_05,
-ACCRETING_FILL_FACTOR (1.05), HOT_SUBDWARF_POST_CE_SHARE (0.05),
-BARIUM_GIANT_MAX_INITIAL_MASS_SOL (3.0, a G and K proxy),
-BARIUM_PERIOD_DAYS and SYMBIOTIC_PERIOD_DAYS. Do: add each to the
-stand-in registry of docs/design/research/gap-filling-plan.md with
-fill id, kind (D, B, T, P), evidence label, assumptions, knobs,
-validity range and falsifier test, so none is silent. Done: every
-constant above has a registry row. Owner: Lane 14 (it knows the
-values).
-Research (2026-10-09, Tier and tweak level): Update 3:41 PM EDT
-2026-10-24 (Boss, via the coordinator): every registry row now also
-records a source tier (Verified down to Educated guess based on needed
-output) and a tweak level; see GEN.725. Record both here when
-registering.
-Prerequisites: none. Related: GEN.271, GEN.675.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.708 White dwarf merger products draw their 0.8 to 1.1 solar mass bump: the star model gives the white dwarf its mass before the member tree, so the tree only flags 10 percent as merger products</strong>
-Residual of GEN.271 (#2928), reported by Lane 14 at 6:24 AM EDT
-2026-10-24 (as the lane reported); report
-/mnt/project-files/reports/core4-gen271-report-2026-10-24.md. The
-merger products are flagged in the member tree (10 percent of old
-white dwarfs, with a rejuvenated age) but the mass bump of 0.8 to 1.1
-solar masses that observed merger products show is not drawn, because
-a white dwarf's mass comes from the star model before the tree and
-member 0 keeps it. Do: let the star model draw the merger-product mass
-(a mass-biased draw for the flagged share) or give the tree the right
-to replace member 0's mass for a merger product, keeping one draw
-order. Done: the mass distribution of the flagged white dwarfs shows
-the bump at the observed share, tested against the cited sample, and
-unflagged white dwarfs are unchanged. Changes generated values, so it
-takes the next free generator epoch. Owner: Lane 14 (proposed).
-Prerequisites: none. Related: GEN.271.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.774 Settlement draw streams: the named draw.py streams for nation count, dominance, city sizes, city names, city positions and the city to nation assignment, and their stand-in registry rows</strong>
@@ -8095,28 +6250,6 @@ Prerequisites: GEN.804. Related: GEN.800, GEN.445.
 Owner (TODO sweep, 2026-11-12): Lane 02 (air and radiation).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.820 Residuals of the bulk iron branch table (GEN.512): the coreless branch, a slope other than 1, the 0.05 dex scatter stand-in and a larger tuning sample</strong>
-GEN.512 merged as #3250 (generator epoch 101, --affects fill):
-bulk-iron-branch table in bulk_draw.py, tuning sample
-physics/iron_branch_tuning.py, targets t5-outlier-share and
-t5-within-share. Left open by the lane (11:05 PM EDT 2026-10-24 as the
-lane reported): (1) the coreless branch has no count to tune against;
-(2) a slope other than 1 needs a pivot; (3) the scatter 0.05 dex is a
-stand-in (give it a source or a tier and tweak level in GEN.725); (4)
-a larger tuning sample. Done: each is either closed with a source or
-listed in the registry with its tier. Owner: the lane that did GEN.512
-(source and tune atmosphere draws). Rules: no backward-compat shims;
-stand-ins get GEN.725 registry rows; a changed generated value carries
-<code>tests.golden_update --reason ... --affects &lt;stage&gt;</code> and the next
-epoch.
-Data we hold (2026-10-29 8:55 PM EDT): Bern population synthesis
-[R4529] as ngpps_formation_water.json is the validation
-target for delivered water; bulk composition source checks are in
-reports/bulk-composition-sources-check-2026-10-17; materials.json and
-elements.json are in the repo. Catalog sections 3 and 4.
-Prerequisites: none. Related: GEN.512, GEN.725.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.864 Sentient life per life class: sentient species and civilizations draw from the life class scores of a world</strong>
 Boss (2026-10-28, 7:41 PM EDT): the sentient life portion is left for
 9.5: sentient species and their civilizations are generated from the
@@ -8169,66 +6302,6 @@ the registry holds the life-class stand-in rows (LF*). Catalog
 sections 3 and 4.
 Prerequisites: none.
 Owner change (TODO) (2026-11-06 6:05 PM EST, efficiency hand-off, awaiting the lane's word): Lane 23 takes it: the life chain, after GEN.1190 (Aux 2 ended); Lane 04 holds GEN.1307 separately.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.922 The star mass function is built right: initial mass function and present-day populations match the observed curve segment by segment, for every mass range and every star-like object type (parent, replaces the one-number GEN.914 tweak)</strong>
-BOSS ORDER (5:24 PM EDT 2026-10-29): 'build a robust fix for the star
-generation problem so we match the curve segments for all mass levels
-and star-like-object-types across the mass range. No quick fixes,
-patches, let's really fix it. We're getting ready to move away from
-generation issues and locking in a long term epoch, so I want this as
-correct as possible.' Replaces GEN.914 (nudge alpha1 1.3 to 1.1) and
-absorbs GEN.919 (white dwarf share). Background: Lane 04 measured (3:15
-and 3:53 PM EDT as the lane reported) that the single low-mass slope
-moves G, K, M, white dwarfs, massive stars (neutron stars, black
-holes) and the system count all at once, so no single-number change is
-right. Done: for every mass segment and object type (brown dwarfs, M,
-K, G, F, A, B, O, white dwarfs, neutron stars, black holes, and the
-pulsar and magnetar tails) the generated shares of stars, of systems
-and of the stellar mass match the observed present-day mass function
-inside stated bands, derived from one coherent chain (a segmented
-initial mass function with sourced breakpoints and slopes, the
-star-formation history, main-sequence lifetimes and remnant masses,
-then multiplicity) rather than tuned shares; every tweak is a recorded
-stand-in row with tier and tweak scale; one epoch, with the census
-harnesses (TEST.430 class census, the phenomena census, the star
-census) re-baselined and green. Children, filed from Lane 04's plan: the
-observed targets table with sources, the segmented initial mass
-function, the present-day populations, the tests and the epoch. Owner:
-Lane 04 (plan in progress). A generation change that moves every
-galaxy's star counts: its own epoch with --affects plan and later
-stages, lock turn after Lane 11's epoch 122 (and after Lane 04's #3713).
-Version 8.1.
-Prerequisites: none. Related: GEN.914, GEN.919, GEN.918, GEN.897,
-GEN.898, GEN.899, TEST.430.
-Research (2026-10-09): Chain filed from Lane 04's plan
-(/mnt/project-files/reports/bug1/star-mass-function-chain-plan-2026-10-29.md,
-2026-10-29): TEST.454 (observed curve as data and per-bin harness,
-lock-free), GEN.926 (one IMF module, no output change, lock-free),
-GEN.927 (single-star curve rows, design note), GEN.928 (primaries from
-the single-star curve plus multiplicity, brown dwarf companions),
-GEN.929 (systems per stellar mass and star count, supersedes GEN.918),
-GEN.930 (remnants and giants against the curve, absorbs GEN.919),
-GEN.931 (arm contrast by population), GEN.932 (the epoch: items
-GEN.927 to GEN.931 as one merge in one lock turn). The first drafts
-GEN.923 to GEN.925 were dropped in favour of this chain. GEN.922
-closes when GEN.932 merges.
-Research (2026-10-09): Added from Lane 04's unified mass assessment
-(Boss's question of 5:27 PM EDT 2026-10-29): GEN.933 (one
-mass-boundary table, between GEN.926 and GEN.927) and GEN.934 (hand
-conversions to the registry helper, off the critical path).
-Research (2026-10-09): Star class audit filed (2026-10-29,
-/mnt/project-files/reports/star-class-audit-2026-10-29.md): GEN.935,
-GEN.936, GEN.937, GEN.938, GEN.939, GEN.940, GEN.941, GEN.942,
-GEN.943, GEN.944 are the ten audit items; the first eight ride the
-GEN.932 epoch (decide with Boss whether the subclass and forced-type
-changes GEN.942 and GEN.943 are in it), the last is later (8.4).
-Data we hold (2026-10-29 8:55 PM EDT): MIST v1.2 is downloaded at
-setup with all phases (pre-main-sequence, subgiant, giant, core helium
-burning, AGB, post-AGB, Wolf-Rayet) and 25 columns, but setup keeps
-only 6 columns of the main sequence; MIST phase durations at 4 [Fe/H]
-are in the project files; Bedard white dwarf sequences and the neutron
-star tables are also held. Catalog sections 1 to 3.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1006 Stars and bodies in one system never overlap by design: every member knows the others when any is rebuilt, then fit and adjust afterwards</strong>
@@ -8315,78 +6388,6 @@ Prerequisites: GEN.1017, GEN.1014, GEN.1015, GEN.1016.
 Owner (TODO sweep, 2026-11-12): Lane 16 (multi-star overlap).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1014 Overlap-free stars P8: a clearance ledger and planet, moon and belt sampling from it</strong>
-A derived clearance ledger (not stored) of every star's keep-out and
-every body's Hill and mutual-Hill extent, and sampling of planets,
-moons and belts from it, replacing _orbit_floor_au, the per-star
-a_crit and the min_orbit_distance reads. Moon Hill fractions 0.49 and
-0.93 are registered stand-ins (check [R1138]). Done: the
-verifier finds no planet, moon or belt overlap. Design:
-/mnt/project-files/design-drafts/overlap-free-systems-gen1006-2026-10-30.md
-(section 4 and 10; sources recalled, not opened, so registry rows stay
-below Verified until a lane checks them). Changes generated output:
---affects star and planet suites, epoch, golden and census re-tag on a
-merge train. No shim.
-Prerequisites: GEN.1011. Related: GEN.1006, GEN.1004,
-TEST.476.
-Revised design (11:14 AM EDT) (2026-10-30 11:15 AM EDT): The moon code
-lacks the [R1138] eccentricity terms and the retrograde
-stability limit; the ledger part adds them (stand-in tier until the
-paper is read by the research part).
-Owner (full build) (2026-10-30 2:48 PM EDT): Boss, 2:47 PM EDT
-2026-10-30: build all of GEN.1006. Lane 21, after GEN.1011: the
-clearance ledger and planet, moon and belt sampling from it, replacing
-_orbit_floor_au and the per-star a_crit reads; takes GEN.1023 (the
-9.93 Hill radii pair) with it. Train 6. Merge authorization: all
-merges without human review. Times to Boss in EDT only.
-Part 1 merged (PR #4099) (3:30 PM EDT 2026-10-30):
-physics/clearance_ledger.py (derived ledger of the spans a planet,
-moon or belt may sit in; no output change, no epoch; 33 tests). Part
-2, the wiring that replaces _orbit_floor_au, the a_crit reads and the
-space_orbits pushes, waits on GEN.1009 and GEN.1011 (Star 2) and rides
-train 6.
-Mutual-effects scope (Boss, 2:58 PM EST on 2026-11-08, 'everything in a system effects everything else in the system'; docs/design/generation/system-interactions.md): the clearance ledger and the sampling of planets, moons and belts count every star of the system for the keep-out and Hill radii, not the host star alone.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1015 Overlap-free stars P9: delete the GEN.1004 quick fix (built_tree_clears, the clearance branch of _companions_fit, _built_stars_clear), no shim</strong>
-Remove the quick fix once the construction guarantees clearance; set
-TEST.476's overlap invariant to zero. Done: the three names are gone
-and the invariant test passes. Design:
-/mnt/project-files/design-drafts/overlap-free-systems-gen1006-2026-10-30.md
-(section 4 and 10; sources recalled, not opened, so registry rows stay
-below Verified until a lane checks them). Changes generated output:
---affects star and planet suites, epoch, golden and census re-tag on a
-merge train. No shim.
-Prerequisites: GEN.1014. Related: GEN.1006, GEN.1004,
-TEST.476.
-Owner (full build) (2026-10-30 2:48 PM EDT): Boss, 2:47 PM EDT
-2026-10-30: build all of GEN.1006. Lane 04, after GEN.1011 and GEN.1014:
-delete built_tree_clears, the _companions_fit clearance branch and
-_built_stars_clear (GEN.1004 fix), no shim; TEST.476 invariant set to
-zero. Train 6. Merge authorization: all merges without human review.
-Times to Boss in EDT only.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1017 Overlap-free stars P0: give the star tree the primary's [Fe/H] (and the build's age and mass) so the tree and the build evolve each companion the same way (replaces the dropped GEN.1007)</strong>
-Root cause found by running it (GEN.1006 revised design,
-/mnt/project-files/design-drafts/overlap-free-systems-gen1006-2026-10-30.md
-section 10 P0): StarSystem._drawn_plan does not pass the primary's
-[Fe/H] to multistar.Placed, so the tree evolves companions at [Fe/H] 0
-while the build uses the primary's. Passing fe_h cuts first-draw
-redraws by about 60 to 70 percent. Do: pass fe_h, and the same age and
-mass the build uses; remove or record the lighten and draw_age_yr
-differences. Done: tree and build classes agree over the TEST.476
-sample. Changes generated output: --affects fill, epoch, golden and
-census re-tag on a merge train. First output-changing part of
-GEN.1006; it can go before P3. Owner: Lane 04 (star lane) after GEN.951.
-Owner (full build) (2026-10-30 2:48 PM EDT): Boss, 2:47 PM EDT
-2026-10-30: build all of GEN.1006. Lane 04 (star lane) first, after
-GEN.951: P0 gives the star tree the primary [Fe/H], age and mass the
-build uses. Train 5 with GEN.1009. Merge authorization: all merges
-without human review. Times to Boss in EDT only.
-Prerequisites: none. Related: GEN.1006, GEN.1004, GEN.1009, TEST.476.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1086 System map and pages for irregular moons (eccentric, inclined, retrograde orbits on the moon-orbit view, a body page per irregular) and the clearance ledger taking the irregular zone as occupied space</strong>
 Captured asteroid moons (Boss, 4:27 PM EDT 2026-10-30: &quot;Jupiter has so
 many moons because a lot of them are former asteroids from the belt,
@@ -8403,36 +6404,6 @@ train 7.
 Prerequisites: GEN.1084. Related: GEN.1014.
 Design: <a href="design/systems/captured-asteroid-moons.html">docs/design/systems/captured-asteroid-moons.md</a>
 Owner (TODO sweep, 2026-11-12): Lane 07 (moons).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1103 AsteroidField columns, radius derived from age, the field density leaving 0, registry text changed</strong>
-Interstellar asteroid fields from rogue-planet collisions and the
-other sources (Boss, 4:40 PM EDT 2026-10-30; design
-docs/design/systems/interstellar-asteroid-fields.md, goal #4130). Rate
-choice and two small questions (retire past 1 ly versus keep a record
-row; the remnant planet) are with Boss; the lane builds the modules
-with the rate as a labelled dial and registers every stand-in in
-GEN.725. Lock work, train 8 (with the supernova host rule). Design
-L1. Epoch, migration, no backward-compat shim. Done: tests, golden,
-census. Where we think it belongs (best guess, can move): Aux 4, train 8.
-Boss decision (2026-10-30 4:55 PM EDT): Boss decided 4:54 PM EDT
-2026-10-30: option 1, physics only, no labelled game rate; fields come
-only from physical sources (supernova-unbound belts and the other
-physical sources), a retired field past 1 ly is marked retired, and
-the leftover planet of a collision is its own rogue planet. The field
-density no longer comes from a flat table at all.
-Owner changed (belt chain) (2026-10-31 4:52 PM EDT): Boss, 4:49 PM EDT
-2026-10-31: put the interstellar asteroid fields (GEN.1103 to
-GEN.1107) in the same chain and with the same owner as the belt chain
-(GEN.1068 to GEN.1073, GEN.1085, GEN.1092), because it is much of the
-same code. Owner is now Lane 22 for the whole chain; Lane 22 may hand the
-page and render parts (GEN.1070, GEN.1105, GEN.1106) to Lane 12 and
-says so. Train: after GEN.1068 b (train 8) and the member storage
-GEN.1070, so train 9 at the earliest; this replaces the train 8 and
-lane guesses above.
-Prerequisites: GEN.1102.
-Design: <a href="design/systems/interstellar-asteroid-fields.html">docs/design/systems/interstellar-asteroid-fields.md</a>
-Progress (5:32 AM EST on 2026-11-07, as Lane 22 reported): part 1 merged in train 14 (age, speed, shape, origin and history columns). Left: a field's density still never leaves 0, and field_mass, field_rates and field_composition are not yet called from the field generation (the wiring register names this item for that). Owner: Lane 22.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1105 Field members (individual bodies by the belt cut rule) with <code>&lt;field ID&gt;.&lt;rank hex&gt;</code> designations, status flags, and the sector and field pages</strong>
@@ -8546,34 +6517,6 @@ Owner (TODO sweep, 2026-11-12): Lane 07 (moons and orbits).
 Progress (TODO, 2026-11-21): slice A (star and giant trojans, migration 0272) merged in PR 7307, Train 52, PR 7368, merged 11:05 AM EST 11-21. Later slices stay open.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1159 Store ice fraction, bulk density, roundness ratio, yield strength and binding energy on planets, moons, asteroids and belt or field members (columns, migration, API version)</strong>
-Research: reports/round-shape-minimum-mass-2026-10-31.md (in
-/mnt/project-files/reports/). Boss decision (8:41 PM EDT 2026-10-30,
-relayed by Lane 22): Class D's primary qualifier is a roundness ratio of
-1; airless is kept; Class D below 0.1 Earth masses, Class C at or
-above; build the engine; store ice fraction, bulk density, roundness
-ratio, yield strength (from composition) and gravitational binding
-energy for every planet, moon, asteroid and belt or field member.
-Owner Lane 22. Columns registered in db/column_units.py, migration,
-schema fixture, API version bump if the API changes, sheet rules. Lock
-work (migration, epoch, golden): rides the GEN.1068 window. Done:
-columns filled for every body kind, fill audit green.
-Prerequisites: GEN.1158. Related: GEN.1068, GEN.1158.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1167 The stellar-to-halo relation [R3181] has 0.3 to 0.4 dex more stars than [R0319] in halos of 1e10.75 to 1e11.5 and 0.06 to 0.26 dex fewer in halos of 1e12.5 to 1e14.5: compare the published fits and pick the best-supported relation</strong>
-Found by the GEN.753 stars and galaxy validation sweep (Sources 2,
-reports/gen753-stars-galaxy-validation-2026-10-31.md; PR #4329 added
-the agreeing statistics as tests). The first range matches Leauthaud
-2012 to 0.1 dex, and the automatic galaxy range draws from there.
-Sources 2 compares the published fits [R0319, R1578, R2598, R3181], says which one the source rules pick
-(verified wins; two in doubt newest; two in question widest range),
-and either keeps the relation with a stated tier or replaces it. A
-replacement changes galaxy output and rides a train with GEN.1154,
-whose halo draw reads this relation. Owner Sources 2.
-Prerequisites: none. Related: GEN.753, GEN.1154, GEN.368.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1175 Porosity weakening of body strength from a sourced law instead of the placeholder exponential</strong>
 The engine's porosity rule is 'none' (RN5, L3) and an 'exponential'
 rule (strength times exp(-b x porosity), b 4 to 7) is built and off,
@@ -8621,61 +6564,6 @@ merged); no generation output changes until GEN.1159 to GEN.1162 wire
 it, so lock-free until then.
 Prerequisites: none. Related: GEN.1158, GEN.725.
 Owner (TODO sweep, 2026-11-12): Lane 04 (composition).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1202 The generator's disc gas surface density at 8 kpc is 4.3 solar masses per pc2 against 13 measured, which holds the disc cluster maximum mass too low</strong>
-Finding from Lane 13's GEN.1196 build (as the lane reported, 4:52 AM
-EDT 2026-10-31), filed by the TODO thread. Kind: generation result
-against observation. Object: the disc gas profile of a drawn spiral
-galaxy (Milky Way shape) used for the cluster maximum mass. Result:
-the generator's disc gas at 8 kpc is 4.3 solar masses per pc2 against
-about 13 measured (neutral plus molecular gas near the solar circle);
-the cluster maximum goes steeply with gas surface density, so with the
-sourced relation of [R3720] the heaviest Milky
-Way shape disc cluster comes out at 4.1e3 solar masses, below the 1e4
-to 4e4 observed. Do: find the source of the 13 figure and the gas
-profile it belongs to (atomic plus molecular gas by radius), say why
-the generator's disc gas is low (law, star formation history
-consumption or radius mapping), fix the profile or register the
-stand-in in GEN.725 with tier and tweak level; the measured profile is
-the plausibility target, never fixed Milky Way content. Lock work
-(stored gas and clusters change). Prerequisites: GEN.1196. Owner: Core
-3 (proposed).
-Prerequisites: GEN.1196.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1204 Dark members of an orbit tree (brown dwarf, neutron star, black hole in dark_members) store density, binding energy and the shape values the stars, rogues and comets store</strong>
-Found by Lane 22 on GEN.1162 (as the lane reported, 8:04 AM EDT
-2026-10-31), filed by the TODO thread. GEN.1162 stores density and
-binding energy on stars, black holes and neutron stars, roundness and
-strength on rogue planets, and the comet values on interstellar
-comets, but not on the dark members of an orbit tree (a brown dwarf,
-neutron star or black hole carried in dark_members), because a dark
-member has no radius of its own yet. Do: give a dark member the radius
-its kind implies from the same mass-radius laws the single-body
-versions use (no fixed values), then store the same bulk values
-through the same code. Output change (stored values), rides a train.
-Owner: unowned until GEN.1162 merges (Lane 22 proposed).
-Prerequisites: none.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1227 Store the coma class and the dominant volatiles of an interstellar comet, so the map can colour its coma</strong>
-Found by Sources 2 (as the lane reported, 12:15 PM EDT 2026-10-31)
-while starting MAP.283, filed by the TODO thread as a wiring gap
-(Boss, 12:03 PM EDT: nothing built and left unused). An interstellar
-comet stores only is_active, its size and speed and the names of its
-three largest components (complex organics, silicate dust, CO<sub>2</sub> ice or
-water ice). The species that set a comet's colours (CN and C2 green, a
-CO+ blue ion tail) are drawn at generation
-(comet_population.draw_volatiles) and then thrown away; over 300 draws
-CO, CN and C2 never reach the top three. Do: derive from the makeup
-already drawn a coma class and the dominant volatiles and store them
-as a small column or two (new numeric columns in db/column_units.py),
-after the species factors of GEN.1021 are on main; MAP.283 then reads
-them. LOCK work (migration, epoch with --affects, golden, census
-re-tag): ride a train. Owner Sources 2 (proposed, it knows the comet
-species work).
-Prerequisites: GEN.1021.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1228 Hematite (the oxidised ground type) reflects the same in all three bands, so a rusty world renders dark grey instead of red; give it a sourced spectrum or finer bands (bug)</strong>
@@ -8733,6 +6621,192 @@ steps run in order on a 100-night run, the result does not change when
 the same total time is batched into different nights, and the admin's
 fast-forward moves them with the orbits.
 Prerequisites: GEN.105. Related: POP.24, POP.35, POP.30.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1840 The smallest ice mass scales with the star's mass</strong>
+Lane 04, 11-23: the minimum ice mass of a body does not follow the star's mass. Moved to 8.2 (no observable test yet).
+Version 8.2. Owner (TODO, 2026-11-23): Lane 04. Prerequisites: none.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1844 Cluster millisecond pulsars follow the encounter rate</strong>
+Globular clusters hold millisecond pulsars well above the field rate per unit mass because close encounters form and harden the binaries that spin them up. Scale each cluster's count by its encounter rate Gamma (rho^2 r_c^3 / sigma from its King table), exponent 0.65 from [R5380], factor 30 calibrated to the Galactic cluster total (stand-ins CB6 to CB8 in 6.340). Built in PR 7554 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 05, lock, after GEN.330. Related: GEN.330, GEN.555.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1845 The median starting envelope of a heavy rocky core is 0.025</strong>
+EC1 0.04 to 0.025 (L1, inside [R3797]'s range). Folded into PR 7506 (GEN.1861), which rides Train 66.
+Version 8.1. Owner (TODO, 2026-11-24): Lane 04, lock. Related: GEN.1860, GEN.1861.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1849 Free brown dwarfs leave the rogue planet rows for a star-like table</strong>
+Lane 05, 11-24: free brown dwarfs are stored as rogue_planets rows; give them their own star-like table (DB.73/DB.74 shape, migration).
+Version 8.2. Owner (TODO, 2026-11-24): Lane 05. Related: UX.138, GEN.559.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1850 Bound bodies get peculiar velocities and non-circular galactic orbits</strong>
+Lane 05 (GEN.554): galactic_orbit.py is circular only. Draw peculiar velocities and non-circular orbits for bound bodies from the disk's velocity dispersion.
+Version 8.2. Owner (TODO, 2026-11-24): none yet. Related: GEN.554.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1860 The radius valley's loss law and its period slope</strong>
+Lane 04 (reports/gen1860-valley-slope-loss-law-2026-11-26.md): the loss-law period slope ran -0.15 against the observed -0.11. Boss kept the 1 Gyr onset (11-26, again 1:59 AM EST 11-29). Open until GEN.1862's reworked core law lands and the valley test passes at that onset.
+Version 8.1. Owner (TODO, 2026-11-26): Lane 04, lock. Related: GEN.1861, GEN.1862, GEN.1890.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1861 The inner core mass cap is 20 Earth masses, not 12</strong>
+Lane 04: the 12 Earth-mass inner core cap made an 11.8 percent pile-up. PM8 20 Earth masses reused inside the snow line, with GEN.1845's EC1. Measured: no drop in civilizations (reports/gen1861-civilization-check-2026-11-28/). PR 7506 rides Train 66 (by reverting Train 65's revert 6b4db3483).
+Version 8.1. Owner (TODO, 2026-11-26): Lane 04, lock. Related: GEN.1845, GEN.1870.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1862 Bare cores follow a sourced Earth-like mass-radius law</strong>
+Replace the M^0.25 core radius [R2741] by the Zeng 2016 law [R4882] (row SE5). PR 7500 failed the valley test at the 1 Gyr onset with GEN.1890 on main. Boss, 1:59 AM EST 11-29: keep 1 Gyr and rework the law (no onset change, no loosened bound). Train 65 merged and reverted 7500, so the rework goes on a new branch from main.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 04, lock. Related: GEN.1860.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1869 GEN.448's companion_classes and wide_binary are called only by tests</strong>
+Wire the companions-per-decade law and the wide-pair draws into generation where GEN.448 meant them, or remove them with their wiring-register lines (no dead code). Lane 17 census running (baseline 1,100 systems done).
+Version 8.1. Owner (TODO, 2026-11-26): Lane 17. Related: GEN.640, GEN.448.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1870 Generated planet masses against the radial-velocity mass function</strong>
+Generator masses ran 2 to 4 times Howard 2010 [R5371] and Mayor 2011 [R5372] in the 3 to 10 and 10 to 30 Earth-mass bins while radii match CKS. Known-gap note and the snowball-scatter numbers are in PR 7537 (Train 66); the joint fit of PA8 retention and the inner planet mass against four statistics stays open here.
+Version 8.1. Owner (TODO, 2026-11-26): Lane 04, report first then lock. Related: GEN.1861, GEN.1887.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1871 Too few small planets at 256 to 500 days around FGK stars</strong>
+0.14 +- 0.06 per star against Hsu 2019's 0.52 +- 0.18; the cause is the seam where the inner planet chain stops near 400 days. Boss, 1:59 AM EST 11-29: study first. On a branch, measure a smooth outer chain to about 1 AU (feeding-zone continuity), with a census including giants and Class M, report before any PR.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 04, report first. Related: GEN.1870.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1876 M dwarf activity lifetimes against the observed ones</strong>
+Lane 05 report (reports/gen1876-m-dwarf-activity-2026-11-28/): the generator's saturation ages run a flat 0.5 of the H-alpha lifetimes by type, with the right shape. Ruling A: keep; record the 0.5 ratio and the M5V finding in stand-in RS1 (small lock-free docs PR), which retires this item.
+Version 8.1. Owner (TODO, 2026-11-28): Lane 05, lock-free. Related: GEN.523.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1884 Too many debris disks around Sun-like stars</strong>
+test_gen_debris_disk Sun-like share 38 percent against a 28.6 percent bound (survey 14.3 percent). DU1 7.8e-5 in PR 7549 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 04, lock. Related: GEN.1892, GEN.1897.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1888 Generated galaxies make far fewer civilizations than the design doc said</strong>
+Ruling A (Boss's 60 Gyr step): not a generator bug. The doc text in population-and-politics.md is corrected (0.06 percent of systems, about one per 1.7 million) in PR 7554 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 05. Related: GEN.1906.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1892 The debris detection cut rises toward cool stars</strong>
+The needed detection cut rises from A (2.5e-5) to K (10e-5). Explained by the survey distance law; built in PR 7549 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 04. Related: GEN.1884.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1893 Remnant phenomenon rows build their stored scatter trees</strong>
+Stage B rows (black hole, neutron star, planetary nebula central star) build their stored tree (companions and nodes, the remnant as the placed object) and the build no longer deletes their child rows; [Fe/H] by place and age is stored on member rows (migration 0283). PR 7565 (Train 66) with DOC.50; GEN.315 and GEN.264 retire with it.
+Version 8.1. Owner (TODO, 2026-11-28): Lane 17, lock, --affects scatter, fill, population, derived. Related: DOC.50, GEN.315, GEN.264.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1894 The greenhouse table is monotone in every infrared gas</strong>
+Doubling the infrared gases cooled the ground in four corners of the table (OCS with CO<sub>2</sub>, cold thin CO, hot dense steam, HF/HCl steam). Refit in PR 7568 (Train 66); test bound 1 percent kept.
+Version 8.1. Owner (TODO, 2026-11-28): Lane 02, lock. Related: GEN.1907, GEN.1908, GEN.1781.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1896 The double white dwarf merger share sits inside its source range</strong>
+The audit compares against the source range 8 to 12 percent; GEN.708's merger_fraction is nudged inside its uncertainty (L1). PR 7553 (Train 66) with TEST.164.
+Version 8.1. Owner (TODO, 2026-11-28): Lane 16, lock. Related: TEST.164, GEN.708.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1899 The intermediate ground type has an albedo row</strong>
+Basaltic andesite and andesite powders from part E table 2.6 [R3425]; the intermediate ground is half of each (GA4). PR 7562 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 04, lock.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1900 The felsic ground is the haplogranite minimum the body's own alkalis fill</strong>
+Replaces the SSR8 recipe: quartz 0.35, albite and orthoclase from the rock's Na<sub>2</sub>O and K<sub>2</sub>O [R5383, R5384] (HG1, HG2). PR 7570, lock-free (stored fractions unchanged), merges after Train 66.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 04, lock-free. Related: GEN.1901, GEN.474.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1901 The oxidized ground follows the crust's iron and the air's oxygen</strong>
+Replaces Hu's Mars recipe (SSR9) by mass balance (OG1); section 6.56 goes empty and is removed. PR 7571 (stacked on 7570), lock-free.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 04, lock-free. Related: GEN.1900.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1902 The seeded galaxy shape draw keeps to its derived limits</strong>
+0.4 percent of pinned-mass seeds drew a thin disk scale height over the 1,155 pc ceiling; the draw now respects the limits physically (no clamp). PR 7557 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 16, lock. Related: TEST.204.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1903 An icy body's rock fraction comes from formation physics</strong>
+Replaces the 17-KBO fit of icy-intact (GEN.522) by condensation and distance. PR 7558 (Train 66); clears the calibration fence red.
+Version 8.1. Owner (TODO, 2026-11-28): Lane 07, lock. Related: GEN.1905, TEST.859.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1904 A comet's volatile mix comes from its formation temperature</strong>
+Ar, Kr and Xe by the clathrate lines with a cage cap and a registered hydrate-enthalpy slope; CO by amorphous trapping; N<sub>2</sub> per CO one statistic of the measured comets (L2); 67P, Halley, Hale-Bopp and R2 are checks, not inputs [R5385]. PR 7575, lock-free (generation-affects none).
+Version 8.1. Owner (TODO, 2026-11-29): Lane 06. Related: GEN.1911, GEN.1912.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1905 A stripped icy body's rock fraction comes from collisional stripping</strong>
+The stripped rock fraction is the intact body after a head-on impact (mantle_stripping law, impactors from a size cascade, speeds from a self-stirred disk; CP7 to CP12). CP6's half weight stays the one Solar System knob. PR 7559 (Train 66, after 7558).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 07, lock. Related: GEN.1903.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1906 The CIVILIZATION_CHANCE docstring gives the measured rate</strong>
+The docstring said 1 in 7,000 systems; it now gives 0.06 percent (about one per 1.7 million). Docstring only, in PR 7554 (Train 66).
+Version 8.1. Owner (TODO, 2026-11-28): Lane 05. Related: GEN.1888.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1907 (bug) A hydrogen giant cycles and is stored unsettled</strong>
+With GEN.1894's table, 1 of 71 giants (seeds 0 to 39; 1 bar, 83 percent hydrogen, 1,215 K) goes round a 1.5 K cycle and is stored unsettled: the aloft-pressure gain is near one there. None did before. Find the cause and fix it (no loosened settle bound).
+Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1894.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1908 (bug) Two steam-start airs still depend on where they start</strong>
+With the GEN.1864 fall on, test_surface_air steam-start keys 213 and 349 end at 302 K and 608 K from 1,000 K against 586 K and 391 K from the steam start. Say which is physical and fix the solver if it is the start.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1864, GEN.1894.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1910 Deep steam airs become class X water worlds with a supercritical envelope</strong>
+Boss, 1:59 AM EST 11-29 (GEN.1868 card, option 1): worlds whose steam air reaches 1 to 16 GPa get a supercritical water envelope, not an atmosphere on the IR16 row. Design from sourced supercritical water physics (where the envelope starts, how the surface is defined, what the class reads), then build, with a census of the worlds that move.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1868, GEN.1781.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1911 One disk temperature law for every reader</strong>
+comet_ice_budget.disk_temperature_k (48 K at 10 AU) and bulk_draw.formation_temperature_k (95 K at 10 AU) differ by a factor of 2. Measure which physics and sources support, then make every reader use one law (lock where output moves).
+Version 8.1. Owner (TODO, 2026-11-29): Lane 06, measure first. Related: GEN.1904, GEN.1912.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1912 The comet and icy-body builders pass the formation temperature</strong>
+Pass the formation temperature from the comet and icy-body builders to comet_ice_formation.disk_formation_temperature_k, and replace GN1's 67P-based N<sub>2</sub> range in bulk_draw._with_nitrogen_ice with the same physics.
+Version 8.1. Owner (TODO, 2026-11-29): Lane 06, lock. Related: GEN.1904, GEN.1911.
+Filed by the TODO thread.</p>
 </li>
 </ul>
 <h2 id="perf-speed-caching-bulk-generation-and-parallel-work">PERF: Speed, caching, bulk generation and parallel work</h2>
@@ -8926,32 +7000,6 @@ EST on 2026-11-05): not a foundation of anything; it fits generating
 anywhere and takes load off 8.2.
 Decided (Boss, 10:55 AM EST on 2026-11-07, option 1 with a condition): after production starts, and it is an admin setting that is off by default and never automatic.
 Prerequisites: none. Related: PERF.149.</p>
-</li>
-<li>
-<p>[ ] <strong>DB.17 Repair by regenerating a damaged sector from its seed when parity cannot rebuild it</strong>
-The second half of DB.9: when the parity file cannot rebuild a sector,
-regenerate it from the galaxy seed, the sector's stored directives and
-the current galaxy's internal record (ADM.50), then replay its edits
-from the edit log.
-(Boss, 2026-10-09 20:42Z, dropped the pending-delta JSON and daily
-merge this item used to read; the seed is still used internally for
-repair. Boss, 2026-10-09 20:52Z: keep the repair from the seed, replaying
-the edit log.) Compare the result with the stored leaf digest. Decided
-(Boss, 2026-10-10 18:44Z, defaults approved; default
-yes): ship the parity half first, without GEN.57, GEN.58 and OPS.14.
-Note (2026-10-09): admin regenerate of a planet, moon or belt
-(<code>admin/edits.py</code>) draws from the process stream, so an edited sector
-cannot be rebuilt from its seed alone, which is why this repair
-replays the edit log; the web handlers were not checked (Research Lane
-1).
-Also needs GEN.179 (the stored directives it reads) and ADM.50 (the
-galaxy's internal record), both moved into this thread before it
-(2026-10-16 review).
-Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: GEN.179.
-Design: <a href="design/operations/db-check-and-parity-repair.html">docs/design/operations/db-check-and-parity-repair.md</a></p>
 </li>
 <li>
 <p>[ ] <strong>DB.42 Repair the galaxy from an archive: <code>repair-db --from-archive</code> uses the parity part of a backup when the live parity file is missing or damaged</strong>
@@ -9782,30 +7830,6 @@ the owner named above (Aux 12) is a retired lane. A waiting lane takes
 it, confirmed with TODO, one lock-free item at a time.</p>
 </li>
 <li>
-<p>[ ] <strong>API.38 API and search for local names: name is the local name, a new sector field carries the place, a typed name returns every match with its sector, an ID typed in full still opens its object</strong>
-Boss answered 1, 1, 1, 1 at 5:14 PM EST on 2026-11-04 to the four
-questions of reports/id-names-without-region-prefix-2026-11-04.md
-section 7 (research thread): (1) a name is the local part of the
-Object ID only, two words, with the sector shown beside it, and the
-uid stays the identity; (2) one uid-derived scheme for every ID-named
-object, retiring the position-ID names of rogues, nebulae and the
-other phenomena; (3) scatter rows get a uid at scatter time; (4) the
-old derived name is kept as a Formerly line when charting gives a
-word-salad name. Wire side of question 1. Do: for an ID-named object
-<code>name</code> becomes the local name and a new field (sector) carries the
-sector designation, in the object, list and search answers;
-<code>former_designations</code>, redirects and 409/410 are untouched (they work
-on the uid); the search that today resolves a typed name to one ID
-(stored_name_for) returns the candidates, each with its sector, and
-one match opens directly, while an ID typed in full still opens its
-object. API version bump (testing mode, no alias): rides a train with
-GEN.1254 (train 11). Done: tests over the object, list and search
-answers; the wire-format docs updated. Owner Lane 15 (API) after
-DOC.103, proposed by the TODO thread. Related: GEN.1255, API.36
-(region-name search, open), GEN.1140. Filed by the TODO thread.
-Prerequisites: GEN.1254.</p>
-</li>
-<li>
 <p>[ ] <strong>API.41 Headline of 8.9: remote build: build a galaxy on a local machine, upload it and have the server verify it, with backups and repair as the second feature</strong>
 Boss (5:44 PM EST on 2026-11-05) approved 8.9 (P3: 27 items, the sky
 research goes to 9.0 and its foundations to 8.2) with the headline
@@ -10427,23 +8451,6 @@ ADM.13).
 Prerequisites: API.8. Related: API.3.</p>
 </li>
 <li>
-<p>[ ] <strong>ADM.128 The admin one-off system page and the API schema offer the star count and the cap (stars and max_stars)</strong>
-Follow-up to GEN.267 (Lane 14, #2704, offered at 5:31 PM EDT 2026-10-23
-as the lane reported; filed by the TODO thread): the star count
-settings exist on the command line, in system files and on the
-Generate page (a field for the cap), but the admin one-off system page
-and the API schema do not offer stars or max_stars. Do: add the star
-count and the cap to the one-off system page and to the API schema for
-system generation, with the same refusals as the command line (a count
-under 1, over the cap, over 64, one star with a binary feature, two or
-more stars with binary_system off), and tests for each refusal. Done:
-both surfaces accept stars and max_stars, refuse the same cases with
-the same words, and a test covers each. Owner: Lane 14 (it built the
-settings; after GEN.631 reads them, so the page can be tried end to
-end).
-Prerequisites: none. Related: GEN.267, UX.125.</p>
-</li>
-<li>
 <p>[ ] <strong>ADM.130 Aspects for civilizations: species, nations, cities, ports and stations in the aspect catalogue, with keep marks and locks</strong>
 Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): &quot;I want to
 say somewhere in the 8.x chain I want to add editable civilizations,
@@ -10623,42 +8630,6 @@ assignment
 /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
 Prerequisites: GEN.202. Related: PERF.68.
 Design: <a href="design/interface/nebula-map-visibility.html">docs/design/interface/nebula-map-visibility.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>TEST.162 Multiplicity audit: companion states, row bookkeeping, stability, determinism, no planets in a scatter, fill reuse, motion and the census anchors</strong>
-Step 9 (design note section 9, tests 1 to 9). Companion states within
-four Poisson sigma over a seeded scatter of 1e6 rows; object density
-before and after members; every stored tree passes the stability,
-Kozai and Peters screens; two scatters with the same seed store
-identical members; nothing in <code>scatter_members</code> or <code>scatter_nodes</code> is
-a planet, moon or belt; a built system equals its stored members and
-the child rows are gone; no member row is written by the nightly
-update; the double pulsar, V404 Cygni and the wide-companion examples;
-black hole pairs between the gravitational-wave stock and the Lamberts
-count. Done: each test exists and runs in the suite, and the
-representation audit report includes them. Owner: Quality (all TEST
-items are Quality's). Boss (2026-10-15 5:51 PM EDT): stellar
-companions of stars and star-like objects, including neutron star and
-black hole pairs, are generated at scatter time because they matter
-for gravity; planets, moons and belts stay at sector fill. Defaults
-taken (reversible): compact pairs promoted to the scatter, black hole
-companion fraction 1.25%, cap 12 stars (7 before the 6:08 PM EDT
-catalogue), hierarchical trees only, a row's members deleted when its
-sector builds it, pair rates from the middle of the evidence.
-The multiplicity checks as census checks on the harness (2026-10-16
-review).
-Owner: Lane 14, &quot;Lane 14 (2026-10-16)&quot; (Boss approved the lane at 4:31
-PM EDT, 2026-10-16; queue in the lane report); held until its blocker
-merges: GEN.315 and TEST.186 (Lane 13). Lane 14 takes it when it
-unblocks.
-Owner: Lane 15 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Owner: Lane 13 (8.1 queue, Boss, 7:44 PM EDT 2026-10-22; the queue is
-in reports/8-1-core-queues-2026-10-22.md; this replaces any earlier
-owner line).
-Prerequisites: GEN.315. Related: TEST.160, TEST.161.
-Design: <a href="design/systems/multi-star-systems.html">docs/design/systems/multi-star-systems.md</a></p>
 </li>
 <li>
 <p>[ ] <strong>TEST.164 Catalogue type audit: type counts, region gates, the N tail, interaction consistency and group decay</strong>
@@ -11130,35 +9101,6 @@ Prerequisites: GEN.679.
 Owner (TODO sweep, 2026-11-12): Lane 03 (classes).</p>
 </li>
 <li>
-<p>[ ] <strong>TEST.380 First live test pass of species, civilizations, polities and territories on a generated galaxy, before the 8.1 stamp</strong>
-Boss, 9:21 PM EDT 2026-10-24 (relayed by the coordinator): &quot;When are
-we due to fully do civilizations and territories? We haven't even
-tested it yet.&quot; What exists on main: the population pass (species,
-civilizations, polities; <code>planetgen population</code>) and the territories
-pass (which polity owns which system; <code>planetgen territories</code>, split
-by PERF.125), the tech levels and facility types (POP.7 to POP.10),
-the Galaxy Map Territories overlay, and the species list and polity
-pages; unit tests cover the code (test_population*.py,
-test_web_population.py), but nobody has read the results on a real
-generated galaxy since the physics, habitability and life changes of
-the last two weeks (the life text now comes from the stored milestone
-schedule, DB.100; life scores and habitability changed). Do: on a
-generated galaxy of at least a few thousand systems with life worlds,
-run <code>population</code> then <code>territories</code>; read the Species list, a species
-page, a polity page, a system's Territory line and the map overlay;
-check the numbers against
-docs/design/habitability/population-and-politics.md (the 1 in 1,000
-civilization chance, ages, tech levels, spacefaring share, polity
-count, owned systems, nothing owned twice); and file every wrong or
-unclear result as its own (bug) item. Also note anything the 9.2
-version needs that is missing. Done: a dated report in reports/
-listing what was run, what looked right and every finding as an item.
-Owner: Lane 04 (with the end-of-version bug hunt TEST.261; needs the
-galaxy Boss's server holds, or a lane machine generation). Related:
-TEST.261, PERF.125, POP.11, POP.13.
-Prerequisites: none. Related: TEST.261, PERF.125, POP.11, POP.13.</p>
-</li>
-<li>
 <p>[ ] <strong>TEST.381 First live test pass of nations, cities and ports on a generated galaxy, before the 8.4 stamp</strong>
 Boss, 9:27 PM EDT 2026-10-24 (relayed by the coordinator): &quot;I want to
 say somewhere in the 8.x chain I want to add editable civilizations,
@@ -11469,26 +9411,6 @@ TODO, 2026-11-22: Boss, 2:31 PM EST 2026-11-21: build slice 3 (the scattering st
 TODO, 2026-11-22: slice 3 merged in Train 54, PR 7386.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1500 Mutual inclination of the orbits of the stars in a binary or triple: draw it from the physics (close pairs align, wide ones are random) and compose it with the parent plane</strong>
-Split from GEN.1492 by TODO (2026-11-09) at Lane 22's request; premise corrected by Lane 21's read (reports/gen1500-star-orbit-mutual-inclination-read-2026-11-09.md): star orbits already store an inclination and node per tree node (multistar.place, isotropic), the triple stability and Kozai screens already use the mutual inclination to the parent, and 58 percent of triple draws are Kozai-rejected and redrawn today. No new column: the mutual inclination is derived from the stored inclination and node (add a column only if the map or API asks). Do, in slices: (a) the law, built on its own and changing stars only: mutual inclination drawn as an aligned Rayleigh with a probability falling from 1 at 30 AU to 0 at 1,000 AU, else isotropic, composed with the parent plane and stored in the existing columns (secondary sources named in the report; stand-ins in GEN.725); (b to d) the readers: GEN.1447's Kozai screen, GEN.1467, GEN.1492 forced inclination and GEN.1499. Leave the planets' plane against the star's spin axis (stellar obliquity) out of this item. Done: close pairs are near-coplanar, wide ones isotropic, the Kozai-rejection share falls, the report shows how many systems change verdict. Slice (a) is a lock item (epoch, --affects scatter and fill).
-Version 8.1. Owner (TODO, 2026-11-09): Lane 04 (read done). Prerequisites: none. Related: GEN.1447, GEN.1467, GEN.1492, GEN.1499.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1552 Bodies appear only once the star's own disk is gone: the fixed 10 Myr planet cut (PLANET_MIN_STAR_AGE_GY in _apply_star_history) becomes the star's own dispersal time, with belts as the debris that follows</strong>
-Boss, 5:51 PM EST on 2026-11-11 (&quot;fix it, all steps&quot;); research reports/young-stars-disks-no-bodies-2026-11-11.md, step 3. Today planets are removed from every star younger than 10 Myr, so 3 to 10 Myr stars are empty (no disk, no bodies). Do: replace the fixed cut with the star's own dispersal time of GEN.1551 (planets exist only after the disk is gone; belts as the debris that follows; an explicit request still overrides). Place it with the single forward order of GEN.1548 (star state, then the disk, then bodies). Option for later, not part of this item: let a small share of disk-holding stars show a forming giant (real examples at about 5 Myr). Done: no star holds both a disk and bodies unless requested; no empty 3 to 10 Myr window; tests. Lock item, new epoch.
-Version 8.1. Owner (TODO, 2026-11-11): Lane 14, with GEN.1548. Prerequisites: GEN.1551, GEN.1546. Related: GEN.1548, GEN.1551.
-Filed by the TODO thread. Top priority (Boss).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1554 K and M dwarf zone edges against the greenhouse spectrum: K5V worlds are cold in the inner third of the zone, lever 8 of the Class M rarity report</strong>
-Boss, 6:00 PM EST on 2026-11-11 (the Class M fixes that were planned, as the coordinator relayed), from reports/class-m-rarity-and-levers-2026-11-08.md (section 5, lever 8): GEN.909 left open that K5V worlds are cold in the inner third of the habitable zone, and K and M dwarfs are most stars. Do: a probe split by incident flux for K and M dwarf worlds (temperature against the zone position), read how the zone edges shift with the redder spectrum (ice-albedo and Rayleigh scattering), decide with the numbers whether the zone edges or the greenhouse term need a sourced change, and report; build the change if it is clear (register stand-ins in GEN.725 with tier and tweak level; physics found in research wins). Done: the report with the flux-split table and, if a change is clear, its PR. Moves K and M dwarf temperate counts only; a lock item if built.
-Status (TODO, 2026-11-12, Lane 15 report reports/gen1554-zone-edges-greenhouse-2026-11-12.md): the sweep (750 systems, 1,076 worlds) does not show the symptom at equal flux; K and M dwarf worlds without a hydrogen envelope are the same or warmer than G2V, and the Kopparapu edges already sit lower for redder stars. The difference is class T envelope worlds (57 to 88 percent of K and M air-bearing zone worlds against 29 percent for G2V) and median ages of 11 to 14 Gy, which the age floor removal in GEN.1546 clears. No code change now. Stays open for one rerun after GEN.1546 (1,500 systems per type, masses 0.3 to 1.5 Earth); build the band-weighted absorbed flux in the air solve only if a gap shows then, otherwise retire.
-Version 8.1. Owner (TODO, 2026-11-11): Lane 02 (wrote the CO<sub>2</sub> measure). Prerequisites: none. Related: GEN.909, GEN.1403, GEN.725.
-Filed by the TODO thread.
-Split (TODO sweep, 2026-11-12): slice 0 lock-free: the zone-edge research note against the greenhouse spectrum; slice 1 lock: the edge change. Slice 0 can start now on its own branch and merge after the gate; slice 1 rides the earliest train.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1559 Rewire burn-down: every physics module, function, registry row, data file, dataset and column that the wiring guard lists as unread and not by design gets wired, retired or marked by design, class-moving ones first</strong>
 Boss, 6:48 PM EST on 2026-11-11 (&quot;Wait, why is that not wired in? Didn't we do a full rewire pass?&quot;), after the census thread found atmosphere_retention.energy_limited_loss_fraction built and read by nothing. The wiring guard (GEN.754, scripts/wiring_guard.py) lists about 124 unread items not marked by design (modules, functions, registry rows, data files, datasets, columns), all with an open item named in docs/design/research/wiring-register.md but nobody assigned. Do: take the list by the item that names it, give each a lane, and for each decide wire, retire (it duplicates production code, as energy_limited_loss_fraction does) or mark by design with the reason. Class-moving ones first: GEN.1523 (four modules; not SH3 as a cap, see GEN.1558), GEN.1019 (co2_far_wing), GEN.684 (ground_albedo), GEN.994 (equilibrium_edges, hot_condensates); then the rest by count: GEN.1201, GEN.1092, GEN.105, GEN.1150, GEN.1110, GEN.1016, GEN.471, GEN.492, GEN.444, GEN.361, GEN.1022. Reuse rule: before wiring, check production code for the same physics. Done: wiring_guard prints zero unread not by design (TEST.718 makes it a release gate); a report of what was wired, retired or marked and which moved a class share.
 Status (TODO, 2026-11-19): Lane 05's list is in: GEN.524 (PR 7286), GEN.1644 (PR 7287, Train 51), GEN.361 (PR 7304). GEN.360 (shared asteroidfield.js generator) stays open and unowned.
@@ -11559,15 +9481,6 @@ Version 8.1. Owner (TODO, 2026-11-12): Lane 14. Prerequisites: GEN.1656. Related
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>OPS.247 Job engine stage 6: full-galaxy trial on the lane machine under the new engine, with its report (PERF.254's 16 GB check answered from Boss's next full-run log, nothing asked of him); absorbs the trial half of OPS.143</strong>
-From the job-engine stage 3-6 breakdown (/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md, handle H<sub>2</sub>); design /mnt/project-files/reports/job-engine-design-2026-11-13.md. Boss, 6:57 PM EST 11-13: stages 3 to 6 released and every deferred queue item folded into this plan (&quot;send all of that to the thread to build its plan and design to ship to TODO to be built&quot;); stages build in order after OPS.191-214. Do: as the breakdown's row H<sub>2</sub> says (reuse and delete columns named there; name reuse in the PR; lands with its simulator scenario or kill test). Size M. Lock-free unless the PR finds otherwise. Output unchanged, no epoch.
-Version 8.1. Owner (TODO, 2026-11-18): Lane 15 (moved from Lane 07, not started there), after Train 45 merges. Prerequisites: stage 4. Related: OPS.191, OPS.207, OPS.212.
-Filed by the TODO thread.
-TODO, 2026-11-22: run A on main a0b1ae5 finished all 19 stages at 11:11 PM EST 2026-11-21 (493 systems, 7,374 planets, 2,752,077 bright stars, 9,999,647 scatter phenomena, 1,904 nebula clouds); four box restarts carried on by finish-run; lowest free memory 7,898 MB of 16 GB, 0 kills (PERF.254: 16 GB fits). OPS.291 found and fixed. Run B (disturbed) started 11:40 PM EST; report /mnt/project-files/reports/ops247/trial-report.md.
-TODO, 2026-11-22: run B (disturbed) finished 1:36 PM EST 2026-11-22, no failed unit, check-db passes; OPS.293, OPS.294 and PERF.286 filed from it. Closing step: the pinned disturbed rerun of run A (OPS.292).
-TODO, 2026-11-23: fingerprints recomputed (A on main 07eefda, 9,040,227 sector rows; B on the old code, 8,873,811 rows); the check that counts is recomputed A against the recomputed pinned disturbed rerun of A, started 1:46 AM EST 2026-11-23 on a0b1ae5 (Lane 15).</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1781 In hydrogen-rich airs (over 10 percent H<sub>2</sub>) doubling methane cools the ground (cold gas dwarfs 4 K, one 2,300 K class I body 42 K): is hydrogen pair absorption missing from the infrared-active gases, or is this a real anti-greenhouse? (measure first)</strong>
 Lane 02, 2:40 AM EST 2026-11-17, found while building TEST.790 (PR 7019): the controlled greenhouse test had to scope out airs with over 10 percent H<sub>2</sub> because they cool when methane is doubled; the code does not flag hydrogen collision-induced (pair) absorption as infrared-active. Do: check whether the radiative path counts H<sub>2</sub>-H2 and H<sub>2</sub>-He pair absorption (a major greenhouse source in hydrogen airs) and how methane's stratospheric absorption enters (a Titan-like anti-greenhouse is real physics); report which part is physics and which is a gap, then fix the gap so the TEST.790 scope can widen to hydrogen airs. Report before any change that moves output.
 Version 8.1. Owner (TODO, 2026-11-18): Lane 05 (moved from Lane 02), one refit with GEN.1796.1780. Prerequisites: none. Related: TEST.790, GEN.1732.
@@ -11593,12 +9506,6 @@ Lane 13, 7:56 PM EST 2026-11-22, identical on plain main: test_interrupted_galax
 Version 8.1. Owner (TODO, 2026-11-22): Lane 13, lock-free. Prerequisites: none. Related: OPS.293, OPS.247.
 Filed by the TODO thread.
 TODO, 2026-11-23: (a) merged in PR 7406; (b) approved at 4 systems with the 480 s limit kept; (c) still to be timed (Lane 13).</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1836 The ice-free albedo of a wet world centres on the Earth's 0.30</strong>
-GEN.1835 (Lane 05, reports/gen1835-earth-copy-2026-11-23/): the wet-body Bond albedo draw (tuning.ALBEDO_WET_RANGE, row CC4, T6 L3) is centred on 0.325, which leaves an Earth copy about 5.6 K cold. Boss, 11:24 PM EST 2026-11-22: move the range to 0.225 to 0.375 (same width, each edge inside the CC4 nudge). Census on main, main plus GEN.1836 and main plus GEN.1836 plus GEN.1837, with the 140-trial Earth copy and the Science and Abundant tier rates.
-Version 8.1. Owner (TODO, 2026-11-23): Lane 05, lock, census. Prerequisites: none. Related: GEN.1835, GEN.1837, GEN.1832.
-Filed by the TODO thread.</p>
 </li>
 <li>
 <p>[ ] <strong>OPS.296 (bug) Find what removes a running job's engine_jobs row</strong>
@@ -11951,6 +9858,24 @@ design cards; design
 sections 4 and 5). Version 8.5. Lock-free, no migration, no epoch.
 Owner: none yet. Filed by the TODO thread.
 Prerequisites: UX.280, UX.281.</p>
+</li>
+<li>
+<p>[ ] <strong>TEST.840 (bug) The queue page's phone accessibility check fails under load</strong>
+test_web_a11y: axe scrollable-region-focusable on #queue-waiting &gt; .table-scroll fails under gate load. Find the race and fix the wait.
+Version 8.1. Owner (TODO, 2026-11-26): Lane 13, lock-free.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>TEST.853 A supported way to force a civilization into a test galaxy</strong>
+Tests that need a civilization hunt for seeds; give them a supported setting instead.
+Version 9.2. Owner (TODO, 2026-11-27): Lane 15.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>TEST.859 (bug) The calibration fence classifies every Solar System row</strong>
+k7 moved to reviewed_not_solar_system (PR 7560). icy-intact stays red until GEN.1903 (7558, Train 66); check it against main after that merges and flag it if it is still a fitted row.
+Version 8.1. Owner (TODO, 2026-11-28): Lane 15, lock-free. Related: GEN.1903.
+Filed by the TODO thread.</p>
 </li>
 </ul>
 <h2 id="usr-user-accounts">USR: User accounts</h2>
