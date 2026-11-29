@@ -81,7 +81,7 @@ def refresh_system(system):
     if system.secondary:
         for planet in system.secondary.orbiters:
             _set(planet, _variation(system, binary, planet, system.secondary_star, system.primary_star))
-    for number, (member, bodies) in enumerate(system.hosts_of(MEMBER), start=2):
+    for number, (member, bodies) in enumerate(system.hosts_of(MEMBER), start=len(system.stars) - len(system.member_stars)):     # the member stars follow the pair, or the one compact primary (GEN.1893)
         node, beside = system.sibling_stars(number)
         other = sum(system.stars[index].luminosity for index in beside)
         separation_au = node.separation_km / constants.AU_TO_KM

@@ -227,7 +227,7 @@ def _write_ring_remnants(c, skeleton, limits, addresses):
     seed, min_mass = settings
     rows = ringRemnants.rows_for(c, skeleton, limits, seed, phenomenonCuts.Cuts.of(skeleton, min_mass), addresses)
     if rows:
-        scatterCompanions.insert_phenomenon_scatter(c, rows)
+        scatterCompanions.insert_phenomenon_scatter(c, rows, shape=skeleton.shape)
         store.add_phenomenon_scatter_classes(c, _class_counts(rows))
 
 
@@ -2322,6 +2322,7 @@ def scatter_phenomena_do(unit_args, piece, ctx):
     systems = 0
     batch = []
     epoch = scatterCompanions.default_epoch_unix(ctx.db)
+    write_rows = scatterCompanions.phenomenon_writer(shape)       # GEN.1893: the trees of the rows are drawn at their places' [Fe/H]
     placed = 0
     for rows in runs:
         for row in rows:
@@ -2333,12 +2334,12 @@ def scatter_phenomena_do(unit_args, piece, ctx):
                 ctx.advance(PHENOMENA_REPORT_ROWS)
             if len(batch) >= 10000:
                 wrote = time.perf_counter()
-                systems += scatterCompanions.write_once(ctx.db, scatterCompanions.insert_phenomenon_scatter, batch, epoch, label="Phenomenon scatter").systems
+                systems += scatterCompanions.write_once(ctx.db, write_rows, batch, epoch, label="Phenomenon scatter").systems
                 write_seconds += time.perf_counter() - wrote
                 batch = []
     wrote = time.perf_counter()
     if batch:
-        systems += scatterCompanions.write_once(ctx.db, scatterCompanions.insert_phenomenon_scatter, batch, epoch, label="Phenomenon scatter").systems
+        systems += scatterCompanions.write_once(ctx.db, write_rows, batch, epoch, label="Phenomenon scatter").systems
     ctx.commit()
     write_seconds += time.perf_counter() - wrote
     return {"counts": counts, "write_seconds": write_seconds, "systems": systems, "seconds": time.monotonic() - started}
@@ -3781,7 +3782,7 @@ def _write_special_remnants(params, ctx):
             chunk = addresses[start:start + RING_REMNANT_DRAW_SECTORS]
             rows = ringRemnants.rows_for(c, skeleton, limits, params["seed"], min_mass, chunk, held=held)
             if rows:
-                scatterCompanions.insert_phenomenon_scatter(c, rows)
+                scatterCompanions.insert_phenomenon_scatter(c, rows, shape=skeleton.shape)
                 counts.update(phenomenon_scatter.class_label(row[3], row[4]) for row in rows)
             done += len(chunk)
             pace.tick(done, detail=_time_left_text(done, len(addresses), pace.clock() - pace.began))

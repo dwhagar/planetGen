@@ -194,6 +194,9 @@ TABLES = {
         "g_cm3": ("density_g_cm3",),
         "frac": ("rock_fraction", "metal_fraction", "water_fraction", "ice_fraction"),
         "soter-mu": ("soter_mu",),
+        "round-ratio": ("roundness_ratio",),
+        "Pa": ("yield_strength_pa",),
+        "J": ("binding_energy_j",),
     },
     "field_members": {
         "id": ("id", "field_id"),
@@ -202,6 +205,9 @@ TABLES = {
         "km": ("radius_km",),
         "g_cm3": ("density_g_cm3",),
         "frac": ("rock_fraction", "metal_fraction", "water_fraction", "ice_fraction"),
+        "round-ratio": ("roundness_ratio",),
+        "Pa": ("yield_strength_pa",),
+        "J": ("binding_energy_j",),
     },
     "irregular_sets": {
         "id": ("id", "planet_id"),
@@ -212,6 +218,9 @@ TABLES = {
     "irregular_moons": {
         "id": ("id", "planet_id"),
         "index": ("moon_rank", "belt_order", "belt_rank"),
+        "round-ratio": ("roundness_ratio",),
+        "Pa": ("yield_strength_pa",),
+        "J": ("binding_energy_j",),
         "kg": ("mass_kg",),
         "km": ("radius_km", "distance_km", "source_distance_km"),
         "orbit-e": ("eccentricity",),
@@ -808,7 +817,8 @@ TABLES = {
         "flag": ("flags",),
         "au": ("offset_x_au", "offset_y_au", "offset_z_au", "radius_au", "radius_max_au"),
         "km_s": ("velocity_x_kms", "velocity_y_kms", "velocity_z_kms"),
-        "yr": ("decay_age_yr",),
+        "yr": ("decay_age_yr", "tree_age_yr"),
+        "dex": ("tree_fe_h",),
         "Msun": ("mass_solar", "initial_mass_solar", "mass_max_solar"),
         "seed": ("seed",),
         "unix_s": ("epoch_unix",),
@@ -865,6 +875,13 @@ TABLES = {
         "rad_s": ("birth_spin_rate",),
         "au": ("formation_distance_au", "birth_distance_au"),
         "count": ("formula_version", "born_index"),
+        "flag": ("tilt_chaotic",),
+    },
+    "fallen_moons": {
+        "id": ("star_system_id", "planet_id"),
+        "kg": ("mass_kg",),
+        "yr": ("time_yr",),
+        "index": ("fall_index",),
     },
     "lost_moons": {
         "id": ("star_system_id", "planet_id"),

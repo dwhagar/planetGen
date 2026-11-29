@@ -76,7 +76,7 @@ from planetgen.db import alembic_runner, batched, chart_ledger, derived_stamp, d
 from planetgen.db import fingerprint_tree as fingerprintTree
 from planetgen.names import naming_key as namingKey
 from planetgen import tuning
-from planetgen.galaxy import resident_mass, component_field as componentField, dials, components as galaxyComponents, containment, mass_chain as massChain, nebula_field as nebulaField, object_uid as objectUid, scales, scatter_limits as scatterLimits, seed as galaxySeed, shape_draw, uid as galaxyUid, version_key as versionKey
+from planetgen.galaxy import resident_mass, bubble_field as bubbleField, component_field as componentField, dials, components as galaxyComponents, containment, mass_chain as massChain, nebula_field as nebulaField, object_uid as objectUid, scales, scatter_limits as scatterLimits, seed as galaxySeed, shape_draw, uid as galaxyUid, version_key as versionKey
 from planetgen.physics import activity, atmosphere, bulk_mass, constants as physical_constants, climate_draws, habitability, habitability_world, hydrosphere, insolation, interior_heat, kepler, magnetism, pre_main_sequence, radiation, radiogenic, spin
 from planetgen.physics import nebula_columns as nebulaColumns, oddities, phosphorus_budget
 from planetgen.physics import body_history, effect_ledger, moon_history, isotope_record, light_ledger, ore_deposits
@@ -644,7 +644,7 @@ BATCH_CHILD_TABLES = frozenset((
     "system_config_slots", "planet_reflection_spectrum", "moon_reflection_spectrum", "planet_interior_layers", "moon_interior_layers", "planet_deposit_types", "moon_deposit_types", "rogue_planet_deposit_types", "planet_isotopes", "moon_isotopes", "rogue_planet_isotopes",
     "planet_gases", "moon_gases", "planet_life_class_scores", "moon_life_class_scores", "planet_life", "moon_life", "planet_life_ages", "moon_life_ages", "planet_adaptations", "moon_adaptations", "planet_exosphere", "moon_exosphere",
     "asteroid_belt_composition", "belt_members", "irregular_sets", "irregular_moons", "field_members",
-    "comet_composition", "comet_coma", "interstellar_comet_composition", "interstellar_comet_coma", "asteroid_field_composition", "orbit_nodes", "dark_members", "effect_ledger", "body_history", "lost_moons",
+    "comet_composition", "comet_coma", "interstellar_comet_composition", "interstellar_comet_coma", "asteroid_field_composition", "orbit_nodes", "dark_members", "effect_ledger", "body_history", "lost_moons", "fallen_moons",
 ))
 """frozenset: Child tables nothing refers to by id, so `Connection.batched`
 may hold their INSERTs back and write them many rows at a time with no
@@ -3416,7 +3416,8 @@ def insert_planet(conn, planet, star_system_id, star_id, orbital_index, host_nod
 
 
 IRREGULAR_MOON_COLUMNS = ("moon_rank", "capture_window", "mass_kg", "radius_km", "density_g_cm3", "taxon", "source_distance_km", "ice_loss", "rock_fraction", "metal_fraction",
-                          "water_fraction", "ice_fraction", "distance_km", "eccentricity", "inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg", "belt_order", "belt_rank")
+                          "water_fraction", "ice_fraction", "distance_km", "eccentricity", "inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg", "belt_order", "belt_rank",
+                          *body_strength.MEMBER_FIELDS)
 """tuple: The value columns of `irregular_moons`, after `planet_id`."""
 
 
@@ -3433,7 +3434,7 @@ def insert_irregular_moons(conn, planet, planet_id):
             f"INSERT INTO irregular_moons (planet_id, {', '.join(IRREGULAR_MOON_COLUMNS)}) VALUES ({', '.join('?' * (len(IRREGULAR_MOON_COLUMNS) + 1))})",
             (planet_id, d["rank"], d["window"], d["mass_kg"], d["radius_km"], d["density_kg_m3"] / 1000.0, d["taxon"], d["source_distance_au"] * _AU_KM, d["ice_loss"], d["rock"],
              d["metal"], d["water"], d["ice"], d["semi_major_axis_au"] * _AU_KM, d["eccentricity"], d["inclination_deg"], d["ascending_node_deg"], d["arg_periapsis_deg"],
-             d["mean_anomaly_deg"], d["belt_order"], d["belt_rank"]))
+             d["mean_anomaly_deg"], d["belt_order"], d["belt_rank"], *(d[name] for name in body_strength.MEMBER_FIELDS)))
 
 
 def irregular_set_dict(summary, rows):
@@ -3444,7 +3445,8 @@ def irregular_set_dict(summary, rows):
                                   "taxon": r["taxon"], "source_distance_au": r["source_distance_km"] / _AU_KM, "ice_loss": r["ice_loss"], "rock": r["rock_fraction"],
                                   "metal": r["metal_fraction"], "water": r["water_fraction"], "ice": r["ice_fraction"], "semi_major_axis_au": r["distance_km"] / _AU_KM,
                                   "eccentricity": r["eccentricity"], "inclination_deg": r["inclination_deg"], "ascending_node_deg": r["ascending_node_deg"],
-                                  "arg_periapsis_deg": r["arg_periapsis_deg"], "mean_anomaly_deg": r["mean_anomaly_deg"], "belt_order": r["belt_order"], "belt_rank": r["belt_rank"]} for r in rows]}
+                                  "arg_periapsis_deg": r["arg_periapsis_deg"], "mean_anomaly_deg": r["mean_anomaly_deg"], "belt_order": r["belt_order"], "belt_rank": r["belt_rank"],
+                                  **{name: r[name] for name in body_strength.MEMBER_FIELDS}} for r in rows]}
 
 
 def insert_moon(conn, moon, star_system_id, star_id, planet_id, orbital_index) -> int:
@@ -3569,6 +3571,19 @@ def load_moons_of_rogue_planet(conn, rogue_planet_id, system_config=None):
     return moons
 
 
+def load_free_moon(conn, moon_id, system_config=None):
+    """
+    The moon of a free planet with `moons.id` `moon_id`, rebuilt as `insert_moon_of_rogue_planet` stored it, its row id as `db_id`; `None`
+    when there is no such moon or it circles a planet of a system.
+    """
+    row = conn.execute("SELECT * FROM moons WHERE id = ? AND rogue_planet_id IS NOT NULL", (moon_id,)).fetchone()
+    if row is None:
+        return None
+    moon = Planet.from_dict(_planet_or_moon_row_to_dict(conn, row, is_moon=True), None, system_config or SystemConfig())
+    moon.db_id = row["id"]
+    return moon
+
+
 def _json_or_none(value):
     """`value` as JSON text, or None for an empty one (a belt made without an origin keeps no such column)."""
     return json.dumps(value, sort_keys=True) if value else None
@@ -3676,11 +3691,13 @@ def insert_asteroid_belt(conn, belt: AsteroidBelt, star_system_id, orbital_index
     for member in belt.members:
         conn.execute(
             "INSERT INTO belt_members (belt_id, member_rank, mass_kg, radius_km, distance_km, eccentricity, inclination_deg, ascending_node_deg, arg_periapsis_deg,"
-            " mean_anomaly_deg, taxon, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status, soter_mu, scatter_tag)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " mean_anomaly_deg, taxon, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status, soter_mu, scatter_tag,"
+            " roundness_ratio, yield_strength_pa, binding_energy_j)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (belt_id, member["rank"], member["mass_kg"], member["radius_km"], member["distance_au"] * _AU_KM, member["eccentricity"], member["inclination_deg"],
              member["node_deg"], member["periapsis_deg"], member["anomaly_deg"], member["taxon"], member["density_g_cm3"], member["rock_fraction"],
-             member["metal_fraction"], member["water_fraction"], member["ice_fraction"], member["status"], member["soter_mu"], member["scatter_tag"]),
+             member["metal_fraction"], member["water_fraction"], member["ice_fraction"], member["status"], member["soter_mu"], member["scatter_tag"],
+             member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"]),
         )
 
     return belt_id
@@ -4516,10 +4533,11 @@ def insert_asteroid_field(conn, field: AsteroidField, sector_id=None, placement=
 
     for member in field.members:
         conn.execute(
-            "INSERT INTO field_members (field_id, member_rank, mass_kg, radius_km, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO field_members (field_id, member_rank, mass_kg, radius_km, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status,"
+            " roundness_ratio, yield_strength_pa, binding_energy_j)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (field_id, member["rank"], member["mass_kg"], member["radius_km"], member["density_g_cm3"], member["rock_fraction"], member["metal_fraction"],
-             member["water_fraction"], member["ice_fraction"], member["status"]),
+             member["water_fraction"], member["ice_fraction"], member["status"], member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"]),
         )
 
     return field_id
@@ -4886,13 +4904,14 @@ def insert_body_history(conn, star_system_id, star_system, saved):
         if getattr(planet, "plan_slot", None) is not None:
             born[id(planet)] = planet.plan_slot      # DB.75b: the slot of the plan the planet was made in, which its ID follows
     rows = body_history.rows(star_system_id, bodies, saved, born)
-    lost = []
+    lost, fallen = [], []
     for planet in planets:
         where = saved.get(id(planet))
         if where is not None:
             lost += body_history.lost_rows(star_system_id, planet, where[1])
+            fallen += body_history.fallen_rows(star_system_id, planet, where[1])      # GEN.1874
     batch = getattr(conn, "_batch", None) is not None      # held back with the other child rows in a sector save, as `insert_effect_ledger`'s are
-    for table, fields, written in (("body_history", body_history.ROW_FIELDS, rows), ("lost_moons", body_history.LOST_FIELDS, lost)):
+    for table, fields, written in (("body_history", body_history.ROW_FIELDS, rows), ("lost_moons", body_history.LOST_FIELDS, lost), ("fallen_moons", body_history.FALLEN_FIELDS, fallen)):
         if not written:
             continue
         sql = f"INSERT INTO {table} ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)})"
@@ -4920,6 +4939,7 @@ def rewrite_body_history(conn, star_system_id, star_system):
     """
     conn.execute("DELETE FROM body_history WHERE star_system_id = ?", (star_system_id,))
     conn.execute("DELETE FROM lost_moons WHERE star_system_id = ?", (star_system_id,))
+    conn.execute("DELETE FROM fallen_moons WHERE star_system_id = ?", (star_system_id,))
     saved = {}
     for planet in star_system.all_planets:
         if planet.body_type == "a":
@@ -5138,8 +5158,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
         elif isinstance(star_system.star, NeutronStar):
             insert_neutron_star(conn, star_system.star, star_id=primary_star_id)
 
-    member_ids = [insert_star(conn, member, star_system_id, "member", *place)
-                  for member, place in zip(star_system.member_stars, places[2:])]
+    member_ids = [insert_star(conn, member, star_system_id, "member", *place)           # the stars after the pair, or after the one compact primary (GEN.1893)
+                  for member, place in zip(star_system.member_stars, places[len(star_system.stars) - len(star_system.member_stars):])]
 
     # One loop over the hosts (GEN.1664), each its own orbital-index space told apart by its star_id: the primary's (a close pair's, which orbit the proxy, have none), a wide
     # binary's secondary, each member star (GEN.332), and the circumbinary planets of an inner pair node (GEN.332, slice A), which have no star row and name the node in `host_node_id`.
@@ -8553,6 +8573,7 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         bright_star_links = []
         cluster_links = []
         built_tree_ids = []
+        built_phenomenon_tree_ids = []
         built_scatter_ids = []
         nearest = sector.all_nearest_neighbors(3)   # PERF.81: one spatial tree, not a distance to every system each
         for entry, neighbors in zip(sector.entries, nearest):
@@ -8575,6 +8596,10 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
                     built_tree_ids.append(bright_star_id)
             if getattr(entry, "scatter_id", None) is not None:
                 built_scatter_ids.append(entry.scatter_id)
+                if getattr(entry.star_system, "tree_built", False):
+                    built_phenomenon_tree_ids.append(entry.scatter_id)       # GEN.1893: a remnant row's system holds its tree
+            if getattr(entry, "scatter_tree_id", None) is not None and getattr(entry.star_system, "tree_built", False):
+                built_phenomenon_tree_ids.append(entry.scatter_tree_id)      # GEN.1893: a planetary nebula's central system holds its row's tree
             _save_progressed(conn)
 
         for entry in sector.phenomena:
@@ -8613,6 +8638,8 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         _update_by_id(conn, "bright_stars", ("star_system_id",), bright_star_links, touch=True)
     if built_tree_ids:  # GEN.315: a built row's members and nodes are its system's stars and orbit_nodes now
         scatter_systems.delete_member_trees(conn, "bright_stars", built_tree_ids)
+    if built_phenomenon_tree_ids:       # GEN.1893: the same for a remnant row whose companions the system holds
+        scatter_systems.delete_member_trees(conn, "phenomenon_scatter", built_phenomenon_tree_ids)
     mark_phenomena_built(conn, built_scatter_ids)
     if _address_of(galaxy_position) is not None:
         fingerprintTree.store_leaf(conn, sector_id, _address_of(galaxy_position),
@@ -8824,7 +8851,7 @@ placement), which `replace_star_system_content` swaps."""
 _SYSTEM_CONTENT_TABLES = kind_tables.tables("body")
 """tuple: The tables holding a system's bodies, keyed by `star_system_id`."""
 
-_SYSTEM_HISTORY_TABLES = ("body_history", "lost_moons", "effect_ledger")
+_SYSTEM_HISTORY_TABLES = ("body_history", "lost_moons", "fallen_moons", "effect_ledger")
 """tuple: The tables holding what a system's bodies were made with or by (`physics/body_history.py`, the effect ledger of GEN.1465), keyed by `star_system_id` and body row id; they go with the bodies."""
 
 _SYSTEM_TREE_TABLES = ("orbit_nodes", "dark_members")
@@ -9614,7 +9641,8 @@ def get_galaxy_shape(conn, light=False):
     # the mass and halo the plan pinned when it did (DB.81, GEN.606).
     shape = shape._replace(components=None if light else _component_field(
                                conn, row["edge_pc"], row["expected_system_count_at_density_1"]),
-                           structure=shape_draw.structure_for(seed, pinned_mass, pins.get("stellar_halo_share")))
+                           structure=shape_draw.structure_for(seed, pinned_mass, pins.get("stellar_halo_share")),
+                           bubbles=None if seed is None else bubbleField.BubbleField(seed))      # the superbubbles' handle (GEN.392)
     if "family" in row:      # DB.66 (GEN.379): the family and component numbers; a NULL bar or thick disk number is the draw's
         shape = with_family_columns(shape, row)
     if seed is not None:      # a galaxy with no seed has no masses: its disk's size stands for them
@@ -9945,6 +9973,14 @@ def assign_uids(conn, sector_id=None, system_ids=(), phenomenon=None):
         _assign_top_level_uids(conn, table, "id", [row_id])
         if table == "rogue_planets":
             _assign_rogue_moon_uids(conn, [row_id])
+        elif table == "supernova_remnants":
+            # NAV.81: the remnant's collapsed core is a row of its own that the listing and its page ask for by ID; saved with a sector it is numbered with the sector's
+            # phenomena, saved with none it takes its ID here, as the remnant does.
+            remnant = conn.execute("SELECT compact_remnant_black_hole_id, compact_remnant_neutron_star_id FROM supernova_remnants WHERE id = ?", (row_id,)).fetchone()
+            for core_table, core_id in (("black_holes", remnant and remnant["compact_remnant_black_hole_id"]),
+                                        ("neutron_stars", remnant and remnant["compact_remnant_neutron_star_id"])):
+                if core_id is not None:
+                    _assign_top_level_uids(conn, core_table, "id", [core_id])
 
 
 def _assign_sector_uids(conn, sector_id):
@@ -10484,7 +10520,8 @@ def _belt_row_to_dict(row, composition_pairs, member_rows=()):
                         "eccentricity": m["eccentricity"], "inclination_deg": m["inclination_deg"], "node_deg": m["ascending_node_deg"],
                         "periapsis_deg": m["arg_periapsis_deg"], "anomaly_deg": m["mean_anomaly_deg"], "taxon": m["taxon"], "density_g_cm3": m["density_g_cm3"],
                         "rock_fraction": m["rock_fraction"], "metal_fraction": m["metal_fraction"], "water_fraction": m["water_fraction"],
-                        "ice_fraction": m["ice_fraction"], "status": m["status"], "soter_mu": m["soter_mu"], "scatter_tag": m["scatter_tag"]} for m in member_rows]
+                        "ice_fraction": m["ice_fraction"], "status": m["status"], "soter_mu": m["soter_mu"], "scatter_tag": m["scatter_tag"],
+                        "roundness_ratio": m["roundness_ratio"], "yield_strength_pa": m["yield_strength_pa"], "binding_energy_j": m["binding_energy_j"]} for m in member_rows]
     return data
 
 
@@ -10517,7 +10554,10 @@ def attach_body_history(conn, system, star_system_id):
         int: The bodies that got any.
     """
     stored = {(row["body_type"], row["body_id"]): row for row in conn.execute("SELECT * FROM body_history WHERE star_system_id = ?", (star_system_id,)).fetchall()}
-    if not stored:
+    fallen = {}
+    for row in conn.execute("SELECT * FROM fallen_moons WHERE star_system_id = ? ORDER BY planet_id, fall_index", (star_system_id,)).fetchall():
+        fallen.setdefault(row["planet_id"], []).append(row)      # GEN.1874: the moons the tide took, the rings of a restored planet are made from them
+    if not stored and not fallen:
         return 0
     lost = {}
     for row in conn.execute("SELECT * FROM lost_moons WHERE star_system_id = ? ORDER BY planet_id, born_index", (star_system_id,)).fetchall():
@@ -10537,6 +10577,7 @@ def attach_body_history(conn, system, star_system_id):
                 placed.append((row["born_index"], moon))
         if getattr(planet, "db_id", None) is not None:
             moon_history.restore_born(planet, placed, lost.get(planet.db_id, []))      # GEN.1753: the moons it was born with, for a history run again
+            body_history.attach_fallen(planet, fallen.get(planet.db_id, []))
     return attached
 
 
@@ -10660,7 +10701,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     if member_rows or system.dark_members:    # (GEN.1013: a tree with a dark member says where its stars hang too)
         places = (primary_row, secondary_row, *member_rows) if binary_configuration in ("close", "wide") else (
             conn.execute("SELECT parent_node_id, slot FROM stars WHERE star_system_id = ? AND role = 'single'",
-                         (star_system_id,)).fetchone(),)
+                         (star_system_id,)).fetchone(), *member_rows)     # (a compact primary's companion stars follow it, GEN.1893)
         system.star_slots = tuple((place["parent_node_id"], place["slot"]) for place in places)
     name_nodes, name_members = system._name_inputs()
     # DB.125, GEN.312: the branch words are not a column; the names of the stars under the wide splits hold them

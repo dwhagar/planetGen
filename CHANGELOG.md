@@ -2,6 +2,928 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4910+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A body past its runaway limit with water finds the same air from every start over the critical temperature of water, not the air the number it was given happens to fall into.
+
+### Fixed
+- **A body with two steady states found one by its hot start (GEN.1908).** With the fall of GEN.1864 on, a steam-start body whose air has a steam-rich steady state under the critical point and a cool one gave 586 K (7.9 MPa, ocean) from 1,500 K and 302 K (27 kPa) from 1,000 K (a seeded body of key 213), and 391 K (175 kPa, ocean) from 1,500 K and 608 K (10.9 MPa, no ocean) from 1,000 K (key 349). Every start over the critical temperature of water now begins on the steam start (`tuning.RUNAWAY_START_TEMPERATURE_K`, 1,500 K, or hotter when the airless temperature is), so the steam branch has one answer; the cool answer a cold start finds is the other branch, as before. The generator's own starts are already 1,500 K or more for a steam body (32 of 32 hot starts of water bodies over 12 seeds), so no generated air changes; a start of 647 to 1,500 K was reachable only from a test.
+
+generation-affects: none
+
+## [8.0.4909+db283.gen150.api14] - 2026-11-29
+
+**Headline:** 58 item numbers handed out from 11-23 to 11-27 but never written down now have their rows: 23 open items join TODO.md and the 35 finished ones are marked done in the number map.
+
+### Changed
+
+- `docs/TODO.md`: open items added with version and owner: TEST.831, TEST.832, PERF.289, OPS.299, OPS.300, OPS.302 to OPS.311, OPS.313 to OPS.315, OPS.317 to OPS.320, OPS.322.
+- `docs/plan/todo-number-map.md`: rows for TEST.827 to TEST.846 (less TEST.840), MAP.434 to MAP.436, UX.321, UX.322, NAV.78 to NAV.81, PERF.288 to PERF.291 and OPS.297 to OPS.322, each done with its PR or open with its owner.
+- The 8.1 release file carries rows for the open items.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4908+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The burn-down register's TF1 line names an open item again: GEN.1913 takes the top-up field origin from the retired GEN.1103.
+
+### Changed
+
+- `docs/design/research/burn-down-register.md`: lines 6.108:TF1 and TF2 name GEN.1913 instead of GEN.1103, which the 11-29 docs pass retired; this clears test_burn_down_register on main.
+- `docs/TODO.md`: GEN.1913 filed (a physical source for the top-up field mass replaces TF1, Lane 06); TEST.859 retired (Lane 15: the calibration fence passes 8 of 8 after Train 66, no change needed).
+- `docs/plan/todo-number-map.md` and the 8.1 release file: rows for GEN.1913; next free GEN is GEN.1914.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4907+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The galaxy's tide and the stars that pass are now worked out as functions, ready to set a system's outer edge.
+
+### Added
+- **GEN.1466 slice 0: `physics/galactic_edge.py`.** The tidal radius of a star or a wide pair from the galaxy's tidal stretch and the star's angular speed about the galactic center (the Jacobi radius, which for a point-mass galaxy is the Hill sphere the system uses now), and the passing stars: their rate through a distance with gravitational focusing, the distance of the closest pass in an age, and the orbit size the passes' summed kicks shake out of a system (`ENCOUNTER_KICK_OVER_ORBIT_SPEED`, registry row TD1 of 6.341, tuned so a pair of 2 solar masses keeps its separations inside 0.1 parsec in 10 Gyr). Nothing reads them yet: slice 1 wires them into the system's ceiling, the comet cloud and the stability of very wide companions. `test_galactic_edge.py` holds the functions to their closed forms and to the Hill sphere.
+- Two references added: [R5381] (the galactic tide on a star's comet cloud) and [R5382] (the dynamical fate of wide binaries).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4906+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The TODO docs pass after Trains 61 to 66: finished items leave TODO.md, the items filed since 11-23 join it, and the next free ids are current.
+
+### Changed
+
+- `docs/TODO.md`: 58 finished items retired (Trains 61 to 65 and the lock-free merges since 11-23), and 35 open items added (GEN.1840 to GEN.1912, TEST.840, TEST.853, TEST.859, UX.324), each with its version and owner.
+- `docs/TODO.md`: the 21 items Train 66 finished are retired too (GEN.330, GEN.274, GEN.1844, GEN.1845, GEN.1861, GEN.1870, GEN.1884, GEN.1888, GEN.1892 to GEN.1894, GEN.1896, GEN.1899, GEN.1902, GEN.1903, GEN.1905, GEN.1906, GEN.315, GEN.264, TEST.164, DOC.50), and GEN.1862 and GEN.1871 record Lane 04's 11-29 findings.
+- `docs/plan/todo-number-map.md`: rows for the ids issued since 11-23; the next free table is UX.325, MAP.437, NAV.82, GEN.1913, PERF.293, TEST.862, OPS.324.
+- The release files carry rows for the new open items (8.1, 8.2, 9.2).
+- `wiring-register.md`: the wide_binary and companion_classes lines name GEN.1869 (wire or remove them), the item that owns them now that GEN.640 is done.
+- `docs/generated/` and `docs/site/` are rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4905+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A seeded sample of a million systems of each of the eight region classes now checks the catalogue's type counts, region gates, the N tail, every interacting pair and group decay against the registry.
+
+### Added
+- TEST.164: the catalogue type audit (`tests/audit/catalogue.py`, run by `tests/test_census_catalogue.py`, `python -m tests.audit.catalogue [report.txt]`, and printed after the multiplicity audit's report by `python -m tests.audit.representation`, which takes `--no-catalogue` for the hour it needs). A seeded sample of 1e6 systems of each region class of the representation audit (a star of the region's population mix from `star_population.sample_mass_band_stars`, its member tree from `scatter_companions.star_tree`), 1e6 white dwarfs of each region class and 1e6 young massive stars is classified and tested: test 10, each type of the registry that is a property of a drawn tree (contact binaries, Algols, Be stars, runaways, blue stragglers, massive merger products, white dwarf companions, close double white dwarfs and their mergers, post-common-envelope pairs, cataclysmic variables, AM CVn, symbiotic stars, high-mass X-ray binaries, young groups) within four Poisson sigma of the registry's default or range in its reference class; test 11, no type at an age no population of its row has, and no contact binary of solar-type stars in the young population or Algol in the old; test 12, the systems with 5, 6, 7 and 8 to 12 stars against the registry's columns; test 13, every contact, semi-detached and accreting pair classified again from its stored radii, masses and orbit; test 14, no stored group older than its decay age. The registry types the audit does not count (a Galaxy count, a planet stage, a sample it does not draw) are listed in the report with why, and the two brown dwarf rows, whose generator (GEN.275) is not built, are counted and reported without a check.
+- `scatter_companions.star_tree(row, keep_single=True)` returns a single object's one-member tree, with the flags the draw gave it (a lone Be star, a runaway, a white dwarf that is a merger product); the default is the scatter's, `None` for a single object, as before.
+
+### Changed
+- The registry rows of the close double white dwarf and the post-common-envelope white dwarf pair list the intermediate population as well as the old one (the generator draws both for a white dwarf of any age after the young population), and the design note's table says so.
+- GEN.1896: the lightest white dwarf that can be a double white dwarf merger product is 0.65 solar masses, not 0.7 (`tuning.WHITE_DWARF_MERGER_FLOOR_SOL`, stand-in WM3, section 6.330, tier T4, tweak level L0 to L1: inside its registered 0.6 to 0.8). The type audit found 7.4 percent of old white dwarfs flagged (527,519 of 7,124,595), under the 8 to 12 percent of [R5354] that the registry's note gives (each region 6.4 to 8.0 percent); at 0.65 the audit's old white dwarfs come to 10.8 percent (9.7 to 11.9 over the region classes). The registry row of the type has that range (`low` 0.08, `high` 0.12), so the audit compares the share against the source's range (widened by the Poisson sigma, as for the contact binary) and not against the point 0.10. The audit's white dwarf rows carry the white dwarf mass of the initial-final relation (`remnant_mass.white_dwarf_mass_sol`) and no longer a fixed 0.6 solar masses, under which the mass-dependent merger share (GEN.708) is zero. The white dwarfs a scatter flags as merger products are more by the 0.65 to 0.7 band; the white dwarfs of 0.7 solar masses and up are unchanged. The reference pages and the stand-in list are regenerated.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4904+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A dwarf planet's partner that lost its ice to a collision now loses it by the physics of the impact, not to a number set by two Solar System bodies.
+
+### Changed
+- **The stripped icy body's rock fraction is derived from an impact (GEN.1905).** The `icy-stripped` row had a center of 0.88, set where the two densest dwarf planets of one system sit. It is now the intact body after a head-on impact that takes its outer ice: the law of `mantle_stripping` [R2867: Eq. 2] gives the energy ratio of an impactor drawn from a collisional cascade's size spectrum, at the speed of a disk that stirs itself (the escape speed at infinity and at contact in quadrature), the remnant keeps `1 - x / 2` of the mass with the ice leaving first, and the rock fraction is the intact one over that, at most 0.98. The knobs are new stand-ins (CP7 to CP10); the weight of the two rows (CP6, a half) stays, and is the one Solar System knob left in the icy-body rock fraction. Physics gives a stripped body a median rock fraction of 0.79, not 0.88 (0.88 asks for a Haumea-class impact), so a dwarf planet's rock fraction has a mean of 0.725 against the measured 0.78 and a spread of 0.110 against 0.12: test points of one system, reported and not tuned to.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4903+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The rock fraction of captured moons and dwarf-planet partners now comes from what the star's disk froze, not from a number fitted to one system's Kuiper belt objects.
+
+### Changed
+- **An icy body's rock fraction is derived from the star's disk (GEN.1903).** The center of the `icy-intact` row of the icy-body rock fraction was 0.70, a fit to 17 Kuiper belt objects of one system. It is now the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (`disk_condensation.rock_share_of_rock_and_water`, with the star's carbon and oxygen), 0.659 for the Sun's composition [R2726: Table 11] [R3322: Table 1]. The ratio of rock to water does not change with distance beyond the water line (the other ices freeze out of the same gas), so what moves it is the star: oxygen-rich stars make wetter small bodies, carbon-rich ones drier, and a star with too little oxygen freezes no water and holds the center at the upper limit 0.95. The width 0.08 and the limits 0.45 and 0.95 are unchanged (stand-in CP5). `draw_icy_body` now takes the star's carbon and oxygen and has no default; the captured moons and the binary partners of dwarf planets pass theirs. The measured Kuiper belt objects and dwarf planets stay test points and were not tuned to: the draw's dwarf-planet mean is 0.767 against 0.78, its spread 0.126 against 0.12, and the covered objects within 2 sigma 0.885 against 14 of 17.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4902+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The black holes, neutron stars and millisecond pulsars of a globular cluster now have companions at the cluster's own rates, not the field's.
+
+### Changed
+
+- A scattered black hole, neutron star or millisecond pulsar that belongs to a globular cluster draws its companion at the cluster's odds (GEN.330, stand-ins CB1 to CB5, section 6.340, `generation/cluster_compact_binaries.py`): a black hole holds a star 10 percent of the time (the field's is 1), a millisecond pulsar has a companion 80 percent of the time and a neutron star 2.5 percent, and a black hole has a black hole at a share that follows the cluster's half-mass density up to 5 percent. The system is as old as the cluster, and a pair wider than the cluster's hard-soft orbit (the same rule as its planets, `cluster_unbinding.hard_soft_axis_au`) is not drawn. The cluster's rows per system follow its own odds (`phenomenon_scatter.cluster_rate_ratio`). A field row is drawn as before. The cluster's pulsar count by encounter rate is GEN.1844.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4901+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A galaxy's seeded shape draw no longer makes a thin disk taller than the limit a typed shape is refused at.
+
+### Fixed
+- **GEN.1902: the seeded shape draw respects `DERIVED_LIMITS`.** With a mass or size pinned, the flatness was drawn without regard to the length, so 10 of 2,500 seeds (0.4 percent) made a thin disk scale height of 1,160 to 1,816 pc, past the 1,155 pc ceiling `plan_shape` refuses for the same numbers typed. The flatness is now redrawn from the same stream until the height is inside the limits (a seed whose first draw is fine keeps it); a window in the far tail is filled from the same lognormal by its inverse, not by clamping the number. The all-Auto window also holds the ceiling. `test_family_plausibility.py` gains the thin disk height row, with zero seeds over the ceiling.
+
+generation-affects: plan
+generation-output: changed
+
+## [8.0.4900+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Worlds with andesitic (intermediate) ground now show its colour instead of leaving it out.
+
+### Fixed
+- **GEN.1899: the intermediate ground type had no spectrum, so its colour was missing from a body's average.** The ground the melt of a mantle makes at 52 to 63 percent silica now takes the basaltic andesite and andesite powder spectra of part E table 2.6, so the bodies that have it (53 of the 120 bodies whose main ground is not ice, in a sample of 36 systems) get their own colour and the colour of the land they paint. The dry-body Bond albedo is unchanged (it reads the basaltic ground before the air is solved).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4899+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The greenhouse table now warms the ground when a thick cold air holds more infrared-active gas (it fell by up to 55 K for twice the carbonyl sulfide of a cold world, where the model rises), and reads the carbonyl sulfide, carbon monoxide and hot dense steam airs nearer to the model.
+
+### Fixed
+- **The table cooled the ground for more infrared-active gas in four corners (GEN.1894).** On a class W world of 3.1 MPa carbon dioxide with 55 kPa carbonyl sulfide and 192 kPa sulfur dioxide (1.45 g, 49.9 W/m2 absorbed) the table read 278.6, 268.5, 264.4 and 265.7 K for 1, 1.5, 2 and 3 times its infrared-active gases, where the radiative-convective model gives 460.7, 495.1, 520.6 and 558.6 K: 180 to 290 K cold and falling. The same fault was found on 10 of 370 airs of the radiation sweep (seeds 0 to 9 and 15) in four kinds of air: carbonyl sulfide with carbon dioxide or nitrogen (100 to 250 K cold), carbon monoxide at 5 to 95 percent of a cold thin air (the model's rise for twice the gas is a fraction of a kelvin there and the table's noise was larger), the hot dense air of water, carbon dioxide and carbon monoxide (15 percent warm), and hydrogen fluoride and chloride in a hot steam air. The table is refitted (`scripts/fit_greenhouse_table.py slope --near-file`, then `fit`), never clamped: the radiative-convective model's answers for 1,521 airs (399 with carbonyl sulfide, 119 with carbon monoxide, 164 dense hot ones, and 839 drawn around the failing airs and the cold, low-gravity carbon dioxide airs with carbon monoxide and hydrogen sulfide that the validation showed warm) are in the fit, with their doubled twins and a penalty on a twin that reads under its base air. None of the 626 airs of the 20 sweep seeds that the test now keeps, nor of the 370 of the first ten, cools the ground for twice the gas.
+- **The table is closer to the model on carbonyl sulfide, carbon monoxide and dense hot airs the fit never saw (GEN.1894).** Median error 4.3 percent (was 8.4) on the airs of 3 bar and more with carbonyl sulfide, 6.5 (was 9.4) with carbon monoxide at 5 percent or more, 15.7 (was 18.3) on the dense hot ones. The hot dense corner stays the table's weakest (the model does not converge above 100 MPa). The validation on the generator's own airs holds: 1.45 percent median on all, 0.99 on the clear cool airs (99th percentile 33 K, was 46), 4.1 on the hydrogen envelopes.
+
+### Added
+- **The doubling rule is checked on kept airs (GEN.1894).** `tests/fixtures/greenhouse_validation.json.gz` holds the 626 airs of the radiation sweep's 20 seeds, the thick unseen airs with the model's answers, and `test_greenhouse_validation.py` reads the table on them: the sweep's own sample moves with every change of the generator and found the fault only on the heads where it happened to draw such an air.
+
+generation-affects: fill
+
+## [8.0.4898+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A black hole, neutron star or planetary nebula that has companion stars now has them in the galaxy.
+
+### Fixed
+generation-affects: scatter, fill, population, derived
+- **A scattered remnant's companions were drawn and thrown away (GEN.1893).** A black hole, neutron star or planetary nebula row stored a tree of companion stars at scatter time, but its sector's fill built the remnant alone and never read the tree. The fill now builds the remnant as the head of its tree: its companion stars hang in the stored orbit nodes, are made at the age and [Fe/H] the tree was drawn at (the birth [Fe/H] of the row's place), and the build spends the row's stored members and nodes. A remnant that missed its planet roll keeps no bodies of its own while its companions keep theirs, and the companions' bodies see the remnant's light, wind and a pulsar's spin-down power through the radiation field. Retires GEN.315 and GEN.264.
+
+### Changed
+- `scatter_members` gains `tree_age_yr` and `tree_fe_h` (schema v283).
+
+## [8.0.4897+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The population design now states how rare a technological civilization is (about 0.06 percent of systems reach the milestone, one civilization per about 1.7 million systems), measured instead of one system in seven.
+
+### Changed
+
+- `population-and-politics.md` (GEN.1888, documentation only): the milestone rate, the civilization chance on top of it and the spacing figures follow the censuses of 11-15, 11-22 and a 600-system census of 11-28 with each life class's schedule recorded. The rate is the product of two registered rules, the 60 Gyr mean wait of the civilization step and the grade 3 animal requirement; no cap moved. The force-a-civilization switch is TEST.853 and the population summary line UX.324.
+
+- GEN.1906: the docstring of `tuning.CIVILIZATION_CHANCE` gives the measured rate (about one civilization per 1.7 million systems) instead of one per 7,000. No value changes.
+
+generation-affects: none
+
+## [8.0.4896+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The share of stars with a cold debris disk now follows a survey's flux limit at the distance of its sample, so F and G stars land in the survey's range.
+
+### Fixed
+- **GEN.1884: the stars with a cold debris disk had grown to 40 percent of G dwarfs against the surveys' 14.** Since GEN.1797 planned the planets' spacing, the outer belts start nearer and are heavier, so more of them passed the cut.
+- **GEN.1892: a cut that rose 4 times from A to K stars is now a physical law.** A survey finds dust by its flux, and its sample is volume limited by spectral type (the farthest F, G and K star of the Herschel DEBRIS sample is 24, 21 and 16 pc away, [R4081]), so the dust it can find around a brighter star is a smaller share of its light. `debris_dust` replaces the cube of the star's temperature (row DU5) by the distance of the sample, 21 pc times the star's luminosity to the 0.164 (fitted to the three published distances), and the cut DU1 becomes one flux (dust luminosity over distance squared, 1.9e-7 in solar luminosities per parsec squared) tuned on a sweep of 100 stars each of A1V, F5V, G2V and K3V: A 13, F 28, G 17, K 7 percent (before: 4, 26, 40, 54). F and G are inside their surveys' bands; K is 2 points and A 7 under (A: GEN.1895).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4895+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The registry records that the heaviest close-in planets are about twice as common as the surveys find (a known gap in row PA8).
+
+### Changed
+- Row PA8 of the stand-in registry (the planet merger retention) now carries the measured gap of the planets over 3 Earth radii and of 10 to 30 Earth masses against the California-Kepler Survey and [R5371], the joint fit that found no retention and mass scale to repair it, and the scatter-instead-of-merge measurement. No value, no generated output changes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4894+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Close-in planets no longer pile up at 12 Earth masses; they thin out toward 20, and a system holds fewer excess warm sub-Neptunes.
+
+### Changed
+
+- GEN.1861: the tuned 12 Earth-mass limit on a solid core inside the snow line (`PLANET_INNER_CORE_MAX_EARTH`, tweak level 3) is gone. A core that finds no gas now stops near an ice giant's mass, 20 Earth masses, inside the snow line as well as beyond it (`GIANT_NO_GAS_CORE_MAX_EARTH`, row PM8, the existing sourced limit). The old limit pressed 0.083 planets a star into 11.5 to 12 Earth masses and 0.16 a star into 10 to 12; those now spread from 10 to 20. Generated values change (the mass, radius and density of the heaviest inner planets, and the planet count of the systems they crowd); no epoch bump.
+
+generation-affects: fill
+
+## [8.0.4893+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Planets of 8 to 12 Earth masses close to their star no longer come out as 3-radius sub-Neptunes in such numbers; the sub-Neptune peak sits at 2.4 to 2.7 Earth radii.
+
+### Changed
+
+- GEN.1845: the median starting envelope of a rocky planet (row EC1) goes from 0.04 to 0.025 of its mass, the low edge of the fitted Kepler birth value (0.040 +0.015 -0.016, [R3797]). The generator's inner planets reach 8 to 12 Earth masses (a quarter are over 7.8), the survey that fixed 0.04 drew none, and they kept 3 percent of their mass and sat near 3 Earth radii: 3.33 to 4.12 Earth radii held 0.089 planets a star against 0.034 of [R1478]. At 0.025 it holds 0.040 and the sub-Neptune peak is at 2.43 to 2.70 Earth radii (deconvolved 2.4); the radius valley targets still hold (slope z 0.16, radius at 10 days z 0.64). Generated values change (the radius and density of rocky planets over 2.3 Earth masses); no epoch bump.
+
+generation-affects: fill
+
+## [8.0.4892+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The millisecond pulsars of a globular cluster now follow the cluster's stellar encounter rate, so the dense clusters hold most of them.
+
+### Changed
+
+- A neutron star scattered in a globular cluster is a millisecond pulsar at the field's share times `1 + 29 (Gamma / Gamma_ref)^0.651` (GEN.1844, stand-ins CB6 to CB8, section 6.340, `cluster_compact_binaries.encounter_rate`, `millisecond_pulsar_excess`): Gamma is `rho_0^2 r_0^3 / sigma` of the cluster's King model, the power is the fit of 94 Galactic clusters [R5380], and the 30 times by mass is calibrated to the Galactic cluster total (about 2,400 pulsars in the 157 clusters of a galaxy against 2,280, range 790 to 5,000, estimated). The field's pulsars are unchanged. The design's rough 10 times (about 800 pulsars) is the alternative.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4891+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Galaxy Map mini map: coarse stars, the outline of the blocks in view, and a click that recenters the map
+
+### Added
+
+- MAP.75: the mini map in the Galaxy Map's corner now draws a coarse star layer (a point for each of the galaxy's blocks, brighter where the block can hold more sectors) and the outline of the blocks the main view shows, in the accent color. A click or touch on the mini map flies the main view's middle to the point of the galaxy's plane under it, keeping the angle and the zoom, and does not click the map beneath it. The phone placement (the mini map below the map on a narrow screen) is still open; a canvas under 320 px has none.
+
+generation-output: unchanged
+
+## [8.0.4890+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Map browser tests: each test starts from an empty tile cache, so the file passes in order
+
+### Changed
+
+- TEST.844 (with MAP.436): in `tests/test_web_browser_fixture_maps.py` four Galaxy Map tests failed only in a full in-order run, because every test of the run served the same fixture tile stamp and read the tiles an earlier test had left in the shared cache (the real site's stamp is derived from the database contents, so it cannot hit this stale read). `routed()` in `tests/map_site_support.py` now empties each site's cached tile files before a test and keeps each stamp. The tests this exposed now wait on the event they need and not on a clock: the sector page's first picture is taken once two in a row match, the nebula group tooltip is awaited by its text, the two node-store revisit tests wait until the first visit has finished loading (no level bar up and no node request for a second, because the store trims its oldest nodes once it is over its size while a visit is still loading) and until its nodes are stored, and the "no bar" test waits for the revisit's nodes to be drawn, a nebula's name is clicked where its label holds still, the black hole dots are awaited until drawn equals held, and the resize test waits for the map's height as well as its width.
+
+generation-output: unchanged
+
+## [8.0.4889+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The minerals of a body's volcanic and primary crusts are now the norm of its own rock, not the Earth's and the Moon's lists.
+
+### Changed
+- **GEN.474: the ultramafic, anorthositic, basaltic and intermediate grounds have no recipe.** The volcanic crust is the CIPW norm of the melt of the body's stored mantle; a magma ocean's primary crusts are the plagioclase of the norm that floated (anorthositic) and the rest of it that sank and overturned (ultramafic). Which ground a body has, its stored shares and its albedo do not change (the minerals are not stored yet); the felsic and oxidized recipes stay until GEN.1900 and GEN.1901 derive them.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4888+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The docs site and reference pages are rebuilt after Train 65, and the EV6b kill-curve row moves into the air-history stand-in section its code tag names.
+
+### Fixed
+
+- The stand-in row EV6b (the end-Permian point of `air_events.KILL_CURVE`, GEN.1875) sat in the evaporite table of section 6.226, while the tag in `physics/air_events.py` names section 6.313. That made `test_stand_in_tags.py::test_every_tag_of_the_code_names_a_row_of_the_registry` red on main. The row now follows EV6 in section 6.313, and `stand-in-values.md` is regenerated from it. The text of the row is unchanged.
+
+### Changed
+
+- `docs/site/` and `docs/references/` are rebuilt from main after Train 65 (PR 7563).
+
+generation-output: unchanged
+
+## [8.0.4887+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A small icy moon with a rubble core, like Enceladus, now makes the core's tide heat, so its ocean stays liquid.
+
+### Added
+- **The unconsolidated rocky core of a small icy body makes its tide (GEN.1886).** The source [R5377] gives the core a tide of its own. With the shell held stiff against a small body's tide (GEN.1877), an Enceladus-like moon's shell made 5.5e8 W and froze through. Its core, a rubble sphere of the radius the mean density gives, of rigidity 1.6e7 Pa and a 1/Q of 0.5 (Choblet's own numbers), makes 1.9e10 W at Enceladus's eccentricity; the heat comes up through the shell like the body's own, so the ocean returns (a shell of 28 km, 20 to 40 km observed) and the body radiates 2.1e10 W against 1.6e10 W observed. The core's k2/Q also adds to the shell's for the spin and the orbit. The rubble gives way to rock with the core's central pressure (Athy compaction, 1e8 Pa), so Europa and Callisto get none. The one number set to a result is the share of an isolated sphere's dissipation the core keeps (0.37, Choblet's 20 GW), stand-in IC8.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4886+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The ice shell of a small water-rich body is held to a membrane on an ocean, so a Ceres-size icy body no longer locks within a few hundred million years.
+
+### Fixed
+- **A small icy body's shell tide had no rigidity limit (GEN.1877).** The shell is held to the stiffness of a membrane on an ocean [R5376] when its tide is worked out, so its tide no longer strains a shell far beyond what the shell's own rigidity and the body's low gravity allow (GEN.1877). A Ceres-size body in the water-rich band had a shell k2/Q at the 1.5 cap, three to four orders too high, which locked it within a few hundred million years and drove its heat and circularisation; its k2/Q is now that of a small icy body. Locked shell bodies fall from 26 to 21 of 410 in a 60-seed census, rocky bodies do not change, Europa's shell tide moves by 3 percent (5.4e11 W to 5.3e11 W) and Enceladus's shell makes 5.5e8 W instead of 1e11 W (its core makes the rest, GEN.1886).
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4885+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The extreme ultraviolet of a star is now the measured share of its X-rays (6.6 times for the Sun, about 0.9 for Proxima Centauri), so the small stars no longer strip their planets' air with an EUV 30 times the measured one.
+
+### Changed
+- **The EUV to X-ray ratio follows the X-ray flux at the star's surface (GEN.1890).** The star's EUV was `log L_EUV = 4.80 + 0.860 log L_X`, a function of luminosity alone, which gave every star about 9 to 10 times its X-rays in the EUV: 10 for the Sun today (measured 6.6, [R5378]) and 8.9 for Proxima Centauri (measured 0.9, and about 1.1 in [R5379]), so Proxima b was lit by 4,797 erg/s/cm2 of XUV in the generator against the measured 307 (GEN.1889). The EUV is now `F_EUV / F_X = 425 F_X^-0.42` with the fluxes at the star's surface ([R0711: Eq. 2a]), which gives the Sun 6.5, Proxima 0.88 and a saturated Sun 0.26: a more active star, or a cool one with a small surface, makes less EUV for each X-ray. Stored star XUV (`l_xuv_w`, `xuv_fluence_j`), every body's XUV exposure index and what rests on it change; the XUV of a saturated G star falls from 3.3e-3 to 9.3e-4 of its luminosity, of a late M dwarf from 7.3e-3 to 1.4e-3. Registry row AB2, references R5378 and R5379 (Ribas et al.).
+
+generation-affects: scatter, fill
+
+## [8.0.4884+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The reduced sulfur species now need the star's real ultraviolet-C flux, so quiet stars no longer pass the gate for free.
+
+### Fixed
+
+- GEN.1872: `sulfur_cloud_set` read the star's ultraviolet-C flux at the body as the flux it receives times `uv_c_share`. Since GEN.971 `uv_c_share` is the star's UV-C power as a multiple of its blackbody's (values up to about 9,800 for a quiet M dwarf's chromosphere), not a share of the light, so gate 3 (`uv_c_min_w_m2`, 0.5 W/m2) passed every star and V4 and V5 landed on bodies their own basis excludes. The flux is now what `body_radiation` already gives the surface spectrum: the bolometric flux times the blackbody fraction of 100 to 280 nm at the star's temperature times the star's UV-C multiple, through `stellar_spectrum.irradiance_w_m2` with the same library shares (`sulfur_cloud_set.uv_c_flux_w_m2(star, flux)`; reused, not rewritten). `chemistry` no longer reads a `uv_c_share` out of the values; it takes the flux from its caller or leaves gate 3 shut.
+- Census of the gate on 30 stars of each type at the warm edge of their habitable zone (old reading, new reading): M5V 30/30 and 25/30 pass; M2V 30/30 and 14/30; K5V 30/30 and 5/30; K2V, G2V, F7V and A5V pass 30/30 under both. At a flux of 2,600 W/m2 (a Venus-like body round any star): M5V 30 and 29, M2V 30 and 21, K5V 30 and 8, the rest 30 and 30. Median UV-C flux at the warm edge: M5V 3.2, M2V 0.47, K5V 0.10, K2V 1.3, G2V 9.6, F7V 24, A5V 169 W/m2.
+- `uv_c_min_w_m2` (0.5 W/m2) is kept at tier T9, tweak L3; the number was set on the old reading, and the new reading puts the cases its basis names where it says (a young active star at Venus's distance passes with some watts; a quiet star at its warm edge does not, with a tenth of a watt or less). Its registry basis and the CG2 row now state the new definition.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4883+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A world that began as steam and has no hot steady state now settles on its cool air with its ocean, whichever way the solver is started, and no ocean stands over the critical temperature of water.
+
+### Fixed
+- **Key 45 of the air test ended at 392 K or 990 K by where the solve started (GEN.1864).** The fixed point let the ocean flag flip each time the iterate crossed 647 K, and after four flips (`MAX_OCEAN_FLIPS`) kept the ocean on for good, so a body held at 990 K carried the albedo of an ocean (0.20 against 0.32) and the weathering of one; the ocean flag also began true at step one of a steam start of 1,500 K. Over the critical temperature of water no ocean stands now, whatever the flips, and a steam-start body whose hot branch has no steady state (its air does not settle) is solved again from `STEAM_FALL_STARTS_K` (300, 550, 620, 350 and 250 K, tried in turn), the cool side, and keeps the first air that settles under 647 K. Of 400 seeded keys 30 change; the worlds that moved are steam starts: 45 (990 to 399 K), 77 (551 to 403 K), 152 (unsettled 1,235 K to 337 K), 213 (655 to 301 K), 228 (544 to 409 K), 308 (633 to 267 K), 314 (647, unsettled, to 381 K), 349 (750 to 381 K), 351 (1,933 to 403 K) and 39 (2,745 to 1,149 K, which no longer carries an ocean's albedo); sixteen airless bodies no longer carry an ocean flag from a step they never had; keys 161 and 169 stay unsettled (647 and 686 K, 647 K); and keys 270 and 299 (805 and 952 K with an ocean's albedo) now say they have no steady state and are stored at the jump (647 K, `Air.jump`), the unsettled answer the rule stores. Unsettled airs of the 400 keys: 13 before, 12 after.
+- New tests: `test_a_steam_start_body_with_no_hot_steady_state_falls_to_the_cool_air_from_any_hot_start` and `test_no_ocean_flag_stands_over_the_critical_temperature_of_water` (`test_surface_air.py`).
+
+generation-affects: fill
+
+## [8.0.4882+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A dense carbon dioxide world with sulfur gases now warms, not cools, when it gains more of a minor greenhouse gas, and hot dense airs no longer read thousands of kelvin too warm.
+
+### Fixed
+- **The greenhouse table cooled a dense carbon dioxide world for more of a minor infrared gas (GEN.1854).** On a body of the radiation sweep (4.3 MPa, 30 W/m2 absorbed) the table read 311 K for the model's 361 K and cooled the ground for twice the carbonyl sulfide, sulfur dioxide, carbon monoxide or vapor; it now reads 361 K and warms with each, as the model does. The table is refitted with the model's answers for carbon dioxide airs with minor infrared gases and their doubled twins and a penalty that holds each twin at or above its air. The table is also refitted on the model's answers for airs of today's generator, which it had drifted off: the median error on them falls from 2.5 to 1.7 percent (all airs) and from 1.75 to 1.03 percent (clear cool airs), and the validation airs are kept in the repository and read live by a test.
+- **The greenhouse table read hot dense airs thousands of kelvin too warm (GEN.1868).** The first refit of this note put dense hot carbon dioxide and steam airs of 110 to 300 kPa at 9,000 to 11,000 K at 1 AU (the greenhouse factor 1.2 million where the model gives about 200), which took the magnetic field from half of the planets of `test_isotope_record`. On 144 hot airs the fit never saw its median error was 19 percent (24 percent of them more than 50 percent off); the table is refitted with the model's answers for hot rocky airs (0.3 to 5 Earth masses, 0.3 to 1.2 AU) and the median error falls to 4.6 percent (the 90th percentile error from 185 to 23 percent). The hydrogen envelope tests keep their bounds: the refit holds the envelope airs at the answers of the table before it and adds the model's answers for the envelope air of `test_a_metal_rich_hydrogen_envelope_reads_what_the_model_gives` at 160 fluxes and compositions. Median error on the validation airs: 1.57 percent (all airs), 1.05 percent (clear cool airs, bound 1.05), 4.0 percent (hydrogen envelopes, bound 5).
+- The seeded pins of `test_surface_air.py` are refreshed for the new table (`NO_STEADY_STATE_KEYS`, `CREEP_KEYS`), and the Earth analog baseline is renewed (`scripts/data/earth_analog_baseline.json`).
+
+generation-affects: fill
+
+## [8.0.4881+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A life age now ends at an extinction that kills 60 percent of species (the Earth's Big Five rate), and the kill curve goes on past 0.65 to the end-Permian's 0.90.
+
+### Changed
+
+- GEN.1852: `life_ages.AGE_KILL_THRESHOLD` is 0.60, the Boss's pick of 11:18 PM EST 11-26 (it was 0.30). On 227 generated systems (1,384 bodies with life, 4,750 body-Gyr) the 0.30 threshold gave 23.7 events a Gyr against about 9 for the Earth's Big Five; 0.60 gives 9.7. The impact that reaches it is the one the Earth has once in 72 Myr (about 10 km, was 4.1 km), so a body now draws fewer, larger impacts for its life ages and its extinctions (`air_events.events_of` is called with the larger smallest impact), and the flood basalts (0.46 on the curve) no longer end an age. The extinctions list and the "extinction floor" on the page follow the constant.
+- GEN.1875: the kill curve (`air_events.KILL_CURVE`) ended at 0.65 for 100 Myr and held it for every rarer event, a cap with no source behind it (the table's last point held flat; the two Raup abstracts reachable give nothing past 100 Myr). It now has a fourth point, the end-Permian: 0.90 at 540 Myr (once in the Phanerozoic, inside the 0.81 to 0.96 the estimates give), straight in the log from 0.65 at 100 Myr, held at 0.90 beyond. Registered as EV6b (tier T3, tweak L1). Impacts over about 12 km now kill between 0.65 and 0.90 of species where they all killed 0.65; nothing under it moves.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4880+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Every body of a belt or an asteroid field now keeps its roundness ratio, yield strength and binding energy.
+
+### Added
+- A stored belt member, a stored field member and an irregular moon carry three more numbers (`roundness_ratio`, `yield_strength_pa`, `binding_energy_j`, schema 0281, a placeholder the train renumbers), made by the one strength module (`body_strength.member_values`) from the member's own mass, size, density, ice, metal and porosity, with the kind of its ice (clathrate or water) and the cold strength a comet has. The strength draw is keyed on the member's own numbers, so the run's stream does not move and the same body has the same strength each time it is made again (a body drawn on demand, GEN.1674, included).
+- A planet keeps whether its tilt wanders chaotically (`body_history.tilt_chaotic`, the quantity oddities W6 and W61 read) and the moons its tide brought inside its Roche limit (the new `fallen_moons` table: mass and the years after the planet formed that each fell, which its rings are made from), and a restored planet gets both back (`body_history.attach`, `attach_fallen`), where it had neither after a load (GEN.1874). A planet saved before has no such rows and reads as it did.
+- An irregular moon caught from a belt member keeps the numbers the belt shows for it. A belt page body, a field member's page data and an irregular moon's page data show them in a `strength` block; a member stored before this release says `null` for each until the belt is filled again.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4879+db281.gen150.api14] - 2026-11-29
+
+**Headline:** The placement tests of a system's bodies draw fixed seeds, and the comet test makes comets certain, so none of them can fail by the draw (TEST.860).
+
+### Fixed
+- `test_spatial_position.py` searched up to 200 unseeded random systems for one that fits each test (a planet, a moon, two stars, a comet) and failed with "no system matching" when the draw ran dry; the comet test did on Train 65. The helper now tries the same 200 fixed seeds on every run.
+- The comet test sets `COMETS` on the system, because a star holds comets only where its outer disk scattered them and the first seeds hold none; the check on the comet's place is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4878+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The comet species row that failed the calibration fence is classified as reviewed, and the sweep-table count floor matches the generator (TEST.859).
+
+### Fixed
+- `test_sweep_tables` expected at least 33 registered tables; the generator has 32 (16 named tables and the 16 atmosphere letters), so the floor is now 32.
+- `atmosphere-k:k7` follows the comets measured since GEN.1021 and GEN.1022 and is no longer a one-comet stand-in, so it moves in `solar_system_rows.json` from the stand-in list to the reviewed list, with the registered stand-in rows it still uses named and its replacement item (GEN.1904).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4877+db281.gen150.api14] - 2026-11-28
+
+**Headline:** Tests now check that every galaxy the generator can draw falls inside the sourced ranges for its family.
+
+### Added
+- **TEST.204: family plausibility tests.** `test_family_plausibility.py` draws 2,500 seeded spiral galaxies across four stellar mass bins (3e9 to 2e11) and fails if a parameter falls outside its range (stellar mass, disk length against the size-mass law, bulge-to-disk by stage, bar length, arm count, pitch angle, bulge-to-total, bulge radius), if the size-mass slope or the median size residual is off, if the halo or the black hole drifts from `median_halo_mass` or the bulge relation, or if the Milky Way or Andromeda cannot be reached. A dial sweep pins each lever at its floor, middle and ceiling and checks the result is finite or refused, stays inside the published bands, and that the GEN.625 warnings fire only where they should. Only the spiral family is built (GEN.380 to 385 and GEN.389 are open), so only it is tested.
+- The thin disk scale height has no row yet: with a mass pinned, 10 of 2,500 seeds (0.4 percent) draw a height above the 1,155 pc ceiling in `DERIVED_LIMITS`. No tolerance was added; GEN.1902 fixes the draw and adds the row.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4876+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A seeded million-row scatter of each placed class now checks every companion state, star count, object density and stored tree of the multi-star machinery on the census harness.
+
+### Added
+- TEST.162: the multiplicity audit (`tests/audit/multiplicity.py`, run by `tests/test_census_multiplicity.py`, `python -m tests.audit.multiplicity [report.txt]`, and printed after the representation audit's report by `python -m tests.audit.representation`). A seeded sample of 1e6 rows of each placed class of the phenomenon scatter (a stellar and an intermediate-mass black hole, a neutron star, a planetary nebula's central star), 1e6 star rows over the nine spectral classes and 1e6 white dwarf rows draws its member trees through `scatter_companions` and tests, within four Poisson sigma (the harness's rule): the share of rows with each companion state against `multistar.MEMBER_STATE_BY_PLACED`, the stars of a star row against the `star-count` table, the same-class companions against `multistar.same_class_companions` (so a class's rows and companions keep its object density), that nobody is both a row and a member, every stored tree against the stability, Kozai and Peters screens, that the same seed draws the same members, that nothing in a tree is a planet, a moon or a belt, and the black hole pairs between the gravitational-wave stock and the Lamberts count. The database half (`tests/test_census_multiplicity_db.py`): the stored members and nodes of a scatter equal its rows' counts and masses, a second plan stores the same members, a built system equals its stored members with the child rows gone, and the nightly update writes no member or node row. The double pulsar and V404 Cygni are not fixed content: the audit checks the type (a young compact pair may be as tight as the double pulsar, an old one may not).
+
+generation-output: unchanged
+
+## [8.0.4875+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A test now holds the companions a build makes to the stars its tree drew.
+
+### Added
+- **GEN.1017: the tree and the build make the same companions.** The primary's [Fe/H] has reached the tree draw since GEN.705, and the build makes every companion from its member record with the same seed, mass, age and [Fe/H]; `test_gen_tree_build_agree.py` builds 40 systems of five star types and fails if any built companion is not the member the tree drew (on the 11-28 census of 750 systems: 495 member checks, none off).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4874+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A close pair's two stars are placed about the pair's center in the galaxy again, and the test that checks it reads fixed seeds (TEST.858).
+
+### Fixed
+- A close pair's primary and secondary stars were both placed at the system's center since the pair's orbit moved into its node (GEN.640 slice c): `system_position` still read the dropped `binary_*_position_*` fields of the pair's host and fell back to zero. It now reads each star's place from the pair's node, as it already did for a wide pair, so the stars straddle the center, mass weighted.
+- `test_spatial_position.py` drew random systems until one was a close pair, so it passed or failed by the draw. It now draws a close and a wide pair on fixed seeds and checks that the stars sit about the center.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4873+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The galaxy shape test no longer expects the superbubbles' handle in the Galaxy Map's shape dict.
+
+### Fixed
+
+- TEST.857: `test_galaxy_density_shape_serializes_the_stored_skeleton` loops the fields of `GalaxyShape` and read `shape_dict["bubbles"]`, which GEN.392 added as the superbubbles' handle. The product is right: `density.shape_with_terms` already leaves `bubbles` out of the dict the map reads (the handle is an object for the density model and is not in the stored row), so the test lists `bubbles` with the other object fields.
+
+generation-output: unchanged
+
+## [8.0.4872+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The supervisor's database probe no longer holds a transaction open on the job ledger, so a migration, an ALTER or a DROP of `engine_jobs` is not blocked behind it.
+
+### Fixed
+- OPS.323 (bug): the probe of OPS.248 (`queue/dbsignal.py`, `Prober`, started by `cli/supervisor.py`) reads the newest row of `engine_jobs` every 2 seconds on a control connection of its own that does not autocommit and is kept for the supervisor's life, and it never ended the transaction its read began. That connection held a shared metadata lock on `engine_jobs` and an open snapshot for as long as the supervisor ran: any ALTER or DROP of the table waited behind it (a test run's teardown `DROP DATABASE` waited 81 minutes behind it, which is why `tests/test_web_generate.py` hit the gate's time limit with all 284 tests passed), and the snapshot kept the server from purging old row versions. The probe now rolls back after each statement (nothing is written), closes a connection that failed instead of leaving it to the garbage collector, and closes its connection when the thread ends. The time it measures is the statement's, as before. The other control connections of the queue were checked: each is opened and closed for one use, and the launcher's long-lived one commits each turn. Tests: the probe ends its transaction after an answered and a failed statement, closes failed and last connections, and a second connection can ALTER `engine_jobs` after a probe (it timed out on the lock before). No generation changed.
+
+generation-affects: none
+
+## [8.0.4871+db281.gen150.api14] - 2026-11-28
+
+**Headline:** Species and Polities pages: an empty list says whether the population pass has run
+
+### Fixed
+
+- UX.323: the empty Species and Polities pages said "The population pass has not run on this galaxy yet" even after the pass had run and made no species. They now read the pass's stored watermark: a pass that ran says it "has run on this galaxy and made no species" (and, on Polities, that there are no polities because there are no species); the "has not run" line stays only for a galaxy with no pass yet.
+
+generation-output: unchanged
+
+## [8.0.4870+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The methane and nitrogen clathrate curves are checked against published equilibrium pressures, not only against their own constants.
+
+### Added
+- A test holds the CH4 and N2 dissociation curves (`physics/clathrate_brine.py`) to the lower quadruple point of the hydrates, which PetroWiki gives as 2.56 MPa for methane and 14.3 MPa for nitrogen near 273 K (reference R5375, secondary, after Sloan and Koh). At the ice point the fits give 2.47 and 14.79 MPa, 3.6 percent under and 3.5 percent over; the test allows 5 percent, about 2 K of the page's "close to 273 K". The CO2 curve was already held to its measured quadruple point. No generator or stored-data change.
+
+generation-output: unchanged
+
+## [8.0.4869+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The overlap verifier no longer counts a trojan region among the belts a promoted planet's `belt_order` points into.
+
+### Fixed
+- **A trojan region sat in the ring `clearance._came_from` counts (GEN.1885).** A promoted planet's `belt_order` is the belt's place among the belts of its star, and a trojan region (GEN.1150) is made after the moons and is no belt of that count (`irregular_moons.belts_of`); the verifier counted it, so a trojan region nearer in than the first belt moved every belt's place by one and pointed a promoted planet at the wrong belt (or none). The ring now leaves out a region with a `lagrange_point`, as the count does. The rest of GEN.1885, a trojan planet and its region standing on the giant's orbit by design, is GEN.1882, which merged with Train 64. No generated output changes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4868+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The galaxy shape now carries a superbubble handle: a bubble's effect on the young stars (0.6 inside a full-age cavity, a derived shell of 13.1 times) is built and bounded, ready for the density terms to read.
+
+### Added
+
+- GEN.392: `GalaxyShape.bubbles` holds a `BubbleField` (`galaxy/bubble_field.py`), the galaxy's seed, with a box cut of the bubbles, the young-star factor at a point, a certified maximum over a box and a bubble-free density read. A bubble's age comes from its radius by Weaver's law at one driving power, capped at the 40 Myr the driving power lasts; the shell is 0.06 of the radius thick with star formation at its density to the power 1.5. Stand-ins registered as section 6.339 (SB1 to SB5); design in `docs/design/galaxy/superbubble-density.md` section 8. Nothing reads the factor yet, so the density and every generated galaxy are unchanged until GEN.393.
+
+generation-output: unchanged
+
+## [8.0.4867+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The sample galaxy the site tests walk is the same galaxy every time it is built
+
+### Fixed
+
+- GEN.1883: two builds of one commit made two sample galaxies (the heaviest planet was 006 in one and 002 in the next; a third build gave 003), so `test_irregular_moon_pages::test_the_system_detail_and_the_system_page_carry_the_irregular_moons_to_the_map`, which reads the heaviest planet, failed by chance. Two causes, both in the fixture `tests/test_web_a11y.py` builds (loaded by about twenty files through the dump cache): `plan` took a new galaxy seed from the operating system on each build (no `--seed`), and `fuzz_support.deterministic_entropy` is not enough to pin the run seed, because the run lines' tickets and ids draw from the same pinned stream a varying number of times, which moved the seed of the next command by a word between two builds. The build now gives `plan --seed` and pins `secrets.randbits` on a stream of its own. The new `tests/test_site_galaxy_same_twice.py` builds the sample twice in two scratch databases and holds the rows of the generated tables to be equal. The product is unchanged: the generator already takes a galaxy seed; only the fixture left it to chance. Tests only.
+
+generation-output: unchanged
+
+## [8.0.4866+db281.gen150.api14] - 2026-11-28
+
+**Headline:** Phenomena: the core of a remnant saved with no sector has an ID of its own
+
+### Fixed
+
+- NAV.81: a supernova remnant saved with no sector (`planetgen generate supernova-remnant` with no sector) got an Object ID for the remnant but none for its collapsed core, so `/phenomena` listed the core by its row number and its page answered 404 for that number. The core now takes its ID with the remnant (`assign_uids`), keeping the name `<remnant> Core`, so the list and the page agree.
+
+## [8.0.4865+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The white-dwarf fallback tests no longer pass or fail by which test ran before them in the same worker.
+
+### Changed
+
+- The two "without the sequences" tests of the white-dwarf cooling take away the white-dwarf sequences only (TEST.841), not the whole cache folder, which also took the isochrones away and made the result depend on whether an earlier test of the worker had loaded them.
+
+## [8.0.4864+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A belt member made a planet is finished the way every planet is, so a young star's belts no longer take minutes to build.
+
+### Changed
+- A belt member promoted to a planet is built bare and finished with the late accretion the system gives it (`Planet.finish_climate`, `belt_planets.finish_planet`), the way every other planet is, so its air is made once instead of with the law's draw and again after the belts are final. A system of a 4 Myr star with seven belts (seventy promoted bodies) builds in 113 s instead of 174 s, one with four belts (forty) in 54 s instead of 68 s.
+- Every promoted body is drawn again from its own stream in the order the planets are (motion, air, spin, moons): its spin, tilt and day change, and its moons may; its class, mass, orbit and makeup do not. No other body of the system moves except in the last digit of a tide sum (1e-16 relative).
+- Census (seeds 2, 3 and 4, 120 promoted bodies): the class of none of them changes; the spin, tilt and day of every one does.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4863+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A close pair's host reads its orbit from the pair's node, and the star_systems columns that copied the pair's orbit are gone.
+
+### Changed
+- **`PairHost` replaces `BinaryStarProxy` (GEN.640 slice c).** The two stars of an orbit node, standing as one effective star for the planets that circle both (the system's own close pair, and each inner `close` node of a bigger tree that holds circumbinary planets), are `generation/pair_host.PairHost`. It holds the pair's `OrbitNode` and reads the orbit on each use (`PairHost.pair_orbit`, the `PairOrbit` view of slice b), so there is no `binary_mutual_*`, `binary_primary_position_*`, `binary_secondary_position_*`, `binary_secondary_mass_fraction` or `_binary_separation_au` copy on the host and no draw of a separation, plane or phase in its constructor (the tree drew them). The host takes its two stars heavier first as the tree gives them: the heavier-star swap of the host and of the database loader is gone, so the tree's own swap (`StarSystem._pair`) is the one copy. The readers of the pair's orbit (`physics/eclipses.py`, `physics/insolation.py`, `physics/disk_truncation.py`, `describe/build.py`, `db/orbit_trees.py`) read `pair_orbit`. `StarSystem.to_dict`/`from_dict` write and read the host without the orbit; `SERIALIZATION_SCHEMA_VERSION` is 11. Reuse: `PairOrbit` of slice b, the node-hosts of GEN.332, `orbit_trees.pair_node_no` and `slot_under` (made public) to find the node and the turn of a stored pair.
+- **Migration 0281 (GEN.640 slice d, a placeholder number the train renumbers) drops 21 columns of `star_systems`:** `binary_eccentricity`, `binary_periapsis_km`, `binary_apoapsis_km`, `binary_mutual_orbital_period_years`, `_speed_kms`, `_inclination_deg`, `_ascending_node_deg`, `_phase_deg`, `binary_mutual_min_update_interval_years`, `binary_mutual_position_x_km`/`y`/`z`, `binary_primary_position_x_km`/`y`/`z`, `binary_secondary_position_x_km`/`y`/`z`, `binary_secondary_mass_fraction`, `binary_epoch_unix`, `binary_next_update_due` and its index. Nothing wrote them since slice a and nothing read them; the pair's orbit is its node in `orbit_nodes`. `binary_separation_km` stays (the sector lists, the maps and the facilities read the pair's axis from the row without the tree). `store.insert_star_system` writes none of them; `db/models.py`, `column_units.py`, `check.py`, `storage_checksum.py`, `fingerprint.py`, `fingerprint_tree.py` and `precision.py` lose them.
+
+generation-affects: none
+
+## [8.0.4862+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The overlap verifier knows the trojan rows: a giant and the planets at its L4 and L5 share one orbit by design, and its trojan regions hold that orbit, so two seeds of the clearance sweep no longer read as overlaps.
+
+### Fixed
+- GEN.1882 (bug): `tests/test_clearance.py::test_a_generated_system_holds_no_overlap[pair-6]` and `[triple-10]` failed on main. Generation was right: in `pair-6` the giant (planet 3, 114 Earth masses at 2.74 AU) has an L4 and an L5 trojan region (belts 3 and 4, GEN.1150), and in `triple-10` planet 4 is the L5 trojan planet of planet 3 (GEN.1151), made on the giant's own orbit. The verifier (`physics/clearance.py`) did not read the Lagrange columns, so it counted the trojan region as a belt holding the giant's orbit (`belt-planet`) and the trojan planet as a crossing of the giant (`planet-crossing`, `planet-spacing`). It now reads `planets.lagrange_host_id` and the belt's `parent_id` with `lagrange_point`: a trojan planet leaves the crossing and spacing clearing (the giant stands for it, so a neighbour is still held to the giant's orbit), a trojan must hold its giant's semi-major axis and eccentricity (new hard kind `trojan-orbit`), and a trojan region may hold its own giant's orbit and that giant's trojans' while any other planet in it is still a `belt-planet` violation. A new test in `test_clearance.py` covers each case. `docs/design/systems/overlap-free-systems.md` lists the rule.
+
+generation-affects: none
+
+## [8.0.4861+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A moon's orbit settling no longer sets its star exposure from its distance to its planet.
+
+### Fixed
+
+- GEN.1881: `planets.settle_orbit`, run for every planet and every moon at the star's final age, ended by setting the exposure (the star's XUV, flares and the stored star distance) of the body and its moons from `flux_distance_au(body.distance, ...)`. For a planet that is its distance from the star; for a moon, `distance` is the distance from its planet (0.000148 AU for Ekausor Ia, the sweep's seed 15), so a moon whose exposure existed already was given its own orbit as its star distance. Moons are normally built bare then (no star distance yet) and the line did nothing, but PERF.290 finishes a promoted belt planet's moons whole, and a system built with `HABITABLE_WORLD` off makes whole moons too: their stored star distance, exposure and the radiation read from it were wrong, and `test_radiation_sweep` found a moon at 17.63 K whose albedo and greenhouse at the stored distance gave 3,133 K. A moon now returns once its own eccentricity and place are settled: its light is its host's, set when the host's orbit moves (the loop that already covers the host's moons). `settle_warm_icy_orbit` reaches the same function and is covered. New test in `test_moon_frame`.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4860+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The class census script draws systems again: it read a pair attribute that the pair-orbit work removed, so every system it drew was an error.
+
+### Fixed
+- GEN.1879 (bug): `scripts/class_census.py` wrote `system.wide_binary` into each system's record, and GEN.640 slice b removed that attribute (a wide pair's orbit is its node's, read as `system.pair_orbit`), so every system of a census failed (25 of 25 in the first minute of a default census). The record now carries `pair_orbit` (separation, eccentricity, period, periapsis and apoapsis of the pair, or none for a single star) and no `wide_binary` key; no table of the report read the old key. `tests/test_class_census_script.py` draws a forced wide pair and a single star through `draw_one`, and its fixed-seed list test now counts the `mdwarf` sample (300 systems) that the script gained.
+
+generation-affects: none
+
+## [8.0.4859+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A star of 10 solar masses or more no longer holds planets, so a young Wolf-Rayet or O star has its belts but no giants at 35 to 56 AU.
+
+### Changed
+
+- A star of 10 solar masses or more at birth holds no planets (GEN.1866, stand-in PH1, section 6.338, `tuning.PLANET_HOST_MAX_MASS_SOLAR`): GEN.1552 let any star whose disk was gone keep its bodies, and a 60 solar mass Wolf-Rayet star at 4 Myr was given giants. Its belts stand, no belt member is promoted to a planet, and a config that asks for a class or lists its slots still gets what it asked for.
+
+## [8.0.4858+db281.gen150.api14] - 2026-11-28
+
+**Headline:** A world whose carbon sink asks no change of its air now keeps exactly the air its doses were made on
+
+### Fixed
+
+- GEN.1853 (TEST.830): `biogenic_oxygen.rebalance_co2` stored the air again, solved again, when the sink asked no change, and the re-solved air ended a little apart (parts in a million: a few pascals of pressure, the trace gases) from the air it was given, while it answered "the air did not change". Since GEN.1821 (Train 58) the burial calls it for every world with life whose oxygen has not risen, so the doses, the ozone column and the ultraviolet index of those worlds (`life._rebuild` is only run when the air changed) were stale against their stored air; the radiation sweep named three of 858 bodies (classes E and G). A no-change answer now gives back every field the trials touched, so the air stands exactly as the doses were made on it. Stored output moves slightly for the worlds this reached.
+
+## [8.0.4857+db280.gen150.api14] - 2026-11-28
+
+**Headline:** The comet test and the wide-binary tests draw from fixed streams, so they take the same time and the same systems in every run.
+
+### Fixed
+
+- TEST.856: `test_mass_object.py::test_a_comet_advances_on_its_hosts_pull` drew unseeded systems until one had a comet, so it took 25 to 46 minutes by luck (and one run passed with a different system than the next). `_first` now draws each attempt from the stream `mass-object:<name>:<n>`, and the comet test forces the comet cloud on and runs three cases (three named streams) instead of one: the whole file takes 1 min 20 s. The loops of `test_wide_binary.py` (the prune trials, the bounds trials, the star-limit trials, the 60 systems of `test_wide_binaries_never_overlap`) draw from fixed streams the way the age and ceiling tests there already do, and the 60-system test is six chunks of ten, so each is under the gate's 1,500 s cap (the single test took 30 minutes) and the chunks run side by side. The same 60 systems are checked; all 43 tests of the file pass in 38 min 42 s with three workers.
+
+generation-output: unchanged
+
+## [8.0.4856+db280.gen150.api14] - 2026-11-28
+
+**Headline:** The remake-after-an-orbit-change test keeps drawing systems until it has seen a moon carried to a new orbit, so it no longer depends on six seeds holding one.
+
+### Fixed
+- **`test_a_remake_after_an_orbit_change_keeps_every_birth_value_and_works_the_present_state_out_again` failed on main with `'period' not in` the fields that moved (TEST.855).** A planet's own period does not move when the test pushes its distance out 12 percent and makes it again; the period that moves belongs to a moon the tide carries to a new orbit in the remake (`moon_history.apply` through `move_orbit`). The six seeds the test drew held such a moon on 11-17 (seed 2) and no longer do (seed 0 has one moon, already settled), so the check on the period failed with no fault in the product: moon numbers over 30 seeds are 33 on 519 rocky planets now against 32 on 403 on 11-17, and seed 7 shows the period move. The test now draws at least six seeds and goes on, to 40, only while the period, the temperature or the orbital speed has not yet been seen to move; the birth-field checks run on every body it draws. A seventh seed brought a second fault of the test: it held each solid fraction to 1e-6 of its first value, but the air takes its share out of the solids, and a planet with 3e-6 of its mass in air moves them by that much (`rock_mass_fraction` 0.7499969 against 0.75). A solid and the envelope are now held to the air's own share, before or after, which is what `envelope_share.fill` does; the air's helium and heavy-element shares keep 1e-6.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4855+db280.gen150.api14] - 2026-11-28
+
+**Headline:** The test that no lifeless oxygen world is drawn over 95 percent oxygen no longer demands the oxygen tail that a bookkeeping error had made.
+
+### Fixed
+- `test_no_abiotic_oxygen_world_is_drawn_above_95_percent_oxygen` failed on main since Train 52 (GEN.1891): its lower bound (some draw over 0.5) pinned the oxygen the volcanic gas's own carbon dioxide and sulfur dioxide had left free until GEN.1769 slice 2 (14 of 300 draws over half oxygen, top 0.92). The 95 percent cap, which is the accuracy clause, is unchanged and holds with room (top 0.31); the lower bound, which only guards against a vacuous sample, is 0.25 with the physics stated in the test (the photolysis oxygen that stays is 1 to 10 percent of what the water gives, against 0.01 to 0.2 carbon per water molecule).
+
+generation-affects: none
+
+## [8.0.4854+db280.gen150.api14] - 2026-11-28
+
+**Headline:** The exobase of an air, solved 17,000 times in the loss histories of one wide binary's planets, is now compiled with the same bits as the Python solve.
+
+### Changed
+
+- PERF.291: `thermosphere._exobase_solved` hands its arithmetic to `physics/exobase_kernel.py`, the same lines compiled. A square written `x ** 2` is CPython's library `pow`, which the compiler folds to `x * x` (a different last bit for about one value in a thousand), so the squares go through `math.pow(x, two)` with the exponent passed in. The answers are equal (`==`) on all 20,326 calls recorded from a generated wide binary, on 6,000 random airs, on a hot air that never closes and a cold one that closes at once (`tests/test_exobase_kernel.py` keeps the Python solve as the reference), and `kept_shares` over 300 real airs is equal. The loss history of an air takes 7.7 ms instead of 10.3 ms. The kernel is imported when the solve is called, so the web app never loads numba.
+
+generation-output: unchanged
+
+## [8.0.4853+db280.gen150.api14] - 2026-11-28
+
+**Headline:** The cut of a k-distribution at the g edges, one fifth of the time a wide binary's planets take to generate, is now compiled, with the same bits as before.
+
+### Changed
+
+- PERF.291: `datasets.ir_ktables.reduce_distribution` (read by every infrared optical depth: `line_opacity.layer_depth`, `resort`, the air history's starlight aloft) hands the cut to `physics/ktable_kernel.py`, a compiled loop over the order numpy's own `argsort` gives, adding in the same order in float64 with no fast-math. On 400 real calls from a generated wide binary the answers are equal to the last bit (`array_equal`), and `tests/test_ktable_kernel.py` holds that on random rows with ties, runs of zeros, float32 rows and any leading shape. The cut took 17 s of 54 s for one wide G2V binary with comets on (1,416 calls, 12 ms each) and now takes 2.8 s; the system takes 39.8 s. The comets were never the slow step (their draws cost 0.01 s); the time is the GEN.1745 air history's anchor solves. The kernel module follows `radiative_kernel`: it is imported when the cut is called, so the web app never loads numba (`test_the_web_app_never_imports_numba`).
+
+generation-output: unchanged
+
+## [8.0.4852+db280.gen150.api14] - 2026-11-28
+
+**Headline:** the galaxy map camera preset test waits for the window's turn to end instead of reading the tilt early.
+
+### Fixed
+- **`test_galaxy_map_camera_presets_at_each_zoom_step` failed about four runs in five.** The test read the camera's tilt as soon as `_settle` returned, and `_settle` waits on the scale bar, which follows only the camera's distance. The last window's preset is a turn of the view that ends a third of a second later, so the test saw 59.7 degrees (the 5 degree manual turn of the step before added to the preset's 54.7) and the camera then held 54.7 as the preset says. The presets are right; the test now waits for the tilt to reach the preset (up to 8 s) before it asserts, and a turn that really carried over would still stay put and fail.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4851+db280.gen150.api14] - 2026-11-28
+
+**Headline:** the GEN.1554 zone-edge sweep script is back in scripts/ and works on the current generator.
+
+### Added
+- **`scripts/gen1554_zone_edge_sweep.py`.** It draws seeded M5V, M2V, K5V, K0V and G2V systems and tables their terrestrial worlds by incident flux and by position in the habitable zone. The earlier copy was not in the repository and read `system.planets`, which a system no longer has, so a run drew every system and kept nothing. It now lists the primary star's planets through the host's orbiters, prints progress every 10 systems and keeps a partial file. The rerun on main is in `reports/gen1554-rerun-2026-11-27/`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4850+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The version-key tests start each test with the console log at normal severity, so a test that asked for `--debug` can no longer put SQL lines in front of the next test's run line
+
+### Fixed
+
+- TEST.854: `tests/test_version_key.py::test_a_plan_names_the_seed_it_was_given_or_none_yet` failed once in a three-worker gate run of Train 64 (the first line it read was a `DEBUG ... [sql] ... SELECT DATABASE()` line, not the run line) and passed alone. A run configures the process's logger, so `test_the_line_is_first_in_a_debug_file_too` (which runs `--debug FILE`) leaves the console at debug severity with the SQL trace on in the worker that ran it. The next test of that worker that reads `capsys` then sees the lines written before its own run configures the logger (the helper `_generate` opens the control schema first, TEST.850), at debug severity, ahead of the run line. With one worker the order of the file keeps the debug test last of the readers, so it passed alone. Each test of the file now starts and ends with `log.configure(log.NORMAL)`, which clears the handlers and the debug file. Nothing in the product changes: the run line is first because the command's own `configure` runs before it (`generate.main`, behind `log.untraced()`). Tests only.
+
+generation-output: unchanged
+
+## [8.0.4849+db280.gen150.api14] - 2026-11-27
+
+**Headline:** A rocky body's air history asks for its interior heat at a hundred ages and each is no longer run from the formation: the box takes up the run of an earlier age, 4 times faster, with the same results to the last bit.
+
+### Fixed
+- PERF.289: building a system with planets took 12 to 38 s where it took 3 to 12 s before the air history (GEN.1745), and in a profile a quarter of the history's time was the mantle box (`interior_heat.heat`) run again from the formation for each of the history's ages (about 220 runs for each body with air). The steps of the box do not depend on the age asked for except the one that lands on it, so a run now keeps the steps and the states of the box (every 16th step, the core copied) and an older or younger age takes it up at the last step it shares and goes on from there. Same output: 8,100 results (60 bodies with and without a tide, three orders of ages) are equal to the last bit to the runs from the formation, and the new test compares the two in whatever order the ages come. Heat for those 60 bodies went from 15.1 s to 3.9 s.
+
+generation-output: unchanged
+
+## [8.0.4848+db280.gen150.api14] - 2026-11-27
+
+**Headline:** A test run no longer leaves its control database behind, and the next run drops the databases a killed run left
+
+### Fixed
+
+- TEST.852: test runs left `pgtest_control_*` databases behind: one lane box held 1,216 of them (8.2 GB) and ran out of disk. Every pytest process makes a control database at its start (`_ledger_control_database`, OPS.216), and only the tests that used the MySQL server dropped it, so a process whose tests needed none left one each time; a process killed by a gate's time limit or by the kernel never reached its teardown at all. The fixture now drops the process's control database at its own end, whether or not a test used it. The names of the test databases (the control one, the worker's, a test's fresh and scratch ones) now carry the machine and the process (`tests/dbpool.OWNER`, `owned_name`), and the first fixture of a run drops those of this machine whose process is gone (`dbpool.drop_abandoned`); once an hour per machine it also drops the databases with no owner in the name (a run before this change, the site galaxy's) whose newest table is over 12 hours old, which is longer than any run of a gate. The new `tests/test_abandoned_test_databases.py` runs a real pytest process on a test that needs no server and holds that no database of that process remains, drops the database of a process that was killed, and leaves another process's and another machine's alone. Tests only.
+
+generation-output: unchanged
+
+## [8.0.4847+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The tests that read the release number take the build stamp the version has carried since OPS.64
+
+### Fixed
+
+- TEST.850: eight tests were red on main since OPS.64 (PR 7315, 8.0.4653) made `__version__` read like `8.0.4845+db280.gen150.api14`. `test_version_key.py::test_the_running_code_has_a_key` split the whole string on dots (the product's `galaxy/version_key.py` already reads the release before the `+`, so the product is right and only the test changes). Five tests of the same file (`test_every_run_that_changes_the_galaxy_is_recorded`, `test_the_history_never_stops_a_run`, `test_a_run_writes_its_seed_and_version_first`, `test_a_plan_names_the_seed_it_was_given_or_none_yet`, `test_the_line_is_first_in_a_debug_file_too`) ran a real command against the test database as its control database without the control schema, so a run's ledger table `engine_runs` was missing: `engine_runs` is a control-schema table (OPS.215) and not a migration's drop, so the helper `_generate` makes the control schema first, as the `control_config` fixture does. `test_datasets_fetch.py::test_the_user_agent_is_product_tokens_with_the_release_url_and_api_version` matched the release as three numbers; the sent `User-Agent` is valid with the stamp (RFC 9110 product versions are tokens and `+` is a token character), so the pattern accepts it. `test_the_scripts_run_the_download_step_at_setup` named a stage line (`log_stage 4 9`) that `update.sh` no longer has; it now holds the download before the step that migrates the database. The other readers of the version (`fmt.static_url`, the version sync tests, `bump_version.py`, the release numbers in the API and TODO tables) were looked at: they read the whole string, the stamped release or a release number, not the stamp as a number. Tests only.
+
+generation-output: unchanged
+
+## [8.0.4846+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The train gate ends a file's pytest that has gone idle, with a stack dump of every process in the log, instead of waiting out the whole limit.
+
+### Fixed
+
+- A file the gate ran under `pytest -n 2` sometimes left its controller idle for 50 minutes or more after a test passed its 1500 s limit, with no worker running, and the lane lost the time. The gate now runs each file's pytest in a session of its own and looks at it every 10 seconds: when no process of it has used processor time and it has written nothing for 600 seconds, the gate writes the stacks of every process (py-spy) and the wait channel of each into the file's log and ends the run (code 125), so the next stall names what it waits on.
+- A file that passes the gate's `--limit` is now ended together with every worker and child process it started (code 124). Before, only the controller was ended and the xdist workers kept running through the next file.
+
+## [8.0.4845+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The static URL tests expect the version the way the URL carries it, with the plus quoted
+
+### Fixed
+
+- TEST.849: `test_page_shell.py::test_static_url_appends_package_version_and_the_static_fingerprint` and `test_static_url_keeps_subdirectories` were red on main. `static_url` has quoted the version in the query since the fingerprint of the static files (`quote(token, safe='')`); the tests compared with the bare `__version__`, which held no plus until OPS.64 (PR 7315, 8.0.4653) made it `8.0.4653+db...gen...api...`. A raw plus in a query reads as a space, so the encoded `%2B` is the right form and `static_url` stays as it is; both tests now expect `quote(__version__, safe='')`. Guard files run on the change: `test_page_shell.py`, `test_fmt_bad_numbers.py`, `test_fuzz_text_rendering.py` (959 passed). Tests only.
+
+generation-output: unchanged
+
+## [8.0.4844+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The follow-the-warm-up test waits for the warm-up's run to be written and for the follower to be watching, not for a clock
+
+### Changed
+
+- TEST.846: `test_follow_draws_the_warm_up_that_another_process_runs_and_starts_nothing` waited for any maintenance run and then half a second, and held the family for 30 s; on a loaded machine the follower could come before the run had its title and steps (it then says "No cache warm-up is running" and ends) or the held family let go before anyone watched. The test now waits until the run is the warm-up's with its steps written, releases the family only when the follower has attached (`wrapper.follow` called), and holds it until then with no short timeout. No retry.
+
+generation-output: unchanged
+
+## [8.0.4843+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The life-air API test now says what the route documents: a lifeless world with a stored air history answers from that record.
+
+### Fixed
+
+- GEN.1878: `tests/test_api_life_air.py` expected `life_air` to be `null` for every planet with no living class. The route (`planet_life_air`, API.51) documents `null` only for a world with no living class and no stored history; since GEN.1745 slice 2 a lifeless world with air of 500 Pa or more keeps an air history record, and the route answers from it (its gases, shocks and temperatures, no classes and no stages of life). The API was right and the test stale; the test now pins both cases. No change to the route or to any world.
+
+generation-output: unchanged
+
+## [8.0.4842+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The Queue page's "What the queue has learned" table lists only the job kinds the code still emits, and folds the retired ones away where they can still be forgotten.
+
+### Fixed
+
+- The table listed every job kind the job profile had ever seen, including `cut:` and `stage:` kinds from a run weeks ago whose command or stage no longer exists. A kind is now current while its command is still registered (a `unit:` or `cut:` kind), while it has a typed claim (an `api:` or `fn:` kind), while an admin has fixed its figure, or, for a `stage:` kind or any other name, while it had a sample in the last fortnight. Every other kind is retired.
+- The retired kinds sit under a folded "Retired kinds" line below the table, with the same Forget control, so none is lost from view and the admin can still delete its samples.
+- `GET /api/admin/work/tuning` gives each kind a `current` flag.
+
+## [8.0.4841+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The Galaxy Map has a mini map showing the whole galaxy and where you are looking from
+
+### Added
+- The Galaxy Map has a mini map (MAP.75): a small square in the bottom right corner showing the whole galaxy from the direction you are looking, with a cross where the view is centered and a line to your eye. It is a second, locked camera on the map's own renderer, so it never zooms and costs no second WebGL context. It is left out on a canvas too small for it and on the Sector Map.
+
+generation-output: unchanged
+
+## [8.0.4840+db280.gen150.api14] - 2026-11-27
+
+**Headline:** A bare local name's search job now has a memory claim, and six functions nothing called are gone.
+
+### Fixed
+
+- OPS.321: `planetgen.api.lookup:name_search_job` (API.38) had no line in `claims.API_CLAIMS`, so `test_every_function_the_api_dispatcher_may_call_has_a_claim` failed and the job ran on the default 1000 MB figure. It now claims 700 MB and one core, the figure of the other read-only light job.
+
+### Removed
+
+- GEN.1873: `memorygate.kill_note`, `units.open_job_id`, `wrapper.run_kind`, `region_stats.generated_mass_kg`, `corridor.unknown_space_flags` and `run_galaxy._neighborhood_batch`, which had no caller, test or wiring-register line.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4839+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The warm-up log test expects the start-times line, so it passes on main again
+
+### Changed
+
+- TEST.845: the warm-up log test (`test_warm_once_keeps_a_record_of_the_run_and_the_reason_a_change_gave`) expects the start-times line OPS.300 added between the run's start and its own lines, and checks the whole four-line record.
+
+generation-output: unchanged
+
+## [8.0.4838+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The Kepler zone mix test cites its paper by registry id only
+
+### Fixed
+
+- TEST.838: `src/tests/test_generation_mix.py` named its source by author and year in four places as well as by [R2020], which `test_citations_outside_the_registry` rejects. The names are gone and every mention reads [R2020] with its table or section. No product change.
+
+generation-output: unchanged
+
+## [8.0.4837+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The zone mix test now holds the generated planets against Kepler's counts instead of the model's own old output
+
+### Changed
+
+- TEST.838 part 2 / GEN.1858: `test_zone_mix_is_spread` held the share of hot, ecosphere and cold planets of all stars to bands (hot 0.20 to 0.48) that recorded the model's own output of 11-05; GEN.1709 (Train 40, 11-16, sourced to [R2020]) moved the first inner-system planet from 5 to 25 days on purpose and the share fell to 0.18 to 0.22. The share cannot be observed (82 percent of a sample's stars are M dwarfs, whose hot zone lasts a few days, and the cold zone has no small-planet census), so the test now holds what Kepler measures: the planets of 1.25 to 4 Earth radii per FGK dwarf from 8 to 256 days, and the part of them inside the habitable zone's inner edge (the hot zone), against Hsu et al. 2019 Table 2 ([R2020], read from the paper's PDF) with the cells' errors and Poisson at the sample size, 3 standard errors of both. The zones still all occur. 0.79 +- 0.14 generated against 0.92 +- 0.09 observed (8 to 256 d), 0.69 hot against about 1.0. The 256 to 500 day bin runs low (0.14 against 0.52, 2 sigma) and is GEN.1871's. No product change.
+
+generation-output: unchanged
+
+## [8.0.4836+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The 36-sector galaxy run test builds its sectors without the air history record, so it fits its time limit
+
+### Fixed
+
+- TEST.843: `test_a_galaxy_run_stores_each_of_its_stages_once_and_follows_its_sector_units` (36 sectors through the real queue) ran past its 3600 s limit alone on a 4-core box and was ended by the watchdog (3840 s) on main and on Train 63; stack samples put 58 percent of its time in the air solve and 31 percent in the air history. The test reads stage keys, sector counts and linked paths, never a body's air, so it builds its sectors without the air history record (`tests/air_history_off.py`, TEST.831, as the site galaxy of TEST.835 does). Tests only, no product change.
+
+generation-output: unchanged
+
+## [8.0.4835+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The read-back test compares a planet's irregular moons to a rounding, the way it already compares every other float.
+
+### Fixed
+- `test_planets_moons_belts_and_comets_are_read_back_as_the_dicts_they_were_written_from` compared the stored irregular set (a dict of moons) for exact equality, while it compares every other float to 1e-12. An irregular moon is stored in km and g/cm3 and read back in AU and kg/m3, so a distance or density comes back one rounding off (59.96918180368469 AU read back as 59.969181803684684). The test now recurses into the set and holds each value to the same 1e-12, and takes its comet from a system asked to hold one (the physics gives few stars comets, so 60 seeds may hold none); the store and the generator are unchanged, and a missing or extra key still fails.
+
+generation-output: unchanged
+
+## [8.0.4834+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The class filters in search show each class's description again, every class has a marker colour on the system map, and the class words and docs match the rules.
+
+### Fixed
+
+- The planet and moon class filters in search read a description that was removed when class text moved to its own table (GEN.1212), so every class tooltip was empty. They show the class's own sentence now.
+- The system map drew classes Q, R, U, W, X, Y and Z in the grey default colour. Each now has its own colour, and a test checks that every class letter has one and that no two share it.
+- Class O's text said water covers "most" of the surface, though the rule is 95 percent or more (a global ocean with at most islands); it says "nearly all" now. Class X's text said "a thin air or none", though the rule allows any air above the ice lid (GEN.1737); it says "an air above it or none".
+- The system file reference said Q is a reserved letter and cannot be used, that O starts at 80 percent water and M ends at 80 percent, and that class T takes a rocky body by its envelope share. It now matches the rules (Q is the hot world, O is 95 percent or more, M is 20 to 95 percent, T is hydrogen 30 percent or more of the air under 10 Earth masses).
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4833+db280.gen150.api14] - 2026-11-27
+
+**Headline:** A moon that circles a free planet has a description of its own on its page, as a moon of a system has.
+
+### Added
+
+- `GET /api/moons/<id>/description`: the Document of a moon of a free planet (UX.138), built from its row, one `moon` section with its facts, ratings, composition and prose. A moon of a wanderer has no system, so it had no description; the route is additive and `API_VERSION` stays.
+- The page of a moon of a free planet shows that description and the same About, Habitability and Properties sections as a moon of a system.
+
+### Fixed
+
+- The page of a moon of a free planet failed to draw when its property sheet had a habitability group (the template read the planet sections the page did not pass).
+
+## [8.0.4832+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The page and the API answer for a giant's trojan region work, and a facility built on one names it.
+
+### Fixed
+
+- The object resolver (`/api/objects/belt:<id>`, the page of a belt and its parent chain) read a belt number for every belt, and a trojan region takes none, so it raised a KeyError for any region and its page failed. It names the region for its giant now (`<host> L4 trojan region`), as the lists of belts do. The same fix is made where a facility's host chain names a belt.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4831+db280.gen150.api14] - 2026-11-27
+
+**Headline:** Stellar-mass black holes are heavier where the metals are fewer: the registered 5 to 20 solar mass law stays for the disk around the sun and grows toward 50 solar masses in metal-poor places.
+
+### Changed
+
+- A stellar-mass black hole's mass follows the metals of its place (GEN.554, stand-in BHM1, section 6.337). The delayed engine of [R1466] over the stars that fail sets only the trend, 1 for the disk around the sun, 3 and over at a third of the solar metals, the span above 5 solar masses held to 50 [R5365]. The neutron stars, the counts and the scatter's mass cut do not move.
+
+## [8.0.4830+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The Schwarzschild radius and a star's birth age are each drawn or computed in one place (GEN.553 slices A and B1, no behaviour change beyond rounding in the black hole radius).
+
+### Changed
+
+- Schwarzschild radius (slice A): `multistar._schwarzschild_au` and `dark_light.disk_radius_km` called their own `2GM/c^2`; both now call `relations.schwarzschild_radius` (reused, no new function). The values are the same to rounding: about a third of the stored radii differ in the last binary digit (the multiplication order changes), nothing a draw or a limit can read.
+- Birth age (slice B1): the draw of a birth age inside a window (uniform, or by the population's age law) was written out in `sample_star_age_gy`, in `sample_living_star`, in `remnant_progenitors.collapse_age_gy`; and the pick weighted by the age-metallicity relation in `sample_living_star` and twice in `star_population`. Now `stellar_evolution.draw_age_gy` and `stellar_evolution.birth_age_gy` hold them and every site calls them. The random numbers are drawn in the same order as before, so every star, remnant and system comes out the same.
+- GEN.553's later slices (birth step on its own stream, the free brown dwarf leaving `rogue_planets` as GEN.1849) are not in this change.
+
+## [8.0.4829+db280.gen150.api14] - 2026-11-27
+
+**Headline:** A planet or moon with a solid ground and no air at all now has an exosphere: the sodium, potassium, calcium, magnesium, iron, silicon monoxide and ices its surface lets go of, with a column for each, from the light and the wind of its own star
+
+### Added
+
+- GEN.455 part B: `physics/exosphere` gives a body whose stored pressure is exactly zero the species its surface supplies. Four sources, each read from the rock and the ices the body has: thermal release of the ices (`saturation`), photon-stimulated desorption of Na and K (the star's light in 250 to 400 nm, `life_classes.band_fraction`), micrometeoroid impact vaporisation of the rock (falling off with distance from the star) and ion sputtering (the wind's pressure at the body from `magnetism.wind_pressure_at`, cut for a body whose field holds the wind off). A species is in the exosphere only where a source supplies it, never from a list by class.
+- The loss: a share of each source leaves at once (the Weibull tail of the desorbed, the effusing Maxwell tail, the Thompson tail of the sputtered), the rest fly an arc of `2 v / g` and are ionised by the star's light on the way (Na from the three rates of part 04 by host temperature, a molecule from the photolysis table), so the column is the flux times the time spent up. A thermal column over 1e15 cm-2 is held at it (past that the gas is an air), and a species whose scale height is over the body's radius is not recorded.
+- Stored as `planet_exosphere` and `moon_exosphere` (migration 0276): the species, its column in atoms per cm2, the source that gives most of it and the scale height; `exosphere` on a body. A body with any air, a giant and a rogue planet have none.
+- Stand-ins EX1 to EX9 in section 6.328. Sodium of a Moon-like and a Mercury-like body comes out at 2.7e10 and 4e11 cm-2 against the 1e9 to 1e12 of the test points.
+- A lock item with no epoch bump.
+
+## [8.0.4828+db280.gen150.api14] - 2026-11-27
+
+**Headline:** Each globular cluster now has blue stragglers in its core, their number following the core mass.
+
+### Changed
+
+- GEN.326: a globular cluster draws a number of blue stragglers that goes as the mass in its core to the 0.38 power [R2397], about 37 for a cluster of 2e5 solar masses, 72 at a core of 1e5. Each is a main-sequence star of 1 to 1.7 solar masses in the core, younger than 1.5 Gy, written by the components' pass beside the cluster's other stars; a young open cluster, a satellite and the field draw none. The source gives the slope only, so the count at a core of 1e4 solar masses (30) is a registered stand-in (rows BN1 to BN4, section 6.331). Generated values change (new star rows in every globular cluster); no epoch bump.
+
+## [8.0.4827+db280.gen150.api14] - 2026-11-27
+
+**Headline:** Bound pairs of compact objects (two neutron stars, two black holes, a black hole with a neutron star) are now rows of the scatter whatever their mass, so they can be seen on the map before their sector is filled.
+
+### Added
+
+- Two scatter classes, `neutron-star` `pair` and `black-hole` `stellar-pair` (GEN.263, multi-star-systems.md 4.5): about 1.7e5 neutron star pairs and about 2e5 black hole pairs in the default galaxy, drawn below the mass cut where the classes' own rows are not scattered. Each row stores a member tree with a compact companion (`scatter_companions._pair_companion`); the Galaxy Map and the Phenomena table list them under their own descriptors.
+
+### Changed
+
+- A sector's fill leaves out the neutron stars and black holes that are members of a promoted pair (`phenomenon_scatter.fill_share`, about 0.04 percent of the neutron stars and 0.45 percent of the black holes below the cut), so the objects of a class still add up to its population.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4826+db280.gen150.api14] - 2026-11-27
+
+**Headline:** The Kozai pump no longer leaves a planet on an orbit more eccentric than every other orbit of a planet is allowed to be.
+
+### Fixed
+- GEN.1865: a planet a companion's or a sibling's Kozai cycle pumped could be left at the eccentricity of its place in the cycle with no limit (a class C planet at 1.06 AU of a 0.48 solar mass star at 0.96), past the 0.9 every drawn orbit is held to and the periapsis limit `orbit_elements.max_planet_eccentricity` gives. The eccentricity it takes, and the birth eccentricity the tide wears down from, are now held to that bound. A planet whose peak puts its periapsis inside the star is still lost as before.
+- The two-star test of the pump read seed 26, which no longer gives a pumped planet once the draws moved; it takes the first seed that does.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4825+db280.gen150.api14] - 2026-11-27
+
+**Headline:** Algol binaries now reach the catalogue's lower limit of 0.1% of a disk of constant star formation.
+
+### Fixed
+- **GEN.1855: the Algol share sat under its lower limit.** The tight-tail weight (the factor on the density of periods under a day for stars lighter than the massive limit, `system_types.TUNING_KNOBS["tight_tail_weight"]`) is 8.0, up from 6.0. Over 1.5 million draws of a disk of constant star formation (ages 0.05 to 10 Gy) the share of systems with a semi-detached pair is 0.0881% at 6.0, 0.0952% at 7.0 and 0.1002% at 8.0; nothing had drifted since GEN.270 measured 0.09%. A tighter period tail puts more pairs under a day in every system of a lighter star, so a tree's pairs and every pair under a day shift: the contact share of FGK dwarfs rises from 0.165% to 0.181%.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4824+db280.gen150.api14] - 2026-11-27
+
+**Headline:** A neutron star or a black hole with a white dwarf companion no longer comes out as a pair that would already have merged by gravitational waves.
+
+### Fixed
+- GEN.1851: the Peters screen of `multistar._Builder` (a pair whose gravitational-wave merger time is shorter than the system's age is redrawn) applied to two neutron stars or black holes and to two white dwarfs, but a neutron star or a black hole with a white dwarf took the law of a compact object with a star and skipped it. In a seeded scatter of a million neutron star rows, 2 of 20,269 trees held such a pair; with the companion forced to a white dwarf and a 10 Gy system, 3 in 100 pairs with a neutron star and 6 in 100 with a black hole were tighter than a merged pair can be (a neutron star of 1.4 and a white dwarf of 1.03 solar masses at 0.015 AU, merger time 4.9 Gy against an age of 7.4 Gy). Every pair of two degenerate objects (white dwarf, neutron star, black hole, any mix) now meets the one rule, `degenerate_pair` replacing `double_white_dwarf`; the redraw kind `pair.gravitational_waves` is the same one. The multiplicity audit of TEST.162 checks every degenerate pair of every stored tree.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4823+db280.gen150.api14] - 2026-11-27
+
+**Headline:** Every globular cluster now has its giants and its whole horizontal branch placed when the galaxy is planned, even at the default star floor, and its sectors fill the rest on demand.
+
+### Changed
+- GEN.161: the star pass placed a cluster's stars only above the galaxy's luminosity floor (18,000 solar luminosities by default), so no cluster star existed until a sector was filled, 1e5 to 6e5 systems at a time near a cluster's centre. A cluster's pre-placed stars now start at its own floor, the faint edge of the horizontal branch (35 solar luminosities, row HB1 of 6.336), taken in one place so the pass, the fill's count of placed stars and the fill's luminosity cap agree. A 2e5 solar mass cluster gets 346 stars, 154 of them on the horizontal branch with the colour its metallicity gives, and no star is drawn twice; the dim main sequence stays on demand. Other populations and the galaxy floor are unchanged. Blue stragglers are the cluster pass's GEN.326.
+
+generation-output: changed
+generation-affects: plan
+
 ## [8.0.4822+db279.gen150.api14] - 2026-11-27
 
 **Headline:** Galaxy Map: the wheel reaches any star you can pick, and opens its system

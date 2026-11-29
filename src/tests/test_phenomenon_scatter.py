@@ -359,6 +359,10 @@ def test_a_fill_builds_its_rows_at_their_stored_points_and_rolls_none_of_those_k
     built = {}
     for entry in sector.phenomena:
         built[entry.phenomenon_type] = built.get(entry.phenomenon_type, 0) + 1
+    for entry in sector.entries:       # a remnant that has companion stars or planets is the primary of a system (GEN.1893, `system_pass`), built all the same
+        kind = {"BH": "black-hole", "NS": "neutron-star"}.get(getattr(getattr(entry.star_system, "star", None), "yerkes_class", None))
+        if kind is not None:
+            built[kind] = built.get(kind, 0) + 1
     for kind in ("black-hole", "neutron-star", "supernova-remnant"):
         assert built.get(kind, 0) == wanted[kind]
     assert built.get("nebula", 0) >= wanted["planetary-nebula"]
@@ -400,11 +404,16 @@ def test_built_neutron_stars_sit_where_the_scatter_put_them(mysql_config, monkey
     finally:
         conn.close()
     assert len(stored) == len(rows)
-    # Milliparsecs, both sides: sorting floats that differ in the last bit would order ties differently.
+    # Milliparsecs, both sides: sorting floats that differ in the last bit would order ties differently. A neutron star that is the primary of a
+    # system (it has companion stars or planets, GEN.1893) is stored with the system's place and no center of its own, so it is not in `got`.
     want = sorted((row["position_x_mpc"], row["position_y_mpc"], row["position_z_mpc"]) for row in rows)
     got = sorted((round(row["center_x_pc"] * 1000), round(row["center_y_pc"] * 1000),
-                  round(row["center_z_pc"] * 1000)) for row in stored)
-    assert got == want
+                  round(row["center_z_pc"] * 1000)) for row in stored if row["center_x_pc"] is not None)
+    unplaced = sum(1 for row in stored if row["center_x_pc"] is None)
+    remaining = list(want)
+    for place in got:       # every placed star sits where its row put it
+        remaining.remove(place)
+    assert len(remaining) == unplaced
 
 
 def test_the_same_row_builds_the_same_object(mysql_config):

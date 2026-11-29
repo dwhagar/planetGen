@@ -413,7 +413,8 @@ class StarSystem:
         self._request_draws_left = tuning.REQUEST_PLANET_DRAW_BUDGET
         for _attempt in range(tuning.MAX_SYSTEM_GENERATION_ATTEMPTS):
             with log.timed_phase(f"planet generation attempt {_attempt + 1}"):
-                self.primary.orbiters = self._build_host(self.star, apply_guarantees=True, circumbinary_floor=True)
+                self.primary.orbiters = (self._build_host(self.star, apply_guarantees=True, circumbinary_floor=True)
+                                         if self.system_config.PRIMARY_HOLDS_BODIES else [])
 
                 if self.binary_type == "wide":
                     self.secondary.orbiters = self._build_host(self.secondary_star, apply_guarantees=False)
@@ -1217,9 +1218,11 @@ class StarSystem:
         config = self.system_config
         placed = self.primary_star
         built = {0: placed}
-        for member in plan.lit_members[1:]:
+        compact_primary = not plan.members[0].built
+        fe_h = plan.fe_h if plan.fe_h is not None else placed.metallicity_fe_h        # a phenomenon row's tree kept the [Fe/H] its place gave it (GEN.1893)
+        for member in (member for member in plan.lit_members if member.member_no != 0):
             record = member_record.make(member.seed, member.initial_mass_solar,
-                                        member.age_yr or placed.age * 1.0e9, placed.metallicity_fe_h,
+                                        member.age_yr or placed.age * 1.0e9, fe_h,
                                         white_dwarf_mass_sol=stored_trees.helium_core_mass_sol(member))
             with log.timed_phase("companion star generation"), draw.bound(member.seed):
                 built[member.member_no] = Star.from_record(
@@ -1232,6 +1235,9 @@ class StarSystem:
                 return
         nodes = list(plan.nodes)
         slots = {member.member_no: (member.parent_node_no, member.slot) for member in plan.members}
+        if compact_primary:
+            self._hang_about_compact_primary(plan, built, nodes, slots)
+            return
         self.dark_members = plan.dark_members
         pair = plan.pair_members()
         if pair is None:
@@ -1295,6 +1301,27 @@ class StarSystem:
             self.star = PairHost(config, primary, secondary, pair_node, galactic_center_dist_ly=galactic_center_dist_ly,
                                  galactic_orbital_phase_deg=galactic_orbital_phase_deg, turned=turned)
         # (An S-type pair never merges into one effective star: self.star stays the primary Star itself, and the pair's orbit is `pair_orbit`, read from its node.)
+
+    def _hang_about_compact_primary(self, plan, built, nodes, slots):
+        """
+        A tree whose placed object (member 0) is the compact remnant that anchors this system (`compact_remnant`, GEN.1893): the remnant
+        stays the primary, `self.star`, with its own page and fields, and every star built from the plan is one of `member_stars`
+        hanging in the tree's nodes (no pair: the pair classes hold two ordinary stars, and the remnant is not one). A dark member
+        other than the remnant (a second remnant, a brown dwarf) is one of `dark_members` as in any tree (GEN.1013). `star_slots`
+        names the node and slot of the remnant first and then of each member star, `orbit_nodes` is the tree's, and the tide a
+        companion's partners raise on it is the same as for any lit star of a tree (`_tidal_spin_of_stars`).
+        """
+        companions = [member for member in plan.lit_members if member.member_no != 0]
+        self.dark_members = tuple(member for member in plan.dark_members if member.member_no != 0)
+        self.member_stars = tuple(built[member.member_no] for member in companions)
+        self.stars = [self.primary_star, *self.member_stars]
+        for star in self.member_stars:
+            star.age = self.primary_star.age      # the stars of a tree share one age (GEN.53), the remnant's here (`age_gy` of its build)
+        self.orbit_nodes = tuple(nodes)
+        self._ledger = None
+        self.star_slots = tuple(slots[member_no] for member_no in (0, *(member.member_no for member in companions)))
+        log.choice("Binary type", "none", f"a compact {self.primary_star.yerkes_class} with {len(companions)} companion stars in a tree of {len(plan.members)} members")
+        self._tidal_spin_of_stars(nodes, slots, [(member.member_no, built[member.member_no]) for member in companions])
 
     def _tidal_spin_of_stars(self, nodes, slots, stars):
         """
@@ -1560,7 +1587,7 @@ class StarSystem:
             return
         with log.timed_phase("trojan planets"):
             for star, bodies in ((host.star, host.orbiters) for host in self.hosts):
-                if self._holds_its_disk(star):
+                if self._holds_its_disk(star) or self._too_massive_for_planets(star):
                     continue
                 made = trojan_planet.build(self, star, bodies)
                 if made:
@@ -1630,9 +1657,10 @@ class StarSystem:
         for belt in bodies:
             if belt.body_type != 'a' or belt.origin != "outer-disk" or not belt.mass_kg > 0.0:
                 continue
-            fractional = debris_dust.belt_fractional_luminosity(belt.lower_limit, belt.upper_limit, star.luminosity / constants.SOLAR_LUMINOSITY, age_myr, belt.largest_body_km,
+            luminosity_sol = star.luminosity / constants.SOLAR_LUMINOSITY
+            fractional = debris_dust.belt_fractional_luminosity(belt.lower_limit, belt.upper_limit, luminosity_sol, age_myr, belt.largest_body_km,
                                                                 _kg_to_mearth(belt.mass_kg), mass_sol, solids)
-            if debris_dust.is_detectable(fractional, star.temperature) and (brightest is None or fractional > brightest[0]):
+            if debris_dust.is_detectable(fractional, luminosity_sol) and (brightest is None or fractional > brightest[0]):
                 brightest = (fractional, belt)
         if brightest is not None:
             belt = brightest[1]
@@ -1647,7 +1675,7 @@ class StarSystem:
             return
         with log.timed_phase("belt planets"):
             for star, bodies in self.hosts:
-                if self._holds_its_disk(star):      # a star that still holds its disk holds no bodies (`_apply_star_history`); a round member of its debris is not one either
+                if self._holds_its_disk(star) or self._too_massive_for_planets(star):      # a star that still holds its disk holds no bodies (`_apply_star_history`); a round member of its debris is not one either
                     continue
                 promoted = belt_planets.promote(self, star, bodies)
                 if promoted:
@@ -1900,12 +1928,21 @@ class StarSystem:
         holder = star.stars[0] if isinstance(star, PairHost) else star
         return getattr(holder, "disk_kind", None) in pre_main_sequence.DISK_KINDS and not self._explicit_request()
 
+    def _too_massive_for_planets(self, star):
+        """
+        Whether `star` is at or above `tuning.PLANET_HOST_MAX_MASS_SOLAR` at birth (GEN.1866): such a star (a Wolf-Rayet, O or heavy B star) keeps no planets, though its disk is gone by its age (`_holds_its_disk`), and no round
+        belt member is promoted to one; its belts stand. A close pair's mass is its primary's. A config that asks for a class or lists its slots overrides it.
+        """
+        holder = star.stars[0] if isinstance(star, PairHost) else star
+        mass_sol = getattr(holder, "initial_mass_sol", None) or _kg_to_msun(holder.mass)
+        return mass_sol >= tuning.PLANET_HOST_MAX_MASS_SOLAR and not self._explicit_request()
+
     def _apply_star_history(self, planets, star):
         """
         Removes, in place, the bodies `star`'s age and history rule out: a
         star that still holds its own disk (`_holds_its_disk`, GEN.1552) has no
         planets and no belts yet, and every body whose inner edge lies
-        inside `_engulfment_radius_au` is gone (a belt that reaches past it keeps the part outside, `remnant_orbits.engulf_belt`). An explicitly required
+        inside `_engulfment_radius_au` is gone, and so is every planet of a star too massive to hold any (`_too_massive_for_planets`, GEN.1866; its belts stand) (a belt that reaches past it keeps the part outside, `remnant_orbits.engulf_belt`). An explicitly required
         habitable world or `SLOTS` list overrides the age rule: a random
         star is never that young when a habitable world is required
         (`stellarEvolution.sample_living_star`), so this only lets a
@@ -1914,12 +1951,13 @@ class StarSystem:
         explicit_request = self._explicit_request()
         engulfed_au = self._engulfment_radius_au(star, explicit_request)
         holds_disk = self._holds_its_disk(star)
+        too_massive = self._too_massive_for_planets(star)
         kept = []
         for body in planets:
             if body.body_type == 'a':
                 remnant_orbits.engulf_belt(body, engulfed_au)    # GEN.1072: the part of a belt outside the envelope's reach survives
             inner_edge = body.lower_limit if body.body_type == 'a' else body.distance
-            if inner_edge < engulfed_au or holds_disk:
+            if inner_edge < engulfed_au or holds_disk or (too_massive and body.body_type != 'a'):
                 continue
             kept.append(body)
         if len(kept) != len(planets):
