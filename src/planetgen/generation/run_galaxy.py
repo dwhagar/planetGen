@@ -342,9 +342,12 @@ def _fill_context(args, address):
             _take_to_the_deepest_floor(config, skeleton, address, limits, backfill_seed)
             conn.commit()   # the draw ran on a connection of its own: this one's snapshot must see its stars (and the remnants it drew, GEN.1682)
         phenomena = below_cut = None
+        phenomenon_trees = {}
         settings = store.phenomenon_scatter_settings(conn)
         if settings is not None:
             phenomena = store.phenomena_for_sector(conn, *address)
+            # GEN.1893: a remnant or planetary nebula row with members is built from the tree it stored, as a star row is
+            phenomenon_trees = scatter_systems.read_stored_trees(conn, "phenomenon_scatter", [r["id"] for r in phenomena if r.get("member_count")])
             seed, min_mass_solar = settings
             if min_mass_solar is not None:
                 # GEN.377: the cut of the sector's own band (the core, the baseline or the halo), as the scatter placed its phenomena.
@@ -362,7 +365,8 @@ def _fill_context(args, address):
         emission_hosts = _emission_hosts(conn, skeleton, address, profile)
         if level is None and mass_limit is None:
             return brightStars.FillContext(profile, phenomenon_rows=phenomena, below_cut=below_cut,
-                                           resolution=resolution, emission_hosts=emission_hosts, residents=residents)
+                                           resolution=resolution, emission_hosts=emission_hosts, residents=residents,
+                                           phenomenon_trees=phenomenon_trees, orbit_epoch_unix=store.get_orbit_epoch_unix(conn))
         rows = store.bright_stars_for_sector(conn, *address)
         # GEN.315: a row with members is built from the tree it stored
         member_trees = scatter_systems.read_stored_trees(conn, "bright_stars", [r["id"] for r in rows if r.get("member_count")])
@@ -373,7 +377,7 @@ def _fill_context(args, address):
     return brightStars.FillContext(profile, rows, min_luminosity_sol=level, clusters=clusters,
                                    phenomenon_rows=phenomena, below_cut=below_cut, star_mass_limit_sol=mass_limit,
                                    resolution=resolution, emission_hosts=emission_hosts, member_trees=member_trees,
-                                   orbit_epoch_unix=orbit_epoch_unix, residents=residents)
+                                   orbit_epoch_unix=orbit_epoch_unix, residents=residents, phenomenon_trees=phenomenon_trees)
 
 
 def _take_to_the_deepest_floor(config, skeleton, address, limits, seed):
