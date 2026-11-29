@@ -80741,7 +80741,11 @@
           "what": "tuning.CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS 0.80: the share of a cluster's millisecond pulsars that have a companion (the field's is 0.78)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no catalogue counts the neutron-star companions of the millisecond pulsars of globular clusters against the field's 0.002, and the design gives only \"a higher neutron-star share\"; the 0.025 is a few percent set by hand from exchange encounters leaving the heavier companion; the catalogue's own count of the double neutron star systems of the clusters replaces it"
+          ],
           "fields": [
             [
               "What it is",
@@ -80779,7 +80783,11 @@
           "what": "tuning.CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS 0.025: the share of a cluster's millisecond pulsars that have a neutron star for a companion (the field's is 0.002); the other states keep the field's proportions inside the rest"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no simulation or merger-rate count in hand gives the share of a cluster's black holes that have a black hole for a companion; the 0.05 maximum is set by hand between the field's 0.2 percent and the few percent a cluster simulation leaves (most pairs are ejected); a pair share from a cluster simulation or the observed merger rate replaces it"
+          ],
           "fields": [
             [
               "What it is",
@@ -80817,7 +80825,11 @@
           "what": "tuning.CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS 0.05: the most black holes that have a black hole for a companion in a cluster, as a share of its black holes"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no law gives the pair share of a cluster's black holes against its density; the 1000 solar masses per cubic parsec at which the share is half its maximum, in the form x / (1 + x), is set by hand between a typical cluster's half-mass density and a compact one's; a density law from the cluster black hole simulations replaces it"
+          ],
           "fields": [
             [
               "What it is",
