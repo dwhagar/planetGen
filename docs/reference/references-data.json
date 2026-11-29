@@ -288838,10 +288838,60 @@
    "type": "journal-article",
    "volume": "1",
    "year": 2017
+  },
+  "10.1130/mem74": {
+   "authors": [
+    [
+     "Tuttle",
+     "O. F."
+    ],
+    [
+     "Bowen",
+     "N. L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1130/mem74",
+   "editors": [],
+   "journal": "Geological Society of America Memoirs",
+   "page": "",
+   "publisher": "Geological Society of America",
+   "src": "crossref",
+   "title": "Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O",
+   "type": "monograph",
+   "volume": "74",
+   "year": 1958
+  },
+  "10.1127/ejm/4/1/0137": {
+   "authors": [
+    [
+     "Holtz",
+     "F."
+    ],
+    [
+     "Johannes",
+     "W."
+    ],
+    [
+     "Pichavant",
+     "M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1127/ejm/4/1/0137",
+   "editors": [],
+   "journal": "European Journal of Mineralogy",
+   "page": "137",
+   "publisher": "Schweizerbart",
+   "src": "crossref",
+   "title": "Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity",
+   "type": "journal-article",
+   "volume": "4",
+   "year": 1992
   }
  },
  "id_aliases": {},
- "id_next": 5380,
+ "id_next": 5385,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -295530,7 +295580,9 @@
   "web:https://www.seeles.ai/resources/blogs/unreal-engine-dither-temporal-aa-lod-fade-guide": "R5060",
   "web:https://xtermjs.org/": "R5035",
   "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038",
-  "10.1038/s41550-017-0289-8": "R5377"
+  "10.1038/s41550-017-0289-8": "R5377",
+  "10.1130/mem74": "R5383",
+  "10.1127/ejm/4/1/0137": "R5384"
  },
  "setup_datasets": [
   {

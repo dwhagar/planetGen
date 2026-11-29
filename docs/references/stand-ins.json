@@ -20503,6 +20503,82 @@
           "what": "rock_assemblage.plagioclase_cumulate and mafic_cumulate: a magma ocean's primary crusts, the flotation crust the plagioclase of the norm and the overturned crust the rest of it, with every grain of plagioclase floated and no melt trapped among the crystals"
         },
         {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
+            ],
+            [
+              "The range it moves in",
+              "0.30 to 0.40 (the minimum from 0.1 to 0.5 GPa wet)"
+            ],
+            [
+              "Where it holds",
+              "bodies whose rock holds alkalis and that have plate tectonics"
+            ],
+            [
+              "What would show it wrong",
+              "a measured haplogranite minimum at crustal pressure whose quartz differs from 0.35 by more than 0.05"
+            ],
+            [
+              "What replaces it",
+              "the minimum from the papers read in full (the shift with pressure and water)"
+            ],
+            [
+              "Evidence",
+              "physics (a eutectic of the three-component system), not a measurement on a body; calcic plagioclase, biotite and amphibole of a real granitoid are not carried, they stay in the cumulate and residue of a line of descent that needs the liquidus phase equilibria of the whole system, which are not here"
+            ]
+          ],
+          "id": "HG1",
+          "key": "6.45:HG1",
+          "kind": "P",
+          "slug": "6-45-hg1",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
+            ],
+            [
+              "The range it moves in",
+              "Na2O 0.1 to 0.8; K2O 0 to 0.1"
+            ],
+            [
+              "Where it holds",
+              "fractionation of a basalt to a granitic liquid"
+            ],
+            [
+              "What would show it wrong",
+              "measured bulk partition coefficients of sodium and potassium for a basalt-to-rhyolite line of descent outside these ranges, or a felsic ground whose potassium share of its feldspar is off the Earth's upper crust by more than a factor 2"
+            ],
+            [
+              "What replaces it",
+              "the liquid line of descent from phase equilibria (rhyolite-MELTS or experiments)"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics: potassium incompatible, sodium partly held by plagioclase; hand-tuned to no statistic, and an Earth-like rock lands within 30 percent of the upper continental crust's 23,244 ppm potassium [R3842] without it"
+            ]
+          ],
+          "id": "HG2",
+          "key": "6.45:HG2",
+          "kind": "P",
+          "slug": "6-45-hg2",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": null,
+          "what": "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
+        },
+        {
           "burn_down": [
             "no data",
             "-",
@@ -24810,44 +24886,6 @@
       "key": "6.56",
       "number": "6.56",
       "rows": [
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:felsic: orthoclase 0.40, quartz 0.35, plagioclase 0.20, biotite 0.05, the granitoid crust"
-            ],
-            [
-              "The range it moves in",
-              "the four proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body with a differentiated crust"
-            ],
-            [
-              "What would show it wrong",
-              "a felsic crust worked out by crystallizing the body's own basalt liquid that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.1900"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR8",
-          "key": "6.56:SSR8",
-          "kind": "P",
-          "slug": "6-56-ssr8",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:felsic: orthoclase 0.40, quartz 0.35, plagioclase 0.20, biotite 0.05, the granitoid crust"
-        },
         {
           "burn_down": null,
           "fields": [

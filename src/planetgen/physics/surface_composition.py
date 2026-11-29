@@ -25,7 +25,7 @@ is a Solar System preset: the ground is the one the body's own inputs allow.
    ocean dried back, and sulfur where tidal heating beats the radiogenic flow.
 4. *Grain state* (slab, crushed or powder): a surface under 0.1 Gyr old or molten is not yet regolith.
 
-The minerals of the ultramafic, anorthositic, basaltic and intermediate grounds are the norm of the body's own rock (`crust_assemblage`, GEN.474). The assemblages that are still recipes (`GROUND_TYPES`: felsic, clay,
+The minerals of the ultramafic, anorthositic, basaltic and intermediate grounds are the norm of the body's own rock (`crust_assemblage`, GEN.474) and those of the felsic ground the quartz-albite-orthoclase minimum its alkalis fill (`rock_assemblage.haplogranite`, GEN.1900). The assemblages that are still recipes (`GROUND_TYPES`: clay,
 oxidized, metal, carbon, evaporite, sulfur) are those of Hu et al. 2012 Table 2; where the materials table has no row for one of their
 minerals the nearest row stands in and the row says so. Every range that is a parametrisation rather than a measurement is
 named in `RANGES` with what it stands in for; none is read from a Solar System body.
@@ -116,8 +116,7 @@ VACUUM_ICE_PA = saturation.pressure_pa("H2O", hydrosphere.VACUUM_ICE_MAX_K)
 """float: The vapor pressure at which an ice survives in vacuum for billions of years: water's at the 220 K that
 `hydrosphere` already uses, so every ice shares one criterion."""
 
-# The two recipes left (GEN.474 wired the rest): GEN.1900 derives the felsic crust and GEN.1901 the oxidized ground, a weathering product set by the air and not by the melt.
-FELSIC_DERIVED = "a felsic crust derived by fractional crystallization of the basalt liquid"
+# The one recipe of a silicate ground left (GEN.474 and GEN.1900 wired the rest): GEN.1901 derives the oxidized ground, a weathering product set by the air and not by the melt.
 OXIDIZED_DERIVED = "an oxidized ground derived from the crust's own iron and the air's oxygen"
 
 # The assemblages of Hu et al. 2012 Table 2, on rows of the materials table. The ultramafic, anorthositic, basaltic and intermediate crusts are not recipes: they are the norm of the rock
@@ -127,9 +126,6 @@ OXIDIZED_DERIVED = "an oxidized ground derived from the crust's own iron and the
 GROUND_TYPES = pt.REGISTRY.register(pt.Table(
     "surface-ground-types", 1,
     [
-        pt.Row("felsic", (pt.ANY_CLASS,), 1.0, SOURCES["hu2012"], state=pt.STAND_IN, replacement=FELSIC_DERIVED,
-               fractions={"orthoclase": 0.40, "quartz": 0.35, "plagioclase": 0.20, "biotite": 0.05},
-               notes="granitoid tertiary crust; Hu's K-feldspar is `orthoclase`"),
         pt.Row("clay", (pt.ANY_CLASS,), 1.0, SOURCES["hu2012"], state=pt.PARTLY_VERIFIED,
                limit="Hu's Mg-smectite has no row; kaolinite stands in",
                fractions={"kaolinite": 0.50, "serpentine": 0.50}, notes="aqueous alteration of basalt"),
@@ -152,8 +148,8 @@ GROUND_TYPES = pt.REGISTRY.register(pt.Table(
     description="The mineral assemblage of each kind of ground. Nothing is drawn from this table: it holds the recipes."))
 """Table: The recipes of the ground types, on rows of the shared materials table (weights are 1 and unused)."""
 
-ROCK_GROUNDS = ("ultramafic", "anorthositic", "basaltic", "intermediate")
-"""tuple: The ground types that have no recipe: their minerals are the norm of the body's own rock (`crust_assemblage`, GEN.474)."""
+ROCK_GROUNDS = ("ultramafic", "anorthositic", "basaltic", "intermediate", "felsic")
+"""tuple: The ground types that have no recipe: their minerals are the norm of the body's own rock (`crust_assemblage`, GEN.474) or, for the felsic ground, the minimum its alkalis fill (`rock_assemblage.haplogranite`, GEN.1900)."""
 
 DOMINANT_TABLE = pt.REGISTRY.register(pt.Table(
     "surface-dominant-ground", 1,
@@ -436,11 +432,14 @@ def draw_surface(inputs):
         mix[dominant] = mix.get(dominant, 0.0) + land * (1.0 - total_mods)
         for name, share in mods.items():
             mix[name] = mix.get(name, 0.0) + land * share
-    crust = None
+    crusts = {}
     if land > 1e-12 and dominant not in ("metal", "carbon"):
         assemblage = crust_assemblage(inputs, dominant, melted)
-        crust = None if assemblage is None else (dominant, assemblage)
-    components = _components(mix, frozen, inputs, crust)
+        if assemblage is not None:
+            crusts[dominant] = assemblage
+    if "felsic" in mix and inputs.rock_oxides is not None:
+        crusts["felsic"] = rock_assemblage.haplogranite(inputs.rock_oxides)[0]    # the end of the body's own fractionation (GEN.1900)
+    components = _components(mix, frozen, inputs, crusts)
     ground_type = max(mix, key=lambda name: (mix[name], name))
     return SurfaceComposition(ground_type=ground_type, mix=mix, components=components, grain=_grain(inputs))
 
@@ -477,8 +476,8 @@ def ocean_salts(inputs):
     return {name: share / total for name, share in salts.items()} if total > 0.0 else {"halite": 1.0}
 
 
-def _components(mix, frozen, inputs, crust=None):
-    """The mass shares by materials row of the areal `mix`; `crust` is the `(ground type, assemblage)` of the silicate crust the body's own rock makes (`crust_assemblage`), which stands for that type in place of a recipe."""
+def _components(mix, frozen, inputs, crusts=None):
+    """The mass shares by materials row of the areal `mix`; `crusts` is `{ground type: assemblage}` of the silicate grounds the body's own rock makes (`crust_assemblage`; the felsic ground is `rock_assemblage.haplogranite`), which stand for those types in place of a recipe."""
     parts = {}
 
     def add(name, share):
@@ -496,8 +495,8 @@ def _components(mix, frozen, inputs, crust=None):
         elif kind == "evaporite":
             for name, share in (dried_salts(inputs) or GROUND_TYPES.row(kind).normalised_fractions()).items():
                 add(name, areal * share)
-        elif crust is not None and kind == crust[0]:
-            for name, share in crust[1].items():
+        elif crusts and kind in crusts:
+            for name, share in crusts[kind].items():
                 add(name, areal * share)
         elif kind in ROCK_GROUNDS:
             raise ValueError(f"the {kind} ground is the norm of the body's own rock, and this body stores no silicate rock to work it from")
