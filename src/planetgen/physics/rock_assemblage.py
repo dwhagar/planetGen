@@ -143,7 +143,7 @@ def haplogranite(oxides):
 
 OXIDISED_LAYER_KG_M2 = 3000.0
 """float: The mass per area of the layer of crust that the air's free oxygen oxidizes, kg/m2: a metre of rock at 3000 kg/m3 (the regolith the surface draw colours). The oxygen of the air above it, its column
-mass `p / g`, oxidizes the iron of that layer until it is spent. [Stand-in 6.45 OX1, tier T7, tweak L3.]"""
+mass `p / g`, oxidizes the iron of that layer until it is spent. [Stand-in 6.45 OG1, tier T7, tweak L3.]"""
 
 O2_PER_FEO = 0.25 * elements.molar_mass("O2") / elements.molar_mass("FeO")
 """float: The mass of oxygen that turns a mass of FeO into hematite, `2 FeO + 1/2 O2 -> Fe2O3` (a quarter mole of O2 per mole of FeO), kg per kg."""
