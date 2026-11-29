@@ -31,7 +31,7 @@ from dataclasses import asdict
 import redis
 
 from planetgen.datasets import fetch
-from planetgen.queue import commandgaps, commands, planrows, profiletime, progress_file, redisqueue, resumed, runline, runrecord, splitter, stagetimes, supervisor, unitrates, unitwatch, units, workers
+from planetgen.queue import commands, planrows, profiletime, progress_file, redisqueue, resumed, runline, runrecord, splitter, stagetimes, supervisor, units, workers
 from planetgen.util import log, logrecord, secrets_mask
 from planetgen.util.settings import get_settings
 from planetgen.util.format import format_duration_seconds, format_megabytes

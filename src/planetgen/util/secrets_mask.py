@@ -1,6 +1,6 @@
 """
-Masks keys and credentials in every log line (SEC.48): the first 4 characters, the last 2 and X's between (`abcdXXXXXXyz`); a value of 6
-characters or fewer is all X's. One helper for the whole log layer: `logrecord.Record` (every field and message), the standard-logging
+Masks keys and credentials in every log line (SEC.48): the first 4 characters, the last 2 and X's between (`abcdXXXXXXyz`); a value too short
+for that to hide more than it shows (under `MIN_PARTIAL`, 12 characters: OPS.320) is all X's. One helper for the whole log layer: `logrecord.Record` (every field and message), the standard-logging
 formatters and handlers (`log`), the job logs (`joblog`) and the `error.log` and Queue stream paths all call it, so no line reaches a screen,
 a file or a stream with a secret in it.
 
@@ -20,6 +20,9 @@ import threading
 KEEP_FIRST = 4
 KEEP_LAST = 2
 FILL = "X"
+MIN_PARTIAL = 2 * (KEEP_FIRST + KEEP_LAST)
+"""int: The shortest value that shows its first and last characters (OPS.320): from here the X's between are as many as the characters shown (`abcdXXXXXXyz` is 12 characters, 6 shown and 6 hidden), so no secret shows more than it hides.
+A shorter one is all X's (a 7 character secret showed 6 of its 7 characters)."""
 MIN_KNOWN = 4
 """int: A known value shorter than this is not searched for (it would mask ordinary words); it is still masked by name."""
 
@@ -43,9 +46,9 @@ _ENV_NAME = re.compile(r"(?:PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|PRIVATE_KEY|AC
 
 
 def mask_value(value):
-    """`value` masked: its first 4 characters, its last 2 and X's between; all X's when it has 6 characters or fewer. A value of `""` stays empty."""
+    """`value` masked: its first 4 characters, its last 2 and X's between; all X's when it has fewer than `MIN_PARTIAL` characters (it would show more than it hides). A value of `""` stays empty."""
     text = str(value)
-    if len(text) <= KEEP_FIRST + KEEP_LAST:
+    if len(text) < MIN_PARTIAL:
         return FILL * len(text)
     return text[:KEEP_FIRST] + FILL * (len(text) - KEEP_FIRST - KEEP_LAST) + text[-KEEP_LAST:]
 
@@ -153,4 +156,4 @@ def mask_fields(fields):
     return shown
 
 
-__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "forget_registered", "is_secret_name", "known_values", "mask_fields", "mask_text", "mask_value", "register"]
+__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_fields", "mask_text", "mask_value", "register"]
