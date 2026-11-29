@@ -161,7 +161,7 @@ INPUTS = {
 }
 """dict: Every stored quantity a gate or a weight may read, with its meaning and unit. `body_class` is the class of the subject."""
 
-FUNCTIONS = ("phi", "window", "exp", "log", "log10", "sqrt", "min", "max", "abs", "clamp", "loglog", "envelope_lost_fraction", "saturation_time_myr", "magma_ocean_diw", "magma_ocean_diw_sigma", "later_mantle_diw", "ch4_co_edge_k", "water_loss_edge_k", "comet_species_low", "comet_species_high", "comet_latent_log10", "comet_tie_log10", "comet_residual_dex", "w", "p", "pdist")
+FUNCTIONS = ("phi", "window", "exp", "log", "log10", "sqrt", "min", "max", "abs", "clamp", "loglog", "envelope_lost_fraction", "saturation_time_myr", "magma_ocean_diw", "magma_ocean_diw_sigma", "later_mantle_diw", "ch4_co_edge_k", "water_loss_edge_k", "comet_species_low", "comet_species_high", "comet_latent_log10", "comet_residual_dex", "w", "p", "pdist")
 SHAPES = ("log", "uniform")
 DIST_KINDS = ("normal", "uniform", "loguniform", "mixture")
 
@@ -232,7 +232,7 @@ _PLAIN = {"phi": phi, "window": window, "exp": math.exp, "log": math.log, "log10
           "ch4_co_edge_k": lambda pressure_bar: _regime_edge("ch4_co", pressure_bar),
           "water_loss_edge_k": lambda pressure_bar: _regime_edge("water", pressure_bar),
           "comet_species_low": comet_species.low_over_h2o, "comet_species_high": comet_species.high_over_h2o,
-          "comet_latent_log10": comet_ice_formation.latent_log10, "comet_tie_log10": comet_ice_formation.tie_log10,
+          "comet_latent_log10": comet_ice_formation.latent_log10,
           "comet_residual_dex": comet_ice_formation.residual_dex}
 
 

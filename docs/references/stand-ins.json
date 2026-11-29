@@ -58885,65 +58885,27 @@
           "fields": [
             [
               "What it is",
-              "comet_species.KR_OVER_AR 0.089 and XE_OVER_KR 0.269 (krypton follows argon, xenon follows krypton: the noble gases of the reference comet, comet_ice_formation.REFERENCE_OVER_H2O)"
+              "comet_ice_formation.AMORPHOUS_SLOPE_K 460.5 (K): the share of CO that ice holds rises as exp(slope (1/T - 1/T_CO2line)) from comet_ice_budget.TRAPPED_FRACTION at the CO2 line (reused as written, CI1 and CI4)"
             ],
             [
               "The range it moves in",
-              "0.089 +/- 0.021 and 0.269 +/- 0.064"
+              "six decades from 25 to 100 K, 300 to 700 K"
             ],
             [
               "Where it holds",
-              "comets of any formation temperature"
+              "ice formed between CO's line (20 K) and the water line"
             ],
             [
               "What would show it wrong",
-              "Kr per Ar or Xe per Kr measured in a second comet outside the errors"
+              "a trapping law of CO in water ice whose slope over 25 to 100 K is outside a factor of 2 of this one"
             ],
             [
               "What replaces it",
-              "a second comet's noble gases"
+              "the table of trapping by temperature, which cannot be read in the open text ([R0802] shows the trapping also depends on deposition rate and partial pressure)"
             ],
             [
               "Evidence",
-              "one comet, 67P [R3834]; the laboratory shifts Ar/Kr and Ar/Xe by at most 40 percent (read in the GEN.1021 report), which is the L1 slack; test_comet_species::test_the_noble_gas_ratios_of_67p_stay_for_the_reference_comet; test_comet_ice_formation::test_the_reference_comet_is_67p_at_its_own_temperature_and_nothing_else_is_an_input"
-            ]
-          ],
-          "id": "CB2",
-          "key": "6.59:CB2",
-          "kind": "P",
-          "slug": "6-59-cb2",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L1",
-          "unread": null,
-          "what": "comet_species.KR_OVER_AR 0.089 and XE_OVER_KR 0.269 (krypton follows argon, xenon follows krypton: the noble gases of the reference comet, comet_ice_formation.REFERENCE_OVER_H2O)"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "comet_ice_formation.REFERENCE_TEMPERATURE_K 47.5 and REFERENCE_OVER_H2O (67P: CO 0.031, N2 per CO 0.0287, Ar 5.8e-6 per water; Kr and Xe by CB2): the one reference comet, the temperature its ice formed at and what it holds"
-            ],
-            [
-              "The range it moves in",
-              "44 to 50 K; the 67P values by their errors"
-            ],
-            [
-              "Where it holds",
-              "comets of any formation temperature, host of any composition (the share is of the host's own nebular amount)"
-            ],
-            [
-              "What would show it wrong",
-              "a clathrate or trapping model of 67P that puts its formation outside 44 to 50 K, or a second comet whose species the share law, run from this reference, misses by more than 0.5 dex at the temperature the others imply"
-            ],
-            [
-              "What replaces it",
-              "the value read when a source opens a trapping table by temperature"
-            ],
-            [
-              "Evidence",
-              "[R5385] Mousis and others 2016 (second-hand): clathrate-hydrate trapping at 44 to 50 K matches 67P's N2/CO and Ar/CO, and the disk is 48 K at 10 AU (comet_ice_budget.disk_temperature_k); 67P's own CO, N2 and argon [R3835, R0109, R0836]; test_comet_ice_formation::test_the_reference_comet_is_67p_at_its_own_temperature_and_nothing_else_is_an_input; test_the_comets_measured_are_tests_each_implies_a_cold_ice_and_the_temperatures_agree"
+              "Bar-Nun: the trapped gas falls six decades from 25 to 100 K ([R0267], NTRS N90-16610); the 7.5 percent at the CO2 line is [R1336] as cited second-hand (at most 5 to 10 percent); not taken from any comet; test_comet_ice_formation::test_co_is_trapped_in_amorphous_ice_with_the_7_5_percent_of_the_budget_at_the_co2_line_and_more_below"
             ]
           ],
           "id": "CY1",
@@ -58952,20 +58914,20 @@
           "slug": "6-59-cy1",
           "tier": "T3",
           "tier_code": "T3",
-          "tweak": "L0",
+          "tweak": "L1",
           "unread": null,
-          "what": "comet_ice_formation.REFERENCE_TEMPERATURE_K 47.5 and REFERENCE_OVER_H2O (67P: CO 0.031, N2 per CO 0.0287, Ar 5.8e-6 per water; Kr and Xe by CB2): the one reference comet, the temperature its ice formed at and what it holds"
+          "what": "comet_ice_formation.AMORPHOUS_SLOPE_K 460.5 (K): the share of CO that ice holds rises as exp(slope (1/T - 1/T_CO2line)) from comet_ice_budget.TRAPPED_FRACTION at the CO2 line (reused as written, CI1 and CI4)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_ice_formation.RESIDUAL_DEX N2 0.05 and Ar 0.4, and NOBLE_TIE_DEX 0.15 (decades)"
+              "comet_ice_formation.RESIDUAL_DEX N2 0.15, Ar 0.4, Kr 0.15 and Xe 0.15 (decades)"
             ],
             [
               "The range it moves in",
-              "N2 0.03 to 0.1; Ar 0.2 to 0.8; ties 0.1 to 0.2"
+              "N2 0.1 to 0.2; Ar 0.2 to 0.8; Kr and Xe 0.1 to 0.2"
             ],
             [
               "Where it holds",
@@ -58981,7 +58943,7 @@
             ],
             [
               "Evidence",
-              "the range of N2 per CO in C/2016 R2 (0.06 to 0.09, 0.18 dex) and of argon in 67P over its season (1.4 decades) over the square root of 12, and the laboratory's 40 percent fractionation; test_comet_ice_formation::test_a_residual_moves_only_its_own_species_by_its_width"
+              "N2: the range of N2 per CO of the two comets (0.0287 to 0.09, 0.5 dex) over the square root of 12; Ar: 67P's own season (1.4 decades) over the square root of 12; Kr and Xe: the laboratory's 40 percent fractionation; test_comet_ice_formation::test_a_residual_moves_only_its_own_species_by_its_width"
             ]
           ],
           "id": "CY2",
@@ -58992,34 +58954,34 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "comet_ice_formation.RESIDUAL_DEX N2 0.05 and Ar 0.4, and NOBLE_TIE_DEX 0.15 (decades)"
+          "what": "comet_ice_formation.RESIDUAL_DEX N2 0.15, Ar 0.4, Kr 0.15 and Xe 0.15 (decades)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_ice_formation.held_share: ln share linear in 1/T from the reference share at 47.5 K to 1 at the species' pure line, never above 1 (replaces the Halley anchor and 12.5 K per decade of the first law)"
+              "comet_ice_formation.HYDRATE_SLOPE_K 2300 (K): the held share of Ar, Kr or Xe above its clathrate line falls as exp(-slope (1/T_line - 1/T)), a hydrate dissociation enthalpy of 19 kJ/mol over R"
             ],
             [
               "The range it moves in",
-              "argon 3 to 6 decades from 25 to 100 K; a share law of another shape"
+              "15 to 35 kJ/mol (1800 to 4200 K)"
             ],
             [
               "Where it holds",
-              "ice formed between 20 and 150 K"
+              "ice formed above a noble gas's clathrate line"
             ],
             [
               "What would show it wrong",
-              "a laboratory or clathrate table of trapping against temperature that departs from this curve by more than a factor of 3 between 25 and 48 K"
+              "a hydrate dissociation enthalpy of Ar, Kr or Xe outside 15 to 35 kJ/mol"
             ],
             [
               "What replaces it",
-              "the table of trapping by temperature, which cannot be read in the open text ([R0802] shows the trapping also depends on deposition rate and partial pressure)"
+              "a clathrate occupancy calculation with the guests' own potentials (Mousis and others 2016, [R5385], whose curves are in figures only)"
             ],
             [
               "Evidence",
-              "Bar-Nun: the trapped gas falls up to six decades from 25 to 100 K ([R0267], NTRS N90-16610); this law gives argon 4.7, N2 3.2 and CO 1.8 (the CO shallow); Hale-Bopp's argon, C/2016 R2's N2 per CO and Hale-Bopp's CO/H2O imply 24, 32 and 29 K, and Halley's CO 46 K; test_comet_ice_formation::test_the_share_of_argon_falls_between_three_and_six_decades_from_25_to_100_kelvin_the_way_bar_nuns_trapping_does"
+              "recalled from the hydrate tables, not opened; not taken from any comet, but the value was set inside the range after seeing that 67P's argon wants 19 to 21 kJ/mol, so the argon of 67P is not an independent check; test_comet_ice_formation::test_how_far_each_comet_measured_lands"
             ]
           ],
           "id": "CY3",
@@ -59030,7 +58992,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "comet_ice_formation.held_share: ln share linear in 1/T from the reference share at 47.5 K to 1 at the species' pure line, never above 1 (replaces the Halley anchor and 12.5 K per decade of the first law)"
+          "what": "comet_ice_formation.HYDRATE_SLOPE_K 2300 (K): the held share of Ar, Kr or Xe above its clathrate line falls as exp(-slope (1/T_line - 1/T)), a hydrate dissociation enthalpy of 19 kJ/mol over R"
         },
         {
           "burn_down": null,
@@ -59057,7 +59019,7 @@
             ],
             [
               "Evidence",
-              "[R5385] Sections 2 and 3 (second-hand): pure condensation of N2, Ar and CO at about 20 to 25 K; test_comet_ice_formation::test_the_pure_lines_are_the_registered_condensation_lines_and_the_noble_gases_share_one"
+              "[R5385] Sections 2 and 3 (second-hand): pure condensation of N2, Ar and CO at about 20 to 25 K; test_comet_ice_formation::test_the_clathrate_lines_are_the_registered_condensation_lines_and_krypton_xenon_hold_the_cage_share_where_argon_does_not"
             ]
           ],
           "id": "CY4",
@@ -59069,6 +59031,82 @@
           "tweak": "L1",
           "unread": null,
           "what": "comet_ice_formation.PURE_NOBLE_LINE_K 22.5 (the temperature below which argon, krypton and xenon freeze whole; the CO and N2 lines are disk_condensation.LINES_K)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "comet_ice_formation.CAGE_PER_WATER 8/46 (a structure I clathrate takes 8 guests per 46 waters at full occupancy), shared among the CO, N2 and noble gases the nebula offers (the held share of each is about 8 percent)"
+            ],
+            [
+              "The range it moves in",
+              "0.15 to 0.2 per water; structure II 24/136"
+            ],
+            [
+              "Where it holds",
+              "a hydrate of water ice"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrate of the guests that holds more than one per 4.5 waters at full occupancy"
+            ],
+            [
+              "What replaces it",
+              "a calculation of the cage occupancy of each guest by its own Langmuir constant"
+            ],
+            [
+              "Evidence",
+              "recalled from the hydrate crystallography, not opened; no comet: test_comet_ice_formation::test_the_cages_take_no_more_than_the_water_has_and_the_guests_share_them"
+            ]
+          ],
+          "id": "CY5",
+          "key": "6.59:CY5",
+          "kind": "P",
+          "slug": "6-59-cy5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "comet_ice_formation.CAGE_PER_WATER 8/46 (a structure I clathrate takes 8 guests per 46 waters at full occupancy), shared among the CO, N2 and noble gases the nebula offers (the held share of each is about 8 percent)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "comet_ice_formation.N2_PER_CO sqrt(0.0287 x 0.09), 0.051 (N2 per CO of a comet of the population, for a host with the proto-solar nitrogen per carbon; not a comet's value)"
+            ],
+            [
+              "The range it moves in",
+              "0.0287 to 0.09"
+            ],
+            [
+              "Where it holds",
+              "comets of the population"
+            ],
+            [
+              "What would show it wrong",
+              "a comet with N2 per CO outside the two measured by more than the spread (CY2)"
+            ],
+            [
+              "What replaces it",
+              "a trapping law of N2 against CO, which no source gives"
+            ],
+            [
+              "Evidence",
+              "the geometric mean of the two comets that measured it: 67P 0.0287 [R0109] and C/2016 R2 0.09 [R0836]; a statistic tuned to the comets, not a physical law; test_comet_ice_formation::test_n2_follows_the_co_by_one_number_for_the_population_not_the_value_of_a_comet"
+            ]
+          ],
+          "id": "CY6",
+          "key": "6.59:CY6",
+          "kind": "P",
+          "slug": "6-59-cy6",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L2",
+          "unread": null,
+          "what": "comet_ice_formation.N2_PER_CO sqrt(0.0287 x 0.09), 0.051 (N2 per CO of a comet of the population, for a host with the proto-solar nitrogen per carbon; not a comet's value)"
         }
       ],
       "slug": "6-59-stand-ins-of-the-comet-species",

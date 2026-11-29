@@ -18,8 +18,8 @@ range where two sources are in question (report `reports/gen1021-comet-species-s
    hydrogen of [R3322], `comet_ice_budget.NEBULA_PER_1E4_H`, over the proto-solar 2.9 per 10^4).
 3. **The water.** CO / H2O is the median of the population of comets (row k5: 10^-1.602, `CO_OVER_H2O_MEDIAN`). [Stand-in 6.59 CK4, tier T3, tweak L2.]
 
-GEN.1904 then took N2, argon, krypton and xenon out of the brackets: they follow the formation temperature of the ice (`comet_ice_formation`), with one reference comet (67P) and no other comet an input. What is
-left here is the range of the comets for OCS, SO2 and O2, which no temperature law is known for, and the nebular amounts (`nebular_per_co`).
+GEN.1904 then took N2, argon, krypton and xenon out of the brackets: argon, krypton and xenon follow the clathrate trapping of the ice at its formation temperature and N2 follows the CO (`comet_ice_formation`), with no comet an
+input. What is left here is the range of the comets for OCS, SO2 and O2, which no temperature law is known for, and the nebular amounts (`nebular_per_co`).
 
 Tests against measurement (never inputs): 67P's own value lies inside every bracket left, a host with twice the sulfur per carbon doubles the ends of OCS and SO2, and the sulfur species never pass the sulfur there is.
 
@@ -53,12 +53,6 @@ SO2_OVER_H2O = (3e-4, 2.3e-3)
 
 O2_OVER_H2O = (3.7e-2 - 1.7e-2, 3.8e-2 + 0.85e-2)
 """tuple: O2 per H2O from the lower end of Halley's value (3.7 +/- 1.7 percent, [R3836] Rubin and others 2015) to the upper end of 67P's (3.80 +/- 0.85 percent, [R0386] Bieler and others 2015). [Stand-in 6.59 CB1, tier T3, tweak L0.]"""
-
-KR_OVER_AR = 0.089
-"""float: Kr per Ar of 67P ([R3834] Rubin and others 2018, 0.089 +/- 0.021), part of the reference comet of `comet_ice_formation`. Only one comet has measured it. [Stand-in 6.59 CB2, tier T2, tweak L1.]"""
-
-XE_OVER_KR = 0.269
-"""float: Xe per Kr of 67P ([R3834], 0.269 +/- 0.064), the same. [Stand-in 6.59 CB2, tier T2, tweak L1.]"""
 
 _HOST_RATIO = {"OCS": "s_over_c", "SO2": "s_over_c"}
 """dict: Which host ratio over the proto-solar one scales a species' bracket; O2 has none."""

@@ -14,8 +14,8 @@
   "stand_ins": {
     "by_tier": {
       "T1": 269,
-      "T2": 274,
-      "T3": 235,
+      "T2": 273,
+      "T3": 237,
       "T4": 162,
       "T5": 162,
       "T6": 542,
@@ -26,11 +26,11 @@
     "by_tweak": {
       "L0": 1171,
       "L1": 437,
-      "L2": 109,
+      "L2": 110,
       "L3": 279,
       "L4": 66
     },
-    "rows": 2062
+    "rows": 2063
   },
   "tiers": [
     [
@@ -117,15 +117,15 @@
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 454
+      "rows": 455
     },
     "read_from_a_source": {
       "percent": 26,
-      "rows": 543
+      "rows": 542
     },
     "unverified": {
       "percent": 19,
-      "rows": 397
+      "rows": 399
     }
   }
 }

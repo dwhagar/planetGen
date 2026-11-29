@@ -46,10 +46,6 @@ def test_the_species_the_temperature_drives_have_no_bracket_any_more():
     assert not hasattr(cs, "N2_OVER_CO") and not hasattr(cs, "AR_OVER_H2O")
 
 
-def test_the_noble_gas_ratios_of_67p_stay_for_the_reference_comet():
-    assert cs.KR_OVER_AR == pytest.approx(0.089) and cs.XE_OVER_KR == pytest.approx(0.269)
-
-
 def test_the_brackets_follow_the_hosts_sulfur_and_o2_follows_nothing():
     assert cs.bracket_over_h2o("SO2", s_over_c=0.5) == pytest.approx(tuple(0.5 * v for v in cs.bracket_over_h2o("SO2")))
     assert cs.bracket_over_h2o("OCS", n_over_c=9.0, ar_over_c=9.0) == cs.bracket_over_h2o("OCS")

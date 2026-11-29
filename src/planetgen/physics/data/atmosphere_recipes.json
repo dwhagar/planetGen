@@ -2541,13 +2541,13 @@
    "research": [
     "R9"
    ],
-   "notes": "O2 presence probability unsourced GEN.1005 (2026-10-30): N2, Ar, OCS and SO2 follow the host's ratios to carbon. GEN.1021: OCS, SO2 and O2 are log-uniform between the comets measured in place of a log-normal about 67P alone. GEN.1022: N2, Ar, Kr and Xe follow the formation temperature of the comet's ice so a CO-rich comet is argon- and nitrogen-rich, which the comets measured show. GEN.1904: that temperature is the disk's at the formation distance when the caller has it (else read off the CO/H2O), a held share of each species' nebular amount replaces the two-ended brackets, and the Halley anchor is gone. Ne is only an upper limit (below 5e-8) and is not drawn.",
+   "notes": "O2 presence probability unsourced GEN.1005 (2026-10-30): N2, Ar, OCS and SO2 follow the host's ratios to carbon. GEN.1021: OCS, SO2 and O2 are log-uniform between the comets measured in place of a log-normal about 67P alone. GEN.1022: N2, Ar, Kr and Xe follow the formation temperature of the comet's ice so a CO-rich comet is argon- and nitrogen-rich, which the comets measured show. GEN.1904: argon, krypton and xenon follow the clathrate trapping of the ice at its formation temperature (the disk's at the formation distance when the caller has it, else read off the CO/H2O), N2 follows the CO by one number for the population, krypton and xenon no longer follow the argon, and the Halley anchor and the 67P, Hale-Bopp and C/2016 R2 ends are gone. Ne is only an upper limit (below 5e-8) and is not drawn.",
    "labels": [
     "READ",
     "DESIGN"
    ],
    "state": "partly verified",
-   "limit": "CH4, C2H6, H2CO and H2S take the geometric mean and spread of 9 to 18 comets at r_h up to 2.5 AU (Robinson database). OCS, SO2 and O2 are measured in two comets or a compilation, so each is log-uniform between the two (the widest range where two sources are in question): OCS and SO2 the range of the comets, O2 Halley to 67P; the ends scale with the host's sulfur per carbon. N2, Ar, Kr and Xe follow the temperature the comet's ice formed at: the disk temperature at its formation distance round its star when the caller gives one, else the temperature its CO/H2O (row k5) implies. Each holds a share of the nebular amount in the ice (ln of the share linear in 1/T) from the share 67P holds at 47.5 K, where clathrate trapping matches 67P (Mousis and others 2016, [R5385]), to the whole at the line where the pure ice forms (disk_condensation.LINES_K); a cold or a dim-star comet comes out richer in N2 and argon, and a share is never above 1. Krypton follows the comet's argon and xenon its krypton by the temperature law, the argon's residual carried. Hale-Bopp's argon, C/2016 R2's N2 per CO and Halley's CO are tests, never inputs; 67P is the one reference (physics.comet_ice_formation, physics.comet_species, stand-in rows CB1, CB2, CY1 to CY4) (GEN.520, GEN.1005, GEN.1021, GEN.1022, GEN.1904)",
+   "limit": "CH4, C2H6, H2CO and H2S take the geometric mean and spread of 9 to 18 comets at r_h up to 2.5 AU (Robinson database). OCS, SO2 and O2 are measured in two comets or a compilation, so each is log-uniform between the two (the widest range where two sources are in question): OCS and SO2 the range of the comets, O2 Halley to 67P; the ends scale with the host's sulfur per carbon. N2 per CO is one number for the population, the geometric mean of the two comets that measured it (stand-in CY6, tweak L2), so N2 follows the comet's CO/H2O (row k5). Ar, Kr and Xe are held in the cages of a water-ice clathrate: below the clathrate line of each (Xe 69, Kr 53, Ar 48 K, [R2726: Table 8]) the cages take as many as they can (the cages per water over the guests the nebular gas offers), above it the held share falls with the hydrate's enthalpy slope, and below the pure line (22.5 K) all of it is ice. The temperature is the disk's at the comet's formation distance when the caller gives `formation_temperature_k`, else the one its CO/H2O implies through CO's trapping in amorphous ice (the 7.5 percent trapped of [R1336] at the CO2 line, rising with Bar-Nun's six decades between 25 and 100 K, [R0267]). 67P, Hale-Bopp, C/2016 R2 and Halley are tests, never inputs; no value here is taken from a comet (physics.comet_ice_formation, physics.comet_species, stand-in rows CB1, CY1 to CY6) (GEN.520, GEN.1005, GEN.1021, GEN.1022, GEN.1904)",
    "replacement": "",
    "items": [],
    "classes": [
@@ -2611,13 +2611,13 @@
     "Kr": {
      "kind": "normal",
      "log10": true,
-     "mu": "comet_tie_log10('Kr', draw_Ar, co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)",
+     "mu": "comet_latent_log10('Kr', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)",
      "sigma": "comet_residual_dex('Kr')"
     },
     "Xe": {
      "kind": "normal",
      "log10": true,
-     "mu": "comet_tie_log10('Xe', draw_Kr, co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)",
+     "mu": "comet_latent_log10('Xe', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)",
      "sigma": "comet_residual_dex('Xe')"
     }
    }
