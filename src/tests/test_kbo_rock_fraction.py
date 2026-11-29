@@ -95,7 +95,7 @@ def test_the_object_under_pure_ice_is_reached_only_at_the_rows_lower_limit():
     """The 652 km object (820 kg/m3, the published fit's 0.5) sits at the density the law gives at the row's lowest rock fraction, 0.45, and above it only 1 percent of draws reach it."""
     diameter, error, density = next(row for row in KBO_DENSITIES if row[0] == 652.0)
     sigma = density * 3.0 * error / diameter
-    center, spread, low, _high = sb.rock_fraction_law("icy-intact", *SOLAR_ICE)
+    center, spread, low, _high = sb.intact_rock_law(*SOLAR_ICE)
     assert abs(compaction.compacted_density_kg_m3(diameter / 2.0, low) - density) < sigma
     assert abs(compaction.compacted_density_kg_m3(diameter / 2.0, center) - density) > 10.0 * sigma
     assert (low - center) / spread < -2.5     # the Sun's center, 0.659 (GEN.1903): 2.6 sigma, about half a percent of draws
@@ -105,4 +105,4 @@ def test_the_icy_rows_draw_one_number_each_and_the_intact_center_is_the_disks():
     with draw.bound(draw.Stream("gen522-same")):
         rocks = [round(sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE).rock, 12) for _ in range(5)]
     assert all(0.45 <= rock <= 0.98 for rock in rocks) and len(set(rocks)) == 5
-    assert math.isclose(sb.rock_fraction_law("icy-intact", *SOLAR_ICE)[0], 0.6593, abs_tol=1e-3)
+    assert math.isclose(sb.intact_rock_law(*SOLAR_ICE)[0], 0.6593, abs_tol=1e-3)

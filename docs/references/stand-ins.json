@@ -35187,11 +35187,11 @@
           "fields": [
             [
               "What it is",
-              "small_body_composition.STRIPPED_LAW (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.77 and spread 0.13 match the seven measured dwarf planets (0.78, 0.12)"
+              "small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation)"
             ],
             [
               "The range it moves in",
-              "weight 0.3 to 0.6 (two of the seven densest are collisional)"
+              "weight 0.3 to 0.6"
             ],
             [
               "Where it holds",
@@ -35203,11 +35203,11 @@
             ],
             [
               "What replaces it",
-              "a count of dwarf planets that lost their ice in another system (none exists; NO FIXED CONTENT)"
+              "the weight from the disk's collision rate (impactor numbers, the time a body sits in the disk, the share within 30 degrees of head-on mantle_stripping.strip_probability)"
             ],
             [
               "Evidence",
-              "[R0269] qualitative (Haumea and Eris); the weight is no source's"
+              "the seven dwarf planets of one system (two of them the densest): a test point, never a target (NO FIXED CONTENT)"
             ]
           ],
           "id": "CP6",
@@ -35218,7 +35218,243 @@
           "tier_code": "T4",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.STRIPPED_LAW (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.77 and spread 0.13 match the seven measured dwarf planets (0.78, 0.12)"
+          "what": "small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (dN/dr as r^-3.5, a collisional cascade's steady state)"
+            ],
+            [
+              "The range it moves in",
+              "2 to 3 (the stripped rock fraction moves by under 0.02)"
+            ],
+            [
+              "Where it holds",
+              "impactors of 0.05 to 1 of a dwarf planet's radius"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped dwarf planet whose impactor spectrum is far from a cascade's (a mass-dominated one is shallower)"
+            ],
+            [
+              "What replaces it",
+              "the size spectrum of the disk's planetesimals from the formation model"
+            ],
+            [
+              "Evidence",
+              "theory: a cascade of bodies of one strength; no Kuiper belt count (slopes 2 to 3 move the stripped mean by 0.01, kbo-rock-fraction-tuning.md section 6)"
+            ]
+          ],
+          "id": "CP7",
+          "key": "6.119:CP7",
+          "kind": "P",
+          "slug": "6-119-cp7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (dN/dr as r^-3.5, a collisional cascade's steady state)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (mantle_stripping.contact_speed_ms)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 2"
+            ],
+            [
+              "Where it holds",
+              "a disk stirred by its own large bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped dwarf planet that formed in a disk stirred far beyond its own escape speed (a giant planet's resonance)"
+            ],
+            [
+              "What replaces it",
+              "the speed from the stirring of the disk's embryos and the giant planets' secular and resonant excitation"
+            ],
+            [
+              "Evidence",
+              "Safronov number near 1 for a self-stirred disk (velocity dispersion about the escape speed of the largest bodies); no Kuiper belt measurement"
+            ]
+          ],
+          "id": "CP8",
+          "key": "6.119:CP8",
+          "kind": "P",
+          "slug": "6-119-cp8",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (mantle_stripping.contact_speed_ms)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches"
+            ],
+            [
+              "The range it moves in",
+              "0.02 to 0.1"
+            ],
+            [
+              "Where it holds",
+              "below the energy threshold CP10 sets (never reached)"
+            ],
+            [
+              "What would show it wrong",
+              "an impactor under this size that strips the body (none: the threshold binds first)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "a number set far under the threshold; it only bounds the bisection"
+            ]
+          ],
+          "id": "CP9",
+          "key": "6.119:CP9",
+          "kind": "P",
+          "slug": "6-119-cp9",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "where a collision takes enough ice to count as stripping a dwarf planet is a definition of the row (a tenth of the mass gone); no shock-physics run of an icy dwarf planet is read, and one that gives the ice lost against the energy ratio replaces the edge"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.3 (0.1 against 0.2 moves the stripped mean by 0.04)"
+            ],
+            [
+              "Where it holds",
+              "head-on impacts on icy dwarf planets, flagged beyond a 1500 km radius"
+            ],
+            [
+              "What would show it wrong",
+              "a body that lost under a tenth of its mass and is counted as stripped (or the reverse)"
+            ],
+            [
+              "What replaces it",
+              "the loss of the ice layer from the shock physics of an icy body (a shock-physics study of icy bodies)"
+            ],
+            [
+              "Evidence",
+              "the edge between two rows; the stripping law is a law for rocky planets and the icy one is taken from its scale-free gravity regime ([R2867: Eq. 4])"
+            ]
+          ],
+          "id": "CP10",
+          "key": "6.119:CP10",
+          "kind": "P",
+          "slug": "6-119-cp10",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the trace of ice a body keeps after losing all it can is not measured; a heating model of the remnant after the impact replaces the limit"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+            ],
+            [
+              "The range it moves in",
+              "0.95 to 1"
+            ],
+            [
+              "Where it holds",
+              "stripped icy bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped body measured with a rock fraction above it (none is)"
+            ],
+            [
+              "What replaces it",
+              "the share of ice a stripped body keeps from the impact's shock heating of the remnant"
+            ],
+            [
+              "Evidence",
+              "the old limit of the row; nothing in a source sets a trace"
+            ]
+          ],
+          "id": "CP11",
+          "key": "6.119:CP11",
+          "kind": "P",
+          "slug": "6-119-cp11",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
+            ],
+            [
+              "The range it moves in",
+              "any"
+            ],
+            [
+              "Where it holds",
+              "the gravity regime of the law"
+            ],
+            [
+              "What would show it wrong",
+              "a rock fraction that changes with the reference radius (none: it is scale-free)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "the scaling of [R2867: Eq. 4] with radius, checked in the tests by a change of the density"
+            ]
+          ],
+          "id": "CP12",
+          "key": "6.119:CP12",
+          "kind": "D",
+          "slug": "6-119-cp12",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
         }
       ],
       "slug": "6-119-stand-ins-of-the-composition-of-captured-bodies",

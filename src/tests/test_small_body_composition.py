@@ -204,13 +204,28 @@ def test_the_rock_fraction_of_an_icy_body_is_the_rock_share_of_the_solids_its_di
     assert wet < dry
 
 
+def test_a_stripped_body_is_the_intact_one_after_the_impact_that_takes_its_outer_ice():
+    """GEN.1905: rock / (1 - x / 2) with x from the Marcus law at an impactor drawn from the cascade's sizes among those that reach `STRIP_X_MIN`."""
+    density = 1900.0
+    rock = 0.66
+    smallest = sb.stripped_rock_fraction(rock, 0.0, density)       # u = 0: the smallest impactor that strips
+    largest = sb.stripped_rock_fraction(rock, 1.0, density)        # u = 1: an impactor as big as the target
+    assert smallest == pytest.approx(rock / (1.0 - 0.5 * sb.STRIP_X_MIN), rel=1e-6)
+    assert rock < smallest < largest <= sb.STRIPPED_ROCK_MAX
+    ladder = [sb.stripped_rock_fraction(rock, u / 10.0, density) for u in range(11)]
+    assert ladder == sorted(ladder)
+    assert sb.stripped_rock_fraction(0.9, 1.0, density) == sb.STRIPPED_ROCK_MAX         # a body of little ice loses it all
+    # the law is scale-free in gravity: the density moves it only through the mass the law reads, by a few thousandths
+    assert sb.stripped_rock_fraction(rock, 0.5, 1500.0) == pytest.approx(sb.stripped_rock_fraction(rock, 0.5, 2500.0), abs=0.01)
+
+
 def test_a_dwarf_planet_may_be_a_stripped_one_and_a_class_d_body_may_not():
     with draw.bound(22):
         dwarfs = [sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE) for _ in range(400)]
         class_d = [sb.draw_icy_body(sb.CLASS_D, SOLAR_ICE) for _ in range(100)]
     assert {b.detail["row"] for b in dwarfs} == {"icy-intact", "icy-stripped"}
     stripped = [b.rock for b in dwarfs if b.detail["row"] == "icy-stripped"]
-    assert statistics.median(stripped) == pytest.approx(0.88, abs=0.03)
+    assert 0.74 <= statistics.median(stripped) <= 0.84 and max(stripped) <= sb.STRIPPED_ROCK_MAX    # GEN.1905: derived, not the 0.88 of two Solar System bodies
     assert {b.detail["row"] for b in class_d} == {"icy-intact"}
     # design note F3: a class D body whose rock fraction is under 0.9 is lighter than 3000 kg/m3
     assert all(b.density_at(250.0) < 3000.0 for b in class_d if b.rock < 0.9)
