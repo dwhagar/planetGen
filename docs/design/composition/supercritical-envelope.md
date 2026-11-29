@@ -8,8 +8,8 @@ A body whose water is past its runaway limit holds all of it as steam (`surface_
 
 ## What the sources say
 
-* Above its critical point (647.096 K, 22.064 MPa) water has no distinction between its gas and its liquid; the line between "gas" and "supercritical fluid" is only a switch of the equation of state, and a water-rich sub-Neptune has no distinct surface anywhere near its radiating layer [R5383].
-* A steam atmosphere is connected to the hydrosphere at 1,000 bar in the interior models of irradiated ocean planets, and the equation of state used there (valid to 10 GPa) is a separate piece from the atmosphere above it [R5384].
+* Above its critical point (647.096 K, 22.064 MPa) water has no distinction between its gas and its liquid; the line between "gas" and "supercritical fluid" is only a switch of the equation of state, and a water-rich sub-Neptune has no distinct surface anywhere near its radiating layer [R5388].
+* A steam atmosphere is connected to the hydrosphere at 1,000 bar in the interior models of irradiated ocean planets, and the equation of state used there (valid to 10 GPa) is a separate piece from the atmosphere above it [R5389].
 * The equations of state for the water below that are collected in [R1754]; the generator does not need them to store a body's air, only to say where the air ends.
 
 ## The rule

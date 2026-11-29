@@ -71851,7 +71851,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5384] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+              "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
             ],
             [
               "The range it moves in",
@@ -71871,7 +71871,7 @@
             ],
             [
               "Evidence",
-              "educated guess from physics: over the critical point water has no gas and no liquid, so no ground is defined [R5383]; where to cut the stored air is argued from the model's own range, not derived"
+              "educated guess from physics: over the critical point water has no gas and no liquid, so no ground is defined [R5388]; where to cut the stored air is argued from the model's own range, not derived"
             ]
           ],
           "id": "IR22",
@@ -71882,7 +71882,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5384] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+          "what": "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
         },
         {
           "burn_down": null,
