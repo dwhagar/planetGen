@@ -96,3 +96,12 @@ def test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_e
     assert all(b.detail["taxon_shares"]["E"] > b.detail["taxon_shares"]["S"] for b in reduced)
     assert all(b.detail["taxon_shares"]["S"] > b.detail["taxon_shares"]["E"] for b in ordinary)
     assert collections.Counter(b.detail["dry_group"] for b in ordinary).most_common(1)[0][0] in ("H", "L")
+
+
+def test_the_reduced_share_of_the_dry_belts_is_the_enstatite_share_of_the_dry_falls():
+    """DO2's check: 2 of 82 dry falls are enstatite chondrites (recalled), so 1 to 5 percent of the dry belts of a Sun-like star are reduced."""
+    count = 0
+    for seed in range(1500):
+        with draw.bound(seed):
+            count += sb.draw_belt(INNER_AU, SUN_W, 1e-7).detail["dry_reduced"]
+    assert 0.01 <= count / 1500 <= 0.05
