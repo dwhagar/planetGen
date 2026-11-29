@@ -53,7 +53,7 @@ from planetgen.generation import abundance_tier
 from planetgen.generation.possibility_table import Subject
 from planetgen.physics.atmosphere_recipes import RECIPES
 from planetgen.physics.mixture_base import bracket
-from planetgen.util import draw
+from planetgen.util import alive, draw
 
 _kg_to_mearth = unit_registry.converter("kg", "Mearth")
 
@@ -913,6 +913,7 @@ def _solve(setting, start_temperature_k):
     def evaluate(temperature, ln_pressure, step, st, last):
         """One step of the fixed point from `temperature` and `ln_pressure`, with what the steps before left in `st` (which it updates): `("air", air)` when the air ends here (airless),
         `("stalled", None)` when the equilibrium of the gas stalls, and `("stepped", (mixture, partials, pressure, temperature, warming, condensed_kg, ocean, haze, albedo, ceiling_k, subject))`."""
+        alive.moving()        # OPS.311: a step is seconds under load, and the unit that runs the solve is told it made one
         pressure = math.exp(ln_pressure)
         under_critical = temperature < surface_pressure.LIQUID_WATER_K[1]        # GEN.1864: over the critical temperature of water no ocean stands, whatever the step before it or the flips of the ocean
         if st['cycling']:
