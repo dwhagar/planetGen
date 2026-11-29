@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2079 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2081 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2052 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2054 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -53,12 +53,12 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T2 | 193 | 78 | 5 | 0 | 0 | 276 |
 | T3 | 141 | 74 | 12 | 10 | 0 | 237 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
-| T5 | 120 | 31 | 8 | 1 | 2 | 162 |
-| T6 | 261 | 148 | 45 | 88 | 8 | 550 |
+| T5 | 121 | 31 | 8 | 1 | 2 | 163 |
+| T6 | 261 | 148 | 46 | 88 | 8 | 551 |
 | T7 | 75 | 48 | 11 | 31 | 0 | 165 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 21 | 8 | 120 | 42 | 247 |
-| All | 1177 | 440 | 112 | 284 | 66 | 2079 |
+| All | 1178 | 440 | 113 | 284 | 66 | 2081 |
 
 ## How the labels were given
 
@@ -3684,6 +3684,13 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | PH1 | B | T3 | L1 | `tuning.PLANET_HOST_MAX_MASS_SOLAR` 10: a star of 10 solar masses at birth or more holds no planet; below it the generator is unchanged | 6 to 15 solar masses | stars with a birth mass at and above the cut, single or the primary of a pair | a planet found around a single star over 10 solar masses, or a disk survey of O stars with disks past 1 Myr | a smooth decline of the share of stars that hold giants from 3 to 10 solar masses (the radial-velocity occurrence falls off above about 2.5 to 3), and a formation-time model of the disks of the O and early B stars | b Cen (AB)b: host 6 to 10 solar masses, one giant at 556 AU [R5369]; mu2 Sco b: host about 9 solar masses [R5370]; the occurrence of giants falls above 2.5 to 3 solar masses [R2172, R5368]; all second hand, the papers not read; the generator holds no giant-core growth time and the disk law is flat above 1.3 solar masses, so the cut cannot be derived from them | predicted only | - | - |
 
+## 6.341 Stand-ins of the galactic tide and the passing stars on a system's edge (GEN.1466)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| TD1 | T | T6 | L2 | `tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED` 0.26: the share of its circular speed that the passes' summed kicks must give a body, against its star, to take it out; the edge is `a = f^2 M v / (4 pi n G m^2 T)` (`galactic_edge.encounter_edge_au`), tuned so a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr | 0.15 to 0.5 (a factor of 3 in the edge's size either way is a factor of 2 in f) | orbits smaller than the closest pass, a place of stars of one rms mass and one pass speed | a widest surviving separation of old wide binaries, at a known density, far from 0.1 parsec (recalled, not read) | a pass-by-pass integration of the orbit over the place's own stars, with the mass spectrum | [R0399] the impulse approximation (second-hand); [R0229, R5382] the survival of wide binaries (second-hand, the papers are not read); the 0.1 parsec reach is recalled | predicted only | GEN.1466 | - |
+| TD2 | D | T5 | L0 | `galactic_edge.tidal_radius_au`: the Jacobi radius `(G M / (stretch + omega^2))^(1/3)` from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit (the orbit ceiling of the system reads the Hill sphere itself) | none | a star that moves on a near-circular galactic orbit, smooth field | a tidal radius from a field integrated over a star's orbit, far from the closed form | the integrated radius of [R5381]'s cloud at the place | [R5381] (second-hand): the tide limits the cloud to about a parsec at the Sun's place; the form is the rotating frame's Jacobi radius | predicted only | - | - |
+
 ## 6.340 Stand-ins of the compact binaries of the globular clusters (GEN.330)
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
@@ -3702,5 +3709,5 @@ The tier says how good the source of a number is; the **evidence status** says w
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | DO1 | D | T2 | L0 | dry_oxidation.FAYALITE_AT_REFERENCE 0.019 at REFERENCE_ENRICHMENT 100 and FAYALITE_EXPONENT 0.93: the mole fraction of fayalite in the olivine at the end of direct condensation in dust enriched E times over solar, `0.019 (E / 100)^0.93`, a power law through the paper's three cases (0.019, 0.088 and 0.164 at E 100, 500 and 1000; log fO2 -3.1, -1.7 and -1.2 over the iron-wustite buffer) [R5386] | exponent 0.90 to 0.95 (the paper's own two intervals); the law is held at L1 outside E 100 to 1000 | condensation of a solar gas with enriched dust at 1e-3 bar, E 20 to 2000 | a condensation run at another pressure or with another dust giving a fayalite more than 30 percent from the law at the same E | the solar-gas end (E 1 to 10), which the part of the paper read does not give | test_dry_oxidation::test_the_law_gives_the_three_cases_of_the_paper_within_a_tenth_of_each | predicted only | - | - |
-| DO2 | P | T9 | L2 | dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled) | lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500 | belts of dry bodies | a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls) | a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours) | test_dry_oxidation::test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts | predicted only | - | - |
+| DO2 | P | T9 | L2 | dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled) | lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500 | belts of dry bodies | a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls) | a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours) | test_dry_oxidation::test_the_reduced_share_of_the_dry_belts_is_the_enstatite_share_of_the_dry_falls; test_dry_oxidation::test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts | predicted only | - | - |
 | DO3 | P | T9 | L1 | dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur) | matrix 8.5 to 12.5; sulfur 0.2 to 0.5 | dry bodies of a silicate disk | a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2 | a sulfur ratio in the star's ratios (`bulk_draw.HostRatios`) and the matrix of a derived body | test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one | predicted only | - | - |

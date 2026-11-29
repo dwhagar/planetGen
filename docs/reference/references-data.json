@@ -84562,6 +84562,25 @@
    "volume": "63",
    "year": 1985
   },
+  "10.1016/0019-1035(86)90060-6": {
+   "authors": [
+    [
+     "Heisler",
+     "J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/0019-1035(86)90060-6",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "13",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The influence of the Galactic tidal field on the Oort comet cloud",
+   "type": "journal-article",
+   "volume": "65",
+   "year": 1986
+  },
   "10.1016/0019-1035(86)90125-9": {
    "authors": [
     [
@@ -156448,6 +156467,33 @@
    "via": "crossref search on first author, year and the citing sentence",
    "volume": "297",
    "year": 1985
+  },
+  "10.1086/164883": {
+   "authors": [
+    [
+     "Weinberg",
+     "M. D."
+    ],
+    [
+     "Shapiro",
+     "S. L."
+    ],
+    [
+     "Wasserman",
+     "I."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/164883",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "367",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The dynamical fate of wide binaries in the solar neighborhood",
+   "type": "journal-article",
+   "volume": "312",
+   "year": 1987
   },
   "10.1086/166645": {
    "authors": [
@@ -289428,6 +289474,7 @@
   "10.1016/0019-1035(84)90105-2": "R2296",
   "10.1016/0019-1035(84)90142-8": "R2335",
   "10.1016/0019-1035(85)90048-x": "R0266",
+  "10.1016/0019-1035(86)90060-6": "R5381",
   "10.1016/0019-1035(86)90125-9": "R1557",
   "10.1016/0019-1035(86)90126-0": "R0923",
   "10.1016/0019-1035(87)90022-4": "R2051",
@@ -291326,6 +291373,7 @@
   "10.1086/161872": "R1368",
   "10.1086/162953": "R0229",
   "10.1086/163541": "R0612",
+  "10.1086/164883": "R5382",
   "10.1086/166645": "R5256",
   "10.1086/166834": "R0807",
   "10.1086/167192": "R1249",
