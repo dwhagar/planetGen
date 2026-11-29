@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4900+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Worlds with andesitic (intermediate) ground now show its colour instead of leaving it out.
+
+### Fixed
+- **GEN.1899: the intermediate ground type had no spectrum, so its colour was missing from a body's average.** The ground the melt of a mantle makes at 52 to 63 percent silica now takes the basaltic andesite and andesite powder spectra of part E table 2.6, so the bodies that have it (53 of the 120 bodies whose main ground is not ice, in a sample of 36 systems) get their own colour and the colour of the land they paint. The dry-body Bond albedo is unchanged (it reads the basaltic ground before the air is solved).
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.4899+db283.gen150.api14] - 2026-11-29
 
 **Headline:** The greenhouse table now warms the ground when a thick cold air holds more infrared-active gas (it fell by up to 55 K for twice the carbonyl sulfide of a cold world, where the model rises), and reads the carbonyl sulfide, carbon monoxide and hot dense steam airs nearer to the model.
