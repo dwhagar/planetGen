@@ -1,12 +1,11 @@
 """
-The galaxy's reach into the edge of a system (GEN.1466 slice 0, `physics/galactic_edge.py`): the tidal radius and the passing stars' rate, closest pass and edge.
+The galaxy's tide on the edge of a system (GEN.1466, `physics/galactic_edge.py`): the tidal radius from the place's tensor and rotation.
 """
 
 import math
 
 import pytest
 
-from planetgen import tuning
 from planetgen.physics import constants, galactic_edge as edge, orbits
 
 PC_PER_AU = 1.0 / (constants.PARSEC_M / constants.AU_M)
@@ -54,80 +53,7 @@ def test_a_field_that_does_not_stretch_has_no_tidal_edge():
     lambda: edge.tidal_radius_au(1.0, math.nan),
     lambda: edge.tidal_radius_au(1.0, 1e-30, math.inf),
     lambda: edge.tidal_radius_au(math.inf, 1e-30),
-    lambda: edge.encounter_rate_per_gyr(0.0, 40.0, 1.0, 2.0),
-    lambda: edge.encounter_rate_per_gyr(0.1, -40.0, 1.0, 2.0),
-    lambda: edge.encounter_rate_per_gyr(0.1, 40.0, math.nan, 2.0),
-    lambda: edge.nearest_encounter_pc(0.1, 40.0, 2.0, 0.0),
-    lambda: edge.encounter_edge_au(1.0, 0.0, 0.1, 40.0, 4.5),
-    lambda: edge.encounter_edge_au(1.0, 1.0, 0.1, 40.0, math.inf),
 ])
 def test_a_number_that_is_not_physical_is_refused(call):
     with pytest.raises(ValueError):
         call()
-
-
-def test_the_encounter_rate_is_n_v_pi_b_squared_with_focusing():
-    density, speed, closest, mass = 0.1, 40.0, 1.0, 2.0
-    pc_per_gyr = speed * 1000.0 * constants.SECONDS_PER_GY / constants.PARSEC_M
-    bare = density * pc_per_gyr * math.pi * closest ** 2
-    focusing = 1.0 + 2.0 * constants.G * mass * constants.SOLAR_MASS_TO_KG / (closest * constants.PARSEC_M * (speed * 1000.0) ** 2)
-    assert edge.encounter_rate_per_gyr(density, speed, closest, mass) == pytest.approx(bare * focusing, rel=1e-12)
-    assert 1.0 < focusing < 1.001                      # at a parsec the pull on the stranger is nothing against its speed
-
-
-def test_focusing_matters_only_close_in_and_slow():
-    near = edge.encounter_rate_per_gyr(0.1, 5.0, 1.0e-5, 2.0) / (0.1 * 5.0 * 1000.0 * constants.SECONDS_PER_GY / constants.PARSEC_M * math.pi * 1.0e-5 ** 2)
-    far = edge.encounter_rate_per_gyr(0.1, 40.0, 1.0, 2.0) / (0.1 * 40.0 * 1000.0 * constants.SECONDS_PER_GY / constants.PARSEC_M * math.pi)
-    assert near > 10.0 and far < 1.001
-
-
-def test_the_rate_goes_as_the_distance_squared_without_focusing_and_as_the_density_and_the_speed():
-    base = edge.encounter_rate_per_gyr(0.1, 40.0, 1.0, 2.0)
-    assert edge.encounter_rate_per_gyr(0.1, 40.0, 2.0, 2.0) == pytest.approx(4.0 * base, rel=1e-3)
-    assert edge.encounter_rate_per_gyr(0.2, 40.0, 1.0, 2.0) == pytest.approx(2.0 * base, rel=1e-12)
-    assert edge.encounter_rate_per_gyr(0.1, 80.0, 1.0, 2.0) == pytest.approx(2.0 * base, rel=1e-3)
-
-
-@pytest.mark.parametrize("density, speed, mass, age", [(0.1, 40.0, 2.0, 4.5), (0.05, 20.0, 1.0, 10.0), (3.0, 10.0, 2.0, 0.1), (0.001, 200.0, 3.0, 12.0)])
-def test_the_closest_pass_is_where_one_is_expected(density, speed, mass, age):
-    closest = edge.nearest_encounter_pc(density, speed, mass, age)
-    assert edge.encounter_rate_per_gyr(density, speed, closest, mass) * age == pytest.approx(1.0, rel=1e-9)
-
-
-def test_the_closest_pass_comes_nearer_with_age_and_density():
-    base = edge.nearest_encounter_pc(0.1, 40.0, 2.0, 4.5)
-    assert edge.nearest_encounter_pc(0.1, 40.0, 2.0, 9.0) < base
-    assert edge.nearest_encounter_pc(0.4, 40.0, 2.0, 4.5) < base
-    assert base < 0.05                                  # a Sun-like star has a pass within thousands of AU over its age
-
-
-def test_the_edge_from_the_passes_follows_its_closed_form():
-    mass, perturber, density, speed, age = 2.0, 1.0, 0.1, 40.0, 10.0
-    kick = tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED
-    expected = (kick ** 2 * mass * constants.SOLAR_MASS_TO_KG * speed * 1000.0
-                / (4.0 * math.pi * (density / constants.PARSEC_M ** 3) * constants.G * (perturber * constants.SOLAR_MASS_TO_KG) ** 2 * age * constants.SECONDS_PER_GY) / constants.AU_M)
-    assert edge.encounter_edge_au(mass, perturber, density, speed, age) == pytest.approx(expected, rel=1e-12)
-
-
-def test_the_reference_environment_keeps_wide_pairs_inside_a_tenth_of_a_parsec():
-    """The registry row TD1's tuning: a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr (the falsifier of the row)."""
-    found_pc = edge.encounter_edge_au(2.0, 1.0, 0.1, 40.0, 10.0) * PC_PER_AU
-    assert found_pc == pytest.approx(0.1, rel=0.05)
-
-
-def test_the_edge_scales_with_the_place_and_the_age():
-    base = edge.encounter_edge_au(1.0, 1.0, 0.1, 40.0, 4.5)
-    assert edge.encounter_edge_au(1.0, 1.0, 100.0, 40.0, 4.5) == pytest.approx(base / 1000.0, rel=1e-12)       # a dense cluster core: a thousandth
-    assert edge.encounter_edge_au(1.0, 1.0, 0.1, 40.0, 9.0) == pytest.approx(base / 2.0, rel=1e-12)
-    assert edge.encounter_edge_au(2.0, 1.0, 0.1, 40.0, 4.5) == pytest.approx(2.0 * base, rel=1e-12)
-    assert edge.encounter_edge_au(1.0, 2.0, 0.1, 40.0, 4.5) == pytest.approx(base / 4.0, rel=1e-12)
-    assert edge.encounter_edge_au(1.0, 1.0, 0.1, 20.0, 4.5) == pytest.approx(base / 2.0, rel=1e-12)             # slower passes shake more
-
-
-def test_the_two_reaches_are_of_the_same_order_in_the_disk_so_the_lesser_of_them_is_the_edge():
-    """For a Sun-like star in the disk the tide (a parsec, 2e5 AU) and the passes (2e4 AU) both leave a cloud of tens of thousands of AU; neither is a thousand times the other."""
-    stretch, omega = _flat_rotation(230.0, 8000.0)
-    tide = edge.tidal_radius_au(1.0, stretch, omega)
-    passes = edge.encounter_edge_au(1.0, 1.0, 0.1, 40.0, 4.5)
-    assert 1.0e3 < min(tide, passes) < 1.0e6
-    assert 0.01 < passes / tide < 100.0

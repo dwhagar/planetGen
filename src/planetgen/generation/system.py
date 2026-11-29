@@ -1036,10 +1036,12 @@ class StarSystem:
         primary_mass_solar = _kg_to_msun(star.mass)
         giant_au = comet_control.controlling_giant_au(planets)
         supply = {"family_weights": family_weights, "nucleus_top_km": comet_supply.nucleus_top_km(belts)}       # GEN.1765: read from the star's outer disks where it has them
+        cloud_au = self._cloud_aphelion_limit_au(star, primary_mass_solar)
         if ceiling_au is None:
-            # A closed orbit stays inside the star's own Hill sphere (GEN.591); a parabolic comet leaves it by design.
-            hill_au = validation.orbit_ceiling_au(star)
+            # A closed orbit stays inside the star's own Hill sphere (GEN.591) and the cloud the passing stars leave it (GEN.1466); a parabolic comet leaves it by design.
+            hill_au = min(validation.orbit_ceiling_au(star), cloud_au)
             return [Comet(self.system_config, primary_mass_solar, ceiling_au=hill_au, star=star, giant_au=giant_au, **supply) for _ in range(count)]
+        ceiling_au = min(ceiling_au, cloud_au)
         comets = []
         for _ in range(count):
             for _attempt in range(tuning.COMET_CEILING_ATTEMPTS):
@@ -1049,6 +1051,14 @@ class StarSystem:
                     break
                 draw.redrawn("comet.ceiling")
         return comets
+
+    def _cloud_aphelion_limit_au(self, star, primary_mass_solar):
+        """
+        The farthest, in AU, a comet of `star` may reach from it, from the passing stars of its place (GEN.1466): the cloud's edge as a semi-major axis (`place_terms.cloud_limit_au`, for the star's mass and age) doubled to the
+        aphelion of a comet of long period, whose eccentricity is near 1 (aphelion `a (1 + e)`). Infinite where nothing passes or the star has no age.
+        """
+        terms = getattr(self.system_config, "PLACE_TERMS", None) or place_terms.SOLAR_NEIGHBOURHOOD
+        return 2.0 * place_terms.cloud_limit_au(terms, primary_mass_solar, getattr(star, "age", None) or 0.0)
 
     @staticmethod
     def _reflex_children(planets):
