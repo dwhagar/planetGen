@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4903+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The rock fraction of captured moons and dwarf-planet partners now comes from what the star's disk froze, not from a number fitted to one system's Kuiper belt objects.
+
+### Changed
+- **An icy body's rock fraction is derived from the star's disk (GEN.1903).** The center of the `icy-intact` row of the icy-body rock fraction was 0.70, a fit to 17 Kuiper belt objects of one system. It is now the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (`disk_condensation.rock_share_of_rock_and_water`, with the star's carbon and oxygen), 0.659 for the Sun's composition [R2726: Table 11] [R3322: Table 1]. The ratio of rock to water does not change with distance beyond the water line (the other ices freeze out of the same gas), so what moves it is the star: oxygen-rich stars make wetter small bodies, carbon-rich ones drier, and a star with too little oxygen freezes no water and holds the center at the upper limit 0.95. The width 0.08 and the limits 0.45 and 0.95 are unchanged (stand-in CP5). `draw_icy_body` now takes the star's carbon and oxygen and has no default; the captured moons and the binary partners of dwarf planets pass theirs. The measured Kuiper belt objects and dwarf planets stay test points and were not tuned to: the draw's dwarf-planet mean is 0.767 against 0.78, its spread 0.126 against 0.12, and the covered objects within 2 sigma 0.885 against 14 of 17.
+
+generation-output: changed
+generation-affects: fill
+
 ## [8.0.4902+db283.gen150.api14] - 2026-11-29
 
 **Headline:** The black holes, neutron stars and millisecond pulsars of a globular cluster now have companions at the cluster's own rates, not the field's.
