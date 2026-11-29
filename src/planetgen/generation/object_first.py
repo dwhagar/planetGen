@@ -147,6 +147,21 @@ def extent_majorants(shape, inner, z_near, z_far, fractions, outer, r_near=0.0):
     (`ReachGroups`) another, bounded at its nearest point. `r_near` (arrays too) is the region's smallest spherical
     radius where it is known (a shell's, a group's `r_in`); the nuclear terms use it (`_nuclear_bounds`).
     """
+    bound = _stellar_bound(shape, inner, z_near, z_far, fractions, outer, r_near)
+    handle = getattr(shape, "bubbles", None)
+    if handle is not None:
+        # GEN.394: the superbubbles' shells make the young stars denser than the terms say, by at most each region's certified factor; the
+        # bound is linear in the fractions (a maximum over corners of linear terms is at most the sum of the maxima), so the young
+        # stars' own bound, once more times the factor less one, covers it, and a shape with no handle is bounded as before
+        young = {population: (fraction if population == "young" else 0.0) for population, fraction in fractions.items()}
+        extra = handle.region_bounds(shape, inner, z_near, z_far, outer) - 1.0
+        if np.any(extra > 0.0):
+            bound = bound + extra * _stellar_bound(shape, inner, z_near, z_far, young, outer, r_near)
+    return bound
+
+
+def _stellar_bound(shape, inner, z_near, z_far, fractions, outer, r_near):
+    """`extent_majorants` for the stars as the terms give them, no bubble in them."""
     terms = density.model_terms(shape)
     thin = np.exp(-inner / shape.disk_scale_length_pc) * _vertical(z_near, shape.disk_scale_height_pc)
     thick = (terms["thick_disk_amplitude"] * np.exp(-inner / terms["thick_disk_scale_length_pc"])

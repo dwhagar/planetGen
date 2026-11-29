@@ -80729,11 +80729,11 @@
           "fields": [
             [
               "What it is",
-              "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.06 of the radius, with the shell's density 1 / (3 t) = 5.6 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (13.1 times)"
+              "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
             ],
             [
               "The range it moves in",
-              "0.03 to 0.12"
+              "0.03 to 0.30"
             ],
             [
               "Where it holds",
@@ -80741,7 +80741,7 @@
             ],
             [
               "What would show it wrong",
-              "the census share of young stars on a shell outside 14 to 30 percent of the young stars [R4347]"
+              "the census share of young stars on a shell outside 14 to 30 percent of the young stars [R4347], or a total of the disk's young stars far from 1"
             ],
             [
               "What replaces it",
@@ -80749,7 +80749,7 @@
             ],
             [
               "Evidence",
-              "derived from mass kept in the shell (the ball's gas piles into 3 t of its volume) and a shell cooled to the warm gas's temperature, compressed by (20 / 8)^2 = 6, so t = 1/18; Boss chose the derived shell on 2026-11-26 (card B); the shell sits on [R4916]'s Local Bubble (young stars on its surface) and [R4347]'s 14 to 30 percent"
+              "tuned to the census (Boss chose 0.3 on 2026-11-29, 1:58 AM EST, GEN.393): the cooled-shell derivation (compression (20 / 8)^2 = 6, so t = 1/18 = 0.06) raised the disk's young stars to 1.45 of their count with 40 percent on a shell; at 0.3 the young stars are 0.99 of their count and 24 percent are on a shell, inside [R4347]'s 14 to 30 percent; the shell sits on [R4916]'s Local Bubble (young stars on its surface)"
             ]
           ],
           "id": "SB3",
@@ -80758,9 +80758,9 @@
           "slug": "6-339-sb3",
           "tier": "T6",
           "tier_code": "T6",
-          "tweak": "L1",
+          "tweak": "L2",
           "unread": null,
-          "what": "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.06 of the radius, with the shell's density 1 / (3 t) = 5.6 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (13.1 times)"
+          "what": "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
         },
         {
           "burn_down": null,

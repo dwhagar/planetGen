@@ -9642,7 +9642,7 @@ def get_galaxy_shape(conn, light=False):
     shape = shape._replace(components=None if light else _component_field(
                                conn, row["edge_pc"], row["expected_system_count_at_density_1"]),
                            structure=shape_draw.structure_for(seed, pinned_mass, pins.get("stellar_halo_share")),
-                           bubbles=None if seed is None else bubbleField.BubbleField(seed))      # the superbubbles' handle (GEN.392)
+                           bubbles=None if seed is None else bubbleField.BubbleField(seed))      # the superbubbles' handle (GEN.392), live with the fill that follows it (GEN.395)
     if "family" in row:      # DB.66 (GEN.379): the family and component numbers; a NULL bar or thick disk number is the draw's
         shape = with_family_columns(shape, row)
     if seed is not None:      # a galaxy with no seed has no masses: its disk's size stands for them
