@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4891+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Galaxy Map mini map: coarse stars, the outline of the blocks in view, and a click that recenters the map
+
+### Added
+
+- MAP.75: the mini map in the Galaxy Map's corner now draws a coarse star layer (a point for each of the galaxy's blocks, brighter where the block can hold more sectors) and the outline of the blocks the main view shows, in the accent color. A click or touch on the mini map flies the main view's middle to the point of the galaxy's plane under it, keeping the angle and the zoom, and does not click the map beneath it. The phone placement (the mini map below the map on a narrow screen) is still open; a canvas under 320 px has none.
+
+generation-output: unchanged
+
 ## [8.0.4890+db282.gen150.api14] - 2026-11-29
 
 **Headline:** Map browser tests: each test starts from an empty tile cache, so the file passes in order
