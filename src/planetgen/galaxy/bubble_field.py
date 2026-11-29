@@ -174,12 +174,27 @@ class BubbleField:
     def young_factor_array(self, shape, x, y, z):
         """
         `young_factor` at arrays of points `x`, `y` and a height `z` (one, or an array that broadcasts against them): the bubbles
-        that reach the points' box are read once and each multiplies its factor in where the points are within its edge.
+        that reach the points' box are read once and each multiplies its factor in where the points are within its edge. A large array is
+        worked in slices of its first axis (about two million points each, each with the bubbles that reach the slice), so the temporaries stay
+        small whatever the array's size (a cube of 338 points a side would otherwise need several gigabytes of them).
         """
         x, y, z = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float), np.asarray(z, dtype=float))
         factor = np.ones(x.shape)
         if not x.size:
             return factor
+        rows = x.shape[0] if x.ndim else 1
+        per_row = max(1, x.size // rows)
+        step = max(1, 2_000_000 // per_row)
+        for first in range(0, rows, step):
+            if x.ndim:
+                here = slice(first, first + step)
+                self._multiply_in(shape, x[here], y[here], z[here], factor[here])
+            else:
+                self._multiply_in(shape, x, y, z, factor)
+        return factor
+
+    def _multiply_in(self, shape, x, y, z, factor):
+        """Multiplies each bubble that reaches the points `x`, `y`, `z` (a slice of `young_factor_array`'s) into `factor`, in place."""
         low = (float(x.min()), float(y.min()), float(z.min()))
         high = (float(x.max()), float(y.max()), float(z.max()))
         reach = reach_depth()
@@ -189,7 +204,6 @@ class BubbleField:
             inside = depth < reach
             if inside.any():
                 factor[inside] = factor[inside] * young_factor_array(bubble, depth[inside])
-        return factor
 
     def cell_mean_young_factor(self, shape, center_pc, edge_pc):
         """

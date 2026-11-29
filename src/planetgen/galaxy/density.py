@@ -988,8 +988,12 @@ def total_density_array(x, y, z, shape):
              + np.maximum(halo, 0.0) + np.maximum(shape.k_norm * values.bulge, 0.0) + np.maximum(nuclear, 0.0))
     if shape.bubbles is not None:      # the young stars' change by the superbubbles' factor (GEN.393)
         factor = densityModulation.young_factor_array(shape, x, y, z)
-        if np.any(factor != 1.0):
-            total = total + (factor - 1.0) * population_densities_array(x, y, z, shape._replace(bubbles=None))["young"]
+        changed = factor != 1.0
+        if changed.any():
+            # the young density is read bare only at the points a bubble changes: a whole grid read again would double the memory of a large one
+            xs, ys, zs = (np.broadcast_to(np.asarray(a, dtype=float), factor.shape)[changed] for a in (x, y, z))
+            total = np.array(np.broadcast_to(total, factor.shape))
+            total[changed] += (factor[changed] - 1.0) * population_densities_array(xs, ys, zs, shape._replace(bubbles=None))["young"]
     return total
 
 
