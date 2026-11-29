@@ -16,7 +16,7 @@ release is stamped.
 | UX | UX.325 |
 | MAP | MAP.437 |
 | NAV | NAV.82 |
-| GEN | GEN.1913 |
+| GEN | GEN.1914 |
 | PERF | PERF.293 |
 | DB | DB.136 |
 | API | API.52 |
@@ -4281,6 +4281,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1910 | Deep steam water worlds, class X | GEN.1868 | open (Lane 02) |
 | GEN.1911 | One disk temperature law | none | open (Lane 06) |
 | GEN.1912 | Builders pass the formation temperature | GEN.1904 | open (Lane 06) |
+| GEN.1913 | A physical source for the top-up field mass replaces TF1 | GEN.1103 | open (Lane 06) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5201,7 +5202,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.856 | see PR 7544 | none | done (PR 7544) |
 | TEST.857 | (bug) Bubbles KeyError after GEN.392 | GEN.392 | done (Lane 06, PR 7548) |
 | TEST.858 | (bug) Close pair stars both at the system center | GEN.640 | done (PR 7550, product fix) |
-| TEST.859 | (bug) The calibration fence classifies every Solar System row | none | open (Lane 15; k7 done in PR 7560) |
+| TEST.859 | (bug) The calibration fence classifies every Solar System row | none | done (k7 in PR 7560; icy-intact needs no change after Train 66, Lane 15, 2026-11-29) |
 | TEST.860 | The spatial position comet test is seeded | TEST.858 | done (Lane 15, PR 7561) |
 | TEST.861 | JS test files red when run bare | none | closed (not a bug: wrong runner) |
 | USR.1.1 | USR.2 |
