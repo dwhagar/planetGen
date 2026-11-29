@@ -17,8 +17,9 @@ of the one shared materials table (GEN.427), a porosity, and from them `physics.
   porosity (65 to 79 percent, Choukroun), and the volatile percentages of water of the population of GEN.495
   (`comet_population.draw_volatiles`), turned into mass fractions of the ice. The mass is the density times the nucleus sphere.
 * **An icy body** (`draw_icy_body`): a Kuiper belt object, a dwarf planet or a class D body. Its rock fraction is a truncated
-  normal about 0.70 ([R0390]: 70 percent rock matches 14 of 17 Kuiper belt objects within 2 sigma; the width and
-  limits are the repository's), or for a dwarf planet that lost its ice in a collision a second row (the weights are open); the bulk density is the
+  normal about the rock share of the solids its star's disk freezes into rock and water ice (`intact_rock_center`: `disk_condensation.rock_share_of_rock_and_water`, GEN.1903, with
+  the star's carbon and oxygen; no Solar System body is a center), or for a dwarf planet that lost its ice in a collision a second row (`stripped_rock_fraction`, GEN.1905: the same
+  body after a head-on impact that takes the outer ice, by the law of `mantle_stripping`; the weight of the two rows is open); the bulk density is the
   tapered brittle law of `physics.compaction`.
 * **The ice fraction of disk-born material** rises with the formation distance past the circumplanetary disk's ice line (`disk_ice_fraction`, decision S8; [R0804] sets the bracket 0.5 to 0.85 for the
   moons); the moons read it (`moon_composition`). A ring has no draw of its own here: `rings.build_ring` draws its ice share by kind (GEN.1523).
@@ -33,7 +34,7 @@ Use:
     makeup = draw_belt(distance_au=3.1, luminosity_w=3.828e26, al26_ratio=5.2e-5)    # SmallBodyMakeup, taxon_shares in makeup.detail
     comet = draw_comet("jupiter_family")                            # refractory_ice_ratio, volatiles in comet.detail
     mass_kg = comet.mass_kg(nucleus_diameter_km=3.5)
-    body = draw_icy_body("dwarf-planet")                            # then body.bulk_density_kg_m3(radius_km)
+    body = draw_icy_body("dwarf-planet", (1.0, 1.0))                # the star's (carbon, oxygen) over the Sun's, then body.density_at(radius_km)
 """
 
 import math
@@ -42,7 +43,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, elements, materials, meteorite_groups, taxon_kernel
+from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, elements, materials, meteorite_groups, taxon_kernel
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -510,30 +511,101 @@ def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
 # ---------------------------------------------------------------------------------------------------------------------
 # Icy bodies and rings
 
-ROCK_FRACTION_LAWS = {
-    # row name: (center, sd, low, high) of a truncated normal in the rock mass fraction
-    "icy-intact": (0.70, 0.08, 0.45, 0.95),
-    "icy-stripped": (0.88, 0.05, 0.75, 0.98),
-}
-"""dict: The rock fraction of an icy body by row. The center of the first is Bierson and Nimmo's 70 percent ([R0390], read in full, GEN.522: a constant 70
-percent with the porosity of the compaction law matches 10 of 17 Kuiper belt objects within 1 sigma and 14 within 2); its width and limits are the
-repository's (stand-in CP5). The second is the collisional tail of [R0269] (the two densest dwarf planets), centered where a body that lost ice would sit
-(stand-in CP6). The draw of a dwarf planet (both rows at a half) has mean 0.787 and spread 0.111 against 0.78 and 0.12 of the seven dwarf planets (a test
-point: the value is Solar System only, NO FIXED CONTENT, so it is reported and never tuned to; `docs/design/composition/kbo-rock-fraction-tuning.md`)."""
+INTACT_SPREAD = (0.08, 0.45, 0.95)
+"""tuple: The width and the lower and upper limits of the `icy-intact` rock fraction, a truncated normal about the center of `intact_rock_center`. Registry row CP5 (the repository's: the
+measured Kuiper belt objects of one system, [R0390], are a test point and not a source; the lower limit 0.45 is the one place the 652 km object, under pure ice, is reached)."""
+STRIP_SIZE_SLOPE = 2.5
+"""float: The cumulative slope of the impactors' radii, `N(> r)` as `r^-q`: a collisional cascade's `dN/dr` as `r^-3.5`, the steady-state size spectrum of colliding
+bodies of one strength. Theory, no count of Kuiper belt objects. [Stand-in 6.119 CP7, tier T3, tweak L0.]"""
+STRIP_SPEED_OVER_ESCAPE = 1.0
+"""float: The speed of an impactor at infinity over the target's escape speed: a disk stirred by its own bodies has a velocity dispersion near the escape speed of the largest (a Safronov number
+near 1), so the contact speed is the two in quadrature (`mantle_stripping.contact_speed_ms`), 1.41 escape speeds at the target. [Stand-in 6.119 CP8, tier T3, tweak L0.]"""
+STRIP_RADIUS_RATIO_MIN = 0.05
+"""float: The smallest impactor radius over the target's the draw reaches: a tenth of a percent of the mass, far under the energy threshold `STRIP_X_MIN` sets. [Stand-in 6.119 CP9, tier T4, tweak L0.]"""
+STRIP_X_MIN = 0.2
+"""float: The energy ratio `x = Q_R / Q*_RD` from which an impact counts as stripping the body: a tenth of the mass is gone (`1 - x / 2`, [R2867: Eq. 2]); under it a body keeps its ice and
+is an intact one. [Stand-in 6.119 CP10, tier T4, tweak L3: the edge between the two rows.]"""
+STRIP_REFERENCE_RADIUS_KM = 1000.0
+"""float: The target radius the impact is worked at: the law is scale-free in gravity (the energy ratio goes as the target's radius squared in both its numerator and its threshold), and only the mixture's density enters, so no value changes the result. [Stand-in 6.119 CP12, tier T4, tweak L0.]"""
+STRIPPED_ROCK_MAX = 0.98
+"""float: The most rock a stripped body holds: a body that lost all its ice keeps the odd trace; the upper limit the stripped row had before it was derived. [Stand-in 6.119 CP11, tier T4, tweak L3.]"""
+
+
+def _strip_ratio_at(radius_ratio, target_kg, target_radius_m):
+    """The energy ratio `x` of an impactor of `radius_ratio` of the target's radius striking it at `STRIP_SPEED_OVER_ESCAPE` escape speeds at infinity."""
+    from planetgen.physics import mantle_stripping    # lazy: mantle_stripping imports bulk_draw, which imports this module through moon_composition
+    projectile_radius_m = radius_ratio * target_radius_m
+    projectile_kg = target_kg * radius_ratio ** 3
+    escape = math.sqrt(2.0 * constants.G * target_kg / target_radius_m)
+    speed = mantle_stripping.contact_speed_ms(target_kg, projectile_kg, target_radius_m, projectile_radius_m, STRIP_SPEED_OVER_ESCAPE * escape)
+    return mantle_stripping.energy_ratio(target_kg, projectile_kg, speed)
+
+
+def stripped_rock_fraction(rock_intact, u, density_kg_m3):
+    """
+    The rock fraction of a body of intact rock fraction `rock_intact` after the head-on impact that takes its outer ice (GEN.1905).
+
+    The impactor's radius over the target's is drawn from the collisional cascade's size spectrum (`STRIP_SIZE_SLOPE`) among the sizes whose impact reaches `STRIP_X_MIN`, by the inverse
+    transform of the one random number `u` (the energy ratio rises with the size, so the sizes are those over one radius ratio, found by bisection). The remnant keeps `1 - x / 2` of the
+    mass of target and impactor, the ice (the outer layer, and the shock is weaker at depth) leaving first [R2867: Eq. 2]; the rock is the whole of the rock over what remains, at most `STRIPPED_ROCK_MAX`.
+    The pair is taken as one composition (the impactor an icy body like the target), so the rock fraction is `rock_intact / (1 - x / 2)`.
+
+    Args:
+        rock_intact (float): The rock mass fraction before the impact.
+        u (float): A random number from 0 to 1.
+        density_kg_m3 (float): The density of the body, for the radius of the one mass the law reads.
+    """
+    radius_m = STRIP_REFERENCE_RADIUS_KM * 1000.0
+    target_kg = 4.0 / 3.0 * math.pi * radius_m ** 3 * density_kg_m3
+    low, high = STRIP_RADIUS_RATIO_MIN, 1.0
+    if _strip_ratio_at(high, target_kg, radius_m) < STRIP_X_MIN:
+        return rock_intact                                 # not even an equal impactor strips it
+    if _strip_ratio_at(low, target_kg, radius_m) < STRIP_X_MIN:
+        for _ in range(60):
+            mid = 0.5 * (low + high)
+            if _strip_ratio_at(mid, target_kg, radius_m) < STRIP_X_MIN:
+                low = mid
+            else:
+                high = mid
+    start = high                                           # the smallest radius ratio that strips
+    reach = start ** -STRIP_SIZE_SLOPE
+    ratio = (reach - u * (reach - 1.0)) ** (-1.0 / STRIP_SIZE_SLOPE)
+    x = min(_strip_ratio_at(ratio, target_kg, radius_m), 2.0)
+    return min(rock_intact / (1.0 - 0.5 * x), STRIPPED_ROCK_MAX)
+
+
+def intact_rock_center(carbon, oxygen):
+    """
+    The center of the `icy-intact` rock fraction (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that a disk of the star freezes below the water line
+    (`disk_condensation.rock_share_of_rock_and_water`, which holds back the oxygen the carbon oxides and the rock carry), 0.659 for the Sun's composition and the same at any distance beyond the water line,
+    because the other ices freeze out of the same gas and leave the rock-to-water ratio alone. A star short of oxygen freezes no water and makes a rocky small body, held at the upper limit.
+
+    Args:
+        carbon, oxygen (float): The star's C and O per atom of the rock-forming metal Mg, over the Sun's (`bulk_draw.ice_forming_ratios`).
+    """
+    cold = math.nextafter(disk_condensation.LINES_K["H2O"], 0.0)
+    return min(disk_condensation.rock_share_of_rock_and_water(cold, carbon=carbon, oxygen=oxygen), INTACT_SPREAD[2])
+
+
+def intact_rock_law(carbon, oxygen):
+    """The truncated normal `(center, sd, low, high)` of the rock fraction of an intact icy body (the row `icy-intact`) for a star of these (carbon, oxygen) ratios."""
+    return (intact_rock_center(carbon, oxygen), *INTACT_SPREAD)
+
 
 ICY_TABLE = pt.REGISTRY.register(pt.Table(
     "icy-body-rock-fraction", 1, [
-        pt.Row("icy-intact", ICY_KINDS, 0.5, "[R0390] (read in full): a constant 70 percent rock mass fraction matches 14 of 17 Kuiper belt objects within 2 sigma; "
-               "the weight against the stripped row is stand-in CP6 (a dwarf planet takes either at a half; the other kinds have only this row)",
+        pt.Row("icy-intact", ICY_KINDS, 0.5, "the center is the rock share of the rock, carbon grains and water ice a disk freezes (disk_condensation, [R2726: Table 11], [R3322: Table 1]; GEN.1903), "
+               "from the star's carbon and oxygen; the weight against the stripped row is stand-in CP6 (a dwarf planet takes either at a half; the other kinds have only this row)",
                state=pt.PARTLY_VERIFIED,
-               limit="the center is a fit to the 17 Kuiper belt objects of one system (flagged Solar System only); the width 0.08 and the limits 0.45 to 0.95 are "
-                     "the repository's; the three objects it misses (the two densest and the one under pure ice) are outside it",
-               notes="rock mass fraction N(0.70, 0.08) on [0.45, 0.95]: the center is [R0390] (Icarus 326, 10), the width and limits are the repository's "
+               limit="the width 0.08 and the limits 0.45 to 0.95 are the repository's (stand-in CP5); the center holds back no rock-ice sorting inside the body and counts no loss of ice "
+                     "after it formed; the 17 Kuiper belt objects of [R0390] and the seven dwarf planets are test points of one system and tune nothing",
+               notes="rock mass fraction N(center, 0.08) on [0.45, 0.95]: the center is `intact_rock_center` (0.659 for the Sun's carbon and oxygen), the width and limits are the repository's "
                      "stand-in CP5"),
-        pt.Row("icy-stripped", (DWARF_PLANET,), 0.5, "stand-in CP6: no count of collisionally stripped dwarf planets outside one system exists",
-               state=pt.STAND_IN, replacement="CP6: an extrasolar count of dwarf planets that lost their ice (none exists; NO FIXED CONTENT)",
-               notes="a dwarf planet whose ice a collision removed, [R0269]: rock fraction N(0.88, 0.05) on [0.75, 0.98]; the weight is a half, the "
-                     "draw's spread then matches the 0.12 of seven dwarf planets"),
+        pt.Row("icy-stripped", (DWARF_PLANET,), 0.5, "the weight is stand-in CP6: no collision rate of the disk is read, so how many dwarf planets met a stripping impact is open "
+               "(the rock fraction itself is derived, GEN.1905: the law of mantle_stripping [R2867: Eq. 2], a collisional size spectrum, impact speeds from the disk's own stirring)",
+               state=pt.STAND_IN, replacement="CP6: the weight from the disk's collision rate (impactor numbers and the time a body sits in the disk) with the share of impacts within 30 degrees of head-on (`mantle_stripping.strip_probability`)",
+               notes="a dwarf planet whose outer ice a head-on impact removed: the intact rock fraction over `1 - x / 2` of the mass remaining, `x` the energy ratio of an impactor drawn from "
+                     "the cascade's size spectrum at the disk's stirred speed, at least `STRIP_X_MIN` (CP7 to CP10); the weight is a half"),
     ], description="The rock mass fraction of a Kuiper belt object, dwarf planet or class D body, gated by kind."))
 """Table: The icy-body rock fraction rows."""
 
@@ -546,9 +618,13 @@ def _truncated_normal(center, sd, low, high):
     return min(max(normal.inv_cdf(q), low), high)
 
 
-def draw_icy_body(kind=DWARF_PLANET):
+def draw_icy_body(kind, ice_ratios):
     """
-    The composition of an icy body: a row of `ICY_TABLE` for its kind, then the rock fraction of that row.
+    The composition of an icy body: a row of `ICY_TABLE` for its kind, then the rock fraction of that row (`intact_rock_law`, the center from the star's disk; the stripped row takes the intact draw through `stripped_rock_fraction`).
+
+    Args:
+        kind (str): `ICY_KINDS`.
+        ice_ratios (tuple): `(carbon, oxygen)` of the star the body formed round, over the Sun's (`bulk_draw.ice_forming_ratios`; `(1.0, 1.0)` for a star with no abundances, as the icy planets take it).
 
     The ice is water ice (the other volatile ices a cold body keeps are the exosphere's business, GEN.455), and the body has no
     metal (a differentiated core is the planetary bulk draw's, GEN.428). The density depends on the size: `density_at(radius_km)`.
@@ -557,7 +633,10 @@ def draw_icy_body(kind=DWARF_PLANET):
         SmallBodyMakeup: With `detail["row"]`, `detail["rock_fraction"]`; `bulk_density_kg_m3` is `None`.
     """
     possibility = ICY_TABLE.draw(kind)
-    rock = _truncated_normal(*ROCK_FRACTION_LAWS[possibility.name])
+    rock = _truncated_normal(*intact_rock_law(*ice_ratios))
+    if possibility.name == "icy-stripped":      # GEN.1905: the same body after the impact that took its outer ice
+        density = compaction.grain_density_kg_m3({"forsterite": rock * 0.5, "enstatite": rock * 0.5, "water_ice": 1.0 - rock})
+        rock = stripped_rock_fraction(rock, draw.random(), density)
     components = {"forsterite": rock * 0.5, "enstatite": rock * 0.5, "water_ice": 1.0 - rock}
     return _makeup(kind, components, draw.uniform(*KUIPER_POROSITY_RANGE), detail={"row": possibility.name, "rock_fraction": rock},
                    size_dependent=True)

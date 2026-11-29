@@ -38,7 +38,7 @@ def _row_with_a_star(kind, shape=SHAPE, position_mpc=None, start=1, **place):
             for axis, value in zip("xyz", position_mpc):
                 row[PHEN[f"position_{axis}_mpc"]] = value
             row = tuple(row)
-        tree = scatter_companions.phenomenon_tree(row, shape)
+        tree = scatter_companions.phenomenon_tree(row, shape=shape)
         if tree is not None and stored_trees.plan(_with_what_the_row_keeps(_stored(tree), tree), EPOCH).complete \
                 and any(member.kind in stored_trees.PAIR_STAR_KINDS for member in tree.members[1:]):
             return row, tree
