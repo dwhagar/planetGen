@@ -2810,6 +2810,10 @@ Parents marked "new parent" had no old number of their own.
 | NAV.75 | The adjusted course says how many unresolved stars it passes through: the course, the API and the Navigation page | none | done, PR #5142 |
 | NAV.76 | A dense-core scale test for course avoidance: a course through the capped core stays within its time budget | none | done, PR #5142 |
 | NAV.77 | vessel_position(vessel, t): the position of a vessel at any galaxy time from its stored course, departure time and speed, agreeing with the course planner's travel times to the second | none | open |
+| NAV.78 | (bug) Adjusted-course test fields | none | done (PR 7423) |
+| NAV.79 | (bug) The nearby list raised KeyError on trojan regions | none | done (PR 7488) |
+| NAV.80 | (bug) resolve_object KeyError on trojan regions | none | done (PR 7493) |
+| NAV.81 | (bug) Unplaced remnant cores had no page | none | done (PR 7516) |
 | OPS.1 | Build the version number from the category counters (item 80's version-scheme questions) | none (split from 80 by the renumbering) | done in the version-from-todo-counters PR |
 | OPS.2 | Apache OOM-killed on the production server | 1 (2026-09-24 01:32Z to 02:02Z) | done in 5.47.0, PR #72 |
 | OPS.3 | PowerShell installers and macOS-safe bash scripts | 50 (2026-09-30 20:43Z to 2026-10-01 02:57Z) | done in 7.16.0, PR #125 (see note 4) |
@@ -3116,6 +3120,32 @@ Parents marked "new parent" had no old number of their own.
 | OPS.294 | (bug) A plain SIGKILL is recorded as lost, not as a memory kill | OPS.247 | done (Lane 13, PR 7401, 2026-11-22) |
 | OPS.295 | (bug) A stopped reset logs its last line at a real level | OPS.247 | done (Lane 14, PR 7412, 2026-11-23) |
 | OPS.296 | Find what removes a running job's row | OPS.247 | open (Lane 14) |
+| OPS.297 | (bug) Galaxy-run timing test lacked the control schema | none | done (PR 7420) |
+| OPS.298 | (bug) The update's supervisor stopped | none | done (PR 7425) |
+| OPS.299 | (bug) After a reload the site health check reads HTTP 000 for about 60 s | none | open (Lane 13) |
+| OPS.300 | (bug) The empty-galaxy warm-up takes about 64 s for each part | none | open (Lane 13) |
+| OPS.301 | (bug) update.sh ran its stale copy | none | done (PR 7426) |
+| OPS.302 | (bug) The backfill shows no ETA | none | open (Lane 13) |
+| OPS.303 | (bug) The gate line shows 0 claims and memory has no owner in the log | none | open (Lane 13) |
+| OPS.304 | (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet | none | open (Lane 13) |
+| OPS.305 | (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts | none | open (Lane 13) |
+| OPS.306 | (bug) The Workers active tile reads 0 | none | open (Lane 13) |
+| OPS.307 | (bug) A run's cancel route is not recorded | none | open (Lane 13) |
+| OPS.308 | (bug) A supervisor restart does not carry a held run's live rows on | none | open (Lane 13) |
+| OPS.309 | (bug) The run page shows made-so-far counts by stage | none | open (Lane 13) |
+| OPS.310 | (bug) The update's Recording the version key step went from 14 s to 13 min | none | open (Lane 13) |
+| OPS.311 | (bug) test_longest_silence is red on main | none | open (Lane 15) |
+| OPS.312 | (bug) Cache warm-up stopped on one bad page | none | done (PR 7508) |
+| OPS.313 | (bug) Run 60's page says the job process ended and nothing said how | none | open (Lane 13) |
+| OPS.314 | (bug) A dead run shows Running with no worker | none | open (Lane 13) |
+| OPS.315 | (bug) 372 jobs wait with 0 ready on dead parents and held runs | none | open (Lane 13) |
+| OPS.316 | (bug) The queue listed dead job kinds | none | done (PR 7513) |
+| OPS.317 | (bug) The engine's _hold_while_paused ignores a halt | none | open (Lane 13) |
+| OPS.318 | (bug) Link.send reads EMSGSIZE on a big payload as SupervisorGone | none | open (Lane 13) |
+| OPS.319 | (bug) The supervisor judges a stale claim by PID only | none | open (Lane 13) |
+| OPS.320 | (bug) secrets_mask shows a short secret almost whole | none | open (Lane 13) |
+| OPS.321 | (bug) Name search job had no claim | none | done (PR 7518) |
+| OPS.322 | Unused imports in the queue code | none | open (Lane 13) |
 | OPS.323 | (bug) see PR 7547 | none | done (PR 7547) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
@@ -4333,6 +4363,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.285 | Find why generation is 4.5 times slower than on 11-15 | none | closed (explained: about 85 percent is the GEN.1745 air history Boss approved, build time irrelevant per Boss 2026-11-16; Lane 13 2026-11-22) |
 | PERF.286 | The galaxy fingerprint streams its rows | OPS.247 | done (Lane 13, PR 7403, 2026-11-22; the output side is PERF.287) |
 | PERF.287 | The galaxy fingerprint keeps its output out of memory | OPS.247 | open (Lane 13) |
+| PERF.288 | (bug) The system page query count | none | done (PR 7421) |
+| PERF.289 | Generation slowed down: tests over their limits | none | open (Lane 13; step 1 PR 7530) |
+| PERF.290 | Promoted belt planets finished once | none | done (Train 64) |
+| PERF.291 | Forced-comet wide binaries were slow | none | done (PRs 7539, 7540) |
 | PERF.292 | Duplicate of PERF.289 | PERF.289 | retired as duplicate |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
@@ -5189,7 +5223,26 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.824 | The fresh-after-CLI galaxy test marks its stamp check as just made after the slow run | none | done (Lane 06, PR 7413, 2026-11-23) |
 | TEST.825 | The fresh-after-CLI tests plan a seeded galaxy | TEST.824 | done (Lane 16, PR 7417, 2026-11-23) |
 | TEST.826 | The train gate runs both pre-gate set files; the no-TODO-codes guard joins the pre-gate set | none | done (Lane 01, PR 7416, 2026-11-23) |
+| TEST.827 | (bug) The statement-timeout log test parsed a float | none | done (PR 7422) |
+| TEST.828 | (bug) test_gen_resume band over its limit | none | done (PR 7458) |
+| TEST.829 | The radius valley test | none | done (Lane 16, Train 61) |
+| TEST.830 | (bug) test_radiation_sweep red on main | none | done (Train 58) |
+| TEST.831 | (bug) test_moon_composition over its limit | PERF.289 | open (Lane 06; part 1 PR 7465) |
+| TEST.832 | (bug) test_region_order_independence over its limit | PERF.289 | open (Lane 06, waits PERF.289) |
+| TEST.833 | (bug) Sector exhaustion and placement fuzz red on main | none | done (PR 7477) |
+| TEST.834 | (bug) Mass conversions and browser tables red on main | none | done (PR 7481) |
+| TEST.835 | (bug) Browser tests hang and red on main | none | done (PR 7484) |
+| TEST.836 | (bug) Controls looks red on main | none | done (PR 7485) |
+| TEST.837 | (bug) Light-job time-limit wording | none | done (PR 7486) |
+| TEST.838 | (bug) The zone-mix test counted belt members | none | done (PRs 7490, 7509, 7512) |
+| TEST.839 | (bug) An order-dependent surface temperature test | none | done (PR 7502) |
 | TEST.840 | (bug) The queue page phone accessibility check under load | none | open (Lane 13) |
+| TEST.841 | (bug) White-dwarf fallback test under worksteal | none | done (Train 64) |
+| TEST.842 | (bug) Giant tilt sweep red on main | none | done (PR 7505) |
+| TEST.843 | (bug) 36-sector galaxy test over its limit | none | done (PR 7507) |
+| TEST.844 | (bug) Order-dependent map browser tests | MAP.436 | done (PR 7566) |
+| TEST.845 | (bug) Warm log test red alone | none | done (PR 7517) |
+| TEST.846 | (bug) Cache warm-up follow test race | none | done (PR 7524) |
 | TEST.847 | Gate stall watchdog | none | done (PR 7525) |
 | TEST.848 | (bug) see PR 7536 | none | done (Lane 15, PR 7536) |
 | TEST.849 | (bug) see PR 7527 | none | done (PR 7527) |
@@ -5387,6 +5440,8 @@ Each citation below resolves to one item by its date.
 | UX.318 | (bug) Every generation log, progress line, queue page and warning shows rates, durations, sizes and memory through the project's units code: a slow rate reads as time per item ("0.0 per s" becomes seconds per sector), and memory never mixes bytes, MB and GB by hand | none | done, PR #6574 (9:10 PM EST 11-14) |
 | UX.319 | (bug) Every time output uses standard hours, minutes and seconds, never decimal hours, minutes or seconds ("1.25 minutes", "3.5 days", "seconds=12.3") | none | done, PR #6764 (9:38 PM EST 11-15) |
 | UX.320 | Queue page lists waiting light jobs | OPS.230 | done (PR 7079, 11-17) |
+| UX.321 | (bug) A concise mass extinction list | none | done (PR 7492) |
+| UX.322 | (bug) The air chart explains itself | none | done (PR 7492) |
 | UX.323 | (bug) Empty species and polities pages said the pass had not run | none | done (Lane 14, PR 7546) |
 | UX.324 | Population summary line | none | open (9.2, Lane 15) |
 
@@ -5438,6 +5493,9 @@ commit that wrote them. Only the last row is still in the code.
 | MAP.431 | Map tile cache keyed on stage inputs, not the epoch | OPS.133 | done (PR 7183, Lane 16, merged 1:33 AM EST 11-18) |
 | MAP.432 | (bug) The whole-galaxy block prisms pass the 10 kpc part extent: checked by the float32 precision rule instead | none | done (PR 7279, Lane 14, merged 10:50 AM EST 11-19) |
 | MAP.433 | The 3D scene draws a trojan region as an arc around the giant's L4 or L5 point, not a ring | GEN.1150 | done (PR 7303, Lane 06, Train 52, PR 7368, merged 11:05 AM EST 11-21) |
+| MAP.434 | (bug) The wheel stalled at the zoom floor | none | done (PR 7499) |
+| MAP.435 | (bug) The wheel could not enter a neighbour block's star | none | done (PR 7499) |
+| MAP.436 | (bug) The resize window test red on main | TEST.844 | done (PR 7566) |
 | Still in the code at 7.40.0 | facilities #36, galaxy-map #19, installers #50 (a test asserting it is gone), phenomena #25, phenomena #26, web-pages #56 | UX.5, MAP.1, OPS.3, UX.17, UX.18, UX.1 |
 | Still in the code at 7.58.2 | installers #50 only (the test asserting it is gone); the others left with their items | OPS.3 |
 
