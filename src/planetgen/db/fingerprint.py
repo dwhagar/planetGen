@@ -140,6 +140,7 @@ LEFT_OUT_TABLES = frozenset({
     "engine_piece_results",    # what the finished pieces of a job returned (OPS.219), kept so a unit that stopped starts after them: no galaxy data
     "body_numbers",    # the number each slot of a system has had (DB.75): the ID of a body, kept so it is stable, decides no result
     "body_history",    # the numbers a body's history left, kept for the stored galaxy (GEN.1497); the fingerprint reads the results they produced
+    "fallen_moons",    # the moons a planet's tide brought inside its Roche limit and when (GEN.1874), kept so its rings can be made again for a restored planet; the fingerprint reads the results
     "lost_moons",    # the moons a planet's history took away, kept so that history can run again for a restored planet (GEN.1753); the fingerprint reads the results it produced
     "sector_directives", "sector_directive_minimums",    # what a run asked of a sector and how the draw came out (GEN.179): a record of the run's directive, which changes no result, so a fingerprint reads the sector it made
     "effect_ledger",    # the effect ledger records what the effect code computed and changes no result (GEN.1465), so a fingerprint reads the results and not the record
@@ -164,7 +165,7 @@ ROW_ID_COLUMNS = {("planets", "lagrange_host_id"): "planets", ("phenomenon_scatt
 (GEN.1151) is the giant a trojan planet shares its orbit with and `phenomenon_scatter.cluster_id` (GEN.163) the globular cluster a scattered object was drawn in (a plain column, not a foreign key: a cluster row may be replaced). Left as the raw id it carried the id the row got in that
 run, so two runs that charted the same sectors in another order read as two galaxies."""
 
-LEFT_OUT_COLUMNS = frozenset({"id", "cell_key", "epoch_unix", "next_update_due", "binary_epoch_unix", "binary_next_update_due"})
+LEFT_OUT_COLUMNS = frozenset({"id", "cell_key", "epoch_unix", "next_update_due"})
 """frozenset: Columns left out of every table: the row id and the clocks."""
 
 LEFT_OUT_TABLE_COLUMNS = {

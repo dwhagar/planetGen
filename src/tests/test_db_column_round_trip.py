@@ -32,6 +32,7 @@ BOOKKEEPING_TABLES = {
     "engine_piece_results",    # OPS.219: what the finished pieces of a job returned, written and read by queue/ledger.py, not by an object loader
     "body_numbers",        # DB.75a: the slot numbers a redraw keeps (written on a first redraw only), read by the redraw, not by a page's loader
     "body_history",        # GEN.1497: the numbers a body's history leaves, kept by the system save; the readers follow in the effect-ledger chain
+    "fallen_moons",        # GEN.1874: the moons a planet's tide took, read by `store.attach_body_history`, not by an object loader
     "lost_moons",          # GEN.1753: the moons a planet was born with that its history took away, read by `store.attach_body_history`, not by an object loader
     "effect_ledger",       # GEN.1465: kept by the generator beside each system; the readers (the API and the sheet) follow in the effect-ledger chain
 }
@@ -67,8 +68,6 @@ SOLVED_AIR_ONLY = (
 less. The other rogue planets hold the placeholder 100 kPa and are not scored (Train 21: main's galaxy holds 2 such of 29 rocky ones, the moved sample none)."""
 
 NULL_IN_THIS_GALAXY = {
-    # GEN.640 slice a: the pair is read from its orbit node and its clock is the node's `epoch_unix`; nothing writes these two now, and slice d drops them.
-    **{("star_systems", column): "no longer written (GEN.640 slice a); dropped by slice d" for column in ("binary_epoch_unix", "binary_next_update_due")},
     # GEN.1047: the ids of the oddities a body was given; a rare outcome of a rate on a gated population, so a small galaxy may hold none.
     **{(table, "oddities"): CHANCE for table in ("planets", "moons", "rogue_planets")},
     # GEN.1458: the other suns in a planet's sky, kept for a planet of a system with a second sun; a moon is read on its planet's sky (not stored) and a rogue planet has no star
@@ -264,7 +263,8 @@ NULL_IN_THIS_GALAXY = {
     **{("asteroid_fields", column): "only a top-up field has a parent to tell (GEN.1103)" for column in ("origin", "history", "largest_body_kg")},
     # GEN.1105: only a supernova remnant hosts a field with a ledger, and only such a field keeps members (test_field_members.py writes and reads them back).
     **{("field_members", column): CHANCE for column in (
-        "id", "field_id", "member_rank", "mass_kg", "radius_km", "density_g_cm3", "rock_fraction", "metal_fraction", "water_fraction", "ice_fraction", "status")},
+        "id", "field_id", "member_rank", "mass_kg", "radius_km", "density_g_cm3", "rock_fraction", "metal_fraction", "water_fraction", "ice_fraction", "status",
+        "roundness_ratio", "yield_strength_pa", "binding_energy_j")},       # GEN.1159: the strength of a member is stored with it
     ("moons", "runner_up_class"): CHANCE,   # a moon has a runner-up class only when two classes pass the gates
     **{(table, "class_fudge_values"): CHANCE for table in ("planets", "moons", "rogue_planets")},   # GEN.1314: written only for a body the class fit had to move (class Q left fewer planets to move, GEN.1618)
     **{("sectors", column): "worked out by GEN.109" for column in ("max_mass_id", "max_mass_kg")},
@@ -300,7 +300,8 @@ contain (the cases are exercised in their own tests)."""
 NEVER_READ = {
     # GEN.1105 part 1: the members of a field are stored; the field page and API list them in part 2.
     **{("field_members", column): "listed by the field page and API in GEN.1105 part 2" for column in (
-        "density_g_cm3", "ice_fraction", "mass_kg", "member_rank", "metal_fraction", "radius_km", "rock_fraction", "status", "water_fraction")},
+        "density_g_cm3", "ice_fraction", "mass_kg", "member_rank", "metal_fraction", "radius_km", "rock_fraction", "status", "water_fraction",
+        "roundness_ratio", "yield_strength_pa", "binding_energy_j")},
     # GEN.1111: the child rows of a rogue planet are written with the planet; its page and API do not load them yet.
     **{(table, column): "a rogue planet's children are not loaded yet (GEN.1111 follow-up)" for table, columns in (
         ("rogue_planet_gases", ("gas", "id", "partial_pa", "rogue_planet_id")),
@@ -369,13 +370,9 @@ NEVER_READ = {
     ("facilities", "cell_key"): "an index column MySQL fills; the region query reads it (NAV.43)",
     **{("star_systems", column): "the point a system sits at in the galaxy frame; the region query and the orbit update read it"
        for column in ("cell_key", "galaxy_x_pc", "galaxy_y_pc", "galaxy_z_pc")},
-    # GEN.640 slice a: the pair is read from its orbit node (`orbit_trees.pair_places_km`), so nothing reads its old columns; slice d drops them.
-    **{("star_systems", column): "no reader since the pair is read from its node (GEN.640 slice a); dropped by slice d"
-       for column in ("binary_apoapsis_km", "binary_eccentricity", "binary_periapsis_km")},
     # GEN.106: the orbit update's own clock, read only by planetgen.cli.orbits.
     **{(table, column): "the orbit update's clock" for table, column in (
         ("star_systems", "epoch_unix"), ("star_systems", "next_update_due"),
-        ("star_systems", "binary_epoch_unix"), ("star_systems", "binary_next_update_due"),
         ("facilities", "epoch_unix"), ("facilities", "next_update_due"))},
     ("moon_reflection_spectrum", "spectrum_type"): CHANCE, ("moon_reflection_spectrum", "value"): CHANCE,
     **{(table, "layer_index"): "sort key" for table in ("planet_interior_layers", "moon_interior_layers")},
