@@ -2,6 +2,39 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4879+db281.gen150.api14] - 2026-11-29
+
+**Headline:** The placement tests of a system's bodies draw fixed seeds, and the comet test makes comets certain, so none of them can fail by the draw (TEST.860).
+
+### Fixed
+- `test_spatial_position.py` searched up to 200 unseeded random systems for one that fits each test (a planet, a moon, two stars, a comet) and failed with "no system matching" when the draw ran dry; the comet test did on Train 65. The helper now tries the same 200 fixed seeds on every run.
+- The comet test sets `COMETS` on the system, because a star holds comets only where its outer disk scattered them and the first seeds hold none; the check on the comet's place is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4878+db281.gen150.api14] - 2026-11-28
+
+**Headline:** The comet species row that failed the calibration fence is classified as reviewed, and the sweep-table count floor matches the generator (TEST.859).
+
+### Fixed
+- `test_sweep_tables` expected at least 33 registered tables; the generator has 32 (16 named tables and the 16 atmosphere letters), so the floor is now 32.
+- `atmosphere-k:k7` follows the comets measured since GEN.1021 and GEN.1022 and is no longer a one-comet stand-in, so it moves in `solar_system_rows.json` from the stand-in list to the reviewed list, with the registered stand-in rows it still uses named and its replacement item (GEN.1904).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4877+db281.gen150.api14] - 2026-11-28
+
+**Headline:** Tests now check that every galaxy the generator can draw falls inside the sourced ranges for its family.
+
+### Added
+- **TEST.204: family plausibility tests.** `test_family_plausibility.py` draws 2,500 seeded spiral galaxies across four stellar mass bins (3e9 to 2e11) and fails if a parameter falls outside its range (stellar mass, disk length against the size-mass law, bulge-to-disk by stage, bar length, arm count, pitch angle, bulge-to-total, bulge radius), if the size-mass slope or the median size residual is off, if the halo or the black hole drifts from `median_halo_mass` or the bulge relation, or if the Milky Way or Andromeda cannot be reached. A dial sweep pins each lever at its floor, middle and ceiling and checks the result is finite or refused, stays inside the published bands, and that the GEN.625 warnings fire only where they should. Only the spiral family is built (GEN.380 to 385 and GEN.389 are open), so only it is tested.
+- The thin disk scale height has no row yet: with a mass pinned, 10 of 2,500 seeds (0.4 percent) draw a height above the 1,155 pc ceiling in `DERIVED_LIMITS`. No tolerance was added; GEN.1902 fixes the draw and adds the row.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4876+db281.gen150.api14] - 2026-11-28
 
 **Headline:** A seeded million-row scatter of each placed class now checks every companion state, star count, object density and stored tree of the multi-star machinery on the census harness.

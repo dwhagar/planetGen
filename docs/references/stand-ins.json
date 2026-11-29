@@ -14243,11 +14243,11 @@
           "fields": [
             [
               "What it is",
-              "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows)"
+              "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows) and STEAM_FALL_STARTS_K 300, 550, 620, 350 and 250 (the starts tried in turn for the second solve of a steam-start body whose hot branch has no steady state, GEN.1864: it has cooled through the critical point of water and its ocean has condensed; the first that settles under 647 K is the answer)"
             ],
             [
               "The range it moves in",
-              "start 1200 to 2000 (it only picks the branch)"
+              "start 1200 to 2000 (it only picks the branch); fall starts 250 to 640"
             ],
             [
               "Where it holds",
@@ -14274,7 +14274,7 @@
           "tier_code": "T5",
           "tweak": "L0",
           "unread": null,
-          "what": "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows)"
+          "what": "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows) and STEAM_FALL_STARTS_K 300, 550, 620, 350 and 250 (the starts tried in turn for the second solve of a steam-start body whose hot branch has no steady state, GEN.1864: it has cooled through the critical point of water and its ocean has condensed; the first that settles under 647 K is the answer)"
         },
         {
           "burn_down": [
@@ -14909,11 +14909,11 @@
           "fields": [
             [
               "What it is",
-              "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, the shell following the ocean under it; uniform through the thickness)"
+              "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform through the thickness) and icy_tide.MEMBRANE_FACTOR 2 (8 (1 + nu) / (5 + nu) for nu 1/3), which holds the shell to the stiffness of a membrane on an ocean: its radial Love number is h2 / (1 + h2 Lambda) with Lambda = MEMBRANE_FACTOR * mu / (rho g R) * d / R ([R5376], read in the arXiv text, tier T1 for the form; the strain factor is the argued part)"
             ],
             [
               "The range it moves in",
-              "0.5 to 2"
+              "STRAIN_FACTOR 0.5 to 2"
             ],
             [
               "Where it holds",
@@ -14929,7 +14929,7 @@
             ],
             [
               "Evidence",
-              "Europa 5e11 W in a 31 km shell against 1e11 to 1e12 W and 10 to 30 km; Enceladus 1e11 W against 1.6e10 W radiated"
+              "Europa 5e11 W in a 31 km shell against 1e11 to 1e12 W and 10 to 30 km; Enceladus 5.5e8 W in its shell against 1.6e10 W radiated (the shell's share only: the rest is the rubble core's, IC8)"
             ]
           ],
           "id": "IC1",
@@ -14940,7 +14940,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, the shell following the ocean under it; uniform through the thickness)"
+          "what": "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform through the thickness) and icy_tide.MEMBRANE_FACTOR 2 (8 (1 + nu) / (5 + nu) for nu 1/3), which holds the shell to the stiffness of a membrane on an ocean: its radial Love number is h2 / (1 + h2 Lambda) with Lambda = MEMBRANE_FACTOR * mu / (rho g R) * d / R ([R5376], read in the arXiv text, tier T1 for the form; the strain factor is the argued part)"
         },
         {
           "burn_down": null,
@@ -15169,6 +15169,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "body_spin.icy_regime ROCK (an icy body whose surface is at or above the melting point of ice has no shell: the spin's k2/Q is the rock mantle's, tidal_rheology.rock_response, and the air's thermal tide acts as on any rocky planet; the sea's own tide is left out)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "icy_tide.core_k2_over_q: the unconsolidated rocky core of a small icy body, a homogeneous sphere of the radius the mean density gives (rock CORE_ROCK_DENSITY_KG_M3 2500 over a shell of 1000, [R5377: supplement Table S1]), of rigidity CORE_RIGIDITY_PA 1.6e7 Pa at its central pressure CORE_REFERENCE_PRESSURE_PA 3e7 Pa (the cube root of the pressure, Hertz-Mindlin) and CORE_DISSIPATION 1/Q 0.5 ([R5377: supplement], read verbatim), its rubble share exp(-P / CORE_CONSOLIDATION_PA) of 1e8 Pa (Athy compaction), and CORE_COUPLING 0.37 of what an isolated sphere dissipates"
+            ],
+            [
+              "The range it moves in",
+              "1/Q 0.2 to 0.8 and rigidity 1.6e7 to 3e8 Pa [R5377]; coupling 0.1 to 1; consolidation 3e7 to 3e8 Pa"
+            ],
+            [
+              "Where it holds",
+              "an icy body of a few hundred kilometres with an ocean under its shell and a core at under 1e8 Pa (Enceladus and smaller, Mimas)"
+            ],
+            [
+              "What would show it wrong",
+              "test_icy_tide::test_the_core_of_a_small_icy_body_is_rubble_that_makes_most_of_its_tide_and_that_of_a_large_one_is_rock_that_makes_none_here"
+            ],
+            [
+              "What replaces it",
+              "a layered Love-number solution of shell, ocean and porous core"
+            ],
+            [
+              "Evidence",
+              "Enceladus 2.1e10 W against 1.6e10 W radiated and a shell of 28 km (20 to 40 km observed); the coupling is the one number set to [R5377]'s 20 GW; the dissipation law is Peale's standard one with the numbers of [R5377: supplement], because its main text (the paper's own law and eccentricity) was not read"
+            ]
+          ],
+          "id": "IC8",
+          "key": "6.23:IC8",
+          "kind": "P",
+          "slug": "6-23-ic8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "icy_tide.core_k2_over_q: the unconsolidated rocky core of a small icy body, a homogeneous sphere of the radius the mean density gives (rock CORE_ROCK_DENSITY_KG_M3 2500 over a shell of 1000, [R5377: supplement Table S1]), of rigidity CORE_RIGIDITY_PA 1.6e7 Pa at its central pressure CORE_REFERENCE_PRESSURE_PA 3e7 Pa (the cube root of the pressure, Hertz-Mindlin) and CORE_DISSIPATION 1/Q 0.5 ([R5377: supplement], read verbatim), its rubble share exp(-P / CORE_CONSOLIDATION_PA) of 1e8 Pa (Athy compaction), and CORE_COUPLING 0.37 of what an isolated sphere dissipates"
         }
       ],
       "slug": "6-23-stand-ins-of-the-tidal-rheology",
@@ -45379,7 +45417,7 @@
             ],
             [
               "Evidence",
-              "STATUS predicted only; the floors are those proposed in section 10.2 of the unseen-compounds report (1 ppm of water, 0.1 ppm of chlorine) and hand-set where the report gives none; not solver floors"
+              "STATUS predicted only; the floors are those proposed in section 10.2 of the unseen-compounds report (1 ppm of water, 0.1 ppm of chlorine) and hand-set where the report gives none; not solver floors; GEN.1872: uv_c_min_w_m2 is compared with the star's UV-C band at the body (bolometric flux times the blackbody share of 100 to 280 nm times the star's uv_c_share), not with the total flux times the multiple, which passed nearly every star; the 0.5 W/m2 value is kept (tier T9, tweak L3), its basis is the same scale of cases (a young active star at Venus's distance passes, a quiet star at its warm edge does not), now measured on the census in the PR"
             ]
           ],
           "id": "CG2",
@@ -48789,6 +48827,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "evaporite_sequence.SODIUM_CARBONATE_K (305.65, 382.15): natron below, thermonatrite between, natrite above (32.5 and 109 degrees C)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
+            ],
+            [
+              "The range it moves in",
+              "0.81 to 0.96 at 540 Myr (the interval 300 to 1000 Myr)"
+            ],
+            [
+              "Where it holds",
+              "impacts over about 12 km (rarer than once in 100 Myr) and nothing else (floods and the threshold of life ages are under it)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured kill of the largest events of the record that differs from 0.90 at its interval, or a second event as large as the end-Permian in the Phanerozoic"
+            ],
+            [
+              "What replaces it",
+              "the kill curve of the paper read in full [R5320]"
+            ],
+            [
+              "Evidence",
+              "the figures of the end-Permian from memory, not read in this session: a secondary page's 81 to 96 percent range; the single event in 540 Myr is a count of one, so the interval is a lower bound"
+            ]
+          ],
+          "id": "EV6b",
+          "key": "6.226:EV6b",
+          "kind": "D",
+          "slug": "6-226-ev6b",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
         },
         {
           "burn_down": null,
@@ -54679,6 +54755,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "activity.DECAY_EXPONENTS: the exponent b of L_X/L_bol after saturation by mass (1.0 up to 0.3 solar masses, 1.35 at 0.45, 1.8 at 0.6, 1.45 at 0.8 and 1.0), tuned so each mass keeps its L_X/L_bol at 5 Gyr from the earlier table"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "activity.EUV_X_COEFFICIENT 425 and EUV_X_SLOPE -0.42: the EUV (12 to 92 nm) to X-ray (0.1 to 12 nm) ratio of a star is 425 F_X^-0.42 of its X-ray flux at its surface in erg/s/cm2 ([R0711: Eq. 2a], a fit of the Sun through its cycle; GEN.1890, which replaced the luminosity law log L_EUV = 4.80 + 0.860 log L_X of the law this replaces)"
+            ],
+            [
+              "The range it moves in",
+              "coefficient 300 to 600 and slope -0.35 to -0.5 (the fit's own scatter; the Sun's 6.6 and Proxima's 0.9 to 1.1 sit inside it)"
+            ],
+            [
+              "Where it holds",
+              "every star with a corona (F, G, K and M dwarfs, subgiants and giants by their own surface); the fit is of one star through its cycle, checked by [R0711] against eps Eri, AU Mic and AD Leo (their Table 4 ratios: 1.28, 0.33 and 0.37, against the Sun's 6.13)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured EUV to X-ray ratio of a late M dwarf outside 0.5 to 2 (Proxima: 0.9 [R5378], about 1.1 [R5379]) or of a G star outside 4 to 9 for today's Sun ([R5378]: 6.6)"
+            ],
+            [
+              "What replaces it",
+              "the DEM-based XUV spectra of cool dwarfs by mass and age (the MUSCLES and similar spectra, read from the observations)"
+            ],
+            [
+              "Evidence",
+              "test_activity::test_the_euv_to_x_ray_ratio_is_the_measured_one_of_the_sun_and_of_proxima_centauri"
+            ]
+          ],
+          "id": "AB2",
+          "key": "6.130:AB2",
+          "kind": "P",
+          "slug": "6-130-ab2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "activity.EUV_X_COEFFICIENT 425 and EUV_X_SLOPE -0.42: the EUV (12 to 92 nm) to X-ray (0.1 to 12 nm) ratio of a star is 425 F_X^-0.42 of its X-ray flux at its surface in erg/s/cm2 ([R0711: Eq. 2a], a fit of the Sun through its cycle; GEN.1890, which replaced the luminosity law log L_EUV = 4.80 + 0.860 log L_X of the law this replaces)"
         }
       ],
       "slug": "6-130-stand-ins-of-the-decay-exponent-after-x-ray-saturation",
@@ -71319,7 +71433,7 @@
           "fields": [
             [
               "what stands in (constant)",
-              "the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
+              "the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; refitted again (GEN.1854) on 750 carbon dioxide and nitrogen airs with two to six minor infrared gases at 1e-9 to 1e-2 of the air and 300 airs around a body of the radiation sweep, each with two twins (2,100 in all) that double every infrared-active gas or one of them, and a penalty that holds each twin at or above its air (the model never cools the ground for more of a greenhouse gas), and on the model's answers for about 1,800 cool airs of the generator of seeds 6000 to 6100; refitted again (GEN.1868) with the model's answers for hot rocky airs of the generator (the first refit read them at 9,000 to 11,000 K where the model gives 1,000 to 1,300 K: median error 19 percent on 144 airs the fit never saw, 4.6 after) and for 160 airs of the hydrogen envelope of test_a_metal_rich_hydrogen_envelope_reads_what_the_model_gives, with the envelope airs held at the answers of the table before; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
             ],
             [
               "What replaces it",
@@ -71334,7 +71448,7 @@
           "tier_code": "T1",
           "tweak": "L0",
           "unread": null,
-          "what": "IR11: the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
+          "what": "IR11: the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; refitted again (GEN.1854) on 750 carbon dioxide and nitrogen airs with two to six minor infrared gases at 1e-9 to 1e-2 of the air and 300 airs around a body of the radiation sweep, each with two twins (2,100 in all) that double every infrared-active gas or one of them, and a penalty that holds each twin at or above its air (the model never cools the ground for more of a greenhouse gas), and on the model's answers for about 1,800 cool airs of the generator of seeds 6000 to 6100; refitted again (GEN.1868) with the model's answers for hot rocky airs of the generator (the first refit read them at 9,000 to 11,000 K where the model gives 1,000 to 1,300 K: median error 19 percent on 144 airs the fit never saw, 4.6 after) and for 160 airs of the hydrogen envelope of test_a_metal_rich_hydrogen_envelope_reads_what_the_model_gives, with the envelope airs held at the answers of the table before; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
         },
         {
           "burn_down": [
@@ -76921,7 +77035,7 @@
           "fields": [
             [
               "What it is",
-              "life_ages.AGE_KILL_THRESHOLD 0.30: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 10 Myr (4.1 km), read from the kill curve. The Boss picked 0.30 from the measured range (5:50 PM EST 11-19: an extinction that kills 30 percent or more ends a life age, about one age per 10 Myr; 0.65 would give fewer, longer ages)"
+              "life_ages.AGE_KILL_THRESHOLD 0.60: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 72 Myr (about 10 km), read from the kill curve. The Boss picked 0.60 from the measured range (11:18 PM EST 11-26, GEN.1852: 9.7 events a Gyr against the Earth's Big Five at about 9; it was 0.30 until then, the pick of 5:50 PM EST 11-19, 24 a Gyr)"
             ],
             [
               "The range it moves in",
@@ -76933,7 +77047,7 @@
             ],
             [
               "What would show it wrong",
-              "a record of eras whose boundaries are not the extinctions that kill 30 percent or more, or a Boss pick of another share"
+              "a record of eras whose boundaries are not the extinctions that kill 60 percent or more, or a Boss pick of another share"
             ],
             [
               "What replaces it",
@@ -76952,7 +77066,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "life_ages.AGE_KILL_THRESHOLD 0.30: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 10 Myr (4.1 km), read from the kill curve. The Boss picked 0.30 from the measured range (5:50 PM EST 11-19: an extinction that kills 30 percent or more ends a life age, about one age per 10 Myr; 0.65 would give fewer, longer ages)"
+          "what": "life_ages.AGE_KILL_THRESHOLD 0.60: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 72 Myr (about 10 km), read from the kill curve. The Boss picked 0.60 from the measured range (11:18 PM EST 11-26, GEN.1852: 9.7 events a Gyr against the Earth's Big Five at about 9; it was 0.30 until then, the pick of 5:50 PM EST 11-19, 24 a Gyr)"
         },
         {
           "burn_down": null,
@@ -78989,7 +79103,7 @@
           "fields": [
             [
               "What it is",
-              "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.65 like any event of 100 Myr or more)"
+              "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.90, as for any event of 540 Myr or more)"
             ],
             [
               "The range it moves in",
@@ -79020,7 +79134,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.65 like any event of 100 Myr or more)"
+          "what": "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.90, as for any event of 540 Myr or more)"
         },
         {
           "burn_down": null,
