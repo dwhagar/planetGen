@@ -13,7 +13,7 @@ place of an ordinary `Star` -- e.g. a pulsar with a fallback-disk planet
 nothing left orbiting it at all.
 
 Both classes subclass `StellarObject` (`generation/stellar_object.py`), the
-family class `Star` and `binary.BinaryStarProxy` share, and this module fills
+family class `Star` and `pair_host.PairHost` share, and this module fills
 in the same attribute surface (`mass`, `radius`, `temperature`, `luminosity`, `age`,
 `lifespan`, `habitable_zone`, `system_perimeter`, `heliosphere_radius`,
 `galactic_orbital_*`) with values appropriate to a compact remnant instead.
@@ -233,7 +233,7 @@ class BlackHole(CompactRemnant):
     need no special-casing)."""
 
     def __init__(self, system_config: SystemConfig, name=None, galactic_center_dist_ly=None,
-                 galactic_orbital_phase_deg=None, mass_class=None, mass_range=None, mass_solar=None):
+                 galactic_orbital_phase_deg=None, mass_class=None, mass_range=None, mass_solar=None, mass_stretch=None, age_gy=None):
         """
         Args:
             mass_class (str, optional): `"supermassive"` for a galaxy's
@@ -248,6 +248,10 @@ class BlackHole(CompactRemnant):
                 law truncated to it (the scatter's mass cut, GEN.166).
             mass_solar (float, optional): The mass itself, when the phenomenon
                 scatter already drew it (MAP.165); no mass is drawn then.
+            mass_stretch (float, optional): The span of a stellar-mass hole's law at its place
+                (`remnant_density.place_stretch`, GEN.554); `mass_range` is in the anchor law's masses.
+            age_gy (float, optional): The age itself, when the hole is the placed object of a stored tree (GEN.1893): the age the tree's
+                companions were drawn at. Left out, the age is drawn as always.
         """
         super().__init__(system_config, name=name, galactic_center_dist_ly=galactic_center_dist_ly)
         self.name_given = bool(name)  # a given name is kept over an Object ID name (GEN.1256)
@@ -271,7 +275,7 @@ class BlackHole(CompactRemnant):
             elif mass_class == "intermediate":
                 self.mass_solar = log_uniform(*remnant_mass.within(tuning.BLACK_HOLE_INTERMEDIATE_MASS_RANGE_SOLAR, mass_range))
             else:
-                self.mass_solar = remnant_mass.draw_mass_sol("black-hole", mass_range)
+                self.mass_solar = remnant_mass.draw_mass_sol("black-hole", mass_range, stretch=mass_stretch)
         self.mass = _msun_to_kg(self.mass_solar)
 
         # Schwarzschild radius: r_s = 2GM/c^2 (the non-rotating event
@@ -317,8 +321,10 @@ class BlackHole(CompactRemnant):
         self.type = f"{self.mass_class_label} Black Hole"
         self.yerkes_class = "BH"
 
-        self.age, self.lifespan = self._generate_remnant_age_and_lifespan(
-            "black-hole" if self.mass_class == "stellar" else None)
+        if age_gy is None:
+            self.age, self.lifespan = self._generate_remnant_age_and_lifespan("black-hole" if self.mass_class == "stellar" else None)
+        else:
+            self.age, self.lifespan = age_gy, float('inf')
         self._finish_init(galactic_orbital_phase_deg)
         if self.mass_class == "supermassive":
             # The galaxy's center: nothing to orbit, and its reach is its
@@ -371,7 +377,12 @@ class NeutronStar(CompactRemnant):
             `"non-pulsing"` (GEN.153).
         surface_temperature_k (float): Surface temperature in Kelvin --
             also `self.temperature`.
+        cluster_id (int or None): The `galaxy_components.id` of the globular cluster the scatter drew it in (`phenomenon_scatter.cluster_id`,
+            GEN.163); `None` for a neutron star of the field. Set by whoever builds it from a scatter row; a pulsar that has one may hold a
+            captured giant (`pulsar_planets`). Not a stored field: the row has it.
     """
+
+    cluster_id = None
 
     FIELD_UNITS = {
         **StellarObject.FIELD_UNITS, "mass_solar": "Msun", "spin_period_ms": "ms", "magnetic_field_gauss": "G",

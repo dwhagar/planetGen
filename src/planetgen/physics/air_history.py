@@ -188,12 +188,13 @@ def _solved_temperature(setting, start_k, entry_state):
     return None if air is None else air.temperature_k
 
 
-def temperatures(body, steps, air_input):
+def temperatures(body, steps, air_input, progress=None):
     """
     `steps` with the surface temperature of the body's air at each age: a full `surface_air.solve` at the anchors (`_anchor_indices`) and, between two anchors, the temperature read on the line between them in the
     starlight the body takes in (the one quantity of the aged setting that moves the temperature a step moves; the age when two anchors have the same light). `air_input` is `(setting, start_k, entry_state)` of the final
     solve of the body (`air_final.make`). Steps with no clocks (no star light or heat), and every step when an anchor gives no air, keep `temperature_k` `None`. Each solve reads its draws from `entry_state`, so every
-    anchor is the air the body has now, solved under the light and heat of its age.
+    anchor is the air the body has now, solved under the light and heat of its age. `progress(done, total)`, when given, says how many of the anchors are solved (OPS.311: a solve is seconds under load, and
+    the caller's unit tells its count between two of them).
     """
     setting, start_k, entry_state = air_input
     aged = [aged_setting(setting, body, step.age_gyr) for step in steps]
@@ -203,11 +204,15 @@ def temperatures(body, steps, air_input):
     heat_of = [item.heat_flux_w_m2 for item in aged]
     anchors = _anchor_indices(steps, scale_of, heat_of)
     solved = {}
+    if progress is not None:
+        progress(0, len(anchors))
     for index in anchors:
         temperature = _solved_temperature(aged[index], start_k, entry_state)
         if temperature is None:
             return list(steps)
         solved[index] = temperature
+        if progress is not None:
+            progress(len(solved), len(anchors))
     result = []
     for index, step in enumerate(steps):
         if index in solved:
@@ -222,10 +227,10 @@ def temperatures(body, steps, air_input):
     return result
 
 
-def run(body, cuts=(), air_input=None):
+def run(body, cuts=(), air_input=None, progress=None):
     """
     The steps of the history of a rocky `body` (`schedule` of its star's age, with the ages in `cuts` added): at each, the star's light, the interior's heat, the oxygen law's reductant ratio and
-    label and the water lost. With `air_input` (`(setting, start_k, entry_state)` of the body's final air solve, `temperatures`) each step also has the surface temperature of its air. Reads the stored body and draws
+    label and the water lost. With `air_input` (`(setting, start_k, entry_state)` of the body's final air solve, `temperatures`) each step also has the surface temperature of its air (`progress(done, total)` says how many of its solves are done). Reads the stored body and draws
     nothing from the ambient stream. Empty for a body with no star or no star age.
     """
     star = getattr(body, "star", None)
@@ -253,7 +258,7 @@ def run(body, cuts=(), air_input=None):
                           reductant_ratio=ratio,
                           water_lost_kg=_water_lost_at(trace, age),
                           oxygen_law=_oxygen_law(profile, ratio)))
-    return temperatures(body, steps, air_input) if air_input is not None else steps
+    return temperatures(body, steps, air_input, progress) if air_input is not None else steps
 
 
 def oxygen_cuts(body, living):

@@ -76,6 +76,7 @@ from planetgen.galaxy.spherical import (
 )
 from planetgen.galaxy.sector import _sample_poisson_count
 from planetgen.generation import abundance_tier, comet_abundance, object_first, place_terms, stored_trees
+from planetgen.generation import star_population
 from planetgen.generation.star_population import (
     bright_band_fraction, fe_h_support, mass_band_fraction, pick_population, placed_star_fraction, sample_bright_stars,
     sample_mass_band_stars,
@@ -1618,6 +1619,7 @@ class FillContext:
             points fall inside it.
         member_trees (dict): The stored trees of the `bright_rows` that have members, `{row id: StoredTree}`
             (`db.scatter_systems.read_stored_trees`, GEN.315); a row not in it is a single star.
+        phenomenon_trees (dict): The stored trees of the `phenomenon_rows` that have members, `{row id: StoredTree}` (GEN.1893); a row not in it is one object.
         orbit_epoch_unix (float or None): The orbit epoch a built system holds its phases at; a stored node is carried
             to it. `None` when no orbit update has run (a node keeps the time it was drawn at).
         clusters (dict): The clusters the `bright_rows` belong to, `{galaxy_components.id: Component}` (GEN.1288): a star of one is built with the cluster's history.
@@ -1627,8 +1629,9 @@ class FillContext:
 
     def __init__(self, profile, bright_rows=(), min_luminosity_sol=None, phenomenon_rows=None,
                  below_cut=None, star_mass_limit_sol=None, resolution=None, emission_hosts=(), member_trees=None,
-                 orbit_epoch_unix=None, residents=(), clusters=None):
+                 orbit_epoch_unix=None, residents=(), clusters=None, phenomenon_trees=None):
         self.residents = tuple(residents)
+        self.phenomenon_trees = dict(phenomenon_trees or {})
         self.clusters = dict(clusters or {})
         self.member_trees = dict(member_trees or {})
         self.orbit_epoch_unix = orbit_epoch_unix
@@ -1649,6 +1652,10 @@ class FillContext:
         """What a build of the `bright_rows` row `row_id` takes from its stored tree (`stored_trees.StoredPlan`): a
         single star for a row with no members."""
         return stored_trees.plan(self.member_trees.get(row_id), self.orbit_epoch_unix)
+
+    def phenomenon_plan(self, row_id):
+        """What a build of the `phenomenon_rows` row `row_id` takes from its stored tree (`stored_trees.StoredPlan`, GEN.1893): one object for a row with no members."""
+        return stored_trees.plan(self.phenomenon_trees.get(row_id), self.orbit_epoch_unix)
 
     def cluster_history(self, row):
         """The history (`cluster_unbinding.history_of`) of the cluster the `bright_rows` row belongs to, or `None` for a star of no cluster or of one this context does not hold."""
@@ -1711,7 +1718,7 @@ class FillContext:
         after a scatter, the luminosity cap."""
         self.apply_population(system_config, rng)
         if self.min_luminosity_sol is not None:
-            system_config.MAX_STAR_LUMINOSITY_SOL = self.min_luminosity_sol
+            system_config.MAX_STAR_LUMINOSITY_SOL = star_population.population_floor(system_config.POPULATION, self.min_luminosity_sol)
         if self.star_mass_limit_sol is not None:
             system_config.MAX_STAR_MASS_SOL = self.star_mass_limit_sol
         return system_config

@@ -1077,6 +1077,28 @@ This is what turns a generation race (two runs reaching one address)
 into a clear `IntegrityError` its caller recovers from, instead of a silent
 duplicate row at the same address.
 
+### `sector_directives` / `sector_directive_minimums`
+
+Added in v277 (GEN.179). The directive a sector was drawn under and how the draw came out: a run given `--directive` minimums (`generation/directives.py`, GEN.96) draws a sector again until it meets them, and the sector keeps the record (`store.save_directive_record`, written in the sector's own transaction; a regenerated sector's rows are replaced). A sector drawn with no directive has no rows, and nothing is backfilled for a sector made before v277. The sector's API detail gives it as `directive`, its page shows it in the "Drawn under" row, `check-db counts` finds a record that contradicts itself, and the fingerprint leaves it out (it records what was asked, not what was made).
+
+`sector_directives` (one row for each directed sector):
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `sector_id` | BIGINT UNSIGNED | PK | FK -> `sectors.id` (`ON DELETE CASCADE`). |
+| `directive_digest` | CHAR(16) | NOT NULL | `Directive.digest()`: the sixteen hexadecimal digits the attempt seeds are made from. |
+| `status` | VARCHAR(24) | NOT NULL, CHECK | `met_naturally`, `met_after_k_attempts`, `met_forced` or `unmet`. Indexed. |
+| `attempts` | SMALLINT UNSIGNED | NOT NULL, CHECK 1 or more | The draws made (a forced fill counts as one more). |
+
+`sector_directive_minimums` (one row for each minimum asked):
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `sector_id` | BIGINT UNSIGNED | PK | FK -> `sector_directives.sector_id` (`ON DELETE CASCADE`). |
+| `minimum_key` | VARCHAR(24) | PK | `systems`, `habitable` or `type:X` (`G`, `K`, `wd`, `bh`, `ns` ...). |
+| `wanted` | INT UNSIGNED | NOT NULL | The least count asked. |
+| `got` | INT UNSIGNED | NOT NULL | What the kept sector held when the draw ended. |
+
 ### `galaxy_shape`
 
 The galaxy-wide density "skeleton" (v8) — a singleton row (`id` pinned to
@@ -1268,10 +1290,8 @@ One row per generated system (single-star or binary).
 | `quadrant` | TEXT | nullable, CHECK IN ('I'..'VIII') | The sector octant label derived from the position above (see "Quadrant labeling" below). NULL iff position is NULL. |
 | `location` | TEXT | nullable | Human-readable "sector name + nearest neighbors" summary, e.g. `"Voranthis Kelmoor — nearest: Alpha Vesta (4.2 ly), Beta Cerise (7.8 ly), Gamma Ost (9.1 ly)"` — up to 3 neighbors, nearest first, computed once at write time from `SpaceSector.nearest_neighbors` (see "v3" in "Schema history" above). NULL iff position is NULL. |
 | `is_binary` | INTEGER (0/1) | NOT NULL, default 0 | True for either binary configuration as of v15 (see `binary_configuration`) — before v15, true only ever meant a `'close'` pair. |
-| `binary_configuration` | TEXT | nullable, CHECK IN ('close','wide') | Added in v15. `'close'` (P-type/circumbinary, `doubleStar.BinaryStarProxy`) or `'wide'` (S-type, `wideBinary.WideBinaryPair`) — NULL for a single star. The authoritative discriminator going forward; see "Binary configuration" below for which other columns apply to which value. |
+| `binary_configuration` | TEXT | nullable, CHECK IN ('close','wide') | Added in v15. `'close'` (P-type/circumbinary, `generation.pair_host.PairHost`) or `'wide'` (S-type, its pair node in `orbit_nodes`) — NULL for a single star. The authoritative discriminator going forward; see "Binary configuration" below for which other columns apply to which value. |
 | `binary_separation_km` | DOUBLE | nullable | Orbital separation between the two stars. NULL for single-star systems. Reused unchanged for both binary configurations (see "Binary configuration" below). |
-| `binary_eccentricity` | DOUBLE | nullable | Added in v15. The pair's own orbital eccentricity — `0` for a `'close'` pair (tidal circularization is a legitimate simplification at its 0.05-0.25 AU separations), a real, generally non-zero value (sampled from a "thermal" distribution) for a `'wide'` pair, which never circularizes. |
-| `binary_periapsis_km`, `binary_apoapsis_km` | DOUBLE | nullable | Added in v15. Closest/farthest separation between the two stars — `binary_separation_km * (1 ∓ binary_eccentricity)`. Both equal `binary_separation_km` for a `'close'` pair (e=0). |
 | `binary_type` | TEXT | nullable | e.g. `"Binary (G/K)"`. **Not** the same thing as `binary_configuration` above — this pre-existing column holds a `'close'` pair's merged spectral-summary string; NULL for a `'wide'` pair (no merged effective star exists to summarize). |
 | `binary_temperature_k` | DOUBLE | nullable | Average of the two stars' temperatures. |
 | `binary_radius_km` | DOUBLE | nullable | The larger constituent star's radius (used as an approximation). |
@@ -1283,13 +1303,6 @@ One row per generated system (single-star or binary).
 | `binary_heliosphere_radius_km` | DOUBLE | nullable | |
 | `binary_galactic_orbital_period_gy` | DOUBLE | nullable | Added in v10. Circular orbital speed/period around the galactic center (see `stars.galactic_orbital_speed_kms` below) — independent of mass, so identical to the primary/secondary stars' own values, just mirrored here for the combined-pair row. Its speed column was dropped in v103 (GEN.336): the speed is the length of `velocity_x/y/z_kms` (a star and a close pair read their system's). |
 | `binary_galactic_orbital_phase_deg`, `binary_galactic_min_update_interval_years` | DOUBLE | nullable | Added in v13. Same pair as `stars.galactic_orbital_phase_deg`/`galactic_min_update_interval_years` below, mirrored here — always identical to both constituent stars' own values (see "Schema history" above for why). |
-| `binary_mutual_orbital_period_years`, `_speed_kms` | DOUBLE | nullable | Added in v13. The pair's own mutual orbit around each other — entirely separate from, and vastly faster than, the galactic orbit above. Kepler's third law / circular-orbit speed (`planetPhysics.calculate_orbital_period_years`/`orbits.circular_orbital_speed_kms`) applied to `binary_separation_km`/`binary_effective_mass_kg`. |
-| `binary_mutual_orbital_inclination_deg`, `_ascending_node_deg`, `_phase_deg` | DOUBLE | nullable | Added in v13. Orients the mutual orbit in 3D and tracks the pair's current position within it — same `orbits.orbital_position_au` convention as `planets.orbital_inclination_deg`/etc, but drawn from the full `[0, 180)`/`[0, 360)` range (no small-tilt bias — a binary's mutual orbital plane has no preferred alignment the way a planet's protoplanetary-disk-derived orbit does). `_phase_deg` is advanced by `_db.advance_orbital_phases`, guarded by the interval below. |
-| `binary_mutual_min_update_interval_years` | DOUBLE | nullable | Added in v13. Floating-point update guard for `binary_mutual_orbital_phase_deg`, same formula as `planets.min_update_interval_years`. |
-| `binary_mutual_position_x_km`, `_y_km`, `_z_km` | DOUBLE | nullable | Added in v14. The secondary's Cartesian position relative to the primary — same "position relative to whatever this orbit is around" convention as `planets.position_x/y/z_km` (`orbits.orbital_position_au`, applied to `binary_separation_km` and the mutual-orbit orientation columns above). Recomputed by `_db.advance_orbital_phases` in lockstep every time `binary_mutual_orbital_phase_deg` advances. **Unchanged in meaning by v20** — still the true separation, not a barycenter-reduced value. |
-| `binary_primary_position_x_km`, `_y_km`, `_z_km` | DOUBLE | nullable | Added in v20. The primary star's own offset from the pair's barycenter — `-binary_secondary_mass_fraction * binary_mutual_position_*_km`. Reused unchanged for both binary configurations, like `binary_mutual_position_*_km` above. |
-| `binary_secondary_position_x_km`, `_y_km`, `_z_km` | DOUBLE | nullable | Added in v20. The secondary star's own offset from the barycenter — always equal to `binary_primary_position_* + binary_mutual_position_*`, but stored explicitly rather than derived on read (same convention `binary_mutual_position_*_km` itself already set). |
-| `binary_secondary_mass_fraction` | DOUBLE | nullable | Added in v20. `secondary_mass / (primary_mass + secondary_mass)`, constant since masses don't change — stored so `_db.advance_orbital_phases` never needs to join back to `stars` for either mass. |
 | `binary_planetary_wobble_x_km`, `_y_km`, `_z_km` | DOUBLE | nullable | Added in v20. NULL unless `binary_configuration = 'close'`. Additional pair-wide wobble from circumbinary planets (`planets.star_id IS NULL`) — modeled as one shared wobble applied to the whole pair rather than split unevenly between primary/secondary, which would need a real 3+-body solve. |
 | `system_flavor_text` | TEXT | nullable | Decided once at generation time (Phase 0 fix). |
 | `runaway_class` | VARCHAR(16) | nullable, `runaway` or `hypervelocity` | Added in v37. NULL for an ordinary star; set by `generate.flag_fast_stars`. |
@@ -1316,17 +1329,22 @@ system in Quadrant III" filters on directly, without a UDF or generated
 column.
 
 **Binary configuration.** `binary_configuration` (added v15) decides which
-other `binary_*` columns are populated: `binary_separation_km`,
-`binary_eccentricity`, `binary_periapsis_km`, `binary_apoapsis_km`, and
-every `binary_mutual_*`/`binary_mutual_position_*_km` column are reused
-UNCHANGED for both `'close'` and `'wide'` pairs (a `'wide'` pair's own
-mutual orbit fits the exact same shape a `'close'` pair's already
-occupies). Every other `binary_*` column (`binary_type`,
+other `binary_*` columns are populated. `binary_separation_km` is the pair's
+axis for both `'close'` and `'wide'` pairs (kept on the row for the lists and
+maps that read it without the tree). The rest of the pair's orbit has no
+column since v281 (GEN.640): its eccentricity, plane, phase, period and each
+star's place are its node in `orbit_nodes` (`orbit_trees.pair_places_km`;
+`store.advance_orbital_phases` turns the node), and the columns v13 to v20
+added for it (`binary_eccentricity`, `binary_periapsis_km`,
+`binary_apoapsis_km`, `binary_mutual_*`, `binary_primary_position_*`,
+`binary_secondary_position_*`, `binary_secondary_mass_fraction`,
+`binary_epoch_unix`, `binary_next_update_due`) are dropped. Every other
+`binary_*` column (`binary_type`,
 `binary_temperature_k`, `binary_radius_km`, `binary_effective_mass_kg`,
 `binary_effective_luminosity_w`, `binary_age_gy`, `binary_lifespan_gy`,
 `binary_habitable_zone_inner_km`/`_outer_km`, `binary_system_perimeter_km`,
-`binary_heliosphere_radius_km`, and the four `binary_galactic_orbital_*`
-columns) describes the `'close'` pair's *merged* `BinaryStarProxy` and is
+`binary_heliosphere_radius_km`, and the three `binary_galactic_orbital_*`
+columns) describes the `'close'` pair's *merged* `PairHost` and is
 NULL for a `'wide'` pair — a `'wide'` pair's two stars never merge, so
 there's no combined effective star for these to describe; each star's own
 equivalent data lives on its own `stars` row instead (including its own
@@ -1599,6 +1617,20 @@ Added in v274 (GEN.1809). What the life of a planet or moon had to become able t
 | `demand` | DOUBLE | nullable | What the places demand on the axis, in the unit of the axis: K for the temperatures, micromoles of photons m-2 s-1 for the light, hours of liquid water a year, metres for the water table, a water activity; `NULL` for a habitat row. |
 | `grade` | TINYINT UNSIGNED | nullable, CHECK 2 or 3 | The lowest grade of the table that reaches the demand (2 tolerant, 3 extreme); `NULL` when even the extreme grade falls short (the life there is past the table) and for a habitat row. |
 | `row_ids` | VARCHAR(64) | NOT NULL | The ids of the rows of the table that give it, comma separated (`C8`, `D2,D3`). |
+
+### `planet_exosphere` / `moon_exosphere`
+
+Added in v280 (GEN.455 part B). What the exosphere of a planet or moon with no air at all holds (`physics/exosphere.py`): one row for each species a source of the surface supplies (thermal release of the ices, photon-stimulated desorption of Na and K, micrometeoroid impact vaporisation and ion sputtering of the rock), the largest column first. A body with any air, a giant and a row made before v280 have none.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | PK | |
+| `planet_id` / `moon_id` | BIGINT UNSIGNED | NOT NULL | FK -> `planets.id` / `moons.id` (`ON DELETE CASCADE`). |
+| `entry_number` | SMALLINT UNSIGNED | NOT NULL, CHECK 1 or more | The row's place in the record, from 1 (the largest column). UNIQUE with the owner. |
+| `species` | VARCHAR(16) | NOT NULL | The gas table's formula (`Na`, `K`, `Ca`, `Mg`, `Fe`, `SiO`, `H2O`, `CO2`, ...). Indexed with the column, so a search for the bodies with a sodium exosphere reads the index. |
+| `column_cm2` | DOUBLE | NOT NULL, CHECK over 0 | The column, atoms or molecules per square centimetre, the sources added over the loss to the star's light, to escape and to the ground. |
+| `source` | VARCHAR(40) | NOT NULL | The source that gives most of it (`thermal release`, `photon-stimulated desorption`, `micrometeoroid impact vaporisation`, `ion sputtering`). |
+| `scale_height_km` | DOUBLE | NOT NULL | `kT/(m g)` at that source's launch temperature, km. |
 
 ### `irregular_moons`
 
@@ -2619,9 +2651,17 @@ Migration 0271 adds `lagrange_point`, `libration_amplitude_deg`, `libration_phas
 
 Migration 0273 creates `planet_life_ages` and `moon_life_ages` (a table already there is kept). A body stored before has no rows, and nothing is backfilled (a migration does not draw); the rows come when the galaxy is regenerated.
 
+### v280 (GEN.455 part B): the exosphere of an airless body
+
+Migration 0280 creates `planet_exosphere` and `moon_exosphere` (a table already there is kept). A body stored before has no rows, and nothing is backfilled (a migration does not draw); the rows come with the next regeneration.
+
 ### v274 (GEN.1809): the adaptations the life of a world needed
 
 Migration 0274 creates `planet_adaptations` and `moon_adaptations` (a table already there is kept). A body stored before has no rows, and nothing is backfilled (a migration does not draw); the rows come when the galaxy is regenerated.
+
+### v277 (GEN.179): the directive a sector was drawn under
+
+Migration 0277 (a placeholder revision: the train that merges it renumbers it) creates `sector_directives` and `sector_directive_minimums` (a table already there is kept). A sector stored before has no rows, and nothing is backfilled (a migration does not draw); the rows come when a sector is drawn under a directive.
 
 ### v267 (GEN.1231): the mass a belt's star threw inward
 
@@ -3202,3 +3242,5 @@ The table was dropped in v91 (DB.32) and made again in v92 on shells (see "v92" 
 Migration 0190 adds `ground_intermediate_fraction` (DOUBLE, nullable, at the end of the table) to `planets` and `moons`: the areal share of the surface that is intermediate (andesitic) ground, the volcanic crust of a body whose mantle melt is 52 to 63 percent silica. Nothing is backfilled: a row made before the revision keeps NULL and the regenerated galaxy replaces it. Migration 0187 also adds `chondrite_group` (VARCHAR(4), nullable, at the end of the table) to `asteroid_belts` and `asteroid_fields`: the meteorite group the body's mean composition is nearest (`CI`, `CM`, `H`, `L` and so on, or `none` far from every group; `physics/meteorite_groups.py`), NULL on a row made before and left out of the sheet. A stopped run can be started again (a column already there is skipped).
 
 **v232 (GEN.1376).** The grain shares of `nebulae`, `supernova_remnants` and `nebula_field` name nine dust species instead of five kinds: `grain_silicate` becomes `grain_amorphous_olivine`, `grain_amorphous_pyroxene` and `grain_crystalline_silicate`, `grain_carbon` becomes `grain_amorphous_carbon` and `grain_graphite`, and `grain_sic` is new (`grain_iron`, `grain_pah` and `grain_ice` stay). The mass fractions and abundances are re-filled, because the ice mantle now carries carbon, nitrogen and oxygen as well as hydrogen and oxygen and silicon carbide takes its share of the budget. Migration 0232 adds the six columns, runs the earlier composition fill again and drops the two old ones. See docs/design/composition/nebula-composition.md section 4.
+
+Migration 0283 (GEN.1893) adds two nullable DOUBLE columns to `scatter_members`: `tree_age_yr`, the age in years the row's tree was drawn at, and `tree_fe_h`, the birth [Fe/H] of the row's place the tree's stars were evolved at (dex). Both are written on every member row of a `phenomenon_scatter` tree and NULL on a `bright_stars` row's members (a star row carries its own age and [Fe/H]) and on a row made before v282. A black hole, neutron star or planetary nebula row's build reads them so its companions are made at the age and [Fe/H] the scatter drew (docs/design/systems/multistar-and-compact-systems.md, "As built (GEN.1893)"). A column already there is skipped, so a stopped run can be started again.

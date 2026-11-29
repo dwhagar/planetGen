@@ -19,6 +19,7 @@ they're skipped, not failed, when no MySQL test server is configured/
 reachable.
 """
 
+import dataclasses
 import math
 import time
 
@@ -26,14 +27,14 @@ import pytest
 
 from planetgen.util import detmath
 
-from planetgen.db import store
+from planetgen.db import orbit_trees, store
 from planetgen.galaxy import containment
 from planetgen import tuning
 from planetgen.physics import body_state, constants as pc, kepler
 from planetgen.generation.comet import Comet
 from planetgen.generation.phenomena.compact_remnant import BlackHole
 from planetgen.generation.config import SystemConfig
-from planetgen.generation.binary import BinaryStarProxy
+from planetgen.generation.pair_host import PairHost
 from planetgen.galaxy.sector import SpaceSector
 from planetgen.generation.system import StarSystem
 from planetgen.physics.orbits import orbital_position_au
@@ -244,7 +245,7 @@ def test_a_wide_pairs_star_words_come_back_from_the_names_its_stars_carry(mysql_
 def _make_close_binary_system_with_comets():
     """Retries generation (bounded) until a 'close' (P-type) binary comes
     out with at least one comet -- a close pair's comets are bound to the
-    merged BinaryStarProxy (StarSystem._generate_comets), not either
+    merged PairHost (StarSystem._generate_comets), not either
     individually-stored star row, so insert_comet stores star_id as NULL
     for them (see that function's own docstring); untested by any other
     comet fixture above, all of which use a real star_id."""
@@ -370,7 +371,7 @@ def test_load_star_system_round_trips_binary_system_exactly(mysql_config):
     cfg = SystemConfig()
     cfg.STAR_TYPE = "G2V"
     cfg.BINARY_SYSTEM = True
-    cfg.WIDE_BINARY = False  # this test specifically asserts BinaryStarProxy-only behavior
+    cfg.WIDE_BINARY = False  # this test specifically asserts PairHost-only behavior
     cfg.PLANETS = False
     system = StarSystem(system_config=cfg)
 
@@ -382,7 +383,7 @@ def test_load_star_system_round_trips_binary_system_exactly(mysql_config):
     finally:
         conn.close()
 
-    assert isinstance(reloaded.star, BinaryStarProxy)
+    assert isinstance(reloaded.star, PairHost)
     assert len(reloaded.stars) == 2
     assert render_support.text(reloaded) == render_support.text(system)
     assert reloaded.star.mass == system.star.mass
@@ -444,7 +445,7 @@ def test_galactic_orbit_fields_round_trip_exactly(mysql_config):
     binary_cfg = SystemConfig()
     binary_cfg.STAR_TYPE = "G2V"
     binary_cfg.BINARY_SYSTEM = True
-    binary_cfg.WIDE_BINARY = False  # pin to close/P-type -- these assertions are BinaryStarProxy-specific
+    binary_cfg.WIDE_BINARY = False  # pin to close/P-type -- these assertions are PairHost-specific
     binary_cfg.PLANETS = False
     binary_system = StarSystem(system_config=binary_cfg)
 
@@ -487,7 +488,7 @@ def test_star_motion_fields_round_trip_exactly(mysql_config):
     binary_cfg = SystemConfig()
     binary_cfg.STAR_TYPE = "G2V"
     binary_cfg.BINARY_SYSTEM = True
-    binary_cfg.WIDE_BINARY = False  # pin to close/P-type -- these assertions are BinaryStarProxy-specific
+    binary_cfg.WIDE_BINARY = False  # pin to close/P-type -- these assertions are PairHost-specific
     binary_cfg.PLANETS = False
     binary_system = StarSystem(system_config=binary_cfg)
 
@@ -511,33 +512,12 @@ def test_star_motion_fields_round_trip_exactly(mysql_config):
         proxy.galactic_orbital_phase_deg
     )
 
-    assert reloaded_proxy.binary_mutual_orbital_period_years == pytest.approx(
-        proxy.binary_mutual_orbital_period_years
-    )
-    assert reloaded_proxy.binary_mutual_orbital_speed_kms == pytest.approx(proxy.binary_mutual_orbital_speed_kms)
-    assert reloaded_proxy.binary_mutual_orbital_inclination_deg == pytest.approx(
-        proxy.binary_mutual_orbital_inclination_deg
-    )
-    assert reloaded_proxy.binary_mutual_orbital_ascending_node_deg == pytest.approx(
-        proxy.binary_mutual_orbital_ascending_node_deg
-    )
-    assert reloaded_proxy.binary_mutual_orbital_phase_deg == pytest.approx(proxy.binary_mutual_orbital_phase_deg)
-    assert reloaded_proxy.binary_mutual_min_update_interval_years == pytest.approx(
-        proxy.binary_mutual_min_update_interval_years
-    )
-    assert reloaded_proxy.binary_mutual_position_x == pytest.approx(proxy.binary_mutual_position_x)
-    assert reloaded_proxy.binary_mutual_position_y == pytest.approx(proxy.binary_mutual_position_y)
-    assert reloaded_proxy.binary_mutual_position_z == pytest.approx(proxy.binary_mutual_position_z)
-
-    # The stored position must actually match orbital_position_au at the
-    # stored separation/inclination/ascending_node/phase, not just survive
-    # a round trip unchanged.
+    # The pair's orbit is its node's (GEN.640): what the host reads after the reload is what it read before, and the position is the node's ellipse at its epoch.
+    assert dataclasses.astuple(reloaded_proxy.pair_orbit) == pytest.approx(dataclasses.astuple(proxy.pair_orbit))
+    reloaded_pair = reloaded_proxy.pair_orbit
     expected = orbital_position_au(
-        proxy.binary_separation_au, proxy.binary_mutual_orbital_inclination_deg,
-        proxy.binary_mutual_orbital_ascending_node_deg, proxy.binary_mutual_orbital_phase_deg,
-    )
-    assert (proxy.binary_mutual_position_x, proxy.binary_mutual_position_y, proxy.binary_mutual_position_z) == \
-        pytest.approx(expected)
+        reloaded_pair.separation_au, reloaded_pair.inclination_deg, reloaded_pair.ascending_node_deg, reloaded_pair.phase_deg)
+    assert (reloaded_pair.position_x_au, reloaded_pair.position_y_au, reloaded_pair.position_z_au) == pytest.approx(expected)
 
 
 def test_insert_star_system_respects_foreign_keys(mysql_config):
@@ -721,71 +701,52 @@ def test_advance_orbital_phases_applies_the_correct_delta_and_leaves_other_field
     assert epoch == pytest.approx(clock.end_unix, abs=1.0)
 
 
-def test_advance_orbital_phases_advances_binary_mutual_orbit_position_in_lockstep(mysql_config):
+def _close_pair_id(conn, binary_system, binary_cfg):
+    with conn:
+        return store.insert_star_system(conn, binary_system, binary_cfg)
+
+
+def test_advance_orbital_phases_advances_the_pair_node_and_the_position_read_from_it(mysql_config):
     """
-    Regression test for the v14 addition: `advance_orbital_phases` must
-    move `binary_mutual_orbital_phase_deg` *and* recompute
-    `binary_mutual_position_x/y/z_km` from that new phase in the same
-    pass -- the same "position has no independent update of its own"
-    treatment `test_advance_orbital_phases_applies_the_correct_delta_and_leaves_other_fields_untouched`
-    already verifies for planets/moons.
+    GEN.640 slice a (was the v14 lockstep test): `advance_orbital_phases` turns the pair's `orbit_nodes` row by the elapsed time over its
+    period, and the mutual position `orbit_trees.pair_places_km` reads follows it, on the circle the orbit is; no `binary_mutual_*` column exists to be
+    written (the columns keep their generation values until they are dropped).
     """
     binary_cfg = SystemConfig()
     binary_cfg.STAR_TYPE = "G2V"
     binary_cfg.BINARY_SYSTEM = True
-    binary_cfg.WIDE_BINARY = False  # pin to close/P-type -- these assertions are BinaryStarProxy-specific
+    binary_cfg.WIDE_BINARY = False  # pin to close/P-type
     binary_cfg.PLANETS = False
     binary_system = StarSystem(system_config=binary_cfg)
 
     conn = store.get_connection(mysql_config)
     try:
-        with conn:
-            binary_id = store.insert_star_system(conn, binary_system, binary_cfg)
+        binary_id = _close_pair_id(conn, binary_system, binary_cfg)
+        kept = {row["Field"] for row in conn.execute("SHOW COLUMNS FROM star_systems").fetchall()}
+        assert not [name for name in kept if name.startswith(("binary_mutual", "binary_primary_position", "binary_secondary_position"))]      # the pair is its node (GEN.640)
+        before = orbit_trees.pair_places_km(conn, binary_id)
+        node = before["node"]
 
-        before = conn.execute(
-            "SELECT binary_separation_km, binary_mutual_orbital_period_years, "
-            "binary_mutual_orbital_inclination_deg, binary_mutual_orbital_ascending_node_deg, "
-            "binary_mutual_orbital_phase_deg "
-            "FROM star_systems WHERE id = ?", (binary_id,)
-        ).fetchone()
-
-        # Big enough elapsed time to clearly move the (fast) mutual orbit,
-        # regardless of its randomly generated period.
-        elapsed_years = before["binary_mutual_orbital_period_years"] * 137.25
-        store.advance_orbital_phases(conn, store.orbit_clock(conn, elapsed_years))
-
-        after = conn.execute(
-            "SELECT binary_mutual_orbital_phase_deg, binary_mutual_position_x_km, "
-            "binary_mutual_position_y_km, binary_mutual_position_z_km "
-            "FROM star_systems WHERE id = ?", (binary_id,)
-        ).fetchone()
+        # Big enough elapsed time to clearly move the (fast) mutual orbit, regardless of its randomly generated period.
+        clock = store.orbit_clock(conn, node.period_years * 137.25)
+        store.advance_orbital_phases(conn, clock)
+        after = orbit_trees.pair_places_km(conn, binary_id)
     finally:
         conn.close()
 
-    expected_phase = (
-        before["binary_mutual_orbital_phase_deg"]
-        + (elapsed_years / before["binary_mutual_orbital_period_years"]) * 360
-    ) % 360
-    assert after["binary_mutual_orbital_phase_deg"] == pytest.approx(expected_phase, abs=1e-6)
-    assert after["binary_mutual_orbital_phase_deg"] != pytest.approx(before["binary_mutual_orbital_phase_deg"])
+    elapsed_years = (clock.end_unix - node.epoch_unix) / pc.SECONDS_PER_YEAR      # from the node's own epoch (the instant it was saved) to the update's end
+    expected_phase = (node.mean_anomaly_deg + (elapsed_years / node.period_years) * 360) % 360
+    assert after["node"].mean_anomaly_deg == pytest.approx(expected_phase, abs=1e-6)
+    assert after["node"].mean_anomaly_deg != pytest.approx(node.mean_anomaly_deg)
 
-    expected_x_au, expected_y_au, expected_z_au = orbital_position_au(
-        before["binary_separation_km"] / pc.AU_TO_KM, before["binary_mutual_orbital_inclination_deg"],
-        before["binary_mutual_orbital_ascending_node_deg"], expected_phase,
-    )
-    assert after["binary_mutual_position_x_km"] == pytest.approx(expected_x_au * pc.AU_TO_KM, abs=1e-3)
-    assert after["binary_mutual_position_y_km"] == pytest.approx(expected_y_au * pc.AU_TO_KM, abs=1e-3)
-    assert after["binary_mutual_position_z_km"] == pytest.approx(expected_z_au * pc.AU_TO_KM, abs=1e-3)
+    expected_au = orbital_position_au(node.separation_km / pc.AU_TO_KM, node.inclination_deg, node.ascending_node_deg, expected_phase)
+    assert after["mutual_km"] == pytest.approx([value * pc.AU_TO_KM for value in expected_au], abs=1e-3 + 1e-9 * node.separation_km)
 
 
-def test_advance_orbital_phases_advances_both_binary_members_barycenter_offsets(mysql_config):
+def test_the_pairs_stars_sit_either_side_of_its_center_of_mass_after_an_advance(mysql_config):
     """
-    Regression test for the v18 addition: both `binary_primary_position_*`
-    and `binary_secondary_position_*` must move together with the freshly-
-    advanced `binary_mutual_position_*` -- not just one star sitting fixed
-    while the other orbits it -- and `secondary_position == primary_position
-    + mutual_position` must keep holding after every advance, not just at
-    generation time.
+    GEN.640 slice a (was the v18 test): after every advance both stars of the pair move together about the center of mass, in proportion
+    to the other's mass: `secondary == primary + mutual` and the primary is `-mu * mutual`.
     """
     binary_cfg = SystemConfig()
     binary_cfg.STAR_TYPE = "G2V"
@@ -796,45 +757,20 @@ def test_advance_orbital_phases_advances_both_binary_members_barycenter_offsets(
 
     conn = store.get_connection(mysql_config)
     try:
-        with conn:
-            binary_id = store.insert_star_system(conn, binary_system, binary_cfg)
-
-        before = conn.execute(
-            "SELECT binary_mutual_orbital_period_years, binary_primary_position_x_km, "
-            "binary_secondary_position_x_km, binary_secondary_mass_fraction "
-            "FROM star_systems WHERE id = ?", (binary_id,)
-        ).fetchone()
-
-        elapsed_years = before["binary_mutual_orbital_period_years"] * 137.25
-        counts = store.advance_orbital_phases(conn, store.orbit_clock(conn, elapsed_years))
-        assert counts["binary_mutual_orbits"] > 0
-
-        after = conn.execute(
-            "SELECT binary_mutual_position_x_km, binary_mutual_position_y_km, binary_mutual_position_z_km, "
-            "binary_primary_position_x_km, binary_primary_position_y_km, binary_primary_position_z_km, "
-            "binary_secondary_position_x_km, binary_secondary_position_y_km, binary_secondary_position_z_km "
-            "FROM star_systems WHERE id = ?", (binary_id,)
-        ).fetchone()
+        binary_id = _close_pair_id(conn, binary_system, binary_cfg)
+        before = orbit_trees.pair_places_km(conn, binary_id)
+        store.advance_orbital_phases(conn, store.orbit_clock(conn, before["node"].period_years * 137.25))
+        after = orbit_trees.pair_places_km(conn, binary_id)
     finally:
         conn.close()
 
     # Both members actually moved -- neither is the trivial "stayed put" case.
-    assert after["binary_primary_position_x_km"] != pytest.approx(before["binary_primary_position_x_km"])
-    assert after["binary_secondary_position_x_km"] != pytest.approx(before["binary_secondary_position_x_km"])
-
-    mu = before["binary_secondary_mass_fraction"]
-    assert after["binary_primary_position_x_km"] == pytest.approx(-mu * after["binary_mutual_position_x_km"], abs=1e-3)
-    assert after["binary_primary_position_y_km"] == pytest.approx(-mu * after["binary_mutual_position_y_km"], abs=1e-3)
-    assert after["binary_primary_position_z_km"] == pytest.approx(-mu * after["binary_mutual_position_z_km"], abs=1e-3)
-    assert after["binary_secondary_position_x_km"] == pytest.approx(
-        after["binary_primary_position_x_km"] + after["binary_mutual_position_x_km"], abs=1e-3
-    )
-    assert after["binary_secondary_position_y_km"] == pytest.approx(
-        after["binary_primary_position_y_km"] + after["binary_mutual_position_y_km"], abs=1e-3
-    )
-    assert after["binary_secondary_position_z_km"] == pytest.approx(
-        after["binary_primary_position_z_km"] + after["binary_mutual_position_z_km"], abs=1e-3
-    )
+    assert after["primary_km"][0] != pytest.approx(before["primary_km"][0])
+    assert after["secondary_km"][0] != pytest.approx(before["secondary_km"][0])
+    mu = after["secondary_mass_fraction"]
+    tolerance = 1e-3 + 1e-9 * before["node"].separation_km
+    assert after["primary_km"] == pytest.approx([-mu * value for value in after["mutual_km"]], abs=tolerance)
+    assert after["secondary_km"] == pytest.approx([a + b for a, b in zip(after["primary_km"], after["mutual_km"])], abs=tolerance)
 
 
 def test_advance_orbital_phases_recomputes_star_and_planet_reflex_offsets(mysql_config):
@@ -1102,7 +1038,7 @@ def test_modified_at_tracks_edits_but_not_orbit_ticks(mysql_config):
 
         clock = store.orbit_clock(conn, 1e5)
         counts = store.advance_orbital_phases(conn, clock)
-        assert counts["binary_mutual_orbits"] > 0
+        assert counts["orbit_nodes"] > 0
         motion = store.advance_galactic_positions(conn, clock)
         assert motion["counts"]["star_systems"] > 0
         assert motion["counts"]["black_holes"] > 0
@@ -1379,6 +1315,27 @@ def test_a_renamed_remnant_takes_its_core_along(mysql_config):
         ).fetchone()
         # The core isn't registered on its own.
         assert (registry["occurrence_count"], registry["first_object_table"]) == (2, "supernova_remnants")
+    finally:
+        conn.close()
+
+
+def test_an_unplaced_remnant_saved_alone_numbers_its_core_too(mysql_config):
+    """NAV.81: the core of a remnant saved with no sector had no ID, so `/phenomena` listed it by its row number and its page, asked for that, answered 404."""
+    from planetgen.api import ids
+
+    remnant = _remnant_with_core("Quendarin")
+    remnant_id = store.save_phenomenon(remnant, SystemConfig(), "supernova-remnant", config=mysql_config)
+    conn = store.get_connection(mysql_config)
+    try:
+        row = conn.execute("SELECT * FROM supernova_remnants WHERE id = ?", (remnant_id,)).fetchone()
+        assert row["uid"] is not None
+        core_table, kind = ("black_holes", "black_hole") if row["compact_remnant_black_hole_id"] else ("neutron_stars", "neutron_star")
+        core_id = row["compact_remnant_black_hole_id"] or row["compact_remnant_neutron_star_id"]
+        core = conn.execute(f"SELECT uid, name FROM {core_table} WHERE id = ?", (core_id,)).fetchone()
+        assert core["uid"] is not None, "the core has an ID of its own"
+        assert core["name"].endswith(" Core"), "an unplaced core keeps the name of its remnant"
+        printed = ids.printed(conn, kind, core_id)
+        assert printed is not None and ids.row_id(conn, kind, printed) == core_id, "the listed ID reaches the row again"
     finally:
         conn.close()
 

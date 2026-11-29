@@ -197,6 +197,9 @@ belt_members = sa.Table(
     sa.Column('status', sa.String(16), nullable=False),
     sa.Column('soter_mu', mysql.DOUBLE(), nullable=True),
     sa.Column('scatter_tag', sa.String(24), nullable=True),
+    sa.Column('roundness_ratio', mysql.DOUBLE(), nullable=True),
+    sa.Column('yield_strength_pa', mysql.DOUBLE(), nullable=True),
+    sa.Column('binding_energy_j', mysql.DOUBLE(), nullable=True),
     sa.Index('uq_belt_members_belt_rank', 'belt_id', 'member_rank', unique=True),
     sa.ForeignKeyConstraint(['belt_id'], ['asteroid_belts.id'], name='fk_belt_members_belt', ondelete='CASCADE'),
     mysql_engine="InnoDB",
@@ -289,6 +292,7 @@ body_history = sa.Table(
     sa.Column('born_index', mysql.SMALLINT(unsigned=True), nullable=True),
     sa.Column('held_eccentricity', mysql.DOUBLE(), nullable=True),
     sa.Column('forced_eccentricity', mysql.DOUBLE(), nullable=True),
+    sa.Column('tilt_chaotic', mysql.TINYINT(unsigned=True), nullable=True),
     sa.Column('formula_version', mysql.TINYINT(unsigned=True), nullable=False),
     sa.CheckConstraint('((`birth_eccentricity` is null) or (`birth_eccentricity` >= 0))', name='body_history_chk_1'),
     sa.CheckConstraint('((`birth_obliquity_deg` is null) or (`birth_obliquity_deg` between 0 and 180))', name='body_history_chk_2'),
@@ -298,6 +302,7 @@ body_history = sa.Table(
     sa.CheckConstraint('((`birth_distance_au` is null) or (`birth_distance_au` >= 0))', name='body_history_chk_6'),
     sa.CheckConstraint('((`held_eccentricity` is null) or ((`held_eccentricity` >= 0) and (`held_eccentricity` < 1)))', name='body_history_chk_7'),
     sa.CheckConstraint('((`forced_eccentricity` is null) or ((`forced_eccentricity` >= 0) and (`forced_eccentricity` < 1)))', name='body_history_chk_8'),
+    sa.CheckConstraint('((`tilt_chaotic` is null) or (`tilt_chaotic` in (0,1)))', name='body_history_chk_9'),
     sa.ForeignKeyConstraint(['star_system_id'], ['star_systems.id'], name='fk_body_history_star_system', ondelete='CASCADE'),
     mysql_engine="InnoDB",
 )
@@ -554,6 +559,8 @@ dark_members = sa.Table(
     sa.Column('kind', sa.String(16), nullable=False),
     sa.Column('mass_solar', mysql.DOUBLE(), nullable=False),
     sa.Column('radius_au', mysql.DOUBLE(), nullable=True),
+    sa.Column('density_g_cm3', mysql.DOUBLE(), nullable=True),
+    sa.Column('binding_energy_j', mysql.DOUBLE(), nullable=True),
     sa.CheckConstraint("(`kind` in (_utf8mb4'brown-dwarf',_utf8mb4'neutron-star',_utf8mb4'black-hole',_utf8mb4'stripped-helium'))", name='chk_dark_members_kind'),
     sa.ForeignKeyConstraint(['star_system_id'], ['star_systems.id'], name='fk_dark_members_star_system', ondelete='CASCADE'),
     mysql_engine="InnoDB",
@@ -800,6 +807,9 @@ field_members = sa.Table(
     sa.Column('water_fraction', mysql.DOUBLE(), nullable=False),
     sa.Column('ice_fraction', mysql.DOUBLE(), nullable=False),
     sa.Column('status', sa.String(16), nullable=False),
+    sa.Column('roundness_ratio', mysql.DOUBLE(), nullable=True),
+    sa.Column('yield_strength_pa', mysql.DOUBLE(), nullable=True),
+    sa.Column('binding_energy_j', mysql.DOUBLE(), nullable=True),
     sa.Index('uq_field_members_field_rank', 'field_id', 'member_rank', unique=True),
     sa.ForeignKeyConstraint(['field_id'], ['asteroid_fields.id'], name='fk_field_members_field', ondelete='CASCADE'),
     mysql_engine="InnoDB",
@@ -1174,6 +1184,7 @@ interstellar_comets = sa.Table(
     sa.Column('coma_active_area_fraction', mysql.DOUBLE(), nullable=True),
     sa.Column('coma_outflow_1au_kms', mysql.DOUBLE(), nullable=True),
     sa.Column('nucleus_albedo', mysql.DOUBLE(), nullable=True),
+    sa.Column('carbon_chain_depleted', mysql.TINYINT(), nullable=True),
     sa.Index('fk_interstellar_comets_inside_nebula', 'inside_nebula_id'),
     sa.Index('fk_interstellar_comets_inside_remnant', 'inside_remnant_id'),
     sa.Index('idx_interstellar_comets_cell', 'cell_key', 'center_x_pc', 'center_y_pc', 'center_z_pc'),
@@ -1194,6 +1205,7 @@ interstellar_comets = sa.Table(
     sa.ForeignKeyConstraint(['sector_id'], ['sectors.id'], name='fk_interstellar_comets_sector', ondelete='RESTRICT'),
     sa.CheckConstraint('(`is_active` in (0,1))', name='interstellar_comets_chk_1'),
     sa.CheckConstraint("(`quadrant` in (_utf8mb4'I',_utf8mb4'II',_utf8mb4'III',_utf8mb4'IV',_utf8mb4'V',_utf8mb4'VI',_utf8mb4'VII',_utf8mb4'VIII'))", name='interstellar_comets_chk_2'),
+    sa.CheckConstraint('((`carbon_chain_depleted` is null) or (`carbon_chain_depleted` in (0,1)))', name='interstellar_comets_chk_3'),
     mysql_engine="InnoDB",
 )
 
@@ -1223,6 +1235,9 @@ irregular_moons = sa.Table(
     sa.Column('mean_anomaly_deg', mysql.DOUBLE(), nullable=False),
     sa.Column('belt_order', mysql.INTEGER(), nullable=True),
     sa.Column('belt_rank', mysql.INTEGER(), nullable=True),
+    sa.Column('roundness_ratio', mysql.DOUBLE(), nullable=True),
+    sa.Column('yield_strength_pa', mysql.DOUBLE(), nullable=True),
+    sa.Column('binding_energy_j', mysql.DOUBLE(), nullable=True),
     sa.Index('uq_irregular_moons_planet_rank', 'planet_id', 'moon_rank', unique=True),
     sa.ForeignKeyConstraint(['planet_id'], ['planets.id'], name='fk_irregular_moons_planet', ondelete='CASCADE'),
     mysql_engine="InnoDB",
@@ -1263,6 +1278,21 @@ lost_moons = sa.Table(
 )
 
 
+fallen_moons = sa.Table(
+    'fallen_moons',
+    metadata,
+    sa.Column('star_system_id', mysql.BIGINT(unsigned=True), primary_key=True, nullable=False),
+    sa.Column('planet_id', mysql.BIGINT(unsigned=True), primary_key=True, nullable=False),
+    sa.Column('fall_index', mysql.SMALLINT(unsigned=True), primary_key=True, nullable=False),
+    sa.Column('mass_kg', mysql.DOUBLE(), nullable=False),
+    sa.Column('time_yr', mysql.DOUBLE(), nullable=False),
+    sa.ForeignKeyConstraint(['star_system_id'], ['star_systems.id'], name='fk_fallen_moons_star_system', ondelete='CASCADE'),
+    sa.CheckConstraint('(`mass_kg` > 0)', name='fallen_moons_chk_1'),
+    sa.CheckConstraint('(`time_yr` >= 0)', name='fallen_moons_chk_2'),
+    mysql_engine="InnoDB",
+)
+
+
 moon_adaptations = sa.Table(
     'moon_adaptations',
     metadata,
@@ -1299,6 +1329,25 @@ moon_deposit_types = sa.Table(
     sa.Column('capped_by_host', mysql.TINYINT(), server_default=sa.text("'0'"), nullable=False),
     sa.Index('uq_moon_deposit_types', 'moon_id', 'deposit_type', unique=True),
     sa.ForeignKeyConstraint(['moon_id'], ['moons.id'], name='fk_moon_deposit_types_moon', ondelete='CASCADE'),
+    mysql_engine="InnoDB",
+)
+
+
+moon_exosphere = sa.Table(
+    'moon_exosphere',
+    metadata,
+    sa.Column('id', mysql.BIGINT(unsigned=True), primary_key=True, autoincrement=True, nullable=False),
+    sa.Column('moon_id', mysql.BIGINT(unsigned=True), nullable=False),
+    sa.Column('entry_number', mysql.SMALLINT(unsigned=True), nullable=False),
+    sa.Column('species', sa.String(16), nullable=False),
+    sa.Column('column_cm2', mysql.DOUBLE(), nullable=False),
+    sa.Column('source', sa.String(40), nullable=False),
+    sa.Column('scale_height_km', mysql.DOUBLE(), nullable=False),
+    sa.Index('idx_moon_exosphere_species', 'species', 'column_cm2'),
+    sa.Index('uq_moon_exosphere', 'moon_id', 'entry_number', unique=True),
+    sa.ForeignKeyConstraint(['moon_id'], ['moons.id'], name='fk_moon_exosphere_moon', ondelete='CASCADE'),
+    sa.CheckConstraint('(`entry_number` >= 1)', name='moon_exosphere_chk_1'),
+    sa.CheckConstraint('(`column_cm2` > 0)', name='moon_exosphere_chk_2'),
     mysql_engine="InnoDB",
 )
 
@@ -2365,6 +2414,7 @@ phenomenon_scatter = sa.Table(
     sa.Column('member_count', mysql.SMALLINT(unsigned=True), nullable=True),
     sa.Column('system_mass_solar', mysql.DOUBLE(), nullable=True),
     sa.Column('uid', mysql.BINARY(12), nullable=True),
+    sa.Column('cluster_id', mysql.BIGINT(unsigned=True), nullable=True),
     sa.Index('idx_phenomenon_scatter_address', 'shell_index', 'band_index', 'wedge_index'),
     sa.Index('idx_phenomenon_scatter_cell', 'cell_key', 'position_x_mpc', 'position_y_mpc', 'position_z_mpc'),
     sa.Index('idx_phenomenon_scatter_class', 'kind', 'subtype', 'mass_solar'),
@@ -2422,6 +2472,25 @@ planet_deposit_types = sa.Table(
     sa.Column('capped_by_host', mysql.TINYINT(), server_default=sa.text("'0'"), nullable=False),
     sa.Index('uq_planet_deposit_types', 'planet_id', 'deposit_type', unique=True),
     sa.ForeignKeyConstraint(['planet_id'], ['planets.id'], name='fk_planet_deposit_types_planet', ondelete='CASCADE'),
+    mysql_engine="InnoDB",
+)
+
+
+planet_exosphere = sa.Table(
+    'planet_exosphere',
+    metadata,
+    sa.Column('id', mysql.BIGINT(unsigned=True), primary_key=True, autoincrement=True, nullable=False),
+    sa.Column('planet_id', mysql.BIGINT(unsigned=True), nullable=False),
+    sa.Column('entry_number', mysql.SMALLINT(unsigned=True), nullable=False),
+    sa.Column('species', sa.String(16), nullable=False),
+    sa.Column('column_cm2', mysql.DOUBLE(), nullable=False),
+    sa.Column('source', sa.String(40), nullable=False),
+    sa.Column('scale_height_km', mysql.DOUBLE(), nullable=False),
+    sa.Index('idx_planet_exosphere_species', 'species', 'column_cm2'),
+    sa.Index('uq_planet_exosphere', 'planet_id', 'entry_number', unique=True),
+    sa.ForeignKeyConstraint(['planet_id'], ['planets.id'], name='fk_planet_exosphere_planet', ondelete='CASCADE'),
+    sa.CheckConstraint('(`entry_number` >= 1)', name='planet_exosphere_chk_1'),
+    sa.CheckConstraint('(`column_cm2` > 0)', name='planet_exosphere_chk_2'),
     mysql_engine="InnoDB",
 )
 
@@ -3669,6 +3738,8 @@ scatter_members = sa.Table(
     sa.Column('radius_au', mysql.DOUBLE(), nullable=True),
     sa.Column('radius_max_au', mysql.DOUBLE(), nullable=True),
     sa.Column('mass_max_solar', mysql.DOUBLE(), nullable=True),
+    sa.Column('tree_age_yr', mysql.DOUBLE(), nullable=True),
+    sa.Column('tree_fe_h', mysql.DOUBLE(), nullable=True),
     sa.CheckConstraint("(`kind` in (_utf8mb4'main-sequence',_utf8mb4'giant',_utf8mb4'white-dwarf',_utf8mb4'neutron-star',_utf8mb4'black-hole',_utf8mb4'brown-dwarf',_utf8mb4'pre-main-sequence',_utf8mb4'protostar',_utf8mb4'stripped-helium',_utf8mb4'thorne-zytkow',_utf8mb4'wolf-rayet'))", name='chk_scatter_members_kind'),
     sa.CheckConstraint('(`source` in (1,2))', name='chk_scatter_members_source'),
     mysql_engine="InnoDB",
@@ -3707,6 +3778,33 @@ schema_migrations = sa.Table(
     metadata,
     sa.Column('version', mysql.INTEGER(), primary_key=True, nullable=False),
     sa.Column('applied_at', mysql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False),
+    mysql_engine="InnoDB",
+)
+
+
+sector_directive_minimums = sa.Table(
+    'sector_directive_minimums',
+    metadata,
+    sa.Column('sector_id', mysql.BIGINT(unsigned=True), primary_key=True, nullable=False),
+    sa.Column('minimum_key', sa.String(24), primary_key=True, nullable=False),
+    sa.Column('wanted', mysql.INTEGER(unsigned=True), nullable=False),
+    sa.Column('got', mysql.INTEGER(unsigned=True), nullable=False),
+    sa.ForeignKeyConstraint(['sector_id'], ['sector_directives.sector_id'], name='fk_sector_directive_minimums_sector', ondelete='CASCADE'),
+    mysql_engine="InnoDB",
+)
+
+
+sector_directives = sa.Table(
+    'sector_directives',
+    metadata,
+    sa.Column('sector_id', mysql.BIGINT(unsigned=True), primary_key=True, nullable=False),
+    sa.Column('directive_digest', mysql.CHAR(16), nullable=False),
+    sa.Column('status', sa.String(24), nullable=False),
+    sa.Column('attempts', mysql.SMALLINT(unsigned=True), nullable=False),
+    sa.Index('idx_sector_directives_status', 'status'),
+    sa.ForeignKeyConstraint(['sector_id'], ['sectors.id'], name='fk_sector_directives_sector', ondelete='CASCADE'),
+    sa.CheckConstraint("(`status` in (_utf8mb4'met_naturally',_utf8mb4'met_after_k_attempts',_utf8mb4'met_forced',_utf8mb4'unmet'))", name='sector_directives_chk_1'),
+    sa.CheckConstraint('(`attempts` >= 1)', name='sector_directives_chk_2'),
     mysql_engine="InnoDB",
 )
 
@@ -3975,9 +4073,6 @@ star_systems = sa.Table(
     sa.Column('is_binary', mysql.TINYINT(), server_default=sa.text("'0'"), nullable=False),
     sa.Column('binary_configuration', sa.String(8), nullable=True),
     sa.Column('binary_separation_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_eccentricity', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_periapsis_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_apoapsis_km', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_type', sa.String(64), nullable=True),
     sa.Column('binary_temperature_k', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_radius_km', mysql.DOUBLE(), nullable=True),
@@ -3992,24 +4087,6 @@ star_systems = sa.Table(
     sa.Column('binary_galactic_orbital_period_gy', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_galactic_orbital_phase_deg', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_galactic_min_update_interval_years', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_orbital_period_years', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_orbital_speed_kms', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_orbital_inclination_deg', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_orbital_ascending_node_deg', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_orbital_phase_deg', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_epoch_unix', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_next_update_due', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_min_update_interval_years', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_position_x_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_position_y_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_mutual_position_z_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_primary_position_x_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_primary_position_y_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_primary_position_z_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_secondary_position_x_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_secondary_position_y_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_secondary_position_z_km', mysql.DOUBLE(), nullable=True),
-    sa.Column('binary_secondary_mass_fraction', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_planetary_wobble_x_km', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_planetary_wobble_y_km', mysql.DOUBLE(), nullable=True),
     sa.Column('binary_planetary_wobble_z_km', mysql.DOUBLE(), nullable=True),
@@ -4031,7 +4108,6 @@ star_systems = sa.Table(
     sa.Index('fk_star_systems_inside_remnant', 'inside_remnant_id'),
     sa.Index('ft_star_systems_name', 'name', mysql_prefix='FULLTEXT'),
     sa.Index('idx_star_systems_binary_name', 'is_binary', 'name', 'id'),
-    sa.Index('idx_star_systems_binary_next_update_due', 'binary_next_update_due'),
     sa.Index('idx_star_systems_cell', 'cell_key', 'galaxy_x_pc', 'galaxy_y_pc', 'galaxy_z_pc'),
     sa.Index('idx_star_systems_modified_at', 'modified_at'),
     sa.Index('idx_star_systems_name', 'name'),

@@ -24,11 +24,12 @@ import re
 
 from planetgen.generation import bodybeat, irregular_moons
 from planetgen.generation.belt import AsteroidBelt, star_al26_ratio
-from planetgen.names.bodies import CLOSE_PAIR_LETTERS, generate_star_word, name_bodies, node_pair_label, wide_pair_first_word
+from planetgen.names import tree_names
+from planetgen.names.bodies import generate_star_word, name_bodies, wide_pair_first_word
 from planetgen.generation.comet import Comet
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.hosts import MEMBER, NODE, PRIMARY, SECONDARY, Host
-from planetgen.generation.binary import BinaryStarProxy
+from planetgen.generation.pair_host import PairHost
 from planetgen.generation import (
     cloud as cloudContext, life as planetLife, mass_ratio, member_record, multistar, place_terms, prevalence, stored_trees, validation,
 )
@@ -36,7 +37,7 @@ from planetgen.physics import stellar_evolution as evolution
 from planetgen.physics import class_outcome, flavor_tree, habitability, insolation, interior_heat, magnetism, mass_loss, ocean_tides, pre_main_sequence, radiation, rings, wolf_rayet
 from planetgen.physics import planets as planetPhysics
 from planetgen import tuning
-from planetgen.util import detmath, draw, request_odds
+from planetgen.util import alive, detmath, draw, request_odds
 from planetgen.util import log
 from planetgen.generation import trojan_region
 from planetgen.generation import trojan_planet, belt_birth, belt_planets, comet_abundance, disk_ejection, abundance_tier, habitable_request, cosmic_dust, late_accretion, pulsar_planets, remnant_orbits
@@ -46,7 +47,7 @@ from planetgen.physics import activity, bulk_draw, capture_windows, clearance_le
 from planetgen.physics import system_tree
 from planetgen.physics.system_tree import OrbitNode, TreeMember
 from planetgen.physics.orbits import calculate_reflex_offset
-from planetgen.generation.wide_binary import WideBinaryPair
+from planetgen.generation import pair_orbit
 from planetgen.physics import constants
 from planetgen.physics import unit_registry as units
 from planetgen.util.format import format_duration_seconds, format_period_years
@@ -103,7 +104,12 @@ it leaves the heliosphere below this share of its open-space size."""
 #
 # Bumped 8 -> 9 to add `node_planets` (GEN.332, slice A): the circumbinary planets of the inner pair nodes of a tree, a list of
 # `{"node_no", "planets"}` dicts. A pre-v9 save has no key and reads as none.
-SERIALIZATION_SCHEMA_VERSION = 9
+#
+# Bumped 9 -> 10 to drop `wide_binary` (GEN.640, slice b): a wide pair's orbit is its node's (`pair_orbit`), already in `orbit_nodes`, so the key is no longer
+# written or read.
+# Bumped 10 -> 11 to drop the mutual orbit from a close pair's host (GEN.640, slice c): `PairHost` reads the pair's orbit from its node in `orbit_nodes`, so its dict
+# holds no `binary_mutual_*`, `binary_primary_position_*`, `binary_secondary_position_*`, `binary_secondary_mass_fraction` or `_binary_separation_au`.
+SERIALIZATION_SCHEMA_VERSION = 11
 
 
 def _exceeds_orbit_ceiling(obj, orbit_ceiling_au):
@@ -191,11 +197,11 @@ class StarSystem:
 
     hosts = ()
     """list of Host: The stars that hold planets and the planets and belts of each (GEN.1664), in the order every pass over
-    the system's bodies keeps: the system's star (a single star, or a close pair's proxy), a wide pair's secondary, each of
+    the system's bodies keeps: the system's star (a single star, or a close pair's host), a wide pair's secondary, each of
     `member_stars`, then each of `node_hosts`. `_sync_hosts` makes the list again whenever the tree changes (`build_ledger`)."""
 
     node_hosts = ()
-    """tuple of BinaryStarProxy: The inner pair nodes of the tree that hold circumbinary planets (GEN.332, slice A), each a proxy of the
+    """tuple of PairHost: The inner pair nodes of the tree that hold circumbinary planets (GEN.332, slice A), each a host of the
     pair's two stars with `host_node_no` the node's number (`_make_node_hosts`): a `close` node other than the system's own pair whose
     two children are both stars and whose P-type window exists. Derived from the tree and the stars, made again by `build_ledger`."""
 
@@ -286,7 +292,7 @@ class StarSystem:
         Args:
             galactic_center_dist_ly (float, optional): This system's actual
                 distance from the galactic center, in light-years -- passed
-                straight through to every `Star`/`BinaryStarProxy` this
+                straight through to every `Star`/`PairHost` this
                 system creates (see `Star.calculate_system_perimeter`'s
                 docstring). `None` (the default) leaves every constituent
                 star's Hill-sphere calculation on the radius that holds half of the
@@ -329,7 +335,7 @@ class StarSystem:
         # A run's prevalences (GEN.52) decide the measured features' flags
         # for this system before anything is drawn.
         prevalence.resolve(self.system_config)
-        # Rolled once here (not left for each Star/BinaryStarProxy to roll
+        # Rolled once here (not left for each Star/PairHost to roll
         # its own) and passed identically to every constituent star below --
         # a binary pair's AU-scale separation is negligible next to its
         # light-year-scale galactic orbit radius, so both stars (and the
@@ -354,7 +360,6 @@ class StarSystem:
         self.effect_ledger = effect_ledger.EffectLedger()  # GEN.1465: what each effect's code computed per body and source; written by `store.insert_star_system`, not read back
         self.architectures = []  # GEN.1111: `[(star, Architecture)]` of the plan each star's planets were built from, one per star in the order they were first planned; not stored (see `ejected_losses`). A list and not a dict keyed by `id(star)`: an address in a key made the sector differ from run to run (TEST.569)
         self.binary_type = None # None | "close" (P-type/circumbinary) | "wide" (S-type)
-        self.wide_binary = None # A WideBinaryPair, only when binary_type == "wide"
         # The nebula or supernova remnant around the system (the dict of `generation.cloud`): set by
         # `store.load_star_system`, and by `apply_cloud` when generation placed the system inside one (GEN.357).
         self.surrounding_cloud = None
@@ -408,7 +413,8 @@ class StarSystem:
         self._request_draws_left = tuning.REQUEST_PLANET_DRAW_BUDGET
         for _attempt in range(tuning.MAX_SYSTEM_GENERATION_ATTEMPTS):
             with log.timed_phase(f"planet generation attempt {_attempt + 1}"):
-                self.primary.orbiters = self._build_host(self.star, apply_guarantees=True, circumbinary_floor=True)
+                self.primary.orbiters = (self._build_host(self.star, apply_guarantees=True, circumbinary_floor=True)
+                                         if self.system_config.PRIMARY_HOLDS_BODIES else [])
 
                 if self.binary_type == "wide":
                     self.secondary.orbiters = self._build_host(self.secondary_star, apply_guarantees=False)
@@ -536,8 +542,6 @@ class StarSystem:
         # see names/bodies.py.
         self._name = self.star.name
         self.star_words = None
-        if self.binary_type == "wide":
-            self.star_words = self._draw_star_words(wide_pair_first_word(self._name))
         self.assign_names()
 
         self.planet_count, self.belt_count, self.moon_count = self.count_objects()
@@ -552,7 +556,7 @@ class StarSystem:
 
     @property
     def name(self):
-        """The system's own name. A single star (or a close pair's proxy)
+        """The system's own name. A single star (or a close pair's host)
         carries it, so it's read from `star`; a wide pair's `star` is its
         primary, whose name adds its own word (see `names/bodies.py`), so
         that system keeps its name separately."""
@@ -601,7 +605,7 @@ class StarSystem:
 
     @property
     def primary(self):
-        """Host: The host of the system's own star (a single star, or a close pair's proxy): `hosts[0]`."""
+        """Host: The host of the system's own star (a single star, or a close pair's host): `hosts[0]`."""
         return self.hosts[0]
 
     @property
@@ -645,9 +649,9 @@ class StarSystem:
         return self.cloud_effects
 
     def node_label(self, host):
-        """The name of the pair of an inner pair node `host` (GEN.332, slice A) as the Washington Double Star catalogue writes a pair: the system's name and the letters of the
-        node's stars together (`Voranthis CD`; the three stars of a pair and a star about it are `Voranthis ABC`), `Voranthis node N` for stars named some other way."""
-        return node_pair_label(self.name, [star.name for star in host.leaf_stars], host.host_node_no)
+        """The name of the pair of an inner pair node `host` (GEN.332, slice A): the name its place in the tree gives it (`names.tree_names`, GEN.312): the system's
+        name and the node's path code (`Voranthis B`, the pair of the stars `Voranthis Ba` and `Voranthis Bb`), the branch word and the code under a wide split."""
+        return self._tree_names().nodes[host.host_node_no]
 
     def _tree_members(self):
         """The `TreeMember`s of the system's tree: each star of `stars` (the member number is its index there), then each of
@@ -677,7 +681,7 @@ class StarSystem:
         return self._ledger
 
     def _ledger_host(self, star):
-        """The `(kind, number)` of the ledger host that is `star`: a close pair's proxy is its pair node, any other star its number."""
+        """The `(kind, number)` of the ledger host that is `star`: a close pair's host is its pair node, any other star its number."""
         if getattr(star, "host_node_no", None) is not None:
             return planet_zones.P_TYPE, star.host_node_no       # the proxy of an inner pair node (`_make_node_hosts`)
         if self.binary_type == "close" and star is self.star:
@@ -697,7 +701,7 @@ class StarSystem:
 
     def build_ledger(self):
         """
-        Builds the clearance ledger again and gives each star that has a companion above it, and a close pair's proxy, the outer limit
+        Builds the clearance ledger again and gives each star that has a companion above it, and a close pair's host, the outer limit
         of its window (GEN.332, GEN.1014): a member's S-type window against what hangs beside it, and a close pair's P-type window up
         to the S-type limit of the pair against the stars beside it, each held by every level above. Both are `a_crit_au`, which
         `validation.orbit_ceiling_au` reads for a wide pair's stars as well; the ledger is the only place that works it out. A lone
@@ -741,9 +745,9 @@ class StarSystem:
         """
         The proxies of the inner pair nodes that hold circumbinary planets (GEN.332, slice A): every `close` node of the tree other than
         the system's own pair (the proxy `star` serves that one) whose subtree holds stars only (no dark member and no `group` or `wide`
-        node below it) and whose P-type window exists. Each is a `BinaryStarProxy` of the node's two sides on the node's stored orbit, with
-        `host_node_no` the node's number; a side that is a node is the proxy of that node (the system's own proxy where it is the system's
-        pair), so a pair of pairs is a proxy of two proxies. It merges their mass and light as the system's own pair does. The proxy draws
+        node below it) and whose P-type window exists. Each is a `PairHost` of the node's two sides on the node's stored orbit, with
+        `host_node_no` the node's number; a side that is a node is the host of that node (the system's own host where it is the system's
+        pair), so a pair of pairs is a host of two hosts. It merges their mass and light as the system's own pair does. The proxy draws
         nothing the stream bound here does not settle. A node with a dark member or a wide pair below it has no planets yet.
         """
         if self.star_slots is None:
@@ -764,12 +768,14 @@ class StarSystem:
             if number == own and self.binary_type == "close":
                 return self.star
             if number not in proxies:
-                first, second = [*(self.stars[index] for index in star_children[number]), *(proxy_of(sub) for sub in sub_nodes[number])]
+                sides = [(self.stars[index], self.star_slots[index][1]) for index in star_children[number]]
+                sides += [(proxy_of(sub), nodes[sub].slot) for sub in sub_nodes[number]]
+                (first, first_slot), (second, _second_slot) = sorted(sides, key=lambda side: side[0].mass, reverse=True)      # the heavier first (a stable sort: a tie keeps the tree's order)
                 lead = self.primary_star
                 with draw.bound(draw.Stream(f"node-host:{number}:{first.mass!r}:{second.mass!r}:{nodes[number].separation_km!r}")):
                     # (a star loaded from the database has no galactic distance: it takes the default, which only the Hill ceiling reads)
-                    proxy = BinaryStarProxy(self.system_config, first, second, galactic_center_dist_ly=getattr(lead, "galactic_center_dist_ly", None),
-                                            galactic_orbital_phase_deg=lead.galactic_orbital_phase_deg, orbit=nodes[number])
+                    proxy = PairHost(self.system_config, first, second, nodes[number], galactic_center_dist_ly=getattr(lead, "galactic_center_dist_ly", None),
+                                     galactic_orbital_phase_deg=lead.galactic_orbital_phase_deg, turned=first_slot == 1)
                 proxy.host_node_no = number
                 proxies[number] = proxy
             return proxies[number]
@@ -877,18 +883,65 @@ class StarSystem:
             node_no = parent[node_no]
         return node_no
 
+    def _pair_node_and_turn(self):
+        """`(node, turned)` of the pair: its `OrbitNode`, and whether the primary hangs under slot 1 of it, which turns the node's orbit half way round (`pair_orbit.pair_orbit`); `(None, False)` for a single star."""
+        node_no = self.pair_node_no()
+        if node_no is None:
+            return None, False
+        node = next(node for node in self.orbit_nodes if node.node_no == node_no)
+        turned = False
+        if self.star_slots is not None:
+            parent = {n.node_no: (n.parent_node_no, n.slot) for n in self.orbit_nodes}
+            at, slot = self.star_slots[0]
+            while at != node_no:
+                at, slot = parent[at]
+            turned = slot == 1
+        return node, turned
+
+    @property
+    def pair_orbit(self):
+        """The orbit of the system's own pair (`pair_orbit.PairOrbit`), read from its node (GEN.640 slice b), `None` for a single star."""
+        node, turned = self._pair_node_and_turn()
+        if node is None:
+            return None
+        return pair_orbit.pair_orbit(node, self.primary_star.mass, self.secondary_star.mass, turned)
+
     @staticmethod
-    def _draw_star_words(first_word):
-        """A wide pair's two star words: the primary's from the star name
-        lists, the secondary's from the small/little/child ones (GEN.62),
-        each distinct from the other and from the shared first word."""
-        primary_word = generate_star_word(exclude=(first_word,))
-        return primary_word, generate_star_word(exclude=(first_word, primary_word), companion=True)
+    def _draw_star_words(first_word, slots):
+        """The branch words of a tree with wide splits (GEN.312): one for each child of each wide node, `slots` in order (`tree_names.word_slots`). The slot-0 child, the
+        heavier, takes its word from the star name lists and the slot-1 child from the small/little/child ones (GEN.62), each distinct from the others and from the
+        shared first word. A wide pair's two words are drawn the same way, the primary's first."""
+        words = []
+        for _node_no, slot in slots:
+            words.append(generate_star_word(exclude=(first_word, *words), companion=slot == 1))
+        return tuple(words)
+
+    def _name_inputs(self):
+        """`(nodes, members)` as `tree_names` takes them: the orbit nodes, and `(parent_node_no, slot)` of each star in `stars` order and then of each dark member."""
+        nodes = self.orbit_nodes
+        if not nodes:
+            return (), []
+        slots = self.star_slots or tuple((nodes[0].node_no, index) for index in range(len(self.stars)))
+        return nodes, [*slots, *((dark.parent_node_no, dark.slot) for dark in self.dark_members)]
+
+    def _tree_names(self):
+        """The `tree_names.TreeNames` of this system's tree, drawing its branch words (`star_words`) if it has wide splits and none yet."""
+        nodes, members = self._name_inputs()
+        slots = tree_names.word_slots(nodes, members)
+        if not slots:
+            self.star_words = None
+        elif getattr(self, "star_words", None) is None or len(self.star_words) != len(slots):
+            self.star_words = self._draw_star_words(wide_pair_first_word(self.name), slots)
+        return tree_names.name_tree(self.name, nodes, members, self.star_words or ())
+
+    def dark_member_names(self):
+        """The names of the dark members of the tree (`dark_members`, GEN.1013) in their order, from their place in it (GEN.312): `Voranthis B`."""
+        return self._tree_names().members[len(self.stars):]
 
     def assign_names(self, name=None):
         """
         Names every star, planet and moon in this system from the system
-        name (see `names/bodies.py`'s module docstring for the scheme).
+        name (see `names/tree_names.py` and `names/bodies.py` for the scheme).
 
         Args:
             name (str, optional): A new system name to adopt first --
@@ -899,33 +952,26 @@ class StarSystem:
         if name is not None:
             self.name = name
         system_name = self.name
-        if self.binary_type is None:
+        tree = self._tree_names()
+        if len(self.stars) == 1:
+            # A star alone (with or without a dark member in its tree) is the system: it has the system's name.
             self.star.name = system_name
             hosts = [(system_name, self.primary.orbiters)]
         else:
+            for star, star_name in zip(self.stars, tree.members):
+                star.name = star_name
             if self.binary_type == "close":
-                # One system, so its stars are its A and B (GEN.62).
-                primary_letter, secondary_letter = CLOSE_PAIR_LETTERS
-                self.primary_star.name = f"{system_name} {primary_letter}"
-                self.secondary_star.name = f"{system_name} {secondary_letter}"
+                # The pair's one host is the proxy of its node, and it stands for the whole system (GEN.62).
                 self.star.name = system_name
-                hosts = [(system_name, self.primary.orbiters)]
+                hosts = [(tree.node_stems[self.pair_node_no()], self.primary.orbiters)]
             else:
-                first_word = wide_pair_first_word(system_name)
-                if getattr(self, "star_words", None) is None:
-                    # A system reloaded from an export written before star words existed.
-                    self.star_words = self._draw_star_words(first_word)
-                primary_word, secondary_word = self.star_words
-                # Two words each, the first shared; the primary's planets
-                # take that first word, the secondary's its own (GEN.62).
-                self.primary_star.name = f"{first_word} {primary_word}"
-                self.secondary_star.name = f"{first_word} {secondary_word}"
-                hosts = [(first_word, self.primary.orbiters), (secondary_word, self.secondary.orbiters)]
-        for index, host in enumerate(self.hosts_of(MEMBER)):    # C, D, ... after the pair's A and B (GEN.631)
-            host.star.name = f"{system_name} {chr(ord(CLOSE_PAIR_LETTERS[1]) + 1 + index)}"
-            hosts.append((host.star.name, host.orbiters))    # GEN.332
-        for host in self.hosts_of(NODE):    # GEN.332, slice A: a pair node's planets take the pair's name (`Voranthis CD I`)
-            hosts.append((self.node_label(host.star), host.orbiters))
+                hosts = [(tree.member_stems[0], self.primary.orbiters)]
+                if self.binary_type == "wide":
+                    hosts.append((tree.member_stems[1], self.secondary.orbiters))
+        for host in self.hosts_of(MEMBER):    # the stars beyond the pair (GEN.631)
+            hosts.append((tree.member_stems[self.stars.index(host.star)], host.orbiters))    # GEN.332
+        for host in self.hosts_of(NODE):    # GEN.332, slice A: a pair node's planets take the node's stem (`Voranthis B I`)
+            hosts.append((tree.node_stems[host.star.host_node_no], host.orbiters))
         for prefix, bodies in hosts:
             name_bodies(prefix, bodies)
 
@@ -953,9 +999,9 @@ class StarSystem:
         times the galaxy's comet abundance tier (none on `science`).
 
         Args:
-            star: The `Star` or `BinaryStarProxy` this comet population is
+            star: The `Star` or `PairHost` this comet population is
                  bound to -- its `.mass` (the pair's own combined mass for
-                 a close/P-type binary proxy, via `BinaryStarProxy.mass`)
+                 a close/P-type binary proxy, via `PairHost.mass`)
                  drives each comet's own orbital period, the same
                  `star.mass` a `Planet`'s own period calculation reads.
             ceiling_au (float, optional): For a star of a wide binary, its
@@ -1146,7 +1192,6 @@ class StarSystem:
         self.stars = [placed_star]
         self.__dict__.pop("secondary_star", None)
         self.binary_type = None
-        self.wide_binary = None
         self._ledger = None
         self.member_stars = ()
         self.dark_members = ()
@@ -1173,9 +1218,11 @@ class StarSystem:
         config = self.system_config
         placed = self.primary_star
         built = {0: placed}
-        for member in plan.lit_members[1:]:
+        compact_primary = not plan.members[0].built
+        fe_h = plan.fe_h if plan.fe_h is not None else placed.metallicity_fe_h        # a phenomenon row's tree kept the [Fe/H] its place gave it (GEN.1893)
+        for member in (member for member in plan.lit_members if member.member_no != 0):
             record = member_record.make(member.seed, member.initial_mass_solar,
-                                        member.age_yr or placed.age * 1.0e9, placed.metallicity_fe_h,
+                                        member.age_yr or placed.age * 1.0e9, fe_h,
                                         white_dwarf_mass_sol=stored_trees.helium_core_mass_sol(member))
             with log.timed_phase("companion star generation"), draw.bound(member.seed):
                 built[member.member_no] = Star.from_record(
@@ -1188,6 +1235,9 @@ class StarSystem:
                 return
         nodes = list(plan.nodes)
         slots = {member.member_no: (member.parent_node_no, member.slot) for member in plan.members}
+        if compact_primary:
+            self._hang_about_compact_primary(plan, built, nodes, slots)
+            return
         self.dark_members = plan.dark_members
         pair = plan.pair_members()
         if pair is None:
@@ -1212,13 +1262,13 @@ class StarSystem:
                     nodes[pair_no], arg_periapsis_deg=(nodes[pair_no].arg_periapsis_deg + 180.0) % 360.0)
         # The pair is a P-type pair (`close`) where its axis is under the least a wide pair has, else an S-type one (`wide`);
         # its node says which, the other nodes of the tree keep the kind the tree drew them with.
-        # A P-type pair is tracked on a circle (`BinaryStarProxy`).
+        # A P-type pair is tracked on a circle (its node holds one).
         pair_node = nodes[pair_no]
         if kind is None:
             kind = "close" if _km_to_au(pair_node.separation_km) < tuning.WIDE_BINARY_SEPARATION_MIN_AU else "wide"
         if kind == "close":
             # (a circle has no periapsis: the angle from the ascending node is the argument of periapsis plus the anomaly,
-            # which is the phase the pair is tracked by, `BinaryStarProxy`)
+            # which is the phase the pair is tracked by)
             pair_node = dataclasses.replace(
                 pair_node, kind="close", eccentricity=0.0, arg_periapsis_deg=0.0,
                 mean_anomaly_deg=(pair_node.mean_anomaly_deg + pair_node.arg_periapsis_deg) % 360.0)
@@ -1243,19 +1293,35 @@ class StarSystem:
         # Which of the two real binary configurations the pair is was drawn with its node.
         self.binary_type = pair_node.kind
         log.choice("Binary type", self.binary_type, f"the {pair_node.kind} node of a tree of {len(plan.members)} stars")
-        # (the pair classes take the orbit of the second about the first: a pair that is not the two children of its node, with
-        # the first under the node's slot 1, has it turned half way round)
-        if not direct and plan.slot_under(next(m for m in plan.members if m.member_no == first), pair_no) == 1:
-            pair_node = dataclasses.replace(pair_node, arg_periapsis_deg=(pair_node.arg_periapsis_deg + 180.0) % 360.0)
+        # (the pair is the orbit of the second star about the first: a pair that is not the two children of its node, with the first
+        # under the node's slot 1, has the node's orbit turned half way round, `pair_orbit.pair_orbit`)
+        turned = not direct and plan.slot_under(next(m for m in plan.members if m.member_no == first), pair_no) == 1
         self._tidal_spin_of_stars(nodes, slots, [(first, primary), (second, secondary), *((member.member_no, built[member.member_no]) for member in others)])
         if self.binary_type == "close":
-            self.star = BinaryStarProxy(config, primary, secondary, galactic_center_dist_ly=galactic_center_dist_ly,
-                                        galactic_orbital_phase_deg=galactic_orbital_phase_deg, orbit=pair_node)
-        else:
-            # An S-type pair never merges into one effective star -- self.star stays the primary Star itself, and
-            # WideBinaryPair.__init__ sets primary_star.a_crit_au / secondary_star.a_crit_au directly on the two Star
-            # instances (see Star.a_crit_au's own docstring).
-            self.wide_binary = WideBinaryPair(config, primary, secondary, orbit=pair_node)
+            self.star = PairHost(config, primary, secondary, pair_node, galactic_center_dist_ly=galactic_center_dist_ly,
+                                 galactic_orbital_phase_deg=galactic_orbital_phase_deg, turned=turned)
+        # (An S-type pair never merges into one effective star: self.star stays the primary Star itself, and the pair's orbit is `pair_orbit`, read from its node.)
+
+    def _hang_about_compact_primary(self, plan, built, nodes, slots):
+        """
+        A tree whose placed object (member 0) is the compact remnant that anchors this system (`compact_remnant`, GEN.1893): the remnant
+        stays the primary, `self.star`, with its own page and fields, and every star built from the plan is one of `member_stars`
+        hanging in the tree's nodes (no pair: the pair classes hold two ordinary stars, and the remnant is not one). A dark member
+        other than the remnant (a second remnant, a brown dwarf) is one of `dark_members` as in any tree (GEN.1013). `star_slots`
+        names the node and slot of the remnant first and then of each member star, `orbit_nodes` is the tree's, and the tide a
+        companion's partners raise on it is the same as for any lit star of a tree (`_tidal_spin_of_stars`).
+        """
+        companions = [member for member in plan.lit_members if member.member_no != 0]
+        self.dark_members = tuple(member for member in plan.dark_members if member.member_no != 0)
+        self.member_stars = tuple(built[member.member_no] for member in companions)
+        self.stars = [self.primary_star, *self.member_stars]
+        for star in self.member_stars:
+            star.age = self.primary_star.age      # the stars of a tree share one age (GEN.53), the remnant's here (`age_gy` of its build)
+        self.orbit_nodes = tuple(nodes)
+        self._ledger = None
+        self.star_slots = tuple(slots[member_no] for member_no in (0, *(member.member_no for member in companions)))
+        log.choice("Binary type", "none", f"a compact {self.primary_star.yerkes_class} with {len(companions)} companion stars in a tree of {len(plan.members)} members")
+        self._tidal_spin_of_stars(nodes, slots, [(member.member_no, built[member.member_no]) for member in companions])
 
     def _tidal_spin_of_stars(self, nodes, slots, stars):
         """
@@ -1521,7 +1587,7 @@ class StarSystem:
             return
         with log.timed_phase("trojan planets"):
             for star, bodies in ((host.star, host.orbiters) for host in self.hosts):
-                if self._too_young_for_planets(star):
+                if self._holds_its_disk(star) or self._too_massive_for_planets(star):
                     continue
                 made = trojan_planet.build(self, star, bodies)
                 if made:
@@ -1575,7 +1641,7 @@ class StarSystem:
         """
         if any(star is host for host in self.node_hosts):       # GEN.332 slice C: the belt row at an inner pair node is the disk; the dust note stays the star's own (a star of the pair may hold another disk)
             return
-        holder = star.stars[0] if isinstance(star, BinaryStarProxy) else star       # a close pair's circumbinary belt is the pair's: its disk is kept on the primary
+        holder = star.stars[0] if isinstance(star, PairHost) else star       # a close pair's circumbinary belt is the pair's: its disk is kept on the primary
         if holder.disk_kind not in (None, debris_dust.DEBRIS_KIND):                  # GEN.1550: a young star's own class 0, I or II disk (`pre_main_sequence.draw_disk`) is not this method's to clear
             return
         holder.disk_kind = holder.disk_mass_solar = holder.disk_inner_au = holder.disk_outer_au = None
@@ -1591,9 +1657,10 @@ class StarSystem:
         for belt in bodies:
             if belt.body_type != 'a' or belt.origin != "outer-disk" or not belt.mass_kg > 0.0:
                 continue
-            fractional = debris_dust.belt_fractional_luminosity(belt.lower_limit, belt.upper_limit, star.luminosity / constants.SOLAR_LUMINOSITY, age_myr, belt.largest_body_km,
+            luminosity_sol = star.luminosity / constants.SOLAR_LUMINOSITY
+            fractional = debris_dust.belt_fractional_luminosity(belt.lower_limit, belt.upper_limit, luminosity_sol, age_myr, belt.largest_body_km,
                                                                 _kg_to_mearth(belt.mass_kg), mass_sol, solids)
-            if debris_dust.is_detectable(fractional, star.temperature) and (brightest is None or fractional > brightest[0]):
+            if debris_dust.is_detectable(fractional, luminosity_sol) and (brightest is None or fractional > brightest[0]):
                 brightest = (fractional, belt)
         if brightest is not None:
             belt = brightest[1]
@@ -1608,7 +1675,7 @@ class StarSystem:
             return
         with log.timed_phase("belt planets"):
             for star, bodies in self.hosts:
-                if self._too_young_for_planets(star):      # a star under 10 Myr keeps its belts and holds no planets (`_apply_star_history`); a round member of its debris is not one either
+                if self._holds_its_disk(star) or self._too_massive_for_planets(star):      # a star that still holds its disk holds no bodies (`_apply_star_history`); a round member of its debris is not one either
                     continue
                 promoted = belt_planets.promote(self, star, bodies)
                 if promoted:
@@ -1716,7 +1783,7 @@ class StarSystem:
         companion-driven Holman & Wiegert stability limit (`a_crit_au`,
         see `Star.a_crit_au`'s own docstring). `a_crit_au` is `None` for a
         single star or either star of a P-type (close) binary (whose
-        merged `BinaryStarProxy` never sets it), so this is a no-op
+        merged `PairHost` never sets it), so this is a no-op
         fallback to `system_perimeter` alone in those cases.
 
         The place's passing systems cut it further (GEN.325): the largest orbit whose expected number of ionizing passes
@@ -1853,16 +1920,29 @@ class StarSystem:
         letter = self.system_config.FORCE_CLASS
         return not letter or any(class_outcome.has_class(planet, letter) for planet in self.primary.orbiters)
 
-    def _too_young_for_planets(self, star):
-        """Whether `star` is younger than `tuning.PLANET_MIN_STAR_AGE_GY`, so it holds a debris disk (belts) and no planets, unless the config asks for a class or lists its slots."""
-        return star.age is not None and star.age < tuning.PLANET_MIN_STAR_AGE_GY and not self._explicit_request()
+    def _holds_its_disk(self, star):
+        """
+        Whether `star` still holds its own protoplanetary disk (GEN.1552: `disk_kind` of class 0, I or II, which the star was given by its age and its own dispersal time, `pre_main_sequence.dispersal_yr`), so it holds no
+        bodies yet, planets or belts: they stand once the disk is gone, and the belts are the debris that follows. A config that asks for a class or lists its slots overrides it. A close pair's disk is its primary's.
+        """
+        holder = star.stars[0] if isinstance(star, PairHost) else star
+        return getattr(holder, "disk_kind", None) in pre_main_sequence.DISK_KINDS and not self._explicit_request()
+
+    def _too_massive_for_planets(self, star):
+        """
+        Whether `star` is at or above `tuning.PLANET_HOST_MAX_MASS_SOLAR` at birth (GEN.1866): such a star (a Wolf-Rayet, O or heavy B star) keeps no planets, though its disk is gone by its age (`_holds_its_disk`), and no round
+        belt member is promoted to one; its belts stand. A close pair's mass is its primary's. A config that asks for a class or lists its slots overrides it.
+        """
+        holder = star.stars[0] if isinstance(star, PairHost) else star
+        mass_sol = getattr(holder, "initial_mass_sol", None) or _kg_to_msun(holder.mass)
+        return mass_sol >= tuning.PLANET_HOST_MAX_MASS_SOLAR and not self._explicit_request()
 
     def _apply_star_history(self, planets, star):
         """
         Removes, in place, the bodies `star`'s age and history rule out: a
-        star younger than `PLANET_MIN_STAR_AGE_GY` keeps its belts (a debris
-        disk) but no planets yet, and every body whose inner edge lies
-        inside `_engulfment_radius_au` is gone (a belt that reaches past it keeps the part outside, `remnant_orbits.engulf_belt`). An explicitly required
+        star that still holds its own disk (`_holds_its_disk`, GEN.1552) has no
+        planets and no belts yet, and every body whose inner edge lies
+        inside `_engulfment_radius_au` is gone, and so is every planet of a star too massive to hold any (`_too_massive_for_planets`, GEN.1866; its belts stand) (a belt that reaches past it keeps the part outside, `remnant_orbits.engulf_belt`). An explicitly required
         habitable world or `SLOTS` list overrides the age rule: a random
         star is never that young when a habitable world is required
         (`stellarEvolution.sample_living_star`), so this only lets a
@@ -1870,13 +1950,14 @@ class StarSystem:
         """
         explicit_request = self._explicit_request()
         engulfed_au = self._engulfment_radius_au(star, explicit_request)
-        too_young = self._too_young_for_planets(star)
+        holds_disk = self._holds_its_disk(star)
+        too_massive = self._too_massive_for_planets(star)
         kept = []
         for body in planets:
             if body.body_type == 'a':
                 remnant_orbits.engulf_belt(body, engulfed_au)    # GEN.1072: the part of a belt outside the envelope's reach survives
             inner_edge = body.lower_limit if body.body_type == 'a' else body.distance
-            if inner_edge < engulfed_au or (too_young and body.body_type != 'a'):
+            if inner_edge < engulfed_au or holds_disk or (too_massive and body.body_type != 'a'):
                 continue
             kept.append(body)
         if len(kept) != len(planets):
@@ -1905,7 +1986,7 @@ class StarSystem:
         "central mass") is taken as the pair's COMBINED mass
         (`primary_star.mass + secondary_star.mass`) -- the same
         "combined mass governs the pair's local dynamics" reasoning
-        `WideBinaryPair` already applies via `mu` in the Holman & Wiegert
+        the wide pair's stability limit already applies via `mu` in the Holman & Wiegert
         formula, and a reasonable proxy specifically near the gap between
         the two disks, where both stars' gravity is comparably significant
         (that's the entire reason `a_crit_au` exists in the first place).
@@ -1979,9 +2060,9 @@ class StarSystem:
         `binary_type` (`None`/`"close"`/`"wide"`) is the authoritative
         discriminator; `is_binary` is stored alongside it and means "this
         system has two stars", true for either configuration. `secondary_star` and
-        `wide_binary` are only non-null when `binary_type == "wide"` (a
+        `secondary_planets` are only non-empty when `binary_type == "wide"` (a
         P-type binary's secondary is already nested inside `star`, the
-        `BinaryStarProxy` dict). `secondary_planets` is the wide binary
+        `PairHost` dict). `secondary_planets` is the wide binary
         secondary's own independently-generated planet list -- empty for
         every other configuration.
 
@@ -2004,7 +2085,7 @@ class StarSystem:
 
         Returns:
             dict: `schema_version`, `name`, `star_words`, `system_config`, `star`, `is_binary`,
-                 `binary_type`, `secondary_star`, `wide_binary`, `planets`,
+                 `binary_type`, `secondary_star`, `planets`,
                  `secondary_planets`, `comets`, `secondary_comets`,
                  `system_flavor_text`.
         """
@@ -2018,7 +2099,6 @@ class StarSystem:
             "is_binary": self.binary_type is not None,
             "binary_type": self.binary_type,
             "secondary_star": self.secondary_star.to_dict() if is_wide else None,
-            "wide_binary": self.wide_binary.to_dict() if is_wide else None,
             "planets": [obj.to_dict() for obj in self.primary.orbiters],
             "secondary_planets": [obj.to_dict() for obj in self.secondary.orbiters] if is_wide else [],
             "comets": [comet.to_dict() for comet in self.comets],
@@ -2055,7 +2135,7 @@ class StarSystem:
         once and re-attaches the same instances everywhere: `system_config`
         is built once and threaded into every child; `star` is built once
         (via a `binary_type` discriminator choosing `Star.from_dict` vs.
-        `BinaryStarProxy.from_dict`) and threaded into every top-level
+        `PairHost.from_dict`) and threaded into every top-level
         `Planet`/`AsteroidBelt` of the primary host. For a
         P-type (close) binary, the secondary star is deliberately
         reattached to the *same* shared `system_config` as everything else,
@@ -2093,32 +2173,31 @@ class StarSystem:
 
         binary_type = data.get("binary_type")
 
-        if binary_type == "close":
-            star = BinaryStarProxy.from_dict(data["star"], system_config)
-        else:
-            star = Star.from_dict(data["star"], system_config)
-
         system = object.__new__(cls)
         system.system_config = system_config
-        system.star = star
         system.binary_type = binary_type
+        system.orbit_nodes = tuple(OrbitNode(**node) for node in data.get("orbit_nodes", ()))
+        slots = data.get("star_slots")
+        system.star_slots = tuple(tuple(place) for place in slots) if slots is not None else None
+
+        if binary_type == "close":
+            pair_node, turned = system._pair_node_and_turn()
+            star = PairHost.from_dict(data["star"], system_config, pair_node, turned)
+        else:
+            star = Star.from_dict(data["star"], system_config)
+        system.star = star
 
         if binary_type == "close":
             system.primary_star = star._primary
             system.secondary_star = star._secondary
             system.stars = [star._primary, star._secondary]
-            system.wide_binary = None
         elif binary_type == "wide":
             system.primary_star = star
             system.secondary_star = Star.from_dict(data["secondary_star"], system_config)
             system.stars = [system.primary_star, system.secondary_star]
-            system.wide_binary = WideBinaryPair.from_dict(
-                data["wide_binary"], system_config, system.primary_star, system.secondary_star
-            )
         else:
             system.primary_star = star
             system.stars = [star]
-            system.wide_binary = None
 
         def _load_objects(obj_data_list, obj_star):
             objects = []
@@ -2147,11 +2226,8 @@ class StarSystem:
             if binary_type == "wide" else []
         )
 
-        system.orbit_nodes = tuple(OrbitNode(**node) for node in data.get("orbit_nodes", ()))
         system.member_stars = tuple(Star.from_dict(member, system_config) for member in data.get("member_stars", ()))
         system.stars = system.stars + list(system.member_stars)
-        slots = data.get("star_slots")
-        system.star_slots = tuple(tuple(place) for place in slots) if slots is not None else None
         system.dark_members = tuple(stored_trees.DarkMember(**member) for member in data.get("dark_members", ()))
         system.build_ledger()
         system.primary.orbiters = _load_objects(data["planets"], star)
@@ -2461,23 +2537,25 @@ class StarSystem:
     def _finish_planet(self, obj):
         """The end of a planet's making, after the system is whole (the life data pass): the thermal history, the final-age refresh, the class,
         the star's induced field, the moons' classes and the planet's own life (a moon's end follows, `_finish_moon`)."""
-        interior_heat.update_heat(obj)  # GEN.763: the thermal history to the star's final age (no draws)
-        planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
-        planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
-        magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
-        planetLife.apply_life_data(obj)
-        planetLife.decide_flavor_text(obj)
+        with alive.reporting(bodybeat.settled):      # OPS.311: each step of an air solve in it tells the unit (a world's air history alone is a dozen solves, seconds each under load)
+            interior_heat.update_heat(obj)  # GEN.763: the thermal history to the star's final age (no draws)
+            planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
+            planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
+            magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
+            planetLife.apply_life_data(obj)
+            planetLife.decide_flavor_text(obj)
         bodybeat.settled()      # OPS.265: a world's final pass (its seasons alone can take seconds) starts the unit's quiet clock again
 
     def _finish_moon(self, moon, obj):
         """The end of a moon's making (the life data pass), after its parent's (`_finish_planet`)."""
-        interior_heat.update_heat(moon)
-        planetPhysics.refresh_at_final_age(moon)
-        planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
-        magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
-        radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
-        planetLife.apply_life_data(moon)
-        planetLife.decide_flavor_text(moon)
+        with alive.reporting(bodybeat.settled):      # OPS.311: as `_finish_planet`
+            interior_heat.update_heat(moon)
+            planetPhysics.refresh_at_final_age(moon)
+            planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
+            magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
+            radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
+            planetLife.apply_life_data(moon)
+            planetLife.decide_flavor_text(moon)
         bodybeat.settled()
 
     @staticmethod
@@ -2641,6 +2719,7 @@ class StarSystem:
                     if planetPhysics.settle_warm_icy_orbit(body) and log.debug_log_active():
                         log.debug(f"{body.name}: eccentricity settled to {body.eccentricity:.4f} under the tide of its warm surface.")
                 made = planetPhysics.refinish_rocky(obj)
+                obj.finish_moons()      # the history run again (`refinish_rocky`) is run from the moons the planet was born with: one the pass dropped can take a new orbit in it, and comes back finished (GEN.1856)
                 if made:
                     if log.debug_log_active():
                         log.debug(f"{obj.name}: {made} bod{'y' if made == 1 else 'ies'} made again at the star's age of {obj.star.age:.3g} Gyr.")

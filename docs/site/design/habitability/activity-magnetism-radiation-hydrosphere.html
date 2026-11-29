@@ -115,11 +115,12 @@ per-star offset of 0.3 to 0.5 dex.</li>
 for the Sun today. Exponent 2.0 for M &gt;= 0.5 Msun gives 3.5e-7 for the Sun now
 and 2.1e-5 at 0.6 Gyr (Hyades about 1e-5 [R]); fully convective stars decline
 slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
-<li><strong>XUV from X-ray.</strong> <code>log L_EUV(100 to 920 A) = 4.80 + 0.860 log L_X</code> (erg/s)
-[R: as used by [R0711]]. It gives <code>L_XUV(Sun now)</code> =
-1.5e28 erg/s, 5.3 erg/cm2/s at 1 AU against Ribas's 4.6 [R], and
-<code>L_XUV ~ t^-1.29</code>, matching the -1.2 to -1.3 band exponents of Ribas et al.
-2005 [S].</li>
+<li><strong>XUV from X-ray (GEN.1890).</strong> The EUV (12 to 92 nm) follows the X-rays through the flux at the star's surface, <code>F_EUV / F_X = 425 F_X^-0.42</code>
+(fluxes in erg/s/cm2; [R0711: Eq. 2a], <code>log F_EUV = 2.63 + 0.58 log F_X</code>, a fit of the Sun through its cycle that they check against
+eps Eri, AU Mic and AD Leo: more active stars have a lower ratio), and <code>L_XUV = L_X + L_EUV</code>, the surface from the star's luminosity and effective
+temperature. It gives the Sun today EUV/X 6.5 ([R5378: Table 2]: 6.6) and Proxima Centauri 0.88 ([R5378]: 0.9; [R5379]: about 1.1), the two measured anchors. The law of the earlier law this replaced, <code>log L_EUV = 4.80 + 0.860 log L_X</code> (erg/s), is a function of
+luminosity alone and gave 10 and 8.9: its EUV at Proxima b was 30 times the measured 144 erg/s/cm2 (GEN.1889). The saturated G star's XUV share falls from 3.3e-3
+to 9.3e-4 of its luminosity (EUV/X 0.26, where a saturated star's corona is hot and its surface flux large).</li>
 </ul>
 <p>Defaults [C: design defaults calibrated as above; the <code>t_sat</code> column is the design's first estimate: generation takes the saturation age from [R2183] by mass and rotation percentile (GEN.493, <a href="../composition/host-activity-tuning.html">host-activity-tuning.md</a> section 4) and retunes the exponents from 0.45 Msun up (1.35, 1.8, 1.45, 1.45) to keep the same present-day level]:</p>
 <div class="table"><table>
@@ -140,7 +141,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4 (G); falls to 5e-5 by 1.4</td>
 <td>0.10</td>
 <td>2.0</td>
-<td>3.3e-3</td>
+<td>9.3e-4</td>
 </tr>
 <tr>
 <td>0.8</td>
@@ -148,7 +149,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4</td>
 <td>0.15</td>
 <td>2.0</td>
-<td>3.6e-3</td>
+<td>9.9e-4</td>
 </tr>
 <tr>
 <td>0.6</td>
@@ -156,7 +157,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4</td>
 <td>0.4</td>
 <td>2.0</td>
-<td>4.1e-3</td>
+<td>1.1e-3</td>
 </tr>
 <tr>
 <td>0.45</td>
@@ -164,7 +165,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4</td>
 <td>1.0</td>
 <td>1.75</td>
-<td>5.0e-3</td>
+<td>1.1e-3</td>
 </tr>
 <tr>
 <td>0.3</td>
@@ -172,7 +173,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4</td>
 <td>2.0</td>
 <td>1.0</td>
-<td>5.6e-3</td>
+<td>1.2e-3</td>
 </tr>
 <tr>
 <td>0.2</td>
@@ -180,7 +181,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4</td>
 <td>3.0</td>
 <td>1.0</td>
-<td>6.0e-3</td>
+<td>1.2e-3</td>
 </tr>
 <tr>
 <td>0.1</td>
@@ -188,7 +189,7 @@ slowly ([R4781] [R]), so use 1.0 below 0.3 Msun.</li>
 <td>7.4e-4</td>
 <td>4.0</td>
 <td>1.0</td>
-<td>7.3e-3</td>
+<td>1.4e-3</td>
 </tr>
 </tbody>
 </table></div>

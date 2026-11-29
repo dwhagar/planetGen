@@ -32,6 +32,7 @@ BOOKKEEPING_TABLES = {
     "engine_piece_results",    # OPS.219: what the finished pieces of a job returned, written and read by queue/ledger.py, not by an object loader
     "body_numbers",        # DB.75a: the slot numbers a redraw keeps (written on a first redraw only), read by the redraw, not by a page's loader
     "body_history",        # GEN.1497: the numbers a body's history leaves, kept by the system save; the readers follow in the effect-ledger chain
+    "fallen_moons",        # GEN.1874: the moons a planet's tide took, read by `store.attach_body_history`, not by an object loader
     "lost_moons",          # GEN.1753: the moons a planet was born with that its history took away, read by `store.attach_body_history`, not by an object loader
     "effect_ledger",       # GEN.1465: kept by the generator beside each system; the readers (the API and the sheet) follow in the effect-ledger chain
 }
@@ -262,7 +263,8 @@ NULL_IN_THIS_GALAXY = {
     **{("asteroid_fields", column): "only a top-up field has a parent to tell (GEN.1103)" for column in ("origin", "history", "largest_body_kg")},
     # GEN.1105: only a supernova remnant hosts a field with a ledger, and only such a field keeps members (test_field_members.py writes and reads them back).
     **{("field_members", column): CHANCE for column in (
-        "id", "field_id", "member_rank", "mass_kg", "radius_km", "density_g_cm3", "rock_fraction", "metal_fraction", "water_fraction", "ice_fraction", "status")},
+        "id", "field_id", "member_rank", "mass_kg", "radius_km", "density_g_cm3", "rock_fraction", "metal_fraction", "water_fraction", "ice_fraction", "status",
+        "roundness_ratio", "yield_strength_pa", "binding_energy_j")},       # GEN.1159: the strength of a member is stored with it
     ("moons", "runner_up_class"): CHANCE,   # a moon has a runner-up class only when two classes pass the gates
     **{(table, "class_fudge_values"): CHANCE for table in ("planets", "moons", "rogue_planets")},   # GEN.1314: written only for a body the class fit had to move (class Q left fewer planets to move, GEN.1618)
     **{("sectors", column): "worked out by GEN.109" for column in ("max_mass_id", "max_mass_kg")},
@@ -285,6 +287,11 @@ NULL_IN_THIS_GALAXY = {
     **{("sky_tier_draws", column): "no sky charting in this galaxy (VIEW.25)" for column in
        ("id", "kind", "band_low", "band_high", "center_x_pc", "center_y_pc", "center_z_pc", "radius_pc", "limit_mag", "stars", "seconds", "generator_epoch", "batches_done", "complete", "drawn_at", "part_index", "part_count")},
     ("planets", "parent_shadow_share"): "only a moon is in its planet's shadow (GEN.767)",
+    # GEN.179: a sector keeps a record only when it was drawn under a `--directive`; the seeded galaxy is drawn with none, so both tables are empty
+    # here (tests/test_sector_directive_record.py writes a record and reads it back through the sector API).
+    **{(table, column): "no sector of this galaxy was drawn under a --directive (GEN.179)" for table, columns in (
+        ("sector_directives", ("sector_id", "directive_digest", "status", "attempts")),
+        ("sector_directive_minimums", ("sector_id", "minimum_key", "wanted", "got"))) for column in columns},
 }
 """`(table, column)` allowed to be NULL in every row of the seeded galaxy,
 with why: each is set only by something this small galaxy doesn't
@@ -293,7 +300,8 @@ contain (the cases are exercised in their own tests)."""
 NEVER_READ = {
     # GEN.1105 part 1: the members of a field are stored; the field page and API list them in part 2.
     **{("field_members", column): "listed by the field page and API in GEN.1105 part 2" for column in (
-        "density_g_cm3", "ice_fraction", "mass_kg", "member_rank", "metal_fraction", "radius_km", "rock_fraction", "status", "water_fraction")},
+        "density_g_cm3", "ice_fraction", "mass_kg", "member_rank", "metal_fraction", "radius_km", "rock_fraction", "status", "water_fraction",
+        "roundness_ratio", "yield_strength_pa", "binding_energy_j")},
     # GEN.1111: the child rows of a rogue planet are written with the planet; its page and API do not load them yet.
     **{(table, column): "a rogue planet's children are not loaded yet (GEN.1111 follow-up)" for table, columns in (
         ("rogue_planet_gases", ("gas", "id", "partial_pa", "rogue_planet_id")),
@@ -309,12 +317,12 @@ NEVER_READ = {
         "asteroid_belt_composition", "asteroid_field_composition", "comet_composition",
         "interstellar_comet_composition", "comet_coma", "interstellar_comet_coma", "planet_reflection_spectrum", "moon_reflection_spectrum")},
     # GEN.1809: the adaptations of a body are read ORDER BY entry_number, which the SELECT does not list.
-    **{(table, "entry_number"): "sort key" for table in ("planet_adaptations", "moon_adaptations")},
+    **{(table, "entry_number"): "sort key" for table in ("planet_adaptations", "moon_adaptations", "planet_exosphere", "moon_exosphere")},
     # Child tables' own ids and parent keys: matched in the WHERE clause.
     **{(table, "id"): "child row id" for table in (
         "asteroid_belt_composition", "asteroid_field_composition", "comet_composition",
         "interstellar_comet_composition", "comet_coma", "interstellar_comet_coma", "planet_reflection_spectrum", "moon_reflection_spectrum",
-        "planet_interior_layers", "moon_interior_layers", "planet_deposit_types", "moon_deposit_types", "planet_isotopes", "moon_isotopes", "planet_gases", "moon_gases", "planet_life_class_scores", "moon_life_class_scores", "planet_life", "moon_life", "planet_life_ages", "moon_life_ages", "planet_adaptations", "moon_adaptations", "system_config_slots", "system_configs", "belt_members", "irregular_moons", "field_members")},
+        "planet_interior_layers", "moon_interior_layers", "planet_deposit_types", "moon_deposit_types", "planet_isotopes", "moon_isotopes", "planet_gases", "moon_gases", "planet_life_class_scores", "moon_life_class_scores", "planet_life", "moon_life", "planet_life_ages", "moon_life_ages", "planet_adaptations", "moon_adaptations", "planet_exosphere", "moon_exosphere", "system_config_slots", "system_configs", "belt_members", "irregular_moons", "field_members")},
     **{(table, parent): "parent key" for table, parent in (
         ("comet_composition", "comet_id"), ("interstellar_comet_composition", "comet_id"),
         ("comet_coma", "comet_id"), ("interstellar_comet_coma", "comet_id"),
@@ -324,6 +332,10 @@ NEVER_READ = {
         ("planet_interior_layers", "planet_id"), ("moon_interior_layers", "moon_id"), ("planet_deposit_types", "planet_id"), ("moon_deposit_types", "moon_id"), ("planet_isotopes", "planet_id"), ("moon_isotopes", "moon_id"),
         ("system_owners", "star_system_id"))},
     ("star_systems", "schema_version"): "the version that wrote the row, for diagnosis",
+    # GEN.179: the sector API reads a sector's directive record (`query.sector_directive`), but the seeded galaxy holds none (no --directive), so no row is read.
+    **{(table, column): "no sector of this galaxy was drawn under a --directive (GEN.179); tests/test_sector_directive_record.py reads the record back" for table, columns in (
+        ("sector_directives", ("sector_id", "directive_digest", "status", "attempts")),
+        ("sector_directive_minimums", ("sector_id", "minimum_key", "wanted", "got"))) for column in columns},
     # GEN.1084: the irregular moons are stored and read back by `store.load_star_system` (test_irregular_moons_stored.py), and whether the seeded galaxy has a giant that caught any is chance; no page or API line shows them yet.
     **{("irregular_moons", column): CHANCE for column in (
         "planet_id", "moon_rank", "capture_window", "mass_kg", "radius_km", "density_g_cm3", "taxon", "source_distance_km", "ice_loss", "rock_fraction", "metal_fraction", "water_fraction",
@@ -361,7 +373,6 @@ NEVER_READ = {
     # GEN.106: the orbit update's own clock, read only by planetgen.cli.orbits.
     **{(table, column): "the orbit update's clock" for table, column in (
         ("star_systems", "epoch_unix"), ("star_systems", "next_update_due"),
-        ("star_systems", "binary_epoch_unix"), ("star_systems", "binary_next_update_due"),
         ("facilities", "epoch_unix"), ("facilities", "next_update_due"))},
     ("moon_reflection_spectrum", "spectrum_type"): CHANCE, ("moon_reflection_spectrum", "value"): CHANCE,
     **{(table, "layer_index"): "sort key" for table in ("planet_interior_layers", "moon_interior_layers")},

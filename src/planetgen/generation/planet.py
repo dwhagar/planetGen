@@ -28,7 +28,7 @@ from planetgen.generation import bodybeat
 from planetgen.generation import abundance_tier, habitable_request, irregular_moons, prevalence
 from planetgen.generation.config import SystemConfig
 from planetgen.physics import isotope_record, ore_deposits
-from planetgen.physics import adaptation_record, aerosols, atmosphere, body_colour, body_strength, bulk_composition, class_code, climate_draws, constants, core_composition, daylight, giant_interior, habitability_world, hydrosphere, interior_heat, life_ages, life_classes, magnetism, moon_composition, ocean_tides, phosphorus_budget, planet_type, planets as planetPhysics, radiation, radiogenic, rings, surface_composition
+from planetgen.physics import adaptation_record, aerosols, exosphere, atmosphere, body_colour, body_strength, bulk_composition, class_code, climate_draws, constants, core_composition, daylight, giant_interior, habitability_world, hydrosphere, interior_heat, life_ages, life_classes, magnetism, moon_composition, ocean_tides, phosphorus_budget, planet_type, planets as planetPhysics, radiation, radiogenic, rings, surface_composition
 from planetgen.physics.position import axis_property, velocity_axis_property
 from planetgen.util import draw
 from planetgen.generation.planetary_object import PlanetaryObject
@@ -67,7 +67,7 @@ class Planet(PlanetaryObject):
     discriminator shared with `AsteroidBelt` (whose `body_type` is always
     `'a'`): `StarSystem` holds `Planet` and `AsteroidBelt` instances
     together in one `planets` list and switches on `.body_type` to tell
-    them apart. `Star.type`/`BinaryStarProxy.type` is an unrelated,
+    them apart. `Star.type`/`PairHost.type` is an unrelated,
     differently-shaped attribute (a full descriptive string like
     `"G2V Yellow Main Sequence Star"`, not a single-character code) that
     happens to share the same name on a different class.
@@ -115,6 +115,7 @@ class Planet(PlanetaryObject):
         life_class_scores (dict or None): `{class id: score}` for every class the body supports (a score of 1 or more).
         life_living (list or None): The life classes that live on the body (GEN.1209): the dominant class first, each a dict (`physics.life_classes.LIVING_FIELD`).
         life_ages (list or None): The life ages of the body, the stretches of its life between mass extinctions, each a dict (`physics.life_ages.entries_of`, GEN.1746 slice 3); `None` for a body with no life.
+        exosphere (list or None): What an airless body's exosphere holds, each species a dict of its column, its main source and its scale height (`physics.exosphere`, GEN.455 part B); `None` for a body with any air, a giant, a belt or one with no star's light.
         life_adaptations (list or None): What the life of the body had to become to live where it does, each a dict (`physics.adaptation_record.entries_of`, GEN.1808 and GEN.1809); `None` for a body whose life needs none or is of a class with no record.
         life_animal_grade (int or None): The grade of its animals, 0 none to 3 large and active (`physics.life_complexity`).
         life_complexity (float or None): The complexity index of its life class (`physics.life_complexity`).
@@ -161,7 +162,7 @@ class Planet(PlanetaryObject):
         position_x, position_y, position_z (float): This body's current
                                    Cartesian position, in AU, relative to
                                    its orbital anchor -- the star (or, for
-                                   a binary system, the `BinaryStarProxy`
+                                   a binary system, the `PairHost`
                                    standing in for the system's combined
                                    center) for a planet, the parent planet
                                    for a moon. Made from `distance` and
@@ -215,7 +216,7 @@ class Planet(PlanetaryObject):
         "atm_density", "surface_temperature", "density", "atmospheric_pressure",
         "mass", "atmosphere", "composition", "radius", "planet_class", "distance",
         "body_type", "scale_height", "hill_radius", "min_orbit_distance", "name",
-        *life_classes.BODY_FIELDS, life_classes.SCORES_FIELD, life_classes.LIVING_FIELD, life_ages.FIELD, adaptation_record.FIELD, "reflection_spectrum_visible",
+        *life_classes.BODY_FIELDS, life_classes.SCORES_FIELD, life_classes.LIVING_FIELD, life_ages.FIELD, adaptation_record.FIELD, exosphere.FIELD, "reflection_spectrum_visible",
         "reflection_spectrum_non_visible", "life_stage", "evolutionary_pace",
         "life_milestone_age_gyr", "life_system_age_gyr", *tuning.LIFE_SCHEDULE_FIELDS, "flavor_key",
         "flavor_text_count", "habitable_zone", "volume", "period",
@@ -318,6 +319,7 @@ class Planet(PlanetaryObject):
     """str or None: Where a giant's hot-condensate clouds sit and the most each trace gas can hold, as JSON text (`physics/hot_cloud_deck.py`, GEN.1577); `None` for a body that is not a giant of a star."""
     air_history = None
     life_adaptations = None
+    exosphere = None
     """str or None: The record of the body's air history as the short JSON text `physics/air_record.pack` makes (GEN.1745 slice 4b); `None` for a body that gets none (`air_record.eligible`) and for a body not yet through the life pass."""
     oddities = ()
     """tuple[str]: The ids of the oddities the body has (`physics/oddities.py`, GEN.1047), in table order; empty for none. Stored as comma separated text."""
@@ -452,6 +454,7 @@ class Planet(PlanetaryObject):
         self.sky_suns = None    # the other suns of its sky (`sky_suns.suns_of`, set with the spin, GEN.1458)
         self.cloud_decks = None     # a giant's cloud decks and trace-gas ceilings (`hot_cloud_deck.generate`, set with its air, GEN.1577)
         self.air_history = None     # the record of its air history (`air_record.pack`, set at the end of the life pass, GEN.1745)
+        self.exosphere = None        # an airless body's exosphere (`exosphere.generate`, GEN.455 part B; stored in `planet_exosphere` and `moon_exosphere`)
         self.life_adaptations = None        # what its life had to become to live where it does (`adaptation_record`, set at the end of the life pass, GEN.1808; stored by GEN.1809)
         self.collision_count = collision_count
         self.build.plan_eccentricity = plan_eccentricity      # GEN.1797: runtime build state, never stored
@@ -583,10 +586,10 @@ class Planet(PlanetaryObject):
         self._motion_done = True
         planetPhysics.generate_orbit_state(self, self.primary_mass_kg)
 
-    def finish_climate(self):
+    def finish_climate(self, bare_moons=None):
         """
         Makes the air, the class and the moons of a body built with `defer_climate` (GEN.1282), at the distance it has now (and its motion first, if
-        `finish_motion` has not). Called by `StarSystem._settle_to_final_age` once the planets' orbit work is done; a body that is not deferred does nothing.
+        `finish_motion` has not). Called by `StarSystem._settle_to_final_age` once the planets' orbit work is done; a body that is not deferred does nothing. The moons of a planet are made bare (`finish_moons` takes their air once their orbits are settled) unless `bare_moons` is `False`: a belt planet's are made whole (`belt_planets.finish_planet`, PERF.290), as they were.
         """
         if self.build.deferred_climate is None:
             return
@@ -595,7 +598,8 @@ class Planet(PlanetaryObject):
         self.build.deferred_climate = None
         planetPhysics.calculate_atmospheric_conditions(self, distance_override)
         planetPhysics.prepare_class(self)
-        self._finish_motion_and_moons(self.primary_mass_kg, moon_count, bare_moons=not self.is_moon)
+        self._finish_motion_and_moons(self.primary_mass_kg, moon_count, bare_moons=(not self.is_moon) if bare_moons is None else bare_moons)
+        self.belt_member = None       # made: a belt member promoted to a planet keeps `belt_order` and `belt_rank`, not the member's record (as `__init__` leaves a body built whole)
         bodybeat.settled()
 
     def finish_moons(self):
@@ -682,7 +686,7 @@ class Planet(PlanetaryObject):
 
         Args:
             data (dict): A dict in the shape `to_dict()` produces.
-            star (Star or BinaryStarProxy): The system's star, threaded in
+            star (Star or PairHost): The system's star, threaded in
                                             rather than stored per-planet
                                             (see `StarSystem.from_dict`).
             system_config (SystemConfig): The system's shared config.
