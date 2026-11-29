@@ -178,7 +178,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>the database signal</td>
-<td>The same controller with the latency of the engine's own statement as its signal (<code>queue/dbsignal.py</code>, OPS.248).</td>
+<td>The same controller with the latency of the engine's own statement as its signal (<code>queue/dbsignal.py</code>, OPS.248). The probe's connection lives as long as the supervisor and does not autocommit, so the probe ends its transaction after every statement (a rollback, nothing is written) and closes a connection that failed; left open it held a shared metadata lock on <code>engine_jobs</code> that stopped every ALTER and DROP of it (OPS.323). Every other control connection of the queue is opened and closed for one use, and the launcher commits each turn.</td>
 </tr>
 <tr>
 <td><code>controls.Controls</code></td>
