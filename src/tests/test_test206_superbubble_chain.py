@@ -1,7 +1,7 @@
 """
 TEST.206, the superbubble chain end to end (GEN.391 to GEN.395): on a small galaxy with one large bubble, the young count of the shell exceeds and the interior falls below a bubble-free control by the factor the
 design states within Poisson sigma; old, intermediate, bulge, halo, cluster and satellite densities equal the control; the bright-star scatter and the sector fill agree on the same cell; the same seed gives the same rows
-twice; the phenomena counts follow the factor.
+twice; the phenomena counts of a young class follow the factor and the classes that do not follow the young stars equal the control.
 """
 
 import math
@@ -147,3 +147,13 @@ def test_the_phenomena_counts_of_a_young_class_follow_the_factor_within_poisson_
         assert len(control) > 200
         assert abs(len(bubbled) - expected) < SIGMAS * sigma, (low, high, len(control), len(bubbled), mean_factor)
     assert abs(len(rows["bubbled"]) - len(rows["control"])) < SIGMAS * math.sqrt(len(rows["bubbled"]) + len(rows["control"]))
+
+
+def test_the_phenomenon_classes_that_do_not_follow_the_young_stars_are_scattered_exactly_as_with_no_bubble():
+    """Boss (2026-10-16): a gas structure acts on the young stars only. Neutron stars, planetary nebulae, stellar black holes and remnants read the bubble-free density: the rows equal the control's, row for row."""
+    shell = sector_address_at(BIG.center_pc, EDGE)[0]
+    streams = lambda kind, subtype: phenomenon_scatter.class_stream("test206-others", kind, subtype)
+    classes = [("neutron-star", None, 0.05), ("planetary-nebula", None, 0.05), ("black-hole", "stellar", 0.05), ("supernova-remnant", None, 0.05)]
+    rows = {name: list(phenomenon_scatter._band_rows(shape, shell, 2, EDGE, 20000.0, streams, classes, set(), as_cuts(None))) for name, shape in (("control", BARE), ("bubbled", SHAPE))}
+    assert len(rows["control"]) > 1000
+    assert rows["bubbled"] == rows["control"]
