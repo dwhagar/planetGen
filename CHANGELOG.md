@@ -2,6 +2,19 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4908+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The burn-down register's TF1 line names an open item again: GEN.1913 takes the top-up field origin from the retired GEN.1103.
+
+### Changed
+
+- `docs/design/research/burn-down-register.md`: lines 6.108:TF1 and TF2 name GEN.1913 instead of GEN.1103, which the 11-29 docs pass retired; this clears test_burn_down_register on main.
+- `docs/TODO.md`: GEN.1913 filed (a physical source for the top-up field mass replaces TF1, Lane 06); TEST.859 retired (Lane 15: the calibration fence passes 8 of 8 after Train 66, no change needed).
+- `docs/plan/todo-number-map.md` and the 8.1 release file: rows for GEN.1913; next free GEN is GEN.1914.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
 ## [8.0.4907+db283.gen150.api14] - 2026-11-29
 
 **Headline:** The galaxy's tide and the stars that pass are now worked out as functions, ready to set a system's outer edge.
