@@ -63,11 +63,13 @@ def test_the_factor_is_smooth_and_never_beyond_the_certified_peak_or_the_interio
     assert step < 0.05 * bubble_field.shell_factor()      # no jump: a quarter of a thousandth of the radius moves it by under 5%
 
 
-def test_a_full_age_bubble_holds_about_two_and_a_half_times_its_unmodulated_young_stars_on_its_shell_and_inside():
+def test_a_full_age_bubble_holds_about_as_many_young_stars_as_unmodulated_on_its_shell_and_inside():
     """
-    Finding (GEN.392): the swept gas piles into the shell, but star formation goes as density to the 1.5, so the shell forms more
-    stars than the ball would have: the young total over the ball and its shell is the interior 0.6 of 0.83 of the volume plus
-    the shell's 13.1 of its 0.17, about 2.4 to 2.7 times the unmodulated count. The census share on shells against [R4347] is the check, and the shell's thickness the knob.
+    Finding (GEN.392, GEN.393): the swept gas piles into the shell, and star formation goes as density to the 1.5. With the derived
+    0.06 shell the ball and its shell held about 2.4 times the unmodulated young stars (the interior 0.6 of 0.83 of the volume plus
+    the shell's 13.1 of 0.17); with the shell the outer 0.3 of the radius (Boss, 2026-11-29: the census share on shells against
+    [R4347] is the check, and the thickness the knob) the shell's 1.17 of 0.66 of the volume plus the interior's 0.6 of 0.34 is
+    about 0.98: the bubble moves its young stars and does not make them.
     """
     big = _bubble(500.0)
     edge = bubble_field.reach_depth()
@@ -77,7 +79,7 @@ def test_a_full_age_bubble_holds_about_two_and_a_half_times_its_unmodulated_youn
         depth = (k + 0.5) / steps * edge
         total += bubble_field.young_factor(big, depth) * depth ** 2
         held += depth ** 2
-    assert 2.0 <= total / held <= 3.0
+    assert 0.9 <= total / held <= 1.1
 
 
 def test_the_young_factor_at_a_point_is_the_product_of_the_bubbles_reaching_it():

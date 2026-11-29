@@ -25,8 +25,8 @@
     },
     "by_tweak": {
       "L0": 1170,
-      "L1": 437,
-      "L2": 109,
+      "L1": 436,
+      "L2": 110,
       "L3": 279,
       "L4": 66
     },
@@ -117,7 +117,7 @@
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 454
+      "rows": 455
     },
     "read_from_a_source": {
       "percent": 26,

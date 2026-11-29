@@ -12,8 +12,8 @@ and nothing else, as `GalaxyShape.components` carries the clusters. It answers t
   bin), so a build reads the few bubbles that touch it and not the field.
 * **The factor.** `young_factor` is what a bubble does to the young population at a point, 1 far outside it (GEN.391, Boss
   2026-11-26): the stars that formed after the bubble opened are missing inside, so a young star is `interior_factor` as likely
-  there as outside (0.6 for a bubble of the full 40 Myr), and the gas the bubble swept out is a cooled shell about 0.06 of the
-  radius thick, in which young stars form faster by the shell's density to the Schmidt law's power. Overlaps multiply. The
+  there as outside (0.6 for a bubble of the full 40 Myr), and the gas the bubble swept out is a shell the outer 0.3 of the
+  radius thick (GEN.393, Boss 2026-11-29), in which young stars form faster by the shell's density to the Schmidt law's power. Overlaps multiply. The
   intermediate and old populations, the bulge, the halo and the components are not changed (Boss, 2026-10-16).
 * **A certified maximum.** `max_young_factor` is the most the factor can be anywhere in a box: the product of the shell's peak for
   every bubble that reaches the box, so a scatter's bound is a bound.
