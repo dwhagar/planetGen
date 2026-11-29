@@ -79,6 +79,7 @@ from planetgen import tuning
 from planetgen.galaxy import resident_mass, bubble_field as bubbleField, component_field as componentField, dials, components as galaxyComponents, containment, mass_chain as massChain, nebula_field as nebulaField, object_uid as objectUid, scales, scatter_limits as scatterLimits, seed as galaxySeed, shape_draw, uid as galaxyUid, version_key as versionKey
 from planetgen.physics import activity, atmosphere, bulk_mass, constants as physical_constants, climate_draws, habitability, habitability_world, hydrosphere, insolation, interior_heat, kepler, magnetism, pre_main_sequence, radiation, radiogenic, spin
 from planetgen.physics import nebula_columns as nebulaColumns, oddities, phosphorus_budget
+from planetgen.physics import stellar_library
 from planetgen.physics import body_history, effect_ledger, moon_history, isotope_record, light_ledger, ore_deposits
 from planetgen.physics import aerosols, body_colour, belt_history, body_strength, bulk_composition, comet_coma, class_code, core_composition, daylight, giant_interior, adaptation_record, exosphere, life_ages, life_classes, moon_composition, ocean_tides, orbit_elements, planet_type, rings, surface_composition
 from planetgen.generation import generator_battery as generatorBattery, irregular_moons
@@ -3327,12 +3328,13 @@ def with_life_inputs(conn, rows, is_moon):
     rows = with_gases(conn, rows, is_moon)
     living = body_living(conn, [row["id"] for row in rows], is_moon)
     star_ids = sorted({row["star_id"] for row in rows if row.get("star_id") is not None})
-    teff = {}
+    teff, logg = {}, {}
     for start in range(0, len(star_ids), 1000):
         chunk = star_ids[start:start + 1000]
-        for star in conn.execute(f"SELECT id, temperature_k FROM stars WHERE id IN ({', '.join('?' * len(chunk))})", tuple(chunk)).fetchall():
+        for star in conn.execute(f"SELECT id, temperature_k, mass_kg, radius_km FROM stars WHERE id IN ({', '.join('?' * len(chunk))})", tuple(chunk)).fetchall():
             teff[star["id"]] = star["temperature_k"]
-    return [{**row, "star_teff_k": teff.get(row.get("star_id")),
+            logg[star["id"]] = stellar_library.surface_logg(star["mass_kg"], star["radius_km"]) if star["mass_kg"] and star["radius_km"] else None
+    return [{**row, "star_teff_k": teff.get(row.get("star_id")), "star_logg": logg.get(row.get("star_id")),
              life_classes.LIVING_FIELD: dominant_first(living.get(row["id"]), row["life_class"], row["life_class_variant"])} for row in rows]
 
 
