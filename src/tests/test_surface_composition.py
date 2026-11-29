@@ -335,7 +335,6 @@ def test_the_ground_dose_follows_the_stored_ground():
     assert sc.land_rock_ppm(ocean_only) == sc.land_rock_ppm(none)
 
 
-<<<<<<< HEAD
 def test_the_intermediate_ground_has_a_measured_colour():
     """GEN.1899: the intermediate ground (52 to 63 percent silica, an andesite) takes the lab powder spectra of the basaltic andesite and the andesite (part E table 2.6), so it is covered (its colour was left out of the average before)."""
     def bands(ground):
@@ -345,7 +344,8 @@ def test_the_intermediate_ground_has_a_measured_colour():
     middle = bands("intermediate")
     assert middle == pytest.approx([(0.149 + 0.247) / 2, (0.153 + 0.280) / 2, (0.166 + 0.297) / 2])
     assert all(mid < granite for mid, granite in zip(middle, bands("felsic")))
-=======
+
+
 def _land(**overrides):
     base = dict(hydrosphere="dry", ocean_fraction=0.0, o2_partial_pa=0.0, mobile_lid=False)
     base.update(overrides)
@@ -391,4 +391,3 @@ def test_only_the_felsic_and_oxidized_grounds_are_still_recipes():
     names = {row.name for row in sc.GROUND_TYPES.rows}
     assert not names & set(sc.ROCK_GROUNDS)
     assert {"felsic", "oxidized"} <= names
->>>>>>> origin/main
