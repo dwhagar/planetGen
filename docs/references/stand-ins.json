@@ -48947,44 +48947,6 @@
           "fields": [
             [
               "What it is",
-              "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
-            ],
-            [
-              "The range it moves in",
-              "0.81 to 0.96 at 540 Myr (the interval 300 to 1000 Myr)"
-            ],
-            [
-              "Where it holds",
-              "impacts over about 12 km (rarer than once in 100 Myr) and nothing else (floods and the threshold of life ages are under it)"
-            ],
-            [
-              "What would show it wrong",
-              "a measured kill of the largest events of the record that differs from 0.90 at its interval, or a second event as large as the end-Permian in the Phanerozoic"
-            ],
-            [
-              "What replaces it",
-              "the kill curve of the paper read in full [R5320]"
-            ],
-            [
-              "Evidence",
-              "the figures of the end-Permian from memory, not read in this session: a secondary page's 81 to 96 percent range; the single event in 540 Myr is a count of one, so the interval is a lower bound"
-            ]
-          ],
-          "id": "EV6b",
-          "key": "6.226:EV6b",
-          "kind": "D",
-          "slug": "6-226-ev6b",
-          "tier": "T3",
-          "tier_code": "T3",
-          "tweak": "L1",
-          "unread": null,
-          "what": "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
               "evaporite_sequence.NAHCOLITE_MIN_PCO2_PA 5e4: above it the sodium left with carbonate dries as nahcolite, below as trona"
             ],
             [
@@ -77059,6 +77021,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "air_events.KILL_CURVE: the share of species killed by events that recur every 1, 10 and 100 Myr: 0.10, 0.30, 0.65; straight in the log between and held at the ends. An event kills the share its own recurrence on the Earth gives (T6, L3: the kill curve \"does not imply any cause\", so reading an event by how often events as large recur is a choice of this model)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
+            ],
+            [
+              "The range it moves in",
+              "0.81 to 0.96 at 540 Myr (the interval 300 to 1000 Myr)"
+            ],
+            [
+              "Where it holds",
+              "impacts over about 12 km (rarer than once in 100 Myr) and nothing else (floods and the threshold of life ages are under it)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured kill of the largest events of the record that differs from 0.90 at its interval, or a second event as large as the end-Permian in the Phanerozoic"
+            ],
+            [
+              "What replaces it",
+              "the kill curve of the paper read in full [R5320]"
+            ],
+            [
+              "Evidence",
+              "the figures of the end-Permian from memory, not read in this session: a secondary page's 81 to 96 percent range; the single event in 540 Myr is a count of one, so the interval is a lower bound"
+            ]
+          ],
+          "id": "EV6b",
+          "key": "6.313:EV6b",
+          "kind": "D",
+          "slug": "6-313-ev6b",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
         },
         {
           "burn_down": null,
