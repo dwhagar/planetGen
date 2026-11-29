@@ -81,7 +81,7 @@ def refresh_system(system):
     if system.secondary:
         for planet in system.secondary.orbiters:
             _set(planet, _variation(system, binary, planet, system.secondary_star, system.primary_star))
-    for number, (member, bodies) in enumerate(system.hosts_of(MEMBER), start=2):
+    for number, (member, bodies) in enumerate(system.hosts_of(MEMBER), start=len(system.stars) - len(system.member_stars)):     # the member stars follow the pair, or the one compact primary (GEN.1893)
         node, beside = system.sibling_stars(number)
         other = sum(system.stars[index].luminosity for index in beside)
         separation_au = node.separation_km / constants.AU_TO_KM
@@ -95,7 +95,7 @@ def refresh_system(system):
         first, second = host.stars
         for planet in bodies:
             _set(planet, None if getattr(planet, "body_type", None) == "a" else min(
-                circumbinary_swing(first.luminosity, second.luminosity, first.mass, second.mass, host.binary_separation_au, planet.distance)
+                circumbinary_swing(first.luminosity, second.luminosity, first.mass, second.mass, host.pair_orbit.separation_au, planet.distance)
                 + orbit_elements.flux_swing(planet.eccentricity), 1.0))
 
 
@@ -117,10 +117,10 @@ def _variation(system, binary, planet, host, other):
         first, second = proxy.stars
         # the pair's turn and the planet's own orbit, in phase (an upper bound)
         return min(circumbinary_swing(first.luminosity, second.luminosity, first.mass, second.mass,
-                                      proxy.binary_separation_au, planet.distance)
+                                      proxy.pair_orbit.separation_au, planet.distance)
                    + orbit_elements.flux_swing(planet.eccentricity), 1.0)
-    if binary == "wide" and other is not None and system.wide_binary is not None:
-        pair = system.wide_binary
+    if binary == "wide" and other is not None:
+        pair = system.pair_orbit
         return companion_swing(host.luminosity, planet.distance, other.luminosity, pair.periapsis_au, pair.apoapsis_au,
                                planet.eccentricity)
     return orbit_elements.flux_swing(planet.eccentricity)

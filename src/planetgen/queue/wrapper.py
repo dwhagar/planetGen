@@ -31,7 +31,7 @@ from dataclasses import asdict
 import redis
 
 from planetgen.datasets import fetch
-from planetgen.queue import commandgaps, commands, planrows, profiletime, progress_file, redisqueue, resumed, runline, runrecord, splitter, stagetimes, supervisor, unitrates, unitwatch, units, workers
+from planetgen.queue import commands, planrows, profiletime, progress_file, redisqueue, resumed, runline, runrecord, splitter, stagetimes, supervisor, units, workers
 from planetgen.util import log, logrecord, secrets_mask
 from planetgen.util.settings import get_settings
 from planetgen.util.format import format_duration_seconds, format_megabytes
@@ -137,10 +137,6 @@ def _expand(conn, run_id, index):
         return _open(conn, run_id, index)
     finally:
         runrecord.end_opening(conn, run_id)
-
-def run_kind(conn, run_id):
-    """The kind of the run (`runrecord.KINDS`), as its record holds it."""
-    return runrecord._s(conn.hget(runrecord.run_key(run_id), "kind"))
 
 
 def _say_opening(conn, run_id, index, text, held):

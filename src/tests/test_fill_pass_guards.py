@@ -80,10 +80,13 @@ def test_a_sector_filled_with_no_systems_stores_its_scatter_rows_as_objects_and_
     conn = store.get_connection(mysql_config)
     try:
         black_holes = conn.execute("SELECT COUNT(*) AS n FROM black_holes").fetchone()["n"]
-        planets = conn.execute("SELECT COUNT(*) AS n FROM planets").fetchone()["n"]
+        # A built remnant keeps its companions' planets (GEN.1893), so count only the planets that orbit a black hole itself.
+        planets = conn.execute(
+            "SELECT COUNT(*) AS n FROM planets p JOIN black_holes b ON b.star_id = p.star_id"
+        ).fetchone()["n"]
     finally:
         conn.close()
-    assert black_holes >= 1 and planets == 0, "a black hole's table chance of planets is 0, so a filled sector holds none"
+    assert black_holes >= 1 and planets == 0, "a black hole's table chance of planets is 0, so no planet orbits one itself"
 
 
 class _Body:

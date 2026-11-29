@@ -65,7 +65,7 @@ LOCAL_UNITS = {
     "Msun/yr": LocalUnit("mass rate", _msun_to_kg(1.0) / _YEAR_S),
     "J/kg": LocalUnit("specific energy", 1.0), "kg/mol": LocalUnit("molar mass", 1.0),
     "A*m2": LocalUnit("magnetic moment", 1.0),
-    "DU": LocalUnit("column density", 2.687e20),
+    "DU": LocalUnit("column density", 2.687e20), "cm-2": LocalUnit("column density", 1.0e4),
     "Pa*s": LocalUnit("dynamic viscosity", 1.0), "kJ/mol": LocalUnit("molar energy", 1000.0),
     "xuv-earth": LocalUnit("flux"), "R_planet": LocalUnit("length"),
     "dex": LocalUnit("logarithmic"), "mag": LocalUnit("magnitude"), "pH": LocalUnit("logarithmic", suffix=" pH (7 is neutral)"),
@@ -194,6 +194,9 @@ TABLES = {
         "g_cm3": ("density_g_cm3",),
         "frac": ("rock_fraction", "metal_fraction", "water_fraction", "ice_fraction"),
         "soter-mu": ("soter_mu",),
+        "round-ratio": ("roundness_ratio",),
+        "Pa": ("yield_strength_pa",),
+        "J": ("binding_energy_j",),
     },
     "field_members": {
         "id": ("id", "field_id"),
@@ -202,6 +205,9 @@ TABLES = {
         "km": ("radius_km",),
         "g_cm3": ("density_g_cm3",),
         "frac": ("rock_fraction", "metal_fraction", "water_fraction", "ice_fraction"),
+        "round-ratio": ("roundness_ratio",),
+        "Pa": ("yield_strength_pa",),
+        "J": ("binding_energy_j",),
     },
     "irregular_sets": {
         "id": ("id", "planet_id"),
@@ -212,6 +218,9 @@ TABLES = {
     "irregular_moons": {
         "id": ("id", "planet_id"),
         "index": ("moon_rank", "belt_order", "belt_rank"),
+        "round-ratio": ("roundness_ratio",),
+        "Pa": ("yield_strength_pa",),
+        "J": ("binding_energy_j",),
         "kg": ("mass_kg",),
         "km": ("radius_km", "distance_km", "source_distance_km"),
         "orbit-e": ("eccentricity",),
@@ -326,6 +335,8 @@ TABLES = {
         "index": ("member_no", "parent_node_no", "slot"),
         "Msun": ("mass_solar",),
         "au": ("radius_au",),
+        "g_cm3": ("density_g_cm3",),
+        "J": ("binding_energy_j",),
     },
     "designations": {
         "id": ("id", "object_row_id"),
@@ -484,7 +495,7 @@ TABLES = {
         "1/s": ("water_production_1au_per_s",),
         "km": ("nucleus_diameter_km",),
         "km_s": ("velocity_kms", "velocity_x_kms", "velocity_y_kms", "velocity_z_kms", "coma_outflow_1au_kms"),
-        "flag": ("is_active",),
+        "flag": ("is_active", "carbon_chain_depleted"),
         "Gyr": ("galactic_orbital_period_gy",),
         "deg": ("galactic_orbital_phase_deg", "axial_tilt_deg"),
         "yr": ("galactic_min_update_interval_years",),
@@ -531,6 +542,12 @@ TABLES = {
         "id": ("id", "moon_id"),
         "index": ("entry_number", "grade"),
         "row-defined": ("demand",),        # in the unit of the row's axis (K, umol m-2 s-1, hours, m, a water activity)
+    },
+    "moon_exosphere": {
+        "id": ("id", "moon_id"),
+        "index": ("entry_number",),
+        "cm-2": ("column_cm2",),
+        "km": ("scale_height_km",),
     },
     "moon_life_ages": {
         "id": ("id", "moon_id"),
@@ -683,7 +700,7 @@ TABLES = {
         "flag": ("window_capped", "focusing_radius_used", "borderline", "already_overlapping", "numeric_warning"),
     },
     "phenomenon_scatter": {
-        "id": ("id",),
+        "id": ("id", "cluster_id"),
         "index": ("shell_index", "band_index", "wedge_index"),
         "mpc": ("position_x_mpc", "position_y_mpc", "position_z_mpc"),
         "key": ("cell_key",),
@@ -724,10 +741,24 @@ TABLES = {
         "id": ("id", "planet_id"),
         "score9": ("score",),
     },
+    "sector_directives": {
+        "id": ("sector_id",),
+        "count": ("attempts",),
+    },
+    "sector_directive_minimums": {
+        "id": ("sector_id",),
+        "count": ("wanted", "got"),
+    },
     "planet_adaptations": {
         "id": ("id", "planet_id"),
         "index": ("entry_number", "grade"),
         "row-defined": ("demand",),        # in the unit of the row's axis (K, umol m-2 s-1, hours, m, a water activity)
+    },
+    "planet_exosphere": {
+        "id": ("id", "planet_id"),
+        "index": ("entry_number",),
+        "cm-2": ("column_cm2",),
+        "km": ("scale_height_km",),
     },
     "planet_life_ages": {
         "id": ("id", "planet_id"),
@@ -786,7 +817,8 @@ TABLES = {
         "flag": ("flags",),
         "au": ("offset_x_au", "offset_y_au", "offset_z_au", "radius_au", "radius_max_au"),
         "km_s": ("velocity_x_kms", "velocity_y_kms", "velocity_z_kms"),
-        "yr": ("decay_age_yr",),
+        "yr": ("decay_age_yr", "tree_age_yr"),
+        "dex": ("tree_fe_h",),
         "Msun": ("mass_solar", "initial_mass_solar", "mass_max_solar"),
         "seed": ("seed",),
         "unix_s": ("epoch_unix",),
@@ -843,6 +875,13 @@ TABLES = {
         "rad_s": ("birth_spin_rate",),
         "au": ("formation_distance_au", "birth_distance_au"),
         "count": ("formula_version", "born_index"),
+        "flag": ("tilt_chaotic",),
+    },
+    "fallen_moons": {
+        "id": ("star_system_id", "planet_id"),
+        "kg": ("mass_kg",),
+        "yr": ("time_yr",),
+        "index": ("fall_index",),
     },
     "lost_moons": {
         "id": ("star_system_id", "planet_id"),
@@ -932,32 +971,19 @@ TABLES = {
         "key": ("cell_key",),
         "flag": ("is_binary",),
         "km": (
-            "binary_separation_km", "binary_periapsis_km", "binary_apoapsis_km", "binary_radius_km",
+            "binary_separation_km", "binary_radius_km",
             "binary_habitable_zone_inner_km", "binary_habitable_zone_outer_km", "binary_system_perimeter_km",
-            "binary_heliosphere_radius_km", "binary_mutual_position_x_km", "binary_mutual_position_y_km",
-            "binary_mutual_position_z_km", "binary_primary_position_x_km", "binary_primary_position_y_km",
-            "binary_primary_position_z_km", "binary_secondary_position_x_km", "binary_secondary_position_y_km",
-            "binary_secondary_position_z_km", "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km",
+            "binary_heliosphere_radius_km", "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km",
             "binary_planetary_wobble_z_km",
         ),
-        "ratio": ("binary_eccentricity", "binary_secondary_mass_fraction"),
         "K": ("binary_temperature_k",),
         "kg": ("binary_effective_mass_kg",),
         "W": ("binary_effective_luminosity_w",),
         "Gyr": ("binary_age_gy", "binary_lifespan_gy", "binary_galactic_orbital_period_gy"),
-        "deg": (
-            "binary_galactic_orbital_phase_deg", "binary_mutual_orbital_inclination_deg",
-            "binary_mutual_orbital_ascending_node_deg", "binary_mutual_orbital_phase_deg",
-        ),
-        "yr": (
-            "binary_galactic_min_update_interval_years", "binary_mutual_orbital_period_years",
-            "binary_mutual_min_update_interval_years",
-        ),
-        "km_s": (
-            "binary_mutual_orbital_speed_kms", "runaway_speed_kms", "velocity_x_kms", "velocity_y_kms",
-            "velocity_z_kms",
-        ),
-        "unix_s": ("binary_epoch_unix", "binary_next_update_due", "epoch_unix", "next_update_due"),
+        "deg": ("binary_galactic_orbital_phase_deg",),
+        "yr": ("binary_galactic_min_update_interval_years",),
+        "km_s": ("runaway_speed_kms", "velocity_x_kms", "velocity_y_kms", "velocity_z_kms"),
+        "unix_s": ("epoch_unix", "next_update_due"),
         "index": ("schema_version",),
     },
     "stars": {

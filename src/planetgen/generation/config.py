@@ -37,6 +37,14 @@ SERIALIZABLE_FIELDS = [
 
 
 class SystemConfig:
+    PRIMARY_HOLDS_BODIES = True
+    """
+    bool: Whether the primary of a system anchored by a compact remnant (`StarSystem(compact_remnant=...)`) draws planets and belts of its own. A remnant that
+    is the placed object of a stored tree (GEN.1893) is built whether or not its row's roll of the remnant satellite table gave it planets, since its companion
+    stars are the system; `False` is a miss of that roll: the remnant keeps no bodies and its companions draw theirs. A class attribute like `FORCE_CLASS`: not
+    saved with the system, and a default run never sets it. Defaults to True.
+    """
+
     FORCE_CLASS = None
     """
     str or None: A planet class letter (e.g. "O") the system must hold at least one planet of (GEN.791). A test and admin
@@ -208,7 +216,7 @@ class SystemConfig:
         P-type (close/circumbinary) binary -- the original, and only,
         binary behavior this generator had before this option existed,
         where the two stars are merged into one effective star
-        (`binary.BinaryStarProxy`) for the purposes of planet
+        (`pair_host.PairHost`) for the purposes of planet
         placement. If None, the pair is P-type when the tree puts its axis under
         `tuning.WIDE_BINARY_SEPARATION_MIN_AU` and S-type otherwise. Defaults to None.
         """

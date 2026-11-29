@@ -14808,7 +14808,7 @@
     },
     "R2962": {
       "kind": "paper",
-      "label": "Mayor et al. 2011",
+      "label": "Mayor et al. 2011b",
       "title": "Exoplanets: the quest for Earth twins"
     },
     "R2963": {
@@ -26695,6 +26695,146 @@
       "kind": "paper",
       "label": "Posti and Fall 2021",
       "title": "Dynamical evidence for a morphology-dependent relation between the stellar and halo masses of galaxies"
+    },
+    "R5354": {
+      "kind": "paper",
+      "label": "Kilic et al. 2018",
+      "title": "Gaia Reveals Evidence for Merged White Dwarfs"
+    },
+    "R5355": {
+      "kind": "paper",
+      "label": "Jewett et al. 2024",
+      "title": "Massive White Dwarfs in the 100 pc Sample: Magnetism, Rotation, Pulsations, and the Merger Fraction"
+    },
+    "R5357": {
+      "kind": "paper",
+      "label": "Sormani et al. 2020",
+      "title": "Jeans modelling of the Milky Way’s nuclear stellar disc"
+    },
+    "R5358": {
+      "kind": "paper",
+      "label": "Ma et al. 2018",
+      "title": "Connections between Star Cluster Populations and Their Host Galaxy Nuclear Rings"
+    },
+    "R5359": {
+      "kind": "paper",
+      "label": "Comerón et al. 2010",
+      "title": "AINUR: Atlas of Images of NUclear Rings"
+    },
+    "R5360": {
+      "kind": "paper",
+      "label": "Laing and Wilson 2025",
+      "title": "Increased molecular gas velocity dispersion and star formation efficiency in barred galaxy centres"
+    },
+    "R5361": {
+      "kind": "paper",
+      "label": "Bica et al. 2006",
+      "title": "Globular cluster system and Milky Way properties revisited"
+    },
+    "R5362": {
+      "kind": "paper",
+      "label": "Rhode et al. 2005",
+      "title": "Metal-poor Globular Clusters and the Formation of Their Host Galaxies"
+    },
+    "R5363": {
+      "kind": "paper",
+      "label": "Parmentier and Grebel 2005",
+      "title": "On the origin of the radial mass density profile of the Galactic halo globular cluster system"
+    },
+    "R5364": {
+      "kind": "paper",
+      "label": "Reylé et al. 2021",
+      "title": "The 10 parsec sample in the Gaia era"
+    },
+    "R5365": {
+      "kind": "paper",
+      "label": "Farmer et al. 2019",
+      "title": "Mind the Gap: The Location of the Lower Edge of the Pair-instability Supernova Black Hole Mass Gap"
+    },
+    "R5366": {
+      "kind": "paper",
+      "label": "Kruijssen et al. 2019",
+      "title": "The E-MOSAICS project: tracing galaxy formation and assembly with the age–metallicity distribution of globular clusters"
+    },
+    "R5367": {
+      "kind": "paper",
+      "label": "Leigh et al. 2012",
+      "title": "The origins of blue stragglers and binarity in globular clusters"
+    },
+    "R5368": {
+      "kind": "paper",
+      "label": "Reffert et al. 2015",
+      "title": "Precise radial velocities of giant stars"
+    },
+    "R5369": {
+      "kind": "paper",
+      "label": "Janson et al. 2021",
+      "title": "A wide-orbit giant planet in the high-mass b Centauri binary system"
+    },
+    "R5370": {
+      "kind": "paper",
+      "label": "Squicciarini et al. 2022",
+      "title": "A scaled-up planetary system around a supernova progenitor"
+    },
+    "R5371": {
+      "kind": "paper",
+      "label": "Howard et al. 2010",
+      "title": "The Occurrence and Mass Distribution of Close-in Super-Earths, Neptunes, and Jupiters"
+    },
+    "R5372": {
+      "kind": "paper",
+      "label": "Mayor et al. 2011a",
+      "title": "The HARPS search for southern extra-solar planets XXXIV. Occurrence, mass distribution and orbital properties of super-Earths and Neptune-mass planets"
+    },
+    "R5373": {
+      "kind": "paper",
+      "label": "Oey and Clarke 1997",
+      "title": "The superbubble size distribution in the interstellar medium of galaxies"
+    },
+    "R5374": {
+      "kind": "paper",
+      "label": "Weaver et al. 1977",
+      "title": "Interstellar bubbles. II - Structure and evolution"
+    },
+    "R5375": {
+      "kind": "web",
+      "label": "Equilibrium of water and hydrocarbon systems with hydrates",
+      "title": "Equilibrium of water and hydrocarbon systems with hydrates"
+    },
+    "R5376": {
+      "kind": "paper",
+      "label": "Beuthe 2015",
+      "title": "Tidal Love numbers of membrane worlds: Europa, Titan, and Co."
+    },
+    "R5377": {
+      "kind": "paper",
+      "label": "Choblet et al. 2017",
+      "title": "Powering prolonged hydrothermal activity inside Enceladus"
+    },
+    "R5378": {
+      "kind": "paper",
+      "label": "Ribas et al. 2016",
+      "title": "The habitability of Proxima Centauri b. I. Irradiation, rotation and volatile inventory from formation to the present"
+    },
+    "R5379": {
+      "kind": "paper",
+      "label": "Ribas et al. 2017",
+      "title": "The full spectral radiative properties of Proxima Centauri"
+    },
+    "R5380": {
+      "kind": "paper",
+      "label": "Turk and Lorimer 2013",
+      "title": "An empirical Bayesian analysis applied to the globular cluster pulsar population"
+    },
+    "R5381": {
+      "kind": "paper",
+      "label": "Heisler 1986",
+      "title": "The influence of the Galactic tidal field on the Oort comet cloud"
+    },
+    "R5382": {
+      "kind": "paper",
+      "label": "Weinberg et al. 1987",
+      "title": "The dynamical fate of wide binaries in the solar neighborhood"
     }
   }
 }

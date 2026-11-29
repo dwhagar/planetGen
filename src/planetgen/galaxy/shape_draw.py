@@ -46,6 +46,7 @@ Only the spiral family exists; GEN.378 adds the others.
 import dataclasses
 import functools
 import math
+import statistics
 
 from planetgen import tuning
 from planetgen.galaxy import dials, density, mass_chain, seed as galaxySeed
@@ -65,6 +66,14 @@ SHEN_SIGMA_LN_SMALL = 0.47
 """float: The scatter in ln R at low mass (0.20 dex)."""
 SHEN_SIGMA_LN_LARGE = 0.34
 """float: The scatter in ln R at high mass (0.15 dex)."""
+DWARF_SIZE_INTERCEPT = 0.667
+DWARF_SIZE_SLOPE = 0.296
+"""float: The field dwarfs' size-mass law, `log10(r_e / pc) = 0.667 + 0.296 log10(M* / Msun)` ([R0655], the fit of isolated dwarfs; scatter 0.215 dex; fitted over
+log M* 5.5 to 8.5), which stands below `DWARF_SIZE_EDGE_SOLAR` (GEN.612). The Auto size law of a galaxy lighter than the edge reads it, anchored to
+[R4048]'s at the edge (`DWARF_SIZE_ANCHOR`); below log M* 5.5 it is continued as a labelled placeholder bracket (the one ultra-faint measured, Segue 1 of 562
+solar masses, sits 0.37 dex under the satellites' law of the same paper and 0.11 dex under this one). Rows GR13 and DG1 of 6.332."""
+DWARF_SIZE_EDGE_SOLAR = 10.0 ** 8.5
+"""float: The mass at which the dwarf law hands over to [R4048]'s (the top of [R0655]'s fitted range); the two medians differ by 2 percent there."""
 EXPONENTIAL_HALF_LIGHT_OVER_SCALE = 1.678
 """float: R50 / Rd for a pure exponential disk."""
 
@@ -129,10 +138,26 @@ def _stream(galaxy_seed, link):
     return draw.Stream(galaxySeed.unit_seed(galaxy_seed or mass_chain.FALLBACK_SEED, "shape", link))
 
 
-def size_median_kpc(stellar_mass_solar):
-    """[R4048]'s median half-light radius, kpc, of a late-type galaxy of `stellar_mass_solar`."""
+def _shen_median_kpc(stellar_mass_solar):
     return (SHEN_GAMMA_KPC * stellar_mass_solar ** SHEN_ALPHA
             * (1.0 + stellar_mass_solar / SHEN_M0_SOLAR) ** (SHEN_BETA - SHEN_ALPHA))
+
+
+def _dwarf_median_kpc(stellar_mass_solar):
+    return 10.0 ** (DWARF_SIZE_INTERCEPT + DWARF_SIZE_SLOPE * math.log10(stellar_mass_solar)) / 1000.0
+
+
+DWARF_SIZE_ANCHOR = _shen_median_kpc(DWARF_SIZE_EDGE_SOLAR) / _dwarf_median_kpc(DWARF_SIZE_EDGE_SOLAR)
+"""float: [R4048]'s median over the dwarf law's at the edge (1.018): the dwarf law is scaled by it so the two meet there."""
+
+
+def size_median_kpc(stellar_mass_solar):
+    """The median half-light radius, kpc, of a galaxy of `stellar_mass_solar`: [R4048]'s late-type fit from `DWARF_SIZE_EDGE_SOLAR` up, and under
+    it the field dwarfs' law of [R0655] anchored to it (GEN.612; a spiral of 281 solar masses, the Scale dial's floor, is 25 pc, not the 220 pc of
+    [R4048]'s power law, which was fitted from 1e8.8 up)."""
+    if stellar_mass_solar < DWARF_SIZE_EDGE_SOLAR:
+        return DWARF_SIZE_ANCHOR * _dwarf_median_kpc(stellar_mass_solar)
+    return _shen_median_kpc(stellar_mass_solar)
 
 
 def size_sigma_ln(stellar_mass_solar):
@@ -183,6 +208,36 @@ def _drawn_flatness(stream):
     return 10.0 ** (math.log10(KREGEL_Q) + stream.gauss(0.0, KREGEL_SCATTER_DEX))
 
 
+def _flatness_inside_limits(stream, length_pc):
+    """
+    The thin disk's flatness from the next draw of `stream` (`_drawn_flatness`), redrawn from the same stream until the scale height it gives
+    (`length_pc` over it) is inside `dials.DERIVED_LIMITS`, the limit `plan_shape` holds a pinned shape to (GEN.1902). A draw that is already
+    inside is kept, so a seed whose first draw is fine keeps it. A shape drawn past the limit is a draw conditioned on the limit, not a clamped
+    number: after `AUTO_SIZE_ATTEMPTS` redraws the next uniform draw is placed inside the window by the inverse of the same lognormal.
+
+    Args:
+        stream (random.Random): The seed's height stream.
+        length_pc (float): The thin disk's scale length, parsecs.
+
+    Returns:
+        float: The flatness. A length for which no flatness the Structure dial allows gives a height inside the limits keeps the plain draw, and
+            `plan_shape` refuses the pins it came from as it always has.
+    """
+    low_height, high_height = dials.DERIVED_LIMITS["disk_scale_height_pc"][:2]
+    flat = dials.lever("flatness")
+    low_q, high_q = max(flat.minimum, length_pc / high_height), min(flat.maximum, length_pc / low_height)
+    q = _drawn_flatness(stream)
+    if low_q > high_q:
+        return q
+    for _ in range(AUTO_SIZE_ATTEMPTS):
+        if low_q <= q <= high_q:
+            return q
+        q = _drawn_flatness(stream)
+    window = [statistics.NormalDist(math.log10(KREGEL_Q), KREGEL_SCATTER_DEX).cdf(math.log10(edge)) for edge in (low_q, high_q)]
+    share = window[0] + stream.random() * (window[1] - window[0])
+    return 10.0 ** statistics.NormalDist(math.log10(KREGEL_Q), KREGEL_SCATTER_DEX).inv_cdf(min(max(share, 1e-12), 1.0 - 1e-12))
+
+
 def _auto_size(galaxy_seed, stellar_mass_solar, bar_ratio, crest_of):
     """
     `(disk scale length pc, flatness)` of an all-Auto galaxy: the size and flatness draws of the seed, redrawn from the
@@ -202,7 +257,7 @@ def _auto_size(galaxy_seed, stellar_mass_solar, bar_ratio, crest_of):
     for _ in range(AUTO_SIZE_ATTEMPTS):
         length = _length_of_scatter(stellar_mass_solar, size.gauss(0.0, sigma))
         q = _drawn_flatness(height)
-        if not flat.minimum <= q <= flat.maximum:
+        if not flat.minimum <= q <= flat.maximum or dials.check_derived("disk_scale_height_pc", length / q):
             continue
         crest = crest_of(length, q)
         if not dials.shape_warnings(crest, 0.0, length / q, length * bar_ratio / BAR_LENGTH_PER_SCALE_RADIUS):
@@ -210,8 +265,8 @@ def _auto_size(galaxy_seed, stellar_mass_solar, bar_ratio, crest_of):
         if best is None or crest > best[0]:
             best = (crest, length, q)
     if best is None:
-        return (_length_of_scatter(stellar_mass_solar, _stream(galaxy_seed, "size").gauss(0.0, sigma)),
-                _drawn_flatness(_stream(galaxy_seed, "height")))
+        length = _length_of_scatter(stellar_mass_solar, _stream(galaxy_seed, "size").gauss(0.0, sigma))
+        return length, _flatness_inside_limits(_stream(galaxy_seed, "height"), length)
     return best[1], best[2]
 
 
@@ -347,7 +402,7 @@ def draw_galaxy(galaxy_seed, family=SPIRAL, arm_level=1.0, **fixed):
     if length is None:
         length = drawn_disk_scale_length_pc(galaxy_seed, mass, fixed.get("compactness"))
     if q is None:
-        q = _drawn_flatness(_stream(galaxy_seed, "height"))
+        q = _flatness_inside_limits(_stream(galaxy_seed, "height"), length)
     height = length / q
 
     if bulge_size is None:
