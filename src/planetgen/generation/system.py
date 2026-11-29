@@ -37,7 +37,7 @@ from planetgen.physics import stellar_evolution as evolution
 from planetgen.physics import class_outcome, flavor_tree, habitability, insolation, interior_heat, magnetism, mass_loss, ocean_tides, pre_main_sequence, radiation, rings, wolf_rayet
 from planetgen.physics import planets as planetPhysics
 from planetgen import tuning
-from planetgen.util import detmath, draw, request_odds
+from planetgen.util import alive, detmath, draw, request_odds
 from planetgen.util import log
 from planetgen.generation import trojan_region
 from planetgen.generation import trojan_planet, belt_birth, belt_planets, comet_abundance, disk_ejection, abundance_tier, habitable_request, cosmic_dust, late_accretion, pulsar_planets, remnant_orbits
@@ -2537,23 +2537,25 @@ class StarSystem:
     def _finish_planet(self, obj):
         """The end of a planet's making, after the system is whole (the life data pass): the thermal history, the final-age refresh, the class,
         the star's induced field, the moons' classes and the planet's own life (a moon's end follows, `_finish_moon`)."""
-        interior_heat.update_heat(obj)  # GEN.763: the thermal history to the star's final age (no draws)
-        planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
-        planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
-        magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
-        planetLife.apply_life_data(obj)
-        planetLife.decide_flavor_text(obj)
+        with alive.reporting(bodybeat.settled):      # OPS.311: each step of an air solve in it tells the unit (a world's air history alone is a dozen solves, seconds each under load)
+            interior_heat.update_heat(obj)  # GEN.763: the thermal history to the star's final age (no draws)
+            planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
+            planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
+            magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
+            planetLife.apply_life_data(obj)
+            planetLife.decide_flavor_text(obj)
         bodybeat.settled()      # OPS.265: a world's final pass (its seasons alone can take seconds) starts the unit's quiet clock again
 
     def _finish_moon(self, moon, obj):
         """The end of a moon's making (the life data pass), after its parent's (`_finish_planet`)."""
-        interior_heat.update_heat(moon)
-        planetPhysics.refresh_at_final_age(moon)
-        planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
-        magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
-        radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
-        planetLife.apply_life_data(moon)
-        planetLife.decide_flavor_text(moon)
+        with alive.reporting(bodybeat.settled):      # OPS.311: as `_finish_planet`
+            interior_heat.update_heat(moon)
+            planetPhysics.refresh_at_final_age(moon)
+            planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
+            magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
+            radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
+            planetLife.apply_life_data(moon)
+            planetLife.decide_flavor_text(moon)
         bodybeat.settled()
 
     @staticmethod
