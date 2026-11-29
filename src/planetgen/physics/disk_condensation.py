@@ -280,6 +280,19 @@ def water_share_of_solids(temperature_k, carbon=1.0, oxygen=1.0, nitrogen=1.0, s
     return masses.get("H2O", 0.0) / sum(masses.values())
 
 
+@finite_domain()
+def rock_share_of_rock_and_water(temperature_k, carbon=1.0, oxygen=1.0, nitrogen=1.0, sulfur=1.0, noble=1.0):
+    """
+    The rock over rock and water ice at `temperature_k`: the dry solids (the rock and the refractory carbon grains of `masses_percent`) over those and the water ice, with every other ice
+    left out. It is the rock mass fraction of an icy body that keeps only water ice (`small_body_composition.draw_icy_body`: the other ices a cold body keeps are the exosphere's
+    business). Below the water line the other ices freeze out of the same gas and do not change the ratio, so the number is the same at every temperature there (0.659 for the Sun,
+    0.341 of the solids water) and moves only with the star's carbon and oxygen: the carbon oxides take oxygen out of the water. 1 above the water line (no water ice).
+    """
+    masses = masses_percent(temperature_k, carbon, oxygen, nitrogen, sulfur, noble)
+    dry = masses[condensate_shares.ROCK] + masses.get("C", 0.0)
+    return dry / (dry + masses.get("H2O", 0.0))
+
+
 SNOW_LINE_SOLID_JUMP_K = 0.5 * (LINES_K["H2O"] + LINES_K["NH3"])
 """float: The temperature at which the jump of the solid density at the snow line is read, K: the middle of the water and ammonia lines, where the water is frozen and the ammonia is not."""
 

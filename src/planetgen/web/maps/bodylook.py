@@ -192,8 +192,8 @@ def composition_land_color(row):
     """
     The colour of a solid world's bare land from its stored ground types (MAP.274): the lab reflectance in the 450, 550 and 650 nm bands
     (`surface_composition.band_albedo`) of the areal mix of the land types, read as blue, green and red under white light, linear to sRGB.
-    The ocean and the ice are not land (the painter draws them on their own), and a land type with no measured visible spectrum (the metal, the
-    intermediate mixes) is left out of the average.
+    The ocean and the ice are not land (the painter draws them on their own), and a land type with no measured visible spectrum (the metal) is left out of
+    the average.
 
     Returns:
         tuple: `(#rrggbb, known share of the land)`, or `None` when the row stores no ground, has no land, or fewer than

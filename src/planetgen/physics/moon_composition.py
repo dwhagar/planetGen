@@ -28,7 +28,7 @@ Use:
     origin = draw_origin("giant", moon_mass_kg)                       # "disk" or "captured"
     inclination = draw_inclination_deg(origin)                       # degrees to the parent's equator
     system = draw_disk_system(parent_mass_kg)                        # tau, alpha/f, masses, ice line, f_inf
-    moon = draw_moon(origin, formation_km, system)                   # SmallBodyMakeup
+    moon = draw_moon(origin, formation_km, system, (1.0, 1.0))        # SmallBodyMakeup (the star's carbon and oxygen over the Sun's for an icy origin)
 """
 
 import math
@@ -331,9 +331,13 @@ def draw_impact_moon():
                       size_dependent=True)
 
 
-def draw_captured_moon():
-    """A captured body: the rock and ice of a Kuiper belt object (`draw_icy_body`), with its ice reduced by U(0, 0.5)."""
-    body = sb.draw_icy_body(sb.KUIPER_BELT_OBJECT)
+ICY_ORIGINS = ("captured", "binary")
+"""tuple: The origins whose composition is an icy body's (`small_body_composition.draw_icy_body`), which reads the star's carbon and oxygen."""
+
+
+def draw_captured_moon(ice_ratios):
+    """A captured body: the rock and ice of a Kuiper belt object (`draw_icy_body`, from the star's `ice_ratios`), with its ice reduced by U(0, 0.5)."""
+    body = sb.draw_icy_body(sb.KUIPER_BELT_OBJECT, ice_ratios)
     loss = draw.uniform(*CAPTURE_ICE_LOSS)
     components = dict(body.components)
     components["water_ice"] = components.get("water_ice", 0.0) * (1.0 - loss)
@@ -351,25 +355,28 @@ def draw_ring_moon():
     return sb._makeup("moon", components, 0.0, detail={"origin": "ring", "ice": ice}, size_dependent=True)
 
 
-def draw_binary_partner():
-    """The partner of a dwarf planet: the icy-body rule, and a mass ratio log-uniform in `BINARY_MASS_RATIO` in `detail["mass_ratio"]`."""
-    body = sb.draw_icy_body(sb.DWARF_PLANET)
+def draw_binary_partner(ice_ratios):
+    """The partner of a dwarf planet: the icy-body rule (from the star's `ice_ratios`), and a mass ratio log-uniform in `BINARY_MASS_RATIO` in `detail["mass_ratio"]`."""
+    body = sb.draw_icy_body(sb.DWARF_PLANET, ice_ratios)
     ratio = math.exp(draw.uniform(math.log(BINARY_MASS_RATIO[0]), math.log(BINARY_MASS_RATIO[1])))
     return sb._makeup("moon", body.components, body.porosity, detail={"origin": "binary", "mass_ratio": ratio,
                                                                        "rock_fraction": body.detail["rock_fraction"]}, size_dependent=True)
 
 
-def draw_moon(origin, formation_km=None, system=None):
-    """The composition of a moon of this origin (`disk` needs `formation_km` and `system`)."""
+def draw_moon(origin, formation_km=None, system=None, ice_ratios=None):
+    """The composition of a moon of this origin (`disk` needs `formation_km` and `system`; `captured` and `binary` need the star's `ice_ratios`, `(carbon, oxygen)` over the Sun's, GEN.1903)."""
     if origin == "disk":
         if formation_km is None or system is None:
             raise ValueError("a disk moon needs its formation distance and its disk system")
         return draw_disk_moon(formation_km, system)
     drawers = {"impact": draw_impact_moon, "captured": draw_captured_moon, "ring": draw_ring_moon, "binary": draw_binary_partner}
-    try:
-        return drawers[origin]()
-    except KeyError:
-        raise ValueError(f"the origin {origin!r} is none of disk, {', '.join(drawers)}") from None
+    if origin not in drawers:
+        raise ValueError(f"the origin {origin!r} is none of disk, {', '.join(drawers)}")
+    if origin in ICY_ORIGINS:
+        if ice_ratios is None:
+            raise ValueError(f"a {origin} moon is an icy body of its star's disk: it needs the star's carbon and oxygen ratios")
+        return drawers[origin](ice_ratios)
+    return drawers[origin]()
 
 
 def density_kg_m3(makeup, mass_kg):

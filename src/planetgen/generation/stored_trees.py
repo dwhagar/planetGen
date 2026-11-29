@@ -104,11 +104,13 @@ class StoredPlan:
     epoch; both are empty for a single star. `complete` says every stored member is in the system built, so the row's
     stored members and nodes can go; it is `False` for a tree the build cannot hold, which builds the placed object alone.
     A built star must have the mass and radius the tree gave its member (`matches`): one that does not is a change the birth mass
-    and age do not give.
+    and age do not give. `fe_h` is the birth [Fe/H] the members are made at when the tree kept one (a phenomenon row's, GEN.1893), `None`
+    for the primary's own (a star row holds it).
     """
     members: tuple = ()
     nodes: tuple = ()
     complete: bool = True
+    fe_h: float | None = None
 
     @property
     def lit_members(self):
@@ -195,9 +197,10 @@ def node_at(node, epoch_unix):
                                epoch_unix=float(epoch_unix))
 
 
-def _planned(members, nodes, node_for, age_for):
+def _planned(members, nodes, node_for, age_for, fe_h=None):
     """The plan of `members` and `nodes` (anything with the fields of `PlannedStar`, and `OrbitNode`s), the node numbers
-    taken from 0 in node order and each node made by `node_for`; `age_for(member)` is the age its record is made at."""
+    taken from 0 in node order and each node made by `node_for`; `age_for(member)` is the age its record is made at and `fe_h`
+    the [Fe/H] the tree was drawn at (`None`: the primary's)."""
     ordered = sorted(nodes, key=lambda node: node.node_no)
     number = {node.node_no: index for index, node in enumerate(ordered)}
     planned_nodes = tuple(dataclasses.replace(node_for(node), node_no=number[node.node_no],
@@ -205,7 +208,7 @@ def _planned(members, nodes, node_for, age_for):
     planned_members = tuple(PlannedStar(m.member_no, number[m.parent_node_no], m.slot, m.kind, m.mass_solar,
                                         m.initial_mass_solar, m.seed, m.radius_au, age_for(m))
                             for m in sorted(members, key=lambda m: m.member_no))
-    return StoredPlan(planned_members, planned_nodes, True)
+    return StoredPlan(planned_members, planned_nodes, True, fe_h)
 
 
 def plan(tree, epoch_unix=None):
@@ -215,10 +218,14 @@ def plan(tree, epoch_unix=None):
     """
     if tree is None or not tree.members:
         return SINGLE
+    # A remnant that is the placed object (a phenomenon row's tree, GEN.1893) hangs its companions in any nodes but a group's: it is the system's primary, not a pair the classes hold, so a
+    # compact node (an interacting or compact pair) is an orbit like any other.
+    node_kinds = PAIR_NODE_KINDS + (("compact",) if tree.members[0].kind in UNBUILT_KINDS else ())
     if len(tree.members) < 2 or any(member.kind not in PAIR_STAR_KINDS + UNBUILT_KINDS for member in tree.members[1:]) \
-            or any(node.kind not in PAIR_NODE_KINDS for node in tree.nodes):
+            or any(node.kind not in node_kinds for node in tree.nodes):
         return StoredPlan(complete=False)
-    return _planned(tree.members, tree.nodes, lambda node: node_at(node, epoch_unix), lambda member: None)
+    age_yr, fe_h = tree.members[0].tree_age_yr, tree.members[0].tree_fe_h       # a phenomenon row's tree keeps both (GEN.1893)
+    return _planned(tree.members, tree.nodes, lambda node: node_at(node, epoch_unix), lambda member: age_yr, fe_h)
 
 
 def drawn(tree):
