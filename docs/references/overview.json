@@ -24,10 +24,10 @@
       "T9": 245
     },
     "by_tweak": {
-      "L0": 1170,
+      "L0": 1169,
       "L1": 437,
       "L2": 109,
-      "L3": 280,
+      "L3": 281,
       "L4": 66
     },
     "rows": 2062
@@ -117,7 +117,7 @@
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 455
+      "rows": 456
     },
     "read_from_a_source": {
       "percent": 26,

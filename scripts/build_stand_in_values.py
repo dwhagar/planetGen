@@ -171,8 +171,6 @@ SECTIONS = (
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.64", "6.64 Stand-ins of the NH3 active-Sun factor",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
-    ("6.56", "6.56 Stand-ins of the registered rows that rest on a Solar System body",
-     ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.57", "6.57 Stand-ins of the magma-ocean redox model",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.58", "6.58 Stand-ins of the dry-body carbon",
