@@ -43,3 +43,12 @@ def test_a_young_class_is_thinner_in_a_cavity_and_thicker_on_a_shell_with_its_co
     assert abs(len(bubbled) / len(bare) - 1.0) < 0.01
     assert (bubbled < 0.7).sum() < 0.9 * (bare < 0.7).sum()
     assert ((bubbled >= 0.7) & (bubbled < 1.0)).sum() > ((bare >= 0.7) & (bare < 1.0)).sum()
+
+
+def test_a_class_that_does_not_follow_the_young_stars_is_scattered_exactly_as_with_no_bubble():
+    """Boss (2026-10-16): a gas structure acts on the young stars only. The stellar-density classes (neutron stars, remnants, black holes, planetary nebulae) read the bubble-free density."""
+    streams = lambda kind, subtype: phenomenon_scatter.class_stream("gen394-others", kind, subtype)
+    classes = [("neutron-star", None, 0.05), ("planetary-nebula", None, 0.05), ("black-hole", "stellar", 0.05), ("supernova-remnant", None, 0.05)]
+    rows = {name: list(phenomenon_scatter._band_rows(shape, SHELL, 2, EDGE, 20000.0, streams, classes, set(), as_cuts(None))) for name, shape in (("bare", BARE), ("bubbled", SHAPE))}
+    assert len(rows["bare"]) > 1000
+    assert rows["bubbled"] == rows["bare"]

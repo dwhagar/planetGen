@@ -449,7 +449,9 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
     cos_north, cos_south = np.cos([c[0] for c in colat]), np.cos([c[1] for c in colat])
     bin_angle = (np.arange(bins) + 0.5) * (2.0 * math.pi / bins)
     x_bins, y_bins = plane[:, None] * np.cos(bin_angle)[None, :], plane[:, None] * np.sin(bin_angle)[None, :]
-    base = density.total_density_array(x_bins, y_bins, z_mid[:, None], shape)
+    # a gas structure acts on the young stars only (Boss, 2026-10-16): every class reads the bubble-free density, and a young class is thinned to the bubbles' factor below
+    plain = density.bubble_free(shape)
+    base = density.total_density_array(x_bins, y_bins, z_mid[:, None], plain)
     r_low, r_high = spherical.shell_bounds_pc(shell_index, edge_pc)
     row_of_band = np.arange(band_count)
     tables = {}
@@ -463,21 +465,21 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
             if young:
                 # The young population and its arm contrast, none in the halo or a cluster (GEN.278); a magnetar is
                 # too young to have drifted, so no remnant thickening.
-                weights = density.population_densities_array(x_bins, y_bins, z_mid[:, None], shape)["young"]
+                weights = density.population_densities_array(x_bins, y_bins, z_mid[:, None], plain)["young"]
                 if thinned_by is not None:
                     # GEN.394: counted at the bubble-free density times each band's certified factor, thinned below to the factor at the place
-                    weights = density.population_densities_array(x_bins, y_bins, z_mid[:, None], density.bubble_free(shape))["young"] * thinned_by[:, None]
+                    weights = weights * thinned_by[:, None]
             else:
                 factor = np.full(band_count, 1.0)
                 if kind in tuning.REMNANT_SCALE_HEIGHT_RATIO:
                     factor = (remnant_distribution.vertical_factor_array(kind, z_mid, shape.disk_scale_height_pc)
                               * remnant_distribution.radial_factor_array(kind, plane))
-                weights = (remnant_density.weights_array(x_bins, y_bins, z_mid[:, None], shape, kind) if metals
+                weights = (remnant_density.weights_array(x_bins, y_bins, z_mid[:, None], plain, kind) if metals
                            else base) * factor[:, None]
                 if kind in GAS_WEIGHTED_KINDS:
-                    weights = weights * _gas_weight(x_bins, y_bins, z_mid[:, None], shape)
+                    weights = weights * _gas_weight(x_bins, y_bins, z_mid[:, None], plain)
                 if kind == OLD_STAR_KIND:
-                    weights = weights * profile.planetary_nebula_factor_array(x_bins, y_bins, z_mid[:, None], shape)
+                    weights = weights * profile.planetary_nebula_factor_array(x_bins, y_bins, z_mid[:, None], plain)
             cumulative = np.cumsum(weights, axis=1)
             top = cumulative[:, -1]
             # Rows are offset by 2 each, so one sorted array holds every band's cumulative shares.
@@ -510,7 +512,7 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
             kept = kept & (rng.random_array(total) * thinned_by[band_row]
                            < shape.bubbles.young_factor_array(shape, *(mpc / MPC_PER_PC)))
         masses = _masses(kind, subtype, cuts.tiers[0] if tier_of_band is None else np.array(cuts.tiers)[tier_of_band][band_row], uniform[5],
-                         remnant_density.stretch_array(*(mpc / MPC_PER_PC), shape) if _stretched(kind, subtype) else None)
+                         remnant_density.stretch_array(*(mpc / MPC_PER_PC), plain) if _stretched(kind, subtype) else None)
         seeds = rng.randbits_list(63, total)
         columns = [band_index.tolist(), wedge.tolist(), kept.tolist(), seeds, *mpc.tolist(),
                    masses.tolist() if masses is not None else [None] * total]
