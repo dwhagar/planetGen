@@ -42,7 +42,7 @@ from planetgen.db.store import (
     STATEMENT_TIMEOUT_ERRORS, scatter_epochs, body_class_scores, body_living, compact_host_of_star, escape_like, get_connection, get_galaxy_bounds, get_galaxy_shape, sector_deletions, surrounding_cloud,
     with_gases,
 )
-from planetgen.db import belt_names, chart_ledger, orbit_trees, compact_pairs, countcache, galaxy_counts, hostednebula, interests, kind_tables, nebula_blocks, point_columns, search_values
+from planetgen.db import region, belt_names, chart_ledger, orbit_trees, compact_pairs, countcache, galaxy_counts, hostednebula, interests, kind_tables, nebula_blocks, point_columns, search_values
 from planetgen.db.scatter_systems import SOURCES as SCATTER_SOURCES
 from planetgen.physics import constants, relations
 from planetgen.physics.stellar_evolution import phenomenon_map_luminosity_sol
@@ -4896,8 +4896,9 @@ def _cloud_margins_pc(conn):
     read once per node request."""
     margins = {}
     for table, _type_label, _descriptor_column in _CLOUD_TABLES:
+        # PERF.294: the widest placed radius is the first placed row of the radius index read from its large end, not `MAX` over every row
         widest = conn.execute(
-            f"SELECT MAX(radius_ly) AS r FROM {table} WHERE center_x_pc IS NOT NULL"
+            f"SELECT radius_ly AS r FROM {table} FORCE INDEX (idx_{table}_radius_ly) WHERE center_x_pc IS NOT NULL ORDER BY radius_ly DESC LIMIT 1"
         ).fetchone()
         if widest is not None and widest["r"] is not None:
             margins[table] = ly_to_pc(float(widest["r"]))
@@ -6130,6 +6131,9 @@ def galaxy_scattered_points_in_box(conn, lo, hi, edge_pc, limit, coarse):
                       lambda point: int(point["size"] / SCATTERED_SIZE_BAND), lambda point: point["id"])
 
 
+SCATTER_REGION_REACH_PC = 700.0
+"""float: The half diagonal of a box up to which `galaxy_scattered_nebulae_in_box` reads by the cell key (the reach the field clouds list at, `field_clouds.MAX_REACH_PC`); a wider box holds rows enough for the id-ordered read to stop early."""
+
 SCATTERED_NEBULA_CLASSES = (
     ("planetary-nebula", None, "planetary_nebula", "Planetary nebula"),
     ("supernova-remnant", None, "supernova_remnant", "Supernova remnant"),
@@ -6153,22 +6157,35 @@ def galaxy_scattered_nebulae_in_box(conn, lo, hi, edge_pc, limit):
     bands, _share = _bright_star_bands(conn, lo, hi, edge_pc)
     if not bands:
         return []
-    where_address, address_params = _scatter_address_clause(bands)
     kinds = " OR ".join("kind = ?" for _ in SCATTERED_NEBULA_CLASSES)
     kind_params = [cls[0] for cls in SCATTERED_NEBULA_CLASSES]
     box_params = _scatter_box_params(lo, hi)
-    rows = conn.execute(
-        f"""
-        SELECT id, kind, position_x_mpc, position_y_mpc, position_z_mpc
-        FROM phenomenon_scatter
-        WHERE built_at IS NULL AND {where_address} AND ({kinds})
-          AND position_x_mpc >= ? AND position_x_mpc < ? AND position_y_mpc >= ? AND position_y_mpc < ?
-          AND position_z_mpc >= ? AND position_z_mpc < ?
-        ORDER BY id
-        LIMIT ?
-        """,
-        (*address_params, *kind_params, *box_params, int(limit) * EVEN_DROP_POOL),
-    ).fetchall()
+    pool = int(limit) * EVEN_DROP_POOL
+    reach = 0.5 * math.dist(lo, hi)
+    if reach <= SCATTER_REGION_REACH_PC:
+        # PERF.295: a tile reads its own rows through the cell key (`idx_phenomenon_scatter_cell`), as the field clouds do: the id-ordered read below stops early
+        # only when the box is full, and a tile of few rows read the whole table. The box is tested exactly here and the lowest ids kept, as the statement below keeps them.
+        center = tuple((a + b) / 2.0 for a, b in zip(lo, hi))
+        position = ("p.position_x_mpc / 1000.0", "p.position_y_mpc / 1000.0", "p.position_z_mpc / 1000.0")
+        found = region.region_rows(conn, "phenomenon_scatter", "p.id, p.kind, p.position_x_mpc, p.position_y_mpc, p.position_z_mpc", position, center, reach,
+                                   "p.built_at IS NULL AND (" + kinds.replace("kind", "p.kind") + ")", kind_params)
+        x0, x1, y0, y1, z0, z1 = box_params
+        rows = sorted((row for row in found if x0 <= row["position_x_mpc"] < x1 and y0 <= row["position_y_mpc"] < y1 and z0 <= row["position_z_mpc"] < z1),
+                      key=lambda row: row["id"])[:pool]
+    else:
+        where_address, address_params = _scatter_address_clause(bands)
+        rows = conn.execute(
+            f"""
+            SELECT id, kind, position_x_mpc, position_y_mpc, position_z_mpc
+            FROM phenomenon_scatter
+            WHERE built_at IS NULL AND {where_address} AND ({kinds})
+              AND position_x_mpc >= ? AND position_x_mpc < ? AND position_y_mpc >= ? AND position_y_mpc < ?
+              AND position_z_mpc >= ? AND position_z_mpc < ?
+            ORDER BY id
+            LIMIT ?
+            """,
+            (*address_params, *kind_params, *box_params, pool),
+        ).fetchall()
     kind_of = {cls[0]: (cls[2], cls[3]) for cls in SCATTERED_NEBULA_CLASSES}
     points = []
     for row in rows:

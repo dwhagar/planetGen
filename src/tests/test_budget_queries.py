@@ -18,7 +18,7 @@ budget. Add a case here with every new page or list query (TEST.135 adds the neb
 
 import pytest
 
-from planetgen.db import query
+from planetgen.db import field_clouds, nebula_blocks, nebula_index, query
 from tests import budget_support
 from tests.conftest import _test_server_kwargs
 
@@ -26,6 +26,12 @@ pytestmark = [pytest.mark.budget, pytest.mark.fresh_database, pytest.mark.timeou
 
 PAGE = 50
 STATEMENT_LIMIT_S = 30
+TILE_LO, TILE_HI = (1000.0, 1000.0, -250.0), (1500.0, 1500.0, 250.0)
+"""tuple: The corners (parsecs) of the box one Galaxy Map tile reads: 500 pc a side, a few dozen nebulae of each table at 2,000,000 systems."""
+TILE_CLOUDS = 600
+"""int: The most clouds a tile lists from a source (the region layer's budget, docs/design/interface/nebula-map-visibility.md section 9)."""
+NEBULA_BUDGET = 1_000
+"""int: Rows a nebula read of one tile may read: the tile's own clouds (a few dozen of each table), their object-id joins and index slack. It does not grow with the table."""
 PAGE_BUDGET = 5_000
 """int: Rows a page of 50 may read: its own rows, the rows of its joins, and some index slack."""
 
@@ -53,6 +59,15 @@ def _cases():
         ("systems: count, octant I", lambda c: query.count_systems(c, octants=("I",)), everything, None),
         ("systems: count, star type G", lambda c: query.count_systems(c, star_type_prefix="G"), lambda n: n * 4, None),
         ("sectors: count", lambda c: query.count_sectors(c), everything, None),
+        # TEST.135: the nebula reads of a tile and of the block ladder (docs/design/interface/nebula-map-visibility.md section 9)
+        ("nebulae: the field table's clouds of a tile", lambda c: field_clouds.field_clouds_in_box(c, TILE_LO, TILE_HI, TILE_CLOUDS), lambda n: NEBULA_BUDGET, None),
+        ("nebulae: the stored clouds of a tile", lambda c: query.galaxy_clouds_in_box(c, TILE_LO, TILE_HI, max_clouds=TILE_CLOUDS), lambda n: NEBULA_BUDGET, None),
+        ("nebulae: the scattered planetary nebulae of a tile", lambda c: query.galaxy_scattered_nebulae_in_box(c, TILE_LO, TILE_HI, query.galaxy_edge_pc(c), TILE_CLOUDS),
+         lambda n: NEBULA_BUDGET, None),
+        ("nebulae: a tile's one list of the three tables joined by object id", lambda c: nebula_index.nebulae_in_box(c, TILE_LO, TILE_HI, query.galaxy_edge_pc(c), TILE_CLOUDS),
+         lambda n: NEBULA_BUDGET, None),
+        ("nebulae: the cover of the galaxy's top level", lambda c: query.galaxy_nebula_cover(c), lambda n: PAGE_BUDGET, None),
+        ("nebulae: the cover of one block's cells", lambda c: query.galaxy_nebula_cover(c, _STAGE_WITH_COVER["key"]), lambda n: PAGE_BUDGET, None),
         ("sectors: page 1 by name", lambda c: query.list_sectors(c, limit=PAGE, offset=0, sort="name"), lambda n: PAGE_BUDGET,
          "keyset paging for the other data tables (PERF.75)"),
         ("sectors: page 1 by systems", lambda c: query.list_sectors(c, limit=PAGE, offset=0, sort="systems"),
@@ -62,10 +77,25 @@ def _cases():
     ]
 
 
+_STAGE_WITH_COVER = {"key": None}
+"""dict: `key` is the key of a top-level block that has a nebula cover, found by `big_galaxy` before the cases run (so the lookup is not counted in the case's rows)."""
+
+
+def _a_stage_with_cover(conn):
+    cell = next(iter(nebula_blocks.covers(conn, query.STAGE_TOP)), None)
+    assert cell is not None, "the budget galaxy has no nebula aggregates"
+    return f"{query.STAGE_TOP}.{cell[0]}.{cell[1]}.{cell[2]}"
+
+
 @pytest.fixture(scope="session")
 def big_galaxy():
     server = _test_server_kwargs()
     config = budget_support.ensure_big_galaxy(server)
+    conn = query.open_readonly(config, statement_timeout_s=STATEMENT_LIMIT_S)
+    try:
+        _STAGE_WITH_COVER["key"] = _a_stage_with_cover(conn)
+    finally:
+        conn.close()
     yield config
 
 
