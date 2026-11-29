@@ -78,12 +78,10 @@ GIANT_GAS_SURVIVAL_SHARE = 0.79
 # the critical mass before the gas is gone (direct imaging finds giants beyond 10 AU around about 1 percent of stars).
 GIANT_GAS_SURVIVAL_CUT_AU = 9.022
 # A core that finds no gas stops growing near an ice giant's mass (Uranus and Neptune are 14.5 and 17.1 Earth masses): the
-# late solids beyond the snow line are not all added to it. Earth masses.
+# late solids are not all added to it, and a heavier core binds gas and runs away or is rare (the hot-Neptune desert; the
+# mass function of close-in planets falls above 15 to 30 Earth masses, registry row PM8). Earth masses. It holds inside the snow
+# line too since GEN.1861, which retired the tuned 12 Earth masses that piled 0.08 planets a star at 11.5 to 12.
 GIANT_NO_GAS_CORE_MAX_EARTH = 20.0
-# The most a solid core inside the snow line reaches without gas, in Earth masses: heavier rock-and-iron cores bind a hydrogen
-# envelope and either run away or are rare (the hot-Neptune desert; super-Earths top out at 10 to 20 Earth masses: Fulton et al.
-# 2017, Owen and Wu 2013, recalled). A planetGen stand-in (tier L3), tuned with the pull of the outer-disk taper below.
-PLANET_INNER_CORE_MAX_EARTH = 12.0
 # How sharply a core is pressed under its cap (`planet_mass.saturate_kg`): the larger, the closer to its own mass until the cap.
 PLANET_CORE_SATURATION_SHARPNESS = 4.0
 # A runaway giant is at least this heavy: below it the envelope has not yet outweighed the core (Earth masses).
@@ -1173,6 +1171,34 @@ system from the passes is `a = f^2 M v / (4 pi n G m^2 T)` (`physics/galactic_ed
 form is physics; the size is tuned so that a pair of 2 solar masses, among stars of 1 solar mass rms at 0.1 a parsec cubed and 40 km/s, loses its separations over 0.1 parsec (20,600 AU) in 10 Gyr, the widest the wide
 binaries reach (0.1 parsec, recalled from the binary-disruption papers, not read here: the factor absorbs the orbit-averaged coefficient of the kick, the pass's inner cut and the mass spectrum). Second-hand citations
 ([R0399, R0229, R5382]; the papers are not read). [Stand-in 6.341 TD1, tier T6, tweak L2.]"""
+CLUSTER_BLACK_HOLE_STAR_ODDS = 0.10
+"""float: The share of the stellar-mass black holes of a globular cluster that have a star for a companion (GEN.330, registry row CB1 of 6.340): 10 percent, the design's default for the cluster rate that replaces the field's 1 percent
+(`multistar.MEMBER_STATE_BY_PLACED`). The three detached black hole candidates of NGC 3201 among its roughly 100 black holes are the observed anchor (multi-star-systems.md 13.4), second hand. A cluster row draws its companion at this rate and a field row at the field's."""
+CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS = 0.80
+"""float: The share of the millisecond pulsars of a globular cluster that have a companion (GEN.330, registry row CB2 of 6.340): 80 percent, the design's default, against the field's 78 percent (the sum of `MEMBER_STATE_BY_PLACED["recycled-pulsar"]`). Two thirds of
+the field's companions are white dwarfs, and the cluster keeps the field's proportions among its other states; only the neutron-star share is raised (`CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS`)."""
+CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS = 0.025
+"""float: The share of the millisecond pulsars of a globular cluster that have a neutron star for a companion (GEN.330, registry row CB3 of 6.340): 2.5 percent against the field's 0.2 percent. A cluster's pulsars are recycled in a binary and swapped by passing stars until a heavy
+companion is left, so more of them end in a pair of neutron stars than in the field (a handful of the 100-odd binary pulsars of the clusters; educated guess, the catalogue not read)."""
+CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS = 0.05
+"""float: The most black holes that have a black hole for a companion in a cluster, as a share of the cluster's black holes (GEN.330, registry row CB4 of 6.340): 5 percent, the dense-core limit of `cluster_compact_binaries.black_hole_pair_odds`. A hard pair of black holes
+in a core is dynamical (it forms by three-body and exchange encounters, whose rate follows the density) and the cluster ejects most of them, so the share saturates; the field's 0.2 percent has no density to follow."""
+CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 = 1000.0
+"""float: The half-mass density, solar masses per cubic parsec, at which a cluster's share of black holes with a black hole is half its maximum (GEN.330, registry row CB5 of 6.340): 1,000, between the typical cluster (2e5 solar masses, 5 pc, 190) and a compact one (1e6, 3 pc, 4,400); the typical one reaches a sixth of the maximum. The form `x / (1 + x)` in the density over this is an educated guess; the dependence is on density, as the design says."""
+CLUSTER_MILLISECOND_PULSAR_EXCESS = 30.0
+"""float: How many times the field's share of neutron stars that are recycled millisecond pulsars (`PULSAR_RECYCLED_CHANCE`) a globular cluster holds, averaged over the cluster
+system by mass (GEN.1844, registry row CB6 of 6.340): 30, calibrated to the Galactic cluster total: the generated system of 157 clusters then holds about 2,400 pulsars against 2,280 (790 to 5,000)
+estimated for the Galactic clusters ([R5380], second hand). The design's rough "10 times the field rate per unit stellar mass" (globular-clusters.md) gives about 800, the low edge of that
+range (TODO and Lane 05: physics wins, so 30). The excess of one cluster is `1 + (this - 1) (Gamma / Gamma_ref)^b`: the field's channel (primordial binaries recycled as in the field) always stays and the
+encounters add to it (`CLUSTER_ENCOUNTER_RATE_REFERENCE`, `CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT`)."""
+CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT = 0.651
+"""float: The power of the stellar encounter rate Gamma that a cluster's millisecond pulsar count follows (GEN.1844, registry row CB7 of 6.340): 0.651 = 1.5 / ln 10, from the fit of
+94 Galactic clusters in which the mean number of pulsars is proportional to `exp(1.5 log10 Gamma)` ([R5380], second hand; [R2046, R4980] find
+the correlation with Gamma; a second analysis of 10 clusters finds none that is strong (second hand))."""
+CLUSTER_ENCOUNTER_RATE_REFERENCE = 1.7e9
+"""float: The stellar encounter rate Gamma, `rho_0^2 r_0^3 / sigma` with the cluster's King central density in solar masses per cubic parsec, King radius in parsecs and virial dispersion in km/s
+(`cluster_compact_binaries.encounter_rate`), at which a cluster's encounter channel adds `CLUSTER_MILLISECOND_PULSAR_EXCESS - 1` times the field's pulsars (GEN.1844, registry row CB8 of 6.340):
+1.7e9, set so the clusters' excess averaged by mass is `CLUSTER_MILLISECOND_PULSAR_EXCESS` over 471 generated clusters (a tuned value; their Gamma runs 1.8e5 to 3.6e9 from the 5th to the 95th percentile)."""
 RUNAWAY_HISTORY_START_YR = 30.0e6
 """float: The age the water-loss history starts at (GEN.639): 30 Myr, when the last giant impacts of the rocky planets are
 done (Earth's Moon-forming impact, 30 to 100 Myr after the disk; [R2132]) and a surface
@@ -2282,9 +2308,11 @@ WHITE_DWARF_MERGER_BELOW_SHARE = 0.25
 """float: The share of the white dwarfs between `WHITE_DWARF_MERGER_FLOOR_SOL` and 0.9 solar masses that are merger products. [R5354]
 puts 25 percent of the stars of 0.7 to 1 solar mass in the secondary peak at 0.80 solar masses, which is also [R5355]'s share at 0.9 to 1;
 the peak is not all mergers, so this is a stand-in. Tier T3, tweak level L0 (registry row WM2)."""
-WHITE_DWARF_MERGER_FLOOR_SOL = 0.7
-"""float: The lightest white dwarf that can be a merger product, solar masses: the lower edge of the secondary peak of [R5354] (stars of
-0.7 to 1 solar mass); no source gives the edge itself. Tier T4, tweak level L0 (registry row WM3)."""
+WHITE_DWARF_MERGER_FLOOR_SOL = 0.65
+"""float: The lightest white dwarf that can be a merger product, solar masses: [R5354]'s secondary peak is of stars of 0.7 to 1 solar mass and
+no source gives the edge itself, so it is nudged below that range's lower edge (0.7) to 0.65, inside its 0.6 to 0.8 uncertainty (GEN.1896): at
+0.7 an old population came to 7.4 percent flagged, under [R5354]'s 8 to 12 percent, at 0.65 it is 10.8 percent. Tier T4, tweak level L1
+(registry row WM3)."""
 
 # The blue stragglers of the globular clusters (GEN.326, docs/design/research/gap-filling-plan.md 6.331, rows BN1 to BN4).
 CLUSTER_BLUE_STRAGGLER_CORE_MASS_EXPONENT = 0.38
@@ -4469,10 +4497,12 @@ biospheres keep their life chemistry but get no `species` row."""
 CIVILIZATION_CHANCE = 0.001
 """float: The chance that a planet whose timeline reached the
 `technological_civilization` milestone (which only says the window for one
-has opened -- about one generated system in seven reaches it) actually has
-a civilization now. 1 in 1,000 gives about one civilization per 7,000
-systems, so spacefaring neighbors sit roughly 150-200 ly apart and their
-territories (`TERRITORY_REACH_CAP_LY`) just about meet. A system generated
+has opened -- about 0.06 percent of generated systems reach it, GEN.1888: a
+civilization step of 60 Gyr mean and animals of grade 3) actually has
+a civilization now. 1 in 1,000 gives about one civilization per 1.7 million
+systems, so the nearest neighbor of a civilization is about 460 ly away and
+territories (`TERRITORY_REACH_CAP_LY`) do not touch
+(docs/design/habitability/population-and-politics.md, "Civilization age"). A system generated
 with intelligent life requested (`system_configs.intelligent_life = 1`)
 has the odds of that chance multiplied by `REQUEST_ODDS` and no more (GEN.1130). The rest still get a named dominant species, with no
 civilization."""

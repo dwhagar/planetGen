@@ -13,6 +13,7 @@ from planetgen.physics import compaction, small_body_composition as sb
 from planetgen.util import draw
 
 TABLE = "icy-body-rock-fraction"
+SOLAR_ICE = (1.0, 1.0)    # the star's carbon and oxygen over the Sun's: an explicit test input of the draw
 
 KBO_DENSITIES = (
     # (diameter km, diameter error km, density kg/m3): Table A.2 of [R0390], the 17 objects with a published density and diameter
@@ -66,7 +67,7 @@ def test_the_rows_carry_their_states_and_the_dwarf_planet_takes_each_at_a_half()
 
 
 def _dwarf_rock(_i):
-    return sb.draw_icy_body(sb.DWARF_PLANET).rock
+    return sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE).rock
 
 
 def test_a_dwarf_planets_rock_fraction_has_the_mean_and_spread_of_the_seven_measured_ones():
@@ -79,7 +80,7 @@ def test_a_dwarf_planets_rock_fraction_has_the_mean_and_spread_of_the_seven_meas
 def _within(i):
     """1 when the density the law gives at the rock fraction a draw of the row makes, at the radius of object `i` (cycling the covered ones), is within 2 sigma of the object's own."""
     diameter, error, density = COVERED[i % len(COVERED)]
-    drawn = sb.draw_icy_body(sb.KUIPER_BELT_OBJECT).density_at(diameter / 2.0)
+    drawn = sb.draw_icy_body(sb.KUIPER_BELT_OBJECT, SOLAR_ICE).density_at(diameter / 2.0)
     return 1.0 if abs(drawn - density) < 2.0 * density * 3.0 * error / diameter else 0.0
 
 
@@ -94,14 +95,14 @@ def test_the_object_under_pure_ice_is_reached_only_at_the_rows_lower_limit():
     """The 652 km object (820 kg/m3, the published fit's 0.5) sits at the density the law gives at the row's lowest rock fraction, 0.45, and above it only 1 percent of draws reach it."""
     diameter, error, density = next(row for row in KBO_DENSITIES if row[0] == 652.0)
     sigma = density * 3.0 * error / diameter
-    center, spread, low, _high = sb.ROCK_FRACTION_LAWS["icy-intact"]
+    center, spread, low, _high = sb.intact_rock_law(*SOLAR_ICE)
     assert abs(compaction.compacted_density_kg_m3(diameter / 2.0, low) - density) < sigma
     assert abs(compaction.compacted_density_kg_m3(diameter / 2.0, center) - density) > 10.0 * sigma
-    assert (low - center) / spread < -3.0
+    assert (low - center) / spread < -2.5     # the Sun's center, 0.659 (GEN.1903): 2.6 sigma, about half a percent of draws
 
 
-def test_the_icy_rows_draw_the_same_numbers_as_before_they_carried_states():
+def test_the_icy_rows_draw_one_number_each_and_the_intact_center_is_the_disks():
     with draw.bound(draw.Stream("gen522-same")):
-        rocks = [round(sb.draw_icy_body(sb.DWARF_PLANET).rock, 12) for _ in range(5)]
+        rocks = [round(sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE).rock, 12) for _ in range(5)]
     assert all(0.45 <= rock <= 0.98 for rock in rocks) and len(set(rocks)) == 5
-    assert math.isclose(sum(sb.ROCK_FRACTION_LAWS["icy-intact"][:1]), 0.70)
+    assert math.isclose(sb.intact_rock_law(*SOLAR_ICE)[0], 0.6593, abs_tol=1e-3)
