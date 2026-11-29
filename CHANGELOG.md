@@ -2,6 +2,137 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4891+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Galaxy Map mini map: coarse stars, the outline of the blocks in view, and a click that recenters the map
+
+### Added
+
+- MAP.75: the mini map in the Galaxy Map's corner now draws a coarse star layer (a point for each of the galaxy's blocks, brighter where the block can hold more sectors) and the outline of the blocks the main view shows, in the accent color. A click or touch on the mini map flies the main view's middle to the point of the galaxy's plane under it, keeping the angle and the zoom, and does not click the map beneath it. The phone placement (the mini map below the map on a narrow screen) is still open; a canvas under 320 px has none.
+
+generation-output: unchanged
+
+## [8.0.4890+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Map browser tests: each test starts from an empty tile cache, so the file passes in order
+
+### Changed
+
+- TEST.844 (with MAP.436): in `tests/test_web_browser_fixture_maps.py` four Galaxy Map tests failed only in a full in-order run, because every test of the run served the same fixture tile stamp and read the tiles an earlier test had left in the shared cache (the real site's stamp is derived from the database contents, so it cannot hit this stale read). `routed()` in `tests/map_site_support.py` now empties each site's cached tile files before a test and keeps each stamp. The tests this exposed now wait on the event they need and not on a clock: the sector page's first picture is taken once two in a row match, the nebula group tooltip is awaited by its text, the two node-store revisit tests wait until the first visit has finished loading (no level bar up and no node request for a second, because the store trims its oldest nodes once it is over its size while a visit is still loading) and until its nodes are stored, and the "no bar" test waits for the revisit's nodes to be drawn, a nebula's name is clicked where its label holds still, the black hole dots are awaited until drawn equals held, and the resize test waits for the map's height as well as its width.
+
+generation-output: unchanged
+
+## [8.0.4889+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The minerals of a body's volcanic and primary crusts are now the norm of its own rock, not the Earth's and the Moon's lists.
+
+### Changed
+- **GEN.474: the ultramafic, anorthositic, basaltic and intermediate grounds have no recipe.** The volcanic crust is the CIPW norm of the melt of the body's stored mantle; a magma ocean's primary crusts are the plagioclase of the norm that floated (anorthositic) and the rest of it that sank and overturned (ultramafic). Which ground a body has, its stored shares and its albedo do not change (the minerals are not stored yet); the felsic and oxidized recipes stay until GEN.1900 and GEN.1901 derive them.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4888+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The docs site and reference pages are rebuilt after Train 65, and the EV6b kill-curve row moves into the air-history stand-in section its code tag names.
+
+### Fixed
+
+- The stand-in row EV6b (the end-Permian point of `air_events.KILL_CURVE`, GEN.1875) sat in the evaporite table of section 6.226, while the tag in `physics/air_events.py` names section 6.313. That made `test_stand_in_tags.py::test_every_tag_of_the_code_names_a_row_of_the_registry` red on main. The row now follows EV6 in section 6.313, and `stand-in-values.md` is regenerated from it. The text of the row is unchanged.
+
+### Changed
+
+- `docs/site/` and `docs/references/` are rebuilt from main after Train 65 (PR 7563).
+
+generation-output: unchanged
+
+## [8.0.4887+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A small icy moon with a rubble core, like Enceladus, now makes the core's tide heat, so its ocean stays liquid.
+
+### Added
+- **The unconsolidated rocky core of a small icy body makes its tide (GEN.1886).** The source [R5377] gives the core a tide of its own. With the shell held stiff against a small body's tide (GEN.1877), an Enceladus-like moon's shell made 5.5e8 W and froze through. Its core, a rubble sphere of the radius the mean density gives, of rigidity 1.6e7 Pa and a 1/Q of 0.5 (Choblet's own numbers), makes 1.9e10 W at Enceladus's eccentricity; the heat comes up through the shell like the body's own, so the ocean returns (a shell of 28 km, 20 to 40 km observed) and the body radiates 2.1e10 W against 1.6e10 W observed. The core's k2/Q also adds to the shell's for the spin and the orbit. The rubble gives way to rock with the core's central pressure (Athy compaction, 1e8 Pa), so Europa and Callisto get none. The one number set to a result is the share of an isolated sphere's dissipation the core keeps (0.37, Choblet's 20 GW), stand-in IC8.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4886+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The ice shell of a small water-rich body is held to a membrane on an ocean, so a Ceres-size icy body no longer locks within a few hundred million years.
+
+### Fixed
+- **A small icy body's shell tide had no rigidity limit (GEN.1877).** The shell is held to the stiffness of a membrane on an ocean [R5376] when its tide is worked out, so its tide no longer strains a shell far beyond what the shell's own rigidity and the body's low gravity allow (GEN.1877). A Ceres-size body in the water-rich band had a shell k2/Q at the 1.5 cap, three to four orders too high, which locked it within a few hundred million years and drove its heat and circularisation; its k2/Q is now that of a small icy body. Locked shell bodies fall from 26 to 21 of 410 in a 60-seed census, rocky bodies do not change, Europa's shell tide moves by 3 percent (5.4e11 W to 5.3e11 W) and Enceladus's shell makes 5.5e8 W instead of 1e11 W (its core makes the rest, GEN.1886).
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4885+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The extreme ultraviolet of a star is now the measured share of its X-rays (6.6 times for the Sun, about 0.9 for Proxima Centauri), so the small stars no longer strip their planets' air with an EUV 30 times the measured one.
+
+### Changed
+- **The EUV to X-ray ratio follows the X-ray flux at the star's surface (GEN.1890).** The star's EUV was `log L_EUV = 4.80 + 0.860 log L_X`, a function of luminosity alone, which gave every star about 9 to 10 times its X-rays in the EUV: 10 for the Sun today (measured 6.6, [R5378]) and 8.9 for Proxima Centauri (measured 0.9, and about 1.1 in [R5379]), so Proxima b was lit by 4,797 erg/s/cm2 of XUV in the generator against the measured 307 (GEN.1889). The EUV is now `F_EUV / F_X = 425 F_X^-0.42` with the fluxes at the star's surface ([R0711: Eq. 2a]), which gives the Sun 6.5, Proxima 0.88 and a saturated Sun 0.26: a more active star, or a cool one with a small surface, makes less EUV for each X-ray. Stored star XUV (`l_xuv_w`, `xuv_fluence_j`), every body's XUV exposure index and what rests on it change; the XUV of a saturated G star falls from 3.3e-3 to 9.3e-4 of its luminosity, of a late M dwarf from 7.3e-3 to 1.4e-3. Registry row AB2, references R5378 and R5379 (Ribas et al.).
+
+generation-affects: scatter, fill
+
+## [8.0.4884+db282.gen150.api14] - 2026-11-29
+
+**Headline:** The reduced sulfur species now need the star's real ultraviolet-C flux, so quiet stars no longer pass the gate for free.
+
+### Fixed
+
+- GEN.1872: `sulfur_cloud_set` read the star's ultraviolet-C flux at the body as the flux it receives times `uv_c_share`. Since GEN.971 `uv_c_share` is the star's UV-C power as a multiple of its blackbody's (values up to about 9,800 for a quiet M dwarf's chromosphere), not a share of the light, so gate 3 (`uv_c_min_w_m2`, 0.5 W/m2) passed every star and V4 and V5 landed on bodies their own basis excludes. The flux is now what `body_radiation` already gives the surface spectrum: the bolometric flux times the blackbody fraction of 100 to 280 nm at the star's temperature times the star's UV-C multiple, through `stellar_spectrum.irradiance_w_m2` with the same library shares (`sulfur_cloud_set.uv_c_flux_w_m2(star, flux)`; reused, not rewritten). `chemistry` no longer reads a `uv_c_share` out of the values; it takes the flux from its caller or leaves gate 3 shut.
+- Census of the gate on 30 stars of each type at the warm edge of their habitable zone (old reading, new reading): M5V 30/30 and 25/30 pass; M2V 30/30 and 14/30; K5V 30/30 and 5/30; K2V, G2V, F7V and A5V pass 30/30 under both. At a flux of 2,600 W/m2 (a Venus-like body round any star): M5V 30 and 29, M2V 30 and 21, K5V 30 and 8, the rest 30 and 30. Median UV-C flux at the warm edge: M5V 3.2, M2V 0.47, K5V 0.10, K2V 1.3, G2V 9.6, F7V 24, A5V 169 W/m2.
+- `uv_c_min_w_m2` (0.5 W/m2) is kept at tier T9, tweak L3; the number was set on the old reading, and the new reading puts the cases its basis names where it says (a young active star at Venus's distance passes with some watts; a quiet star at its warm edge does not, with a tenth of a watt or less). Its registry basis and the CG2 row now state the new definition.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4883+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A world that began as steam and has no hot steady state now settles on its cool air with its ocean, whichever way the solver is started, and no ocean stands over the critical temperature of water.
+
+### Fixed
+- **Key 45 of the air test ended at 392 K or 990 K by where the solve started (GEN.1864).** The fixed point let the ocean flag flip each time the iterate crossed 647 K, and after four flips (`MAX_OCEAN_FLIPS`) kept the ocean on for good, so a body held at 990 K carried the albedo of an ocean (0.20 against 0.32) and the weathering of one; the ocean flag also began true at step one of a steam start of 1,500 K. Over the critical temperature of water no ocean stands now, whatever the flips, and a steam-start body whose hot branch has no steady state (its air does not settle) is solved again from `STEAM_FALL_STARTS_K` (300, 550, 620, 350 and 250 K, tried in turn), the cool side, and keeps the first air that settles under 647 K. Of 400 seeded keys 30 change; the worlds that moved are steam starts: 45 (990 to 399 K), 77 (551 to 403 K), 152 (unsettled 1,235 K to 337 K), 213 (655 to 301 K), 228 (544 to 409 K), 308 (633 to 267 K), 314 (647, unsettled, to 381 K), 349 (750 to 381 K), 351 (1,933 to 403 K) and 39 (2,745 to 1,149 K, which no longer carries an ocean's albedo); sixteen airless bodies no longer carry an ocean flag from a step they never had; keys 161 and 169 stay unsettled (647 and 686 K, 647 K); and keys 270 and 299 (805 and 952 K with an ocean's albedo) now say they have no steady state and are stored at the jump (647 K, `Air.jump`), the unsettled answer the rule stores. Unsettled airs of the 400 keys: 13 before, 12 after.
+- New tests: `test_a_steam_start_body_with_no_hot_steady_state_falls_to_the_cool_air_from_any_hot_start` and `test_no_ocean_flag_stands_over_the_critical_temperature_of_water` (`test_surface_air.py`).
+
+generation-affects: fill
+
+## [8.0.4882+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A dense carbon dioxide world with sulfur gases now warms, not cools, when it gains more of a minor greenhouse gas, and hot dense airs no longer read thousands of kelvin too warm.
+
+### Fixed
+- **The greenhouse table cooled a dense carbon dioxide world for more of a minor infrared gas (GEN.1854).** On a body of the radiation sweep (4.3 MPa, 30 W/m2 absorbed) the table read 311 K for the model's 361 K and cooled the ground for twice the carbonyl sulfide, sulfur dioxide, carbon monoxide or vapor; it now reads 361 K and warms with each, as the model does. The table is refitted with the model's answers for carbon dioxide airs with minor infrared gases and their doubled twins and a penalty that holds each twin at or above its air. The table is also refitted on the model's answers for airs of today's generator, which it had drifted off: the median error on them falls from 2.5 to 1.7 percent (all airs) and from 1.75 to 1.03 percent (clear cool airs), and the validation airs are kept in the repository and read live by a test.
+- **The greenhouse table read hot dense airs thousands of kelvin too warm (GEN.1868).** The first refit of this note put dense hot carbon dioxide and steam airs of 110 to 300 kPa at 9,000 to 11,000 K at 1 AU (the greenhouse factor 1.2 million where the model gives about 200), which took the magnetic field from half of the planets of `test_isotope_record`. On 144 hot airs the fit never saw its median error was 19 percent (24 percent of them more than 50 percent off); the table is refitted with the model's answers for hot rocky airs (0.3 to 5 Earth masses, 0.3 to 1.2 AU) and the median error falls to 4.6 percent (the 90th percentile error from 185 to 23 percent). The hydrogen envelope tests keep their bounds: the refit holds the envelope airs at the answers of the table before it and adds the model's answers for the envelope air of `test_a_metal_rich_hydrogen_envelope_reads_what_the_model_gives` at 160 fluxes and compositions. Median error on the validation airs: 1.57 percent (all airs), 1.05 percent (clear cool airs, bound 1.05), 4.0 percent (hydrogen envelopes, bound 5).
+- The seeded pins of `test_surface_air.py` are refreshed for the new table (`NO_STEADY_STATE_KEYS`, `CREEP_KEYS`), and the Earth analog baseline is renewed (`scripts/data/earth_analog_baseline.json`).
+
+generation-affects: fill
+
+## [8.0.4881+db282.gen150.api14] - 2026-11-29
+
+**Headline:** A life age now ends at an extinction that kills 60 percent of species (the Earth's Big Five rate), and the kill curve goes on past 0.65 to the end-Permian's 0.90.
+
+### Changed
+
+- GEN.1852: `life_ages.AGE_KILL_THRESHOLD` is 0.60, the Boss's pick of 11:18 PM EST 11-26 (it was 0.30). On 227 generated systems (1,384 bodies with life, 4,750 body-Gyr) the 0.30 threshold gave 23.7 events a Gyr against about 9 for the Earth's Big Five; 0.60 gives 9.7. The impact that reaches it is the one the Earth has once in 72 Myr (about 10 km, was 4.1 km), so a body now draws fewer, larger impacts for its life ages and its extinctions (`air_events.events_of` is called with the larger smallest impact), and the flood basalts (0.46 on the curve) no longer end an age. The extinctions list and the "extinction floor" on the page follow the constant.
+- GEN.1875: the kill curve (`air_events.KILL_CURVE`) ended at 0.65 for 100 Myr and held it for every rarer event, a cap with no source behind it (the table's last point held flat; the two Raup abstracts reachable give nothing past 100 Myr). It now has a fourth point, the end-Permian: 0.90 at 540 Myr (once in the Phanerozoic, inside the 0.81 to 0.96 the estimates give), straight in the log from 0.65 at 100 Myr, held at 0.90 beyond. Registered as EV6b (tier T3, tweak L1). Impacts over about 12 km now kill between 0.65 and 0.90 of species where they all killed 0.65; nothing under it moves.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4880+db282.gen150.api14] - 2026-11-29
+
+**Headline:** Every body of a belt or an asteroid field now keeps its roundness ratio, yield strength and binding energy.
+
+### Added
+- A stored belt member, a stored field member and an irregular moon carry three more numbers (`roundness_ratio`, `yield_strength_pa`, `binding_energy_j`, schema 0281, a placeholder the train renumbers), made by the one strength module (`body_strength.member_values`) from the member's own mass, size, density, ice, metal and porosity, with the kind of its ice (clathrate or water) and the cold strength a comet has. The strength draw is keyed on the member's own numbers, so the run's stream does not move and the same body has the same strength each time it is made again (a body drawn on demand, GEN.1674, included).
+- A planet keeps whether its tilt wanders chaotically (`body_history.tilt_chaotic`, the quantity oddities W6 and W61 read) and the moons its tide brought inside its Roche limit (the new `fallen_moons` table: mass and the years after the planet formed that each fell, which its rings are made from), and a restored planet gets both back (`body_history.attach`, `attach_fallen`), where it had neither after a load (GEN.1874). A planet saved before has no such rows and reads as it did.
+- An irregular moon caught from a belt member keeps the numbers the belt shows for it. A belt page body, a field member's page data and an irregular moon's page data show them in a `strength` block; a member stored before this release says `null` for each until the belt is filled again.
+
+generation-output: changed
+generation-affects: fill
+
 ## [8.0.4879+db281.gen150.api14] - 2026-11-29
 
 **Headline:** The placement tests of a system's bodies draw fixed seeds, and the comet test makes comets certain, so none of them can fail by the draw (TEST.860).

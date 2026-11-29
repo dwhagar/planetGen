@@ -53,3 +53,29 @@ def test_the_mini_map_sits_in_the_corner_and_the_wheel_does_not_move_its_camera(
     after = _mini(page)
     assert math.isclose(after["distance"], before["distance"], rel_tol=1e-9), "the wheel zoomed the mini map"
     assert math.isclose(math.hypot(*after["eye"]), before["distance"], rel_tol=1e-6)
+
+
+def test_the_mini_map_draws_the_coarse_stars_and_the_view_outline_and_a_click_on_it_recenters_the_map(page, base_url):
+    """MAP.75: the layers (a point for each of the galaxy's blocks, the outline of the blocks the view shows) are made, and a click in
+    the square flies the main view's middle to the point of the galaxy's plane under it, without a click on the map beneath."""
+    page.goto(f"{base_url}/galaxy", wait_until="load")
+    page.wait_for_selector(CANVAS, state="attached")
+    _ready(page)
+    page.wait_for_function(f"() => {{ const m = {CANVAS_JS}.galaxyMiniMap(); return m && m.rect && m.coarse > 0 && m.outlined > 0; }}", timeout=30000)
+    mini = _mini(page)
+    box = page.locator(CANVAS).bounding_box()
+    rect = mini["rect"]
+    page.wait_for_function(f"() => {{ const c = {CANVAS_JS}.galaxyCamera(); return c && !c.flying; }}", timeout=30000)
+    before = page.evaluate(f"() => {CANVAS_JS}.galaxyCamera().target")
+    # A point a tenth of the square to the right of its middle and a tenth below it (the mini camera looks down at the plane, so the points above
+    # its middle are far across it and may lie past the galaxy's edge).
+    x = box["x"] + rect["x"] + rect["side"] * 0.6
+    y = box["y"] + box["height"] - rect["y"] - rect["side"] * 0.4
+    selected_before = page.evaluate("() => (document.querySelector('#galaxymap3d-info') || {}).textContent || ''")
+    page.mouse.click(x, y)
+    page.wait_for_function(f"() => {{ const c = {CANVAS_JS}.galaxyCamera(); return c && Math.hypot(...c.target) > 100; }}", timeout=30000)    # the flight to the point begins
+    page.wait_for_function(f"() => {{ const c = {CANVAS_JS}.galaxyCamera(); return c && !c.flying; }}", timeout=30000)
+    after = page.evaluate(f"() => {CANVAS_JS}.galaxyCamera().target")
+    moved = math.dist(before, after)
+    assert moved > 100, (before, after)
+    assert page.evaluate("() => (document.querySelector('#galaxymap3d-info') || {}).textContent || ''") == selected_before, "the click went through to the map"
