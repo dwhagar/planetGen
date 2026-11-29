@@ -848,6 +848,7 @@ def solve(setting, start_temperature_k):
     Solves the air of a body (see the module text).
 
     A body that starts above the critical temperature of its water (the steam start, GEN.1238) began hot and has not condensed an ocean, so it keeps the hot branch while the branch has a steady state.
+    Every start over that temperature is the steam start (`tuning.RUNAWAY_START_TEMPERATURE_K`; GEN.1908): a body with two steady states below the critical point is on the one the steam start finds, whatever hot number it was given.
     When its air does not settle (the answers of the hot branch cross the iterate at a jump and `Air.converged` is false: the hot branch has no steady state at this flux), the body has cooled
     through the critical point and the air is solved again from each of `tuning.STEAM_FALL_STARTS_K` in turn, the cool side; the first that settles under the critical temperature is kept (GEN.1864).
 
@@ -860,6 +861,9 @@ def solve(setting, start_temperature_k):
     """
     if setting.giant or setting.ocean_cover <= 0.0 or setting.water_kg <= 0.0 or start_temperature_k < surface_pressure.LIQUID_WATER_K[1]:
         return _solve(setting, start_temperature_k)
+    # GEN.1908: a start over the critical temperature of water is the steam start, one start for the whole class: a body with two steady states (a steam-rich one under the critical point and a cool one) found the one
+    # whose basin the number fell in (keys 213 and 349: 586 K from 1,500 K and 302 K from 1,000 K), and the answer is the body's own, not a number a caller passes (GEN.1716)
+    start_temperature_k = max(start_temperature_k, tuning.RUNAWAY_START_TEMPERATURE_K)
     entry_state = draw.getstate()
     hot = _solve(setting, start_temperature_k)
     if hot.converged or not hot.partials_pa:
