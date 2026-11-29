@@ -188,10 +188,11 @@ def test_the_species_with_a_population_follow_it_and_the_others_sit_between_the_
         assert dists[name]["kind"] == "loguniform", name
         assert dists[name]["lo"] == f"comet_species_low('{name}', n_over_c, ar_over_c, s_over_c)"
         assert dists[name]["hi"] == f"comet_species_high('{name}', n_over_c, ar_over_c, s_over_c)"
-    for name in ("N2", "Ar"):                                   # about the formation temperature of the comet's ice, read off its CO/H2O (GEN.1022)
-        assert dists[name]["mu"] == f"comet_latent_log10('{name}', co_over_h2o, n_over_c, ar_over_c, s_over_c)"
+    for name in ("N2", "Ar"):                                   # about the formation temperature of the comet's ice (GEN.1022, GEN.1904)
+        assert dists[name]["mu"] == f"comet_latent_log10('{name}', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)"
         assert dists[name]["sigma"] == f"comet_residual_dex('{name}')"
-    assert dists["Kr"]["mu"] == "comet_tie_log10('Kr', draw_Ar)" and dists["Xe"]["mu"] == "comet_tie_log10('Xe', draw_Kr)"
+    assert dists["Kr"]["mu"] == "comet_tie_log10('Kr', draw_Ar, co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)"
+    assert dists["Xe"]["mu"] == "comet_tie_log10('Xe', draw_Kr, co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)"
     assert RECIPES.entry("k5").spec["sets"] == "co_over_h2o"
     assert "formation" in RECIPES.entry("k7").limit and RECIPES.entry("k7").state != pt.STAND_IN
 

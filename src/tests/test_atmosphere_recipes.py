@@ -517,12 +517,29 @@ def test_the_species_of_k7_rise_with_the_co_of_k5_the_way_the_comets_measured_sa
 
 
 def test_krypton_and_xenon_of_k7_follow_the_argon_and_krypton_of_the_same_comet():
-    comets = _comets(600)
-    kr = [math.log10(k7["Kr"] / k7["Ar"]) for _co, k7 in comets]
-    xe = [math.log10(k7["Xe"] / k7["Kr"]) for _co, k7 in comets]
+    """GEN.1904: Kr per Ar and Xe per Kr are what the temperature gives for the comet, with the tie's own width (0.15 dex)."""
     import statistics
-    assert statistics.mean(kr) == pytest.approx(math.log10(0.089), abs=0.03) and statistics.pstdev(kr) == pytest.approx(0.15, abs=0.03)
-    assert statistics.mean(xe) == pytest.approx(math.log10(0.269), abs=0.03) and statistics.pstdev(xe) == pytest.approx(0.15, abs=0.03)
+    from planetgen.physics import comet_ice_formation as ice
+    comets = _comets(600)
+    kr = [math.log10(k7["Kr"] / k7["Ar"]) - (ice.latent_log10("Kr", co) - ice.latent_log10("Ar", co)) for co, k7 in comets]
+    xe = [math.log10(k7["Xe"] / k7["Kr"]) - (ice.latent_log10("Xe", co) - ice.latent_log10("Kr", co)) for co, k7 in comets]
+    assert statistics.mean(kr) == pytest.approx(0.0, abs=0.03) and statistics.pstdev(kr) == pytest.approx(0.15, abs=0.03)
+    assert statistics.mean(xe) == pytest.approx(0.0, abs=0.03) and statistics.pstdev(xe) == pytest.approx(0.15, abs=0.03)
+
+
+def test_a_formation_temperature_the_caller_gives_is_the_one_the_species_of_k7_read():
+    """GEN.1904: a comet of a cold disk (a dim star's, or far out) holds more N2 and argon than one that formed at 10 AU round the Sun, at the same CO / H2O."""
+    import statistics
+
+    def mean_log(temperature):
+        s = Subject("comet", dict(COMET, formation_temperature_k=temperature))
+        with draw.bound(1904):
+            species = [RECIPES.draw_value("k7", s) for _ in range(200)]
+        return {name: statistics.mean(math.log10(v[name]) for v in species) for name in ("N2", "Ar", "Kr", "Xe")}
+
+    warm, cold = mean_log(48.0), mean_log(26.0)
+    for name in ("N2", "Ar", "Kr", "Xe"):
+        assert cold[name] > warm[name] + 0.5, name
 
 
 def test_a_species_of_a_row_reads_the_ones_drawn_before_it_and_no_other():

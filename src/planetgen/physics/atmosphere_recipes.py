@@ -94,10 +94,10 @@ BODY_KINDS = ("terrestrial", "giant", "brown-dwarf", "asteroid", "comet")
 
 KINDS = ("option", "binary", "param", "bins", "derived", "flag", "windows", "choice")
 
-OPTIONAL_QUANTITIES = {"host_distance_au": None, "xuv_companions": (), "co_over_h2o": comet_species.CO_OVER_H2O_MEDIAN}
+OPTIONAL_QUANTITIES = {"host_distance_au": None, "xuv_companions": (), "co_over_h2o": comet_species.CO_OVER_H2O_MEDIAN, "formation_temperature_k": None}
 """dict: Quantities a subject carries only when its host has companions (GEN.1442) and the value an expression reads without them: `host_distance_au`, the body's
 distance from its host (AU; the host's own XUV cannot take it from the total light), and `xuv_companions`, the other stars' XUV sources at the body
-(`radiation_field.xuv_emitters`), and `co_over_h2o`, the CO / H2O row k5 drew for a comet, which a caller that drew no k5 leaves at the population median (GEN.1022)."""
+(`radiation_field.xuv_emitters`), and `co_over_h2o`, the CO / H2O row k5 drew for a comet, which a caller that drew no k5 leaves at the population median (GEN.1022), and `formation_temperature_k`, the temperature the comet's ice formed at, which a caller that has no disk to read it from leaves unset and the species of row k7 then read off `co_over_h2o` (GEN.1904)."""
 
 INPUTS = {
     "mass_earth": "mass of the body (Earth masses)",
@@ -131,6 +131,7 @@ INPUTS = {
     "runaway_ratio": "insolation over the runaway-greenhouse limit of the host",
     "perihelion_au": "perihelion distance of a comet (AU)",
     "co_over_h2o": "CO / H2O of a comet, drawn by row k5 (the species of row k7 follow the ice formation temperature it implies)",
+    "formation_temperature_k": "temperature the comet's ice formed at (K): the disk temperature at its formation distance when the caller gives one, else the one its CO / H2O implies",
     "family": "asteroid-field family (carbonaceous, stony, metallic, icy, basaltic, mixed, dust, collisional)",
     "o2_pal": "oxygen partial pressure as a fraction of the present atmospheric level",
     "co2_rich": "True for a CO2-rich atmosphere",

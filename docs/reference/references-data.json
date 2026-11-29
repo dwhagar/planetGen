@@ -126133,6 +126133,49 @@
    "volume": "1",
    "year": 2017
   },
+  "10.1038/s41550-017-0289-8": {
+   "authors": [
+    [
+     "Choblet",
+     "G."
+    ],
+    [
+     "Tobie",
+     "G."
+    ],
+    [
+     "Sotin",
+     "C."
+    ],
+    [
+     "Běhounková",
+     "M."
+    ],
+    [
+     "Čadek",
+     "O."
+    ],
+    [
+     "Postberg",
+     "F."
+    ],
+    [
+     "Souček",
+     "O."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-017-0289-8",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "841",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Powering prolonged hydrothermal activity inside Enceladus",
+   "type": "journal-article",
+   "volume": "1",
+   "year": 2017
+  },
   "10.1038/s41550-017-0325-8": {
    "authors": [
     [
@@ -263706,6 +263749,74 @@
    "volume": "819",
    "year": 2016
   },
+  "10.3847/2041-8205/819/2/l33": {
+   "arxiv": "1604.08827",
+   "authors": [
+    [
+     "Mousis",
+     "O."
+    ],
+    [
+     "Lunine",
+     "J. I."
+    ],
+    [
+     "Luspay-Kuti",
+     "A."
+    ],
+    [
+     "Guillot",
+     "T."
+    ],
+    [
+     "Marty",
+     "B."
+    ],
+    [
+     "Ali-Dib",
+     "M."
+    ],
+    [
+     "Wurz",
+     "P."
+    ],
+    [
+     "Altwegg",
+     "K."
+    ],
+    [
+     "Bieler",
+     "A."
+    ],
+    [
+     "Hässig",
+     "M."
+    ],
+    [
+     "Rubin",
+     "M."
+    ],
+    [
+     "Vernazza",
+     "P."
+    ],
+    [
+     "Waite",
+     "J. H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/2041-8205/819/2/l33",
+   "editors": [],
+   "journal": "ApJL",
+   "page": "L33",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "A PROTOSOLAR NEBULA ORIGIN FOR THE ICES AGGLOMERATED BY COMET 67P/CHURYUMOV–GERASIMENKO",
+   "type": "journal-article",
+   "volume": "819",
+   "year": 2016
+  },
   "10.3847/2041-8205/820/2/l39": {
    "authors": [
     [
@@ -288795,53 +288906,10 @@
    "type": "report",
    "url": "https://ntrs.nasa.gov/citations/20020085330",
    "year": 2002
-  },
-  "10.1038/s41550-017-0289-8": {
-   "authors": [
-    [
-     "Choblet",
-     "G."
-    ],
-    [
-     "Tobie",
-     "G."
-    ],
-    [
-     "Sotin",
-     "C."
-    ],
-    [
-     "Běhounková",
-     "M."
-    ],
-    [
-     "Čadek",
-     "O."
-    ],
-    [
-     "Postberg",
-     "F."
-    ],
-    [
-     "Souček",
-     "O."
-    ]
-   ],
-   "book": "",
-   "doi": "10.1038/s41550-017-0289-8",
-   "editors": [],
-   "journal": "NatAs",
-   "page": "841",
-   "publisher": "Springer Science and Business Media LLC",
-   "src": "crossref",
-   "title": "Powering prolonged hydrothermal activity inside Enceladus",
-   "type": "journal-article",
-   "volume": "1",
-   "year": 2017
   }
  },
  "id_aliases": {},
- "id_next": 5380,
+ "id_next": 5386,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -290507,6 +290575,7 @@
   "10.1038/s41550-017-0102": "R0885",
   "10.1038/s41550-017-0148": "R3668",
   "10.1038/s41550-017-0219-9": "R2475",
+  "10.1038/s41550-017-0289-8": "R5377",
   "10.1038/s41550-017-0325-8": "R0567",
   "10.1038/s41550-018-0397-0": "R2009",
   "10.1038/s41550-018-0420-5": "R3915",
@@ -293698,6 +293767,7 @@
   "10.3847/2041-8205/818/1/l6": "R2734",
   "10.3847/2041-8205/819/1/l13": "R3985",
   "10.3847/2041-8205/819/1/l4": "R2556",
+  "10.3847/2041-8205/819/2/l33": "R5385",
   "10.3847/2041-8205/820/2/l39": "R3250",
   "10.3847/2041-8205/822/2/l31": "R3479",
   "10.3847/2041-8205/826/1/l5": "R0953",
@@ -294466,6 +294536,7 @@
   "arxiv:1604.07624": "R2272",
   "arxiv:1604.07749": "R1875",
   "arxiv:1604.08309": "R4470",
+  "arxiv:1604.08827": "R5385",
   "arxiv:1605.01489": "R4614",
   "arxiv:1605.01665": "R0128",
   "arxiv:1605.05183": "R4634",
@@ -295529,8 +295600,7 @@
   "web:https://www.nfpa.org/codes-and-standards/nfpa-1991-standard-development/1991": "R5023",
   "web:https://www.seeles.ai/resources/blogs/unreal-engine-dither-temporal-aa-lod-fade-guide": "R5060",
   "web:https://xtermjs.org/": "R5035",
-  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038",
-  "10.1038/s41550-017-0289-8": "R5377"
+  "web:https://ziyadbarakat.wordpress.com/2020/07/28/temporal-anti-aliasing-step-by-step/": "R5038"
  },
  "setup_datasets": [
   {

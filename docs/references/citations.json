@@ -15933,7 +15933,7 @@
     },
     "R3187": {
       "kind": "paper",
-      "label": "Mousis et al. 2016",
+      "label": "Mousis et al. 2016a",
       "title": "The fate of ethane in Titan’s hydrocarbon lakes and seas"
     },
     "R3188": {
@@ -26810,6 +26810,11 @@
       "kind": "paper",
       "label": "Ribas et al. 2017",
       "title": "The full spectral radiative properties of Proxima Centauri"
+    },
+    "R5385": {
+      "kind": "paper",
+      "label": "Mousis et al. 2016b",
+      "title": "A PROTOSOLAR NEBULA ORIGIN FOR THE ICES AGGLOMERATED BY COMET 67P/CHURYUMOV–GERASIMENKO"
     }
   }
 }
