@@ -17,6 +17,7 @@ from planetgen.generation.phenomena.compact_remnant import BlackHole, NeutronSta
 from planetgen.generation.system import StarSystem
 from planetgen.physics import constants, magnetism, radiation_field
 from planetgen.util import draw
+from planetgen.web.maps import systemscene
 from tests import first_fill
 from tests.test_bright_star_scatter import EDGE_PC, _scatter_args, _seed_galaxy, light_steps  # noqa: F401
 from tests.test_gen_scatter_companions import EPOCH, PHEN, SHAPE, _hit_seeds, _phenomenon_row
@@ -211,6 +212,8 @@ def test_a_fill_builds_a_remnant_row_from_its_stored_tree_and_spends_its_members
         assert len(loaded.stars) == 1 + len(lit)
         if kind != "planetary-nebula":
             assert [type(s).__name__ for s in loaded.stars][0] in ("BlackHole", "NeutronStar")
+        scene = systemscene.build_scene(conn, system_id)       # the system's page draws the remnant and its companions (slice 2: the pages read the same rows as any tree)
+        assert len(scene["stars"]) == 1 + len(lit) and len(scene["tree"]) >= 1
         assert kind == "planetary-nebula" or loaded.star_slots == tuple((m.parent_node_no, m.slot) for m in (plan.members[0], *lit))
     finally:
         conn.close()
