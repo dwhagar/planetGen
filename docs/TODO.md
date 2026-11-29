@@ -6090,6 +6090,12 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Filed by the TODO thread.
 
 
+
+- [ ] **GEN.1913 A physical source for the top-up field mass replaces the TF1 stand-in origin**
+  The interstellar asteroid field top-up gives the mass the Rogues level cannot hold an apparent origin (stand-in TF1, section 6.108, T9 L3). Replace it by a physical source: the unbound remnants of the channels of section 6.103. Also TF2: the size-frequency law of the collisional fields sets the largest body and the density of the pieces. Split from GEN.1103 when GEN.1103 retired in the 11-29 docs pass (the burn-down register line 6.108:TF1 now names this item).
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 06 (belt and field chain). Related: GEN.1103.
+  Filed by the TODO thread.
+
 ## PERF: Speed, caching, bulk generation and parallel work
 
 - [ ] **PERF.35 An interval or chunk ledger for untouched sectors once block-first backfill lands**
@@ -8953,11 +8959,6 @@ clears each one.
 - [ ] **TEST.853 A supported way to force a civilization into a test galaxy**
   Tests that need a civilization hunt for seeds; give them a supported setting instead.
   Version 9.2. Owner (TODO, 2026-11-27): Lane 15.
-  Filed by the TODO thread.
-
-- [ ] **TEST.859 (bug) The calibration fence classifies every Solar System row**
-  k7 moved to reviewed_not_solar_system (PR 7560). icy-intact stays red until GEN.1903 (7558, Train 66); check it against main after that merges and flag it if it is still a fitted row.
-  Version 8.1. Owner (TODO, 2026-11-28): Lane 15, lock-free. Related: GEN.1903.
   Filed by the TODO thread.
 
 

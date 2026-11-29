@@ -577,5 +577,6 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1910 | Deep steam airs become class X water worlds with a supercritical envelope | none | TODO, 2026-11-29 |
 | GEN.1911 | One disk temperature law for every reader | none | TODO, 2026-11-29 |
 | GEN.1912 | The comet and icy-body builders pass the formation temperature | none | TODO, 2026-11-29 |
+| GEN.1913 | A physical source for the top-up field mass replaces the TF1 stand-in origin | none | TODO, 2026-11-29 |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
