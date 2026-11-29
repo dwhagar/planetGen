@@ -80409,7 +80409,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L1",
-          "unread": "GEN.395",
+          "unread": null,
           "what": "tuning.SUPERBUBBLE_DRIVING_POWER_ERG_S 6.3e36 erg/s, the one power of every bubble (Boss's choice), with SUPERBUBBLE_DRIVING_DENSITY_CM3 0.5 and SUPERBUBBLE_MEAN_MASS_PER_PARTICLE 1.25 in Weaver's R = 0.76 (L t^3 / rho)^(1/5), solved for the age (bubble_field.age_myr)"
         },
         {
@@ -80447,7 +80447,7 @@
           "tier": "T2",
           "tier_code": "T2",
           "tweak": "L0",
-          "unread": "GEN.395",
+          "unread": null,
           "what": "tuning.SUPERBUBBLE_EXPANSION_LIFETIME_MYR 40 Myr: the cap on a bubble's age, the time its driving power lasts"
         },
         {
@@ -80485,7 +80485,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L2",
-          "unread": "GEN.395",
+          "unread": null,
           "what": "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
         },
         {
@@ -80523,7 +80523,7 @@
           "tier": "T3",
           "tier_code": "T3",
           "tweak": "L0",
-          "unread": "GEN.395",
+          "unread": null,
           "what": "tuning.SUPERBUBBLE_SCHMIDT_EXPONENT 1.5: the rate of star formation per volume goes as the gas density to this power"
         },
         {
@@ -80561,7 +80561,7 @@
           "tier": "T4",
           "tier_code": "T4",
           "tweak": "L0",
-          "unread": "GEN.395",
+          "unread": null,
           "what": "tuning.SUPERBUBBLE_EDGE_SHARE 0.25: the half-width of the smooth edge of the shell as a share of its thickness"
         }
       ],

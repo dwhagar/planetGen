@@ -29,6 +29,7 @@ density with no bubbles in it (`galaxy.density.bubble_free`), so the factor neve
 bubbles are.
 """
 
+import functools
 import math
 
 import numpy as np
@@ -153,16 +154,15 @@ class BubbleField:
         draw order: the same list for the same galaxy and box on every run.
         """
         bare = galaxyDensity.bubble_free(shape)
-        span = tuning.SUPERBUBBLE_RADIUS_RANGE_PC[1] * reach_depth()
-        first = superbubble_field.cell_index((low_pc[0] - span, low_pc[1] - span))
-        last = superbubble_field.cell_index((high_pc[0] + span, high_pc[1] + span))
-        found = []
-        for i in range(first[0], last[0] + 1):
-            for j in range(first[1], last[1] + 1):
-                for bubble in superbubble_field.cell_bubbles(self.galaxy_seed, bare, (i, j)):
-                    if _box_distance(bubble.center_pc, low_pc, high_pc) <= bubble.radius_pc * reach_depth():
-                        found.append(bubble)
-        return found
+        edge = _tile_edge()
+        tile = tuple(math.floor(c / edge) for c in low_pc)
+        if tile == tuple(math.floor(c / edge) for c in high_pc):
+            # a point or a small cell: the bubbles of its tile (a cube a few dozen parsecs across) are a few, where the columns that
+            # reach it hold hundreds, and the box test below keeps what the box itself reaches, in the same order
+            reach = reach_depth()
+            return [bubble for bubble in _tile_bubbles(self.galaxy_seed, bare, tile)
+                    if _box_distance(bubble.center_pc, low_pc, high_pc) <= bubble.radius_pc * reach]
+        return _bubbles_in(self.galaxy_seed, bare, low_pc, high_pc)
 
     def young_factor(self, shape, point_pc):
         """The product of every bubble's `young_factor` at `point_pc`: 1 where none reaches it, below 1 inside a cavity, above 1 on a shell."""
@@ -186,8 +186,23 @@ class BubbleField:
         for bubble in self.bubbles_in_box(shape, low, high):
             cx, cy, cz = bubble.center_pc
             depth = np.sqrt((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / bubble.radius_pc
-            factor = np.where(depth < reach, factor * young_factor_array(bubble, depth), factor)
+            inside = depth < reach
+            if inside.any():
+                factor[inside] = factor[inside] * young_factor_array(bubble, depth[inside])
         return factor
+
+    def cell_mean_young_factor(self, shape, center_pc, edge_pc):
+        """
+        The mean of the young factor over a cell about `edge_pc` across centered on `center_pc` (GEN.395): the 27 points of a
+        midpoint rule, an edge's third apart, so a cell the shell cuts across is filled by the share of it the shell holds and not by
+        what its center reads. 1 where no bubble reaches the cell.
+        """
+        half = edge_pc / 2.0
+        if not self.bubbles_in_box(shape, tuple(c - half for c in center_pc), tuple(c + half for c in center_pc)):
+            return 1.0
+        offsets = np.array([-1.0, 0.0, 1.0]) * (edge_pc / 3.0)
+        x, y, z = np.meshgrid(center_pc[0] + offsets, center_pc[1] + offsets, center_pc[2] + offsets, indexing="ij")
+        return float(self.young_factor_array(shape, x, y, z).mean())
 
     def max_young_factor(self, shape, low_pc, high_pc):
         """
@@ -247,6 +262,34 @@ class BubbleField:
         `galaxyDensity.bubble_free(shape)`): the read the bubbles' placement and the factor's own bound are made against.
         """
         return galaxyDensity.population_densities(position_pc, galaxyDensity.bubble_free(shape))
+
+
+def _tile_edge():
+    """The edge of the cube a point's bubbles are looked up in (`_tile_bubbles`), 32 pc: a lookup, not a number the generated stars depend on, so a
+    different edge lists the same bubbles in the same order."""
+    return 32.0
+
+
+def _bubbles_in(galaxy_seed, bare, low_pc, high_pc):
+    """Every bubble whose smooth edge comes within the box `low_pc`..`high_pc`, by column and draw order (`BubbleField.bubbles_in_box`)."""
+    reach = reach_depth()
+    span = tuning.SUPERBUBBLE_RADIUS_RANGE_PC[1] * reach
+    first = superbubble_field.cell_index((low_pc[0] - span, low_pc[1] - span))
+    last = superbubble_field.cell_index((high_pc[0] + span, high_pc[1] + span))
+    found = []
+    for i in range(first[0], last[0] + 1):
+        for j in range(first[1], last[1] + 1):
+            for bubble in superbubble_field.cell_bubbles(galaxy_seed, bare, (i, j)):
+                if _box_distance(bubble.center_pc, low_pc, high_pc) <= bubble.radius_pc * reach:
+                    found.append(bubble)
+    return found
+
+
+@functools.lru_cache(maxsize=65536)
+def _tile_bubbles(galaxy_seed, bare, tile):
+    """The bubbles whose smooth edge reaches one tile (the cube `tile` indexes, `_tile_edge()` across), in the order `bubbles_in_box` lists them."""
+    edge = _tile_edge()
+    return tuple(_bubbles_in(galaxy_seed, bare, tuple(i * edge for i in tile), tuple((i + 1) * edge for i in tile)))
 
 
 def _box_distance(point_pc, low_pc, high_pc):

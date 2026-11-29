@@ -28,3 +28,17 @@ def young_factor_array(shape, x, y, z):
     if shape.bubbles is None:
         return np.ones(np.broadcast(np.asarray(x), np.asarray(y), np.asarray(z)).shape)
     return shape.bubbles.young_factor_array(shape, x, y, z)
+
+
+def cell_young_scale(shape, center_pc, edge_pc):
+    """
+    What turns the young density read at a cell's center into the cell's mean (GEN.395): the factor's mean over the cell over its value at the
+    center, 1 for a shape with no handle and for a cell no bubble reaches (a read there is exactly what it was).
+    """
+    if shape.bubbles is None:
+        return 1.0
+    mean = shape.bubbles.cell_mean_young_factor(shape, center_pc, edge_pc)
+    if mean == 1.0:
+        return 1.0
+    here = shape.bubbles.young_factor(shape, center_pc)
+    return mean / here if here > 0.0 else 1.0
