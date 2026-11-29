@@ -3258,7 +3258,7 @@ def test_galaxy_map_black_hole_marks_start_off_and_the_dots_always_draw(page, ma
     assert "marker-black-hole" not in parse_qs(urlparse(page.url).query).get("show", [""])[0].split(",")
     assert [e for e in _markers_until(page, lambda found: not any(e["kind"] == "marker-black-hole" for e in found))
             if e["kind"] == "marker-black-hole"] == []
-    assert page.evaluate(HOLE_DOTS)["drawn"] == page.evaluate(HOLE_DOTS)["held"] > 0
+    page.wait_for_function(f"() => {{ const d = ({HOLE_DOTS})(); return d.held > 0 && d.drawn === d.held; }}", timeout=20000)    # TEST.844: the dots follow the nodes in
     assert "Black hole marks" not in legend.inner_text()
 
 
@@ -5544,7 +5544,7 @@ def test_galaxy_map_window_follows_the_browser_window_when_it_is_resized(page, m
     _open_galaxy(page, map_site)
     first = page.evaluate(GEOMETRY)
     page.set_viewport_size({"width": 1200, "height": 1000})
-    page.wait_for_function("() => document.querySelector('#galaxymap3d-canvas').clientWidth > 1000")
+    page.wait_for_function(f"() => {{ const c = document.querySelector('#galaxymap3d-canvas'); return c.clientWidth > 1000 && c.clientHeight > {first['view']['height']} + 100; }}")
     second = page.evaluate(GEOMETRY)
     assert second["view"]["width"] > first["view"]["width"] + 200, (first, second)
     assert second["view"]["height"] > first["view"]["height"] + 100, (first, second)
