@@ -106,6 +106,7 @@ def _weights(kind, subtype, x, y, z, shape):
     `phenomenon_scatter._band_rows` weighs a longitude bin by, at the points themselves."""
     if _follows_young_stars(kind, subtype):
         return np.maximum(density.population_densities_array(x, y, z, shape)["young"], 0.0)
+    shape = density.bubble_free(shape)          # a gas structure acts on the young stars only (Boss, 2026-10-16): the other classes read the bubble-free density
     weight = (remnant_density.weights_array(x, y, z, shape, kind) if _follows_metals(kind, subtype)
               else density.total_density_array(x, y, z, shape))
     if _remnant_kind(kind, subtype):

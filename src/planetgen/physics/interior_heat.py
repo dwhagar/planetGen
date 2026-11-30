@@ -141,6 +141,12 @@ FLOOR_STIFFNESS_MARGIN = 3.0
 is an overestimate of about three of the flux's true rate of change, which is the safety the step has against the integrator's stability limit
 (`h` times the rate of change about 2.8 for the fourth-order rule), so the floor, whose rate of change is known exactly, takes the same margin. A numerical safety factor derived from the integrator's stability limit, not a physical value."""
 
+FLOOR_CLOSED_FORM_STEPS = 20_000
+"""int: The steps over which `cool` solves a cold body's heat in closed form instead of stepping it (PERF.293): a body with no core and no tide whose heat flux is the conduction floor all through its life
+has a linear box (its mantle's temperature above the surface is an exponential response to the decay terms), and the stiffness-limited steps of `FLOOR_STIFFNESS_MARGIN` take it `3 k t` steps, `k` the floor's
+rate, up to ten million for a body of a few kilometres (40 s of Python in a belt member's page). A body that would take fewer is stepped as before, so every body a galaxy keeps keeps its bits. Not physical: an
+engineering size defined here, the cost of a run against the bits it keeps; the closed form is the exact solution of the equation the steps integrate, within their tolerance."""
+
 
 class InteriorHeatError(ValueError):
     """A body this model cannot follow."""
@@ -490,6 +496,40 @@ def _runs_of(key):
     return found
 
 
+def _floor_closed_form(decay_terms, silicate_kg, capacity, area_dry_m2, flux_at, surface_k, start_k, top_k, age_gy):
+    """
+    `(temperature, released_j)` of a cold body with no core and no tide whose heat flux is the conduction floor from the formation to `age_gy`, solved in closed form (PERF.293), or `None` when the box is not that
+    (`cool` then steps it). On the floor the box is linear: `dT/dt = sum(b_i exp(-l_i t)) - k (T - Ts)`, with `b_i` the decay term's heating of the body in K per Gy, `l_i` its decay constant, `k` the floor's rate
+    (`GY_S` times the dry body's area times the conduction's slope over the heat capacity) and `Ts` the surface's temperature, so the mantle's temperature over the surface is
+    `u0 exp(-k t) + sum(b_i (exp(-l_i t) - exp(-k t)) / (k - l_i))` and the heat it has carried out is the heat the decay made plus what the mantle gave up (energy kept). That is the equation the steps of `cool`
+    integrate, to their tolerance; the steps (the floor's stiffness limits them to `1 / (FLOOR_STIFFNESS_MARGIN k)`) number `FLOOR_STIFFNESS_MARGIN k t`, and a body under `FLOOR_CLOSED_FORM_STEPS` of them is stepped.
+    The floor holds all through if the flux law gives the conduction at the coldest and the warmest the mantle gets (the viscosity law's flux over the conduction's falls and then rises with the temperature over
+    the surface, so its largest is at one of the two): the warmest is at most the larger of the start and the decay terms' first heating over `k` (the heating only falls), the coldest the start or the end.
+    """
+    rate = GY_S * area_dry_m2 * flux_at.conduction_slope / capacity
+    if not rate > 0.0 or age_gy * FLOOR_STIFFNESS_MARGIN * rate < FLOOR_CLOSED_FORM_STEPS or start_k > top_k:
+        return None
+    heating = [(GY_S * silicate_kg * a / capacity, lam) for a, lam in decay_terms]
+    start_over_k = start_k - surface_k
+    most_k = surface_k + max(start_over_k, math.fsum(b for b, _ in heating) / rate)
+    if start_over_k < 0.0 or most_k > top_k:
+        return None
+    over_k = start_over_k * math.exp(-rate * age_gy)
+    parts = []
+    for b, lam in heating:
+        gap = rate - lam
+        if abs(gap * age_gy) < 0.5:
+            response = b * math.exp(-lam * age_gy) * (-math.expm1(-gap * age_gy) / gap if gap != 0.0 else age_gy)
+        else:
+            response = b * (math.exp(-lam * age_gy) - math.exp(-rate * age_gy)) / gap
+        parts.append(response)
+    over_k += math.fsum(parts)
+    if not (over_k > 0.0 and all(flux_at(kelvin) <= flux_at.conduction(kelvin) for kelvin in (surface_k + min(start_over_k, over_k), most_k))):
+        return None
+    made_j = GY_S * silicate_kg * math.fsum(a * (age_gy if lam == 0.0 else -math.expm1(-lam * age_gy) / lam) for a, lam in decay_terms)
+    return surface_k + over_k, made_j - capacity * (over_k - start_over_k)
+
+
 def heat(terms, interior, mass_kg, radius_km, age_gy, rock, forcing=None, lid=STAGNANT, surface_k=SURFACE_TEMPERATURE_K, runs=None):
     """
     The interior's heat at `age_gy`: the one-box model above integrated from the formation of the body.
@@ -564,6 +604,10 @@ def heat(terms, interior, mass_kg, radius_km, age_gy, rock, forcing=None, lid=ST
             return GY_S * (radiogenic + (tide(held_k) if tide is not None else 0.0) - conduction) / capacity
 
         start_k = surface_k + energy_j / capacity
+        if tide is None and metal_kg <= 0.0:
+            closed = _floor_closed_form(decay_terms, silicate_kg, capacity, area_dry_m2, flux_at, surface_k, start_k, top_k, age_gy)
+            if closed is not None:
+                return closed[0], closed[1], False, None       # PERF.293: a cold body that the stiff steps would take millions of steps over
         temperature = min(start_k, top_k)
         t, step, released_j, held = 0.0, FIRST_STEP_GY, 0.0, False
         if top_k < cap_k and start_k > top_k:
