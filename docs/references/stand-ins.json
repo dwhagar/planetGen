@@ -19669,7 +19669,7 @@
           "fields": [
             [
               "What it is",
-              "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
+              "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
             ],
             [
               "The range it moves in",
@@ -19700,7 +19700,7 @@
           "tier_code": "T9",
           "tweak": "L4",
           "unread": null,
-          "what": "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
+          "what": "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
         }
       ],
       "slug": "6-41-stand-ins-of-the-derived-taxon-kernel",
@@ -54179,7 +54179,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.1103",
+            "GEN.1913",
             "a physical source for the mass the Rogues level cannot hold (the unbound remnants of the channels of section 6.103) replaces the stand-in origin"
           ],
           "fields": [
@@ -54221,7 +54221,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.1103",
+            "GEN.1913",
             "the size-frequency law of the collisional fields sets the largest body and the density of the pieces"
           ],
           "fields": [
@@ -80767,11 +80767,11 @@
           "fields": [
             [
               "What it is",
-              "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.06 of the radius, with the shell's density 1 / (3 t) = 5.6 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (13.1 times)"
+              "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
             ],
             [
               "The range it moves in",
-              "0.03 to 0.12"
+              "0.03 to 0.30"
             ],
             [
               "Where it holds",
@@ -80779,7 +80779,7 @@
             ],
             [
               "What would show it wrong",
-              "the census share of young stars on a shell outside 14 to 30 percent of the young stars [R4347]"
+              "the census share of young stars on a shell outside 14 to 30 percent of the young stars [R4347], or a total of the disk's young stars far from 1"
             ],
             [
               "What replaces it",
@@ -80787,7 +80787,7 @@
             ],
             [
               "Evidence",
-              "derived from mass kept in the shell (the ball's gas piles into 3 t of its volume) and a shell cooled to the warm gas's temperature, compressed by (20 / 8)^2 = 6, so t = 1/18; Boss chose the derived shell on 2026-11-26 (card B); the shell sits on [R4916]'s Local Bubble (young stars on its surface) and [R4347]'s 14 to 30 percent"
+              "tuned to the census (Boss chose 0.3 on 2026-11-29, 1:58 AM EST, GEN.393): the cooled-shell derivation (compression (20 / 8)^2 = 6, so t = 1/18 = 0.06) raised the disk's young stars to 1.45 of their count with 40 percent on a shell; at 0.3 the young stars are 0.99 of their count and 24 percent are on a shell, inside [R4347]'s 14 to 30 percent; the shell sits on [R4916]'s Local Bubble (young stars on its surface)"
             ]
           ],
           "id": "SB3",
@@ -80796,9 +80796,9 @@
           "slug": "6-339-sb3",
           "tier": "T6",
           "tier_code": "T6",
-          "tweak": "L1",
+          "tweak": "L2",
           "unread": null,
-          "what": "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.06 of the radius, with the shell's density 1 / (3 t) = 5.6 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (13.1 times)"
+          "what": "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
         },
         {
           "burn_down": null,
@@ -81379,6 +81379,128 @@
       ],
       "slug": "6-340-stand-ins-of-the-compact-binaries-of-the-globular-clusters-gen-330",
       "title": "Stand-ins of the compact binaries of the globular clusters (GEN.330)"
+    },
+    {
+      "key": "6.342",
+      "number": "6.342",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.FAYALITE_AT_REFERENCE 0.019 at REFERENCE_ENRICHMENT 100 and FAYALITE_EXPONENT 0.93: the mole fraction of fayalite in the olivine at the end of direct condensation in dust enriched E times over solar, 0.019 (E / 100)^0.93, a power law through the paper's three cases (0.019, 0.088 and 0.164 at E 100, 500 and 1000; log fO2 -3.1, -1.7 and -1.2 over the iron-wustite buffer) [R5386]"
+            ],
+            [
+              "The range it moves in",
+              "exponent 0.90 to 0.95 (the paper's own two intervals); the law is held at L1 outside E 100 to 1000"
+            ],
+            [
+              "Where it holds",
+              "condensation of a solar gas with enriched dust at 1e-3 bar, E 20 to 2000"
+            ],
+            [
+              "What would show it wrong",
+              "a condensation run at another pressure or with another dust giving a fayalite more than 30 percent from the law at the same E"
+            ],
+            [
+              "What replaces it",
+              "the solar-gas end (E 1 to 10), which the part of the paper read does not give"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_law_gives_the_three_cases_of_the_paper_within_a_tenth_of_each"
+            ]
+          ],
+          "id": "DO1",
+          "key": "6.342:DO1",
+          "kind": "D",
+          "slug": "6-342-do1",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "dry_oxidation.FAYALITE_AT_REFERENCE 0.019 at REFERENCE_ENRICHMENT 100 and FAYALITE_EXPONENT 0.93: the mole fraction of fayalite in the olivine at the end of direct condensation in dust enriched E times over solar, 0.019 (E / 100)^0.93, a power law through the paper's three cases (0.019, 0.088 and 0.164 at E 100, 500 and 1000; log fO2 -3.1, -1.7 and -1.2 over the iron-wustite buffer) [R5386]"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
+            ],
+            [
+              "The range it moves in",
+              "lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500"
+            ],
+            [
+              "Where it holds",
+              "belts of dry bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls)"
+            ],
+            [
+              "What replaces it",
+              "a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours)"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_reduced_share_of_the_dry_belts_is_the_enstatite_share_of_the_dry_falls; test_dry_oxidation::test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts"
+            ]
+          ],
+          "id": "DO2",
+          "key": "6.342:DO2",
+          "kind": "P",
+          "slug": "6-342-do2",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L2",
+          "unread": null,
+          "what": "dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur)"
+            ],
+            [
+              "The range it moves in",
+              "matrix 8.5 to 12.5; sulfur 0.2 to 0.5"
+            ],
+            [
+              "Where it holds",
+              "dry bodies of a silicate disk"
+            ],
+            [
+              "What would show it wrong",
+              "a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2"
+            ],
+            [
+              "What replaces it",
+              "a sulfur ratio in the star's ratios (bulk_draw.HostRatios) and the matrix of a derived body"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one"
+            ]
+          ],
+          "id": "DO3",
+          "key": "6.342:DO3",
+          "kind": "P",
+          "slug": "6-342-do3",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L1",
+          "unread": null,
+          "what": "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur)"
+        }
+      ],
+      "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
+      "title": "Stand-ins of the oxidation of a belt's dry material (GEN.475)"
     }
   ]
 }
