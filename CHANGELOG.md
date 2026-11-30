@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4958+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The stand-in reference test reads LF18's new burn-down item, GEN.1922.
+
+### Fixed
+- test_references_stand_ins expected GEN.878 for row 6.18:LF18; the 11-30 docs pass moved that row to GEN.1922 (GEN.878 done). Same check, new item id.
+
+generation-output: unchanged
+
 ## [8.0.4957+db284.gen150.api14] - 2026-11-30
 
 **Headline:** The grains of a belt's ordinary and enstatite bodies now come from its star's own rock, metal and sulfur, not from a meteorite's table.
