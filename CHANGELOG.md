@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4921+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A browser test now drives every select, text box, switch and link of every page against the spherical galaxy and its 96-bit IDs.
+
+### Added
+- `test_web_browser_control_sweep.py` (TEST.168, UX.115) sets every select to each of its options, types into every text box the printed 96-bit ID of a sample system, its sector, a name, numbers, a decimal number past 2^53, reserved symbols and a very long text, switches every checkbox and radio, and fetches the site's own links (two of each address shape) on every page, and fails on an uncaught exception, a console error or an answer of 500 or more.
+
+generation-output: unchanged
+generation-affects: none
+
 ## [8.0.4920+db283.gen150.api14] - 2026-11-30
 
 **Headline:** The page of a belt member that is a few kilometres across opens in under a tenth of a second instead of 14 to 40 seconds, because a small cold body's interior heat is now solved in closed form instead of stepped through millions of tiny steps.
