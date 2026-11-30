@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4952+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The test of the Hycean oddity row no longer depends on one fixed draw that the Train 65 radius law moved out of the box.
+
+### Changed
+
+- TEST.868 (test only): `test_a_sub_neptune_inside_the_hycean_box_is_named_and_one_that_is_too_light_for_its_size_is_not` took the planet of the key `hy-2-0.3-0` as inside the Hycean box, where its density was 1.51 g/cm3 against the box's lower edge of 1.5; Train 65's radius law swelled the envelope of such planets by about 5 percent (density 1.29), so the planet fell out and the test went red on main. The planet inside the box is now found by search over keys, as the too-puffy one already was. No bound is loosened and no mark is added; the row, the box and generation are unchanged.
+
+generation-affects: none
+
 ## [8.0.4951+db284.gen150.api14] - 2026-11-30
 
 **Headline:** TODO docs pass after Train 68: 19 items retired, 8 filed, GEN.878's burn-down rows move to GEN.1922.
