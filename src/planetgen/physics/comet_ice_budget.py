@@ -9,7 +9,7 @@ derives the shape from the disk instead, from the snow lines and the carbon and 
 
 1. **Where the ices freeze (GEN.1911).** One disk temperature law serves every reader (`disk_temperature_k`): it passes through the star's own stored snow line (`Star.snow_line_au`, the
    0.2 dex scatter kept) at the water condensation temperature of `condensate_shares` (182 K), falls as `d^-1/2` inside it (the blackbody disk the snow line itself is built on) and beyond
-   it with `OUTER_INDEX`, the slope that reaches the CO line of the average disk of a large sample, T0 200 K and q 0.62 (Andrews and Williams 2007, as Oberg et al. use it), which puts that
+   it with `OUTER_INDEX`, the slope that reaches the CO line of the average disk of a large sample, T0 200 K and q 0.62 ([R0115], as Oberg et al. use it), which puts that
    line at 41 AU round the Sun. The evaporation temperatures at disk densities are 47 K (CO2) and 20 K (CO) ([R3322: Table 1]); the water line is the star's snow line, so a Sun-like star's
    lines lie at 2.3, 14 and 41 AU (`ice_line_au`). A star with a wider snow line has every line moved out with it, and a star of another luminosity has them where its own snow line puts them.
 2. **What is there to freeze.** Table 1 gives the O and C in each carrier per 10^4 hydrogen: H2O 0.9, CO2 0.3 and CO 1.5 ([R3574], from the ice and gas of one
@@ -53,7 +53,7 @@ SUN_SNOW_LINE_AU = condensate_shares.ice_line_au(constants.SOLAR_LUMINOSITY, "H2
 """float: The snow line of the Sun's blackbody disk, 2.34 AU (the center of the scatter a star draws its own line from, `formation.snow_line_au`). Derived from `condensate_shares`; no new number."""
 
 INNER_INDEX = 0.5
-"""float: The slope of the disk's temperature inside the snow line: the blackbody disk (T goes as the square root of the distance), the law of `condensate_shares` the snow line is found with (Hayashi 1981, [R1854]). [Stand-in 6.46 CI2, tier T3, tweak L2.]"""
+"""float: The slope of the disk's temperature inside the snow line: the blackbody disk (T goes as the square root of the distance), the law of `condensate_shares` the snow line is found with [R1854]. [Stand-in 6.46 CI2, tier T3, tweak L2.]"""
 
 OUTER_INDEX = math.log(ICE_LINES_K["H2O"] / ICE_LINES_K["CO"]) / math.log(SUN_CO_LINE_AU / SUN_SNOW_LINE_AU)
 """float: The slope of the disk's temperature beyond the snow line: the power law from the snow line (182 K) to the CO line of the average disk (20 K at 41 AU), 0.77 for every star (the line moves with the star's snow line
