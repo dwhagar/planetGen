@@ -2,6 +2,20 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4941+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The distance between the stars of a multiple system now follows the companions per decade of period measured by [R3108], so wide pairs are commoner and the pairs of massive stars reach wide orbits, with the number of stars in a system unchanged.
+
+### Changed
+- GEN.1869 (Boss chose option 1, 7:42 PM EST 11-26): the period of a pair in a system's orbit tree (`multistar.period_days`, law "star") is drawn from the companions per decade of Table 13 of [R3108] for the primary's birth mass (`generation/companion_law.py`, the density of `companion_classes` moved over and kept), where it was drawn from two log-normal laws (Raghavan's for Sun-like primaries, a hand-set one for 2.1 solar masses and up). From one day up the period comes from the law, cut to the room the pair has; the tail under a day, which the table does not reach, keeps the log-normal law's share with the tight-tail weight of GEN.1855. The metallicity trend of GEN.103 and GEN.705 still multiplies the odds of a companion inside 10 AU, and now reads the inside share from the same law (`multistar._inside_share`). Whether a star has a companion, and how many stars, are still the `star-count` table's (GEN.552): over 4,000 trees for each of ten primary masses the mean number of stars is unchanged to the third decimal (1.635 for a Sun-like primary before and after), and the shares of 1, 2 and 3 or more stars too.
+- What moves is the separation. For a Sun-like primary the median axis of the root pair goes from 53 to 72 AU (the median of every pair in the tree from 14 to 17 AU), the share of root pairs inside 10 AU from 0.31 to 0.30 and beyond 1,000 AU from 0.17 to 0.23; for a 4 solar mass primary the median goes from 11 to 35 AU and the share beyond 1,000 AU from 0.04 to 0.17, and for 20 solar masses from 27 to 73 AU. Raghavan's log-normal and the table of [R3108] agree up to log P 5 and part on the wide side, where the newer table falls less (the rule for two sources in doubt is to take the newer).
+- The table stops at log P 7 (1,000 AU for two solar masses) and falls there in every row, so the last line is carried on past it at its own slope and held at zero, a registered stand-in (MS9, tier T7, tweak L0). A first draft that held the line flat past log P 7 put 12 percent of Sun-like pairs in the last decade against Raghavan's 5.6 percent; with the line carried on it is 10 percent.
+- The two unwired draws of GEN.448 are gone: `generation/wide_binary.py` (the wide pair's axis and eccentricity draws that the tree replaced in GEN.640 slice b) and `generation/companion_classes.py` (the chance of a close or wide companion, its odds and its separation sampler, with `tuning.WIDE_BINARY_SEPARATION_CEILING_AU`); their wiring-register lines go with them. Their tests went to `tests/test_companion_law.py` (the law and its sampler) and `tests/test_place_terms.py` (the metallicity ratios and the level, now on the tree draw's own chances, and they pass at the same bounds). The two design pages (placement-by-population 3.1 and multistar-and-compact-systems 4) say what is built.
+- Reuse: `companion_classes`' per-decade density and its shares (moved into `companion_law`), `multistar.close_trend` and `_inside_share` (GEN.705), `system_types.TUNING_KNOBS["tight_tail_weight"]` (GEN.1855), the `star-count` table (GEN.552); nothing new draws a period.
+
+generation-output: changed
+generation-affects: scatter, fill
+
 ## [8.0.4940+db284.gen150.api14] - 2026-11-30
 
 **Headline:** The edge of a star's comet cloud now follows the stars that pass its place, and a wide pair keeps inside the galaxy's own tide.
