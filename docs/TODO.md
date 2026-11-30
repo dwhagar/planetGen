@@ -414,6 +414,7 @@ with `clamp()`.
   /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
   Prerequisites: NAV.61.
   Related: UX.114, MAP.207, MAP.121, API.26, NAV.60.
+  TODO, 2026-11-29: owner now Lane 14. The control sweep (TEST.168, PR 7598) found only the slow belt members (PERF.293, fixed). Still to audit: map pointer controls at region scale, region-query layers with thousands of regions, and the phone placement of the mini map (reports/ux115-audit-2026-11-29/audit.md).
 
 - [ ] **UX.130 Console design brief: colours, type, panel shapes and iconography, approved by Boss**
   Split from UX.43 (2026-10-16, Boss 1:07 PM EDT: look at each item for
@@ -904,18 +905,6 @@ with `clamp()`.
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
-
-- [ ] **MAP.75 The mini map as a second engine view**
-  The mini map is a second, locked camera on the same scene data;
-  built on MAP.61's controller with a "locked" policy rather than its
-  own renderer (one WebGL context, scissored like the System Map's
-  sphere overlay).
-  Research (2026-10-09, map-ui-and-frontend-libraries.md): no change
-  to the decision (scissored second view); record the 2D fallback, the
-  dirty-flag and `camera.layers` rules.
-  Owner: Lane 12 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-  assignment
-  /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
 
 - [ ] **MAP.120 Bright-star backfill from the Galaxy Map's block, slab and wedge menus**
   Boss (2026-10-03 05:38Z): "Add bright star backfill to block menus in
@@ -3448,90 +3437,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
   Design: [docs/design/galaxy/superbubble-density.md](design/galaxy/superbubble-density.md)
 
-- [ ] **GEN.393 The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density**
-  Boss (2026-10-16, 9:27 PM EDT): instead of drawing the bubbles, store
-  the regions and let them adjust the star density function for the
-  space they occupy, so a sector builds following the bubbles without
-  drawing them. A new `galaxy/density_modulation.py` holds the one
-  function that multiplies a population's density by its bubble factor.
-  `population_densities`, `population_densities_array` and
-  `total_density_array` in `galaxy/density.py` call it once each;
-  `relative_density` follows `total_density_array`; the term sums
-  themselves are not edited, so GEN.379's rewrite into components keeps
-  the call. Callers that build a density from a shape (profile,
-  run_sector, run_plan, bright_stars, phenomenon_scatter,
-  scatter_limits, nebula_field, viewport, skeleton) read it through the
-  shape's handle and need no argument; `run_galaxy.py` passes the seed
-  it did not pass. Done: a golden test over a grid shows a galaxy with
-  no bubble in reach gives the same density as before (relative error
-  under 1e-12) in all four forms; the four forms agree with each other
-  with bubbles present; young and intermediate change and old, bulge,
-  halo and components do not; the array form is no slower than today's
-  on the sector gate (within 5 percent). No fixed content (Boss, 4:11
-  and 4:14 PM EDT): the bubbles stay derived from the seed; every
-  strength is a calculated or drawn law with its source named.
-  Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-  assignment
-  /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-  Prerequisites: GEN.392. Related: GEN.379, GEN.134, GEN.322.
-  Design: [docs/design/galaxy/superbubble-density.md](design/galaxy/superbubble-density.md)
-
-- [ ] **GEN.394 The scatter bounds and the phenomena pass respect the bubble factor: a certified bound in band_majorants and per-position thinning**
-  Boss (2026-10-16, 9:27 PM EDT): instead of drawing the bubbles, store
-  the regions and let them adjust the star density function for the
-  space they occupy, so a sector builds following the bubbles without
-  drawing them. `band_majorants` in `generation/object_first.py`
-  multiplies each band's bound by max(1, the certified maximum of the
-  factor over the band) for the populations a bubble touches, and
-  `bright_stars._spots` multiplies its wanted density by the exact
-  factor at the point, so its `wanted <= bound` check still holds. The
-  phenomena pass (`generation/phenomenon_scatter.py`), which has no
-  certified bound and uses bin-centre values with positions uniform in
-  the wedge, thins every candidate by factor(x) / factor_max so a rim
-  collects more and an interior fewer within one wedge. Done: the
-  bright-star check passes over a galaxy with large bubbles and the
-  boost never exceeds the bound; a scatter run with no bubble in reach
-  gives the identical rows as before; the phenomena counts over a bubble
-  match the expected integral within k Poisson sigma; same seed same
-  rows. No fixed content (Boss, 4:11 and 4:14 PM EDT): the bubbles stay
-  derived from the seed; every strength is a calculated or drawn law
-  with its source named.
-  Prerequisites: GEN.393. Related: GEN.240, GEN.301,
-  GEN.377.
-  Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-  assignment
-  /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-  Design: [docs/design/galaxy/superbubble-density.md](design/galaxy/superbubble-density.md)
-
-- [ ] **GEN.395 Sector build follows the bubbles: the fill count from the cell mean, star positions weighted by the factor, shown in the profile and the region query**
-  Boss (2026-10-16, 9:27 PM EDT): instead of drawing the bubbles, store
-  the regions and let them adjust the star density function for the
-  space they occupy, so a sector builds following the bubbles without
-  drawing them. A sector that a bubble cuts through gets the expected
-  count from the cell mean of the factor (GEN.392), not the centre
-  value, and places each young and intermediate star by rejection
-  against the cell's maximum so the stars crowd toward the side the
-  factor favors and away from the cavity; old stars stay uniform.
-  `profile_at` and the sector page report the factor beside the gas it
-  already reports from the bubble, and the region query (NAV.60) counts
-  the same way, so a count agrees with what a fill would build.
-  Overrides of a whole sector (DB.38) multiply on top. Done: a sector
-  straddling a rim holds more young stars on the rim side and fewer
-  inside, by the stated factor over many seeds; old stars stay uniform;
-  the same seed gives the same sector; the region query count matches
-  the fill count within Poisson error; a sector far from any bubble is
-  identical to before. No fixed content (Boss, 4:11 and 4:14 PM EDT):
-  the bubbles stay derived from the seed; every strength is a calculated
-  or drawn law with its source named.
-  Decided (Boss, 2026-10-16, 9:38 and 9:39 PM EDT): only the young and
-  intermediate populations follow the bubbles; old stars stay uniform.
-  Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-  assignment
-  /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-  Prerequisites: GEN.393. Related: DB.38, ADM.94, GEN.298.
-  Design: [docs/design/galaxy/superbubble-density.md](design/galaxy/superbubble-density.md)
-  Folded in (2026-11-07, Boss approved the TODO plan): DOC.61 Docs: how the bubbles shape the stars, the setting values and what the drawn layer now is.
-
 - [ ] **GEN.405 Metallicity and rates by position from the galaxy's own model: the mass-metallicity relation and the local rates replace the fixed gradient and the quoted-at-the-Sun values**
   GEN.368's table (Boss approved it 2026-10-16, 10:11 PM EDT: size
   source [R4048], approximation for the halo mass, no home
@@ -3770,6 +3675,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   wiring-register lines name the GEN.475 wiring, which also replaces the
   taxon_kernel TK6 splits. No output change. The wiring stays open here.
   Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
+  TODO, 2026-11-29: slice 1 merged in Train 67 (PR 7579, Lane 04, stand-ins DO1 to DO3 in section 6.342). Slices 2 (dry and igneous grains through rock_assemblage) and 3 (hydrated bodies from the disk's water and carbon, read through GEN.1911's one disk temperature law) remain; the taxon letter becomes an output label.
 
 - [ ] **GEN.483 Source the cosmic-shoreline constants and the pressure caps by retention regime (AR4)**
   Atmosphere research lane, update of about 2:00 AM EDT as the lane
@@ -5701,6 +5607,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   sections 3 and 4.
   Prerequisites: none.
   Owner change (TODO) (2026-11-06 6:05 PM EST, efficiency hand-off, awaiting the lane's word): Lane 23 takes it: the life chain, after GEN.1190 (Aux 2 ended); Lane 04 holds GEN.1307 separately.
+  TODO, 2026-11-29: the library slice merged in Train 67 (PR 7577, Lane 02); the item stays open for what the lane reports is left.
 
 - [ ] **GEN.1006 Stars and bodies in one system never overlap by design: every member knows the others when any is rebuilt, then fit and adjust afterwards**
   Boss (2026-10-30, 10:51 AM EDT): merge the quick fix for the missing
@@ -6069,11 +5976,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1894.
   Filed by the TODO thread.
 
-- [ ] **GEN.1908 (bug) Two steam-start airs still depend on where they start**
-  With the GEN.1864 fall on, test_surface_air steam-start keys 213 and 349 end at 302 K and 608 K from 1,000 K against 586 K and 391 K from the steam start. Say which is physical and fix the solver if it is the start.
-  Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1864, GEN.1894.
-  Filed by the TODO thread.
-
 - [ ] **GEN.1910 Deep steam airs become class X water worlds with a supercritical envelope**
   Boss, 1:59 AM EST 11-29 (GEN.1868 card, option 1): worlds whose steam air reaches 1 to 16 GPa get a supercritical water envelope, not an atmosphere on the IR16 row. Design from sourced supercritical water physics (where the envelope starts, how the surface is defined, what the class reads), then build, with a census of the worlds that move.
   Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1868, GEN.1781.
@@ -6083,6 +5985,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   comet_ice_budget.disk_temperature_k (48 K at 10 AU) and bulk_draw.formation_temperature_k (95 K at 10 AU) differ by a factor of 2. Measure which physics and sources support, then make every reader use one law (lock where output moves).
   Version 8.1. Owner (TODO, 2026-11-29): Lane 06, measure first. Related: GEN.1904, GEN.1912.
   Filed by the TODO thread.
+  TODO, 2026-11-29 ruling: one law. Every ice and formation reader uses comet_ice_budget's disk temperature through the star's stored snow line (182 K there, d^-0.5 inside, d^-0.771 beyond, stand-in CI2); the rocky volatile cut is expressed at the formation snow line with Earth as its one registered calibration point; the taxon kernel and condensate_shares stay on the blackbody until GEN.475 replaces them.
 
 - [ ] **GEN.1912 The comet and icy-body builders pass the formation temperature**
   Pass the formation temperature from the comet and icy-body builders to comet_ice_formation.disk_formation_temperature_k, and replace GN1's 67P-based N2 range in bulk_draw._with_nitrogen_ice with the same physics.
@@ -6094,6 +5997,16 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **GEN.1913 A physical source for the top-up field mass replaces the TF1 stand-in origin**
   The interstellar asteroid field top-up gives the mass the Rogues level cannot hold an apparent origin (stand-in TF1, section 6.108, T9 L3). Replace it by a physical source: the unbound remnants of the channels of section 6.103. Also TF2: the size-frequency law of the collisional fields sets the largest body and the density of the pieces. Split from GEN.1103 when GEN.1103 retired in the 11-29 docs pass (the burn-down register line 6.108:TF1 now names this item).
   Version 8.1. Owner (TODO, 2026-11-29): Lane 06 (belt and field chain). Related: GEN.1103.
+  Filed by the TODO thread.
+
+- [ ] **GEN.1914 (bug) A steam world over an ocean lost its whole air and its water**
+  The escape pass compared the steam's loss with the standing column and stripped the whole air of a steam world over an ocean (seeded key 146), leaving it airless with the ocean flag on and 6.5e22 kg of water unbooked. Fix in PR 7587 (Train 68): vapor over a standing ocean keeps share 1; hydrogen and nitrogen still escape.
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1910.
+  Filed by the TODO thread.
+
+- [ ] **GEN.1915 Generated comets and icy bodies draw their noble gases from their formation zone**
+  Ar, Kr and Xe through the GEN.1904 clathrate law, so the formation temperature of row k7 gets a reader (split from GEN.1912, whose wiring line moves here).
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 06, after GEN.1913. Related: GEN.1904, GEN.1912.
   Filed by the TODO thread.
 
 ## PERF: Speed, caching, bulk generation and parallel work
@@ -6645,6 +6558,26 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **PERF.289 Generation slowed down: tests over their limits**
   Filed 3:25 AM EST 11-24: test_gen_resume band, fingerprint_tree, the orbital_motion fixture and the forced triple run over their limits. Step 1 merged (PR 7530: interior heat takes up an earlier run instead of restarting from formation). Further steps open; TEST.831 part 2, TEST.832 and TEST.822 c wait on it.
   Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: TEST.831, TEST.832, PERF.291, PERF.292.
+  Filed by the TODO thread.
+
+- [ ] **PERF.294 (bug) The nebula box read scans its tables for the largest radius**
+  query.galaxy_clouds_in_box ran SELECT MAX(radius_ly) over nebulae and supernova_remnants on every call. Index on radius_ly (migration 0284) in PR 7600 (Train 68).
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 14. Related: TEST.135.
+  Filed by the TODO thread.
+
+- [ ] **PERF.295 (bug) The scattered nebula read walks the scatter table on a sparse tile**
+  query.galaxy_scattered_nebulae_in_box read phenomenon_scatter by primary key with LIMIT. Read by cell key in PR 7600 (Train 68).
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 14. Related: TEST.135.
+  Filed by the TODO thread.
+
+- [ ] **PERF.296 (bug) Counting all systems reads every system and star row**
+  query.count_systems with no filter read about 10 million rows against a 4 million budget through the outside anti-join. Fix in PR 7602 (Train 68, after 7600).
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 14. Related: TEST.135.
+  Filed by the TODO thread.
+
+- [ ] **PERF.297 (bug) The Systems table by name reads past its budget**
+  A star-type filter walked the whole name order (about 2.5 million rows) and deep pages used OFFSET. Three budget-test cases carried known_over naming the closed PERF.71; the fix removes the marks.
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 14, lock-free. Related: TEST.133.
   Filed by the TODO thread.
 
 ## API: The JSON API
@@ -7858,32 +7791,7 @@ clears each one.
   /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
   Prerequisites: GEN.202. Related: PERF.68.
   Design: [docs/design/interface/nebula-map-visibility.md](design/interface/nebula-map-visibility.md)
-
-- [ ] **TEST.168 Control sweep: a browser test drives every control on every page against a spherical galaxy with 96-bit IDs**
-  Boss (2026-10-16, 12:52 AM EDT): "also we need to run an interface
-  update on everything once this is done so all the controls work
-  properly, then run the ADM update chain since our admin pages need
-  desperately to be streamlined and fixed, they aren't very usable."
-  Done: a browser test (Playwright, in the existing browser suite) opens
-  every page of the audit list in UX.115 on a small generated spherical
-  galaxy that has scatter rows, a satellite and a cluster, and presses
-  or fills every control once, failing on a console error, a 4xx or 5xx
-  response or a control that does nothing; it checks 96-bit IDs in
-  inputs and URLs on each page that takes one. Quality runs it after
-  UX.115's fixes. Queued after UX.115.
-  Widened (2026-10-16 review): owns the shared browser-test watcher and
-  sweep harness: `sweep(page, path, fill=...)` returning dead controls,
-  console errors and bad responses (beside
-  `src/tests/test_web_browser_controls.py`), a hook for a per-page task
-  script and for the 96-bit ID input check, and the UX.115 page list.
-  Console capture is hand-written today in test_web_a11y.py,
-  test_web_browser_sector_open.py, test_web_browser_tables.py and
-  test_web_browser_maps.py.
-  Owner: Lane 12 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-  assignment
-  /mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-  Decided (Boss, 10:55 AM EST on 2026-11-07, option 1): stays in 8.1 and runs last, after generation is nailed down.
-  Prerequisite: UX.115. Related: TEST.163, TEST.156, TEST.169.
+  TODO, 2026-11-29: owner now Lane 14; built in PR 7600 (Train 68) with PERF.294 and PERF.295, passing on 2,000,000 systems.
 
 - [ ] **TEST.169 Admin page browser tests: every admin page and task works end to end after the streamline**
   Boss (2026-10-16, 12:52 AM EDT): "also we need to run an interface
@@ -8976,6 +8884,11 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-11-24): Lane 06, lock-free. Related: PERF.289.
   Filed by the TODO thread.
 
+- [ ] **TEST.866 (bug) Two launcher tests fail together in a combined run**
+  test_a_stopped_map_luminosity_fill_run_again and test_a_sector_made_under_an_older_epoch_is_really_generated_again fail together with 'no open row that names its run and index' from launcher._job_of and pass alone on main. Find the shared state; never call it a flake.
+  Version 8.1. Owner (TODO, 2026-11-29): Lane 15, lock-free.
+  Filed by the TODO thread.
+
 ## USR: User accounts
 
 - [ ] **USR.1 User accounts**
@@ -9579,30 +9492,17 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Version 8.1. Owner (TODO, 2026-11-23): Lane 13, lock-free. Related: OPS.299.
   Filed by the TODO thread.
 
-- [ ] **OPS.302 (bug) The backfill shows no ETA**
-  From Boss's job log job-20261123-233807-f58a (11-24): the backfill step shows no time left. Durations in HMS.
-  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.303, OPS.304, OPS.305.
-  Filed by the TODO thread.
-
-- [ ] **OPS.303 (bug) The gate line shows 0 claims and memory has no owner in the log**
-  From job-20261123-233807-f58a: the gate line read 0 claims during a 120 s drop; log the memory owner.
-  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
-  Filed by the TODO thread.
-
 - [ ] **OPS.304 (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet**
   From job-20261123-233807-f58a: the New galaxy plan queues refresh-block-lights without its run-blocks prerequisite.
   Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
   Filed by the TODO thread.
+  TODO, 2026-11-29: owner now Lane 15 (moved from Lane 13).
 
 - [ ] **OPS.305 (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts**
   From job-20261123-233807-f58a. Every long stage reports real counts (Boss's standing order).
   Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
   Filed by the TODO thread.
-
-- [ ] **OPS.306 (bug) The Workers active tile reads 0**
-  From Boss's Work Queue paste, 6:31 PM EST 11-24: light jobs are not counted and an error reads as 0.
-  Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.314.
-  Filed by the TODO thread.
+  TODO, 2026-11-29: owner now Lane 15; Lane 13's code in PR 7593.
 
 - [ ] **OPS.307 (bug) A run's cancel route is not recorded**
   Boss cancelled Run 42 himself at 6:26 PM EST 11-24; the run record does not say how it was stopped. Narrowed: record the route only.
@@ -9622,11 +9522,6 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
 - [ ] **OPS.310 (bug) The update's Recording the version key step went from 14 s to 13 min**
   Between 8.0.4750 and 8.0.4783, with no progress shown. Find the cause and report progress with real counts.
   Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.299.
-  Filed by the TODO thread.
-
-- [ ] **OPS.311 (bug) test_longest_silence is red on main**
-  44 s of silence in generate-neighborhood/sectors against the 5 s budget. Fix the beat inside the step so it reports real counts at least every 5 s; the budget stays.
-  Version 8.1. Owner (TODO, 2026-11-29): Lane 15 (moved from Lane 13), lock-free.
   Filed by the TODO thread.
 
 - [ ] **OPS.313 (bug) Run 60's page says the job process ended and nothing said how**
@@ -9658,16 +9553,7 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Bug sweep (11-26): a reused PID or another host makes a stale claim look live.
   Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
   Filed by the TODO thread.
-
-- [ ] **OPS.320 (bug) secrets_mask shows a short secret almost whole**
-  Bug sweep (11-26): Boss's rule (first 4 and last 2 characters, the rest X) shows 6 characters, so a short secret is nearly all shown. Keep the rule and mask fully when the secret is too short for it to hide anything.
-  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
-  Filed by the TODO thread.
-
-- [ ] **OPS.322 Unused imports in the queue code**
-  queue/dispatch.py Ticket, runstore.py time, wrapper.py commandgaps, unitrates and unitwatch (check for import-for-effect first). Low priority.
-  Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
-  Filed by the TODO thread.
+  TODO, 2026-11-29: owner now Lane 15, after Lane 13's OPS.314 PR.
 
 ## DOC: Documentation
 

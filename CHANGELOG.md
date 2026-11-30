@@ -2,6 +2,100 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4937+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A counted stage's closing line is not said twice, and the stages that cleared the earlier bright stars and stored the scatter's limits say what they did.
+
+### Fixed
+- OPS.305: Boss's New galaxy run (6:38 PM EST 11-23) printed "Neighborhood: 106 of 106 done (100%), 1m 40s each, 2h 56m 31s elapsed." twice (the tick on the last count and the closing line, the same second); the closing line is now left out when it is the line just said. The clear of the earlier bright stars says when it found nothing to clear, and the store of the scatter's limits says the floor, mass limit and seed it stored, where both stages said nothing.
+
+generation-output: unchanged
+
+## [8.0.4936+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A test of resumed pieces no longer leaves a ready job row in the process's control database for the next test's queue pump to hand out.
+
+### Fixed
+- TEST.866: `tests/test_checkpoints.py`'s `job` fixture added a ledger run (stage `s`, command `resume-test`) to the process's control database and never took it out, so a later test in the same process that pumped the queue (`tests/inline_queue.py` `run_ready_rows`: the stopped map luminosity fill run in the same file, and the bring-to-epoch redo) was handed that ready row and stopped with `LookupError: the stage 's' of ledger run N has no open row that names its run and index`; each passed alone, and the two files together failed on main. The fixture now deletes its run when the test ends.
+
+generation-output: unchanged
+
+## [8.0.4935+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The hand-tuned alkali partition and oxidized-layer depth of the new ground types now have their lines in the burn-down register.
+
+### Changed
+- **Burn-down register lines for 6.45:HG2 and 6.45:OG1.** The haplogranite alkali partition (GEN.1900) and the oxidized-layer depth (GEN.1901) are hand-tuned rows with no measurement to replace them; each gets a `no data` line with its reason. Registry list rebuilt.
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4934+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The radiative-convective model's cloud of a hot water air now thins to nothing toward water's critical point instead of switching off in one step at 640 K.
+
+### Changed
+
+- GEN.1781 (fix A): the share of the infrared that a cloud blocks (`Column.cloud_share`) used to be almost nothing just under 640 K, the top of the water table, and the Earth's whole share at 640 K and above (a surface with no saturation curve was taken as fully humid), a jump of about 46 W/m2 in the balance of a hot steam air that gave the solver a second root. It now follows the liquid-vapor density contrast of water, which goes to nothing at the critical temperature (647.1 K) as the critical scaling (exponent 0.325, stand-in IR22), taken against its value at the Earth's surface (288 K, where the share is fitted): whole at 288 K and under, 0.75 at 500 K, 0.52 at 600 K, nothing at the critical point, with no hand-picked start temperature. The humidity above the table's top is that of its last row instead of 1, so the surface has no step there either. The model is called by tests, fit scripts and measurements only, so no generated body changes until the greenhouse table is refit (Lane 02, GEN.1910).
+
+generation-affects: none
+
+## [8.0.4933+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The minerals of an oxidized ground now follow from the crust's own iron and the air's oxygen, not from a mix of Mars soil.
+
+### Changed
+- The oxidized ground (the share of the land that free oxygen in the air rusts) is the crust's rock with the iron that the oxygen column over it can oxidize turned to hematite and magnetite by mass balance, `2 FeO + 1/2 O2 -> Fe2O3` (`rock_assemblage.oxidized`, registry OG1, the layer a metre of crust). It replaces the fixed mix of half nanophase hematite and half basalt taken from Mars (row SSR9, retired): a thin oxygen air oxidizes part of the iron, an Earth-like column all of it. A volcanic crust holds little iron in the staged melt, so it gives little hematite. The minerals are stored nowhere yet, so no page changes. With this, no ground of a silicate rock is a fixed recipe.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4932+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The superbubble chain is now held by an end-to-end test on a galaxy with one large bubble: the young count follows the design's factor within Poisson sigma and every other population equals the bubble-free control.
+
+### Added
+- TEST.206: `tests/test_test206_superbubble_chain.py`. The young density is the control times the factor and every other population (old, intermediate, bulge, halo, clusters, satellites) is exactly the control's, along three axes through a 300 pc bubble; the factor is the design's (about 0.6 to 0.9 in the cavity, 1.17 on the shell, 1 outside); the sector fill's expected young count of the cavity's cells falls and of the shell's rises by the mean factor, with a Poisson draw inside four sigma; the scatter and the fill read the same expected count in the same cell; the same seed gives the same rows twice; the phenomena counts of a young class follow the factor of where the control put them within four sigma, its total held.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4931+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The minerals of a granitoid ground now follow from the body's own sodium and potassium, not from a list of the Earth's crust.
+
+### Changed
+- The felsic ground (the granitoid share of the land of a plate-tectonic body) is the quartz-albite-orthoclase minimum where every fractionation of a silicate liquid ends: quartz at the minimum's share, the rest alkali feldspar, with the albite to orthoclase ratio the body's own Na2O to K2O, enriched in potassium as the fractionation goes on (`rock_assemblage.haplogranite`, registry HG1 and HG2). It replaces the fixed list of orthoclase, quartz, plagioclase and biotite taken from the Earth's upper crust (row SSR8, retired). A rock richer in potassium makes a more potassic granite; a rock with no alkalis makes a quartz ground. The line of descent itself needs the liquidus phase equilibria and is not modelled; the stand-in rows say so. The minerals are not stored or shown anywhere yet, so no page changes.
+- The two sources of the minimum, [R5383, R5384], are registered in the reference list.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4930+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The argon, krypton, xenon and N2 of a comet's ice now come from clathrate trapping at the temperature the ice formed at and from the CO, with no value taken from 67P, Halley, Hale-Bopp or C/2016 R2.
+
+### Changed
+- GEN.1904: `physics/comet_ice_formation.py` is rebuilt. Argon, krypton and xenon are held in the cages of a water-ice hydrate below their clathrate lines (`disk_condensation.LINES_K`, [R2726: Table 8], reused as written): the cages per water (8 of 46) over the guests the nebular gas offers, about 8 percent of each guest, falling above the line with a registered hydrate-enthalpy slope (CY3) and whole below the pure line (22.5 K, [R5385]). CO is trapped in amorphous ice from the repo's 7.5 percent at the CO2 line (`comet_ice_budget.TRAPPED_FRACTION`, reused as written) with Bar-Nun's slope; a caller's `formation_temperature_k` (the disk's at the formation distance, `comet_ice_budget.disk_temperature_k`) replaces the temperature read off the CO/H2O. N2 per CO is one registered number for the population, the geometric mean of the two comets that measured it (CY6, tweak L2).
+- The Halley anchor, the two-ended brackets of 67P, Hale-Bopp and C/2016 R2 and the 67P ratios of krypton and xenon (`comet_species`, row CB2) are gone; OCS, SO2 and O2 keep their registered ranges (CB1). Rows CY1 to CY6 (section 6.59), design in `docs/design/composition/comet-species-model.md` section 5.
+- The comets measured are tests and the test prints how far each lands: 67P N2 +0.25, Ar +0.01, Kr -0.22, Xe -0.19, Hale-Bopp Ar -0.59, C/2016 R2 N2 per CO -0.25 decades. 67P's argon is not independent: the hydrate slope was set inside its range after seeing what argon wants.
+- Row k7 reads one new optional quantity, `formation_temperature_k` (unset by default); nothing passes it yet (GEN.1912). The comets the generator makes use `comet_population`, which does not read row k7, so no generated output changes.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4929+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The TODO docs pass after Train 67: twelve finished items leave TODO.md, the items filed since the morning join it, and owners move where lanes took over work.
+
+### Changed
+
+- `docs/TODO.md`: retired GEN.393, GEN.394, GEN.395 (Train 67), GEN.1908, OPS.302, OPS.303, OPS.306, OPS.311, OPS.320, OPS.322, MAP.75 and TEST.168 (lock-free merges). Added open items GEN.1914, GEN.1915, TEST.866 and PERF.294 to PERF.297. Progress notes on GEN.475, GEN.878, GEN.1911, UX.115 and TEST.135; owner moves for OPS.304, OPS.305, OPS.319 (Lane 15) and UX.115, TEST.135 (Lane 14).
+- `docs/plan/todo-number-map.md`: rows for the new ids (TEST.862 to TEST.865, PERF.293 and PERF.298 filed and done the same day); next free GEN.1916, TEST.867, PERF.299.
+- The 8.1 release file carries rows for the new open items.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
 ## [8.0.4928+db283.gen150.api14] - 2026-11-30
 
 **Headline:** A class that eats starlight now reads its pigment's band of the star's real spectrum, so Chlorophyll under a red dwarf loses the visible light the star's own atmosphere absorbs.

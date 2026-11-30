@@ -63,10 +63,6 @@
    "taxon-P": "the Solar System's belt zone kernel ([R1065: Table 6]); GEN.473 derives it from the star's own disk",
    "taxon-S": "the Solar System's belt zone kernel ([R1065: Table 6]); GEN.473 derives it from the star's own disk",
    "taxon-V": "the Solar System's belt zone kernel ([R1065: Table 6]); GEN.473 derives it from the star's own disk"
-  },
-  "surface-ground-types": {
-   "felsic": "the assemblage is one of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts; a felsic crust derived by fractional crystallization of the basalt liquid replaces it (GEN.1900)",
-   "oxidized": "the assemblage is one of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts; an oxidized ground derived from the crust's own iron and the air's oxygen replaces it (GEN.1901)"
   }
  }
 }
