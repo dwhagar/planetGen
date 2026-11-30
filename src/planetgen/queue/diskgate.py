@@ -5,7 +5,8 @@ The disk controller of the supervisor (OPS.288, 8.1): a full disk holds the run 
 
 Three places fill with a long run and each stops it in its own way when it is full: the database's data directory (MySQL fails every write), the folder of the Redis server (its append-only file cannot
 grow, and a Redis that cannot write refuses writes), and the engine's state folder (logs, unit files, the packed sector lists). The first of them was measured before a run (`generation.stats.database_disk`
-refuses a run that cannot fit); none was watched while the run went on, so a run that filled the disk ended as a process that vanished.
+refuses a run that cannot fit); none was watched while the run went on, so a run that filled the disk ended as a process that vanished. Three more are watched since OPS.327 (`cache_places`), the folders that grow
+without a run's say: the galaxy tile cache, the downloaded datasets and numba's compiled kernels. The Server health row shows each with the level of its drive (`folder_view`) before it is full.
 
 **The signal.** Once a few seconds the controller measures the free space of each of the three places (the same drive counted once) against a **reserve**: the least that is left for the engine to write its own
 hold with, `max(RESERVE_MIN_BYTES, RESERVE_SHARE of the drive)`, never more than `RESERVE_MAX_SHARE` of a small drive. Free space under twice the reserve is *pressed*, under the reserve *starved*.
@@ -45,6 +46,13 @@ DISK_REASON = "the disk is full: free space, then Retry held or finish-run"
 """str: What a run held for a full disk says (OPS.288)."""
 
 HELD_FOR_DISK = "disk"
+
+KERNEL_CACHE_WARN_BYTES = 512 * 1024 * 1024
+"""int: The size at which the folder of numba's compiled kernels is said to have grown too far (OPS.327). A source tree's kernels are about a megabyte; numba overwrites a stale entry of a function in place, and
+only a function that moved to another line (or a code tree moved to another path) leaves its old files behind, so the folder grows by kilobytes per release. Stand-in: five hundred times what one tree holds."""
+
+LEVEL_WORDS = {pressure.CALM: "", pressure.PRESSED: "disk space low", pressure.STARVED: "disk almost full"}
+"""dict: The words of a drive's level on the Server health row (a calm drive says nothing)."""
 
 
 class Reading(NamedTuple):
@@ -98,7 +106,58 @@ def places(control=None, connection=None):
     except Exception as exc:  # noqa: BLE001 -- a server that does not say (or a refused CONFIG) is not measured
         log.swallowed("queue/diskgate", "places", exc)
     found.append(("the state folder", settings.state_dir()))
+    found.extend(cache_places())
     return found
+
+
+def cache_places():
+    """
+    `[(name, path)]` of the folders that grow without a run's own say (OPS.327): the galaxy tile cache (when the disk cache is on), the downloaded datasets and numba's compiled kernels (when numba has a folder of its
+    own). The tile cache has its own budget and the kernels hardly grow, but all three share a drive with something that needs room, so a drive they fill is held like the others.
+    """
+    from planetgen.datasets import fetch
+    from planetgen.web.lib import tilecache
+    found = []
+    try:
+        tiles = tilecache.configured_cache_dir()
+        if tiles:
+            found.append(("the tile cache", tiles))
+    except Exception as exc:  # noqa: BLE001 -- settings that cannot be read leave the place out
+        log.swallowed("queue/diskgate", "cache_places", exc)
+    found.append(("the datasets folder", fetch.cache_dir()))
+    kernels = kernel_cache_dir()
+    if kernels:
+        found.append(("the compiled-kernel folder", kernels))
+    return found
+
+
+def kernel_cache_dir():
+    """The folder numba keeps its compiled kernels in (`NUMBA_CACHE_DIR`, set by `planetgen/__init__.py` at import), or `None` where numba keeps them beside the source files (a checkout)."""
+    return os.environ.get("NUMBA_CACHE_DIR") or None
+
+
+def folder_size(path):
+    """`(bytes, files)` held under `path`, files that cannot be read left out; `(0, 0)` for a folder that is not there. Only for a folder that stays small (the compiled kernels), never for the datasets."""
+    total = count = 0
+    for dirpath, _dirnames, filenames in os.walk(path):
+        for name in filenames:
+            try:
+                total += os.stat(os.path.join(dirpath, name)).st_size
+                count += 1
+            except OSError:
+                continue
+    return total, count
+
+
+def folder_view(name, path, usage=None):
+    """
+    A folder as the Server health row shows it: `{"name", "path", "free_bytes", "total_bytes", "level", "words"}`, with the free space of its drive judged as the controller judges it (`level_of`) and `words` what the
+    row says before the level is calm ("disk space low", "disk almost full"; empty when calm). `free_bytes` is `None` when the drive cannot be measured.
+    """
+    reading = measure([(name, path)], usage=usage)
+    measured = bool(reading.path)
+    return {"name": name, "path": path, "free_bytes": reading.free_bytes if measured else None, "total_bytes": reading.total_bytes if measured else None,
+            "level": reading.level if measured else pressure.CALM, "words": LEVEL_WORDS[reading.level] if measured else ""}
 
 
 def measure(found, usage=None):

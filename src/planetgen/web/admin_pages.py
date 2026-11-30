@@ -48,6 +48,7 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 from planetgen.admin import maintenance
 from planetgen.generation import steps
 from planetgen.physics import mathcheck
+from planetgen.queue import diskgate, pressure
 from planetgen.web import assets
 from planetgen.web.lib import apiclient
 from planetgen.util.format import format_bytes
@@ -610,6 +611,7 @@ def tile_cache_info():
         "files": 0,
         "max_bytes": tilecache.max_cache_bytes(),
         "disk_free_bytes": None,
+        "disk_total_bytes": None,
     }
     if configured is None or not os.path.isdir(configured):
         return info
@@ -622,10 +624,35 @@ def tile_cache_info():
             except OSError:
                 continue
     try:
-        info["disk_free_bytes"] = shutil.disk_usage(configured).free
+        usage = shutil.disk_usage(configured)
+        info["disk_free_bytes"], info["disk_total_bytes"] = usage.free, usage.total
     except OSError:
         pass
     return info
+
+
+def folder_rows():
+    """
+    The folders that grow on their own, as the Server health table shows them after the tile cache (OPS.327): `[{"label", "path", "text", "words", "level"}]` for the downloaded datasets and numba's compiled kernels
+    (`queue.diskgate.cache_places`), each with the free space of its drive and, before the drive is full, what `diskgate.LEVEL_WORDS` says of it. The kernels also say their size, and say so when it is over
+    `KERNEL_CACHE_WARN_BYTES`. The tile cache's own row is made from `tile_cache_info()` in `_health`.
+    """
+    rows = []
+    kernels = diskgate.kernel_cache_dir()
+    for name, path in diskgate.cache_places():
+        if name == "the tile cache":
+            continue
+        view = diskgate.folder_view(name, path)
+        free = "unknown" if view["free_bytes"] is None else f"{format_bytes(view['free_bytes'])} free on disk"
+        text, words, level = free, view["words"], view["level"]
+        if path == kernels:
+            size, files = diskgate.folder_size(path)
+            text = f"{format_bytes(size)} ({format_count(files)} files), {free}"
+            if size >= diskgate.KERNEL_CACHE_WARN_BYTES:
+                words = f"over {format_bytes(diskgate.KERNEL_CACHE_WARN_BYTES)}, clear it and the kernels compile again" + (f"; {words}" if words else "")
+                level = max(level, pressure.PRESSED)
+        rows.append({"label": {"the datasets folder": "Datasets", "the compiled-kernel folder": "Compiled kernels (numba)"}.get(name, name), "path": path, "text": text, "words": words, "level": level})
+    return rows
 
 
 def _disk_tile(disk):
@@ -665,6 +692,14 @@ def redis_text(info):
     return "; ".join(parts)
 
 
+def _disk_warning(level, words=None):
+    """The badge of a folder's drive on the Server health table (OPS.327): `{"text", "css"}` once the drive is pressed or starved (`words` replaces the level's own words), `None` while it is calm. The words
+    say it, not only the colour."""
+    if level <= pressure.CALM:
+        return None
+    return {"text": words or diskgate.LEVEL_WORDS[level], "css": "disk-starved" if level >= pressure.STARVED else "disk-pressed"}
+
+
 def _health(stats, api_ms, cache):
     api = stats["api"]
     mysql = stats.get("mysql") or {}
@@ -677,11 +712,14 @@ def _health(stats, api_ms, cache):
         status = "database unreachable"
     memory = api.get("memory")
     load = api.get("load_average")
+    cache_level = pressure.CALM
     if not cache["enabled"]:
         cache_text, cache_dir, cache_tail = "disabled (max size is 0)", None, ""
     elif not cache["exists"]:
         cache_text, cache_dir, cache_tail = "", cache["dir"], " doesn't exist yet"
     else:
+        if cache["disk_free_bytes"] is not None and cache.get("disk_total_bytes"):
+            cache_level = diskgate.level_of(cache["disk_free_bytes"], cache["disk_total_bytes"])
         free = format_bytes(cache["disk_free_bytes"]) if cache["disk_free_bytes"] is not None else "unknown"
         cache_text = (f"{format_bytes(cache['size_bytes'])} of {format_bytes(cache['max_bytes'])} "
                       f"({format_count(cache['files'])} files) in ")
@@ -707,6 +745,8 @@ def _health(stats, api_ms, cache):
         "cache_text": cache_text,
         "cache_dir": cache_dir,
         "cache_tail": cache_tail,
+        "cache_warning": _disk_warning(cache_level),
+        "folders": [dict(row, warning=_disk_warning(row["level"], row["words"])) for row in folder_rows()],
         "database_error": None if database["reachable"] else database.get("detail", ""),
     }
 
