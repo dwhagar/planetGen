@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from planetgen.physics import bulk_composition, bulk_draw, mantle_oxides, rock_types, surface_composition, volatile_depletion
+from planetgen.physics import bulk_composition, bulk_draw, condensate_shares, mantle_oxides, rock_types, surface_composition, volatile_depletion
 
 SUN_RATIOS = bulk_draw.HostRatios(fe=0.81, si=0.91, al=0.07, ca=0.06, ni=0.045, na=0.0468, k=0.0033, ti=0.0026, cr=0.0117, mn=0.0074, p=0.0072,
                                   c_over_o=0.55, y_envelope=0.27, z=0.014)
@@ -31,7 +31,7 @@ def test_the_earth_is_within_a_factor_of_one_and_a_half_of_its_bulk_silicate_in_
 
 
 def test_mars_is_within_a_factor_of_two_and_a_half_in_all_but_its_nickel():
-    cut = volatile_depletion.cut_temperature_k(1.524, 3.828e26)
+    cut = volatile_depletion.cut_temperature_k(1.524, condensate_shares.ice_line_au(3.828e26, "H2O"))
     part = bulk_draw.dry_partition(SUN_RATIOS, 0.147, 0.07, False, 0.0, cut)
     for oxide, wt in MARS.items():
         ratio = 100.0 * part.oxides[oxide] / wt

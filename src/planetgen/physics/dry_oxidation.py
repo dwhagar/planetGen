@@ -19,17 +19,21 @@ condensing olivine holds. This module is that law and what follows from it:
    `reduced`: its undifferentiated dry bodies are taxon E, not S (`taxon_kernel.kernel`). A star with C/O of 0.8 or more makes carbide rock (`bulk_draw.ROCK_KIND_TABLE`,
    [R0455]), which holds no FeO: its belt is reduced whatever the draw.
 
+4. **`grains(oxidation, host, cut_k)`** (slice 2) is what the belt's undifferentiated dry bodies are made of, from the belt's own bulk and not the ordinary or aubrite analogue's table: the rock is
+   the CIPW norm of the oxides of the star's Mg, Si, Ca, Al, Na and the rest at that fayalite (`rock_assemblage.assemblage`, GEN.474), the metal is the iron the olivine and pyroxene did not take
+   (kamacite and taenite by its nickel) and the troilite is the sulfur the zone keeps (`volatile_depletion`: the cut of the zone, `cut_k`).
+
 Limits. The paper was read in part (the abstract and the section of the three cases above); the solar-gas end (`E` of 1 to 10) is not in what was read, so the reduced end
 rests on the enstatite chondrites' 0.4 mol percent. The minor oxides of the rock are left out of the iron balance (`rock_feo` is found from the Mg, Si, Ca and Al oxides alone,
-a few percent too high in FeO). Metal here is iron-nickel metal: the troilite of a real chondrite is not tracked (its sulfur is the volatile-loss row's). The belt's members
-(`belt_member`, `captured_composition`, the belt page) still read the ordinary column of the kernel until the belt records its enrichment.
+a few percent too high in FeO). Metal here is iron-nickel metal and the troilite takes the iron of the sulfur `volatile_depletion` keeps at the zone's cut, which is about twice the ordinary chondrites' (0.6 against 0.3 of the Sun's at 2.7 AU). The norm shares one iron fraction between its olivine and pyroxene; a carbon-rich star's belt keeps the analogue's grains. The belt's members
+(`belt_member`, `captured_composition`, the belt page) still read the ordinary column of the kernel and the analogue's table until the belt records its enrichment.
 """
 
 import dataclasses
 import math
 
 from planetgen import tuning
-from planetgen.physics import compaction, elements, meteorite_groups
+from planetgen.physics import compaction, elements, meteorite_groups, volatile_depletion
 from planetgen.util import draw
 from planetgen.util.checks import finite_domain
 
@@ -42,8 +46,8 @@ FAYALITE_AT_REFERENCE = 0.019
 FAYALITE_EXPONENT = 0.93
 """float: The exponent of the power law through the paper's three cases (0.95 between 100 and 500, 0.90 between 500 and 1000). [Stand-in 6.342 DO1, tier T2, tweak L0 for 100 to 1000, L1 beyond.]"""
 
-ENRICHMENT_RANGE = (560.0, 2000.0)
-"""tuple: The range a belt's dust enrichment is drawn from, log-uniform: the oxidation of the places the dry bodies formed. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H 19, L 25 and LL 31, and a thin tail at the enstatite end); the lower end is where the enstatite chondrites are 2 or 3 percent of the dry belts, their share of the meteorite falls against the
+ENRICHMENT_RANGE = (580.0, 2000.0)
+"""tuple: The range a belt's dust enrichment is drawn from, log-uniform: the oxidation of the places the dry bodies formed. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H 19, L 25 and LL 31, and a thin tail at the enstatite end); the lower end is where the enstatite chondrites are 2 or 3 percent of the dry belts, their share of the meteorite falls against the
 ordinary chondrites' 80 (recalled, falls of the collections). Open: no source gives the spread of the oxidation of the places that made dry bodies. [Stand-in 6.342 DO2, tier T9, tweak L2.]"""
 
 DRY_MATRIX_VOL_PERCENT = 10.5
@@ -59,6 +63,13 @@ REFERENCE_C_OVER_O = 0.55
 SOLAR_SULFUR_OVER_SILICON = 10.0 ** (tuning.STELLAR_SOLAR_LOG_EPS["S"] - tuning.STELLAR_SOLAR_LOG_EPS["Si"])
 """float: The sulfur atoms per silicon atom of the Sun's reference mix (0.41, `tuning.STELLAR_SOLAR_LOG_EPS`), which a belt's iron meets as troilite whatever the star's own sulfur: the star has no sulfur ratio of its own in
 `bulk_draw.HostRatios`, so its sulfur is taken in the Sun's proportion to its silicon. [Stand-in 6.342 DO3, tier T9, tweak L1.]"""
+
+
+KAMACITE_NICKEL = 0.06
+"""float: The nickel mass fraction of kamacite (5 to 7 percent in the metal of the ordinary chondrites, recalled). [Stand-in 6.342 DO4, tier T5, tweak L0.]"""
+
+TAENITE_NICKEL = 0.35
+"""float: The nickel mass fraction of taenite (25 to 50 percent, the middle taken, recalled). [Stand-in 6.342 DO4, tier T5, tweak L0.]"""
 
 
 def reference_ratios():
@@ -119,36 +130,107 @@ def rock_feo(fayalite, ratios):
     return feo / (1.0 + feo)
 
 
-def _metal_vol_percent(part, fayalite, ratios):
+@dataclasses.dataclass(frozen=True)
+class Masses:
     """
-    The kamacite and taenite's volume percent of the dry grains: the partition's metal over its rock, in grams per Mg atom, less the iron the star's sulfur takes as troilite (FeS, the sulfur
-    in the Sun's proportion to silicon, `SOLAR_SULFUR_OVER_SILICON`), over the grain densities of metal, troilite and an olivine of this fayalite.
+    What a dry body holds per magnesium atom of the star, grams (`dry_masses`).
+
+    Attributes:
+        rock_g (float): The silicate rock (the Mg, Si, Ca and Al oxides and the FeO of the fayalite, less the minor oxides).
+        metal_g (float): The iron-nickel metal the troilite has not taken.
+        troilite_g (float): The iron sulfide, from the sulfur the cut of the zone keeps.
+        part (bulk_draw.DryPartition): The partition `dry_partition` gave, which holds the rock's Al2O3, the minor oxides and the metal's nickel.
     """
+
+    rock_g: float
+    metal_g: float
+    troilite_g: float
+    part: object
+
+
+def _sulfur_per_silicon(cut_k):
+    """The sulfur atoms per silicon atom a body formed under the cut `cut_k` K keeps: the Sun's `SOLAR_SULFUR_OVER_SILICON` times the share the volatility law keeps (`volatile_depletion`, sulfur's T50)."""
+    return SOLAR_SULFUR_OVER_SILICON * volatile_depletion.retained_fraction(volatile_depletion.t50_k("S"), volatile_depletion.CUT_K if cut_k is None else cut_k)
+
+
+def dry_masses(fayalite, ratios, cut_k=None):
+    """
+    The rock, metal and troilite of a dry body whose olivine and pyroxene hold the mole fraction `fayalite` of iron, per Mg atom: the planets' own partition (`bulk_draw.dry_partition`) at the
+    FeO that fayalite asks for, less the iron the sulfur takes as troilite. `cut_k` is the cut of the zone (`volatile_depletion.cut_temperature_k`; None is the Earth's).
+    """
+    from planetgen.physics import bulk_draw         # here, not at the top (see `reference_ratios`)
     feo = rock_feo(fayalite, ratios)
+    part = bulk_draw.dry_partition(ratios, feo, 0.0, False)
     shell = _grams("MgO") + ratios.si * _grams("SiO2") + ratios.ca * _grams("CaO") + 0.5 * ratios.al * _grams("Al2O3")
     rock_g = shell / (1.0 - feo)
     metal_g = part.metal / part.rock * rock_g
-    troilite_iron_g = min(SOLAR_SULFUR_OVER_SILICON * ratios.si * _grams("Fe"), metal_g)
-    troilite_g = troilite_iron_g / _grams("Fe") * _grams("FeS")
-    metal_g -= troilite_iron_g
-    fayalite_mass = fayalite * _grams("Fe2SiO4") / (fayalite * _grams("Fe2SiO4") + (1.0 - fayalite) * _grams("Mg2SiO4"))
+    troilite_iron_g = min(_sulfur_per_silicon(cut_k) * ratios.si * _grams("Fe"), metal_g)
+    return Masses(rock_g, metal_g - troilite_iron_g, troilite_iron_g / _grams("Fe") * _grams("FeS"), part)
+
+
+def _fayalite_mass_share(fayalite):
+    """The mass share of fayalite in an olivine of the mole fraction `fayalite`."""
+    return fayalite * _grams("Fe2SiO4") / (fayalite * _grams("Fe2SiO4") + (1.0 - fayalite) * _grams("Mg2SiO4"))
+
+
+def _metal_vol_percent(masses, fayalite):
+    """The kamacite and taenite's volume percent of the dry grains, over the grain densities of metal, troilite and an olivine of this fayalite."""
+    fayalite_mass = _fayalite_mass_share(fayalite)
     rock_density = compaction.grain_density_kg_m3({"fayalite": fayalite_mass, "forsterite": 1.0 - fayalite_mass})
-    metal = metal_g / compaction.grain_density_kg_m3({"kamacite": 1.0})
-    troilite = troilite_g / compaction.grain_density_kg_m3({"troilite": 1.0})
-    return 100.0 * metal / (metal + troilite + rock_g / rock_density)
+    metal = masses.metal_g / compaction.grain_density_kg_m3({"kamacite": 1.0})
+    troilite = masses.troilite_g / compaction.grain_density_kg_m3({"troilite": 1.0})
+    return 100.0 * metal / (metal + troilite + masses.rock_g / rock_density)
 
 
-def oxidation(enrichment, host=None):
+def oxidation(enrichment, host=None, cut_k=None):
     """
     The oxidation of dry material that condensed in dust enriched `enrichment` times over solar round a star with the ratios `host` (`bulk_draw.HostRatios`; None is the reference
-    disk of `reference_ratios`): `Oxidation`.
+    disk of `reference_ratios`), in a zone of the cut `cut_k` K (`volatile_depletion.cut_temperature_k`; None is the Earth's): `Oxidation`.
     """
     from planetgen.physics import bulk_draw         # here, not at the top (see `reference_ratios`)
     ratios = reference_ratios() if host is None else host
     if ratios.c_over_o >= bulk_draw.CARBON_OVER_OXYGEN:
         return Oxidation(enrichment, 0.0, None, meteorite_groups.NONE, True)
     fayalite = fayalite_fraction(enrichment)
-    part = bulk_draw.dry_partition(ratios, rock_feo(fayalite, ratios), 0.0, False)
-    metal = _metal_vol_percent(part, fayalite, ratios)
+    metal = _metal_vol_percent(dry_masses(fayalite, ratios, cut_k), fayalite)
     group, _distance = meteorite_groups.nearest_group(100.0 * fayalite, metal, 0.0, DRY_MATRIX_VOL_PERCENT)
     return Oxidation(enrichment, 100.0 * fayalite, metal, group, group in REDUCED_GROUPS)
+
+
+def grains(result, host=None, cut_k=None):
+    """
+    The grains of the belt's undifferentiated dry bodies from its own bulk, `{row of the materials table: mass fraction}` adding to 1, in place of the ordinary or enstatite analogue's table
+    (`small_body_composition.TAXON_DATA`): the rock is the CIPW norm of the oxides of the star's Mg, Si, Ca, Al, Na, K and the rest at the fayalite of `result`
+    (`rock_assemblage.assemblage`, with the olivine split into forsterite and fayalite by the pool's iron), the metal is kamacite and taenite by its nickel (`bulk_draw.dry_partition`'s
+    `core_ni` against `KAMACITE_NICKEL` and `TAENITE_NICKEL`) and the troilite is the sulfur the zone keeps. None for a carbon-rich star (carbide rock has no norm here: the taxon keeps its
+    analogue). `host` and `cut_k` are those of `oxidation`.
+    """
+    if result.metal_vol_percent is None:
+        return None
+    from planetgen.physics import rock_assemblage, rock_types           # here, not at the top (see `reference_ratios`)
+    ratios = reference_ratios() if host is None else host
+    fayalite = result.fayalite_mol_percent / 100.0
+    masses = dry_masses(fayalite, ratios, cut_k)
+    part = masses.part
+    oxides = rock_types.rock_oxides(part.rock_feo, part.rock_al2o3, part.rock_mg_si, ratios.ca, part.oxides)
+    shares, _unmapped = rock_assemblage.assemblage(oxides)
+    pool = rock_types.divalent_pool(oxides)
+    iron_moles = pool.get("FeO", 0.0) + pool.get("MnO", 0.0) + pool.get("NiO", 0.0)
+    fayalite_share = _fayalite_mass_share(iron_moles)
+    parts = {}
+    for row, share in shares.items():
+        if row == "apatite":                     # the generic row has no grain density; a dry chondrite's phosphate is chlorapatite (and merrillite)
+            parts["chlorapatite"] = share
+        elif row == "olivine":
+            parts["fayalite"] = share * fayalite_share
+            parts["forsterite"] = share * (1.0 - fayalite_share)
+        else:
+            parts[row] = share
+    total = masses.rock_g + masses.metal_g + masses.troilite_g
+    parts = {row: share * masses.rock_g / total for row, share in parts.items()}
+    taenite = min(max((part.core_ni - KAMACITE_NICKEL) / (TAENITE_NICKEL - KAMACITE_NICKEL), 0.0), 1.0)
+    parts["kamacite"] = masses.metal_g * (1.0 - taenite) / total
+    if taenite > 0.0:
+        parts["taenite"] = masses.metal_g * taenite / total
+    parts["troilite"] = masses.troilite_g / total
+    return {row: value for row, value in parts.items() if value > 0.0}

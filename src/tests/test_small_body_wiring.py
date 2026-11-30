@@ -148,7 +148,7 @@ def test_a_comet_of_a_star_takes_its_ice_from_the_zone_it_formed_in(system):
     zone_co = sorted(c.makeup.detail["volatiles"]["CO"] for c in comets)[30]
     carbon, oxygen = bulk_draw.ice_forming_ratios(star)
     edge = disk_size.edge_au(star)
-    zones = [comet_ice_budget.formation_ratios(star.luminosity, star.snow_line_au, edge, carbon, oxygen, (i + 0.5) / 200) for i in range(200)]
+    zones = [comet_ice_budget.formation_ratios(star.snow_line_au, edge, carbon, oxygen, (i + 0.5) / 200) for i in range(200)]
     assert min(z[1] for z in zones) * 100 / 3 < zone_co < max(z[1] for z in zones) * 100 * 3
     assert zone_co != sorted(c.makeup.detail["volatiles"]["CO"] for c in plain)[30]
     comet = comets[0]
