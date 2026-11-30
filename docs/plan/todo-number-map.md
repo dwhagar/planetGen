@@ -16,13 +16,13 @@ release is stamped.
 | UX | UX.325 |
 | MAP | MAP.437 |
 | NAV | NAV.82 |
-| GEN | GEN.1914 |
-| PERF | PERF.293 |
+| GEN | GEN.1916 |
+| PERF | PERF.299 |
 | DB | DB.136 |
 | API | API.52 |
 | ADM | ADM.156 |
 | SEC | SEC.51 |
-| TEST | TEST.862 |
+| TEST | TEST.867 |
 | USR | USR.33 |
 | OPS | OPS.324 |
 | DOC | DOC.121 |
@@ -1192,9 +1192,9 @@ Parents marked "new parent" had no old number of their own.
 | GEN.390 | Headline of 9.4: generate a galaxy of any known type, with spiral, lenticular, elliptical, irregular and dwarf families from one set of rules | none | open |
 | GEN.391 | Superbubbles shape the stars: the design of the bubble field as a density modulation, with its bounds and touch points checked | none | open |
 | GEN.392 | A bubble field handle on the galaxy shape: seed-carried bubbles with a box cut, a certified maximum factor and a bubble-free density read | none | done (retired in the TODO docs pass of 2026-11-29) |
-| GEN.393 | The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density | none | open |
-| GEN.394 | The scatter bounds and the phenomena pass respect the bubble factor: a certified bound in band_majorants and per-position thinning | none | open |
-| GEN.395 | Sector build follows the bubbles: the fill count from the cell mean, star positions weighted by the factor, shown in the profile and the region query | none | open |
+| GEN.393 | The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density | none | done (PR 7574, Train 67, 2026-11-29) |
+| GEN.394 | The scatter bounds and the phenomena pass respect the bubble factor: a certified bound in band_majorants and per-position thinning | none | done (PR 7574, Train 67, 2026-11-29) |
+| GEN.395 | Sector build follows the bubbles: the fill count from the cell mean, star positions weighted by the factor, shown in the profile and the region query | none | done (PR 7574, Train 67, 2026-11-29) |
 | GEN.396 | Revisit the Yerkes class III luminosity range: 50 to 1000 solar luminosities sits above many dim red giants | none | done (retired in the TODO docs pass of 2026-11-29) |
 | GEN.397 | `planetgen plan` stage 2 prints the progress weight as the number of phenomena to place (bug) | none | done, PR #2124 |
 | GEN.398 | The massive-star and bright-star passes place more stars than their log lines expect: 70 and 12 percent over (bug) | none | done, PR #3162 |
@@ -2406,7 +2406,7 @@ Parents marked "new parent" had no old number of their own.
 | MAP.72 | Rendering at system scale | none | done, PR #673 |
 | MAP.73 | Free camera on the shared engine | none | done, PR #673 |
 | MAP.74 | The 3D view on the system page, the flat diagram kept | none | done, PR #673 |
-| MAP.75 | The mini map as a second engine view | none | open |
+| MAP.75 | The mini map as a second engine view | none | done (PR 7599, 2026-11-29) |
 | MAP.76 | Leader-line layout | none | done, PR #410 |
 | MAP.77 | Galaxy Map draws block divisions inside a picked slab before zooming to it (bug) | none | done, PR #410 |
 | MAP.78 | Zooming into a wedge must show the whole wedge at every drill-down level (bug) | none | done, PR #410 |
@@ -3125,16 +3125,16 @@ Parents marked "new parent" had no old number of their own.
 | OPS.299 | (bug) After a reload the site health check reads HTTP 000 for about 60 s | none | open (Lane 13) |
 | OPS.300 | (bug) The empty-galaxy warm-up takes about 64 s for each part | none | open (Lane 13) |
 | OPS.301 | (bug) update.sh ran its stale copy | none | done (PR 7426) |
-| OPS.302 | (bug) The backfill shows no ETA | none | open (Lane 13) |
-| OPS.303 | (bug) The gate line shows 0 claims and memory has no owner in the log | none | open (Lane 13) |
+| OPS.302 | (bug) The backfill shows no ETA | none | done (PR 7592, 2026-11-29) |
+| OPS.303 | (bug) The gate line shows 0 claims and memory has no owner in the log | none | done (PR 7594, 2026-11-29) |
 | OPS.304 | (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet | none | open (Lane 13) |
 | OPS.305 | (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts | none | open (Lane 13) |
-| OPS.306 | (bug) The Workers active tile reads 0 | none | open (Lane 13) |
+| OPS.306 | (bug) The Workers active tile reads 0 | none | done (PR 7597, 2026-11-29) |
 | OPS.307 | (bug) A run's cancel route is not recorded | none | open (Lane 13) |
 | OPS.308 | (bug) A supervisor restart does not carry a held run's live rows on | none | open (Lane 13) |
 | OPS.309 | (bug) The run page shows made-so-far counts by stage | none | open (Lane 13) |
 | OPS.310 | (bug) The update's Recording the version key step went from 14 s to 13 min | none | open (Lane 13) |
-| OPS.311 | (bug) test_longest_silence is red on main | none | open (Lane 15) |
+| OPS.311 | (bug) test_longest_silence is red on main | none | done (PR 7585, 2026-11-29) |
 | OPS.312 | (bug) Cache warm-up stopped on one bad page | none | done (PR 7508) |
 | OPS.313 | (bug) Run 60's page says the job process ended and nothing said how | none | open (Lane 13) |
 | OPS.314 | (bug) A dead run shows Running with no worker | none | open (Lane 13) |
@@ -3143,9 +3143,9 @@ Parents marked "new parent" had no old number of their own.
 | OPS.317 | (bug) The engine's _hold_while_paused ignores a halt | none | open (Lane 13) |
 | OPS.318 | (bug) Link.send reads EMSGSIZE on a big payload as SupervisorGone | none | open (Lane 13) |
 | OPS.319 | (bug) The supervisor judges a stale claim by PID only | none | open (Lane 13) |
-| OPS.320 | (bug) secrets_mask shows a short secret almost whole | none | open (Lane 13) |
+| OPS.320 | (bug) secrets_mask shows a short secret almost whole | none | done (PR 7591, 2026-11-29) |
 | OPS.321 | (bug) Name search job had no claim | none | done (PR 7518) |
-| OPS.322 | Unused imports in the queue code | none | open (Lane 13) |
+| OPS.322 | Unused imports in the queue code | none | done (PR 7591, 2026-11-29) |
 | OPS.323 | (bug) see PR 7547 | none | done (PR 7547) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
@@ -4306,12 +4306,14 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1905 | Stripped icy rock fraction from collisions | GEN.1903 | done (PR 7559, Train 66, 2026-11-29) |
 | GEN.1906 | The CIVILIZATION_CHANCE docstring | GEN.1888 | done (PR 7554, Train 66, 2026-11-29) |
 | GEN.1907 | (bug) A hydrogen giant cycles unsettled | GEN.1894 | open (Lane 02) |
-| GEN.1908 | (bug) Two steam-start airs depend on the start | GEN.1864 | open (Lane 02) |
+| GEN.1908 | (bug) Two steam-start airs depend on the start | GEN.1864 | done (PR 7584, 2026-11-29) |
 | GEN.1909 | Stored rock alkalis | none | done (by design: outer-zone rocks keep chondritic alkalis) |
 | GEN.1910 | Deep steam water worlds, class X | GEN.1868 | open (Lane 02) |
 | GEN.1911 | One disk temperature law | none | open (Lane 06) |
 | GEN.1912 | Builders pass the formation temperature | GEN.1904 | open (Lane 06) |
 | GEN.1913 | A physical source for the top-up field mass replaces TF1 | GEN.1103 | open (Lane 06) |
+| GEN.1914 | (bug) A steam world over an ocean lost its air and water | GEN.1910 | open (Lane 02, PR 7587, Train 68) |
+| GEN.1915 | Generated comets draw noble gases from their zone | GEN.1912 | open (Lane 06) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4368,6 +4370,12 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.290 | Promoted belt planets finished once | none | done (Train 64) |
 | PERF.291 | Forced-comet wide binaries were slow | none | done (PRs 7539, 7540) |
 | PERF.292 | Duplicate of PERF.289 | PERF.289 | retired as duplicate |
+| PERF.293 | (bug) Belt member pages took up to 27 s | none | done (PR 7601) |
+| PERF.294 | (bug) Nebula box read scanned for the largest radius | TEST.135 | open (Lane 14, PR 7600) |
+| PERF.295 | (bug) Scattered nebula read walked the table | TEST.135 | open (Lane 14, PR 7600) |
+| PERF.296 | (bug) Counting all systems read every row | TEST.135 | open (Lane 14, PR 7602) |
+| PERF.297 | (bug) Systems table by name over budget | TEST.133 | open (Lane 14) |
+| PERF.298 | (bug) Sectors sort budget cases ran without stored counts | TEST.133 | done (PR 7603) |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
 | SEC.2.3 | SEC.5 |
@@ -4577,7 +4585,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.165 | Re-measure the region query on a real generated galaxy, warm and cold | none | done, PR #3980 |
 | TEST.166 | The cell key follows an object across a cube boundary, and the point columns and the key round-trip bit for bit | none | done, PR #1881 |
 | TEST.167 | test_random_start_mode_respects_min_start_density hit a 900 s timeout in a full run and passes alone (bug) | none | merged into TEST.111 (Boss, 2026-10-16, 11:58 PM EDT: consolidation sweep) |
-| TEST.168 | Control sweep: a browser test drives every control on every page against a spherical galaxy with 96-bit IDs | none | open |
+| TEST.168 | Control sweep: a browser test drives every control on every page against a spherical galaxy with 96-bit IDs | none | done (PR 7598, 2026-11-29) |
 | TEST.169 | Admin page browser tests: every admin page and task works end to end after the streamline | none | open |
 | TEST.170 | test_math_check::test_whole_run_is_fast and the Galaxy Map breadcrumb folding test fail under full-suite load and pass alone (bug) | none | done, PR #2124 |
 | TEST.171 | test_gen_resume::test_sectors_a_forced_scatter_skipped_fill_correctly_afterwards failed once under gate load with no scattered system (0 > 0) and passes alone (bug) | none | done, PR #2124 |
@@ -5258,6 +5266,11 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | done (k7 in PR 7560; icy-intact needs no change after Train 66, Lane 15, 2026-11-29) |
 | TEST.860 | The spatial position comet test is seeded | TEST.858 | done (Lane 15, PR 7561) |
 | TEST.861 | JS test files red when run bare | none | closed (not a bug: wrong runner) |
+| TEST.862 | (bug) The air record over its length limit | none | done (PR 7590) |
+| TEST.863 | (bug) A belt reached the air history check | none | done (PR 7590) |
+| TEST.864 | (bug) The galaxy speed at the Sun pin | GEN.618 | done (PR 7595) |
+| TEST.865 | (bug) The life-class migration test met a belt | none | done (PR 7596) |
+| TEST.866 | (bug) Two launcher tests fail together | none | open (Lane 15) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
