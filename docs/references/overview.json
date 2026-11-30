@@ -4,18 +4,18 @@
     "downloaded_at_setup": 12
   },
   "papers": {
-    "books": 31,
+    "books": 32,
     "datasets": 26,
-    "entries": 5275,
+    "entries": 5277,
     "with_arxiv": 1566,
-    "with_doi": 5031,
+    "with_doi": 5033,
     "without_doi": 244
   },
   "stand_ins": {
     "by_tier": {
       "T1": 268,
       "T2": 274,
-      "T3": 241,
+      "T3": 242,
       "T4": 166,
       "T5": 163,
       "T6": 552,
@@ -24,13 +24,13 @@
       "T9": 247
     },
     "by_tweak": {
-      "L0": 1180,
+      "L0": 1179,
       "L1": 439,
       "L2": 115,
-      "L3": 284,
+      "L3": 286,
       "L4": 66
     },
-    "rows": 2084
+    "rows": 2085
   },
   "tiers": [
     [
@@ -117,7 +117,7 @@
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 465
+      "rows": 467
     },
     "read_from_a_source": {
       "percent": 26,
@@ -125,7 +125,7 @@
     },
     "unverified": {
       "percent": 20,
-      "rows": 407
+      "rows": 408
     }
   }
 }

@@ -8,7 +8,7 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5249 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5251 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
@@ -20,6 +20,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 
 ### No author listed (publisher or organisation)
 
+- <a id="paper-r5383"></a>**R5383** Geological Society of America 1958, Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O, Geological Society of America Memoirs, doi:10.1130/mem74. [paper](https://doi.org/10.1130/mem74) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1130/mem74/abstract)
 - <a id="paper-r0001"></a>**R0001** Oxford University Press (OUP) 1995, Abundances at high redshift: ionization correction factors, MNRAS, doi:10.1093/mnras/276.1.268. [paper](https://doi.org/10.1093/mnras/276.1.268) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnras/276.1.268/abstract)
 - <a id="paper-r0002"></a>**R0002** SAGE Publications 2007, Preface, Executive Summary and Glossary, AnICRP, 37, 9, doi:10.1016/j.icrp.2007.10.003. [paper](https://doi.org/10.1016/j.icrp.2007.10.003) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1016/j.icrp.2007.10.003/abstract)
 - <a id="paper-r0003"></a>**R0003** Springer International Publishing 2017, Outskirts of Galaxies, Astrophysics and Space Science Library, doi:10.1007/978-3-319-56570-5. [paper](https://doi.org/10.1007/978-3-319-56570-5) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1007/978-3-319-56570-5/abstract)
@@ -2151,6 +2152,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 - <a id="paper-r1993"></a>**R1993** Holmberg, M., et al. 2026, Hot Rocks Survey. V. Secondary Eclipse Photometry of GJ 3473 b with JWST/MIRI, AJ, 171, 251, doi:10.3847/1538-3881/ae4c45, arXiv:2604.02332. [paper](https://doi.org/10.3847/1538-3881/ae4c45) · [ADS](https://ui.adsabs.harvard.edu/abs/10.3847/1538-3881/ae4c45/abstract)
 - <a id="paper-r1994"></a>**R1994** Holsapple, K. A. 2007, Spin limits of Solar System bodies: From the small fast-rotators to 2003 EL61, Icarus, 187, 500, doi:10.1016/j.icarus.2006.08.012. [paper](https://doi.org/10.1016/j.icarus.2006.08.012) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1016/j.icarus.2006.08.012/abstract)
 - <a id="paper-r1995"></a>**R1995** Holsapple, K. A. & Housen, K. R. 2007, A crater and its ejecta: An interpretation of Deep Impact, Icarus, 187, 345, doi:10.1016/j.icarus.2006.08.029. [paper](https://doi.org/10.1016/j.icarus.2006.08.029) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1016/j.icarus.2006.08.029/abstract)
+- <a id="paper-r5384"></a>**R5384** Holtz, F., Johannes, W., & Pichavant, M. 1992, Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity, ejm, 4, 137, doi:10.1127/ejm/4/1/0137. [paper](https://doi.org/10.1127/ejm/4/1/0137) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1127/ejm/4/1/0137/abstract)
 - <a id="paper-r1996"></a>**R1996** Holwerda, B. W., Pirzkal, N., & Heiner, J. S. 2012, Quantified H I morphology - VI. The morphology of extended discs in UV and H I, MNRAS, 427, 3159, doi:10.1111/j.1365-2966.2012.21975.x. [paper](https://doi.org/10.1111/j.1365-2966.2012.21975.x) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1111/j.1365-2966.2012.21975.x/abstract)
 - <a id="paper-r1997"></a>**R1997** Holzammer, C. C. & Braeuer, A. S. 2019, Raman Spectroscopic Study of the Effect of Aqueous Salt Solutions on the Inhibition of Carbon Dioxide Gas Hydrates, The Journal of Physical Chemistry B, 123, 2354, doi:10.1021/acs.jpcb.8b11040. [paper](https://doi.org/10.1021/acs.jpcb.8b11040) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1021/acs.jpcb.8b11040/abstract)
 - <a id="paper-r1998"></a>**R1998** Hong, J. Y., Bae, S. H., & Kim, J. S. 2018, Effects of the Recess and Propellants Mass Flow on the Flammability Limit and Structure of Methane-Oxygen Diffusion Flame, KSPE, 22, 28, doi:10.6108/kspe.2018.22.1.028. [paper](https://doi.org/10.6108/kspe.2018.22.1.028) · [ADS](https://ui.adsabs.harvard.edu/abs/10.6108/kspe.2018.22.1.028/abstract)

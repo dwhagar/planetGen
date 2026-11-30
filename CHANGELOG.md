@@ -2,6 +2,27 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4932+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The superbubble chain is now held by an end-to-end test on a galaxy with one large bubble: the young count follows the design's factor within Poisson sigma and every other population equals the bubble-free control.
+
+### Added
+- TEST.206: `tests/test_test206_superbubble_chain.py`. The young density is the control times the factor and every other population (old, intermediate, bulge, halo, clusters, satellites) is exactly the control's, along three axes through a 300 pc bubble; the factor is the design's (about 0.6 to 0.9 in the cavity, 1.17 on the shell, 1 outside); the sector fill's expected young count of the cavity's cells falls and of the shell's rises by the mean factor, with a Poisson draw inside four sigma; the scatter and the fill read the same expected count in the same cell; the same seed gives the same rows twice; the phenomena counts of a young class follow the factor of where the control put them within four sigma, its total held.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4931+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The minerals of a granitoid ground now follow from the body's own sodium and potassium, not from a list of the Earth's crust.
+
+### Changed
+- The felsic ground (the granitoid share of the land of a plate-tectonic body) is the quartz-albite-orthoclase minimum where every fractionation of a silicate liquid ends: quartz at the minimum's share, the rest alkali feldspar, with the albite to orthoclase ratio the body's own Na2O to K2O, enriched in potassium as the fractionation goes on (`rock_assemblage.haplogranite`, registry HG1 and HG2). It replaces the fixed list of orthoclase, quartz, plagioclase and biotite taken from the Earth's upper crust (row SSR8, retired). A rock richer in potassium makes a more potassic granite; a rock with no alkalis makes a quartz ground. The line of descent itself needs the liquidus phase equilibria and is not modelled; the stand-in rows say so. The minerals are not stored or shown anywhere yet, so no page changes.
+- The two sources of the minimum, [R5383, R5384], are registered in the reference list.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4930+db283.gen150.api14] - 2026-11-30
 
 **Headline:** The argon, krypton, xenon and N2 of a comet's ice now come from clathrate trapping at the temperature the ice formed at and from the CO, with no value taken from 67P, Halley, Hale-Bopp or C/2016 R2.

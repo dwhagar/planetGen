@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2084 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2085 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2057 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2058 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 232 | 23 | 12 | 1 | 0 | 268 |
 | T2 | 193 | 76 | 5 | 0 | 0 | 274 |
-| T3 | 142 | 76 | 13 | 10 | 0 | 241 |
+| T3 | 143 | 76 | 13 | 10 | 0 | 242 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 121 | 31 | 8 | 1 | 2 | 163 |
 | T6 | 262 | 147 | 47 | 88 | 8 | 552 |
-| T7 | 75 | 48 | 11 | 31 | 0 | 165 |
+| T7 | 73 | 48 | 11 | 33 | 0 | 165 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 21 | 8 | 120 | 42 | 247 |
-| All | 1180 | 439 | 115 | 284 | 66 | 2084 |
+| All | 1179 | 439 | 115 | 286 | 66 | 2085 |
 
 ## How the labels were given
 
@@ -828,6 +828,9 @@ The tier says how good the source of a number is; the **evidence status** says w
 | RT2 | P | T2 | L0 | rock_types.ANORTHOSITE_PLAGIOCLASE 0.90, ULTRABASIC_SILICA 45, KOMATIITE_MAGNESIA 18, BASIC_SILICA 52, ACID_SILICA 63 (the IUGS limit of anorthosite and the silica bands of the total alkali-silica diagram, [R0277]) | none: classification limits | volcanic and plutonic silicate rocks | a rock the diagram names against its band | none | test_rock_types::test_the_earths_crusts_and_the_moons_highlands_get_their_ground_types | predicted only | - | - |
 | RT3 | P | T5 | L0 | rock_types.INCOMPATIBLE_D 0 (the bulk partition coefficient of K, Th and U between peridotite and its melt) | 0 to 0.01 | batch melting of peridotite | a measured partition coefficient above 0.01 | measured bulk partition coefficients | test_rock_types::test_the_heat_producers_of_the_earths_basalt_and_mantle_agree_with_one_degree_of_melting | predicted only | - | - |
 | AS1 | P | T5 | L0 | rock_assemblage.plagioclase_cumulate and mafic_cumulate: a magma ocean's primary crusts, the flotation crust the plagioclase of the norm and the overturned crust the rest of it, with every grain of plagioclase floated and no melt trapped among the crystals | none: an ideal separation by mass balance | rocky bodies whose magma ocean crystallised before the crust settled and whose rock stores alumina | a measured anorthosite crust holding over 10 percent mafic minerals (the lunar highlands hold 3 percent diopside, [R2024: Table 2]) or an overturned crust holding feldspar | a crystallization sequence of the magma ocean by pressure (the cumulates of each depth) | test_surface_composition::test_the_primary_crusts_of_a_magma_ocean_are_the_floated_and_the_sunk_parts_of_the_norm | predicted only | - | - |
+| HG1 | P | T3 | L0 | rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session | 0.30 to 0.40 (the minimum from 0.1 to 0.5 GPa wet) | bodies whose rock holds alkalis and that have plate tectonics | a measured haplogranite minimum at crustal pressure whose quartz differs from 0.35 by more than 0.05 | the minimum from the papers read in full (the shift with pressure and water) | physics (a eutectic of the three-component system), not a measurement on a body; calcic plagioclase, biotite and amphibole of a real granitoid are not carried, they stay in the cumulate and residue of a line of descent that needs the liquidus phase equilibria of the whole system, which are not here | predicted only | - | - |
+| HG2 | P | T7 | L3 | rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground | Na2O 0.1 to 0.8; K2O 0 to 0.1 | fractionation of a basalt to a granitic liquid | measured bulk partition coefficients of sodium and potassium for a basalt-to-rhyolite line of descent outside these ranges, or a felsic ground whose potassium share of its feldspar is off the Earth's upper crust by more than a factor 2 | the liquid line of descent from phase equilibria (rhyolite-MELTS or experiments) | the liquid fraction F follows the body's alkalis, which follow the volatile depletion of its formation zone (GEN.1361): about 0.8 percent of the rock at the Earth's own alkalis (Na2O 0.36 wt%), 4 to 8 percent in the outer rocky zone where the rock keeps near-chondritic alkalis (Na2O 0.9 to 1.4 wt%), so a large F is not an error; educated guess from physics: potassium incompatible, sodium partly held by plagioclase; hand-tuned to no statistic, and an Earth-like rock lands within 30 percent of the upper continental crust's 23,244 ppm potassium [R3842] without it | predicted only | - | - |
+| OG1 | P | T7 | L3 | rock_assemblage.OXIDIZED_LAYER_KG_M2 3000 (a metre of crust at 3000 kg/m3): the oxidized ground is the crust's rock (the melt of the stored mantle where the crust is volcanic, else the stored rock) with the iron that the air's free oxygen can oxidize turned to hematite and magnetite by mass balance, `2 FeO + 1/2 O2 -> Fe2O3` (a quarter mole of O2 per mole of FeO); the oxygen is the air's column `p / g` over the layer's iron demand, at most all of it | 0.1 to 10 m of crust (300 to 30,000 kg/m2) | rocky bodies whose air holds free oxygen over `free_oxygen_pa` | a measured ferric share of a surface layer that differs by more than a factor 3 from the oxygen column's, or a body whose oxygen is replaced faster than its column | the oxidation rate of the crust against the oxygen flux and the age (a weathering-rate model) | mass balance, with the depth and the density of the layer registered by hand; the oxygen that air gains over the body's history (photosynthesis, escape) is not carried, only the column present; the staged melt of RT1 holds little iron, so a volcanic crust gives little hematite | predicted only | - | - |
 | MF1 | P | T9 | L3 | surface_composition.MELT_FRACTION_RANGE (0.03, 0.30) and MELT_FLUX_DECADES 5: the share of the mantle that melts to make the volcanic crust, log-linear in the heat flow over the middle of the volcanism floor's range | the end shares 0.01 to 0.05 and 0.2 to 0.4; the decades 3 to 8 | rocky bodies with decompression melting | a mid-ocean-ridge melt share of Earth's heat flow outside 6 to 12 percent, or a measured Io melt fraction outside 10 to 30 | a mantle temperature and solidus model (melt fraction against potential temperature) | test_surface_composition::test_the_melt_share_rises_with_the_heat_flow_and_is_a_mid_ocean_ridge_s_at_earths | predicted only | - | no data |
 
 ## 6.46 Stand-ins of the comet ice budget
@@ -1018,13 +1021,6 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | NA1 | P | T5 | L0 | the NH3 active-Sun factor of `photolysis_lifetimes.json` 1.07: the rate of the strongest year of a measured solar record over its weakest year, mean of three instruments | 1.05 to 1.15 | the Sun between the cycle minimum and maximum measured since 1991 | an NH3 line of [R2040] outside 1.05 to 1.15, or a cross section whose 200 to 217 nm part differs from the Leiden one by a different spectral shape | the [R2040] NH3 quiet and active rates | `scripts/nh3_activity_factor.py` run 10-30 on the Leiden NH3_partial_cross_sections.h5 and the NASA GSFC SORCE SOLSTICE v16, SUSIM v22 and UARS SOLSTICE v18 files; annual medians; the Leiden quiet rate 1.538e-4 per s is reproduced (1.542e-4) | predicted only | - | - |
 | NA2 | P | T6 | L0 | the meaning of "active Sun" in the NH3 factor: the strongest measured year of a modern record, not the [R2040] active Sun, which is stronger than any measured maximum (H2O 1.68 against 1.33 by the earlier lane's method), so the table mixes two conventions (H2O 1.68 and CO2 2.35 on theirs, NH3 on this) | 1.07 to 1.15, the top being NA1 scaled by the H2O ratio of the two conventions | any use of `active_sun=True` for NH3 | an NH3 factor of [R2040] outside 1.05 to 1.15 | the [R2040] NH3 quiet and active rates | docs/design/composition/atmosphere-composition-parts/10-verification-second-note-E-nh3-lifetime.md section 3 (H2O 1.33 against 1.68) | predicted only | - | - |
-
-## 6.56 Stand-ins of the registered rows that rest on a Solar System body
-
-| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SSR8 | P | T7 | L0 | surface-ground-types:felsic: orthoclase 0.40, quartz 0.35, plagioclase 0.20, biotite 0.05, the granitoid crust | the four proportions | a rocky body with a differentiated crust | a felsic crust worked out by crystallizing the body's own basalt liquid that differs in its minerals | GEN.1900 | the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts | predicted only | - | - |
-| SSR9 | P | T7 | L0 | surface-ground-types:oxidized: nanophase hematite 0.50, plagioclase 0.38, diopside 0.04, enstatite 0.03, basalt powder 0.03, olivine 0.02 | the six proportions | a rocky body with an oxidised surface | an oxidized ground worked out from the crust's own iron and the air's oxygen that differs in its minerals | GEN.1901 | the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts | predicted only | - | - |
 
 ## 6.57 Stand-ins of the magma-ocean redox model
 
