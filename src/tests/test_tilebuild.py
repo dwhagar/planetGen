@@ -137,8 +137,11 @@ def test_prune_counts_only_the_nodes_a_visit_asked_for(tmp_path):
 def test_a_disk_without_twice_the_room_refuses_to_start(api, tmp_path):  # noqa: F811
     with pytest.raises(tilebuild.BuildRefused) as refused:
         tilebuild.build_all("mydb", workers=1, keys=KEYS, free_bytes=1000, progress=lambda line: None)
-    assert "8.02 MB" in str(refused.value) and "1 kB is free" in str(refused.value)
-    assert not api.node_calls, "nothing was built"
+    projected = tilebuild.projected_bytes(tilebuild.levels_of(KEYS))
+    assert tilebuild.format_bytes(projected) not in str(refused.value), "the figure is measured, not the p95 of every node"
+    assert "projected at" in str(refused.value) and "1 kB is free" in str(refused.value)
+    asked = sum(len(call) for call in api.node_calls)
+    assert asked <= 6 * tilebuild.SAMPLE_PER_LEVEL and asked < len(KEYS), "only the sample was built, not the map"
     forced = tilebuild.build_all("mydb", workers=1, keys=KEYS, free_bytes=1000, force=True, progress=lambda line: None)
     assert forced["swapped"]
 
@@ -149,7 +152,7 @@ def test_a_change_in_the_data_meanwhile_is_built_again_before_the_swap(api, tmp_
     state = {"changed": False}
 
     def changing(db, node_keys):
-        if not state["changed"] and KEYS[2] in node_keys:
+        if not state["changed"] and KEYS[-1] in node_keys:        # a sector node outside the sample: the data changes while the build runs, after the sample was built
             state["changed"] = True
             api.changed = [KEYS[0]]       # a sector under this block is edited while the build runs
         return real(db, node_keys)
@@ -188,3 +191,48 @@ def test_all_node_keys_lists_the_blocks_and_the_sectors_of_a_database(seeded_sec
     assert "1.11.0.3" in keys, "the sector's own node"
     levels = [int(key.split(".", 1)[0]) for key in keys]
     assert levels == sorted(levels, reverse=True), "the biggest blocks first"
+
+
+def test_the_projection_comes_from_what_a_sample_of_each_level_took(api, tmp_path):  # noqa: F811
+    result, lines = _build()
+    about = [line for line in lines if line.startswith("whole-map build:")][0]
+    constants = tilebuild.projected_bytes(result["levels"])
+    root = str(tmp_path / "tiles")
+    real = sum(os.path.getsize(os.path.join(dirpath, name)) for dirpath, _d, names in os.walk(tilecache._db_dir(root, "mydb")) for name in names)
+    assert real < constants and f"about {tilebuild.format_bytes(constants)}" not in about, "the figure is no longer the p95 of every node"
+    assert "about" in about
+
+
+def test_a_projection_over_half_the_drive_refuses_even_when_the_room_is_free(api, tmp_path):  # noqa: F811
+    with pytest.raises(tilebuild.BuildRefused) as refused:
+        tilebuild.build_all("mydb", workers=1, keys=KEYS, free_bytes=10 ** 12, total_bytes=1000, progress=lambda line: None)
+    assert "more than 50% of the" in str(refused.value)
+
+
+def test_a_refused_build_leaves_no_staging_folder_it_made(api, tmp_path):  # noqa: F811
+    root = str(tmp_path / "tiles")
+    with pytest.raises(tilebuild.BuildRefused):
+        tilebuild.build_all("mydb", workers=1, keys=KEYS, free_bytes=1000, progress=lambda line: None)
+    assert not os.path.exists(tilebuild.staging_root(root)), "the sample was only for the figure"
+
+
+def test_the_sweep_removes_what_a_killed_build_left_and_keeps_the_rest(tmp_path):
+    root = str(tmp_path / "tiles")
+    now = 1_000_000_000.0
+
+    def make(name, age):
+        path = os.path.join(root, name)
+        os.makedirs(os.path.join(path, "gen"))
+        with open(os.path.join(path, "gen", "n.bin"), "wb") as handle:
+            handle.write(b"x" * 500)
+        os.utime(path, (now - age, now - age))
+        return path
+
+    live = tilecache._db_dir(root, "mydb")
+    gone = tilecache._db_dir(root, "dropped")
+    paths = {"live": make(os.path.basename(live), 10), "dropped": make(os.path.basename(gone), 10), "old": make(".old-1-1", 3600), "fresh old": make(".old-2-2", 5),
+             "stale build": make(tilebuild.STAGING_NAME, tilebuild.STALE_BUILD_SECONDS + 5), "other": make("notes", 10 ** 7)}
+    lines = tilebuild.sweep_leftovers(root, ["mydb"], now=now)
+    assert [os.path.exists(path) for path in paths.values()] == [True, False, False, True, False, True]
+    assert len(lines) == 3 and all(line.startswith("swept ") and "500 B" in line for line in lines), lines
+    assert tilebuild.sweep_leftovers(root, None, now=now) == [], "without the databases' names no database's folder is judged"
