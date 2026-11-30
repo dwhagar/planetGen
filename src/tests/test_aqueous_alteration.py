@@ -36,7 +36,7 @@ def test_an_altered_body_is_serpentine_and_magnetite_made_from_the_belts_own_gra
     mix = aa.altered_grains(DRY, 1.0, CARBON)
     assert math.fsum(mix.values()) == pytest.approx(1.0)
     assert mix["serpentine"] > 0.4 and mix["magnetite"] > 0.0
-    assert mix.get("kamacite", 0.0) == pytest.approx(0.0, abs=1e-9), "the metal is all oxidised at degree 1"
+    assert mix.get("kamacite", 0.0) == pytest.approx(0.0, abs=1e-9), "the metal is all oxidized at degree 1"
     assert mix["troilite"] > 0.0 and mix["anorthite"] > 0.0, "what the water does not reach stays"
     water = mix["serpentine"] * 2.0 * aa.WATER_G_PER_MOL / aa.MOLAR_MASS_G["serpentine"]
     assert water < aa.capacity(DRY) * 1.05 / (1.0 + aa.capacity(DRY)), "no more water than the rock's capacity is kept"
@@ -47,7 +47,7 @@ def test_an_altered_body_is_serpentine_and_magnetite_made_from_the_belts_own_gra
     assert 0.0 < half["serpentine"] < mix["serpentine"] and half["forsterite"] > mix["forsterite"], "a half-altered body has made half the serpentine"
 
 
-def test_the_hydrogen_of_the_oxidised_metal_leaves_the_body():
+def test_the_hydrogen_of_the_oxidized_metal_leaves_the_body():
     lost = aa.hydrogen_lost(DRY, 1.0)
     assert lost == pytest.approx((DRY.get("kamacite", 0.0) + DRY.get("taenite", 0.0)) * aa.HYDROGEN_PER_METAL)
     assert lost > 0.0 and aa.hydrogen_lost(DRY, 0.0) == 0.0

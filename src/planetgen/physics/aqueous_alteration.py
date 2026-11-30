@@ -9,7 +9,7 @@ water, read from the belt's own material:
 
 1. **What the rock can hold.** Olivine and pyroxene turn to serpentine and no more: `Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4` (and the iron end the same), one mole of olivine and one of pyroxene
    for two of water, so the water a body can bind is `2 H2O` per mole of the scarcer of the two (`capacity`; about 0.075 to 0.08 g per g of an ordinary or reduced belt's dry grains, 0.013 for the most
-   oxidised). The disk beyond its snow line holds 1.17 g of water per g of rock (`condensate_shares.condensed_masses`), so the rock and not the water limits it. The Ca, Al and Na silicates
+   oxidized). The disk beyond its snow line holds 1.17 g of water per g of rock (`condensate_shares.condensed_masses`), so the rock and not the water limits it. The Ca, Al and Na silicates
    (saponite, the smectites) bind a further 0.01 or so and are left out (a limit, below). A metal grain that the water oxidises to magnetite, `3 Fe + 4 H2O -> Fe3O4 + 4 H2`, takes its oxygen
    from the water and gives the hydrogen off: **that hydrogen leaves the solid body** (it is not booked to any volatile of the body, which a belt member does not keep) and the mix is renormalised
    without it.
@@ -23,7 +23,7 @@ water, read from the belt's own material:
    lost with the later heat: a hydrated body carries no free ice). The organic carbon and the calcite are the analogue's, scaled by the star's carbon over oxygen against the reference disk's
    (`bulk_draw.HostRatios.c_over_o`); a carbon-poor star gives bodies with less of both.
 
-Limits. The saponite of the Ca and Al silicates is not made; the rock's Ni stays in the oxidised metal's magnetite (no awaruite); the hydrated bodies that were not warmed enough to alter
+Limits. The saponite of the Ca and Al silicates is not made; the rock's Ni stays in the oxidized metal's magnetite (no awaruite); the hydrated bodies that were not warmed enough to alter
 (1 minus `altered_share`) are not given the taxon P here: the family shares of `taxon_kernel` are those of the disk temperature; the share of the carbon and the calcite that is organic is the
 analogue's. Where this gives less water than a CI chondrite holds (about 0.17 to 0.19 against 0.08 of the rock's capacity) the gap is reported, not tuned. [Stand-in 6.342 DO6 to DO8.]
 """
@@ -52,13 +52,13 @@ START_K = 150.0
 MELTING_K = 273.15
 """float: The temperature at which the ice melts, K."""
 MAGNETITE_PER_METAL = 231.533 / (3.0 * 55.845)
-"""float: The mass of magnetite made per mass of iron `3 Fe + 4 H2O -> Fe3O4 + 4 H2`."""
+"""float: The mass of magnetite made per mass of iron `3 Fe + 4 H2O -> Fe3O4 + 4 H2`. Derived from the stoichiometry: `M(Fe3O4) / (3 M(Fe))` with M(Fe3O4) 231.533 and M(Fe) 55.845 g/mol."""
 HYDROGEN_PER_METAL = 4.0 * 2.016 / (3.0 * 55.845)
-"""float: The mass of hydrogen that leaves per mass of iron the water oxidises (it is lost from the body)."""
+"""float: The mass of hydrogen that leaves per mass of iron the water oxidizes (it is lost from the body). Derived from the stoichiometry: `4 M(H2) / (3 M(Fe))` with M(H2) 2.016 and M(Fe) 55.845 g/mol."""
 ORGANIC_ROWS = ("complex_organics", "calcite")
 """tuple: The rows of the carbon of an altered body."""
 WATER_PER_ROCK_COLUMN_K = 150.0
-"""float: The temperature at which the water per rock of the disk is read (any temperature below the water line gives the same: `condensate_shares.condensed_masses`)."""
+"""float: The temperature at which the water per rock of the disk is read, K. Derived, not a free number: any temperature between the ammonia line and the water line gives the same water per rock in `condensate_shares.condensed_masses`."""
 
 
 @finite_domain()
@@ -165,11 +165,11 @@ def altered_grains(dry_grains, degree, organics, carbon_scale=1.0):
     water_in_serpentine = 2.0 * WATER_G_PER_MOL * used
     parts["serpentine"] = parts.get("serpentine", 0.0) + serpentine + water_in_serpentine
     metal = parts.get("kamacite", 0.0) + parts.get("taenite", 0.0)
-    oxidised = degree * metal
+    oxidized = degree * metal
     for row in ("kamacite", "taenite"):
         if row in parts:
             parts[row] -= degree * parts[row]
-    parts["magnetite"] = parts.get("magnetite", 0.0) + oxidised * MAGNETITE_PER_METAL
+    parts["magnetite"] = parts.get("magnetite", 0.0) + oxidized * MAGNETITE_PER_METAL
     total = math.fsum(parts.values())
     return _with_carbon({row: value / total for row, value in parts.items() if value > 1.0e-12}, organics, carbon_scale)
 
@@ -188,6 +188,6 @@ def _with_carbon(rock, organics, carbon_scale):
 
 @finite_domain()
 def hydrogen_lost(dry_grains, degree):
-    """The hydrogen, g per g of rock before alteration, that leaves a body whose metal was oxidised to `degree` (`HYDROGEN_PER_METAL` of the iron oxidised)."""
+    """The hydrogen, g per g of rock before alteration, that leaves a body whose metal was oxidized to `degree` (`HYDROGEN_PER_METAL` of the iron oxidized)."""
     metal = dry_grains.get("kamacite", 0.0) + dry_grains.get("taenite", 0.0)
     return degree * metal * HYDROGEN_PER_METAL
