@@ -436,6 +436,8 @@ def draw_surface(inputs):
         if melted:  # the volcanic crust is the melt of the stored mantle (GEN.474)
             dominant = volcanic_ground_type(inputs)
         mods = _modifiers(inputs, kind)
+        if inputs.rock_oxides is None:
+            mods.pop("oxidized", None)      # GEN.1901: the oxidized ground is the crust's iron the air's oxygen oxidizes; a body of carbon rock stores no silicate crust to oxidize
         if dominant in ("metal", "carbon"):
             mods.pop("felsic", None)
         total_mods = math.fsum(mods.values())
