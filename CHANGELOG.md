@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4935+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The hand-tuned alkali partition and oxidized-layer depth of the new ground types now have their lines in the burn-down register.
+
+### Changed
+- **Burn-down register lines for 6.45:HG2 and 6.45:OG1.** The haplogranite alkali partition (GEN.1900) and the oxidized-layer depth (GEN.1901) are hand-tuned rows with no measurement to replace them; each gets a `no data` line with its reason. Registry list rebuilt.
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4934+db283.gen150.api14] - 2026-11-30
 
 **Headline:** The radiative-convective model's cloud of a hot water air now thins to nothing toward water's critical point instead of switching off in one step at 640 K.
