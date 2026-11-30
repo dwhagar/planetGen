@@ -2,6 +2,127 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4922+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The big-galaxy budget now measures the Sectors pages the way the product serves them, from the stored counts, and all three sector sorts are inside their budget.
+
+### Fixed
+- **The three Sectors page cases of the big-galaxy budget no longer fail by measuring a path the product does not take (PERF.298).** The tests turn the stored counts (`page_cache.stored_counts`, on by default) off so a count is exact, and the sector pages ask for a refresh of `sector_system_counts` and of the uncharted-row count first, so each case read the whole 2,000,000-system table (about 2.6 million rows) before its 50 rows. The sorts themselves already read by key: with the stored counts on, a page by name reads 118 rows, by systems 120 and by density 119 on the 2,000,000-system galaxy. These cases now run with the stored counts on, after the one request that starts them, with the budget unchanged at 5,000 rows, and carry no `known_over` mark.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4921+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A browser test now drives every select, text box, switch and link of every page against the spherical galaxy and its 96-bit IDs.
+
+### Added
+- `test_web_browser_control_sweep.py` (TEST.168, UX.115) sets every select to each of its options, types into every text box the printed 96-bit ID of a sample system, its sector, a name, numbers, a decimal number past 2^53, reserved symbols and a very long text, switches every checkbox and radio, and fetches the site's own links (two of each address shape) on every page, and fails on an uncaught exception, a console error or an answer of 500 or more.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4920+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The page of a belt member that is a few kilometres across opens in under a tenth of a second instead of 14 to 40 seconds, because a small cold body's interior heat is now solved in closed form instead of stepped through millions of tiny steps.
+
+### Fixed
+- `interior_heat.heat`: a body with no core whose heat flux is the conduction floor all through its life (a cold, small mantle that does not convect; belt members of 2 to 10 km, the bodies behind the hundreds of member links of a belt) has a linear box, and its temperature and the heat it carried out are now the exact solution (`_floor_closed_form`) instead of about 0.5 to 11 million stiff steps (PERF.277 limited them to the conduction's own rate, which for a 3 km body is still a step of 1.5e-5 Gy). It applies only where the steps would number `FLOOR_CLOSED_FORM_STEPS` (20,000) or more; every body under that is stepped as before, bit for bit. `GET /api/objects/(belt)/belt-members/(rank)` for the members past the stored ones took 6 to 27 s (a sample of members: 2 to 40 s, longer for the smaller bodies); the same planets now build in 0.03 to 0.08 s, with every field of the planet the same.
+- Where it differs from the steps: the mantle temperature to 2e-16, the heat flow to 7e-11 and the heat released to 9e-4 (the steps' trapezoid carries that error; the closed form keeps energy exactly) on 15 sample bodies that took it. Nothing a galaxy keeps changes: in 30 whole systems (28,688 box runs, moons on) the most steps any body took was 6,430, so none reaches 20,000. A body with a core (`metal` in its rock) or a tide that heats its mantle is still stepped.
+
+## [8.0.4919+db283.gen150.api14] - 2026-11-29
+
+**Headline:** On a phone the Galaxy Map's mini map now sits in a small box below the map instead of covering its corner.
+
+### Changed
+- **The mini map (MAP.75) is a second small canvas below the map when the map is narrower than 520 px.** The square in the map's bottom right corner covered a large share of a phone's stars. It is now drawn first, copied into a box under the map, and a tap on that box centers the map on the place under the finger as a click on the corner square does. A wide map keeps the corner square. No generator change.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4918+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The Queue page's Workers active tile counts the site's running light jobs as well as the ledger's, and says "unknown" when a count cannot be read instead of showing 0 workers.
+
+### Fixed
+- OPS.306: the tile counted only the ledger's running jobs, so a light job a supervisor had started was not a worker on the page, and a count that failed to read showed as "0 workers", as if the queue were idle. It now adds the running light jobs, and a count that cannot be read comes back as null from the work API and shows "unknown" on the page.
+
+generation-output: unchanged
+
+## [8.0.4917+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The saved-system life class test looks for a life class on planets only, not on belts.
+
+### Fixed
+- **`test_a_saved_system_keeps_the_class_and_the_classes_it_supports` was red on MySQL (TEST.865).** Its seed scan read `p.life_class` on every body of `all_planets`, and a belt (`body_type` "a") has no life class; the rest of the test already skips belts. The scan now skips them the same way. No generator change.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4916+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The test that pins the model galaxy's speed at the Sun now follows the lighter spiral halo of GEN.618.
+
+### Fixed
+- **`test_the_whole_galaxy_turns_at_the_sun_at_the_speed_the_model_gives` was red on main (TEST.864).** The pin was 215.8 km/s; GEN.618 (Train 61) bent a spiral's halo onto the largest spirals' halos, so the test galaxy's halo is 2.24e12 solar masses, not 3.18e12, and its pull at the Sun is 132.49 km/s, not 139.95. The whole is 211.0 km/s (the stars' 164.2 and the halo's 132.5 in quadrature) and the stars-and-halo figure 193.5; the tolerance stays 3. The star formation coefficient change (GEN.1202) moves nothing here. No generator change.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4915+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The memory gate's line in a stage log counts the claims of every lane and names who holds the memory: the biggest claims by job, and the biggest processes outside the claims.
+
+### Fixed
+- **The gate line read "0 claim(s) of the bulk lanes" through a 120 second drop of the host's memory and did not say who held it (OPS.303, job-20261123-233807-f58a).** `memorygate.gate_words` counted only the bulk and maintenance lanes, so a host whose memory was held by the short lanes' claims (a visitor's search, the long jobs) or by a process that no claim covers (the database server, a browser, another run) read as empty. The line now adds the claims of the short lanes and what they hold, names the three claims that hold the most (`unit:scatter (job-..., bulk) 2.5 GB`), and names the three processes outside every claim that hold 256 MB or more, with their process numbers (`outside the claims mysqld (pid 206) holds 2.4 GB`), or says that none holds that much, or that the processes could not be read.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4914+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The bright-star backfill says a time left only once 5 percent of its work is in finished parts, and then from those parts, not from the counts inside working parts.
+
+### Fixed
+- OPS.302: in Boss's New galaxy run (6:38 PM EST 11-23) the backfill's first status line said "about 2.08 years left", the next ones 4 to 10 hours and then fewer, because the line was drawn through the counts inside working sky parts, which move in bursts (6 percent in 25 minutes, then 20 percent in the next 25). The line now says the time left is said once 5 percent of the work has finished in whole parts, then makes it from the parts finished, and the count of the working parts says how many parts it adds (the counter restarted for each part before).
+
+generation-output: unchanged
+
+## [8.0.4913+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A short secret is masked whole in every log line: no secret shows more characters than it hides.
+
+### Fixed
+- **A short secret showed almost all of itself in a log (OPS.320).** The rule of SEC.48 (the first 4 characters, the last 2, X's between) was applied to every value of 7 characters or more, so a 7 character secret showed 6 of its 7 characters and a 10 character one showed 6 of its 10. A value of fewer than 12 characters is now all X's (`secrets_mask.MIN_PARTIAL`: from 12 on the X's between are as many as the 6 characters shown), and one of 12 or more is masked as before (`abcdXXXXXXkl`). Masking is still idempotent.
+- **A bare local name that is not one hid every other error too (found with the red `test_every_broad_except_reraises_or_logs`).** `db/local_name_search.parts_of` caught `Exception` where the codec says `ValueError`; it catches `ValueError` now.
+
+### Changed
+- **Unused imports are out of the queue code (OPS.322).** `Ticket` in `queue/dispatch.py`, `time` in `queue/runstore.py` and `commandgaps`, `unitrates` and `unitwatch` in `queue/wrapper.py` (none has an effect at import, and each is still imported where it is used).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4912+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A world's stored air history is a third of the size when its air does not move: each step keeps only the gases that changed since the step before.
+
+### Fixed
+- **A world whose air held the same gases at every age stored the same table sixty times (TEST.862).** The test of the record's size (8,000 characters) failed on an abiotic hydrogen and helium world of eleven gases: 56 steps, one air, 9,924 characters. The record's steps are now `[age, temperature, pressure, event, oxygen law, changed gases]`: the first step has the whole table, each later step only the gases whose pressure is not the one before's, a gone gas as `null` and `{}` where the air is the same, and `air_record.unpack` gives back the whole air of every step to the same five digits (the same world is 2,700 characters). No value of the record changes. A record made before this change (full tables at every step) is read as if its steps were changes, so a gas that was gone at a later step stays in it until the body is generated again.
+- **The test of what every body stores took a belt for a body with an air (TEST.863).** The loop stops once it has seen a body with a record and one without, and the release that changed which worlds the seeds make (8.0.4785, GEN.1049) put a belt of `orbiters` first, which has no `air_history`. The belt is skipped, as it has no air.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4911+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A generation unit no longer goes quiet for ten seconds or more while a world's air history is worked out: the unit's second-level count now says how many of the history's full air solves are done.
+
+### Fixed
+- **A world's air history was a silent stretch of 10 to 14 seconds under load (OPS.311).** `generate-neighborhood` and `generate-sectors` stood 44 seconds without a change of count against the 5 second budget of `test_longest_silence`. Every planet and moon whose air holds 500 Pa or more has the history of its air worked out at the end of its making (up to a dozen full air solves, GEN.1745), and nothing in the unit moved while it ran. The unit's second-level count now reads "Working out a world's air history: full air solves, 3 of 12" and goes up by one after each solve, so the Queue and Generate pages show real counts through it and no solve is left to run more than a few seconds with the count standing. The budget is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4910+db283.gen150.api14] - 2026-11-29
 
 **Headline:** A body past its runaway limit with water finds the same air from every start over the critical temperature of water, not the air the number it was given happens to fall into.

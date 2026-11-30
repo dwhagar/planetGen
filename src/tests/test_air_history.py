@@ -167,6 +167,16 @@ def test_a_temperature_that_follows_the_light_is_read_exactly_between_anchors_an
             assert step.temperature_k == pytest.approx(200.0 + 0.5 * aged.absorbed_flux_w_m2, rel=0.02)
 
 
+def test_the_history_says_how_many_of_its_anchors_are_solved_as_it_solves_them(monkeypatch):
+    """OPS.311: a solve is seconds under load, so the unit that runs the history is told after each one (never a stretch of a dozen with the count standing)."""
+    body, air_input = _a_world_with_its_air_input()
+    told = []
+    monkeypatch.setattr(air_history, "_solved_temperature", lambda aged, start_k, entry_state: 200.0 + 0.5 * aged.absorbed_flux_w_m2)
+    steps = air_history.run(body, air_input=air_input, progress=lambda done, total: told.append((done, total)))
+    anchors = sum(1 for step in steps if step.anchor)
+    assert told == [(done, anchors) for done in range(anchors + 1)]
+
+
 def test_a_history_asked_for_no_air_has_no_temperatures_and_an_anchor_with_no_air_leaves_none(monkeypatch):
     body, air_input = _a_world_with_its_air_input()
     assert all(step.temperature_k is None and not step.anchor for step in air_history.run(body))
@@ -186,6 +196,20 @@ def test_an_anchor_is_the_air_the_body_has_now_solved_under_the_light_and_heat_o
     now = air_history._solved_temperature(air_history.aged_setting(setting, body, body.star.age), start_k, state)
     assert final is not None and now == pytest.approx(final.temperature_k, abs=0.5)
     assert air_history._solved_temperature(air_history.aged_setting(setting, body, 0.1), start_k, state) != now
+
+
+def test_a_solve_tells_whoever_listens_at_every_step_it_makes():
+    """OPS.311: `surface_air.solve` says `alive.moving()` at each step (a solve is seconds under load; the unit that runs it must not stand silent through it)."""
+    body, air_input = _a_world_with_its_air_input()
+    setting, start_k, state = air_input
+    from planetgen.physics import surface_air
+    from planetgen.util import alive, draw
+    beats = []
+    stream = draw.Stream(0)
+    stream.setstate(state)
+    with draw.bound(stream), alive.reporting(lambda: beats.append(1)):
+        surface_air.solve(setting, start_k)
+    assert len(beats) >= 2
 
 
 @functools.lru_cache(maxsize=None)

@@ -56,6 +56,24 @@ def test_a_record_packs_to_a_short_text_and_back_to_the_digits_it_kept():
             assert other.temperature_k == pytest.approx(one.temperature_k, rel=1e-4)
 
 
+def test_a_step_keeps_only_the_gases_that_changed_since_the_step_before_and_unpacks_to_the_whole_air():
+    """TEST.862: an air that does not move is one table in the text, not one per step; a gas that appears, changes or goes is said once."""
+    import json
+    first = {"N2": 78000.0, "O2": 21000.0, "Ar": 930.0}
+    airs = [first, dict(first), {**first, "O2": 19000.0, "CH4": 1.5}, {"N2": 78000.0, "O2": 19000.0, "CH4": 1.5}, {"N2": 78000.0, "O2": 19000.0, "CH4": 1.5}]
+    steps = tuple(air_record.RecordStep(0.5 * (k + 1), 288.0, 100000.0, air, "x", None) for k, air in enumerate(airs))
+    text = air_record.pack(air_record.Record(steps, ()))
+    packed = json.loads(text)["s"]
+    assert [step[5] for step in packed] == [first, {}, {"O2": 19000.0, "CH4": 1.5}, {"Ar": None}, {}]
+    assert [step.partials_pa for step in air_record.unpack(text).steps] == airs
+
+
+def test_a_world_whose_air_does_not_move_packs_under_the_limit_however_many_gases_it_holds():
+    gases = {f"G{k}": 1000.0 + 7.0 * k for k in range(30)}
+    steps = tuple(air_record.RecordStep(0.01 * (k + 1), 381.38, 100000.0, dict(gases), None, None) for k in range(air_record.MAX_STEPS))
+    assert len(air_record.pack(air_record.Record(steps, ()))) < 8000 / 2
+
+
 def test_a_thin_air_a_giant_or_a_world_with_no_star_age_gets_no_record():
     body = _a_world_with_air()
     assert air_record.record_of(body) is not None

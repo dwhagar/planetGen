@@ -32,8 +32,11 @@ def known_value():
 
 
 def test_mask_value_shape():
-    assert secrets_mask.mask_value("abcdefghij") == "abcdXXXXij"
-    assert secrets_mask.mask_value("abcdefg") == "abcdXfg"[:4] + "X" + "fg"
+    assert secrets_mask.mask_value("abcdefghijkl") == "abcdXXXXXXkl"
+    assert secrets_mask.mask_value("abcdefghijklmnop") == "abcdXXXXXXXXXXop"
+    assert secrets_mask.mask_value("abcdefghijk") == "XXXXXXXXXXX"        # OPS.320: 11 characters would show 6 and hide 5
+    assert secrets_mask.mask_value("abcdefghij") == "XXXXXXXXXX"
+    assert secrets_mask.mask_value("abcdefg") == "XXXXXXX"
     assert secrets_mask.mask_value("abcdef") == "XXXXXX"
     assert secrets_mask.mask_value("ab") == "XX"
     assert secrets_mask.mask_value("") == ""
@@ -176,3 +179,13 @@ def test_ordinary_log_text_passes_the_shell_mask_unchanged():
         assert _shell(f"log_mask '{line}'").stdout == line
         assert _shell(f"PYTHON=/nonexistent log_mask '{line}'").stdout == line
     assert leaks(_shell(f"PYTHON=/nonexistent log_mask 'passphrase={PASSWORD} password: {PASSWORD}'").stdout) == []
+
+
+def test_no_secret_shows_more_than_it_hides():
+    """OPS.320: whatever the length, the characters left in a masked value are never more than the X's."""
+    for length in range(1, 40):
+        masked = secrets_mask.mask_value("a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0"[:length])
+        assert len(masked) == length
+        shown = sum(1 for c in masked if c != secrets_mask.FILL)
+        assert shown <= length - shown
+        assert secrets_mask.mask_value(masked) == masked        # masking is idempotent
