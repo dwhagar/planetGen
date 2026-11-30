@@ -2,6 +2,18 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4927+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A belt's dry bodies are now ordinary or enstatite by the dust they condensed in, not by a fixed split.
+
+### Changed
+- **Whether a belt's undifferentiated dry bodies are the ordinary taxon S or the reduced enstatite taxon E is now an output** (`dry_oxidation`, GEN.475 slice 1 and the TK6 part of GEN.473). Each belt draws the enrichment of the dust it formed in (log-uniform 560 to 2000 times solar; the one unsourced number, registry DO2), the law of [R5386] gives the olivine's fayalite (0.019, 0.088 and 0.164 at 100, 500 and 1000), the star's own iron and sulfur give the metal by mass balance (`bulk_draw.dry_partition`, reused), and the nearest chondrite group of the map (`meteorite_groups`, reused) names it. A belt whose group is an enstatite one gives its undifferentiated dry share (the S column of `DRY_SPLIT`) to taxon E; a star with C/O of 0.8 or more makes carbide rock and a reduced belt. About 2.4 percent of the dry belts of a Sun-like star are reduced; before, none were.
+- A drawn belt keeps `dust_enrichment`, `dry_fayalite_mol_percent`, `dry_group` and `dry_reduced` in its makeup detail. The belt's members, captured bodies and the belt page still read the ordinary column of the kernel until a belt records its enrichment (the next slice).
+- Registry: DO1 to DO3 added (section 6.342), TK6 says the S share is now the belt's own; the citations [R5386, R5387].
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.4926+db283.gen150.api14] - 2026-11-30
 
 **Headline:** The galaxy's potential is built from the bubble-free shape, so a galaxy with superbubbles and an extreme disk finishes its table.
