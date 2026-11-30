@@ -4014,11 +4014,12 @@ universal lifetime for all shells"). Row SB2 of GEN.725, tier T2, tweak L0."""
 SUPERBUBBLE_SCHMIDT_EXPONENT = 1.5
 """float: The power of the gas density that the rate of star formation goes as, in a volume (the Schmidt law; GEN.392). Row SB4 of GEN.725, tier T3, tweak L0; the disk's surface law is `STAR_FORMATION_LAW_EXPONENT`, 1.4 +/- 0.15, and the two agree inside that range."""
 
-SUPERBUBBLE_SHELL_THICKNESS = 0.06
-"""float: The cooled shell's thickness over the bubble's radius, a number (GEN.392). A shell cooled to the temperature of the
-warm gas outside is compressed by the square of the shell's speed over that gas's sound speed, about `(20 / 8) ** 2` = 6, and the
-gas of the ball piled into it fills `1 / (3 * compression)` of the radius: `1 / 18` = 0.06. Row SB3 of GEN.725, tier T6, tweak L1: the one number of the shell that is chosen, not derived; the census share of young stars on a shell against 14 to
-30 percent of [R4347] is what moves it (a test target, never an input)."""
+SUPERBUBBLE_SHELL_THICKNESS = 0.3
+"""float: The shell's thickness over the bubble's radius, a number (GEN.392, GEN.393). The shell is the outer 0.3 of the radius, its gas
+`1 / (3 * 0.3)` = 1.11 times the disk's and its star formation that to the power 1.5 (1.17 times). Row SB3 of GEN.725, tier T6, tweak L2
+(Boss chose 0.3 on 2026-11-29, 1:58 AM EST): tuned to the census of young stars, not derived. A cooled shell compressed by `(20 / 8) ** 2` = 6
+would be `1 / 18` = 0.06 thick, but then the young stars of the disk rise to 1.45 of their count and 40 percent sit on a shell; at 0.3 they are
+0.99 of it and 24 percent are on a shell, inside the 14 to 30 percent of [R4347] (a test target, never an input)."""
 
 SUPERBUBBLE_EDGE_SHARE = 0.25
 """float: The half-width of the smooth edge of a bubble's shell as a share of the shell's thickness: the factor goes from the interior's

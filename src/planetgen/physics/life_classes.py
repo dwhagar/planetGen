@@ -45,7 +45,10 @@ import math
 import os
 from collections.abc import Mapping
 
+import numpy as np
+
 from planetgen import tuning
+from planetgen.datasets import fetch, stellar_spectra
 from planetgen.physics import acid_medium, atmosphere, constants, elements, habitability, habitability_world, life_complexity, life_supply, ocean_oxygen, planet_type, strange_solvents, surface_liquid_world, surface_refuge
 
 DATA_FILE = os.path.join(elements.DATA_DIRECTORY, "life_classes.json")
@@ -165,6 +168,54 @@ def band_fraction(temperature_k, band_nm):
     if rounded <= 0.0:
         return 0.0
     return _band_fraction(rounded, float(band_nm[0]), float(band_nm[1]))
+
+
+# --- The star's light in a pigment's band, from the model atmospheres (GEN.878) --------------
+
+STAR_LOGG_DEFAULT = 4.5
+"""float: The log10 surface gravity, cm/s^2, of a star whose mass and radius are not stored: `stellar_library.DEFAULT_LOGG`, a dwarf's (derived, the same default the library's other readers take)."""
+
+SUN_LOGG = 4.44
+"""float: The Sun's log10 surface gravity, cm/s^2 (measured: 27,400 cm/s^2), the gravity of the reference star of `life_classes.json`."""
+
+
+@functools.lru_cache(maxsize=8192)
+def _library_share(temperature_k, logg, low_nm, high_nm):
+    """The share of a model-atmosphere star's photons in `(low_nm, high_nm)`: the library's power in each bin times the bin's wavelength (a photon
+    carries its energy over its wavelength), as a share of every bin's; the power inside a bin is spread evenly in the logarithm of the wavelength
+    (as `stellar_spectra.band_fractions` does). None outside the library's 2300 to 50000 K."""
+    shares = stellar_spectra.spectrum(temperature_k, logg, stellar_spectra.library())
+    if shares is None:
+        return None
+    edges = np.asarray(stellar_spectra.EDGES_NM, dtype=float)
+    cumulative = np.concatenate([[0.0], np.cumsum(shares * np.sqrt(edges[:-1] * edges[1:]))])
+    log_edges = np.log(edges)
+
+    def below(wavelength):
+        return float(np.interp(math.log(min(max(wavelength, edges[0]), edges[-1])), log_edges, cumulative)) / cumulative[-1]
+
+    return below(high_nm) - below(low_nm)
+
+
+def star_band_share(teff_k, logg, band_nm, sun_band_nm=None):
+    """
+    A star's photons in a pigment's band over the Sun's photons in `sun_band_nm` (the Sun's 400 to 700 nm when None), each as a share of its own star's.
+    The shares come from the model atmospheres (`stellar_spectra`, read as `stellar_library` reads them) in place of a blackbody, which gives a red
+    dwarf's visible band several times too much light (its TiO and VO bands take it). Both come from one source, so the ratio compares like with
+    like: the library when its dataset is there and the star lies in 2300 to 50000 K, else the blackbody (`band_fraction`; a run that disregards
+    missing data records the stand-in, `fetch.stand_ins_used`). 0 for a star with no temperature.
+    """
+    if not teff_k:
+        return 0.0
+    band = tuple(float(edge) for edge in band_nm)
+    sun_band = REFERENCE_BAND_NM if sun_band_nm is None else tuple(float(edge) for edge in sun_band_nm)
+    if not fetch.locate(stellar_spectra.DATASET).use_stand_in("the blackbody share of the star's light in a pigment's band"):
+        star = _library_share(round(float(teff_k), 1), round(float(logg or STAR_LOGG_DEFAULT), 2), *band)
+        sun = _library_share(float(REFERENCE_STAR_K), SUN_LOGG, *sun_band)
+        if star is not None and sun:
+            return float(star / sun)
+    reference = band_fraction(REFERENCE_STAR_K, sun_band)
+    return band_fraction(teff_k, band) / reference if reference > 0.0 else 0.0
 
 
 # --- The phase of carbon dioxide -------------------------------------------------------------
@@ -360,10 +411,6 @@ def values_from_body(body):
     return habitability_world.values_from_body(body)
 
 
-def _earth_band_flux():
-    return band_fraction(REFERENCE_STAR_K, REFERENCE_BAND_NM)
-
-
 def quantities(values):
     """The named quantities the rules read, from a body's stored `values` (a column-named mapping). A quantity the body does not
     store is absent, so a rule that reads it fails and the class names it as missing."""
@@ -394,6 +441,7 @@ def quantities(values):
         found["starlight_w_m2"] = flux / habitability_world.LIGHT_SHARE
     if teff:
         found["_teff_k"] = teff
+        found["_star_logg"] = values.get("star_logg") or STAR_LOGG_DEFAULT
     if refuge.temperature_k is not None:           # GEN.1723: a world whose light life lives in refuges (a seep, a melt), not in an open sea
         if refuge.temperature_k:
             found["temperature_k"] = refuge.temperature_k        # where the water is liquid, not the mean of a frozen or dry surface
@@ -483,7 +531,7 @@ def band_ratio(row, found):
     teff = found.get("_teff_k")
     if not teff:
         return 1.0
-    return min(1.0, band_fraction(teff, row.energy["band_nm"]) * row.energy["efficiency"] / _earth_band_flux())
+    return min(1.0, star_band_share(teff, found.get("_star_logg"), row.energy["band_nm"]) * row.energy["efficiency"])
 
 
 def retinal_supplement_w_m2(row, found, world, values):
@@ -495,10 +543,9 @@ def retinal_supplement_w_m2(row, found, world, values):
             or world.solvent != "water" or values.get("hydrosphere") in ("ice-covered ocean",) or not world.life_on_surface):
         return 0.0
     teff = found.get("_teff_k")
-    earth = band_fraction(REFERENCE_STAR_K, RETINAL_BAND_NM)
-    if not teff or earth <= 0.0:
+    if not teff:
         return 0.0
-    return RETINAL_SHARE * world.energy_flux_w_m2 * band_fraction(teff, RETINAL_BAND_NM) / earth
+    return RETINAL_SHARE * world.energy_flux_w_m2 * star_band_share(teff, found.get("_star_logg"), RETINAL_BAND_NM, RETINAL_BAND_NM)
 
 
 def _energy_term(row, found, world, values):
@@ -518,8 +565,7 @@ def score_class(row, found, world, values):
     if row.energy["source"] == "light" and "starlight_w_m2" in found and found.get("_teff_k"):
         earth = constants.SOLAR_LUMINOSITY / (4.0 * math.pi * constants.AU_TO_M ** 2)
         local = dict(found)
-        local["band_light_vs_earth"] = (found["starlight_w_m2"] * band_fraction(found["_teff_k"], row.energy["band_nm"])
-                                        / (earth * _earth_band_flux()))
+        local["band_light_vs_earth"] = found["starlight_w_m2"] * star_band_share(found["_teff_k"], found.get("_star_logg"), row.energy["band_nm"]) / earth
     ok, failed, missing = holds(row.gates, local)
     solv, missing_solvent = _solvent_term(row, found, world, values)
     if missing_solvent:
@@ -591,7 +637,7 @@ def net_primary_production(row, found, world, values):
     if not (found.get("_refuge_sunlit") or (values.get("hydrosphere") != "ice-covered ocean" and world.life_on_surface)):
         return 0.0
     teff = found.get("_teff_k")
-    ratio = 1.0 if not teff else band_fraction(teff, row.energy["band_nm"]) * row.energy["efficiency"] / _earth_band_flux()
+    ratio = 1.0 if not teff else star_band_share(teff, found.get("_star_logg"), row.energy["band_nm"]) * row.energy["efficiency"]
     flux = max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0))
     return flux / earth_light_w_m2() * min(ratio, tuning.LIFE_NPP["light_ratio_max"]) * found.get("_refuge_npp_share", 1.0)
 

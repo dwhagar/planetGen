@@ -182,19 +182,27 @@ def stop_engine_run(connection, engine_run, who=None):
 
 def running_units(connection):
     """
-    How many jobs the ledger has `running` now, in every run and class (the forked unit and job processes: what the Queue page's "workers" tile counts since OPS.235, where it counted RQ workers); 0 when
-    the ledger cannot be read.
+    How many jobs are running now, of every kind: the ledger's `running` jobs in every run and class (the forked unit and job processes: what the Queue page's "workers" tile counts since OPS.235, where it counted RQ
+    workers) and the site's light jobs a supervisor has started (OPS.306: they are not in the ledger and the tile did not count them). `None` when a count cannot be read: the page says it does not know
+    (OPS.306: an error read as 0 workers, as if the queue had none).
     """
     try:
         from planetgen.db import store
         control = store.get_control_connection()
         try:
-            return int(control.execute("SELECT COUNT(*) AS n FROM engine_jobs WHERE state = 'running'").fetchone()["n"])
+            ledger = int(control.execute("SELECT COUNT(*) AS n FROM engine_jobs WHERE state = 'running'").fetchone()["n"])
         finally:
             control.close()
     except Exception as exc:  # noqa: BLE001 -- a count for the page, never worth an answer
         log.swallowed("queue/controls", "running_units", exc)
-        return 0
+        return None
+    try:
+        from planetgen.queue import lightjobs
+        light = sum(1 for item in lightjobs.live(connection) if item["state"] == "running")
+    except Exception as exc:  # noqa: BLE001 -- as above
+        log.swallowed("queue/controls", "running_units.light", exc)
+        return None
+    return ledger + light
 
 
 def running_jobs(connection, run_id):

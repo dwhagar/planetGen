@@ -45,6 +45,7 @@ from planetgen import tuning
 from planetgen.galaxy import remnant_density as remnantDensity
 from planetgen.galaxy import component_field as componentField
 from planetgen.galaxy import density as galaxyDensity
+from planetgen.galaxy import density_modulation as densityModulation
 from planetgen.galaxy import ejecta_field, nebula_field, spherical, superbubble_field
 from planetgen.galaxy import structure as galaxyStructure
 from planetgen.physics import constants, metallicity
@@ -431,6 +432,12 @@ def profile_at(position_pc, shape, edge_pc, expected_at_density_1, address=None,
     volume = edge_pc ** 3 if volume_pc3 is None else volume_pc3
     mix = {name: max(value, 0.0) for name, value in galaxyDensity.population_densities(position_pc, shape).items()}
     density = max(galaxyDensity.relative_density(position_pc, shape), 0.0)
+    scale = densityModulation.cell_young_scale(shape, position_pc, edge_pc)
+    if scale != 1.0:
+        # GEN.395: the place is a cell, and a cell the superbubbles' shell cuts holds the factor's mean over it, not its value at the center: the
+        # young stars and the total change by the same amount (a shape with no handle, or no bubble at the cell, reads as it did)
+        density = max(density + (scale - 1.0) * mix["young"], 0.0)
+        mix["young"] = mix["young"] * scale
     total = sum(mix.values())
     radius_pc = math.sqrt(sum(c * c for c in position_pc))
     distance_ly = pc_to_ly(radius_pc)
