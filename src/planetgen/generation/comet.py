@@ -38,7 +38,7 @@ why that's out of scope for this pass).
 import math
 
 from planetgen.generation.config import SystemConfig
-from planetgen.physics import body_strength, bulk_draw, comet_activity, comet_coma, comet_control, comet_ice_budget, disk_size, kepler, radiation_field, small_body_composition, spin
+from planetgen.physics import body_strength, bulk_draw, comet_activity, comet_coma, comet_control, comet_ice_budget, comet_ice_formation, disk_size, kepler, radiation_field, small_body_composition, spin
 from planetgen.physics.position import axis_property, velocity_axis_property
 from planetgen import tuning
 from planetgen.util import draw
@@ -332,7 +332,8 @@ class Comet(SmallBody):
             self.min_update_interval_years = None
 
         # GEN.442: the ices and refractories of the nucleus, its porosity and the mass they make (period class: how volatile-rich).
-        self.makeup = small_body_composition.draw_comet(self.period_class, ice_ratios=self._formation_ice_ratios(star))
+        ice_ratios, noble = self._formation_ice(star)
+        self.makeup = small_body_composition.draw_comet(self.period_class, ice_ratios=ice_ratios, noble_ices=noble)
         self.composition = small_body_composition.component_names(self.makeup)
         self.mass_kg = self.makeup.mass_kg(self.nucleus_diameter_km)
         body_strength.generate_comet(self)    # GEN.1159: its density, ice share, roundness ratio, strength and binding energy
@@ -435,14 +436,23 @@ class Comet(SmallBody):
         """AU^3/yr^2 of the comet's host star: 4 pi^2 per solar mass."""
         return 4.0 * math.pi ** 2 * self.primary_mass_solar
 
-    def _formation_ice_ratios(self, star):
-        """The `(CO2/H2O, CO/H2O)` of the zone this comet formed in, from a draw of its own (keyed by the comet's orbit so the run's stream is unchanged), or `None` without a star or for one with no abundances."""
+    def _formation_ice(self, star):
+        """
+        `(ice_ratios, noble_ices)` of the zone this comet formed in, from a stream of its own (keyed by the comet's orbit so the run's stream is unchanged): the `(CO2/H2O, CO/H2O)` of the zone
+        (`comet_ice_budget.formation_ratios`) and the argon, krypton and xenon, percent of the water, its ice held at the zone's temperature (`comet_ice_formation.noble_percent`, GEN.1915);
+        `(None, None)` without a star or for one with no abundances.
+        """
         carbon_oxygen = None if star is None else bulk_draw.ice_forming_ratios(star)
         if carbon_oxygen is None:
-            return None
+            return None, None
         stream = draw.Stream(f"comet-zone:{self.perihelion_distance_au!r}:{self.nucleus_diameter_km!r}:{self.arg_periapsis_deg!r}:{self.primary_mass_solar!r}")
         outer_au = disk_size.edge_au(star)
-        return comet_ice_budget.formation_ratios(star.snow_line_au, outer_au, *carbon_oxygen, stream.random())
+        distance_au = comet_ice_budget.formation_distance_au(star.snow_line_au, outer_au, stream.random())
+        ratios = comet_ice_budget.ice_ratios(distance_au, star.snow_line_au, *carbon_oxygen)
+        temperature = comet_ice_formation.disk_formation_temperature_k(distance_au, star.snow_line_au)
+        normals = [stream.gauss() for _ in comet_ice_formation.NOBLE_GASES]
+        noble = comet_ice_formation.noble_percent(ratios[1], temperature, normals, bulk_draw.host_n_over_c(star), bulk_draw.host_ar_over_c(star))
+        return ratios, noble
 
     def update_orbital_state(self):
         """
