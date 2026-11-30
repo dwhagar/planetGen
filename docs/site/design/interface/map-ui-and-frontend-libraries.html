@@ -877,7 +877,7 @@ selection changed (dirty flag).</li>
 <li>Built (MAP.75 slices 1 and 2): <code>static/galaxyminimap.js</code> draws the outline, a coarse star layer (a point for each of the galaxy's level-243
 blocks, weighted by <code>blockTotal</code>) and the outline of the blocks the view shows (<code>stageView.miniLayers()</code>); a click in the square takes the
 point under it on the galaxy's plane at the view's height for the new center (<code>planePointAt</code>, the ray of the locked camera) and calls the
-stage's <code>centerOn</code>, in a capture-phase <code>pointerdown</code> that ends the event. Left: the phone placement below the map and the current slab's outline.</li>
+stage's <code>centerOn</code>, in a capture-phase <code>pointerdown</code> that ends the event. Slice 3: on a map narrower than 520 px (<code>STRIP_BELOW</code>) there is no corner square: the mini map is drawn first, into the canvas's own corner before the main pass clears over it, copied to a small <code>canvas.galaxy-minimap-strip</code> below the map (<code>stripRect</code>, <code>copyToStrip</code>) and a tap on that canvas recenters the map the same way (<code>pointAtStrip</code>). The slab outline is the outline of the blocks the view shows (the spherical grid has no separate slab).</li>
 <li>Hit testing: a transparent <code>div</code> with <code>role=&quot;group&quot;</code> over the region runs its own
 pick against slab geometry; do not route clicks through the main camera. The slab
 buttons stay as the keyboard path (MAP.54).</li>
