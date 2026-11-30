@@ -17,7 +17,7 @@ from planetgen.generation.stats import DiskSpace, Estimate, Unmeasured, check_di
 from planetgen.web.admin_pages import _disk_tile
 
 GB = 10 ** 9
-"""int: A gigabyte as the product writes it: powers of 1000, as a disk is sold (`ladders.INFORMATION`, UX.318; `stats.MIN_FREE_BYTES` is `5 * 10 ** 9`). A binary count here showed 3.3 TB where the tile says 3.0 TB (TEST.870)."""
+"""int: A gigabyte as the product writes it: powers of 1000, as a disk is sold (`ladders.INFORMATION`, UX.318; `stats.MIN_FREE_BYTES` is `5 * 10 ** 9`). A binary count here showed 3.3 TB where the tile is meant to say 3 TB (TEST.870)."""
 Usage = namedtuple("Usage", "total used free")
 
 
@@ -125,7 +125,7 @@ def test_the_admin_tile_says_unknown_instead_of_showing_the_boot_drive():
     assert _disk_tile(None) == "unknown"
     assert _disk_tile({"measured": False, "note": "not visible"}).startswith("unknown (not visible")
     shown = _disk_tile({"measured": True, "free_bytes": 3000 * GB, "total_bytes": 4000 * GB, "where": "/mnt/big"})
-    assert shown == "3.0 TB of 4.0 TB on /mnt/big"
+    assert shown == "3 TB of 4 TB on /mnt/big"          # powers of 1000 and a whole number without its ".0", as the product writes a size
 
 
 def test_a_nearly_full_drive_does_not_stop_the_tests_that_generate(monkeypatch):
