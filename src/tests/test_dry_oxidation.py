@@ -84,7 +84,7 @@ def test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_e
     belts = []
     for seed in range(120):
         with draw.bound(seed):
-            belts.append(sb.draw_belt(INNER_AU, SUN_W, 1e-7))       # no aluminium-26: the dry belt stays undifferentiated, S or E
+            belts.append(sb.draw_belt(INNER_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7))       # no aluminium-26: the dry belt stays undifferentiated, S or E
     for belt in belts:
         detail = belt.detail
         assert do.ENRICHMENT_RANGE[0] <= detail["dust_enrichment"] <= do.ENRICHMENT_RANGE[1]
@@ -104,7 +104,7 @@ def test_the_reduced_share_of_the_dry_belts_is_the_enstatite_share_of_the_dry_fa
     count = 0
     for seed in range(1500):
         with draw.bound(seed):
-            count += sb.draw_belt(INNER_AU, SUN_W, 1e-7).detail["dry_reduced"]
+            count += sb.draw_belt(INNER_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7).detail["dry_reduced"]
     assert 0.01 <= count / 1500 <= 0.05
 
 
@@ -168,7 +168,7 @@ def test_the_norm_accessories_are_left_out_of_a_derived_mix_and_the_rest_stay():
 def test_a_drawn_belt_s_taxon_is_made_of_its_own_grains():
     """Round a star with no aluminium-26 a belt's dry share is S (or E): its mix is the derived one (no analogue-only rows such as the S table's ferrosilite at 0.06)."""
     with draw.bound(21):
-        belt = sb.draw_belt(INNER_AU, SUN_W, 1e-7)
+        belt = sb.draw_belt(INNER_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7)
     assert belt.detail["taxon_shares"]["S"] + belt.detail["taxon_shares"]["E"] > 0.3
     assert belt.components["kamacite"] > 0.03 and belt.components["troilite"] > 0.0
     assert math.fsum(belt.components.values()) == pytest.approx(1.0)

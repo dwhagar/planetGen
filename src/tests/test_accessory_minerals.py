@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from planetgen.physics import accessory_minerals as am, bulk_draw, compaction, materials, small_body_composition as sbc
+from planetgen.physics import condensate_shares, accessory_minerals as am, bulk_draw, compaction, materials, small_body_composition as sbc
 from planetgen.util import draw
 
 
@@ -68,11 +68,11 @@ def test_a_mineral_no_tracked_element_sets_is_not_scaled():
 
 def test_a_belt_draws_with_its_accessories_and_the_host_changes_them():
     draw.set_run_seed(21)
-    plain = sbc.draw_belt(2.7, 3.828e26, 5.2e-5)
+    plain = sbc.draw_belt(2.7, 3.828e26, condensate_shares.ice_line_au(3.828e26, "H2O"), 5.2e-5)
     assert math.fsum(plain.components.values()) == pytest.approx(1.0)
     assert any(row in plain.components for row in ("chromite", "merrillite", "melilite", "cronstedtite"))
     draw.set_run_seed(21)
-    rich = sbc.draw_belt(2.7, 3.828e26, 5.2e-5, host=_host(cr=3.0 * am.reference_ratio("Cr")))
+    rich = sbc.draw_belt(2.7, 3.828e26, condensate_shares.ice_line_au(3.828e26, "H2O"), 5.2e-5, host=_host(cr=3.0 * am.reference_ratio("Cr")))
     assert rich.components.get("chromite", 0.0) > plain.components.get("chromite", 0.0)
 
 
