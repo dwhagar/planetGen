@@ -72261,7 +72261,7 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L0",
-          "unread": null,
+          "unread": "by design",
           "what": "radiative_convective.CLOUD_LIQUID_EXPONENT 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, (1 - T/T_c)^0.325, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own"
         }
       ],
