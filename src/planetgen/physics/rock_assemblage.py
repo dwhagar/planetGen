@@ -91,3 +91,51 @@ def mafic_cumulate(oxides):
     rest = {name: value for name, value in shares.items() if name not in rock_types.PLAGIOCLASE}
     total = sum(rest.values())
     return {name: value / total for name, value in rest.items()} if total > 0.0 else shares
+
+
+HAPLOGRANITE_QUARTZ = 0.35
+"""float: The mass share of quartz in the minimum of the quartz-albite-orthoclase system, where every fractionation of a silicate liquid ends (the haplogranite minimum, about 35 percent quartz
+at the crustal pressures of 0.1 to 0.5 GPa; [R5383], the shift with water activity and pressure [R5384], both second-hand). The rest of the liquid is alkali feldspar.
+[Stand-in 6.45 HG1, tier T3, tweak L0.]"""
+
+ALKALI_BULK_D = {"Na2O": 0.4, "K2O": 0.0}
+"""dict: The bulk solid-liquid partition coefficient of each alkali oxide over the course of the fractionation of a basalt to a granitic liquid: potassium is incompatible in every phase
+that crystallises (0), sodium is held in part by the plagioclase and pyroxene (0.4). The only numbers between the body's alkalis and its felsic liquid's albite to orthoclase ratio, and the line
+of descent they stand for needs the liquidus phase equilibria of the whole system, which are not here. [Stand-in 6.45 HG2, tier T7, tweak L3.]"""
+
+
+@finite_domain()
+def haplogranite(oxides):
+    """
+    The assemblage of the felsic ground a body's own rock makes: `{quartz, albite, orthoclase: share of the mass}` adding to 1, and the liquid fraction `F` of the rock that fractionation left (GEN.1900).
+
+    Every fractionation of a silicate liquid ends at the quartz-albite-orthoclase minimum (`HAPLOGRANITE_QUARTZ` of quartz, the rest alkali feldspar), so the felsic liquid is that minimum. The
+    alkalis fix how much of the rock is left: the sodium and potassium of the rock concentrate in the liquid by the Rayleigh law `C / C0 = F ** (D - 1)` (`ALKALI_BULK_D`), and F is the liquid
+    fraction at which they fill the feldspar share of the minimum. The albite to orthoclase ratio is then the body's own Na2O to K2O, enriched in potassium as the fractionation goes
+    on, so a rock with more potassium makes a more potassic granite. A rock with no alkalis has no feldspar to make and its felsic ground is quartz alone. Calcium is not carried (the calcic
+    plagioclase and the mafic minerals of a real granitoid stay in the cumulate and the residue; the line of descent that places them needs the phase equilibria).
+    """
+    total = sum(oxides.values())
+    na2o, k2o = 100.0 * oxides.get("Na2O", 0.0) / total, 100.0 * oxides.get("K2O", 0.0) / total
+    to_albite = rock_types._mass("albite", {}) / elements.molar_mass("Na2O") / 1000.0
+    to_orthoclase = rock_types._mass("orthoclase", {}) / elements.molar_mass("K2O") / 1000.0
+    feldspar = 100.0 * (1.0 - HAPLOGRANITE_QUARTZ)
+
+    def albite_orthoclase(fraction):
+        return (na2o * fraction ** (ALKALI_BULK_D["Na2O"] - 1.0) * to_albite, k2o * fraction ** (ALKALI_BULK_D["K2O"] - 1.0) * to_orthoclase)
+
+    if na2o + k2o <= 0.0:
+        return {"quartz": 1.0}, 0.0
+    low, high = 1.0e-9, 1.0
+    if sum(albite_orthoclase(high)) >= feldspar:
+        fraction = 1.0
+    else:
+        for _step in range(200):
+            fraction = (low * high) ** 0.5
+            low, high = (fraction, high) if sum(albite_orthoclase(fraction)) >= feldspar else (low, fraction)
+        fraction = (low * high) ** 0.5
+    albite, orthoclase = albite_orthoclase(fraction)
+    scale = min(1.0, feldspar / (albite + orthoclase))
+    albite, orthoclase = albite * scale / 100.0, orthoclase * scale / 100.0
+    shares = {"quartz": 1.0 - albite - orthoclase, "albite": albite, "orthoclase": orthoclase}
+    return {name: value for name, value in shares.items() if value > 0.0}, fraction

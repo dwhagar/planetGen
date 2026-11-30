@@ -239634,6 +239634,33 @@
    "volume": "4",
    "year": 1992
   },
+  "10.1127/ejm/4/1/0137": {
+   "authors": [
+    [
+     "Holtz",
+     "F."
+    ],
+    [
+     "Johannes",
+     "W."
+    ],
+    [
+     "Pichavant",
+     "M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1127/ejm/4/1/0137",
+   "editors": [],
+   "journal": "ejm",
+   "page": "137",
+   "publisher": "Schweizerbart",
+   "src": "crossref",
+   "title": "Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity",
+   "type": "journal-article",
+   "volume": "4",
+   "year": 1992
+  },
   "10.1128/aem.01885-06": {
    "authors": [
     [
@@ -239909,6 +239936,20 @@
    "type": "journal-article",
    "volume": "44",
    "year": 2016
+  },
+  "10.1130/mem74": {
+   "authors": [],
+   "book": "",
+   "doi": "10.1130/mem74",
+   "editors": [],
+   "journal": "Geological Society of America Memoirs",
+   "page": "",
+   "publisher": "Geological Society of America",
+   "src": "crossref",
+   "title": "Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O",
+   "type": "edited-book",
+   "volume": "",
+   "year": 1958
   },
   "10.1130/spe293-p51": {
    "authors": [
@@ -293354,6 +293395,7 @@
   "10.1126/science.abl7164": "R2774",
   "10.1126/science.ady0539": "R4261",
   "10.1127/ejm/4/1/0105": "R1989",
+  "10.1127/ejm/4/1/0137": "R5384",
   "10.1128/aem.01885-06": "R5348",
   "10.1128/aem.03162-14": "R3473",
   "10.1128/aem.62.12.4486-4492.1996": "R2223",
@@ -293363,6 +293405,7 @@
   "10.1128/mmbr.00015-10": "R4115",
   "10.1128/mmbr.00016-09": "R2006",
   "10.1130/g38070.1": "R0200",
+  "10.1130/mem74": "R5383",
   "10.1130/spe293-p51": "R0806",
   "10.1134/s0022476611060254": "R4852",
   "10.1134/s0038094607010030": "R4273",
