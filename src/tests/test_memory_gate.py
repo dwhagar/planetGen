@@ -1,10 +1,13 @@
 """PERF.254: the memory and load gate every job of the work queue passes (queue/memorygate.py, queue/claims.py)."""
 
+import dataclasses
 import json
 import os
 import signal
+import socket
 import types
 
+import psutil
 import pytest
 
 from planetgen.queue import allowlist, claims, commands, memorygate, redisqueue, runrecord, units, workers
@@ -242,6 +245,43 @@ def test_the_snapshot_says_what_the_gate_holds(conn, fake_host):
     fake_host.held[4001] = 300.0
     snapshot = memorygate.snapshot(conn)
     assert snapshot["claimed_mb"] == 900.0 and snapshot["held_mb"] == 300.0 and snapshot["reserve_mb"] == memorygate.reserve_mb(host())
+
+
+def test_the_gate_line_counts_the_short_lanes_and_names_who_holds_the_memory(monkeypatch):
+    """OPS.303: the line read `0 claim(s) of the bulk lanes` through a 120 second drop of the host's memory and said nothing of who held it: every lane's claims are counted and the biggest holders named."""
+    monkeypatch.setattr(memorygate, "outside_owners", lambda held, **_: [(4242, "mysqld", 5200.0)])
+    held = [holder("light-1", 900.0, held=800.0, lane="interactive", kind="fn:search"), holder("unit-2", 3000.0, held=2500.0, kind="unit:scatter"),
+            holder("unit-3", 1200.0, held=600.0, kind="unit:fill")]
+    held = [dataclasses.replace(one, job="job-20261123-233807-f58a" if one.name == "unit-2" else "") for one in held]
+    words = memorygate.gate_words(None, host=host(available=900.0), held=held)
+    assert "2 claim(s) of the bulk lanes hold 3.1 GB" in words
+    assert "1 claim(s) of the short lanes hold 800 MB" in words
+    assert words.index("unit:scatter (job-20261123-233807-f58a, bulk) 2.5 GB") < words.index("fn:search (light-1, interactive) 800 MB")
+    assert words.endswith("outside the claims mysqld (pid 4242) holds 5.2 GB")
+    assert "short lanes" not in memorygate.gate_words(None, host=host(), held=held[1:])
+
+
+def test_the_gate_line_names_the_processes_outside_the_claims_and_says_when_none_holds_much():
+    held = [holder("unit-2", 3000.0, held=2500.0, kind="unit:scatter")]
+    named = memorygate.owners_words(held, outside=[(4242, "mysqld", 5200.0), (77, "chrome", 400.0)])
+    assert named.endswith("outside the claims mysqld (pid 4242) holds 5.2 GB, chrome (pid 77) holds 400 MB")
+    assert memorygate.owners_words(held, outside=[]).endswith("no process outside the claims holds 256 MB")
+    assert memorygate.owners_words([], outside=[]).startswith("the claims hold most: no claim is held;")
+
+
+def test_the_gate_line_says_when_the_processes_outside_the_claims_cannot_be_read(monkeypatch):
+    def unreadable(held, **_):
+        raise psutil.AccessDenied(1)
+
+    monkeypatch.setattr(memorygate, "outside_owners", unreadable)
+    assert memorygate.owners_words([]).endswith("the processes outside the claims could not be read")
+
+
+def test_the_processes_outside_the_claims_are_the_ones_no_claim_runs():
+    held = [dataclasses.replace(holder("me", 100.0, held=10.0, kind="unit:me"), pid=os.getpid(), host=socket.gethostname())]
+    found = memorygate.outside_owners(held, limit=100, minimum_mb=0.0)
+    assert found and all(pid != os.getpid() for pid, _name, _mb in found)
+    assert [mb for _pid, _name, mb in found] == sorted((mb for _pid, _name, mb in found), reverse=True)
 
 
 def test_the_real_host_reads_and_a_process_is_measured():

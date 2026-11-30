@@ -1067,7 +1067,7 @@ forced credential change. They back the admin stats page
   `{"available", "status": {"workers_active", "runs_active", "paused",
   "paused_by", "paused_at", "holder", "holder_title",
   "heartbeat_age_s", "stale", "load": {"values", "kind", "text"}}, "items": [runs, newest
-  first], "total", "limit", "offset"}`. `workers_active` is how many jobs the ledger has running now, in every run (OPS.235: it counted RQ workers before). A run is `{"id", "title", "kind"
+  first], "total", "limit", "offset"}`. `workers_active` is how many jobs are running now: the ledger's, in every run (OPS.235: it counted RQ workers before), and the site's light jobs a supervisor has started (OPS.306); `null` when a count could not be read. A run is `{"id", "title", "kind"
   ("generation", "maintenance" or "check"), "who", "database", "job" (the
   Generate page job that started it), "argv", "state" ("running",
   "canceling", "done", "failed" or "canceled"), "error", "live", "stale",

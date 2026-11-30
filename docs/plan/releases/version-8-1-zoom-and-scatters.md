@@ -549,3 +549,57 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.296 | Find what removes a running job's row | none | TODO, 2026-11-23 |
 | PERF.287 | The galaxy fingerprint keeps its output out of memory | none | TODO, 2026-11-23 |
 | OPS.276 | Sky jobs no longer stop on an out-of-range list | none | Lane 16, 2026-11-18 |
+| GEN.1844 | Cluster millisecond pulsars follow the encounter rate | none | TODO, 2026-11-29 |
+| GEN.1845 | The median starting envelope of a heavy rocky core is 0.025 | none | TODO, 2026-11-29 |
+| GEN.1860 | The radius valley's loss law and its period slope | none | TODO, 2026-11-29 |
+| GEN.1861 | The inner core mass cap is 20 Earth masses, not 12 | none | TODO, 2026-11-29 |
+| GEN.1862 | Bare cores follow a sourced Earth-like mass-radius law | none | TODO, 2026-11-29 |
+| GEN.1869 | GEN.448's companion_classes and wide_binary are called only by tests | none | TODO, 2026-11-29 |
+| GEN.1870 | Generated planet masses against the radial-velocity mass function | none | TODO, 2026-11-29 |
+| GEN.1871 | Too few small planets at 256 to 500 days around FGK stars | none | TODO, 2026-11-29 |
+| GEN.1876 | M dwarf activity lifetimes against the observed ones | none | TODO, 2026-11-29 |
+| GEN.1884 | Too many debris disks around Sun-like stars | none | TODO, 2026-11-29 |
+| GEN.1888 | Generated galaxies make far fewer civilizations than the design doc said | none | TODO, 2026-11-29 |
+| GEN.1892 | The debris detection cut rises toward cool stars | none | TODO, 2026-11-29 |
+| GEN.1893 | Remnant phenomenon rows build their stored scatter trees | none | TODO, 2026-11-29 |
+| GEN.1894 | The greenhouse table is monotone in every infrared gas | none | TODO, 2026-11-29 |
+| GEN.1896 | The double white dwarf merger share sits inside its source range | none | TODO, 2026-11-29 |
+| GEN.1899 | The intermediate ground type has an albedo row | none | TODO, 2026-11-29 |
+| GEN.1900 | The felsic ground is the haplogranite minimum the body's own alkalis fill | none | TODO, 2026-11-29 |
+| GEN.1901 | The oxidized ground follows the crust's iron and the air's oxygen | none | TODO, 2026-11-29 |
+| GEN.1902 | The seeded galaxy shape draw keeps to its derived limits | none | TODO, 2026-11-29 |
+| GEN.1903 | An icy body's rock fraction comes from formation physics | none | TODO, 2026-11-29 |
+| GEN.1904 | A comet's volatile mix comes from its formation temperature | none | TODO, 2026-11-29 |
+| GEN.1905 | A stripped icy body's rock fraction comes from collisional stripping | none | TODO, 2026-11-29 |
+| GEN.1906 | The CIVILIZATION_CHANCE docstring gives the measured rate | none | TODO, 2026-11-29 |
+| GEN.1907 | (bug) A hydrogen giant cycles and is stored unsettled | none | TODO, 2026-11-29 |
+| GEN.1908 | (bug) Two steam-start airs still depend on where they start | none | TODO, 2026-11-29 |
+| GEN.1910 | Deep steam airs become class X water worlds with a supercritical envelope | none | TODO, 2026-11-29 |
+| GEN.1911 | One disk temperature law for every reader | none | TODO, 2026-11-29 |
+| GEN.1912 | The comet and icy-body builders pass the formation temperature | none | TODO, 2026-11-29 |
+| GEN.1913 | A physical source for the top-up field mass replaces the TF1 stand-in origin | none | TODO, 2026-11-29 |
+| TEST.831 | (bug) test_moon_composition runs over its limit | none | TODO, 2026-11-29 backfill |
+| TEST.832 | (bug) test_region_order_independence runs over its limit on main | none | TODO, 2026-11-29 backfill |
+| PERF.289 | Generation slowed down: tests over their limits | none | TODO, 2026-11-29 backfill |
+| OPS.299 | (bug) After a reload the site health check reads HTTP 000 for about 60 s | none | TODO, 2026-11-29 backfill |
+| OPS.300 | (bug) The empty-galaxy warm-up takes about 64 s for each part | none | TODO, 2026-11-29 backfill |
+| OPS.302 | (bug) The backfill shows no ETA | none | TODO, 2026-11-29 backfill |
+| OPS.303 | (bug) The gate line shows 0 claims and memory has no owner in the log | none | TODO, 2026-11-29 backfill |
+| OPS.304 | (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet | none | TODO, 2026-11-29 backfill |
+| OPS.305 | (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts | none | TODO, 2026-11-29 backfill |
+| OPS.306 | (bug) The Workers active tile reads 0 | none | TODO, 2026-11-29 backfill |
+| OPS.307 | (bug) A run's cancel route is not recorded | none | TODO, 2026-11-29 backfill |
+| OPS.308 | (bug) A supervisor restart does not carry a held run's live rows on | none | TODO, 2026-11-29 backfill |
+| OPS.309 | (bug) The run page shows made-so-far counts by stage | none | TODO, 2026-11-29 backfill |
+| OPS.310 | (bug) The update's Recording the version key step went from 14 s to 13 min | none | TODO, 2026-11-29 backfill |
+| OPS.311 | (bug) test_longest_silence is red on main | none | TODO, 2026-11-29 backfill |
+| OPS.313 | (bug) Run 60's page says the job process ended and nothing said how | none | TODO, 2026-11-29 backfill |
+| OPS.314 | (bug) A dead run shows Running with no worker | none | TODO, 2026-11-29 backfill |
+| OPS.315 | (bug) 372 jobs wait with 0 ready on dead parents and held runs | none | TODO, 2026-11-29 backfill |
+| OPS.317 | (bug) The engine's _hold_while_paused ignores a halt | none | TODO, 2026-11-29 backfill |
+| OPS.318 | (bug) Link.send reads EMSGSIZE on a big payload as SupervisorGone | none | TODO, 2026-11-29 backfill |
+| OPS.319 | (bug) The supervisor judges a stale claim by PID only | none | TODO, 2026-11-29 backfill |
+| OPS.320 | (bug) secrets_mask shows a short secret almost whole | none | TODO, 2026-11-29 backfill |
+| OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
+| TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
+| TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |

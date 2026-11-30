@@ -102,7 +102,8 @@ ROWS = (
      lambda d: _holds(d.pitch_angle_deg, *shape_draw.PITCH_RANGE_DEG), "draws"),
     ("bulge-to-total", lambda d: d.bulge_to_total,
      lambda d: _holds(d.bulge_to_total, 0.0, dials.lever("bulge_share").maximum), "draws"),
-    # The thin disk scale height has no row yet: the seeded draw lets 0.4 percent of seeds past `DERIVED_LIMITS`; GEN.1902 fixes the draw and adds the row.
+    ("thin disk scale height", lambda d: d.disk_scale_height_pc,
+     lambda d: dials.check_derived("disk_scale_height_pc", d.disk_scale_height_pc) is None, "draws"),
     ("bulge scale radius", lambda d: d.bulge_scale_radius_pc,
      lambda d: dials.check_derived("bulge_scale_radius_pc", d.bulge_scale_radius_pc) is None, "draws"),
 )

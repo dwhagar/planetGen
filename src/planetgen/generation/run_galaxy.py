@@ -342,9 +342,12 @@ def _fill_context(args, address):
             _take_to_the_deepest_floor(config, skeleton, address, limits, backfill_seed)
             conn.commit()   # the draw ran on a connection of its own: this one's snapshot must see its stars (and the remnants it drew, GEN.1682)
         phenomena = below_cut = None
+        phenomenon_trees = {}
         settings = store.phenomenon_scatter_settings(conn)
         if settings is not None:
             phenomena = store.phenomena_for_sector(conn, *address)
+            # GEN.1893: a remnant or planetary nebula row with members is built from the tree it stored, as a star row is
+            phenomenon_trees = scatter_systems.read_stored_trees(conn, "phenomenon_scatter", [r["id"] for r in phenomena if r.get("member_count")])
             seed, min_mass_solar = settings
             if min_mass_solar is not None:
                 # GEN.377: the cut of the sector's own band (the core, the baseline or the halo), as the scatter placed its phenomena.
@@ -362,7 +365,8 @@ def _fill_context(args, address):
         emission_hosts = _emission_hosts(conn, skeleton, address, profile)
         if level is None and mass_limit is None:
             return brightStars.FillContext(profile, phenomenon_rows=phenomena, below_cut=below_cut,
-                                           resolution=resolution, emission_hosts=emission_hosts, residents=residents)
+                                           resolution=resolution, emission_hosts=emission_hosts, residents=residents,
+                                           phenomenon_trees=phenomenon_trees, orbit_epoch_unix=store.get_orbit_epoch_unix(conn))
         rows = store.bright_stars_for_sector(conn, *address)
         # GEN.315: a row with members is built from the tree it stored
         member_trees = scatter_systems.read_stored_trees(conn, "bright_stars", [r["id"] for r in rows if r.get("member_count")])
@@ -373,7 +377,7 @@ def _fill_context(args, address):
     return brightStars.FillContext(profile, rows, min_luminosity_sol=level, clusters=clusters,
                                    phenomenon_rows=phenomena, below_cut=below_cut, star_mass_limit_sol=mass_limit,
                                    resolution=resolution, emission_hosts=emission_hosts, member_trees=member_trees,
-                                   orbit_epoch_unix=orbit_epoch_unix, residents=residents)
+                                   orbit_epoch_unix=orbit_epoch_unix, residents=residents, phenomenon_trees=phenomenon_trees)
 
 
 def _take_to_the_deepest_floor(config, skeleton, address, limits, seed):
@@ -823,6 +827,7 @@ class BackfillFollower(followed.Follower):
         self.sky_costs = []
         self.chunks = 0
         self.credited = {}
+        self.finished = set()
         self.sky_cells, self.sky_floors = 0, []
         self.clock = time.monotonic
         self.opened = self.said = None
@@ -881,6 +886,9 @@ class BackfillFollower(followed.Follower):
 
     STATUS_SECONDS = 300.0
     """float: How often the log gets a line with the stage's real counts while it runs (OPS.282; the stage takes hours and its bars are not in a log)."""
+    ETA_MIN_SHARE = 0.05
+    """float: The share of the stage's work that must be finished in whole units before the log says a time left (OPS.302): the counts inside a working part move in bursts (a sky part that does
+    6 percent in 25 minutes and 20 percent in the next 25), so the first lines said 2.08 years and then 10 hours. Not a physical value: a limit on a log line."""
 
     def status_line(self, now):
         """
@@ -897,11 +905,18 @@ class BackfillFollower(followed.Follower):
             text += f", {sky_done:,} of {parts:,} sky parts done"
         text += f", {self.summary['stars']:,} stars placed by finished parts"
         if self.step:
-            text += f"; working parts: {self.step['name']} {self.step['done']:,.0f} of {self.step['total']:,.0f}"
+            working = self.step.get("units")
+            text += (f"; working parts: {self.step['name']} {self.step['done']:,.0f} of {self.step['total']:,.0f}"
+                     + ("" if working is None else f" (the counts of {working:,} working part{'' if working == 1 else 's'} added)"))
         share = sum(self.credited.values()) / self.total
         elapsed = now - self.opened
         if 0.0 < share < 1.0 and elapsed > 0.0:
-            text += f"; about {format_duration_seconds(elapsed * (1.0 - share) / share)} left ({share * 100:.1f} percent of the work, {format_duration_seconds(elapsed)} in)"
+            finished = sum(self.credited.get(unit, 0.0) for unit in self.finished) / self.total
+            if finished >= self.ETA_MIN_SHARE:
+                text += f"; about {format_duration_seconds(elapsed * (1.0 - finished) / finished)} left, by the parts finished ({share * 100:.1f} percent of the work counted, {format_duration_seconds(elapsed)} in)"
+            else:
+                text += (f"; the time left is said once {self.ETA_MIN_SHARE * 100:g} percent of the work has finished in whole parts, "
+                         f"{finished * 100:.1f} percent so far ({share * 100:.1f} percent of the work counted, {format_duration_seconds(elapsed)} in)")
         return text + "."
 
     def say(self):
@@ -915,6 +930,7 @@ class BackfillFollower(followed.Follower):
             log.normal(line)
 
     def on_result(self, unit, result):
+        self.finished.add(unit)
         self.summary["sectors"] += result["sectors"]
         self.summary["stars"] += result["stars"]
         if result.get("sky"):

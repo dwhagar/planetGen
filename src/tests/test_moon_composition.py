@@ -99,7 +99,7 @@ def test_every_origin_makes_fractions_that_add_up_to_one():
     system = mc.DiskSystem(mc.JUPITER_MASS_KG, 5.0, 3e-5, 0.35, [1e22])
     with draw.bound(6):
         moons = [mc.draw_disk_moon(f * system.ice_line_km, system) for f in (0.1, 0.5, 1.0, 3.0)]
-        moons += [mc.draw_moon(name) for name in ("impact", "captured", "ring", "binary") for _ in range(25)]
+        moons += [mc.draw_moon(name, ice_ratios=(1.0, 1.0)) for name in ("impact", "captured", "ring", "binary") for _ in range(25)]
     for moon in moons:
         assert moon.metal + moon.rock + moon.water + moon.ice == pytest.approx(1.0)
         assert math.fsum(moon.components.values()) == pytest.approx(1.0)
@@ -109,7 +109,7 @@ def test_every_origin_makes_fractions_that_add_up_to_one():
 def test_an_impact_moon_has_little_metal_and_no_ice_and_a_captured_one_loses_ice():
     with draw.bound(7):
         impact = [mc.draw_impact_moon() for _ in range(60)]
-        kuiper = [mc.draw_captured_moon() for _ in range(60)]
+        kuiper = [mc.draw_captured_moon((1.0, 1.0)) for _ in range(60)]
     assert all(0.01 <= m.metal <= 0.0501 and m.water <= 1.1e-3 and m.ice == 0.0 for m in impact)
     assert all(0.0 <= m.detail["ice_loss"] <= 0.5 for m in kuiper)
     assert all(m.water <= 1.0 - m.detail["rock_fraction"] + 1e-9 for m in kuiper)
@@ -118,7 +118,7 @@ def test_an_impact_moon_has_little_metal_and_no_ice_and_a_captured_one_loses_ice
 def test_a_ring_moon_is_ice_rich_and_a_binary_partner_has_a_mass_ratio():
     with draw.bound(8):
         rings = [mc.draw_ring_moon() for _ in range(40)]
-        partners = [mc.draw_binary_partner() for _ in range(40)]
+        partners = [mc.draw_binary_partner((1.0, 1.0)) for _ in range(40)]
     assert all(0.5 <= m.water <= 0.95 + 1e-9 for m in rings)
     assert all(5e-4 <= m.detail["mass_ratio"] <= 0.11 for m in partners)
 
@@ -128,6 +128,9 @@ def test_a_disk_moon_needs_its_distance_and_system_and_an_unknown_origin_is_refu
         mc.draw_moon("disk")
     with pytest.raises(ValueError):
         mc.draw_moon("volcanic")
+    for origin in mc.ICY_ORIGINS:       # GEN.1903: an icy body reads its star's carbon and oxygen and has no default
+        with pytest.raises(ValueError):
+            mc.draw_moon(origin)
     with pytest.raises(ValueError):
         mc.draw_disk_moon(0.0, mc.DiskSystem(mc.JUPITER_MASS_KG, 5.0, 3e-5, 0.35, [1e22]))
 

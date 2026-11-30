@@ -2,6 +2,410 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4928+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A class that eats starlight now reads its pigment's band of the star's real spectrum, so Chlorophyll under a red dwarf loses the visible light the star's own atmosphere absorbs.
+
+### Changed
+- The light a life class eats is its pigment's band of the star's photons over the Sun's, read from the model-atmosphere library (`life_classes.star_band_share`, built on `stellar_spectra.spectrum`) in place of a blackbody, with the star's own surface gravity (`star_logg`, from its mass and radius). The blackbody fed a 3,000 K star's visible band 2.7 times too much light (5.7 times at 2,600 K), because the TiO and VO bands of a cool star take the visible light. Where the library's dataset is missing, or the star lies outside 2,300 to 50,000 K, the blackbody takes its place on both sides of the ratio (a run that disregards missing data records it). The same ratio sets the class energy term, the net primary production, the light gate of the class rules and the retinal supplement.
+- Under a red dwarf the far-red and near-infrared pigments (classes 1c and 2) now score above Chlorophyll (class 1a), which is what the pigment classes were built to show.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4927+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A belt's dry bodies are now ordinary or enstatite by the dust they condensed in, not by a fixed split.
+
+### Changed
+- **Whether a belt's undifferentiated dry bodies are the ordinary taxon S or the reduced enstatite taxon E is now an output** (`dry_oxidation`, GEN.475 slice 1 and the TK6 part of GEN.473). Each belt draws the enrichment of the dust it formed in (log-uniform 560 to 2000 times solar; the one unsourced number, registry DO2), the law of [R5386] gives the olivine's fayalite (0.019, 0.088 and 0.164 at 100, 500 and 1000), the star's own iron and sulfur give the metal by mass balance (`bulk_draw.dry_partition`, reused), and the nearest chondrite group of the map (`meteorite_groups`, reused) names it. A belt whose group is an enstatite one gives its undifferentiated dry share (the S column of `DRY_SPLIT`) to taxon E; a star with C/O of 0.8 or more makes carbide rock and a reduced belt. About 2.4 percent of the dry belts of a Sun-like star are reduced; before, none were.
+- A drawn belt keeps `dust_enrichment`, `dry_fayalite_mol_percent`, `dry_group` and `dry_reduced` in its makeup detail. The belt's members, captured bodies and the belt page still read the ordinary column of the kernel until a belt records its enrichment (the next slice).
+- Registry: DO1 to DO3 added (section 6.342), TK6 says the S share is now the belt's own; the citations [R5386, R5387].
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4926+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The galaxy's potential is built from the bubble-free shape, so a galaxy with superbubbles and an extreme disk finishes its table.
+
+### Fixed
+- **`potential.from_shape` and `potential.for_galaxy` drop the superbubble handle first (`density.bubble_free`).** The stellar table fit samples `density.total_density_array` on a grid whose size grows with the disk, and with the handle on the shape (GEN.395 attaches it where the shape is read) each residual evaluation read the bubble field: `tests/test_fuzz_cli.py::test_galaxy_runs_clean_with_hostile_numbers` did not finish (6,240 s alone, 2,087 s on Train 66; a thin disk of 1,000,000 pc). The potential is the galaxy's smooth mass; a bubble moves a few young stars inside its own radius, so the table is what it was before GEN.393 (Train 66). Measured on the default galaxy: the table with the handle took 1,074 s to build against 0.6 s, and its circular speed differs by 2e-5 relative at 1 kpc and 3.5e-7 at the Sun, so the stored galactic velocities of pair hosts, rogue yields and top-ups move by that much back to their Train 66 values. Test: `test_a_shape_with_the_superbubble_handle_has_the_potential_of_the_shape_without_it`.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4925+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The superbubbles shape the stars of a galaxy: the handle is attached where the shape is read and planned, a cell is filled by the mean of the bubbles' factor over it, young stars and young phenomena lie by the factor inside their cells, and the profile shows the cell mean.
+
+### Added
+
+- GEN.395: `db.store.get_galaxy_shape` and `generation.plan_outline.build` attach the bubble handle (`GalaxyShape.bubbles`), so the factor of GEN.393 is live. The bright-star backfill (`bright_stars._cell_means`: the Poisson count, the candidate path's rate and the object-first capacity) fills a cell with the mean of the factor over it (`density_modulation.cell_young_scale`, `BubbleField.cell_mean_young_factor`, 27 points of a midpoint rule, only where a bubble reaches the cell), and a young star's place inside its cell is drawn by the factor (`_young_point_in_cell`, kept with the chance `factor / bound`). A shape with no handle, and a cell no bubble reaches, are filled exactly as before. Reuse: the cell bound is `BubbleField.max_young_factor` of GEN.392, the row bound is `region_bounds` of GEN.394, and the bubbles come from the same `bubbles_in_box` cut as the density.
+- GEN.395: `galaxy.profile.profile_at` shows the cell mean: the young stars of the profile's mix and its density change by the same amount where the cell is cut by a bubble's edge.
+- GEN.394 (part 2): the phenomena scatter counts a young-star class at the bubble-free density times the certified factor of the band and keeps each object with the chance `factor / bound` of its place (`phenomenon_scatter._young_bound_of_bands`), so the class keeps its total and its objects lie thinner in a cavity and thicker on a shell. The bright-star row bound (`bright_stars.row_bound_terms`) carries the certified factor of its ring.
+- Tests: `test_gen395_cell_fill.py` and `test_gen394_phenomena_thinning.py`; the design is in `docs/design/galaxy/superbubble-density.md` section 8.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4924+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The scatter's density bound now covers the superbubbles' shells for a shape that carries a bubble handle; no stored galaxy carries one yet, so nothing generated changes.
+
+### Added
+
+- GEN.394: `BubbleField.region_bounds` gives each region of the scatter (a band of a shell, a group of bands) a certified bound on the young factor: the shell's peak to the power of the most bubbles that can hold one point of the region at once (at most the bubbles that reach it, and at most one more than the most bubbles any one of them touches), 1 where no bubble reaches. `object_first.extent_majorants`, which every bound of the stars and of the phenomena pass goes through, adds the young stars' own bound times that factor less one, so `bright_stars._spots`' check (true density never above the bound) holds with the bubbles in the density; a shape with no handle is bounded exactly as before. On a Milky Way sized galaxy the bound is within 10 percent of the old one on every band of the shells measured (1.00 to 1.10) and costs 0.01 to 0.3 s a shell. The phenomena pass's thinning by position follows with GEN.395.
+
+generation-output: unchanged
+
+## [8.0.4923+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The density terms now apply the superbubbles' factor to the young stars at one call site per form, for a shape that carries a bubble handle; no stored galaxy carries one yet, so nothing generated changes.
+
+### Added
+
+- GEN.393: `galaxy/density_modulation.py` multiplies the young population by the bubbles' factor in `population_densities` and `population_densities_array`, and adds the young stars' change to `relative_density` and `total_density_array`, so the populations still sum to the total; a shape with no handle, or a point no bubble reaches, reads exactly as before (a golden test). The cloud field's gas reads the bubble-free density, so the factor never feeds back into where the bubbles are. `galaxy.density.bubble_free` is the one place the handle is stripped. The handle stays unattached in stored galaxies until the sector fill follows the bubbles (GEN.395). The census of the law is in `docs/design/galaxy/superbubble-density.md` section 8.
+- GEN.393: the shell thickness is 0.3 of the bubble's radius (`SUPERBUBBLE_SHELL_THICKNESS`, row SB3 of GEN.725, tier T6, tweak L2: Boss chose it on 2026-11-29 after the derived 0.06 raised the disk's young stars to 1.45 of their count with 40 percent on a shell). With 0.3 the shell makes 1.17 times the young stars, the disk's young stars are 0.99 of their bubble-free count and 23 to 24 percent sit on a shell, inside [R4347]'s 14 to 30 percent; the census script is `reports/gen393/census393.py`.
+
+generation-output: unchanged
+
+## [8.0.4922+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The big-galaxy budget now measures the Sectors pages the way the product serves them, from the stored counts, and all three sector sorts are inside their budget.
+
+### Fixed
+- **The three Sectors page cases of the big-galaxy budget no longer fail by measuring a path the product does not take (PERF.298).** The tests turn the stored counts (`page_cache.stored_counts`, on by default) off so a count is exact, and the sector pages ask for a refresh of `sector_system_counts` and of the uncharted-row count first, so each case read the whole 2,000,000-system table (about 2.6 million rows) before its 50 rows. The sorts themselves already read by key: with the stored counts on, a page by name reads 118 rows, by systems 120 and by density 119 on the 2,000,000-system galaxy. These cases now run with the stored counts on, after the one request that starts them, with the budget unchanged at 5,000 rows, and carry no `known_over` mark.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4921+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A browser test now drives every select, text box, switch and link of every page against the spherical galaxy and its 96-bit IDs.
+
+### Added
+- `test_web_browser_control_sweep.py` (TEST.168, UX.115) sets every select to each of its options, types into every text box the printed 96-bit ID of a sample system, its sector, a name, numbers, a decimal number past 2^53, reserved symbols and a very long text, switches every checkbox and radio, and fetches the site's own links (two of each address shape) on every page, and fails on an uncaught exception, a console error or an answer of 500 or more.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4920+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The page of a belt member that is a few kilometres across opens in under a tenth of a second instead of 14 to 40 seconds, because a small cold body's interior heat is now solved in closed form instead of stepped through millions of tiny steps.
+
+### Fixed
+- `interior_heat.heat`: a body with no core whose heat flux is the conduction floor all through its life (a cold, small mantle that does not convect; belt members of 2 to 10 km, the bodies behind the hundreds of member links of a belt) has a linear box, and its temperature and the heat it carried out are now the exact solution (`_floor_closed_form`) instead of about 0.5 to 11 million stiff steps (PERF.277 limited them to the conduction's own rate, which for a 3 km body is still a step of 1.5e-5 Gy). It applies only where the steps would number `FLOOR_CLOSED_FORM_STEPS` (20,000) or more; every body under that is stepped as before, bit for bit. `GET /api/objects/(belt)/belt-members/(rank)` for the members past the stored ones took 6 to 27 s (a sample of members: 2 to 40 s, longer for the smaller bodies); the same planets now build in 0.03 to 0.08 s, with every field of the planet the same.
+- Where it differs from the steps: the mantle temperature to 2e-16, the heat flow to 7e-11 and the heat released to 9e-4 (the steps' trapezoid carries that error; the closed form keeps energy exactly) on 15 sample bodies that took it. Nothing a galaxy keeps changes: in 30 whole systems (28,688 box runs, moons on) the most steps any body took was 6,430, so none reaches 20,000. A body with a core (`metal` in its rock) or a tide that heats its mantle is still stepped.
+
+## [8.0.4919+db283.gen150.api14] - 2026-11-29
+
+**Headline:** On a phone the Galaxy Map's mini map now sits in a small box below the map instead of covering its corner.
+
+### Changed
+- **The mini map (MAP.75) is a second small canvas below the map when the map is narrower than 520 px.** The square in the map's bottom right corner covered a large share of a phone's stars. It is now drawn first, copied into a box under the map, and a tap on that box centers the map on the place under the finger as a click on the corner square does. A wide map keeps the corner square. No generator change.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4918+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The Queue page's Workers active tile counts the site's running light jobs as well as the ledger's, and says "unknown" when a count cannot be read instead of showing 0 workers.
+
+### Fixed
+- OPS.306: the tile counted only the ledger's running jobs, so a light job a supervisor had started was not a worker on the page, and a count that failed to read showed as "0 workers", as if the queue were idle. It now adds the running light jobs, and a count that cannot be read comes back as null from the work API and shows "unknown" on the page.
+
+generation-output: unchanged
+
+## [8.0.4917+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The saved-system life class test looks for a life class on planets only, not on belts.
+
+### Fixed
+- **`test_a_saved_system_keeps_the_class_and_the_classes_it_supports` was red on MySQL (TEST.865).** Its seed scan read `p.life_class` on every body of `all_planets`, and a belt (`body_type` "a") has no life class; the rest of the test already skips belts. The scan now skips them the same way. No generator change.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4916+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The test that pins the model galaxy's speed at the Sun now follows the lighter spiral halo of GEN.618.
+
+### Fixed
+- **`test_the_whole_galaxy_turns_at_the_sun_at_the_speed_the_model_gives` was red on main (TEST.864).** The pin was 215.8 km/s; GEN.618 (Train 61) bent a spiral's halo onto the largest spirals' halos, so the test galaxy's halo is 2.24e12 solar masses, not 3.18e12, and its pull at the Sun is 132.49 km/s, not 139.95. The whole is 211.0 km/s (the stars' 164.2 and the halo's 132.5 in quadrature) and the stars-and-halo figure 193.5; the tolerance stays 3. The star formation coefficient change (GEN.1202) moves nothing here. No generator change.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4915+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The memory gate's line in a stage log counts the claims of every lane and names who holds the memory: the biggest claims by job, and the biggest processes outside the claims.
+
+### Fixed
+- **The gate line read "0 claim(s) of the bulk lanes" through a 120 second drop of the host's memory and did not say who held it (OPS.303, job-20261123-233807-f58a).** `memorygate.gate_words` counted only the bulk and maintenance lanes, so a host whose memory was held by the short lanes' claims (a visitor's search, the long jobs) or by a process that no claim covers (the database server, a browser, another run) read as empty. The line now adds the claims of the short lanes and what they hold, names the three claims that hold the most (`unit:scatter (job-..., bulk) 2.5 GB`), and names the three processes outside every claim that hold 256 MB or more, with their process numbers (`outside the claims mysqld (pid 206) holds 2.4 GB`), or says that none holds that much, or that the processes could not be read.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4914+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The bright-star backfill says a time left only once 5 percent of its work is in finished parts, and then from those parts, not from the counts inside working parts.
+
+### Fixed
+- OPS.302: in Boss's New galaxy run (6:38 PM EST 11-23) the backfill's first status line said "about 2.08 years left", the next ones 4 to 10 hours and then fewer, because the line was drawn through the counts inside working sky parts, which move in bursts (6 percent in 25 minutes, then 20 percent in the next 25). The line now says the time left is said once 5 percent of the work has finished in whole parts, then makes it from the parts finished, and the count of the working parts says how many parts it adds (the counter restarted for each part before).
+
+generation-output: unchanged
+
+## [8.0.4913+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A short secret is masked whole in every log line: no secret shows more characters than it hides.
+
+### Fixed
+- **A short secret showed almost all of itself in a log (OPS.320).** The rule of SEC.48 (the first 4 characters, the last 2, X's between) was applied to every value of 7 characters or more, so a 7 character secret showed 6 of its 7 characters and a 10 character one showed 6 of its 10. A value of fewer than 12 characters is now all X's (`secrets_mask.MIN_PARTIAL`: from 12 on the X's between are as many as the 6 characters shown), and one of 12 or more is masked as before (`abcdXXXXXXkl`). Masking is still idempotent.
+- **A bare local name that is not one hid every other error too (found with the red `test_every_broad_except_reraises_or_logs`).** `db/local_name_search.parts_of` caught `Exception` where the codec says `ValueError`; it catches `ValueError` now.
+
+### Changed
+- **Unused imports are out of the queue code (OPS.322).** `Ticket` in `queue/dispatch.py`, `time` in `queue/runstore.py` and `commandgaps`, `unitrates` and `unitwatch` in `queue/wrapper.py` (none has an effect at import, and each is still imported where it is used).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4912+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A world's stored air history is a third of the size when its air does not move: each step keeps only the gases that changed since the step before.
+
+### Fixed
+- **A world whose air held the same gases at every age stored the same table sixty times (TEST.862).** The test of the record's size (8,000 characters) failed on an abiotic hydrogen and helium world of eleven gases: 56 steps, one air, 9,924 characters. The record's steps are now `[age, temperature, pressure, event, oxygen law, changed gases]`: the first step has the whole table, each later step only the gases whose pressure is not the one before's, a gone gas as `null` and `{}` where the air is the same, and `air_record.unpack` gives back the whole air of every step to the same five digits (the same world is 2,700 characters). No value of the record changes. A record made before this change (full tables at every step) is read as if its steps were changes, so a gas that was gone at a later step stays in it until the body is generated again.
+- **The test of what every body stores took a belt for a body with an air (TEST.863).** The loop stops once it has seen a body with a record and one without, and the release that changed which worlds the seeds make (8.0.4785, GEN.1049) put a belt of `orbiters` first, which has no `air_history`. The belt is skipped, as it has no air.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4911+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A generation unit no longer goes quiet for ten seconds or more while a world's air history is worked out: the unit's second-level count now says how many of the history's full air solves are done.
+
+### Fixed
+- **A world's air history was a silent stretch of 10 to 14 seconds under load (OPS.311).** `generate-neighborhood` and `generate-sectors` stood 44 seconds without a change of count against the 5 second budget of `test_longest_silence`. Every planet and moon whose air holds 500 Pa or more has the history of its air worked out at the end of its making (up to a dozen full air solves, GEN.1745), and nothing in the unit moved while it ran. The unit's second-level count now reads "Working out a world's air history: full air solves, 3 of 12" and goes up by one after each solve, so the Queue and Generate pages show real counts through it and no solve is left to run more than a few seconds with the count standing. The budget is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4910+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A body past its runaway limit with water finds the same air from every start over the critical temperature of water, not the air the number it was given happens to fall into.
+
+### Fixed
+- **A body with two steady states found one by its hot start (GEN.1908).** With the fall of GEN.1864 on, a steam-start body whose air has a steam-rich steady state under the critical point and a cool one gave 586 K (7.9 MPa, ocean) from 1,500 K and 302 K (27 kPa) from 1,000 K (a seeded body of key 213), and 391 K (175 kPa, ocean) from 1,500 K and 608 K (10.9 MPa, no ocean) from 1,000 K (key 349). Every start over the critical temperature of water now begins on the steam start (`tuning.RUNAWAY_START_TEMPERATURE_K`, 1,500 K, or hotter when the airless temperature is), so the steam branch has one answer; the cool answer a cold start finds is the other branch, as before. The generator's own starts are already 1,500 K or more for a steam body (32 of 32 hot starts of water bodies over 12 seeds), so no generated air changes; a start of 647 to 1,500 K was reachable only from a test.
+
+generation-affects: none
+
+## [8.0.4909+db283.gen150.api14] - 2026-11-29
+
+**Headline:** 58 item numbers handed out from 11-23 to 11-27 but never written down now have their rows: 23 open items join TODO.md and the 35 finished ones are marked done in the number map.
+
+### Changed
+
+- `docs/TODO.md`: open items added with version and owner: TEST.831, TEST.832, PERF.289, OPS.299, OPS.300, OPS.302 to OPS.311, OPS.313 to OPS.315, OPS.317 to OPS.320, OPS.322.
+- `docs/plan/todo-number-map.md`: rows for TEST.827 to TEST.846 (less TEST.840), MAP.434 to MAP.436, UX.321, UX.322, NAV.78 to NAV.81, PERF.288 to PERF.291 and OPS.297 to OPS.322, each done with its PR or open with its owner.
+- The 8.1 release file carries rows for the open items.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4908+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The burn-down register's TF1 line names an open item again: GEN.1913 takes the top-up field origin from the retired GEN.1103.
+
+### Changed
+
+- `docs/design/research/burn-down-register.md`: lines 6.108:TF1 and TF2 name GEN.1913 instead of GEN.1103, which the 11-29 docs pass retired; this clears test_burn_down_register on main.
+- `docs/TODO.md`: GEN.1913 filed (a physical source for the top-up field mass replaces TF1, Lane 06); TEST.859 retired (Lane 15: the calibration fence passes 8 of 8 after Train 66, no change needed).
+- `docs/plan/todo-number-map.md` and the 8.1 release file: rows for GEN.1913; next free GEN is GEN.1914.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4907+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The galaxy's tide and the stars that pass are now worked out as functions, ready to set a system's outer edge.
+
+### Added
+- **GEN.1466 slice 0: `physics/galactic_edge.py`.** The tidal radius of a star or a wide pair from the galaxy's tidal stretch and the star's angular speed about the galactic center (the Jacobi radius, which for a point-mass galaxy is the Hill sphere the system uses now), and the passing stars: their rate through a distance with gravitational focusing, the distance of the closest pass in an age, and the orbit size the passes' summed kicks shake out of a system (`ENCOUNTER_KICK_OVER_ORBIT_SPEED`, registry row TD1 of 6.341, tuned so a pair of 2 solar masses keeps its separations inside 0.1 parsec in 10 Gyr). Nothing reads them yet: slice 1 wires them into the system's ceiling, the comet cloud and the stability of very wide companions. `test_galactic_edge.py` holds the functions to their closed forms and to the Hill sphere.
+- Two references added: [R5381] (the galactic tide on a star's comet cloud) and [R5382] (the dynamical fate of wide binaries).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4906+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The TODO docs pass after Trains 61 to 66: finished items leave TODO.md, the items filed since 11-23 join it, and the next free ids are current.
+
+### Changed
+
+- `docs/TODO.md`: 58 finished items retired (Trains 61 to 65 and the lock-free merges since 11-23), and 35 open items added (GEN.1840 to GEN.1912, TEST.840, TEST.853, TEST.859, UX.324), each with its version and owner.
+- `docs/TODO.md`: the 21 items Train 66 finished are retired too (GEN.330, GEN.274, GEN.1844, GEN.1845, GEN.1861, GEN.1870, GEN.1884, GEN.1888, GEN.1892 to GEN.1894, GEN.1896, GEN.1899, GEN.1902, GEN.1903, GEN.1905, GEN.1906, GEN.315, GEN.264, TEST.164, DOC.50), and GEN.1862 and GEN.1871 record Lane 04's 11-29 findings.
+- `docs/plan/todo-number-map.md`: rows for the ids issued since 11-23; the next free table is UX.325, MAP.437, NAV.82, GEN.1913, PERF.293, TEST.862, OPS.324.
+- The release files carry rows for the new open items (8.1, 8.2, 9.2).
+- `wiring-register.md`: the wide_binary and companion_classes lines name GEN.1869 (wire or remove them), the item that owns them now that GEN.640 is done.
+- `docs/generated/` and `docs/site/` are rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4905+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A seeded sample of a million systems of each of the eight region classes now checks the catalogue's type counts, region gates, the N tail, every interacting pair and group decay against the registry.
+
+### Added
+- TEST.164: the catalogue type audit (`tests/audit/catalogue.py`, run by `tests/test_census_catalogue.py`, `python -m tests.audit.catalogue [report.txt]`, and printed after the multiplicity audit's report by `python -m tests.audit.representation`, which takes `--no-catalogue` for the hour it needs). A seeded sample of 1e6 systems of each region class of the representation audit (a star of the region's population mix from `star_population.sample_mass_band_stars`, its member tree from `scatter_companions.star_tree`), 1e6 white dwarfs of each region class and 1e6 young massive stars is classified and tested: test 10, each type of the registry that is a property of a drawn tree (contact binaries, Algols, Be stars, runaways, blue stragglers, massive merger products, white dwarf companions, close double white dwarfs and their mergers, post-common-envelope pairs, cataclysmic variables, AM CVn, symbiotic stars, high-mass X-ray binaries, young groups) within four Poisson sigma of the registry's default or range in its reference class; test 11, no type at an age no population of its row has, and no contact binary of solar-type stars in the young population or Algol in the old; test 12, the systems with 5, 6, 7 and 8 to 12 stars against the registry's columns; test 13, every contact, semi-detached and accreting pair classified again from its stored radii, masses and orbit; test 14, no stored group older than its decay age. The registry types the audit does not count (a Galaxy count, a planet stage, a sample it does not draw) are listed in the report with why, and the two brown dwarf rows, whose generator (GEN.275) is not built, are counted and reported without a check.
+- `scatter_companions.star_tree(row, keep_single=True)` returns a single object's one-member tree, with the flags the draw gave it (a lone Be star, a runaway, a white dwarf that is a merger product); the default is the scatter's, `None` for a single object, as before.
+
+### Changed
+- The registry rows of the close double white dwarf and the post-common-envelope white dwarf pair list the intermediate population as well as the old one (the generator draws both for a white dwarf of any age after the young population), and the design note's table says so.
+- GEN.1896: the lightest white dwarf that can be a double white dwarf merger product is 0.65 solar masses, not 0.7 (`tuning.WHITE_DWARF_MERGER_FLOOR_SOL`, stand-in WM3, section 6.330, tier T4, tweak level L0 to L1: inside its registered 0.6 to 0.8). The type audit found 7.4 percent of old white dwarfs flagged (527,519 of 7,124,595), under the 8 to 12 percent of [R5354] that the registry's note gives (each region 6.4 to 8.0 percent); at 0.65 the audit's old white dwarfs come to 10.8 percent (9.7 to 11.9 over the region classes). The registry row of the type has that range (`low` 0.08, `high` 0.12), so the audit compares the share against the source's range (widened by the Poisson sigma, as for the contact binary) and not against the point 0.10. The audit's white dwarf rows carry the white dwarf mass of the initial-final relation (`remnant_mass.white_dwarf_mass_sol`) and no longer a fixed 0.6 solar masses, under which the mass-dependent merger share (GEN.708) is zero. The white dwarfs a scatter flags as merger products are more by the 0.65 to 0.7 band; the white dwarfs of 0.7 solar masses and up are unchanged. The reference pages and the stand-in list are regenerated.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4904+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A dwarf planet's partner that lost its ice to a collision now loses it by the physics of the impact, not to a number set by two Solar System bodies.
+
+### Changed
+- **The stripped icy body's rock fraction is derived from an impact (GEN.1905).** The `icy-stripped` row had a center of 0.88, set where the two densest dwarf planets of one system sit. It is now the intact body after a head-on impact that takes its outer ice: the law of `mantle_stripping` [R2867: Eq. 2] gives the energy ratio of an impactor drawn from a collisional cascade's size spectrum, at the speed of a disk that stirs itself (the escape speed at infinity and at contact in quadrature), the remnant keeps `1 - x / 2` of the mass with the ice leaving first, and the rock fraction is the intact one over that, at most 0.98. The knobs are new stand-ins (CP7 to CP10); the weight of the two rows (CP6, a half) stays, and is the one Solar System knob left in the icy-body rock fraction. Physics gives a stripped body a median rock fraction of 0.79, not 0.88 (0.88 asks for a Haumea-class impact), so a dwarf planet's rock fraction has a mean of 0.725 against the measured 0.78 and a spread of 0.110 against 0.12: test points of one system, reported and not tuned to.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4903+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The rock fraction of captured moons and dwarf-planet partners now comes from what the star's disk froze, not from a number fitted to one system's Kuiper belt objects.
+
+### Changed
+- **An icy body's rock fraction is derived from the star's disk (GEN.1903).** The center of the `icy-intact` row of the icy-body rock fraction was 0.70, a fit to 17 Kuiper belt objects of one system. It is now the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (`disk_condensation.rock_share_of_rock_and_water`, with the star's carbon and oxygen), 0.659 for the Sun's composition [R2726: Table 11] [R3322: Table 1]. The ratio of rock to water does not change with distance beyond the water line (the other ices freeze out of the same gas), so what moves it is the star: oxygen-rich stars make wetter small bodies, carbon-rich ones drier, and a star with too little oxygen freezes no water and holds the center at the upper limit 0.95. The width 0.08 and the limits 0.45 and 0.95 are unchanged (stand-in CP5). `draw_icy_body` now takes the star's carbon and oxygen and has no default; the captured moons and the binary partners of dwarf planets pass theirs. The measured Kuiper belt objects and dwarf planets stay test points and were not tuned to: the draw's dwarf-planet mean is 0.767 against 0.78, its spread 0.126 against 0.12, and the covered objects within 2 sigma 0.885 against 14 of 17.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4902+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The black holes, neutron stars and millisecond pulsars of a globular cluster now have companions at the cluster's own rates, not the field's.
+
+### Changed
+
+- A scattered black hole, neutron star or millisecond pulsar that belongs to a globular cluster draws its companion at the cluster's odds (GEN.330, stand-ins CB1 to CB5, section 6.340, `generation/cluster_compact_binaries.py`): a black hole holds a star 10 percent of the time (the field's is 1), a millisecond pulsar has a companion 80 percent of the time and a neutron star 2.5 percent, and a black hole has a black hole at a share that follows the cluster's half-mass density up to 5 percent. The system is as old as the cluster, and a pair wider than the cluster's hard-soft orbit (the same rule as its planets, `cluster_unbinding.hard_soft_axis_au`) is not drawn. The cluster's rows per system follow its own odds (`phenomenon_scatter.cluster_rate_ratio`). A field row is drawn as before. The cluster's pulsar count by encounter rate is GEN.1844.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4901+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A galaxy's seeded shape draw no longer makes a thin disk taller than the limit a typed shape is refused at.
+
+### Fixed
+- **GEN.1902: the seeded shape draw respects `DERIVED_LIMITS`.** With a mass or size pinned, the flatness was drawn without regard to the length, so 10 of 2,500 seeds (0.4 percent) made a thin disk scale height of 1,160 to 1,816 pc, past the 1,155 pc ceiling `plan_shape` refuses for the same numbers typed. The flatness is now redrawn from the same stream until the height is inside the limits (a seed whose first draw is fine keeps it); a window in the far tail is filled from the same lognormal by its inverse, not by clamping the number. The all-Auto window also holds the ceiling. `test_family_plausibility.py` gains the thin disk height row, with zero seeds over the ceiling.
+
+generation-affects: plan
+generation-output: changed
+
+## [8.0.4900+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Worlds with andesitic (intermediate) ground now show its colour instead of leaving it out.
+
+### Fixed
+- **GEN.1899: the intermediate ground type had no spectrum, so its colour was missing from a body's average.** The ground the melt of a mantle makes at 52 to 63 percent silica now takes the basaltic andesite and andesite powder spectra of part E table 2.6, so the bodies that have it (53 of the 120 bodies whose main ground is not ice, in a sample of 36 systems) get their own colour and the colour of the land they paint. The dry-body Bond albedo is unchanged (it reads the basaltic ground before the air is solved).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4899+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The greenhouse table now warms the ground when a thick cold air holds more infrared-active gas (it fell by up to 55 K for twice the carbonyl sulfide of a cold world, where the model rises), and reads the carbonyl sulfide, carbon monoxide and hot dense steam airs nearer to the model.
+
+### Fixed
+- **The table cooled the ground for more infrared-active gas in four corners (GEN.1894).** On a class W world of 3.1 MPa carbon dioxide with 55 kPa carbonyl sulfide and 192 kPa sulfur dioxide (1.45 g, 49.9 W/m2 absorbed) the table read 278.6, 268.5, 264.4 and 265.7 K for 1, 1.5, 2 and 3 times its infrared-active gases, where the radiative-convective model gives 460.7, 495.1, 520.6 and 558.6 K: 180 to 290 K cold and falling. The same fault was found on 10 of 370 airs of the radiation sweep (seeds 0 to 9 and 15) in four kinds of air: carbonyl sulfide with carbon dioxide or nitrogen (100 to 250 K cold), carbon monoxide at 5 to 95 percent of a cold thin air (the model's rise for twice the gas is a fraction of a kelvin there and the table's noise was larger), the hot dense air of water, carbon dioxide and carbon monoxide (15 percent warm), and hydrogen fluoride and chloride in a hot steam air. The table is refitted (`scripts/fit_greenhouse_table.py slope --near-file`, then `fit`), never clamped: the radiative-convective model's answers for 1,521 airs (399 with carbonyl sulfide, 119 with carbon monoxide, 164 dense hot ones, and 839 drawn around the failing airs and the cold, low-gravity carbon dioxide airs with carbon monoxide and hydrogen sulfide that the validation showed warm) are in the fit, with their doubled twins and a penalty on a twin that reads under its base air. None of the 626 airs of the 20 sweep seeds that the test now keeps, nor of the 370 of the first ten, cools the ground for twice the gas.
+- **The table is closer to the model on carbonyl sulfide, carbon monoxide and dense hot airs the fit never saw (GEN.1894).** Median error 4.3 percent (was 8.4) on the airs of 3 bar and more with carbonyl sulfide, 6.5 (was 9.4) with carbon monoxide at 5 percent or more, 15.7 (was 18.3) on the dense hot ones. The hot dense corner stays the table's weakest (the model does not converge above 100 MPa). The validation on the generator's own airs holds: 1.45 percent median on all, 0.99 on the clear cool airs (99th percentile 33 K, was 46), 4.1 on the hydrogen envelopes.
+
+### Added
+- **The doubling rule is checked on kept airs (GEN.1894).** `tests/fixtures/greenhouse_validation.json.gz` holds the 626 airs of the radiation sweep's 20 seeds, the thick unseen airs with the model's answers, and `test_greenhouse_validation.py` reads the table on them: the sweep's own sample moves with every change of the generator and found the fault only on the heads where it happened to draw such an air.
+
+generation-affects: fill
+
+## [8.0.4898+db283.gen150.api14] - 2026-11-29
+
+**Headline:** A black hole, neutron star or planetary nebula that has companion stars now has them in the galaxy.
+
+### Fixed
+generation-affects: scatter, fill, population, derived
+- **A scattered remnant's companions were drawn and thrown away (GEN.1893).** A black hole, neutron star or planetary nebula row stored a tree of companion stars at scatter time, but its sector's fill built the remnant alone and never read the tree. The fill now builds the remnant as the head of its tree: its companion stars hang in the stored orbit nodes, are made at the age and [Fe/H] the tree was drawn at (the birth [Fe/H] of the row's place), and the build spends the row's stored members and nodes. A remnant that missed its planet roll keeps no bodies of its own while its companions keep theirs, and the companions' bodies see the remnant's light, wind and a pulsar's spin-down power through the radiation field. Retires GEN.315 and GEN.264.
+
+### Changed
+- `scatter_members` gains `tree_age_yr` and `tree_fe_h` (schema v283).
+
+## [8.0.4897+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The population design now states how rare a technological civilization is (about 0.06 percent of systems reach the milestone, one civilization per about 1.7 million systems), measured instead of one system in seven.
+
+### Changed
+
+- `population-and-politics.md` (GEN.1888, documentation only): the milestone rate, the civilization chance on top of it and the spacing figures follow the censuses of 11-15, 11-22 and a 600-system census of 11-28 with each life class's schedule recorded. The rate is the product of two registered rules, the 60 Gyr mean wait of the civilization step and the grade 3 animal requirement; no cap moved. The force-a-civilization switch is TEST.853 and the population summary line UX.324.
+
+- GEN.1906: the docstring of `tuning.CIVILIZATION_CHANCE` gives the measured rate (about one civilization per 1.7 million systems) instead of one per 7,000. No value changes.
+
+generation-affects: none
+
+## [8.0.4896+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The share of stars with a cold debris disk now follows a survey's flux limit at the distance of its sample, so F and G stars land in the survey's range.
+
+### Fixed
+- **GEN.1884: the stars with a cold debris disk had grown to 40 percent of G dwarfs against the surveys' 14.** Since GEN.1797 planned the planets' spacing, the outer belts start nearer and are heavier, so more of them passed the cut.
+- **GEN.1892: a cut that rose 4 times from A to K stars is now a physical law.** A survey finds dust by its flux, and its sample is volume limited by spectral type (the farthest F, G and K star of the Herschel DEBRIS sample is 24, 21 and 16 pc away, [R4081]), so the dust it can find around a brighter star is a smaller share of its light. `debris_dust` replaces the cube of the star's temperature (row DU5) by the distance of the sample, 21 pc times the star's luminosity to the 0.164 (fitted to the three published distances), and the cut DU1 becomes one flux (dust luminosity over distance squared, 1.9e-7 in solar luminosities per parsec squared) tuned on a sweep of 100 stars each of A1V, F5V, G2V and K3V: A 13, F 28, G 17, K 7 percent (before: 4, 26, 40, 54). F and G are inside their surveys' bands; K is 2 points and A 7 under (A: GEN.1895).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4895+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The registry records that the heaviest close-in planets are about twice as common as the surveys find (a known gap in row PA8).
+
+### Changed
+- Row PA8 of the stand-in registry (the planet merger retention) now carries the measured gap of the planets over 3 Earth radii and of 10 to 30 Earth masses against the California-Kepler Survey and [R5371], the joint fit that found no retention and mass scale to repair it, and the scatter-instead-of-merge measurement. No value, no generated output changes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4894+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Close-in planets no longer pile up at 12 Earth masses; they thin out toward 20, and a system holds fewer excess warm sub-Neptunes.
+
+### Changed
+
+- GEN.1861: the tuned 12 Earth-mass limit on a solid core inside the snow line (`PLANET_INNER_CORE_MAX_EARTH`, tweak level 3) is gone. A core that finds no gas now stops near an ice giant's mass, 20 Earth masses, inside the snow line as well as beyond it (`GIANT_NO_GAS_CORE_MAX_EARTH`, row PM8, the existing sourced limit). The old limit pressed 0.083 planets a star into 11.5 to 12 Earth masses and 0.16 a star into 10 to 12; those now spread from 10 to 20. Generated values change (the mass, radius and density of the heaviest inner planets, and the planet count of the systems they crowd); no epoch bump.
+
+generation-affects: fill
+
+## [8.0.4893+db283.gen150.api14] - 2026-11-29
+
+**Headline:** Planets of 8 to 12 Earth masses close to their star no longer come out as 3-radius sub-Neptunes in such numbers; the sub-Neptune peak sits at 2.4 to 2.7 Earth radii.
+
+### Changed
+
+- GEN.1845: the median starting envelope of a rocky planet (row EC1) goes from 0.04 to 0.025 of its mass, the low edge of the fitted Kepler birth value (0.040 +0.015 -0.016, [R3797]). The generator's inner planets reach 8 to 12 Earth masses (a quarter are over 7.8), the survey that fixed 0.04 drew none, and they kept 3 percent of their mass and sat near 3 Earth radii: 3.33 to 4.12 Earth radii held 0.089 planets a star against 0.034 of [R1478]. At 0.025 it holds 0.040 and the sub-Neptune peak is at 2.43 to 2.70 Earth radii (deconvolved 2.4); the radius valley targets still hold (slope z 0.16, radius at 10 days z 0.64). Generated values change (the radius and density of rocky planets over 2.3 Earth masses); no epoch bump.
+
+generation-affects: fill
+
+## [8.0.4892+db283.gen150.api14] - 2026-11-29
+
+**Headline:** The millisecond pulsars of a globular cluster now follow the cluster's stellar encounter rate, so the dense clusters hold most of them.
+
+### Changed
+
+- A neutron star scattered in a globular cluster is a millisecond pulsar at the field's share times `1 + 29 (Gamma / Gamma_ref)^0.651` (GEN.1844, stand-ins CB6 to CB8, section 6.340, `cluster_compact_binaries.encounter_rate`, `millisecond_pulsar_excess`): Gamma is `rho_0^2 r_0^3 / sigma` of the cluster's King model, the power is the fit of 94 Galactic clusters [R5380], and the 30 times by mass is calibrated to the Galactic cluster total (about 2,400 pulsars in the 157 clusters of a galaxy against 2,280, range 790 to 5,000, estimated). The field's pulsars are unchanged. The design's rough 10 times (about 800 pulsars) is the alternative.
+
+generation-output: changed
+generation-affects: scatter, fill
+
 ## [8.0.4891+db282.gen150.api14] - 2026-11-29
 
 **Headline:** Galaxy Map mini map: coarse stars, the outline of the blocks in view, and a click that recenters the map

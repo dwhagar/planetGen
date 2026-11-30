@@ -226,7 +226,11 @@ def from_shape(shape, galaxy_seed=None):
     The `Potential` of the galaxy of `shape` (see the module doc): the density model's six components (`density.density_components`; a spheroid-bearing
     shape the density model has no component for is refused there) and the dark halo of `enclosed_mass.dark_halo` (`galaxy_seed` `None`: the median
     concentration). Masses are in solar masses, so the potential and `enclosed_mass`'s total are the same galaxy's.
+
+    The superbubbles' handle (`GalaxyShape.bubbles`, GEN.392) is dropped first (`density.bubble_free`): the potential is the galaxy's smooth mass, a bubble moves only a few young stars within its own
+    radius (GEN.393), and the table fit below samples the density on a grid whose size grows with the disk, so a handle there made every residual evaluation read the bubble field (a disk of a million parsecs never finished).
     """
+    shape = density.bubble_free(shape)
     spheres, disks = [], []
     for component in density.density_components(shape):
         if component.name in HERNQUIST_COMPONENTS:
@@ -264,7 +268,7 @@ def for_galaxy(shape, galaxy_seed):
     The `Potential` of the galaxy of `shape` and `galaxy_seed`, built once and kept (the star clusters and satellites the shape's `components` add are not
     read, as in `enclosed_mass.mass_model`, so the same galaxy with or without them is one entry). `galaxy_seed` `None` takes the median halo concentration.
     """
-    return _for_galaxy(shape._replace(components=None), None if galaxy_seed is None else bytes(galaxy_seed))
+    return _for_galaxy(density.bubble_free(shape)._replace(components=None), None if galaxy_seed is None else bytes(galaxy_seed))
 
 
 def current():

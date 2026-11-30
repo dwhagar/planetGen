@@ -513,6 +513,7 @@ ALBEDO_ROWS = {
     "anorthositic": {"anorthosite_powder": 1.0},
     "basaltic": {"basalt_powder": 1.0},
     "felsic": {"felsic_granite_powder_a": 0.5, "felsic_granite_powder_b": 0.5},
+    "intermediate": {"basaltic_andesite_powder": 0.5, "andesite_powder": 0.5},
     "clay": {"kaolinite": 0.5, "serpentine": 0.5},
     "oxidized": {"hematite_fine": 1.0},
     "carbon": {"kerogen": 0.5, "carbon_black": 0.5},

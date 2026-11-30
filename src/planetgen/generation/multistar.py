@@ -380,6 +380,8 @@ class MemberTree:
     age_yr: float
     dropped: int = 0
     ejected: tuple = ()
+    fe_h: float = 0.0
+    """float: The birth [Fe/H] the tree's stars were evolved at (`Placed.tree_fe_h`, GEN.1893): a scatter row stores it with the age, so a build makes the same stars."""
 
     @property
     def member_count(self):
@@ -643,16 +645,18 @@ def companion_state(placed, rng=draw):
     return companion_state_at(placed, rng.random())
 
 
-def same_class_companions(kind, recycled_share=0.0):
+def same_class_companions(kind, recycled_share=0.0, tables=None):
     """
     The expected number of companions of the placed object's own kind per placed object of `kind`
     (`black-hole`, `neutron-star`, ...): the odds of a black hole's black-hole companion, a neutron star's
     neutron-star one (young and recycled pulsars weighted by `recycled_share`). The scatter divides a class's
     object rate by `1 + this`, since a row is a system keyed by its placed object and its same-class companions
-    are objects of the class too (multi-star-systems.md 6.4).
+    are objects of the class too (multi-star-systems.md 6.4). `tables` is the companion odds to read (`MEMBER_STATE_BY_PLACED` when `None`; a cluster's, GEN.330).
     """
+    table = MEMBER_STATE_BY_PLACED if tables is None else tables
+
     def odds(placed_class_name, state):
-        return MEMBER_STATE_BY_PLACED.get(placed_class_name, {}).get(state, (0.0,))[0]
+        return table.get(placed_class_name, {}).get(state, (0.0,))[0]
     if kind == "neutron-star":
         return (1.0 - recycled_share) * odds("neutron-star", kind) + recycled_share * odds("recycled-pulsar", kind)
     return odds(kind, kind)
@@ -2204,10 +2208,11 @@ def draw_member_tree(placed, age_yr, rng=draw, max_stars=MAX_MEMBERS, n_stars=No
     if groups and placed.kind == "star":
         group = draw_young_group(placed, age_yr, rng, max_stars, prevalence, bound_runaway, max_axis_au, pair_placed)
         if group is not None:
-            return group
+            return dataclasses.replace(group, fe_h=placed.tree_fe_h)
     weights, inside_weight = close_trend(placed.birth_mass_solar, placed.fe_h, prevalence) if placed.kind == "star" else (None, 1.0)
     leaves, units = _roster(placed, age_yr, rng, max_stars, n_stars, prevalence, companion, bound_runaway, weights)
-    return _grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight, placed.tree_fe_h)
+    return dataclasses.replace(_grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight, placed.tree_fe_h),
+                               fe_h=placed.tree_fe_h)
 
 
 def _grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight=1.0, fe_h=0.0):

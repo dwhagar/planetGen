@@ -97,7 +97,7 @@ def parts_of(text, key):
         return None
     try:
         return naming_key.local_parts(text, key)
-    except Exception:  # noqa: BLE001 -- the codec rejects what it cannot read as a local name; ordinary text is the common case
+    except ValueError:      # the codec's own answer to what it cannot read as a local name (`naming_key.local_parts`); ordinary text is the common case, so it is not logged, and any other error is not hidden
         return None
 
 
