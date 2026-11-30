@@ -54,3 +54,4 @@ Commit each file came from:
 - v280: after GEN.455 part B's migration 0280 (planet_exosphere, moon_exosphere), before GEN.640 slice d's migration 0281 (star_systems loses the pair's orbit columns) (main's schema.sql with its comment and blank lines removed)
 - v281: after GEN.640 slice d's migration 0281 (star_systems loses the pair's orbit columns), before GEN.1159's migration 0282 (belt_members, field_members, irregular_moons and body_history gain columns, fallen_moons) (main's schema.sql with its comment and blank lines removed)
 - v282: after GEN.1159's migration 0282 (member strength), before GEN.1893's migration 0283 (scatter_members tree_age_yr, tree_fe_h) (main's schema.sql with its comment and blank lines removed)
+- v283: after GEN.1893's migration 0283 (scatter_members tree_age_yr, tree_fe_h), before PERF.294's migration 0284 (radius indexes on nebulae and supernova_remnants) (main's schema.sql with its comment and blank lines removed)
