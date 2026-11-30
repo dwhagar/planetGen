@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4931+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The minerals of a granitoid ground now follow from the body's own sodium and potassium, not from a list of the Earth's crust.
+
+### Changed
+- The felsic ground (the granitoid share of the land of a plate-tectonic body) is the quartz-albite-orthoclase minimum where every fractionation of a silicate liquid ends: quartz at the minimum's share, the rest alkali feldspar, with the albite to orthoclase ratio the body's own Na2O to K2O, enriched in potassium as the fractionation goes on (`rock_assemblage.haplogranite`, registry HG1 and HG2). It replaces the fixed list of orthoclase, quartz, plagioclase and biotite taken from the Earth's upper crust (row SSR8, retired). A rock richer in potassium makes a more potassic granite; a rock with no alkalis makes a quartz ground. The line of descent itself needs the liquidus phase equilibria and is not modelled; the stand-in rows say so. The minerals are not stored or shown anywhere yet, so no page changes.
+- The two sources of the minimum, [R5383, R5384], are registered in the reference list.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4930+db283.gen150.api14] - 2026-11-30
 
 **Headline:** The argon, krypton, xenon and N2 of a comet's ice now come from clathrate trapping at the temperature the ice formed at and from the CO, with no value taken from 67P, Halley, Hale-Bopp or C/2016 R2.
