@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from planetgen.physics import bulk_draw, ice_species, nitrogen_ice, surface_liquid_world as slw
+from planetgen.physics import bulk_draw, comet_ice_budget, ice_species, nitrogen_ice, surface_liquid_world as slw
 from planetgen.util import draw
 
 
 def _icy(temperature_k, snow_line_au=2.7):
     """An icy body whose formation zone is at `temperature_k` (the water line, 182 K, at the snow line)."""
-    distance = snow_line_au * (182.0 / temperature_k) ** 2
+    distance = snow_line_au * (182.0 / temperature_k) ** (1.0 / comet_ice_budget.OUTER_INDEX)      # GEN.1911: the one disk law, d^-0.77 beyond the snow line
     return SimpleNamespace(radius=1000.0, mass=None, star=SimpleNamespace(snow_line_au=snow_line_au), is_moon=False, distance=distance)
 
 
