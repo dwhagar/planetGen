@@ -191,7 +191,7 @@ on top of them, and the first is complete.</p>
 is the components' systems in the cell's cube.</p>
 <h2 id="3-left-three-rules-for-the-type-draws">3. Left: three rules for the type draws</h2>
 <p><code>multistar-and-compact-systems.md</code> section 6.6 names three effects of the population on a system's stars. 3.1 and 3.3
-are built (GEN.103: <code>generation/place_terms.py</code>, <code>StarSystem._companion</code>, <code>wide_binary.py</code>); 3.2 is not, and the scatter's
+are built (GEN.103: <code>generation/place_terms.py</code> and the tree draw of <code>multistar.py</code>, GEN.705, GEN.1869); 3.2 is not, and the scatter's
 member trees (<code>multistar.py</code>) read the star's mass and nothing about the place.
 Each rule below is a function of fields the profile already holds. The constants are the only things to look up, and
 they sit in <code>tuning.py</code> with a source.</p>
@@ -210,24 +210,24 @@ radiation-hydrodynamic simulations, where low opacity lets the disc fragment mor
 <code>F(fe_h) / F(0)</code> multiplies the <strong>odds</strong> <code>p / (1 - p)</code> of the close share the generator already has (Boss, 7:19 PM EDT, on a card: the odds
 form, not the chance), and nothing else moves:</p>
 <ul>
-<li>Built in GEN.448 (it was two rolls, &quot;has a companion&quot; then a coin flip between close and wide): the chance of a companion,
-<code>BINARY_SYSTEM_PROBABILITY_BY_SPECTRAL_CLASS[class]</code> (O 0.90, early B 0.84, mid B 0.76, B 0.65, A 0.55, F 0.47, G 0.44, K 0.40, M 0.26; GEN.449), is shared between
+<li>Built in GEN.448 (it was two rolls, &quot;has a companion&quot; then a coin flip between close and wide) and wired into the tree draw by GEN.1869: the chance of a companion,
+<code>BINARY_SYSTEM_PROBABILITY_BY_SPECTRAL_CLASS[class]</code> (O 0.90, early B 0.84, mid B 0.76, B 0.65, A 0.55, F 0.47, G 0.44, K 0.40, M 0.26; GEN.449; the tree's <code>star-count</code> table, GEN.552, keeps its shape), is shared between
 the close range (0.05 to 0.25 AU), the inner range (0.25 to 10 AU) and the outer range (10 AU and out) by Moe and Di Stefano's
-companions per decade of period (<code>generation/companion_classes.py</code>; <a href="../systems/multistar-and-compact-systems.html">multistar-and-compact-systems.md</a> 4).
-The points describe companions inside 10 AU, so the close and inner ranges together are <code>p_in0 = P_binary(class) * (their share)</code> (G 0.126, O 0.41 before the place's cut), and the outer range is <code>p_out</code>.</li>
+companions per decade of period (<code>generation/companion_law.py</code>; <a href="../systems/multistar-and-compact-systems.html">multistar-and-compact-systems.md</a> 4).
+The points describe companions inside 10 AU, so the close and inner ranges together are <code>p_in0 = P_binary(class) * (their share)</code> (G 0.14, O 0.42), and the outer range is <code>p_out</code>.</li>
 <li>New: <code>odds_in = p_in0 / (1 - p_in0) * F(fe_h) / F(0)</code>, so <code>p_in = odds_in / (1 + odds_in)</code>; <code>p_out</code> is unchanged (answer 3:
 no dependence); one roll then picks close, wide or single from <code>p_in</code> (split between the close and inner ranges as before the factor), <code>p_out</code> and the rest, with <code>p_in + p_out</code> held to at most 1: where the sum
 would pass 1 the outer share is cut to <code>1 - p_in</code>, the one place the share beyond 10 AU moves with [Fe/H], an exception to answer 3 that the wide-flatness check skips. The place then keeps the part of each range under its widest axis (3.3); what it drops is lost from the chances, not moved to another range.</li>
 <li>Why the odds: the chance form lets a massive star's close share run to 1 (an O star at [Fe/H] -3.0 would have a companion inside 10 AU every time),
 against the O and early-B surveys that find no change within about 30%; the odds form never passes 1 and moves a star that is already likely
 to have a companion less. It uses no constant beyond the four points (a fade above 2 solar masses, which Boss declined, or a per-mass ceiling would).</li>
-<li>A G dwarf inside 10 AU then gets 0.28, 0.22, 0.15 and 0.07 at [Fe/H] -3.0, -1.0, -0.2 and +0.5, against 53, 40, 24 and 10%
-(+-12, 6, 4, 3) in the paper [C]: the shape follows the line (the odds ratios equal <code>F / F(0)</code>), the level is about 0.6 of it (0.52 to 0.67 at the four points). The cause is not settled [R]:
-Table 13's 0.15 companions inside log P 3.7 are a count per primary, and the generator's chance is the fraction of stars with one. An O star inside 10 AU goes from 0.41 at [Fe/H] 0 to 0.54 at -0.7 (+31%).</li>
+<li>A G dwarf inside 10 AU then gets 0.29, 0.24, 0.16 and 0.07 at [Fe/H] -3.0, -1.0, -0.2 and +0.5, against 53, 40, 24 and 10%
+(+-12, 6, 4, 3) in the paper [C]: the shape follows the line (the odds ratios equal <code>F / F(0)</code>), the level is about 0.6 of it (0.55 to 0.70 at the four points). The cause is not settled [R]:
+Table 13's 0.15 companions inside log P 3.7 are a count per primary, and the generator's chance is the fraction of stars with one. An O star inside 10 AU goes from 0.42 at [Fe/H] 0 to 0.55 at -0.7 (+31%).</li>
 </ul>
 <p>The factor is a function of the star's own [Fe/H] and nothing else, so no population is named.</p>
 <p>GEN.705: the tree draw (<code>multistar.close_trend</code>, <code>draw_member_tree</code>) applies the factor. The <code>star-count</code> table is the Sun's neighbourhood (<code>F(0)</code>);
-the primary's share of companions inside 10 AU is the part of its period law under the period of 10 AU (<code>_inside_share</code>); that part's chance goes through
+the primary's share of companions inside 10 AU is the part of the per-decade law of its mass under the period of 10 AU (<code>_inside_share</code>, <code>companion_law.inside_share</code>); that part's chance goes through
 <code>close_binary_trend.scaled_close_chance</code>, the outside part keeps its chance (it gives way only past 1), the counts of 2 to 7 stars keep their proportions, and the root pair's period draw
 gives the inside range the matching odds (<code>_Builder.period_days</code>). A system build passes the primary's [Fe/H] (<code>Placed.fe_h</code>), as the scatter does.</p>
 <p>What the sources limit:</p>
@@ -250,7 +250,7 @@ and temperature. Wide pairs start at 0.25 AU (<code>WIDE_BINARY_SEPARATION_MIN_A
 steeply than iron, with a high alpha abundance suppressing it at most [Fe/H]. The generator has no alpha abundance. Used with [Fe/H] alone the rule would give the thick disc
 more close pairs than a high-alpha sample shows. [R: from the abstract only]</li>
 </ul>
-<p>What the pooled line does to each class (chance of a companion inside 10 AU at the Sun's neighbourhood, with the factor on the odds, from the generator's table, all [C]):</p>
+<p>What the pooled line does to each class (chance of a companion inside 10 AU at the Sun's neighbourhood, with the factor on the odds, from the tree draw's <code>star-count</code> table and per-decade law at birth masses of 25 (O), 6.7 (B), 2 (A), 1.3 (F), 1.0 (G), 0.7 (K) and 0.3 (M) solar masses, GEN.1869, all [C]):</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -271,82 +271,82 @@ more close pairs than a high-alpha sample shows. [R: from the abstract only]</li
 <td>-3.0</td>
 <td>53%</td>
 <td>2.65</td>
-<td>0.65</td>
-<td>0.50</td>
-<td>0.39</td>
-<td>0.32</td>
-<td>0.28</td>
-<td>0.26</td>
-<td>0.18</td>
+<td>0.66</td>
+<td>0.58</td>
+<td>0.43</td>
+<td>0.34</td>
+<td>0.29</td>
+<td>0.27</td>
+<td>0.20</td>
 </tr>
 <tr>
 <td>-1.0</td>
 <td>40%</td>
 <td>2.00</td>
-<td>0.58</td>
-<td>0.43</td>
-<td>0.33</td>
-<td>0.26</td>
+<td>0.59</td>
+<td>0.51</td>
+<td>0.36</td>
+<td>0.28</td>
+<td>0.24</td>
 <td>0.22</td>
-<td>0.21</td>
-<td>0.15</td>
+<td>0.16</td>
 </tr>
 <tr>
 <td>-0.7</td>
 <td>34%</td>
 <td>1.70</td>
-<td>0.54</td>
-<td>0.39</td>
-<td>0.29</td>
-<td>0.23</td>
-<td>0.20</td>
-<td>0.18</td>
-<td>0.13</td>
+<td>0.55</td>
+<td>0.47</td>
+<td>0.32</td>
+<td>0.25</td>
+<td>0.21</td>
+<td>0.19</td>
+<td>0.14</td>
 </tr>
 <tr>
 <td>-0.4</td>
 <td>28%</td>
 <td>1.40</td>
-<td>0.49</td>
-<td>0.35</td>
-<td>0.25</td>
-<td>0.20</td>
-<td>0.17</td>
+<td>0.50</td>
+<td>0.43</td>
+<td>0.28</td>
+<td>0.22</td>
+<td>0.18</td>
 <td>0.16</td>
-<td>0.11</td>
+<td>0.12</td>
 </tr>
 <tr>
 <td>-0.2</td>
 <td>24%</td>
 <td>1.20</td>
-<td>0.45</td>
-<td>0.31</td>
-<td>0.22</td>
-<td>0.17</td>
-<td>0.15</td>
+<td>0.46</td>
+<td>0.39</td>
+<td>0.25</td>
+<td>0.19</td>
+<td>0.16</td>
 <td>0.14</td>
-<td>0.09</td>
+<td>0.10</td>
 </tr>
 <tr>
 <td>0.0</td>
 <td>20%</td>
 <td>1.00</td>
-<td>0.41</td>
-<td>0.28</td>
-<td>0.19</td>
-<td>0.15</td>
+<td>0.42</td>
+<td>0.35</td>
+<td>0.22</td>
+<td>0.16</td>
 <td>0.13</td>
 <td>0.12</td>
-<td>0.08</td>
+<td>0.09</td>
 </tr>
 <tr>
 <td>+0.5</td>
 <td>10%</td>
 <td>0.50</td>
-<td>0.26</td>
-<td>0.16</td>
-<td>0.11</td>
-<td>0.08</td>
+<td>0.27</td>
+<td>0.21</td>
+<td>0.12</td>
+<td>0.09</td>
 <td>0.07</td>
 <td>0.06</td>
 <td>0.04</td>
@@ -410,10 +410,10 @@ and are never read by the draw.</p>
 </table></div>
 <p>Predicted first-run result, from the table above (GEN.448 changed the levels): the G-dwarf bins keep the pooled line's shape (the odds ratios equal <code>F / F(0)</code>) at a level of
 0.13 at [Fe/H] 0, inside one standard error of Table 13's 0.15 +-0.03 and about 0.6 of the pooled line's 0.20, so the check compares ratios, not the line's absolute values (the absolute
-values would fail by construction: the 53, 40, 24 and 10% belong to the paper's own normalisation, whose cause is open). The O bin is 0.45 at [Fe/H] -0.2 and 0.54 at -0.7,
-between the 35% floor and the 69% ceiling, and the O and early-B flatness ratio (the inside-10-AU chance at -0.7 over 0) is 1.32 for O and 1.43 for B, outside the 1.3 edge of the row above: the odds form moves a star with a lower inside-10-AU chance more, and GEN.448 lowered it (O 0.45 to 0.41). Whether the edge widens or the check reads only O is open for TEST.196 and Boss; the B figure was already 1.36 before. If a run lands outside a range, the check fails it and reports the bin: it stays the safeguard
+values would fail by construction: the 53, 40, 24 and 10% belong to the paper's own normalisation, whose cause is open). The O bin is 0.46 at [Fe/H] -0.2 and 0.55 at -0.7 (GEN.1869's tree draw; 0.45 and 0.54 under GEN.448's roll),
+between the 35% floor and the 69% ceiling, and the O and early-B flatness ratio (the inside-10-AU chance at -0.7 over 0) is 1.31 for O and 1.37 for B (GEN.1869; 1.32 and 1.43 under GEN.448's roll), outside the 1.3 edge of the row above: the odds form moves a star with a lower inside-10-AU chance more, and GEN.448 lowered it (O 0.45 to 0.41). Whether the edge widens or the check reads only O is open for TEST.196 and Boss; the B figure was already 1.36 before. If a run lands outside a range, the check fails it and reports the bin: it stays the safeguard
 for the next change, such as an alpha-abundance term or a different metallicity law.</p>
-<p><strong>TEST.196 (built, 2026-10-23).</strong> <code>tests/audit/close_binary.py</code> draws 4000 primaries in each of six mass bins (0.4, 1, 3, 7, 12 and 28 solar masses) at seven [Fe/H] (-3.0 to +0.5) with the generator's own companion draw (<code>StarSystem._companion</code>, and <code>wide_binary.sample_wide_binary_separation_au</code> for a wide pair's axis; the Sun's neighbourhood as the place), and <code>tests/test_close_binary_check.py</code> fails the run when a row of the table above is outside its range widened by three standard errors: the G dwarf ratios to [Fe/H] 0 (2.17, 1.82, 1.18, 0.54 at -3.0, -1.0, -0.2, +0.5 against the ranges 2.05 to 3.25, 1.7 to 2.3, 1.0 to 1.4, 0.35 to 0.65), mid B at least 16%, O between 23% and 78% at -0.2 and 0, the O and early-B flatness (the share at -0.7 over +0.1 is 1.40 and 1.44, inside a stand-in edge of 1.5 either way until the sources' own range is read), and the outer share flat in [Fe/H] for the M, G and A bins. The G dwarf level at 0 is 0.125 against Table 13's 0.15 +-0.03, printed and never failing. The report prints every bin, the ones with no range too (<code>close_binary.format_report</code>).</p>
+<p><strong>TEST.196 (built, 2026-10-23).</strong> <code>tests/audit/close_binary.py</code> draws 4000 primaries in each of six mass bins (0.4, 1, 3, 7, 12 and 28 solar masses) at seven [Fe/H] (-3.0 to +0.5) with the generator's own companion draw of that day (<code>StarSystem._companion</code>, and <code>wide_binary.sample_wide_binary_separation_au</code> for a wide pair's axis; the Sun's neighbourhood as the place; both are retired, GEN.1869: the audit is not in the tree now and <code>tests/test_place_terms.py</code> checks the ratios and the level on the tree draw's own chances), and <code>tests/test_close_binary_check.py</code> fails the run when a row of the table above is outside its range widened by three standard errors: the G dwarf ratios to [Fe/H] 0 (2.17, 1.82, 1.18, 0.54 at -3.0, -1.0, -0.2, +0.5 against the ranges 2.05 to 3.25, 1.7 to 2.3, 1.0 to 1.4, 0.35 to 0.65), mid B at least 16%, O between 23% and 78% at -0.2 and 0, the O and early-B flatness (the share at -0.7 over +0.1 is 1.40 and 1.44, inside a stand-in edge of 1.5 either way until the sources' own range is read), and the outer share flat in [Fe/H] for the M, G and A bins. The G dwarf level at 0 is 0.125 against Table 13's 0.15 +-0.03, printed and never failing. The report prints every bin, the ones with no range too (<code>close_binary.format_report</code>).</p>
 <h3 id="32-massive-multiples-sit-in-young-regions">3.2 Massive multiples sit in young regions</h3>
 <p>Observed: high-mass stars are far more often in multiples than low-mass ones, and the most massive sit in clusters and
 associations. The mass dependence is already in <code>BINARY_SYSTEM_PROBABILITY_BY_SPECTRAL_CLASS</code> and
@@ -561,10 +561,10 @@ its own first form; with A = 15.3 and B = -11.9 km/s/kpc the correct one gives 4
 &quot;about 2 x 10^-30&quot;) and <strong>1.73 pc</strong> for 2 solar masses, which matches Jiang and Tremaine's 1.7 pc; the 2 A (A - B) form would give 2.18 pc [C].
 Section 6.6 of <a href="../systems/multistar-and-compact-systems.html">multistar-and-compact-systems.md</a> takes this form from the galactic potential at the cell,
 the one the orbital update uses. Where the cell holds only its density, (M / (3 rho))^(1/3) is the same limit written with the local
-mass density (1.9 pc for 0.1 solar masses per pc^3 [C]) and serves as the check.</p>
+mass density (1.9 pc for 0.1 solar masses per pc^3 [C]) and serves as the check. Since GEN.1466 a place in a galaxy holds the two terms of the first form itself (<code>galaxy.galactic_tide.tide_at</code>: the largest eigenvalue of the galaxy's tidal tensor there, the potential the gravity map draws, and the angular speed of a circular orbit) and <code>place_terms.tidal_limit_au</code> reads them through <code>physics.galactic_edge.tidal_radius_au</code>; the density form is for a system drawn with no galaxy and the table below, which is worked out with it.</p>
 <p>The widest axis a wide pair may keep is the smaller of the two (answer 4: a <strong>sharp cut</strong> at a_1/2, a pair wider than that does not exist). It takes the
-place of the fixed 10,000 AU cap (<code>WIDE_BINARY_SEPARATION_MAX_AU</code>, answer 5), as section 6.6 now says: the axis is drawn from the companion lines of Moe and Di Stefano (GEN.448, 3.1) from the 0.25 AU lower edge, up to the limit instead of 10,000 AU. A cell whose limit is under 0.25 AU keeps no wide pair: the wide roll then gives the primary alone
-(the pair dissolved), which is the whole effect at the very centre. Before GEN.448 the lower edge was 50 AU and the wide roll was a coin flip of 0.5; now the chances of the ranges the place keeps are the part of the birth distribution (to 20,000 AU) under its limit, so a tight place loses chances in proportion (<code>companion_classes.odds</code>). Today's shape, a 2 solar mass pair of age 10 Gyr, the density of the
+place of the fixed 10,000 AU cap (<code>WIDE_BINARY_SEPARATION_MAX_AU</code>, answer 5), as section 6.6 now says: the period is drawn from the companion lines of Moe and Di Stefano (GEN.448, GEN.1869, 3.1) cut to the 0.25 AU lower edge and the limit instead of 10,000 AU. A cell whose limit is under 0.25 AU keeps no wide pair: the wide roll then gives the primary alone
+(the pair dissolved), which is the whole effect at the very centre. Before GEN.448 the lower edge was 50 AU and the wide roll was a coin flip of 0.5; now the chances of the ranges the place keeps are the part of the birth distribution (to 20,000 AU) under its limit, so a tight place loses chances in proportion (the tree draw cuts the room of the period to the limit, <code>multistar.draw_member_tree(max_axis_au=...)</code>). Today's shape, a 2 solar mass pair of age 10 Gyr, the density of the
 model's <code>relative_density</code> times <code>E / edge^3</code> times the cell's mean system mass (<code>galaxy.system_mass</code>, GEN.545; the rows below are worked out at the derived mean, about 0.52, GEN.928), the default perturber mass of 1.32 (GEN.922; 1.19 on the GEN.927 centre of the mass function, 1.01 on the Kroupa mass function, 1.44 before the black holes followed the failed share) and the one-dimensional sigma [C]:</p>
 <div class="table"><table>
 <thead>
