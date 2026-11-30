@@ -165,6 +165,61 @@ _idle_since = {}
 """dict: `{run id: first time it was seen with nothing able to run}`, in this process; a run that moves again, or ends, is dropped."""
 
 
+WAIT_LINE_SECONDS = 300.0
+"""float: How often the process that follows a run says what it waits on while a stage's plan or conclusion is not there yet (OPS.324: the wait used to be silent for as long as it lasted)."""
+
+LEDGER_ANSWER_SECONDS = 10
+"""int: How long the ledger read of a wait line may take (a statement and a lock wait) before the line says the ledger did not answer (OPS.324: a lock held on `engine_jobs` stops every read of it)."""
+
+
+def waiting_words(control, ledger_run):
+    """
+    What the run's ledger rows say a wait stands on (OPS.324): up to three jobs that are `failed`, `running` or `ready` (the failed first), each with its stage, how long it has stood in its state and why
+    (`engine_jobs.waited` for a job held back, the error of a failed one); with none of them, how many jobs wait and which one is first.
+    """
+    from planetgen.util import logrecord
+    rows = control.execute(
+        "SELECT j.stage, j.command, j.item_key, j.state, j.waited, TIMESTAMPDIFF(SECOND, j.updated_at, NOW(6)) AS since, a.error_text FROM engine_jobs j "
+        "LEFT JOIN engine_attempts a ON a.job_id = j.id AND a.attempt = j.attempt WHERE j.run_id = ? AND j.state IN ('failed', 'running', 'ready') "
+        "ORDER BY FIELD(j.state, 'failed', 'running', 'ready'), j.id LIMIT 3", (ledger_run,)).fetchall()
+    if not rows:
+        first = control.execute("SELECT stage, command, item_key FROM engine_jobs WHERE run_id = ? AND state = 'waiting' ORDER BY id LIMIT 1", (ledger_run,)).fetchone()
+        waiting = control.execute("SELECT COUNT(*) AS n FROM engine_jobs WHERE run_id = ? AND state = 'waiting'", (ledger_run,)).fetchone()["n"]
+        if first is None:
+            return "no job of the run is waiting, ready, running or failed"
+        return f"{waiting} job(s) wait on others, the first {first['command']}{' ' + first['item_key'] if first['item_key'] else ''} of stage {first['stage']}, and none is ready or running"
+    parts = []
+    for row in rows:
+        text = f"job {row['command']}{' ' + row['item_key'] if row['item_key'] else ''} of stage {row['stage']} is {row['state']} for {logrecord.duration_text(max(0, int(row['since'] or 0)))}"
+        reason = (row["error_text"] if row["state"] == "failed" else row["waited"]) or ""
+        reason = reason.strip().splitlines()[0][:200] if reason.strip() else ""
+        parts.append(text + (f" ({reason})" if reason else ""))
+    return "; ".join(parts)
+
+
+def wait_line(conn, run_id, what, seconds):
+    """
+    The line a follower says after it has waited `seconds` for `what` (OPS.324, "the plan of stage 3"): the ledger rows' account of the wait (`waiting_words`), or that the ledger did not answer within
+    `LEDGER_ANSWER_SECONDS`, which a lock held on `engine_jobs` or a database that is down looks like. Never raises: a line that cannot be made says why.
+    """
+    from planetgen.util import logrecord
+    head = f"Waiting {logrecord.duration_text(seconds)} for {what}"
+    try:
+        from planetgen.queue import planrows
+        control = planrows.control_connection(conn, run_id)
+        try:
+            control.execute(f"SET SESSION lock_wait_timeout = {LEDGER_ANSWER_SECONDS}")
+            control.execute(f"SET SESSION max_execution_time = {LEDGER_ANSWER_SECONDS * 1000}")
+            found = control.execute("SELECT ledger_run FROM engine_run_records WHERE run_id = ?", (run_id,)).fetchone()
+            if found is None:
+                return f"{head}: the run has no ledger rows yet."
+            return f"{head}: {waiting_words(control, int(found['ledger_run']))}."
+        finally:
+            control.close()
+    except Exception as exc:  # noqa: BLE001 -- the line is said whatever the ledger does
+        return f"{head}: the ledger did not answer within {LEDGER_ANSWER_SECONDS} s ({type(exc).__name__}: {str(exc)[:160]}); a lock held on engine_jobs or a database that is down stops it."
+
+
 def stuck_reason(control, ledger_run, counts, seconds):
     """What to say of a run nothing can run in: the first failed job with its error, or the jobs that wait on something that never finishes, with how long it stood (HMS)."""
     from planetgen.util import logrecord
