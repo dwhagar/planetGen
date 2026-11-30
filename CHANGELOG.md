@@ -2,6 +2,178 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4937+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A counted stage's closing line is not said twice, and the stages that cleared the earlier bright stars and stored the scatter's limits say what they did.
+
+### Fixed
+- OPS.305: Boss's New galaxy run (6:38 PM EST 11-23) printed "Neighborhood: 106 of 106 done (100%), 1m 40s each, 2h 56m 31s elapsed." twice (the tick on the last count and the closing line, the same second); the closing line is now left out when it is the line just said. The clear of the earlier bright stars says when it found nothing to clear, and the store of the scatter's limits says the floor, mass limit and seed it stored, where both stages said nothing.
+
+generation-output: unchanged
+
+## [8.0.4936+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A test of resumed pieces no longer leaves a ready job row in the process's control database for the next test's queue pump to hand out.
+
+### Fixed
+- TEST.866: `tests/test_checkpoints.py`'s `job` fixture added a ledger run (stage `s`, command `resume-test`) to the process's control database and never took it out, so a later test in the same process that pumped the queue (`tests/inline_queue.py` `run_ready_rows`: the stopped map luminosity fill run in the same file, and the bring-to-epoch redo) was handed that ready row and stopped with `LookupError: the stage 's' of ledger run N has no open row that names its run and index`; each passed alone, and the two files together failed on main. The fixture now deletes its run when the test ends.
+
+generation-output: unchanged
+
+## [8.0.4935+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The hand-tuned alkali partition and oxidized-layer depth of the new ground types now have their lines in the burn-down register.
+
+### Changed
+- **Burn-down register lines for 6.45:HG2 and 6.45:OG1.** The haplogranite alkali partition (GEN.1900) and the oxidized-layer depth (GEN.1901) are hand-tuned rows with no measurement to replace them; each gets a `no data` line with its reason. Registry list rebuilt.
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4934+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The radiative-convective model's cloud of a hot water air now thins to nothing toward water's critical point instead of switching off in one step at 640 K.
+
+### Changed
+
+- GEN.1781 (fix A): the share of the infrared that a cloud blocks (`Column.cloud_share`) used to be almost nothing just under 640 K, the top of the water table, and the Earth's whole share at 640 K and above (a surface with no saturation curve was taken as fully humid), a jump of about 46 W/m2 in the balance of a hot steam air that gave the solver a second root. It now follows the liquid-vapor density contrast of water, which goes to nothing at the critical temperature (647.1 K) as the critical scaling (exponent 0.325, stand-in IR22), taken against its value at the Earth's surface (288 K, where the share is fitted): whole at 288 K and under, 0.75 at 500 K, 0.52 at 600 K, nothing at the critical point, with no hand-picked start temperature. The humidity above the table's top is that of its last row instead of 1, so the surface has no step there either. The model is called by tests, fit scripts and measurements only, so no generated body changes until the greenhouse table is refit (Lane 02, GEN.1910).
+
+generation-affects: none
+
+## [8.0.4933+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The minerals of an oxidized ground now follow from the crust's own iron and the air's oxygen, not from a mix of Mars soil.
+
+### Changed
+- The oxidized ground (the share of the land that free oxygen in the air rusts) is the crust's rock with the iron that the oxygen column over it can oxidize turned to hematite and magnetite by mass balance, `2 FeO + 1/2 O2 -> Fe2O3` (`rock_assemblage.oxidized`, registry OG1, the layer a metre of crust). It replaces the fixed mix of half nanophase hematite and half basalt taken from Mars (row SSR9, retired): a thin oxygen air oxidizes part of the iron, an Earth-like column all of it. A volcanic crust holds little iron in the staged melt, so it gives little hematite. The minerals are stored nowhere yet, so no page changes. With this, no ground of a silicate rock is a fixed recipe.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4932+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The superbubble chain is now held by an end-to-end test on a galaxy with one large bubble: the young count follows the design's factor within Poisson sigma and every other population equals the bubble-free control.
+
+### Added
+- TEST.206: `tests/test_test206_superbubble_chain.py`. The young density is the control times the factor and every other population (old, intermediate, bulge, halo, clusters, satellites) is exactly the control's, along three axes through a 300 pc bubble; the factor is the design's (about 0.6 to 0.9 in the cavity, 1.17 on the shell, 1 outside); the sector fill's expected young count of the cavity's cells falls and of the shell's rises by the mean factor, with a Poisson draw inside four sigma; the scatter and the fill read the same expected count in the same cell; the same seed gives the same rows twice; the phenomena counts of a young class follow the factor of where the control put them within four sigma, its total held.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4931+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The minerals of a granitoid ground now follow from the body's own sodium and potassium, not from a list of the Earth's crust.
+
+### Changed
+- The felsic ground (the granitoid share of the land of a plate-tectonic body) is the quartz-albite-orthoclase minimum where every fractionation of a silicate liquid ends: quartz at the minimum's share, the rest alkali feldspar, with the albite to orthoclase ratio the body's own Na2O to K2O, enriched in potassium as the fractionation goes on (`rock_assemblage.haplogranite`, registry HG1 and HG2). It replaces the fixed list of orthoclase, quartz, plagioclase and biotite taken from the Earth's upper crust (row SSR8, retired). A rock richer in potassium makes a more potassic granite; a rock with no alkalis makes a quartz ground. The line of descent itself needs the liquidus phase equilibria and is not modelled; the stand-in rows say so. The minerals are not stored or shown anywhere yet, so no page changes.
+- The two sources of the minimum, [R5383, R5384], are registered in the reference list.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4930+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The argon, krypton, xenon and N2 of a comet's ice now come from clathrate trapping at the temperature the ice formed at and from the CO, with no value taken from 67P, Halley, Hale-Bopp or C/2016 R2.
+
+### Changed
+- GEN.1904: `physics/comet_ice_formation.py` is rebuilt. Argon, krypton and xenon are held in the cages of a water-ice hydrate below their clathrate lines (`disk_condensation.LINES_K`, [R2726: Table 8], reused as written): the cages per water (8 of 46) over the guests the nebular gas offers, about 8 percent of each guest, falling above the line with a registered hydrate-enthalpy slope (CY3) and whole below the pure line (22.5 K, [R5385]). CO is trapped in amorphous ice from the repo's 7.5 percent at the CO2 line (`comet_ice_budget.TRAPPED_FRACTION`, reused as written) with Bar-Nun's slope; a caller's `formation_temperature_k` (the disk's at the formation distance, `comet_ice_budget.disk_temperature_k`) replaces the temperature read off the CO/H2O. N2 per CO is one registered number for the population, the geometric mean of the two comets that measured it (CY6, tweak L2).
+- The Halley anchor, the two-ended brackets of 67P, Hale-Bopp and C/2016 R2 and the 67P ratios of krypton and xenon (`comet_species`, row CB2) are gone; OCS, SO2 and O2 keep their registered ranges (CB1). Rows CY1 to CY6 (section 6.59), design in `docs/design/composition/comet-species-model.md` section 5.
+- The comets measured are tests and the test prints how far each lands: 67P N2 +0.25, Ar +0.01, Kr -0.22, Xe -0.19, Hale-Bopp Ar -0.59, C/2016 R2 N2 per CO -0.25 decades. 67P's argon is not independent: the hydrate slope was set inside its range after seeing what argon wants.
+- Row k7 reads one new optional quantity, `formation_temperature_k` (unset by default); nothing passes it yet (GEN.1912). The comets the generator makes use `comet_population`, which does not read row k7, so no generated output changes.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4929+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The TODO docs pass after Train 67: twelve finished items leave TODO.md, the items filed since the morning join it, and owners move where lanes took over work.
+
+### Changed
+
+- `docs/TODO.md`: retired GEN.393, GEN.394, GEN.395 (Train 67), GEN.1908, OPS.302, OPS.303, OPS.306, OPS.311, OPS.320, OPS.322, MAP.75 and TEST.168 (lock-free merges). Added open items GEN.1914, GEN.1915, TEST.866 and PERF.294 to PERF.297. Progress notes on GEN.475, GEN.878, GEN.1911, UX.115 and TEST.135; owner moves for OPS.304, OPS.305, OPS.319 (Lane 15) and UX.115, TEST.135 (Lane 14).
+- `docs/plan/todo-number-map.md`: rows for the new ids (TEST.862 to TEST.865, PERF.293 and PERF.298 filed and done the same day); next free GEN.1916, TEST.867, PERF.299.
+- The 8.1 release file carries rows for the new open items.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4928+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A class that eats starlight now reads its pigment's band of the star's real spectrum, so Chlorophyll under a red dwarf loses the visible light the star's own atmosphere absorbs.
+
+### Changed
+- The light a life class eats is its pigment's band of the star's photons over the Sun's, read from the model-atmosphere library (`life_classes.star_band_share`, built on `stellar_spectra.spectrum`) in place of a blackbody, with the star's own surface gravity (`star_logg`, from its mass and radius). The blackbody fed a 3,000 K star's visible band 2.7 times too much light (5.7 times at 2,600 K), because the TiO and VO bands of a cool star take the visible light. Where the library's dataset is missing, or the star lies outside 2,300 to 50,000 K, the blackbody takes its place on both sides of the ratio (a run that disregards missing data records it). The same ratio sets the class energy term, the net primary production, the light gate of the class rules and the retinal supplement.
+- Under a red dwarf the far-red and near-infrared pigments (classes 1c and 2) now score above Chlorophyll (class 1a), which is what the pigment classes were built to show.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4927+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A belt's dry bodies are now ordinary or enstatite by the dust they condensed in, not by a fixed split.
+
+### Changed
+- **Whether a belt's undifferentiated dry bodies are the ordinary taxon S or the reduced enstatite taxon E is now an output** (`dry_oxidation`, GEN.475 slice 1 and the TK6 part of GEN.473). Each belt draws the enrichment of the dust it formed in (log-uniform 560 to 2000 times solar; the one unsourced number, registry DO2), the law of [R5386] gives the olivine's fayalite (0.019, 0.088 and 0.164 at 100, 500 and 1000), the star's own iron and sulfur give the metal by mass balance (`bulk_draw.dry_partition`, reused), and the nearest chondrite group of the map (`meteorite_groups`, reused) names it. A belt whose group is an enstatite one gives its undifferentiated dry share (the S column of `DRY_SPLIT`) to taxon E; a star with C/O of 0.8 or more makes carbide rock and a reduced belt. About 2.4 percent of the dry belts of a Sun-like star are reduced; before, none were.
+- A drawn belt keeps `dust_enrichment`, `dry_fayalite_mol_percent`, `dry_group` and `dry_reduced` in its makeup detail. The belt's members, captured bodies and the belt page still read the ordinary column of the kernel until a belt records its enrichment (the next slice).
+- Registry: DO1 to DO3 added (section 6.342), TK6 says the S share is now the belt's own; the citations [R5386, R5387].
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4926+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The galaxy's potential is built from the bubble-free shape, so a galaxy with superbubbles and an extreme disk finishes its table.
+
+### Fixed
+- **`potential.from_shape` and `potential.for_galaxy` drop the superbubble handle first (`density.bubble_free`).** The stellar table fit samples `density.total_density_array` on a grid whose size grows with the disk, and with the handle on the shape (GEN.395 attaches it where the shape is read) each residual evaluation read the bubble field: `tests/test_fuzz_cli.py::test_galaxy_runs_clean_with_hostile_numbers` did not finish (6,240 s alone, 2,087 s on Train 66; a thin disk of 1,000,000 pc). The potential is the galaxy's smooth mass; a bubble moves a few young stars inside its own radius, so the table is what it was before GEN.393 (Train 66). Measured on the default galaxy: the table with the handle took 1,074 s to build against 0.6 s, and its circular speed differs by 2e-5 relative at 1 kpc and 3.5e-7 at the Sun, so the stored galactic velocities of pair hosts, rogue yields and top-ups move by that much back to their Train 66 values. Test: `test_a_shape_with_the_superbubble_handle_has_the_potential_of_the_shape_without_it`.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4925+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The superbubbles shape the stars of a galaxy: the handle is attached where the shape is read and planned, a cell is filled by the mean of the bubbles' factor over it, young stars and young phenomena lie by the factor inside their cells, and the profile shows the cell mean.
+
+### Added
+
+- GEN.395: `db.store.get_galaxy_shape` and `generation.plan_outline.build` attach the bubble handle (`GalaxyShape.bubbles`), so the factor of GEN.393 is live. The bright-star backfill (`bright_stars._cell_means`: the Poisson count, the candidate path's rate and the object-first capacity) fills a cell with the mean of the factor over it (`density_modulation.cell_young_scale`, `BubbleField.cell_mean_young_factor`, 27 points of a midpoint rule, only where a bubble reaches the cell), and a young star's place inside its cell is drawn by the factor (`_young_point_in_cell`, kept with the chance `factor / bound`). A shape with no handle, and a cell no bubble reaches, are filled exactly as before. Reuse: the cell bound is `BubbleField.max_young_factor` of GEN.392, the row bound is `region_bounds` of GEN.394, and the bubbles come from the same `bubbles_in_box` cut as the density.
+- GEN.395: `galaxy.profile.profile_at` shows the cell mean: the young stars of the profile's mix and its density change by the same amount where the cell is cut by a bubble's edge.
+- GEN.394 (part 2): the phenomena scatter counts a young-star class at the bubble-free density times the certified factor of the band and keeps each object with the chance `factor / bound` of its place (`phenomenon_scatter._young_bound_of_bands`), so the class keeps its total and its objects lie thinner in a cavity and thicker on a shell. The bright-star row bound (`bright_stars.row_bound_terms`) carries the certified factor of its ring.
+- Tests: `test_gen395_cell_fill.py` and `test_gen394_phenomena_thinning.py`; the design is in `docs/design/galaxy/superbubble-density.md` section 8.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4924+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The scatter's density bound now covers the superbubbles' shells for a shape that carries a bubble handle; no stored galaxy carries one yet, so nothing generated changes.
+
+### Added
+
+- GEN.394: `BubbleField.region_bounds` gives each region of the scatter (a band of a shell, a group of bands) a certified bound on the young factor: the shell's peak to the power of the most bubbles that can hold one point of the region at once (at most the bubbles that reach it, and at most one more than the most bubbles any one of them touches), 1 where no bubble reaches. `object_first.extent_majorants`, which every bound of the stars and of the phenomena pass goes through, adds the young stars' own bound times that factor less one, so `bright_stars._spots`' check (true density never above the bound) holds with the bubbles in the density; a shape with no handle is bounded exactly as before. On a Milky Way sized galaxy the bound is within 10 percent of the old one on every band of the shells measured (1.00 to 1.10) and costs 0.01 to 0.3 s a shell. The phenomena pass's thinning by position follows with GEN.395.
+
+generation-output: unchanged
+
+## [8.0.4923+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The density terms now apply the superbubbles' factor to the young stars at one call site per form, for a shape that carries a bubble handle; no stored galaxy carries one yet, so nothing generated changes.
+
+### Added
+
+- GEN.393: `galaxy/density_modulation.py` multiplies the young population by the bubbles' factor in `population_densities` and `population_densities_array`, and adds the young stars' change to `relative_density` and `total_density_array`, so the populations still sum to the total; a shape with no handle, or a point no bubble reaches, reads exactly as before (a golden test). The cloud field's gas reads the bubble-free density, so the factor never feeds back into where the bubbles are. `galaxy.density.bubble_free` is the one place the handle is stripped. The handle stays unattached in stored galaxies until the sector fill follows the bubbles (GEN.395). The census of the law is in `docs/design/galaxy/superbubble-density.md` section 8.
+- GEN.393: the shell thickness is 0.3 of the bubble's radius (`SUPERBUBBLE_SHELL_THICKNESS`, row SB3 of GEN.725, tier T6, tweak L2: Boss chose it on 2026-11-29 after the derived 0.06 raised the disk's young stars to 1.45 of their count with 40 percent on a shell). With 0.3 the shell makes 1.17 times the young stars, the disk's young stars are 0.99 of their bubble-free count and 23 to 24 percent sit on a shell, inside [R4347]'s 14 to 30 percent; the census script is `reports/gen393/census393.py`.
+
+generation-output: unchanged
+
+## [8.0.4922+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The big-galaxy budget now measures the Sectors pages the way the product serves them, from the stored counts, and all three sector sorts are inside their budget.
+
+### Fixed
+- **The three Sectors page cases of the big-galaxy budget no longer fail by measuring a path the product does not take (PERF.298).** The tests turn the stored counts (`page_cache.stored_counts`, on by default) off so a count is exact, and the sector pages ask for a refresh of `sector_system_counts` and of the uncharted-row count first, so each case read the whole 2,000,000-system table (about 2.6 million rows) before its 50 rows. The sorts themselves already read by key: with the stored counts on, a page by name reads 118 rows, by systems 120 and by density 119 on the 2,000,000-system galaxy. These cases now run with the stored counts on, after the one request that starts them, with the budget unchanged at 5,000 rows, and carry no `known_over` mark.
+
+generation-output: unchanged
+generation-affects: none
+
 ## [8.0.4921+db283.gen150.api14] - 2026-11-30
 
 **Headline:** A browser test now drives every select, text box, switch and link of every page against the spherical galaxy and its 96-bit IDs.

@@ -77,6 +77,8 @@ def job(mysql_config):
     finally:
         galaxy.execute("DROP TABLE IF EXISTS checkpoint_probe")
         galaxy.commit()
+        control.execute("DELETE FROM engine_runs WHERE id = ?", (run,))      # TEST.866: the session's control database outlives the test, and a ready row left in it was handed out by a later test's queue pump
+        control.commit()
         control.close()
         galaxy.close()
 
