@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4945+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A world with an ocean under a steam-and-hydrogen air no longer loses the whole air to the escape pass and is stored dry: the vapor over a standing ocean stays, the hydrogen and nitrogen still go.
+
+### Fixed
+- **Seeded key 146 ended airless with the ocean flag on and its 6.5e22 kg of water unbooked (GEN.1914).** The escape pass compared the loss of every gas, water included, to the column that stands, so on a 0.44 Earth-mass body at 385 K around a K star with a strong XUV the steam of the air was stripped with the hydrogen, the air came out airless at 276 K, and the hydrosphere stored the body dry with its surface water in no reservoir. The vapor over a standing ocean is now left to the ocean that resupplies it (`mixture_escape.apply`): the water the ocean loses to space is the ledger `runaway_history` and `hydrosphere.draw_surface_water` keep before the air is made, so it is not counted twice. The gases nothing resupplies are filtered as before.
+
+generation-affects: fill
+
 ## [8.0.4944+db284.gen150.api14] - 2026-11-30
 
 **Headline:** A body whose water would be a steam air of more than 1,000 bar is now a water world with a supercritical envelope (class X): its stored air is the 1,000 bar level, where the greenhouse table is fitted, not an adiabat carried up to 16 GPa.
