@@ -10189,7 +10189,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "a curve per metabolism and the energy source per class (pigment band times the star's spectrum) replace the one log scale and the shares"
           ],
           "fields": [
@@ -11547,7 +11547,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11589,7 +11589,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11631,7 +11631,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11673,7 +11673,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11715,7 +11715,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11757,7 +11757,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
