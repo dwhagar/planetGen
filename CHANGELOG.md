@@ -2,6 +2,24 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4921+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A browser test now drives every select, text box, switch and link of every page against the spherical galaxy and its 96-bit IDs.
+
+### Added
+- `test_web_browser_control_sweep.py` (TEST.168, UX.115) sets every select to each of its options, types into every text box the printed 96-bit ID of a sample system, its sector, a name, numbers, a decimal number past 2^53, reserved symbols and a very long text, switches every checkbox and radio, and fetches the site's own links (two of each address shape) on every page, and fails on an uncaught exception, a console error or an answer of 500 or more.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4920+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The page of a belt member that is a few kilometres across opens in under a tenth of a second instead of 14 to 40 seconds, because a small cold body's interior heat is now solved in closed form instead of stepped through millions of tiny steps.
+
+### Fixed
+- `interior_heat.heat`: a body with no core whose heat flux is the conduction floor all through its life (a cold, small mantle that does not convect; belt members of 2 to 10 km, the bodies behind the hundreds of member links of a belt) has a linear box, and its temperature and the heat it carried out are now the exact solution (`_floor_closed_form`) instead of about 0.5 to 11 million stiff steps (PERF.277 limited them to the conduction's own rate, which for a 3 km body is still a step of 1.5e-5 Gy). It applies only where the steps would number `FLOOR_CLOSED_FORM_STEPS` (20,000) or more; every body under that is stepped as before, bit for bit. `GET /api/objects/(belt)/belt-members/(rank)` for the members past the stored ones took 6 to 27 s (a sample of members: 2 to 40 s, longer for the smaller bodies); the same planets now build in 0.03 to 0.08 s, with every field of the planet the same.
+- Where it differs from the steps: the mantle temperature to 2e-16, the heat flow to 7e-11 and the heat released to 9e-4 (the steps' trapezoid carries that error; the closed form keeps energy exactly) on 15 sample bodies that took it. Nothing a galaxy keeps changes: in 30 whole systems (28,688 box runs, moons on) the most steps any body took was 6,430, so none reaches 20,000. A body with a core (`metal` in its rock) or a tide that heats its mantle is still stepped.
+
 ## [8.0.4919+db283.gen150.api14] - 2026-11-29
 
 **Headline:** On a phone the Galaxy Map's mini map now sits in a small box below the map instead of covering its corner.

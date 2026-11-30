@@ -554,3 +554,60 @@ def test_a_cold_small_body_on_the_conduction_floor_takes_few_steps_and_reaches_t
     assert found.mantle_temperature_k == pytest.approx(temperature, rel=1e-5)
     assert found.flux_w_m2 == pytest.approx(flux, rel=1e-5)
     assert found.released_j == pytest.approx(released, rel=5e-3)
+
+
+UNDIFFERENTIATED_ROCK = radiogenic.Rock(0.9, 0.0, 0.1, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION)
+
+
+def _tiny_body(mass, radius, age, surface_k, interior=ih.Interior(1.0e10, 300.0), lid=ih.STAGNANT, rock=UNDIFFERENTIATED_ROCK):
+    return ih.heat(radiogenic.heat_terms(_bulk_silicate_earth(), rock.aluminium), interior, mass, radius, age, rock, None, lid, surface_k)
+
+
+@pytest.mark.parametrize("mass, radius, age, surface_k, lid", [
+    (1.8e15, 6.2, 4.0, 36.0, ih.STAGNANT),
+    (3.3e15, 7.6, 10.1, 94.0, ih.MOBILE),
+    (8.0e14, 4.6, 2.0, 230.0, ih.STAGNANT),
+])
+def test_a_cold_body_with_no_core_over_the_step_limit_is_solved_in_closed_form_to_the_steps_tolerance(monkeypatch, mass, radius, age, surface_k, lid):
+    """PERF.293: the box of a body with no core, no tide and the conduction floor for a flux is linear, and its solution is the one the stiff steps converge on (the temperature to their rounding, the flux to
+    1e-9, the heat released to a part in a thousand: the trapezoid over the steps is what differs); it takes no steps."""
+    calls = []
+    real = ih._floor_closed_form
+    monkeypatch.setattr(ih, "_floor_closed_form", lambda *args: (calls.append(1), real(*args))[1])
+    closed = _tiny_body(mass, radius, age, surface_k, lid=lid)
+    assert calls
+    monkeypatch.setattr(ih, "FLOOR_CLOSED_FORM_STEPS", float("inf"))
+    stepped = _tiny_body(mass, radius, age, surface_k, lid=lid)
+    assert closed.mantle_temperature_k == pytest.approx(stepped.mantle_temperature_k, rel=1e-12)
+    assert closed.flux_w_m2 == pytest.approx(stepped.flux_w_m2, rel=1e-9)
+    assert closed.released_j == pytest.approx(stepped.released_j, rel=2e-3)
+    assert closed.total_w == pytest.approx(stepped.total_w, rel=1e-9) and closed.radiogenic_w == stepped.radiogenic_w
+
+
+def test_a_body_under_the_step_limit_keeps_the_bits_the_steps_gave(monkeypatch):
+    """PERF.293: the closed form takes only a body the steps would need `FLOOR_CLOSED_FORM_STEPS` for, so a body a galaxy keeps is the same bit for bit."""
+    kept = _tiny_body(2.6e16, 12.1, 3.0, 150.0)
+    monkeypatch.setattr(ih, "FLOOR_CLOSED_FORM_STEPS", float("inf"))
+    assert kept == _tiny_body(2.6e16, 12.1, 3.0, 150.0)
+
+
+def test_a_body_with_a_core_is_stepped_whatever_its_size(monkeypatch):
+    """PERF.293: the closed form has no core to advance (the core takes a step over a few of the box's), so a body with metal takes the steps. A tide that heats the mantle is stepped too: the closed form
+    answers only the box run without it (`cool()`, the first run of `heat`)."""
+    monkeypatch.setattr(ih, "_floor_closed_form", lambda *args: pytest.fail("a body with a core was solved in closed form"))
+    cored = radiogenic.Rock(0.7, 0.2, 0.1, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION)
+    _tiny_body(1.0e17, 20.0, 1.0, 60.0, rock=cored)
+
+
+def test_a_body_that_is_not_on_the_floor_all_through_is_stepped(monkeypatch):
+    """PERF.293: a hot body, or one whose mantle warms past the floor, is not linear: the closed form declines it."""
+    terms = radiogenic.heat_terms(_bulk_silicate_earth(), UNDIFFERENTIATED_ROCK.aluminium)
+    mantle = ih.mantle_of(1.0e16, 10.0, UNDIFFERENTIATED_ROCK)
+    flux_at = ih._flux_function(ih.Interior(1.0e10, 300.0), mantle.gravity, mantle.thickness_m, ih.STAGNANT, 273.0, mantle.dry_m)
+    area = 4.0 * math.pi * mantle.dry_m ** 2
+    capacity = 1.0e16 * 0.9 * ih.MANTLE_SPECIFIC_HEAT
+    assert ih._floor_closed_form(terms, 1.0e16 * 0.9, capacity, area, flux_at, 273.0, 273.001, mantle.ceiling_k, 8.0) is not None
+    assert ih._floor_closed_form(terms, 1.0e16 * 0.9, capacity, area, flux_at, 273.0, 273.001, mantle.ceiling_k, 1.0e-3) is None       # few steps: stepped
+    assert ih._floor_closed_form(terms, 1.0e16 * 0.9, capacity, area, flux_at, 273.0, 272.0, mantle.ceiling_k, 8.0) is None            # starts under its surface
+    assert ih._floor_closed_form(terms, 1.0e16 * 0.9, capacity, area, flux_at, 273.0, 273.001, 273.5, 8.0) is None                     # would reach past its ceiling
+
