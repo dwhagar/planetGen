@@ -77,6 +77,16 @@ def sectors_stages(args):
     return [Stage("sectors", "Generate the sectors")]
 
 
+RUN_BLOCKS_STAGE = Stage("run-blocks", "Update the map's block totals")
+"""Stage: The bringing of the Galaxy Map's block totals up to the sectors a run saved (`refresh-run-blocks`: the nebulae the totals lack and the generated totals and lights of the sectors saved since the run started, which a
+sector save does not do). The last of a `sectors` run (OPS.304: `refresh-block-lights` needs it, so a plan that saves sectors and scatters after them has to make it), and of a `galaxy` run before its block lights (PERF.251)."""
+
+
+def sectors_command_stages(args):
+    """The stages of one `planetgen sectors` run: the sectors (`sectors_stages`) and the block totals brought up to them (OPS.304)."""
+    return sectors_stages(args) + [RUN_BLOCKS_STAGE]
+
+
 NEBULA_CLEAR_STAGE = Stage("nebula-clear", "Clear the earlier nebula field")
 """Stage: The emptying of the nebula field table before it is drawn again (OPS.123: the `empty-nebula-field` command, once a hook of the draw)."""
 
@@ -119,7 +129,7 @@ def galaxy_stages(args):
         *POPULATION_STAGES,
         Stage("territories", "Recompute the territories"),
         Stage("settle", "Save the sector paths"),
-        Stage("run-blocks", "Update the map's block totals"),
+        RUN_BLOCKS_STAGE,
         BLOCK_LIGHTS_STAGE,
     ]
     return with_skips(args, listed)
@@ -227,7 +237,7 @@ def for_command(command, args):
     if command == "galaxy":
         return galaxy_stages(args)
     if command == "sectors":
-        return sectors_stages(args)
+        return sectors_command_stages(args)
     if command == "plan":
         return plan_stages(args)
     if command == "scatter":

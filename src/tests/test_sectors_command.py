@@ -28,11 +28,11 @@ def _main(monkeypatch, mysql_config, *argv):
 
 
 def test_the_stages_of_a_sectors_run_are_the_sectors_alone():
-    assert [stage.key for stage in stages.for_command("sectors", _args("sectors"))] == ["start", "neighborhood"]
-    assert [stage.key for stage in stages.for_command("sectors", _args("sectors", "--shell", "1"))] == ["sectors"]
-    assert [step.kind for step in wrapper.steps_for("sectors", _args("sectors", "--shell", "1"))] == ["generate-sectors"]
+    assert [stage.key for stage in stages.for_command("sectors", _args("sectors"))] == ["start", "neighborhood", "run-blocks"]      # OPS.304: and the block totals brought up to them
+    assert [stage.key for stage in stages.for_command("sectors", _args("sectors", "--shell", "1"))] == ["sectors", "run-blocks"]
+    assert [step.kind for step in wrapper.steps_for("sectors", _args("sectors", "--shell", "1"))] == ["generate-sectors", "refresh-run-blocks"]
     assert [step.kind for step in wrapper.steps_for("sectors", _args("sectors"))] == [
-        "generate-start-sector", "generate-neighborhood"]
+        "generate-start-sector", "generate-neighborhood", "refresh-run-blocks"]
     assert all(step.kind in commands.REGISTRY for step in wrapper.steps_for("sectors", _args("sectors")))
 
 
@@ -131,8 +131,8 @@ def test_a_shell_run_hands_its_stage_the_arguments_that_name_the_sectors_not_the
 
     monkeypatch.setattr(wrapper, "plan_steps", spy)
     _main(monkeypatch, mysql_config, "sectors", "--shell", "1", "--band", "0", "--limit", "2", "--num-systems", "1")
-    [(key, params)] = seen
-    assert key == "sectors" and params["items"] == [] and params["planned"] == "addresses"
+    [(key, params), (after, _later)] = seen           # OPS.304: and the block totals brought up to them, a stage with no items of its own
+    assert key == "sectors" and params["items"] == [] and params["planned"] == "addresses" and after == "run-blocks"
     assert len(_charted_sectors(mysql_config)) == 2
 
 

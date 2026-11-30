@@ -55,8 +55,8 @@ def _expected(args):
 
 def test_a_region_run_is_one_sectors_stage_on_the_generate_sectors_command():
     args = _args("--around", *AROUND, "--radius-pc", RADIUS)
-    assert [stage.key for stage in stages.for_command("sectors", args)] == ["sectors"]
-    assert [step.kind for step in wrapper.steps_for("sectors", args)] == ["generate-sectors"]
+    assert [stage.key for stage in stages.for_command("sectors", args)] == ["sectors", "run-blocks"]      # OPS.304: and the block totals brought up to them
+    assert [step.kind for step in wrapper.steps_for("sectors", args)] == ["generate-sectors", "refresh-run-blocks"]
 
 
 def test_the_units_of_the_cut_are_the_region_units_nearest_first(mysql_config):
