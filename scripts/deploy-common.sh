@@ -359,7 +359,7 @@ DATASETS_MISSING=0
 ensure_datasets() {
     local dir="${PLANETGEN_DATA_DIR:-/var/cache/planetgen/datasets}"
     mkdir -p "$dir"
-    if ! PLANETGEN_DATA_DIR="$dir" run_cli datasets fetch; then
+    if ! PLANETGEN_DATA_DIR="$dir" run_cli datasets fetch "$@"; then
         DATASETS_MISSING=1
         log_warning "some data could not be downloaded (above); bulk generation refuses to start until the next"
         log_warning "         update fetches it ('python3 -m planetgen.cli.datasets status' says which)."

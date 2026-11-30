@@ -7,6 +7,7 @@ import io
 import os
 import pathlib
 import re
+import subprocess
 import urllib.error
 
 import pytest
@@ -284,6 +285,18 @@ def test_the_scripts_run_the_download_step_at_setup():
     assert "run_cli datasets fetch" in common
     assert "ensure_datasets" in update and "ensure_datasets" in install
     assert update.index("ensure_nltk_words") < update.index("ensure_datasets") < update.index("Migrating the configured MySQL database")      # the download is done before the database is migrated
+
+
+def test_datasets_sh_runs_the_same_fetch_path_as_the_update():
+    """OPS.330: `datasets.sh` calls `ensure_datasets` (the function `update.sh` and `install.sh` call), passes the dataset keys on, and ends with the data check."""
+    root = SRC.parents[1]
+    script = root / "datasets.sh"
+    text = script.read_text()
+    assert os.access(script, os.X_OK)
+    assert subprocess.run(["bash", "-n", str(script)]).returncode == 0
+    assert 'ensure_datasets "$@"' in text and "run_cli datasets fetch" not in text      # one code path, not two
+    assert 'run_cli datasets fetch "$@"' in (root / "scripts/deploy-common.sh").read_text()
+    assert "datasets status" in text and "EUID" in text
 
 
 # ---- datasets that keep compact files derived from a large archive ----
