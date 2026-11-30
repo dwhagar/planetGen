@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import bulk_draw, evaporite_sequence, hydrosphere, ice_species, mantle_oxides, materials, mixture, planet_type, rock_assemblage, rock_types, saturation, surface_liquid_world, waterworld_carbon
+from planetgen.physics import bulk_draw, constants, evaporite_sequence, hydrosphere, ice_species, mantle_oxides, materials, mixture, planet_type, rock_assemblage, rock_types, saturation, surface_liquid_world, waterworld_carbon
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -116,8 +116,6 @@ VACUUM_ICE_PA = saturation.pressure_pa("H2O", hydrosphere.VACUUM_ICE_MAX_K)
 """float: The vapor pressure at which an ice survives in vacuum for billions of years: water's at the 220 K that
 `hydrosphere` already uses, so every ice shares one criterion."""
 
-# The one recipe of a silicate ground left (GEN.474 and GEN.1900 wired the rest): GEN.1901 derives the oxidized ground, a weathering product set by the air and not by the melt.
-OXIDIZED_DERIVED = "an oxidized ground derived from the crust's own iron and the air's oxygen"
 
 # The assemblages of Hu et al. 2012 Table 2, on rows of the materials table. The ultramafic, anorthositic, basaltic and intermediate crusts are not recipes: they are the norm of the rock
 # the body's own mantle makes (`crust_assemblage`, GEN.474). Hu's Mg-smectite has no row (kaolinite, the clay row
@@ -129,9 +127,6 @@ GROUND_TYPES = pt.REGISTRY.register(pt.Table(
         pt.Row("clay", (pt.ANY_CLASS,), 1.0, SOURCES["hu2012"], state=pt.PARTLY_VERIFIED,
                limit="Hu's Mg-smectite has no row; kaolinite stands in",
                fractions={"kaolinite": 0.50, "serpentine": 0.50}, notes="aqueous alteration of basalt"),
-        pt.Row("oxidized", (pt.ANY_CLASS,), 1.0, SOURCES["hu2012"], state=pt.STAND_IN, replacement=OXIDIZED_DERIVED,
-               fractions={"hematite_fine": 0.50, "plagioclase": 0.38, "diopside": 0.04, "enstatite": 0.03,
-                          "basalt_powder": 0.03, "olivine": 0.02}, notes="Hu's 50/50 nanophase hematite and basalt"),
         pt.Row("metal", (pt.ANY_CLASS,), 1.0, SOURCES["hu2012"], fractions={"pyrite": 1.0},
                notes="a mantle stripped to metal and sulfide; Hu's metal-rich crust is the pyrite sample alone (Table 2)"),
         pt.Row("carbon", (pt.ANY_CLASS,), 1.0, SOURCES["partE"], state=pt.PARTLY_VERIFIED,
@@ -148,7 +143,7 @@ GROUND_TYPES = pt.REGISTRY.register(pt.Table(
     description="The mineral assemblage of each kind of ground. Nothing is drawn from this table: it holds the recipes."))
 """Table: The recipes of the ground types, on rows of the shared materials table (weights are 1 and unused)."""
 
-ROCK_GROUNDS = ("ultramafic", "anorthositic", "basaltic", "intermediate", "felsic")
+ROCK_GROUNDS = ("ultramafic", "anorthositic", "basaltic", "intermediate", "felsic", "oxidized")
 """tuple: The ground types that have no recipe: their minerals are the norm of the body's own rock (`crust_assemblage`, GEN.474) or, for the felsic ground, the minimum its alkalis fill (`rock_assemblage.haplogranite`, GEN.1900)."""
 
 DOMINANT_TABLE = pt.REGISTRY.register(pt.Table(
@@ -226,6 +221,7 @@ class SurfaceInputs:
         age_gy (float): The body's age.
         mobile_lid (bool): Whether the body has plate tectonics (its stored `lid_regime`, GEN.721).
         rock_oxides (dict or None): The oxides of the rock in weight percent (`rock_types.rock_oxides`), None where the body stores no silicate rock (carbon rock, no composition).
+        gravity_m_s2 (float): The surface gravity, which turns the oxygen's partial pressure into its column mass (the iron it can oxidize, GEN.1901).
     """
 
     surface_temperature_k: float
@@ -249,6 +245,7 @@ class SurfaceInputs:
     age_gy: float = 4.5
     mobile_lid: bool = False
     rock_oxides: dict | None = None
+    gravity_m_s2: float = constants.EARTH_GRAVITY
 
 
 @dataclass(frozen=True)
@@ -380,6 +377,23 @@ def volcanic_ground_type(inputs):
     return "basaltic" if ground == "anorthositic" else ground
 
 
+def _melt_oxides(inputs):
+    """The oxides of the melt of the stored mantle at the body's heat flow: the volcanic crust."""
+    melt, _residue = rock_types.partial_melt(inputs.rock_oxides, melt_fraction(inputs.internal_heat_flux_w_m2))
+    return melt
+
+
+def oxidized_assemblage(inputs, melted):
+    """
+    The minerals of the oxidized ground (GEN.1901): the crust's own rock (the melt of the stored mantle where the crust is volcanic, else the stored rock) with the iron that the air's oxygen column
+    can oxidize turned to hematite and magnetite (`rock_assemblage.oxidized`). `None` where the body stores no silicate rock.
+    """
+    if inputs.rock_oxides is None:
+        return None
+    crust = _melt_oxides(inputs) if melted else inputs.rock_oxides
+    return rock_assemblage.oxidized(crust, inputs.o2_partial_pa / inputs.gravity_m_s2)
+
+
 def crust_assemblage(inputs, ground, melted):
     """
     The mineral assemblage of the silicate crust of `ground` (GEN.474), from the oxides of the body's own rock and not from a list of the Earth's and the Moon's crusts (`rock_assemblage`):
@@ -389,8 +403,7 @@ def crust_assemblage(inputs, ground, melted):
     if inputs.rock_oxides is None:
         return None
     if melted:
-        melt, _residue = rock_types.partial_melt(inputs.rock_oxides, melt_fraction(inputs.internal_heat_flux_w_m2))
-        return rock_assemblage.assemblage(melt)[0]
+        return rock_assemblage.assemblage(_melt_oxides(inputs))[0]
     if ground == "anorthositic":
         return rock_assemblage.plagioclase_cumulate(inputs.rock_oxides)
     return rock_assemblage.mafic_cumulate(inputs.rock_oxides)
@@ -437,6 +450,8 @@ def draw_surface(inputs):
         assemblage = crust_assemblage(inputs, dominant, melted)
         if assemblage is not None:
             crusts[dominant] = assemblage
+    if "oxidized" in mix and inputs.rock_oxides is not None:
+        crusts["oxidized"] = oxidized_assemblage(inputs, melted)
     if "felsic" in mix and inputs.rock_oxides is not None:
         crusts["felsic"] = rock_assemblage.haplogranite(inputs.rock_oxides)[0]    # the end of the body's own fractionation (GEN.1900)
     components = _components(mix, frozen, inputs, crusts)
@@ -617,7 +632,8 @@ def inputs_of(body):
         ocean_class=getattr(body, "ocean_class", None),
         internal_heat_flux_w_m2=planets.internal_heat_flux_w_m2(body), tidal_heat_flux_w_m2=getattr(body, "tidal_flux_w_m2", None) or 0.0,
         age_gy=getattr(body.star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY,
-        mobile_lid=interior_heat.lid_of(body) == magnetism.LID_MOBILE, rock_oxides=_rock_oxides_of(body))
+        mobile_lid=interior_heat.lid_of(body) == magnetism.LID_MOBILE, rock_oxides=_rock_oxides_of(body),
+        gravity_m_s2=(getattr(body, "gravity", None) or 1.0) * constants.EARTH_GRAVITY)
 
 
 def _rock_oxides_of(body):

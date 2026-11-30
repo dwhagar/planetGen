@@ -139,3 +139,38 @@ def haplogranite(oxides):
     albite, orthoclase = albite * scale / 100.0, orthoclase * scale / 100.0
     shares = {"quartz": 1.0 - albite - orthoclase, "albite": albite, "orthoclase": orthoclase}
     return {name: value for name, value in shares.items() if value > 0.0}, fraction
+
+
+OXIDIZED_LAYER_KG_M2 = 3000.0
+"""float: The mass per area of the layer of crust that the air's free oxygen oxidizes, kg/m2: a metre of rock at 3000 kg/m3 (the regolith the surface draw colours). The oxygen of the air above it, its column
+mass `p / g`, oxidizes the iron of that layer until it is spent. [Stand-in 6.45 OG1, tier T7, tweak L3.]"""
+
+O2_PER_FEO = 0.25 * elements.molar_mass("O2") / elements.molar_mass("FeO")
+"""float: The mass of oxygen that turns a mass of FeO into hematite, `2 FeO + 1/2 O2 -> Fe2O3` (a quarter mole of O2 per mole of FeO), kg per kg."""
+
+
+@finite_domain()
+def oxidation_fraction(oxides, o2_column_kg_m2):
+    """
+    The share of the iron of a rock's layer (`OXIDIZED_LAYER_KG_M2`) that an oxygen column `o2_column_kg_m2` (kg/m2, the partial pressure over the gravity) can turn to ferric iron: the column over the oxygen the
+    layer's iron asks for (`O2_PER_FEO`), at most 1; 0 for a rock with no iron (GEN.1901).
+    """
+    total = sum(oxides.values())
+    demand = OXIDIZED_LAYER_KG_M2 * oxides.get("FeO", 0.0) / total * O2_PER_FEO
+    return min(1.0, max(o2_column_kg_m2, 0.0) / demand) if demand > 0.0 else 0.0
+
+
+@finite_domain()
+def oxidized(oxides, o2_column_kg_m2):
+    """
+    The assemblage of the ground the air's oxygen makes of a rock (GEN.1901): the oxides with `oxidation_fraction` of their FeO turned to Fe2O3 by mass balance (`2 FeO + 1/2 O2 -> Fe2O3`), as the
+    norm (`assemblage`): hematite and magnetite where the ferric iron is, the silicates of the iron that is left. Returns the shares, adding to 1. The norm is an ideal mineral set: nanophase hematite
+    and the clays of a weathered crust are not in it.
+    """
+    fraction = oxidation_fraction(oxides, o2_column_kg_m2)
+    moved = oxides.get("FeO", 0.0) * fraction
+    ferric = moved * (rock_types._MASS["Fe2O3"] / (2.0 * rock_types._MASS["FeO"]))
+    rock = dict(oxides)
+    rock["FeO"] = oxides.get("FeO", 0.0) - moved
+    rock["Fe2O3"] = oxides.get("Fe2O3", 0.0) + ferric
+    return assemblage(rock)[0]

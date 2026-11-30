@@ -20579,6 +20579,44 @@
           "what": "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
         },
         {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "rock_assemblage.OXIDIZED_LAYER_KG_M2 3000 (a metre of crust at 3000 kg/m3): the oxidized ground is the crust's rock (the melt of the stored mantle where the crust is volcanic, else the stored rock) with the iron that the air's free oxygen can oxidize turned to hematite and magnetite by mass balance, 2 FeO + 1/2 O2 -> Fe2O3 (a quarter mole of O2 per mole of FeO); the oxygen is the air's column p / g over the layer's iron demand, at most all of it"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 10 m of crust (300 to 30,000 kg/m2)"
+            ],
+            [
+              "Where it holds",
+              "rocky bodies whose air holds free oxygen over free_oxygen_pa"
+            ],
+            [
+              "What would show it wrong",
+              "a measured ferric share of a surface layer that differs by more than a factor 3 from the oxygen column's, or a body whose oxygen is replaced faster than its column"
+            ],
+            [
+              "What replaces it",
+              "the oxidation rate of the crust against the oxygen flux and the age (a weathering-rate model)"
+            ],
+            [
+              "Evidence",
+              "mass balance, with the depth and the density of the layer registered by hand; the oxygen that air gains over the body's history (photosynthesis, escape) is not carried, only the column present; the staged melt of RT1 holds little iron, so a volcanic crust gives little hematite"
+            ]
+          ],
+          "id": "OG1",
+          "key": "6.45:OG1",
+          "kind": "P",
+          "slug": "6-45-og1",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": null,
+          "what": "rock_assemblage.OXIDIZED_LAYER_KG_M2 3000 (a metre of crust at 3000 kg/m3): the oxidized ground is the crust's rock (the melt of the stored mantle where the crust is volcanic, else the stored rock) with the iron that the air's free oxygen can oxidize turned to hematite and magnetite by mass balance, 2 FeO + 1/2 O2 -> Fe2O3 (a quarter mole of O2 per mole of FeO); the oxygen is the air's column p / g over the layer's iron demand, at most all of it"
+        },
+        {
           "burn_down": [
             "no data",
             "-",
@@ -24881,52 +24919,6 @@
       ],
       "slug": "6-64-stand-ins-of-the-nh3-active-sun-factor",
       "title": "Stand-ins of the NH3 active-Sun factor"
-    },
-    {
-      "key": "6.56",
-      "number": "6.56",
-      "rows": [
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:oxidized: nanophase hematite 0.50, plagioclase 0.38, diopside 0.04, enstatite 0.03, basalt powder 0.03, olivine 0.02"
-            ],
-            [
-              "The range it moves in",
-              "the six proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body with an oxidised surface"
-            ],
-            [
-              "What would show it wrong",
-              "an oxidized ground worked out from the crust's own iron and the air's oxygen that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.1901"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR9",
-          "key": "6.56:SSR9",
-          "kind": "P",
-          "slug": "6-56-ssr9",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:oxidized: nanophase hematite 0.50, plagioclase 0.38, diopside 0.04, enstatite 0.03, basalt powder 0.03, olivine 0.02"
-        }
-      ],
-      "slug": "6-56-stand-ins-of-the-registered-rows-that-rest-on-a-solar-system-body",
-      "title": "Stand-ins of the registered rows that rest on a Solar System body"
     },
     {
       "key": "6.57",
