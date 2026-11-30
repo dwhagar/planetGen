@@ -261652,6 +261652,26 @@
    "volume": "943",
    "year": 2023
   },
+  "10.3847/1538-4357/acafdf": {
+   "arxiv": "2212.02644",
+   "authors": [
+    [
+     "Pierrehumbert",
+     "R. T."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-4357/acafdf",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "20",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The Runaway Greenhouse on Sub-Neptune Waterworlds",
+   "type": "journal-article",
+   "volume": "944",
+   "year": 2023
+  },
   "10.3847/1538-4357/acbcc7": {
    "arxiv": "2208.09582",
    "authors": [
@@ -266321,6 +266341,54 @@
    "type": "journal-article",
    "volume": "888",
    "year": 2019
+  },
+  "10.3847/2041-8213/ab9530": {
+   "arxiv": "2002.05243",
+   "authors": [
+    [
+     "Mousis",
+     "O."
+    ],
+    [
+     "Deleuil",
+     "M."
+    ],
+    [
+     "Aguichine",
+     "A."
+    ],
+    [
+     "Marcq",
+     "E."
+    ],
+    [
+     "Naar",
+     "J."
+    ],
+    [
+     "Aguirre",
+     "L. A."
+    ],
+    [
+     "Brugger",
+     "B."
+    ],
+    [
+     "Gonçalves",
+     "T."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/2041-8213/ab9530",
+   "editors": [],
+   "journal": "ApJL",
+   "page": "L22",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Irradiated Ocean Planets Bridge Super-Earth and Sub-Neptune Populations",
+   "type": "journal-article",
+   "volume": "896",
+   "year": 2020
   },
   "10.3847/2041-8213/ab963f": {
    "authors": [
@@ -289083,7 +289151,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5388,
+ "id_next": 5390,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -293907,6 +293975,7 @@
   "10.3847/1538-4357/aca3a5": "R2441",
   "10.3847/1538-4357/acaa3b": "R4467",
   "10.3847/1538-4357/acac1e": "R1855",
+  "10.3847/1538-4357/acafdf": "R5388",
   "10.3847/1538-4357/acbcc7": "R4732",
   "10.3847/1538-4357/acbd44": "R1153",
   "10.3847/1538-4357/acc2b9": "R2245",
@@ -293982,6 +294051,7 @@
   "10.3847/2041-8213/ab59dc": "R0340",
   "10.3847/2041-8213/ab5a89": "R4663",
   "10.3847/2041-8213/ab5c16": "R4821",
+  "10.3847/2041-8213/ab9530": "R5389",
   "10.3847/2041-8213/ab963f": "R4005",
   "10.3847/2041-8213/ab974f": "R0957",
   "10.3847/2041-8213/ab9df3": "R1915",
@@ -295094,6 +295164,7 @@
   "arxiv:2001.04499": "R0457",
   "arxiv:2001.11028": "R4718",
   "arxiv:2002.02840": "R4812",
+  "arxiv:2002.05243": "R5389",
   "arxiv:2002.06466": "R2840",
   "arxiv:2002.07126": "R2518",
   "arxiv:2003.01224": "R1970",
@@ -295325,6 +295396,7 @@
   "arxiv:2211.10488": "R0064",
   "arxiv:2211.10490": "R4437",
   "arxiv:2211.16725": "R1605",
+  "arxiv:2212.02644": "R5388",
   "arxiv:2212.03934": "R4467",
   "arxiv:2212.06927": "R1167",
   "arxiv:2212.08477": "R3515",

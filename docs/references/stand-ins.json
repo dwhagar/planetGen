@@ -7587,6 +7587,44 @@
           "tweak": "L2",
           "unread": null,
           "what": "system_types.TUNING_KNOBS"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "Evidence",
+              "design note multistar-and-compact-systems 4 and placement-by-population 3.1, GEN.448, GEN.1869: Moe and Di Stefano's Table 13 stops at log P 7 (a = 1,000 AU for a pair of two solar masses) and every one of its five rows falls from log P 5 to 7; the tree draws pairs out to the place's widest axis (up to 20,000 AU, log P about 8.2 to 8.4), so the last line of each row is carried on past log P 7 at its own slope and held at zero, the form of the table's own fall, not a value of a paper; for a Sun-like primary it leaves 0.065 companions per decade at log P 8 (0.075 at 7) and puts 10 percent of the pairs in the last decade, where Raghavan 2010's log-normal puts 5.6 percent"
+            ],
+            [
+              "What it is",
+              "tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS"
+            ],
+            [
+              "The range it moves in",
+              "the last line of each row carried on past log P 7 at its own slope (generation.companion_law.companions_per_decade), never under zero"
+            ],
+            [
+              "Where it holds",
+              "pairs wider than log P 7, about 1,000 AU for two solar masses"
+            ],
+            [
+              "What would show it wrong",
+              "test_companion_law::test_past_the_last_point_the_last_line_carries_on_while_it_falls_and_never_goes_under_zero"
+            ],
+            [
+              "What replaces it",
+              "a measured count of wide companions per decade of period by primary mass past 1,000 AU (common proper motion pairs of Gaia, by mass)"
+            ]
+          ],
+          "id": "MS9",
+          "key": "6.11:MS9",
+          "kind": "P",
+          "slug": "6-11-ms9",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS"
         }
       ],
       "slug": "6-11-stand-ins-of-the-young-group-draw",
