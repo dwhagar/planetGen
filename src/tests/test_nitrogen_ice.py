@@ -31,14 +31,14 @@ def test_a_cold_zone_adds_nitrogen_ice_from_the_comets_n2_per_co_and_a_warm_one_
     base = {"CO": 1.4, "CO2": 16.5}
     draw.set_run_seed(3)
     assert bulk_draw._with_nitrogen_ice(_icy(45.0), base) == base
-    centre = 100.0 * comet_ice_formation.N2_PER_CO * 1.4 / 100.0
+    center = 100.0 * comet_ice_formation.N2_PER_CO * 1.4 / 100.0
     spread = comet_ice_formation.residual_dex("N2")
     values = []
     for seed in range(60):
         draw.set_run_seed(seed)
         cold = bulk_draw._with_nitrogen_ice(_icy(20.0), base)
         assert cold["CO"] == 1.4 and cold["CO2"] == 16.5
-        values.append(math.log10(cold["N2"] / centre))
+        values.append(math.log10(cold["N2"] / center))
     mean = sum(values) / len(values)
     deviation = math.sqrt(sum((value - mean) ** 2 for value in values) / (len(values) - 1))
     assert abs(mean) < 3.0 * spread / math.sqrt(len(values)) and deviation == pytest.approx(spread, rel=0.3)
