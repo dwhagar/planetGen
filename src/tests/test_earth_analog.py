@@ -165,3 +165,13 @@ def test_each_trial_starts_on_a_fresh_body(analog):
     import inspect
 
     assert "copy.deepcopy(planet0)" in inspect.getsource(analog.trials)
+
+
+def test_the_analog_carries_no_ring_and_no_oddity_of_the_system_it_was_drawn_from(analog):
+    """TEST.869 (GEN.1923): seed 4001's planet had a ring on main and none after GEN.1911, and the ring alone held the Earth-water row's cold extreme over class M's bound; the analog clears every `ring_` field and the oddities."""
+    import types
+    stand_in = types.SimpleNamespace(ring_kind="narrow", ring_mass_kg=4.0e15, ring_optical_depth=0.4, oddities=["W1"], name="x")
+    analog._clear_inherited(stand_in)
+    assert stand_in.ring_kind is None and stand_in.ring_mass_kg is None and stand_in.ring_optical_depth is None and stand_in.oddities == [] and stand_in.name == "x"
+    planet, _ = analog._setup(analog.AGE_GY)
+    assert all(value is None for name, value in vars(planet).items() if name.startswith("ring_")) and not planet.oddities
