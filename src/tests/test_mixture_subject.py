@@ -49,6 +49,13 @@ def test_the_earth_gives_the_quantities_the_world_gives():
     assert q["ocean_present"] is True and q["water_lost"] is False
 
 
+def test_a_body_of_carbon_rock_says_so_to_the_mixture_and_other_bodies_say_nothing():
+    """GEN.1920: only a carbon-rock body carries `carbon_rock` into the subject, so every other subject is as it was."""
+    assert ms.quantities_of_body(_earth(carbon_rock=True), ts_k=288.0, pressure_bar=1.0)["carbon_rock"] == 1.0
+    assert "carbon_rock" not in ms.quantities_of_body(_earth(), ts_k=288.0, pressure_bar=1.0)
+    assert "carbon_rock" not in ms.quantities_of_body(_earth(carbon_rock=False), ts_k=288.0, pressure_bar=1.0)
+
+
 def test_the_xuv_index_is_the_one_stored_for_the_distance_the_body_sits_at():
     """GEN.806: a body that stored its exposure index at its distance gives that value, and the one implementation answers at another distance."""
     stored = _earth(xuv_exposure_index=7.5, build=BuildRecord(star_distance_au=1.0))

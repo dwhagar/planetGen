@@ -63,6 +63,26 @@ def test_a_warm_venus_like_air_holds_the_crust_buffer_and_keeps_sulfur_dioxide()
     assert max(shares) < 0.03                    # Venus's air stays carbon dioxide, not a sulfur-dioxide air
 
 
+def test_a_carbon_rock_body_holds_its_air_at_the_graphite_buffer_not_the_crust_buffer():
+    """GEN.1920: the hot carbon rock of GEN.1919 (1,590 K, 166 MPa) kept 25 kPa of free oxygen from the silicate crust's buffer; with silicon carbide and graphite for a crust the gas is carbon monoxide and dioxide with no oxygen."""
+    changes = dict(water_lost=True, runaway_ratio=1.2, ts_k=1590.3, pressure_bar=1661.0, mass_earth=3.0, ocean_present=False, v_esc_kms=15.0)
+    silicate = draws("terrestrial", changes, "venus", count=40)
+    carbon = draws("terrestrial", {**changes, "carbon_rock": 1.0}, "venus", count=40)
+    assert silicate and carbon
+    assert min(result.mole_fractions.get("O2", 0.0) for result in silicate) > 1e-6        # the crust's buffer: oxygen at the 1e-4 level
+    for result in carbon:
+        x = result.mole_fractions
+        assert x.get("O2", 0.0) < 1e-8
+        assert x["CO"] > 0.5 and x["CO"] + x["CO2"] > 0.85        # graphite and carbon dioxide make monoxide until the pressure stops them (about 72 percent here)
+        assert result.constants["graphite_buffer_diw"] < 1.0
+
+
+def test_a_carbon_rock_body_of_the_abiotic_oxygen_family_keeps_no_free_oxygen():
+    found = draws("terrestrial", {**ABIOTIC, "carbon_rock": 1.0}, "abiotic-oxygen")
+    assert found
+    assert max(result.mole_fractions.get("O2", 0.0) for result in found) < 1e-8
+
+
 def test_an_abiotic_oxygen_world_keeps_oxygen_in_its_air():
     found = draws("terrestrial", ABIOTIC, "abiotic-oxygen")
     assert found
