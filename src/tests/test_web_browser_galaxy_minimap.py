@@ -79,3 +79,37 @@ def test_the_mini_map_draws_the_coarse_stars_and_the_view_outline_and_a_click_on
     moved = math.dist(before, after)
     assert moved > 100, (before, after)
     assert page.evaluate("() => (document.querySelector('#galaxymap3d-info') || {}).textContent || ''") == selected_before, "the click went through to the map"
+
+
+PHONE = {"width": 390, "height": 780}
+
+
+def test_on_a_phone_the_mini_map_is_a_second_canvas_below_the_map_and_a_tap_on_it_recenters_the_map(page, base_url):
+    """MAP.75: a map narrower than 520 px has no square in its corner (it would cover the stars); the mini map is a small canvas of its own
+    below the map, drawn from the same pass, and a tap on it takes the same point for the map's middle as a click on the corner square does."""
+    page.set_viewport_size(PHONE)
+    page.goto(f"{base_url}/galaxy", wait_until="load")
+    page.wait_for_selector(CANVAS, state="attached")
+    _ready(page)
+    page.wait_for_function(f"() => {{ const m = {CANVAS_JS}.galaxyMiniMap(); return m && m.strip && m.coarse > 0 && m.outlined > 0; }}", timeout=30000)
+    mini = _mini(page)
+    assert mini["rect"] is None, "the corner square is drawn on a phone"
+    strip = page.locator("canvas.galaxy-minimap-strip")
+    assert strip.is_visible()
+    map_box = page.locator(CANVAS).bounding_box()
+    box = strip.bounding_box()
+    assert box["y"] >= map_box["y"] + map_box["height"] - 1, (box, map_box)       # below the map, not over it
+    assert box["width"] == mini["strip"]["side"] and 96 <= box["width"] <= 180, box
+    # the strip is not blank
+    shot = strip.screenshot()
+    assert len(set(shot[1000:5000:7])) > 4, "the strip is blank"
+    page.wait_for_function(f"() => {{ const c = {CANVAS_JS}.galaxyCamera(); return c && !c.flying; }}", timeout=30000)
+    before = page.evaluate(f"() => {CANVAS_JS}.galaxyCamera().target")
+    strip.click(position={"x": box["width"] * 0.6, "y": box["height"] * 0.6})        # scrolled into view first: it lies below the map
+    page.wait_for_function(f"() => {{ const c = {CANVAS_JS}.galaxyCamera(); return c && Math.hypot(...c.target) > 100; }}", timeout=30000)
+    page.wait_for_function(f"() => {{ const c = {CANVAS_JS}.galaxyCamera(); return c && !c.flying; }}", timeout=30000)
+    assert math.dist(before, page.evaluate(f"() => {CANVAS_JS}.galaxyCamera().target")) > 100
+    # widening the window gives the corner square back and hides the strip
+    page.set_viewport_size(VIEWPORT)
+    page.wait_for_function(f"() => {{ const m = {CANVAS_JS}.galaxyMiniMap(); return m && m.rect && !m.strip; }}", timeout=30000)
+    assert not strip.is_visible()

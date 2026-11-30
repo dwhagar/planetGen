@@ -75,11 +75,11 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.1914</td>
+<td>GEN.1916</td>
 </tr>
 <tr>
 <td>PERF</td>
-<td>PERF.293</td>
+<td>PERF.299</td>
 </tr>
 <tr>
 <td>DB</td>
@@ -99,7 +99,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.862</td>
+<td>TEST.867</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -6937,19 +6937,19 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>GEN.393</td>
 <td>The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7574, Train 67, 2026-11-29)</td>
 </tr>
 <tr>
 <td>GEN.394</td>
 <td>The scatter bounds and the phenomena pass respect the bubble factor: a certified bound in band_majorants and per-position thinning</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7574, Train 67, 2026-11-29)</td>
 </tr>
 <tr>
 <td>GEN.395</td>
 <td>Sector build follows the bubbles: the fill count from the cell mean, star positions weighted by the factor, shown in the profile and the region query</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7574, Train 67, 2026-11-29)</td>
 </tr>
 <tr>
 <td>GEN.396</td>
@@ -14221,7 +14221,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>MAP.75</td>
 <td>The mini map as a second engine view</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7599, 2026-11-29)</td>
 </tr>
 <tr>
 <td>MAP.76</td>
@@ -18535,13 +18535,13 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.302</td>
 <td>(bug) The backfill shows no ETA</td>
 <td>none</td>
-<td>open (Lane 13)</td>
+<td>done (PR 7592, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.303</td>
 <td>(bug) The gate line shows 0 claims and memory has no owner in the log</td>
 <td>none</td>
-<td>open (Lane 13)</td>
+<td>done (PR 7594, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.304</td>
@@ -18559,7 +18559,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.306</td>
 <td>(bug) The Workers active tile reads 0</td>
 <td>none</td>
-<td>open (Lane 13)</td>
+<td>done (PR 7597, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.307</td>
@@ -18589,7 +18589,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.311</td>
 <td>(bug) test_longest_silence is red on main</td>
 <td>none</td>
-<td>open (Lane 15)</td>
+<td>done (PR 7585, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.312</td>
@@ -18643,7 +18643,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.320</td>
 <td>(bug) secrets_mask shows a short secret almost whole</td>
 <td>none</td>
-<td>open (Lane 13)</td>
+<td>done (PR 7591, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.321</td>
@@ -18655,7 +18655,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.322</td>
 <td>Unused imports in the queue code</td>
 <td>none</td>
-<td>open (Lane 13)</td>
+<td>done (PR 7591, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.323</td>
@@ -24694,6 +24694,14 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>A physical source for the top-up field mass replaces TF1</td>
 </tr>
 <tr>
+<td>GEN.1914</td>
+<td>(bug) A steam world over an ocean lost its air and water</td>
+</tr>
+<tr>
+<td>GEN.1915</td>
+<td>Generated comets draw noble gases from their zone</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -24916,6 +24924,30 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>PERF.292</td>
 <td>Duplicate of PERF.289</td>
+</tr>
+<tr>
+<td>PERF.293</td>
+<td>(bug) Belt member pages took up to 27 s</td>
+</tr>
+<tr>
+<td>PERF.294</td>
+<td>(bug) Nebula box read scanned for the largest radius</td>
+</tr>
+<tr>
+<td>PERF.295</td>
+<td>(bug) Scattered nebula read walked the table</td>
+</tr>
+<tr>
+<td>PERF.296</td>
+<td>(bug) Counting all systems read every row</td>
+</tr>
+<tr>
+<td>PERF.297</td>
+<td>(bug) Systems table by name over budget</td>
+</tr>
+<tr>
+<td>PERF.298</td>
+<td>(bug) Sectors sort budget cases ran without stored counts</td>
 </tr>
 <tr>
 <td>SEC.2.1</td>
@@ -28476,6 +28508,26 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>TEST.861</td>
 <td>JS test files red when run bare</td>
+</tr>
+<tr>
+<td>TEST.862</td>
+<td>(bug) The air record over its length limit</td>
+</tr>
+<tr>
+<td>TEST.863</td>
+<td>(bug) A belt reached the air history check</td>
+</tr>
+<tr>
+<td>TEST.864</td>
+<td>(bug) The galaxy speed at the Sun pin</td>
+</tr>
+<tr>
+<td>TEST.865</td>
+<td>(bug) The life-class migration test met a belt</td>
+</tr>
+<tr>
+<td>TEST.866</td>
+<td>(bug) Two launcher tests fail together</td>
 </tr>
 <tr>
 <td>USR.1.1</td>

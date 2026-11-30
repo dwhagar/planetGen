@@ -90619,6 +90619,29 @@
    "volume": "97",
    "year": 2012
   },
+  "10.1016/j.gca.2013.02.020": {
+   "authors": [
+    [
+     "Fedkin",
+     "A. V."
+    ],
+    [
+     "Grossman",
+     "L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.gca.2013.02.020",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "226",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Vapor saturation of sodium: Key to unlocking the origin of chondrules",
+   "type": "journal-article",
+   "volume": "112",
+   "year": 2013
+  },
   "10.1016/j.gca.2013.03.028": {
    "authors": [
     [
@@ -102898,6 +102921,29 @@
    "type": "journal-article",
    "volume": "63",
    "year": 1999
+  },
+  "10.1016/s0016-7037(99)00284-7": {
+   "authors": [
+    [
+     "Ebel",
+     "D. S."
+    ],
+    [
+     "Grossman",
+     "L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/s0016-7037(99)00284-7",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "339",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Condensation in dust-enriched systems",
+   "type": "journal-article",
+   "volume": "64",
+   "year": 2000
   },
   "10.1016/s0019-1035(03)00002-2": {
    "authors": [
@@ -239588,6 +239634,33 @@
    "volume": "4",
    "year": 1992
   },
+  "10.1127/ejm/4/1/0137": {
+   "authors": [
+    [
+     "Holtz",
+     "F."
+    ],
+    [
+     "Johannes",
+     "W."
+    ],
+    [
+     "Pichavant",
+     "M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1127/ejm/4/1/0137",
+   "editors": [],
+   "journal": "ejm",
+   "page": "137",
+   "publisher": "Schweizerbart",
+   "src": "crossref",
+   "title": "Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity",
+   "type": "journal-article",
+   "volume": "4",
+   "year": 1992
+  },
   "10.1128/aem.01885-06": {
    "authors": [
     [
@@ -239863,6 +239936,20 @@
    "type": "journal-article",
    "volume": "44",
    "year": 2016
+  },
+  "10.1130/mem74": {
+   "authors": [],
+   "book": "",
+   "doi": "10.1130/mem74",
+   "editors": [],
+   "journal": "Geological Society of America Memoirs",
+   "page": "",
+   "publisher": "Geological Society of America",
+   "src": "crossref",
+   "title": "Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O",
+   "type": "edited-book",
+   "volume": "",
+   "year": 1958
   },
   "10.1130/spe293-p51": {
    "authors": [
@@ -263871,6 +263958,74 @@
    "publisher": "American Astronomical Society",
    "src": "crossref",
    "title": "EVIDENCE FOR NON-STELLAR REST-FRAME NEAR-IR EMISSION ASSOCIATED WITH INCREASED STAR FORMATION IN GALAXIES AT z ∼ 1",
+   "type": "journal-article",
+   "volume": "819",
+   "year": 2016
+  },
+  "10.3847/2041-8205/819/2/l33": {
+   "arxiv": "1604.08827",
+   "authors": [
+    [
+     "Mousis",
+     "O."
+    ],
+    [
+     "Lunine",
+     "J. I."
+    ],
+    [
+     "Luspay-Kuti",
+     "A."
+    ],
+    [
+     "Guillot",
+     "T."
+    ],
+    [
+     "Marty",
+     "B."
+    ],
+    [
+     "Ali-Dib",
+     "M."
+    ],
+    [
+     "Wurz",
+     "P."
+    ],
+    [
+     "Altwegg",
+     "K."
+    ],
+    [
+     "Bieler",
+     "A."
+    ],
+    [
+     "Hässig",
+     "M."
+    ],
+    [
+     "Rubin",
+     "M."
+    ],
+    [
+     "Vernazza",
+     "P."
+    ],
+    [
+     "Waite",
+     "J. H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/2041-8205/819/2/l33",
+   "editors": [],
+   "journal": "ApJL",
+   "page": "L33",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "A PROTOSOLAR NEBULA ORIGIN FOR THE ICES AGGLOMERATED BY COMET 67P/CHURYUMOV–GERASIMENKO",
    "type": "journal-article",
    "volume": "819",
    "year": 2016
@@ -289037,7 +289192,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5383,
+ "id_next": 5388,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -289643,6 +289798,7 @@
   "10.1016/j.gca.2010.08.005": "R0087",
   "10.1016/j.gca.2011.12.011": "R0270",
   "10.1016/j.gca.2012.08.035": "R2066",
+  "10.1016/j.gca.2013.02.020": "R5387",
   "10.1016/j.gca.2013.03.028": "R0136",
   "10.1016/j.gca.2013.03.030": "R1597",
   "10.1016/j.gca.2014.02.019": "R3121",
@@ -289992,6 +290148,7 @@
   "10.1016/s0016-7037(97)00304-9": "R0821",
   "10.1016/s0016-7037(98)00134-3": "R5216",
   "10.1016/s0016-7037(98)00293-2": "R4210",
+  "10.1016/s0016-7037(99)00284-7": "R5386",
   "10.1016/s0019-1035(03)00002-2": "R2262",
   "10.1016/s0019-1035(03)00043-5": "R0895",
   "10.1016/s0019-1035(03)00076-9": "R3180",
@@ -293238,6 +293395,7 @@
   "10.1126/science.abl7164": "R2774",
   "10.1126/science.ady0539": "R4261",
   "10.1127/ejm/4/1/0105": "R1989",
+  "10.1127/ejm/4/1/0137": "R5384",
   "10.1128/aem.01885-06": "R5348",
   "10.1128/aem.03162-14": "R3473",
   "10.1128/aem.62.12.4486-4492.1996": "R2223",
@@ -293247,6 +293405,7 @@
   "10.1128/mmbr.00015-10": "R4115",
   "10.1128/mmbr.00016-09": "R2006",
   "10.1130/g38070.1": "R0200",
+  "10.1130/mem74": "R5383",
   "10.1130/spe293-p51": "R0806",
   "10.1134/s0022476611060254": "R4852",
   "10.1134/s0038094607010030": "R4273",
@@ -293899,6 +294058,7 @@
   "10.3847/2041-8205/818/1/l6": "R2734",
   "10.3847/2041-8205/819/1/l13": "R3985",
   "10.3847/2041-8205/819/1/l4": "R2556",
+  "10.3847/2041-8205/819/2/l33": "R5385",
   "10.3847/2041-8205/820/2/l39": "R3250",
   "10.3847/2041-8205/822/2/l31": "R3479",
   "10.3847/2041-8205/826/1/l5": "R0953",
@@ -294670,6 +294830,7 @@
   "arxiv:1604.07624": "R2272",
   "arxiv:1604.07749": "R1875",
   "arxiv:1604.08309": "R4470",
+  "arxiv:1604.08827": "R5385",
   "arxiv:1605.01489": "R4614",
   "arxiv:1605.01665": "R0128",
   "arxiv:1605.05183": "R4634",

@@ -387,7 +387,40 @@ def test_a_rock_with_no_plagioclase_has_no_flotation_crust_to_make():
     assert rock_assemblage.plagioclase_cumulate(dry) == rock_assemblage.assemblage(dry)[0]
 
 
-def test_only_the_felsic_and_oxidized_grounds_are_still_recipes():
+def test_no_ground_of_a_silicate_rock_is_a_recipe_any_more():
     names = {row.name for row in sc.GROUND_TYPES.rows}
     assert not names & set(sc.ROCK_GROUNDS)
-    assert {"felsic", "oxidized"} <= names
+    assert {"clay", "metal", "carbon", "evaporite", "sulfur"} == names
+
+
+def test_the_oxidized_ground_is_the_crust_s_iron_the_air_s_oxygen_can_oxidize():
+    """GEN.1901: more oxygen over the same rock makes more hematite and magnetite and less ferrous silicate; no Hu recipe (no basalt powder, no nanophase hematite row)."""
+    oxides = rock_types.rock_oxides(0.08, 0.045, 1.2, 0.067, {"Na2O": 0.003, "K2O": 0.0003, "TiO2": 0.002})
+    ferric = {}
+    for o2_pa in (25.0, 300.0, 21000.0):
+        draw.set_run_seed(5)
+        result = sc.draw_surface(earth(mobile_lid=False, rock_oxides=oxides, o2_partial_pa=o2_pa))
+        check_sums(result)
+        assert "oxidized" in result.mix and "basalt_powder" not in result.components and "hematite_fine" not in result.components
+        ferric[o2_pa] = result.components.get("hematite", 0.0) + result.components.get("magnetite", 0.0)
+    assert 0.0 < ferric[25.0] <= ferric[300.0] <= ferric[21000.0]
+    assert ferric[21000.0] > ferric[25.0]
+
+
+def test_the_felsic_ground_is_the_haplogranite_minimum_of_the_body_s_own_alkalis():
+    """GEN.1900: the felsic minerals are quartz, albite and orthoclase (no biotite, no plagioclase of a recipe), more potassic where the rock holds more potassium."""
+    sodium_rich = rock_types.rock_oxides(0.08, 0.045, 1.2, 0.067, {"Na2O": 0.003, "K2O": 0.0003})
+    potassium_rich = rock_types.rock_oxides(0.08, 0.045, 1.2, 0.067, {"Na2O": 0.003, "K2O": 0.0030})
+    seen = {}
+    for label, oxides in (("na", sodium_rich), ("k", potassium_rich)):
+        draw.set_run_seed(3)
+        result = sc.draw_surface(earth(mobile_lid=True, rock_oxides=oxides))
+        check_sums(result)
+        assert "felsic" in result.mix
+        assert set(result.components) >= {"quartz"} and "biotite" not in result.components
+        seen[label] = ra_share(result)
+    assert seen["k"] > seen["na"]
+
+
+def ra_share(result):
+    return result.components.get("orthoclase", 0.0) / max(result.mix["felsic"], 1e-12)

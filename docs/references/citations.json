@@ -15933,7 +15933,7 @@
     },
     "R3187": {
       "kind": "paper",
-      "label": "Mousis et al. 2016",
+      "label": "Mousis et al. 2016a",
       "title": "The fate of ethane in Titan’s hydrocarbon lakes and seas"
     },
     "R3188": {
@@ -26835,6 +26835,31 @@
       "kind": "paper",
       "label": "Weinberg et al. 1987",
       "title": "The dynamical fate of wide binaries in the solar neighborhood"
+    },
+    "R5383": {
+      "kind": "book",
+      "label": "Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O 1958",
+      "title": "Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O"
+    },
+    "R5384": {
+      "kind": "paper",
+      "label": "Holtz et al. 1992",
+      "title": "Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity"
+    },
+    "R5385": {
+      "kind": "paper",
+      "label": "Mousis et al. 2016b",
+      "title": "A PROTOSOLAR NEBULA ORIGIN FOR THE ICES AGGLOMERATED BY COMET 67P/CHURYUMOV–GERASIMENKO"
+    },
+    "R5386": {
+      "kind": "paper",
+      "label": "Ebel and Grossman 2000",
+      "title": "Condensation in dust-enriched systems"
+    },
+    "R5387": {
+      "kind": "paper",
+      "label": "Fedkin and Grossman 2013",
+      "title": "Vapor saturation of sodium: Key to unlocking the origin of chondrules"
     }
   }
 }
