@@ -2,13 +2,16 @@
 and process table, and started on demand by a submit, a status poll and the warm-up."""
 
 import json
+import os
 import socket
 import subprocess
 import sys
+import time
 
 import pytest
 
 from planetgen.queue import redisqueue, runrecord, supervisor, warmstart
+from planetgen.util import process
 
 
 @pytest.fixture
@@ -146,10 +149,44 @@ def test_the_claim_ends_with_the_process_it_was_made_for_and_a_claim_of_a_gone_c
     claims[0](1)                                     # the exit notice of the process
     assert not conn.exists(supervisor.starting_key())
     assert supervisor.ensure_started(conn) is True, "the next caller starts one"
-    conn.set(supervisor.starting_key(), f"{supervisor.socket.gethostname()}:{2 ** 22 + 12345}")
+    host = supervisor.socket.gethostname()
+    conn.set(supervisor.starting_key(), f"{host}:{2 ** 22 + 12345}::{int(time.time())}")
     assert supervisor.ensure_started(conn) is True, "a caller that is no longer running holds nobody off"
+    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{process.start_identity(os.getpid())}:{int(time.time())}")
+    assert supervisor.ensure_started(conn) is False, "a caller that still runs, as the same process, holds the next one off"
+
+
+def test_a_claim_whose_process_id_another_process_now_has_is_taken_at_once(conn):
+    """OPS.319: after a reboot or a busy day the id of a gone caller is another process's; the id alone says it runs, the start time says it is not the caller."""
+    host = supervisor.socket.gethostname()
+    mine = process.start_identity(os.getpid())
+    assert mine, "this machine has /proc: the identity is the boot id and the start time"
+    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{mine[:-1]}7:{int(time.time())}")      # the same id, started at another time
+    assert supervisor._claim_is_stale(conn) is True
+    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}:{mine}:{int(time.time())}")
+    assert supervisor._claim_is_stale(conn) is False
+    conn.set(supervisor.starting_key(), f"{host}:{os.getpid()}::{int(time.time())}")      # no identity was taken: only the id can be judged
+    assert supervisor._claim_is_stale(conn) is False
+
+
+def test_a_claim_of_a_caller_on_another_host_is_believed_for_a_while_and_then_taken(conn):
+    now = 1_000_000
+    conn.set(supervisor.starting_key(), f"another-host:1:boot.5:{now}")
+    assert supervisor._claim_is_stale(conn, now=now + supervisor.FOREIGN_CLAIM_SECONDS - 1) is False, "a caller on another host cannot be asked, so it is believed"
+    assert supervisor._claim_is_stale(conn, now=now + supervisor.FOREIGN_CLAIM_SECONDS + 1) is True, "but not for ever"
     conn.set(supervisor.starting_key(), "another-host:1")
-    assert supervisor.ensure_started(conn) is False, "a caller on another host cannot be judged, so it is believed"
+    assert supervisor._claim_is_stale(conn, now=now) is True, "a claim that is not of this form is nobody's"
+    conn.delete(supervisor.starting_key())
+    assert supervisor._claim_is_stale(conn) is True
+
+
+def test_a_process_is_the_same_one_only_when_it_started_when_it_did(tmp_path):
+    here = os.getpid()
+    identity = process.start_identity(here)
+    assert process.same_process(here, identity) and process.same_process(here, "")
+    assert not process.same_process(here, "x." + identity)
+    assert not process.same_process(2 ** 22 + 12345, identity), "no such process"
+    assert process.start_identity(2 ** 22 + 12345) == ""
 
 
 def test_an_exit_notice_of_an_old_claim_leaves_a_newer_one(conn):

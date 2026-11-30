@@ -35,7 +35,7 @@ def host(redis_server, tmp_path, monkeypatch):
         def start(argv):
             process = subprocess.Popen(argv, env=env, cwd=SRC)
             processes.append(process)
-            token = supervisor._claim_token()
+            token = runrecord._s(Host.conn.get(supervisor.starting_key()))      # the claim `ensure_started` made for this start (its token carries the second it was made)
 
             def release():          # what `supervisor._spawn` does through `redisqueue.start_detached(on_exit=...)` (OPS.251): the claim to be starting ends with the process it was made for
                 process.wait()

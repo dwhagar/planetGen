@@ -6,7 +6,7 @@ Where this note and a module's docstring disagree, the docstring of a file that 
 
 ## 1. What it is, in ten lines
 
-1. **One supervisor process per host decides** what runs, what waits and what stops (`queue/supervisor.py`). It is taken by a kernel file lock, started on demand by any submit or status poll, and exits after `IDLE_SECONDS` (300 s) with nothing to watch.
+1. **One supervisor process per host decides** what runs, what waits and what stops (`queue/supervisor.py`). It is taken by a kernel file lock, started on demand by any submit or status poll, and exits after `IDLE_SECONDS` (300 s) with nothing to watch. The claim a caller writes while it starts one (`host:pid:identity:since`, OPS.251, OPS.319) is stale when its caller is gone, or is another process that was given the same id (`process.same_process`: the boot id and the process's start time), or was made on another host more than `FOREIGN_CLAIM_SECONDS` (15 minutes) ago.
 2. **Every job of a run is a row** in the control database (`engine_runs`, `engine_jobs`, `engine_attempts`; `engine_items` is in each galaxy's own database). The plan is rows: a stage is cut into rows by an `open` job, and ended by `conclude`, `finish` and `release` jobs with edges between them.
 3. **A job's done mark commits with its data** and is fenced by an attempt number: a commit from an attempt that was replaced touches no row, and rolls back.
 4. **Each job is a fresh process forked from a warm template** (`queue/template.py`, `queue/jobhost.py`). The template is its parent, so the end of every job, and how it ended, is known at once.

@@ -644,17 +644,36 @@ def _spawn(argv, on_exit=None):
     redisqueue.start_detached(argv, workers.REPO_DIR, on_exit=on_exit)
 
 
+FOREIGN_CLAIM_SECONDS = 900
+"""int: How long a claim to be starting the supervisor, made by a caller on another host, is believed (OPS.319). Nothing here can tell whether that caller still runs, and one that started a supervisor has
+it say so in seconds (the sign of life), so a claim that old is a caller that died. Stand-in: a design edge, long enough for the slowest start."""
+
+
 def _claim_token():
-    """What a caller writes to say it is starting the supervisor: its host and process id, so a claim whose caller is gone can be told from a live one."""
-    return f"{socket.gethostname()}:{os.getpid()}"
+    """
+    What a caller writes to say it is starting the supervisor (OPS.319): `host:pid:identity:since`, its host, its process id, what tells it from a later process given the same id
+    (`process.start_identity`) and the Unix second it wrote it, so a claim whose caller is gone, or whose id another process now has, or that a caller on another host left, can be told from a live one.
+    """
+    return f"{socket.gethostname()}:{os.getpid()}:{process.start_identity(os.getpid())}:{int(time.time())}"
 
 
-def _claim_is_stale(connection):
-    """Whether the claim to be starting the supervisor is one nobody can still be keeping: its caller ran on this host and that process is gone (OPS.251: no time limit decides it)."""
+def _claim_is_stale(connection, now=None):
+    """
+    Whether the claim to be starting the supervisor is one nobody can still be keeping (OPS.251: no time limit decides it for a caller on this host): its caller ran on this host and that process is gone or is
+    another process now (a reused id, `process.same_process`); or it was made by a caller on another host more than `FOREIGN_CLAIM_SECONDS` ago (the one time limit, for the one caller that cannot be asked); or it is
+    not a claim of this form at all.
+    """
     held = connection.get(starting_key())
     held = held.decode() if isinstance(held, bytes) else held
-    host, _, pid = (held or "").rpartition(":")
-    return held is None or (host == socket.gethostname() and pid.isdigit() and not process.pid_alive(int(pid)))
+    if held is None:
+        return True
+    parts = held.rsplit(":", 3)
+    if len(parts) != 4 or not parts[1].isdigit() or not parts[3].isdigit():
+        return True
+    host, pid, identity, since = parts
+    if host == socket.gethostname():
+        return not process.same_process(int(pid), identity)
+    return (time.time() if now is None else now) - int(since) > FOREIGN_CLAIM_SECONDS
 
 
 def _release_claim(connection, token):
