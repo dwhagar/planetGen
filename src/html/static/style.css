@@ -3380,6 +3380,17 @@ code {
   flex: 1 1 100%;
 }
 
+/* MAP.75: on a narrow map the mini map is a small canvas of its own below the map (galaxyminimap.js), centered, its size set by the script. */
+.galaxymap3d-panel .galaxy-minimap-strip:not([hidden]) {
+  display: block;
+  margin: 0.5rem auto 0;
+  border: 1px solid var(--border, #8a93b8);
+  border-radius: 0.25rem;
+  background: #05070d;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+
 .galaxymap3d-panel .starmap-viewport {
   min-width: 0;
   width: 100%;
