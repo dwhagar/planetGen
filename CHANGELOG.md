@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4961+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The supervisor ends a live run in which nothing can run any more, as failed with the cause said, instead of leaving it Running for days with no worker alive.
+
+### Fixed
+- OPS.314: Boss's Run 57 (Generation) stood Running from 11-25 12:29 AM EST at 21 of 233 jobs with 1 failed, no worker alive, while the Workers and Runs live cards showed 0. A live run whose ledger rows have no job running or ready and a job failed (or only jobs waiting) now ends `failed` after 10 minutes (30 minutes with no failed job): the run's error names the failed job, its stage and the first line of its error, how long nothing could run (HMS) and how many jobs wait on it; its rows are ended and the supervisor's acts say so.
+
+generation-output: unchanged
+
 ## [8.0.4960+db284.gen150.api14] - 2026-11-30
 
 **Headline:** The whole-map tile build projects its size from what a sample of each level really takes, caps itself at half the drive, and sweeps what an earlier killed build left; `update.sh` now wipes the generated caches before it starts.
