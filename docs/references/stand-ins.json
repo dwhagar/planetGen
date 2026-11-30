@@ -19143,7 +19143,7 @@
             ],
             [
               "What would show it wrong",
-              "a star sample with a saturated fraction against age and mass differing from the model's by more than a third ([R3017] gives 2.4 +- 0.3 Gyr for 0.1 to 0.3 solar masses, and the tests keep the median curve near it)"
+              "a star sample with a saturated fraction against age and mass differing from the model's by more than a third ([R3017] gives 2.4 +- 0.3 Gyr for 0.1 to 0.3 solar masses, and the tests keep the median curve near it). GEN.1876 (11-28, report reports/gen1876-m-dwarf-activity-2026-11-28/gen1876-report.md): the activity lifetimes of M dwarfs by spectral type from the H-alpha active fractions ([R4668], second hand through [R4984]: M2 1.8, M3 2.7, M4 5.0, M5 7.0, M6 7.0, M7 8.0 Gyr) are a different measure from this saturation age; the age at which half of 300 generated stars of each type are still saturated (1.0, 1.5, 2.5, 3.0, 3.5, 4.5 Gyr) is a flat 0.43 to 0.56 of them, and the shape (about 4.5 times from M2 to M7, the step at the fully convective masses) agrees. Ruled kept (option A): consumers use the decay after saturation, which keeps 66 of 152 generated M5V older than 7 Gyr above a third of the saturated level (L_X/L_bol over 2.5e-4), and the table is not scaled to the H-alpha lifetimes"
             ],
             [
               "What replaces it",
@@ -20541,7 +20541,11 @@
           "what": "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives the bulk partition coefficient of sodium and potassium for the whole assemblage of a basalt-to-granite line of descent of an arbitrary body; the mineral-by-mineral coefficients exist for terrestrial magmas but not the assemblage a stored composition crystallizes, so the 0.4 and 0 stay as stand-ins (GEN.1900, merged; the felsic ground stays at T7)"
+          ],
           "fields": [
             [
               "What it is",
@@ -20579,7 +20583,11 @@
           "what": "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives how deep the air's oxygen oxidizes a crust on a world with free oxygen; Earth's weathering profile is one case and the rule against fixed Solar System content keeps it a check, so the 3000 kg/m2 layer (a metre of crust) stays a stand-in (GEN.1901, merged)"
+          ],
           "fields": [
             [
               "What it is",
