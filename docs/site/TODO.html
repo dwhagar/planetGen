@@ -4149,40 +4149,6 @@ Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/t
 Owner (TODO sweep, 2026-11-12): Lane 02 (air).</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.523 Tuned draw builder B15: host-star activity</strong>
-Tunable gaps investigation (a read-only thread, finished 3:36 AM EDT
-as the coordinator reported; docs/design/composition/tunable-gaps.md), filed by
-the TODO thread. Builder group B15 of section 4 (one worker). Rows:
-p4, p6 (and p3, p5). Shared data and fit: [R2118, R3017, R4780] and 2018, [R2183] tracks. Needs: the Mors
-percentile data. Bracket correction: tau_sat LU[0.162, 2] Gyr is mass
-dependent (0.16 Gyr for 0.5 to 0.6 solar masses, 0.6 +/- 0.3 for 0.2
-to 0.3, 2.3 +/- 1.3 for 0.1 to 0.2) and p6 becomes a percentile draw.
-Do: replace the seeded bracket of each DESIGN row of GEN.478 in these
-rows by a seeded draw whose knobs are tuned through the harness to the
-published statistics of section 3 of the report (knob, statistic,
-target with N, uncertainty, source and label), inside the validity
-range of the data and flagged outside it; rows of class P become
-formulas of their inputs and rows of class S or X are not tuned. Solar
-System values are test points only (NO FIXED CONTENT). Done: every
-tuned row has a target-table entry the loader checks, the
-simulate-and-compare test passes within the stated sigma, no value
-rests on a Solar System body alone, and the part 09 row carries its
-state (Decided 3:02 AM EDT rule). A retune changes the table version
-and is a generator epoch bump. Owner: Lane 14 (proposed, with the
-composition chain).
-Owner: none for now, returned to the pool (Boss, 7:44 PM EDT
-2026-10-22: work outside 8.1 is paused until 8.1 is complete; Lane 14
-held it before; this replaces any earlier owner line).
-Research (2026-10-09, Update): Update 12:23 AM EDT 2026-10-24 (as lane
-M reported): lane M finished and retired. The rotation track for row
-p6 merged in #2765; the Mors rotation tracks and the population
-consistency tests remain. Owner: the Source and tune atmosphere draws
-lane (handoff reports/lane-m-handoff-2026-10-24.md).
-Prerequisites: GEN.503. Related: GEN.503, GEN.478, GEN.472.
-Design: <a href="design/composition/tunable-gaps.html">docs/design/composition/tunable-gaps.md</a>
-Owner (TODO sweep, 2026-11-12): Lane 05 (stars).</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.538 The plan configuration is the single source of the plan's boundaries, scatter reach and valid sector addresses: scatter and sector generation read it and never decide them</strong>
 Boss, 2026-10-17, 4:31 PM EDT: &quot;begin planning for the halo and
 intergalactic generation to be a switch that defaults to off, put that
@@ -5991,32 +5957,6 @@ Headline: 9.5 (life classes and sentient life).
 Prerequisites: GEN.864.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.878 Chemistry-specific energy: the pigment's absorption band times the star's spectrum is the multiplier on LIGHT_SHARE, instead of one bolometric curve for every metabolism</strong>
-Life chemistry review (research thread, 2026-10-28,
-reports/life-chemistry-review-2026-10-28.md). Section 4.5, fix 10.
-l_ener ignores life_chemical, so a Retinal, a Melanin and a
-Chlorophyll a biosphere see the same flux and Chlorophyll a under a
-red dwarf is not penalised for the lack of 400 to 700 nm light. A
-far-red pigment is only worth having if the index sees it. Scope
-(Boss, 7:41 PM EDT 2026-10-28): near-Earth worlds, water and carbon
-based, stop at animals; sentient life and the life class system wait
-for 9.5.
-Research (2026-10-09): Life class design
-(docs/design/habitability/life-classes.md, section 11.2; Boss 9:20 PM
-EDT 2026-10-28, all four design cards option 1): kept; it is the
-pigment band times the star spectrum, the pigment selector of Class 1
-and 2.
-Data we hold (2026-10-29 8:55 PM EDT): life_classes.json,
-life_class_text.json, life_ledger.json, life_supply.json and
-age_needs.json are in the repo; the population analyses behind the
-life classes are in reports/life-chemistry-review-2026-10-28-files;
-the registry holds the life-class stand-in rows (LF*). Catalog
-sections 3 and 4.
-Prerequisites: none.
-Owner change (TODO) (2026-11-06 6:05 PM EST, efficiency hand-off, awaiting the lane's word): Lane 23 takes it: the life chain, after GEN.1190 (Aux 2 ended); Lane 04 holds GEN.1307 separately.
-TODO, 2026-11-29: the library slice merged in Train 67 (PR 7577, Lane 02); the item stays open for what the lane reports is left.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1006 Stars and bodies in one system never overlap by design: every member knows the others when any is rebuilt, then fit and adjust afterwards</strong>
 Boss (2026-10-30, 10:51 AM EDT): merge the quick fix for the missing
 third star (GEN.1004, PR #4026, train 4) but build the deeper, more
@@ -6366,51 +6306,9 @@ Version 8.1. Owner (TODO, 2026-11-29): Lane 04, lock. Related: GEN.1860.
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1869 GEN.448's companion_classes and wide_binary are called only by tests</strong>
-Wire the companions-per-decade law and the wide-pair draws into generation where GEN.448 meant them, or remove them with their wiring-register lines (no dead code). Lane 17 census running (baseline 1,100 systems done).
-Version 8.1. Owner (TODO, 2026-11-26): Lane 17. Related: GEN.640, GEN.448.
-Filed by the TODO thread.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1871 Too few small planets at 256 to 500 days around FGK stars</strong>
 0.14 +- 0.06 per star against [R2020]'s 0.52 +- 0.18; the cause is the seam where the inner planet chain stops near 400 days. Boss, 1:59 AM EST 11-29: study first. On a branch, measure a smooth outer chain to about 1 AU (feeding-zone continuity), with a census including giants and Class M, report before any PR. Study done (Lane 04, reports/gen1871-outer-chain-study-2026-11-29/): running the chain to 400 days lifts the 256 to 500 day bin to 0.28 but every bin from 16 days out rises 1.4 to 2 times, so no lock item now. The fix needs the inner chain's count law (INNER_INITIAL_COUNT_EXTRA) reworked together with the chain length.
 Version 8.1. Owner (TODO, 2026-11-29): Lane 04, report first. Related: GEN.1870.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1876 M dwarf activity lifetimes against the observed ones</strong>
-Lane 05 report (reports/gen1876-m-dwarf-activity-2026-11-28/): the generator's saturation ages run a flat 0.5 of the H-alpha lifetimes by type, with the right shape. Ruling A: keep; record the 0.5 ratio and the M5V finding in stand-in RS1 (small lock-free docs PR), which retires this item.
-Version 8.1. Owner (TODO, 2026-11-28): Lane 05, lock-free. Related: GEN.523.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1900 The felsic ground is the haplogranite minimum the body's own alkalis fill</strong>
-Replaces the SSR8 recipe: quartz 0.35, albite and orthoclase from the rock's Na<sub>2</sub>O and K<sub>2</sub>O [R5383, R5384] (HG1, HG2). PR 7570, lock-free (stored fractions unchanged), merges after Train 66.
-Version 8.1. Owner (TODO, 2026-11-29): Lane 04, lock-free. Related: GEN.1901, GEN.474.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1901 The oxidized ground follows the crust's iron and the air's oxygen</strong>
-Replaces Hu's Mars recipe (SSR9) by mass balance (OG1); section 6.56 goes empty and is removed. PR 7571 (stacked on 7570), lock-free.
-Version 8.1. Owner (TODO, 2026-11-29): Lane 04, lock-free. Related: GEN.1900.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1904 A comet's volatile mix comes from its formation temperature</strong>
-Ar, Kr and Xe by the clathrate lines with a cage cap and a registered hydrate-enthalpy slope; CO by amorphous trapping; N<sub>2</sub> per CO one statistic of the measured comets (L2); 67P, Halley, Hale-Bopp and R2 are checks, not inputs [R5385]. PR 7575, lock-free (generation-affects none).
-Version 8.1. Owner (TODO, 2026-11-29): Lane 06. Related: GEN.1911, GEN.1912.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1907 (bug) A hydrogen giant cycles and is stored unsettled</strong>
-With GEN.1894's table, 1 of 71 giants (seeds 0 to 39; 1 bar, 83 percent hydrogen, 1,215 K) goes round a 1.5 K cycle and is stored unsettled: the aloft-pressure gain is near one there. None did before. Find the cause and fix it (no loosened settle bound).
-Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1894.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>GEN.1910 Deep steam airs become class X water worlds with a supercritical envelope</strong>
-Boss, 1:59 AM EST 11-29 (GEN.1868 card, option 1): worlds whose steam air reaches 1 to 16 GPa get a supercritical water envelope, not an atmosphere on the IR16 row. Design from sourced supercritical water physics (where the envelope starts, how the surface is defined, what the class reads), then build, with a census of the worlds that move.
-Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1868, GEN.1781.
 Filed by the TODO thread.</p>
 </li>
 <li>
@@ -6433,15 +6331,45 @@ Version 8.1. Owner (TODO, 2026-11-29): Lane 06 (belt and field chain). Related: 
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1914 (bug) A steam world over an ocean lost its whole air and its water</strong>
-The escape pass compared the steam's loss with the standing column and stripped the whole air of a steam world over an ocean (seeded key 146), leaving it airless with the ocean flag on and 6.5e22 kg of water unbooked. Fix in PR 7587 (Train 68): vapor over a standing ocean keeps share 1; hydrogen and nitrogen still escape.
-Version 8.1. Owner (TODO, 2026-11-29): Lane 02, lock. Related: GEN.1910.
-Filed by the TODO thread.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1915 Generated comets and icy bodies draw their noble gases from their formation zone</strong>
 Ar, Kr and Xe through the GEN.1904 clathrate law, so the formation temperature of row k7 gets a reader (split from GEN.1912, whose wiring line moves here).
 Version 8.1. Owner (TODO, 2026-11-29): Lane 06, after GEN.1913. Related: GEN.1904, GEN.1912.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1916 Life's light is the surface light through the air and clouds</strong>
+The energy source per class (GEN.878) reads the star's spectrum at the top of the air. Use the light that reaches the ground or the water: the spectrum after the air's absorption and the cloud cover.
+Version 8.2. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1917.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1917 Pigment bands follow a measured absorption curve</strong>
+The pigment band of each class is a flat window. Replace it by a measured absorption curve of each pigment.
+Version 8.2. Owner (TODO, 2026-11-29): none yet. Related: GEN.878, GEN.1916.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1918 Systems record the planetesimals their giants and encounters eject</strong>
+Each system records the mass its giants and passing stars eject, so the interstellar field mass (GEN.1913) is read from the generated systems.
+Version 8.1. Owner (TODO, 2026-11-30): Lane 06, lock. Related: GEN.1913.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1920 (bug) A 1,590 K carbon world keeps 25 kPa of oxygen</strong>
+A carbon-rock world at 1,590 K is stored with 25 kPa of free oxygen, which its ground and heat should remove. Find the missing sink and fix it.
+Version 8.1. Owner (TODO, 2026-11-30): Lane 02, lock (PR 7615, Train 69). Related: GEN.1919.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1921 (bug) A body with several steady states takes the one its arbitrary start lands on</strong>
+Lane 02 report (reports/gen1921-steady-states-2026-11-30/): 33 of 288 air solves have more than one converged state, and following the air history picks another state for at least 17 of 96 bodies at 500 Pa and up. Rule: history decides. Carry the ocean and the water lost through the history, solve it forward before the final air, start the final solve from the last step; no loosened bound, bodies under 500 Pa keep today's path.
+Version 8.1. Owner (TODO, 2026-11-30): Lane 02, lock. Related: GEN.1745, GEN.1864, GEN.1908.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1922 Life's energy curve per metabolism and its energy by chemistry</strong>
+Burn-down rows 6.18:LF18 and 6.19:LF34 to LF39 (moved from GEN.878, done): a curve per metabolism and energy by chemistry replace the one log scale and the placeholder supplies of the classes. Needs measured growth yields; no measured flux of these metabolisms on other worlds exists.
+Version 8.2. Owner (TODO, 2026-11-30): none yet. Related: GEN.878, GEN.1916.
 Filed by the TODO thread.</p>
 </li>
 </ul>
@@ -7008,30 +6936,6 @@ Prerequisites: NAV.4. Related: USR.29, POP.21.</p>
 <p>[ ] <strong>PERF.289 Generation slowed down: tests over their limits</strong>
 Filed 3:25 AM EST 11-24: test_gen_resume band, fingerprint_tree, the orbital_motion fixture and the forced triple run over their limits. Step 1 merged (PR 7530: interior heat takes up an earlier run instead of restarting from formation). Further steps open; TEST.831 part 2, TEST.832 and TEST.822 c wait on it.
 Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: TEST.831, TEST.832, PERF.291, PERF.292.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>PERF.294 (bug) The nebula box read scans its tables for the largest radius</strong>
-query.galaxy_clouds_in_box ran SELECT MAX(radius_ly) over nebulae and supernova_remnants on every call. Index on radius_ly (migration 0284) in PR 7600 (Train 68).
-Version 8.1. Owner (TODO, 2026-11-29): Lane 14. Related: TEST.135.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>PERF.295 (bug) The scattered nebula read walks the scatter table on a sparse tile</strong>
-query.galaxy_scattered_nebulae_in_box read phenomenon_scatter by primary key with LIMIT. Read by cell key in PR 7600 (Train 68).
-Version 8.1. Owner (TODO, 2026-11-29): Lane 14. Related: TEST.135.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>PERF.296 (bug) Counting all systems reads every system and star row</strong>
-query.count_systems with no filter read about 10 million rows against a 4 million budget through the outside anti-join. Fix in PR 7602 (Train 68, after 7600).
-Version 8.1. Owner (TODO, 2026-11-29): Lane 14. Related: TEST.135.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>PERF.297 (bug) The Systems table by name reads past its budget</strong>
-A star-type filter walked the whole name order (about 2.5 million rows) and deep pages used OFFSET. Three budget-test cases carried known_over naming the closed PERF.71; the fix removes the marks.
-Version 8.1. Owner (TODO, 2026-11-29): Lane 14, lock-free. Related: TEST.133.
 Filed by the TODO thread.</p>
 </li>
 </ul>
@@ -8278,27 +8182,6 @@ clears each one.</p>
 <h3 id="infrastructure-and-ci">Infrastructure and CI</h3>
 <ul>
 <li>
-<p>[ ] <strong>TEST.135 Big-galaxy query-budget test for the nebula reads</strong>
-Boss (2026-10-10 21:46Z): nebulae must be visible on the Galaxy Map,
-by colour or by combined regions; Phase 2 for the feature, foundations
-in Phase 1. From the research (docs/design/interface/nebula-map-visibility.md
-section 9, PR #1180; report
-/mnt/project-files/research/nebula-map-visibility/report.md): the
-nebula reads (field table, aggregates, tile layer, scatter join) are
-added to the big-galaxy query budget test of TEST.133, so none
-examines more rows than a tile needs. Done: the nebula reads are in
-the test and it passes on 2,000,000 systems. Decided (Test Suite Rebuild thread, 2026-10-14 14:04Z, list in
-/mnt/project-files/test-suite-rebuild/test-fix-decisions.md):
-implement after TEST.133 and DB.24, in the same opt-in <code>budget</code> tier;
-Foundations lane 1 drops it from its queue. Owner: Quality (2026-10-15, took over from the Test Suite Rebuild thread).
-Owner: Lane 12 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: GEN.202. Related: PERF.68.
-Design: <a href="design/interface/nebula-map-visibility.html">docs/design/interface/nebula-map-visibility.md</a>
-TODO, 2026-11-29: owner now Lane 14; built in PR 7600 (Train 68) with PERF.294 and PERF.295, passing on 2,000,000 systems.</p>
-</li>
-<li>
 <p>[ ] <strong>TEST.169 Admin page browser tests: every admin page and task works end to end after the streamline</strong>
 Boss (2026-10-16, 12:52 AM EDT): &quot;also we need to run an interface
 update on everything once this is done so all the controls work
@@ -8454,26 +8337,6 @@ asserts the family stays inside the published bands, and that the
 warning of GEN.606 fires only outside them.
 Prerequisites: GEN.389. Related: TEST.196, GEN.366.
 Design: <a href="design/galaxy/galaxy-types.html">docs/design/galaxy/galaxy-types.md</a></p>
-</li>
-<li>
-<p>[ ] <strong>TEST.206 Superbubble density tests: rim excess, interior depletion, old stars unchanged, scatter against fill and determinism</strong>
-Boss (2026-10-16, 9:27 PM EDT): instead of drawing the bubbles, store
-the regions and let them adjust the star density function for the
-space they occupy, so a sector builds following the bubbles without
-drawing them. Statistical tests on a small galaxy with one large
-bubble: the young count in the shell exceeds and the interior falls
-below a bubble-free control by the factor the design states, within k
-Poisson sigma; old, bulge and halo counts are equal to the control;
-the bright-star scatter and the sector fill agree on the same cell;
-the same seed gives the same rows twice; the phenomena counts follow
-the factor. Uses TEST.186's census harness.
-Decided (Boss, 2026-10-16, 9:38 and 9:39 PM EDT): old, bulge, halo,
-cluster and satellite counts must equal the bubble-free control.
-Owner: Lane 11 (Boss's lanes to 8.1, 2026-10-17, 10:06 AM EDT; lane
-assignment
-/mnt/project-files/reports/core1-5-lanes-to-8-1-2026-10-17.md). This replaces any earlier owner line on this item.
-Prerequisites: GEN.394, GEN.395. Related: GEN.391, TEST.204.
-Design: <a href="design/galaxy/superbubble-density.html">docs/design/galaxy/superbubble-density.md</a></p>
 </li>
 <li>
 <p>[ ] <strong>TEST.212 A radiation sweep over every class: transmission, greenhouse, shielding and dose agree with the composition</strong>
@@ -8907,7 +8770,8 @@ Filed by the TODO thread.</p>
 Boss, 6:15 PM EST on 2026-11-08 (asked for gravity from every object in a system, even tiny ones); Lane audit reports/gravity-audit-2026-11-08.md, gap 3. Approved by Boss (6:17 PM EST on 2026-11-08, 'Send it to TODO for Train 21 build'): the whole all-objects gravity plan, GEN.1446 to GEN.1462 and these six gap items, is planned into Train 21 (order and lanes in docs/plan/lanes.md). Design note: docs/design/generation/system-interactions.md; every simplification goes in GEN.725. Do: the galaxy already has a gravity engine (galaxy/gravity_kernel.py, gravity_tree.py and db/gravity_grid.py) that treats a system as one point; feed its local tidal field and the encounter rate of passing stars into each system's outer edge, the extent of its comet cloud (GEN.1453, GEN.1457) and the stability screen of very wide companions. Read the galaxy code first and report which inputs exist. Stand-ins registered in GEN.725. Done: a system's outer edge depends on its place in the galaxy; a sample shows the spread; the galaxy and system scales stay separate in the code. Lock item (epoch) if a stored value changes.
 Version 8.1. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 16 (galaxy; confirm with TODO). Prerequisites: none. Related: GEN.1453, GEN.1457, GEN.1456.
 Filed by the TODO thread.
-Split (TODO sweep, 2026-11-12): slice 0 lock-free: the galactic tide and passing-star terms as pure functions with tests (unwired); slice 1 lock: wire. Slice 0 can start now on its own branch and merge after the gate; slice 1 rides the earliest train.</p>
+Split (TODO sweep, 2026-11-12): slice 0 lock-free: the galactic tide and passing-star terms as pure functions with tests (unwired); slice 1 lock: wire. Slice 0 can start now on its own branch and merge after the gate; slice 1 rides the earliest train.
+Slice 1 done (Train 68, PR 7616, 2026-11-30): the system edge reads the galaxy's own tide; cloud edge at 1 percent surviving share (TD1, 6.341, L2, recalled). Stays open for the later slices.</p>
 </li>
 <li>
 <p>[ ] <strong>DOC.114 Full refresh of all documents of all types against main: READMEs, design notes, plan files, reports, change notes, generated pages and help text</strong>
@@ -9486,9 +9350,15 @@ Version 8.1. Owner (TODO, 2026-11-24): Lane 06, lock-free. Related: PERF.289.
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>TEST.866 (bug) Two launcher tests fail together in a combined run</strong>
-test_a_stopped_map_luminosity_fill_run_again and test_a_sector_made_under_an_older_epoch_is_really_generated_again fail together with 'no open row that names its run and index' from launcher._job_of and pass alone on main. Find the shared state; never call it a flake.
-Version 8.1. Owner (TODO, 2026-11-29): Lane 15, lock-free.
+<p>[ ] <strong>TEST.867 (bug) test_radiation_sweep: doubling the infrared gases cools a class N ground</strong>
+Red on main after PR 7580 (GEN.1781 fix A) changed the model: twice the infrared-active gases cools the ground 478.4 K to 465.6 K in the class N corner. Refit by re-solving the hot water training sets on the changed model (no loosened bound).
+Version 8.1. Owner (TODO, 2026-11-30): Lane 02, lock. Related: GEN.1781, GEN.1894.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>TEST.868 (bug) test_oddities_wiring red on main since Train 65</strong>
+Find the cause and fix it (no mark, no loosened bound).
+Version 8.1. Owner (TODO, 2026-11-30): Lane 05. Related: none.
 Filed by the TODO thread.</p>
 </li>
 </ul>
@@ -10122,20 +9992,6 @@ Filed by the TODO thread.</p>
 Filed 6:15 PM EST 11-23. Recording merged (PR 7428: the warm-up says where its first seconds go). Stays open until a slow update names the cause.
 Version 8.1. Owner (TODO, 2026-11-23): Lane 13, lock-free. Related: OPS.299.
 Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>OPS.304 (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet</strong>
-From job-20261123-233807-f58a: the New galaxy plan queues refresh-block-lights without its run-blocks prerequisite.
-Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
-Filed by the TODO thread.
-TODO, 2026-11-29: owner now Lane 15 (moved from Lane 13).</p>
-</li>
-<li>
-<p>[ ] <strong>OPS.305 (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts</strong>
-From job-20261123-233807-f58a. Every long stage reports real counts (Boss's standing order).
-Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: OPS.302.
-Filed by the TODO thread.
-TODO, 2026-11-29: owner now Lane 15; Lane 13's code in PR 7593.</p>
 </li>
 <li>
 <p>[ ] <strong>OPS.307 (bug) A run's cancel route is not recorded</strong>

@@ -16,13 +16,13 @@ release is stamped.
 | UX | UX.325 |
 | MAP | MAP.437 |
 | NAV | NAV.82 |
-| GEN | GEN.1916 |
+| GEN | GEN.1923 |
 | PERF | PERF.299 |
 | DB | DB.136 |
 | API | API.52 |
 | ADM | ADM.156 |
 | SEC | SEC.51 |
-| TEST | TEST.867 |
+| TEST | TEST.869 |
 | USR | USR.33 |
 | OPS | OPS.324 |
 | DOC | DOC.121 |
@@ -1322,7 +1322,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.520 | Tuned draw builder B12: the comet sampler | none | done, PR #2760 |
 | GEN.521 | Tuned draw builder B13: belts | none | dropped, superseded by GEN.473, GEN.475, GEN.1068 |
 | GEN.522 | Tuned draw builder B14: moons and Kuiper belt objects | none | done (retired in the TODO docs pass of 2026-11-29) |
-| GEN.523 | Tuned draw builder B15: host-star activity | none | open |
+| GEN.523 | Tuned draw builder B15: host-star activity | none | done (PR 7611, 2026-11-30) |
 | GEN.524 | Tuned draw builder B16: halogens and trace gases | none | done (PR 7286, Lane 05, GEN.1559 slice, merged 11:42 AM EST 11-19: draw_trace_gases retired, design_flags kept by design) |
 | GEN.525 | Tuned draw builder B17: the design-flag registry | none | done, PR #2756 |
 | GEN.526 | Satellites with gas get young and intermediate populations derived from their age history and gas, so the Clouds hold massive stars | none | done, PR #2043 |
@@ -1677,7 +1677,7 @@ Parents marked "new parent" had no old number of their own.
 | GEN.875 | Design: adaptation traits drawn from a world's own stress (radiation, UV, sulfide, acid, brine, heat or cold, high CO2, low O2, toxins), each moving one named habitability threshold | none | done, PR #3583 |
 | GEN.876 | Adaptation traits built: drawn in the life pass, stored in a text column, listed on the object page (adapted to: radiation, sulfide) and read by the habitability scores | none | done, PR #5540 |
 | GEN.877 | Animal oxygen floor by grade: route R1 replaces the human 8 to 50 kPa window, with a floor of about 0.1 to 0.8 kPa for sponge-grade animals rising with body size | none | done, PR #3702 |
-| GEN.878 | Chemistry-specific energy: the pigment's absorption band times the star's spectrum is the multiplier on LIGHT_SHARE, instead of one bolometric curve for every metabolism | none | open |
+| GEN.878 | Chemistry-specific energy: the pigment's absorption band times the star's spectrum is the multiplier on LIGHT_SHARE, instead of one bolometric curve for every metabolism | none | done (PR 7577, Train 67, 2026-11-29; remainder GEN.1916, GEN.1917, GEN.1922) |
 | GEN.879 | A far-red oxygenic chemistry (chlorophyll d and f) that K and M stars can draw, so the most common stars can have oxygenic life and animals | none | done, PR #5379 |
 | GEN.880 | Chemolithoautotroph producers (H2 methanogens and acetogens, sulfur and iron oxidisers, radiolytic H2) replace Melanin as the producer under ice and in aquifers, with an oxidant budget that caps aphotic animals | none | done, PR #5379 |
 | GEN.881 | Retinal becomes a photoheterotroph supplement that needs a carbon fixer, and Melanin becomes the radiotolerance adaptation with dose in its draw, not a radiation food | none | dropped, folded into GEN.876 |
@@ -3127,8 +3127,8 @@ Parents marked "new parent" had no old number of their own.
 | OPS.301 | (bug) update.sh ran its stale copy | none | done (PR 7426) |
 | OPS.302 | (bug) The backfill shows no ETA | none | done (PR 7592, 2026-11-29) |
 | OPS.303 | (bug) The gate line shows 0 claims and memory has no owner in the log | none | done (PR 7594, 2026-11-29) |
-| OPS.304 | (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet | none | open (Lane 13) |
-| OPS.305 | (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts | none | open (Lane 13) |
+| OPS.304 | (bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet | none | done (PR 7614, 2026-11-30) |
+| OPS.305 | (bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts | none | done (PR 7593, 2026-11-29) |
 | OPS.306 | (bug) The Workers active tile reads 0 | none | done (PR 7597, 2026-11-29) |
 | OPS.307 | (bug) A run's cancel route is not recorded | none | open (Lane 13) |
 | OPS.308 | (bug) A supervisor restart does not carry a held run's live rows on | none | open (Lane 13) |
@@ -4267,14 +4267,14 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1866 | (bug) A Wolf-Rayet system got planets | none | done (Lane 05, Train 64) |
 | GEN.1867 | (bug) An encounter window moon read back differently | none | done (Lane 07) |
 | GEN.1868 | (bug) Steam-start worlds above 2,000 K | none | done (Lane 02, Train 65) |
-| GEN.1869 | GEN.448's companion laws are called only by tests | GEN.448 | open (Lane 17) |
+| GEN.1869 | GEN.448's companion laws are called only by tests | GEN.448 | done (Train 68, PR 7616, 2026-11-30) |
 | GEN.1870 | Planet masses against the RV mass function | none | done (PR 7537, Train 66, 2026-11-29) |
 | GEN.1871 | Too few small planets at 256 to 500 days | none | open (Lane 04, study) |
 | GEN.1872 | (bug) The sulfur cloud UV-C used a blackbody share | none | done (Lane 02, Train 65) |
 | GEN.1873 | (bug) Bug sweep finds (supervisor and engine) | none | done (PR 7518) |
 | GEN.1874 | (bug) Chaotic tilt and fallen moons were not restored on load | none | done (Lane 07, Train 65) |
 | GEN.1875 | The kill curve reaches the end-Permian | none | done (Lane 02, Train 65) |
-| GEN.1876 | M dwarf activity lifetimes | none | open (Lane 05, docs PR) |
+| GEN.1876 | M dwarf activity lifetimes | none | done (PR 7611, 2026-11-30) |
 | GEN.1877 | (bug) Too many tidally locked planets | none | done (Lane 07, Train 65) |
 | GEN.1878 | (bug) A planet without life returned a life-air history | none | done (PR 7521, test stale) |
 | GEN.1879 | (bug) class_census.py failed every system | none | done (Lane 17, Train 64) |
@@ -4298,22 +4298,29 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1897 | The cascade top size | none | done (measured, kept) |
 | GEN.1898 | Old metal-poor stars and the red giant branch | none | done (withdrawn, measurement error) |
 | GEN.1899 | The intermediate ground albedo | none | done (PR 7562, Train 66, 2026-11-29) |
-| GEN.1900 | The felsic ground from the haplogranite minimum | none | open (Lane 04, PR 7570) |
-| GEN.1901 | The oxidized ground from iron and oxygen | none | open (Lane 04, PR 7571) |
+| GEN.1900 | The felsic ground from the haplogranite minimum | none | done (PR 7570, 2026-11-29) |
+| GEN.1901 | The oxidized ground from iron and oxygen | none | done (PR 7571, 2026-11-29) |
 | GEN.1902 | The galaxy shape draw keeps to its limits | none | done (PR 7557, Train 66, 2026-11-29) |
 | GEN.1903 | Icy rock fraction from formation physics | GEN.522 | done (PR 7558, Train 66, 2026-11-29) |
-| GEN.1904 | Comet volatiles from formation temperature | none | open (Lane 06, PR 7575) |
+| GEN.1904 | Comet volatiles from formation temperature | none | done (PR 7575, 2026-11-29) |
 | GEN.1905 | Stripped icy rock fraction from collisions | GEN.1903 | done (PR 7559, Train 66, 2026-11-29) |
 | GEN.1906 | The CIVILIZATION_CHANCE docstring | GEN.1888 | done (PR 7554, Train 66, 2026-11-29) |
-| GEN.1907 | (bug) A hydrogen giant cycles unsettled | GEN.1894 | open (Lane 02) |
+| GEN.1907 | (bug) A hydrogen giant cycles unsettled | GEN.1894 | done (Train 68, PR 7616, 2026-11-30) |
 | GEN.1908 | (bug) Two steam-start airs depend on the start | GEN.1864 | done (PR 7584, 2026-11-29) |
 | GEN.1909 | Stored rock alkalis | none | done (by design: outer-zone rocks keep chondritic alkalis) |
-| GEN.1910 | Deep steam water worlds, class X | GEN.1868 | open (Lane 02) |
+| GEN.1910 | Deep steam water worlds, class X | GEN.1868 | done (Train 68, PR 7616, 2026-11-30) |
 | GEN.1911 | One disk temperature law | none | open (Lane 06) |
 | GEN.1912 | Builders pass the formation temperature | GEN.1904 | open (Lane 06) |
 | GEN.1913 | A physical source for the top-up field mass replaces TF1 | GEN.1103 | open (Lane 06) |
-| GEN.1914 | (bug) A steam world over an ocean lost its air and water | GEN.1910 | open (Lane 02, PR 7587, Train 68) |
+| GEN.1914 | (bug) A steam world over an ocean lost its air and water | GEN.1910 | done (Train 68, PR 7616, 2026-11-30) |
 | GEN.1915 | Generated comets draw noble gases from their zone | GEN.1912 | open (Lane 06) |
+| GEN.1916 | Life's light through the air and clouds | GEN.878 | open (8.2) |
+| GEN.1917 | Pigment bands follow a measured curve | GEN.878 | open (8.2) |
+| GEN.1918 | Systems record ejected planetesimals | GEN.1913 | open (Lane 06) |
+| GEN.1919 | (bug) Oxidized ground crashed on a carbon-rock world | GEN.1901 | done (Train 68, PR 7616, 2026-11-30) |
+| GEN.1920 | (bug) A hot carbon world keeps 25 kPa oxygen | none | open (Lane 02, PR 7615, Train 69) |
+| GEN.1921 | (bug) Several steady states: history decides | GEN.1864 | open (Lane 02) |
+| GEN.1922 | Life energy curve per metabolism and by chemistry | GEN.878 | open (8.2) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4371,10 +4378,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.291 | Forced-comet wide binaries were slow | none | done (PRs 7539, 7540) |
 | PERF.292 | Duplicate of PERF.289 | PERF.289 | retired as duplicate |
 | PERF.293 | (bug) Belt member pages took up to 27 s | none | done (PR 7601) |
-| PERF.294 | (bug) Nebula box read scanned for the largest radius | TEST.135 | open (Lane 14, PR 7600) |
-| PERF.295 | (bug) Scattered nebula read walked the table | TEST.135 | open (Lane 14, PR 7600) |
-| PERF.296 | (bug) Counting all systems read every row | TEST.135 | open (Lane 14, PR 7602) |
-| PERF.297 | (bug) Systems table by name over budget | TEST.133 | open (Lane 14) |
+| PERF.294 | (bug) Nebula box read scanned for the largest radius | TEST.135 | done (Train 68, PR 7616, 2026-11-30) |
+| PERF.295 | (bug) Scattered nebula read walked the table | TEST.135 | done (Train 68, PR 7616, 2026-11-30) |
+| PERF.296 | (bug) Counting all systems read every row | TEST.135 | done (Train 68, PR 7616, 2026-11-30) |
+| PERF.297 | (bug) Systems table by name over budget | TEST.133 | done (PR 7613, 2026-11-30) |
 | PERF.298 | (bug) Sectors sort budget cases ran without stored counts | TEST.133 | done (PR 7603) |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
@@ -4552,7 +4559,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.132 | test_a_fill_after_a_layer_failed_mid_scatter_builds_no_leftover_star failed once in a full parallel run (bug) | none | done, PR #1578 |
 | TEST.133 | A reusable big-galaxy query budget test: EXPLAIN every page and list query on 2,000,000 systems | none | done, PR #1405 |
 | TEST.134 | test_many_processes_starting_at_once_start_one_job fails under a parallel run (bug) | none | done, PR #2124 |
-| TEST.135 | Big-galaxy query-budget test for the nebula reads | none | open |
+| TEST.135 | Big-galaxy query-budget test for the nebula reads | none | done (Train 68, PR 7616, 2026-11-30) |
 | TEST.136 | A nebula-rate audit test: the nebula counts and fillings stay inside the observed bands | none | done, PR #1239 |
 | TEST.137 | test_a_neighborhood_from_the_generate_page[core] fails once under load (bug) | none | done, PR #4850 |
 | TEST.138 | test_open_map_menus_hold_no_overlap[web.galaxy-1280] fails once in a full parallel run (bug) | none | merged into TEST.126 (Boss, 2026-10-16, 11:58 PM EDT: consolidation sweep) |
@@ -4623,7 +4630,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.203 | `test_one_worker_leaves_the_runs_own_random_stream_alone` failed once under heavy load with WorkerDied "the task's job ended canceled" and passes alone (bug) | none | done, PR #2124 |
 | TEST.204 | Family plausibility tests: masses, sizes, indices, bulge shares, bar fractions and arm pitch fall inside the published ranges | none | open |
 | TEST.205 | `test_no_reserved_word_is_an_unquoted_identifier` fails on main: the DB.18 migration helpers use LOCK in `ALGORITHM=INPLACE, LOCK=NONE` (bug) | none | done, PR #1927 |
-| TEST.206 | Superbubble density tests: rim excess, interior depletion, old stars unchanged, scatter against fill and determinism | none | open |
+| TEST.206 | Superbubble density tests: rim excess, interior depletion, old stars unchanged, scatter against fill and determinism | none | done (PR 7605, 2026-11-29) |
 | TEST.207 | The page_targets fixture of the web accessibility tests errors 24 tests: web.admin_backup answers 302 and 404 with the sample database (bug) | none | withdrawn: fixed before it was filed (PR #1921, NO_SAMPLE_OBJECT, 2026-10-16, 9:26 PM EDT) |
 | TEST.208 | `scripts/test.py --resume` reuses an earlier pass across builds when none of that test's own dependencies changed | none | done, PR #2124 |
 | TEST.209 | One consistency sweep over every planet and moon class: composition, density, temperature, ozone, aerosols and text all agree | none | done, PR #3613 |
@@ -5270,7 +5277,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.863 | (bug) A belt reached the air history check | none | done (PR 7590) |
 | TEST.864 | (bug) The galaxy speed at the Sun pin | GEN.618 | done (PR 7595) |
 | TEST.865 | (bug) The life-class migration test met a belt | none | done (PR 7596) |
-| TEST.866 | (bug) Two launcher tests fail together | none | open (Lane 15) |
+| TEST.866 | (bug) Two launcher tests fail together | none | done (PR 7606, 2026-11-29) |
+| TEST.867 | (bug) test_radiation_sweep class N doubling corner | GEN.1781 | open (Lane 02) |
+| TEST.868 | (bug) test_oddities_wiring red since Train 65 | none | open (Lane 05) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |

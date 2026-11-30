@@ -656,7 +656,8 @@ def test_a_sub_neptune_inside_the_hycean_box_is_named_and_one_that_is_too_light_
     from planetgen.physics import hycean_candidate
 
     from tests.fuzz_support import first_seed_with
-    # GEN.1911: the draws behind a key moved with the star's snow line again, so the inside case is found by search as the puffy one below is
+    # TEST.868: the first key's planet (hy-2-0.3-0) sat 1 percent over the box's lower density edge (1.51 against 1.5 g/cm3) until the radius law of Train 65 swelled the envelope by
+    # 5 percent (density 1.29); a fixed key is only a draw, so the planet inside the box is found by search as the puffy one below is
     _seed, inside = first_seed_with(lambda number: _planet_at("K2V", 0.3, f"hy-2-0.3-{number}", mass_earth=2.0, force=("W26",)),
                                     lambda planet: "W26" in planet.oddities, seeds=range(40), what="a 2 Earth-mass K2V planet at 0.3 AU inside the Hycean box")
     found = oddities.quantities_of(inside)

@@ -2,6 +2,67 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4952+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The test of the Hycean oddity row no longer depends on one fixed draw that the Train 65 radius law moved out of the box.
+
+### Changed
+
+- TEST.868 (test only): `test_a_sub_neptune_inside_the_hycean_box_is_named_and_one_that_is_too_light_for_its_size_is_not` took the planet of the key `hy-2-0.3-0` as inside the Hycean box, where its density was 1.51 g/cm3 against the box's lower edge of 1.5; Train 65's radius law swelled the envelope of such planets by about 5 percent (density 1.29), so the planet fell out and the test went red on main. The planet inside the box is now found by search over keys, as the too-puffy one already was. No bound is loosened and no mark is added; the row, the box and generation are unchanged.
+
+generation-affects: none
+
+## [8.0.4951+db284.gen150.api14] - 2026-11-30
+
+**Headline:** TODO docs pass after Train 68: 19 items retired, 8 filed, GEN.878's burn-down rows move to GEN.1922.
+
+### Removed
+- Train 68 (PR 7616): GEN.1907, GEN.1910, GEN.1914, GEN.1869, TEST.135, PERF.294, PERF.295, PERF.296; GEN.1919 (fix commit in the train).
+- Merged on their own: GEN.523 and GEN.1876 (PR 7611), PERF.297 (PR 7613), GEN.1904 (PR 7575), GEN.1900 (PR 7570), GEN.1901 (PR 7571), GEN.878 (PR 7577), TEST.206 (PR 7605), TEST.866 (PR 7606), OPS.304 (PR 7614), OPS.305 (PR 7593).
+
+### Added
+- GEN.1916, GEN.1917, GEN.1922 (8.2): the rest of the life energy work after GEN.878. Burn-down rows 6.18:LF18 and 6.19:LF34 to LF39 now name GEN.1922.
+- GEN.1918, GEN.1920, GEN.1921 (8.1, generator).
+- TEST.867, TEST.868 (8.1): two tests red on main.
+
+### Changed
+- GEN.1466 stays open; slice 1 is done.
+- Next free: GEN.1923, TEST.869.
+
+generation-output: unchanged
+
+## [8.0.4950+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The Systems table by name reads a page's worth of rows at any depth and for a common star type, not millions.
+
+### Fixed
+- **A deep page of the Systems table by name no longer reads `offset` rows (PERF.297).** `OFFSET 20,000` read 40,364 rows and an `OFFSET` of half the table read it all, sorting on disk until the temporary space ran out. The name order now has stored marks (the last system of every 1,000 in name order, `system_name_marks`, made by one walk of the name index and kept by the stored counts under the galaxy's content stamp). A page at an offset of 1,000 or more starts after the nearest mark and counts the rest, under 1,000 rows: 20,000 and 500,000 read about the same as page 1 on the 2,000,000-system test galaxy. While the marks are being made, after the galaxy has changed, or with the stored counts off, the page is read as it was.
+- **The Systems table by name with a common star type no longer sorts millions of stars (PERF.297).** A star type that more than 1,000 stars carry (counted from the star type index, stopped at 1,001) is read by walking the name index and testing each system for a star of the type with a subquery the server cannot turn into a materialised semi-join, so the page is found after a few dozen systems. A rarer type keeps the join and the sort of its few systems. Both read the same rows.
+- The big-galaxy budget runs the deep-page cases with the stored counts on (as the Sectors pages do) and no longer marks any Systems page case as known to read too much; the budgets are unchanged.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4949+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A test now holds the share of generated M dwarfs still X-ray saturated, by age and mass, to the transition age measured for 0.1 to 0.3 solar mass stars.
+
+### Changed
+
+- GEN.523 (test and notes only): `test_saturated_fraction.py` generates main sequence M dwarfs on a grid of masses and ages through `activity.generate_activity` and holds the mass-weighted age at which half are saturated (2.7 Gyr) to 1.8 to 3.0 Gyr, against the 2.4 +- 0.3 Gyr that [R3017] measures; the share falls with age at every mass and the lightest stars stay saturated longest. Row p6's limit text records the result. The rotation-period active fractions (74, 19 and 8 percent) and the age of the rapid rotators (2.0 +- 1.2 Gyr) are recorded in `docs/design/composition/host-activity-tuning.md` as a research note, with what a comparison with them needs. GEN.523 retires with this change.
+
+generation-affects: none
+
+## [8.0.4948+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The stand-in for the X-ray saturation age now records how it compares with the H-alpha activity lifetimes of M dwarfs, measured and kept.
+
+### Changed
+
+- Stand-in RS1 (GEN.1876, documentation only): the age at which half the generated M dwarfs of a type leave X-ray saturation is 0.43 to 0.56 of the H-alpha activity lifetimes of West et al. [R4668] for M2 to M7, with the same shape; the table is kept because the lifetimes measure a different thing and the decay after saturation keeps old M dwarfs X-ray active. The report is `reports/gen1876-m-dwarf-activity-2026-11-28/gen1876-report.md`. No value changes.
+
+generation-affects: none
+
 ## [8.0.4947+db284.gen150.api14] - 2026-11-30
 
 **Headline:** The big-galaxy query budget now covers the nebula reads, and two of them no longer read a whole table for one tile.

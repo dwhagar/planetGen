@@ -585,6 +585,11 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | PERF.295 | (bug) The scattered nebula read walks the scatter table on a sparse tile | none | TODO, 2026-11-29 |
 | PERF.296 | (bug) Counting all systems reads every system and star row | none | TODO, 2026-11-29 |
 | PERF.297 | (bug) The Systems table by name reads past its budget | none | TODO, 2026-11-29 |
+| GEN.1918 | Systems record the planetesimals their giants and encounters eject | none | TODO, 2026-11-30 |
+| GEN.1920 | (bug) A 1,590 K carbon world keeps 25 kPa of oxygen | none | TODO, 2026-11-30 |
+| GEN.1921 | (bug) A body with several steady states takes the one its arbitrary start lands on | none | TODO, 2026-11-30 |
+| TEST.867 | (bug) test_radiation_sweep: doubling the infrared gases cools a class N ground | none | TODO, 2026-11-30 |
+| TEST.868 | (bug) test_oddities_wiring red on main since Train 65 | none | TODO, 2026-11-30 |
 | TEST.831 | (bug) test_moon_composition runs over its limit | none | TODO, 2026-11-29 backfill |
 | TEST.832 | (bug) test_region_order_independence runs over its limit on main | none | TODO, 2026-11-29 backfill |
 | PERF.289 | Generation slowed down: tests over their limits | none | TODO, 2026-11-29 backfill |

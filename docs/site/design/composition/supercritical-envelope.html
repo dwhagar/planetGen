@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The supercritical water envelope (GEN.1910) - planetGen docs</title>
+<meta name="description" content="Status: built (Lane 02, 11-29).">
+<style>
+:root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
+@media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link);text-decoration:none} a:hover{text-decoration:underline}
+header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:8px 16px}
+header.top .brand{font-weight:700;color:var(--ink)} header.top input{flex:1;max-width:420px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+header.top .src{margin-left:auto;font-size:14px;color:var(--muted)} #menu-toggle{display:none}
+.layout{display:flex;align-items:flex-start}
+nav#nav{width:290px;flex:none;position:sticky;top:49px;max-height:calc(100vh - 49px);overflow:auto;padding:12px 10px 40px 16px;font-size:14px;border-right:1px solid var(--line)}
+nav#nav details{margin:2px 0} nav#nav summary{cursor:pointer;font-weight:600;padding:2px 0} nav#nav ul{list-style:none;margin:0;padding-left:12px}
+nav#nav li{padding:1px 0} nav#nav a.here{font-weight:700;color:var(--ink)} #results{list-style:none;padding:0;margin:0}
+#results li{padding:3px 0}
+main{flex:1;min-width:0;max-width:980px;padding:22px 28px 80px}
+main h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4em} main h2{font-size:1.4rem;margin:1.6em 0 .4em;border-bottom:1px solid var(--line);padding-bottom:3px}
+main h3{font-size:1.15rem;margin:1.4em 0 .3em} main h4{margin:1.2em 0 .2em}
+main :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:60px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font:.88em ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow:auto} pre code{background:none;padding:0}
+blockquote{margin:1em 0;padding:2px 14px;border-left:4px solid var(--line);color:var(--muted)}
+.table{overflow-x:auto;margin:1em 0} table{border-collapse:collapse;font-size:14.5px} th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+th{background:var(--sunk)} img{max-width:100%} sub{font-size:.75em;line-height:0}
+details.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 14px;margin:0 0 18px;font-size:14.5px}
+details.toc ul{list-style:none;padding-left:14px;margin:4px 0} details.toc>ul{padding-left:0}
+.math.display{display:block;overflow-x:auto;margin:.8em 0}
+.meta{color:var(--muted);font-size:13px;margin:0 0 14px}
+.cards{list-style:none;padding:0} .cards li{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 13px;margin:7px 0}
+.cards li p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
+@media (max-width:860px){nav#nav{display:none;position:fixed;top:49px;left:0;z-index:4;background:var(--surface);width:84vw;max-height:calc(100vh - 49px)}
+nav#nav.open{display:block} #menu-toggle{display:inline-block;background:none;border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:4px 9px}
+main{padding:16px 16px 60px}}
+</style>
+
+<header class="top"><button id="menu-toggle" aria-label="Menu">Menu</button><a class="brand" href="../../index.html">planetGen docs</a>
+<input id="q" type="search" placeholder="Search the docs" aria-label="Search the docs"><a class="src" href="https://github.com/dwhagar/planetGen/blob/main/docs/design/composition/supercritical-envelope.md">Source on GitHub</a></header>
+<div class="layout">
+<nav id="nav" data-root="../../" data-here="design/composition/supercritical-envelope.html"><a href="../../index.html">Site index</a></nav>
+<main>
+<h1 id="the-supercritical-water-envelope-gen1910">The supercritical water envelope (GEN.1910)</h1><p class="meta">docs/design/composition/supercritical-envelope.md</p><details class="toc"><summary>On this page (5 headings)</summary><ul><li style="margin-left:0px"><a href="#what-the-generator-did-before">What the generator did before</a></li><li style="margin-left:0px"><a href="#what-the-sources-say">What the sources say</a></li><li style="margin-left:0px"><a href="#the-rule">The rule</a></li><li style="margin-left:0px"><a href="#what-it-does-not-do">What it does not do</a></li><li style="margin-left:0px"><a href="#census">Census</a></li></ul></details>
+<p>Status: built (Lane 02, 11-29). Boss chose it on the GEN.1868 card (1:59 AM EST 11-29): worlds whose steam air reaches 1 to 16 GPa are water worlds with a supercritical water envelope, class X, not an atmosphere on the IR16 row.</p>
+<h2 id="what-the-generator-did-before">What the generator did before</h2>
+<p>A body whose water is past its runaway limit holds all of it as steam (<code>surface_air</code>, the steam start of GEN.1238). On a 0.3 to 1 Earth-mass body with 5 percent of its mass in water that is a steam air of 1 to 16 GPa (P = M g / 4 pi R^2). The greenhouse table is fitted to 1,000 bar (<code>greenhouse_table.PRESSURE_MAX_PA</code>, 1e8 Pa; the radiative model does not converge above it), and above that <code>greenhouse_table._deep_air_rise</code> (registry row IR16) carried the temperature up the ideal-gas adiabat. Six of 200 seeded keys sat there at 0.9 to 16 GPa and 930 to 3,500 K, temperatures no model supported.</p>
+<h2 id="what-the-sources-say">What the sources say</h2>
+<ul>
+<li>Above its critical point (647.096 K, 22.064 MPa) water has no distinction between its gas and its liquid; the line between &quot;gas&quot; and &quot;supercritical fluid&quot; is only a switch of the equation of state, and a water-rich sub-Neptune has no distinct surface anywhere near its radiating layer [R5388].</li>
+<li>A steam atmosphere is connected to the hydrosphere at 1,000 bar in the interior models of irradiated ocean planets, and the equation of state used there (valid to 10 GPa) is a separate piece from the atmosphere above it [R5389].</li>
+<li>The equations of state for the water below that are collected in [R1754]; the generator does not need them to store a body's air, only to say where the air ends.</li>
+</ul>
+<h2 id="the-rule">The rule</h2>
+<p>A body whose steam-dominated air (steam at least <code>tuning.ENVELOPE_WATER_SHARE</code>, 0.5 of the moles) would stand over <code>tuning.ENVELOPE_START_PA</code> (1e8 Pa, 1,000 bar) is stored at the 1,000 bar level of the same mixture: every partial is scaled to the cap, the composition is unchanged, the temperature is the table's at 1,000 bar, where it is fitted (<code>surface_air</code>, the fixed point). The water under that level is the envelope; the body's hydrosphere keeps all of its water (the air was never the water ledger). Registry rows IR23 (the start pressure) and IR24 (the steam share), tier T6, tweak L0.</p>
+<ul>
+<li><strong>Not every deep steam air is an envelope.</strong> A body whose 1,000 bar level is under the critical temperature of water has no supercritical fluid at the top: the steam condenses and the body settles on the cool air with its ocean, as every other body past the runaway limit does when the hot branch has no steady state (GEN.1864). Key 114 of the seeded scan (3.0 GPa and 1,069 K on the adiabat) is that case: it is a 309 K ocean world now.</li>
+<li><strong>Class.</strong> <code>class_domains.water_envelope</code> reads the stored pressure (1,000 bar), the steam share and the surface temperature (over 647 K): no column of its own. Class X (<code>planet_class_fit.json</code>) fits a body by its ammonia-water conditions or by <code>water_envelope</code> equals 1 (<code>FitClass.alternatives</code>: the way that needs the fewest values moved); the ammonia-water worlds are unchanged. X is named &quot;Water world&quot;, and its text says both.</li>
+<li><strong>What it reads.</strong> An envelope world has no ocean (over the critical temperature none stands), no ground and no habitability; what the other stages read of its air, temperature and albedo is the 1,000 bar level.</li>
+</ul>
+<h2 id="what-it-does-not-do">What it does not do</h2>
+<ul>
+<li>It does not model the envelope's depth, density or base (no equation of state is evaluated; the radius and bulk density of the body are as before).</li>
+<li>It does not move deep airs of other gases: a CO<sub>2</sub> air over 1,000 bar still takes IR16 above the table (none was seen in the scans).</li>
+<li>1,000 bar is the model's range and the pressure a published interior model connects at, not a measured boundary; the share of 0.5 is a round number. Both are registered stand-ins with the replacement named.</li>
+</ul>
+<h2 id="census">Census</h2>
+<p><code>/mnt/project-files/reports/gen1910-envelope-census-2026-11-29/</code> (the seeded scan of keys 0 to 199 before and after, and the generated sample).</p>
+
+</main>
+</div>
+<script>
+(function(){
+var nav=document.getElementById('nav'),root=nav.dataset.root,here=nav.dataset.here;
+function tree(entries){var html='',groups={};entries.forEach(function(e){(groups[e.section]=groups[e.section]||[]).push(e);});
+ Object.keys(groups).forEach(function(s){var open=groups[s].some(function(e){return e.path===here;});
+  html+='<details'+(open?' open':'')+'><summary>'+s+'</summary><ul>'+groups[s].map(function(e){
+   return '<li><a href="'+root+e.path+'"'+(e.path===here?' class="here"':'')+'>'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a></li>';}).join('')+'</ul></details>';});
+ return html;}
+var data=null,box=document.getElementById('q');
+fetch(root+'nav.json').then(function(r){return r.json();}).then(function(d){data=d;nav.innerHTML=tree(d);}).catch(function(){nav.innerHTML='<a href="'+root+'index.html">Site index</a>';});
+box.addEventListener('input',function(){var q=box.value.trim().toLowerCase();if(!data)return;
+ if(!q){nav.innerHTML=tree(data);return;}
+ var words=q.split(/\s+/),hits=data.filter(function(e){var h=(e.title+' '+e.path+' '+e.text).toLowerCase();return words.every(function(w){return h.indexOf(w)>=0;});}).slice(0,60);
+ nav.innerHTML='<ul id="results">'+hits.map(function(e){return '<li><a href="'+root+e.path+'">'+e.title.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</a><br><small>'+e.path+'</small></li>';}).join('')+'</ul>';});
+var t=document.getElementById('menu-toggle');t.addEventListener('click',function(){nav.classList.toggle('open');});
+})();
+</script>

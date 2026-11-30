@@ -287,8 +287,7 @@ use (see v11 above) — recomputed by <code>_db.advance_orbital_phases</code> in
 lockstep every time <code>binary_mutual_orbital_phase_deg</code> advances.</p>
 <p>v15 added S-type (wide) binary support, planetGen's second real binary
 configuration alongside the P-type/close pair every <code>binary_*</code> column
-above already covers (see <code>planetgen/generation/wide_binary.py</code>'s module
-docstring for the physics). <code>star_systems</code> gains <code>binary_configuration</code>
+above already covers (see <code>docs/design/systems/multistar-and-compact-systems.md</code> for the physics). <code>star_systems</code> gains <code>binary_configuration</code>
 (<code>'close'</code> | <code>'wide'</code> | NULL for a single star — the authoritative
 discriminator going forward; <code>is_binary</code> is kept and now means &quot;this
 system has two stars&quot;, true for either configuration) plus
