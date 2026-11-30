@@ -3151,9 +3151,12 @@ def _topup_region(args, plan, edge_pc):
     """Stage 3 of a region run (GEN.1120): once every sector of the region is built and saved, the rogue top-up of the charted ones, at the Rogues level of the
     run (`--rogues`) or else of the galaxy's plan (`topup_stage.galaxy_level`)."""
     from planetgen.generation import topup_stage
+    from planetgen.physics import unit_registry
 
     totals = topup_stage.topup_region(store.mysql_config_from_args(args), plan.addresses(), edge_pc, level=getattr(args, "rogues", None))
-    log.normal(f"Rogue top-up (stage 3): {totals['rogues']:,} rogue planet(s) and {totals['fields']:,} light asteroid field(s) added to {totals['sectors']:,} sector(s).")
+    field_earth = unit_registry.convert(totals["field_kg"], "kg", "Mearth")
+    log.normal(f"Rogue top-up (stage 3): {totals['rogues']:,} rogue planet(s) and {totals['fields']:,} light asteroid field(s), {field_earth:,.3g} Earth masses of the debris the systems threw out "
+               f"({totals['standin_sectors']:,} sector(s) on the stand-in), added to {totals['sectors']:,} sector(s).")
 
 
 def course_cells(config, from_ref, to_ref, border=False):

@@ -7,7 +7,8 @@ When a region run has finished stages 0 to 2 for every sector, each charted sect
 times the mean mass of a system there), the part of that mass nothing in the sector holds is its shortfall, and `physics/rogue_topup.plan` makes it up with
 rogue planets, no more than the Rogues level allows. Each rogue is built (`rogue_topup_build`), saved with no donor and an apparent origin
 (`store.save_topup_rogues`), and the cell's ledger row notes the top-up (`chart_ledger.mark_topped_up`), so a cell keeps one. What the level leaves unmatched
-is returned for the light asteroid fields (GEN.1126).
+stays the sector's shortfall. The sector's light asteroid fields (GEN.1126) are made from something else since GEN.1913: the small debris its own systems threw out
+(`physics/topup_field`), whatever the level.
 """
 
 import collections
@@ -18,7 +19,7 @@ from planetgen.galaxy import dials, resident_mass
 from planetgen.galaxy import seed as galaxy_seed
 from planetgen.galaxy.profile import sector_profile
 from planetgen.generation.config import SystemConfig
-from planetgen.generation import field_topup_build, rogue_topup_build
+from planetgen.generation import disk_ejection, field_topup_build, rogue_topup_build
 from planetgen.physics import rogue_topup, topup_field
 from planetgen.util import draw
 
@@ -26,10 +27,11 @@ MAX_HOSTS = 8
 """int: The most of a sector's systems loaded as donors of the top-up's mass. STAND-IN (GEN.725): a rogue's donor only supplies the mass, the snow line and the
 age of the star; a handful is as good as all of them and a sector can hold hundreds."""
 
-TopUpResult = collections.namedtuple("TopUpResult", ("written", "remainder_kg", "shortfall_kg", "stopped_by_level", "skipped", "fields", "unmatched_kg"),
-                                     defaults=(0, 0.0))
-"""What a sector's top-up did: the rogues written, the mass the level left over for the fields, the shortfall it started from, whether the level ended the
-drawing, the reason nothing was done (`None` when it ran), the light asteroid fields written for the left-over mass and the mass under the fields' cut."""
+TopUpResult = collections.namedtuple("TopUpResult", ("written", "remainder_kg", "shortfall_kg", "stopped_by_level", "skipped", "fields", "unmatched_kg", "field_kg", "standin"),
+                                     defaults=(0, 0.0, 0.0, False))
+"""What a sector's top-up did: the rogues written, the shortfall the level left unmatched, the shortfall it started from, whether the level ended the drawing, the reason
+nothing was done (`None` when it ran), the light asteroid fields written, the debris under the fields' cut that made none, the mass the fields hold and whether it is the
+stand-in (the sector held no generated system to read the debris from)."""
 
 
 AUTO_LEVEL = "few"
@@ -46,6 +48,16 @@ def level_word(args_or_value):
 def galaxy_level(conn):
     """The Rogues level the stored plan was told (`galaxy_shape_pins`), or `AUTO_LEVEL` when it was left on Auto."""
     return dials.choice_pinned(store.get_galaxy_shape_pins(conn), "rogues") or AUTO_LEVEL
+
+
+def field_budget_kg(conn, sector_id, profile):
+    """
+    `(budget_kg, standin)`: the mass the sector's light fields hold (GEN.1913). The debris of the outer disks the sector's stored systems threw out (`store.sector_ejected_disk_kg`, less the bodies of rogue
+    mass that became rogues, `disk_ejection.debris_kg`); where the sector holds no generated system at all there is no record to read and it is `topup_field.standin_budget_kg` of the stars the profile expects (`standin` is true).
+    """
+    if store.count_systems_in_sector(conn, sector_id):
+        return math.fsum(disk_ejection.debris_kg(kg) for kg in store.sector_ejected_disk_kg(conn, sector_id)), False
+    return topup_field.standin_budget_kg(resident_mass.expected_mass_kg(profile)), True
 
 
 def topup_sector(conn, address, profile, level, system_config, edge_pc, stream_key=None):
@@ -87,13 +99,13 @@ def topup_sector(conn, address, profile, level, system_config, edge_pc, stream_k
         sector_edge_pc=edge_pc, galactocentric_radius_pc=radius_pc)
     made = rogue_topup_build.build(plan.rogues, hosts, system_config, key, address, edge_pc)
     written = store.save_topup_rogues(conn, sector_id, made)
-    # What the level left unmatched becomes the lighter fields (Boss, 5:41 PM EDT), placed and given an apparent history the same way.
-    light = topup_field.plan(draw.Stream(key + ":fields"), plan.remainder_kg, host_masses if plan.remainder_kg else [], sector_edge_pc=edge_pc,
-                             galactocentric_radius_pc=radius_pc)
+    # The lighter fields are the small debris the sector's own systems threw out (GEN.1913), whatever the Rogues level let the rogues make; a sector with no generated system has no record to read.
+    budget, standin = field_budget_kg(conn, sector_id, profile)
+    light = topup_field.plan(draw.Stream(key + ":fields"), budget, sector_edge_pc=edge_pc, galactocentric_radius_pc=radius_pc)
     field_count = store.save_topup_fields(conn, sector_id, field_topup_build.build(light.fields, system_config, key, address, edge_pc))
     chart_ledger.mark_topped_up(conn, address)
     sector_mass.refresh_sectors(conn, [tuple(address)])
-    return TopUpResult(written, plan.remainder_kg, short, plan.stopped_by_level, None, field_count, light.unmatched_kg)
+    return TopUpResult(written, plan.remainder_kg, short, plan.stopped_by_level, None, field_count, light.unmatched_kg, light.placed_mass_kg, standin)
 
 
 def topup_region(config, addresses, edge_pc, level=None, system_config=None, report=None):
@@ -110,10 +122,11 @@ def topup_region(config, addresses, edge_pc, level=None, system_config=None, rep
         report (callable, optional): Called with `(address, TopUpResult)` for each sector.
 
     Returns:
-        dict: `{"sectors": n topped up, "rogues": n written, "fields": n light fields written, "remainder_kg": mass under the fields' cut}`.
+        dict: `{"sectors": n topped up, "rogues": n written, "fields": n light fields written, "field_kg": the mass they hold, "standin_sectors": the sectors whose fields took the stand-in budget,
+        "remainder_kg": debris under the fields' cut}`.
     """
     conn = store.get_connection(config)
-    totals = {"sectors": 0, "rogues": 0, "fields": 0, "remainder_kg": 0.0}
+    totals = {"sectors": 0, "rogues": 0, "fields": 0, "field_kg": 0.0, "standin_sectors": 0, "remainder_kg": 0.0}
     try:
         skeleton = store.get_galaxy_shape(conn)
         if skeleton is None:
@@ -129,6 +142,8 @@ def topup_region(config, addresses, edge_pc, level=None, system_config=None, rep
                 totals["sectors"] += 1
                 totals["rogues"] += result.written
                 totals["fields"] += result.fields
+                totals["field_kg"] += result.field_kg
+                totals["standin_sectors"] += 1 if result.standin else 0
                 totals["remainder_kg"] += result.unmatched_kg
             if report is not None:
                 report(address, result)
