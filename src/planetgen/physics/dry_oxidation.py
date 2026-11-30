@@ -247,23 +247,43 @@ def grains(result, host=None, cut_k=None):
 @dataclasses.dataclass(frozen=True)
 class Dry:
     """
-    The undifferentiated dry material of one belt, from its dust enrichment (`belt_dry`).
+    The undifferentiated dry material of one belt, from its dust enrichment (`belt_dry`), and the hydrated bodies made from it.
 
     Attributes:
         oxidation (Oxidation): Its oxidation: whether its bodies are the ordinary taxon S or the reduced one E (`Oxidation.reduced`).
         grains (dict or None): The grains of those bodies from the belt's own bulk (`grains`), None for a carbon-rich star (the taxon keeps its analogue).
+        altered (dict or None): The grains of the hydrated taxa C and B, `{"C": grains, "B": grains}`, made from `grains` by the water its disk gave the belt and the heat of its aluminium-26
+            (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
     """
 
     oxidation: Oxidation
     grains: dict | None
+    altered: dict | None = None
+
+    def taxon_grains(self):
+        """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: S and E from `grains`, C and B from `altered`; empty where the star has none (the taxa keep their analogues)."""
+        if self.grains is None:
+            return {}
+        return {"S": self.grains, "E": self.grains, **self.altered}
 
 
-def belt_dry(enrichment, distance_au, snow_line_au, host=None):
+def belt_dry(enrichment, distance_au, snow_line_au, al26_ratio, host=None):
     """
-    The `Dry` of a belt (or of one captured body's source zone) at `distance_au` from a star whose disk has its snow line at `snow_line_au` and the ratios `host`
+    The `Dry` of a belt (or of one captured body's source zone) at `distance_au` from a star whose disk has its snow line at `snow_line_au`, its aluminium-26 over aluminium-27 at `al26_ratio` and the ratios `host`
     (`bulk_draw.HostRatios`; None is the reference disk), for the dust enrichment `enrichment`: the zone's cut is the one disk law's (`volatile_depletion.cut_temperature_k`, GEN.1911).
     The one path of a belt's making (`small_body_composition.draw_belt`) and of everything that reads the belt later (its members, its page, what is captured from it).
     """
+    from planetgen.physics import aqueous_alteration, small_body_composition, taxon_kernel       # here, not at the top (see `reference_ratios`)
     cut_k = volatile_depletion.cut_temperature_k(distance_au, snow_line_au)
     result = oxidation(enrichment, host, cut_k)
-    return Dry(result, grains(result, host, cut_k))
+    dry = grains(result, host, cut_k)
+    if dry is None:
+        return Dry(result, None)
+    ratios = reference_ratios() if host is None else host
+    scale = ratios.c_over_o / reference_ratios().c_over_o
+    c_degree, b_degree = aqueous_alteration.degrees(al26_ratio, taxon_kernel.HYDRATED_SPLIT["B"])
+    altered = {}
+    for taxon, degree in (("C", c_degree), ("B", b_degree)):
+        carbon = {row: small_body_composition.TAXON_DATA[taxon].fractions.get(row, 0.0) for row in aqueous_alteration.ORGANIC_ROWS}
+        altered[taxon] = aqueous_alteration.altered_grains(dry, degree, carbon, scale)
+    return Dry(result, dry, altered)

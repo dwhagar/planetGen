@@ -309,7 +309,7 @@ class AsteroidBelt:
     def dry_in(self, snow_line_au, host):
         """The belt's dry material (`dry_oxidation.Dry`): the dust enrichment and the distance its makeup was drawn at (both in `makeup.detail`) over the snow line and the ratios of its star (GEN.475)."""
         detail = self.makeup.detail
-        return dry_oxidation.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow_line_au, host)
+        return dry_oxidation.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow_line_au, detail["al26_ratio"], host)
 
     def _draw_members(self):
         star = _STARS.get(self)
