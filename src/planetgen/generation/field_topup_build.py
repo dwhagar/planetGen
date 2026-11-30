@@ -3,7 +3,7 @@
 """
 The light asteroid fields of a sector's top-up, built (GEN.1120, GEN.1126; docs/design/systems/region-object-store.md section 8.5).
 
-What the Rogues level leaves unmatched becomes thin clouds of small rubble (`physics/topup_field.plan`): each is an ordinary `AsteroidField` (its composition
+The small debris a sector's own systems threw out (GEN.1913) becomes thin clouds of small rubble (`physics/topup_field.plan`): each is an ordinary `AsteroidField` (its composition
 and class as any field's) given the planned mass, rms radius, place and velocity (its density is the composition's), and an apparent origin that is not stored as a claim: no
 collision is recorded, so the row has no parent.
 

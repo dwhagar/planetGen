@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2089 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2090 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2062 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2063 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 232 | 23 | 12 | 1 | 0 | 268 |
 | T2 | 193 | 76 | 5 | 0 | 0 | 274 |
-| T3 | 143 | 75 | 14 | 10 | 0 | 242 |
+| T3 | 144 | 76 | 14 | 10 | 0 | 244 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 122 | 31 | 8 | 1 | 2 | 164 |
 | T6 | 264 | 147 | 47 | 88 | 8 | 554 |
 | T7 | 74 | 48 | 11 | 33 | 0 | 166 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
-| T9 | 56 | 21 | 8 | 120 | 42 | 247 |
-| All | 1183 | 438 | 116 | 286 | 66 | 2089 |
+| T9 | 57 | 21 | 8 | 118 | 42 | 246 |
+| All | 1185 | 439 | 116 | 284 | 66 | 2090 |
 
 ## How the labels were given
 
@@ -2359,10 +2359,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| TF1 | P | T9 | L3 | topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's `apparent_history`) | none (a label) | every top-up field | a physical source of the mass the Rogues level cannot hold (a measured density of fields) | a real source: the unbound remnants of the physical channels of section 6.103 | Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in | predicted only | - | replace (GEN.1913) |
-| TF2 | P | T9 | L3 | topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17) | mass 1e16 to 1e18; density 1000 to 2500 | rubble fields made to fill a mass budget | a survey of the size distribution of interstellar debris | the size-frequency law of the collisional fields (GEN.1102) | Boss, 5:42 PM EDT 2026-10-30: smaller bodies and lower density | predicted only | - | replace (GEN.1913) |
+| TF1 | P | T9 | L0 | topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's `apparent_history`). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (`store.sector_ejected_disk_kg`, `disk_ejection.debris_kg`) | none (a label); the mass is the systems' own | every top-up field | a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check) | the apparent origin of a field resolved to the system that threw it | Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in; TODO 11-30: the mass from the ejected mass the generated systems record (decision A) | predicted only | - | replaced |
+| TF2 | P | T3 | L0 | topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (`dN/dm` proportional to `m^-11/6`, a size law `dN/dr` proportional to `r^-3.5`) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (`largest_body_mass_kg`) | index 1.6 (streaming instability) to 11/6; top radius 10 to 100 km | rubble fields of cascade debris | a survey of the size distribution of interstellar debris, or a second interstellar object | the size-frequency law of the collisional fields (GEN.1102) | [R3679] section 2 (read second-hand, the web-fetch summary of the section): index 1.6 for the streaming instability and 11/6 for a collisional cascade, radii 100 m to 100 km. The old hand-set cap of 1e17 kg and density of 1500 kg/m3 (TODO decision, TF2 of GEN.1126) are gone | predicted only | - | replaced |
 | TF3 | P | T9 | L3 | topup_field.SPEED_KM_S_RANGE 0.3 to 3, MIN_RADIUS_LY 0.25: the rms speed the field spreads at (log-uniform) and the least rms radius (the radius is drawn between this and the one light year of retirement, IF15, and the age follows from it) | speed 0.1 to 10; radius 0.1 to 0.5 | a field placed in a sector | none (a field is not observed) | the dispersion of a real source (IF12) | Boss, 5:42 PM EDT 2026-10-30: a larger volume | predicted only | - | no data |
-| TF4 | P | T9 | L3 | topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up | min 1e19 to 1e22; max 1e23 to 1e25; count 4 to 40 | the mass the rogues leave unmatched | none | the unmatched mass of a smaller or a different galaxy model | chosen to keep a sector's top-up to a dozen clouds (IF6 for the 0.27) | predicted only | - | no data |
+| TF4 | P | T9 | L3 | topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up | min 1e19 to 1e22; max 1e23 to 1e25; count 4 to 40 | the debris budget of a sector | none | the mass spectrum of the clouds a real source makes | chosen to keep a sector's top-up to a dozen clouds (IF6 for the 0.27) | predicted only | - | no data |
+| TF5 | P | T3 | L1 | topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (`standin_budget_kg`, times the stars the profile expects) | 0.1 to 10 | a sector with no generated system | the ejected mass of the generated systems, once measured, differs from it by more than the range | the generated systems' own record (the stand-in is used for no sector that holds one) | [R3679] section 2 (read second-hand): about 1 Earth mass of planetesimals ejected per solar mass of stars, from 0.1 to 10, from the one object. T3 because the estimate stands on a single detection | predicted only | - | - |
 
 ## 6.116 Stand-ins of the resonance and chaotic-zone map of a belt
 
