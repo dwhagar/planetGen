@@ -78,6 +78,13 @@ METHANE_TABLE_TOP_K = 188.0
 """float: Where the methane curve ends and above which methane is taken as unable to condense: 188 K, just under its critical temperature (190.56 K), so the latent
 heat, which diverges at the critical point, stays finite (GEN.1030)."""
 
+CLOUD_REFERENCE_K = 288.0
+"""float: The surface temperature of the Earth, 288 K (measured), at which the cloud's longwave share (IR12) is fitted and the liquid water of a cloud is taken as whole (`liquid_contrast`)."""
+CLOUD_LIQUID_EXPONENT = 0.325
+"""float: STAND-IN (IR22, tier T6, tweak L0): the exponent of the vanishing of the liquid-vapor density contrast at the critical point, `(1 - T/T_c)^0.325`, the exponent of a fluid's
+coexistence curve (about 0.33, the same for every simple fluid). The liquid a cloud holds is that contrast, taken against its value at the Earth's surface (`CLOUD_REFERENCE_K`), so it
+is whole there and falls to nothing at water's critical temperature, with no start temperature of its own."""
+
 SUNLIGHT_WIDTH_LN_P = 1.0
 """float: STAND-IN (IR8, tier T7, L0): the width of the layer of sunlight deposited aloft, in ln P (a Gaussian: a haze or an upper methane band is a few
 scale heights deep). The share and the pressure are inputs the caller supplies; nothing here derives them from the aerosols."""
@@ -124,7 +131,21 @@ SKIN_NOTE = "skin temperature: the radiative equilibrium of a thin gray layer, (
 
 SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
 WATER_MOLAR_MASS = gases.gas("H2O").molar_mass
+WATER_CRITICAL_K = gases.gas("H2O").critical_temperature_k
 R = constants.R
+
+
+def liquid_contrast(temperature_k):
+    """
+    How much liquid water a cloud has at a surface temperature, 0 to 1 (GEN.1781, stand-in IR22): the density contrast between liquid and vapor of water, which goes to nothing at
+    its critical temperature as `(1 - T/T_c)^CLOUD_LIQUID_EXPONENT`, against its value at the Earth's surface (`CLOUD_REFERENCE_K`), and 1 where it is larger (a colder surface).
+    Continuous and falling; 0 from the critical temperature up.
+    """
+    critical = WATER_CRITICAL_K
+    if temperature_k >= critical:
+        return 0.0
+    ratio = ((1.0 - temperature_k / critical) / (1.0 - CLOUD_REFERENCE_K / critical)) ** CLOUD_LIQUID_EXPONENT
+    return min(1.0, ratio)
 
 
 @dataclass(frozen=True)
@@ -413,14 +434,20 @@ class Column:
 
     def cloud_share(self, surface_temperature):
         """The share of the clear-sky outgoing flux the cloud keeps in (stand-in 6.6b IR12): `CLOUD_LONGWAVE_SHARE` at the humidity of the Earth, in proportion to the
-        surface humidity, nil where the air holds no water vapor (and nil in a `clear_sky` column, the air of the published runaway limits)."""
+        surface humidity, nil where the air holds no water vapor (and nil in a `clear_sky` column, the air of the published runaway limits). Times `liquid_contrast`
+        of the surface temperature (GEN.1781, IR22): a surface at or over water's critical point has no liquid to make a cloud, and the share falls to nothing there with no step (it had been the full
+        share at and above the water table's top, 640 K, and almost none just under it). The humidity above the table's top is that of its last row (the saturation pressure of the
+        top, near the critical pressure), not 1, so it has no step there either."""
         if self.water_surface <= 0.0 or self.clear_sky:
             return 0.0
+        contrast = liquid_contrast(surface_temperature)
+        if contrast <= 0.0:
+            return 0.0
         if not self.dry:
-            return CLOUD_LONGWAVE_SHARE / EARTH_HUMIDITY
-        saturated = float(saturation_pressure_pa(surface_temperature))
-        humidity = min(1.0, self.water_surface * self.surface_pressure_pa / saturated) if math.isfinite(saturated) else 1.0
-        return CLOUD_LONGWAVE_SHARE * humidity / EARTH_HUMIDITY
+            return CLOUD_LONGWAVE_SHARE / EARTH_HUMIDITY * contrast
+        saturated = float(saturation_pressure_pa(min(surface_temperature, WATER_TABLE_TOP_K)))
+        humidity = min(1.0, self.water_surface * self.surface_pressure_pa / saturated)
+        return CLOUD_LONGWAVE_SHARE * humidity / EARTH_HUMIDITY * contrast
 
 
 # ---- the flux ----

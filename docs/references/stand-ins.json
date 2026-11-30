@@ -20541,7 +20541,11 @@
           "what": "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives the bulk partition coefficient of sodium and potassium for the whole assemblage of a basalt-to-granite line of descent of an arbitrary body; the mineral-by-mineral coefficients exist for terrestrial magmas but not the assemblage a stored composition crystallizes, so the 0.4 and 0 stay as stand-ins (GEN.1900, merged; the felsic ground stays at T7)"
+          ],
           "fields": [
             [
               "What it is",
@@ -20579,7 +20583,11 @@
           "what": "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives how deep the air's oxygen oxidizes a crust on a world with free oxygen; Earth's weathering profile is one case and the rule against fixed Solar System content keeps it a check, so the 3000 kg/m2 layer (a metre of crust) stays a stand-in (GEN.1901, merged)"
+          ],
           "fields": [
             [
               "What it is",
@@ -72065,6 +72073,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "gases.Gas.infrared_class (GEN.1629): a gas whose row has no ir flag (52 of 124: the atoms, radicals and rock vapours added after the first 72) takes the class its structure gives, the gas table's own rule (composition-model.md section 4a: monatomic none, homonuclear diatomics collision-induced only, the rest infrared): an atom none, a diatomic of one element cia, any other molecule ir (so the generic stand-in band of line_opacity and the ir share of the greenhouse table); the table, the thin-air scaling and the opacity all read it, where they read the null three ways before"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "radiative_convective.CLOUD_LIQUID_EXPONENT 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, (1 - T/T_c)^0.325, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own"
+            ],
+            [
+              "The range it moves in",
+              "0.30 to 0.36 (the measured spread of fluids' coexistence exponents; recalled, not read here)"
+            ],
+            [
+              "Where it holds",
+              "the surface temperature above 288 K, Column.cloud_share (the steam tables' density contrast against 288 K: 0.82 at 500 K, 0.60 at 600 K; the law gives 0.75 and 0.51)"
+            ],
+            [
+              "What would show it wrong",
+              "tests/test_radiative_convective.py::test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step"
+            ],
+            [
+              "What replaces it",
+              "a measured coexistence exponent for water outside 0.30 to 0.36, or a published cloud model of a hot steam air that keeps its cloud to the critical point"
+            ],
+            [
+              "Evidence",
+              "the form is physics (the critical scaling of the density contrast), the exponent is recalled, so the tier is an educated guess from physics; replaces a hand 500 K start TODO asked to tie to the physics"
+            ]
+          ],
+          "id": "IR22",
+          "key": "6.6c:IR22",
+          "kind": "P",
+          "slug": "6-6c-ir22",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "by design",
+          "what": "radiative_convective.CLOUD_LIQUID_EXPONENT 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, (1 - T/T_c)^0.325, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own"
         }
       ],
       "slug": "6-6c-stand-ins-of-the-greenhouse-table-above-and-below-what-it-was-fitted-on-gen-1238-gen-1580-gen-1588",
