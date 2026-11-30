@@ -21,7 +21,7 @@ def _bodies():
             if planet.body_type == "a":      # TEST.863: a belt is not a body with an air (the record is a column of a planet, a moon and a rogue planet); `orbiters` holds it among the planets
                 continue
             yield planet
-            yield from getattr(planet, "moons", ())
+            yield from (moon for moon in getattr(planet, "moons", ()) if moon.body_type != "a")       # a belt among the moons is not a body with an air either
 
 
 def _first(condition):
@@ -32,7 +32,9 @@ def _first(condition):
 
 
 def test_a_world_with_life_keeps_the_record_its_life_pass_made():
-    body = _first(lambda b: air_record.eligible(b) and b.life_class is not None and b.build.air_input is not None)
+    # a world with life whose life never met a mass extinction has no life ages (a record with `ages` empty is a right one: it is the sample, which moves with every generation change, that decides
+    # whether the first living world has any), so the world is picked among those whose record holds ages
+    body = _first(lambda b: air_record.eligible(b) and b.life_class is not None and b.build.air_input is not None and air_record.unpack(b.air_history).ages)
     assert body.air_history is not None and body.air_history.startswith('{"s":')
     record = air_record.unpack(body.air_history)
     assert record.ages and record.steps[-1].age_gyr == pytest.approx(body.star.age, rel=1e-4)
