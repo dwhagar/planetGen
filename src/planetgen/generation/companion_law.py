@@ -1,7 +1,7 @@
 # generation/companion_law.py
 
 """
-The companions-per-decade law of Moe and Di Stefano (2017, Table 13) as a density over log10 of the period in days, for a
+The companions-per-decade law of [R3108: Table 13] as a density over log10 of the period in days, for a
 primary of a given birth mass (GEN.448, GEN.1869). `tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS` holds the values at log P 1, 3, 5
 and 7 for five primary masses, joined by straight lines in log P and log mass, held flat under the first point and carried on past the last (see `companions_per_decade`).
 
@@ -21,7 +21,7 @@ _yr_to_d = units.converter("yr", "d")
 _DAYS_PER_YEAR = _yr_to_d(1.0)
 
 GRID_POINTS = 801
-"""int: Points of the grid over log P that the law is integrated and inverted on."""
+"""int: Points of the grid over log P that the law is integrated and inverted on (GEN.1869; a numerical resolution, derived from no source: more points change the weights in the fourth decimal)."""
 
 
 def log_period_days(separation_au, total_mass_solar):
