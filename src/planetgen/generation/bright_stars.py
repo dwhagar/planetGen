@@ -58,7 +58,7 @@ from planetgen.physics.stellar_evolution import birth_fe_h
 from planetgen import tuning
 from planetgen.galaxy import scatter_limits as scatterLimits
 from planetgen.galaxy.component_field import POPULATIONS_IN_THE_GATE
-from planetgen.galaxy import disk_history, resident_mass
+from planetgen.galaxy import density_modulation, disk_history, resident_mass
 from planetgen.galaxy import skeleton as galaxySkeleton
 from planetgen.galaxy.density import halo_density, population_bounds_array, population_densities, population_densities_array
 from planetgen.galaxy.spherical import (
@@ -170,6 +170,17 @@ def _densities(position_pc, shape):
     found = {population: max(density, 0.0) for population, density in population_densities(position_pc, shape).items()}
     for kind in POPULATIONS_IN_THE_GATE:
         found[kind] = 0.0
+    return found
+
+
+def _cell_means(position_pc, edge_pc, shape):
+    """`_densities` at a cell's center with the young stars' density the cell's mean (GEN.395): where a superbubble's shell cuts the cell
+    the cell holds the share of the shell its volume does, not what its center reads. A shape with no handle, and a cell no bubble
+    reaches, read exactly `_densities`."""
+    found = _densities(position_pc, shape)
+    scale = density_modulation.cell_young_scale(shape, position_pc, edge_pc)
+    if scale != 1.0:
+        found["young"] = found["young"] * scale
     return found
 
 
@@ -303,10 +314,48 @@ def rotation_period_hours(seed, params):
                                                params["age_gy"], params["yerkes_class"])
 
 
-def _placed_row(rng, shell_index, band_index, wedge, population, params, edge_pc):
-    """The row of a star of `params` at a point of its cell drawn from `rng`, or `None` when `SLOT_REDRAWS` points all rounded out of the cell."""
-    for _ in range(SLOT_REDRAWS):
+def _cell_young_bound(shape, shell_index, band_index, wedge, edge_pc):
+    """
+    A bound the bubbles' young factor never exceeds in a cell (certified, GEN.395): the shell's peak to the power of the bubbles that reach the
+    ball round the cell (its center to its farthest corner, and an edge more for the faces' bulge). 1 for a shape with no handle and for a
+    cell no bubble reaches.
+    """
+    bubbles = getattr(shape, "bubbles", None)
+    if bubbles is None:
+        return 1.0
+    center = sector_position_pc(shell_index, band_index, wedge, edge_pc)
+    r_low, r_high = shell_bounds_pc(shell_index, edge_pc)
+    north, south = band_colatitude_bounds(shell_index, band_index)
+    start, end = wedge_longitude_bounds(shell_index, band_index, wedge)
+    reach = edge_pc
+    for radius in (r_low, r_high):
+        for colat in (north, south):
+            for lon in (start, end):
+                corner = (radius * math.sin(colat) * math.cos(lon), radius * math.sin(colat) * math.sin(lon), radius * math.cos(colat))
+                reach = max(reach, math.dist(center, corner) + edge_pc)
+    return bubbles.max_young_factor(shape, tuple(c - reach for c in center), tuple(c + reach for c in center))
+
+
+def _young_point_in_cell(rng, shell_index, band_index, wedge, edge_pc, shape, bound):
+    """
+    A point of the cell for a young star where the bubbles' factor sets the density (GEN.395): uniform points kept with the chance
+    `factor / bound` (the cell's `_cell_young_bound`), so the stars lie thinner in a bubble's cavity and thicker on its shell. After 64
+    refusals the last point stands (the bound is loose where bubbles overlap). `None` when a point rounded out of the cell.
+    """
+    for _ in range(64):
         point = _point_in_cell(rng, shell_index, band_index, wedge, edge_pc)
+        if point is None or rng.random() * bound < shape.bubbles.young_factor(shape, _pc(point)):
+            return point
+    return point
+
+
+def _placed_row(rng, shell_index, band_index, wedge, population, params, edge_pc, shape=None):
+    """The row of a star of `params` at a point of its cell drawn from `rng`, or `None` when `SLOT_REDRAWS` points all rounded out of the cell.
+    A young star of a shape that carries bubbles lies by the bubbles' factor (`_young_point_in_cell`) where a bubble reaches its cell."""
+    bound = _cell_young_bound(shape, shell_index, band_index, wedge, edge_pc) if population == "young" else 1.0
+    for _ in range(SLOT_REDRAWS):
+        point = (_young_point_in_cell(rng, shell_index, band_index, wedge, edge_pc, shape, bound) if bound > 1.0
+                 else _point_in_cell(rng, shell_index, band_index, wedge, edge_pc))
         if point is not None:
             return _row(shell_index, band_index, wedge, point, population, params, rng)
     return None
@@ -483,7 +532,7 @@ def _capacity(shape, address, fractions, expected_at_density_1, edge_pc):
     """How many objects the sector at `address` may take (`object_first.sector_capacity`), from the density at its
     center and the `fractions` of its band's tier."""
     shell_index, band_index, wedge = address
-    center = _densities(sector_position_pc(shell_index, band_index, wedge, edge_pc), shape)
+    center = _cell_means(sector_position_pc(shell_index, band_index, wedge, edge_pc), edge_pc, shape)
     expected = (expected_at_density_1 * volume_ratio(shell_index, band_index, edge_pc)
                 * sum(center[population] * fractions[population] for population in SCATTERED_POPULATIONS))
     return object_first.sector_capacity(expected)
@@ -1031,7 +1080,7 @@ def _backfill_bands(shape, addresses, edge_pc, expected_at_density_1, seed, band
             if candidates is not None:
                 for row in _candidate_rows(candidates, address, means, seed, band.key, edge_pc,
                                            lambda population, rng, band=band: band.sample(
-                                               1, population, rng, center_fe_h(population, center, rng))):
+                                               1, population, rng, center_fe_h(population, center, rng)), shape):
                     if band.keep(row):
                         yield row
                 continue
@@ -1043,7 +1092,7 @@ def _backfill_bands(shape, addresses, edge_pc, expected_at_density_1, seed, band
                 if not count:
                     continue
                 for params in band.sample(count, population, rng, center_fe_h(population, center, rng)):
-                    row = _placed_row(rng, shell_index, band_index, wedge, population, params, edge_pc)
+                    row = _placed_row(rng, shell_index, band_index, wedge, population, params, edge_pc, shape)
                     if row is not None and band.keep(row):
                         yield row
 
@@ -1085,7 +1134,14 @@ def row_bound_terms(shape, rows, edge_pc, expected_at_density_1):
     """
     centers = [band_center_pc(shell_index, band_index, edge_pc) for shell_index, band_index in rows]
     volumes = np.array([expected_at_density_1 * volume_ratio(shell_index, band_index, edge_pc) for shell_index, band_index in rows])
-    bounds = population_bounds_array(np.array([plane for plane, _z in centers]), np.array([z for _plane, z in centers]), shape)
+    plane, height = np.array([plane for plane, _z in centers]), np.array([z for _plane, z in centers])
+    bounds = population_bounds_array(plane, height, shape)
+    if getattr(shape, "bubbles", None) is not None:
+        # GEN.394: the superbubbles' shells make the young stars denser than the terms say, by at most the certified factor of the
+        # row's ring (the cells' reach, two edges either side, is in it: a cell is about one edge across, and near a pole larger than its center's ring); a shape with no handle is bounded as before
+        margin = 2.0 * edge_pc
+        bounds["young"] = bounds["young"] * shape.bubbles.region_bounds(
+            shape, np.maximum(plane - margin, 0.0), np.maximum(np.abs(height) - margin, 0.0), np.abs(height) + margin, plane + margin)
     return volumes, bounds
 
 
@@ -1146,7 +1202,7 @@ def cell_band_rate(shape, address, edge_pc, expected_at_density_1, shares):
         shares (dict): Population to its share of the luminosity band (`bright_band_fraction`).
     """
     shell_index, band_index, wedge = address
-    densities = _densities(sector_position_pc(shell_index, band_index, wedge, edge_pc), shape)
+    densities = _cell_means(sector_position_pc(shell_index, band_index, wedge, edge_pc), edge_pc, shape)
     volume = volume_ratio(shell_index, band_index, edge_pc)
     return sum(_band_means(expected_at_density_1, volume, densities, shares).values())
 
@@ -1276,12 +1332,12 @@ def _cell_densities(memo, shape, address, edge_pc):
     found = memo.get(key)
     if found is None:
         shell_index, band_index, wedge = address
-        found = memo[key] = (_densities(sector_position_pc(shell_index, band_index, wedge, edge_pc), shape),
+        found = memo[key] = (_cell_means(sector_position_pc(shell_index, band_index, wedge, edge_pc), edge_pc, shape),
                              volume_ratio(shell_index, band_index, edge_pc))
     return found
 
 
-def _candidate_rows(candidates, address, means, seed, key, edge_pc, star_of):
+def _candidate_rows(candidates, address, means, seed, key, edge_pc, star_of, shape=None):
     """
     The stars of a cell's candidates: each picks its population in proportion to the cell's per-population means and
     draws its parameters and place from the stream of its own (`candidate_stream`), so it depends on the seed, the block,
@@ -1295,6 +1351,7 @@ def _candidate_rows(candidates, address, means, seed, key, edge_pc, star_of):
         key: The band's name in the stream keys.
         edge_pc (float): The sector edge.
         star_of (callable): `star_of(population, rng)` -> an iterable with the parameters of one star.
+        shape (GalaxyShape): The galaxy's shape, which a young star's place is weighted by when it carries bubbles (GEN.395).
 
     Yields:
         tuple: One row per star, in `store.BRIGHT_STAR_COLUMNS` order.
@@ -1313,7 +1370,7 @@ def _candidate_rows(candidates, address, means, seed, key, edge_pc, star_of):
                 break
         rng = candidate_stream(seed, shell_index, band_index, ROW_STREAM, key, candidate.index)
         for params in star_of(chosen, rng):
-            row = _placed_row(rng, shell_index, band_index, wedge, chosen, params, edge_pc)
+            row = _placed_row(rng, shell_index, band_index, wedge, chosen, params, edge_pc, shape)
             if row is not None:
                 yield row
 

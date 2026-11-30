@@ -75,11 +75,11 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.1913</td>
+<td>GEN.1916</td>
 </tr>
 <tr>
 <td>PERF</td>
-<td>PERF.293</td>
+<td>PERF.299</td>
 </tr>
 <tr>
 <td>DB</td>
@@ -99,7 +99,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.862</td>
+<td>TEST.867</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -6937,19 +6937,19 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>GEN.393</td>
 <td>The density terms apply the bubble factors at one call site per form, with a golden test that no bubble means identical density</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7574, Train 67, 2026-11-29)</td>
 </tr>
 <tr>
 <td>GEN.394</td>
 <td>The scatter bounds and the phenomena pass respect the bubble factor: a certified bound in band_majorants and per-position thinning</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7574, Train 67, 2026-11-29)</td>
 </tr>
 <tr>
 <td>GEN.395</td>
 <td>Sector build follows the bubbles: the fill count from the cell mean, star positions weighted by the factor, shown in the profile and the region query</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7574, Train 67, 2026-11-29)</td>
 </tr>
 <tr>
 <td>GEN.396</td>
@@ -14221,7 +14221,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>MAP.75</td>
 <td>The mini map as a second engine view</td>
 <td>none</td>
-<td>open</td>
+<td>done (PR 7599, 2026-11-29)</td>
 </tr>
 <tr>
 <td>MAP.76</td>
@@ -16642,6 +16642,30 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>open</td>
 </tr>
 <tr>
+<td>NAV.78</td>
+<td>(bug) Adjusted-course test fields</td>
+<td>none</td>
+<td>done (PR 7423)</td>
+</tr>
+<tr>
+<td>NAV.79</td>
+<td>(bug) The nearby list raised KeyError on trojan regions</td>
+<td>none</td>
+<td>done (PR 7488)</td>
+</tr>
+<tr>
+<td>NAV.80</td>
+<td>(bug) resolve_object KeyError on trojan regions</td>
+<td>none</td>
+<td>done (PR 7493)</td>
+</tr>
+<tr>
+<td>NAV.81</td>
+<td>(bug) Unplaced remnant cores had no page</td>
+<td>none</td>
+<td>done (PR 7516)</td>
+</tr>
+<tr>
 <td>OPS.1</td>
 <td>Build the version number from the category counters (item 80's version-scheme questions)</td>
 <td>none (split from 80 by the renumbering)</td>
@@ -18476,6 +18500,162 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>Find what removes a running job's row</td>
 <td>OPS.247</td>
 <td>open (Lane 14)</td>
+</tr>
+<tr>
+<td>OPS.297</td>
+<td>(bug) Galaxy-run timing test lacked the control schema</td>
+<td>none</td>
+<td>done (PR 7420)</td>
+</tr>
+<tr>
+<td>OPS.298</td>
+<td>(bug) The update's supervisor stopped</td>
+<td>none</td>
+<td>done (PR 7425)</td>
+</tr>
+<tr>
+<td>OPS.299</td>
+<td>(bug) After a reload the site health check reads HTTP 000 for about 60 s</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.300</td>
+<td>(bug) The empty-galaxy warm-up takes about 64 s for each part</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.301</td>
+<td>(bug) update.sh ran its stale copy</td>
+<td>none</td>
+<td>done (PR 7426)</td>
+</tr>
+<tr>
+<td>OPS.302</td>
+<td>(bug) The backfill shows no ETA</td>
+<td>none</td>
+<td>done (PR 7592, 2026-11-29)</td>
+</tr>
+<tr>
+<td>OPS.303</td>
+<td>(bug) The gate line shows 0 claims and memory has no owner in the log</td>
+<td>none</td>
+<td>done (PR 7594, 2026-11-29)</td>
+</tr>
+<tr>
+<td>OPS.304</td>
+<td>(bug) refresh-block-lights needs run-blocks, which a New galaxy plan does not meet</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.305</td>
+<td>(bug) Stage 5 counts double (106 of 106) and stages 6 to 8 show no counts</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.306</td>
+<td>(bug) The Workers active tile reads 0</td>
+<td>none</td>
+<td>done (PR 7597, 2026-11-29)</td>
+</tr>
+<tr>
+<td>OPS.307</td>
+<td>(bug) A run's cancel route is not recorded</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.308</td>
+<td>(bug) A supervisor restart does not carry a held run's live rows on</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.309</td>
+<td>(bug) The run page shows made-so-far counts by stage</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.310</td>
+<td>(bug) The update's Recording the version key step went from 14 s to 13 min</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.311</td>
+<td>(bug) test_longest_silence is red on main</td>
+<td>none</td>
+<td>done (PR 7585, 2026-11-29)</td>
+</tr>
+<tr>
+<td>OPS.312</td>
+<td>(bug) Cache warm-up stopped on one bad page</td>
+<td>none</td>
+<td>done (PR 7508)</td>
+</tr>
+<tr>
+<td>OPS.313</td>
+<td>(bug) Run 60's page says the job process ended and nothing said how</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.314</td>
+<td>(bug) A dead run shows Running with no worker</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.315</td>
+<td>(bug) 372 jobs wait with 0 ready on dead parents and held runs</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.316</td>
+<td>(bug) The queue listed dead job kinds</td>
+<td>none</td>
+<td>done (PR 7513)</td>
+</tr>
+<tr>
+<td>OPS.317</td>
+<td>(bug) The engine's _hold_while_paused ignores a halt</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.318</td>
+<td>(bug) Link.send reads EMSGSIZE on a big payload as SupervisorGone</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.319</td>
+<td>(bug) The supervisor judges a stale claim by PID only</td>
+<td>none</td>
+<td>open (Lane 13)</td>
+</tr>
+<tr>
+<td>OPS.320</td>
+<td>(bug) secrets_mask shows a short secret almost whole</td>
+<td>none</td>
+<td>done (PR 7591, 2026-11-29)</td>
+</tr>
+<tr>
+<td>OPS.321</td>
+<td>(bug) Name search job had no claim</td>
+<td>none</td>
+<td>done (PR 7518)</td>
+</tr>
+<tr>
+<td>OPS.322</td>
+<td>Unused imports in the queue code</td>
+<td>none</td>
+<td>done (PR 7591, 2026-11-29)</td>
 </tr>
 <tr>
 <td>OPS.323</td>
@@ -24510,6 +24690,18 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>Builders pass the formation temperature</td>
 </tr>
 <tr>
+<td>GEN.1913</td>
+<td>A physical source for the top-up field mass replaces TF1</td>
+</tr>
+<tr>
+<td>GEN.1914</td>
+<td>(bug) A steam world over an ocean lost its air and water</td>
+</tr>
+<tr>
+<td>GEN.1915</td>
+<td>Generated comets draw noble gases from their zone</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -24714,8 +24906,48 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>The galaxy fingerprint keeps its output out of memory</td>
 </tr>
 <tr>
+<td>PERF.288</td>
+<td>(bug) The system page query count</td>
+</tr>
+<tr>
+<td>PERF.289</td>
+<td>Generation slowed down: tests over their limits</td>
+</tr>
+<tr>
+<td>PERF.290</td>
+<td>Promoted belt planets finished once</td>
+</tr>
+<tr>
+<td>PERF.291</td>
+<td>Forced-comet wide binaries were slow</td>
+</tr>
+<tr>
 <td>PERF.292</td>
 <td>Duplicate of PERF.289</td>
+</tr>
+<tr>
+<td>PERF.293</td>
+<td>(bug) Belt member pages took up to 27 s</td>
+</tr>
+<tr>
+<td>PERF.294</td>
+<td>(bug) Nebula box read scanned for the largest radius</td>
+</tr>
+<tr>
+<td>PERF.295</td>
+<td>(bug) Scattered nebula read walked the table</td>
+</tr>
+<tr>
+<td>PERF.296</td>
+<td>(bug) Counting all systems read every row</td>
+</tr>
+<tr>
+<td>PERF.297</td>
+<td>(bug) Systems table by name over budget</td>
+</tr>
+<tr>
+<td>PERF.298</td>
+<td>(bug) Sectors sort budget cases ran without stored counts</td>
 </tr>
 <tr>
 <td>SEC.2.1</td>
@@ -28138,8 +28370,84 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>The train gate runs both pre-gate set files; the no-TODO-codes guard joins the pre-gate set</td>
 </tr>
 <tr>
+<td>TEST.827</td>
+<td>(bug) The statement-timeout log test parsed a float</td>
+</tr>
+<tr>
+<td>TEST.828</td>
+<td>(bug) test_gen_resume band over its limit</td>
+</tr>
+<tr>
+<td>TEST.829</td>
+<td>The radius valley test</td>
+</tr>
+<tr>
+<td>TEST.830</td>
+<td>(bug) test_radiation_sweep red on main</td>
+</tr>
+<tr>
+<td>TEST.831</td>
+<td>(bug) test_moon_composition over its limit</td>
+</tr>
+<tr>
+<td>TEST.832</td>
+<td>(bug) test_region_order_independence over its limit</td>
+</tr>
+<tr>
+<td>TEST.833</td>
+<td>(bug) Sector exhaustion and placement fuzz red on main</td>
+</tr>
+<tr>
+<td>TEST.834</td>
+<td>(bug) Mass conversions and browser tables red on main</td>
+</tr>
+<tr>
+<td>TEST.835</td>
+<td>(bug) Browser tests hang and red on main</td>
+</tr>
+<tr>
+<td>TEST.836</td>
+<td>(bug) Controls looks red on main</td>
+</tr>
+<tr>
+<td>TEST.837</td>
+<td>(bug) Light-job time-limit wording</td>
+</tr>
+<tr>
+<td>TEST.838</td>
+<td>(bug) The zone-mix test counted belt members</td>
+</tr>
+<tr>
+<td>TEST.839</td>
+<td>(bug) An order-dependent surface temperature test</td>
+</tr>
+<tr>
 <td>TEST.840</td>
 <td>(bug) The queue page phone accessibility check under load</td>
+</tr>
+<tr>
+<td>TEST.841</td>
+<td>(bug) White-dwarf fallback test under worksteal</td>
+</tr>
+<tr>
+<td>TEST.842</td>
+<td>(bug) Giant tilt sweep red on main</td>
+</tr>
+<tr>
+<td>TEST.843</td>
+<td>(bug) 36-sector galaxy test over its limit</td>
+</tr>
+<tr>
+<td>TEST.844</td>
+<td>(bug) Order-dependent map browser tests</td>
+</tr>
+<tr>
+<td>TEST.845</td>
+<td>(bug) Warm log test red alone</td>
+</tr>
+<tr>
+<td>TEST.846</td>
+<td>(bug) Cache warm-up follow test race</td>
 </tr>
 <tr>
 <td>TEST.847</td>
@@ -28200,6 +28508,26 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>TEST.861</td>
 <td>JS test files red when run bare</td>
+</tr>
+<tr>
+<td>TEST.862</td>
+<td>(bug) The air record over its length limit</td>
+</tr>
+<tr>
+<td>TEST.863</td>
+<td>(bug) A belt reached the air history check</td>
+</tr>
+<tr>
+<td>TEST.864</td>
+<td>(bug) The galaxy speed at the Sun pin</td>
+</tr>
+<tr>
+<td>TEST.865</td>
+<td>(bug) The life-class migration test met a belt</td>
+</tr>
+<tr>
+<td>TEST.866</td>
+<td>(bug) Two launcher tests fail together</td>
 </tr>
 <tr>
 <td>USR.1.1</td>
@@ -29096,6 +29424,18 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>done (PR 7079, 11-17)</td>
 </tr>
 <tr>
+<td>UX.321</td>
+<td>(bug) A concise mass extinction list</td>
+<td>none</td>
+<td>done (PR 7492)</td>
+</tr>
+<tr>
+<td>UX.322</td>
+<td>(bug) The air chart explains itself</td>
+<td>none</td>
+<td>done (PR 7492)</td>
+</tr>
+<tr>
 <td>UX.323</td>
 <td>(bug) Empty species and polities pages said the pass had not run</td>
 <td>none</td>
@@ -29325,6 +29665,21 @@ commit that wrote them. Only the last row is still in the code.</p>
 <td>MAP.433</td>
 <td>The 3D scene draws a trojan region as an arc around the giant's L4 or L5 point, not a ring</td>
 <td>GEN.1150</td>
+</tr>
+<tr>
+<td>MAP.434</td>
+<td>(bug) The wheel stalled at the zoom floor</td>
+<td>none</td>
+</tr>
+<tr>
+<td>MAP.435</td>
+<td>(bug) The wheel could not enter a neighbour block's star</td>
+<td>none</td>
+</tr>
+<tr>
+<td>MAP.436</td>
+<td>(bug) The resize window test red on main</td>
+<td>TEST.844</td>
 </tr>
 <tr>
 <td>Still in the code at 7.40.0</td>
