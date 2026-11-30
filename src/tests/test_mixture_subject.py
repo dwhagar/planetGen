@@ -138,7 +138,7 @@ def test_a_giant_carries_the_temperature_it_formed_at_and_its_stars_disk_ratios_
     star = _sun(metallicity_fe_h=0.0, name="x")
     jupiter = _earth(body_type="g", mass=317.8 * EARTH_MASS_KG, radius=71492.0, distance=5.2, star=star, formation_distance_au=10.8)
     q = ms.quantities_of_body(jupiter, ts_k=165.0, pressure_bar=1.0)
-    assert q["formation_temperature_k"] == pytest.approx(182.0 * math.sqrt(2.7 / 10.8), rel=0.01)       # 182 K at the snow line, the 1 / sqrt(distance) of a thin disk
+    assert q["formation_temperature_k"] == pytest.approx(ms.comet_ice_budget.disk_temperature_k(10.8, star.snow_line_au))       # GEN.1911: 182 K at the star's snow line, the one law beyond it
     assert q["disk_carbon"] > 0.0 and q["disk_oxygen"] > 0.0
     assert q["disk_nitrogen"] > 0.0 and q["disk_sulfur"] > 0.0 and q["disk_noble"] > 0.0          # GEN.1372
     rocky = ms.quantities_of_body(_earth(star=star), ts_k=288.0, pressure_bar=1.0)

@@ -132,8 +132,9 @@ def test_n2_follows_the_co_by_one_number_for_the_population_not_the_value_of_a_c
 
 
 def test_the_disk_is_colder_round_a_dim_star_so_its_comets_are_richer_in_argon_and_xenon():
-    sun, dim = ice.disk_formation_temperature_k(10.0, SUN_W), ice.disk_formation_temperature_k(10.0, 0.1 * SUN_W)
-    assert dim < sun and sun == pytest.approx(budget.disk_temperature_k(10.0, SUN_W))
+    sun_line, dim_line = budget.SUN_SNOW_LINE_AU, budget.condensate_shares.ice_line_au(0.1 * SUN_W, "H2O")          # the dim star's snow line is nearer in
+    sun, dim = ice.disk_formation_temperature_k(10.0, sun_line), ice.disk_formation_temperature_k(10.0, dim_line)
+    assert dim < sun and sun == pytest.approx(budget.disk_temperature_k(10.0, sun_line))
     rich, poor = latent_species_over_h2o(0.025, temperature=dim), latent_species_over_h2o(0.025, temperature=sun + 20.0)
     assert rich["Ar"] > 10.0 * poor["Ar"] and rich["Kr"] >= poor["Kr"] and rich["Xe"] >= poor["Xe"]
 

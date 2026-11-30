@@ -442,7 +442,7 @@ class Comet(SmallBody):
             return None
         stream = draw.Stream(f"comet-zone:{self.perihelion_distance_au!r}:{self.nucleus_diameter_km!r}:{self.arg_periapsis_deg!r}:{self.primary_mass_solar!r}")
         outer_au = disk_size.edge_au(star)
-        return comet_ice_budget.formation_ratios(star.luminosity, star.snow_line_au, outer_au, *carbon_oxygen, stream.random())
+        return comet_ice_budget.formation_ratios(star.snow_line_au, outer_au, *carbon_oxygen, stream.random())
 
     def update_orbital_state(self):
         """
