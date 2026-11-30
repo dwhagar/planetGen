@@ -151,3 +151,14 @@ def test_a_circular_orbit_keeps_its_radius_and_angular_momentum_over_five_gyr(ga
     assert np.abs(lz / lz[0] - 1.0).max() < 1e-10
     energy = np.array([0.5 * float(v @ v) + P.potential(galaxy, *x) for x, v in track[::500]])
     assert abs(energy[-1] - energy[0]) / abs(energy[0]) < 1e-3 * 5.0
+
+
+def test_a_shape_with_the_superbubble_handle_has_the_potential_of_the_shape_without_it(shape):
+    """The potential is the galaxy's smooth mass (GEN.392, GEN.393): the table fit never reads the bubble field, so it costs what it did and the two shapes share one cache entry."""
+    from planetgen.galaxy import bubble_field
+    handled = shape._replace(bubbles=bubble_field.BubbleField(bytes(range(16))))
+    assert P.for_galaxy(handled, mass_chain.FALLBACK_SEED) is P.for_galaxy(shape, mass_chain.FALLBACK_SEED)
+    rebuilt = P.from_shape(handled, mass_chain.FALLBACK_SEED)
+    bare = P.from_shape(shape, mass_chain.FALLBACK_SEED)
+    for radius in (1000.0, 8128.0, 20000.0):
+        assert float(P.circular_speed_kms(rebuilt, radius)) == float(P.circular_speed_kms(bare, radius))

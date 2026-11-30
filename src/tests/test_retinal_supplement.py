@@ -9,7 +9,7 @@ import pytest
 
 from planetgen.physics import life_classes as lc
 
-SUN = {"_teff_k": lc.REFERENCE_STAR_K}
+SUN = {"_teff_k": lc.REFERENCE_STAR_K, "_star_logg": lc.SUN_LOGG}        # the Sun with its own surface gravity: the band share is a ratio of model-atmosphere spectra (GEN.878), and the same star with the default gravity is 0.4 percent off 1
 LIT = SimpleNamespace(solvent="water", life_on_surface=True, energy_flux_w_m2=80.0)
 SEA = {"hydrosphere": "surface ocean"}
 

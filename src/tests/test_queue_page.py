@@ -150,6 +150,15 @@ def test_a_live_run_cannot_be_deleted_and_clear_finished_keeps_it(admin_client, 
     assert admin_client.get("/api/admin/work").get_json()["total"] == 1
 
 
+def test_the_workers_tile_says_unknown_for_a_count_that_cannot_be_read_and_counts_for_one_that_can():
+    """OPS.306: `None` is not `0 workers`."""
+    assert queue_page._workers_text(None) == "unknown"
+    assert queue_page._workers_text(0) == "0 workers" and queue_page._workers_text(1) == "1 worker" and queue_page._workers_text(3) == "3 workers"
+    assert queue_page._status_view({"workers_active": None})["workers_active"] is None
+    assert queue_page._status_view({"workers_active": None})["workers_text"] == "unknown"
+    assert queue_page._status_view({"workers_active": 2})["workers_text"] == "2 workers"
+
+
 def test_the_queue_page_shows_workers_load_and_runs(admin_client, conn):
     run_id = _run(conn)
     html = admin_client.get("/admin/queue").get_data(as_text=True)
