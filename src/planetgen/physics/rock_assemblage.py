@@ -141,7 +141,7 @@ def haplogranite(oxides):
     return {name: value for name, value in shares.items() if value > 0.0}, fraction
 
 
-OXIDISED_LAYER_KG_M2 = 3000.0
+OXIDIZED_LAYER_KG_M2 = 3000.0
 """float: The mass per area of the layer of crust that the air's free oxygen oxidizes, kg/m2: a metre of rock at 3000 kg/m3 (the regolith the surface draw colours). The oxygen of the air above it, its column
 mass `p / g`, oxidizes the iron of that layer until it is spent. [Stand-in 6.45 OG1, tier T7, tweak L3.]"""
 
@@ -152,11 +152,11 @@ O2_PER_FEO = 0.25 * elements.molar_mass("O2") / elements.molar_mass("FeO")
 @finite_domain()
 def oxidation_fraction(oxides, o2_column_kg_m2):
     """
-    The share of the iron of a rock's layer (`OXIDISED_LAYER_KG_M2`) that an oxygen column `o2_column_kg_m2` (kg/m2, the partial pressure over the gravity) can turn to ferric iron: the column over the oxygen the
+    The share of the iron of a rock's layer (`OXIDIZED_LAYER_KG_M2`) that an oxygen column `o2_column_kg_m2` (kg/m2, the partial pressure over the gravity) can turn to ferric iron: the column over the oxygen the
     layer's iron asks for (`O2_PER_FEO`), at most 1; 0 for a rock with no iron (GEN.1901).
     """
     total = sum(oxides.values())
-    demand = OXIDISED_LAYER_KG_M2 * oxides.get("FeO", 0.0) / total * O2_PER_FEO
+    demand = OXIDIZED_LAYER_KG_M2 * oxides.get("FeO", 0.0) / total * O2_PER_FEO
     return min(1.0, max(o2_column_kg_m2, 0.0) / demand) if demand > 0.0 else 0.0
 
 

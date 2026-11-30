@@ -84,7 +84,7 @@ def test_the_haplogranite_of_an_earth_like_rock_holds_the_upper_crusts_potassium
 def test_the_oxygen_column_oxidizes_the_iron_of_the_layer_by_mass_balance():
     """GEN.1901: 2 FeO + 1/2 O2 -> Fe2O3; the share oxidized is the column over the layer's demand, at most 1, and the shares add to 1."""
     oxides = rt.rock_oxides(0.08, 0.045, 1.2, 0.067, {"Na2O": 0.003, "K2O": 0.0003, "TiO2": 0.002})
-    demand = ra.OXIDISED_LAYER_KG_M2 * oxides["FeO"] / sum(oxides.values()) * ra.O2_PER_FEO
+    demand = ra.OXIDIZED_LAYER_KG_M2 * oxides["FeO"] / sum(oxides.values()) * ra.O2_PER_FEO
     assert ra.O2_PER_FEO == pytest.approx(0.25 * 31.998 / 71.844, rel=1e-3)
     assert ra.oxidation_fraction(oxides, 0.0) == 0.0
     assert ra.oxidation_fraction(oxides, demand / 2) == pytest.approx(0.5)
