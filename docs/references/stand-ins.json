@@ -17659,6 +17659,44 @@
           "fields": [
             [
               "What it is",
+              "gases.NEUFELD_RANGE (0.3, 100.0): the reduced temperatures kT/epsilon the Neufeld collision integral is fitted for; above 100 the viscosity of Gas.viscosity_upa_s is the integral's own power law (its other two terms are under 1e-30 there), not a refusal that sends aerosols._viscosity_pa_s to the 300 K value (GEN.1907: helium, epsilon/k 10.22 K, reaches 100 at 1,022 K, and a giant's haze took a step of 5 percent there)"
+            ],
+            [
+              "The range it moves in",
+              "the carry-on is the Neufeld form itself; a real gas departs from it as its potential softens (helium measured 46 uPa s at 1,000 K against 45 from the form)"
+            ],
+            [
+              "Where it holds",
+              "gases hotter than 100 epsilon/k, in practice helium above 1,022 K; every other tabled gas is under 100 up to 3,200 K"
+            ],
+            [
+              "What would show it wrong",
+              "a measured viscosity of helium or neon above 1,500 K more than 10 percent from the form"
+            ],
+            [
+              "What replaces it",
+              "the Neufeld integral refitted over a wider range, or the viscosity of the gas from its ab initio potential"
+            ],
+            [
+              "Evidence",
+              "test_gas_table::test_the_viscosity_goes_on_above_the_neufeld_range_by_its_own_law_and_a_haze_has_no_step_there"
+            ]
+          ],
+          "id": "HZ6",
+          "key": "6.33:HZ6",
+          "kind": "P",
+          "slug": "6-33-hz6",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "gases.NEUFELD_RANGE (0.3, 100.0): the reduced temperatures kT/epsilon the Neufeld collision integral is fitted for; above 100 the viscosity of Gas.viscosity_upa_s is the integral's own power law (its other two terms are under 1e-30 there), not a refusal that sends aerosols._viscosity_pa_s to the 300 K value (GEN.1907: helium, epsilon/k 10.22 K, reaches 100 at 1,022 K, and a giant's haze took a step of 5 percent there)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "photolysis.shielded_column_mol_m2 (light is absorbed in one layer, the column of optical depth 1 at the species' mean UV cross section of Hu, [R2026] table 6, so a thick air is photolysed only in that column; GEN.982)"
             ],
             [

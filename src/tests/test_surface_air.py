@@ -581,12 +581,8 @@ def test_a_giants_temperature_is_a_fixed_point_and_does_not_depend_on_where_the_
     for _ in _generated(range(14)):
         pass
     assert len(seen) >= 3, "the seeds make giants"
-    # GEN.1894: one giant of 71 over seeds 0 to 39 (a 1 bar air of 83 percent hydrogen at 1,215 K) goes round a cycle of 1.5 K (the table's aloft-pressure gain is about one there) and is stored unsettled; the
-    # test reads the giants that settle and allows one of the first six not to (before the refit of the table none of 71 failed; filed as a bug)
-    unsettled = [first for _setting, _entry, first, _began in seen[:6] if not first.converged]
-    assert len(unsettled) <= 1, [(first.steps, first.temperature_k) for first in unsettled]
-    for setting, entry, first, began in [item for item in seen[:6] if item[2].converged]:
-        assert first.pressure_pa == pytest.approx(sa.REFERENCE_PRESSURE_BAR * 1.0e5)
+    for setting, entry, first, began in seen[:6]:
+        assert first.converged and first.pressure_pa == pytest.approx(sa.REFERENCE_PRESSURE_BAR * 1.0e5)
         # a giant whose air adds no greenhouse starts on its fixed point and settles in the one step that shows it (a cold giant of GEN.1797's spacing at 112 K); any other iterates
         assert first.steps > 1 or first.temperature_k == pytest.approx(began, abs=sa.TOLERANCE_K)
         for start in (150.0, 600.0, 1500.0):
@@ -595,8 +591,6 @@ def test_a_giants_temperature_is_a_fixed_point_and_does_not_depend_on_where_the_
             assert again.converged
             assert again.temperature_k == pytest.approx(first.temperature_k, abs=5.0 * sa.TOLERANCE_K), start
     assert any(first.steps > 1 for _setting, _entry, first, _began in seen[:6]), "a giant iterates: the one step that took the start for the answer is gone"
-    for first in unsettled:
-        assert first.steps >= sa.MAX_STEPS and 150.0 < first.temperature_k < 3000.0      # unsettled means the 60 steps ran out on a cycle, not that the air has no temperature
 
 
 def test_a_system_replays_to_the_same_air():
