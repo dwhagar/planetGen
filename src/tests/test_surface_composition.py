@@ -407,6 +407,15 @@ def test_the_oxidized_ground_is_the_crust_s_iron_the_air_s_oxygen_can_oxidize():
     assert ferric[21000.0] > ferric[25.0]
 
 
+def test_a_body_of_carbon_rock_in_free_oxygen_has_no_oxidized_ground_to_make():
+    """GEN.1901 follow-up: a body that stores no silicate rock has no crust whose iron the air's oxygen can oxidize, so it draws no oxidized ground and does not stop at the missing rock."""
+    for seed in range(20):
+        draw.set_run_seed(seed)
+        result = sc.draw_surface(earth(mobile_lid=False, rock_oxides=None, carbon_rock=True, o2_partial_pa=21000.0, ocean_fraction=0.7, hydrosphere="surface ocean"))
+        check_sums(result)
+        assert "oxidized" not in result.mix
+
+
 def test_the_felsic_ground_is_the_haplogranite_minimum_of_the_body_s_own_alkalis():
     """GEN.1900: the felsic minerals are quartz, albite and orthoclase (no biotite, no plagioclase of a recipe), more potassic where the rock holds more potassium."""
     sodium_rich = rock_types.rock_oxides(0.08, 0.045, 1.2, 0.067, {"Na2O": 0.003, "K2O": 0.0003})
