@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2080 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2079 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2053 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2052 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 232 | 23 | 12 | 1 | 0 | 268 |
 | T2 | 192 | 76 | 5 | 0 | 0 | 273 |
-| T3 | 142 | 76 | 14 | 10 | 0 | 242 |
+| T3 | 142 | 75 | 14 | 10 | 0 | 241 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 120 | 31 | 8 | 1 | 2 | 162 |
 | T6 | 261 | 148 | 46 | 88 | 8 | 551 |
 | T7 | 75 | 48 | 11 | 31 | 0 | 165 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 20 | 7 | 120 | 42 | 245 |
-| All | 1177 | 439 | 114 | 284 | 66 | 2080 |
+| All | 1177 | 438 | 114 | 284 | 66 | 2079 |
 
 ## How the labels were given
 
@@ -1107,7 +1107,6 @@ The tier says how good the source of a number is; the **evidence status** says w
 | LQ14 | D | T5 | L0 | surface_liquid_world._sea: the liquid that condenses out of an air over saturation lies at (p - p_sat) / g kg per square metre, spread by the water hypsometry | none | an air whose volatile stands over its saturation pressure | a condensing sea whose mass differs from the excess column by more than 30 percent | a rainout and surface-reservoir model of the volatile | COMPUTED (the column mass of the excess partial pressure) | predicted only | - | - |
 | LQ15 | P | T2 | L0 | surface_liquid_world.AMMONIA_WATER_MASS_PERCENT 32 and AMMONIA_WATER_LIQUID: ammonia ice and water together make the ammonia-water eutectic, of which a body holds at most the ammonia over 0.32 or its water, whichever is less | 28 to 36 wt percent | bodies with ammonia ice and water at 176 to 270 K | a measured ammonia-water eutectic outside 28 to 36 wt percent | the liquidus share by temperature of GEN.1225 (the sea's strength follows the temperature, not the eutectic) | [R2248] eutectic 176 K at 32 wt percent, recalled; the table row of `surface_liquids.json` | predicted only | - | - |
 | LQ16 | P | T6 | L1 | surface_liquid_world._liquid_concentration: the ammonia of an ice-covered ocean's water layer sits in the liquid that is left under the ice shell that froze out of it, so the liquid holds `(liquid + shell) / liquid` times the bulk ammonia share of the water (held at the eutectic LQ15); the high-pressure ice below keeps its own ammonia in hydrates (counting it in raised 75 of 76 ammonia oceans of 180 seeds to the eutectic, so it is left out) | factor 1 (no shell) to the eutectic | an ice-covered ocean with ice that holds ammonia | a measured ammonia share of an icy moon's ocean that is not between the bulk share and the eutectic once the shell is counted in | a freezing-path model of an ammonia-water ocean with its hydrates (GEN.1563 follow-up) | the way Titan's and Enceladus's oceans are thought to reach tens of percent, as recalled; measured on 180 seeds: bodies at or over 0.1 of the water 2 of 76, now 18 of 76 | predicted only | - | - |
-| GN1 | P | T3 | L1 | nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N2 ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N2 condenses | 1e-4 to 1.4e-3 of the water mass | icy bodies whose formation zone is under 28.7 K | N2 ice outside 1e-4 to 1.4e-3 of the water on a cold body; the 67P coma and bulk N2/CO disagree five-fold | the amorphous-ice and clathrate trapping law of a nitrogen-bearing gas | [R3835: Table 2] 67P bulk 1.4e-3, [R1599] Pluto cometary model 1.2e-4 to 7.8e-4 | predicted only | - | - |
 | GN2 | D | T5 | L0 | nitrogen_ice.condensation_temperature_k: N2 condenses where its beta-N2 saturation pressure [R1445] equals the disk's N2 partial pressure (N/H of the Sun [R0169], all as N2) times DISK_PRESSURE_PA 10 Pa (1e-4 bar, the pressure of `condensate_shares`); 28.7 K. Retention of N2 by a small warm body is not modelled | 22 to 30 K across disk pressures 1e-8 to 1e-3 bar | the formation zone of an icy body | a disk model whose N2 line lies outside 22 to 30 K; a body that keeps N2 and formed warmer | a disk pressure and temperature profile; a retention law from the Jeans parameter (GEN.1225) | COMPUTED (the beta-N2 curve, N/H = 6.76e-5) | predicted only | - | - |
 | GN3 | P | T7 | L1 | ice_species.ethane_share_of_other: the ethane among the ices with no column of their own, at the comet medians (0.37 of 3.23 percent of the water for ethane, methanol, formaldehyde and hydrogen sulfide): the ethane a sea can draw on | 0.05 to 0.3 | a body with ice in `ice_other_mass_fraction` | an ethane sea on a body whose drawn comet ethane is far from the median | a stored ethane column (GEN.1218b) | the comet volatile medians of `comet_population` | predicted only | - | - |
 | GN4 | D | T5 | L1 | surface_liquid_world.OSMOTIC_COEFFICIENT 0.93: the osmotic coefficient of sodium chloride (0.93 to 0.90 at 0.1 to 1 mol/kg), turning a water sea's stored water activity into the salt that makes it, `ln a_w = -2 M_w phi m`; a sea under the activity of saturated sodium chloride (0.753) holds other salts and stores none | 0.90 to 0.93 | a water sea with a stored water activity | a salt for seawater (a_w 0.981) outside 3 to 4 percent | a salt model by ocean class (GEN.1218b follow-up) | COMPUTED (the NaCl solution law; 3.5 percent at a_w 0.981) | predicted only | - | - |
