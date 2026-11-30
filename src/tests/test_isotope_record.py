@@ -9,7 +9,7 @@ import pytest
 
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.star import Star
-from planetgen.physics import elements, isotope_record as ir
+from planetgen.physics import comet_ice_budget, elements, isotope_record as ir
 from planetgen.util import draw
 from tests import class_support
 
@@ -60,7 +60,7 @@ def test_the_carbon_and_nitrogen_ratios_move_between_the_local_interstellar_and_
 
 
 def test_a_warm_body_takes_its_ice_from_the_snow_line_and_a_cold_one_is_enriched():
-    warm, cold = _body(water_mass_fraction=0.001, formation_distance_au=1.0), _body(water_mass_fraction=0.3, formation_distance_au=2.7 * (182.0 / 30.0) ** 2)
+    warm, cold = _body(water_mass_fraction=0.001, formation_distance_au=1.0), _body(water_mass_fraction=0.3, formation_distance_au=2.7 * (182.0 / 30.0) ** (1.0 / comet_ice_budget.OUTER_INDEX))
     assert ir._ice_temperature_k(warm) == ir.ICE_REFERENCE_K
     assert ir._ice_temperature_k(cold) == pytest.approx(30.0, rel=1e-6)
     stream = draw.Stream("t")
