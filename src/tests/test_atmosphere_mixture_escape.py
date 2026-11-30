@@ -135,3 +135,21 @@ def test_no_abiotic_oxygen_world_is_drawn_above_95_percent_oxygen():
     # 0.01 to 0.2 carbon per water molecule, so oxygen reaches tens of percent only in the few draws with the most hydrogen lost, the least oxygen escaped and the least carbon
     # (seed 178: 0.98 of the water photolysed, 0.94 of the oxygen escaped, 0.02 carbon per water: 0.31; 6 of 300 draws are over 0.1).
     assert 0.25 < top <= 0.95 + 1e-12
+
+
+STEAM_OCEAN_BODY = dict(age_gy=8.8, host_type="K", insolation=1.37, is_moon=False, long_lived_geology=False, luminosity_solar=0.396, mass_earth=0.4446, pressure_bar=4.68,
+                        radius_km=5357.0, runaway_ratio=1.33, snow_ratio=0.30, teq_k=276.0, tp_k=353.0, ts_k=384.7, v_esc_kms=8.13, water_lost=True, xuv_index=6.9,
+                        zone="h", log_lx_lbol=-5.84, host_mass_solar=0.83, ocean_present=True)
+
+
+def test_the_vapor_over_a_standing_ocean_is_not_stripped_with_the_gases_that_nothing_resupplies():
+    """GEN.1914: seeded key 146 (a 0.44 Earth-mass body, 8.8 Gyr old, at 385 K under a steam and hydrogen air of 4.7 bar around a K star with a strong XUV) lost its whole air to the
+    escape pass: the water of the air was compared to the column that stands, while the ocean under it holds 6.5e22 kg and resupplies it, and the loss of that water to space is the
+    ledger `runaway_history` keeps (`hydrosphere.draw_surface_water`, taken before the air). The vapor stays with the ocean; the hydrogen and the nitrogen, which nothing resupplies, go."""
+    air = {"H2O": 0.857, "H2": 0.14, "N2": 0.002, "NH3": 0.001}
+    wet = escape.apply(Subject("terrestrial", STEAM_OCEAN_BODY), made(air))
+    dry = escape.apply(Subject("terrestrial", dict(STEAM_OCEAN_BODY, ocean_present=False)), made(air))
+    assert dry.family == "airless"                                               # with no ocean under it the whole air is lost, as it was
+    assert wet.family == "rocky" and wet.mole_fractions == {"H2O": pytest.approx(1.0)}
+    assert wet.constants["escape_kept"].get("H2", 1.0) < 1e-3 and wet.constants["escape_kept"].get("N2", 1.0) < 1e-3
+    assert "H2O" not in wet.constants["escape_kept"]                               # a species that stays whole is not listed
