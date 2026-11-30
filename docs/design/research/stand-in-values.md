@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2084 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2085 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2057 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2058 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -54,11 +54,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T3 | 143 | 76 | 13 | 10 | 0 | 242 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 121 | 31 | 8 | 1 | 2 | 163 |
-| T6 | 261 | 147 | 47 | 88 | 8 | 551 |
+| T6 | 262 | 147 | 47 | 88 | 8 | 552 |
 | T7 | 73 | 48 | 11 | 33 | 0 | 165 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 56 | 21 | 8 | 120 | 42 | 247 |
-| All | 1178 | 439 | 115 | 286 | 66 | 2084 |
+| All | 1179 | 439 | 115 | 286 | 66 | 2085 |
 
 ## How the labels were given
 
@@ -3185,6 +3185,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | IR18 | P | T5 | L0 | greenhouse_table.FITTED_UP_TO_K 4000 is no longer a clamp (GEN.1580): above the fit's 4,000 K the table gives `T_e exp(ratio)` of the same log ratio, an extrapolation of the fit; the surface stops at the ionization ceiling (CC7) | the ratio above 4,000 K a factor 0.7 to 1.5 | bodies the table puts above 4,000 K (18 of 88 hot solves of the 80-system sweep, to 5,900 K) | test_greenhouse_table::test_an_input_outside_the_fitted_range_is_held_at_its_edge_and_stays_finite; a radiative-convective solution above 4,000 K that disagrees with the extrapolated ratio | a radiative-convective model with high-temperature line opacity | DESIGN (no model of this repository reaches there; the ratio does not depend on the surface temperature) | predicted only | by design | - |
 | IR20 | P | T5 | L0 | `greenhouse_table.ALOFT_MONOTONE_NODES` 10 (GEN.1780): the table's ground temperature under a haze is read as the running minimum of the network over the shares of the haze's light from none up to the share asked, at a node every tenth and interpolated between them, so a larger share is never warmer | 5 to 20 nodes (the shape is the same; only how finely the dips between nodes are caught) | any air with sunlight taken aloft (`aloft_share` over 0): the tholin, soot and sulfuric hazes of cold and warm worlds | tests/test_greenhouse_table.py::test_sunlight_taken_aloft_never_warms_the_ground; tests/test_haze_in_the_air.py (the replays of one world converge to one answer); a radiative-convective run of any air whose ground is warmer at a larger share of the same haze | a refit of the table on hazy airs that is itself non-increasing in the share (`scripts/fit_greenhouse_table.py hazy`, GEN.1781) | a bound of the physics and not a fitted number: sunlight taken aloft is sunlight the ground does not get, and the full model cools the ground as the share rises; the network fitted to it rose between samples (171, 199 and 229 K where the model gave 166, 155 and 139 K for shares 0, 0.3 and 0.7 of a nitrogen and methane air under a faint star), which made fixed points that are not physical | predicted only | - | - |
 | IR21 | P | T7 | L0 | `gases.Gas.infrared_class` (GEN.1629): a gas whose row has no `ir` flag (52 of 124: the atoms, radicals and rock vapours added after the first 72) takes the class its structure gives, the gas table's own rule (composition-model.md section 4a: monatomic none, homonuclear diatomics collision-induced only, the rest infrared): an atom `none`, a diatomic of one element `cia`, any other molecule `ir` (so the generic stand-in band of `line_opacity` and the `ir` share of the greenhouse table); the table, the thin-air scaling and the opacity all read it, where they read the null three ways before | none (a class, not a number) | the greenhouse table's features and thin-air scaling, the line opacity's stand-in bands, `Gas.is_infrared_active` for a gas with no flag (OH, FeH, VO, MgO, SiO2, TiO2, NaOH, HCOOH and 44 more, in the hot early states of an air history and in rock-vapour airs) | tests/test_gas_table.py::test_a_gas_with_no_flag_takes_the_class_its_structure_gives | the k-tables or bands of those gases, where a source gives them (none of the 52 is in the k-tables the catalog fetches) | the rule is the one the gas table was built on; a hot-rock vapour is not measured to be a greenhouse gas by this code, only to be treated as the structure says | predicted only | - | - |
+| IR22 | P | T6 | L0 | `radiative_convective.CLOUD_LIQUID_EXPONENT` 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, `(1 - T/T_c)^0.325`, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own | 0.30 to 0.36 (the measured spread of fluids' coexistence exponents; recalled, not read here) | the surface temperature above 288 K, `Column.cloud_share` (the steam tables' density contrast against 288 K: 0.82 at 500 K, 0.60 at 600 K; the law gives 0.75 and 0.51) | tests/test_radiative_convective.py::test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step | a measured coexistence exponent for water outside 0.30 to 0.36, or a published cloud model of a hot steam air that keeps its cloud to the critical point | the form is physics (the critical scaling of the density contrast), the exponent is recalled, so the tier is an educated guess from physics; replaces a hand 500 K start TODO asked to tie to the physics | predicted only | by design | - |
 
 ## 6.123 Stand-ins of the seven latitude bands (GEN.1108)
 
