@@ -578,6 +578,13 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1911 | One disk temperature law for every reader | none | TODO, 2026-11-29 |
 | GEN.1912 | The comet and icy-body builders pass the formation temperature | none | TODO, 2026-11-29 |
 | GEN.1913 | A physical source for the top-up field mass replaces the TF1 stand-in origin | none | TODO, 2026-11-29 |
+| GEN.1914 | (bug) A steam world over an ocean lost its whole air and its water | none | TODO, 2026-11-29 |
+| GEN.1915 | Generated comets and icy bodies draw their noble gases from their formation zone | none | TODO, 2026-11-29 |
+| TEST.866 | (bug) Two launcher tests fail together in a combined run | none | TODO, 2026-11-29 |
+| PERF.294 | (bug) The nebula box read scans its tables for the largest radius | none | TODO, 2026-11-29 |
+| PERF.295 | (bug) The scattered nebula read walks the scatter table on a sparse tile | none | TODO, 2026-11-29 |
+| PERF.296 | (bug) Counting all systems reads every system and star row | none | TODO, 2026-11-29 |
+| PERF.297 | (bug) The Systems table by name reads past its budget | none | TODO, 2026-11-29 |
 | TEST.831 | (bug) test_moon_composition runs over its limit | none | TODO, 2026-11-29 backfill |
 | TEST.832 | (bug) test_region_order_independence runs over its limit on main | none | TODO, 2026-11-29 backfill |
 | PERF.289 | Generation slowed down: tests over their limits | none | TODO, 2026-11-29 backfill |

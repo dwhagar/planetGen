@@ -507,8 +507,10 @@ def test_the_species_of_k7_rise_with_the_co_of_k5_the_way_the_comets_measured_sa
         mx, my = statistics.mean(xs), statistics.mean(ys)
         return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / math.sqrt(sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys))
 
-    for species in ("N2", "Ar", "Kr", "Xe"):
+    for species in ("N2", "Ar"):
         assert correlation(logs, [math.log10(k7[species]) for _co, k7 in comets]) > 0.7, species
+    for species in ("Kr", "Xe"):                  # their clathrate lines (53, 69 K) lie above most comets' ice, so the cages are full and only the residual and the rare warm comet move them
+        assert correlation(logs, [math.log10(k7[species]) for _co, k7 in comets]) > 0.3, species
     rich_without_co = sum(1 for co, k7 in comets if co < 0.025 and k7["Ar"] > 1e-4)
     poor_with_co = sum(1 for co, k7 in comets if co > 0.1 and k7["Ar"] < 1e-5)
     assert rich_without_co / len(comets) < 0.01 and poor_with_co / len(comets) < 0.01
@@ -516,13 +518,30 @@ def test_the_species_of_k7_rise_with_the_co_of_k5_the_way_the_comets_measured_sa
     assert argon[int(0.02 * len(argon))] < 1.5e-5 and argon[int(0.98 * len(argon))] > 5e-3          # 67P to Hale-Bopp
 
 
-def test_krypton_and_xenon_of_k7_follow_the_argon_and_krypton_of_the_same_comet():
-    comets = _comets(600)
-    kr = [math.log10(k7["Kr"] / k7["Ar"]) for _co, k7 in comets]
-    xe = [math.log10(k7["Xe"] / k7["Kr"]) for _co, k7 in comets]
+def test_krypton_and_xenon_of_k7_are_held_in_the_cages_by_the_temperature_of_the_comet():
+    """GEN.1904: each noble gas is log-normal about what its clathrate trapping gives at the comet's temperature, with its own width."""
     import statistics
-    assert statistics.mean(kr) == pytest.approx(math.log10(0.089), abs=0.03) and statistics.pstdev(kr) == pytest.approx(0.15, abs=0.03)
-    assert statistics.mean(xe) == pytest.approx(math.log10(0.269), abs=0.03) and statistics.pstdev(xe) == pytest.approx(0.15, abs=0.03)
+    from planetgen.physics import comet_ice_formation as ice
+    comets = _comets(600)
+    for name in ("Ar", "Kr", "Xe"):
+        miss = [math.log10(k7[name]) - ice.latent_log10(name, co) for co, k7 in comets]
+        assert statistics.mean(miss) == pytest.approx(0.0, abs=0.06) and statistics.pstdev(miss) == pytest.approx(ice.residual_dex(name), abs=0.05), name
+
+
+def test_a_formation_temperature_the_caller_gives_is_the_one_the_noble_gases_of_k7_read():
+    """GEN.1904: a comet of a very cold disk (a dim star's, or far out) holds more argon, krypton and xenon than one that formed warm, at the same CO / H2O; N2 follows the CO and does not move."""
+    import statistics
+
+    def mean_log(temperature):
+        s = Subject("comet", dict(COMET, formation_temperature_k=temperature))
+        with draw.bound(1904):
+            species = [RECIPES.draw_value("k7", s) for _ in range(200)]
+        return {name: statistics.mean(math.log10(v[name]) for v in species) for name in ("N2", "Ar", "Kr", "Xe")}
+
+    warm, cold = mean_log(60.0), mean_log(15.0)
+    for name in ("Ar", "Kr", "Xe"):
+        assert cold[name] > warm[name] + 0.5, name
+    assert cold["N2"] == pytest.approx(warm["N2"])
 
 
 def test_a_species_of_a_row_reads_the_ones_drawn_before_it_and_no_other():
@@ -531,11 +550,11 @@ def test_a_species_of_a_row_reads_the_ones_drawn_before_it_and_no_other():
         mutate(next(e for e in document["entries"] if e["id"] == "k7")["dists"])
         return Recipes(document, register=False)
 
-    # Kr reads the argon drawn before it (Ar comes before Kr in the row), so the document loads
-    with_k7(lambda dists: None)
+    # Kr may read the argon drawn before it (Ar comes before Kr in the row), so the document loads
+    with_k7(lambda dists: dists["Kr"].update(mu="log10(draw_Ar)"))
     # a species that reads a name no species of the row has is refused at load
     with pytest.raises(DataError):
-        with_k7(lambda dists: dists["Kr"].update(mu="comet_tie_log10('Kr', draw_Nothing)"))
+        with_k7(lambda dists: dists["Kr"].update(mu="log10(draw_Nothing)"))
 
 
 def test_a_binary_row_is_present_with_its_probability_and_carries_a_value_when_it_has_one():
