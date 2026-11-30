@@ -26845,6 +26845,16 @@
       "kind": "paper",
       "label": "Holtz et al. 1992",
       "title": "Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity"
+    },
+    "R5386": {
+      "kind": "paper",
+      "label": "Ebel and Grossman 2000",
+      "title": "Condensation in dust-enriched systems"
+    },
+    "R5387": {
+      "kind": "paper",
+      "label": "Fedkin and Grossman 2013",
+      "title": "Vapor saturation of sodium: Key to unlocking the origin of chondrules"
     }
   }
 }

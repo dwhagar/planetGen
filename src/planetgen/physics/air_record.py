@@ -7,7 +7,7 @@ The record of a world's air history: what is kept of it (GEN.1745 slice 4a; desi
 `air_history` follows the clocks of a rocky body (the star's light, the interior's heat, the water lost, the oxygen law) and the temperature of its air at each age, `air_events` draws the shocks
 of its history, `life_ages` cuts it into ages at the mass extinctions and `air_history.gas_trajectory` counts the gases the life made. This module puts them together as the record a body keeps:
 the recorded steps (`MAX_STEPS` at most) with each one's age, surface temperature, total pressure, the partial pressure of every gas of `PARTIAL_FLOOR_PA` or more and the event that starts it,
-and the life ages. `pack` and `unpack` turn it to and from the text the body's column `air_history` holds (JSON, MEDIUMTEXT; slice 4b: `generation/life._history_of` makes it at the end of the life pass from the finished body,
+and the life ages. `pack` and `unpack` turn it to and from the text the body's column `air_history` holds (JSON, MEDIUMTEXT; each step keeps the gases that changed since the step before, TEST.862; slice 4b: `generation/life._history_of` makes it at the end of the life pass from the finished body,
 the air as the life found it and the air its oxygen's rise left, which `life._build_air` keeps on the build record). Nothing reads it back yet (the API route and the page are the next slices), so the numbers of a world are the ones they were.
 
 * *Which steps.* The steps of `air_history.schedule` (logarithmic to 1 Gyr, then one every `air_history.MAX_STEP_GYR`), the ages of the oxygen's rise and of the producers of each class, and
@@ -69,10 +69,10 @@ def eligible(body):
             and bool(atmosphere.gas_partials_pa(body)))
 
 
-def record_of(body, living=(), found=None, risen=None, rise_gyr=None, life_begin_gyr=None, ages=None):
+def record_of(body, living=(), found=None, risen=None, rise_gyr=None, life_begin_gyr=None, ages=None, progress=None):
     """
     The record of `body` (see the module), or `None` when it gets none (`eligible`). `living` are the classes of life on it with the air `found` as the life found it and the air the oxygen's `risen` at
-    `rise_gyr` (as `air_history.gas_trajectory` reads them); `life_begin_gyr` is the age its first producers began, from which the life ages count (none for a world with no life); `ages` are those life ages when the caller has them already (`life_ages.ages_of`, which the record would otherwise make again).
+    `rise_gyr` (as `air_history.gas_trajectory` reads them); `life_begin_gyr` is the age its first producers began, from which the life ages count (none for a world with no life); `ages` are those life ages when the caller has them already (`life_ages.ages_of`, which the record would otherwise make again). `progress(done, total)`, when given, is told how many of the history's full air solves are done (`air_history.temperatures`).
     """
     if not eligible(body):
         return None
@@ -80,7 +80,7 @@ def record_of(body, living=(), found=None, risen=None, rise_gyr=None, life_begin
     ages_of_life = tuple(ages if ages is not None else life_ages.ages_of(body, life_begin_gyr)) if life_begin_gyr is not None else ()
     kills = {age.end_gyr: (age.cause, age.kill_share) for age in ages_of_life if age.end_gyr is not None}
     cuts.extend(kills)
-    steps = air_history.run(body, cuts, getattr(body.build, "air_input", None))
+    steps = air_history.run(body, cuts, getattr(body.build, "air_input", None), progress)
     steps = _thinned(steps, set(cuts))
     ages = [step.age_gyr for step in steps]
     air = atmosphere.gas_partials_pa(body)
@@ -109,19 +109,30 @@ def _thinned(steps, special_ages):
 
 
 def pack(record):
-    """The record as the short JSON text a body's column holds: `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}`, numbers to five significant digits."""
+    """The record as the short JSON text a body's column holds: `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}`, numbers to five significant digits.
+    A step's gases are what changed since the step before (TEST.862: a world whose air does not move holds the same dozen gases at all of its sixty steps, ten thousand characters of one table said again and again):
+    the first step has the whole table, each later step the gases whose pressure is not the one before's, a gas that is gone from it as `null`, and `{}` where the air is the same."""
     def number(value):
         return None if value is None else float(f"{value:.5g}")
 
-    steps = [[number(step.age_gyr), number(step.temperature_k), number(step.pressure_pa), None if step.event is None else [step.event[0], number(step.event[1])],
-              step.oxygen_law, {formula: number(pascal) for formula, pascal in step.partials_pa.items()}] for step in record.steps]
+    steps, held = [], {}
+    for step in record.steps:
+        gases = {formula: number(pascal) for formula, pascal in step.partials_pa.items()}
+        changed = {formula: pascal for formula, pascal in gases.items() if held.get(formula) != pascal}
+        changed.update({formula: None for formula in held if formula not in gases})
+        held = gases
+        steps.append([number(step.age_gyr), number(step.temperature_k), number(step.pressure_pa), None if step.event is None else [step.event[0], number(step.event[1])],
+                      step.oxygen_law, changed])
     ages = [[number(age.start_gyr), number(age.end_gyr), age.cause, number(age.kill_share)] for age in record.ages]
     return json.dumps({"s": steps, "a": ages}, separators=(",", ":"))
 
 
 def unpack(text):
-    """The `Record` that `pack` made `text` from (to the digits it kept)."""
+    """The `Record` that `pack` made `text` from (to the digits it kept): each step's gases are the step before's with the changes the step says (`pack`)."""
     data = json.loads(text)
-    steps = tuple(RecordStep(age, temperature, pressure, dict(gases), law, None if event is None else tuple(event)) for age, temperature, pressure, event, law, gases in data["s"])
+    steps, held = [], {}
+    for age, temperature, pressure, event, law, changed in data["s"]:
+        held = {formula: pascal for formula, pascal in {**held, **changed}.items() if pascal is not None}
+        steps.append(RecordStep(age, temperature, pressure, dict(held), law, None if event is None else tuple(event)))
     ages = tuple(life_ages.LifeAge(number, start, end, cause, share) for number, (start, end, cause, share) in enumerate(data["a"], start=1))
-    return Record(steps, ages)
+    return Record(tuple(steps), ages)
