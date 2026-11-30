@@ -53,7 +53,7 @@ class FitError(ValueError):
 class FitClass:
     """One class of the fit table: a letter, a kind, the air gate and the graded conditions."""
 
-    __slots__ = ("letter", "name", "kind", "air", "when", "note")
+    __slots__ = ("letter", "name", "kind", "air", "when", "alternatives", "note")
 
     def __init__(self, row):
         self.letter = row["letter"]
@@ -61,6 +61,7 @@ class FitClass:
         self.kind = row["kind"]
         self.air = row["air"]
         self.when = tuple(row["when"])
+        self.alternatives = tuple(tuple(conditions) for conditions in row.get("or", ()))     # GEN.1910: another way to be the class: a body fits the class by `when` or by any one of these lists, whichever needs the fewest values moved
         self.note = row.get("note", "")
 
 
@@ -78,7 +79,7 @@ def _load():
             raise FitError(f"class {cls.letter} ({cls.kind}): the air gate is null for giants")
         if cls.air not in (None, True, False):
             raise FitError(f"class {cls.letter} ({cls.kind}): the air gate is true, false or null (a class that holds with or without an air)")
-        for condition in cls.when:
+        for condition in (condition for conditions in (cls.when, *cls.alternatives) for condition in conditions):
             keys = set(condition) - {"quantity", "min", "lt", "equals"}
             if keys or len(condition) != 2:
                 raise FitError(f"class {cls.letter}: condition {condition!r} is not one quantity with one of min, lt or equals")
@@ -157,10 +158,9 @@ Option = namedtuple("Option", ("match", "cls", "moves", "tier"))
 `CAP_TIERS` that holds every move (`None` when a move is past the largest cap)."""
 
 
-def moves_of(cls, found, relax=()):
-    """`{value: widths}` the body would have to move to fit `cls`: the conditions in the domains `relax` are left out; the thermal quantities count as one value (the largest of their moves)."""
+def _moves_of_list(conditions, found, relax):
     moves = {}
-    for condition in cls.when:
+    for condition in conditions:
         if relax and class_domains.domain_of(condition["quantity"]) in relax:
             continue
         z = overshoot(condition, found)
@@ -168,6 +168,17 @@ def moves_of(cls, found, relax=()):
             key = THERMAL_KEY if condition["quantity"] in THERMAL_QUANTITIES else condition["quantity"]
             moves[key] = max(moves.get(key, 0.0), z)
     return moves
+
+
+def moves_of(cls, found, relax=()):
+    """`{value: widths}` the body would have to move to fit `cls`: the conditions in the domains `relax` are left out; the thermal quantities count as one value (the largest of their moves).
+    A class with alternatives (`FitClass.alternatives`, GEN.1910) takes the way that needs the fewest values moved, then the smallest total move."""
+    best = _moves_of_list(cls.when, found, relax)
+    for conditions in cls.alternatives:
+        moves = _moves_of_list(conditions, found, relax)
+        if (len(moves), sum(moves.values())) < (len(best), sum(best.values())):
+            best = moves
+    return best
 
 
 def tier_of(moves):

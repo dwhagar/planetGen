@@ -1222,6 +1222,16 @@ RUNAWAY_START_TEMPERATURE_K = 1500.0
 """float: The temperature the air's fixed point starts from for a body with surface water under starlight past its runaway greenhouse limit (GEN.1238), so it
 finds the steam air and not the cool one the table's greenhouse leaves standing (the molten surface radiates through its windows near 1500 to 1800 K). A start, not a result: the fixed point moves off it. DESIGN stand-in, tier educated guess from physics, tweak L0."""
 
+ENVELOPE_START_PA = 1.0e8
+"""float: The pressure, Pa, at which the steam air of a water-dominated body (`ENVELOPE_WATER_SHARE`) is the top of a supercritical water envelope and not an air over a ground (GEN.1910): 1,000 bar, the pressure a steam atmosphere is
+connected to the hydrosphere at in [R5389], and the top of the pressure range the greenhouse table is fitted on (`greenhouse_table.PRESSURE_MAX_PA`; the radiative model does not converge above it). Water over its critical point
+(647 K, 22 MPa) has no distinction between its gas and its liquid, so there is no ground to stand an air on and a waterworld's envelope has no distinct surface [R5388]: the stored air is the 1,000 bar level, and the water
+under it is the envelope. DESIGN stand-in, tier marginal educated guess from physics, tweak L0. [Stand-in 6.6c IR22, tier T6, tweak L0.]"""
+
+ENVELOPE_WATER_SHARE = 0.5
+"""float: The share of the moles of an air that is steam, over which the air is a water envelope's when it stands over `ENVELOPE_START_PA` (GEN.1910): water miscible with the rest of its gases above the critical point, so the
+mixture goes down with it. DESIGN stand-in, tier marginal educated guess from physics, tweak L0. [Stand-in 6.6c IR23, tier T6, tweak L0.]"""
+
 STEAM_FALL_STARTS_K = (300.0, 550.0, 620.0, 350.0, 250.0)
 """tuple: The temperatures the air's fixed point is solved again from, tried in turn, when a body that began on the steam branch (`RUNAWAY_START_TEMPERATURE_K`) has no hot steady state, its air not settling (the answers cross the iterate at a
 jump) (GEN.1864): the body has cooled through the critical temperature of water and its ocean has condensed, so the first cool air that settles is the answer (the same worlds' cool air settles from some of these starts and not from others, as it does

@@ -71889,6 +71889,82 @@
           "fields": [
             [
               "What it is",
+              "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+            ],
+            [
+              "The range it moves in",
+              "1e7 to 1e9 Pa (22 MPa is the critical pressure of water; the table does not converge over 1e8)"
+            ],
+            [
+              "Where it holds",
+              "steam-dominated airs of bodies past the runaway limit, over the critical temperature of water at the 1,000 bar level"
+            ],
+            [
+              "What would show it wrong",
+              "a radiative-convective run of the 1,000 bar to 10 GPa steam envelope that stands more than 20 percent off the temperature the table gives at 1,000 bar"
+            ],
+            [
+              "What replaces it",
+              "an envelope model with a high-pressure equation of state and a k-table beyond 100 bar (the equations of state of [R1754] and the patchwork of the envelope papers), which would give the base of the envelope and its radius"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics: over the critical point water has no gas and no liquid, so no ground is defined [R5388]; where to cut the stored air is argued from the model's own range, not derived"
+            ]
+          ],
+          "id": "IR22",
+          "key": "6.6c:IR22",
+          "kind": "P",
+          "slug": "6-6c-ir22",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.ENVELOPE_WATER_SHARE 0.5 (the share of the moles of the air that is steam, over which an air of more than 1,000 bar is an envelope's; water mixes with CO2 and the other gases above its critical point, so the mixture goes down with it)"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.9"
+            ],
+            [
+              "Where it holds",
+              "steam-dominated airs over 1,000 bar"
+            ],
+            [
+              "What would show it wrong",
+              "a deep air of 30 to 50 percent steam that is not one fluid with the rest of its gases"
+            ],
+            [
+              "What replaces it",
+              "the miscibility of the mixture from an equation of state"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics (supercritical water is a good solvent of gases; the cut at half is a round number)"
+            ]
+          ],
+          "id": "IR23",
+          "key": "6.6c:IR23",
+          "kind": "P",
+          "slug": "6-6c-ir23",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.ENVELOPE_WATER_SHARE 0.5 (the share of the moles of the air that is steam, over which an air of more than 1,000 bar is an envelope's; water mixes with CO2 and the other gases above its critical point, so the mixture goes down with it)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "greenhouse_table.FITTED_UP_TO_K 4000 is no longer a clamp (GEN.1580): above the fit's 4,000 K the table gives T_e exp(ratio) of the same log ratio, an extrapolation of the fit; the surface stops at the ionization ceiling (CC7)"
             ],
             [

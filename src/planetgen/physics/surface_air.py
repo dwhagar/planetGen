@@ -981,6 +981,11 @@ def _solve(setting, start_temperature_k):
             partials = _hold_in_hydrate(partials, temperature, setting, skin_m, standing=ices)
             partials = _photolysed(partials, setting, temperature)
             new_pressure = math.fsum(partials.values())
+            if new_pressure > tuning.ENVELOPE_START_PA and partials.get("H2O", 0.0) >= tuning.ENVELOPE_WATER_SHARE * new_pressure:
+                # GEN.1910: a steam-dominated air of more than 1,000 bar is the top of a supercritical water envelope: over the critical point of water there is no ground to stand an air on and the table is fitted
+                # to 1,000 bar, so the stored air is the 1,000 bar level of the same mixture and the water under it is the envelope (the body's hydrosphere keeps all of its water)
+                partials = {f: p * tuning.ENVELOPE_START_PA / new_pressure for f, p in partials.items()}
+                new_pressure = tuning.ENVELOPE_START_PA
         floor = new_pressure * STORE_MIN_FRACTION
         partials = {f: p for f, p in partials.items() if p >= floor and p > 0.0}
         new_pressure = math.fsum(partials.values())
