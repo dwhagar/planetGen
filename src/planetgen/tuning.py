@@ -487,8 +487,8 @@ HOLMAN_WIEGERT_P_TYPE_ECCENTRICITY_RANGE = (0.0, 0.7)
 # [R3108], "after correcting for observational selection effects"): the companions per decade of log10 of the
 # period in days (mass ratios above 0.1) at log P 1, 3, 5 and 7 (each across a decade centered there, a = 0.1 to 10^3
 # AU for a pair of two solar masses), for the five mass bins the table has: solar-type (0.8 to 1.2 Msun), A and
-# late B (2 to 5), mid-B (5 to 9), early-B (9 to 16) and O (above 16). `generation.companion_classes` draws a
-# companion's class and axis from the straight lines between the four points (GEN.448). The bins' centers are the
+# late B (2 to 5), mid-B (5 to 9), early-B (9 to 16) and O (above 16). `generation.companion_law` draws the
+# period of a pair of the tree from the straight lines between the four points (GEN.448, GEN.1869), carried on past log P 7 while they fall (stand-in MS9). The bins' centers are the
 # geometric means of their edges, and 25 Msun for the open-ended O bin (a design default: the IMF-weighted middle
 # of 16 to 150 Msun). The 1 sigma errors (0.009 to 0.11) are reference values for TEST.196, not inputs.
 COMPANION_LOG_PERIODS_DAYS = (1.0, 3.0, 5.0, 7.0)
@@ -500,18 +500,14 @@ COMPANIONS_PER_DECADE_BY_PRIMARY_MASS = (
     (25.0, (0.29, 0.32, 0.30, 0.18)),
 )
 
-# S-type binary separation is drawn from the companions-per-decade lines above (GEN.448), from this lower bound,
-# the top of the close/P-type PairHost separation range (0.05-0.25 AU), so the two configurations'
-# separations never overlap.
+# The lower bound of an S-type pair's axis: the top of the close/P-type `PairHost` separation range (0.05-0.25 AU), so the two
+# configurations' axes never overlap. The tree draws the axis from the companions-per-decade lines above (GEN.448, GEN.1869).
 # The upper bound is not a constant: a pair survives only inside the
 # widest axis its place allows (GEN.103, `generation.place_terms.
 # wide_axis_limit_au`: passing stars and the galactic tide, from the place's
 # density, velocity dispersion and the pair's age), and a place that allows
 # none under this lower bound keeps no wide pair.
 WIDE_BINARY_SEPARATION_MIN_AU = 0.25
-WIDE_BINARY_SEPARATION_CEILING_AU = 1.0e6
-"""float: Only where a place's density is zero is the survival limit infinite; no pair is a pair past a few parsecs
-(the Jacobi radius at the halo's density is under 10 pc), and this keeps the log-uniform draw finite."""
 
 HOSTING_SMALL_BODY_MAX_RADIUS_KM = 500.0
 """float: A body under this radius is a small body to the hosting gate (`planets.hosting_population`, GEN.761); the old smallest-class
@@ -1165,12 +1161,11 @@ PLANET_HOST_MAX_MASS_SOLAR = 10.0
 """float: The birth mass of a star at and above which it holds no planets (GEN.1866, registry row PH1 of 6.338): 10 solar masses, the upper edge of the hosts seen. b Cen (AB) (6 to 10 solar masses, one giant at 556 AU) and mu2 Sco
 (about 9) are the heaviest stars with a planet found, and the radial-velocity occurrence of giants falls off above about 2.5 to 3 solar masses, so a star at the cut holds none. The decline between 3 and 10 is not modelled
 (the replacement row). A star at the cut keeps its belts, the debris of what was there. A config that asks for a class or lists its slots overrides it. Second-hand citations ([R2172, R5368, R5369, R5370]; the papers are not read). [Stand-in 6.338 PH1, tier T3, tweak L1.]"""
-ENCOUNTER_KICK_OVER_ORBIT_SPEED = 0.26
-"""float: The share of its circular speed that the passing stars' summed kicks must give a body, against its star, to take its orbit out of the system (GEN.1466, registry row TD1 of 6.341): the edge of the
-system from the passes is `a = f^2 M v / (4 pi n G m^2 T)` (`physics/galactic_edge.encounter_edge_au`), the random walk of the impulse approximation's kicks (distant passes only, the orbit smaller than the pass). The
-form is physics; the size is tuned so that a pair of 2 solar masses, among stars of 1 solar mass rms at 0.1 a parsec cubed and 40 km/s, loses its separations over 0.1 parsec (20,600 AU) in 10 Gyr, the widest the wide
-binaries reach (0.1 parsec, recalled from the binary-disruption papers, not read here: the factor absorbs the orbit-averaged coefficient of the kick, the pass's inner cut and the mass spectrum). Second-hand citations
-([R0399, R0229, R5382]; the papers are not read). [Stand-in 6.341 TD1, tier T6, tweak L2.]"""
+CLOUD_EDGE_SURVIVING_SHARE = 0.01
+"""float: The share of a star's comet cloud that is left at its outer edge (GEN.1466, registry row TD1 of 6.341). Passing stars take a body of orbit size `a` out of a system at a rate that goes with `a` (a wide orbit is
+disrupted in a time that goes with `1 / a`: Bahcall, Hut and Tremaine, [R2166]'s restatement, `place_terms.encounter_limit_au`, the size at which half the orbits of the star's age are left), so the share left at `a` is
+`2^(-a / a_half)` and the cloud ends where it is this share: `a = a_half log2(1 / share)`, about 6.6 times the half-survival size. One in a hundred puts the edge of a Sun-like star's cloud at the 4e4 AU the Solar System's
+Oort cloud is said to reach (recalled, not read). A star in a dense place has the edge nearer, one in a sparse place has it at the tide. A planetGen stand-in (tier T6, tweak L2)."""
 CLUSTER_BLACK_HOLE_STAR_ODDS = 0.10
 """float: The share of the stellar-mass black holes of a globular cluster that have a star for a companion (GEN.330, registry row CB1 of 6.340): 10 percent, the design's default for the cluster rate that replaces the field's 1 percent
 (`multistar.MEMBER_STATE_BY_PLACED`). The three detached black hole candidates of NGC 3201 among its roughly 100 black holes are the observed anchor (multi-star-systems.md 13.4), second hand. A cluster row draws its companion at this rate and a field row at the field's."""
@@ -1221,6 +1216,16 @@ RUNAWAY_FLUX_REFERENCE_W_M2 = 1361.0
 RUNAWAY_START_TEMPERATURE_K = 1500.0
 """float: The temperature the air's fixed point starts from for a body with surface water under starlight past its runaway greenhouse limit (GEN.1238), so it
 finds the steam air and not the cool one the table's greenhouse leaves standing (the molten surface radiates through its windows near 1500 to 1800 K). A start, not a result: the fixed point moves off it. DESIGN stand-in, tier educated guess from physics, tweak L0."""
+
+ENVELOPE_START_PA = 1.0e8
+"""float: The pressure, Pa, at which the steam air of a water-dominated body (`ENVELOPE_WATER_SHARE`) is the top of a supercritical water envelope and not an air over a ground (GEN.1910): 1,000 bar, the pressure a steam atmosphere is
+connected to the hydrosphere at in [R5389], and the top of the pressure range the greenhouse table is fitted on (`greenhouse_table.PRESSURE_MAX_PA`; the radiative model does not converge above it). Water over its critical point
+(647 K, 22 MPa) has no distinction between its gas and its liquid, so there is no ground to stand an air on and a waterworld's envelope has no distinct surface [R5388]: the stored air is the 1,000 bar level, and the water
+under it is the envelope. DESIGN stand-in, tier marginal educated guess from physics, tweak L0. [Stand-in 6.6c IR23, tier T6, tweak L0.]"""
+
+ENVELOPE_WATER_SHARE = 0.5
+"""float: The share of the moles of an air that is steam, over which the air is a water envelope's when it stands over `ENVELOPE_START_PA` (GEN.1910): water miscible with the rest of its gases above the critical point, so the
+mixture goes down with it. DESIGN stand-in, tier marginal educated guess from physics, tweak L0. [Stand-in 6.6c IR24, tier T6, tweak L0.]"""
 
 STEAM_FALL_STARTS_K = (300.0, 550.0, 620.0, 350.0, 250.0)
 """tuple: The temperatures the air's fixed point is solved again from, tried in turn, when a body that began on the steam branch (`RUNAWAY_START_TEMPERATURE_K`) has no hot steady state, its air not settling (the answers cross the iterate at a

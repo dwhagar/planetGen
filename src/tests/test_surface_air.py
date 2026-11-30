@@ -529,6 +529,26 @@ def test_every_start_over_the_critical_temperature_of_water_is_the_steam_start(m
             assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start, again.temperature_k)
 
 
+ENVELOPE_KEYS = (8, 16, 76, 144, 153)
+"""tuple: Seeded keys of `_first_air_of` whose steam would stand at 1.0 to 16 GPa (3.4, 6.1, 16.1, 1.05 and 1.02 GPa on the table of GEN.1894; key 114 with its 3.0 GPa falls to a 309 K air with an ocean once the air is held at 1,000 bar, because
+its 1,000 bar level is under the critical temperature of water and the steam condenses there)."""
+
+
+def test_a_steam_air_of_more_than_1000_bar_is_stored_at_the_1000_bar_level_of_a_water_envelope(monkeypatch):
+    """GEN.1910: over its critical point water has no gas and no liquid, so the steam air of a body whose water would stand over 1,000 bar is stored at the 1,000 bar level of the same mixture and the rest is the envelope;
+    the temperature is the table's at 1,000 bar, not the adiabat that `greenhouse_table._deep_air_rise` carries a 1 to 16 GPa air up (2,000 to 3,500 K)."""
+    for key in ENVELOPE_KEYS:
+        setting, first = _first_air_of(key, monkeypatch)
+        assert first.converged and first.pressure_pa == pytest.approx(tuning.ENVELOPE_START_PA), (key, first.pressure_pa)
+        assert first.partials_pa["H2O"] >= 0.99 * first.pressure_pa and not first.ocean_present, key
+        assert 647.0 < first.temperature_k < 2000.0, (key, first.temperature_k)
+        draw.setstate(first.entry_state)
+        again = sa.solve(setting, 1000.0)
+        assert again.pressure_pa == pytest.approx(first.pressure_pa) and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), key
+    setting, cool = _first_air_of(114, monkeypatch)
+    assert cool.converged and cool.pressure_pa < 1.0e7 and cool.temperature_k < 647.0
+
+
 def test_no_ocean_flag_stands_over_the_critical_temperature_of_water(monkeypatch):
     """GEN.1864: the flips of the ocean across the critical point of water made the ocean permanent (`MAX_OCEAN_FLIPS`) and a body at 911 K or 990 K kept the albedo and the weathering of an ocean; over 647 K no ocean stands."""
     for key in (39, 45, 77, 144, 153):
@@ -581,12 +601,8 @@ def test_a_giants_temperature_is_a_fixed_point_and_does_not_depend_on_where_the_
     for _ in _generated(range(14)):
         pass
     assert len(seen) >= 3, "the seeds make giants"
-    # GEN.1894: one giant of 71 over seeds 0 to 39 (a 1 bar air of 83 percent hydrogen at 1,215 K) goes round a cycle of 1.5 K (the table's aloft-pressure gain is about one there) and is stored unsettled; the
-    # test reads the giants that settle and allows one of the first six not to (before the refit of the table none of 71 failed; filed as a bug)
-    unsettled = [first for _setting, _entry, first, _began in seen[:6] if not first.converged]
-    assert len(unsettled) <= 1, [(first.steps, first.temperature_k) for first in unsettled]
-    for setting, entry, first, began in [item for item in seen[:6] if item[2].converged]:
-        assert first.pressure_pa == pytest.approx(sa.REFERENCE_PRESSURE_BAR * 1.0e5)
+    for setting, entry, first, began in seen[:6]:
+        assert first.converged and first.pressure_pa == pytest.approx(sa.REFERENCE_PRESSURE_BAR * 1.0e5)
         # a giant whose air adds no greenhouse starts on its fixed point and settles in the one step that shows it (a cold giant of GEN.1797's spacing at 112 K); any other iterates
         assert first.steps > 1 or first.temperature_k == pytest.approx(began, abs=sa.TOLERANCE_K)
         for start in (150.0, 600.0, 1500.0):
@@ -595,8 +611,6 @@ def test_a_giants_temperature_is_a_fixed_point_and_does_not_depend_on_where_the_
             assert again.converged
             assert again.temperature_k == pytest.approx(first.temperature_k, abs=5.0 * sa.TOLERANCE_K), start
     assert any(first.steps > 1 for _setting, _entry, first, _began in seen[:6]), "a giant iterates: the one step that took the start for the answer is gone"
-    for first in unsettled:
-        assert first.steps >= sa.MAX_STEPS and 150.0 < first.temperature_k < 3000.0      # unsettled means the 60 steps ran out on a cycle, not that the air has no temperature
 
 
 def test_a_system_replays_to_the_same_air():

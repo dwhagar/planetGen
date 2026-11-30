@@ -7587,6 +7587,44 @@
           "tweak": "L2",
           "unread": null,
           "what": "system_types.TUNING_KNOBS"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "Evidence",
+              "design note multistar-and-compact-systems 4 and placement-by-population 3.1, GEN.448, GEN.1869: [R3108: Table 13] stops at log P 7 (a = 1,000 AU for a pair of two solar masses) and every one of its five rows falls from log P 5 to 7; the tree draws pairs out to the place's widest axis (up to 20,000 AU, log P about 8.2 to 8.4), so the last line of each row is carried on past log P 7 at its own slope and held at zero, the form of the table's own fall, not a value of a paper; for a Sun-like primary it leaves 0.065 companions per decade at log P 8 (0.075 at 7) and puts 10 percent of the pairs in the last decade, where [R3646]'s log-normal puts 5.6 percent"
+            ],
+            [
+              "What it is",
+              "tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS"
+            ],
+            [
+              "The range it moves in",
+              "the last line of each row carried on past log P 7 at its own slope (generation.companion_law.companions_per_decade), never under zero"
+            ],
+            [
+              "Where it holds",
+              "pairs wider than log P 7, about 1,000 AU for two solar masses"
+            ],
+            [
+              "What would show it wrong",
+              "test_companion_law::test_past_the_last_point_the_last_line_carries_on_while_it_falls_and_never_goes_under_zero"
+            ],
+            [
+              "What replaces it",
+              "a measured count of wide companions per decade of period by primary mass past 1,000 AU (common proper motion pairs of Gaia, by mass)"
+            ]
+          ],
+          "id": "MS9",
+          "key": "6.11:MS9",
+          "kind": "P",
+          "slug": "6-11-ms9",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS"
         }
       ],
       "slug": "6-11-stand-ins-of-the-young-group-draw",
@@ -17659,6 +17697,44 @@
           "fields": [
             [
               "What it is",
+              "gases.NEUFELD_RANGE (0.3, 100.0): the reduced temperatures kT/epsilon the Neufeld collision integral is fitted for; above 100 the viscosity of Gas.viscosity_upa_s is the integral's own power law (its other two terms are under 1e-30 there), not a refusal that sends aerosols._viscosity_pa_s to the 300 K value (GEN.1907: helium, epsilon/k 10.22 K, reaches 100 at 1,022 K, and a giant's haze took a step of 5 percent there)"
+            ],
+            [
+              "The range it moves in",
+              "the carry-on is the Neufeld form itself; a real gas departs from it as its potential softens (helium measured 46 uPa s at 1,000 K against 45 from the form)"
+            ],
+            [
+              "Where it holds",
+              "gases hotter than 100 epsilon/k, in practice helium above 1,022 K; every other tabled gas is under 100 up to 3,200 K"
+            ],
+            [
+              "What would show it wrong",
+              "a measured viscosity of helium or neon above 1,500 K more than 10 percent from the form"
+            ],
+            [
+              "What replaces it",
+              "the Neufeld integral refitted over a wider range, or the viscosity of the gas from its ab initio potential"
+            ],
+            [
+              "Evidence",
+              "test_gas_table::test_the_viscosity_goes_on_above_the_neufeld_range_by_its_own_law_and_a_haze_has_no_step_there"
+            ]
+          ],
+          "id": "HZ6",
+          "key": "6.33:HZ6",
+          "kind": "P",
+          "slug": "6-33-hz6",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "gases.NEUFELD_RANGE (0.3, 100.0): the reduced temperatures kT/epsilon the Neufeld collision integral is fitted for; above 100 the viscosity of Gas.viscosity_upa_s is the integral's own power law (its other two terms are under 1e-30 there), not a refusal that sends aerosols._viscosity_pa_s to the 300 K value (GEN.1907: helium, epsilon/k 10.22 K, reaches 100 at 1,022 K, and a giant's haze took a step of 5 percent there)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "photolysis.shielded_column_mol_m2 (light is absorbed in one layer, the column of optical depth 1 at the species' mean UV cross section of Hu, [R2026] table 6, so a thick air is photolysed only in that column; GEN.982)"
             ],
             [
@@ -20541,7 +20617,11 @@
           "what": "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives the bulk partition coefficient of sodium and potassium for the whole assemblage of a basalt-to-granite line of descent of an arbitrary body; the mineral-by-mineral coefficients exist for terrestrial magmas but not the assemblage a stored composition crystallizes, so the 0.4 and 0 stay as stand-ins (GEN.1900, merged; the felsic ground stays at T7)"
+          ],
           "fields": [
             [
               "What it is",
@@ -20579,7 +20659,11 @@
           "what": "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives how deep the air's oxygen oxidizes a crust on a world with free oxygen; Earth's weathering profile is one case and the rule against fixed Solar System content keeps it a check, so the 3000 kg/m2 layer (a metre of crust) stays a stand-in (GEN.1901, merged)"
+          ],
           "fields": [
             [
               "What it is",
@@ -71957,6 +72041,82 @@
           "fields": [
             [
               "What it is",
+              "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+            ],
+            [
+              "The range it moves in",
+              "1e7 to 1e9 Pa (22 MPa is the critical pressure of water; the table does not converge over 1e8)"
+            ],
+            [
+              "Where it holds",
+              "steam-dominated airs of bodies past the runaway limit, over the critical temperature of water at the 1,000 bar level"
+            ],
+            [
+              "What would show it wrong",
+              "a radiative-convective run of the 1,000 bar to 10 GPa steam envelope that stands more than 20 percent off the temperature the table gives at 1,000 bar"
+            ],
+            [
+              "What replaces it",
+              "an envelope model with a high-pressure equation of state and a k-table beyond 100 bar (the equations of state of [R1754] and the patchwork of the envelope papers), which would give the base of the envelope and its radius"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics: over the critical point water has no gas and no liquid, so no ground is defined [R5388]; where to cut the stored air is argued from the model's own range, not derived"
+            ]
+          ],
+          "id": "IR23",
+          "key": "6.6c:IR23",
+          "kind": "P",
+          "slug": "6-6c-ir23",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.ENVELOPE_WATER_SHARE 0.5 (the share of the moles of the air that is steam, over which an air of more than 1,000 bar is an envelope's; water mixes with CO2 and the other gases above its critical point, so the mixture goes down with it)"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.9"
+            ],
+            [
+              "Where it holds",
+              "steam-dominated airs over 1,000 bar"
+            ],
+            [
+              "What would show it wrong",
+              "a deep air of 30 to 50 percent steam that is not one fluid with the rest of its gases"
+            ],
+            [
+              "What replaces it",
+              "the miscibility of the mixture from an equation of state"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics (supercritical water is a good solvent of gases; the cut at half is a round number)"
+            ]
+          ],
+          "id": "IR24",
+          "key": "6.6c:IR24",
+          "kind": "P",
+          "slug": "6-6c-ir24",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.ENVELOPE_WATER_SHARE 0.5 (the share of the moles of the air that is steam, over which an air of more than 1,000 bar is an envelope's; water mixes with CO2 and the other gases above its critical point, so the mixture goes down with it)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "greenhouse_table.FITTED_UP_TO_K 4000 is no longer a clamp (GEN.1580): above the fit's 4,000 K the table gives T_e exp(ratio) of the same log ratio, an extrapolation of the fit; the surface stops at the ionization ceiling (CC7)"
             ],
             [
@@ -81087,27 +81247,27 @@
           "fields": [
             [
               "What it is",
-              "tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED 0.26: the share of its circular speed that the passes' summed kicks must give a body, against its star, to take it out; the edge is a = f^2 M v / (4 pi n G m^2 T) (galactic_edge.encounter_edge_au), tuned so a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr"
+              "tuning.CLOUD_EDGE_SURVIVING_SHARE 0.01: the share of a star's comet cloud that is left at its outer edge; a wide orbit is disrupted in a time that goes with 1 / a, so the share left at a is 2^(-a / a_half) and the cloud ends at a_half log2(1 / share), about 6.6 times the half-survival size (place_terms.cloud_limit_au); the aphelion limit of a comet is twice that (StarSystem._cloud_aphelion_limit_au)"
             ],
             [
               "The range it moves in",
-              "0.15 to 0.5 (a factor of 3 in the edge's size either way is a factor of 2 in f)"
+              "0.003 to 0.03 (the edge moves from 8 to 5 times the half-survival size)"
             ],
             [
               "Where it holds",
-              "orbits smaller than the closest pass, a place of stars of one rms mass and one pass speed"
+              "comets on orbits wider than the half-survival size, a place of one density and one pass speed"
             ],
             [
               "What would show it wrong",
-              "a widest surviving separation of old wide binaries, at a known density, far from 0.1 parsec (recalled, not read)"
+              "a census of the Oort cloud's number against distance (the outer edge of the cloud, recalled at 4e4 to 5e4 AU, not read), or a long-period comet whose aphelion lies past the cut at its place"
             ],
             [
               "What replaces it",
-              "a pass-by-pass integration of the orbit over the place's own stars, with the mass spectrum"
+              "an integration of the comet orbits against the place's stars, with the mass spectrum"
             ],
             [
               "Evidence",
-              "[R0399] the impulse approximation (second-hand); [R0229, R5382] the survival of wide binaries (second-hand, the papers are not read); the 0.1 parsec reach is recalled"
+              "[R2166] the half-survival size (second-hand); [R0229, R5382] the survival of wide binaries (second-hand, the papers are not read); the Oort cloud's edge at 4e4 AU is recalled"
             ]
           ],
           "id": "TD1",
@@ -81117,15 +81277,15 @@
           "tier": "T6",
           "tier_code": "T6",
           "tweak": "L2",
-          "unread": "GEN.1466",
-          "what": "tuning.ENCOUNTER_KICK_OVER_ORBIT_SPEED 0.26: the share of its circular speed that the passes' summed kicks must give a body, against its star, to take it out; the edge is a = f^2 M v / (4 pi n G m^2 T) (galactic_edge.encounter_edge_au), tuned so a 2 solar mass pair among 1 solar mass stars at 0.1 a parsec cubed and 40 km/s keeps its separations inside 0.1 parsec in 10 Gyr"
+          "unread": null,
+          "what": "tuning.CLOUD_EDGE_SURVIVING_SHARE 0.01: the share of a star's comet cloud that is left at its outer edge; a wide orbit is disrupted in a time that goes with 1 / a, so the share left at a is 2^(-a / a_half) and the cloud ends at a_half log2(1 / share), about 6.6 times the half-survival size (place_terms.cloud_limit_au); the aphelion limit of a comet is twice that (StarSystem._cloud_aphelion_limit_au)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit (the orbit ceiling of the system reads the Hill sphere itself)"
+              "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit; a wide pair's tidal limit reads it at the place (place_terms.tidal_limit_au), where the stars' own density gave a radius before, and the star's own ceiling for its bodies stays its Hill sphere (the tide's radius is the larger of the two in this galaxy model, the Hill sphere the nearer wall)"
             ],
             [
               "The range it moves in",
@@ -81156,7 +81316,7 @@
           "tier_code": "T5",
           "tweak": "L0",
           "unread": null,
-          "what": "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit (the orbit ceiling of the system reads the Hill sphere itself)"
+          "what": "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit; a wide pair's tidal limit reads it at the place (place_terms.tidal_limit_au), where the stars' own density gave a radius before, and the star's own ceiling for its bodies stays its Hill sphere (the tide's radius is the larger of the two in this galaxy model, the Hill sphere the nearer wall)"
         }
       ],
       "slug": "6-341-stand-ins-of-the-galactic-tide-and-the-passing-stars-on-a-system-s-edge-gen-1466",

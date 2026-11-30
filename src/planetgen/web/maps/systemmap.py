@@ -1476,7 +1476,7 @@ def _render_wide_binary_scenes(system, stars, planets, belts, facilities=None, m
     `_render_moon_scene`'s "drill into it" pattern one level up (a star,
     not a planet), per the module docstring's note on why a wide pair's
     true star-to-star separation (tens to thousands of AU -- see
-    `generation/wide_binary.py`'s own module docstring) can't share one radial pixel
+    `generation/companion_law.py`) can't share one radial pixel
     budget with either star's own, much smaller planetary system: sharing
     one budget either crushed both stars' planets down near the frame's
     center to make room for the real separation, or -- since the two
