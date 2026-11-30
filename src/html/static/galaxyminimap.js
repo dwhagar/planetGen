@@ -19,6 +19,10 @@ export const MINI_MAX_SIDE = 220;
 export const MINI_MARGIN = 12;
 // A canvas whose short side is under this has no room for it.
 export const MINI_MIN_CANVAS = 320;
+// A canvas narrower than this (a phone held upright) is not given a corner of its picture: the mini map is drawn into a second small canvas
+// below the map instead (the design's section 5.5), so it covers none of the stars.
+export const STRIP_BELOW = 520;
+export const STRIP_MAX_SIDE = 180;
 // The galaxy fills this share of the square's half-width.
 const FIT_SHARE = 0.86;
 
@@ -32,6 +36,14 @@ export function miniRect(canvasWidth, canvasHeight) {
   if (!(shortSide >= MINI_MIN_CANVAS)) return null;
   const side = Math.round(Math.max(MINI_MIN_SIDE, Math.min(MINI_MAX_SIDE, shortSide * MINI_SHARE)));
   return { x: canvasWidth - side - MINI_MARGIN, y: MINI_MARGIN, side: side };
+}
+
+// The square the mini map is drawn into for the strip below a narrow map (CSS pixels, origin bottom left like the renderer's, in the canvas's
+// own corner: the main pass draws over it a moment later), or null when the canvas is not narrow or has no room.
+export function stripRect(canvasWidth, canvasHeight) {
+  if (!(canvasWidth < STRIP_BELOW) || !(Math.min(canvasWidth, canvasHeight) >= MINI_MIN_SIDE)) return null;
+  const side = Math.round(Math.max(MINI_MIN_SIDE, Math.min(STRIP_MAX_SIDE, canvasWidth * 0.6, canvasHeight * 0.45)));
+  return { x: 0, y: 0, side: side };
 }
 
 // How far the mini camera stands from the galaxy's center so a sphere of `galaxyRadius` fills FIT_SHARE of the square, for a camera
@@ -212,13 +224,27 @@ export function createMiniMap(THREE, renderer, options) {
   const sizeHolder = new THREE.Vector2();
   let signature = "";
   let drawn = null;
+  let drawnStrip = null;
 
   // Draws the mini map over the canvas the main pass just drew; `orbit` and `target` are the main camera's, `eye` its position.
-  function render(orbit, target, eye) {
+  // On a narrow canvas the square is drawn into the corner of the canvas BEFORE the main pass (which clears the whole canvas, so nothing of it
+  // stays), copied to the strip canvas below the map, and `render` is asked for that phase first ("before") and does nothing after the main
+  // pass; on a wide one it draws over the corner after the main pass ("after", the default).
+  function narrow() {
+    if (!options.strip) return false;
+    renderer.getSize(sizeHolder);
+    return stripRect(sizeHolder.x, sizeHolder.y) !== null;
+  }
+
+  function render(orbit, target, eye, phase) {
     renderer.getSize(sizeHolder);
     lastCanvasHeight = sizeHolder.y;
-    const rect = miniRect(sizeHolder.x, sizeHolder.y);
-    drawn = rect;
+    const stripped = !!options.strip && stripRect(sizeHolder.x, sizeHolder.y) !== null;
+    if (stripped !== (phase === "before")) return;
+    if (!stripped && options.strip) options.strip.hidden = true;
+    const rect = stripped ? stripRect(sizeHolder.x, sizeHolder.y) : miniRect(sizeHolder.x, sizeHolder.y);
+    drawn = stripped ? null : rect;
+    drawnStrip = stripped ? rect : null;
     if (!rect) return;
     // Dirty flag (section 5.5): the marker's geometry and the camera only change when the main view does.
     const next = [orbit.theta, orbit.phi, target.x, target.y, target.z, eye.x, eye.y, eye.z].join(",");
@@ -245,6 +271,26 @@ export function createMiniMap(THREE, renderer, options) {
     renderer.setViewport(0, 0, sizeHolder.x, sizeHolder.y);
     renderer.setClearColor(saved, wasAlpha);
     renderer.autoClear = wasAutoClear;
+    if (stripped) copyToStrip(rect);
+  }
+
+  // The square just drawn in the canvas's corner, copied (in the same task, before the browser composes the canvas) to the strip canvas.
+  function copyToStrip(rect) {
+    const strip = options.strip;
+    const ratio = renderer.getPixelRatio();
+    const pixels = Math.round(rect.side * ratio);
+    if (strip.width !== pixels) { strip.width = pixels; strip.height = pixels; }
+    strip.style.width = rect.side + "px";
+    strip.style.height = rect.side + "px";
+    strip.hidden = false;
+    const context = strip.getContext("2d");
+    context.drawImage(renderer.domElement, Math.round(rect.x * ratio), Math.round((sizeHolder.y - rect.y - rect.side) * ratio), pixels, pixels, 0, 0, pixels, pixels);
+  }
+
+  // The point of the galaxy plane under `sx`, `sy`, CSS pixels from the strip canvas's top left (its box is the square's size), or null.
+  function pointAtStrip(sx, sy, planeZ) {
+    if (!drawnStrip) return null;
+    return planePointAt(camera.position.toArray(), fovDeg, drawnStrip, lastCanvasHeight, drawnStrip.x + sx, lastCanvasHeight - drawnStrip.y - drawnStrip.side + sy, planeZ, radius);
   }
 
   // The point of the galaxy plane (at `planeZ`) under the pointer at `px`, `py` (CSS pixels from the canvas's top left), or null when it is
@@ -258,11 +304,13 @@ export function createMiniMap(THREE, renderer, options) {
     setCoarse: setCoarse,
     setView: setView,
     pointAt: pointAt,
+    pointAtStrip: pointAtStrip,
+    narrow: narrow,
     render: render,
     camera: camera,
     distance: distance,
     // For the browser tests: the square last drawn (null when the canvas had no room) and where the mini camera stands.
-    state: function () { return { rect: drawn, eye: camera.position.toArray(), distance: distance, coarse: coarseCount, outlined: shownLines }; },
+    state: function () { return { rect: drawn, strip: drawnStrip, eye: camera.position.toArray(), distance: distance, coarse: coarseCount, outlined: shownLines }; },
     dispose: function () { outlineGeometry.dispose(); markerGeometry.dispose(); coarseGeometry.dispose(); viewGeometry.dispose(); },
   };
 }
