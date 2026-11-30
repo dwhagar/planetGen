@@ -26,7 +26,7 @@ def _planet(distance_au, mass_kg, radius_km, envelope=0.9, moons=(), disk_myr=3.
 
 
 def _source(reservoir=30.0, encounters=130.0, age_gy=4.6):
-    return irregular_moons.Source(reservoir, 30.0, 50.0, encounters, 3.828e26, 5.0e-5, 2.34, None, SUN_KG, age_gy)
+    return irregular_moons.Source(reservoir, 30.0, 50.0, encounters, 5.0e-5, 2.34, None, SUN_KG, age_gy)
 
 
 def test_a_planet_with_nothing_to_catch_from_has_none():

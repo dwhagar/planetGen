@@ -24,7 +24,7 @@ SOLAR_ICE = (1.0, 1.0)    # the star's carbon and oxygen over the Sun's: an expl
 def _belts(x, count, seed, al26=AL26):
     """Belts at `x` times the water line of a Sun-like star, round a star born with `al26`."""
     with draw.bound(seed):
-        return [sb.draw_belt(x * WATER_LINE_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), al26) for _ in range(count)]
+        return [sb.draw_belt(x * WATER_LINE_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), al26) for _ in range(count)]
 
 
 def _comets(count, seed, **kwargs):
@@ -123,13 +123,13 @@ def test_the_aluminium_26_of_the_star_sets_how_igneous_the_dry_belt_is():
 
 def test_the_disk_temperature_and_not_the_distance_sets_the_zone():
     """A brighter star puts the same zone farther out: the belt is the same at the same disk temperature, and the draw says which temperature."""
-    near = sb.draw_belt(WATER_LINE_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
-    bright = sb.draw_belt(2.0 * WATER_LINE_AU, 4.0 * SUN_W, condensate_shares.ice_line_au(4.0 * SUN_W, "H2O"), AL26)
+    near = sb.draw_belt(WATER_LINE_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
+    bright = sb.draw_belt(2.0 * WATER_LINE_AU, condensate_shares.ice_line_au(4.0 * SUN_W, "H2O"), AL26)
     assert bright.detail["temperature_k"] == pytest.approx(near.detail["temperature_k"])
     assert near.detail["temperature_k"] == pytest.approx(condensate_shares.ICE_CONDENSATION_K["H2O"], rel=1e-3)
     assert near.detail["al26_ratio"] == AL26
     snow = condensate_shares.ice_line_au(SUN_W, "H2O")
-    for bad in ((0.0, SUN_W, snow, AL26), (2.0, 0.0, snow, AL26), (2.0, SUN_W, 0.0, AL26), (2.0, SUN_W, snow, -1e-5)):
+    for bad in ((0.0, snow, AL26), (2.0, 0.0, AL26), (2.0, snow, -1e-5)):
         with pytest.raises(ValueError):
             sb.draw_belt(*bad)
 
@@ -262,7 +262,7 @@ def test_a_makeup_converts_to_lane_is_bulk_fractions_when_they_exist():
 
 def _worker(seed):
     with draw.bound(seed):
-        belt = sb.draw_belt(3.1, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
+        belt = sb.draw_belt(3.1, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
         comet = sb.draw_comet("halley_type")
         icy = sb.draw_icy_body(sb.DWARF_PLANET, SOLAR_ICE)
     return (belt.detail["taxon_shares"], belt.bulk_density_kg_m3, comet.components, comet.bulk_density_kg_m3, icy.rock,
@@ -314,9 +314,9 @@ def test_the_group_axes_of_a_pure_mix_are_the_volume_shares_of_its_rows():
 
 def test_the_group_costs_no_draw():
     with draw.bound(11):
-        first = sb.draw_belt(2.0, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
+        first = sb.draw_belt(2.0, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
         after_first = draw.uniform(0.0, 1.0)
     with draw.bound(11):
-        sb.draw_belt(2.0, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
+        sb.draw_belt(2.0, condensate_shares.ice_line_au(SUN_W, "H2O"), AL26)
         assert draw.uniform(0.0, 1.0) == after_first
     assert first.detail["group"]
