@@ -90,7 +90,7 @@ def belt_page_record(belt, star, object_id):
     ledger = belt_ledger.Ledger(masses, belt_mass, max(belt_mass - sum(masses), 0.0), len(masses), False, law)
     return page_data.BeltRecord(object_id, belt.lower_limit, belt.upper_limit, units.convert(star.mass, "kg", "Msun"),
                                 belt_generation.lit_luminosity_w(star, belt.lower_limit, belt.upper_limit),
-                                _al26_ratio(belt.system_config, star), ledger, (), fates=belt.scatter_fates)
+                                _al26_ratio(belt.system_config, star), belt.dry(star), ledger, (), fates=belt.scatter_fates)
 
 
 def belt_info(conn, belt_id):
