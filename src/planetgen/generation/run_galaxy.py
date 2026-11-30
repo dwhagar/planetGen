@@ -3390,7 +3390,7 @@ def _run_stages(args, title, tail):
     if title == "galaxy":
         _skip_block_lights(args, sectors)
     followers = sectors + tail(wrapper.opened_by(sectors[0].key))
-    listed = stages.galaxy_stages(args) if title == "galaxy" else stages.sectors_stages(args)
+    listed = stages.galaxy_stages(args) if title == "galaxy" else stages.sectors_command_stages(args)
     assert [f.key for f in followers] == [stage.key for stage in listed if not stage.skip], "the followers are the stage list less the stages that stand"
     stages.begin(listed, args, title)
     followed.run_followed(args, followers, f"{title.capitalize()}")
@@ -3414,13 +3414,13 @@ def _skip_block_lights(args, sectors):
 def run_sectors(args):
     """
     `planetgen sectors` (PERF.123): generates sectors in the mode the arguments ask for (span, course, single address,
-    shell, local neighborhood or random start) and nothing else. The sectors are saved unlinked: `planetgen link`,
-    `backfill` and `settle` do the stages after them, for the sectors saved since the start time the run says.
+    shell, local neighborhood or random start) and the Galaxy Map's block totals brought up to the sectors it saved (OPS.304: a stage after them that makes block lights needs them). The sectors are
+    saved unlinked: `planetgen link`, `backfill` and `settle` do the stages after them, for the sectors saved since the start time the run says.
 
     Args:
         args (argparse.Namespace): Validated arguments (`command == "sectors"`).
     """
-    started_at = _run_stages(args, "sectors", lambda _started_at: [])
+    started_at = _run_stages(args, "sectors", lambda since: [RunBlocksFollower(args, since)])      # OPS.304: the block totals are brought up to the sectors it saved
     if started_at is not None:
         log.normal(f"The sectors are saved. 'planetgen link --since \"{_since_text(started_at)}\"' links them to "
                    f"their neighbors.")
