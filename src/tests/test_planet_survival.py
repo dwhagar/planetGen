@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from planetgen.galaxy import shape_draw
 from planetgen.generation import place_terms
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
@@ -88,7 +89,8 @@ def test_the_profile_s_systems_per_volume_reach_the_limit():
     class _Profile:
         expected_systems, volume_pc3 = 3.0e4, 1.0
         populations = {"bulge": SimpleNamespace(share=1.0, dispersion_kms=128.0 * math.sqrt(3.0), age_gy=(8.0, 12.0))}   # three-axis total
-        shape = None
+        shape = shape_draw.default_shape(b"planet-surv-0016")          # the profile reads the galaxy's tide at its place (GEN.1466): a real shape and a place in it
+        position_pc = (8000.0, 0.0, 0.0)
 
     from planetgen.galaxy import system_mass as galaxy_system_mass
     original = galaxy_system_mass.mean_over_solar
