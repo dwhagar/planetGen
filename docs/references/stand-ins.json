@@ -26855,44 +26855,6 @@
           "fields": [
             [
               "What it is",
-              "nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N2 ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N2 condenses"
-            ],
-            [
-              "The range it moves in",
-              "1e-4 to 1.4e-3 of the water mass"
-            ],
-            [
-              "Where it holds",
-              "icy bodies whose formation zone is under 28.7 K"
-            ],
-            [
-              "What would show it wrong",
-              "N2 ice outside 1e-4 to 1.4e-3 of the water on a cold body; the 67P coma and bulk N2/CO disagree five-fold"
-            ],
-            [
-              "What replaces it",
-              "the amorphous-ice and clathrate trapping law of a nitrogen-bearing gas"
-            ],
-            [
-              "Evidence",
-              "[R3835: Table 2] 67P bulk 1.4e-3, [R1599] Pluto cometary model 1.2e-4 to 7.8e-4"
-            ]
-          ],
-          "id": "GN1",
-          "key": "6.69:GN1",
-          "kind": "P",
-          "slug": "6-69-gn1",
-          "tier": "T3",
-          "tier_code": "T3",
-          "tweak": "L1",
-          "unread": null,
-          "what": "nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N2 ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N2 condenses"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
               "nitrogen_ice.condensation_temperature_k: N2 condenses where its beta-N2 saturation pressure [R1445] equals the disk's N2 partial pressure (N/H of the Sun [R0169], all as N2) times DISK_PRESSURE_PA 10 Pa (1e-4 bar, the pressure of condensate_shares); 28.7 K. Retention of N2 by a small warm body is not modelled"
             ],
             [

@@ -40,7 +40,7 @@ from dataclasses import dataclass
 from planetgen import tuning
 from planetgen.galaxy import scales
 from planetgen.generation import abundance_tier, possibility_table as pt
-from planetgen.physics import (bulk_composition, bulk_structure, comet_ice_budget, comet_population, compaction, composition_text, condensate_shares, constants, core_composition, delivered_water, envelope_capture,
+from planetgen.physics import (bulk_composition, bulk_structure, comet_ice_budget, comet_ice_formation, comet_population, compaction, composition_text, condensate_shares, constants, core_composition, delivered_water, envelope_capture,
                                disk_condensation, elements, formation_snow_line, ice_species, mantle_oxides, moon_composition, nitrogen_ice, stellar_abundances, stellar_composition,
                                volatile_depletion)
 from planetgen.util import draw
@@ -501,14 +501,22 @@ def _water_and_ice(body):
     return water, ice, shares
 
 
+def _host_n_over_c(star):
+    """The star's nitrogen per carbon over the proto-solar one (1 for a star with no composition: a compact remnant, or a test's bare star)."""
+    nitrogen, carbon = disk_volatile_ratios(star), ice_forming_ratios(star)
+    return 1.0 if nitrogen is None or carbon is None or not carbon[0] > 0.0 else nitrogen[0] / carbon[0]
+
+
 def _with_nitrogen_ice(body, percent):
     """
-    The comet volatiles with nitrogen ice added where the ice formed colder than N2 condenses (`nitrogen_ice`, GEN.1218a): the solar ceiling times a trapping efficiency drawn
-    log-uniform. A warmer zone draws nothing and its volatiles are returned as they are.
+    The comet volatiles with nitrogen ice added where the ice formed colder than N2 condenses (`nitrogen_ice`, GEN.1218a): N2 per CO is the one number of the comets (`comet_ice_formation.N2_PER_CO`,
+    scaled by the host's nitrogen per carbon, GEN.1912) over the body's own CO, with the spread of the comets (`comet_ice_formation.residual_dex`). A warmer zone draws nothing and its
+    volatiles are returned as they are.
     """
     if not nitrogen_ice.zone_is_cold(formation_temperature_k(body)):
         return percent
-    return {**percent, "N2": nitrogen_ice.percent_of_water(log_uniform(*nitrogen_ice.TRAPPING_EFFICIENCY_RANGE))}
+    latent = comet_ice_formation.latent_log10("N2", percent["CO"] / 100.0, n_over_c=_host_n_over_c(body.star))
+    return {**percent, "N2": 100.0 * 10.0 ** (latent + comet_ice_formation.residual_dex("N2") * draw.gauss(0.0, 1.0))}
 
 
 def _porosity(body):
