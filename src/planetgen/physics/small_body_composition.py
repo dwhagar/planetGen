@@ -464,19 +464,21 @@ REFRACTORY_DENSITIES = {"silicate_dust": 3500.0}
 range", 2600 to 5000 for the minerals; 3500 is the value the design note took from the Rosetta reviews and sits in that range. The
 organics take the row of the shared table (1.5 g/cm3, the middle of Blum and Bischoff's 1000 to 2000; GEN.712)."""
 ICE_STAND_IN_DENSITIES = {"ch4_ice": 500.0, "nh3_ice": 850.0, "c2h6_ice": 920.0, "hcn_ice": 920.0, "formaldehyde": 920.0,
-                          "so2_ice": 920.0}
+                          "so2_ice": 920.0, "ar_ice": 1620.0, "kr_ice": 3100.0}
 """dict: Grain densities of ices the shared table holds no number for (kg/m3): the bracket of the design note (bulk-composition.md
 section 6: other ices are close to water ice; NH3 850, CH4 500), a labelled stand-in until [R1445] is read. These
-ices are a few percent of a comet's mass at most, so the density moves by under 1 percent."""
+ices are a few percent of a comet's mass at most, so the density moves by under 1 percent. Argon and krypton (GEN.1915, whose rows hold no density) are the solid noble gases' densities, recalled, 1.62 and 3.1 g/cm3 near 20 K; they are
+a few thousandths of a comet's mass at most (`comet_ice_formation.noble_percent`), so the density moves by under 0.01 percent. Xenon takes its row (3.408)."""
 COMET_DENSITIES = {**REFRACTORY_DENSITIES, **ICE_STAND_IN_DENSITIES}
 VOLATILE_ROWS = {"CO": "co_ice", "CO2": "co2_ice", "CH4": "ch4_ice", "C2H6": "c2h6_ice", "NH3": "nh3_ice", "HCN": "hcn_ice",
-                 "CH3OH": "ch3oh_ice", "H2CO": "formaldehyde", "H2S": "h2s_ice"}
+                 "CH3OH": "ch3oh_ice", "H2CO": "formaldehyde", "H2S": "h2s_ice",
+                 "Ar": "ar_ice", "Kr": "kr_ice", "Xe": "xe_ice"}
 """dict: The species of the volatile population (GEN.495) and the row of the shared table each is."""
 WATER_FORMULA = "H2O"
 COMET_DYNAMICAL_CLASS = {None: "long_period"}
 
 
-def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
+def draw_comet(period_class=None, interstellar=False, ice_ratios=None, noble_ices=None):
     """
     The composition of a comet nucleus.
 
@@ -490,6 +492,7 @@ def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
         interstellar (bool): True for an interstellar comet (the wider carbon-oxide ranges).
         ice_ratios (tuple or None): `(CO2/H2O, CO/H2O)` of the disk zone the comet formed in (`comet_ice_budget.ice_ratios`): the median
             carbon oxides come from the zone (`comet_population.draw_volatiles`); `None` keeps the population's.
+        noble_ices (dict or None): `{Ar, Kr, Xe: percent of water by number}` the zone's ice held (`comet_ice_formation.noble_percent`, GEN.1915), added to the volatiles; `None` (an interstellar comet, or a comet of no star) holds none.
 
     Returns:
         SmallBodyMakeup: With `detail` holding `refractory_ice_ratio`, `organic_share`, `volatiles` (percent of water by number),
@@ -503,14 +506,15 @@ def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
     ice_fraction = 1.0 / (1.0 + delta)
     water_mass = elements.molar_mass(WATER_FORMULA)
     masses = {"water_ice": water_mass}
-    for species, percent in volatiles.percent.items():
+    percents = {**volatiles.percent, **(noble_ices or {})}
+    for species, percent in percents.items():
         row = materials.material(VOLATILE_ROWS[species])
         masses[row.id] = percent / 100.0 * elements.molar_mass(row.formula)
     ice_total = math.fsum(masses.values())
     components = {name: ice_fraction * mass / ice_total for name, mass in masses.items()}
     components["silicate_dust"] = (1.0 - ice_fraction) * (1.0 - organic)
     components["complex_organics"] = (1.0 - ice_fraction) * organic
-    detail = {"refractory_ice_ratio": delta, "organic_share": organic, "volatiles": dict(volatiles.percent),
+    detail = {"refractory_ice_ratio": delta, "organic_share": organic, "volatiles": percents,
               "carbon_chain_depleted": volatiles.carbon_chain_depleted, "ice_fraction": ice_fraction}
     return _makeup(COMET, components, porosity, detail=detail, densities=COMET_DENSITIES)
 
