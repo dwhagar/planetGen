@@ -244,7 +244,7 @@ its own first form; with A = 15.3 and B = -11.9 km/s/kpc the correct one gives 4
 "about 2 x 10^-30") and **1.73 pc** for 2 solar masses, which matches Jiang and Tremaine's 1.7 pc; the 2 A (A - B) form would give 2.18 pc [C].
 Section 6.6 of [multistar-and-compact-systems.md](../systems/multistar-and-compact-systems.md) takes this form from the galactic potential at the cell,
 the one the orbital update uses. Where the cell holds only its density, (M / (3 rho))^(1/3) is the same limit written with the local
-mass density (1.9 pc for 0.1 solar masses per pc^3 [C]) and serves as the check.
+mass density (1.9 pc for 0.1 solar masses per pc^3 [C]) and serves as the check. Since GEN.1466 a place in a galaxy holds the two terms of the first form itself (`galaxy.galactic_tide.tide_at`: the largest eigenvalue of the galaxy's tidal tensor there, the potential the gravity map draws, and the angular speed of a circular orbit) and `place_terms.tidal_limit_au` reads them through `physics.galactic_edge.tidal_radius_au`; the density form is for a system drawn with no galaxy and the table below, which is worked out with it.
 
 The widest axis a wide pair may keep is the smaller of the two (answer 4: a **sharp cut** at a_1/2, a pair wider than that does not exist). It takes the
 place of the fixed 10,000 AU cap (`WIDE_BINARY_SEPARATION_MAX_AU`, answer 5), as section 6.6 now says: the period is drawn from the companion lines of Moe and Di Stefano (GEN.448, GEN.1869, 3.1) cut to the 0.25 AU lower edge and the limit instead of 10,000 AU. A cell whose limit is under 0.25 AU keeps no wide pair: the wide roll then gives the primary alone
