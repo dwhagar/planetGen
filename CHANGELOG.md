@@ -2,6 +2,78 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4958+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The stand-in reference test reads LF18's new burn-down item, GEN.1922.
+
+### Fixed
+- test_references_stand_ins expected GEN.878 for row 6.18:LF18; the 11-30 docs pass moved that row to GEN.1922 (GEN.878 done). Same check, new item id.
+
+generation-output: unchanged
+
+## [8.0.4957+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The grains of a belt's ordinary and enstatite bodies now come from its star's own rock, metal and sulfur, not from a meteorite's table.
+
+### Changed
+- **The undifferentiated dry bodies of a belt (taxa S and E) are made of the belt's own bulk** (`dry_oxidation.grains`, GEN.475 slice 2). The rock is the CIPW norm (`rock_assemblage.assemblage`, GEN.474) of the star's Mg, Si, Ca, Al, Na and minor oxides at the fayalite of the belt's dust [R5386]; the metal is the iron the olivine and pyroxene did not take (`bulk_draw.dry_partition`, reused), split into kamacite and taenite by its nickel; the troilite is the sulfur the zone keeps (`volatile_depletion`, reused, at the zone's cut). At the ordinary chondrites' oxidation the grains are near the H group's table (olivine 40 percent, metal 15, troilite 12 against a real 5 to 6, plagioclase 7). A carbon-rich star's belt keeps the analogue's grains.
+- The group map's metal axis now reads the same metal and troilite, with the zone's sulfur retention, so the reduced share of dry belts stays near 2 percent (the lower end of the dust enrichment's range moves from 560 to 580, registry DO2).
+- **The sulfur cut reads the one disk temperature law** (GEN.1911): `draw_belt` takes the star's stored `snow_line_au` (every belt and trojan region has a star) and `volatile_depletion.cut_temperature_k(distance, snow_line)` gives the zone's cut, so the sulfur the grains keep follows the same disk as the comets and the giants, not the star's blackbody. The taxon kernel's temperature stays on the blackbody until slice 3 replaces it.
+- The norm's chromite, ilmenite and phosphate replace those accessories (`accessory_minerals.NORM_ELEMENTS`); the other accessories stay.
+- Registry: DO2 range, DO3 (sulfur kept by the zone) and the new DO4 (kamacite and taenite nickel). The members of a belt, the belt page and captured bodies still read the analogue's table (next slice).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4956+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The air of a body of carbon rock no longer keeps free oxygen: with graphite for a crust it holds the oxygen at the graphite buffer, so a hot carbon world's carbon dioxide is partly monoxide instead of carrying 25 kPa of oxygen.
+
+### Fixed
+- **A 1,590 K carbon-rock world carried 25 kPa of free oxygen in 166 MPa of carbon dioxide (GEN.1920).** The evolved (Venus-like and Mars-like) air of a body is held at the magnetite-hematite buffer of a ferric silicate crust, IW+9.1 to IW+10.8, and the abiotic-oxygen air held nothing; a body of carbon rock (silicon carbide and graphite, `carbon_rock`) has neither crust, and its graphite burns oxygen to carbon dioxide and, with carbon dioxide, makes monoxide. The three families now hold a carbon-rock body's air at the graphite buffer of its carbon-oxide gas (`oxygen_fugacity.graphite_buffer_log_fo2`, from the NASA Glenn fits of the gases and graphite already in the species table, so it has no number of its own): about IW+0.2 at 1,590 K and 1,661 bar, ten orders of magnitude under the crust's buffer, and the gas there is about 72 percent monoxide and 27 percent dioxide. The body states `carbon_rock` to the mixture (`mixture_subject.quantities_of_body`), and no other body's subject changes.
+
+generation-affects: fill
+
+## [8.0.4955+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The nitrogen ice of an icy body that formed colder than N2 condenses is now the comets' N2 per CO over the body's own CO, with the comets' spread, instead of a trapping range read off comet 67P and a model of Pluto.
+
+### Changed
+- GEN.1912: `bulk_draw._with_nitrogen_ice` takes the N2 of the ice from `comet_ice_formation.latent_log10("N2", CO / H2O of the body, n_over_c)` (row CY6: `N2_PER_CO`, the geometric mean of the two comets that measured it, scaled by the host's nitrogen per carbon) and a draw of the comets' spread (`residual_dex("N2")`, 0.15 dex). The cold-zone test stays (`nitrogen_ice.zone_is_cold`, the disk temperature of the one law of GEN.1911 against N2's condensation temperature, row GN2). `nitrogen_ice.TRAPPING_EFFICIENCY_RANGE`, `SOLAR_N2_PER_WATER` and `percent_of_water` and the stand-in row GN1 are gone; nothing else read them.
+- Reuse: `comet_ice_formation.latent_log10` and `residual_dex`, `bulk_draw.disk_volatile_ratios` and `ice_forming_ratios` (the host's N and C), `nitrogen_ice.zone_is_cold`, all as written.
+- Not done: row k7 has no generator caller. The comets the generator makes use `comet_population`, which holds no noble gas, and no generated body draws a coma mixture, so there is nothing to pass `disk_formation_temperature_k` to yet; GEN.1915 draws the noble gases of generated comets and icy bodies from their formation zone, and the wiring register line names it.
+- Size: the same order as before (old range 0.011 to 0.139 percent of the water; now about 0.07 percent at the median CO of 1.4 percent, 0.15 dex wide), so the move is a redraw of the same small quantity in the icy bodies formed under 28.7 K.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4954+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The temperature of a star's disk is now one law that passes through the star's own snow line, so the comets' ice zones, the formation temperature of icy bodies and giants, and the volatility cut of rocky bodies all move with the star's snow line instead of each reading its own formula.
+
+### Changed
+- GEN.1911: `comet_ice_budget.disk_temperature_k(distance_au, snow_line_au)` is the one law: 182 K (the water condensation temperature) at the star's stored snow line, `d^-1/2` inside it (the blackbody disk the snow line is found with) and `d^-0.771` beyond it (the power law from the snow line to the CO line of the average disk of [R0115], 41 AU round the Sun, so the slope is derived from rows CI1 and no new number is added). The old law (200 K at 1 AU, L^1/4, d^-0.62, with water at 135 K) is gone; row CI2 is now this law (tier T3, tweak L2: the outer slope is the one number no paper states). The Sun's CO line stays at 41 AU, its CO2 line moves from 10 to 13.5 AU and the water line is the star's snow line.
+- Readers moved onto it: the comets' ice zones (`comet_ice_budget.zone_shares`, `formation_ratios`, GEN.595 wiring), the comet formation temperature of row k7 (`comet_ice_formation.disk_formation_temperature_k`), the formation temperature of icy bodies (`bulk_draw.formation_temperature_k`, the N2 cold-zone test and the water and ice range) and the giants (`mixture_subject`), and the rocky volatility cut (`volatile_depletion.cut_temperature_k(distance, snow_line)`, GEN.1361/1362). The cut keeps the Earth as its one calibration point (1 AU in the disk of the Sun gives the Earth cut), registered in VD2 and VD3; a sourced condensation temperature of the lost elements should replace it.
+- Reuse: `condensate_shares.ice_line_au` and `ICE_CONDENSATION_K`, `formation.draw_snow_line_au` (the star's stored line), `comet_ice_budget` zones and ratios, `volatile_depletion` law and rows, all as written.
+- Left on the blackbody for now: the taxon kernel and belt grains (`condensate_shares.disk_temperature_k`, read by `taxon_kernel`, `belt_member`, `captured_composition`, `belt_page`), because Lane 04's GEN.475 slices replace them outright; they must read this law, not the blackbody.
+- Size of the move: for a Sun-like star the rocky cut changes by -34 to +46 percent (5th to 95th percentile of the star-to-star scatter of the snow line, 0.2 dex), and 85 percent of rocky bodies keep more than 10 percent more or less sodium than before: the share of the sodium a body keeps against what it kept is 0.02 times at the 5th percentile, the same at the median and 14 times at the 95th (a 20,000-draw sample of Sun-like stars and rocky orbits 0.1 to 3 AU, `/mnt/project-files/reports/gen1911/measure_cut.py`; sodium stands for every element whose T50 sits near the cut: K, Mn, P and Zn move the same way, the refractories not at all). Where the star's snow line is the blackbody centre nothing moves inside the snow line. Beyond it the temperatures are colder than before (0.77 against 0.5), so ice zones start where the star's snow line does.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4953+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The argon, krypton, xenon and N2 of a comet's ice now come from clathrate trapping at the temperature the ice formed at and from the CO, with no value taken from 67P, Halley, Hale-Bopp or C/2016 R2.
+
+### Changed
+- GEN.1904: `physics/comet_ice_formation.py` is rebuilt. Argon, krypton and xenon are held in the cages of a water-ice hydrate below their clathrate lines (`disk_condensation.LINES_K`, [R2726: Table 8], reused as written): the cages per water (8 of 46) over the guests the nebular gas offers, about 8 percent of each guest, falling above the line with a registered hydrate-enthalpy slope (CY3) and whole below the pure line (22.5 K, [R5385]). CO is trapped in amorphous ice from the repo's 7.5 percent at the CO2 line (`comet_ice_budget.TRAPPED_FRACTION`, reused as written) with Bar-Nun's slope; a caller's `formation_temperature_k` (the disk's at the formation distance, `comet_ice_budget.disk_temperature_k`) replaces the temperature read off the CO/H2O. N2 per CO is one registered number for the population, the geometric mean of the two comets that measured it (CY6, tweak L2).
+- The Halley anchor, the two-ended brackets of 67P, Hale-Bopp and C/2016 R2 and the 67P ratios of krypton and xenon (`comet_species`, row CB2) are gone; OCS, SO2 and O2 keep their registered ranges (CB1). Rows CY1 to CY6 (section 6.59), design in `docs/design/composition/comet-species-model.md` section 5.
+- The comets measured are tests and the test prints how far each lands: 67P N2 +0.25, Ar +0.01, Kr -0.22, Xe -0.19, Hale-Bopp Ar -0.59, C/2016 R2 N2 per CO -0.25 decades. 67P's argon is not independent: the hydrate slope was set inside its range after seeing what argon wants.
+- Row k7 reads one new optional quantity, `formation_temperature_k` (unset by default); nothing passes it yet (GEN.1912). The comets the generator makes use `comet_population`, which does not read row k7, so no generated output changes.
+
+generation-output: unchanged
+generation-affects: none
+
 ## [8.0.4952+db284.gen150.api14] - 2026-11-30
 
 **Headline:** The test of the Hycean oddity row no longer depends on one fixed draw that the Train 65 radius law moved out of the box.

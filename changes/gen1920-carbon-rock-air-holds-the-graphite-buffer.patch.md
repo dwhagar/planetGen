@@ -1,6 +1,0 @@
-**Headline:** The air of a body of carbon rock no longer keeps free oxygen: with graphite for a crust it holds the oxygen at the graphite buffer, so a hot carbon world's carbon dioxide is partly monoxide instead of carrying 25 kPa of oxygen.
-
-### Fixed
-- **A 1,590 K carbon-rock world carried 25 kPa of free oxygen in 166 MPa of carbon dioxide (GEN.1920).** The evolved (Venus-like and Mars-like) air of a body is held at the magnetite-hematite buffer of a ferric silicate crust, IW+9.1 to IW+10.8, and the abiotic-oxygen air held nothing; a body of carbon rock (silicon carbide and graphite, `carbon_rock`) has neither crust, and its graphite burns oxygen to carbon dioxide and, with carbon dioxide, makes monoxide. The three families now hold a carbon-rock body's air at the graphite buffer of its carbon-oxide gas (`oxygen_fugacity.graphite_buffer_log_fo2`, from the NASA Glenn fits of the gases and graphite already in the species table, so it has no number of its own): about IW+0.2 at 1,590 K and 1,661 bar, ten orders of magnitude under the crust's buffer, and the gas there is about 72 percent monoxide and 27 percent dioxide. The body states `carbon_rock` to the mixture (`mixture_subject.quantities_of_body`), and no other body's subject changes.
-
-generation-affects: fill
