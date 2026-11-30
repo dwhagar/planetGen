@@ -34,7 +34,7 @@ from planetgen.generation import evolution
 from planetgen.physics import trial_copy, adaptation_draw, adaptation_record, adaptation_traits, aerosols, air_record, extinction_effects, life_ages, atmosphere, biogenic_oxygen, body_colour, habitability_world, life_air, life_classes, life_complexity, flavor_tree, life_supply, life_timeline, ocean_oxygen, planet_type, radiation, surface_liquid_world, trace_air
 from planetgen.physics import carbide_deposits, carbon_burial, constants, hydrothermal_deposits, sedimentary_deposits
 from planetgen.util import draw
-from planetgen.util import log
+from planetgen.util import log, ticker
 
 CARBON_GATE = "co2_partial_pa"
 """str: The name of the gate of a life class that holds the carbon dioxide its carbon fixers need (`life_classes` rows, GEN.1581); a dominant class that fails it on the air it made is dropped (GEN.1736)."""
@@ -95,6 +95,11 @@ def _adaptations_of(planet):
     return adaptation_record.record_of(planet, classes, age)
 
 
+def _history_beat(done, total):
+    """OPS.311: the unit's second-level count says how far a world's air history is (each full solve of it is seconds under load, and a world has up to a dozen); a count the ticker gives the running unit (`util/ticker.sink`), nothing outside one."""
+    ticker.Ticker("Working out a world's air history: full air solves", total).tick(done)
+
+
 def _history_of(planet):
     """Gives `planet` the record of its air history (`air_history`, the text `air_record.pack` makes, `None` when it gets none: `air_record.eligible`) and its life ages (`life_ages.FIELD`, the entries of the table
     `planet_life_ages`, GEN.1746 slice 3; `None` for a body with no life or no star age), made from the finished body. The life it reads is what `_build_air` kept on the build record: the classes, the air as
@@ -104,7 +109,7 @@ def _history_of(planet):
     begin = min((age for age in (one.started(planet) for one in living) if age is not None), default=None)
     ages = tuple(life_ages.ages_of(planet, begin)) if begin is not None else ()       # once for the table and the record
     setattr(planet, life_ages.FIELD, life_ages.entries_of(ages))
-    record = air_record.record_of(planet, living, build.air_found, build.air_risen, build.air_rise_gyr, begin, ages)
+    record = air_record.record_of(planet, living, build.air_found, build.air_risen, build.air_rise_gyr, begin, ages, progress=_history_beat)
     planet.air_history = None if record is None else air_record.pack(record)
 
 

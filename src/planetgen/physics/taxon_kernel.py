@@ -21,8 +21,8 @@ aluminium-26 its star was born with, and returns the measured zone mix as one re
    share is the time a body can wait and still melt over the spread: `melted_share(ratio)`, which is 0.55 at the Solar System's 5.2e-5 and zero below
    `melting_ratio()` (about 1.1e-5), so the star's birth environment (GEN.476, `birth_radioisotopes`) decides how igneous its belt is.
 
-Limits. The families are four, and the taxa inside each are shared out by fixed fractions (`DRY_SPLIT`, `IGNEOUS_SPLIT`, `HYDRATED_SPLIT`: the E taxon, an igneous
-reduced one, has no source of its own here and is zero); the hot refractory K and L taxa have no temperature of their own; the lines are Lodders's at 10^-4 bar and
+Limits. The families are four, and the taxa inside each are shared out by fixed fractions (`DRY_SPLIT`, `IGNEOUS_SPLIT`, `HYDRATED_SPLIT`: the E taxon is the S share of a belt whose dry
+material formed reduced, `reduced`, which `dry_oxidation` says from the belt's own dust, and zero otherwise); the hot refractory K and L taxa have no temperature of their own; the lines are Lodders's at 10^-4 bar and
 the disk is an irradiated blackbody. The Solar System's zones are test points: the families agree with Table 6 to about 0.15 (rms of the share by zone). Nothing in generation
 calls this yet: the wiring step replaces `small_body_composition.kernel` with it, handing it the belt's temperature and the star's aluminium-26 ratio.
 """
@@ -61,7 +61,11 @@ ALUMINIUM_26_MEAN_LIFE_MYR = 1.035
 """float: The mean life of aluminium-26 in Myr (`birth_radioisotopes.MEAN_LIFE_YR`)."""
 
 DRY_SPLIT = {"S": 0.85, "K": 0.10, "L": 0.05}
-"""dict: The undifferentiated dry bodies by taxon (ordinary against CO and CV chondrite analogues). [Stand-in 6.41 TK6, tier T9, tweak L4.]"""
+"""dict: The undifferentiated dry bodies by taxon (ordinary against CO and CV chondrite analogues). The S share is the share of the belt's undifferentiated dry bodies that are of the
+oxidation of the ordinary chondrites; a reduced belt (`dry_oxidation`, GEN.475) gives it to `REDUCED_TAXON`. [Stand-in 6.41 TK6, tier T9, tweak L4.]"""
+
+REDUCED_TAXON = "E"
+"""str: The taxon the S share of `DRY_SPLIT` becomes in a belt whose dry material formed reduced (`dry_oxidation.Oxidation.reduced`): the enstatite one."""
 
 IGNEOUS_SPLIT = {"M": 0.25, "A": 0.65, "V": 0.10}
 """dict: A melted body's mass by taxon: the core (the metal share of a chondrite, 0.2 to 0.3), the mantle and the crust (a tenth by partial melting). [Stand-in 6.41 TK6, tier T9, tweak L4.]"""
@@ -117,17 +121,18 @@ def family_shares(temperature_k, implant=IMPLANT_FRACTION):
 
 
 @finite_domain()
-def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION):
+def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=False):
     """
     The taxon weights of a belt formed at this disk temperature round a star born with this aluminium-26 over aluminium-27 ratio, adding to 1.
 
-    The dry family splits into undifferentiated taxa and the melted share's core, mantle and crust; the hydrated into C and B; P and D are one taxon each.
+    The dry family splits into undifferentiated taxa and the melted share's core, mantle and crust; the hydrated into C and B; P and D are one taxon each. `reduced` (the belt's
+    `dry_oxidation.Oxidation.reduced`) makes the undifferentiated dry share that `DRY_SPLIT` gives S the enstatite taxon `REDUCED_TAXON` instead.
     """
     families = family_shares(temperature_k, implant)
     melted = melted_share(aluminium_26_ratio)
     weights = dict.fromkeys(TAXA, 0.0)
     for taxon, share in DRY_SPLIT.items():
-        weights[taxon] += families["dry"] * (1.0 - melted) * share
+        weights[REDUCED_TAXON if reduced and taxon == "S" else taxon] += families["dry"] * (1.0 - melted) * share
     for taxon, share in IGNEOUS_SPLIT.items():
         weights[taxon] += families["dry"] * melted * share
     for taxon, share in HYDRATED_SPLIT.items():
@@ -138,6 +143,6 @@ def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION):
 
 
 @finite_domain()
-def kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, implant=IMPLANT_FRACTION):
-    """The kernel of a belt at a distance from a star of this luminosity (the blackbody disk temperature there)."""
-    return kernel(condensate_shares.disk_temperature_k(distance_au, luminosity_w), aluminium_26_ratio, implant)
+def kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=False):
+    """The kernel of a belt at a distance from a star of this luminosity (the blackbody disk temperature there), for a belt of the oxidation `reduced` says (`kernel`)."""
+    return kernel(condensate_shares.disk_temperature_k(distance_au, luminosity_w), aluminium_26_ratio, implant, reduced)
