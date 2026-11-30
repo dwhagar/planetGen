@@ -497,7 +497,7 @@ def test_an_air_with_no_steady_state_is_stored_by_a_stated_rule_and_says_so(monk
 STEAM_FALL_KEYS = (45, 169)     # GEN.1894: (152, 213) before the refit of the greenhouse table; 152 and 213 no longer fall to a cool air from both starts
 """tuple: Seeded keys of `_first_air_of` for steam-start bodies (past the runaway limit with water, `air_final.past_runaway_with_water`) whose hot branch has no steady state, so that the air that settles is the cool one with its ocean (GEN.1864):
 on the table of GEN.1868 a scan of keys 0 to 200 lists them with the answers 399, 403, 337 and 381 K from the steam start, where the iterate crossed the critical point of water, set the ocean on (4 flips made it permanent)
-and kept hot airs of 990 K and 551 K that carried an ocean's albedo, or left the air unsettled at 1,235 K. On the Train 65 head (the EUV law of GEN.1890 and the sulfur UV-C of GEN.1872 change the star and the air of the draws) the keys were 152 (337 K from 300 K, 1,235 K without an ocean from 1,000 K and the steam start) and 213 (301 K from 300 K and 1,000 K, 647 K without an ocean from the steam start). On the table of GEN.1894 a scan of keys 0 to 400 with `STEAM_FALL_STARTS_K` emptied finds 45 (406 K from the steam start and 1,000 K with its ocean, 647 K without an ocean from every start once the fall is off) and 169 (486 K from 1,000 K and the steam start, 525 K without an ocean from 300 K); 152 now has no cool answer from 1,000 K, and 213 and 349 still depend on the start with the fall on (302 K and 608 K from 1,000 K against 586 K and 391 K from the steam start; filed as a bug)."""
+and kept hot airs of 990 K and 551 K that carried an ocean's albedo, or left the air unsettled at 1,235 K. On the Train 65 head (the EUV law of GEN.1890 and the sulfur UV-C of GEN.1872 change the star and the air of the draws) the keys were 152 (337 K from 300 K, 1,235 K without an ocean from 1,000 K and the steam start) and 213 (301 K from 300 K and 1,000 K, 647 K without an ocean from the steam start). On the table of GEN.1894 a scan of keys 0 to 400 with `STEAM_FALL_STARTS_K` emptied finds 45 (406 K from the steam start and 1,000 K with its ocean, 647 K without an ocean from every start once the fall is off) and 169 (486 K from 1,000 K and the steam start, 525 K without an ocean from 300 K); 152 now has no cool answer from 1,000 K, and 213 and 349 depended on the start with the fall on (302 K and 608 K from 1,000 K against 586 K and 391 K from the steam start) until every hot start became the steam start (GEN.1908, `BISTABLE_STEAM_KEYS`)."""
 
 
 def test_a_steam_start_body_with_no_hot_steady_state_falls_to_the_cool_air_from_any_hot_start(monkeypatch):
@@ -508,6 +508,22 @@ def test_a_steam_start_body_with_no_hot_steady_state_falls_to_the_cool_air_from_
         setting, first = _first_air_of(key, monkeypatch)
         assert first.converged and first.ocean_present and first.temperature_k < 647.0, (key, first.temperature_k)
         for start in (tuning.RUNAWAY_START_TEMPERATURE_K, 1000.0):
+            draw.setstate(first.entry_state)
+            again = sa.solve(setting, start)
+            assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start, again.temperature_k)
+
+
+BISTABLE_STEAM_KEYS = (213, 349)
+"""tuple: Seeded keys of `_first_air_of` for steam-start bodies with two steady states (GEN.1908): key 213 has a 586 K air of 7.9 MPa with its ocean and a 302 K air of 27 kPa, key 349 a 391 K air of 175 kPa with its ocean
+and a 608 K air of 10.9 MPa without one; before the steam start stood for every hot start, 1,500 K found the first and 1,000 K the second of each pair. A scan of keys 0 to 400 on the table of GEN.1894 found these two."""
+
+
+def test_every_start_over_the_critical_temperature_of_water_is_the_steam_start(monkeypatch):
+    """GEN.1908: a body whose water is past its runaway limit begins on the steam branch, and the branch it is on is its own, not the basin a hot number falls in."""
+    for key in BISTABLE_STEAM_KEYS:
+        setting, first = _first_air_of(key, monkeypatch)
+        assert first.converged and first.ocean_present and first.temperature_k < 647.0, (key, first.temperature_k)
+        for start in (700.0, 1000.0, 1200.0, tuning.RUNAWAY_START_TEMPERATURE_K):
             draw.setstate(first.entry_state)
             again = sa.solve(setting, start)
             assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start, again.temperature_k)

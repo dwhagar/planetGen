@@ -194,7 +194,23 @@ def test_the_visible_pigment_is_penalised_under_a_red_dwarf_and_the_near_infrare
     assert energy(3000.0, "1a") < energy(5772.0, "1a")  # Chlorophyll under the red dwarf is penalised against the Sun
     assert energy(3000.0, "2") > energy(3000.0, "1a")  # the near-infrared pigment sees what Chlorophyll does not
     assert energy(5772.0, "1a") > energy(5772.0, "2")  # and under the Sun the visible pigment is the better one
-    assert energy(3000.0, "1a") > energy(3000.0, "1c")  # class 1c's band is only 100 nm wide: the red dwarf's light beyond 800 nm is class 2's, not its
+    assert energy(3000.0, "1c") > energy(3000.0, "1a")  # the far-red pigment (700 to 800 nm) now beats Chlorophyll: the model atmosphere's TiO takes the red dwarf's visible light
+    assert energy(5772.0, "1a") > energy(5772.0, "1c")  # and under the Sun Chlorophyll's band is the broader and brighter
+
+
+def test_a_red_dwarf_s_visible_light_is_the_model_atmosphere_s_not_the_blackbody_s():
+    """GEN.878: the pigment band's light over the Sun's reads the model atmospheres, where a cool star's TiO and VO bands take the visible light a blackbody would give."""
+    model = life_classes.star_band_share(3000.0, 5.0, (400.0, 700.0))
+    blackbody = life_classes.band_fraction(3000.0, (400.0, 700.0)) / life_classes.band_fraction(5772.0, (400.0, 700.0))
+    assert model < 0.5 * blackbody
+    assert life_classes.star_band_share(5772.0, life_classes.SUN_LOGG, (400.0, 700.0)) == pytest.approx(1.0)
+    assert life_classes.star_band_share(None, 4.5, (400.0, 700.0)) == 0.0
+    # outside the library's temperatures (a 1,500 K brown dwarf) the blackbody stands in, on both sides of the ratio
+    assert life_classes.star_band_share(1500.0, 5.0, (400.0, 700.0)) == pytest.approx(blackbody_ratio(1500.0))
+
+
+def blackbody_ratio(teff):
+    return life_classes.band_fraction(teff, (400.0, 700.0)) / life_classes.band_fraction(5772.0, (400.0, 700.0))
 
 
 def test_the_share_of_photons_in_a_band_follows_the_blackbody():

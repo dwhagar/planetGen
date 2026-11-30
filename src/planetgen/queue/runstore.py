@@ -13,7 +13,6 @@ killed, the ledger's rows ended as for any clear). A run with no ledger rows (be
 """
 
 import json
-import time
 
 from planetgen.queue import runrecord
 from planetgen.util import log

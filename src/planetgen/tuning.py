@@ -1165,6 +1165,12 @@ PLANET_HOST_MAX_MASS_SOLAR = 10.0
 """float: The birth mass of a star at and above which it holds no planets (GEN.1866, registry row PH1 of 6.338): 10 solar masses, the upper edge of the hosts seen. b Cen (AB) (6 to 10 solar masses, one giant at 556 AU) and mu2 Sco
 (about 9) are the heaviest stars with a planet found, and the radial-velocity occurrence of giants falls off above about 2.5 to 3 solar masses, so a star at the cut holds none. The decline between 3 and 10 is not modelled
 (the replacement row). A star at the cut keeps its belts, the debris of what was there. A config that asks for a class or lists its slots overrides it. Second-hand citations ([R2172, R5368, R5369, R5370]; the papers are not read). [Stand-in 6.338 PH1, tier T3, tweak L1.]"""
+ENCOUNTER_KICK_OVER_ORBIT_SPEED = 0.26
+"""float: The share of its circular speed that the passing stars' summed kicks must give a body, against its star, to take its orbit out of the system (GEN.1466, registry row TD1 of 6.341): the edge of the
+system from the passes is `a = f^2 M v / (4 pi n G m^2 T)` (`physics/galactic_edge.encounter_edge_au`), the random walk of the impulse approximation's kicks (distant passes only, the orbit smaller than the pass). The
+form is physics; the size is tuned so that a pair of 2 solar masses, among stars of 1 solar mass rms at 0.1 a parsec cubed and 40 km/s, loses its separations over 0.1 parsec (20,600 AU) in 10 Gyr, the widest the wide
+binaries reach (0.1 parsec, recalled from the binary-disruption papers, not read here: the factor absorbs the orbit-averaged coefficient of the kick, the pass's inner cut and the mass spectrum). Second-hand citations
+([R0399, R0229, R5382]; the papers are not read). [Stand-in 6.341 TD1, tier T6, tweak L2.]"""
 CLUSTER_BLACK_HOLE_STAR_ODDS = 0.10
 """float: The share of the stellar-mass black holes of a globular cluster that have a star for a companion (GEN.330, registry row CB1 of 6.340): 10 percent, the design's default for the cluster rate that replaces the field's 1 percent
 (`multistar.MEMBER_STATE_BY_PLACED`). The three detached black hole candidates of NGC 3201 among its roughly 100 black holes are the observed anchor (multi-star-systems.md 13.4), second hand. A cluster row draws its companion at this rate and a field row at the field's."""
@@ -3998,11 +4004,12 @@ universal lifetime for all shells"). Row SB2 of GEN.725, tier T2, tweak L0."""
 SUPERBUBBLE_SCHMIDT_EXPONENT = 1.5
 """float: The power of the gas density that the rate of star formation goes as, in a volume (the Schmidt law; GEN.392). Row SB4 of GEN.725, tier T3, tweak L0; the disk's surface law is `STAR_FORMATION_LAW_EXPONENT`, 1.4 +/- 0.15, and the two agree inside that range."""
 
-SUPERBUBBLE_SHELL_THICKNESS = 0.06
-"""float: The cooled shell's thickness over the bubble's radius, a number (GEN.392). A shell cooled to the temperature of the
-warm gas outside is compressed by the square of the shell's speed over that gas's sound speed, about `(20 / 8) ** 2` = 6, and the
-gas of the ball piled into it fills `1 / (3 * compression)` of the radius: `1 / 18` = 0.06. Row SB3 of GEN.725, tier T6, tweak L1: the one number of the shell that is chosen, not derived; the census share of young stars on a shell against 14 to
-30 percent of [R4347] is what moves it (a test target, never an input)."""
+SUPERBUBBLE_SHELL_THICKNESS = 0.3
+"""float: The shell's thickness over the bubble's radius, a number (GEN.392, GEN.393). The shell is the outer 0.3 of the radius, its gas
+`1 / (3 * 0.3)` = 1.11 times the disk's and its star formation that to the power 1.5 (1.17 times). Row SB3 of GEN.725, tier T6, tweak L2
+(Boss chose 0.3 on 2026-11-29, 1:58 AM EST): tuned to the census of young stars, not derived. A cooled shell compressed by `(20 / 8) ** 2` = 6
+would be `1 / 18` = 0.06 thick, but then the young stars of the disk rise to 1.45 of their count and 40 percent sit on a shell; at 0.3 they are
+0.99 of it and 24 percent are on a shell, inside the 14 to 30 percent of [R4347] (a test target, never an input)."""
 
 SUPERBUBBLE_EDGE_SHARE = 0.25
 """float: The half-width of the smooth edge of a bubble's shell as a share of the shell's thickness: the factor goes from the interior's

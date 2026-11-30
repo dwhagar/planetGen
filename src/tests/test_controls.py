@@ -386,4 +386,17 @@ def test_the_workers_tile_counts_the_jobs_the_ledger_has_running_in_every_run(co
     _run(control, count=3)              # and two of this one's
     assert controls.running_units(conn) == base + 4
     monkeypatch.setattr(store, "get_control_connection", lambda *a, **k: 1 / 0)
-    assert controls.running_units(conn) == 0                # a ledger that cannot be read counts none
+    assert controls.running_units(conn) is None             # OPS.306: a ledger that cannot be read is not a count of none
+
+
+def test_the_workers_tile_counts_the_running_light_jobs_and_not_the_queued_ones(conn, control, mysql_config, monkeypatch):
+    """OPS.306: a light job a supervisor has started is a running job the ledger does not hold; one still waiting is not running."""
+    from planetgen.queue import lightjobs
+    real = store.get_control_connection
+    monkeypatch.setattr(store, "get_control_connection", lambda *a, **k: real(mysql_config, ensure_schema=True))
+    base = controls.running_units(conn)
+    jobs = [{"id": "a", "state": "running"}, {"id": "b", "state": "running"}, {"id": "c", "state": "queued"}]
+    monkeypatch.setattr(lightjobs, "live", lambda connection: jobs)
+    assert controls.running_units(conn) == base + 2
+    monkeypatch.setattr(lightjobs, "live", lambda connection: 1 / 0)
+    assert controls.running_units(conn) is None             # the light jobs cannot be read: unknown, not the ledger's count alone
