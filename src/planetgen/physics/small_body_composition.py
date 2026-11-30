@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel, volatile_depletion
+from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -296,15 +296,16 @@ def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, co
     if not al26_ratio >= 0.0:
         raise ValueError("the aluminum-26 ratio must be zero or more")
     temperature_k = condensate_shares.disk_temperature_k(distance_au, luminosity_w)
-    cut_k = volatile_depletion.cut_temperature_k(distance_au, snow_line_au)
-    oxidation = dry_oxidation.oxidation(dry_oxidation.draw_enrichment(), host, cut_k)
+    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, host)
+    oxidation = dry.oxidation
     subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "reduced": oxidation.reduced})
     probabilities = TAXON_TABLE.probabilities(subject)
     names = [row.name[len("taxon-"):] for row, _p in probabilities]
     weights = [p for _row, p in probabilities]
     detail = {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "dust_enrichment": oxidation.enrichment,
-              "dry_fayalite_mol_percent": oxidation.fayalite_mol_percent, "dry_group": oxidation.group, "dry_reduced": oxidation.reduced}
-    return _from_taxa(kind, names, weights, concentration, detail, host=host, dry_grains=dry_oxidation.grains(oxidation, host, cut_k))
+              "dry_fayalite_mol_percent": oxidation.fayalite_mol_percent, "dry_group": oxidation.group, "dry_reduced": oxidation.reduced,
+              "dry_distance_au": distance_au}
+    return _from_taxa(kind, names, weights, concentration, detail, host=host, dry_grains=dry.grains)
 
 
 METAL_AXIS_ROWS = ("kamacite", "taenite", "schreibersite")

@@ -81763,6 +81763,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel bulk_draw.dry_partition gives it is kept"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
+            ],
+            [
+              "The range it moves in",
+              "the DO2 range (580 to 2000)"
+            ],
+            [
+              "Where it holds",
+              "captured bodies of rocky taxa"
+            ],
+            [
+              "What would show it wrong",
+              "a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent"
+            ],
+            [
+              "What replaces it",
+              "a source zone recorded for each capture (the belt it left, GEN.1085's parts)"
+            ],
+            [
+              "Evidence",
+              "test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts"
+            ]
+          ],
+          "id": "DO5",
+          "key": "6.342:DO5",
+          "kind": "P",
+          "slug": "6-342-do5",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L1",
+          "unread": null,
+          "what": "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
