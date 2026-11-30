@@ -30,6 +30,29 @@ def pid_alive(pid):
         return True
 
 
+def start_identity(pid):
+    """
+    What tells the process `pid` from a later one that is given the same id (OPS.319): the machine's boot id and the process's start time in clock ticks (field 22 of `/proc/<pid>/stat`), joined by
+    a dot. Process ids are reused, after a reboot at once and on a busy machine within hours, so an id alone cannot say that the process that wrote a claim is the one running now. Empty
+    where `/proc` cannot say (another system, a process that is gone), and then only the id is judged.
+    """
+    try:
+        with open(f"/proc/{int(pid)}/stat", "rb") as handle:
+            started = handle.read().rpartition(b")")[2].split()[19].decode()
+        with open("/proc/sys/kernel/random/boot_id", "r", encoding="ascii") as handle:
+            boot = handle.read().strip()
+    except (OSError, IndexError, ValueError):
+        return ""
+    return f"{boot}.{started}"
+
+
+def same_process(pid, identity):
+    """Whether the process `pid` runs here and is the one that had `identity` (`start_identity`, taken when it wrote its claim): a reused id is another process. An empty `identity` says only that the id runs."""
+    if not pid_alive(pid):
+        return False
+    return not identity or start_identity(pid) in ("", identity)
+
+
 class Stopped(KeyboardInterrupt):
     """A command was told to stop by SIGTERM; `reason` says by what (the line a canceller left, OPS.95). A `KeyboardInterrupt`, so a
     run ends as canceled as Ctrl+C ends it."""
