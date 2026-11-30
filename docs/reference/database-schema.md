@@ -264,8 +264,7 @@ lockstep every time `binary_mutual_orbital_phase_deg` advances.
 
 v15 added S-type (wide) binary support, planetGen's second real binary
 configuration alongside the P-type/close pair every `binary_*` column
-above already covers (see `planetgen/generation/wide_binary.py`'s module
-docstring for the physics). `star_systems` gains `binary_configuration`
+above already covers (see `docs/design/systems/multistar-and-compact-systems.md` for the physics). `star_systems` gains `binary_configuration`
 (`'close'` | `'wide'` | NULL for a single star — the authoritative
 discriminator going forward; `is_binary` is kept and now means "this
 system has two stars", true for either configuration) plus

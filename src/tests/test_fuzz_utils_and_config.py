@@ -18,6 +18,7 @@ import json
 import logging
 import math
 import os
+import random
 import re
 import sys
 import types
@@ -29,7 +30,7 @@ from hypothesis import strategies as st
 
 from planetgen.galaxy import galactic_orbit
 from planetgen.generation import stellar_object as star_module
-from planetgen.generation import wide_binary
+from planetgen.generation import companion_law
 from planetgen.physics import disk_condensation, formation
 from planetgen.physics import orbits
 from planetgen.physics import planets as planet_physics
@@ -229,12 +230,15 @@ def test_mutual_hill_radius_units_agree_and_are_symmetric(m1, m2, d1, d2, big):
     assert au > 0
 
 
-def test_wide_binary_samplers_stay_in_range():
-    lo, hi = tuning.WIDE_BINARY_SEPARATION_MIN_AU, 10_000.0
+def test_companion_law_sampler_stays_in_range():
+    rnd = random.Random(4)
     for _ in range(scaled(60) * 20):
-        assert lo <= wide_binary.sample_wide_binary_separation_au(hi) <= hi
-        assert wide_binary.sample_wide_binary_separation_au(lo / 2) == pytest.approx(lo)
-        assert 0 <= wide_binary.sample_wide_binary_eccentricity() <= tuning.WIDE_BINARY_ECCENTRICITY_MAX
+        mass = rnd.uniform(0.08, 60.0)
+        lo = rnd.uniform(-1.0, 6.0)
+        hi = lo + rnd.uniform(0.0, 3.0)
+        found = companion_law.sample_log_period(mass, lo, hi, rnd.random(), edge=rnd.uniform(lo, hi + 1.0),
+                                                inside_weight=rnd.uniform(0.2, 5.0), tight_weight=rnd.uniform(0.0, 1.0))
+        assert lo - 1e-9 <= found <= max(lo, hi) + 1e-9
 
 
 @given(d=positive, snow=positive, scale=st.floats(0, 1e3))

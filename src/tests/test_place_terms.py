@@ -7,11 +7,12 @@ from types import SimpleNamespace
 import pytest
 
 from planetgen import tuning
+from planetgen.galaxy import galactic_tide, shape_draw
 from planetgen.galaxy import system_mass as galaxy_system_mass
-from planetgen.generation import close_binary_trend, companion_classes, mass_ratio, place_terms, system_mass
+from planetgen.generation import close_binary_trend, companion_law, mass_ratio, multistar, place_terms, system_mass
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
-from planetgen.physics import imf, remnant_progenitors
+from planetgen.physics import galactic_edge, imf, remnant_progenitors
 from planetgen.util import draw
 from tests.toy_shape import toy_shape
 
@@ -156,7 +157,7 @@ def test_terms_from_a_profile_read_its_density_and_the_weighted_dispersion():
 
     shape = toy_shape(disk_scale_length_pc=40.0, disk_scale_height_pc=12.0, bulge_scale_radius_pc=10.0,
                       bulge_amplitude=2.0, arm_count=2, pitch_angle_rad=math.radians(15), arm_amplitude=0.4)
-    profile = SimpleNamespace(expected_systems=50.0, volume_pc3=100.0, shape=shape,
+    profile = SimpleNamespace(expected_systems=50.0, volume_pc3=100.0, shape=shape, position_pc=(6000.0, 0.0, 0.0),
                               populations={"old": pop(0.75, 20.0), "bulge": pop(0.25, 60.0)})
     terms = place_terms.from_profile(profile)
     mean_mass = galaxy_system_mass.mean_over_solar({"old": 0.75, "bulge": 0.25}, shape)
@@ -165,8 +166,37 @@ def test_terms_from_a_profile_read_its_density_and_the_weighted_dispersion():
     assert terms.dispersion_kms == pytest.approx(math.sqrt(0.75 * 400 + 0.25 * 3600) / math.sqrt(3.0))
     assert terms.perturber_mass_solar == pytest.approx(
         place_terms.mass_weighted_perturber_mass_solar([(1.0, (3.0, 10.0))]))
-    empty = SimpleNamespace(expected_systems=0.0, volume_pc3=100.0, shape=shape, populations={"old": pop(0.0, 20.0)})
+    empty = SimpleNamespace(expected_systems=0.0, volume_pc3=100.0, shape=shape, position_pc=(6000.0, 0.0, 0.0), populations={"old": pop(0.0, 20.0)})
     assert place_terms.from_profile(empty).dispersion_kms == tuning.SOLAR_NEIGHBOURHOOD_DISPERSION_KMS
+    # GEN.1466: the place holds the galaxy's tide there, the stretch and the angular speed the potential gives at its position
+    stretch, angular_speed = galactic_tide.tide_at((6000.0, 0.0, 0.0), shape, shape_draw.current_shape_and_seed()[1])
+    assert (terms.tidal_stretch_per_s2, terms.angular_speed_per_s) == (stretch, angular_speed)
+    assert place_terms.PlaceTerms(0.1, 30.0).tidal_stretch_per_s2 is None
+
+
+def test_a_place_in_a_galaxy_keeps_a_pair_inside_the_galaxys_tidal_radius():
+    """GEN.1466: with the galaxy's tide the pair's tidal limit is the Jacobi radius of the rotating frame (`galactic_edge.tidal_radius_au`), and it reaches where the stars' own density is none (the halo)."""
+    stretch, omega = 2.0e-31, 4.0e-16
+    terms = place_terms.PlaceTerms(0.0, 30.0, tidal_stretch_per_s2=stretch, angular_speed_per_s=omega)
+    assert place_terms.tidal_limit_au(terms, 2.0) == pytest.approx(galactic_edge.tidal_radius_au(2.0, stretch, omega))
+    assert math.isfinite(place_terms.tidal_limit_au(terms, 2.0))
+    assert place_terms.tidal_limit_au(terms, 16.0) == pytest.approx(2.0 * place_terms.tidal_limit_au(terms, 2.0), rel=1e-12)    # M^(1/3)
+    assert math.isinf(place_terms.tidal_limit_au(place_terms.PlaceTerms(0.0, 30.0), 2.0))                                           # no galaxy and no stars: the density form
+    assert place_terms.wide_axis_limit_au(terms, 2.0, 5.0) == min(place_terms.encounter_limit_au(terms, 2.0, 5.0), place_terms.tidal_limit_au(terms, 2.0))
+
+
+def test_the_comet_cloud_ends_where_one_in_a_hundred_is_left_of_the_orbits_the_passing_stars_take():
+    """GEN.1466: the share left at `a` is 2^(-a / a_half) with `a_half` the half-survival size the wide pairs keep, so the edge is `a_half` times log2(100), about 6.6; a Sun-like star of 4.6 Gyr at the Sun's place ends
+    its cloud near the 4e4 AU the Oort cloud is said to reach, and a denser or older place has it nearer."""
+    terms = place_terms.PlaceTerms(0.1, 30.0)
+    half = place_terms.encounter_limit_au(terms, 1.0, 4.6)
+    assert place_terms.cloud_limit_au(terms, 1.0, 4.6) == pytest.approx(half * math.log2(100.0), rel=1e-12)
+    assert 2.0e4 < place_terms.cloud_limit_au(terms, 1.0, 4.6) < 1.0e5
+    assert 0.5 ** (place_terms.cloud_limit_au(terms, 1.0, 4.6) / half) == pytest.approx(tuning.CLOUD_EDGE_SURVIVING_SHARE)
+    assert place_terms.cloud_limit_au(place_terms.PlaceTerms(0.4, 30.0), 1.0, 4.6) == pytest.approx(place_terms.cloud_limit_au(terms, 1.0, 4.6) / 4.0)
+    assert place_terms.cloud_limit_au(terms, 1.0, 9.2) == pytest.approx(place_terms.cloud_limit_au(terms, 1.0, 4.6) / 2.0)
+    assert math.isinf(place_terms.cloud_limit_au(place_terms.PlaceTerms(0.0, 30.0), 1.0, 4.6))
+    assert math.isinf(place_terms.cloud_limit_au(terms, 1.0, 0.0))
 
 
 # --- The tree of stars a StarSystem draws --------------------------------------------------------------------------------------------
@@ -185,42 +215,49 @@ def _systems(terms=None, count=150, seed=11, **flags):
     return systems
 
 
+def _companion_chances(mass, fe_h):
+    """`(any, inside 10 AU)`: the chance a star of this birth mass and [Fe/H] has a companion, and one inside `CLOSE_COMPANION_AXIS_AU`, as the tree draw
+    takes them (`multistar.close_trend` moves the `star-count` table and the weight on the root pair's inside range)."""
+    weights, inside_weight = multistar.close_trend(mass, fe_h)
+    weights = weights or multistar.star_count_weights(mass)
+    chance = 1.0 - weights[0] / sum(weights)
+    share = multistar._inside_share(mass)
+    odds = share / (1.0 - share) * inside_weight
+    return chance, chance * odds / (1.0 + odds)
+
+
 @pytest.mark.parametrize("fe_h", [-3.0, -1.0, -0.2, 0.5])
 def test_a_g_dwarfs_chance_inside_10_au_follows_the_pooled_line_on_the_odds(fe_h):
-    # The factor F(fe_h) / F(0) multiplies the odds of a companion inside 10 AU (GEN.103's rule, now on the close and
-    # inner ranges together, GEN.448): odds(p(fe_h)) / odds(p(0)) = F(fe_h) / F(0).
-    def inside(x):
-        return companion_classes.odds(1.0, 0.44, x, 11_400.0).within_10_au
-
+    # The factor F(fe_h) / F(0) multiplies the odds of a companion inside 10 AU (GEN.103's rule on the close and inner ranges together, GEN.705):
+    # odds(p(fe_h)) / odds(p(0)) = F(fe_h) / F(0).
     def odds_of(p):
         return p / (1.0 - p)
-    assert odds_of(inside(fe_h)) / odds_of(inside(0.0)) == pytest.approx(close_binary_trend.close_companion_factor(fe_h),
-                                                                         rel=1e-6)
+    assert odds_of(_companion_chances(1.0, fe_h)[1]) / odds_of(_companion_chances(1.0, 0.0)[1]) == pytest.approx(
+        close_binary_trend.close_companion_factor(fe_h), rel=1e-6)
 
 
 def test_a_g_dwarfs_chance_inside_10_au_falls_with_metallicity_and_stays_below_moe_kratter_badenes_ranges():
     # [R3109]: 53, 40, 24 and 10% at [Fe/H] -3.0, -1.0, -0.2 and +0.5 (+-12, 6, 4, 3). Moe & Di
     # Stefano's Table 13 puts 0.15 +-0.03 companions inside logP 3.7 for solar-type stars, so the level is about 0.6 of
     # the pooled line's (both are in the design note); the shape follows it.
-    found = [companion_classes.odds(1.0, 0.44, x, 11_400.0).within_10_au for x in (-3.0, -1.0, -0.2, 0.5)]
+    found = [_companion_chances(1.0, x)[1] for x in (-3.0, -1.0, -0.2, 0.5)]
     assert found == sorted(found, reverse=True)
     for value, paper in zip(found, (0.53, 0.40, 0.24, 0.10)):
         assert 0.4 * paper < value < paper
 
 
-def test_the_wide_share_outside_10_au_does_not_follow_metallicity():
-    low, high = (companion_classes.odds(1.0, 0.44, x, 11_400.0) for x in (-1.0, 0.5))
-    outer = lambda o: o.wide - (o.within_10_au - o.close)    # noqa: E731
-    assert outer(low) == pytest.approx(outer(high), rel=1e-6)
+def test_the_chance_outside_10_au_does_not_follow_metallicity():
+    outer = lambda fe_h: (lambda c: c[0] - c[1])(_companion_chances(1.0, fe_h))    # noqa: E731
+    assert outer(-1.0) == pytest.approx(outer(0.5), rel=1e-6)
 
 
 def test_the_chances_never_pass_one_and_a_massive_star_changes_by_the_odds_not_the_chance():
-    saturated = companion_classes.odds(30.0, 0.9, -3.0, 11_400.0)
-    assert saturated.close + saturated.wide <= 1.0 + 1e-12
-    solar = companion_classes.odds(30.0, 0.9, 0.0, 11_400.0).within_10_au
-    poor = companion_classes.odds(30.0, 0.9, -0.7, 11_400.0).within_10_au
+    chance, inside = _companion_chances(30.0, -3.0)
+    assert 0.0 < inside <= chance <= 1.0
+    solar = _companion_chances(30.0, 0.0)[1]
+    poor = _companion_chances(30.0, -0.7)[1]
     assert poor / solar < 1.38        # the O and early-B surveys find no change within about 30%
-    m_low, m_high = (companion_classes.odds(0.3, 0.26, x, 11_400.0).within_10_au for x in (-1.0, 0.5))
+    m_low, m_high = (_companion_chances(0.3, x)[1] for x in (-1.0, 0.5))
     assert m_low > 2 * m_high
 
 
@@ -234,11 +271,8 @@ def _widest_limit(terms, system):
     return max(place_terms.wide_axis_limit_au(terms, pair_mass(star), system.primary_star.age) for star in system.stars)
 
 
-def test_a_place_that_keeps_no_wide_pair_loses_it_from_the_chances():
+def test_a_place_that_keeps_no_wide_pair_has_none():
     dense = place_terms.PlaceTerms(660.0, 120.0)       # the limit is under 5 AU: the 0.25 AU edge is all that is left
-    here = companion_classes.odds(1.0, 0.44, 0.0, 0.1)
-    assert here.wide == 0.0 and here.close < 0.44      # nothing above 0.25 AU, and the lost chances are lost
-    assert here.close == pytest.approx(companion_classes.odds(1.0, 0.44, 0.0, 11_400.0).close)
     # The tree of stars keeps no axis the place cannot (GEN.631): a dense place has a pair or none, and no wide one beyond.
     pairs = [system for system in _systems(terms=dense, count=400) if system.binary_type == "wide"]
     assert all(system.pair_orbit.separation_au <= _widest_limit(dense, system) for system in pairs)
@@ -251,10 +285,11 @@ def test_a_place_that_keeps_no_wide_pair_loses_it_from_the_chances():
 def test_the_ranges_of_separation_share_the_companions_by_moe_and_di_stefanos_lines():
     # A solar-type primary with a 1.55 solar mass pair: the lines give about 5% of its companions inside 0.25 AU, 95%
     # beyond; a massive primary has a larger close share (the lines are higher at log P 1).
-    solar = companion_classes.odds(1.0, 0.44, 0.0, 1.0e6)
-    massive = companion_classes.odds(20.0, 0.9, 0.0, 1.0e6)
-    assert solar.close / (solar.close + solar.wide) == pytest.approx(0.055, abs=0.02)
-    assert massive.close / (massive.close + massive.wide) > solar.close / (solar.close + solar.wide)
+    def close_share(mass):
+        total = mass * (1.0 + mass_ratio.mean_ratio(mass))
+        return companion_law.inside_share(mass, total, 0.25, multistar.ROOT_MIN_AXIS_AU, multistar.ROOT_MAX_AXIS_AU)
+    assert close_share(1.0) == pytest.approx(0.055, abs=0.02)
+    assert close_share(20.0) > close_share(1.0)
 
 
 def test_the_binary_flags_still_force_the_outcome():

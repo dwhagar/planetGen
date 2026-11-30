@@ -4196,6 +4196,8 @@ CREATE TABLE IF NOT EXISTS nebulae (
     KEY idx_nebulae_galactic_radius_pc (galactic_radius_pc),
     -- v26: see black_holes' identical "v26" index comment above.
     KEY idx_nebulae_center (center_x_pc, center_y_pc, center_z_pc),
+    -- v284 (PERF.294): the widest placed radius is read from this index's large end, not from every row.
+    KEY idx_nebulae_radius_ly (radius_ly),
     -- v27: see the header comment's "v27" note.
     KEY idx_nebulae_modified_at (modified_at),
     -- v39: containment -- see the header comment's "v39" note.
@@ -4328,6 +4330,8 @@ CREATE TABLE IF NOT EXISTS supernova_remnants (
     -- v28: see the header comment's "v28" note.
     KEY idx_supernova_remnants_galactic_radius_pc (galactic_radius_pc),
     KEY idx_supernova_remnants_center (center_x_pc, center_y_pc, center_z_pc),
+    -- v284 (PERF.294): see `nebulae`' identical index.
+    KEY idx_supernova_remnants_radius_ly (radius_ly),
     -- v27: see the header comment's "v27" note.
     KEY idx_supernova_remnants_modified_at (modified_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

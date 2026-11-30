@@ -34,6 +34,17 @@ _STAR_TYPE_SQL = ("CASE WHEN (s.seq * 2654435761) % 100 < 76 THEN 'M5V Red Dwarf
 FULLTEXT_INDEXES = (("sectors", "ft_sectors_name"), ("star_systems", "ft_star_systems_name"), ("stars", "ft_stars_name"))
 
 
+FIELD_SHARE = 100
+STORED_SHARE = 1_000
+SCATTER_SHARE = 20
+SPREAD_PC = 15_000
+THICKNESS_PC = 1_500
+"""int: The nebulae of the galaxy (TEST.135) as a share of the system count: one field cloud for every `FIELD_SHARE` systems (20,000 at 2,000,000), one stored
+nebula for every `STORED_SHARE` (2,000) and one scattered planetary nebula for every `SCATTER_SHARE` (100,000), spread over a disk of `SPREAD_PC` radius and
+`THICKNESS_PC` half thickness. Few clouds, because each one the block aggregates reach adds a row to every block it touches (about 80 for a cloud of this size): the
+aggregates `nebula_blocks.rebuild` writes are some two million rows at the default size."""
+
+
 def sizes():
     return (int(os.environ.get("PLANETGEN_BUDGET_SYSTEMS", DEFAULT_SYSTEMS)),
             int(os.environ.get("PLANETGEN_BUDGET_SECTORS", DEFAULT_SECTORS)))
@@ -180,6 +191,13 @@ def build(server_kwargs, name, systems, sectors, log=print, drop_others=True):
             "uid": "UNHEX(LPAD(HEX(s.seq + 1000000000), 20, '0'))"}, systems)
         for table, index in FULLTEXT_INDEXES:
             run(f"ALTER TABLE {table} ADD FULLTEXT KEY {index} (name)", f"rebuild {index}")
+        # the running totals a built galaxy keeps (DB.121, `db.galaxy_counts`): each sector's rows and the galaxy's, so a count with no filter reads them, not the tables
+        run("INSERT INTO sector_facets (shell_index, band_index, wedge_index, facet, value, n) SELECT s.shell_index, s.band_index, s.wedge_index, f.facet, f.value, COUNT(*) "
+            "FROM star_systems ss JOIN sectors s ON s.id = ss.sector_id JOIN (SELECT 'total' AS facet, 'systems' AS value UNION ALL SELECT 'total', 'stars') f "
+            "WHERE s.shell_index IS NOT NULL GROUP BY s.id, f.facet, f.value", "per-sector totals (one star a system)")
+        run("INSERT INTO galaxy_totals (id, systems, stars) SELECT 1, SUM(CASE WHEN value = 'systems' THEN n ELSE 0 END), SUM(CASE WHEN value = 'stars' THEN n ELSE 0 END) "
+            "FROM sector_facets WHERE facet = 'total'", "galaxy totals")
+        _fill_nebulae(server_kwargs, cur, name, systems, run)
         run("DROP TABLE budget_numbers", "drop numbers")
         run("DROP TABLE budget_digits", "drop digits")
         run("ANALYZE TABLE star_systems, stars, sectors", "statistics")
@@ -190,6 +208,58 @@ def build(server_kwargs, name, systems, sectors, log=print, drop_others=True):
         cur.close()
         conn.close()
     store.close_pool(config)
+
+
+def _fill_nebulae(server_kwargs, cur, name, systems, run):
+    """TEST.135: the nebula tables of a galaxy of `systems` systems: the field table (`nebula_field`), stored nebulae, scattered planetary nebulae
+    (`phenomenon_scatter`) and the block aggregates the project's own `nebula_blocks.rebuild` makes from them."""
+    import random
+
+    from planetgen.db import nebula_blocks, query
+    from planetgen.galaxy import spherical
+
+    fields = max(1_000, systems // FIELD_SHARE)
+    stored = max(500, systems // STORED_SHARE)
+    scattered = max(500, systems // SCATTER_SHARE)
+    x = f"((s.seq * 2654435761) % {2 * SPREAD_PC + 11} - {SPREAD_PC})"
+    y = f"((s.seq * 40503 * 7919) % {2 * SPREAD_PC + 13} - {SPREAD_PC})"
+    z = f"((s.seq * 104729) % {2 * THICKNESS_PC + 1} - {THICKNESS_PC})"
+    run("INSERT INTO nebula_field (cell_i, cell_j, cell_k, n, nebula_class, radius_ly, center_x_pc, center_y_pc, center_z_pc, is_stored) "
+        f"SELECT FLOOR({x} / 250), FLOOR({y} / 250), FLOOR({z} / 250), s.seq, ELT(1 + s.seq % 2, 'M', 'N'), 30 + s.seq % 90, {x}, {y}, {z}, 0 "
+        f"FROM budget_numbers s WHERE s.seq <= {fields}", f"{fields} field clouds")
+    run("INSERT INTO nebulae (name, nebula_class, nebula_type, radius_ly, composition, formation_cause, dominant_species, density_cm3, temperature_k, "
+        "extinction_av, galactic_orbital_period_gy, galactic_orbital_phase_deg, galactic_min_update_interval_years, center_x_pc, center_y_pc, center_z_pc, "
+        "galactic_radius_pc, uid) "
+        f"SELECT CONCAT('Cloud ', s.seq), ELT(1 + s.seq % 3, 'C', 'D', 'F'), ELT(1 + s.seq % 3, 'emission', 'emission', 'reflection'), 20 + s.seq % 60, "
+        f"'gas', 'collapse', 'none', 10, 10000, 1, 0.2, 0, 1000, {x}, {y}, {z}, SQRT(POW({x}, 2) + POW({y}, 2) + POW({z}, 2)), UNHEX(LPAD(HEX(s.seq + 2000000000), 24, '0')) "
+        f"FROM budget_numbers s WHERE s.seq <= {stored}", f"{stored} stored nebulae")
+    cur.execute("SET SESSION foreign_key_checks = 1")
+    config = MySQLConfig(database=name, **server_kwargs)
+    reader = store.get_connection(config)
+    try:
+        edge_pc = query.galaxy_edge_pc(reader)
+    finally:
+        reader.close()
+    rng = random.Random(135)
+    rows = []
+    t = time.monotonic()
+    for seq in range(1, scattered + 1):
+        position = (rng.uniform(-SPREAD_PC, SPREAD_PC), rng.uniform(-SPREAD_PC, SPREAD_PC), rng.uniform(-THICKNESS_PC, THICKNESS_PC))
+        shell, band, wedge = spherical.sector_address_at(position, edge_pc)
+        rows.append((shell, band, wedge, "planetary-nebula", *(round(v * 1000.0) for v in position), seq))
+        if len(rows) == 5000 or seq == scattered:
+            cur.executemany("INSERT INTO phenomenon_scatter (shell_index, band_index, wedge_index, kind, position_x_mpc, position_y_mpc, position_z_mpc, seed) "
+                            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)", rows)
+            rows = []
+    print(f"budget: {time.monotonic() - t:6.1f} s  {scattered} scattered planetary nebulae")
+    t = time.monotonic()
+    handle = store.get_connection(config)
+    try:
+        written = nebula_blocks.rebuild(handle, edge_pc)
+        handle.commit()
+    finally:
+        handle.close()
+    print(f"budget: {time.monotonic() - t:6.1f} s  {written} nebula aggregate blocks")
 
 
 def _handler_counts(conn):

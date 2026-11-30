@@ -105,3 +105,31 @@ def test_a_body_without_the_ammonia_is_not_class_x_and_the_surface_temperature_d
     assert class_fit.scores(cold).get("X", 0.0) == 1.0
     hot = _icy_moon(surface_liquid_ammonia_wt=25.0, surface_temperature_k=300.0)
     assert class_fit.scores(hot).get("X", 0.0) == 1.0
+
+
+def _envelope(**changes):
+    """GEN.1910: the stored values of a steam-dominated air at the 1,000 bar level of a supercritical water envelope (the rock under it holds no ground to stand on)."""
+    values = _values(surface_temperature_k=1500.0, atmospheric_pressure_pa=1.0e8, hydrosphere="dry", ocean_fraction=0.0, relative_humidity=0.0)
+    values.update(body_type="t", mass_kg=3.0e24, gravity_g=0.95, water_mass_fraction=0.05)
+    values["gas_partials_pa"] = {"H2O": 0.97e8, "CO2": 0.03e8}
+    values.update(changes)
+    return values
+
+
+def test_a_steam_envelope_world_is_class_x_whatever_its_ammonia():
+    """GEN.1910: the envelope worlds are X with the ammonia-water worlds (Boss, the GEN.1868 card); the rule reads the stored air and its temperature, no column of its own."""
+    values = _envelope()
+    assert domains.water_envelope(values) and domains.derived(values)["water_envelope"] == 1.0
+    letter, fit, _runner, _runner_fit = class_fit.best_class(values)
+    assert letter == "X" and fit == pytest.approx(1.0)
+    assert class_fit.classify(values).letter == "X"
+
+
+def test_a_deep_air_that_is_not_a_hot_steam_envelope_is_not_class_x():
+    """The air must stand at the 1,000 bar level, be mostly steam and be over the critical temperature of water; the ammonia-water row is unchanged beside it."""
+    for changes in ({"atmospheric_pressure_pa": 5.0e7}, {"surface_temperature_k": 600.0}, {"gas_partials_pa": {"CO2": 0.9e8, "H2O": 0.1e8}}):
+        values = _envelope(**changes)
+        assert not domains.water_envelope(values), changes
+        assert class_fit.best_class(values)[0] != "X", changes
+    assert class_fit.best_class(_icy_moon(surface_liquid_ammonia_wt=25.0))[0] == "X"
+    assert not domains.water_envelope(_icy_moon(surface_liquid_ammonia_wt=25.0))
