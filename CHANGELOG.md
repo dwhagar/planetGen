@@ -2,6 +2,111 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4947+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The big-galaxy query budget now covers the nebula reads, and two of them no longer read a whole table for one tile.
+
+### Added
+- **The nebula reads are in the big-galaxy budget test (TEST.135).** The field table's clouds, the stored clouds, the scattered planetary nebulae, the joined list of the three tables and the stored cover of the top level and of one block are each held to 1,000 rows on a galaxy of 2,000,000 systems. The test's galaxy now also holds the nebulae (20,000 field clouds, 2,000 stored nebulae, 100,000 scattered planetary nebulae, their block aggregates) and the running system and star totals a built galaxy keeps.
+
+### Fixed
+- **Nodes of the Galaxy Map no longer read every nebula and every remnant for their margin (PERF.294).** `galaxy_clouds_in_box` found the widest radius by reading the whole `nebulae` and `supernova_remnants` tables on every request; an index on `radius_ly` (migration 0284) makes it one row.
+- **A sparse tile no longer reads the whole scatter table for its planetary nebulae (PERF.295).** A box up to 700 pc of reach is now read through the cell key, as the field clouds are; a wider box keeps the id-ordered read, which stops early where the rows are many. No stored value changes.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4946+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The total count of systems no longer reads every system and star of the galaxy to find the few that lie outside the stored sector counts.
+
+### Fixed
+- **The "outside" count of the sector counts no longer reads the whole galaxy (PERF.296).** `counts_in(conn, "outside")` found the systems no sector row holds with `sector_id NOT IN (the sectors that hold rows)`, which read every system and every star (10,000,047 rows on a galaxy of 2,000,000 systems) for an answer that is nearly always zero. It now reads the few sectors that hold no rows first and looks the systems up by `idx_star_systems_sector_id`; a galaxy whose sectors mostly hold none (one built before the table) keeps the old condition. The counts are unchanged, and the unfiltered system count is back inside the big-galaxy budget.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4945+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A world with an ocean under a steam-and-hydrogen air no longer loses the whole air to the escape pass and is stored dry: the vapor over a standing ocean stays, the hydrogen and nitrogen still go.
+
+### Fixed
+- **Seeded key 146 ended airless with the ocean flag on and its 6.5e22 kg of water unbooked (GEN.1914).** The escape pass compared the loss of every gas, water included, to the column that stands, so on a 0.44 Earth-mass body at 385 K around a K star with a strong XUV the steam of the air was stripped with the hydrogen, the air came out airless at 276 K, and the hydrosphere stored the body dry with its surface water in no reservoir. The vapor over a standing ocean is now left to the ocean that resupplies it (`mixture_escape.apply`): the water the ocean loses to space is the ledger `runaway_history` and `hydrosphere.draw_surface_water` keep before the air is made, so it is not counted twice. The gases nothing resupplies are filtered as before.
+
+generation-affects: fill
+
+## [8.0.4944+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A body whose water would be a steam air of more than 1,000 bar is now a water world with a supercritical envelope (class X): its stored air is the 1,000 bar level, where the greenhouse table is fitted, not an adiabat carried up to 16 GPa.
+
+### Changed
+- **Deep steam airs are the top of a supercritical water envelope (GEN.1910).** Over its critical point water has no gas and no liquid, so an air of 1 to 16 GPa of steam over a rocky ground is not a thing the model can make: bodies past the runaway limit whose steam would stand over 1,000 bar (the top of the fitted greenhouse table, and the pressure a steam atmosphere is connected to the hydrosphere at) are stored at the 1,000 bar level of the same mixture (`tuning.ENVELOPE_START_PA`, `ENVELOPE_WATER_SHARE`; registry rows IR23 and IR24), with the table's temperature there. The seeded keys that stood at 2,000 to 3,500 K on the ideal-gas adiabat of IR16 now stand at 800 to 1,800 K; a body whose 1,000 bar level is under the critical temperature of water settles on its cool air with its ocean instead (key 114: 309 K).
+- **Class X is "Water world".** The ammonia-water worlds stay X; a body whose stored air is a hot, steam-dominated 1,000 bar level is X too (`class_domains.water_envelope`, read from the stored pressure, steam share and temperature, no new column; `FitClass.alternatives` lets a class be fitted in more than one way). The class page and the class sentence say both.
+
+### Added
+- **Design note** `docs/design/composition/supercritical-envelope.md`: the sources, the rule, what it does not model.
+
+generation-affects: fill
+
+## [8.0.4943+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A hot helium-rich giant no longer goes round a cycle of 1.5 K and is stored unsettled: the haze's fall through its air read helium's viscosity as 19.6 uPa s from 1,022 K up instead of the 44.8 uPa s it has there.
+
+### Fixed
+- **Helium's viscosity jumped from 44.8 to 19.6 uPa s at 1,022 K (GEN.1907).** The Chapman-Enskog viscosity was refused above a reduced temperature of 100, which is 1,022 K for helium, and the haze's fall (`aerosols._viscosity_pa_s`) then took the gas's 300 K value, so a giant of 1 bar with 83 percent hydrogen and 14 percent helium at 1,215 K had a haze that changed by 5 percent between 1,215.36 and 1,215.38 K and its temperature went round a two-state cycle for 60 steps. Above 100 the Neufeld integral is its own power law, so the viscosity now goes on by it (46 uPa s at 1,000 K measured, 45 from the form); that giant settles, and so do the other six of the first fourteen seeds. A helium air above 1,022 K has a different haze than before; no other tabled gas is over 100 below 3,200 K.
+
+### Changed
+- **The stand-in registry has the carry-on (HZ6, tier T5, tweak L0).**
+
+generation-affects: fill
+
+## [8.0.4942+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A body of carbon rock in free oxygen no longer stops the generation at the surface: it has no silicate crust whose iron the air could oxidize, so it draws no oxidized ground.
+
+### Fixed
+- **A carbon-rock body with an oxygen air raised "this body stores no silicate rock" and ended the run (GEN.1901).** The oxidized ground became the crust's own iron oxidized by the air's oxygen column, which needs the stored silicate rock; the modifier draw still gave it to a body that stores none (a world of silicon carbide and graphite, 9.8 bar of air, an ocean and free oxygen). `draw_surface` now leaves the oxidized modifier out where the body stores no rock oxides, as it already leaves out the felsic one on a metal or carbon ground. No body that generated before changes.
+
+generation-affects: none
+
+## [8.0.4941+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The distance between the stars of a multiple system now follows the companions per decade of period measured by [R3108], so wide pairs are commoner and the pairs of massive stars reach wide orbits, with the number of stars in a system unchanged.
+
+### Changed
+- GEN.1869 (Boss chose option 1, 7:42 PM EST 11-26): the period of a pair in a system's orbit tree (`multistar.period_days`, law "star") is drawn from the companions per decade of Table 13 of [R3108] for the primary's birth mass (`generation/companion_law.py`, the density of `companion_classes` moved over and kept), where it was drawn from two log-normal laws (Raghavan's for Sun-like primaries, a hand-set one for 2.1 solar masses and up). From one day up the period comes from the law, cut to the room the pair has; the tail under a day, which the table does not reach, keeps the log-normal law's share with the tight-tail weight of GEN.1855. The metallicity trend of GEN.103 and GEN.705 still multiplies the odds of a companion inside 10 AU, and now reads the inside share from the same law (`multistar._inside_share`). Whether a star has a companion, and how many stars, are still the `star-count` table's (GEN.552): over 4,000 trees for each of ten primary masses the mean number of stars is unchanged to the third decimal (1.635 for a Sun-like primary before and after), and the shares of 1, 2 and 3 or more stars too.
+- What moves is the separation. For a Sun-like primary the median axis of the root pair goes from 53 to 72 AU (the median of every pair in the tree from 14 to 17 AU), the share of root pairs inside 10 AU from 0.31 to 0.30 and beyond 1,000 AU from 0.17 to 0.23; for a 4 solar mass primary the median goes from 11 to 35 AU and the share beyond 1,000 AU from 0.04 to 0.17, and for 20 solar masses from 27 to 73 AU. Raghavan's log-normal and the table of [R3108] agree up to log P 5 and part on the wide side, where the newer table falls less (the rule for two sources in doubt is to take the newer).
+- The table stops at log P 7 (1,000 AU for two solar masses) and falls there in every row, so the last line is carried on past it at its own slope and held at zero, a registered stand-in (MS9, tier T7, tweak L0). A first draft that held the line flat past log P 7 put 12 percent of Sun-like pairs in the last decade against Raghavan's 5.6 percent; with the line carried on it is 10 percent.
+- The two unwired draws of GEN.448 are gone: `generation/wide_binary.py` (the wide pair's axis and eccentricity draws that the tree replaced in GEN.640 slice b) and `generation/companion_classes.py` (the chance of a close or wide companion, its odds and its separation sampler, with `tuning.WIDE_BINARY_SEPARATION_CEILING_AU`); their wiring-register lines go with them. Their tests went to `tests/test_companion_law.py` (the law and its sampler) and `tests/test_place_terms.py` (the metallicity ratios and the level, now on the tree draw's own chances, and they pass at the same bounds). The two design pages (placement-by-population 3.1 and multistar-and-compact-systems 4) say what is built.
+- Reuse: `companion_classes`' per-decade density and its shares (moved into `companion_law`), `multistar.close_trend` and `_inside_share` (GEN.705), `system_types.TUNING_KNOBS["tight_tail_weight"]` (GEN.1855), the `star-count` table (GEN.552); nothing new draws a period.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4940+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The edge of a star's comet cloud now follows the stars that pass its place, and a wide pair keeps inside the galaxy's own tide.
+
+### Changed
+- **GEN.1466 slice 1: the passing stars end a star's comet cloud.** A star's comets used to reach as far as its Hill sphere against the galaxy (about 1e5 AU in the disk), whatever stars went by. The stars of its place now take the widest orbits out of the system over its age: the share left at an orbit of size `a` is `2^(-a / a_half)`, with `a_half` the size half of a star's age loses (`place_terms.encounter_limit_au`, the limit the wide pairs already keep, Bahcall, Hut and Tremaine as [R2166] restate it), and a cloud ends where one in a hundred is left (`place_terms.cloud_limit_au`, `tuning.CLOUD_EDGE_SURVIVING_SHARE`, registry row TD1 of 6.341). A Sun-like star of 4.6 Gyr in the Sun's neighbourhood ends its cloud near 4e4 AU; one in a cluster, or an older one, much nearer; a sparse place keeps the Hill sphere. A comet's aphelion stays inside the lesser of the two (`StarSystem._cloud_aphelion_limit_au`).
+- **A wide pair keeps inside the galaxy's tidal radius at its place.** `place_terms.tidal_limit_au` read the tide from the stars' own density, `(M / 3 rho)^(1/3)`, which is none where no stars are (the halo, the outskirts) and leaves out the dark halo, the bulge and the black hole. A place in a galaxy now holds the largest eigenvalue of the galaxy's tidal tensor there and the angular speed of a circular galactic orbit (`galaxy/galactic_tide.py`, read from the same potential the gravity map draws), and the limit is the Jacobi radius `(G M / (stretch + omega^2))^(1/3)` (`physics/galactic_edge.tidal_radius_au`, registry row TD2). A system drawn with no galaxy keeps the density form.
+- **Left as it was:** a star's `system_perimeter` stays its Hill sphere against the galaxy's enclosed mass: the place keep-out, the placement spacing and the stored perimeter read it. The tide of the tensor is the larger of the two at every distance tried (1.1 to 2.4 times, nearest the center), so it would not set an edge, only move the placement.
+
+### Removed
+- The passing-star functions of slice 0 (`encounter_rate_per_gyr`, `nearest_encounter_pc`, `encounter_edge_au`) and `ENCOUNTER_KICK_OVER_ORBIT_SPEED`: they worked out, by a random walk of kicks, the size `place_terms.encounter_limit_au` already gives from the same physics (7,465 AU against 6,555 AU for a Sun-like star at the Sun's place), so the comet cloud reads that one and there is a single passing-star edge.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4939+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The class census script draws systems again: it read a pair attribute that the pair-orbit work removed, so every system it drew was an error.
+
+### Fixed
+- GEN.1879 (bug): `scripts/class_census.py` wrote `system.wide_binary` into each system's record, and GEN.640 slice b removed that attribute (a wide pair's orbit is its node's, read as `system.pair_orbit`), so every system of a census failed (25 of 25 in the first minute of a default census). The record now carries `pair_orbit` (separation, eccentricity, period, periapsis and apoapsis of the pair, or none for a single star) and no `wide_binary` key; no table of the report read the old key. `tests/test_class_census_script.py` draws a forced wide pair and a single star through `draw_one`, and its fixed-seed list test now counts the `mdwarf` sample (300 systems) that the script gained.
+
+generation-affects: none
+
 ## [8.0.4938+db283.gen150.api14] - 2026-11-30
 
 **Headline:** A `sectors` run, and a job that saves sectors and scatters after them, now brings the map's block totals up to the sectors it saved, so the block lights the scatter makes have the totals they need.
