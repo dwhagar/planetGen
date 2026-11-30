@@ -655,11 +655,14 @@ def test_a_world_with_no_second_branch_is_not_named_for_one():
 def test_a_sub_neptune_inside_the_hycean_box_is_named_and_one_that_is_too_light_for_its_size_is_not():
     from planetgen.physics import hycean_candidate
 
-    inside = _planet_at("K2V", 0.3, "hy-2-0.3-0", mass_earth=2.0, force=("W26",))
+    from tests.fuzz_support import first_seed_with
+    # TEST.868: the first key's planet (hy-2-0.3-0) sat 1 percent over the box's lower density edge (1.51 against 1.5 g/cm3) until the radius law of Train 65 swelled the envelope by
+    # 5 percent (density 1.29); a fixed key is only a draw, so the planet inside the box is found by search as the puffy one below is
+    _seed, inside = first_seed_with(lambda number: _planet_at("K2V", 0.3, f"hy-2-0.3-{number}", mass_earth=2.0, force=("W26",)),
+                                    lambda planet: "W26" in planet.oddities, seeds=range(40), what="a 2 Earth-mass K2V planet at 0.3 AU inside the Hycean box")
     found = oddities.quantities_of(inside)
     assert "W26" in inside.oddities and set(inside.oddities) <= {"W26", "W1"}      # the draw may also tip the planet into the tilt row W1
     assert hycean_candidate.hycean_candidate(found["mass_earth"], found["radius_earth"], found["equilibrium_temperature_k"])
-    from tests.fuzz_support import first_seed_with
     # TEST.714: a draw key whose 2 Earth-mass planet at 1 AU is puffy (under the box's density), found by search (the draws behind a key move with every change to the star's reading, GEN.1623)
     _seed, puffy = first_seed_with(lambda number: _planet_at("K2V", 1.0, f"hy-2-1.0-{number}", mass_earth=2.0, force=("W26",)),
                                    lambda planet: oddities.quantities_of(planet)["density_g_cm3"] < 1.5 and "W26" not in planet.oddities,
