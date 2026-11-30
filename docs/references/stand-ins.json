@@ -20557,11 +20557,11 @@
           "fields": [
             [
               "What it is",
-              "comet_ice_budget.ICE_LINES_K (H2O 135, CO2 47, CO 20) and DISK_T0_K 200, DISK_INDEX 0.62 ([R3322: Table 1] and [R0115], average disc)"
+              "comet_ice_budget.ICE_LINES_K (H2O 182 K, the water condensation temperature the snow line is the place of; CO2 47, CO 20 [R3322: Table 1]) and DISK_T0_K 200, DISK_INDEX 0.62 ([R0115], average disc; used once, for the CO line of the Sun, 41 AU)"
             ],
             [
               "The range it moves in",
-              "lines 120-150, 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75"
+              "CO2 and CO lines 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75"
             ],
             [
               "Where it holds",
@@ -20577,7 +20577,7 @@
             ],
             [
               "Evidence",
-              "test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_are_those_oberg_et_al_give"
+              "test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_lie_where_the_one_law_puts_them"
             ]
           ],
           "id": "CI1",
@@ -20588,45 +20588,45 @@
           "tier_code": "T2",
           "tweak": "L0",
           "unread": null,
-          "what": "comet_ice_budget.ICE_LINES_K (H2O 135, CO2 47, CO 20) and DISK_T0_K 200, DISK_INDEX 0.62 ([R3322: Table 1] and [R0115], average disc)"
+          "what": "comet_ice_budget.ICE_LINES_K (H2O 182 K, the water condensation temperature the snow line is the place of; CO2 47, CO 20 [R3322: Table 1]) and DISK_T0_K 200, DISK_INDEX 0.62 ([R0115], average disc; used once, for the CO line of the Sun, 41 AU)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_ice_budget.LUMINOSITY_EXPONENT 0.25 (radiative equilibrium, T goes as L to the quarter)"
+              "comet_ice_budget.disk_temperature_k (GEN.1911, the one disc temperature law, replacing the old L^1/4 line): 182 K at the star's own snow line, d^-1/2 inside it (INNER_INDEX 0.5, the blackbody disc) and d^-OUTER_INDEX beyond it (0.77: the power law from 182 K at the Sun's snow line to the CO line of the average disc at 41 AU, derived from CI1, no new number); the same slope for every star, so every line moves with the star's snow line and its 0.2 dex scatter"
             ],
             [
               "The range it moves in",
-              "0.2 to 0.3"
+              "outer index 0.6 to 0.9"
             ],
             [
               "Where it holds",
-              "discs heated by the star"
+              "discs round FGK stars"
             ],
             [
               "What would show it wrong",
-              "a measured line distance against luminosity with another slope"
+              "a measured disc temperature profile from the water line to the CO line with another slope; a snow line that does not scale the other lines"
             ],
             [
               "What replaces it",
-              "a disc model with the star's luminosity"
+              "a disc model with the star's accretion and age (GEN.1913)"
             ],
             [
               "Evidence",
-              "test_comet_ice_budget::test_a_more_luminous_star_pushes_every_line_out_by_the_same_factor"
+              "test_comet_ice_budget::test_the_outer_slope_reaches_the_co_line_of_the_average_disk_round_the_sun"
             ]
           ],
           "id": "CI2",
           "key": "6.46:CI2",
           "kind": "P",
           "slug": "6-46-ci2",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L0",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L2",
           "unread": null,
-          "what": "comet_ice_budget.LUMINOSITY_EXPONENT 0.25 (radiative equilibrium, T goes as L to the quarter)"
+          "what": "comet_ice_budget.disk_temperature_k (GEN.1911, the one disc temperature law, replacing the old L^1/4 line): 182 K at the star's own snow line, d^-1/2 inside it (INNER_INDEX 0.5, the blackbody disc) and d^-OUTER_INDEX beyond it (0.77: the power law from 182 K at the Sun's snow line to the CO line of the average disc at 41 AU, derived from CI1, no new number); the same slope for every star, so every line moves with the star's snow line and its 0.2 dex scatter"
         },
         {
           "burn_down": null,
@@ -49511,7 +49511,7 @@
           "fields": [
             [
               "What it is",
-              "volatile_depletion.cut_temperature_k: the cut of a body scales with the blackbody temperature of its formation distance, CUT_K * T(d, L) / REFERENCE_BLACKBODY_K with T the blackbody temperature (the d^-1/2 L^1/4 law)"
+              "volatile_depletion.cut_temperature_k: the cut of a body scales with the disc temperature of its formation distance, CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K with T the one disc law of GEN.1911 (comet_ice_budget.disk_temperature_k: d^-1/2 inside the star's snow line, d^-0.77 beyond)"
             ],
             [
               "The range it moves in",
@@ -49519,7 +49519,7 @@
             ],
             [
               "Where it holds",
-              "rocky bodies formed anywhere a blackbody zone of 100 K and up"
+              "rocky bodies formed anywhere a disc zone of 100 K and up"
             ],
             [
               "What would show it wrong",
@@ -49542,14 +49542,14 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "volatile_depletion.cut_temperature_k: the cut of a body scales with the blackbody temperature of its formation distance, CUT_K * T(d, L) / REFERENCE_BLACKBODY_K with T the blackbody temperature (the d^-1/2 L^1/4 law)"
+          "what": "volatile_depletion.cut_temperature_k: the cut of a body scales with the disc temperature of its formation distance, CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K with T the one disc law of GEN.1911 (comet_ice_budget.disk_temperature_k: d^-1/2 inside the star's snow line, d^-0.77 beyond)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the blackbody temperature, K, of the zone the Earth fit is made for (the Sun's light of 3.828e26 W at 1 AU, data/volatile_depletion.json reference)"
+              "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the disc temperature, K, of the zone the Earth fit is made for (1 AU in the disc of the Sun, whose snow line is the one of 3.828e26 W; data/volatile_depletion.json reference). The Earth is the one calibration point of the cut: a Solar System fit to replace with a sourced condensation temperature of the lost elements"
             ],
             [
               "The range it moves in",
@@ -49569,7 +49569,7 @@
             ],
             [
               "Evidence",
-              "the Earth's own orbit; a convention that makes the cut of a body at the Earth's blackbody temperature the Earth's"
+              "the Earth's own orbit; a convention that makes the cut of a body at the Earth's disc temperature the Earth's"
             ]
           ],
           "id": "VD3",
@@ -49580,7 +49580,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the blackbody temperature, K, of the zone the Earth fit is made for (the Sun's light of 3.828e26 W at 1 AU, data/volatile_depletion.json reference)"
+          "what": "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the disc temperature, K, of the zone the Earth fit is made for (1 AU in the disc of the Sun, whose snow line is the one of 3.828e26 W; data/volatile_depletion.json reference). The Earth is the one calibration point of the cut: a Solar System fit to replace with a sourced condensation temperature of the lost elements"
         },
         {
           "burn_down": null,

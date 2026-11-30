@@ -119,9 +119,9 @@ def co_share(temperature_k):
     return min(1.0, comet_ice_budget.TRAPPED_FRACTION * math.exp(AMORPHOUS_SLOPE_K * (1.0 / temperature_k - 1.0 / reference)))
 
 
-def disk_formation_temperature_k(distance_au, luminosity_w):
-    """The temperature of the disk of a star of this luminosity at the distance a comet formed (`comet_ice_budget.disk_temperature_k`): what a caller that knows the place gives row k7."""
-    return comet_ice_budget.disk_temperature_k(distance_au, luminosity_w)
+def disk_formation_temperature_k(distance_au, snow_line_au):
+    """The temperature of the disk of a star with this snow line at the distance a comet formed (`comet_ice_budget.disk_temperature_k`): what a caller that knows the place gives row k7."""
+    return comet_ice_budget.disk_temperature_k(distance_au, snow_line_au)
 
 
 def formation_temperature_k(co_over_h2o):

@@ -27,7 +27,7 @@ import math
 
 from planetgen import tuning
 from planetgen.generation.possibility_table import Subject
-from planetgen.physics import (activity, bulk_composition, bulk_draw, bulk_structure, climate_draws, condensate_shares, constants, delivered_water, disk_size, eclipses, formation_snow_line, giant_draw,
+from planetgen.physics import (activity, bulk_composition, bulk_draw, bulk_structure, climate_draws, comet_ice_budget, constants, delivered_water, disk_size, eclipses, formation_snow_line, giant_draw,
                                giant_interior, ice_species, mixture_draw, orbit_elements, orbits, planet_type, radiation_field, unit_registry as units)
 from planetgen.physics.mixture_base import MixtureError
 
@@ -156,7 +156,7 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
             formation_au = getattr(body, "formation_distance_au", None) or body.distance
             ratios = bulk_draw.ice_forming_ratios(star)
             if ratios is not None and formation_au:
-                quantities["formation_temperature_k"] = condensate_shares.ICE_CONDENSATION_K["H2O"] * math.sqrt(snow_line / formation_au)
+                quantities["formation_temperature_k"] = comet_ice_budget.disk_temperature_k(formation_au, snow_line)      # GEN.1911: the one disk temperature law
                 quantities["disk_snow_line_au"] = snow_line                       # GEN.1473: the pebbles' clocks need the stored snow line, the star's mass and metals
                 quantities["disk_edge_au"] = disk_size.edge_au(star)              # GEN.1520: and the edge of the gas disk, where the pebbles end
                 quantities["disk_carbon"], quantities["disk_oxygen"] = ratios
