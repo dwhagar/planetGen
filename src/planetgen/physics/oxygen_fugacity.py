@@ -31,6 +31,8 @@ The functions are pure and take temperatures in kelvin and pressures in gigapasc
 
 import math
 
+from planetgen.physics import species_thermo
+
 IW_CALIBRATED_K = (1000.0, 3000.0)
 IW_CALIBRATED_GPA = (1e-4, 100.0)
 """tuple: The range the [R1951] fit is calibrated over; `iw_log_fo2` extrapolates smoothly outside it."""
@@ -95,6 +97,19 @@ def iw_log_fo2(temperature_k, pressure_gpa=1e-4):
 def log_fo2(delta_iw, temperature_k, pressure_gpa=1e-4):
     """log10 fO2 (bar) at `delta_iw` log units above the reference iron-wustite buffer."""
     return iw_log_fo2(temperature_k, pressure_gpa) + delta_iw
+
+
+def graphite_buffer_log_fo2(temperature_k, pressure_bar):
+    """
+    log10 fO2 (bar) of the graphite buffer in a carbon-oxide gas at `pressure_bar` (GEN.1920): the gas is carbon dioxide and carbon monoxide only, in equilibrium with graphite,
+    `C + CO2 = 2 CO` (so carbon monoxide takes the share the pressure leaves it) and the oxygen follows from `C + O2 = CO2`. The Gibbs energies are the NASA Glenn fits of the
+    species table (the gases and graphite, [R2968]), so the buffer has no number of its own; a trace of other gas is not counted in the pressure.
+    """
+    k_boudouard = 10.0 ** species_thermo.log10_k({"CO": 2, "C(gr)": -1, "CO2": -1}, temperature_k)
+    # (P - pCO2)^2 = K pCO2, the root under P, written so that a hot gas that is nearly all monoxide does not lose its dioxide to rounding
+    b = 2.0 * pressure_bar + k_boudouard
+    co2 = pressure_bar * pressure_bar * 2.0 / (b + math.sqrt(b * b - 4.0 * pressure_bar * pressure_bar))
+    return math.log10(co2) - species_thermo.log10_k({"CO2": 1, "C(gr)": -1, "O2": -1}, temperature_k)
 
 
 def delta_iw(log_fo2_bar, temperature_k, pressure_gpa=1e-4):
