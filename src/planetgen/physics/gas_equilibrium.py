@@ -58,6 +58,12 @@ at a value that, in an ideal gas, is its partial pressure; over a deep hot air (
 (10^4.1 bar in 9,255 bar), which no ideal gas can have (it takes a real gas, fugacity coefficient over 1: its own item), and the solve never settles. When the held value stops the solve
 and asks for more than this share, the solve is made again at this share (the solver settles at 0.9 of the total everywhere tried, up to 4,500 K and 10,000 bar)."""
 
+HELD_O2_SHARE_STEPS = (MAX_HELD_O2_SHARE, 0.8, 0.6, 0.4, 0.2, 0.1)
+"""tuple: The shares of the pressure the held oxygen is lowered to, in order, until the solve settles (GEN.1921; not a physical value: the first of these the gas settles at is the largest share this ladder finds
+it can hold). Over a hot thin air (3,000 K and 1 bar, the young body of a runaway history) the oxygen is not all O2: O2 splits to O atoms (0.2 bar of O beside 0.8 bar of O2 at 3,210 K), the gas cannot be 0.9 of the
+pressure in O2 and more in O, and the solve at `MAX_HELD_O2_SHARE` does not settle; the share beside which the atoms fit is the answer. Every body that settled at `MAX_HELD_O2_SHARE` is unchanged."""
+
+
 CONVERGED_FRACTION = 1e-12
 """float: Species rarer than this are not waited for: the trace species of a stiff system jitter at 1e-8 in the Newton step while
 the rest has converged to 1e-12, and they are recomputed exactly from the converged element potentials at the end."""
@@ -113,7 +119,7 @@ class Equilibrium:
 def solve(abundances, temperature_k, pressure_bar, *, fixed_o2_log_fugacity=None, species=None, lower_held_o2=False):
     """
     The equilibrium gas of `abundances` (see `_solve` for the arguments). With `lower_held_o2` (a gas whose total pressure is fixed, an air), a held oxygen fugacity that no ideal gas can have
-    at this pressure and that stopped the solve is lowered to `MAX_HELD_O2_SHARE` of the pressure and the solve made again; the result then says so (`clamped_o2_log_fugacity`,
+    at this pressure and that stopped the solve is lowered to `MAX_HELD_O2_SHARE` of the pressure (then to each lower share of `HELD_O2_SHARE_STEPS` until the gas settles, GEN.1921) and the solve made again; the result then says so (`clamped_o2_log_fugacity`,
     GEN.1613). A gas whose pressure is free raises it instead (`mixture_lava.carbon_gas`, GEN.1513) and leaves the option off.
     """
     try:
@@ -121,12 +127,19 @@ def solve(abundances, temperature_k, pressure_bar, *, fixed_o2_log_fugacity=None
     except EquilibriumError:
         if not lower_held_o2 or fixed_o2_log_fugacity is None or pressure_bar <= 0.0:
             raise
-        ceiling = math.log10(MAX_HELD_O2_SHARE * pressure_bar)
-        if fixed_o2_log_fugacity <= ceiling:
+        lower = [share for share in HELD_O2_SHARE_STEPS if math.log10(share * pressure_bar) < fixed_o2_log_fugacity]
+        if not lower:
             raise
-    result = _with_fewer_trace_elements(abundances, temperature_k, pressure_bar, ceiling, species)
+    for share in lower:
+        ceiling = math.log10(share * pressure_bar)
+        try:
+            result = _with_fewer_trace_elements(abundances, temperature_k, pressure_bar, ceiling, species)
+            break
+        except EquilibriumError:
+            if share == lower[-1]:
+                raise
     log.normal(f"Held oxygen: the mantle asks for an oxygen fugacity of 10^{fixed_o2_log_fugacity:.2f} bar in {pressure_bar:.4g} bar at {temperature_k:.0f} K, more than an ideal gas can hold; "
-               f"the gas is solved at 10^{ceiling:.2f} bar ({MAX_HELD_O2_SHARE:.0%} of the pressure).")
+               f"the gas is solved at 10^{ceiling:.2f} bar ({share:.0%} of the pressure).")
     return replace(result, clamped_o2_log_fugacity=fixed_o2_log_fugacity)
 
 

@@ -38,8 +38,9 @@ import dataclasses
 import math
 from dataclasses import dataclass
 
+from planetgen import tuning
 from planetgen.generation.build_record import record_of
-from planetgen.physics import biogenic_oxygen, constants, interior_heat, life_air, runaway_history, surface_air
+from planetgen.physics import biogenic_oxygen, constants, gas_equilibrium, interior_heat, life_air, runaway_history, surface_air
 from planetgen.util import draw
 
 FIRST_STEP_GYR = 1.0e-5
@@ -154,9 +155,29 @@ def aged_setting(setting, body, age_gyr):
         return None
     flux = light[0] / (4.0 * math.pi * (distance_au * constants.AU_M) ** 2)
     scale = flux / setting.starlight_w_m2
-    return dataclasses.replace(setting, age_gy=age_gyr, released_j=heat.released_j, heat_flux_w_m2=heat.flux_w_m2,
+    aged = dataclasses.replace(setting, age_gy=age_gyr, released_j=heat.released_j, heat_flux_w_m2=heat.flux_w_m2,
                                released_at_seal_j=interior_heat.released_by(body, min(age_gyr, 0.5)),
                                starlight_w_m2=setting.starlight_w_m2 * scale, absorbed_flux_w_m2=setting.absorbed_flux_w_m2 * scale)
+    return _with_water_of_age(aged, body, age_gyr)
+
+
+def _with_water_of_age(aged, body, age_gyr):
+    """
+    `aged` holding the surface water the body had at `age_gyr` (GEN.1921): the final surface water and the water escape had not yet stripped by then (`runaway_history.loss_kg`'s trace, the same loss the final water is
+    drawn less), at most the bulk water; the flag of the mixture's subject (water lost) is whether any was lost by then. The final age and a body that lost nothing are returned as they are.
+    """
+    if aged.giant or not getattr(body, "mass", None):
+        return aged
+    trace = []
+    star = getattr(body, "star", None)
+    runaway_history.loss_kg(star, record_of(body).star_distance_au, body.mass, body.radius, trace=trace)
+    total = trace[-1][1] if trace else 0.0
+    lost = _water_lost_at(trace, age_gyr)
+    if total <= lost:
+        return aged
+    bulk = body.water_mass_fraction or 0.0
+    surface_w = min(max(bulk, aged.water_kg / body.mass), aged.water_kg / body.mass + (total - lost) / body.mass)
+    return surface_air.setting_with_water(aged, body, surface_w, lost > 0.0)
 
 
 def _anchor_indices(steps, scale_of, heat_of):
@@ -188,6 +209,68 @@ def _solved_temperature(setting, start_k, entry_state):
     return None if air is None else air.temperature_k
 
 
+@dataclass(frozen=True)
+class Followed:
+    """
+    A body's air followed from its formation to its star's age (`follow`): `air` is the air at the last step (the body's final air, solved from the step before it), `path` the `(age_gyr, temperature_k)` of each anchor from the first.
+    """
+
+    air: object
+    path: tuple
+
+
+SCALE_AT_AGE_TOLERANCE = 0.01
+"""float: How far the starlight the history gives the star's own age may be from the one the final setting was made with before the history is not the final air's (a moon whose exposure is its planet's, a distance override); the body then keeps its air as the solver found it. A guard, not a physical value."""
+
+
+def follow(body, setting, entry_state, past_runaway=None):
+    """
+    The air of `body` as its own history leaves it (GEN.1921): the air solved at the anchors of its history in order, the first from the steam start (`tuning.RUNAWAY_START_TEMPERATURE_K`, the body that has just formed and is hot) and each
+    later one from the temperature the one before it settled at (a step whose light is past the water's runaway limit, `past_runaway(aged setting)`, is the steam start again: no ocean stands there, and the cool air a cold start finds is the greenhouse table having no limit, GEN.1238), so a body with more than one steady state takes the one the path of the star's brightening and the interior's cooling reaches, and not the one a number the caller
+    passed lands on. Every solve is `surface_air.solve` (the steam start and the fall of its water, GEN.1908 and GEN.1864, act at each step as they do for a final air) and reads the draws the final air began with (`entry_state`), so each is the
+    air the body has now under the light and heat of its age (`aged_setting`); the last step is `setting` itself. Nothing is read from the ambient stream or drawn from it.
+
+    Returns:
+        Followed or None: `None` for a body with no clocks, a setting the history does not match at the star's age (`SCALE_AT_AGE_TOLERANCE`), a step with no air to follow or a step whose gas does not settle in the table (the body keeps the
+        air the solver gave it).
+    """
+    star_age = getattr(getattr(body, "star", None), "age", None)
+    ages = schedule(star_age)
+    if len(ages) < 2 or setting.giant:
+        return None
+    aged = [aged_setting(setting, body, age) for age in ages]
+    if any(item is None for item in aged):
+        return None
+    if abs(aged[-1].absorbed_flux_w_m2 / setting.absorbed_flux_w_m2 - 1.0) > SCALE_AT_AGE_TOLERANCE:
+        return None
+    anchors = _anchor_indices(ages, [item.absorbed_flux_w_m2 for item in aged], [item.heat_flux_w_m2 for item in aged])
+    aged[-1] = setting
+    air, path = None, []
+    for index in anchors:
+        stream = draw.Stream(0)
+        stream.setstate(entry_state)
+        try:
+            with draw.bound(stream):
+                air = surface_air.solve(aged[index], tuning.RUNAWAY_START_TEMPERATURE_K if air is None or (past_runaway is not None and past_runaway(aged[index])) else air.temperature_k)
+        except gas_equilibrium.EquilibriumError:
+            return None
+        if air is None:
+            return None
+        path.append((ages[index], air.temperature_k))
+    return Followed(air=air, path=tuple(path))
+
+
+def _path_indices(steps, path):
+    """`{step index: temperature}` of the anchors of a followed history (`follow`) in `steps`, or `None` when an age of the path is not a step (then the history is solved in full again), or the first or last step is not one."""
+    known = {}
+    for age, temperature in path:
+        index = next((i for i, step in enumerate(steps) if abs(step.age_gyr - age) <= 2.0 * SAME_AGE_GYR), None)
+        if index is None:
+            return None
+        known[index] = temperature
+    return known if known and 0 in known and len(steps) - 1 in known else None
+
+
 def temperatures(body, steps, air_input, progress=None):
     """
     `steps` with the surface temperature of the body's air at each age: a full `surface_air.solve` at the anchors (`_anchor_indices`) and, between two anchors, the temperature read on the line between them in the
@@ -196,23 +279,30 @@ def temperatures(body, steps, air_input, progress=None):
     anchor is the air the body has now, solved under the light and heat of its age. `progress(done, total)`, when given, says how many of the anchors are solved (OPS.311: a solve is seconds under load, and
     the caller's unit tells its count between two of them).
     """
-    setting, start_k, entry_state = air_input
+    setting, start_k, entry_state = air_input[:3]
     aged = [aged_setting(setting, body, step.age_gyr) for step in steps]
     if not steps or any(item is None for item in aged):
         return list(steps)
     scale_of = [item.absorbed_flux_w_m2 for item in aged]
     heat_of = [item.heat_flux_w_m2 for item in aged]
-    anchors = _anchor_indices(steps, scale_of, heat_of)
-    solved = {}
-    if progress is not None:
-        progress(0, len(anchors))
-    for index in anchors:
-        temperature = _solved_temperature(aged[index], start_k, entry_state)
-        if temperature is None:
-            return list(steps)
-        solved[index] = temperature
+    known = _path_indices(steps, air_input[3]) if len(air_input) > 3 else None
+    if known is not None:
+        # GEN.1921: the final air was found by following the history (`follow`), so the anchors are the ones it solved, at the temperatures it settled at, and the steps between are read between them
+        anchors, solved = sorted(known), dict(known)
         if progress is not None:
             progress(len(solved), len(anchors))
+    else:
+        anchors = _anchor_indices(steps, scale_of, heat_of)
+        solved = {}
+        if progress is not None:
+            progress(0, len(anchors))
+        for index in anchors:
+            temperature = _solved_temperature(aged[index], start_k, entry_state)
+            if temperature is None:
+                return list(steps)
+            solved[index] = temperature
+            if progress is not None:
+                progress(len(solved), len(anchors))
     result = []
     for index, step in enumerate(steps):
         if index in solved:
