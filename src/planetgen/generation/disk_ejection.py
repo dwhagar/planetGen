@@ -28,6 +28,20 @@ def _mean_over_minimum():
     return a / (a - 1.0)
 
 
+def expected_rogue_kg(ejected_kg):
+    """The mass of the bodies of rogue mass among `ejected_kg` of a disk thrown out, on average: the expected number above the lightest rogue (`belt_ledger.count_above`) times the mean mass above it, never more than
+    the ejected mass. `rogue_bodies` rounds the count by a draw; this is its mean, which needs no stream."""
+    if not ejected_kg > 0.0:
+        return 0.0
+    return min(belt_ledger.count_above(belt_ledger.ICY_LAW, ejected_kg, _ROGUE_MIN_KG) * _mean_over_minimum() * _ROGUE_MIN_KG, ejected_kg)
+
+
+def debris_kg(ejected_kg):
+    """What is left of `ejected_kg` of a disk thrown out once the bodies of rogue mass are taken: the small interstellar debris (`swept_hand_on`: "counted and not drawn"), kg. The light top-up fields are made of it
+    (GEN.1913, `physics/topup_field`)."""
+    return max(ejected_kg - expected_rogue_kg(ejected_kg), 0.0) if ejected_kg > 0.0 else 0.0
+
+
 def rogue_bodies(ejected_kg, stream):
     """`(count, total_kg)` of the bodies of rogue mass among `ejected_kg` of a disk thrown out: the expected number above the lightest rogue (`belt_ledger.count_above`), rounded by a draw of `stream`, and their mass
     (the count times the mean mass above the minimum, never more than the ejected mass)."""
