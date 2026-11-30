@@ -81655,11 +81655,11 @@
           "fields": [
             [
               "What it is",
-              "dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
+              "dry_oxidation.ENRICHMENT_RANGE (580, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
             ],
             [
               "The range it moves in",
-              "lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500"
+              "lower end 400 to 620 (the reduced share runs 40 to 0 percent); upper 1500 to 2500"
             ],
             [
               "Where it holds",
@@ -81686,14 +81686,14 @@
           "tier_code": "T9",
           "tweak": "L2",
           "unread": null,
-          "what": "dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
+          "what": "dry_oxidation.ENRICHMENT_RANGE (580, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur)"
+              "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: volatile_depletion.retained_fraction of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled)"
             ],
             [
               "The range it moves in",
@@ -81724,7 +81724,45 @@
           "tier_code": "T9",
           "tweak": "L1",
           "unread": null,
-          "what": "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur)"
+          "what": "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: volatile_depletion.retained_fraction of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel bulk_draw.dry_partition gives it is kept"
+            ],
+            [
+              "The range it moves in",
+              "kamacite 0.05 to 0.07; taenite 0.25 to 0.50"
+            ],
+            [
+              "Where it holds",
+              "dry grains of a silicate disk"
+            ],
+            [
+              "What would show it wrong",
+              "a belt's metal whose taenite share is far from the ordinary chondrites' 10 to 25 percent of the metal (the star's nickel gives almost none)"
+            ],
+            [
+              "What replaces it",
+              "the metal's own phase diagram (Fe-Ni below 700 K)"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_belt_s_grains_are_its_own_rock_metal_and_troilite"
+            ]
+          ],
+          "id": "DO4",
+          "key": "6.342:DO4",
+          "kind": "P",
+          "slug": "6-342-do4",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel bulk_draw.dry_partition gives it is kept"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
