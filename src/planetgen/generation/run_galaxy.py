@@ -3155,8 +3155,8 @@ def _topup_region(args, plan, edge_pc):
 
     totals = topup_stage.topup_region(store.mysql_config_from_args(args), plan.addresses(), edge_pc, level=getattr(args, "rogues", None))
     field_earth = unit_registry.convert(totals["field_kg"], "kg", "Mearth")
-    log.normal(f"Rogue top-up (stage 3): {totals['rogues']:,} rogue planet(s) and {totals['fields']:,} light asteroid field(s), {field_earth:,.3g} Earth masses of the debris the systems threw out "
-               f"({totals['standin_sectors']:,} sector(s) on the stand-in), added to {totals['sectors']:,} sector(s).")
+    log.normal(f"Rogue top-up (stage 3): {totals['rogues']:,} rogue planet(s) and {totals['fields']:,} light asteroid field(s) added to {totals['sectors']:,} sector(s).")
+    log.normal(f"Rogue top-up (stage 3): the fields hold {field_earth:,.3g} Earth masses of the debris the systems threw out, {totals['standin_sectors']:,} sector(s) on the stand-in.")
 
 
 def course_cells(config, from_ref, to_ref, border=False):
