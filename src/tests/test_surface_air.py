@@ -478,7 +478,7 @@ def test_an_air_the_damped_step_swings_across_settles_and_does_not_depend_on_the
         assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start)
 
 
-NO_STEADY_STATE_KEYS = (116, 166, 206, 335, 338, 459)     # GEN.1868: (126, 130, 156, 260, 298, 81) before the hot-air refit
+NO_STEADY_STATE_KEYS = (335, 338, 459, 116, 166, 206)     # Train 69: (116, 166, 206, 335, 338, 459) before it (keys 116, 166, 206 settle now); GEN.1868: (126, 130, 156, 260, 298, 81) before the hot-air refit
 """tuple: Seeded keys of `_first_air_of` whose first air has no steady state on the star table of the day (GEN.1718). A change of the star draws (GEN.1623's star table) moves which keys these are, as it moved key 49 and key 156 before them, and keys 96, 121 and 159 with the slope of the greenhouse table in the minor infrared gases (GEN.1854): the test takes the first of the list that is one and fails if none is, so the
 list is the thing to refresh then (a scan of keys 0 to 500 lists them, `jump` True)."""
 
@@ -559,7 +559,7 @@ def test_no_ocean_flag_stands_over_the_critical_temperature_of_water(monkeypatch
             assert not (air.ocean_present and air.temperature_k >= 647.0), (key, start, air.temperature_k)
 
 
-CREEP_KEYS = (314, 539)     # GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
+CREEP_KEYS = (314, 468)     # Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
 """tuple: Seeded keys of `_first_air_of` whose first air creeps at the end of its 60 steps on the star table of the day and settles in the steps `CREEP_EXTENSION` gives (GEN.1718 part 2). The star draws and the greenhouse table move which keys
 these are (key 175 before GEN.1623's star table, key 274 before Train 36's nebular water of rocky bodies, GEN.1754, key 387 before the photochemical loss of the air, GEN.1732, keys 156 and 63 before the dissolved nitrogen of the ocean, GEN.1834, key 270 before the greenhouse table's slope in the minor infrared gases, GEN.1854; a scan of keys 0 to 400 lists keys 299, 314, 345 and 349 on Train 62's draws and the table of GEN.1854; the test takes 299 and 314); a scan of keys 0 to 500 lists the airs that settle after `MAX_STEPS` steps."""
 
