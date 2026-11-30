@@ -34,7 +34,7 @@ def test_a_saved_system_keeps_the_class_and_the_classes_it_supports(mysql_config
     for seed in range(200):
         with draw.bound(seed):
             candidate = StarSystem(system_config=cfg)
-        if any(p.life_class is not None for p in candidate.all_planets):
+        if any(p.life_class is not None for p in candidate.all_planets if p.body_type != "a"):
             system = candidate
             break
     assert system is not None, "no system with a life class in 200 seeds"

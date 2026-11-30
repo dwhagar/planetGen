@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, elements, materials, meteorite_groups, taxon_kernel
+from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -264,7 +264,7 @@ REPLACEMENT = "the meteorite-group map (each taxon's mix of materials is still a
 def _taxon_row(taxon):
     data = TAXON_DATA[taxon]
     return pt.Row(
-        name=f"taxon-{taxon}", classes=(BELT, FIELD), weight=lambda subject, taxon=taxon: taxon_kernel.kernel(subject["temperature_k"], subject["al26_ratio"])[taxon],
+        name=f"taxon-{taxon}", classes=(BELT, FIELD), weight=lambda subject, taxon=taxon: taxon_kernel.kernel(subject["temperature_k"], subject["al26_ratio"], reduced=subject.get("reduced", False))[taxon],
         source="the belt's taxa from the disk's ice lines and the early heating by aluminum-26 (taxon_kernel); the mix of each taxon is a meteorite analogue [R1065]",
         state=pt.STAND_IN, replacement=REPLACEMENT, fractions=data.fractions, concentration=None,
         notes=f"{data.analogue}; {data.family} family; albedo {data.albedo}")
@@ -282,8 +282,8 @@ def draw_belt(distance_au, luminosity_w, al26_ratio, kind=BELT, concentration=DI
     The composition of a belt or a field of asteroids at `distance_au` from a star of luminosity `luminosity_w` that was born with the aluminum-26 ratio `al26_ratio`
     (`radiogenic.star_al26_ratio`): the disk is at its blackbody temperature there and `taxon_kernel` gives the taxa.
 
-    The draws, in order: the Dirichlet shares of the taxa the kernel gives weight (in table order), then one porosity for each of
-    those taxa. Each taxon's bulk density is its grains' mixing density and its porosity; the belt's is the mass-weighted
+    The draws, in order: the belt's dust enrichment (`dry_oxidation.draw_enrichment`, which says whether its undifferentiated dry bodies are the ordinary taxon S or the reduced
+    one E), the Dirichlet shares of the taxa the kernel gives weight (in table order), then one porosity for each of those taxa. Each taxon's bulk density is its grains' mixing density and its porosity; the belt's is the mass-weighted
     harmonic mean of those, and its albedo the mass-weighted mean.
 
     Returns:
@@ -295,11 +295,14 @@ def draw_belt(distance_au, luminosity_w, al26_ratio, kind=BELT, concentration=DI
     if not al26_ratio >= 0.0:
         raise ValueError("the aluminum-26 ratio must be zero or more")
     temperature_k = condensate_shares.disk_temperature_k(distance_au, luminosity_w)
-    subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio})
+    oxidation = dry_oxidation.oxidation(dry_oxidation.draw_enrichment(), host)
+    subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "reduced": oxidation.reduced})
     probabilities = TAXON_TABLE.probabilities(subject)
     names = [row.name[len("taxon-"):] for row, _p in probabilities]
     weights = [p for _row, p in probabilities]
-    return _from_taxa(kind, names, weights, concentration, {"temperature_k": temperature_k, "al26_ratio": al26_ratio}, host=host)
+    detail = {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "dust_enrichment": oxidation.enrichment,
+              "dry_fayalite_mol_percent": oxidation.fayalite_mol_percent, "dry_group": oxidation.group, "dry_reduced": oxidation.reduced}
+    return _from_taxa(kind, names, weights, concentration, detail, host=host)
 
 
 METAL_AXIS_ROWS = ("kamacite", "taenite", "schreibersite")
