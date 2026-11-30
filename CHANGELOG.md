@@ -2,6 +2,87 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4929+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The TODO docs pass after Train 67: twelve finished items leave TODO.md, the items filed since the morning join it, and owners move where lanes took over work.
+
+### Changed
+
+- `docs/TODO.md`: retired GEN.393, GEN.394, GEN.395 (Train 67), GEN.1908, OPS.302, OPS.303, OPS.306, OPS.311, OPS.320, OPS.322, MAP.75 and TEST.168 (lock-free merges). Added open items GEN.1914, GEN.1915, TEST.866 and PERF.294 to PERF.297. Progress notes on GEN.475, GEN.878, GEN.1911, UX.115 and TEST.135; owner moves for OPS.304, OPS.305, OPS.319 (Lane 15) and UX.115, TEST.135 (Lane 14).
+- `docs/plan/todo-number-map.md`: rows for the new ids (TEST.862 to TEST.865, PERF.293 and PERF.298 filed and done the same day); next free GEN.1916, TEST.867, PERF.299.
+- The 8.1 release file carries rows for the new open items.
+- `docs/generated/` and `docs/site/` rebuilt.
+
+generation-output: unchanged
+
+## [8.0.4928+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A class that eats starlight now reads its pigment's band of the star's real spectrum, so Chlorophyll under a red dwarf loses the visible light the star's own atmosphere absorbs.
+
+### Changed
+- The light a life class eats is its pigment's band of the star's photons over the Sun's, read from the model-atmosphere library (`life_classes.star_band_share`, built on `stellar_spectra.spectrum`) in place of a blackbody, with the star's own surface gravity (`star_logg`, from its mass and radius). The blackbody fed a 3,000 K star's visible band 2.7 times too much light (5.7 times at 2,600 K), because the TiO and VO bands of a cool star take the visible light. Where the library's dataset is missing, or the star lies outside 2,300 to 50,000 K, the blackbody takes its place on both sides of the ratio (a run that disregards missing data records it). The same ratio sets the class energy term, the net primary production, the light gate of the class rules and the retinal supplement.
+- Under a red dwarf the far-red and near-infrared pigments (classes 1c and 2) now score above Chlorophyll (class 1a), which is what the pigment classes were built to show.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4927+db283.gen150.api14] - 2026-11-30
+
+**Headline:** A belt's dry bodies are now ordinary or enstatite by the dust they condensed in, not by a fixed split.
+
+### Changed
+- **Whether a belt's undifferentiated dry bodies are the ordinary taxon S or the reduced enstatite taxon E is now an output** (`dry_oxidation`, GEN.475 slice 1 and the TK6 part of GEN.473). Each belt draws the enrichment of the dust it formed in (log-uniform 560 to 2000 times solar; the one unsourced number, registry DO2), the law of [R5386] gives the olivine's fayalite (0.019, 0.088 and 0.164 at 100, 500 and 1000), the star's own iron and sulfur give the metal by mass balance (`bulk_draw.dry_partition`, reused), and the nearest chondrite group of the map (`meteorite_groups`, reused) names it. A belt whose group is an enstatite one gives its undifferentiated dry share (the S column of `DRY_SPLIT`) to taxon E; a star with C/O of 0.8 or more makes carbide rock and a reduced belt. About 2.4 percent of the dry belts of a Sun-like star are reduced; before, none were.
+- A drawn belt keeps `dust_enrichment`, `dry_fayalite_mol_percent`, `dry_group` and `dry_reduced` in its makeup detail. The belt's members, captured bodies and the belt page still read the ordinary column of the kernel until a belt records its enrichment (the next slice).
+- Registry: DO1 to DO3 added (section 6.342), TK6 says the S share is now the belt's own; the citations [R5386, R5387].
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4926+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The galaxy's potential is built from the bubble-free shape, so a galaxy with superbubbles and an extreme disk finishes its table.
+
+### Fixed
+- **`potential.from_shape` and `potential.for_galaxy` drop the superbubble handle first (`density.bubble_free`).** The stellar table fit samples `density.total_density_array` on a grid whose size grows with the disk, and with the handle on the shape (GEN.395 attaches it where the shape is read) each residual evaluation read the bubble field: `tests/test_fuzz_cli.py::test_galaxy_runs_clean_with_hostile_numbers` did not finish (6,240 s alone, 2,087 s on Train 66; a thin disk of 1,000,000 pc). The potential is the galaxy's smooth mass; a bubble moves a few young stars inside its own radius, so the table is what it was before GEN.393 (Train 66). Measured on the default galaxy: the table with the handle took 1,074 s to build against 0.6 s, and its circular speed differs by 2e-5 relative at 1 kpc and 3.5e-7 at the Sun, so the stored galactic velocities of pair hosts, rogue yields and top-ups move by that much back to their Train 66 values. Test: `test_a_shape_with_the_superbubble_handle_has_the_potential_of_the_shape_without_it`.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4925+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The superbubbles shape the stars of a galaxy: the handle is attached where the shape is read and planned, a cell is filled by the mean of the bubbles' factor over it, young stars and young phenomena lie by the factor inside their cells, and the profile shows the cell mean.
+
+### Added
+
+- GEN.395: `db.store.get_galaxy_shape` and `generation.plan_outline.build` attach the bubble handle (`GalaxyShape.bubbles`), so the factor of GEN.393 is live. The bright-star backfill (`bright_stars._cell_means`: the Poisson count, the candidate path's rate and the object-first capacity) fills a cell with the mean of the factor over it (`density_modulation.cell_young_scale`, `BubbleField.cell_mean_young_factor`, 27 points of a midpoint rule, only where a bubble reaches the cell), and a young star's place inside its cell is drawn by the factor (`_young_point_in_cell`, kept with the chance `factor / bound`). A shape with no handle, and a cell no bubble reaches, are filled exactly as before. Reuse: the cell bound is `BubbleField.max_young_factor` of GEN.392, the row bound is `region_bounds` of GEN.394, and the bubbles come from the same `bubbles_in_box` cut as the density.
+- GEN.395: `galaxy.profile.profile_at` shows the cell mean: the young stars of the profile's mix and its density change by the same amount where the cell is cut by a bubble's edge.
+- GEN.394 (part 2): the phenomena scatter counts a young-star class at the bubble-free density times the certified factor of the band and keeps each object with the chance `factor / bound` of its place (`phenomenon_scatter._young_bound_of_bands`), so the class keeps its total and its objects lie thinner in a cavity and thicker on a shell. The bright-star row bound (`bright_stars.row_bound_terms`) carries the certified factor of its ring.
+- Tests: `test_gen395_cell_fill.py` and `test_gen394_phenomena_thinning.py`; the design is in `docs/design/galaxy/superbubble-density.md` section 8.
+
+generation-output: changed
+generation-affects: scatter, fill
+
+## [8.0.4924+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The scatter's density bound now covers the superbubbles' shells for a shape that carries a bubble handle; no stored galaxy carries one yet, so nothing generated changes.
+
+### Added
+
+- GEN.394: `BubbleField.region_bounds` gives each region of the scatter (a band of a shell, a group of bands) a certified bound on the young factor: the shell's peak to the power of the most bubbles that can hold one point of the region at once (at most the bubbles that reach it, and at most one more than the most bubbles any one of them touches), 1 where no bubble reaches. `object_first.extent_majorants`, which every bound of the stars and of the phenomena pass goes through, adds the young stars' own bound times that factor less one, so `bright_stars._spots`' check (true density never above the bound) holds with the bubbles in the density; a shape with no handle is bounded exactly as before. On a Milky Way sized galaxy the bound is within 10 percent of the old one on every band of the shells measured (1.00 to 1.10) and costs 0.01 to 0.3 s a shell. The phenomena pass's thinning by position follows with GEN.395.
+
+generation-output: unchanged
+
+## [8.0.4923+db283.gen150.api14] - 2026-11-30
+
+**Headline:** The density terms now apply the superbubbles' factor to the young stars at one call site per form, for a shape that carries a bubble handle; no stored galaxy carries one yet, so nothing generated changes.
+
+### Added
+
+- GEN.393: `galaxy/density_modulation.py` multiplies the young population by the bubbles' factor in `population_densities` and `population_densities_array`, and adds the young stars' change to `relative_density` and `total_density_array`, so the populations still sum to the total; a shape with no handle, or a point no bubble reaches, reads exactly as before (a golden test). The cloud field's gas reads the bubble-free density, so the factor never feeds back into where the bubbles are. `galaxy.density.bubble_free` is the one place the handle is stripped. The handle stays unattached in stored galaxies until the sector fill follows the bubbles (GEN.395). The census of the law is in `docs/design/galaxy/superbubble-density.md` section 8.
+- GEN.393: the shell thickness is 0.3 of the bubble's radius (`SUPERBUBBLE_SHELL_THICKNESS`, row SB3 of GEN.725, tier T6, tweak L2: Boss chose it on 2026-11-29 after the derived 0.06 raised the disk's young stars to 1.45 of their count with 40 percent on a shell). With 0.3 the shell makes 1.17 times the young stars, the disk's young stars are 0.99 of their bubble-free count and 23 to 24 percent sit on a shell, inside [R4347]'s 14 to 30 percent; the census script is `reports/gen393/census393.py`.
+
+generation-output: unchanged
+
 ## [8.0.4922+db283.gen150.api14] - 2026-11-30
 
 **Headline:** The big-galaxy budget now measures the Sectors pages the way the product serves them, from the stored counts, and all three sector sorts are inside their budget.
