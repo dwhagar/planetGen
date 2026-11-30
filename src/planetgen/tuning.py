@@ -487,8 +487,8 @@ HOLMAN_WIEGERT_P_TYPE_ECCENTRICITY_RANGE = (0.0, 0.7)
 # [R3108], "after correcting for observational selection effects"): the companions per decade of log10 of the
 # period in days (mass ratios above 0.1) at log P 1, 3, 5 and 7 (each across a decade centered there, a = 0.1 to 10^3
 # AU for a pair of two solar masses), for the five mass bins the table has: solar-type (0.8 to 1.2 Msun), A and
-# late B (2 to 5), mid-B (5 to 9), early-B (9 to 16) and O (above 16). `generation.companion_classes` draws a
-# companion's class and axis from the straight lines between the four points (GEN.448). The bins' centers are the
+# late B (2 to 5), mid-B (5 to 9), early-B (9 to 16) and O (above 16). `generation.companion_law` draws the
+# period of a pair of the tree from the straight lines between the four points (GEN.448, GEN.1869), carried on past log P 7 while they fall (stand-in MS9). The bins' centers are the
 # geometric means of their edges, and 25 Msun for the open-ended O bin (a design default: the IMF-weighted middle
 # of 16 to 150 Msun). The 1 sigma errors (0.009 to 0.11) are reference values for TEST.196, not inputs.
 COMPANION_LOG_PERIODS_DAYS = (1.0, 3.0, 5.0, 7.0)
@@ -500,18 +500,14 @@ COMPANIONS_PER_DECADE_BY_PRIMARY_MASS = (
     (25.0, (0.29, 0.32, 0.30, 0.18)),
 )
 
-# S-type binary separation is drawn from the companions-per-decade lines above (GEN.448), from this lower bound,
-# the top of the close/P-type PairHost separation range (0.05-0.25 AU), so the two configurations'
-# separations never overlap.
+# The lower bound of an S-type pair's axis: the top of the close/P-type `PairHost` separation range (0.05-0.25 AU), so the two
+# configurations' axes never overlap. The tree draws the axis from the companions-per-decade lines above (GEN.448, GEN.1869).
 # The upper bound is not a constant: a pair survives only inside the
 # widest axis its place allows (GEN.103, `generation.place_terms.
 # wide_axis_limit_au`: passing stars and the galactic tide, from the place's
 # density, velocity dispersion and the pair's age), and a place that allows
 # none under this lower bound keeps no wide pair.
 WIDE_BINARY_SEPARATION_MIN_AU = 0.25
-WIDE_BINARY_SEPARATION_CEILING_AU = 1.0e6
-"""float: Only where a place's density is zero is the survival limit infinite; no pair is a pair past a few parsecs
-(the Jacobi radius at the halo's density is under 10 pc), and this keeps the log-uniform draw finite."""
 
 HOSTING_SMALL_BODY_MAX_RADIUS_KM = 500.0
 """float: A body under this radius is a small body to the hosting gate (`planets.hosting_population`, GEN.761); the old smallest-class

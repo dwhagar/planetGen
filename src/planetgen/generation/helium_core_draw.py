@@ -45,7 +45,7 @@ def draw_core_mass_sol(initial_mass_sol, fe_h, rng=draw):
     floor_au = ((initial_mass_sol ** ZERO_AGE_RADIUS_EXPONENT + companion ** ZERO_AGE_RADIUS_EXPONENT)
                 * constants.SOLAR_RADIUS_M / constants.AU_M)
     period_d = multistar.period_days("star", total, floor_au, math.inf, initial_mass_sol >= multistar.MASSIVE_PRIMARY_MIN_MASS_SOL,
-                                     inside_weight, rng.random())
+                                     inside_weight, rng.random(), initial_mass_sol)
     if period_d is None:
         return None
     axis = stability.axis_au(period_d / constants.DAYS_PER_YEAR, total)
