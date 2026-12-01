@@ -47,6 +47,9 @@ MESSAGE = ("The site is rebuilding its caches (an update or a generation run is 
            "Nothing is wrong; try again in a minute or two.")
 """str: What a refused visitor is told."""
 
+# One rule in three constants (`is_heavy`): a path is heavy when it is in `HEAVY_EXACT` or starts with one of
+# `HEAVY_PREFIXES`, unless it is in `CHEAP`, the two `/galaxy/` paths that only say whether, and where, the galaxy
+# changed.
 HEAVY_EXACT = frozenset({"/search", "/phenomena", "/systems", "/sectors", "/uncharted-systems"})
 HEAVY_PREFIXES = ("/galaxy/",)
 CHEAP = frozenset({"/galaxy/stamp", "/galaxy/changes"})
@@ -58,6 +61,8 @@ class CacheRebuilding(RuntimeError):
     """A request that needs a cache that is being rebuilt; `state` says why (`state()`)."""
 
     def __init__(self, state, what=None):
+        """`state` is why (`state()`'s answer, or the `missing` one of `refuse_expensive_build`); `what` names the
+        thing that would have been built, `None` when a heavy path was refused."""
         super().__init__(MESSAGE)
         self.state, self.what = state, what
 
@@ -74,6 +79,9 @@ def is_heavy(path):
 
 
 def _live_warmups():
+    """The markers of the warm-ups that close the heavy paths: the `warm-map-*` files of the running folder that
+    parse, have `refuse` set, name a live process and did not start more than `MAX_REBUILD_SECONDS` ago. A marker
+    whose start time is missing or unreadable counts (its age cannot be told)."""
     found = []
     folder = updateguard.running_dir()
     try:
@@ -101,13 +109,17 @@ def _live_warmups():
 
 
 _RUN_MEMO = {"at": -1e9, "since": None}
+"""dict: The last answer of `_generation_since` (`since`) and the monotonic time it was worked out (`at`; its start
+value makes the first call ask)."""
+
 RUN_MEMO_SECONDS = 5.0
 """float: How long the answer about live generation runs is kept (it asks Redis)."""
 
 
 def _generation_since():
-    """When the oldest live generation run started (ISO text), `""` when it has none, `None` when it cannot be told.
-    Redis that does not answer means no run is known: the guard then does not refuse on this account."""
+    """When the oldest live generation run started (ISO text): `""` when a run is live but has no start time, `None`
+    when no generation run is known. Redis that does not answer means no run is known: the guard then does not refuse
+    on this account. The answer is kept for `RUN_MEMO_SECONDS`."""
     now = time.monotonic()
     if now - _RUN_MEMO["at"] > RUN_MEMO_SECONDS:
         since = None
@@ -124,7 +136,9 @@ def _generation_since():
 
 
 def state():
-    """`{"cause": "update" | "generation" | "warm", "since": ISO time or None}` while the caches are being rebuilt, else `None`."""
+    """`{"cause": "maintenance" | "update" | "generation" | "warm", "since": ISO time or None}` while the caches are
+    being rebuilt, else `None`. The first cause that applies, in that order; `maintenance` is a closed site whose cause
+    is not an update's, while no update holds the lock."""
     lock = updateguard.read_lock()
     closed = maintenance.read()
     if closed["enabled"] and closed["cause"] != updateguard.UPDATE_CAUSE and lock is None:

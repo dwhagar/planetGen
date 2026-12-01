@@ -39,27 +39,46 @@ from planetgen.datasets import axes, fetch
 from planetgen.physics import stellar_spectrum
 
 DERIVED = "stellar_spectra.npz"
+"""str: The file of reduced spectra setup keeps in the cache folder (`derive` says what it holds)."""
+
 KURUCZ = "fp00k2odfnew.pck"
+"""str: The ATLAS9 flux file: every model of the grid in one text file."""
+
 PHOENIX_WAVE = "WAVE_PHOENIX-ACES-AGSS-COND-2011.fits"
+"""str: The wavelength axis all the PHOENIX spectra share, in angstroms."""
 
 EDGES_NM = np.geomspace(9.0, 1.0e5, 1501)
 """ndarray: The 1501 bin edges, nm, equally spaced in log wavelength."""
 
 SIGMA_CGS = 5.670374419e-5
+"""float: The Stefan-Boltzmann constant, erg/cm^2/s/K^4."""
+
 C_CGS = 2.99792458e10
+"""float: The speed of light, cm/s."""
+
 CLOSURE_LIMIT = 0.10
 """float: A model whose integrated flux is more than this from sigma T^4 is refused by the reduction."""
 
 _KURUCZ_URL = "https://wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/" + KURUCZ
+"""str: Where the ATLAS9 flux file is fetched from."""
+
 _PHOENIX_URL = "https://ftp.gwdg.de/pub/misc/phoenix/HiResFITS/"
+"""str: The folder of the Goettingen server that holds the wavelength axis; the spectra are under it."""
+
 _PHOENIX_TEFF = (2300, 2500, 2700, 2900, 3100, 3300, 3500)
+"""tuple: The effective temperatures, K, of the PHOENIX models read."""
+
 _PHOENIX_LOGG = (4.5, 5.0, 5.5)
+"""tuple: The gravities, log g, of the PHOENIX models read: one model for each temperature and gravity."""
 
 
 def _phoenix_name(teff, logg):
+    """The file name of the PHOENIX spectrum of `teff` K and `logg` at solar metallicity."""
     return f"lte{teff:05d}-{logg:.2f}-0.0.PHOENIX-ACES-AGSS-COND-2011-HiRes.fits"
 
 
+# The sha256 of each PHOENIX spectrum by (effective temperature, gravity), and the (sha256, size) of the wavelength axis
+# under "WAVE". The spectra all have one size, `_PHOENIX_SPECTRUM_BYTES`.
 _PHOENIX_SHA = {
     "WAVE": ("9befb317a6d37bf8cf031e9ef1ba8a942f2f13786c953348f437aaffadf60f73", 12556800),
     (2300, 4.5): "ba86fee94209dccedf32c25f7076586b89118d4948b87c64491cc5810b128b6b",
@@ -85,7 +104,10 @@ _PHOENIX_SHA = {
     (3500, 5.5): "f621bf6bf3d4cc3c92a1d0177e96a253144e220c59ac4c3952a7b881d8dd0f68",
 }
 _PHOENIX_SPECTRUM_BYTES = 6287040
+"""int: The size in bytes of every PHOENIX spectrum file."""
 
+# Every file setup downloads: the ATLAS9 flux file, the PHOENIX wavelength axis and the 21 PHOENIX spectra. All are
+# removed once the reduced file is written.
 PIECES = (
     (fetch.Piece(KURUCZ, _KURUCZ_URL, "dc935dc09f83064a09f282a024053ac7815ba47c6600161e4e1ed96871ec7eea", 11821049, transient=True),
      fetch.Piece(PHOENIX_WAVE, _PHOENIX_URL + PHOENIX_WAVE, *_PHOENIX_SHA["WAVE"], transient=True))
@@ -99,11 +121,14 @@ PIECES = (
 def read_kurucz(text):
     """The models of an ATLAS9 `fp*.pck` flux file: `(wavelength_nm, [(teff, logg, hnu), ...])`, `hnu` in erg/cm^2/s/Hz/sr."""
     lines = text.splitlines()
+    # The file opens with 22 lines of heading, then its 1221 wavelengths (nm), eight numbers of ten columns to a line.
     skip = 22
     wave_lines = math.ceil(1221 / 8)
     wave = np.array([float(line[i:i + 10]) for line in lines[skip:skip + wave_lines] for i in range(0, len(line.rstrip()), 10)])
     if wave.size != 1221:
         raise ValueError(f"the ATLAS9 wavelength table holds {wave.size} values, not 1221")
+    # Each model is a title line with its temperature and gravity, a block of 1221 fluxes laid out like the
+    # wavelengths, and a second block of the same length that is passed over.
     flux_lines = math.ceil(1221 / 8)
     models, at = [], skip + wave_lines
     while at < len(lines) and lines[at].strip():
@@ -148,12 +173,12 @@ def _shares(wavelength_nm, flux_per_cm, teff):
     reach, normalised to one; and the integrated flux over sigma T^4 before that."""
     wavelength_cm = np.asarray(wavelength_nm) * 1e-7
     power = _bin_powers(wavelength_cm, np.asarray(flux_per_cm))
-    reached = (EDGES_NM[1:] > wavelength_nm[0]) & (EDGES_NM[:-1] < wavelength_nm[-1])
-    covered = power.sum() / (SIGMA_CGS * teff ** 4)
+    reached = (EDGES_NM[1:] > wavelength_nm[0]) & (EDGES_NM[:-1] < wavelength_nm[-1])     # the bins the model touches
+    covered = power.sum() / (SIGMA_CGS * teff ** 4)     # what `derive` checks against `CLOSURE_LIMIT` and stores as `closure`
     shares = power / (SIGMA_CGS * teff ** 4)
     outside = stellar_spectrum.blackbody_fraction(EDGES_NM[:-1], EDGES_NM[1:], teff)
     shares = np.where(reached, shares, outside)
-    closure = float(shares.sum())
+    closure = float(shares.sum())                       # the sum with the blackbody filled in, which the shares are divided by
     return shares / closure, covered
 
 
@@ -166,6 +191,8 @@ def derive(folder):
     for teff, logg, hnu in kurucz:
         if teff == _PHOENIX_TEFF[-1] and logg in _PHOENIX_LOGG:
             continue                     # the 3500 K dwarfs are PHOENIX's: one model for each temperature and gravity
+        # The file's H_nu (the Eddington flux, per hertz and steradian) as the surface flux per centimeter of wavelength:
+        # 4 pi H_nu c / wavelength^2.
         flux = 4.0 * math.pi * hnu * C_CGS / (wave_nm * 1e-7) ** 2
         rows.append((teff, logg, 0) + _shares(wave_nm, flux, teff))
     with open(f"{folder}/{PHOENIX_WAVE}", "rb") as handle:
@@ -176,7 +203,7 @@ def derive(folder):
                 flux, cards = read_fits_vector(handle.read())
             if float(cards["PHXTEFF"]) != teff or float(cards["PHXLOGG"]) != logg:
                 raise ValueError(f"{_phoenix_name(teff, logg)} is the model of {cards['PHXTEFF']} K, log g {cards['PHXLOGG']}")
-            rows.append((float(teff), logg, 1) + _shares(wave_a * 0.1, flux, teff))
+            rows.append((float(teff), logg, 1) + _shares(wave_a * 0.1, flux, teff))        # angstroms to nm
     for teff, logg, _source, _shares_row, covered in rows:
         if abs(covered - 1.0) > CLOSURE_LIMIT:
             raise ValueError(f"the model of {teff:.0f} K, log g {logg}: its flux is {covered:.3f} of sigma T^4")
@@ -202,6 +229,7 @@ DATASET = fetch.Dataset(
     derive=lambda folder: derive(folder),
     derive_version=1,
 )
+"""fetch.Dataset: The two grids as setup downloads them and reduces them to `DERIVED`."""
 
 
 # --- the lookup --------------------------------------------------------------------------------------------------------------
@@ -217,6 +245,8 @@ def library(located=None):
 
 
 _FLOOR = 1e-30
+"""float: The smallest share whose logarithm is taken: `_row` interpolates the logarithms of the shares, and a bin
+with no power at all would otherwise give minus infinity."""
 
 
 def _row(rows, logg, lib):
@@ -250,6 +280,7 @@ def spectrum(teff_k, logg, lib=None):
 
 
 def _normalised(shares):
+    """`shares` scaled so that they add up to one."""
     return shares / shares.sum()
 
 
@@ -263,6 +294,7 @@ def band_fractions(teff_k, logg, bands_nm, lib=None):
     log_edges = np.log(EDGES_NM)
 
     def below(wavelength):
+        """The share of the power at wavelengths shorter than `wavelength` (nm): 0 under the first edge, 1 over the last."""
         if wavelength >= EDGES_NM[-1]:
             return 1.0
         if wavelength <= EDGES_NM[0]:
