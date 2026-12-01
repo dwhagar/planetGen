@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4969+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The database model now lists the two radius indexes that migration 0284 adds, so the model and the migrations agree again.
+
+### Fixed
+- TEST.871: `idx_nebulae_radius_ly` and `idx_supernova_remnants_radius_ly` (migration 0284, PERF.294) were missing from `db/models.py`, so `test_db_models` was red on main. Both are added beside the `radius_name` indexes. No migration, no stored value changes.
+
+generation-output: unchanged
+generation-affects: none
+
 ## [8.0.4968+db284.gen150.api14] - 2026-12-01
 
 **Headline:** A data set that fails to download now says what kind of fault it was, including when a web page came in place of the file.
