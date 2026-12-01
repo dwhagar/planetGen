@@ -1,9 +1,9 @@
 # tests/test_temperature_series.py
 
 """
-GEN.1263: the temperature of every place at every time (`planetgen.physics.seasonal_swing.temperature_series`, on `surface_cycle`'s cells): the stored mean kept exactly, the worlds of
-the research note (a thick-air locked world livable everywhere, a 0.1 bar one about a quarter, Nitrikin-like at 1 and 0.3 bar), the ocean's damping, the ice laid by place, the
-filter against a time-stepped integration of the same equation, and the periodic span.
+GEN.1263: the temperature of every place at every time (`planetgen.physics.seasonal_swing.temperature_series`, on `surface_cycle`'s cells): the energy the cells emit together
+(GEN.1931: the series closes on energy, not on the plain mean), the worlds of the research note (a thick-air locked world livable everywhere, a 0.1 bar one about a quarter,
+Nitrikin-like at 1 and 0.3 bar), the ocean's damping, the ice laid by place, the filter against a time-stepped integration of the same equation, and the periodic span.
 """
 
 import math
@@ -35,21 +35,65 @@ def livable_always(series, low_c=-20.0, high_c=45.0):
     return float(np.sum((inside.mean(axis=2) >= 0.999) * series.grid.row_weight[:, None]) / series.temperature_k.shape[1])
 
 
+def equilibrium_k(flux, albedo):
+    """The temperature a body with no air and no heat of its own radiates at: the one the generator stores for it."""
+    return ((1.0 - albedo) * flux / 4.0 / SIGMA) ** 0.25
+
+
+def zenith_limit_k(world, emissivity=1.0):
+    """The hottest a surface of this world can get: all the light of its star at the zenith sent straight back out."""
+    return ((1.0 - world[5]) * world[4] / (emissivity * SIGMA)) ** 0.25
+
+
+MONTH_TURNER = (708.7, YEAR_H, 1.5, equilibrium_k(1361.0, 0.11), 1361.0, 0.11, 0.0, 1.62, 0.0)
+"""An airless body that turns once a month under the Sun's light at 1 AU: the Moon's numbers, a check and not an input."""
+SLOW_AND_CLOSE = (4222.6, 2111.3, 0.03, equilibrium_k(9083.0, 0.088), 9083.0, 0.088, 0.0, 3.7, 0.0)
+"""An airless body that turns three times in two orbits close to its star: Mercury's numbers, a check and not an input."""
+LOCKED_AND_BARE = (72.0, 72.0, 0.0, equilibrium_k(2.0e6, 0.1), 2.0e6, 0.1, 0.0, 9.8, 0.0)
+"""An airless body that keeps one face to its star, three days out."""
+
+
 @pytest.mark.parametrize("world", [EARTH, NITRIKIN, locked(101325.0), locked(10132.0), (24.6, 687.0 * 24.0, 25.2, 235.0, 590.0, 0.25, 600.0, 3.7, 0.0),
                                    (12.0, YEAR_H, 30.0, 288.0, 1361.0, 0.30, 30000.0, 9.8, 0.0)])
-def test_the_area_and_time_mean_is_the_stored_mean_to_rounding(world):
+def test_the_cells_radiate_together_at_the_stored_temperature_and_their_plain_mean_lies_under_it(world):
+    """GEN.1931: the series closes on energy. The cells emit together what the stored record takes in, so the mean of their fourth powers is the fourth power of the stored
+    temperature; the plain mean is under it, by more the larger the contrast of the hot and cold places."""
     series = ss.temperature_series(*world)
-    assert series.area_time_mean_k() == pytest.approx(world[3], abs=1.0e-6)
+    assert series.radiating_mean_k() == pytest.approx(world[3], rel=5.0e-4)
+    assert series.area_time_mean_k() < world[3]
+    assert series.emissivity == pytest.approx((1.0 - world[5]) * world[4] / 4.0 / (SIGMA * world[3] ** 4))
     assert series.mean_k.shape == series.temperature_k.shape[:2] and series.mean_k.shape[0] == 12
-    assert series.temperature_k.min() >= ss.FLOOR_K - 1.0e-9 + series.shift_k * 0 - abs(series.shift_k)
+    assert series.temperature_k.min() >= ss.FLOOR_K - 1.0e-9
+    assert series.temperature_k.max() <= zenith_limit_k(world, series.emissivity) * (1.0 + 1.0e-9)
     assert series.converged
+
+
+def test_the_plain_mean_falls_under_the_stored_temperature_by_what_the_contrast_costs():
+    """An Earth-like world is a kelvin or two under, a thin-air one several, an airless one that turns slowly tens of kelvin (its night side is that cold)."""
+    earth, thin, bare = (ss.temperature_series(*world) for world in (EARTH, (24.6, 687.0 * 24.0, 25.2, 210.0, 586.0, 0.25, 600.0, 3.7, 0.0), MONTH_TURNER))
+    gaps = [world[3] - series.area_time_mean_k() for world, series in ((EARTH, earth), ((0, 0, 0, 210.0), thin), (MONTH_TURNER, bare))]
+    assert 0.5 < gaps[0] < 3.0
+    assert 4.0 < gaps[1] < 15.0
+    assert 40.0 < gaps[2] < 80.0
+
+
+@pytest.mark.parametrize("world", [MONTH_TURNER, SLOW_AND_CLOSE, LOCKED_AND_BARE, (3.6, 56.5 * 24.0, 125.0, 558.0, 36454.0, 0.1, 0.0, 9.8, 0.0)])
+def test_no_place_of_an_airless_body_is_hotter_than_its_star_can_make_a_black_surface(world):
+    """The finding behind GEN.1931. A bare body's stored temperature is its equilibrium temperature, the fourth root of the mean flux; closing the series on the plain mean lowered
+    the rock's emission to 0.41 of a black body's (0.24 close in, 0.11 for a body that keeps one face to its star) and gave day sides of 473 K under a zenith limit of 382 K,
+    881 K under 618 K and 1.7 times the limit. Closed on energy the emissivity is 1 and the hottest place is at the limit, never over it."""
+    series = ss.temperature_series(*world)
+    limit = zenith_limit_k(world)
+    assert series.emissivity == pytest.approx(1.0)
+    assert 0.9 * limit < series.temperature_k.max() <= limit * (1.0 + 1.0e-9)
+    assert series.radiating_mean_k() == pytest.approx(world[3], rel=6.0e-3)        # the passes of a hot bare body stop at their tolerance
 
 
 def test_a_thick_air_locked_world_is_livable_everywhere_and_a_thin_one_about_a_quarter():
     thick, thin, bare = (ss.temperature_series(*locked(p)) for p in (101325.0, 10132.0, 1013.0))
     assert livable_share(thick) == pytest.approx(1.0, abs=0.02)
     assert 0.12 < livable_share(thin) < 0.35
-    assert livable_share(bare) < 0.15
+    assert livable_share(bare) < livable_share(thin) and livable_share(bare) < 0.25
     assert thick.share > 0.9 and thin.share < 0.6
     assert thick.share == pytest.approx(regional_temperature.transport_share(1.0, locked=True), abs=1.0e-3)
 
@@ -106,19 +150,18 @@ def test_ice_is_laid_by_place_to_the_stored_share_and_brightens_the_cold_cells()
     assert iced.mean_k[0].mean() < no_law.mean_k[0].mean()
 
 
-def _stepped(world, capacity, years, max_steps, emissivity=None):
-    """A time-stepped implicit integration of the same equation with one heat capacity: the reference the filter is held to."""
+def _stepped(world, capacity, years, max_steps):
+    """A time-stepped implicit integration of the same equation with one heat capacity: the reference the filter is held to. Nothing is added to it afterwards either."""
     rotation, orbital, tilt, mean_k, flux, albedo, pressure, gravity, _ = world
     light = surface_cycle.series(rotation, orbital, tilt, None, None, samples_per_day=24, max_steps=max_steps, periodic=True)
     sunlight = np.maximum(light.cosine, 0.0)
     rows, columns, steps = sunlight.shape
     weights = np.repeat(light.grid.row_weight / columns, columns).reshape(rows, columns)
-    absorbed_emission = min((1.0 - albedo) * flux / 4.0 / (SIGMA * mean_k ** 4), 1.0) * SIGMA
-    emission = absorbed_emission if emissivity is None else emissivity * SIGMA
+    emission = min((1.0 - albedo) * flux / 4.0 / (SIGMA * mean_k ** 4), 1.0) * SIGMA
     share = min(regional_temperature.transport_share(regional_temperature.column_in_earths(pressure, gravity),
                                                      regional_temperature.is_locked(rotation, orbital / (365.25 * 24.0))), ss.MAX_SHARE)
     carried = 4.0 * emission * mean_k ** 3 * share / (1.0 - share)
-    forcing = absorbed_emission * mean_k ** 4 / float(np.sum(sunlight.mean(axis=2) * weights)) * sunlight
+    forcing = emission * mean_k ** 4 / float(np.sum(sunlight.mean(axis=2) * weights)) * sunlight
     dt = light.step_days * 86400.0
     state = np.full((rows, columns), mean_k)
     record = np.empty_like(sunlight)
@@ -131,7 +174,7 @@ def _stepped(world, capacity, years, max_steps, emissivity=None):
                 guess = guess - residual / (capacity / dt + 4.0 * emission * guess ** 3 + carried)
             state = guess
             record[:, :, k] = state
-    return record + (mean_k - float(np.sum(record.mean(axis=2) * weights)))
+    return record
 
 
 def test_the_filter_agrees_with_a_time_stepped_integration_of_the_same_equation(monkeypatch):
@@ -139,7 +182,7 @@ def test_the_filter_agrees_with_a_time_stepped_integration_of_the_same_equation(
     monkeypatch.setattr(ss, "capacity_by_harmonic", lambda span_s, harmonics, *a, **k: np.full(harmonics, capacity))
     world = (27.9 * 24.0, 28.5 * 24.0, 128.3, 288.0, 1361.0, 0.30, 30000.0, 9.8, 0.0)
     series = ss.temperature_series(*world, max_steps=1500, columns=12, samples_per_day=24, steps_per_year=3000)
-    reference = _stepped(world, capacity, 6, 1500, series.emissivity)
+    reference = _stepped(world, capacity, 6, 1500)
     assert series.temperature_k.shape == reference.shape
     assert float(np.sqrt(np.mean((series.temperature_k - reference) ** 2))) < 1.0
     assert float(np.max(np.abs(series.temperature_k - reference))) < 4.0
@@ -189,7 +232,7 @@ def test_the_series_is_deterministic_and_refuses_what_it_cannot_use():
 def test_a_body_with_no_air_has_no_transport_and_the_floor_holds():
     series = ss.temperature_series(24.6 * 24.0, 24.6 * 24.0 * 3.0, 0.0, 250.0, 1361.0, 0.1, 0.0, 1.6, 0.0)
     assert series.share == 0.0
-    assert series.temperature_k.min() >= ss.FLOOR_K - abs(series.shift_k) - 1.0e-9
+    assert series.temperature_k.min() >= ss.FLOOR_K - 1.0e-9
 
 
 def test_a_body_that_turns_many_times_an_orbit_has_few_columns_and_a_slow_one_has_twelve():
@@ -218,6 +261,6 @@ def test_the_series_stays_inside_its_budget_of_points_and_passes():
         series = ss.temperature_series(*world)
         rows, columns, steps = series.temperature_k.shape
         assert rows * columns * steps <= 12 * 12 * ss.TEMPERATURE_MAX_STEPS
-        assert series.passes <= ss.NONLINEAR_PASSES * (1 + ss.EMISSION_PASSES)
+        assert series.passes <= ss.NONLINEAR_PASSES
     # 26 ms is the median of 310 drawn bodies on a lane machine; the five hardest kinds together take about a second, so 15 s catches a loop that has gone wrong, not a slow machine
     assert time.perf_counter() - started < 15.0

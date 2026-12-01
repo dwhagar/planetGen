@@ -142,7 +142,8 @@ def test_the_bands_are_read_off_the_series_and_average_to_the_mean():
     assert all(m is not None for m in means) and means[3] > means[0] and means[3] > means[6]
     from planetgen.physics import latitude_bands
     areas = [band.area_share for band in latitude_bands.compute(values, latitude_bands.alpha_deg_of(values))]
-    assert sum(a * m for a, m in zip(areas, means)) / sum(areas) == pytest.approx(288.0, abs=0.5)      # the area-weighted mean of the bands is the world's mean
+    assert (sum(a * m ** 4 for a, m in zip(areas, means)) / sum(areas)) ** 0.25 == pytest.approx(288.0, abs=0.5)      # GEN.1931: the bands radiate together at the stored temperature
+    assert 0.3 < 288.0 - sum(a * m for a, m in zip(areas, means)) / sum(areas) < 3.0                                  # and their plain mean lies a kelvin or two under it
     assert out["temp_mean_swing_k"] > 0.0
 
 

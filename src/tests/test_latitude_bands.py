@@ -18,6 +18,11 @@ LOCKED = dict(surface_temperature_k=270.0, atmospheric_pressure_pa=50000.0, grav
 ALPHA_EARTH_DEG = 0.267
 
 
+def radiating_mean_k(bands):
+    """The temperature the bands radiate at together: the fourth root of the area mean of their fourth powers."""
+    return (sum(b.area_share * b.mean_k ** 4 for b in bands) / sum(b.area_share for b in bands)) ** 0.25
+
+
 def test_the_seven_bands_tile_the_sphere_with_the_equator_band_in_the_middle():
     bands = lb.compute(EARTH, ALPHA_EARTH_DEG)
     assert [b.name for b in bands] == list(lb.NAMES) and len(bands) == 7
@@ -76,7 +81,18 @@ def test_a_locked_planet_has_rings_from_a_day_side_to_a_night_side():
     assert temperatures == sorted(temperatures, reverse=True)
     assert all(b.day_hours is None and b.longest_day_days is None and b.swing_k == 0.0 for b in bands)
     assert min(temperatures) >= 20.0
-    assert sum(b.area_share * b.mean_k for b in bands) == pytest.approx(LOCKED["surface_temperature_k"], rel=0.02)
+    assert radiating_mean_k(bands) == pytest.approx(LOCKED["surface_temperature_k"], rel=1e-9)       # no ring of this world is at the floor
+    assert max(temperatures) < 2.0 ** 0.5 * LOCKED["surface_temperature_k"]      # the most its star can make of a place it stands over: four times the mean light
+
+
+def test_the_day_center_of_a_locked_airless_world_is_no_hotter_than_its_star_can_make_it():
+    """GEN.1931: the rings were scaled so that their plain mean was the stored temperature, which put the day center of a bare locked world at 2.2 times that temperature. The star
+    at the zenith gives four times the mean light, so no place can pass `sqrt(2)` times it; the rings now radiate together what the body does."""
+    bands = lb.compute(dict(LOCKED, atmospheric_pressure_pa=0.0), 0.5)
+    mean = LOCKED["surface_temperature_k"]
+    assert 1.2 * mean < bands[0].mean_k < 2.0 ** 0.5 * mean
+    assert bands[-1].mean_k == 20.0                                           # the night side, at the floor
+    assert radiating_mean_k(bands) == pytest.approx(mean, rel=1e-3)           # the floor adds the little the night side radiates
 
 
 def test_the_air_carries_heat_so_a_thin_air_world_has_more_contrast_than_a_thick_one():
@@ -85,9 +101,14 @@ def test_the_air_carries_heat_so_a_thin_air_world_has_more_contrast_than_a_thick
     assert thin[3].mean_k - thin[0].mean_k > thick[3].mean_k - thick[0].mean_k
 
 
-def test_the_mean_of_the_bands_is_the_mean_of_the_world():
-    bands = lb.compute(EARTH, ALPHA_EARTH_DEG)
-    assert sum(b.area_share * b.mean_k for b in bands) == pytest.approx(EARTH["surface_temperature_k"], rel=0.01)
+def test_the_bands_radiate_together_what_the_world_does_at_its_stored_temperature():
+    """GEN.1931: the stored temperature is the one the body radiates at, so the mean of the fourth powers of the bands is its fourth power and their plain mean lies under it."""
+    for values in (EARTH, URANUS_LIKE, VENUS, dict(EARTH, atmospheric_pressure_pa=600.0)):
+        bands = lb.compute(values, ALPHA_EARTH_DEG)
+        assert radiating_mean_k(bands) == pytest.approx(values["surface_temperature_k"], rel=1e-9)
+        assert sum(b.area_share * b.mean_k for b in bands) < values["surface_temperature_k"]
+    earth = lb.compute(EARTH, ALPHA_EARTH_DEG)
+    assert EARTH["surface_temperature_k"] - sum(b.area_share * b.mean_k for b in earth) == pytest.approx(1.2, abs=0.6)
 
 
 def test_a_body_without_a_temperature_or_a_spin_has_no_bands():
@@ -118,8 +139,7 @@ def test_the_ring_cools_the_shaded_bands_and_the_mean_of_the_world_stays():
     plain = lb.compute(dict(EARTH, axial_tilt_deg=26.7), ALPHA_EARTH_DEG)
     ringed = lb.compute(dict(EARTH, axial_tilt_deg=26.7, **RING), ALPHA_EARTH_DEG)
     assert ringed[3].mean_k < plain[3].mean_k and ringed[0].mean_k > plain[0].mean_k
-    mean = lambda bands: sum(b.area_share * b.mean_k for b in bands)
-    assert mean(ringed) == pytest.approx(mean(plain), rel=1e-6)
+    assert radiating_mean_k(ringed) == pytest.approx(radiating_mean_k(plain), rel=1e-9) == pytest.approx(EARTH["surface_temperature_k"], rel=1e-9)
 
 
 def test_a_thicker_ring_shades_more_and_no_ring_or_no_tilt_shades_nothing():

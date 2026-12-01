@@ -95,12 +95,14 @@ def test_a_body_without_a_temperature_or_a_spin_has_no_regions():
     assert not any(rt.compute(dict(EARTH, rotation_period_hours=0.0)).values())
 
 
-def test_the_bands_average_back_to_the_mean():
+def test_the_bands_radiate_together_at_the_stored_temperature():
+    """GEN.1931: the mean of the fourth powers of the bands is the fourth power of the stored temperature; their plain mean is a kelvin or so under it for an Earth."""
     from planetgen.physics import latitude_bands
     out = rt.compute(EARTH)
     bands = latitude_bands.compute(EARTH, 0.0)
-    mean = sum(band.area_share * out[rt.column(number, "mean_k")] for number, band in enumerate(bands, 1))
-    assert mean == pytest.approx(288.0, rel=0.002)
+    means = _means(out)
+    assert sum(band.area_share * mean ** 4 for band, mean in zip(bands, means)) ** 0.25 == pytest.approx(288.0, rel=1e-9)
+    assert 0.5 < 288.0 - sum(band.area_share * mean for band, mean in zip(bands, means)) < 2.0
 
 
 def test_the_mean_swing_is_the_area_weighted_mean_of_the_bands_swings():
@@ -125,8 +127,8 @@ def _world(temperature_c):
 def test_the_sentence_names_the_equator_the_poles_and_the_swing():
     from planetgen.physics import protection
     text = protection.regional_sentence(_world(15.0), rt.compute(EARTH))
-    assert text.startswith("The equator averages 29.7 C and the poles -20.5 C.")
-    assert "At the north pole, where it is -20.5 C, an insulated suit is recommended." in text and text.count("recommended") == 1
+    assert text.startswith("The equator averages 28.4 C and the poles -21.5 C.")
+    assert "At the north pole, where it is -21.5 C, an insulated suit is recommended." in text and text.count("recommended") == 1
     assert "Day and night" not in text  # an Earth-like swing of a few kelvin is not worth a sentence
 
 

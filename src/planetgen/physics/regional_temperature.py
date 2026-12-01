@@ -14,8 +14,9 @@ swing is `temp_mean_swing_k`. A tidally locked world has no latitude day: its se
 its star to the point away from it (`band1` the day center, `band7` the night center), with no hours.
 
 * **Temperatures**: each band takes the annual-mean insolation of its band on a circular orbit for the stored axial tilt
-  (`band_insolation`), turned into a temperature by the fourth-root law and scaled so the area-weighted mean of the bands is the
-  world's mean. The air then carries heat poleward (`transport_share`): the share `x / (x + TRANSPORT_X0)` of the contrast
+  (`band_insolation`), turned into a temperature by the fourth-root law, so that the bands together radiate what the body does at
+  its stored temperature (GEN.1931: the stored temperature is the one the body radiates at, and the plain mean of the bands lies a
+  little under it). The air then carries heat poleward (`transport_share`): the share `x / (x + TRANSPORT_X0)` of the contrast
   is removed, `x` being the air column (pressure over gravity) in Earth's.
 * **The swing**: a damped-oscillator estimate. Without damping the equatorial noon is `sqrt(2)` times the mean and
   the night is cold; the heat capacity of the air column (`c_p P / g`) plus the skin of the ground
