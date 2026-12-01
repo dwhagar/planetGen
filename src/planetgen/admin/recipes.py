@@ -66,6 +66,7 @@ def _clean_draft(draft):
 
 
 def _admin_id(conn, username):
+    """The row id of the admin account `username`. Raises `RecipeError` when there is no such account."""
     row = conn.execute("SELECT id FROM admin_users WHERE username = ?", (username,)).fetchone()
     if row is None:
         raise RecipeError("Only a signed-in admin can keep recipes.")

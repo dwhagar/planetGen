@@ -30,12 +30,14 @@ from planetgen.util.format import format_duration_seconds
 from planetgen.util.user_agent import user_agent
 
 FILE = "gaia_dr3_25pc.csv"
+"""str: The name of the sample's file in the cache folder."""
 
 QUERY = ("SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra, g.pmdec, g.phot_g_mean_mag, g.bp_rp FROM gaiadr3.gaia_source AS g "
          "WHERE g.parallax > 40 AND g.parallax_over_error > 10 ORDER BY g.source_id")
 """str: The ADQL query that makes the file: every DR3 source nearer than 25 pc (parallax over 40 mas) whose parallax is measured to better than 10 sigma."""
 
 URL = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": QUERY})
+"""str: The address of the piece: `QUERY` as a synchronous request to the Gaia archive. `MIRRORS` are what is tried when it fails or its answer is capped."""
 
 ARI_QUERY = QUERY.replace("ORDER BY g.source_id", "ORDER BY source_id")
 """str: `QUERY` as the Heidelberg mirror's ADQL parser takes it (OPS.331: it refuses a table prefix in `ORDER BY`, so the 400 of every request ended the mirror); the file it returns is byte for byte the same."""
@@ -57,12 +59,16 @@ ASYNC_WAIT_SECONDS = 600
 """int: How long the asynchronous query may run before it is given up."""
 
 ASYNC_POLL_SECONDS = 3
+"""int: How long the asynchronous query waits between two looks at its job's phase."""
 
 MAX_ROWS = 5700
+"""int: The most rows a file of this sample holds (see `MIN_ROWS`)."""
+
 MIN_ROWS = 5000
 """int: The rows a file of this sample holds, between these (DR3 gives 5,323; another catalogue's cuts may differ a little, which is why a source that is not byte for byte the same must stay inside)."""
 
 COLUMNS = ("source_id", "ra", "dec", "parallax", "parallax_error", "pmra", "pmdec", "phot_g_mean_mag", "bp_rp")
+"""tuple: The file's columns, in order, under their Gaia archive names: the header `accept_rows` asks for and `vizier_to_file` writes."""
 
 LIMIT_PC = 25.0
 """float: The distance the sample reaches, parsecs (parallax 40 mas)."""
@@ -72,6 +78,7 @@ MERGE_PC = 0.1
 
 CENTER_PC = 15.0
 """float: Only systems nearer than this are asked for their nearest neighbour, so that the neighbour is always inside the complete sample (`LIMIT_PC`) and none is missed at its edge: the nearest neighbour of a system nearer than `CENTER_PC` is nearer than 10 pc."""
+
 
 def _post(opener, url, fields, timeout, cookies=None):
     """One request to `url` (a POST with `fields`, or a GET when there are none) through `opener`; returns `(bytes, final url)`."""
@@ -126,7 +133,9 @@ def _vizier_columns(table, names, extra=""):
 
 
 def _vizier(query):
+    """The `get` function of a `fetch.Mirror` that asks VizieR's TAP service for `query`."""
     def get(opener, timeout):
+        """Sends the query (up to 100,000 rows) and returns the csv answer's bytes."""
         fields = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "100000", "QUERY": query}
         return _post(opener, VIZIER_TAP, fields, timeout)[0]
     return get
@@ -135,6 +144,7 @@ def _vizier(query):
 _VIZIER_NAMES = {"source_id": ("source", "gaiaedr3", "gaiadr3"), "ra": ("ra_icrs", "raj2000", "ra"), "dec": ("de_icrs", "dej2000", "dec"),
                  "parallax": ("plx", "parallax"), "parallax_error": ("e_plx", "parallax_error"), "pmra": ("pmra",), "pmdec": ("pmde", "pmdec"),
                  "phot_g_mean_mag": ("gmag", "phot_g_mean_mag"), "bp_rp": ("bp-rp", "bp_rp")}
+"""dict: For each column of the file, the names a VizieR table may give it (lower case); `vizier_to_file` takes the first one the answer has."""
 
 
 def vizier_to_file(data):
@@ -203,6 +213,7 @@ DATASET = fetch.Dataset(
     required=False,
     by_hand=f"the file is the CSV result of this query: {ARI_QUERY} (paste it in the ADQL form of the page below, or in https://gaia.ari.uni-heidelberg.de/tap.html, ask for CSV and save it)",
 )
+"""fetch.Dataset: The sample as the setup step downloads it. `required` is False: a fit and a test read it, the generator never does."""
 
 
 @functools.lru_cache(maxsize=2)
@@ -234,6 +245,7 @@ def systems(positions=None, merge_pc=MERGE_PC):
     parent = list(range(len(points)))
 
     def find(i):
+        """The root of the group source `i` is in (union-find; each step also points `i` at its grandparent, which keeps the chains short)."""
         while parent[i] != i:
             parent[i] = parent[parent[i]]
             i = parent[i]
