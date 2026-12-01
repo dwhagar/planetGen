@@ -101,6 +101,48 @@ def cell_bubbles(galaxy_seed, shape, index):
     return tuple(bubbles)
 
 
+SCREEN_MIN_COLUMNS = 4096
+"""int: A box of fewer columns than this is read column by column (`cell_bubbles`); a larger one (the whole galaxy's, the enclosed-mass table's) is screened first (`empty_columns`)."""
+
+SCREEN_MARGIN = 1.0e-6
+"""float: The relative margin on a column's mean in `empty_columns`: the vector form of the gas factor and the one-point form agree to about 1e-15, so a mean a millionth over its value never lets a column
+that draws a bubble through as empty."""
+
+
+def empty_columns(galaxy_seed, shape, first, last):
+    """
+    A boolean array, `[last[0] - first[0] + 1, last[1] - first[1] + 1]` over the columns from `first` to `last` (inclusive, `cell_index` pairs), true where the column
+    draws no bubble, or `None` where the screen does not apply (a box under `SCREEN_MIN_COLUMNS` columns, or a shape with a satellite galaxy's gas, which the vector form of the gas factor leaves out).
+    The same columns `cell_bubbles` finds empty, without the work: its Knuth sampler returns 0 exactly when the column's first uniform is at or under `exp(-mean)`, so the column's gas factor is read
+    once for all of them (`nebula_field.gas_factor_array`), and a column whose first uniform is under `exp(-mean)` for a mean a little over its own (`SCREEN_MARGIN`) is empty whatever its mean is.
+    A column that is not screened out (a mean of 1 or more, or a first uniform above the bound) is simply read by `cell_bubbles`. Each column the screen settles is counted through `on_column_worked_out` (OPS.332), so that
+    the table's count of the columns it reads is the same whether a column was screened or read.
+    """
+    rows, columns = last[0] - first[0] + 1, last[1] - first[1] + 1
+    if rows * columns < SCREEN_MIN_COLUMNS or getattr(shape, "components", None) is not None:
+        return None
+    import numpy as np
+    edge = tuning.SUPERBUBBLE_CELL_PC
+    seed = bytes(galaxy_seed or FALLBACK_SEED)
+    x = ((np.arange(first[0], last[0] + 1) * edge + edge / 2)[:, None]) * np.ones((1, columns))
+    y = ((np.arange(first[1], last[1] + 1) * edge + edge / 2)[None, :]) * np.ones((rows, 1))
+    mean = centers_per_pc2() * edge * edge * nebula_field.gas_factor_array(x, y, 0.0, shape)
+    bound = mean * (1.0 + SCREEN_MARGIN)
+    empty = ~(bound > 0.0)                              # a mean of 0 draws nothing (the sampler returns 0 before any draw)
+    count = on_column_worked_out                        # OPS.332: each column the screen settles is counted as one worked out, as `cell_bubbles` counts the ones it works out
+    if count is not None:
+        for _ in range(int(empty.sum())):
+            count()
+    check = np.argwhere(~empty & np.isfinite(bound) & (bound < 1.0))
+    for a, b in check:
+        stream = draw.Stream(galaxySeed.unit_seed(seed, "superbubble-cell", (int(a) + first[0], int(b) + first[1])))
+        if stream.random() <= math.exp(-float(bound[a, b])):
+            empty[a, b] = True
+            if count is not None:
+                count()
+    return empty
+
+
 def _log_uniform(low, high):
     """The next draw of the bound stream, log-uniform between `low` and `high`."""
     return math.exp(draw.uniform(math.log(low), math.log(high)))
