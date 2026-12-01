@@ -37,6 +37,7 @@ POST_DERIVED = "post_main_sequence.npz"
 
 DATASET = fetch.Dataset(
     key="isochrones",
+    page="https://waps.cfa.harvard.edu/MIST/model_grids.html",
     title="MIST v1.2 isochrones, main sequence (v/vcrit 0.4, solar-scaled)",
     source="[R0773, R1150], MIST v1.2, mist.science",
     pieces=(fetch.Piece(ARCHIVE, "https://mist.science/data/tarballs_v1.2/" + ARCHIVE,

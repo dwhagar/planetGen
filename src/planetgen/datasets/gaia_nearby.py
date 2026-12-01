@@ -37,6 +37,9 @@ QUERY = ("SELECT g.source_id, g.ra, g.dec, g.parallax, g.parallax_error, g.pmra,
 
 URL = "https://gea.esac.esa.int/tap-server/tap/sync?" + urllib.parse.urlencode({"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": QUERY})
 
+ARI_QUERY = QUERY.replace("ORDER BY g.source_id", "ORDER BY source_id")
+"""str: `QUERY` as the Heidelberg mirror's ADQL parser takes it (OPS.331: it refuses a table prefix in `ORDER BY`, so the 400 of every request ended the mirror); the file it returns is byte for byte the same."""
+
 ESA_TAP = "https://gea.esac.esa.int/tap-server/tap"
 """str: The Gaia archive's TAP service (ESA). Its anonymous synchronous query stops at 2,000 rows and 429s when the queue is full (OPS.183), which is why the sources below exist."""
 
@@ -180,7 +183,7 @@ def describe_rows(path):
 MIRRORS = (
     fetch.Mirror("the ESA archive's asynchronous query", get=esa_async),
     fetch.Mirror("the Heidelberg ARI mirror", url=ARI_TAP + "?" + urllib.parse.urlencode(
-        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "100000", "QUERY": QUERY})),
+        {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "MAXREC": "100000", "QUERY": ARI_QUERY})),
     fetch.Mirror("VizieR (Gaia DR3, I/355)", get=_vizier(_vizier_columns(
         "I/355/gaiadr3", ("Source", "RA_ICRS", "DE_ICRS", "Plx", "e_Plx", "pmRA", "pmDE", "Gmag", "BP-RP"), " AND Plx/e_Plx > 10")), convert=vizier_to_file, accept=accept_rows),
     fetch.Mirror("VizieR (the Gaia nearby-star catalog GCNS, I/360)", get=_vizier(_vizier_columns(
@@ -191,12 +194,14 @@ MIRRORS = (
 
 DATASET = fetch.Dataset(
     key="gaia_nearby",
+    page="https://gea.esac.esa.int/archive/",
     title="Gaia DR3 stars within 25 parsecs (the spacing of stars)",
     source="Gaia DR3, ESA/Gaia/DPAC, CC BY-SA 3.0 IGO, via the Gaia archive TAP service (or its Heidelberg mirror, or VizieR)",
     pieces=(fetch.Piece(FILE, URL, "c2ec659c7bd10ebf4e8b5a3a5d76271919626064f9b959176f61b04cf6c6cb7c", 766879, mirrors=MIRRORS, describe=describe_rows),),
     replaces="SEP1: the share of the galactic Hill spheres that random placement keeps between two systems",
     fill="SEP1",
     required=False,
+    by_hand=f"the file is the CSV result of this query: {ARI_QUERY} (paste it in the ADQL form of the page below, or in https://gaia.ari.uni-heidelberg.de/tap.html, ask for CSV and save it)",
 )
 
 

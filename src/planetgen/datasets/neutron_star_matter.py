@@ -58,6 +58,7 @@ _EOS_SHA = {
 
 DATASET = fetch.Dataset(
     key="neutron_star_matter",
+    page="https://zenodo.org/records/{record}",
     title="Neutron-star equations of state [R2834] and outer-crust compositions [R4028]",
     source="[R2834, R4028], Zenodo",
     pieces=(fetch.Piece(COMPOSITIONS, "https://zenodo.org/records/20085135/files/compositions.zip?download=1",

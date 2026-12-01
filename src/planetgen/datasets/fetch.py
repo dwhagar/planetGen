@@ -153,6 +153,10 @@ class Dataset:
     reader answers with when the files are missing and the run disregards missing data (GEN.599); empty when there is
     none, and then a missing dataset is refused whatever the run was told. `required` False marks a dataset only a test reads (the real data a generated one is
     held against, VIEW.30): setup downloads and reports it, but bulk generation does not look for it.
+
+    `page` is the web page a person visits to download the files by hand (OPS.331): a text, or a tuple of `(text in the file's address, page)` when the files come from
+    more than one host; `{molecule}` and `{record}` in it are filled from the file's address (an ExoMol `/db/H2O/` folder, a Zenodo `/records/6951/`). `by_hand` says in a
+    few words what to do there when saving a link is not enough (a query result to save).
     """
 
     key: str
@@ -166,6 +170,8 @@ class Dataset:
     derive_version: int = 1
     fallback: str = ""
     required: bool = True
+    page: object = ""
+    by_hand: str = ""
 
     def __post_init__(self):
         if not _FILE_NAME.fullmatch(self.key):
@@ -265,6 +271,37 @@ class Located:
 
 _DISREGARD = False
 _STAND_INS = set()
+
+
+def landing_page(dataset, piece):
+    """The page to visit to download `piece` by hand (OPS.331): the dataset's `page` for the host of the file's address, with `{molecule}` and `{record}` filled in; the file's own address when none is named."""
+    page = dataset.page
+    if isinstance(page, tuple):
+        page = next((where for hint, where in page if hint in piece.url), "")
+    if not page:
+        return piece.url
+    molecule = re.search(r"/db/([^/]+)/", piece.url)
+    record = re.search(r"/records/(\d+)/", piece.url)
+    return page.format(molecule=molecule.group(1) if molecule else "", record=record.group(1) if record else "")
+
+
+def hand_lines(dataset, lacking):
+    """
+    What a person needs to download the files `lacking` (`[(Piece, reason)]`, from `Located.lacking`) of `dataset` by hand and have the next setup check them (OPS.331): for each page to visit,
+    the files to save there (name, size, a direct link, and the sha256 the setup checks), and the one folder to put them in. A file already there with the right size and sha256 is kept, not asked for again.
+    """
+    lines = [f"  to download by hand, put each file in {folder(dataset)}/ under exactly the name given, then run ./datasets.sh {dataset.key} again (it checks the size and sha256 and keeps a good file):"]
+    if dataset.by_hand:
+        lines.append(f"    {dataset.by_hand}")
+    by_page = {}
+    for piece, _reason in lacking:
+        by_page.setdefault(landing_page(dataset, piece), []).append(piece)
+    for page, pieces in by_page.items():
+        lines.append(f"    page: {page}")
+        for piece in pieces:
+            link = piece.url if len(piece.url) <= 160 else "(a query result, see above)"
+            lines.append(f"      save as {piece.name}  ({format_bytes(piece.size)}, sha256 {piece.sha256})  {link}")
+    return lines
 
 
 def set_disregard_missing_data(on):

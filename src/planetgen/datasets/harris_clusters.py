@@ -24,6 +24,7 @@ FILE = "mwgc.dat"
 
 DATASET = fetch.Dataset(
     key="harris_clusters",
+    page="https://physics.mcmaster.ca/~harris/Databases.html",
     title="Harris catalog of parameters for Milky Way globular clusters (2010 edition)",
     source="[R1827] (2010 edition), McMaster University",
     pieces=(fetch.Piece(FILE, "https://physwww.mcmaster.ca/~harris/mwgc.dat",
