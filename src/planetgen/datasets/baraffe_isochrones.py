@@ -32,6 +32,7 @@ FILE = "BHAC15_iso.2mass"
 
 DATASET = fetch.Dataset(
     key="baraffe_isochrones",
+    page="https://perso.ens-lyon.fr/isabelle.baraffe/BHAC15dir/",
     title="[R0254] (BHAC15) isochrones of low-mass stars and brown dwarfs",
     source="[R0254]",
     pieces=(fetch.Piece(FILE, "https://perso.ens-lyon.fr/isabelle.baraffe/BHAC15dir/BHAC15_iso.2mass",

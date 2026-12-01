@@ -287,6 +287,42 @@ def test_the_scripts_run_the_download_step_at_setup():
     assert update.index("ensure_nltk_words") < update.index("ensure_datasets") < update.index("Migrating the configured MySQL database")      # the download is done before the database is migrated
 
 
+def test_every_dataset_names_the_page_to_download_it_by_hand():
+    """OPS.331: each dataset has a landing page (https), and for each file the page named is the one of its host."""
+    for dataset in catalogue.ALL:
+        assert dataset.page, dataset.key
+        for piece in dataset.pieces:
+            page = fetch.landing_page(dataset, piece)
+            assert page.startswith("https://") and "{" not in page, (dataset.key, piece.name, page)
+    by_key = {dataset.key: dataset for dataset in catalogue.ALL}
+    ktable = by_key["ir_ktables"].pieces[0]
+    assert fetch.landing_page(by_key["ir_ktables"], ktable) == "https://exomol.com/data/molecules/H2O/"
+    assert fetch.landing_page(by_key["ozone_uv"], by_key["ozone_uv"].pieces[0]) == "https://zenodo.org/records/6951"
+    spectra = {piece.name: fetch.landing_page(by_key["stellar_spectra"], piece) for piece in by_key["stellar_spectra"].pieces}
+    assert {page.split("/")[2] for page in spectra.values()} == {"wwwuser.oats.inaf.it", "phoenix.astro.physik.uni-goettingen.de"}
+
+
+def test_the_missing_list_says_the_page_the_file_name_and_the_folder(tmp_path, monkeypatch):
+    """OPS.331: `status` for a missing dataset lists the folder to put the file in, its exact name, size and sha256, and the page, and a file put there by hand is then accepted."""
+    monkeypatch.setenv(fetch.CACHE_DIR_ENV, str(tmp_path))
+    dataset = next(d for d in catalogue.ALL if d.key == "harris_clusters")
+    lines, absent = datasets_cli.status_lines([dataset])
+    text = "\n".join(lines)
+    piece = dataset.pieces[0]
+    assert absent == 1
+    assert f"{tmp_path}/harris_clusters/" in text and f"save as {piece.name}" in text and piece.sha256 in text and f"page: {dataset.page}" in text
+    assert "./datasets.sh harris_clusters" in text
+
+
+def test_the_heidelberg_mirror_query_is_one_its_parser_takes():
+    """OPS.331: the Heidelberg ADQL parser refuses `ORDER BY g.source_id` (every request ended 400); its mirror asks without the table prefix, and it is the same query otherwise."""
+    from planetgen.datasets import gaia_nearby
+    assert "ORDER BY source_id" in gaia_nearby.ARI_QUERY and "ORDER BY g.source_id" not in gaia_nearby.ARI_QUERY
+    assert gaia_nearby.ARI_QUERY.replace("ORDER BY source_id", "ORDER BY g.source_id") == gaia_nearby.QUERY
+    mirror = next(m for m in gaia_nearby.MIRRORS if "Heidelberg" in m.label)
+    assert "ORDER+BY+source_id" in mirror.url
+
+
 def test_datasets_sh_runs_the_same_fetch_path_as_the_update():
     """OPS.330: `datasets.sh` calls `ensure_datasets` (the function `update.sh` and `install.sh` call), passes the dataset keys on, and ends with the data check."""
     root = SRC.parents[1]
