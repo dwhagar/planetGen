@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4968+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A data set that fails to download now says what kind of fault it was, including when a web page came in place of the file.
+
+### Fixed
+- The reason on a failed download names the kind of error (timeout, connection reset, certificate, HTTP status, stalled), and a download of the wrong length says how many bytes came and, when they start like a web page, that a proxy, firewall, login page or moved address answered instead of the host (OPS.331). The next `./datasets.sh` on a machine whose log nobody can pull then shows the cause in its own output.
+
+generation-output: unchanged
+
 ## [8.0.4967+db284.gen150.api14] - 2026-12-01
 
 **Headline:** When a data set cannot be downloaded, the list now says which page to visit, which file name to save and which folder to put it in, and the Heidelberg Gaia mirror works again.
