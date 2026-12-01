@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4982+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A New galaxy job checks every step's settings before it resets the galaxy, so a setting that cannot run no longer wipes the galaxy and then fails.
+
+### Fixed
+- A job that resets the galaxy (New galaxy, Plan a new galaxy) now has a step "Check the job's settings" before the reset: it parses and validates every generating step of the job (`planetgen check-steps`, through the same parsing each step does when it runs) and runs nothing. On 12-01 a New galaxy wiped Boss's galaxy at its stage 2 and then failed at stage 3 while parsing its settings. A New galaxy job is now 25 stages, not 24.
+
+generation-output: unchanged
+
 ## [8.0.4981+db284.gen150.api14] - 2026-12-01
 
 **Headline:** TODO docs pass for 11-30 and 12-01: retired items recorded, the new items filed, the docs site rebuilt.
