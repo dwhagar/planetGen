@@ -32,8 +32,9 @@ import math
 
 import numpy as np
 
-from planetgen.galaxy import density, disk_history, mass_chain, shape_draw
+from planetgen.galaxy import density, disk_history, mass_chain, shape_draw, superbubble_field
 from planetgen.physics import unit_registry as units
+from planetgen.util import ticker
 
 _msun_to_kg = units.converter("Msun", "kg")
 
@@ -61,6 +62,26 @@ def _stellar_table(shape):
 
 
 def _worked_out_stellar_table(shape):
+    """
+    `_stellar_table` worked out. The grid's density reads about a million superbubble columns, each worked out from the gas around it (a build of 85 s and more, GEN.1926 to make it faster), and the number
+    of columns is not known before they are read; each one worked out is counted (OPS.332), as the build's second-level count, so that the unit that waits for the table is seen to move.
+    """
+    columns = [0]
+    pace = ticker.Ticker("Working out the galaxy's enclosed-mass table, superbubble columns read")
+
+    def counted():
+        columns[0] += 1
+        pace.tick(columns[0])
+
+    superbubble_field.on_column_worked_out = counted
+    try:
+        return _stellar_table_of(shape)
+    finally:
+        superbubble_field.on_column_worked_out = None
+        pace.finish(columns[0])
+
+
+def _stellar_table_of(shape):
     terms = density.model_terms(shape)
     stellar_mass, halo_mass = disk_history.stellar_and_halo_masses(shape)
     outer = (NO_HALO_OUTER_PC if halo_mass is None else mass_chain.virial_radius_kpc(halo_mass) * 1000.0)

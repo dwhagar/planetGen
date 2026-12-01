@@ -76,9 +76,16 @@ def cell_index(position_pc):
     return (math.floor(position_pc[0] / edge), math.floor(position_pc[1] / edge))
 
 
+on_column_worked_out = None
+"""callable or None: Called with no argument each time a column's bubbles are worked out and not read from the cache below (OPS.332). `enclosed_mass` sets it while it works out its table, which reads about
+a million columns with no total known, so that the table's build counts them and the unit's quiet clock starts again with each one."""
+
+
 @functools.lru_cache(maxsize=8192)
 def cell_bubbles(galaxy_seed, shape, index):
     """The bubbles of column `index`, a tuple of `Superbubble`: the same every time for the same galaxy."""
+    if on_column_worked_out is not None:
+        on_column_worked_out()
     edge = tuning.SUPERBUBBLE_CELL_PC
     low = (index[0] * edge, index[1] * edge)
     middle = (low[0] + edge / 2, low[1] + edge / 2, 0.0)
