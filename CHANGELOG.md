@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4976+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The update prints the cache wipe's lines once, with one timestamp, and its summary names what was removed.
+
+### Fixed
+- The cache wipe's lines (and any other command output the update re-prints) carried the command's own timestamp and level inside the update's prefix. `log_lines` now drops the command's prefix. The closing summary's "caches wiped (...)" now lists the removed sizes, which its pattern never matched before.
+
+generation-output: unchanged
+
 ## [8.0.4975+db284.gen150.api14] - 2026-12-01
 
 **Headline:** Every module of the program now loads first in a fresh process, so an import cycle fails a test before it reaches an update.
