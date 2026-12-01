@@ -402,21 +402,18 @@ def _text(cause, **fields):
     return CAUSES[cause]["text"].format(**{name: fields[name] for name in CAUSES[cause]["fields"]})
 
 
-def planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio=1.0, scatter=1.0):
-    """The planetesimals of a stretch of the disk, Earth masses: the solids of the disk, less the cold disk's drift loss (past the snow line only `planetesimal_share` of them grew to planetesimals). What a belt starts with
-    (`_trace`) and what a giant's chaotic zone holds (`planetesimal_ejection`, GEN.1918) are this one count."""
-    warm_high = min(high, formation_snow_line_au)
-    warm = _primordial(low, warm_high, star_mass_kg, snow_line_au, metal_ratio, scatter) if warm_high > low else 0.0
-    cold_low = max(low, formation_snow_line_au)
-    cold = _primordial(cold_low, high, star_mass_kg, snow_line_au, metal_ratio, scatter) if high > cold_low else 0.0
-    return warm + planetesimal_share(metal_ratio) * cold
-
-
 def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter, u, instability=0.0, age_myr=None):
     lower, upper = candidate["inner_au"], candidate["outer_au"]
 
+    cold_share = planetesimal_share(metal_ratio)
+
     def mass(low, high):
-        return planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
+        """The planetesimals of a stretch: the solids of the disk, less the cold disk's drift loss (past the snow line only `cold_share` of them grew to planetesimals)."""
+        warm_high = min(high, formation_snow_line_au)
+        warm = _primordial(low, warm_high, star_mass_kg, snow_line_au, metal_ratio, scatter) if warm_high > low else 0.0
+        cold_low = max(low, formation_snow_line_au)
+        cold = _primordial(cold_low, high, star_mass_kg, snow_line_au, metal_ratio, scatter) if high > cold_low else 0.0
+        return warm + cold_share * cold
 
     whole = mass(lower, upper)
     primordial = candidate.get("mass_earth") or whole

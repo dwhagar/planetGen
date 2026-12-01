@@ -144,7 +144,7 @@ The test fails when a row at L3 or L4 has no line (so a new hand-tuned constant 
 | 6.86:TU1 | no data | - | the level ceilings are the numbers of the Rogues dropdown that Boss sets, a display choice and not a research rate; tier stays |
 | 6.86:TU2 | no data | - | uniform placement is the neutral choice; the smoothed rogue field (GEN.1115) is the only thing that could change it |
 | 6.86:TU3 | no data | - | top-up rogues have no donor and no ejection record by design (apparent origin), so there is no scatterer distance to read; the drawn range stays |
-| 6.108:TF1 | replaced | - | GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_planetesimals_ejected_kg`, GEN.1918), not from what the Rogues level leaves; the origin label stays and names the real thing |
+| 6.108:TF1 | replaced | - | GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_ejected_disk_kg`), not from what the Rogues level leaves; the origin label stays and names the real thing |
 | 6.108:TF2 | replaced | - | GEN.1913: the bodies follow the collisional cascade of [R3679] (index 11/6, 100 m to 100 km) at the field machinery's density; the hand-set cap of 1e17 kg and density of 1500 kg/m3 are gone |
 | 6.108:TF3 | no data | - | nothing measures the spread of a field that was never observed; the dispersion of a real source (IF12) is the only thing that could replace it |
 | 6.108:TF4 | no data | - | the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them (GEN.1913 changed the budget they cut up, not them) |

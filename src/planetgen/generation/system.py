@@ -233,10 +233,6 @@ class StarSystem:
     runaway_speed_kms = None
     """float or None: That speed, km/s; `None` unless `runaway_class`."""
 
-    planetesimals_ejected_kg = 0.0
-    """float: The planetesimals the system's giants and its disks threw out of it, kg (GEN.1918): what the giants' chaotic zones lost (`planetesimal_ejection`) and the share of each outer disk its giants
-    ejected (`swept_hand_on`), less the bodies of rogue mass the rogue builders take (`disk_ejection`). Stored on the star system's row, where the light fields read it (`topup_stage.field_budget_kg`)."""
-
     runaway_decided = False
     """bool: A pre-placed O or B star whose seed already decided whether it is a runaway (GEN.329): the fill's field roll
     (`run_sector.flag_fast_stars`) leaves it alone."""
@@ -1632,10 +1628,9 @@ class StarSystem:
                 or (remnant_orbits.is_diskless_black_hole(star) and config.PLANETS is not True)):
             return
         scatter = next((architecture.disk_scatter for planned, architecture in getattr(self, "architectures", ()) if planned is star), 1.0)     # the disk the planets grew in (GEN.1261)
-        lost, ejected = [], []
+        lost = []
         belts = belt_birth.build(config, star, bodies, self._orbit_floor_au(star), orbit_ceiling_au, self._disk_outer_edge_au(star),
-                                 instability=capture_windows.instability_level(self.capture_windows(star)), disk_scatter=scatter, lost=lost, ejected=ejected)
-        self.planetesimals_ejected_kg += sum(ejected)       # GEN.1918: what the giants' chaotic zones threw out
+                                 instability=capture_windows.instability_level(self.capture_windows(star)), disk_scatter=scatter, lost=lost)
         self.lost_reservoirs[id(star)] = lost       # GEN.1493 slice 2: what the star's belts were before the giants cleared them, for the air of the planets inside them
         if not belts and config.ASTEROID_BELT is True and not any(body.body_type == 'a' for body in bodies):
             belts = self._requested_belt(bodies, star, orbit_ceiling_au)
@@ -1647,7 +1642,6 @@ class StarSystem:
         self.validate_system(bodies)
         validation.trim_to_orbit_ceiling(bodies, orbit_ceiling_au)
         belt_birth.hand_on(bodies, star)         # GEN.1308: where the mass the outer disks lost went (the inner belt it was implanted in, the moons, the rogues)
-        self.planetesimals_ejected_kg += disk_ejection.disk_debris_kg(bodies)       # GEN.1918: and the debris of what the outer disks threw out
         self._set_debris_disk(bodies, star)
 
     def _set_debris_disk(self, bodies, star):
@@ -2125,7 +2119,6 @@ class StarSystem:
             "binary_planetary_wobble_z": self.binary_planetary_wobble_z,
             "runaway_class": self.runaway_class,
             "runaway_speed_kms": self.runaway_speed_kms,
-            "planetesimals_ejected_kg": self.planetesimals_ejected_kg,
             "runaway_origin": self.runaway_origin,
             "runaway_direction": list(self.runaway_direction) if self.runaway_direction is not None else None,
             "orbit_nodes": [dataclasses.asdict(node) for node in self.orbit_nodes],
@@ -2258,7 +2251,6 @@ class StarSystem:
         system.system_flavor_text = data.get("system_flavor_text")
         system.runaway_class = data.get("runaway_class")
         system.runaway_speed_kms = data.get("runaway_speed_kms")
-        system.planetesimals_ejected_kg = data.get("planetesimals_ejected_kg") or 0.0
         system.runaway_origin = data.get("runaway_origin")
         direction = data.get("runaway_direction")
         system.runaway_direction = tuple(direction) if direction is not None else None

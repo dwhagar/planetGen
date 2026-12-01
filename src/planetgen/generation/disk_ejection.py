@@ -42,17 +42,6 @@ def debris_kg(ejected_kg):
     return max(ejected_kg - expected_rogue_kg(ejected_kg), 0.0) if ejected_kg > 0.0 else 0.0
 
 
-def disk_debris_kg(bodies):
-    """The small debris the outer disks among `bodies` threw out, kg (GEN.1918): for each outer disk with a scatter step, the share its giants ejected (`scatter_fates["ejected"]`) of its primordial mass, less the bodies of rogue
-    mass (`debris_kg`). What the star's record holds beside what the giants' chaotic zones threw out (`planetesimal_ejection`)."""
-    total = 0.0
-    for belt in bodies:
-        fates = getattr(belt, "scatter_fates", None)
-        if getattr(belt, "body_type", None) == 'a' and getattr(belt, "origin", None) == "outer-disk" and fates:
-            total += debris_kg(fates.get("ejected", 0.0) * (belt.primordial_mass_earth or 0.0) * _EARTH_KG)
-    return total
-
-
 def rogue_bodies(ejected_kg, stream):
     """`(count, total_kg)` of the bodies of rogue mass among `ejected_kg` of a disk thrown out: the expected number above the lightest rogue (`belt_ledger.count_above`), rounded by a draw of `stream`, and their mass
     (the count times the mean mass above the minimum, never more than the ejected mass)."""

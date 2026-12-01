@@ -19,7 +19,7 @@ from planetgen.galaxy import dials, resident_mass
 from planetgen.galaxy import seed as galaxy_seed
 from planetgen.galaxy.profile import sector_profile
 from planetgen.generation.config import SystemConfig
-from planetgen.generation import field_topup_build, rogue_topup_build
+from planetgen.generation import disk_ejection, field_topup_build, rogue_topup_build
 from planetgen.physics import rogue_topup, topup_field
 from planetgen.util import draw
 
@@ -52,12 +52,11 @@ def galaxy_level(conn):
 
 def field_budget_kg(conn, sector_id, profile):
     """
-    `(budget_kg, standin)`: the mass the sector's light fields hold (GEN.1913, GEN.1918). The planetesimals the sector's stored systems threw out (`store.sector_planetesimals_ejected_kg`: what each system's giants threw out
-    of their chaotic zones and the debris of what its outer disks ejected, less the bodies of rogue mass that became rogues); where the sector holds no generated system at all there is no record to read and it is
-    `topup_field.standin_budget_kg` of the stars the profile expects (`standin` is true).
+    `(budget_kg, standin)`: the mass the sector's light fields hold (GEN.1913). The debris of the outer disks the sector's stored systems threw out (`store.sector_ejected_disk_kg`, less the bodies of rogue
+    mass that became rogues, `disk_ejection.debris_kg`); where the sector holds no generated system at all there is no record to read and it is `topup_field.standin_budget_kg` of the stars the profile expects (`standin` is true).
     """
     if store.count_systems_in_sector(conn, sector_id):
-        return store.sector_planetesimals_ejected_kg(conn, sector_id), False
+        return math.fsum(disk_ejection.debris_kg(kg) for kg in store.sector_ejected_disk_kg(conn, sector_id)), False
     return topup_field.standin_budget_kg(resident_mass.expected_mass_kg(profile)), True
 
 

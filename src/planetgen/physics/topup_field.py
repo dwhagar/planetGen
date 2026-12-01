@@ -8,9 +8,9 @@ Stage 3 of a sector's generation (`rogue_topup.plan`) makes up the sector's mass
 (Boss, 5:41 and 5:42 PM EDT 2026-10-30: a distinct, lighter kind than a field with a real parent), and since GEN.1913 they are not the rogues' leftover: they are **the small interstellar debris that the sector's own
 systems threw out**. This module is that planning step as a pure function.
 
-**Where the mass comes from (GEN.1913, GEN.1918, TF1).** Every giant threw the planetesimals of its chaotic zone out of its system (`planetesimal_ejection`) and every outer disk a giant swept threw part of its mass out
-(`swept_hand_on`: the `ejected` share); the bodies of rogue-planet mass among the disks' are made as rogues (`generation/disk_ejection`) and the rest is the debris, "counted and not drawn". The sector's budget is that
-debris summed over the systems the sector holds (each system's `planetesimals_ejected_kg`, `store.sector_planetesimals_ejected_kg`), so a sector whose giants threw little out holds little. Only where the sector holds no generated system at all is there no record to read, and the budget is the stand-in
+**Where the mass comes from (GEN.1913, TF1).** Every outer disk a giant swept threw part of its mass out of its system (`swept_hand_on`: the `ejected` share); the bodies of rogue-planet mass among it are made as rogues
+(`generation/disk_ejection`) and the rest is the debris, "counted and not drawn". The sector's budget is that debris summed over the systems the sector holds (`store.sector_ejected_disk_kg`,
+`disk_ejection.debris_kg`), so a sector whose giants swept little holds little. Only where the sector holds no generated system at all is there no record to read, and the budget is the stand-in
 `EJECTED_EARTH_PER_SOLAR_MASS` Earth masses per solar mass of the stars the sector is expected to hold (Raymond and others 2018 [R3679], range 0.1 to 10; `standin_budget_kg`). The Rogues level does not limit the fields:
 they are small bodies, the level is the ceiling of planets. What the level leaves of the sector's mass shortfall stays a shortfall.
 
