@@ -264,7 +264,7 @@ LOST_RUNS_SECONDS = 30.0
 
 REPAIR_GRACE_SECONDS = 30.0
 """float: How long a stage may stand finished without its end having queued the next opening before the supervisor ends it (OPS.186): the unit that ends a stage is normally at it at once, and
-a conclusion can take a while, so a lease (`runrecord.ending_key`) still held is waited for however long it is."""
+a conclusion can take a while, so a lease (`runrecord.ending_key`) still held by a process that may be running is waited for however long it is (`runrecord.ending_held`)."""
 
 
 class Reconciler:
@@ -347,8 +347,8 @@ class Reconciler:
                 finished = runrecord._s(self.connection.hget(runrecord.stage_key(run_id, stage), "ended"))
                 if finished and self.clock() - float(finished) < REPAIR_GRACE_SECONDS:
                     continue
-                if self.connection.exists(runrecord.ending_key(run_id, stage)):
-                    continue            # a process is ending it now
+                if runrecord.ending_held(self.connection, run_id, stage):
+                    continue            # a process is ending it now (the lease of one that was killed at it does not count: the repair takes it over, OPS.336)
                 try:
                     done = repair(self.connection, run_id)
                 except Exception as exc:  # noqa: BLE001 -- a stage that could not be ended now is ended at the next turn, or fails the run through the unit's own failure

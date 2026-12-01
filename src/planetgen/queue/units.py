@@ -58,7 +58,8 @@ sensible pool (the 2 million-object ceiling's 95% of 64 cores) busy to the end."
 
 
 ENDING_LEASE_SECONDS = 1800
-"""int: How long the process that ends a stage holds the lease (`runrecord.ending_key`) against a second attempt; a kill with a retry left frees it (`horse_killed`)."""
+"""int: How long the process that ends a stage holds the lease (`runrecord.ending_key`) against a second attempt, at most. It gives the lease back when it is done; the lease of a process that was killed
+while it held it is taken over by the next attempt of this host at once (`runrecord.take_lease`, OPS.336), and only a holder nobody can ask (another host's) is waited out for this long."""
 
 OPEN_TRIES = 4
 """int: How many times the queuing of an opening is tried before the run fails (a Redis hiccup is not the run's end)."""
@@ -404,10 +405,12 @@ def _end_stage(conn, run_id, stage, wrapper, sleep=time.sleep):
     OPS.186: idempotent and resumable. `runrecord.ended_key` says how far it got (`ENDED_CONCLUDED`, `ENDED_QUEUED`), so the retry of a unit
     whose horse was killed here (`run_unit`) goes on from there and never concludes twice or queues the opening twice, and the queuing is tried
     `OPEN_TRIES` times before it fails the run (`unit_failed` fails it loudly, with the stage named, when the opening is still not queued). A lease
-    keeps a second attempt from ending the stage beside the first.
+    keeps a second attempt from ending the stage beside the first. The lease names its holder (OPS.336): one left by a process that was killed here is taken over by the next attempt (the unit's retry, the
+    supervisor's reconciler) at once, where it stood for `ENDING_LEASE_SECONDS` and the stage with it; and it is given back only by the process that holds it.
     """
     lease = runrecord.ending_key(run_id, stage)
-    if not conn.set(lease, os.getpid(), nx=True, ex=ENDING_LEASE_SECONDS):
+    mine = runrecord.take_lease(conn, lease, ENDING_LEASE_SECONDS)
+    if mine is None:
         return                      # another attempt is ending this stage
     try:
         got = planrows.ended(conn, run_id, stage)
@@ -427,7 +430,7 @@ def _end_stage(conn, run_id, stage, wrapper, sleep=time.sleep):
                 sleep(0.5 * 2 ** attempt)
         planrows.mark_ended(conn, run_id, stage, planrows.RELEASE)
     finally:
-        conn.delete(lease)
+        runrecord.release_lease(conn, lease, mine)
 
 
 def enqueue_open(conn, run_id, index):

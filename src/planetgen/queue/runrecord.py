@@ -161,6 +161,31 @@ def ending_key(run_id, index):
     return _k("run", run_id, f"s{index}", "ending")
 
 
+def lease_token():
+    """What a process writes into a lease to say it is the one that holds it (OPS.336): `host:pid:identity`, its host, its process id and what tells it from a later process given the same id
+    (`process.start_identity`, as in the claim to be starting the supervisor, OPS.319)."""
+    return f"{socket.gethostname()}:{os.getpid()}:{process.start_identity(os.getpid())}"
+
+
+def lease_holder_gone(held):
+    """
+    Whether the lease value `held` names a process of this host that no longer runs, or whose id another process has now (`process.same_process`): a process that was killed while it held the lease, which
+    will never give it back. A holder on another host cannot be asked, and a value that is not a `lease_token` (an older version's, a test's) names nobody: neither is known to be gone, and such a lease ends
+    by its own time.
+    """
+    text = _s(held)
+    parts = text.rsplit(":", 2) if isinstance(text, str) else ()
+    if len(parts) != 3 or parts[0] != socket.gethostname() or not (parts[1].isascii() and parts[1].isdigit()):
+        return False
+    return not process.same_process(int(parts[1]), parts[2])
+
+
+def ending_held(conn, run_id, index):
+    """Whether a process that may still be running holds the lease of the end of stage `index` (`ending_key`): there is a lease and its holder is not known to be gone (`lease_holder_gone`)."""
+    held = conn.get(ending_key(run_id, index))
+    return held is not None and not lease_holder_gone(held)
+
+
 def opened_key(run_id, index):
     """OPS.187: set when the opening of stage `index` has cut it and queued what it queues, so a failure RQ reports after that does not fail the run."""
     return _k("run", run_id, f"s{index}", "opened")
@@ -339,6 +364,34 @@ _RELEASE = """
 if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
 return 0
 """
+
+_TAKE_OVER = """
+if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3]) return 1 end
+return 0
+"""
+"""str: Gives the lease `KEYS[1]` to `ARGV[2]` for `ARGV[3]` seconds when `ARGV[1]` still holds it, so of two processes that both found its holder gone only one takes it (OPS.336)."""
+
+
+def take_lease(conn, key, seconds):
+    """
+    Takes the lease `key` for this process for `seconds`. Returns the token it is held by (`lease_token`, what `release_lease` gives back), or `None` while a process that may still be running holds it. A
+    lease whose holder is a process of this host that is gone (`lease_holder_gone`) is taken over at once and not waited out (OPS.336).
+    """
+    mine = lease_token()
+    for _ in range(2):          # a lease given back between the two looks is free at the second
+        if conn.set(key, mine, nx=True, ex=seconds):
+            return mine
+        held = conn.get(key)
+        if held is not None:
+            if lease_holder_gone(held) and conn.register_script(_TAKE_OVER)(keys=[key], args=[held, mine, int(seconds)]):
+                return mine
+            return None
+    return None
+
+
+def release_lease(conn, key, token):
+    """Gives the lease `key` back when `token` (from `take_lease`) still holds it: a lease that ran out and went to another process is that process's, and is left alone."""
+    conn.register_script(_RELEASE)(keys=[key], args=[token])
 
 
 @dataclass

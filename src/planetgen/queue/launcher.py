@@ -97,8 +97,9 @@ class Started:
         self.said += self.job.messages()
 
     def skipped(self):
-        """Whether the unit said it did nothing: its run is no longer live, its unit already done or held (`units.run_unit_on` returns `skipped` and writes no attempt)."""
-        return any(message.get("event") == "unit" and (message.get("result") or {}).get("skipped") for message in self.said)
+        """Whether the unit said it did nothing of its own: its run is no longer live, its unit already done or held (`units.run_unit_on` returns `skipped` and writes no attempt), or its unit already done and
+        the end of its stage, which a killed process had left undone, carried on (`resumed`, OPS.336: read as a failure, such a unit was handed out again at every turn while the end's lease stood)."""
+        return any(message.get("event") == "unit" and ((message.get("result") or {}).get("skipped") or (message.get("result") or {}).get("resumed")) for message in self.said)
 
     def stopped(self):
         """Whether the unit said it stopped between two pieces (`units._work_of_unit` returns `stopped`): asked to by the supervisor, or its run was no longer live."""
