@@ -155,9 +155,9 @@ def test_a_comet_of_a_star_takes_its_ice_from_the_zone_it_formed_in(system):
     with draw.bound(22):
         first = draw.random()
     with draw.bound(22):
-        assert comet._formation_ice_ratios(star) is not None
+        assert comet._formation_ice(star)[0] is not None
         assert draw.random() == first
-    assert Comet(system.system_config, mass, orbit_type="elliptical", star=None)._formation_ice_ratios(None) is None
+    assert Comet(system.system_config, mass, orbit_type="elliptical", star=None)._formation_ice(None) == (None, None)
 
 
 def test_a_star_with_no_abundances_keeps_the_population_ice():
@@ -165,7 +165,7 @@ def test_a_star_with_no_abundances_keeps_the_population_ice():
     from planetgen.physics import bulk_draw
     remnant = SimpleNamespace(metallicity_fe_h=None, age=1.0, mass=1e30)
     assert bulk_draw.ice_forming_ratios(remnant) is None
-    assert Comet(SystemConfig(), 1.0, orbit_type="elliptical", star=remnant)._formation_ice_ratios(remnant) is None
+    assert Comet(SystemConfig(), 1.0, orbit_type="elliptical", star=remnant)._formation_ice(remnant) == (None, None)
 
 
 def test_the_carbon_and_oxygen_of_a_star_are_ratios_to_the_suns_over_magnesium(system):
