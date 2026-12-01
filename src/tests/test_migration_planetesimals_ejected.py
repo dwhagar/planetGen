@@ -1,7 +1,7 @@
 # tests/test_migration_planetesimals_ejected.py
 
 """
-GEN.1918: migration 0285 (a placeholder the train renumbers) adds `star_systems.planetesimals_ejected_kg` (DOUBLE, NULL), the planetesimals the system's giants and disks threw out. Nothing is backfilled (a migration
+GEN.1918: migration 0285 adds `star_systems.planetesimals_ejected_kg` (DOUBLE, NULL), the planetesimals the system's giants and disks threw out. Nothing is backfilled (a migration
 does not draw), and the migration can be run over a table that already has the column (a stopped run is started again).
 """
 

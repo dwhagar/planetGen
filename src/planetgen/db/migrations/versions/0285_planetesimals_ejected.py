@@ -1,6 +1,6 @@
 """The planetesimals a system threw out (GEN.1918).
 
-Schema v285 (a placeholder: TODO has 0286 for it, and the train that merges renumbers it to that and chains it after the revision before it). `star_systems` gains `planetesimals_ejected_kg` (DOUBLE, NULL, the last column): the
+Schema v285 (the next number after 0284, kept by TODO: Lane 02's GEN.688 slice 1 takes 0286). `star_systems` gains `planetesimals_ejected_kg` (DOUBLE, NULL, the last column): the
 planetesimals the system's giants threw out of their chaotic zones (`planetesimal_ejection`) and the debris of what its outer disks ejected, less the bodies of rogue mass, in kilograms; the light fields of a
 sector read the sum of it over the sector's systems (`topup_stage.field_budget_kg`). NULL on a system stored before v285, which nothing backfills (a migration does not draw): the field budget counts it as 0. A column
 already there is skipped, so a stopped run can be started again. The table holds a full-text index, which the server will not add a column to instantly, so the instant form is tried and the plain `ALTER TABLE` (the columns of
