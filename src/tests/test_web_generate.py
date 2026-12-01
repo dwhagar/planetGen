@@ -311,6 +311,8 @@ def _work_steps(job):
     """A generating job's steps after its first, the data check (GEN.590), which this checks is there."""
     data, *rest = job["steps"]
     assert data["label"] == generate_page.DATA_CHECK_LABEL and data["argv"][1:] == [*jobs.DATASETS_COMMAND, "status"]
+    if rest and rest[0]["label"] == generate_page.CHECK_STEPS_LABEL:      # a job that resets first checks its steps before the reset (OPS.334)
+        rest = rest[1:]
     return rest
 
 
