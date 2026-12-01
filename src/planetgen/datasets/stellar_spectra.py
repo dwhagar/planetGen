@@ -191,6 +191,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="stellar_spectra",
+    page=(("oats.inaf.it", "https://wwwuser.oats.inaf.it/fiorella.castelli/grids.html"), ("gwdg.de", "https://phoenix.astro.physik.uni-goettingen.de/?page_id=15")),
     title="Model-atmosphere spectra: Castelli and Kurucz ATLAS9 fluxes (3500 to 50000 K) and Husser et al. PHOENIX-ACES (2300 to 3500 K)",
     source="[R0681] (IAU Symp. 210, A20), [R2058]",
     pieces=PIECES,

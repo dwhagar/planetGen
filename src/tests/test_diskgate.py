@@ -101,3 +101,68 @@ def test_the_text_for_a_full_disk_is_only_given_when_a_drive_is_starved(monkeypa
     assert diskgate.full_text().startswith(diskgate.DISK_REASON)
     monkeypatch.setattr(diskgate.shutil, "disk_usage", lambda path: Usage(70 * GB, GB, 69 * GB))
     assert diskgate.full_text() is None
+
+
+# OPS.327: the folders that grow on their own are watched, and the Server health table says so before their drive is full.
+
+def test_the_tile_cache_the_datasets_and_the_kernels_are_places_the_controller_watches(tmp_path, monkeypatch):
+    from planetgen.datasets import fetch
+    from planetgen.web.lib import tilecache
+    monkeypatch.setattr(tilecache, "configured_cache_dir", lambda: str(tmp_path / "tiles"))
+    monkeypatch.setattr(fetch, "cache_dir", lambda: str(tmp_path / "datasets"))
+    monkeypatch.setenv("NUMBA_CACHE_DIR", str(tmp_path / "numba"))
+    assert diskgate.cache_places() == [("the tile cache", str(tmp_path / "tiles")), ("the datasets folder", str(tmp_path / "datasets")), ("the compiled-kernel folder", str(tmp_path / "numba"))]
+    assert {name for name, _path in diskgate.places()} >= {"the state folder", "the tile cache", "the datasets folder", "the compiled-kernel folder"}, "the controller's own list has them"
+    monkeypatch.setattr(tilecache, "configured_cache_dir", lambda: None)      # the disk cache is off: no folder to watch
+    monkeypatch.delenv("NUMBA_CACHE_DIR")                                   # numba keeps its kernels beside the source (a checkout): none either
+    assert [name for name, _path in diskgate.cache_places()] == ["the datasets folder"]
+
+
+def test_a_cache_folder_on_a_short_drive_starves_the_controller_even_when_the_state_folder_has_room(tmp_path, monkeypatch):
+    from planetgen.datasets import fetch
+    monkeypatch.setenv("NUMBA_CACHE_DIR", "")
+    monkeypatch.setattr(fetch, "cache_dir", lambda: str(tmp_path / "datasets"))
+    (tmp_path / "datasets").mkdir()
+    reading = diskgate.measure(diskgate.places(), usage=lambda path: Usage(70 * GB, 70 * GB - GB // 4, GB // 4))
+    assert reading.level == pressure.STARVED and "free of" in reading.words()
+
+
+def test_a_folder_view_says_nothing_of_a_calm_drive_and_says_it_in_words_when_it_is_not(tmp_path):
+    calm = diskgate.folder_view("the datasets folder", str(tmp_path), usage=lambda path: Usage(70 * GB, 0, 40 * GB))
+    assert calm["level"] == pressure.CALM and calm["words"] == "" and calm["free_bytes"] == 40 * GB
+    low = diskgate.folder_view("the datasets folder", str(tmp_path), usage=lambda path: Usage(70 * GB, 0, GB * 9 // 10))
+    assert low["level"] == pressure.PRESSED and low["words"] == "disk space low"
+    full = diskgate.folder_view("the datasets folder", str(tmp_path), usage=lambda path: Usage(70 * GB, 0, GB // 4))
+    assert full["level"] == pressure.STARVED and full["words"] == "disk almost full"
+
+
+def test_the_folder_size_counts_the_files_under_it_and_a_missing_folder_is_empty(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "one.nbc").write_bytes(b"x" * 100)
+    (tmp_path / "two.nbi").write_bytes(b"y" * 50)
+    assert diskgate.folder_size(str(tmp_path)) == (150, 2)
+    assert diskgate.folder_size(str(tmp_path / "not-made")) == (0, 0)
+
+
+def test_the_server_health_table_warns_for_each_cache_folder_before_its_drive_is_full(tmp_path, monkeypatch):
+    from planetgen.datasets import fetch
+    from planetgen.web import admin_pages
+    from planetgen.web.lib import tilecache
+    kernels = tmp_path / "numba"
+    kernels.mkdir()
+    (kernels / "k.nbc").write_bytes(b"z" * 2048)
+    monkeypatch.setattr(tilecache, "configured_cache_dir", lambda: str(tmp_path / "tiles"))
+    monkeypatch.setattr(fetch, "cache_dir", lambda: str(tmp_path / "datasets"))
+    monkeypatch.setenv("NUMBA_CACHE_DIR", str(kernels))
+    monkeypatch.setattr(diskgate, "KERNEL_CACHE_WARN_BYTES", 1024)
+    monkeypatch.setattr(diskgate.shutil, "disk_usage", lambda path: Usage(70 * GB, 0, 40 * GB))
+    rows = {row["label"]: row for row in admin_pages.folder_rows()}
+    assert list(rows) == ["Datasets", "Compiled kernels (numba)"]
+    assert rows["Datasets"]["level"] == pressure.CALM and rows["Datasets"]["words"] == "" and "free on disk" in rows["Datasets"]["text"]
+    assert "(1 files)" in rows["Compiled kernels (numba)"]["text"]
+    assert rows["Compiled kernels (numba)"]["level"] == pressure.PRESSED and rows["Compiled kernels (numba)"]["words"].startswith("over 1.02 kB, clear it")
+    monkeypatch.setattr(diskgate.shutil, "disk_usage", lambda path: Usage(70 * GB, 0, GB // 4))
+    assert {row["label"]: row["level"] for row in admin_pages.folder_rows()} == {"Datasets": pressure.STARVED, "Compiled kernels (numba)": pressure.STARVED}
+    assert admin_pages._disk_warning(pressure.CALM) is None
+    assert admin_pages._disk_warning(pressure.PRESSED) == {"text": "disk space low", "css": "disk-pressed"}
+    assert admin_pages._disk_warning(pressure.STARVED) == {"text": "disk almost full", "css": "disk-starved"}

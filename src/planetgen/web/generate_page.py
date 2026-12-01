@@ -920,14 +920,31 @@ def build_job(action, form, database, edge_pc=None):
             for step in steps:
                 if step["argv"][:len(generating)] == generating:
                     step["argv"] = step["argv"] + [DISREGARD_FLAG]
+        checked = _check_steps_step(python, steps)
         steps = [{"label": DATA_CHECK_LABEL,
-                  "argv": [python, *jobs.DATASETS_COMMAND, "status", *([DISREGARD_FLAG] if disregard else [])]}, *steps]
+                  "argv": [python, *jobs.DATASETS_COMMAND, "status", *([DISREGARD_FLAG] if disregard else [])]}, *checked, *steps]
     if form.get("debug"):
         for step in steps:
             step["argv"] = step["argv"] + [DEBUG_FLAG]
     for step in steps:
         step["stages"] = step_stages(step)
     return kind, title, steps
+
+
+CHECK_STEPS_LABEL = "Check the job's settings"
+
+
+def _check_steps_step(python, steps):
+    """
+    A step that parses and validates every generating step of a job before its reset runs (`generate check-steps`), as a list of that one step, or none when the
+    job does not reset the galaxy: a setting that cannot run must not wipe the galaxy and then fail (12-01: a New galaxy failed at its stage 3 after the reset).
+    """
+    reset = [python, *jobs.RESET_COMMAND]
+    if not any(step["argv"][:len(reset)] == reset for step in steps):
+        return []
+    generating = [python, *jobs.GENERATE_COMMAND]
+    rest = [step["argv"][len(generating):] for step in steps if step["argv"][:len(generating)] == generating]
+    return [{"label": CHECK_STEPS_LABEL, "argv": generating + ["check-steps", "--steps-json", json.dumps(rest)]}]
 
 
 def step_stages(step):

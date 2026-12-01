@@ -14,10 +14,18 @@ def _writable(folder):
     return _os.path.isdir(folder) and _os.access(folder, _os.W_OK | _os.X_OK)
 
 
+def _foreign_subfolders(folder):
+    """Whether `folder` holds a subfolder this process cannot write (numba makes one per source folder, under whoever ran first)."""
+    try:
+        return any(_os.path.isdir(path) and not _os.access(path, _os.W_OK | _os.X_OK) for path in (_os.path.join(folder, name) for name in _os.listdir(folder)))
+    except OSError:
+        return False
+
+
 def choose_numba_cache_dir(environ=None, here=None):
     """The folder numba should cache in, or `None` to leave numba's own default.
 
-    `NUMBA_CACHE_DIR` already set wins (`None`). Else `NUMBA_CACHE_DEFAULT` when this process can write it. Else numba's default when the
+    `NUMBA_CACHE_DIR` already set wins (`None`). Else `NUMBA_CACHE_DEFAULT` when this process can write it and every subfolder in it (root, whose runs would leave subfolders the service user cannot write, takes `NUMBA_CACHE_DEFAULT` + `-root`). Else numba's default when the
     package folder is writable (a development checkout). Else a private folder per user under the temporary directory, so a read-only
     code tree never stops a kernel from loading (it only compiles again on each start).
     """
@@ -25,8 +33,15 @@ def choose_numba_cache_dir(environ=None, here=None):
     here = here or _os.path.dirname(_os.path.abspath(__file__))
     if environ.get("NUMBA_CACHE_DIR"):
         return None
-    if _writable(NUMBA_CACHE_DEFAULT):
-        return NUMBA_CACHE_DEFAULT
+    if _os.path.isdir(NUMBA_CACHE_DEFAULT):      # an install (`create-cache-dir.sh` made it): the folder is the web user's
+        if _os.geteuid() == 0:
+            # Root's runs (the update's warm-up) compile into a folder of their own: the subfolders they made inside the web user's folder
+            # stopped that user writing there, and its job failed with "no locator available".
+            folder = NUMBA_CACHE_DEFAULT + "-root"
+            _os.makedirs(folder, mode=0o700, exist_ok=True)
+            return folder
+        if _writable(NUMBA_CACHE_DEFAULT) and not _foreign_subfolders(NUMBA_CACHE_DEFAULT):
+            return NUMBA_CACHE_DEFAULT
     if _writable(here) and (not _os.path.isdir(_os.path.join(here, "__pycache__")) or _writable(_os.path.join(here, "__pycache__"))):
         return None
     import tempfile

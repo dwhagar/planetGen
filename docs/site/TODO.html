@@ -4047,7 +4047,8 @@ nearest-group label, registry MG1 and MG2 (section 6.44),
 wiring-register lines name the GEN.475 wiring, which also replaces the
 taxon_kernel TK6 splits. No output change. The wiring stays open here.
 Owner (TODO sweep, 2026-11-12): Lane 04 (composition).
-TODO, 2026-11-29: slice 1 merged in Train 67 (PR 7579, Lane 04, stand-ins DO1 to DO3 in section 6.342). Slices 2 (dry and igneous grains through rock_assemblage) and 3 (hydrated bodies from the disk's water and carbon, read through GEN.1911's one disk temperature law) remain; the taxon letter becomes an output label.</p>
+TODO, 2026-11-29: slice 1 merged in Train 67 (PR 7579, Lane 04, stand-ins DO1 to DO3 in section 6.342). Slices 2 (dry and igneous grains through rock_assemblage) and 3 (hydrated bodies from the disk's water and carbon, read through GEN.1911's one disk temperature law) remain; the taxon letter becomes an output label.
+TODO, 2026-11-30: slice 2 done (Train 69); slices 3a (7623, Train 70), 3b (7625) and 3c-i (7626, Train 71) in trains; 3c-ii scoped next.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.483 Source the cosmic-shoreline constants and the pressure caps by retention regime (AR4)</strong>
@@ -6312,17 +6313,11 @@ Version 8.1. Owner (TODO, 2026-11-29): Lane 04, report first. Related: GEN.1870.
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1911 One disk temperature law for every reader</strong>
-comet_ice_budget.disk_temperature_k (48 K at 10 AU) and bulk_draw.formation_temperature_k (95 K at 10 AU) differ by a factor of 2. Measure which physics and sources support, then make every reader use one law (lock where output moves).
-Version 8.1. Owner (TODO, 2026-11-29): Lane 06, measure first. Related: GEN.1904, GEN.1912.
-Filed by the TODO thread.
-TODO, 2026-11-29 ruling: one law. Every ice and formation reader uses comet_ice_budget's disk temperature through the star's stored snow line (182 K there, d^-0.5 inside, d^-0.771 beyond, stand-in CI2); the rocky volatile cut is expressed at the formation snow line with Earth as its one registered calibration point; the taxon kernel and condensate_shares stay on the blackbody until GEN.475 replaces them.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1912 The comet and icy-body builders pass the formation temperature</strong>
 Pass the formation temperature from the comet and icy-body builders to comet_ice_formation.disk_formation_temperature_k, and replace GN1's 67P-based N<sub>2</sub> range in bulk_draw._with_nitrogen_ice with the same physics.
 Version 8.1. Owner (TODO, 2026-11-29): Lane 06, lock. Related: GEN.1904, GEN.1911.
-Filed by the TODO thread.</p>
+Filed by the TODO thread.
+Built in Train 69 (PR 7620, 2026-11-30); retires when GEN.1915 (PR 7634) gives disk_formation_temperature_k its reader and removes the wiring line.</p>
 </li>
 <li>
 <p>[ ] <strong>GEN.1913 A physical source for the top-up field mass replaces the TF1 stand-in origin</strong>
@@ -6355,12 +6350,6 @@ Version 8.1. Owner (TODO, 2026-11-30): Lane 06, lock. Related: GEN.1913.
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>GEN.1920 (bug) A 1,590 K carbon world keeps 25 kPa of oxygen</strong>
-A carbon-rock world at 1,590 K is stored with 25 kPa of free oxygen, which its ground and heat should remove. Find the missing sink and fix it.
-Version 8.1. Owner (TODO, 2026-11-30): Lane 02, lock (PR 7615, Train 69). Related: GEN.1919.
-Filed by the TODO thread.</p>
-</li>
-<li>
 <p>[ ] <strong>GEN.1921 (bug) A body with several steady states takes the one its arbitrary start lands on</strong>
 Lane 02 report (reports/gen1921-steady-states-2026-11-30/): 33 of 288 air solves have more than one converged state, and following the air history picks another state for at least 17 of 96 bodies at 500 Pa and up. Rule: history decides. Carry the ocean and the water lost through the history, solve it forward before the final air, start the final solve from the last step; no loosened bound, bodies under 500 Pa keep today's path.
 Version 8.1. Owner (TODO, 2026-11-30): Lane 02, lock. Related: GEN.1745, GEN.1864, GEN.1908.
@@ -6370,6 +6359,42 @@ Filed by the TODO thread.</p>
 <p>[ ] <strong>GEN.1922 Life's energy curve per metabolism and its energy by chemistry</strong>
 Burn-down rows 6.18:LF18 and 6.19:LF34 to LF39 (moved from GEN.878, done): a curve per metabolism and energy by chemistry replace the one log scale and the placeholder supplies of the classes. Needs measured growth yields; no measured flux of these metabolisms on other worlds exists.
 Version 8.2. Owner (TODO, 2026-11-30): none yet. Related: GEN.878, GEN.1916.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1924 (bug) A pushed belt kept its old mass and stored members with none</strong>
+validation.shift_belt moved a belt's middle and edges but kept the mass, largest body and density of its old place; the members were drawn later from the new place, and belt_planets.promote clamped the mass to 0. Fix in PR 7633 (Train 71): AsteroidBelt.shift_by re-settles the belt; promote raises when a member outweighs the belt.
+Version 8.1. Owner (TODO, 2026-11-30): Lane 14, lock. Related: GEN.1918.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1925 Planetesimals a giant throws out are held to the giants' own cores, not a per-zone core</strong>
+Lane 06 report (reports/gen1918/gen1925-report.md): the per-zone isolation-core cap emptied 29 of 30 giant zones. The system total is now held to the giants' cores (carried from the architecture seed on the planet's build record). 80 Sun-like systems: 2.31 Earth masses per star thrown out ([R3679] range 0.1 to 10 is a check). PR 7641 (Train 71, after 7638).
+Version 8.1. Owner (TODO, 2026-11-30): Lane 06, lock. Related: GEN.1918, GEN.1913.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1927 Research: Sector-Lite, probed sectors that store what a full fill needs and make only the stars now</strong>
+Design note docs/design/generation/sector-lite-probed-sectors.md (PR 7649). Boss, 2:37 PM EST 12-01: Charted is per sector (one chart ledger row per sector; charting one system is an admin tool and leaves the sector probed). Still open with the recommended defaults: what a probe shows, stale probes, sphere sizes. Recommended order: measure, decouple the stage D stream (GEN.1930), store, jobs and API, map and pages.
+Version 8.2. Owner (TODO, 2026-12-01): Sector-Lite research thread. Related: GEN.1127, GEN.1128, GEN.1124, GEN.251, GEN.1929, GEN.1930.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1928 (bug) The spin tide torque uses 3 where its source and the code's own Q give 3/2</strong>
+spin_torques.GRAVITATIONAL_TORQUE_FACTOR is 3.0; [R2606] writes the torque with 3/2 and b_g = k2/Q, the standard Q that tidal_rheology computes. Spin and moon tides run 2 times too fast against the eccentricity tide (Earth and Moon as a check: 4.09 against an observed 2.0 to 2.3 ms per century). Fix: factor 3/2, stand-in TQ1 changed in place, census of locked planets and moon orbits before and after.
+Version 8.1. Owner (TODO, 2026-12-01): physics review thread, lock, head of the next train. Related: GEN.957.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1929 (bug) The uncharted-system job builds a scattered star with another config than the sector fill</strong>
+generate_uncharted_system_job builds on a bare SystemConfig with the cluster history only; the sector fill (_add_preplaced_systems) also sets PLACE_TERMS and the run's arguments, so the same row can get other planet and comet limits by route. Read from code (GEN.1927 note, F1). Confirm with one row built both ways, then one config builder for both routes.
+Version 8.1. Owner (TODO, 2026-12-01): Lane 16, lock if output moves. Related: GEN.1927.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>GEN.1930 Stars and planets draw from separate streams in stage D</strong>
+Planets share the stage D stream with stars, so any change in planet draw counts redraws every later star and position in every sector; and stage 0 resident_share lets a later rogue arrival change a sector's system count (GEN.1927 note, F<sub>2</sub> and F3). Design the split (per-system seed, D1 stars and D2 bodies) as one fill epoch; report first.
+Version 8.2. Owner (TODO, 2026-12-01): none yet. Related: GEN.1927, GEN.251, GEN.1124.
 Filed by the TODO thread.</p>
 </li>
 </ul>
@@ -6936,6 +6961,12 @@ Prerequisites: NAV.4. Related: USR.29, POP.21.</p>
 <p>[ ] <strong>PERF.289 Generation slowed down: tests over their limits</strong>
 Filed 3:25 AM EST 11-24: test_gen_resume band, fingerprint_tree, the orbital_motion fixture and the forced triple run over their limits. Step 1 merged (PR 7530: interior heat takes up an earlier run instead of restarting from formation). Further steps open; TEST.831 part 2, TEST.832 and TEST.822 c wait on it.
 Version 8.1. Owner (TODO, 2026-11-24): Lane 13. Related: TEST.831, TEST.832, PERF.291, PERF.292.
+Filed by the TODO thread.</p>
+</li>
+<li>
+<p>[ ] <strong>PERF.299 (bug) Sky pages of a new sector time out</strong>
+The sky pages of systems -000000A-000 and -000000B-000 returned 504 QUERY_TIMEOUT at 7:49 and 7:51 AM EST 11-30 during Boss's stalled run. Find whether it was only the busy stage or a slow query on its own.
+Version 8.1. Owner (TODO, 2026-11-30): Lane 13. Related: OPS.324.
 Filed by the TODO thread.</p>
 </li>
 </ul>
@@ -8971,7 +9002,8 @@ Filed by the TODO thread.</p>
 Lane 13, 7:56 PM EST 2026-11-22, identical on plain main: test_interrupted_galaxy_run (3 cases, &quot;no sector was saved&quot; after 8 minutes), test_window_spawn folds_the_history (passes alone, fails in its file), test_work_units::test_a_galaxy_run_stores_each_of_its_stages_once_and_follows_its_sector_units (hangs to the timeout). Do: check whether OPS.293 changes any, then find each cause; no timeout raised, no test skipped.
 Version 8.1. Owner (TODO, 2026-11-22): Lane 13, lock-free. Prerequisites: none. Related: OPS.293, OPS.247.
 Filed by the TODO thread.
-TODO, 2026-11-23: (a) merged in PR 7406; (b) approved at 4 systems with the 480 s limit kept; (c) still to be timed (Lane 13).</p>
+TODO, 2026-11-23: (a) merged in PR 7406; (b) approved at 4 systems with the 480 s limit kept; (c) still to be timed (Lane 13).
+TODO, 2026-12-01: (b) done in PR 7642 (4 systems, 480 s kept, causes fixed: PERF.300 and the supervisor ending each case); 7478 closed. (c) still open.</p>
 </li>
 <li>
 <p>[ ] <strong>OPS.296 (bug) Find what removes a running job's engine_jobs row</strong>
@@ -9353,12 +9385,6 @@ Filed by the TODO thread.</p>
 <p>[ ] <strong>TEST.867 (bug) test_radiation_sweep: doubling the infrared gases cools a class N ground</strong>
 Red on main after PR 7580 (GEN.1781 fix A) changed the model: twice the infrared-active gases cools the ground 478.4 K to 465.6 K in the class N corner. Refit by re-solving the hot water training sets on the changed model (no loosened bound).
 Version 8.1. Owner (TODO, 2026-11-30): Lane 02, lock. Related: GEN.1781, GEN.1894.
-Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>TEST.868 (bug) test_oddities_wiring red on main since Train 65</strong>
-Find the cause and fix it (no mark, no loosened bound).
-Version 8.1. Owner (TODO, 2026-11-30): Lane 05. Related: none.
 Filed by the TODO thread.</p>
 </li>
 </ul>
@@ -10024,12 +10050,6 @@ Version 8.1. Owner (TODO, 2026-11-26): Lane 13. Related: OPS.314.
 Filed by the TODO thread.</p>
 </li>
 <li>
-<p>[ ] <strong>OPS.314 (bug) A dead run shows Running with no worker</strong>
-Run 57 Generation showed Running since 12:29 AM EST 11-25 at 21 of 233 with 1 failed and no worker. The supervisor must reconcile dead runs; the Workers and Runs live cards disagree (with OPS.306).
-Version 8.1. Owner (TODO, 2026-11-26): Lane 13. Related: OPS.306, OPS.313.
-Filed by the TODO thread.</p>
-</li>
-<li>
 <p>[ ] <strong>OPS.315 (bug) 372 jobs wait with 0 ready on dead parents and held runs</strong>
 322 bulk and 50 maintenance jobs waited (oldest 11d 4h) on dead parents or held runs from 11-20 to 11-24. Release or cancel orphans and show why a job waits.
 Version 8.1. Owner (TODO, 2026-11-26): Lane 13. Related: OPS.314.
@@ -10046,13 +10066,6 @@ Filed by the TODO thread.</p>
 Bug sweep (11-26): a SEQPACKET send of a big payload fails with EMSGSIZE and is read as the supervisor gone; chunk or cap the payload.
 Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
 Filed by the TODO thread.</p>
-</li>
-<li>
-<p>[ ] <strong>OPS.319 (bug) The supervisor judges a stale claim by PID only</strong>
-Bug sweep (11-26): a reused PID or another host makes a stale claim look live.
-Version 8.1. Owner (TODO, 2026-11-26): Lane 13.
-Filed by the TODO thread.
-TODO, 2026-11-29: owner now Lane 15, after Lane 13's OPS.314 PR.</p>
 </li>
 </ul>
 <h2 id="doc-documentation">DOC: Documentation</h2>
@@ -10736,6 +10749,12 @@ design cards; design
 sections 4 and 5). Version 8.5. Lock-free, no migration, no epoch.
 Owner: none yet. Filed by the TODO thread.
 Prerequisites: UX.280, UX.281.</p>
+</li>
+<li>
+<p>[ ] <strong>DOC.121 Comments and docstrings across the code, then one dead-code pass</strong>
+Boss, 12-01 (priority): comments and docstrings package by package in slices, each proven code-identical; then one PR that removes dead code and the wiring-register lines it clears. Generated docs rebuilt in each PR.
+Version 8.1. Owner (TODO, 2026-12-01): cleanup thread.
+Filed by the TODO thread.</p>
 </li>
 </ul>
 <h2 id="pop-population-and-politics">POP: Population and politics</h2>
