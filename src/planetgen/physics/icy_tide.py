@@ -17,7 +17,7 @@ the tide's: `F = F_own + P / (4 pi R^2)`.
 `(1/2) omega epsilon^2 Im(mu(T, omega))` per volume, with `mu` the complex rigidity of `tidal_rheology.compliance` at the local temperature. For an eccentricity tide at
 the orbital rate `n` the strain is `epsilon = 3 e (1 + k2) (M_h / M) (R / a)^3` (the amplitude of the tide's change over an orbit, `3 e h2` times the equilibrium bulge, with
 `h2 = 1 + k2` and `k2` of a homogeneous ice sphere, `tidal_rheology.ice_response`), and for the semi-diurnal tide of a spinning body (`dissipation`) the same bulge with the
-factor `sqrt(9/7)` that makes the two agree for the same `k2/Q` (the 21/2 of [R3464] against the 3 of the despinning torque). The power is
+factor `sqrt(9/14)` that makes the two agree for the same `k2/Q` (the 21/2 of [R3464] against the 3/2 of the despinning torque). The power is
 
     P = 4 pi R^2 (1/2) omega epsilon^2 (A / F) I(omega),        I(omega) = integral of Im(mu) dT / T from top to base
 
@@ -37,8 +37,10 @@ STRAIN_FACTOR = 1.0
 """float: The strain in the shell as a multiple of the tide's amplitude over the body's radius (the shell follows the ocean under it, which follows the equilibrium tide). Source tier
 T6, tweak level L1 (an order-of-one choice; Europa's strain of 1e-5 to 1e-4 is the range it gives)."""
 ENERGY_RATIO = 9.0 / 7.0
-"""float: The ratio of the strain squared of the semi-diurnal tide of a spinning body to that of the eccentricity tide for the same `k2/Q`, from the two standard laws
-(the 21/2 of the power and the 3 of the torque, `spin_torques.GRAVITATIONAL_TORQUE_FACTOR`): `P_e = 10.5 K n e^2` and `P_s = N sigma / 2 = 1.5 K sigma`. Source tier T5, tweak level L0."""
+"""float: Three times the strain energy of the eccentricity tide over the standard law of its power: the shell loses `(1/2) n (3 e h2 B)^2` per unit of `A I / F` over its surface (`B` the
+bulge over the radius) where a body of `k2/Q` loses `(21/2) (k2/Q) K n e^2` [R3464], so the shell's `k2/Q` carries `(9/2) / (21/2) = 3/7`, the `(1/3) (9/7)` of `k2_over_q`. The value does
+not depend on the torque law: the semi-diurnal tide of a spinning body takes the same `k2/Q` at its own frequency in `spin_torques` (`P_s = N sigma / 2 = (3/4) K sigma k2/Q` with the torque's
+3/2, `spin_torques.GRAVITATIONAL_TORQUE_FACTOR`), which is the same bulge strained by `sqrt(9/14)` of its height (GEN.1928: the text had the torque's old 3 here). Source tier T5, tweak level L0."""
 LOVE_TEMPERATURE_K = 250.0
 """float: The temperature at which the ice sphere's `k2` is taken for `h2` of the tide (a body with an ocean under its shell is flexed as a fluid one is; the homogeneous sphere's
 value varies from 0.25 to 0.5 over the shell's temperatures). Source tier T6, tweak level L1."""

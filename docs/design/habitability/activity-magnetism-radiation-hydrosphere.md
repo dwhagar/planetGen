@@ -221,9 +221,10 @@ induced fields from their oceans, a flag for GEN.88).
 ### 3.3 Tidal locking
 
 [R1584] (the form used by `tidal_spin`, GEN.731, which gives every body its own Love number and quality factor,
-`interior_heat.tidal_response`): `t = (omega0 - omega_final) / rate`, `rate = 3 k2 G M*^2 R^3 / (alpha m a^6 Q)`, with alpha the moment-of-inertia
-factor (0.33 rock). The table below was worked with the earlier fixed Q/k2 = 3,333 for moons (Q 100, k2 0.03) and with k2 = 0.3 for a
-rocky planet (10x faster); a rigid Earth-sized planet now has k2 about 0.5.
+`interior_heat.tidal_response`): `t = (omega0 - omega_final) / rate`, `rate = (3/2) k2 G M*^2 R^3 / (alpha m a^6 Q)`, with alpha the moment-of-inertia
+factor (0.33 rock). The 3/2 is the torque of [R2606: Eq. 1] for the standard Q (GEN.1928; the rate was written with 3 until then, twice the torque,
+so the product's times are now twice those of the table). The table below was worked with that 3, with the earlier fixed Q/k2 = 3,333 for moons
+(Q 100, k2 0.03) and with k2 = 0.3 for a rocky planet (10x faster); a rigid Earth-sized planet now has k2 about 0.5.
 Earth-mass, Earth-size planet at S = 1, initial P = 24 h [C]:
 
 | Star (Msun) | a (AU) | `t_lock`, k2 = 0.3 | `t_lock`, project Q/k2 |
