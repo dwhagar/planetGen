@@ -32,6 +32,7 @@ FILE = "seps.html"
 
 DATASET = fetch.Dataset(
     key="noaa_proton_events",
+    page="https://umbra.nascom.nasa.gov/SEP/",
     title="NOAA solar proton events above 10 MeV, 1976 to 2017",
     source="NOAA Space Environment Services Center, Solar Proton Events Affecting the Earth Environment, via NASA SDAC",
     pieces=(fetch.Piece(FILE, "https://umbra.nascom.nasa.gov/SEP/seps.html",

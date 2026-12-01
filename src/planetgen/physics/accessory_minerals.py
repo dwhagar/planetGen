@@ -87,12 +87,17 @@ def scale(element, host):
     return ratio / reference_ratio(element)
 
 
-def accessories(taxon, host=None):
-    """The taxon's accessory minerals as mass shares of its grains, scaled by the host star's bulk (`scale`)."""
-    return {row: share * (scale(CONTROL[row], host) if row in CONTROL else 1.0) for row, share in ACCESSORIES.get(taxon, {}).items()}
+NORM_ELEMENTS = ("Cr", "Ti", "P")
+"""tuple: The elements whose minerals the CIPW norm of a body's own rock already makes (chromite, ilmenite, apatite: `rock_assemblage`), so a derived mix (`dry_oxidation.grains`) leaves out the accessories that
+only repeat them (chromite, merrillite, chlorapatite; the daubreelite of a reduced belt is left to the norm's chromite)."""
 
 
-def mix(taxon, base, host=None):
+def accessories(taxon, host=None, leave_out=()):
+    """The taxon's accessory minerals as mass shares of its grains, scaled by the host star's bulk (`scale`); the minerals of the elements in `leave_out` are not given."""
+    return {row: share * (scale(CONTROL[row], host) if row in CONTROL else 1.0) for row, share in ACCESSORIES.get(taxon, {}).items() if CONTROL.get(row) not in leave_out}
+
+
+def mix(taxon, base, host=None, leave_out=()):
     """
     The taxon's mix with its accessories: `base` (row -> mass fraction) and the scaled accessories, renormalised to 1. A row in both adds.
 
@@ -100,10 +105,11 @@ def mix(taxon, base, host=None):
         taxon (str): The taxon letter.
         base (dict): The base mix, row -> mass fraction.
         host (bulk_draw.HostRatios or None): The belt's host star's ratios; None is the reference.
+        leave_out (tuple): The elements whose accessory minerals are not added (`NORM_ELEMENTS` for a base that holds them already).
     """
     total = math.fsum(base.values())
     parts = {row: value / total for row, value in base.items()}
-    for row, share in accessories(taxon, host).items():
+    for row, share in accessories(taxon, host, leave_out).items():
         parts[row] = parts.get(row, 0.0) + share
     whole = math.fsum(parts.values())
     return {row: value / whole for row, value in parts.items()}

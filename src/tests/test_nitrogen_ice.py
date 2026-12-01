@@ -2,17 +2,18 @@
 
 """Nitrogen ice from the disk model (GEN.1218a, GEN.1225, `physics/nitrogen_ice.py`) and the ethane an icy body can draw on (`ice_species.ethane_share_of_other`)."""
 
+import math
 from types import SimpleNamespace
 
 import pytest
 
-from planetgen.physics import bulk_draw, ice_species, nitrogen_ice, surface_liquid_world as slw
+from planetgen.physics import bulk_draw, comet_ice_budget, comet_ice_formation, ice_species, nitrogen_ice, surface_liquid_world as slw
 from planetgen.util import draw
 
 
 def _icy(temperature_k, snow_line_au=2.7):
     """An icy body whose formation zone is at `temperature_k` (the water line, 182 K, at the snow line)."""
-    distance = snow_line_au * (182.0 / temperature_k) ** 2
+    distance = snow_line_au * (182.0 / temperature_k) ** (1.0 / comet_ice_budget.OUTER_INDEX)      # GEN.1911: the one disk law, d^-0.77 beyond the snow line
     return SimpleNamespace(radius=1000.0, mass=None, star=SimpleNamespace(snow_line_au=snow_line_au), is_moon=False, distance=distance)
 
 
@@ -25,26 +26,31 @@ def test_only_a_zone_colder_than_the_line_is_cold():
     assert nitrogen_ice.zone_is_cold(20.0) and not nitrogen_ice.zone_is_cold(45.0)
 
 
-def test_the_trapping_range_gives_one_ten_thousandth_to_one_and_a_half_thousandths_of_the_water():
-    low = nitrogen_ice.percent_of_water(nitrogen_ice.TRAPPING_EFFICIENCY_RANGE[0])
-    high = nitrogen_ice.percent_of_water(nitrogen_ice.TRAPPING_EFFICIENCY_RANGE[1])
-    assert low == pytest.approx(1.07e-2, rel=0.01) and high == pytest.approx(0.139, rel=0.01)
-
-
-def test_a_share_over_one_is_refused():
-    with pytest.raises(ValueError):
-        nitrogen_ice.percent_of_water(1.5)
-
-
-def test_a_cold_zone_adds_nitrogen_ice_in_the_range_and_a_warm_one_adds_none():
+def test_a_cold_zone_adds_nitrogen_ice_from_the_comets_n2_per_co_and_a_warm_one_adds_none():
+    """GEN.1912: N2 per CO is the comets' one number scaled by the host's nitrogen per carbon, over the body's own CO, with the comets' spread in dex; no 67P range."""
     base = {"CO": 1.4, "CO2": 16.5}
     draw.set_run_seed(3)
-    warm = bulk_draw._with_nitrogen_ice(_icy(45.0), base)
-    assert warm == base
-    for seed in range(5):
+    assert bulk_draw._with_nitrogen_ice(_icy(45.0), base) == base
+    center = 100.0 * comet_ice_formation.N2_PER_CO * 1.4 / 100.0
+    spread = comet_ice_formation.residual_dex("N2")
+    values = []
+    for seed in range(60):
         draw.set_run_seed(seed)
         cold = bulk_draw._with_nitrogen_ice(_icy(20.0), base)
-        assert cold["CO"] == 1.4 and nitrogen_ice.percent_of_water(0.001) <= cold["N2"] <= nitrogen_ice.percent_of_water(0.013)
+        assert cold["CO"] == 1.4 and cold["CO2"] == 16.5
+        values.append(math.log10(cold["N2"] / center))
+    mean = sum(values) / len(values)
+    deviation = math.sqrt(sum((value - mean) ** 2 for value in values) / (len(values) - 1))
+    assert abs(mean) < 3.0 * spread / math.sqrt(len(values)) and deviation == pytest.approx(spread, rel=0.3)
+
+
+def test_the_nitrogen_ice_follows_the_bodys_co_and_the_hosts_nitrogen_per_carbon():
+    draw.set_run_seed(5)
+    low = bulk_draw._with_nitrogen_ice(_icy(20.0), {"CO": 1.0})["N2"]
+    draw.set_run_seed(5)
+    high = bulk_draw._with_nitrogen_ice(_icy(20.0), {"CO": 4.0})["N2"]
+    assert high == pytest.approx(4.0 * low)
+    assert bulk_draw._host_n_over_c(SimpleNamespace(snow_line_au=2.7)) == 1.0
 
 
 def test_nitrogen_percent_becomes_a_nitrogen_share_of_the_ice():

@@ -264,8 +264,7 @@ lockstep every time `binary_mutual_orbital_phase_deg` advances.
 
 v15 added S-type (wide) binary support, planetGen's second real binary
 configuration alongside the P-type/close pair every `binary_*` column
-above already covers (see `planetgen/generation/wide_binary.py`'s module
-docstring for the physics). `star_systems` gains `binary_configuration`
+above already covers (see `docs/design/systems/multistar-and-compact-systems.md` for the physics). `star_systems` gains `binary_configuration`
 (`'close'` | `'wide'` | NULL for a single star — the authoritative
 discriminator going forward; `is_binary` is kept and now means "this
 system has two stars", true for either configuration) plus
@@ -1273,7 +1272,7 @@ overrides).
 | `config_id` | INTEGER | FK -> `system_configs.id`, `ON DELETE CASCADE` | |
 | `orbit_index` | INTEGER | NOT NULL | Position in the `SLOTS` list. |
 | `type` | TEXT | nullable, CHECK IN ('planet','asteroid_belt') | |
-| `conditions` | TEXT | nullable | v282 (GEN.688): what a planet slot asks for, as the text `condition_request.parse` reads (`mass_earth>=1.0, mass_earth<10.0`), planet slots only; replaces the class letter. |
+| `conditions` | TEXT | nullable | v285 (GEN.688): what a planet slot asks for, as the text `condition_request.parse` reads (`mass_earth>=1.0, mass_earth<10.0`), planet slots only; replaces the class letter. |
 | `moons` | INTEGER | nullable | Exact moon count override for this slot. |
 
 ### `star_systems`
@@ -3242,3 +3241,5 @@ The table was dropped in v91 (DB.32) and made again in v92 on shells (see "v92" 
 Migration 0190 adds `ground_intermediate_fraction` (DOUBLE, nullable, at the end of the table) to `planets` and `moons`: the areal share of the surface that is intermediate (andesitic) ground, the volcanic crust of a body whose mantle melt is 52 to 63 percent silica. Nothing is backfilled: a row made before the revision keeps NULL and the regenerated galaxy replaces it. Migration 0187 also adds `chondrite_group` (VARCHAR(4), nullable, at the end of the table) to `asteroid_belts` and `asteroid_fields`: the meteorite group the body's mean composition is nearest (`CI`, `CM`, `H`, `L` and so on, or `none` far from every group; `physics/meteorite_groups.py`), NULL on a row made before and left out of the sheet. A stopped run can be started again (a column already there is skipped).
 
 **v232 (GEN.1376).** The grain shares of `nebulae`, `supernova_remnants` and `nebula_field` name nine dust species instead of five kinds: `grain_silicate` becomes `grain_amorphous_olivine`, `grain_amorphous_pyroxene` and `grain_crystalline_silicate`, `grain_carbon` becomes `grain_amorphous_carbon` and `grain_graphite`, and `grain_sic` is new (`grain_iron`, `grain_pah` and `grain_ice` stay). The mass fractions and abundances are re-filled, because the ice mantle now carries carbon, nitrogen and oxygen as well as hydrogen and oxygen and silicon carbide takes its share of the budget. Migration 0232 adds the six columns, runs the earlier composition fill again and drops the two old ones. See docs/design/composition/nebula-composition.md section 4.
+
+Migration 0283 (GEN.1893) adds two nullable DOUBLE columns to `scatter_members`: `tree_age_yr`, the age in years the row's tree was drawn at, and `tree_fe_h`, the birth [Fe/H] of the row's place the tree's stars were evolved at (dex). Both are written on every member row of a `phenomenon_scatter` tree and NULL on a `bright_stars` row's members (a star row carries its own age and [Fe/H]) and on a row made before v282. A black hole, neutron star or planetary nebula row's build reads them so its companions are made at the age and [Fe/H] the scatter drew (docs/design/systems/multistar-and-compact-systems.md, "As built (GEN.1893)"). A column already there is skipped, so a stopped run can be started again.

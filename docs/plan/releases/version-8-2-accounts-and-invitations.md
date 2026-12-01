@@ -154,6 +154,12 @@ The full recursion and the code and storage rebuild of the unified orbited-body 
 | GEN.555 | The pair builder for any masses: planet pairs, brown dwarf pairs and a planet with its moons share one stability test | GEN.315, GEN.331, GEN.332, GEN.581 |  |
 | GEN.550 | Umbrella (placeholder): one recursive generation process for anything that can have something else orbiting it, from a planet with moons up to a group of star-like objects that each have a system |  |  |
 | GEN.559 | Unbound comets: a size law and a cut, composition from the comet table, derived activity and velocity |  |  |
+| GEN.1840 | The smallest ice mass scales with the star's mass | none | TODO, 2026-11-29 |
+| GEN.1849 | Free brown dwarfs leave the rogue planet rows for a star-like table | none | TODO, 2026-11-29 |
+| GEN.1850 | Bound bodies get peculiar velocities and non-circular galactic orbits | none | TODO, 2026-11-29 |
+| GEN.1916 | Life's light is the surface light through the air and clouds | none | TODO, 2026-11-30 |
+| GEN.1917 | Pigment bands follow a measured absorption curve | none | TODO, 2026-11-30 |
+| GEN.1922 | Life's energy curve per metabolism and its energy by chemistry | none | TODO, 2026-11-30 |
 | GEN.556 | `populate(host)`: planets, belts, comets and moons come from the class tables by one recursive routine, and the system pass is absorbed | GEN.315, GEN.555, GEN.565, GEN.581 |  |
 | GEN.349 | API output and stored-column readers take Quantity; the grep test fails on a hand-written conversion factor; the old helpers are removed |  | Split from GEN.300. Moved from 8.3. |
 | TEST.240 | Round-trip and registry tests for the mass object core: every kind's stored row round-trips, and no kind table is named in a list the registry should own | GEN.565, DB.74 |  |

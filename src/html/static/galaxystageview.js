@@ -4287,6 +4287,16 @@ export function createStageView(host) {
     // MAP.373: the center of the sector opened in place, or null.
     sectorCenter: function () { return entered ? entered.center.slice() : null; },
     recenter: recenter,
+    // MAP.75: what the mini map draws of the stage: the galaxy's own blocks with how many sectors each can hold (the coarse layer, worked
+    // out once per outline) and the blocks the view shows now (null before a stage is drawn).
+    miniLayers: function () {
+      const galaxy = S.galaxyBlocks(getOutline(), edgePc);
+      return {
+        galaxy: galaxy,
+        totals: function () { return galaxy.map(function (block) { return S.blockTotal(block, getOutline()); }); },
+        view: resolved && resolved.view ? resolved.view.blocks : null,
+      };
+    },
     home: home,
     up: up,
     stepToNeighbour: stepToNeighbour,

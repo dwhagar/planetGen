@@ -287,8 +287,7 @@ use (see v11 above) — recomputed by <code>_db.advance_orbital_phases</code> in
 lockstep every time <code>binary_mutual_orbital_phase_deg</code> advances.</p>
 <p>v15 added S-type (wide) binary support, planetGen's second real binary
 configuration alongside the P-type/close pair every <code>binary_*</code> column
-above already covers (see <code>planetgen/generation/wide_binary.py</code>'s module
-docstring for the physics). <code>star_systems</code> gains <code>binary_configuration</code>
+above already covers (see <code>docs/design/systems/multistar-and-compact-systems.md</code> for the physics). <code>star_systems</code> gains <code>binary_configuration</code>
 (<code>'close'</code> | <code>'wide'</code> | NULL for a single star — the authoritative
 discriminator going forward; <code>is_binary</code> is kept and now means &quot;this
 system has two stars&quot;, true for either configuration) plus
@@ -1785,25 +1784,13 @@ overrides).</p>
 <td><code>binary_configuration</code></td>
 <td>TEXT</td>
 <td>nullable, CHECK IN ('close','wide')</td>
-<td>Added in v15. <code>'close'</code> (P-type/circumbinary, <code>doubleStar.BinaryStarProxy</code>) or <code>'wide'</code> (S-type, <code>wideBinary.WideBinaryPair</code>) — NULL for a single star. The authoritative discriminator going forward; see &quot;Binary configuration&quot; below for which other columns apply to which value.</td>
+<td>Added in v15. <code>'close'</code> (P-type/circumbinary, <code>generation.pair_host.PairHost</code>) or <code>'wide'</code> (S-type, its pair node in <code>orbit_nodes</code>) — NULL for a single star. The authoritative discriminator going forward; see &quot;Binary configuration&quot; below for which other columns apply to which value.</td>
 </tr>
 <tr>
 <td><code>binary_separation_km</code></td>
 <td>DOUBLE</td>
 <td>nullable</td>
 <td>Orbital separation between the two stars. NULL for single-star systems. Reused unchanged for both binary configurations (see &quot;Binary configuration&quot; below).</td>
-</tr>
-<tr>
-<td><code>binary_eccentricity</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v15. The pair's own orbital eccentricity — <code>0</code> for a <code>'close'</code> pair (tidal circularization is a legitimate simplification at its 0.05-0.25 AU separations), a real, generally non-zero value (sampled from a &quot;thermal&quot; distribution) for a <code>'wide'</code> pair, which never circularizes.</td>
-</tr>
-<tr>
-<td><code>binary_periapsis_km</code>, <code>binary_apoapsis_km</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v15. Closest/farthest separation between the two stars — <code>binary_separation_km * (1 ∓ binary_eccentricity)</code>. Both equal <code>binary_separation_km</code> for a <code>'close'</code> pair (e=0).</td>
 </tr>
 <tr>
 <td><code>binary_type</code></td>
@@ -1870,48 +1857,6 @@ overrides).</p>
 <td>DOUBLE</td>
 <td>nullable</td>
 <td>Added in v13. Same pair as <code>stars.galactic_orbital_phase_deg</code>/<code>galactic_min_update_interval_years</code> below, mirrored here — always identical to both constituent stars' own values (see &quot;Schema history&quot; above for why).</td>
-</tr>
-<tr>
-<td><code>binary_mutual_orbital_period_years</code>, <code>_speed_kms</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v13. The pair's own mutual orbit around each other — entirely separate from, and vastly faster than, the galactic orbit above. Kepler's third law / circular-orbit speed (<code>planetPhysics.calculate_orbital_period_years</code>/<code>orbits.circular_orbital_speed_kms</code>) applied to <code>binary_separation_km</code>/<code>binary_effective_mass_kg</code>.</td>
-</tr>
-<tr>
-<td><code>binary_mutual_orbital_inclination_deg</code>, <code>_ascending_node_deg</code>, <code>_phase_deg</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v13. Orients the mutual orbit in 3D and tracks the pair's current position within it — same <code>orbits.orbital_position_au</code> convention as <code>planets.orbital_inclination_deg</code>/etc, but drawn from the full <code>[0, 180)</code>/<code>[0, 360)</code> range (no small-tilt bias — a binary's mutual orbital plane has no preferred alignment the way a planet's protoplanetary-disk-derived orbit does). <code>_phase_deg</code> is advanced by <code>_db.advance_orbital_phases</code>, guarded by the interval below.</td>
-</tr>
-<tr>
-<td><code>binary_mutual_min_update_interval_years</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v13. Floating-point update guard for <code>binary_mutual_orbital_phase_deg</code>, same formula as <code>planets.min_update_interval_years</code>.</td>
-</tr>
-<tr>
-<td><code>binary_mutual_position_x_km</code>, <code>_y_km</code>, <code>_z_km</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v14. The secondary's Cartesian position relative to the primary — same &quot;position relative to whatever this orbit is around&quot; convention as <code>planets.position_x/y/z_km</code> (<code>orbits.orbital_position_au</code>, applied to <code>binary_separation_km</code> and the mutual-orbit orientation columns above). Recomputed by <code>_db.advance_orbital_phases</code> in lockstep every time <code>binary_mutual_orbital_phase_deg</code> advances. <strong>Unchanged in meaning by v20</strong> — still the true separation, not a barycenter-reduced value.</td>
-</tr>
-<tr>
-<td><code>binary_primary_position_x_km</code>, <code>_y_km</code>, <code>_z_km</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v20. The primary star's own offset from the pair's barycenter — <code>-binary_secondary_mass_fraction * binary_mutual_position_*_km</code>. Reused unchanged for both binary configurations, like <code>binary_mutual_position_*_km</code> above.</td>
-</tr>
-<tr>
-<td><code>binary_secondary_position_x_km</code>, <code>_y_km</code>, <code>_z_km</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v20. The secondary star's own offset from the barycenter — always equal to <code>binary_primary_position_* + binary_mutual_position_*</code>, but stored explicitly rather than derived on read (same convention <code>binary_mutual_position_*_km</code> itself already set).</td>
-</tr>
-<tr>
-<td><code>binary_secondary_mass_fraction</code></td>
-<td>DOUBLE</td>
-<td>nullable</td>
-<td>Added in v20. <code>secondary_mass / (primary_mass + secondary_mass)</code>, constant since masses don't change — stored so <code>_db.advance_orbital_phases</code> never needs to join back to <code>stars</code> for either mass.</td>
 </tr>
 <tr>
 <td><code>binary_planetary_wobble_x_km</code>, <code>_y_km</code>, <code>_z_km</code></td>
@@ -1989,17 +1934,22 @@ rather than only computed on read because it's what a query like &quot;every
 system in Quadrant III&quot; filters on directly, without a UDF or generated
 column.</p>
 <p><strong>Binary configuration.</strong> <code>binary_configuration</code> (added v15) decides which
-other <code>binary_*</code> columns are populated: <code>binary_separation_km</code>,
-<code>binary_eccentricity</code>, <code>binary_periapsis_km</code>, <code>binary_apoapsis_km</code>, and
-every <code>binary_mutual_*</code>/<code>binary_mutual_position_*_km</code> column are reused
-UNCHANGED for both <code>'close'</code> and <code>'wide'</code> pairs (a <code>'wide'</code> pair's own
-mutual orbit fits the exact same shape a <code>'close'</code> pair's already
-occupies). Every other <code>binary_*</code> column (<code>binary_type</code>,
+other <code>binary_*</code> columns are populated. <code>binary_separation_km</code> is the pair's
+axis for both <code>'close'</code> and <code>'wide'</code> pairs (kept on the row for the lists and
+maps that read it without the tree). The rest of the pair's orbit has no
+column since v281 (GEN.640): its eccentricity, plane, phase, period and each
+star's place are its node in <code>orbit_nodes</code> (<code>orbit_trees.pair_places_km</code>;
+<code>store.advance_orbital_phases</code> turns the node), and the columns v13 to v20
+added for it (<code>binary_eccentricity</code>, <code>binary_periapsis_km</code>,
+<code>binary_apoapsis_km</code>, <code>binary_mutual_*</code>, <code>binary_primary_position_*</code>,
+<code>binary_secondary_position_*</code>, <code>binary_secondary_mass_fraction</code>,
+<code>binary_epoch_unix</code>, <code>binary_next_update_due</code>) are dropped. Every other
+<code>binary_*</code> column (<code>binary_type</code>,
 <code>binary_temperature_k</code>, <code>binary_radius_km</code>, <code>binary_effective_mass_kg</code>,
 <code>binary_effective_luminosity_w</code>, <code>binary_age_gy</code>, <code>binary_lifespan_gy</code>,
 <code>binary_habitable_zone_inner_km</code>/<code>_outer_km</code>, <code>binary_system_perimeter_km</code>,
-<code>binary_heliosphere_radius_km</code>, and the four <code>binary_galactic_orbital_*</code>
-columns) describes the <code>'close'</code> pair's <em>merged</em> <code>BinaryStarProxy</code> and is
+<code>binary_heliosphere_radius_km</code>, and the three <code>binary_galactic_orbital_*</code>
+columns) describes the <code>'close'</code> pair's <em>merged</em> <code>PairHost</code> and is
 NULL for a <code>'wide'</code> pair — a <code>'wide'</code> pair's two stars never merge, so
 there's no combined effective star for these to describe; each star's own
 equivalent data lives on its own <code>stars</code> row instead (including its own
@@ -6999,6 +6949,7 @@ relationship.</p>
 <h3 id="v190-gen474-gen475-intermediate-ground-and-the-chondrite-group">v190 (GEN.474, GEN.475): intermediate ground and the chondrite group</h3>
 <p>Migration 0190 adds <code>ground_intermediate_fraction</code> (DOUBLE, nullable, at the end of the table) to <code>planets</code> and <code>moons</code>: the areal share of the surface that is intermediate (andesitic) ground, the volcanic crust of a body whose mantle melt is 52 to 63 percent silica. Nothing is backfilled: a row made before the revision keeps NULL and the regenerated galaxy replaces it. Migration 0187 also adds <code>chondrite_group</code> (VARCHAR(4), nullable, at the end of the table) to <code>asteroid_belts</code> and <code>asteroid_fields</code>: the meteorite group the body's mean composition is nearest (<code>CI</code>, <code>CM</code>, <code>H</code>, <code>L</code> and so on, or <code>none</code> far from every group; <code>physics/meteorite_groups.py</code>), NULL on a row made before and left out of the sheet. A stopped run can be started again (a column already there is skipped).</p>
 <p><strong>v232 (GEN.1376).</strong> The grain shares of <code>nebulae</code>, <code>supernova_remnants</code> and <code>nebula_field</code> name nine dust species instead of five kinds: <code>grain_silicate</code> becomes <code>grain_amorphous_olivine</code>, <code>grain_amorphous_pyroxene</code> and <code>grain_crystalline_silicate</code>, <code>grain_carbon</code> becomes <code>grain_amorphous_carbon</code> and <code>grain_graphite</code>, and <code>grain_sic</code> is new (<code>grain_iron</code>, <code>grain_pah</code> and <code>grain_ice</code> stay). The mass fractions and abundances are re-filled, because the ice mantle now carries carbon, nitrogen and oxygen as well as hydrogen and oxygen and silicon carbide takes its share of the budget. Migration 0232 adds the six columns, runs the earlier composition fill again and drops the two old ones. See docs/design/composition/nebula-composition.md section 4.</p>
+<p>Migration 0283 (GEN.1893) adds two nullable DOUBLE columns to <code>scatter_members</code>: <code>tree_age_yr</code>, the age in years the row's tree was drawn at, and <code>tree_fe_h</code>, the birth [Fe/H] of the row's place the tree's stars were evolved at (dex). Both are written on every member row of a <code>phenomenon_scatter</code> tree and NULL on a <code>bright_stars</code> row's members (a star row carries its own age and [Fe/H]) and on a row made before v282. A black hole, neutron star or planetary nebula row's build reads them so its companions are made at the age and [Fe/H] the scatter drew (docs/design/systems/multistar-and-compact-systems.md, &quot;As built (GEN.1893)&quot;). A column already there is skipped, so a stopped run can be started again.</p>
 
 </main>
 </div>

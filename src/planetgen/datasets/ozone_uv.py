@@ -75,6 +75,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="ozone_uv",
+    page="https://zenodo.org/records/{record}",
     title="Ozone absorption cross sections, 195 to 830 nm at 218, 243 and 295 K, and the Chappuis band at 220 to 298 K (Brion, Daumont, Malicet; Burkholder and Talukdar; MPI-Mainz atlas)",
     source="[R2303] (ESSD 5, 365), MPI-Mainz UV/VIS Spectral Atlas snapshot 2013-06-24, Zenodo [R2302], CC BY 4.0",
     pieces=(fetch.Piece(ARCHIVE, "https://zenodo.org/records/6951/files/" + ARCHIVE + "?download=1",

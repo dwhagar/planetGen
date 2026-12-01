@@ -155,7 +155,7 @@ def weights_array(x, y, z, shape, kind=BLACK_HOLE):
     densities (`galaxy.density.population_densities_array`, the model's relative density) each times `C_p F_p` at the
     point. What the scatter weighs a longitude bin by in place of the total density.
     """
-    mix = galaxyDensity.population_densities_array(x, y, z, shape)
+    mix = galaxyDensity.population_densities_array(x, y, z, galaxyDensity.bubble_free(shape))
     distance = pc_to_ly(np.sqrt(np.asarray(x, dtype=float) ** 2 + np.asarray(y, dtype=float) ** 2 + np.asarray(z) ** 2))
     factors = population_factors(shape.structure, distance, kind)
     return sum(np.maximum(density, 0.0) * factors[name] for name, density in mix.items())
@@ -166,7 +166,7 @@ def place_factor(position_pc, shape, kind=BLACK_HOLE):
     The place's `kind` per star over `base_rate_per_star`, `sum w_p C_p F_p`, at one point (the one-point form of
     `weights_array` over the total density, with the clusters' and satellites' densities in the mix). 0 where nothing is.
     """
-    mix = {name: max(value, 0.0) for name, value in galaxyDensity.population_densities(position_pc, shape).items()}
+    mix = {name: max(value, 0.0) for name, value in galaxyDensity.population_densities(position_pc, galaxyDensity.bubble_free(shape)).items()}
     total = sum(mix.values())
     if total <= 0.0:
         return 0.0
@@ -246,7 +246,7 @@ def mean_factor(shape, kind=BLACK_HOLE, bound=True):
     sin = np.sqrt(1.0 - cc * cc)
     x, y, z = rr * sin * np.cos(pp), rr * sin * np.sin(pp), rr * cc
     volume = rr ** 3                    # r^3 d(ln r) d(cos theta) d(phi): the common steps drop out of the ratio
-    mix = galaxyDensity.population_densities_array(x, y, z, shape)
+    mix = galaxyDensity.population_densities_array(x, y, z, galaxyDensity.bubble_free(shape))
     factors = population_factors(shape.structure, pc_to_ly(rr), kind, bound)
     total = sum(np.maximum(density, 0.0) for density in mix.values())
     weighted = sum(np.maximum(mix[name], 0.0) * factors[name] for name in mix)
@@ -306,7 +306,7 @@ def population_stretches(distance_ly):
 def stretch_array(x, y, z, shape):
     """The stretch of the black holes' mass span (`remnant_mass.black_hole_stretch`) at arrays of points, parsecs: the populations'
     stretches (`population_stretches`) weighed by their densities there (1 where nothing is)."""
-    mix = galaxyDensity.population_densities_array(x, y, z, shape)
+    mix = galaxyDensity.population_densities_array(x, y, z, galaxyDensity.bubble_free(shape))
     distance = pc_to_ly(np.sqrt(np.asarray(x, dtype=float) ** 2 + np.asarray(y, dtype=float) ** 2 + np.asarray(z) ** 2))
     stretches = population_stretches(distance)
     total = sum(np.maximum(density, 0.0) for density in mix.values())

@@ -12,7 +12,7 @@ import pytest
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
 from planetgen import tuning
-from planetgen.physics import bulk_composition as bc, bulk_draw, bulk_structure, constants, envelope_share
+from planetgen.physics import bulk_composition as bc, bulk_draw, comet_ice_budget, bulk_structure, constants, envelope_share
 from planetgen.util import draw
 
 from tests.fuzz_support import deterministic_entropy
@@ -206,10 +206,10 @@ def test_an_icy_bodys_water_tops_out_at_the_condensed_share_of_its_formation_tem
     _, top = bulk_draw._icy_water_range(near)
     carbon, oxygen = bulk_draw.ice_forming_ratios(near.star)       # the test star is [Fe/H] 0 at 4.5 Gyr: more oxygen over its magnesium than the Sun
     assert top == pytest.approx(disk_condensation.water_share_of_solids(181.9, carbon, oxygen), abs=1e-3) and top == pytest.approx(0.431, abs=0.002)
-    far = _body(1000.0, icy=True, distance=2.7 * (182.0 / 100.0) ** 2)   # 100 K: ammonia is in as well
+    far = _body(1000.0, icy=True, distance=2.7 * (182.0 / 100.0) ** (1.0 / comet_ice_budget.OUTER_INDEX))   # 100 K: ammonia is in as well
     _, top = bulk_draw._icy_water_range(far)
     assert top == pytest.approx(0.416, abs=0.002)
-    farthest = _body(1000.0, icy=True, distance=2.7 * (182.0 / 30.0) ** 2)   # 30 K: CO2 and methane too
+    farthest = _body(1000.0, icy=True, distance=2.7 * (182.0 / 30.0) ** (1.0 / comet_ice_budget.OUTER_INDEX))   # 30 K: CO2 and methane too
     low, top = bulk_draw._icy_water_range(farthest)
     assert top == pytest.approx(0.378, abs=0.002) and low == tuning.ICY_WATER_MASS_FRACTION_FLOOR
 
@@ -244,7 +244,7 @@ def test_gen1603_a_moon_with_ice_draws_the_other_ices_and_does_not_leave_the_med
     """GEN.1603: a moon that holds its origin had `ice_shares=None`, so every such moon stored the median species; it draws the volatiles as an icy planet does."""
     from planetgen.physics import compaction, moon_composition
     makeup = SimpleNamespace(metal=0.1, rock=0.5, water=0.3, ice=0.1, porosity=0.0, grain_density_kg_m3=2500.0)
-    monkeypatch.setattr(moon_composition, "draw_moon", lambda origin, distance_km, system: makeup)
+    monkeypatch.setattr(moon_composition, "draw_moon", lambda origin, distance_km, system, ice_ratios: makeup)
     monkeypatch.setattr(moon_composition, "mass_from_radius_kg", lambda made, radius: 1.0e20)
     seen = []
     monkeypatch.setattr(bulk_draw, "_store", lambda body, bulk: seen.append(bulk))

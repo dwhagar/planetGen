@@ -204,10 +204,18 @@ def _stopped_view(stopped):
     return {"stopped": bool(stopped.get("stopped")), "by": stopped.get("by"), "at": _iso(stopped.get("at"))}
 
 
+def _workers_text(count):
+    """The Workers active tile's value: the count with its noun, or `unknown` for a count that could not be read (OPS.306)."""
+    if count is None:
+        return "unknown"
+    return f"{count} {'worker' if count == 1 else 'workers'}"
+
+
 def _status_view(status):
     load = status.get("load") or {}
     return {
-        "workers_active": status.get("workers_active", 0),
+        "workers_active": status.get("workers_active"),       # OPS.306: None says the count could not be read (the tile says "unknown", not 0)
+        "workers_text": _workers_text(status.get("workers_active")),
         "runs_active": status.get("runs_active", 0),
         "load": load.get("text") or "unknown",
         "load_label": "Load average, 1 / 5 / 15 minutes",

@@ -143,7 +143,6 @@ planetgen.galaxy.shape_draw:DISK_HALF_LIGHT_OVER_R200_DEX
 planetgen.galaxy.shape_draw:EXPONENTIAL_HALF_LIGHT_OVER_SCALE
 planetgen.galaxy.shape_draw:KELVIN_S0_SA
 planetgen.galaxy.shape_draw:KELVIN_SAB_SCD
-planetgen.galaxy.shape_draw:KREGEL_Q
 planetgen.galaxy.shape_draw:KREGEL_SCATTER_DEX
 planetgen.galaxy.shape_draw:LOG_BD_EARLY
 planetgen.galaxy.shape_draw:LOG_BD_EARLY_SIGMA
@@ -264,8 +263,6 @@ planetgen.generation.cloud:_PC_CM
 planetgen.generation.clusters:_ATTEMPTS
 planetgen.generation.clusters:_GROUP_HALO
 planetgen.generation.collision_field:MAX_ATTEMPTS
-planetgen.generation.companion_classes:CLOSE_RANGE_AU
-planetgen.generation.companion_classes:_GRID_POINTS
 planetgen.generation.component_pass:KEPT_SAMPLE_POINTS
 planetgen.generation.component_pass:PHENOMENON_SLICE_ROWS
 planetgen.generation.component_pass:SAMPLE_PLACES_KEPT
@@ -315,7 +312,6 @@ planetgen.generation.multistar:MEMBER_THEORETICAL
 planetgen.generation.multistar:NODE_INTERACTED
 planetgen.generation.multistar:NODE_KL_ACTIVE
 planetgen.generation.multistar:NODE_WIND_FED
-planetgen.generation.multistar:PERICENTER_EXTENT_FACTOR
 planetgen.generation.multistar:REJUVENATION_FRACTION_RANGE
 planetgen.generation.multistar:REMNANT_WINDOW_FRACTION
 planetgen.generation.multistar:ROOT_ECCENTRICITY_CAP
@@ -350,7 +346,6 @@ planetgen.generation.run_galaxy:BACKFILL_UNIT_CELLS
 planetgen.generation.run_galaxy:LARGE_RUN_WARNING_THRESHOLD
 planetgen.generation.run_galaxy:LINK_UNITS_MAX
 planetgen.generation.run_galaxy:LINK_UNIT_SECTORS
-planetgen.generation.run_galaxy:SECTOR_UNITS_MAX
 planetgen.generation.run_galaxy:SETTLE_UNITS_MAX
 planetgen.generation.run_galaxy:SETTLE_UNIT_SECTORS
 planetgen.generation.run_galaxy:SKY_UNIT_CONNECTION_TRIES
@@ -438,10 +433,6 @@ planetgen.physics.activity:HOT_STAR_LOG_N33
 planetgen.physics.activity:MEDIAN_PERCENTILE
 planetgen.physics.activity:SN_MAX_BOOST
 planetgen.physics.activity:SN_RATE_AT_SUN_PER_GYR
-planetgen.physics.activity:SN_SCALE_LENGTH_PC
-planetgen.physics.activity:SUN_GALACTIC_RADIUS_PC
-planetgen.physics.activity:SUN_LOGG
-planetgen.physics.activity:SUN_TEMPERATURE_K
 planetgen.physics.activity:XUV_EDGE_EV
 planetgen.physics.adaptation_traits:GRADES
 planetgen.physics.aerosols:CLOUD_COVER_RANGE
@@ -502,9 +493,7 @@ planetgen.physics.binding_energy:INFINITE
 planetgen.physics.binding_energy:UNIFORM_FACTOR
 planetgen.physics.binding_energy:_MAX_BETA
 planetgen.physics.biogenic_oxygen:APPLY_RISE
-planetgen.physics.biogenic_oxygen:EARTH_HEAT_W
 planetgen.physics.biogenic_oxygen:EARTH_MANTLE_DELTA_IW
-planetgen.physics.biogenic_oxygen:EARTH_O2_MOL
 planetgen.physics.biogenic_oxygen:MINIMUM_PA
 planetgen.physics.biogenic_oxygen:PAR_NM
 planetgen.physics.biogenic_oxygen:REBALANCE_TOLERANCE
@@ -553,14 +542,12 @@ planetgen.physics.climate_branches:SLOPE_STEP_K
 planetgen.physics.climate_draws:BASIS_BACKFILL_DRAW
 planetgen.physics.climate_draws:BASIS_GENERATED
 planetgen.physics.climate_draws:BASIS_INVERSE
-planetgen.physics.climate_draws:DEFAULT_ALBEDO_RANGE
 planetgen.physics.climate_draws:FLOOR_TOLERANCE
 planetgen.physics.climate_draws:GREENHOUSE_RANGE
 planetgen.physics.climate_draws:PRESSURE_TOLERANCE
 planetgen.physics.closest_approach:COEFFICIENT
 planetgen.physics.closest_approach:CURVATURE_FRACTION
 planetgen.physics.cloud_albedo:MAX_ALBEDO
-planetgen.physics.cluster_unbinding:DISK_LIFETIME_MYR
 planetgen.physics.cluster_unbinding:_KM
 planetgen.physics.co2_far_wing:GRID_STEP_CM1
 planetgen.physics.co2_far_wing:REFERENCE_K
@@ -625,7 +612,6 @@ planetgen.physics.gas_equilibrium:TRACE_ELEMENT_FRACTIONS
 planetgen.physics.gases:HENRY_RANGE_K
 planetgen.physics.gases:HENRY_REFERENCE_K
 planetgen.physics.gases:MOLAR_MASS_TOLERANCE_G_MOL
-planetgen.physics.gases:NEUFELD_RANGE
 planetgen.physics.gases:_WAVELENGTHS
 planetgen.physics.giant_branch:_BASE_C2
 planetgen.physics.giant_branch:_BASE_C3
@@ -638,7 +624,6 @@ planetgen.physics.giant_draw:METHANE_OVER_WATER
 planetgen.physics.giant_draw:REFERENCE_FRACTIONS
 planetgen.physics.giant_draw:TABLE_FLUX_FLOOR_EARTH
 planetgen.physics.giant_interior:DILUTE_CORE_MIN_BODY_EARTH
-planetgen.physics.giant_interior:EARTH_MASS_JUPITER
 planetgen.physics.giant_interior:HELIUM_RAIN_BELOW
 planetgen.physics.giant_interior:HELIUM_SHELL_FRACTION
 planetgen.physics.giant_interior:MASS_TOLERANCE
@@ -659,9 +644,6 @@ planetgen.physics.giant_tilt:LARGE_TILT_DEG
 planetgen.physics.greenhouse_table:DEFAULT_ALOFT_SHARE_OF_PRESSURE
 planetgen.physics.greenhouse_table:FRACTION_FLOOR
 planetgen.physics.greenhouse_table:PRESSURE_MAX_PA
-planetgen.physics.ground_albedo:BAND_MICRONS
-planetgen.physics.ground_albedo:DEPTH
-planetgen.physics.ground_albedo:SHARE_TOLERANCE
 planetgen.physics.habitability:_EDGE_SCORES
 planetgen.physics.habitability_explain:AIR_SHARE_MIN
 planetgen.physics.habitability_world:BALANCE_MOLAR_KG
@@ -716,7 +698,6 @@ planetgen.physics.kepler:UNIVERSAL_TOLERANCE
 planetgen.physics.kepler_recovery:DAY_S
 planetgen.physics.kepler_recovery:IMPACT_NODES
 planetgen.physics.king:_X_FIRST
-planetgen.physics.kozai_bodies:ECCENTRICITY_CEILING
 planetgen.physics.kozai_bodies:MAX_CYCLE_KOZAI_TIMES
 planetgen.physics.kozai_bodies:OCTUPOLE_MAXIMUM
 planetgen.physics.kozai_bodies:STEPS_PER_KOZAI_TIME
@@ -740,7 +721,6 @@ planetgen.physics.light_travel:MAX_ITERATIONS
 planetgen.physics.light_travel:MAX_PASSES
 planetgen.physics.light_travel:MIN_PASSES
 planetgen.physics.light_travel:PASS_TOLERANCE
-planetgen.physics.light_travel:TOLERANCE
 planetgen.physics.line_opacity:OVERLAP_SMALL
 planetgen.physics.line_opacity:WATER_CONTINUUM_REFERENCE_K
 planetgen.physics.line_opacity:WING_MIN_CO2_PA
@@ -778,7 +758,6 @@ planetgen.physics.mathcheck:SUN_AGE_GY
 planetgen.physics.metallicity:_HERMITE_NODES
 planetgen.physics.mixture_base:MIN_FRACTION
 planetgen.physics.mixture_evolved:NH3_G_MOL
-planetgen.physics.mixture_giant:ADIABAT_EXPONENT
 planetgen.physics.mixture_giant:CHEMISTRY_FLOOR_K
 planetgen.physics.mixture_giant:MIN_CONDENSED
 planetgen.physics.mixture_giant:MIN_PARTIAL_BAR
@@ -796,7 +775,6 @@ planetgen.physics.moon_composition:HYDRATION_END
 planetgen.physics.moon_composition:HYDRATION_START
 planetgen.physics.moon_composition:ICE_LINE_VALID_MASS_JUPITER
 planetgen.physics.moon_composition:IMPACT_METAL
-planetgen.physics.moon_composition:JUPITER_MASS_KG
 planetgen.physics.moon_composition:LARGE_MOONS
 planetgen.physics.moon_composition:RING_ICE
 planetgen.physics.moon_composition:RING_MAX_ROCHE_RATIO
@@ -823,7 +801,6 @@ planetgen.physics.open_cluster_evolution:_YEAR_PER_MYR
 planetgen.physics.orbits:KOPPARAPU_MASS_RANGE_EARTH
 planetgen.physics.orbits:KOPPARAPU_REFERENCE_TEFF_K
 planetgen.physics.orbits:KOPPARAPU_RUNAWAY_GREENHOUSE
-planetgen.physics.orbits:ROCHE_FLUID_COEFFICIENT
 planetgen.physics.ore_deposits:CRUST_KM_RANGE
 planetgen.physics.ore_deposits:MIN_GRAVITY_G
 planetgen.physics.outside_hours:HOURS_PER_DAY
@@ -888,7 +865,6 @@ planetgen.physics.radiation:RADON_SV_PER_BQ_H_M3
 planetgen.physics.radiation_belts:SHIELD_G_CM2
 planetgen.physics.radiation_field:RING_SAMPLES
 planetgen.physics.radiation_field:_KEPLER_ITERATIONS
-planetgen.physics.radiation_field:_MIN_DENOMINATOR_SHARE
 planetgen.physics.radiative_convective:BALANCE_TOLERANCE
 planetgen.physics.radiative_convective:CONSISTENT_K
 planetgen.physics.radiative_convective:CONSISTENT_PASSES
@@ -924,7 +900,6 @@ planetgen.physics.rayleigh:REFERENCE_WAVELENGTHS_NM
 planetgen.physics.regional_temperature:DAY_SIDE_RADIATIVE
 planetgen.physics.regional_temperature:TERMINATOR_RADIATIVE
 planetgen.physics.regional_temperature:_SEASON_STEPS
-planetgen.physics.relations:ROCHE_FLUID_COEFFICIENT
 planetgen.physics.remnant_composition:MEAN_PARTICLE_MASS_OVER_HYDROGEN
 planetgen.physics.remnant_composition:_CM_PER_PC
 planetgen.physics.remnant_composition:_HYDROGEN_MASS_G
@@ -1003,7 +978,6 @@ planetgen.physics.state_kernel:BAD_INPUT
 planetgen.physics.state_kernel:MAX_ITERATIONS
 planetgen.physics.state_kernel:NO_CONVERGENCE
 planetgen.physics.state_kernel:OK
-planetgen.physics.state_kernel:TOLERANCE
 planetgen.physics.state_vectors:CIRCULAR_TOLERANCE
 planetgen.physics.state_vectors:PARABOLIC_TOLERANCE
 planetgen.physics.stellar_abundances:NEUTRON_DRIP_DENSITY_G_CM3
@@ -1044,7 +1018,6 @@ planetgen.physics.surface_composition:BAND_CENTERS_NM
 planetgen.physics.surface_cycle:MAX_STEPS
 planetgen.physics.surface_cycle:SAMPLES_PER_SOLAR_DAY
 planetgen.physics.surface_cycle:STEPS_PER_TIME_CONSTANT
-planetgen.physics.surface_dose:AIR_INTERACTION_LENGTH_G_CM2
 planetgen.physics.surface_liquid_world:NACL_G_PER_MOL
 planetgen.physics.surface_liquid_world:WATER_MOLAR_MASS_KG
 planetgen.physics.surface_liquids:GAS_CONSTANT_J_MOL_K
@@ -1081,7 +1054,6 @@ planetgen.population.facility_types:MAX_DESCRIPTION_LENGTH
 planetgen.population.facility_types:MAX_TEXT_LENGTH
 planetgen.population.facility_types:MAX_UNIT_LENGTH
 planetgen.population.model:PASS_LOCK_WAIT_SECONDS
-planetgen.population.model:POPULATION_STAGES
 planetgen.population.model:SCAN_BATCH
 planetgen.population.model:SPECIES_CHUNK_MAX
 planetgen.population.model:SPECIES_CHUNK_MIN
@@ -1089,7 +1061,6 @@ planetgen.population.model:SPECIES_WALK_MIN_ROWS
 planetgen.population.model:_NAME_ATTEMPTS
 planetgen.population.tech:MAX_INDEX
 planetgen.tuning:ABSOLUTE_MAX_SYSTEM_OBJECTS
-planetgen.tuning:ACCRETING_FILL_FACTOR
 planetgen.tuning:AGE_LAW_POINTS
 planetgen.tuning:AM_CVN_PERIOD_MINUTES
 planetgen.tuning:AQUIFER_MARS_GRAVITY_M_S2
@@ -1113,7 +1084,6 @@ planetgen.tuning:BLACK_HOLE_MAP_BRIGHTNESS
 planetgen.tuning:BLACK_HOLE_RETURN_MASS_SOL
 planetgen.tuning:BLACK_HOLE_SPIN_RANGE
 planetgen.tuning:BLACK_HOLE_SUPERMASSIVE_EDDINGTON_RATIO_RANGE
-planetgen.tuning:BOUND_COMET_NUCLEUS_DIAMETER_RANGE_KM
 planetgen.tuning:BRIGHT_STAR_MASS_GRID_CELLS
 planetgen.tuning:BRIGHT_TABLE_BOUND_MARGIN
 planetgen.tuning:BROWN_DWARF_TRACK_END_GY
@@ -1146,7 +1116,6 @@ planetgen.tuning:COLLISION_EROSION_X
 planetgen.tuning:COLLISION_FIELD_MIN_SHARE
 planetgen.tuning:COLLISION_HIT_AND_RUN_SPEED_RATIO
 planetgen.tuning:COLLISION_MERGE_SPEED_RATIO
-planetgen.tuning:COMET_PERIHELION_DISTANCE_RANGE_AU
 planetgen.tuning:COMPANION_DRAW_ATTEMPTS
 planetgen.tuning:COMPANION_LOG_PERIODS_DAYS
 planetgen.tuning:CONVECTIVE_BINDING_COEFFICIENT
@@ -1200,7 +1169,6 @@ planetgen.tuning:HAYASHI_TEMPERATURE_MASS_EXPONENT
 planetgen.tuning:HOLMAN_WIEGERT_P_TYPE_ECCENTRICITY_RANGE
 planetgen.tuning:HOLMAN_WIEGERT_P_TYPE_MU_RANGE
 planetgen.tuning:HORIZONTAL_BRANCH_COLOURS
-planetgen.tuning:HORIZONTAL_BRANCH_LUMINOSITY_RANGE_SOL
 planetgen.tuning:HORIZONTAL_BRANCH_REFERENCE_AGE_GY
 planetgen.tuning:HOT_HALO_CORE_PC
 planetgen.tuning:HOT_HALO_DENSITY_CM3
@@ -1287,7 +1255,6 @@ planetgen.tuning:PULSAR_DISK_DISTANCE_AU_RANGE
 planetgen.tuning:PULSAR_DISK_MASS_EARTH_RANGE
 planetgen.tuning:PULSAR_DISK_PERIOD_RATIOS
 planetgen.tuning:PULSAR_DISK_PERIOD_RATIO_SCATTER
-planetgen.tuning:PULSAR_DISK_PLANET_COUNT
 planetgen.tuning:PULSAR_MAGNETIC_FIELD_GAUSS_RANGE_MILLISECOND
 planetgen.tuning:PULSAR_MAGNETIC_FIELD_GAUSS_RANGE_YOUNG
 planetgen.tuning:PULSAR_RADIAL_A
@@ -1351,9 +1318,6 @@ planetgen.tuning:STELLAR_WD_POLLUTED_SHARE
 planetgen.tuning:SUPERBUBBLE_CENTER_HEIGHT_SIGMA_PC
 planetgen.tuning:SUPERBUBBLE_TEMPERATURE_K
 planetgen.tuning:SUPERNOVA_CORE_COLLAPSE_REMNANT_VISIBLE_CHANCE
-planetgen.tuning:SYMBIOTIC_PERIOD_DAYS
-planetgen.tuning:SYSTEM_COMET_CHANCE
-planetgen.tuning:SYSTEM_COMET_COUNT_RANGE
 planetgen.tuning:TECH_CEILING_DOMAIN_SD
 planetgen.tuning:TECH_CEILING_MEAN
 planetgen.tuning:TECH_CEILING_SD
@@ -1387,7 +1351,6 @@ planetgen.tuning:WD_COOLING_L0_SOL
 planetgen.tuning:WD_MIN_COOLING_AGE_GY
 planetgen.tuning:WEB_LOCK_WAIT_SECONDS
 planetgen.tuning:WIDE_BINARY_ECCENTRICITY_MAX
-planetgen.tuning:WIDE_BINARY_SEPARATION_CEILING_AU
 planetgen.tuning:WIDE_BINARY_SEPARATION_MIN_AU
 planetgen.tuning:WIND_MASS_LOSS_MSUN_YR_AT_1E5_LSUN
 planetgen.tuning:WIND_SPEED_OVER_ESCAPE

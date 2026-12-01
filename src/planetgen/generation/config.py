@@ -37,6 +37,14 @@ SERIALIZABLE_FIELDS = [
 
 
 class SystemConfig:
+    PRIMARY_HOLDS_BODIES = True
+    """
+    bool: Whether the primary of a system anchored by a compact remnant (`StarSystem(compact_remnant=...)`) draws planets and belts of its own. A remnant that
+    is the placed object of a stored tree (GEN.1893) is built whether or not its row's roll of the remnant satellite table gave it planets, since its companion
+    stars are the system; `False` is a miss of that roll: the remnant keeps no bodies and its companions draw theirs. A class attribute like `FORCE_CLASS`: not
+    saved with the system, and a default run never sets it. Defaults to True.
+    """
+
     CONDITIONS = None
     """
     tuple or None: The conditions (`generation/condition_request.py`: `quantity` with `min`, `lt` or `equals`) at least one planet of the system should meet (GEN.688,

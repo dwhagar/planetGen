@@ -16,7 +16,9 @@ docs/design/composition/atmospheric-escape-model.md.
 
 A species with less than `LOST_BELOW` of it left is gone; what stays is renormalised; if less than `LOST_TOTAL` of the gas stays the body
 is airless. Both are numerical cutoffs, not physics: the first keeps a trace that renormalising would promote to the main gas out of the
-mixture, the second keeps what is left of a mostly escaped air from being called an air. Pressure is not changed: the total comes from
+mixture, the second keeps what is left of a mostly escaped air from being called an air. The water vapor of an air over a standing ocean is not filtered (GEN.1914): the ocean resupplies it, and what the ocean loses to space is the ledger of the water (`runaway_history`, taken before
+the air), so the loss compared to the standing column here would count it twice and strip a steam world of its whole air.
+Pressure is not changed: the total comes from
 the pressure stage, which already carries the loss of the atmosphere (the cosmic shoreline of rows d).
 The gas that leaves is taken out of the moles of the draw (`MixtureDraw.moles`), so the pressure the supply law gives (`surface_air`) is
 the pressure of what stays.
@@ -110,6 +112,8 @@ def apply(subject, result, column_bar=None):
     if result.family not in FAMILIES or not result.mole_fractions:
         return result
     kept, exobase = kept_in_column(subject, result.mole_fractions, column_bar * constants.BAR_PA if column_bar else None)
+    if subject.get("ocean_present") and "H2O" in kept:
+        kept["H2O"] = 1.0       # GEN.1914: the ocean stands under this air and resupplies its vapor; what the ocean loses to space is the ledger of the water (`runaway_history`), taken before the air
     left, total = survivors(result.mole_fractions, kept)
     moles = None if result.moles is None else result.moles * total
     constants_out = {**result.constants, "exobase_k": exobase, "escape_kept": {f: round(k, 6) for f, k in kept.items() if k < 0.999999}}

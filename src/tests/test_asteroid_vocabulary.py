@@ -5,7 +5,7 @@
 import pytest
 
 from planetgen import tuning
-from planetgen.physics import accessory_minerals, asteroid_vocabulary as av, materials, small_body_composition as sbc
+from planetgen.physics import condensate_shares, accessory_minerals, asteroid_vocabulary as av, materials, small_body_composition as sbc
 
 DRAWN = {row for taxon in sbc.TAXON_DATA.values() for row in taxon.fractions} | {row for rows in accessory_minerals.ACCESSORIES.values() for row in rows}
 
@@ -60,7 +60,7 @@ def test_hosted_lists_the_names_a_composition_can_carry_with_the_largest_host():
 
 
 def test_a_belt_stores_the_names_its_taxon_mixes_can_carry():
-    makeup = sbc.draw_belt(2.7, 3.828e26, 5.0e-5)
+    makeup = sbc.draw_belt(2.7, 3.828e26, condensate_shares.ice_line_au(3.828e26, "H2O"), 5.0e-5)
     hosted = makeup.detail["hosted"]
     assert hosted and set(hosted) <= set(av.HOSTED)
     assert all(row in makeup.components for row in hosted.values())

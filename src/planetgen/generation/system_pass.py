@@ -91,17 +91,20 @@ def run(sector, args, entries, galactic_center_dist_ly=None):
     for entry in sorted(entries, key=_rank):
         key = object_key(entry)
         seed = getattr(entry, "system_seed", None)
-        if not _holds_planets(key) or seed is None:
+        plan = getattr(entry, "stored_plan", None)        # GEN.1893: the tree its scatter row stored, which the remnant heads
+        if seed is None or not (_holds_planets(key) or plan is not None):
             continue
         fill_stages.count(sector, fill_stages.SYSTEM_PASS, key)
         rng = draw.Stream(f"{seed}:{STREAM}")
-        if not hosts.holds_something("remnant-satellites", key, rng):
+        holds_planets = _holds_planets(key) and hosts.holds_something("remnant-satellites", key, rng)
+        if not holds_planets and plan is None:
             continue
         config = SystemConfig()
+        config.PRIMARY_HOLDS_BODIES = holds_planets      # a remnant with companion stars is a system whether or not its own roll gave it planets
         with draw.bound(rng):
             system = StarSystem(system_config=config, galactic_center_dist_ly=galactic_center_dist_ly,
-                                compact_remnant=entry.phenomenon)
-        if not system.primary.orbiters:
+                                compact_remnant=entry.phenomenon, member_tree=plan)
+        if not system.primary.orbiters and not system.member_stars:
             fill_stages.count(sector, fill_stages.SYSTEM_PASS, f"{key}:empty")
             continue
         new_entry = sector.replace_phenomenon_with_system(entry, system, system_config=config)

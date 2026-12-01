@@ -32,7 +32,6 @@ from typing import NamedTuple
 
 from planetgen.queue import attempts, memorygate, scheduler
 from planetgen.queue.memorygate import Holder
-from planetgen.queue.scheduler import Ticket
 
 WINDOW = 64
 """int: How many waiting jobs of each group are judged in a turn (the rest wait their turn: judging 4,000 took 0.7 s)."""

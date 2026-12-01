@@ -25,6 +25,8 @@ TABLES = builder.registry_tables((ROOT / "docs" / "design" / "research" / "gap-f
 
 def _registry():
     """`{(table, row): (fill_id, replaced_by)}` of section 6.56, from the `constant` cell that opens with `table:row`."""
+    if SECTION not in TABLES:      # GEN.1900 and GEN.1901 retired the last two rows (SSR8, SSR9): the section is gone
+        return {}
     header, rows = TABLES[SECTION]
     found = {}
     for row in rows:

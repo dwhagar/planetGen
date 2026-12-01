@@ -3380,6 +3380,17 @@ code {
   flex: 1 1 100%;
 }
 
+/* MAP.75: on a narrow map the mini map is a small canvas of its own below the map (galaxyminimap.js), centered, its size set by the script. */
+.galaxymap3d-panel .galaxy-minimap-strip:not([hidden]) {
+  display: block;
+  margin: 0.5rem auto 0;
+  border: 1px solid var(--border, #8a93b8);
+  border-radius: 0.25rem;
+  background: #05070d;
+  touch-action: manipulation;
+  cursor: crosshair;
+}
+
 .galaxymap3d-panel .starmap-viewport {
   min-width: 0;
   width: 100%;
@@ -4863,16 +4874,18 @@ body.app {
   color: var(--log-debug);
 }
 
-/* The state of a running unit on the Queue run page (OPS.139): quiet, dead and a suspect loop are errors, slow and a flagged loop are cautions. */
+/* The state of a running unit on the Queue run page (OPS.139): quiet, dead and a suspect loop are errors, slow and a flagged loop are cautions; a drive on the Server health table (OPS.327) is a caution when low and an error when almost full. */
 .badge.unit-quiet,
 .badge.unit-dead,
-.badge.unit-looping.unit-suspect {
+.badge.unit-looping.unit-suspect,
+.badge.disk-starved {
   color: var(--error);
   border-color: var(--error);
 }
 
 .badge.unit-slow,
-.badge.unit-looping {
+.badge.unit-looping,
+.badge.disk-pressed {
   color: var(--log-warning);
   border-color: var(--log-warning);
 }

@@ -76,7 +76,7 @@ def _gas_tracer(position_pc, shape):
     (`satellite_young`) add the same way, with no arm contrast: the gas they
     formed from is the satellite's own (GEN.528).
     """
-    mix = galaxyDensity.population_densities(position_pc, shape)
+    mix = galaxyDensity.population_densities(position_pc, galaxyDensity.bubble_free(shape))      # the gas the bubbles clear is read with no bubble in it (GEN.393)
     # A satellite galaxy's young stars (GEN.526) formed from its own gas, which no spiral arm of the disk shapes. A Cloud's gas is
     # scaled to its molecular mass (GEN.367, `ComponentField.gas_density`).
     satellite = max(shape.components.gas_density(position_pc), 0.0) if shape.components is not None else 0.0
@@ -125,7 +125,7 @@ def gas_factor_array(x, y, z, shape):
     reference = _reference_gas(shape)
     if reference <= 0.0:
         return np.zeros(np.broadcast(np.asarray(x), np.asarray(y), np.asarray(z)).shape)
-    young = np.maximum(galaxyDensity.population_densities_array(x, y, z, shape)["young"], 0.0)
+    young = np.maximum(galaxyDensity.population_densities_array(x, y, z, galaxyDensity.bubble_free(shape))["young"], 0.0)
     arm_cos = galaxyDensity.arm_cosine_array(np.asarray(x, dtype=float), np.asarray(y, dtype=float), shape)
     contrast = 1.0 + tuning.STELLAR_POPULATION_ARM_AMPLITUDE["young"] * arm_cos
     with np.errstate(divide="ignore", invalid="ignore"):

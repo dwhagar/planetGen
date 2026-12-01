@@ -46,7 +46,7 @@ from planetgen.galaxy import remnant_density, density, nebula_field, profile, re
 from planetgen.galaxy import spherical
 from planetgen.galaxy.spherical import sector_address_at
 from planetgen.galaxy.sector import _sample_poisson_count
-from planetgen.generation import bright_stars, multistar
+from planetgen.generation import bright_stars, cluster_compact_binaries, multistar
 from planetgen.generation.phenomenon_cuts import as_cuts
 from planetgen.generation.bright_stars import MPC_PER_PC
 from planetgen.generation.phenomena import registry
@@ -235,7 +235,15 @@ NEUTRON_STAR_RECYCLED_SHARE = tuning.PULSAR_RECYCLED_CHANCE * tuning.PULSAR_RATE
 """float: The share of scattered neutron stars that are recycled millisecond pulsars (pulsing, then recycled)."""
 
 
-def row_density_divisor(kind, subtype):
+def recycled_share(cluster=None):
+    """The share of scattered neutron stars that are millisecond pulsars: `NEUTRON_STAR_RECYCLED_SHARE` in the field, the cluster's (`cluster_compact_binaries.recycled_share`, GEN.1844: the encounters of its dense core
+    recycle more of them, in proportion to its stellar encounter rate) in a globular cluster."""
+    if cluster is None:
+        return NEUTRON_STAR_RECYCLED_SHARE
+    return cluster_compact_binaries.recycled_share(NEUTRON_STAR_RECYCLED_SHARE, cluster)
+
+
+def row_density_divisor(kind, subtype, cluster=None):
     """
     `1 + p_placed`, the divisor of a class's object rate for the scatter (multi-star-systems.md 6.4): a row is a
     system keyed by its placed object, and the same-class companions of the placed objects are objects of the class
@@ -245,7 +253,7 @@ def row_density_divisor(kind, subtype):
     placed = PLACED_KINDS.get((kind, subtype))
     if placed is None or kind == "planetary-nebula":      # a white dwarf companion is not a planetary nebula
         return 1.0
-    return 1.0 + multistar.same_class_companions(placed, NEUTRON_STAR_RECYCLED_SHARE if placed == "neutron-star" else 0.0)
+    return 1.0 + multistar.same_class_companions(placed, recycled_share(cluster) if placed == "neutron-star" else 0.0, cluster_compact_binaries.tables(cluster))
 
 
 PAIR_COMPANIONS = {"neutron-star": ("neutron-star",), "black-hole": ("black-hole", "neutron-star")}
@@ -254,30 +262,41 @@ black hole or neutron star. A black hole with a neutron star is keyed by the bla
 (`MEMBER_STATE_BY_PLACED`) is not a pair row of its own."""
 
 
-def _pair_table(placed_kind, recycled):
-    """`{state: odds}` of the compact companions a placed object of `placed_kind` has (`PAIR_COMPANIONS`); a millisecond pulsar's table when `recycled`."""
-    table = multistar.MEMBER_STATE_BY_PLACED["recycled-pulsar" if recycled else placed_kind]
+def _pair_table(placed_kind, recycled, cluster=None):
+    """`{state: odds}` of the compact companions a placed object of `placed_kind` has (`PAIR_COMPANIONS`); a millisecond pulsar's table when `recycled`; the cluster's odds for a `cluster` (GEN.330)."""
+    table = cluster_compact_binaries.tables(cluster)["recycled-pulsar" if recycled else placed_kind]
     return {state: table[state][0] for state in PAIR_COMPANIONS[placed_kind]}
 
 
-def pair_odds(kind, subtype):
+def pair_odds(kind, subtype, cluster=None):
     """The expected number of compact pairs per object of the class a pair class is made of, below the cut: the odds of each compact companion of the placed object,
     young and recycled neutron stars weighted by `NEUTRON_STAR_RECYCLED_SHARE` (the rows of the class are systems keyed by their placed object, so this is the rows
     per object, multi-star-systems.md 6.4)."""
     placed = PLACED_KINDS[(kind, base_subtype(kind, subtype))]
     if placed != "neutron-star":
-        return sum(_pair_table(placed, False).values())
-    share = NEUTRON_STAR_RECYCLED_SHARE
-    return (1.0 - share) * sum(_pair_table(placed, False).values()) + share * sum(_pair_table(placed, True).values())
+        return sum(_pair_table(placed, False, cluster).values())
+    share = recycled_share(cluster)
+    return (1.0 - share) * sum(_pair_table(placed, False, cluster).values()) + share * sum(_pair_table(placed, True, cluster).values())
 
 
-def pair_recycled_share(kind, subtype):
+def pair_recycled_share(kind, subtype, cluster=None):
     """The share of the pair rows of a neutron-star class that are millisecond pulsars: the recycled share times the recycled pulsar's odds of a compact companion, over the
     pair rows' odds (a pair row has a companion, so the recycled share of the rows is not the share of the neutron stars). 0 for a class that is not neutron stars."""
     placed = PLACED_KINDS[(kind, base_subtype(kind, subtype))]
     if placed != "neutron-star":
         return 0.0
-    return NEUTRON_STAR_RECYCLED_SHARE * sum(_pair_table(placed, True).values()) / pair_odds(kind, subtype)
+    return recycled_share(cluster) * sum(_pair_table(placed, True, cluster).values()) / pair_odds(kind, subtype, cluster)
+
+
+def cluster_rate_ratio(kind, subtype, cluster):
+    """
+    What a globular cluster's compact-binary odds (GEN.330, `cluster_compact_binaries`) do to a class's rate of rows per system: the field's row divisor over the cluster's (a row is a system keyed by its placed object, so
+    the more of a class's objects are companions the fewer rows there are) and, for a promoted pair class, the cluster's odds of a compact companion over the field's (`pair_odds`). 1 for a class with neither.
+    """
+    ratio = row_density_divisor(kind, subtype) / row_density_divisor(kind, subtype, cluster)
+    if is_pair(kind, subtype):
+        ratio *= pair_odds(kind, subtype, cluster) / pair_odds(kind, subtype)
+    return ratio
 
 
 def fill_share(kind, subtype):
@@ -449,10 +468,13 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
     cos_north, cos_south = np.cos([c[0] for c in colat]), np.cos([c[1] for c in colat])
     bin_angle = (np.arange(bins) + 0.5) * (2.0 * math.pi / bins)
     x_bins, y_bins = plane[:, None] * np.cos(bin_angle)[None, :], plane[:, None] * np.sin(bin_angle)[None, :]
-    base = density.total_density_array(x_bins, y_bins, z_mid[:, None], shape)
+    # a gas structure acts on the young stars only (Boss, 2026-10-16): every class reads the bubble-free density, and a young class is thinned to the bubbles' factor below
+    plain = density.bubble_free(shape)
+    base = density.total_density_array(x_bins, y_bins, z_mid[:, None], plain)
     r_low, r_high = spherical.shell_bounds_pc(shell_index, edge_pc)
     row_of_band = np.arange(band_count)
     tables = {}
+    thinned_by = _young_bound_of_bands(shape, plane, z_mid, edge_pc)
     for kind, subtype, rate in rates:
         rng = streams(kind, subtype)
         young = registry.scatter_class_gate(kind, subtype) == "young stars"
@@ -462,18 +484,21 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
             if young:
                 # The young population and its arm contrast, none in the halo or a cluster (GEN.278); a magnetar is
                 # too young to have drifted, so no remnant thickening.
-                weights = density.population_densities_array(x_bins, y_bins, z_mid[:, None], shape)["young"]
+                weights = density.population_densities_array(x_bins, y_bins, z_mid[:, None], plain)["young"]
+                if thinned_by is not None:
+                    # GEN.394: counted at the bubble-free density times each band's certified factor, thinned below to the factor at the place
+                    weights = weights * thinned_by[:, None]
             else:
                 factor = np.full(band_count, 1.0)
                 if kind in tuning.REMNANT_SCALE_HEIGHT_RATIO:
                     factor = (remnant_distribution.vertical_factor_array(kind, z_mid, shape.disk_scale_height_pc)
                               * remnant_distribution.radial_factor_array(kind, plane))
-                weights = (remnant_density.weights_array(x_bins, y_bins, z_mid[:, None], shape, kind) if metals
+                weights = (remnant_density.weights_array(x_bins, y_bins, z_mid[:, None], plain, kind) if metals
                            else base) * factor[:, None]
                 if kind in GAS_WEIGHTED_KINDS:
-                    weights = weights * _gas_weight(x_bins, y_bins, z_mid[:, None], shape)
+                    weights = weights * _gas_weight(x_bins, y_bins, z_mid[:, None], plain)
                 if kind == OLD_STAR_KIND:
-                    weights = weights * profile.planetary_nebula_factor_array(x_bins, y_bins, z_mid[:, None], shape)
+                    weights = weights * profile.planetary_nebula_factor_array(x_bins, y_bins, z_mid[:, None], plain)
             cumulative = np.cumsum(weights, axis=1)
             top = cumulative[:, -1]
             # Rows are offset by 2 each, so one sorted array holds every band's cumulative shares.
@@ -501,8 +526,12 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
         mpc = points_mpc(radius, cos_colat, lon)
         band_index = bands[band_row]
         kept = _stored_in_cells(mpc, shell_index, band_index, wedge, wedge_count, edge_pc)
+        if young and thinned_by is not None:
+            # GEN.394: a young object lies by the bubbles' factor at its place: each is kept with the chance `factor / bound` of its band
+            kept = kept & (rng.random_array(total) * thinned_by[band_row]
+                           < shape.bubbles.young_factor_array(shape, *(mpc / MPC_PER_PC)))
         masses = _masses(kind, subtype, cuts.tiers[0] if tier_of_band is None else np.array(cuts.tiers)[tier_of_band][band_row], uniform[5],
-                         remnant_density.stretch_array(*(mpc / MPC_PER_PC), shape) if _stretched(kind, subtype) else None)
+                         remnant_density.stretch_array(*(mpc / MPC_PER_PC), plain) if _stretched(kind, subtype) else None)
         seeds = rng.randbits_list(63, total)
         columns = [band_index.tolist(), wedge.tolist(), kept.tolist(), seeds, *mpc.tolist(),
                    masses.tolist() if masses is not None else [None] * total]
@@ -510,6 +539,21 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
             if in_cell and (shell_index, band, wedge_here) not in skip_addresses:
                 yield (shell_index, band, wedge_here, kind, subtype, x, y, z, None, None, None, seed, mass,
                        map_luminosity(mass), None)
+
+
+def _young_bound_of_bands(shape, plane, z_mid, edge_pc):
+    """
+    A bound the bubbles' young factor never exceeds in each band of a shell (certified, `BubbleField.region_bounds`; the cells' reach is two edges
+    either side of the band's center), or `None` for a shape with no handle and for a shell no bubble reaches: the scatter counts the young
+    classes at the bubble-free density times it and thins each object to the factor at its place, a bin's weight no longer being read at one
+    point of a place that the shell cuts across.
+    """
+    if getattr(shape, "bubbles", None) is None:
+        return None
+    margin = 2.0 * edge_pc
+    bound = shape.bubbles.region_bounds(shape, np.maximum(plane - margin, 0.0), np.maximum(np.abs(z_mid) - margin, 0.0),
+                                        np.abs(z_mid) + margin, plane + margin)
+    return bound if np.any(bound > 1.0) else None
 
 
 def _stretched(kind, subtype):

@@ -42,7 +42,7 @@ from planetgen.db.store import (
     STATEMENT_TIMEOUT_ERRORS, scatter_epochs, body_class_scores, body_living, compact_host_of_star, escape_like, get_connection, get_galaxy_bounds, get_galaxy_shape, sector_deletions, surrounding_cloud,
     with_gases,
 )
-from planetgen.db import belt_names, chart_ledger, orbit_trees, compact_pairs, countcache, galaxy_counts, hostednebula, interests, kind_tables, nebula_blocks, point_columns, search_values
+from planetgen.db import region, belt_names, chart_ledger, orbit_trees, compact_pairs, countcache, galaxy_counts, hostednebula, interests, kind_tables, nebula_blocks, point_columns, search_values
 from planetgen.db.scatter_systems import SOURCES as SCATTER_SOURCES
 from planetgen.physics import constants, relations
 from planetgen.physics.stellar_evolution import phenomenon_map_luminosity_sol
@@ -743,7 +743,7 @@ def _values_key(values):
 
 
 def _systems_filter_clause(star_type_prefix, sector_id, binary=None, octants=(), in_sector=None, start=None,
-                           sort="name", descending=False, stars=None, values=None, star_exists=False):
+                           sort="name", descending=False, stars=None, values=None, star_exists=False, star_probe=False):
     """
     Builds the shared `JOIN`/`WHERE`/params fragment `list_systems` and
     `count_systems` both need -- factored out so the count query can't
@@ -752,6 +752,9 @@ def _systems_filter_clause(star_type_prefix, sector_id, binary=None, octants=(),
 
     With `star_exists` the star type filter is an `EXISTS` on `stars`, not a join (PERF.219): the group walk (`_systems_by_group`) reads
     `star_systems` alone, a system counts once however many of its stars match, and the walk needs no `DISTINCT`.
+
+    With `star_probe` it is a scalar subquery tested for `NULL` instead (PERF.297): the server cannot turn it into a semi-join, which it materialised from the star type index (hundreds of
+    thousands of stars) before the walk of the name index began; the walk (`list_systems`, name sort) tests each system it reads in turn.
 
     Returns:
         tuple: `(join_sql, where_sql, params)`, each usable standalone
@@ -762,7 +765,9 @@ def _systems_filter_clause(star_type_prefix, sector_id, binary=None, octants=(),
     params = []
 
     if star_type_prefix is not None:
-        if star_exists:
+        if star_probe:
+            conditions.append("(SELECT s.id FROM stars s WHERE s.star_system_id = ss.id AND s.star_type LIKE ? ESCAPE '\\\\' LIMIT 1) IS NOT NULL")
+        elif star_exists:
             conditions.append("EXISTS (SELECT 1 FROM stars s WHERE s.star_system_id = ss.id AND s.star_type LIKE ? ESCAPE '\\\\')")
         else:
             join_sql = " JOIN stars s ON s.star_system_id = ss.id"
@@ -796,6 +801,56 @@ def _systems_filter_clause(star_type_prefix, sector_id, binary=None, octants=(),
 
     where_sql = (" WHERE " + " AND ".join(conditions)) if conditions else ""
     return join_sql, where_sql, params
+
+
+NAME_MARK_STEP = 1000
+"""int: The systems between two marks of `system_name_marks` (PERF.297). A deep page by name skips to the nearest mark at or before its offset and counts the rest (under this many rows)."""
+
+NAME_STAR_WALK_MATCHES = 1000
+"""int: How many systems with a star of the asked type a name-sorted page may take by sorting them (PERF.297); a type with more is read by a walk of the name index instead."""
+
+
+def _star_type_is_common(conn, star_type_prefix):
+    """
+    Whether more than `NAME_STAR_WALK_MATCHES` stars match the star type (PERF.297), counted from the star type index and stopped one past that. A common type is read by walking the name index and testing
+    each system for one star of the type (the page is found after a few dozen systems); a rare one, by joining the stars of the type and sorting their few systems, which the walk would read the whole table to find.
+    """
+    found = conn.execute("SELECT COUNT(*) AS n FROM (SELECT 1 FROM stars WHERE star_type LIKE ? ESCAPE '\\\\' LIMIT ?) c",
+                         (f"{escape_like(star_type_prefix)}%", NAME_STAR_WALK_MATCHES + 1)).fetchone()["n"]
+    return found > NAME_STAR_WALK_MATCHES
+
+
+def system_name_marks(conn):
+    """
+    The name order's marks (PERF.297): the last system of every `NAME_MARK_STEP` in `ORDER BY name, id`, so a page by name at a deep offset starts after the nearest mark and counts less than
+    `NAME_MARK_STEP` rows, not `offset` of them (an `OFFSET` of 20,000 read 40,364 rows, one of half a table all of the index). Made by one walk of `idx_star_systems_name` in
+    `NAME_MARK_STEP` rows at a time, kept by `countcache` under the galaxy's content stamp (the first request that needs them starts them), and used only while that stamp is the galaxy's now.
+
+    Returns:
+        list[tuple]: `(name, id)` of the row at each mark, in order; `[]` when there are none yet (stored counts off, the first request, or the stamp has moved on).
+    """
+    if not countcache.enabled():
+        return []
+    stamp = galaxy_content_stamp(conn)
+
+    def made(c):
+        marks, last = [], None
+        while True:
+            if last is None:
+                row = c.execute("SELECT name, id FROM star_systems ORDER BY name, id LIMIT 1 OFFSET ?", (NAME_MARK_STEP - 1,)).fetchone()
+            else:
+                condition, params = _keyset_condition(["name"], [last[0]], False, "id", last[1])
+                row = c.execute(f"SELECT name, id FROM star_systems WHERE {condition} ORDER BY name, id LIMIT 1 OFFSET ?",
+                                params + [NAME_MARK_STEP - 1]).fetchone()
+            if row is None:
+                return {"stamp": stamp, "marks": [[m[0], m[1]] for m in marks]}
+            last = (row["name"], row["id"])
+            marks.append(last)
+
+    kept = _counted(conn, ["system_name_marks"], made, lambda c: None, lambda c: stamp)
+    if not isinstance(kept, dict) or kept.get("stamp") != stamp:
+        return []
+    return [(name, row_id) for name, row_id in kept["marks"]]
 
 
 def list_systems(conn, star_type_prefix=None, sector_id=None, limit=None, offset=None, sort="name",
@@ -855,10 +910,11 @@ def list_systems(conn, star_type_prefix=None, sector_id=None, limit=None, offset
     # sector at a time, which is cheap, and walks either way.
     skips_octants = star_type_prefix is not None and sort == "octant" and bool(offset) and after is None
     walked = limit is not None and sector_id is None and in_sector is None and sort in _GROUP_WALK_SORTS and not skips_octants
+    star_walk = bool(star_type_prefix is not None and sort == "name" and not walked and _star_type_is_common(conn, star_type_prefix))
     join_sql, where_sql, params = _systems_filter_clause(
         star_type_prefix, sector_id, binary, octants, in_sector,
         start=None if walked and sort == "sector" else start, sort=sort, descending=descending, stars=stars, values=values,
-        star_exists=walked)
+        star_exists=walked or star_walk, star_probe=star_walk)
     column = SYSTEM_SORTS[sort]
     direction = "DESC" if descending else "ASC"
     if after is not None and limit is not None and sort == "name":
@@ -871,6 +927,15 @@ def list_systems(conn, star_type_prefix=None, sector_id=None, limit=None, offset
     if walked:
         rows = _systems_by_group(conn, sort, descending, where_sql, params, limit, offset or 0, start, after)
         return _system_rows(conn, rows)
+    if (sort == "name" and not descending and limit is not None and (offset or 0) >= NAME_MARK_STEP and after is None and start is None and not where_sql):
+        marks = system_name_marks(conn)           # PERF.297: skip to the nearest mark and count the rest
+        skipped = min((offset // NAME_MARK_STEP), len(marks))
+        if skipped:
+            mark_name, mark_id = marks[skipped - 1]
+            condition, keyset_params = _keyset_condition(["ss.name"], [mark_name], False, "ss.id", mark_id)
+            where_sql = _and_where(where_sql, condition)
+            params = params + keyset_params
+            offset -= skipped * NAME_MARK_STEP
     nulls_last = f"{column} IS NULL, " if sort in ("sector", "octant") else ""
     # The name sort's ties follow its direction, so one walk of the name index serves either way round (PERF.75).
     tie_break = f"ss.id {direction}" if sort == "name" else "ss.name, ss.id"
@@ -4896,8 +4961,9 @@ def _cloud_margins_pc(conn):
     read once per node request."""
     margins = {}
     for table, _type_label, _descriptor_column in _CLOUD_TABLES:
+        # PERF.294: the widest placed radius is the first placed row of the radius index read from its large end, not `MAX` over every row
         widest = conn.execute(
-            f"SELECT MAX(radius_ly) AS r FROM {table} WHERE center_x_pc IS NOT NULL"
+            f"SELECT radius_ly AS r FROM {table} FORCE INDEX (idx_{table}_radius_ly) WHERE center_x_pc IS NOT NULL ORDER BY radius_ly DESC LIMIT 1"
         ).fetchone()
         if widest is not None and widest["r"] is not None:
             margins[table] = ly_to_pc(float(widest["r"]))
@@ -6130,6 +6196,9 @@ def galaxy_scattered_points_in_box(conn, lo, hi, edge_pc, limit, coarse):
                       lambda point: int(point["size"] / SCATTERED_SIZE_BAND), lambda point: point["id"])
 
 
+SCATTER_REGION_REACH_PC = 700.0
+"""float: The half diagonal of a box up to which `galaxy_scattered_nebulae_in_box` reads by the cell key (the reach the field clouds list at, `field_clouds.MAX_REACH_PC`); a wider box holds rows enough for the id-ordered read to stop early."""
+
 SCATTERED_NEBULA_CLASSES = (
     ("planetary-nebula", None, "planetary_nebula", "Planetary nebula"),
     ("supernova-remnant", None, "supernova_remnant", "Supernova remnant"),
@@ -6153,22 +6222,35 @@ def galaxy_scattered_nebulae_in_box(conn, lo, hi, edge_pc, limit):
     bands, _share = _bright_star_bands(conn, lo, hi, edge_pc)
     if not bands:
         return []
-    where_address, address_params = _scatter_address_clause(bands)
     kinds = " OR ".join("kind = ?" for _ in SCATTERED_NEBULA_CLASSES)
     kind_params = [cls[0] for cls in SCATTERED_NEBULA_CLASSES]
     box_params = _scatter_box_params(lo, hi)
-    rows = conn.execute(
-        f"""
-        SELECT id, kind, position_x_mpc, position_y_mpc, position_z_mpc
-        FROM phenomenon_scatter
-        WHERE built_at IS NULL AND {where_address} AND ({kinds})
-          AND position_x_mpc >= ? AND position_x_mpc < ? AND position_y_mpc >= ? AND position_y_mpc < ?
-          AND position_z_mpc >= ? AND position_z_mpc < ?
-        ORDER BY id
-        LIMIT ?
-        """,
-        (*address_params, *kind_params, *box_params, int(limit) * EVEN_DROP_POOL),
-    ).fetchall()
+    pool = int(limit) * EVEN_DROP_POOL
+    reach = 0.5 * math.dist(lo, hi)
+    if reach <= SCATTER_REGION_REACH_PC:
+        # PERF.295: a tile reads its own rows through the cell key (`idx_phenomenon_scatter_cell`), as the field clouds do: the id-ordered read below stops early
+        # only when the box is full, and a tile of few rows read the whole table. The box is tested exactly here and the lowest ids kept, as the statement below keeps them.
+        center = tuple((a + b) / 2.0 for a, b in zip(lo, hi))
+        position = ("p.position_x_mpc / 1000.0", "p.position_y_mpc / 1000.0", "p.position_z_mpc / 1000.0")
+        found = region.region_rows(conn, "phenomenon_scatter", "p.id, p.kind, p.position_x_mpc, p.position_y_mpc, p.position_z_mpc", position, center, reach,
+                                   "p.built_at IS NULL AND (" + kinds.replace("kind", "p.kind") + ")", kind_params)
+        x0, x1, y0, y1, z0, z1 = box_params
+        rows = sorted((row for row in found if x0 <= row["position_x_mpc"] < x1 and y0 <= row["position_y_mpc"] < y1 and z0 <= row["position_z_mpc"] < z1),
+                      key=lambda row: row["id"])[:pool]
+    else:
+        where_address, address_params = _scatter_address_clause(bands)
+        rows = conn.execute(
+            f"""
+            SELECT id, kind, position_x_mpc, position_y_mpc, position_z_mpc
+            FROM phenomenon_scatter
+            WHERE built_at IS NULL AND {where_address} AND ({kinds})
+              AND position_x_mpc >= ? AND position_x_mpc < ? AND position_y_mpc >= ? AND position_y_mpc < ?
+              AND position_z_mpc >= ? AND position_z_mpc < ?
+            ORDER BY id
+            LIMIT ?
+            """,
+            (*address_params, *kind_params, *box_params, pool),
+        ).fetchall()
     kind_of = {cls[0]: (cls[2], cls[3]) for cls in SCATTERED_NEBULA_CLASSES}
     points = []
     for row in rows:

@@ -2575,7 +2575,7 @@ CREATE TABLE IF NOT EXISTS planets (
     collision_count                  SMALLINT UNSIGNED NULL,  -- v255 (DB.122): how many mergers the planet architecture recorded in making the body, NULL for a row made before v255
     sky_suns                         VARCHAR(400),  -- v236 (GEN.1458): the other suns in the planet's sky, JSON `[[share, ux, uy, uz], ...]` (each other star's share of the mean light and its unit direction in the planet's equinox frame, `physics/sky_suns.py`), NULL for a lone star and for a row made before v236
     cloud_decks                      TEXT,  -- v269 (GEN.1577): a giant's hot-condensate cloud decks (the base pressure in bar and temperature in K of each cloud that forms, deepest first) and the ceiling of each trace gas in molecules per hydrogen atom, JSON text (`physics/hot_cloud_deck.py`), NULL for a body that is not a giant of a star and for a row made before v269
-    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
+    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, the first step whole and each later one only the gases that changed since the step before, a gone gas as null, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
     light_factor                     DOUBLE,  -- v242 (GEN.1484): the share of its host's light a circumbinary planet keeps after its two stars eclipse each other (`physics/eclipses.py`), NULL for every other body and for a row made before v241
     obliquity_min_deg                DOUBLE,  -- v247 (GEN.1535): the lowest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
     obliquity_max_deg                DOUBLE,  -- v247 (GEN.1535): the highest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
@@ -3179,7 +3179,7 @@ CREATE TABLE IF NOT EXISTS moons (
     oddities                         VARCHAR(40),  -- v228 (GEN.1047): the ids of the oddities the body has, comma separated ('W10,G1'), NULL for none and for a row made before v221
     collision_count                  SMALLINT UNSIGNED NULL,  -- v255 (DB.122): how many mergers the planet architecture recorded in making the body, NULL for a row made before v255
     sky_suns                         VARCHAR(400),  -- v236 (GEN.1458): the other suns in the planet's sky, JSON `[[share, ux, uy, uz], ...]` (each other star's share of the mean light and its unit direction in the planet's equinox frame, `physics/sky_suns.py`), NULL for a lone star and for a row made before v236
-    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
+    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, the first step whole and each later one only the gases that changed since the step before, a gone gas as null, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
     light_factor                     DOUBLE,  -- v242 (GEN.1484): the share of its host's light a circumbinary planet keeps after its two stars eclipse each other (`physics/eclipses.py`), NULL for every other body and for a row made before v241
     obliquity_min_deg                DOUBLE,  -- v247 (GEN.1535): the lowest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
     obliquity_max_deg                DOUBLE,  -- v247 (GEN.1535): the highest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
@@ -3647,6 +3647,9 @@ CREATE TABLE IF NOT EXISTS belt_members (
     status            VARCHAR(16) NOT NULL,  -- planet, dwarf planet, minor body or moon (`physics/body_status.py`)
     soter_mu          DOUBLE NULL,  -- Soter's mu, NULL where the zone holds nothing else
     scatter_tag       VARCHAR(24) NULL,  -- the population the scatter step put it in (GEN.1092), NULL until that step is wired
+    roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
+    yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
+    binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
 
     CONSTRAINT fk_belt_members_belt
         FOREIGN KEY (belt_id) REFERENCES asteroid_belts(id) ON DELETE CASCADE,
@@ -3670,6 +3673,9 @@ CREATE TABLE IF NOT EXISTS field_members (
     water_fraction    DOUBLE NOT NULL,
     ice_fraction      DOUBLE NOT NULL,
     status            VARCHAR(16) NOT NULL,  -- dwarf planet or minor body (`physics/body_status.py`)
+    roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
+    yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
+    binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
 
     CONSTRAINT fk_field_members_field
         FOREIGN KEY (field_id) REFERENCES asteroid_fields(id) ON DELETE CASCADE,
@@ -3720,6 +3726,9 @@ CREATE TABLE IF NOT EXISTS irregular_moons (
     mean_anomaly_deg  DOUBLE NOT NULL,
     belt_order        INT NULL,  -- v224 (GEN.1085): for a body caught from an inner belt, the belt's number among the belts of the planet's star, nearest first
     belt_rank         INT NULL,  -- v224 (GEN.1085): when it was a stored member of that belt, its rank there, which it keeps in its designation
+    roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a body stored before v282
+    yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
+    binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
 
     CONSTRAINT fk_irregular_moons_planet
         FOREIGN KEY (planet_id) REFERENCES planets(id) ON DELETE CASCADE,
@@ -4187,6 +4196,8 @@ CREATE TABLE IF NOT EXISTS nebulae (
     KEY idx_nebulae_galactic_radius_pc (galactic_radius_pc),
     -- v26: see black_holes' identical "v26" index comment above.
     KEY idx_nebulae_center (center_x_pc, center_y_pc, center_z_pc),
+    -- v284 (PERF.294): the widest placed radius is read from this index's large end, not from every row.
+    KEY idx_nebulae_radius_ly (radius_ly),
     -- v27: see the header comment's "v27" note.
     KEY idx_nebulae_modified_at (modified_at),
     -- v39: containment -- see the header comment's "v39" note.
@@ -4319,6 +4330,8 @@ CREATE TABLE IF NOT EXISTS supernova_remnants (
     -- v28: see the header comment's "v28" note.
     KEY idx_supernova_remnants_galactic_radius_pc (galactic_radius_pc),
     KEY idx_supernova_remnants_center (center_x_pc, center_y_pc, center_z_pc),
+    -- v284 (PERF.294): see `nebulae`' identical index.
+    KEY idx_supernova_remnants_radius_ly (radius_ly),
     -- v27: see the header comment's "v27" note.
     KEY idx_supernova_remnants_modified_at (modified_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -4733,7 +4746,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     oddities                         VARCHAR(40),  -- v228 (GEN.1047): the ids of the oddities the body has, comma separated ('W10,G1'), NULL for none and for a row made before v221
     collision_count                  SMALLINT UNSIGNED NULL,  -- v255 (DB.122): how many mergers the planet architecture recorded in making the body, NULL for a row made before v255
     sky_suns                         VARCHAR(400),  -- v236 (GEN.1458): the other suns in the planet's sky, JSON `[[share, ux, uy, uz], ...]` (each other star's share of the mean light and its unit direction in the planet's equinox frame, `physics/sky_suns.py`), NULL for a lone star and for a row made before v236
-    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
+    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, the first step whole and each later one only the gases that changed since the step before, a gone gas as null, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
     light_factor                     DOUBLE,  -- v242 (GEN.1484): the share of its host's light a circumbinary planet keeps after its two stars eclipse each other (`physics/eclipses.py`), NULL for every other body and for a row made before v241
     obliquity_min_deg                DOUBLE,  -- v247 (GEN.1535): the lowest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
     obliquity_max_deg                DOUBLE,  -- v247 (GEN.1535): the highest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
@@ -5499,6 +5512,7 @@ CREATE TABLE IF NOT EXISTS body_history (
     born_index          SMALLINT UNSIGNED NULL,
     held_eccentricity   DOUBLE NULL CHECK (held_eccentricity IS NULL OR (held_eccentricity >= 0 AND held_eccentricity < 1)),
     forced_eccentricity DOUBLE NULL CHECK (forced_eccentricity IS NULL OR (forced_eccentricity >= 0 AND forced_eccentricity < 1)),
+    tilt_chaotic        TINYINT UNSIGNED NULL CHECK (tilt_chaotic IS NULL OR tilt_chaotic IN (0, 1)),
     formula_version     TINYINT UNSIGNED NOT NULL,
 
     PRIMARY KEY (star_system_id, body_type, body_id),
@@ -5523,6 +5537,21 @@ CREATE TABLE IF NOT EXISTS lost_moons (
 
     PRIMARY KEY (star_system_id, planet_id, born_index),
     CONSTRAINT fk_lost_moons_star_system
+        FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought
+-- inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows,
+-- which reads as 'not kept'.
+CREATE TABLE IF NOT EXISTS fallen_moons (
+    star_system_id      BIGINT UNSIGNED NOT NULL,
+    planet_id           BIGINT UNSIGNED NOT NULL,
+    fall_index          SMALLINT UNSIGNED NOT NULL,
+    mass_kg             DOUBLE NOT NULL CHECK (mass_kg > 0),
+    time_yr             DOUBLE NOT NULL CHECK (time_yr >= 0),
+
+    PRIMARY KEY (star_system_id, planet_id, fall_index),
+    CONSTRAINT fk_fallen_moons_star_system
         FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -5732,6 +5761,8 @@ CREATE TABLE IF NOT EXISTS scatter_members (
     radius_au                   DOUBLE NULL,  -- v184 (GEN.952): the extent of the member in AU, NULL on a row made before v184
     radius_max_au               DOUBLE NULL,  -- v189 (GEN.1009): the largest radius the member has had, in AU, NULL on a row made before v187
     mass_max_solar              DOUBLE NULL,  -- v189 (GEN.1009): the largest mass the member has had, in solar masses, NULL on a row made before v187
+    tree_age_yr                 DOUBLE NULL,  -- v283 (GEN.1893): the age in years the tree was drawn at, kept by a phenomenon row's members so a build makes the same stars, NULL for a star row's (its row holds the age) and for a row made before v282
+    tree_fe_h                   DOUBLE NULL,  -- v283 (GEN.1893): the birth [Fe/H] the tree's stars were evolved at (the row's place, `MemberTree.fe_h`), NULL as tree_age_yr
     PRIMARY KEY (source, source_id, member_no),
     CONSTRAINT chk_scatter_members_source CHECK (source IN (1, 2)),
     CONSTRAINT chk_scatter_members_kind CHECK (kind IN (

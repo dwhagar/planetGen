@@ -41,3 +41,22 @@ def test_a_bad_temperature_raises():
 def test_every_constant_set_has_a_source_row():
     assert all(len(row) == 4 and all(row) for row in fo2.SOURCES)
     assert {row[2] for row in fo2.SOURCES} <= {"VERIFIED", "DERIVED", "CROSS-CHECKED", "STAND-IN"}
+
+
+def test_the_graphite_buffer_is_the_boudouard_gas_with_the_oxygen_that_graphite_and_carbon_dioxide_leave():
+    """GEN.1920: carbon dioxide and monoxide in equilibrium with graphite at 1,590.3 K and 1,661 bar (the body of GEN.1919): about 72 percent monoxide and an oxygen fugacity ten orders of magnitude under the crust's buffer."""
+    from planetgen.physics import species_thermo as thermo
+    temperature, pressure = 1590.3, 1661.4
+    log_fo2 = fo2.graphite_buffer_log_fo2(temperature, pressure)
+    k_boudouard = 10.0 ** thermo.log10_k({"CO": 2, "C(gr)": -1, "CO2": -1}, temperature)
+    co2 = 10.0 ** (log_fo2 + thermo.log10_k({"CO2": 1, "C(gr)": -1, "O2": -1}, temperature))      # fO2 K = pCO2 for C + O2 = CO2
+    assert (pressure - co2) ** 2 / co2 == pytest.approx(k_boudouard, rel=1e-9)
+    assert 0.6 < (pressure - co2) / pressure < 0.8
+    assert log_fo2 == pytest.approx(-10.36, abs=0.05)
+    assert fo2.delta_iw(log_fo2, temperature) < 1.0       # the crust's magnetite-hematite buffer sits at IW+9.1 to IW+10.8 (-1.5 to +0.2 log10 bar here)
+
+
+def test_the_graphite_buffer_keeps_a_finite_answer_where_the_gas_is_nearly_all_monoxide():
+    for temperature in (300.0, 735.0, 1590.3, 3000.0, 5000.0):
+        for pressure in (1e-4, 1.0, 1661.4):
+            assert fo2.graphite_buffer_log_fo2(temperature, pressure) < 0.0

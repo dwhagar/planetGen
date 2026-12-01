@@ -227,7 +227,7 @@ def _write_ring_remnants(c, skeleton, limits, addresses):
     seed, min_mass = settings
     rows = ringRemnants.rows_for(c, skeleton, limits, seed, phenomenonCuts.Cuts.of(skeleton, min_mass), addresses)
     if rows:
-        scatterCompanions.insert_phenomenon_scatter(c, rows)
+        scatterCompanions.insert_phenomenon_scatter(c, rows, shape=skeleton.shape)
         store.add_phenomenon_scatter_classes(c, _class_counts(rows))
 
 
@@ -920,6 +920,7 @@ def _clear_piece(ctx, piece, make_plan, holds_nothing=None, nothing=None):
         ctx.state["nothing"] = holds_nothing(ctx.db)
         if ctx.state["nothing"]:
             ctx.phase(nothing)
+            log.normal(f"{nothing}.")       # OPS.305: the stage is said in the run's log, not only on the unit's step
         return
     if ctx.state.get("nothing"):
         return
@@ -987,6 +988,7 @@ def store_scatter_limits_do(params, piece, ctx):
     ctx.step("Storing the star scatter's floor, mass limit and seed", 1)
     store.record_bright_star_scatter(ctx.db, prepared["min_luminosity_sol"], prepared["seed"], prepared["mass_limit_sol"])
     ctx.commit()
+    log.normal(f"Stored the star scatter's limits: floor {prepared['min_luminosity_sol']:,.6g} solar luminosities, mass limit {prepared['mass_limit_sol']:,.6g} solar masses, seed {prepared['seed']}.")    # OPS.305
 
 
 class StoreScatterLimitsFollower(UnitBarFollower):
@@ -2322,6 +2324,7 @@ def scatter_phenomena_do(unit_args, piece, ctx):
     systems = 0
     batch = []
     epoch = scatterCompanions.default_epoch_unix(ctx.db)
+    write_rows = scatterCompanions.phenomenon_writer(shape)       # GEN.1893: the trees of the rows are drawn at their places' [Fe/H]
     placed = 0
     for rows in runs:
         for row in rows:
@@ -2333,12 +2336,12 @@ def scatter_phenomena_do(unit_args, piece, ctx):
                 ctx.advance(PHENOMENA_REPORT_ROWS)
             if len(batch) >= 10000:
                 wrote = time.perf_counter()
-                systems += scatterCompanions.write_once(ctx.db, scatterCompanions.insert_phenomenon_scatter, batch, epoch, label="Phenomenon scatter").systems
+                systems += scatterCompanions.write_once(ctx.db, write_rows, batch, epoch, label="Phenomenon scatter").systems
                 write_seconds += time.perf_counter() - wrote
                 batch = []
     wrote = time.perf_counter()
     if batch:
-        systems += scatterCompanions.write_once(ctx.db, scatterCompanions.insert_phenomenon_scatter, batch, epoch, label="Phenomenon scatter").systems
+        systems += scatterCompanions.write_once(ctx.db, write_rows, batch, epoch, label="Phenomenon scatter").systems
     ctx.commit()
     write_seconds += time.perf_counter() - wrote
     return {"counts": counts, "write_seconds": write_seconds, "systems": systems, "seconds": time.monotonic() - started}
@@ -3781,7 +3784,7 @@ def _write_special_remnants(params, ctx):
             chunk = addresses[start:start + RING_REMNANT_DRAW_SECTORS]
             rows = ringRemnants.rows_for(c, skeleton, limits, params["seed"], min_mass, chunk, held=held)
             if rows:
-                scatterCompanions.insert_phenomenon_scatter(c, rows)
+                scatterCompanions.insert_phenomenon_scatter(c, rows, shape=skeleton.shape)
                 counts.update(phenomenon_scatter.class_label(row[3], row[4]) for row in rows)
             done += len(chunk)
             pace.tick(done, detail=_time_left_text(done, len(addresses), pace.clock() - pace.began))

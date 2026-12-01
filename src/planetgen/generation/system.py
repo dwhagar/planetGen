@@ -38,7 +38,7 @@ from planetgen.physics import stellar_evolution as evolution
 from planetgen.physics import class_outcome, flavor_tree, habitability, insolation, interior_heat, magnetism, mass_loss, ocean_tides, pre_main_sequence, radiation, rings, wolf_rayet
 from planetgen.physics import planets as planetPhysics
 from planetgen import tuning
-from planetgen.util import detmath, draw, request_odds
+from planetgen.util import alive, detmath, draw, request_odds
 from planetgen.util import log
 from planetgen.generation import trojan_region
 from planetgen.generation import trojan_planet, belt_birth, belt_planets, comet_abundance, disk_ejection, abundance_tier, habitable_request, cosmic_dust, late_accretion, pulsar_planets, remnant_orbits
@@ -418,7 +418,8 @@ class StarSystem:
         self._request_draws_left = tuning.REQUEST_PLANET_DRAW_BUDGET
         for _attempt in range(tuning.MAX_SYSTEM_GENERATION_ATTEMPTS):
             with log.timed_phase(f"planet generation attempt {_attempt + 1}"):
-                self.primary.orbiters = self._build_host(self.star, apply_guarantees=True, circumbinary_floor=True)
+                self.primary.orbiters = (self._build_host(self.star, apply_guarantees=True, circumbinary_floor=True)
+                                         if self.system_config.PRIMARY_HOLDS_BODIES else [])
 
                 if self.binary_type == "wide":
                     self.secondary.orbiters = self._build_host(self.secondary_star, apply_guarantees=False)
@@ -1038,10 +1039,12 @@ class StarSystem:
         primary_mass_solar = _kg_to_msun(star.mass)
         giant_au = comet_control.controlling_giant_au(planets)
         supply = {"family_weights": family_weights, "nucleus_top_km": comet_supply.nucleus_top_km(belts)}       # GEN.1765: read from the star's outer disks where it has them
+        cloud_au = self._cloud_aphelion_limit_au(star, primary_mass_solar)
         if ceiling_au is None:
-            # A closed orbit stays inside the star's own Hill sphere (GEN.591); a parabolic comet leaves it by design.
-            hill_au = validation.orbit_ceiling_au(star)
+            # A closed orbit stays inside the star's own Hill sphere (GEN.591) and the cloud the passing stars leave it (GEN.1466); a parabolic comet leaves it by design.
+            hill_au = min(validation.orbit_ceiling_au(star), cloud_au)
             return [Comet(self.system_config, primary_mass_solar, ceiling_au=hill_au, star=star, giant_au=giant_au, **supply) for _ in range(count)]
+        ceiling_au = min(ceiling_au, cloud_au)
         comets = []
         for _ in range(count):
             for _attempt in range(tuning.COMET_CEILING_ATTEMPTS):
@@ -1051,6 +1054,14 @@ class StarSystem:
                     break
                 draw.redrawn("comet.ceiling")
         return comets
+
+    def _cloud_aphelion_limit_au(self, star, primary_mass_solar):
+        """
+        The farthest, in AU, a comet of `star` may reach from it, from the passing stars of its place (GEN.1466): the cloud's edge as a semi-major axis (`place_terms.cloud_limit_au`, for the star's mass and age) doubled to the
+        aphelion of a comet of long period, whose eccentricity is near 1 (aphelion `a (1 + e)`). Infinite where nothing passes or the star has no age.
+        """
+        terms = getattr(self.system_config, "PLACE_TERMS", None) or place_terms.SOLAR_NEIGHBOURHOOD
+        return 2.0 * place_terms.cloud_limit_au(terms, primary_mass_solar, getattr(star, "age", None) or 0.0)
 
     @staticmethod
     def _reflex_children(planets):
@@ -1220,9 +1231,11 @@ class StarSystem:
         config = self.system_config
         placed = self.primary_star
         built = {0: placed}
-        for member in plan.lit_members[1:]:
+        compact_primary = not plan.members[0].built
+        fe_h = plan.fe_h if plan.fe_h is not None else placed.metallicity_fe_h        # a phenomenon row's tree kept the [Fe/H] its place gave it (GEN.1893)
+        for member in (member for member in plan.lit_members if member.member_no != 0):
             record = member_record.make(member.seed, member.initial_mass_solar,
-                                        member.age_yr or placed.age * 1.0e9, placed.metallicity_fe_h,
+                                        member.age_yr or placed.age * 1.0e9, fe_h,
                                         white_dwarf_mass_sol=stored_trees.helium_core_mass_sol(member))
             with log.timed_phase("companion star generation"), draw.bound(member.seed):
                 built[member.member_no] = Star.from_record(
@@ -1235,6 +1248,9 @@ class StarSystem:
                 return
         nodes = list(plan.nodes)
         slots = {member.member_no: (member.parent_node_no, member.slot) for member in plan.members}
+        if compact_primary:
+            self._hang_about_compact_primary(plan, built, nodes, slots)
+            return
         self.dark_members = plan.dark_members
         pair = plan.pair_members()
         if pair is None:
@@ -1298,6 +1314,27 @@ class StarSystem:
             self.star = PairHost(config, primary, secondary, pair_node, galactic_center_dist_ly=galactic_center_dist_ly,
                                  galactic_orbital_phase_deg=galactic_orbital_phase_deg, turned=turned)
         # (An S-type pair never merges into one effective star: self.star stays the primary Star itself, and the pair's orbit is `pair_orbit`, read from its node.)
+
+    def _hang_about_compact_primary(self, plan, built, nodes, slots):
+        """
+        A tree whose placed object (member 0) is the compact remnant that anchors this system (`compact_remnant`, GEN.1893): the remnant
+        stays the primary, `self.star`, with its own page and fields, and every star built from the plan is one of `member_stars`
+        hanging in the tree's nodes (no pair: the pair classes hold two ordinary stars, and the remnant is not one). A dark member
+        other than the remnant (a second remnant, a brown dwarf) is one of `dark_members` as in any tree (GEN.1013). `star_slots`
+        names the node and slot of the remnant first and then of each member star, `orbit_nodes` is the tree's, and the tide a
+        companion's partners raise on it is the same as for any lit star of a tree (`_tidal_spin_of_stars`).
+        """
+        companions = [member for member in plan.lit_members if member.member_no != 0]
+        self.dark_members = tuple(member for member in plan.dark_members if member.member_no != 0)
+        self.member_stars = tuple(built[member.member_no] for member in companions)
+        self.stars = [self.primary_star, *self.member_stars]
+        for star in self.member_stars:
+            star.age = self.primary_star.age      # the stars of a tree share one age (GEN.53), the remnant's here (`age_gy` of its build)
+        self.orbit_nodes = tuple(nodes)
+        self._ledger = None
+        self.star_slots = tuple(slots[member_no] for member_no in (0, *(member.member_no for member in companions)))
+        log.choice("Binary type", "none", f"a compact {self.primary_star.yerkes_class} with {len(companions)} companion stars in a tree of {len(plan.members)} members")
+        self._tidal_spin_of_stars(nodes, slots, [(member.member_no, built[member.member_no]) for member in companions])
 
     def _tidal_spin_of_stars(self, nodes, slots, stars):
         """
@@ -1633,9 +1670,10 @@ class StarSystem:
         for belt in bodies:
             if belt.body_type != 'a' or belt.origin != "outer-disk" or not belt.mass_kg > 0.0:
                 continue
-            fractional = debris_dust.belt_fractional_luminosity(belt.lower_limit, belt.upper_limit, star.luminosity / constants.SOLAR_LUMINOSITY, age_myr, belt.largest_body_km,
+            luminosity_sol = star.luminosity / constants.SOLAR_LUMINOSITY
+            fractional = debris_dust.belt_fractional_luminosity(belt.lower_limit, belt.upper_limit, luminosity_sol, age_myr, belt.largest_body_km,
                                                                 _kg_to_mearth(belt.mass_kg), mass_sol, solids)
-            if debris_dust.is_detectable(fractional, star.temperature) and (brightest is None or fractional > brightest[0]):
+            if debris_dust.is_detectable(fractional, luminosity_sol) and (brightest is None or fractional > brightest[0]):
                 brightest = (fractional, belt)
         if brightest is not None:
             belt = brightest[1]
@@ -2496,23 +2534,25 @@ class StarSystem:
     def _finish_planet(self, obj):
         """The end of a planet's making, after the system is whole (the life data pass): the thermal history, the final-age refresh, the class,
         the star's induced field, the moons' classes and the planet's own life (a moon's end follows, `_finish_moon`)."""
-        interior_heat.update_heat(obj)  # GEN.763: the thermal history to the star's final age (no draws)
-        planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
-        planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
-        magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
-        planetLife.apply_life_data(obj)
-        planetLife.decide_flavor_text(obj)
+        with alive.reporting(bodybeat.settled):      # OPS.311: each step of an air solve in it tells the unit (a world's air history alone is a dozen solves, seconds each under load)
+            interior_heat.update_heat(obj)  # GEN.763: the thermal history to the star's final age (no draws)
+            planetPhysics.refresh_at_final_age(obj)  # GEN.839: the ice shell and the volcanism gate follow it (the body's own stream)
+            planetPhysics.prepare_class(obj)  # GEN.689: the light each body gets is final only now; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
+            magnetism.generate_stellar_induction(obj)  # GEN.981: the star's field at the orbit, from the final water and core
+            planetLife.apply_life_data(obj)
+            planetLife.decide_flavor_text(obj)
         bodybeat.settled()      # OPS.265: a world's final pass (its seasons alone can take seconds) starts the unit's quiet clock again
 
     def _finish_moon(self, moon, obj):
         """The end of a moon's making (the life data pass), after its parent's (`_finish_planet`)."""
-        interior_heat.update_heat(moon)
-        planetPhysics.refresh_at_final_age(moon)
-        planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
-        magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
-        radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
-        planetLife.apply_life_data(moon)
-        planetLife.decide_flavor_text(moon)
+        with alive.reporting(bodybeat.settled):      # OPS.311: as `_finish_planet`
+            interior_heat.update_heat(moon)
+            planetPhysics.refresh_at_final_age(moon)
+            planetPhysics.prepare_class(moon)  # GEN.1587: after its water is remade at the final age; the class is read once, after its life (`planetLife.apply_life_data`, GEN.1745)
+            magnetism.generate_induced_field(moon, obj)  # GEN.178: from the final water and orbit
+            radiation.apply_parent_belts(moon, obj)  # GEN.983: the parent's belts at the moon's orbit; the life pass rebuilds the dose from it
+            planetLife.apply_life_data(moon)
+            planetLife.decide_flavor_text(moon)
         bodybeat.settled()
 
     @staticmethod

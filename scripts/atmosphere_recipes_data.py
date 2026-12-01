@@ -338,25 +338,27 @@ MACHINE = {
     "k7": dict(kind="param", classes=["comet", "asteroid"], state="partly verified", tunable=True,
                limit="CH4, C2H6, H2CO and H2S take the geometric mean and spread of 9 to 18 comets at r_h up to 2.5 AU (Robinson database). OCS, SO2 and O2 are measured in two comets or a "
                      "compilation, so each is log-uniform between the two (the widest range where two sources are in question): OCS and SO2 the range of the comets, O2 Halley to 67P; the "
-                     "ends scale with the host's sulfur per carbon. N2, Ar, Kr and Xe follow one latent per comet, the temperature its ice formed at, read off the CO/H2O row k5 (the laboratory law through "
-                     "Halley's CO, 12.5 K per decade): N2 per CO runs from 67P (warm end, the median comet) to C/2016 R2 and argon per water from 67P to Hale-Bopp (cold end, CO/H2O 0.2, a coma, "
-                     "not a nucleus) in the logarithm, with a residual of its own; krypton follows the comet's argon and xenon its krypton by the ratios of 67P (physics.comet_ice_formation, "
-                     "physics.comet_species, stand-in rows CB1, CB2, CY1 to CY3) (GEN.520, GEN.1005, GEN.1021, GEN.1022)",
+                     "ends scale with the host's sulfur per carbon. N2 per CO is one number for the population, the geometric mean of the two comets that measured it (stand-in CY6, tweak L2), so N2 follows the comet's CO/H2O (row k5). "
+                     "Ar, Kr and Xe are held in the cages of a water-ice clathrate: below the clathrate line of each (Xe 69, Kr 53, Ar 48 K, [R2726: Table 8]) the cages take as many as they can (the cages per "
+                     "water over the guests the nebular gas offers), above it the held share falls with the hydrate's enthalpy slope, and below the pure line (22.5 K) all of it is ice. The temperature is the disk's "
+                     "at the comet's formation distance when the caller gives `formation_temperature_k`, else the one its CO/H2O implies through CO's trapping in amorphous ice (the 7.5 percent trapped of "
+                     "[R1336] at the CO2 line, rising with Bar-Nun's six decades between 25 and 100 K, [R0267]). 67P, Hale-Bopp, C/2016 R2 and Halley are tests, never inputs; no value here is taken from a comet "
+                     "(physics.comet_ice_formation, physics.comet_species, stand-in rows CB1, CY1 to CY6) (GEN.520, GEN.1005, GEN.1021, GEN.1022, GEN.1904)",
                dists={**{name: {"kind": "normal", "log10": True, "mu": f"log10({v})", "sigma": sd}
                          for name, v, sd in (("CH4", 6.8e-3, 0.33), ("C2H6", 4.1e-3, 0.33), ("H2CO", 2.5e-3, 0.35), ("H2S", 7.1e-3, 0.39))},
                       "N2": {"kind": "normal", "log10": True,
-                             "mu": "comet_latent_log10('N2', co_over_h2o, n_over_c, ar_over_c, s_over_c)", "sigma": "comet_residual_dex('N2')"},
+                             "mu": "comet_latent_log10('N2', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)", "sigma": "comet_residual_dex('N2')"},
                       **{name: {"kind": "loguniform",
                                 "lo": f"comet_species_low('{name}', n_over_c, ar_over_c, s_over_c)",
                                 "hi": f"comet_species_high('{name}', n_over_c, ar_over_c, s_over_c)"}
                          for name in ("O2", "OCS", "SO2")},
                       "Ar": {"kind": "normal", "log10": True,
-                             "mu": "comet_latent_log10('Ar', co_over_h2o, n_over_c, ar_over_c, s_over_c)", "sigma": "comet_residual_dex('Ar')"},
-                      "Kr": {"kind": "normal", "log10": True, "mu": "comet_tie_log10('Kr', draw_Ar)", "sigma": "comet_residual_dex('Kr')"},
-                      "Xe": {"kind": "normal", "log10": True, "mu": "comet_tie_log10('Xe', draw_Kr)", "sigma": "comet_residual_dex('Xe')"}},
+                             "mu": "comet_latent_log10('Ar', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)", "sigma": "comet_residual_dex('Ar')"},
+                      "Kr": {"kind": "normal", "log10": True, "mu": "comet_latent_log10('Kr', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)", "sigma": "comet_residual_dex('Kr')"},
+                      "Xe": {"kind": "normal", "log10": True, "mu": "comet_latent_log10('Xe', co_over_h2o, formation_temperature_k, n_over_c, ar_over_c, s_over_c)", "sigma": "comet_residual_dex('Xe')"}},
                correction="GEN.1005 (2026-10-30): N2, Ar, OCS and SO2 follow the host's ratios to carbon. GEN.1021: OCS, SO2 and O2 are log-uniform between the comets measured in place of a "
-                          "log-normal about 67P alone. GEN.1022: N2, Ar, Kr and Xe follow the formation temperature of the comet's ice (read off its CO/H2O) so a CO-rich comet is argon- and "
-                          "nitrogen-rich, which the comets measured show. Ne is only an upper limit (below 5e-8) and is not drawn."),
+                          "log-normal about 67P alone. GEN.1022: N2, Ar, Kr and Xe follow the formation temperature of the comet's ice so a CO-rich comet is argon- and "
+                          "nitrogen-rich, which the comets measured show. GEN.1904: argon, krypton and xenon follow the clathrate trapping of the ice at its formation temperature (the disk's at the formation distance when the caller has it, else read off the CO/H2O), N2 follows the CO by one number for the population, krypton and xenon no longer follow the argon, and the Halley anchor and the 67P, Hale-Bopp and C/2016 R2 ends are gone. Ne is only an upper limit (below 5e-8) and is not drawn."),
 
     # ---- l. white-dwarf and pulsar planets ----
     "l1": dict(state="stand-in", replacement="GEN.513", kind="option", group="l", classes=ROCKY, when=[c("host_type", one_of=["WD", "PSR"])],
@@ -445,7 +447,7 @@ MACHINE = {
                           "solar masses, 0.6 at 0.2 to 0.3, 2.3 at 0.1 to 0.2), interpolated in log mass, and replaces "
                           "LU[0.162, 2]."),
     "p5": dict(kind="option", group="p", classes=ANY, when=[c("age_gy", maximum=0.1)], weight=1),
-    "p6": dict(state="partly verified", limit="the percentile of an observed rotation distribution is uniform by construction (drawn 0.02 to 0.98, the range [R2183] offers); the saturation time against mass is read off [R2183: Fig. 10] (`saturation_time.py`, registry RS1, GEN.493) and is held to 0.1 to 1.2 solar masses; the generator's own star draws its percentile in `activity.generate_activity`, and this row does not yet read that star's value", kind="param", classes=ANY, when=[drawn("p", "p4", "p5")],
+    "p6": dict(state="partly verified", limit="the percentile of an observed rotation distribution is uniform by construction (drawn 0.02 to 0.98, the range [R2183] offers); the saturation time against mass is read off [R2183: Fig. 10] (`saturation_time.py`, registry RS1, GEN.493) and is held to 0.1 to 1.2 solar masses; the generator's own star draws its percentile in `activity.generate_activity`, and this row does not yet read that star's value; the saturated share of generated 0.1 to 0.3 solar mass stars by age and mass is tested against [R3017] (GEN.523, `test_saturated_fraction.py`): half are still saturated at a mass-weighted 2.7 Gyr against the measured 2.4 +/- 0.3 Gyr", kind="param", classes=ANY, when=[drawn("p", "p4", "p5")],
                dist={"kind": "uniform", "lo": 0.02, "hi": 0.98}, sets="rotation_percentile",
                values={"t_sat_myr": "saturation_time_myr(host_mass_solar, 100*value)"},
                source="[R2183] ([R2183], READ): the saturation age against mass for the 5th, 50th and 95th "

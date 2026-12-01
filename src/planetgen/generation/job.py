@@ -133,7 +133,8 @@ def _sectors(args, _index, _since):
     args.link_later = True              # the run links its sectors after them, as `planetgen galaxy` does
     followers = run_galaxy._deferred_sectors(args, run_common._edge_pc())
     followers[0].extra["check_plan"] = True         # the plan may be made by an earlier stage of the job: found when this one opens
-    return Part("sectors", args, stages.sectors_stages(args), followers)
+    followers.append(run_galaxy.RunBlocksFollower(args, wrapper.opened_by(followers[0].key)))      # OPS.304: the block totals are brought up to the sectors it saved
+    return Part("sectors", args, stages.sectors_command_stages(args), followers)
 
 
 def _after_sectors(command):
