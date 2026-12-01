@@ -135,3 +135,27 @@ def test_a_body_past_the_stored_ones_has_a_page_and_a_class_made_when_asked(clie
     page = client.get(f"/object/{ref}/member/{_rank(past)}")
     assert page.status_code == 200 and f"Class {body['planet']['class']}" in page.get_data(as_text=True)
     assert client.get(f"/api/objects/{ref}/belt-members/{_rank(total * 4 + 10)}").status_code == 404
+
+
+def test_pushed_belt_is_settled_again_where_it_lies():
+    """GEN.1924: `shift_by` (the spacing push) settles a belt again: its largest body, mass and density are what `present_state` gives for the new place, and its members hold no more than the belt."""
+    from planetgen.generation import belt as belt_module
+    from planetgen.generation.system import StarSystem
+    from tests.test_systems import make_config
+    system = StarSystem(system_config=make_config("G2V", PLANETS=False))
+    belt = belt_module.AsteroidBelt(system.system_config, system.star, distance=2.0, lower_limit=1.8, upper_limit=2.2)
+    belt.shift_by(0.6)
+    assert belt.distance == pytest.approx(2.6) and belt.lower_limit == pytest.approx(2.4) and belt.upper_limit == pytest.approx(2.8)
+    assert (belt.largest_body_km, belt.mass_kg, belt.density) == belt_module.present_state(system.star, belt.distance, belt.lower_limit, belt.upper_limit, belt._left_earth())
+    assert sum(m["mass_kg"] for m in belt.members) <= belt.mass_kg * (1 + 1e-6)
+
+
+def test_member_heavier_than_its_belt_is_a_fault_not_a_zero():
+    """GEN.1924: `belt_planets._mass_after` raises for a member that holds more than the belt does, and leaves 0 only for rounding under the ledger's tolerance."""
+    from types import SimpleNamespace
+    from planetgen.generation import belt_planets
+    belt = SimpleNamespace(mass_kg=1.0e21, distance=2.0)
+    assert belt_planets._mass_after(belt, {"mass_kg": 4.0e20, "rank": 1}) == pytest.approx(6.0e20)
+    assert belt_planets._mass_after(belt, {"mass_kg": 1.0e21 * (1 + 1e-4), "rank": 1}) == 0.0
+    with pytest.raises(ValueError, match="not of the same belt"):
+        belt_planets._mass_after(belt, {"mass_kg": 1.0e22, "rank": 1})
