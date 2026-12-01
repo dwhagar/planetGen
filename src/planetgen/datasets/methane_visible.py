@@ -36,6 +36,7 @@ RANGE_NM = (400.0, 1050.0)
 
 DATASET = fetch.Dataset(
     key="methane_visible",
+    page="https://atmos.nmsu.edu/PDS/data/gbat_0001/data/",
     title="Methane absorption coefficients, 300 to 1050 nm at 1 nm resolution ([R2259], NASA PDS GBAT_0001)",
     source="[R2259], Icarus 133, 134; NASA PDS Atmospheres Node volume GBAT_0001 (no license stated)",
     pieces=(fetch.Piece(TABLE, "https://atmos.nmsu.edu/PDS/data/gbat_0001/data/1995low.tab",

@@ -137,6 +137,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="ir_cia",
+    page="https://hitran.org/cia/",
     title="Collision-induced absorption of N2, O2, CO2, H2, He and CH4 pairs (HITRAN CIA, 2011 to 2024 releases)",
     source="[R2267], HITRAN collision-induced absorption files from hitran.org",
     pieces=tuple(fetch.Piece(name, URL + name, sha, size, transient=True) for name, sha, size in FILES.values()),

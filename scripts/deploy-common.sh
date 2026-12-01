@@ -359,7 +359,7 @@ DATASETS_MISSING=0
 ensure_datasets() {
     local dir="${PLANETGEN_DATA_DIR:-/var/cache/planetgen/datasets}"
     mkdir -p "$dir"
-    if ! PLANETGEN_DATA_DIR="$dir" run_cli datasets fetch; then
+    if ! PLANETGEN_DATA_DIR="$dir" run_cli datasets fetch "$@"; then
         DATASETS_MISSING=1
         log_warning "some data could not be downloaded (above); bulk generation refuses to start until the next"
         log_warning "         update fetches it ('python3 -m planetgen.cli.datasets status' says which)."
@@ -1212,6 +1212,24 @@ migrate_or_reset_db() {
 record_version_key() {
     log_info "Recording the version key (it runs the generator's fixed test cases once to fingerprint the code):"
     run_cli version_history || log_warning "could not record the version key (see above); the update carries on."
+}
+
+# OPS.329: wipes the caches that are made again from the database (`planetgen.cli.clear_caches`: the map's node cache, the band tables and the
+# cached page answers, warm-up records and estimates in Redis; never the raw datasets, numba's compiled code, the queue, the jobs or the locks),
+# so a new version never reads what an older one stored; the warm-up at the end of the update fills them again. Runs under the update's guard, before
+# anything is migrated or built. The lines it says are shown, and CACHES_WIPED is what the summary repeats. A failure only warns: the update carries on.
+CACHES_WIPED="the caches were not wiped"
+wipe_generated_caches() {
+    local output
+    log_info "Wiping the generated caches (the update's warm-up makes them again):"
+    if output="$(run_cli clear_caches 2>&1)"; then
+        printf '%s\n' "$output" | log_lines info
+        CACHES_WIPED="caches wiped ($(printf '%s\n' "$output" | sed -n 's/^[^:]*: removed \([0-9,]* file(s), [^,]*\),.*/\1/p' | paste -sd ';' - | sed 's/;/; /g'))"
+    else
+        printf '%s\n' "$output" | log_lines warning
+        log_warning "the caches could not be wiped (above); the update carries on."
+        CACHES_WIPED="the caches could not be wiped"
+    fi
 }
 
 # Works out, once and as part of the update, the mean system mass of every stored cluster age (`planetgen.cli.warm_shape`),

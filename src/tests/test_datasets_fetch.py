@@ -7,6 +7,7 @@ import io
 import os
 import pathlib
 import re
+import subprocess
 import urllib.error
 
 import pytest
@@ -123,6 +124,29 @@ def test_a_host_that_is_down_gives_missing_and_a_reason_never_an_exception(cache
     dataset = _dataset(b"abc")
     result = fetch.fetch(dataset, opener=_Host({}, error))
     assert result.status == "missing" and "example.org/fixture/part0.dat" in result.reasons[0]
+
+
+@pytest.mark.parametrize("error, words", [
+    (urllib.error.URLError("name resolution failed"), "name resolution failed"),
+    (urllib.error.HTTPError("https://example.org/fixture/part0.dat", 503, "Unavailable", {}, None), "answered 503"),
+    (TimeoutError("timed out"), "TimeoutError: timed out"),
+    (ConnectionResetError("reset"), "ConnectionResetError: reset"),
+    (urllib.error.URLError(__import__("ssl").SSLCertVerificationError("certificate verify failed")), "SSLCertVerificationError"),
+])
+def test_a_failed_download_says_the_kind_of_fault(cache, error, words):
+    """OPS.331: the line names what failed (HTTP status, timeout, reset, certificate), so a failure on a machine whose log nobody can pull still tells the cause."""
+    result = fetch.fetch(_dataset(b"abc"), opener=_Host({}, error))
+    assert result.status == "missing" and words in result.reasons[0]
+
+
+def test_a_web_page_in_place_of_the_file_is_called_one(cache):
+    """OPS.331: a proxy, firewall or login page (or an address that moved) answers 200 with HTML of the wrong length; the line says that, with the length."""
+    dataset = _dataset(b"12345678")
+    result = fetch.fetch(dataset, opener=_serve(dataset, b"<!doctype html><html><body>Sign in</body></html>"))
+    assert result.status == "missing"
+    assert "expected 8 bytes, got more than 8" in result.reasons[0] and "a web page, not the data" in result.reasons[0]
+    short = fetch.fetch(dataset, opener=_serve(dataset, b"1234"))
+    assert "got 4" in short.reasons[0] and "web page" not in short.reasons[0]
 
 
 def test_a_failure_keeps_the_good_files_already_there(cache):
@@ -284,6 +308,54 @@ def test_the_scripts_run_the_download_step_at_setup():
     assert "run_cli datasets fetch" in common
     assert "ensure_datasets" in update and "ensure_datasets" in install
     assert update.index("ensure_nltk_words") < update.index("ensure_datasets") < update.index("Migrating the configured MySQL database")      # the download is done before the database is migrated
+
+
+def test_every_dataset_names_the_page_to_download_it_by_hand():
+    """OPS.331: each dataset has a landing page (https), and for each file the page named is the one of its host."""
+    for dataset in catalogue.ALL:
+        assert dataset.page, dataset.key
+        for piece in dataset.pieces:
+            page = fetch.landing_page(dataset, piece)
+            assert page.startswith("https://") and "{" not in page, (dataset.key, piece.name, page)
+    by_key = {dataset.key: dataset for dataset in catalogue.ALL}
+    ktable = by_key["ir_ktables"].pieces[0]
+    assert fetch.landing_page(by_key["ir_ktables"], ktable) == "https://exomol.com/data/molecules/H2O/"
+    assert fetch.landing_page(by_key["ozone_uv"], by_key["ozone_uv"].pieces[0]) == "https://zenodo.org/records/6951"
+    spectra = {piece.name: fetch.landing_page(by_key["stellar_spectra"], piece) for piece in by_key["stellar_spectra"].pieces}
+    assert {page.split("/")[2] for page in spectra.values()} == {"wwwuser.oats.inaf.it", "phoenix.astro.physik.uni-goettingen.de"}
+
+
+def test_the_missing_list_says_the_page_the_file_name_and_the_folder(tmp_path, monkeypatch):
+    """OPS.331: `status` for a missing dataset lists the folder to put the file in, its exact name, size and sha256, and the page, and a file put there by hand is then accepted."""
+    monkeypatch.setenv(fetch.CACHE_DIR_ENV, str(tmp_path))
+    dataset = next(d for d in catalogue.ALL if d.key == "harris_clusters")
+    lines, absent = datasets_cli.status_lines([dataset])
+    text = "\n".join(lines)
+    piece = dataset.pieces[0]
+    assert absent == 1
+    assert f"{tmp_path}/harris_clusters/" in text and f"save as {piece.name}" in text and piece.sha256 in text and f"page: {dataset.page}" in text
+    assert "./datasets.sh harris_clusters" in text
+
+
+def test_the_heidelberg_mirror_query_is_one_its_parser_takes():
+    """OPS.331: the Heidelberg ADQL parser refuses `ORDER BY g.source_id` (every request ended 400); its mirror asks without the table prefix, and it is the same query otherwise."""
+    from planetgen.datasets import gaia_nearby
+    assert "ORDER BY source_id" in gaia_nearby.ARI_QUERY and "ORDER BY g.source_id" not in gaia_nearby.ARI_QUERY
+    assert gaia_nearby.ARI_QUERY.replace("ORDER BY source_id", "ORDER BY g.source_id") == gaia_nearby.QUERY
+    mirror = next(m for m in gaia_nearby.MIRRORS if "Heidelberg" in m.label)
+    assert "ORDER+BY+source_id" in mirror.url
+
+
+def test_datasets_sh_runs_the_same_fetch_path_as_the_update():
+    """OPS.330: `datasets.sh` calls `ensure_datasets` (the function `update.sh` and `install.sh` call), passes the dataset keys on, and ends with the data check."""
+    root = SRC.parents[1]
+    script = root / "datasets.sh"
+    text = script.read_text()
+    assert os.access(script, os.X_OK)
+    assert subprocess.run(["bash", "-n", str(script)]).returncode == 0
+    assert 'ensure_datasets "$@"' in text and "run_cli datasets fetch" not in text      # one code path, not two
+    assert 'run_cli datasets fetch "$@"' in (root / "scripts/deploy-common.sh").read_text()
+    assert "datasets status" in text and "EUID" in text
 
 
 # ---- datasets that keep compact files derived from a large archive ----

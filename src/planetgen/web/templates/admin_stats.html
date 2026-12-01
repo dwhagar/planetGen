@@ -20,7 +20,10 @@
       {%- for label, value in health.rows %}
       <tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>
       {%- endfor %}
-      <tr><th scope="row">Galaxy tile cache</th><td>{{ health.cache_text }}{% if health.cache_dir %}<code>{{ health.cache_dir }}</code>{% endif %}{{ health.cache_tail }}</td></tr>
+      <tr><th scope="row">Galaxy tile cache</th><td>{{ health.cache_text }}{% if health.cache_dir %}<code>{{ health.cache_dir }}</code>{% endif %}{{ health.cache_tail }}{% if health.cache_warning %} <span class="badge {{ health.cache_warning.css }}">{{ health.cache_warning.text }}</span>{% endif %}</td></tr>
+      {%- for folder in health.folders %}
+      <tr><th scope="row">{{ folder.label }}</th><td>{{ folder.text }} in <code>{{ folder.path }}</code>{% if folder.warning %} <span class="badge {{ folder.warning.css }}">{{ folder.warning.text }}</span>{% endif %}</td></tr>
+      {%- endfor %}
       {%- if health.database_error is not none %}
       <tr><th scope="row">Database error</th><td><span class="error">{{ health.database_error }}</span></td></tr>
       {%- endif %}

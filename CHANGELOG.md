@@ -2,6 +2,125 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4970+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The one-anchor region fill test now expects what a `sectors` run does since OPS.304: the region is charted when the run ends.
+
+### Fixed
+- TEST.872: `test_a_finished_fill_of_one_anchor_sphere_is_charted_and_named` asserted that no region row was stored after the run, until the block totals were made again by hand. A `sectors` run has ended with the stage "Update the map's block totals" since OPS.304, which stores the region, so the test failed on `main` (line 182) and in Train 70; the product was right and the test's expectation was stale. The test now expects the region row, with the sector count of the sectors that hold a system, as soon as the run is over, and that making the totals again changes nothing.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4969+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The database model now lists the two radius indexes that migration 0284 adds, so the model and the migrations agree again.
+
+### Fixed
+- TEST.871: `idx_nebulae_radius_ly` and `idx_supernova_remnants_radius_ly` (migration 0284, PERF.294) were missing from `db/models.py`, so `test_db_models` was red on main. Both are added beside the `radius_name` indexes. No migration, no stored value changes.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4968+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A data set that fails to download now says what kind of fault it was, including when a web page came in place of the file.
+
+### Fixed
+- The reason on a failed download names the kind of error (timeout, connection reset, certificate, HTTP status, stalled), and a download of the wrong length says how many bytes came and, when they start like a web page, that a proxy, firewall, login page or moved address answered instead of the host (OPS.331). The next `./datasets.sh` on a machine whose log nobody can pull then shows the cause in its own output.
+
+generation-output: unchanged
+
+## [8.0.4967+db284.gen150.api14] - 2026-12-01
+
+**Headline:** When a data set cannot be downloaded, the list now says which page to visit, which file name to save and which folder to put it in, and the Heidelberg Gaia mirror works again.
+
+### Fixed
+- `python3 -m planetgen.cli.datasets status` (and so the end of `./datasets.sh`) lists, for each missing data set, the folder to put the files in, each file's exact name, size and sha256, and the page to download it from (OPS.331). A file saved there by hand is checked by size and sha256 on the next `./datasets.sh` and kept, so only what is still missing is downloaded.
+- The Heidelberg mirror of the Gaia archive refused the query with a 400 every time (its ADQL parser rejects `ORDER BY g.source_id`), so the star-spacing sample had no second source when the ESA archive failed. It now asks `ORDER BY source_id` and returns the same file byte for byte.
+
+generation-output: unchanged
+
+## [8.0.4966+db284.gen150.api14] - 2026-11-30
+
+**Headline:** `sudo ./datasets.sh` downloads the data sets on its own, with a bar for each file, and lists anything still missing at the end.
+
+### Added
+- `datasets.sh` beside `update.sh` (OPS.330): runs the same download step as the update's stage 3 (`ensure_datasets`, now taking the dataset keys to fetch, none meaning all), as root, into `/var/cache/planetgen/datasets` (or `PLANETGEN_DATA_DIR`), then runs the data check and lists the URL of every file still missing; it exits 1 while one is.
+
+generation-output: unchanged
+
+## [8.0.4965+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The disk test counts its bytes the way the product writes them, so the Stats page's drive tile test passes again.
+
+### Fixed
+- **The admin drive tile test disagreed with the product's units (TEST.870).** `tests/test_database_disk.py` built its sizes from `1024 ** 3`, so a drive of 3072 "GB" showed "3.3 TB of 4.4 TB" where the test expected "3.0 TB of 4.0 TB". Two things were stale: the unit, and the ".0" (the number rule writes a whole size without it, "5 GB", "3 TB"). The product writes sizes in powers of 1000, as a disk is sold (`ladders.INFORMATION`, UX.318, and `stats.MIN_FREE_BYTES` is `5 * 10 ** 9`), so the product was right and the test's gigabyte was stale: it now counts `10 ** 9`, the tile test uses 3000 and 4000 of them and expects "3 TB of 4 TB". Nothing in the product changes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4964+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A claim to be starting the supervisor is no longer kept alive by a reused process id or by a caller on another host that is long gone.
+
+### Fixed
+- **A stale claim looked live (OPS.319).** The claim a caller writes while it starts the supervisor held only its host and process id, so on this host any process that was later given that id (after a reboot, or on a busy day) made a dead caller's claim look live and held every later start off, and a claim left by a caller on another host was believed for ever. The claim is now `host:pid:identity:since`: `util/process.start_identity` takes the machine's boot id and the process's start time from `/proc`, `process.same_process` says a process with that id that started at another time is not the caller, and a claim made on another host is believed for `FOREIGN_CLAIM_SECONDS` (15 minutes, a stand-in) and then taken. A claim of any other form (one written before this change) is taken at once. The tests cover the reused id, the same process, the other host before and after the limit, and the exit notice, and the kill test of the supervisor passes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4963+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The disk controller also watches the tile cache, the datasets folder and the compiled-kernel folder, and the Server health table warns in words before their drive is full.
+
+### Fixed
+- **Nothing warned before the folders that grow on their own filled a drive (OPS.327).** The disk controller (OPS.288) watched only the database, Redis and the state folder, and the Server health table printed "N free on disk" for the tile cache with no sign of trouble. `queue/diskgate.py` now also measures the galaxy tile cache, the downloaded datasets folder and numba's compiled-kernel folder (`cache_places`), so a drive they fill holds the run and the lanes as the others do. The table shows the datasets folder and the compiled kernels (with their size and file count) beside the tile cache, each with the free space of its drive and a badge once the drive is low ("disk space low", caution) or nearly full ("disk almost full", error); the kernels also say so when they pass 512 MB. The numba cache cannot grow without bound in any way that matters: numba overwrites a changed function's entries in place, and only a function that moves lines (or a tree at a new path) leaves old files, kilobytes a release (14 files, 0.8 MB for a whole tree today), so it is watched and shown rather than pruned.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4962+db284.gen150.api14] - 2026-11-30
+
+**Headline:** A run that waits for a stage's plan or conclusion now says every 5 minutes what it waits on, and says when the ledger does not answer, instead of staying silent for hours.
+
+### Fixed
+- OPS.324: Boss's "Generate sectors around a random start" run (radius 24 pc, started 5:37 PM EST 11-29) printed "Starting sector: 1 of 1 done" at 6:09 PM EST and nothing after, for 12 hours: no Stage 3 line, no progress. The wait between a stage's last unit and the next stage's plan (and for the stage's conclusion) was a loop with no output and no limit. Every 5 minutes it now says how long it has waited and for what ("the plan of stage 3", "the conclusion of stage 2"), with what the ledger says of the wait: the failed, running or ready jobs of the run, how long each has stood and why (a held job's reason, a failed job's first error line), or how many jobs wait on others when none can start. If the ledger does not answer within 10 seconds (a lock held on `engine_jobs`, a database that is down) the line says that.
+
+generation-output: unchanged
+
+## [8.0.4961+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The supervisor ends a live run in which nothing can run any more, as failed with the cause said, instead of leaving it Running for days with no worker alive.
+
+### Fixed
+- OPS.314: Boss's Run 57 (Generation) stood Running from 11-25 12:29 AM EST at 21 of 233 jobs with 1 failed, no worker alive, while the Workers and Runs live cards showed 0. A live run whose ledger rows have no job running or ready and a job failed (or only jobs waiting) now ends `failed` after 10 minutes (30 minutes with no failed job): the run's error names the failed job, its stage and the first line of its error, how long nothing could run (HMS) and how many jobs wait on it; its rows are ended and the supervisor's acts say so.
+
+generation-output: unchanged
+
+## [8.0.4960+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The whole-map tile build projects its size from what a sample of each level really takes, caps itself at half the drive, and sweeps what an earlier killed build left; `update.sh` now wipes the generated caches before it starts.
+
+### Fixed
+- OPS.325: the whole-map build charged every node 45 to 110 KB and refused Boss's galaxy with "projected at 798 GB (17,733,841 nodes)... 21.5 GB is free", while the live cache of the same galaxy held 299,454 files in 64.7 MB (about 216 bytes a file). It now builds 16 nodes spread over each level first, measures them on disk and projects each level at 1.5 times what its sample took (never more than the old figures, which stay for a level with no sample); the sample stays in the build.
+- OPS.328: the nodes built ahead are outside the cache's budget, so their only bound was that projection. A projection over half the cache's drive now refuses the build (`--force` still builds), saying the figures.
+- OPS.326: the staging folder (`.build`) of a build nobody continued for 7 days, a `.old-*` folder a killed swap left (after 10 minutes), and the cache folder of a database that no longer exists are removed when the next whole-map build starts, and each removal is a line of the build.
+
+### Added
+- OPS.329: `update.sh` runs `planetgen.cli.clear_caches` under the update's guard, before anything is migrated or built: it empties the map's node cache folder (nodes, skies, staging and leftover folders), the band tables, and the Redis keys `planetgen:page:*`, `planetgen:warmed:*` and `planetgen:estimate:*` (cached page answers, warm-up records, estimates). It never touches the raw datasets, numba's compiled code, the queue, the jobs, the locks or the sessions, and it follows no link. The update's warm-up fills the caches again, and the update's closing summary says how much was wiped. `python3 -m planetgen.cli.clear_caches --dry-run` says what it would remove.
+
+generation-output: unchanged
+
+## [8.0.4959+db284.gen150.api14] - 2026-11-30
+
+**Headline:** The Earth analog script no longer inherits a ring or an oddity from the generated system its planet is taken from, so its class M counts cannot swing with a ring the Earth does not have.
+
+### Fixed
+- **The Earth analog kept the ring of the planet it was built from (TEST.869, GEN.1923).** `scripts/earth_analog.py` takes its planet from the generated system of seed 4001 and overwrites only mass, radius, orbit, day length and tilt. On main that planet carried a narrow ring of a disrupted moon (optical depth 0.40), which shades the surface and held the Earth-water row's cold extreme over class M's bound; when GEN.1911 reshuffled that system the ring went and the class M count fell from 53 to 38 of 140 (64 to 50 of 800 sampled). `_clear_inherited` now clears every `ring_` field and the oddities (a tilt row W1 in the same draw), so the analog has none whatever seed 4001 gives; a test builds the planet and checks it. The baseline does not change (the renewed baseline of Train 69 already has no ring; a paired run of the first 30 trials shows no trial changing).
+
+generation-affects: none
+
 ## [8.0.4958+db284.gen150.api14] - 2026-11-30
 
 **Headline:** The stand-in reference test reads LF18's new burn-down item, GEN.1922.

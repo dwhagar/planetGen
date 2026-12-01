@@ -229,6 +229,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="ir_ktables",
+    page="https://exomol.com/data/molecules/{molecule}/",
     title="Infrared correlated-k tables of H2O, CO2, CH4, NH3, SO2, H2S, CO and HCN (ExoMolOP, R1000)",
     source="[R0795], ExoMolOP R1000 ARCiS k-tables from exomol.com",
     pieces=tuple(fetch.Piece(name, url, sha, size, transient=True) for name, url, sha, size in GASES.values()),

@@ -29,6 +29,7 @@ FILE = "EEM_dwarf_UBVIJHK_colors_Teff.txt"
 
 DATASET = fetch.Dataset(
     key="mamajek_dwarf_sequence",
+    page="https://www.pas.rochester.edu/~emamajek/",
     title="Mamajek mean dwarf stellar color and effective temperature sequence (2022.04.16)",
     source="[R3469], version 2022.04.16 of E. Mamajek's table",
     pieces=(fetch.Piece(FILE, "https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt",
