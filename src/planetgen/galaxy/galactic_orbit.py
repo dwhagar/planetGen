@@ -10,7 +10,7 @@ period and phase.
 
 import math
 
-from planetgen.galaxy import potential, scales
+from planetgen.galaxy import scales
 from planetgen.physics.orbits import minimum_update_interval_years
 from planetgen.physics.units import ly_to_pc
 from planetgen.util import draw
@@ -40,6 +40,7 @@ def calculate_galactic_orbit(distance_ly):
         tuple: `(orbital_speed_kms, orbital_period_gy)` -- circular orbital speed in km/s, and orbital period in billions of years (Gy), the same unit
               `Star.age`/`lifespan` already use. Both `0.0` for a system placed exactly at the galactic center (r = 0, where a circular orbit is degenerate).
     """
+    from planetgen.galaxy import potential   # here, not at the top: the potential reaches the mass table, the nebula field and the generators, which import this module (a cycle at import)
     return circular_orbit(potential.current(), distance_ly)
 
 
@@ -48,6 +49,7 @@ def circular_orbit(pot, distance_ly):
     if distance_ly <= 0:
         return 0.0, 0.0
 
+    from planetgen.galaxy import potential   # see `calculate_galactic_orbit`
     distance_pc = ly_to_pc(distance_ly)
     orbital_speed_kms = potential.circular_speed_kms(pot, distance_pc)
     if orbital_speed_kms <= 0.0:

@@ -72,6 +72,10 @@ db.sqlite3-journal
 # never committed. config.json.example is the template and stays tracked.
 config.json
 
+# GitHub cleanup settings and its restore log (github.example.json is the tracked template)
+github.json
+github-cleanup-restore.tsv
+
 # Flask stuff:
 instance/
 .webassets-cache

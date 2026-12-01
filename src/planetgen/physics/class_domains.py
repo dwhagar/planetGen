@@ -36,7 +36,7 @@ Use:
 
 import math
 
-from planetgen.physics import atmosphere, constants, habitability, phase_gate
+from planetgen.physics import atmosphere, constants, phase_gate
 
 DOMAINS = ("structure", "gravity", "thermal", "air_amount", "air_chemistry", "water")
 """tuple: The six main domains, over which the overall score is taken."""
@@ -113,6 +113,7 @@ def derived(values):
     humidity = relative_humidity(values)
     found["relative_humidity"] = humidity
     day = found["day_temperature_k"]
+    from planetgen.physics import habitability   # here, not at the top: habitability loads the class fit, which reads this module's `domain_of` while it loads (a cycle at import)
     found["wet_bulb_c"] = None if day is None or humidity is None else habitability.wet_bulb_c(day - 273.15, humidity)
     from planetgen.physics import surface_liquid_world
     found["ammonia_water_mass_fraction"] = surface_liquid_world.ammonia_water_mass_fraction(values)      # GEN.1258: the stored percent of the liquid, else the body's ice and water

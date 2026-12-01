@@ -7566,24 +7566,24 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T2</td>
 <td>L0</td>
-<td>comet_ice_budget.ICE_LINES_K (H<sub>2</sub>O 135, CO<sub>2</sub> 47, CO 20) and DISK_T0_K 200, DISK_INDEX 0.62 ([R3322: Table 1] and [R0115], average disc)</td>
-<td>lines 120-150, 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75</td>
+<td>comet_ice_budget.ICE_LINES_K (H<sub>2</sub>O 182 K, the water condensation temperature the snow line is the place of; CO<sub>2</sub> 47, CO 20 [R3322: Table 1]) and DISK_T0_K 200, DISK_INDEX 0.62 ([R0115], average disc; used once, for the CO line of the Sun, 41 AU)</td>
+<td>CO<sub>2</sub> and CO lines 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75</td>
 <td>protoplanetary discs round FGK stars</td>
 <td>a disc whose CO snow line is measured outside 20 to 80 AU round a Sun-like star</td>
 <td>a disc model with the star's accretion and age</td>
-<td>test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_are_those_oberg_et_al_give</td>
+<td>test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_lie_where_the_one_law_puts_them</td>
 </tr>
 <tr>
 <td>CI2</td>
 <td>P</td>
-<td>T5</td>
-<td>L0</td>
-<td>comet_ice_budget.LUMINOSITY_EXPONENT 0.25 (radiative equilibrium, T goes as L to the quarter)</td>
-<td>0.2 to 0.3</td>
-<td>discs heated by the star</td>
-<td>a measured line distance against luminosity with another slope</td>
-<td>a disc model with the star's luminosity</td>
-<td>test_comet_ice_budget::test_a_more_luminous_star_pushes_every_line_out_by_the_same_factor</td>
+<td>T3</td>
+<td>L2</td>
+<td>comet_ice_budget.disk_temperature_k (GEN.1911, the one disc temperature law, replacing the old L^1/4 line): 182 K at the star's own snow line, <code>d^-1/2</code> inside it (INNER_INDEX 0.5, the blackbody disc) and <code>d^-OUTER_INDEX</code> beyond it (0.77: the power law from 182 K at the Sun's snow line to the CO line of the average disc at 41 AU, derived from CI1, no new number); the same slope for every star, so every line moves with the star's snow line and its 0.2 dex scatter</td>
+<td>outer index 0.6 to 0.9</td>
+<td>discs round FGK stars</td>
+<td>a measured disc temperature profile from the water line to the CO line with another slope; a snow line that does not scale the other lines</td>
+<td>a disc model with the star's accretion and age (GEN.1913)</td>
+<td>test_comet_ice_budget::test_the_outer_slope_reaches_the_co_line_of_the_average_disk_round_the_sun</td>
 </tr>
 <tr>
 <td>CI3</td>
@@ -10016,18 +10016,6 @@ main{padding:16px 16px 60px}}
 <td>a measured ammonia share of an icy moon's ocean that is not between the bulk share and the eutectic once the shell is counted in</td>
 <td>a freezing-path model of an ammonia-water ocean with its hydrates (GEN.1563 follow-up)</td>
 <td>the way Titan's and Enceladus's oceans are thought to reach tens of percent, as recalled; measured on 180 seeds: bodies at or over 0.1 of the water 2 of 76, now 18 of 76</td>
-</tr>
-<tr>
-<td>GN1</td>
-<td>P</td>
-<td>T3</td>
-<td>L1</td>
-<td>nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N<sub>2</sub> ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N<sub>2</sub> condenses</td>
-<td>1e-4 to 1.4e-3 of the water mass</td>
-<td>icy bodies whose formation zone is under 28.7 K</td>
-<td>N<sub>2</sub> ice outside 1e-4 to 1.4e-3 of the water on a cold body; the 67P coma and bulk N<sub>2</sub>/CO disagree five-fold</td>
-<td>the amorphous-ice and clathrate trapping law of a nitrogen-bearing gas</td>
-<td>[R3835: Table 2] 67P bulk 1.4e-3, [R1599] Pluto cometary model 1.2e-4 to 7.8e-4</td>
 </tr>
 <tr>
 <td>GN2</td>
@@ -22993,9 +22981,9 @@ main{padding:16px 16px 60px}}
 <td>T</td>
 <td>T6</td>
 <td>L0</td>
-<td>volatile_depletion.cut_temperature_k: the cut of a body scales with the blackbody temperature of its formation distance, <code>CUT_K * T(d, L) / REFERENCE_BLACKBODY_K</code> with T the blackbody temperature (the d^-1/2 L^1/4 law)</td>
+<td>volatile_depletion.cut_temperature_k: the cut of a body scales with the disc temperature of its formation distance, <code>CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K</code> with T the one disc law of GEN.1911 (<code>comet_ice_budget.disk_temperature_k</code>: d^-1/2 inside the star's snow line, d^-0.77 beyond)</td>
 <td>the exponent 0.5 to 1 on the distance</td>
-<td>rocky bodies formed anywhere a blackbody zone of 100 K and up</td>
+<td>rocky bodies formed anywhere a disc zone of 100 K and up</td>
 <td>a measured K/U, Na or Zn of Mercury or Mars outside the lever: Mercury's K/U 14,311 against the Earth's 9,704 [R1003] says it kept more potassium than the Earth, where the lever predicts a twentieth of the Earth law's; Mars's sodium is about twice the Earth law's (research note, not opened) against 2.6 here</td>
 <td>a cut from the accretion temperature history of the feeding zone of the body</td>
 <td>the direction (a colder zone keeps more) is the standard picture of volatile loss; the size is a stand-in, one test point (Mars) agrees and one (Mercury) disagrees; the Earth law (no cut passed) is the central case</td>
@@ -23005,12 +22993,12 @@ main{padding:16px 16px 60px}}
 <td>D</td>
 <td>T6</td>
 <td>L1</td>
-<td>volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the blackbody temperature, K, of the zone the Earth fit is made for (the Sun's light of 3.828e26 W at 1 AU, <code>data/volatile_depletion.json</code> reference)</td>
+<td>volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the disc temperature, K, of the zone the Earth fit is made for (1 AU in the disc of the Sun, whose snow line is the one of 3.828e26 W; <code>data/volatile_depletion.json</code> reference). The Earth is the one calibration point of the cut: a Solar System fit to replace with a sourced condensation temperature of the lost elements</td>
 <td>the zone of the bulk Earth's accretion, 0.7 to 1.3 AU</td>
 <td>the lever of VD2</td>
 <td>a bulk Earth formed from a zone that was not near 1 AU</td>
 <td>the zone read from the formation history of the body</td>
-<td>the Earth's own orbit; a convention that makes the cut of a body at the Earth's blackbody temperature the Earth's</td>
+<td>the Earth's own orbit; a convention that makes the cut of a body at the Earth's disc temperature the Earth's</td>
 </tr>
 <tr>
 <td>VD4</td>
@@ -31305,7 +31293,7 @@ main{padding:16px 16px 60px}}
 </tbody>
 </table></div>
 <h3 id="6342-stand-ins-of-the-oxidation-of-a-belts-dry-material-gen475">6.342 Stand-ins of the oxidation of a belt's dry material (GEN.475)</h3>
-<p><code>physics/dry_oxidation.py</code> says how oxidized the dry bodies of a belt formed, from the dust enrichment of the place they condensed in (Ebel and Grossman [R5386]; the paper was read in part: its abstract and the three cases below; Fedkin and Grossman [R5387] agree in kind and call an enrichment of several hundred a plume or a transient). The law gives the olivine's fayalite, the mass balance of the star's iron (<code>bulk_draw.dry_partition</code>, with troilite taking the sulfur) gives the metal, and the nearest chondrite group of the map (<code>meteorite_groups</code>, section 6.44) says whether the belt's undifferentiated dry bodies are the ordinary taxon S or the enstatite taxon E (<code>taxon_kernel.kernel</code>, <code>reduced</code>). The fixed S share of TK6 is now that taxon's, and the only unsourced number of the step is the spread of the enrichment (DO2). The belt's members (<code>belt_member</code>, <code>captured_composition</code>, the belt page) still read the ordinary column until a belt records its enrichment.</p>
+<p><code>physics/dry_oxidation.py</code> says how oxidized the dry bodies of a belt formed, from the dust enrichment of the place they condensed in (Ebel and Grossman [R5386]; the paper was read in part: its abstract and the three cases below; Fedkin and Grossman [R5387] agree in kind and call an enrichment of several hundred a plume or a transient). The law gives the olivine's fayalite, the mass balance of the star's iron (<code>bulk_draw.dry_partition</code>, with troilite taking the sulfur) gives the metal, and the nearest chondrite group of the map (<code>meteorite_groups</code>, section 6.44) says whether the belt's undifferentiated dry bodies are the ordinary taxon S or the enstatite taxon E (<code>taxon_kernel.kernel</code>, <code>reduced</code>). The fixed S share of TK6 is now that taxon's, and the only unsourced number of the step is the spread of the enrichment (DO2). Slice 2 gives those bodies their grains from the belt's own bulk (<code>dry_oxidation.grains</code>): the CIPW norm of the rock at that fayalite (<code>rock_assemblage</code>, GEN.474), kamacite and taenite from the metal the partition leaves, and the troilite of the sulfur the zone keeps (DO3, DO4), in place of the ordinary and the aubrite analogue's table of <code>small_body_composition.TAXON_DATA</code>. The belt's members (<code>belt_member</code>, <code>captured_composition</code>, the belt page) still read the ordinary column until a belt records its enrichment.</p>
 <!-- dry-oxidation-standins:begin -->
 <div class="table"><table>
 <thead>
@@ -31340,8 +31328,8 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L2</td>
-<td>dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)</td>
-<td>lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500</td>
+<td>dry_oxidation.ENRICHMENT_RANGE (580, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)</td>
+<td>lower end 400 to 620 (the reduced share runs 40 to 0 percent); upper 1500 to 2500</td>
 <td>belts of dry bodies</td>
 <td>a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls)</td>
 <td>a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours)</td>
@@ -31352,12 +31340,24 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L1</td>
-<td>dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur)</td>
+<td>dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: <code>volatile_depletion.retained_fraction</code> of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled)</td>
 <td>matrix 8.5 to 12.5; sulfur 0.2 to 0.5</td>
 <td>dry bodies of a silicate disk</td>
 <td>a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2</td>
 <td>a sulfur ratio in the star's ratios (<code>bulk_draw.HostRatios</code>) and the matrix of a derived body</td>
 <td>test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one</td>
+</tr>
+<tr>
+<td>DO4</td>
+<td>P</td>
+<td>T5</td>
+<td>L0</td>
+<td>dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel <code>bulk_draw.dry_partition</code> gives it is kept</td>
+<td>kamacite 0.05 to 0.07; taenite 0.25 to 0.50</td>
+<td>dry grains of a silicate disk</td>
+<td>a belt's metal whose taenite share is far from the ordinary chondrites' 10 to 25 percent of the metal (the star's nickel gives almost none)</td>
+<td>the metal's own phase diagram (Fe-Ni below 700 K)</td>
+<td>test_dry_oxidation::test_the_belt_s_grains_are_its_own_rock_metal_and_troilite</td>
 </tr>
 </tbody>
 </table></div>

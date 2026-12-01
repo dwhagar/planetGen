@@ -2,6 +2,136 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4983+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A scattered star charted on its own now gets the same system its sector's fill would build for it.
+
+### Fixed
+- GEN.1929: `POST /api/uncharted-systems/<id>/generate` built the star's system from a bare recipe (its population and its cluster's history), while the sector fill built the same row from the run's arguments with the place's terms (`PLACE_TERMS`: how far the passing stars let a planet, a wide companion or a comet orbit) and marked a pre-placed O or B star a runaway when its seed says so. Away from the Sun's neighbourhood the single-star route used the solar neighbourhood's terms instead (on the test galaxy's star: a planet limit of 1013 AU against the sector's 256 AU, a comet cloud edge 160 times wider), so the two routes drew different planets and comets for one row. Both now call one build, `run_sector.build_bright_star_system`: the single-star route builds over a fill context of the star's own sector (its profile, stored tree and cluster), under the galaxy's seed and shape and at the sector's distance from the galactic center. Charting a star alone and charting its sector now give the same system (`tests/test_gen1929_one_chart_config.py`). The sector fill's own output is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4982+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A New galaxy job checks every step's settings before it resets the galaxy, so a setting that cannot run no longer wipes the galaxy and then fails.
+
+### Fixed
+- A job that resets the galaxy (New galaxy, Plan a new galaxy) now has a step "Check the job's settings" before the reset: it parses and validates every generating step of the job (`planetgen check-steps`, through the same parsing each step does when it runs) and runs nothing. On 12-01 a New galaxy wiped Boss's galaxy at its stage 2 and then failed at stage 3 while parsing its settings. A New galaxy job is now 25 stages, not 24.
+
+generation-output: unchanged
+
+## [8.0.4981+db284.gen150.api14] - 2026-12-01
+
+**Headline:** TODO docs pass for 11-30 and 12-01: retired items recorded, the new items filed, the docs site rebuilt.
+
+### Removed
+- Retired from TODO.md: GEN.1911 and GEN.1920 (Train 69), TEST.868 (PR 7618), OPS.314 (PR 7628), OPS.319 (PR 7630).
+
+### Added
+- Open items: GEN.1924, GEN.1925, GEN.1927 (research, Boss chose Charted per sector), GEN.1928, GEN.1929, GEN.1930, PERF.299, DOC.121.
+- Number map rows for the items filed and finished since 11-30: GEN.1923, GEN.1926, TEST.869 to TEST.874, OPS.324 to OPS.334, PERF.300.
+
+### Changed
+- Notes on GEN.1912 (retires with GEN.1915), TEST.822 (part b done in PR 7642) and GEN.475 (slices in trains).
+- Next free: GEN.1931, TEST.875, OPS.335, PERF.301, DOC.122.
+
+generation-output: unchanged
+
+## [8.0.4980+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The Sector-Lite design note records Boss's decision that Charted is per sector.
+
+### Changed
+- `docs/design/generation/sector-lite-probed-sectors.md` (GEN.1927): the status line, section 6 point 8 and section 11 question 1 now say Charted is per sector (Boss, 2:37 PM EST on 2026-12-01).
+
+generation-output: unchanged
+
+## [8.0.4979+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A galaxy job no longer fails with "cannot cache function: no locator available" after an update.
+
+### Fixed
+- The update's warm-up runs as root and made numba's subfolders (one per source folder) inside `/var/cache/planetgen/numba`, which belongs to the web user; that user's job then could not write them and the New galaxy run failed at stage 3, after its reset had wiped the galaxy. Root's runs now cache in `/var/cache/planetgen/numba-root`, a process finding a subfolder it cannot write in the web user's folder uses its private temporary folder instead, and `create-cache-dir.sh` (stage 7 of the update) gives the whole folder back to the web user. A test runs the kernel as another user over a root-made subfolder (it fails without the fix).
+
+generation-output: unchanged
+
+## [8.0.4978+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A design note says how a Probed sector (stars only, stored so a later chart gives the identical sector) could work, and what it would save.
+
+### Added
+- **Sector-Lite design note (GEN.1927, research only).** `docs/design/generation/sector-lite-probed-sectors.md`: why a stars-only fill cannot match today's numbers (a sector's dim systems and their planets share one draw stream), the per-system seed change that fixes it, what a Probed sector stores, which fill stages are necessities, the rule that makes charting a probed sector give the same rows as charting it directly, the savings in time and storage, the API and map changes, and the options with a recommendation. It also records a finding: charting one scattered star alone builds with different place terms than the sector fill does.
+
+generation-output: unchanged
+
+## [8.0.4977+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A permanent GitHub cleanup script finds and deletes dead branches with no username or password.
+
+### Added
+
+- OPS.333: added `scripts/github_cleanup.py`, which finds dead branches itself (merged into main, or squash-merged by a pull request, with no open pull request and no unmerged commits), prints them, and deletes them only with `--delete`. It uses the `gh` login or a `GH_TOKEN`/`GITHUB_TOKEN` token and never asks for a username or password; any token is masked in its output.
+- OPS.333: added `github.example.json` (tracked) and `github.json` (git-ignored) for the owner, repo, protected branches and dry-run default.
+- generation-output: unchanged
+
+## [8.0.4976+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The update prints the cache wipe's lines once, with one timestamp, and its summary names what was removed.
+
+### Fixed
+- The cache wipe's lines (and any other command output the update re-prints) carried the command's own timestamp and level inside the update's prefix. `log_lines` now drops the command's prefix. The closing summary's "caches wiped (...)" now lists the removed sizes, which its pattern never matched before.
+
+generation-output: unchanged
+
+## [8.0.4975+db284.gen150.api14] - 2026-12-01
+
+**Headline:** Every module of the program now loads first in a fresh process, so an import cycle fails a test before it reaches an update.
+
+### Fixed
+- `physics/class_domains` could not be imported first (it loaded `habitability`, which loads the class fit, which reads `class_domains.domain_of` while it loads). It now imports `habitability` where it computes the wet-bulb temperature. A new test imports every module of the package first in a fresh process (TEST.874).
+
+generation-output: unchanged
+
+## [8.0.4974+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The web app starts again: the galaxy's mass-table modules no longer import each other in a circle.
+
+### Fixed
+- Release 8.0.4973 failed at the update's last stage with a circular import (`galactic_orbit`, `potential`, `enclosed_mass`, `superbubble_field`, `nebula_field`, the nebula module, back to `galactic_orbit`). `galactic_orbit` now imports `potential` where it is used `enclosed_mass` imports `superbubble_field` where it counts columns (the update imported them first through the nebula field, the sector module, the asteroid field and `mass_object`), and a test imports each of these modules first in a fresh process.
+
+generation-output: unchanged
+
+## [8.0.4973+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The galaxy's enclosed-mass table builds in 12 seconds and not 202 (85 on the lane's box earlier), so a code change no longer costs a minute and a half of waiting.
+
+### Fixed
+- GEN.1926: the table's one read of the whole galaxy's superbubbles (`bubble_field._bubbles_in`, 960,400 columns of 250 pc, each read once, so no cache could help) spent 149 s of 198 in the one-point gas factor and 33 s in seeding a stream per column, to find that nearly every column draws no bubble. `superbubble_field.empty_columns` now names the columns that draw none in one pass: the gas factor of all the columns at once (`nebula_field.gas_factor_array`, which agrees with the one-point form to 6e-14 relative on 3,000 columns across the box; the screen carries a margin of 1e-6) and the column's first uniform against `exp(-mean)`, which is exactly what the Poisson sampler tests (`_sample_poisson_count`: a count of 0 when the first draw is at or under the threshold). Only a box of 4,096 columns or more is screened (the tile lookups of a point read their few columns as before), and a shape with a satellite galaxy's gas is not (the vector gas factor leaves it out). `cell_bubbles` is unchanged, with its signature and its cache, and the build's count of columns read (OPS.332, `on_column_worked_out`) counts each column the screen settles once, so it still ends at the same 960,400.
+- Measured on the default galaxy shape with its bubbles: the table 202 s before and 11.7 s after, the table bit-for-bit the same (`array_equal`); over three galaxy seeds and boxes of 6,000 to 8,000 columns the screen names every column that holds no bubble, none wrongly (`reports/gen1926/`).
+
+generation-output: unchanged
+
+## [8.0.4972+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The first build of the galaxy's enclosed-mass table counts the superbubble columns it works out, so the unit that waits for it no longer stands for 90 seconds with no count.
+
+### Changed
+
+- OPS.332: the build of the enclosed-mass table (`enclosed_mass._worked_out_stellar_table`, kept in the table folder since PERF.300) reads about a million superbubble columns (`superbubble_field.cell_bubbles`) with no total known, and showed no count for 90 s and more, so `test_longest_silence` failed for `generate-start-sector` against its 5 s budget (red on main 44d8c72c56). Each column worked out is now counted as the unit's second-level count ("Working out the galaxy's enclosed-mass table, superbubble columns read"), through a hook `cell_bubbles` calls only where it works a column out; the hook is set for the build alone and removed when it ends, by an error too. The table, its speed and generation are unchanged (a build takes the same 283 s test as before). Counting the rings in pieces was tried and rejected: the count moved but the build took three times as long, because pieces missed the column cache again.
+
+generation-affects: none
+
+## [8.0.4971+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The galaxy's mass table is worked out once and kept, so a sector no longer waits a minute and a half for it before its first star.
+
+### Fixed
+- Every unit a worker forked worked out the galaxy's enclosed-mass table again before its first system (85 seconds on the lane's box since the superbubbles' young factor entered the density, GEN.395), so the first sector of a run, and each sector a new worker took, waited for it. It is now worked out once for the shape and the code and kept in the table folder beside the star tables (`band_table_cache.kept_by_code`), one process building it while the others wait for it. The numbers are the same to the last bit (TEST.873: the interrupted-run test saved no sector in 480 seconds).
+- The interrupted-run test (TEST.873) used 16 systems a sector, which took 8 minutes for the first sector (the workers solve each system's air), and left the supervisor its run started alive, so the next case's jobs were held behind a supervisor reading a dropped database. It uses 4 systems and ends the supervisor and its templates at the end of each case.
+
+generation-output: unchanged
+
 ## [8.0.4970+db284.gen150.api14] - 2026-12-01
 
 **Headline:** The one-anchor region fill test now expects what a `sectors` run does since OPS.304: the region is charted when the run ends.

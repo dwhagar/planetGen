@@ -291,8 +291,11 @@ def _bubbles_in(galaxy_seed, bare, low_pc, high_pc):
     first = superbubble_field.cell_index((low_pc[0] - span, low_pc[1] - span))
     last = superbubble_field.cell_index((high_pc[0] + span, high_pc[1] + span))
     found = []
+    empty = superbubble_field.empty_columns(galaxy_seed, bare, first, last)        # a box of the whole galaxy: the columns that draw nothing are found in one pass
     for i in range(first[0], last[0] + 1):
         for j in range(first[1], last[1] + 1):
+            if empty is not None and empty[i - first[0], j - first[1]]:
+                continue
             for bubble in superbubble_field.cell_bubbles(galaxy_seed, bare, (i, j)):
                 if _box_distance(bubble.center_pc, low_pc, high_pc) <= bubble.radius_pc * reach:
                     found.append(bubble)

@@ -145,7 +145,9 @@ fi
 if [[ -z "${1:-}" ]]; then
     NUMBA_DIR="/var/cache/planetgen/numba"
     mkdir -p "$NUMBA_DIR"
-    chown "$APACHE_USER:$APACHE_GROUP" "$NUMBA_DIR"
+    # Everything in it too: a run of root's (the update's warm-up) once made numba's subfolders here, and the workers then could not write them ("no locator
+    # available"); root's runs now use `$NUMBA_DIR-root`, and this gives back what is left.
+    chown -R "$APACHE_USER:$APACHE_GROUP" "$NUMBA_DIR"
     chmod 750 "$NUMBA_DIR"
     log_info "Compiled kernels (numba): $NUMBA_DIR (owned by $APACHE_USER:$APACHE_GROUP)"
 fi
