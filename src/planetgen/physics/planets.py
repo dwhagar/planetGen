@@ -155,9 +155,9 @@ def apply_class(planet):
 
 
 @finite_domain()
-def calculate_orbital_period_years(distance_au, primary_mass_kg):
+def calculate_orbital_period_years(distance_au, primary_mass_kg, body_mass_kg=0.0):
     """
-    Kepler's third law: T(years) = sqrt(a(AU)^3 / M_primary(Msun)).
+    Kepler's third law for two bodies: T(years) = sqrt(a(AU)^3 / (M_primary + m_body)(Msun)).
 
     "Primary" is whatever body this orbit is actually around -- the host
     star for an ordinary planet, but the parent planet for a moon (see
@@ -167,9 +167,16 @@ def calculate_orbital_period_years(distance_au, primary_mass_kg):
     adjusts `distance` after generation to resolve overlapping orbits and
     must keep `period` in sync with it.
 
+    The distance a body stores is the size of its orbit about its primary (the separation of the two), and that orbit turns at the rate the two
+    masses together give (GEN.1934): a moon with 8 percent of its planet's mass goes round 4 percent sooner than a grain of dust at the same distance,
+    a giant of 3 Jupiter masses round a red dwarf of a tenth of a solar mass 1.4 percent sooner. A planet or a moon passes its own mass; a body whose
+    mass is nothing to its primary's (a comet, a station) leaves it out. The state vector and the motion along the orbit take their gravitational
+    parameter from this period (`Planet.orbit_mu_au3_per_year2`), so they follow it.
+
     Args:
         distance_au (float): Orbital distance from the primary, in AU.
         primary_mass_kg (float): The primary's mass, in kg.
+        body_mass_kg (float): The orbiting body's own mass, in kg (0 for a body of no weight beside its primary).
 
     Returns:
         float: Orbital period in years.
@@ -189,8 +196,10 @@ def calculate_orbital_period_years(distance_au, primary_mass_kg):
             f"calculate_orbital_period_years: distance_au ({distance_au}) and primary_mass_kg "
             f"({primary_mass_kg}) must both be positive."
         )
-    primary_mass_sol = _kg_to_msun(primary_mass_kg)
-    return math.sqrt(distance_au ** 3 / primary_mass_sol)
+    if body_mass_kg < 0:
+        raise ValueError(f"calculate_orbital_period_years: body_mass_kg ({body_mass_kg}) must not be negative.")
+    total_mass_sol = _kg_to_msun(primary_mass_kg + body_mass_kg)
+    return math.sqrt(distance_au ** 3 / total_mass_sol)
 
 
 def formation_distance_au(planet):
@@ -1670,7 +1679,7 @@ def move_orbit(body, distance_au, primary_mass_kg):
         phase_deg = body_state.argument_of_latitude_deg((body.position_x, body.position_y, body.position_z),
                                                         body.orbital_inclination_deg, body.orbital_ascending_node_deg)
         body.distance = distance_au
-        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg)
+        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg, body.mass)
         update_hill_sphere(body)
         _update_orbital_position(body, phase_deg, arg_periapsis_deg)
 
