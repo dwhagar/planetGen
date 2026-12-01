@@ -125,10 +125,11 @@ COLLISIONAL_DEBRIS_PER_GYR = 0.003
 COLLISIONAL_DEBRIS_MASS_EARTH = 1.0e-4
 """float: The chance per Gyr of a standing belt of rubble from a collision of large bodies, and its mass (BG12 and BG13)."""
 
-Body = collections.namedtuple("Body", ("distance_au", "mass_kg", "eccentricity", "giant", "migrated", "formation_au", "radius_km", "clearance_au"), defaults=(0.0, False, False, None, None, None))
+Body = collections.namedtuple("Body", ("distance_au", "mass_kg", "eccentricity", "giant", "migrated", "formation_au", "radius_km", "clearance_au", "core_kg"), defaults=(0.0, False, False, None, None, None, None))
 """One body of the planet chain: where it ends, its mass, its eccentricity, whether it is a giant, whether it moved in (the architecture's hot
 Jupiter), where it formed, its radius (km; `JUPITER_RADIUS_KM` for a giant that has none) and the clearance the generator keeps around it
-(`Planet.min_orbit_distance`, AU; `None` where only the mass is known and five Hill radii are worked out from it)."""
+(`Planet.min_orbit_distance`, AU; `None` where only the mass is known and five Hill radii are worked out from it) and the core it grew from
+(kg, `Planet.plan_core_kg` from the architecture's seed; `None` where the plan holds none, as for a body a request named)."""
 
 Debris = collections.namedtuple("Debris", ("cause", "mass_earth", "distance_au", "eccentricity"), defaults=(0.0,))
 """The event behind a belt of rubble: `cause` is 'collisional-debris', `mass_earth` the mass of the belt, `distance_au` the
