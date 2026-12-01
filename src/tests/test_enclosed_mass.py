@@ -143,3 +143,42 @@ def test_the_star_clusters_and_satellites_of_a_shape_are_not_part_of_the_cache_k
     assert enclosed_mass.mass_model(with_components, SEED) is enclosed_mass.mass_model(shape, SEED)
 
 
+
+
+# ---- PERF.300: the galaxy's mass table is worked out once and kept ----
+
+def test_the_stellar_table_is_worked_out_once_and_kept_for_the_other_units(monkeypatch, tmp_path, shape):
+    """PERF.300: with a table folder the table of a shape is worked out by the first unit that asks and read back by every later one (a forked unit starts with no memory of the last), the same numbers to the last bit."""
+    monkeypatch.setenv("PLANETGEN_BAND_TABLE_CACHE", str(tmp_path))
+    calls = []
+    worked = enclosed_mass._worked_out_stellar_table
+    monkeypatch.setattr(enclosed_mass, "_worked_out_stellar_table", lambda one: calls.append(one) or worked(one))
+    first = enclosed_mass._stellar_table(shape)
+    again = enclosed_mass._stellar_table(shape)
+    assert len(calls) == 1
+    assert all(np.array_equal(a, b) for a, b in zip(first, again)) and all(a.dtype == float for a in again)
+    enclosed_mass._stellar_table(_doubled(shape))
+    assert len(calls) == 2, "another shape is another table"
+
+
+def test_without_a_table_folder_the_stellar_table_is_worked_out_every_time(monkeypatch, shape):
+    monkeypatch.setenv("PLANETGEN_BAND_TABLE_CACHE", "")
+    calls = []
+    worked = enclosed_mass._worked_out_stellar_table
+    monkeypatch.setattr(enclosed_mass, "_worked_out_stellar_table", lambda one: calls.append(one) or worked(one))
+    enclosed_mass._stellar_table(shape)
+    enclosed_mass._stellar_table(shape)
+    assert len(calls) == 2
+
+
+def test_an_older_code_keys_galaxy_table_folder_is_removed(monkeypatch, tmp_path, shape):
+    from planetgen.generation import band_table_cache
+    monkeypatch.setenv("PLANETGEN_BAND_TABLE_CACHE", str(tmp_path))
+    older = tmp_path / "galaxy-0123456789abcdef0123"
+    older.mkdir()
+    (older / "enclosed-mass-x.json").write_text("[]")
+    other = tmp_path / "0123456789abcdef0123"
+    other.mkdir()
+    enclosed_mass._stellar_table(shape)
+    assert not older.exists() and other.exists(), "only the galaxy tables of older code go; the star tables' folders are theirs"
+    assert (tmp_path / f"galaxy-{band_table_cache._model_code_key()[:20]}").is_dir()
