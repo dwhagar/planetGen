@@ -8,8 +8,9 @@ Each turn (`Launcher.turn`):
 
 1. **Ends.** Every job process that ended (`TemplateSet.poll`) is looked at: a unit writes its own attempt and its row's end (`units.run_unit_on`, as in an RQ worker), so a row that is `done` or `failed`
    is left as the unit wrote it. A row still `running` was left by a process that died without ending it: its attempt is closed `lost` with the signal named and the unit is handed out once more
-   (`RETRIES`), else it is `failed`. What a job says on its pipe is read before its end is judged.
-2. **Tickets.** Every `ready` job row whose `not_before` has passed is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first. A turn reads `READY_WINDOW` of them
+   (`RETRIES`), else it is `failed`. What a job says on its pipe is read before its end is judged. A unit that did nothing because its run is held goes back to `waiting` for Retry held; any other
+   unit that did nothing is `canceled` (`Launcher._after_skip`, OPS.348).
+2. **Tickets.** Every `ready` job row whose `not_before` has passed, of a run that is not held, is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first. A turn reads `READY_WINDOW` of them
    at most; of more, the oldest of each stage in turn, so every stage with a ready row is among the tickets (`Launcher.ready_rows`, OPS.335).
 3. **Dispatch.** `dispatch.dispatch` over the tickets, the host and the claims of the jobs this launcher has running says which go now. A job that does not go has its reason written to the row's `waited`.
 4. **Starts.** Each admitted job is marked `running` (so no turn hands it out twice), then forked from the template of its lane (`TemplateSet.fork`) running `forkedjob.run`, which takes the attempt in the
@@ -45,8 +46,15 @@ READY_WINDOW = 500
 READY_COLUMNS = "id, run_id, stage, command, item_key, arguments, claim_mb, job_class, waited, attempt, UNIX_TIMESTAMP(updated_at) AS since"
 """str: What a turn reads of a `ready` row."""
 
-READY_RULE = "state = 'ready' AND (not_before IS NULL OR not_before <= NOW(6))"
-"""str: The rows a turn may hand out: `ready`, and no longer held back by a retry's wait."""
+READY_RULE = "state = 'ready' AND (not_before IS NULL OR not_before <= NOW(6)) AND run_id NOT IN (SELECT id FROM engine_runs WHERE state = 'held')"
+"""str: The rows a turn may hand out: `ready`, no longer held back by a retry's wait, and of no run the ledger says is held (OPS.348: a held run keeps its `ready` rows for Retry held; handed out during the
+hold, each forked a process that found its run not live and did nothing)."""
+
+SKIPPED_TEXT = "skipped: the run is no longer live or the unit was already done"
+"""str: What the row of a job that did nothing says when it is ended `canceled` (`engine_jobs.waited`)."""
+
+HELD_SKIP_TEXT = "the run is held: Retry held hands it out again"
+"""str: What the row of a unit says that was handed out while its run was held and is `waiting` again (OPS.348)."""
 
 LANES = {"bulk": memorygate.LANE_BULK, "maintenance": memorygate.LANE_MAINTENANCE, "interactive": memorygate.LANE_INTERACTIVE, "long": memorygate.LANE_LONG}
 """dict: The lane of each `job_class` a row can have; any other class is the `other` lane."""
@@ -168,7 +176,8 @@ class Launcher:
             if row is not None and row["state"] == "running" and exit_.code == 0 and (skipped or opening):
                 ledger.end_running(self.control, found, "done")             # an opening has the launcher's attempt; a unit's attempt is its own (none when it skipped)
                 finished = opening and not skipped
-                ledger.set_job_state(self.control, found, "done" if finished else "canceled", waited=None if finished else "skipped: the run is no longer live or the unit was already done")
+                state, waited = ("done", None) if finished else self._after_skip(started, opening)
+                ledger.set_job_state(self.control, found, state, waited=waited)
                 self.control.commit()
             elif row is not None and row["state"] in ("running", "waiting") and exit_.code == 0 and started.asked and started.stopped():
                 ledger.end_running(self.control, found, "lost", error_kind=ledger.STOPPED, error_text="stopped between two pieces to give memory back")       # the unit wrote its own end as `lost`, kind `stopped`
@@ -188,6 +197,37 @@ class Launcher:
             started.job.close()
             done.append(found)
         return done
+
+    def _after_skip(self, started, opening):
+        """
+        `(state, waited)` of the row of a job that did nothing of its own (`Started.skipped`), by what its run's record says at this turn (OPS.348). Every skip used to end the row `canceled`, which is right for a
+        run that is over and for a unit already done, and loses the unit of a run that is held: Retry held (and the end of an update) queues again the rows that are not done or canceled, so the unit was never
+        run and its stage never ended. So:
+
+        * the unit of a run that is **held** goes back to `waiting`, as a unit a drain stopped does, and Retry held hands it out again;
+        * the unit of a run that is **live** again (it was carried on between the unit's look and this turn) and not done is `ready` once more, unless it is itself held for good, which keeps the `failed`
+          its hold gave it (`held.hold_unit`), the state Retry held queues again;
+        * every other skip is `canceled`, as it was: the run is over or unknown, or the unit is done. An opening is `canceled` in every case (`units.reopen_pending` queues the opening a hold skipped).
+
+        A launcher with no Redis (a test of the rows alone) cancels, as before. A record that cannot be read leaves the unit `ready`: it looks again when it is handed out, and no unit is lost to a read.
+        """
+        said = next((message for message in reversed(started.said) if message.get("event") == "unit"), {})
+        run_id, stage, unit = said.get("run_id"), said.get("stage"), said.get("unit")
+        if opening or self.spawner is None or run_id is None or stage is None or unit is None:
+            return "canceled", SKIPPED_TEXT
+        from planetgen.queue import held
+        try:
+            if self.spawner.sismember(runrecord.done_key(run_id, stage), unit):
+                return "canceled", SKIPPED_TEXT
+            state = runrecord.run_state(self.spawner, run_id)
+            if state == runrecord.HELD:
+                return "waiting", HELD_SKIP_TEXT
+            if state != "running":              # what the unit itself asks (`units._run_settings`): a run that is canceling is not carried on
+                return "canceled", SKIPPED_TEXT
+            return ("failed", None) if held.is_held(self.spawner, run_id, stage, unit) else ("ready", None)
+        except Exception as exc:  # noqa: BLE001 -- see above
+            log.swallowed("queue/launcher", "_after_skip", exc)
+            return "ready", None
 
     def _grow(self, job_id, started):
         """A job process the kernel (or any signal) killed is handed out again, and its retry claims `memorygate.GROW_FACTOR` times what this attempt claimed and runs alone (`claim`): the process was

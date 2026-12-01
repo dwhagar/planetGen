@@ -225,11 +225,11 @@ def retry_held(conn, run_id, who=None, now=None):
             control.execute("UPDATE engine_jobs SET state = 'waiting', waited = NULL, updated_at = NOW(6) WHERE run_id = ? AND command = ? AND item_key = '' AND state = 'failed'",
                             (int(runrecord._s(engine)), planrows.SPAWN))        # the spawner of a stage that could not write its next window (OPS.240) tries again
             ledger.set_run_state(control, int(runrecord._s(engine)), "running")
+        for stage, unit, _row, _command, _planned in items:
+            conn.hdel(runrecord.held_key(run_id, stage), unit)          # OPS.348: before the commit that shows the rows `ready` (and the run no longer held) to the launcher. After it, a unit handed out at once still found itself held, did nothing, and was not run again
         control.commit()
     finally:
         control.close()
-    for stage, unit, _row, _command, _planned in items:
-        conn.hdel(runrecord.held_key(run_id, stage), unit)
     reopened = units.reopen_pending(conn, run_id)
     runrecord.log(conn, run_id, f"{requeued} unfinished {'unit' if requeued == 1 else 'units'} queued again" + (f" and the opening of stage {reopened + 1}" if reopened is not None else "")
                   + (f" by {who}" if who else ""), kind="run.retry_held")
