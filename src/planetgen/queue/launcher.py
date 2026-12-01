@@ -78,6 +78,7 @@ class Started:
     def __init__(self, row, job, key, claim, began=0.0, memory_kills=None):
         self.row, self.job, self.key, self.claim, self.began = row, job, key, claim, began
         self.memory_kills = memory_kills        # `memorygate.oom_kill_count()` when the job began (OPS.294): a SIGKILL is a memory kill only if the count has risen since
+        self.peak_mb = 0.0          # the most its processes held that a turn saw (`Launcher.holders`)
         self.said = []
         self.asked = False          # the controller asked it to stop at its next piece (`Launcher.yield_youngest`)
 
@@ -104,12 +105,13 @@ class Launcher:
     """One supervisor's hand-outs. `control` is the control connection; `forker` is a `jobhost.TemplateSet` (`fork(kind, runner, job)`, `poll()`); `galaxy` is `run_id -> connection` for the
     galaxy the run writes to (or `None`); `also_held` returns the claims of the jobs another duty of the supervisor holds (OPS.230: the site's light jobs)."""
 
-    def __init__(self, control, forker, galaxy=None, clock=time.time, read_host=memorygate.read_host, used=None, runner=RUNNER, redis=None, also_held=None, hold=None, spawner=None, memory_kills=None):
+    def __init__(self, control, forker, galaxy=None, clock=time.time, read_host=memorygate.read_host, used=None, runner=RUNNER, redis=None, also_held=None, hold=None, spawner=None, memory_kills=None, held_mb=memorygate.held_mb):
         self.control, self.forker, self.galaxy, self.redis = control, forker, galaxy, redis
         self.spawner = spawner if spawner is not None else redis       # the connection whose runs' windows `spawn` writes (a test of the engine in one process gives only this one)
         self.hold = hold or (lambda: None)      # the memory controller's `holding` (OPS.231): why nothing is admitted now, or `None`
         self.also_held = also_held or (lambda: [])      # the claims the site's light jobs hold (`lightjobs.LightJobs.holders`): the bulk lane is judged against them
         self.clock, self.read_host, self.runner = clock, read_host, runner
+        self.held_mb = held_mb      # `held_mb(pid) -> MB` a process and its children hold now (a test gives its own)
         self.memory_kills = memory_kills if memory_kills is not None else (lambda: memorygate.oom_kill_count())      # the kernel's count of memory kills (OPS.294); a test gives its own
         self.used = used if used is not None else (lambda: {})
         self.running = {}           # job id -> Started
@@ -326,7 +328,16 @@ class Launcher:
         return kept
 
     def holders(self):
-        return [Holder(HOLDER_NAME.format(job_id), started.claim, started.job.pid, "launcher", started.claim.mb, started.claim.mb) for job_id, started in self.running.items()]
+        """
+        The claims this launcher holds, each with what its processes hold now: the gate counts the part of a claim not yet taken (`claim - held`) as spoken for, so units admitted in consecutive turns before
+        any of them has grown cannot together pass what is free (OPS.339: `held_mb` was the claim itself, so that part was always 0).
+        """
+        found = []
+        for job_id, started in self.running.items():
+            now = self.held_mb(started.job.pid)
+            started.peak_mb = max(started.peak_mb, now)
+            found.append(Holder(HOLDER_NAME.format(job_id), started.claim, started.job.pid, "launcher", now, started.peak_mb))
+        return found
 
     def _note(self, rows, turn):
         for name, reason in turn.reasons.items():
