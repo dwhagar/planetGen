@@ -71,11 +71,11 @@ def ring_light_ratio(star, lower_limit, upper_limit):
     return radiation_field.ring_light_ratio(star, lower_limit, upper_limit)
 
 
-def lit_luminosity_w(star, lower_limit, upper_limit):
-    """The luminosity of a lone star that lights a belt's ring as much as `star` and its companions do: the temperature, the taxa of the bodies and the snow line the belt goes by (GEN.1444).
-    `star.luminosity` itself, to the last digit, round a lone star."""
+def lit_distance_au(star, distance, lower_limit, upper_limit):
+    """The distance from a lone star of `star`'s light that is lit as much as the belt's ring is by `star` and its companions: where the belt's bodies take their temperature and taxa from the one disk
+    law (GEN.1444, GEN.1911). `distance` itself, to the last digit, round a lone star."""
     ratio = ring_light_ratio(star, lower_limit, upper_limit)
-    return star.luminosity if ratio == 1.0 else star.luminosity * ratio
+    return distance if ratio == 1.0 else distance / math.sqrt(ratio)
 
 
 def size_law(distance, snow_line_au, light_ratio=1.0):
@@ -231,7 +231,7 @@ class AsteroidBelt:
             self.cleared_spans = tuple(origin.cleared_spans)
             self.scatter_giant_au = scatter_giant_au
         log.choice("Asteroid belt density", self.density, f"{self.mass_kg:.4g} kg left of the disk's solids after {star.age:.4g} Gy, its largest body {self.largest_body_km:.4g} km (stand-in)")
-        self.makeup = small_body_composition.draw_belt(distance, lit_luminosity_w(star, lower_limit, upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star))
+        self.makeup = small_body_composition.draw_belt(lit_distance_au(star, distance, lower_limit, upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star))
         self.composition = small_body_composition.describe(self.makeup)
         self.chondrite_group = self.makeup.detail["group"]
 
@@ -323,7 +323,7 @@ class AsteroidBelt:
         populations = None if self.scatter_fates is None else belt_populations.member_weights(self.scatter_fates)
         entries = belt_roster.draw_roster(len(ledger.masses_kg), self.lower_limit, self.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star), stream,
                                           populations, self.scatter_giant_au, self.cleared_spans)
-        record = belt_page.BeltRecord(None, self.lower_limit, self.upper_limit, units.convert(star.mass, "kg", "Msun"), lit_luminosity_w(star, self.lower_limit, self.upper_limit),
+        record = belt_page.BeltRecord(None, self.lower_limit, self.upper_limit, units.convert(star.mass, "kg", "Msun"), star.snow_line_au, ring_light_ratio(star, self.lower_limit, self.upper_limit),
                                       star_al26_ratio(self.system_config, star), self.dry(star), ledger, tuple(entry.placement for entry in entries))
         rows = [member_row(body, entry) for body, entry in zip(belt_page.member_bodies(record), entries)]
         return self._force_by_companions(star, rows)

@@ -61,12 +61,12 @@ class Member:
     makeup: object
 
 
-def shares(distance_au, luminosity_w, aluminium_26_ratio, dry):
+def shares(distance_au, snow_line_au, aluminium_26_ratio, dry):
     """
-    The taxon weights of a member at `distance_au` from a star of luminosity `luminosity_w` born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`), for a belt
+    The taxon weights of a member at `distance_au` from a star whose disk has its snow line at `snow_line_au`, born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`), for a belt
     whose undifferentiated dry material is `dry` (`dry_oxidation.Dry`): a reduced belt's is the enstatite taxon E and not S.
     """
-    return taxon_kernel.kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, reduced=dry.oxidation.reduced)
+    return taxon_kernel.kernel_at_distance(distance_au, snow_line_au, aluminium_26_ratio, reduced=dry.oxidation.reduced)
 
 
 def fractions_of(taxon, dry):
@@ -134,7 +134,7 @@ def typical_density_kg_m3(taxon, mass_kg, dry):
 
 
 @finite_domain()
-def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26_ratio, dry):
+def member(u_taxon, u_porosity, mass_kg, distance_au, snow_line_au, aluminium_26_ratio, dry):
     """
     The composition, density and radius of one belt member.
 
@@ -143,16 +143,16 @@ def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26
         u_porosity (float): A uniform number, 0 to 1, for the porosity of a body under `compaction.DRAWN_POROSITY_BELOW_KG` (not read for a heavier one).
         mass_kg (float): The member's mass (the ledger's).
         distance_au (float): Its semi-major axis.
-        luminosity_w (float): The star's luminosity.
+        snow_line_au (float): The star's snow line (its stored one): the disk's temperature at the member is the one law through it (`comet_ice_budget.disk_temperature_k`).
         aluminium_26_ratio (float): The star's aluminium-26 over aluminium-27 at the birth of its solids.
         dry (dry_oxidation.Dry): The oxidation and grains of the belt's undifferentiated dry material (`dry_oxidation.belt_dry`).
 
     Raises:
         compaction.OutOfRange: The mass is over `compaction.TAPER_END_KG`.
     """
-    if not mass_kg > 0.0 or not distance_au > 0.0 or not luminosity_w > 0.0:
-        raise BeltMemberError("the mass, distance and luminosity must be positive")
-    taxon = pick_taxon(u_taxon, shares(distance_au, luminosity_w, aluminium_26_ratio, dry))
+    if not mass_kg > 0.0 or not distance_au > 0.0 or not snow_line_au > 0.0:
+        raise BeltMemberError("the mass, distance and snow line must be positive")
+    taxon = pick_taxon(u_taxon, shares(distance_au, snow_line_au, aluminium_26_ratio, dry))
     data = sbc.TAXON_DATA[taxon]
     makeup = sbc.makeup_from_components("belt", fractions_of(taxon, dry), 0.0)
     rock, filling = _filling(makeup, mass_kg, taxon, u_porosity)

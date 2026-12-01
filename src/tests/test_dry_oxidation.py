@@ -8,11 +8,12 @@ import math
 
 import pytest
 
-from planetgen.physics import bulk_draw, condensate_shares, dry_oxidation as do, meteorite_groups, small_body_composition as sb, taxon_kernel as tk
+from planetgen.physics import bulk_draw, comet_ice_budget, condensate_shares, dry_oxidation as do, meteorite_groups, small_body_composition as sb, taxon_kernel as tk
 from planetgen.util import draw
 
 SUN_W = 3.828e26
-INNER_AU = 0.7 * condensate_shares.ice_line_au(SUN_W)
+SNOW_AU = condensate_shares.ice_line_au(SUN_W)
+INNER_AU = 0.7 * SNOW_AU
 AL26 = 5.2e-5
 ZONE_CUT_K = 800.0         # the cut of a zone at 2.7 AU round the Sun (`volatile_depletion.cut_temperature_k`)
 
@@ -77,14 +78,14 @@ def test_the_kernel_gives_the_s_share_to_e_in_a_reduced_belt_and_still_adds_to_o
     assert reduced["E"] == pytest.approx(ordinary["S"]) and reduced["S"] == 0.0 and ordinary["E"] == 0.0
     assert math.fsum(reduced.values()) == pytest.approx(1.0)
     assert {t: w for t, w in reduced.items() if t not in ("E", "S")} == {t: w for t, w in ordinary.items() if t not in ("E", "S")}
-    assert tk.kernel_at_distance(INNER_AU, SUN_W, AL26, reduced=True) == tk.kernel(condensate_shares.disk_temperature_k(INNER_AU, SUN_W), AL26, reduced=True)
+    assert tk.kernel_at_distance(INNER_AU, SNOW_AU, AL26, reduced=True) == tk.kernel(comet_ice_budget.disk_temperature_k(INNER_AU, SNOW_AU), AL26, reduced=True)
 
 
 def test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts():
     belts = []
     for seed in range(120):
         with draw.bound(seed):
-            belts.append(sb.draw_belt(INNER_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7))       # no aluminium-26: the dry belt stays undifferentiated, S or E
+            belts.append(sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7))       # no aluminium-26: the dry belt stays undifferentiated, S or E
     for belt in belts:
         detail = belt.detail
         assert do.ENRICHMENT_RANGE[0] <= detail["dust_enrichment"] <= do.ENRICHMENT_RANGE[1]
@@ -104,7 +105,7 @@ def test_the_reduced_share_of_the_dry_belts_is_the_enstatite_share_of_the_dry_fa
     count = 0
     for seed in range(1500):
         with draw.bound(seed):
-            count += sb.draw_belt(INNER_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7).detail["dry_reduced"]
+            count += sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7).detail["dry_reduced"]
     assert 0.01 <= count / 1500 <= 0.05
 
 
@@ -168,7 +169,7 @@ def test_the_norm_accessories_are_left_out_of_a_derived_mix_and_the_rest_stay():
 def test_a_drawn_belt_s_taxon_is_made_of_its_own_grains():
     """Round a star with no aluminium-26 a belt's dry share is S (or E): its mix is the derived one (no analogue-only rows such as the S table's ferrosilite at 0.06)."""
     with draw.bound(21):
-        belt = sb.draw_belt(INNER_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7)
+        belt = sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7)
     assert belt.detail["taxon_shares"]["S"] + belt.detail["taxon_shares"]["E"] > 0.3
     assert belt.components["kamacite"] > 0.03 and belt.components["troilite"] > 0.0
     assert math.fsum(belt.components.values()) == pytest.approx(1.0)
@@ -178,7 +179,7 @@ def test_the_belt_s_dry_material_can_be_made_again_from_what_its_makeup_records(
     """GEN.475: the belt page, the belt's members and what is captured from it read the belt's dry material from the dust enrichment and the distance its makeup stored."""
     snow = condensate_shares.ice_line_au(SUN_W, "H2O")
     with draw.bound(21):
-        belt = sb.draw_belt(INNER_AU, SUN_W, snow, 1e-7)
+        belt = sb.draw_belt(INNER_AU, snow, 1e-7)
     detail = belt.detail
     again = do.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow, None)
     assert detail["dry_distance_au"] == INNER_AU

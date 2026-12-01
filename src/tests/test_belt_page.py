@@ -12,7 +12,7 @@ from planetgen.galaxy import object_uid
 from planetgen.physics import belt_ledger, dry_oxidation, unit_registry
 from planetgen.util import draw
 
-LUMINOSITY = 3.828e26
+SNOW_AU = 2.34
 AL26 = 5.0e-5
 DRY = dry_oxidation.belt_dry(700.0, 2.7, 2.34)       # an ordinary belt
 BELT_ID = object_uid.parse_id("FE81000A2B1234-0000005-003")
@@ -23,7 +23,7 @@ def _record(belt_mass_kg=4.0e21, seed=5, law=belt_ledger.ROCKY_LAW, planets=((5.
     ledger = belt_ledger.draw_ledger(law, belt_mass_kg, draw.Stream(seed))
     n = len(ledger.masses_kg)
     placements = tuple(bp.Placement(INNER + (OUTER - INNER) * (i + 0.5) / max(n, 1), (i * 0.37) % 1.0) for i in range(n))
-    return bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, LUMINOSITY, AL26, DRY, ledger, placements, planets)
+    return bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, SNOW_AU, 1.0, AL26, DRY, ledger, placements, planets)
 
 
 def _quantities(node, path="page"):
@@ -95,12 +95,12 @@ def test_a_body_has_a_composition_a_density_a_size_and_a_status_word():
 def test_a_big_round_body_alone_in_its_zone_is_a_planet_and_a_crowded_one_is_not():
     law = belt_ledger.ROCKY_LAW
     lone = belt_ledger.Ledger((3.0e23,), 3.01e23, 1.0e21, 1, False, law)
-    record = bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, LUMINOSITY, AL26, DRY, lone, (bp.Placement(2.7, 0.3),), planets=())
+    record = bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, SNOW_AU, 1.0, AL26, DRY, lone, (bp.Placement(2.7, 0.3),), planets=())
     lone_body = bp.build(record)["bodies"][0]
     assert lone_body["status"]["word"] == "planet" and lone_body["density_held"]       # over the compaction table: held at its top density
     assert not bp.build(_record())["bodies"][0]["density_held"]
     crowded = belt_ledger.Ledger((5.0e21,), 1.0e24, 9.95e23, 1, False, law)
-    record = bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, LUMINOSITY, AL26, DRY, crowded, (bp.Placement(2.7, 0.3),), planets=())
+    record = bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, SNOW_AU, 1.0, AL26, DRY, crowded, (bp.Placement(2.7, 0.3),), planets=())
     assert bp.build(record)["bodies"][0]["status"]["word"] in ("dwarf planet", "minor body")
     assert bp.build(record)["bodies"][0]["status"]["soter_mu"] < 1.0
 
@@ -138,7 +138,7 @@ def test_the_typical_composition_is_the_kernels_over_the_belt():
         assert b["composition"] == composition
         assert 800.0 < b["typical_density"]["value"] < 5000.0
     # a belt in the cold outer zone is icier and less dense than one in the warm inner zone
-    cold = bp.build(bp.BeltRecord(BELT_ID, 30.0, 40.0, 1.0, LUMINOSITY, AL26, DRY, _record().ledger, tuple(bp.Placement(35.0, 0.3) for _ in _record().ledger.masses_kg), ()))
+    cold = bp.build(bp.BeltRecord(BELT_ID, 30.0, 40.0, 1.0, SNOW_AU, 1.0, AL26, DRY, _record().ledger, tuple(bp.Placement(35.0, 0.3) for _ in _record().ledger.masses_kg), ()))
     assert {c["taxon"] for c in cold["belt"]["composition"]} <= {"D", "P", "C", "B", "S", "E", "L", "K", "A", "M", "V"}
     assert cold["belt"]["composition"][0]["taxon"] in ("D", "P")
     assert cold["bins"][0]["typical_density"]["value"] < page["bins"][0]["typical_density"]["value"]
@@ -164,7 +164,7 @@ def test_the_density_factor_counts_objects_per_square_au_and_falls_with_size():
 def test_a_belt_with_no_stored_body_is_all_bins():
     law = belt_ledger.ROCKY_LAW
     ledger = belt_ledger.Ledger((), 1.0e18, 1.0e18, 0, False, law)
-    page = bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, LUMINOSITY, AL26, DRY, ledger, (), ()))
+    page = bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, SNOW_AU, 1.0, AL26, DRY, ledger, (), ()))
     assert page["bodies"] == []
     assert page["totals"]["bins"]["value"] == pytest.approx(1.0e18, rel=1e-9)
     assert page["bins"][0]["from"] is None
@@ -173,14 +173,14 @@ def test_a_belt_with_no_stored_body_is_all_bins():
 def test_a_record_that_does_not_hang_together_is_refused():
     record = _record()
     with pytest.raises(bp.BeltPageError):
-        bp.build(bp.BeltRecord(BELT_ID, OUTER, INNER, 1.0, LUMINOSITY, AL26, DRY, record.ledger, record.placements, ()))
+        bp.build(bp.BeltRecord(BELT_ID, OUTER, INNER, 1.0, SNOW_AU, 1.0, AL26, DRY, record.ledger, record.placements, ()))
     with pytest.raises(bp.BeltPageError):
-        bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, LUMINOSITY, AL26, DRY, record.ledger, record.placements[:-1], ()))
+        bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, SNOW_AU, 1.0, AL26, DRY, record.ledger, record.placements[:-1], ()))
     moved = (bp.Placement(50.0, 0.1),) + record.placements[1:]
     with pytest.raises(bp.BeltPageError):
-        bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, LUMINOSITY, AL26, DRY, record.ledger, moved, ()))
+        bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 1.0, SNOW_AU, 1.0, AL26, DRY, record.ledger, moved, ()))
     with pytest.raises(bp.BeltPageError):
-        bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 0.0, LUMINOSITY, AL26, DRY, record.ledger, record.placements, ()))
+        bp.build(bp.BeltRecord(BELT_ID, INNER, OUTER, 0.0, SNOW_AU, 1.0, AL26, DRY, record.ledger, record.placements, ()))
 
 
 def test_an_outer_disk_lists_where_its_mass_went_and_the_shares_add_up():
@@ -188,7 +188,7 @@ def test_an_outer_disk_lists_where_its_mass_went_and_the_shares_add_up():
     from planetgen.physics import scatter
     fates = scatter.scatter_shares(1.0, 17.0, 30.0, 3.9, 12.0, 15.0, 50.0, instability=1.0)
     record = _record()
-    page = bp.build(bp.BeltRecord(*[getattr(record, name) for name in ("belt_id", "inner_au", "outer_au", "star_mass_solar", "luminosity_w", "aluminium_26_ratio", "dry", "ledger", "placements", "planets")], fates=fates))
+    page = bp.build(bp.BeltRecord(*[getattr(record, name) for name in ("belt_id", "inner_au", "outer_au", "star_mass_solar", "snow_line_au", "light_ratio", "aluminium_26_ratio", "dry", "ledger", "placements", "planets")], fates=fates))
     listed = page["belt"]["fates"]
     assert [entry["population"] for entry in listed] == [key for key in scatter.POPULATIONS if fates[key] > 0.0]
     assert sum(entry["share"]["value"] for entry in listed) == pytest.approx(1.0)
