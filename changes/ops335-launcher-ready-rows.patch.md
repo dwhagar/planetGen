@@ -1,0 +1,8 @@
+**Headline:** A long line of ready units in one stage no longer hides the jobs another run queued after it: the launcher reads the oldest ready rows of every stage.
+
+### Fixed
+- OPS.335 (bug): the launcher read the oldest 500 `ready` rows of the whole ledger (`launcher.READY_WINDOW`) and applied each stage's cap afterwards. A stage with 500 or more ready rows (every stage but the three sector stages writes all its unit rows at once, up to 4,000) filled the read by itself, so a row written later was never a ticket: another run's opening, a Generate page job's first step, a check or a warm-up waited, with no reason on its row, until the stage's line fell under 500. A warm-up with a long line could so keep a new generation run from opening while that run, being live, held the warm-up to `queue.maintenance_workers`; and a page job that waited this way read `interrupted` after five minutes although nothing had failed. `Launcher.ready_rows` now reads, when 500 or more rows are ready, the oldest of each stage in turn (the first row of every stage, then the second, and so on) up to 500; fewer than 500 ready rows, or a single stage with a long line, read exactly the rows they did before.
+- Measured on the test MySQL: with a stage capped at 2 and 600 or 1,500 ready rows ahead of it, another run's unit starts in the same turn (before: never read, `tests/test_launcher_ready_rows.py`). The read of a ledger of 407,000 rows with 7,000 ready takes 33 ms where the short read took 15 ms, at most once a turn and only while 500 or more rows are ready.
+
+generation-affects: none
+generation-output: unchanged
