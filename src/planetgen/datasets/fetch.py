@@ -547,8 +547,24 @@ def _request(piece, opener, out, progress=None, url=None):
     except urllib.error.HTTPError as exc:
         raise DownloadError(f"{where}: the host answered {exc.code} {exc.reason}") from exc
     except (urllib.error.URLError, OSError, http.client.HTTPException) as exc:
-        raise DownloadError(f"{where}: {getattr(exc, 'reason', None) or exc}") from exc
+        raise DownloadError(f"{where}: {_why(exc)}") from exc
     return count
+
+
+def _why(exc):
+    """What went wrong with a request, with the kind of error named (OPS.331: a timeout, a refused or reset connection, a certificate or proxy fault each read differently, and the person reading the line has no log to pull)."""
+    reason = getattr(exc, "reason", None) or exc
+    kind = type(reason).__name__
+    return f"{kind}: {reason}" if kind not in str(reason) else str(reason)
+
+
+def _wrong_size(where, out, size, count):
+    """The line for a download of the wrong length: how many bytes came, and when they start like a web page, that it is one (a proxy, firewall or login page, or a moved address), which is a different fault from a damaged file."""
+    out.seek(0)
+    start = out.read(256).lstrip().lower()
+    page = start.startswith((b"<!doc", b"<html", b"<?xml", b"<head"))      # only size + 1 bytes were read, so a short start is all there is to judge by
+    came = f"more than {size}" if count > size else str(count)
+    return (f"{where}: expected {size} bytes, got {came}" + ("; what came is a web page, not the data (a proxy, firewall or login page, or an address that moved)" if page else ""))
 
 
 class _WrongBytes(DownloadError):
@@ -602,7 +618,7 @@ def _download_from(piece, path, opener, progress, mirror):
                 except DownloadError:
                     raise
                 except (urllib.error.URLError, OSError, http.client.HTTPException, ValueError) as exc:
-                    raise DownloadError(f"{mirror.label}: {getattr(exc, 'reason', None) or exc}") from exc
+                    raise DownloadError(f"{mirror.label}: {_why(exc)}") from exc
                 out.write(data)
                 count = len(data)
             else:
@@ -632,7 +648,7 @@ def _download_from(piece, path, opener, progress, mirror):
                 found = hashlib.sha256(converted).hexdigest()
             else:
                 if count != piece.size:
-                    raise _WrongBytes(f"{where}: expected {piece.size} bytes, got {'more' if count > piece.size else count}")
+                    raise _WrongBytes(_wrong_size(where, out, piece.size, count))
                 found = _sha256_of_open(out)
         if converted is None and found != piece.sha256:
             raise _WrongBytes(f"{where}: sha256 is {found}, the catalog says {piece.sha256}; not kept")

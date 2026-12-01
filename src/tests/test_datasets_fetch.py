@@ -126,6 +126,29 @@ def test_a_host_that_is_down_gives_missing_and_a_reason_never_an_exception(cache
     assert result.status == "missing" and "example.org/fixture/part0.dat" in result.reasons[0]
 
 
+@pytest.mark.parametrize("error, words", [
+    (urllib.error.URLError("name resolution failed"), "name resolution failed"),
+    (urllib.error.HTTPError("https://example.org/fixture/part0.dat", 503, "Unavailable", {}, None), "answered 503"),
+    (TimeoutError("timed out"), "TimeoutError: timed out"),
+    (ConnectionResetError("reset"), "ConnectionResetError: reset"),
+    (urllib.error.URLError(__import__("ssl").SSLCertVerificationError("certificate verify failed")), "SSLCertVerificationError"),
+])
+def test_a_failed_download_says_the_kind_of_fault(cache, error, words):
+    """OPS.331: the line names what failed (HTTP status, timeout, reset, certificate), so a failure on a machine whose log nobody can pull still tells the cause."""
+    result = fetch.fetch(_dataset(b"abc"), opener=_Host({}, error))
+    assert result.status == "missing" and words in result.reasons[0]
+
+
+def test_a_web_page_in_place_of_the_file_is_called_one(cache):
+    """OPS.331: a proxy, firewall or login page (or an address that moved) answers 200 with HTML of the wrong length; the line says that, with the length."""
+    dataset = _dataset(b"12345678")
+    result = fetch.fetch(dataset, opener=_serve(dataset, b"<!doctype html><html><body>Sign in</body></html>"))
+    assert result.status == "missing"
+    assert "expected 8 bytes, got more than 8" in result.reasons[0] and "a web page, not the data" in result.reasons[0]
+    short = fetch.fetch(dataset, opener=_serve(dataset, b"1234"))
+    assert "got 4" in short.reasons[0] and "web page" not in short.reasons[0]
+
+
 def test_a_failure_keeps_the_good_files_already_there(cache):
     dataset = _dataset(b"first", b"second")
     fetch.fetch(dataset, opener=_serve(dataset, b"first", b"second"))
