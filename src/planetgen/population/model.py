@@ -40,6 +40,8 @@ from planetgen.util import detmath
 from planetgen.physics import unit_registry as units
 
 _mpc_to_pc = units.converter("mpc", "pc")
+"""callable: Milliparsecs to parsecs: `_POSITION_MPC` reads a position in milliparsecs (the unit a system's offset from its
+sector's center is stored in) and `_position_pc` gives it in parsecs."""
 
 SCAN_BATCH = 5000
 """int: Planet ids per scan query."""
@@ -352,7 +354,10 @@ def do_territories_piece(conn, piece, progress=None):
         progress (object, optional): Anything with `step(name, total)`, `advance(amount)` and `moving()` (the engine's `ctx`), told how far the recompute is.
 
     Returns:
-        dict: `polities` and `owned_systems` for `territories`; nothing for `lock`.
+        dict: `polities` and `owned_systems`.
+
+    Raises:
+        ValueError: A piece that is not `territories`.
     """
     if piece[0] == "territories":
         owned = refresh_territories(conn, progress)
@@ -430,11 +435,13 @@ def pass_lock(conn, commit):
 
 
 def _watermark(conn):
+    """The highest planet id the scan has passed (`population_state.scanned_planet_id`); 0 before the first scan."""
     row = conn.execute("SELECT scanned_planet_id FROM population_state WHERE id = 1").fetchone()
     return row["scanned_planet_id"] if row else 0
 
 
 def _set_watermark(conn, planet_id):
+    """Stores `planet_id` as the scan's watermark, in the one row of `population_state`."""
     conn.execute(
         "INSERT INTO population_state (id, scanned_planet_id) VALUES (1, ?) "
         "ON DUPLICATE KEY UPDATE scanned_planet_id = VALUES(scanned_planet_id)", (planet_id,),
@@ -524,7 +531,7 @@ def _scan_batch(conn, low, high):
             "build, climate, size, civilization_age_years, era, spacefaring, generator_epoch) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", inserts,
         )
-    _set_watermark(conn, high)
+    _set_watermark(conn, high)          # also when the batch named nobody, so no batch is scanned twice
     if inserts and log.debug_log_active():
         log.debug(f"Population: {len(inserts)} new species.")
     return len(inserts)
@@ -615,6 +622,7 @@ def refresh_civilizations(conn, progress=None):
     (`refresh_tech_levels`).
     """
     refresh_tech_levels(conn, progress)
+    # 1. The era and the spacefaring flag of every civilization, written only where they changed.
     rows = conn.execute(
         "SELECT id, civilization_age_years, era, spacefaring FROM species "
         "WHERE civilization_age_years IS NOT NULL"
@@ -628,9 +636,11 @@ def refresh_civilizations(conn, progress=None):
         if progress is not None:
             progress.step("Writing the eras of civilizations", len(updates))
         _written(conn, "UPDATE species SET era = ?, spacefaring = ? WHERE id = ?", updates, progress)
+    # 2. A polity whose species is no longer spacefaring is dissolved.
     conn.execute(
         "DELETE p FROM polities p JOIN species s ON s.id = p.species_id WHERE s.spacefaring = 0"
     )
+    # 3. Every spacefaring species with no polity founds one, with a reach of 0 that step 4 sets.
     founding = conn.execute(
         "SELECT s.id, s.name, s.star_system_id, pl.uid FROM species s "
         "JOIN planets pl ON pl.id = s.homeworld_planet_id "
@@ -641,6 +651,7 @@ def refresh_civilizations(conn, progress=None):
             progress.step("Founding polities", len(founding))
         _written(conn, "INSERT INTO polities (name, species_id, capital_system_id, government, color, reach_ly) VALUES (?, ?, ?, ?, ?, 0)",
                  [_founding_row(row) for row in founding], progress)
+    # 4. The reach of every polity from its species' age, written only where it changed.
     reaches = conn.execute(
         "SELECT p.id, p.reach_ly, s.civilization_age_years FROM polities p JOIN species s ON s.id = p.species_id"
     ).fetchall()
@@ -720,7 +731,8 @@ def refresh_territories(conn, progress=None):
         if progress is not None:
             progress.advance()
     owners = {system_id: (polity_id, distance) for system_id, (_s, polity_id, distance) in best.items()}
-    # Every capital holds its own system, placed or not.
+    # Every capital holds its own system, placed or not: a capital system that no polity holds at distance 0 yet goes to the
+    # first polity read whose capital it is, and the polities are read highest id first.
     for row in conn.execute(
         "SELECT p.id, p.capital_system_id FROM polities p ORDER BY p.id DESC"
     ).fetchall():
@@ -770,13 +782,19 @@ _SPECIES_COLUMNS = (
     "s.energy_index, s.materials_index, s.information_index, s.medical_index, s.propulsion_index, s.defense_index, "
     "s.tech_level, s.tech_source"
 )
+"""str: The SELECT list of a species as the reads return it, with the names of its homeworld, its system and its polity."""
+
 _SPECIES_FROM = (
     "FROM species s JOIN planets p ON p.id = s.homeworld_planet_id "
     "JOIN star_systems ss ON ss.id = s.star_system_id LEFT JOIN polities pol ON pol.species_id = s.id"
 )
+"""str: The tables `_SPECIES_COLUMNS` reads: `s` the species, `p` its homeworld, `ss` its system and `pol` its polity (no row for a
+species that has none)."""
 
 
 def _species_dict(row):
+    """A species row as the reads return it: `spacefaring` as a bool, `tech_level` as a float, and `tech_band`, `limiting_domain`
+    and `lopsided` worked out from the six indices (all three `None` while the species has no tech level or lacks an index)."""
     item = dict(row)
     item["spacefaring"] = bool(item["spacefaring"])
     indices = {domain: item[f"{domain}_index"] for domain in tech.DOMAINS}
@@ -841,7 +859,10 @@ SPECIES_WALK_MIN_ROWS = 50_000
 they walk the planets or the systems by name (`_species_walk`, PERF.211)."""
 
 SPECIES_CHUNK_MIN = 200
+"""int: The fewest planets or systems `_species_walk` reads by name at a time (it starts at twice the page size, never under this)."""
+
 SPECIES_CHUNK_MAX = 20_000
+"""int: The most planets or systems `_species_walk` reads by name at a time (the chunk doubles up to this while the page is not full)."""
 
 _SPECIES_WALKS = {"homeworld": ("planets", "p", "s.homeworld_planet_id"), "system": ("star_systems", "ss", "s.star_system_id")}
 """dict: The sorts that order by a name in another table -> the table walked by name, its alias in `_SPECIES_FROM`, and the species column that
@@ -865,6 +886,8 @@ def _species_walk(conn, limit, sort, descending, where, params, after):
                              (after,)).fetchone()
         if start is None:
             return None
+    # `beyond` is the (name, id) of the last planet or system of the chunk before, `None` on the first chunk. The first chunk of a
+    # page that carries on from `after` starts at the planet or system of that species, itself included.
     rows, beyond, chunk = [], None, min(max(limit * 2, SPECIES_CHUNK_MIN), SPECIES_CHUNK_MAX)
     while len(rows) < limit:
         if beyond is not None:
@@ -884,6 +907,7 @@ def _species_walk(conn, limit, sort, descending, where, params, after):
         page_where = _and(where, f"{link} IN ({marks})")
         page_params = list(params) + [owner["id"] for owner in owners]
         if start is not None and beyond is None:
+            # only in that first chunk: leave out the species up to and including the one the page before ended on
             condition, found = query._lexicographic([f"{alias}.name", f"{alias}.id", "s.name", "s.id"],
                                                     [start["owner_name"], start["owner_id"], start["name"], after], descending)
             page_where = _and(page_where, condition)
@@ -892,7 +916,7 @@ def _species_walk(conn, limit, sort, descending, where, params, after):
         rows += conn.execute(f"SELECT {_SPECIES_COLUMNS} {_SPECIES_FROM} {page_where}ORDER BY {order} LIMIT ?",
                              page_params + [limit - len(rows)]).fetchall()
         if len(owners) < chunk:
-            break
+            break                   # the table has no more planets or systems
         beyond = (owners[-1]["name"], owners[-1]["id"])
         chunk = min(chunk * 2, SPECIES_CHUNK_MAX)
     return rows
@@ -921,10 +945,13 @@ def list_species(conn, spacefaring=None, limit=50, offset=0, sort="name", descen
         walked = _species_walk(conn, limit, sort, descending, where, params, after)
         if walked is not None:
             return [_species_dict(row) for row in walked]
+    # A sort whose column can be NULL is two walks, the species with a value and then the ones without (by name), so the ones
+    # without always come last; any other sort is one walk.
     nullable = sort in ("polity", "era", "tech")
     keys = ["s.name"] if sort == "name" else [column, "s.name"]
     walks = [(f"{column} IS NOT NULL", keys), (f"{column} IS NULL", ["s.name"])] if nullable else [("", keys)]
     direction = "DESC" if descending else "ASC"
+    # A page that carries on from `after` starts in the walk that species is in, just past it, and takes no offset.
     first_walk, start = 0, None
     if after is not None:
         found = conn.execute(f"SELECT {column} AS value, s.name AS name {_SPECIES_FROM} WHERE s.id = ?", (after,)).fetchone()
@@ -944,6 +971,7 @@ def list_species(conn, spacefaring=None, limit=50, offset=0, sort="name", descen
             walk_where = _and(walk_where, condition)
             walk_params += found_params
         if offset and number < len(walks) - 1:
+            # an offset that reaches past the whole of this walk loses the walk's size, and the page starts in the next walk
             size = conn.execute(f"SELECT COUNT(*) AS n {_SPECIES_FROM} {walk_where}", walk_params).fetchone()["n"]
             if offset >= size:
                 offset -= size
@@ -960,6 +988,7 @@ def list_species(conn, spacefaring=None, limit=50, offset=0, sort="name", descen
 
 
 def count_species(conn, spacefaring=None, eras=(), tech_ranges=None):
+    """How many species the Species table's filters match (the filters of `list_species`)."""
     where, params = _species_where(spacefaring, eras, tech_ranges)
     return conn.execute(f"SELECT COUNT(*) AS n FROM species s {where}", params).fetchone()["n"]
 
@@ -973,6 +1002,8 @@ def species_facets(conn, spacefaring=None, eras=(), tech_ranges=None):
         dict: `{"spacefaring"|"era": [{"value", "count"}]}`, options with no species left out.
     """
     def counts(select, **filters):
+        """`{value: how many species}` by the SQL value `select`, under the table's filters with `filters` put over them (a menu
+        passes its own filter as empty)."""
         where, params = _species_where(**{"spacefaring": spacefaring, "eras": eras, "tech_ranges": tech_ranges,
                                           **filters})
         return {row["value"]: row["n"] for row in conn.execute(
@@ -1007,9 +1038,13 @@ _POLITY_COLUMNS = (
     "s.era, s.civilization_age_years, pol.capital_system_id, ss.name AS capital_name, "
     "(SELECT COUNT(*) FROM system_owners o WHERE o.polity_id = pol.id) AS system_count"
 )
+"""str: The SELECT list of a polity as the reads return it, with its species' name, era and age, its capital's name and how many
+systems it owns."""
+
 _POLITY_FROM = (
     "FROM polities pol JOIN species s ON s.id = pol.species_id JOIN star_systems ss ON ss.id = pol.capital_system_id"
 )
+"""str: The tables `_POLITY_COLUMNS` reads: `pol` the polity, `s` its species and `ss` its capital system."""
 
 
 POLITY_SORTS = {
@@ -1045,6 +1080,7 @@ def list_polities(conn, limit=50, offset=0, sort="name", descending=False, gover
 
 
 def count_polities(conn, governments=(), eras=()):
+    """How many polities the Polities table's filters match (the filters of `list_polities`)."""
     where, params = _polity_where(governments, eras)
     return conn.execute(
         f"SELECT COUNT(*) AS n FROM polities pol JOIN species s ON s.id = pol.species_id {where}", params
@@ -1060,6 +1096,8 @@ def polity_facets(conn, governments=(), eras=()):
         dict: `{"government"|"era": [{"value", "count"}]}`, options with no polities left out.
     """
     def counts(select, **filters):
+        """`{value: how many polities}` by the SQL value `select`, under the table's filters with `filters` put over them (a menu
+        passes its own filter as empty)."""
         where, params = _polity_where(**{"governments": governments, "eras": eras, **filters})
         return {row["value"]: row["n"] for row in conn.execute(
             f"SELECT {select} AS value, COUNT(*) AS n FROM polities pol "
