@@ -2,6 +2,47 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4986+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The backup, population and names code now says what each helper and constant is for: 101 of them that had no description have one, and four descriptions that had gone stale are corrected.
+
+### Changed
+- DOC.121 slice 1, comments and docstrings only: no statement that runs is changed. `backup/` has 41 new docstrings (every helper of the archive code, the lock, the three report classes and the names it reads) and the steps of `take`, `verify`, `restore` and of the parity restore are marked in the order they happen. `population/` has 33 (the species and polity reads, the facility type checks, the watermark of the species scan) and comments on the four steps of `refresh_civilizations` and on which polity keeps a capital system nobody claimed. `names/` has 27 (the tree-name walks, the naming-key scramble, the word-salad filters, the lazy name of a phenomenon).
+- Four docstrings said something the code does not do. The text of `backup/core.py` said the parity part of a backup would come in 9.0: `backup/parts.py` registers it today, and the control database part is the one still to come. `do_territories_piece` no longer speaks of a `lock` piece, which `territories_pieces` never gives and the function refuses with `ValueError`; `generate_sector_name` gives the real reason it lives in `planetgen.names` (`generation.run_sector` imports `db.store`, so `db.store` cannot import it back); `generate_phoneme_salad_name` names `generate_sector_name` where it is, not in `run_sector`.
+- Trailing spaces are gone from `names/wordlists.py` (46 lines) and one blank line of `names/wordsalad.py`.
+- How it was checked: for each of the 15 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; no first line of an existing docstring changed; the constants census puts all 4,606 constants in the class they had; and none of the files is one whose bytes key a kept table or a derived stamp (`band_table_cache`, `derived_stamp`, `field_job`), so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4985+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The members of a belt, its page and the bodies captured from it now agree with the belt's own oxidation: a reduced belt's dry bodies are enstatite bodies made of its own grains.
+
+### Changed
+- **A belt's dry material is made once and read everywhere** (GEN.475 slice 3a, `dry_oxidation.belt_dry`). The belt's makeup already recorded the dust enrichment it drew; it now also records the distance it was drawn at, and the dry material (whether its undifferentiated dry bodies are S or E, and their grains from the belt's own bulk, slice 2) is made again from those two and the star's snow line and ratios by the same function that made it. The belt's members (`belt_member.shares`, `member`, `typical_density_kg_m3`), the belt page's taxon shares, size table and stored members, and the on-demand tail members now give a reduced belt's dry share to taxon E and take the belt's grains for S and E, not the ordinary chondrite's table.
+- **Captured bodies.** A body caught from the tail of a stored inner belt has that belt's dry material. A body caught from a zone that is no stored belt (the outer disks) draws its own dust enrichment from its own stream over the belt's range (registry DO5, T9 L1), as its source zone is a stretch of a disk, not one belt. `captured_composition.compose` and `fragment` take the dry material; `irregular_moons.Source` gains the star's snow line and ratios.
+- No stored column is added: the dust enrichment and the distance are in the belt's stored makeup. A belt saved before this has neither and is regenerated.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4984+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The light asteroid fields of a sector now hold the small debris that the sector's own systems threw out of their outer disks, with the collisional cascade's size law, instead of whatever mass the Rogues level left unmatched.
+
+### Changed
+- GEN.1913: the mass of a sector's light fields is the debris of its stored outer disks (`store.sector_ejected_disk_kg`: each disk's primordial mass times the share the scatter step ended ejected), less the bodies of rogue mass that became rogues (`disk_ejection.debris_kg`, the mean of the draw `rogue_bodies` makes). Only a sector that holds no generated system takes the stand-in, 1 Earth mass of planetesimals per solar mass of the stars the profile expects (`topup_field.standin_budget_kg`, row TF5, range 0.1 to 10, [R3679] section 2). Each caller takes one path: `topup_stage.field_budget_kg` reads the systems when the sector holds any, and the stand-in when it holds none.
+- The Rogues level no longer limits the fields: the level stays the ceiling of the rogue planets and what it leaves of the shortfall stays a shortfall. `topup_field.plan` takes the budget and no host star list (nothing read it).
+- The bodies follow the collisional cascade (row TF2, [R3679] section 2): mass function index 11/6 between 100 m and 100 km, the field machinery's density, the top held under the ledger's cut. A field's largest body (`largest_body_mass_kg`) is the one expected above it, and is the top of the range for every field of 1e20 kg or more, every drawn field is at least 1e21 kg; only a budget under 1e20 kg gives a lighter one. The hand-set cap of 1e17 kg and density of 1500 kg/m3 and `TopUpField.bulk_density_kg_m3` are gone. The origin stays `unbound remnant` (TF1, now L0: the name is real).
+- Check, not input: the density of 'Oumuamua-like objects ([R1124], 4 Earth masses per pc^3) is one object and sits far over the ejection budget; it is registered in the design note, not read.
+- The run's log line now says how many Earth masses of debris the fields hold and how many sectors took the stand-in.
+- Reuse: `disk_ejection` (the rogue-mass count and mean, new `expected_rogue_kg` shares its terms with `rogue_bodies`), `swept_hand_on` and the stored `scatter_fates`, `resident_mass.expected_mass_kg`, `field_dispersal.DEFAULT_DENSITY_KG_M3` and the retirement radius, `belt_ledger.L1_MASS_KG`, `rogue_topup.apparent_history`.
+- Measured, not tuned: 240 generated systems (123 solar masses of stars) threw out 3.5 Earth masses in all, from one system (none of the 20 Sun-like ones), 0.028 Earth masses per solar mass against the stand-in's 1 (range 0.1 to 10). The generator's own number is kept, with no floor (TODO 11-30); GEN.1918 makes the systems record the mass their giants and encounters eject over time, with [R3679] as the check. `reports/gen1913/report.md`.
+- Register: TF1 and TF2 rewritten and `replaced` in the burn-down register, TF5 new. R1124 (Do and others 2018) and R3679 (Raymond and others 2018a) were already in the registry, so no new reference ids were taken.
+
+generation-output: changed
+generation-affects: fill
+
 ## [8.0.4983+db284.gen150.api14] - 2026-12-01
 
 **Headline:** A scattered star charted on its own now gets the same system its sector's fill would build for it.
