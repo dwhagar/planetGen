@@ -112,8 +112,9 @@ no star has none, and its day share and daylight hours are 0."""
 LIQUID_SURFACE_FIELDS = frozenset({
     "ocean_depth_km", "ocean_class", "ocean_ph", "water_activity", "phosphorus", "ocean_phosphate_umol_l", "surface_liquid_ammonia_wt", "tide_range_spring_m", "tide_range_neap_m",
     "ocean_liquid", "surface_liquid", "surface_liquid_fraction", "surface_liquid_depth_km"})
-"""The stored quantities of a liquid surface: they are filled where the surface holds liquid, which the body's own heat decides when it has no star (a rogue world
-of class T holds a sea of carbon monoxide at 76 K under its own air where the matched bound planet is an airless class C at 3 K)."""
+"""The stored quantities of a liquid surface: they are filled where the surface holds liquid, which the body's own heat decides when it has no star or is far from one. The two of a pair are separate draws of heat and air,
+so one can hold a sea the other does not (until GEN.1932 the bound planet was stored at 3 K under its far star, an airless class C beside a rogue world of class T with a sea
+of carbon monoxide at 76 K; its own heat now warms it as it warms the rogue)."""
 
 CLOUD_FIELDS = frozenset({"aerosol_draw", "atmosphere_colour", "cloud_chemistry", "cloud_cover", "tau_cloud", "tau_dust", "tau_haze"})
 """The stored quantities of a cloud and haze layer: whether the air holds one is decided by the temperature the body's own heat gives it. `cloud_chemistry` (GEN.1425) is the sulfur chemistry
@@ -132,7 +133,13 @@ necessary, and the starlight that one of a matched pair gets and the other does 
 
 AIR_FIELDS = frozenset({"atm_density", "atm_molar_density", "scale_height_km"})
 """The stored quantities of an air (its density, the mean molar mass and the scale height): an airless body stores none, so they are one-sided only where the body's own heat holds an air on
-one of a matched pair (a rogue world at 57 K under its hydrogen air where the bound planet at 3 K has frozen its gases out and is airless)."""
+one of a matched pair (the two are separate draws; until GEN.1932 a rogue world at 57 K under its hydrogen air stood beside a bound planet stored at 3 K, its gases frozen out)."""
+
+DOSE_SHELTER_FIELDS = frozenset({"shelter_column_g_cm2"})
+"""The shielding a shelter needs is stored only where the year's dose calls for a shelter (`equipment._radiation`), and the dose carries draws of its own (the solar modulation of
+the cosmic rays, GEN.453, and the dipole that cuts them), so one of a matched pair can need a shelter and the other not: 129 mSv/yr on the rogue and 720 on the bound planet of
+the first terrestrial pair. Until GEN.1932 the bound planet of that pair was stored at 2.725 K under its star and fell in another class, which hid the difference behind
+`SOLID_ONLY_FIELDS`; with its own heat counted it is the same class C at 28 K as the rogue at 31 K."""
 
 SOLID_ONLY_FIELDS = frozenset({"roundness_ratio", "yield_strength_pa", "shelter_column_g_cm2"})
 """The stored quantities only a solid body has (a giant has none): they differ only where the two draws fall in different classes."""
@@ -239,6 +246,8 @@ def test_a_rogue_and_a_bound_planet_fill_the_same_stored_fields_and_differ_only_
             allowed |= SOLID_ONLY_FIELDS
         if (rogue.atmospheric_pressure > 0.0) != (bound.atmospheric_pressure > 0.0):
             allowed |= AIR_FIELDS
+        if bool(rogue.eq_shelter or rogue.eq_shelter_rec) != bool(bound.eq_shelter or bound.eq_shelter_rec):
+            allowed |= DOSE_SHELTER_FIELDS
         assert one_sided <= allowed, sorted(one_sided - allowed)
 
 

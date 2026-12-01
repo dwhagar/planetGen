@@ -490,9 +490,14 @@ def _mean_balance(absorbed_w_m2, emissivity_sigma, transport, world_mean_k, weig
     return state
 
 
+def _with_heat(light_w_m2, internal_flux_w_m2):
+    """The flux a cell takes in: the starlight it absorbs and the body's own heat, the same at every cell (GEN.1932). A body with none keeps the array it had, to the last bit."""
+    return light_w_m2 + internal_flux_w_m2 if internal_flux_w_m2 > 0.0 else light_w_m2
+
+
 def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_flux_w_m2, bond_albedo, pressure_pa, gravity_ms2, ocean_fraction,
                        ice_fraction=None, ice_law=None, transmission=None, suns=(), rows=surface_cycle.CELL_ROWS, columns=None, samples_per_day=SAMPLES_PER_DAY, steps_per_year=STEPS_PER_YEAR, max_steps=TEMPERATURE_MAX_STEPS,
-                       ocean_heat_capacity_j_m3_k=WATER_HEAT_CAPACITY_J_M3_K, mixed_layer_m=OCEAN_MIXED_LAYER_M, diffusivity=OCEAN_EDDY_DIFFUSIVITY_M2_S):
+                       ocean_heat_capacity_j_m3_k=WATER_HEAT_CAPACITY_J_M3_K, mixed_layer_m=OCEAN_MIXED_LAYER_M, diffusivity=OCEAN_EDDY_DIFFUSIVITY_M2_S, internal_flux_w_m2=0.0):
     """
     The temperature of every cell of the grid at every step of the year (the module section "The temperature of every place"): `TemperatureSeries`.
 
@@ -507,7 +512,11 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
         ice_law (climate_branches.IceAlbedoLaw or None): The ice-albedo law of GEN.972; `None` keeps one albedo for every cell.
         transmission (callable or None): `surface_cycle.series`'s ring shade.
         samples_per_day, max_steps (int): The time resolution (`surface_cycle.time_step_days`).
+        internal_flux_w_m2 (float): The body's own heat in its surface balance (`climate_heat_flux_w_m2`, GEN.1932), W/m2: the same at every place and every hour, where the
+            starlight is the day side's alone. 0 for a body that stores none.
     """
+    if not (math.isfinite(internal_flux_w_m2) and internal_flux_w_m2 >= 0.0):
+        raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2}) must be a number that is not negative.")
     for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", 1e-9, None), (bond_albedo, "albedo", 0.0, 0.999),
                                    (gravity_ms2, "gravity", 1e-6, None), (rotation_hours, "rotation period", 1e-6, None), (orbital_hours, "orbital period", 1e-6, None)):
         _check(value, name, low, high)
@@ -526,8 +535,13 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
 
     sigma = constants.STEFAN_BOLTZMANN_CONSTANT
     absorbed_world = (1.0 - bond_albedo) * stellar_flux_w_m2 / 4.0
-    emissivity = min(absorbed_world / (sigma * mean_k ** 4), 1.0)
+    # GEN.1932: the surface balance holds the body's own heat beside the starlight (`climate_draws`), so the emissivity that closes it is the one of both, `1 / (1 + G)`, and
+    # the light the cells are given is what the balance leaves once the heat, the same everywhere, is taken off
+    emissivity = min((absorbed_world + internal_flux_w_m2) / (sigma * mean_k ** 4), 1.0)
     eps_sigma = emissivity * sigma
+    lit_w_m2 = eps_sigma * mean_k ** 4 - internal_flux_w_m2        # the mean starlight the cells absorb
+    if lit_w_m2 <= 0.0:
+        raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2} W/m2) is all the mean temperature ({mean_k} K) radiates, which leaves no starlight to place.")
     column = regional_temperature.column_in_earths(pressure_pa, gravity_ms2)
     locked = regional_temperature.is_locked(rotation_hours, orbital_hours / (constants.DAYS_PER_YEAR * 24.0))
     share = min(regional_temperature.transport_share(column, locked), MAX_SHARE)
@@ -537,14 +551,14 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
     cover = np.zeros((rows, columns))
     passes_outer = ICE_OUTER_PASSES if ice_law is not None else 1
     for _ in range(passes_outer):
-        scale = eps_sigma * mean_k ** 4 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
-        cell_mean = _mean_balance(scale * (1.0 - albedo) * sunlight_mean, eps_sigma, transport, mean_k, weights)
+        scale = lit_w_m2 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
+        cell_mean = _mean_balance(_with_heat(scale * (1.0 - albedo) * sunlight_mean, internal_flux_w_m2), eps_sigma, transport, mean_k, weights)
         cell_mean += mean_k - float(np.sum(cell_mean * weights))
         if ice_law is not None:
             cover = _lay_ice(cell_mean, weights, ice_law, ice_fraction)
             albedo = ice_law.ice_free + (ice_law.ice_covered - ice_law.ice_free) * cover
-    scale = eps_sigma * mean_k ** 4 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
-    forcing = scale * (1.0 - albedo)[:, :, None] * sunlight
+    scale = lit_w_m2 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
+    forcing = _with_heat(scale * (1.0 - albedo)[:, :, None] * sunlight, internal_flux_w_m2)
 
     harmonics = steps // 2 + 1
     omega = 2.0 * math.pi * np.arange(harmonics) / span_s
@@ -552,7 +566,7 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
     spectrum_forcing = np.fft.rfft(forcing, axis=2)
     capacity_term = 1j * (omega * capacity)[None, None, :]
     weight = weights[:, :, None]
-    absorbed_mean = scale * (1.0 - albedo) * sunlight_mean
+    absorbed_mean = _with_heat(scale * (1.0 - albedo) * sunlight_mean, internal_flux_w_m2)
 
     def solve(emission, start):
         """The periodic temperatures for an outgoing emission `emission = eps sigma`, from `start` (or from the cells' steady temperatures)."""

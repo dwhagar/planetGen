@@ -223,8 +223,9 @@ class Setting:
         water_kg (float): The water at the surface (ocean, ice, the part of the mantle's that the surface holds), the reservoir the water
             vapor of the air stands in contact with.
         absorbed_flux_w_m2 (float): The starlight the surface absorbs, averaged over the sphere (`greenhouse.absorbed_flux_w_m2`).
-        internal_flux_w_m2 (float): A giant's own heat flux at its reference level (`giant_draw.own_flux_w_m2`, GEN.816), radiated with the
-            absorbed starlight; 0 for a body with a surface, whose heat flow is too small to warm the air.
+        internal_flux_w_m2 (float): The body's own heat flux, radiated with the absorbed starlight: a giant's at its reference level
+            (`giant_draw.own_flux_w_m2`, GEN.816), and the heat flow of the interior and the tides of a body with a surface (`own_heat_w_m2`,
+            GEN.1111 for a body with no star, GEN.1932 for every one).
         age_gy (float): The body's age (its star's, else the reference age of a starless body), Gy: the span the degassed sulfur arrived over.
         released_at_seal_j (float): The heat the interior had carried out by `waterworld_carbon.SEAL_TIME_GY` (or the body's age, if younger):
             what has degassed into the closed system of a world whose ocean seals the seafloor.
@@ -1235,17 +1236,25 @@ def cloud_law_of(body, starlight_w_m2, star_distance_au):
     return cloud_albedo.CloudLaw(starlight_w_m2=starlight_w_m2, locked=locked)
 
 
-def airless_state(law, starlight_w_m2, start_temperature_k):
+def own_heat_w_m2(body):
+    """The heat a body with a surface carries out through it, W/m2: the flow of its interior and of its tides as they stand (`interior_heat.update_heat`, the one
+    writer of both), 0 for a body with neither. It is the flux its surface balance takes beside the starlight (`Setting.internal_flux_w_m2`, GEN.1111, GEN.1932)."""
+    return (getattr(body, "internal_heat_flux_w_m2", None) or 0.0) + (getattr(body, "tidal_flux_w_m2", None) or 0.0)
+
+
+def airless_state(law, starlight_w_m2, start_temperature_k, internal_flux_w_m2=0.0):
     """
     The mean surface temperature and the Bond albedo of a body with surface water and no air (GEN.972): the fixed point of the starlight it absorbs at the albedo
     the ice law gives its temperature (`climate_branches.settle`), reached from `start_temperature_k`, so a far icy moon is bright and cold as the ice it keeps
-    makes it and a warm one is not. The temperature is the equilibrium one at the albedo returned (greenhouse quantity 0).
+    makes it and a warm one is not. The temperature is the equilibrium one at the albedo returned (greenhouse quantity 0), with the body's own heat
+    `internal_flux_w_m2` in it (GEN.1932; left out, an icy body with no star was stored at the 2.725 K floor whatever heat it carried out, GEN.1945).
 
     Returns:
         tuple: `(temperature_k, albedo)`.
     """
-    branch = climate_branches.settle(lambda albedo: climate_draws.equilibrium_temperature_k(albedo, starlight_w_m2), law, start_temperature_k)
-    return climate_draws.equilibrium_temperature_k(branch.albedo, starlight_w_m2), branch.albedo     # the pair GEN.412 stores reproduces the temperature exactly
+    branch = climate_branches.settle(lambda albedo: climate_draws.equilibrium_temperature_k(albedo, starlight_w_m2, internal_flux_w_m2), law, start_temperature_k)
+    # the numbers GEN.412 stores reproduce the temperature exactly
+    return climate_draws.equilibrium_temperature_k(branch.albedo, starlight_w_m2, internal_flux_w_m2), branch.albedo
 
 
 SUN_TEMPERATURE_K = 5772.0
@@ -1320,8 +1329,7 @@ def setting_of(body, *, albedo, starlight_w_m2, star_distance_au, heat, surface_
         mantle_water_kg=0.0 if giant else max(0.0, (body.water_mass_fraction or 0.0) * body.mass - surface_w * body.mass),
         subject_of=subject_of, age_gy=age_gy,
         bulk_water_fraction=0.0 if giant else (body.water_mass_fraction or 0.0), giant=giant,
-        internal_flux_w_m2=giant_draw.own_flux_w_m2(body) if giant else (((getattr(body, "internal_heat_flux_w_m2", None) or 0.0) + (getattr(body, "tidal_flux_w_m2", None) or 0.0))
-                             if getattr(star, "starless", False) else 0.0),
+        internal_flux_w_m2=giant_draw.own_flux_w_m2(body) if giant else own_heat_w_m2(body),      # GEN.1932: the own heat of every body with a surface, not only of one with no star
         haze_draws=aerosols.draw_haze_draws(aerosols.haze_stream_of(body)),
         star_temperature_k=getattr(star, "temperature", None), orbital_speed_ms=orbital_speed,
         far_uv=aerosols.far_uv_of(star, star_distance_au),

@@ -38,7 +38,7 @@ def test_the_temperature_of_a_circumbinary_planet_follows_the_light_it_keeps(pai
         if getattr(planet, "body_type", None) != "t" or planet.bond_albedo is None:
             continue
         flux = radiation_field.starlight_w_m2(planet.star, orbit_elements.flux_distance_au(float(planet.distance), planet.eccentricity)) * planet.light_factor
-        assert planet.surface_temperature == pytest.approx(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux), rel=1e-6)
+        assert planet.surface_temperature == pytest.approx(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux, planet.climate_heat_flux_w_m2), rel=1e-6)
         checked += 1
     assert checked > 0
 

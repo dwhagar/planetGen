@@ -400,7 +400,9 @@ def test_every_generated_body_stores_the_density_scale_height_and_greenhouse_its
             warming = atmosphere_state.greenhouse_warming(air, gravity, radiated, taken.share * absorbed / radiated, taken.pressure_pa or haze.pressure_pa)
             assert body.surface_temperature == pytest.approx(warming.surface_temperature_k, rel=5e-3)
             continue
-        warming = atmosphere_state.greenhouse_warming(air, gravity, absorbed, haze.absorbed_share, haze.pressure_pa)
+        # GEN.1932: what a body with a surface radiates is the light it absorbs and its own heat (`sigma T^4 / (1 + G)`, the two together), and the haze takes its share of the light alone
+        own_heat = body.climate_heat_flux_w_m2
+        warming = atmosphere_state.greenhouse_warming(air, gravity, absorbed, haze.absorbed_share * (absorbed - own_heat) / absorbed, haze.pressure_pa)
         if warming.surface_temperature_k > body.surface_temperature * (1.0 + 1e-6) and body.surface_temperature == pytest.approx(sa.moist_limit.limit_k(air, gravity), rel=1e-9):
             # GEN.1579: a surface held at the hottest a moist state of its air can have (a 500 bar steam and oxygen air that GEN.1558 no longer caps to 10 kPa): the air asks for more than the hold
             # gives, so its warming is not the stored temperature's; the stored G is the one at the held temperature, `T_e (1 + G)^(1/4)`
@@ -757,7 +759,7 @@ def test_the_albedo_and_greenhouse_a_generated_body_stores_give_back_its_tempera
         if planet.body_type != "t" or planet.is_moon or (planet.water_mass_fraction or 0) <= 1.0e-4:
             continue
         flux = radiation_field.starlight_w_m2(planet.star, orbit_elements.flux_distance_au(float(planet.distance), planet.eccentricity)) * (planet.light_factor or 1.0)       # GEN.1441: every star's light
-        assert planet.surface_temperature == pytest.approx(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux), rel=1e-6)
+        assert planet.surface_temperature == pytest.approx(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux, planet.climate_heat_flux_w_m2), rel=1e-6)
         checked += 1
     assert checked > 0
 
