@@ -51,8 +51,16 @@ TABLE_POINTS = 512
 
 def _stellar_table(shape):
     """
-    `(log10 radius_pc, enclosed solar masses)` arrays of the stars inside each radius of the model `shape` describes.
+    `(log10 radius_pc, enclosed solar masses)` arrays of the stars inside each radius of the model `shape` describes. Worked out once for the code and the shape and kept in the table folder
+    (`band_table_cache.kept_by_code`, PERF.300): a galaxy with its superbubbles took 85 seconds, and every unit a worker forked worked it out again before its first star.
     """
+    from planetgen.generation import band_table_cache
+    return band_table_cache.kept_by_code(
+        "enclosed-mass", (shape,), lambda: _worked_out_stellar_table(shape),
+        lambda table: [[float(value) for value in array] for array in table], lambda form: tuple(np.array(array, dtype=float) for array in form))
+
+
+def _worked_out_stellar_table(shape):
     terms = density.model_terms(shape)
     stellar_mass, halo_mass = disk_history.stellar_and_halo_masses(shape)
     outer = (NO_HALO_OUTER_PC if halo_mass is None else mass_chain.virial_radius_kpc(halo_mass) * 1000.0)
