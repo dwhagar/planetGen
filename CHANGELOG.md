@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4978+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A design note says how a Probed sector (stars only, stored so a later chart gives the identical sector) could work, and what it would save.
+
+### Added
+- **Sector-Lite design note (GEN.1927, research only).** `docs/design/generation/sector-lite-probed-sectors.md`: why a stars-only fill cannot match today's numbers (a sector's dim systems and their planets share one draw stream), the per-system seed change that fixes it, what a Probed sector stores, which fill stages are necessities, the rule that makes charting a probed sector give the same rows as charting it directly, the savings in time and storage, the API and map changes, and the options with a recommendation. It also records a finding: charting one scattered star alone builds with different place terms than the sector fill does.
+
+generation-output: unchanged
+
 ## [8.0.4977+db284.gen150.api14] - 2026-12-01
 
 **Headline:** A permanent GitHub cleanup script finds and deletes dead branches with no username or password.
