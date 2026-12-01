@@ -182,3 +182,33 @@ def test_an_older_code_keys_galaxy_table_folder_is_removed(monkeypatch, tmp_path
     enclosed_mass._stellar_table(shape)
     assert not older.exists() and other.exists(), "only the galaxy tables of older code go; the star tables' folders are theirs"
     assert (tmp_path / f"galaxy-{band_table_cache._model_code_key()[:20]}").is_dir()
+
+
+def test_the_table_build_counts_the_superbubble_columns_it_works_out(shape, monkeypatch):
+    """OPS.332: the grid's density reads about a million superbubble columns in one stretch of 85 s and more (`test_longest_silence`); the build counts each column it works out (a column read again from the
+    cache is not one), so that the unit that waits for it is seen to move, and the count is the table's alone: the hook is gone when the build ends, even by an error."""
+    from planetgen.galaxy import superbubble_field
+    from planetgen.util import ticker
+    seen = []
+    monkeypatch.setattr(ticker, "sink", lambda label, done, total: seen.append((label, done, total)))
+    superbubble_field.cell_bubbles.cache_clear()
+    free = density.bubble_free(shape)
+
+    def reads(_shape):
+        for index in ((0, 0), (1, 0), (0, 0), (2, 0)):      # a column read twice is worked out once
+            superbubble_field.cell_bubbles(SEED, free, index)
+        return "table"
+
+    monkeypatch.setattr(enclosed_mass, "_stellar_table_of", reads)
+    assert enclosed_mass._worked_out_stellar_table(shape) == "table"
+    assert [done for _label, done, _total in seen if done] == [1, 2, 3, 3]      # a count a column, and the closing one
+    assert all("superbubble columns" in label and total is None for label, _done, total in seen)
+    assert superbubble_field.on_column_worked_out is None
+
+    def fails(_shape):
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(enclosed_mass, "_stellar_table_of", fails)
+    with pytest.raises(RuntimeError):
+        enclosed_mass._worked_out_stellar_table(shape)
+    assert superbubble_field.on_column_worked_out is None
