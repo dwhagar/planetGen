@@ -845,12 +845,13 @@ def mark_killed(conn, run_id, reason):
         conn.hset(run_key(run_id), "killed_reason", reason or "")
 
 
-def finish_run(conn, run_id, state="done", error=None, now=None, killed=False, from_held=False):
+def finish_run(conn, run_id, state="done", error=None, now=None, killed=False, from_held=False, told=False):
     """
     Ends the run in `state` (`done`, `failed` or `canceled`): records it, frees the machine if this run owns
     it, and gives the run's keys `KEEP_SECONDS` to live. A run already over is left as it is, and so is a run held for a person (OPS.221) unless `from_held` (the cancel of a held run:
     its starter, which sees it stop, does not end it). A run that was `killed`
-    (ended from outside its work, `mark_killed`) says so on its record; a canceled run always was.
+    (ended from outside its work, `mark_killed`) says so on its record; a canceled run always was. With `told` the run had ended before and the ledger says how (OPS.340: `runstore.settle_lost` puts back
+    a record that came back one change behind its run): the ledger's row is left as it stands, with the time the run really ended, and nothing is learned from the run a second time.
 
     Returns:
         bool: Whether this call ended it.
@@ -869,7 +870,7 @@ def finish_run(conn, run_id, state="done", error=None, now=None, killed=False, f
         now=now)
     if state != "done":
         _log_unrun_dependents(conn, run_id, state, now)
-    else:
+    elif not told:
         from planetgen.queue import held
         held.mark_run(conn, run_id, "done", "")        # OPS.281: the ledger's run row says it is done and when (best effort, as for a cancel)
         try:
