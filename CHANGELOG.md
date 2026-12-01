@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4975+db284.gen150.api14] - 2026-12-01
+
+**Headline:** Every module of the program now loads first in a fresh process, so an import cycle fails a test before it reaches an update.
+
+### Fixed
+- `physics/class_domains` could not be imported first (it loaded `habitability`, which loads the class fit, which reads `class_domains.domain_of` while it loads). It now imports `habitability` where it computes the wet-bulb temperature. A new test imports every module of the package first in a fresh process (TEST.874).
+
+generation-output: unchanged
+
 ## [8.0.4974+db284.gen150.api14] - 2026-12-01
 
 **Headline:** The web app starts again: the galaxy's mass-table modules no longer import each other in a circle.
