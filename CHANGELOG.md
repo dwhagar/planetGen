@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4985+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The members of a belt, its page and the bodies captured from it now agree with the belt's own oxidation: a reduced belt's dry bodies are enstatite bodies made of its own grains.
+
+### Changed
+- **A belt's dry material is made once and read everywhere** (GEN.475 slice 3a, `dry_oxidation.belt_dry`). The belt's makeup already recorded the dust enrichment it drew; it now also records the distance it was drawn at, and the dry material (whether its undifferentiated dry bodies are S or E, and their grains from the belt's own bulk, slice 2) is made again from those two and the star's snow line and ratios by the same function that made it. The belt's members (`belt_member.shares`, `member`, `typical_density_kg_m3`), the belt page's taxon shares, size table and stored members, and the on-demand tail members now give a reduced belt's dry share to taxon E and take the belt's grains for S and E, not the ordinary chondrite's table.
+- **Captured bodies.** A body caught from the tail of a stored inner belt has that belt's dry material. A body caught from a zone that is no stored belt (the outer disks) draws its own dust enrichment from its own stream over the belt's range (registry DO5, T9 L1), as its source zone is a stretch of a disk, not one belt. `captured_composition.compose` and `fragment` take the dry material; `irregular_moons.Source` gains the star's snow line and ratios.
+- No stored column is added: the dust enrichment and the distance are in the belt's stored makeup. A belt saved before this has neither and is regenerated.
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.4984+db284.gen150.api14] - 2026-12-01
 
 **Headline:** The light asteroid fields of a sector now hold the small debris that the sector's own systems threw out of their outer disks, with the collisional cascade's size law, instead of whatever mass the Rogues level left unmatched.
