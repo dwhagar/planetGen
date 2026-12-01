@@ -13,7 +13,7 @@ import pytest
 
 from planetgen.generation import irregular_moons
 from planetgen.generation.planet import Planet
-from planetgen.physics import capture_windows, irregular_zone, moon_composition
+from planetgen.physics import capture_windows, dry_oxidation, irregular_zone, moon_composition
 from planetgen.util import draw
 
 SUN_KG = 1.989e30
@@ -26,7 +26,7 @@ def _planet(distance_au, mass_kg, radius_km, envelope=0.9, moons=(), disk_myr=3.
 
 
 def _source(reservoir=30.0, encounters=130.0, age_gy=4.6):
-    return irregular_moons.Source(reservoir, 30.0, 50.0, encounters, 3.828e26, 5.0e-5, SUN_KG, age_gy)
+    return irregular_moons.Source(reservoir, 30.0, 50.0, encounters, 3.828e26, 5.0e-5, 2.34, None, SUN_KG, age_gy)
 
 
 def test_a_planet_with_nothing_to_catch_from_has_none():
@@ -72,7 +72,7 @@ def test_the_source_is_the_outer_disks_of_the_bodies_and_the_windows_of_the_syst
     disk = types.SimpleNamespace(body_type='a', origin="outer-disk", primordial_mass_earth=12.0, lower_limit=30.0, upper_limit=45.0)
     other = types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=99.0, lower_limit=2.0, upper_limit=3.0)
     planet = types.SimpleNamespace(body_type='g')
-    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6)
+    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6, snow_line_au=2.34)
     source = irregular_moons.source_of([planet, other, disk], star, capture_windows.Windows(1, 130.0), 5.0e-5)
     assert (source.reservoir_mass_earth, source.inner_au, source.outer_au, source.encounters) == (12.0, 30.0, 45.0, 130.0)
     assert irregular_moons.source_of([planet], star, capture_windows.NO_WINDOWS, 5.0e-5).reservoir_mass_earth == 0.0
@@ -120,11 +120,12 @@ def test_nothing_is_taken_where_nothing_was_caught_or_no_disk_stands():
 def test_the_system_takes_what_its_planets_caught_out_of_its_outer_disk(monkeypatch):
     """GEN.1085: `StarSystem._add_irregular_moons` hands the sets of the planets of a star to `take_from_disks` with that star's outer disks."""
     from planetgen.generation import system as system_module
-    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6)
+    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6, snow_line_au=2.34)
     giant = types.SimpleNamespace(body_type='g', is_moon=False, distance=5.2, mass=JUPITER_KG, radius=69911.0, envelope_mass_fraction=0.9, moons=[], moon_disk_lifetime_myr=3.0,
                                   irregulars=irregular_moons.NO_IRREGULARS)
     disk = types.SimpleNamespace(body_type='a', origin="outer-disk", primordial_mass_earth=30.0, lower_limit=30.0, upper_limit=50.0, mass_kg=3.0e23, members=[], captured_mass_kg=0.0)
-    inner = types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=1.0, lower_limit=2.0, upper_limit=3.0, mass_kg=1.0e21, members=[], captured_mass_kg=0.0)
+    inner = types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=1.0, lower_limit=2.0, upper_limit=3.0, mass_kg=1.0e21, members=[], captured_mass_kg=0.0,
+                            dry_in=lambda snow_line_au, host: dry_oxidation.belt_dry(700.0, 2.5, snow_line_au, host))
     fake = types.SimpleNamespace(hosts=[Host(star, "primary", [giant, disk, inner])], star=star, binary_type=None, system_config=None, _belt_hosts=lambda: system_module.StarSystem._belt_hosts(fake),
                                  capture_windows=lambda host: capture_windows.Windows(1, 130.0))
     monkeypatch.setattr(system_module, "star_al26_ratio", lambda config, host: 5.0e-5)
@@ -145,7 +146,7 @@ def _members(*masses):
 
 def _inner_belt(primordial_earth=25.0, members=(), lower=2.0, upper=3.0, mass_kg=1.0e23):
     return types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=primordial_earth, lower_limit=lower, upper_limit=upper, mass_kg=mass_kg,
-                                 members=_members(*members), captured_mass_kg=0.0)
+                                 members=_members(*members), captured_mass_kg=0.0, dry_in=lambda snow_line_au, host: dry_oxidation.belt_dry(700.0, 2.5, snow_line_au, host))
 
 
 def _belt_source(*belts, **kwargs):
@@ -228,7 +229,7 @@ def test_the_source_lists_the_inner_belts_by_their_order_among_the_belts():
     inner = types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=0.5, lower_limit=2.0, upper_limit=3.0)
     unmade = types.SimpleNamespace(body_type='a', origin=None, primordial_mass_earth=0.0, lower_limit=1.0, upper_limit=1.5)
     requested = types.SimpleNamespace(body_type='a', origin=None, primordial_mass_earth=None, lower_limit=6.0, upper_limit=8.0)      # a belt that was asked for has no primordial mass
-    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6)
+    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6, snow_line_au=2.34)
     source = irregular_moons.source_of([types.SimpleNamespace(body_type='g'), unmade, inner, requested, disk], star, capture_windows.Windows(1, 130.0), 5.0e-5)
     assert [order for order, _belt in source.belts] == [1] and source.belts[0][1] is inner
     assert list(irregular_moons.belts_of([types.SimpleNamespace(body_type='g'), unmade, inner, requested, disk])) == [0, 1, 2, 3]
@@ -237,7 +238,7 @@ def test_the_source_lists_the_inner_belts_by_their_order_among_the_belts():
 def test_the_system_marks_the_members_its_planets_caught_as_moons_and_catches_each_once(monkeypatch):
     """GEN.1085 part 2: `StarSystem._add_irregular_moons` gives every planet the inner belts in reach, records what each caught, and takes it out of the belt."""
     from planetgen.generation import system as system_module
-    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6)
+    star = types.SimpleNamespace(luminosity=3.828e26, mass=SUN_KG, age=4.6, snow_line_au=2.34)
 
     def giant(distance):
         return types.SimpleNamespace(body_type='g', is_moon=False, distance=distance, mass=JUPITER_KG, radius=69911.0, envelope_mass_fraction=0.9, moons=[], moon_disk_lifetime_myr=3.0,
@@ -253,3 +254,20 @@ def test_the_system_marks_the_members_its_planets_caught_as_moons_and_catches_ea
     assert {member["rank"] for member in belt.members if member["status"] == "moon"} == set(caught)
     held = sum(moon.mass_kg for each in (first.irregulars, second.irregulars) for moon in each.moons if moon.belt_order == 0)
     assert belt.captured_mass_kg >= held > 0.0 and belt.mass_kg == pytest.approx(1.0e23 - belt.captured_mass_kg)
+
+
+def test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts(monkeypatch):
+    """GEN.475: a body caught from a zone that is no stored belt draws its own dust enrichment (registry DO5); a body of a stored belt's tail has the belt's dry material."""
+    seen = []
+    real = dry_oxidation.belt_dry
+    monkeypatch.setattr(dry_oxidation, "belt_dry", lambda *args: seen.append(args) or real(*args))
+    source = _source()
+    first = irregular_moons._compose(source, "encounter", 1e17, draw.Stream("capture-a"), 30.0, 50.0)
+    second = irregular_moons._compose(source, "encounter", 1e17, draw.Stream("capture-b"), 30.0, 50.0)
+    low, high = dry_oxidation.ENRICHMENT_RANGE
+    assert len(seen) == 2 and all(low <= args[0] <= high for args in seen) and seen[0][0] != seen[1][0]
+    assert 30.0 <= seen[0][1] <= 50.0 and seen[0][2] == source.snow_line_au
+    belt = _inner_belt(members=(3.0e20,))
+    irregular_moons._compose(source, "encounter", 1e17, draw.Stream("capture-c"), belt.lower_limit, belt.upper_limit, belt)
+    assert len(seen) == 3                                # the belt's own `dry_in` made the third (the fake calls `belt_dry` itself)
+    assert first.member.taxon and second.member.taxon

@@ -22,7 +22,7 @@ import math
 import weakref
 
 from planetgen.generation.config import SystemConfig
-from planetgen.physics import belt_forcing, belt_ledger, belt_mass, belt_origin, belt_page, belt_populations, belt_roster, bulk_draw, radiation_field, radiogenic, small_body_composition
+from planetgen.physics import belt_forcing, belt_ledger, belt_mass, belt_origin, belt_page, belt_populations, belt_roster, bulk_draw, dry_oxidation, radiation_field, radiogenic, small_body_composition
 from planetgen.physics import unit_registry as units
 from planetgen.util import draw
 from planetgen.util import log
@@ -302,6 +302,15 @@ class AsteroidBelt:
         """Settles the largest body, the mass and the density again for the belt as it now stands."""
         self.largest_body_km, self.mass_kg, self.density = present_state(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
 
+    def dry(self, star):
+        """The belt's dry material (`dry_oxidation.Dry`) round `star` (GEN.475): see `dry_in`."""
+        return self.dry_in(star.snow_line_au, bulk_draw.host_ratios(star))
+
+    def dry_in(self, snow_line_au, host):
+        """The belt's dry material (`dry_oxidation.Dry`): the dust enrichment and the distance its makeup was drawn at (both in `makeup.detail`) over the snow line and the ratios of its star (GEN.475)."""
+        detail = self.makeup.detail
+        return dry_oxidation.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow_line_au, host)
+
     def _draw_members(self):
         star = _STARS.get(self)
         if star is None:
@@ -315,7 +324,7 @@ class AsteroidBelt:
         entries = belt_roster.draw_roster(len(ledger.masses_kg), self.lower_limit, self.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star), stream,
                                           populations, self.scatter_giant_au, self.cleared_spans)
         record = belt_page.BeltRecord(None, self.lower_limit, self.upper_limit, units.convert(star.mass, "kg", "Msun"), lit_luminosity_w(star, self.lower_limit, self.upper_limit),
-                                      star_al26_ratio(self.system_config, star), ledger, tuple(entry.placement for entry in entries))
+                                      star_al26_ratio(self.system_config, star), self.dry(star), ledger, tuple(entry.placement for entry in entries))
         rows = [member_row(body, entry) for body, entry in zip(belt_page.member_bodies(record), entries)]
         return self._force_by_companions(star, rows)
 

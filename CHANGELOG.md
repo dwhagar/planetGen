@@ -2,6 +2,53 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4985+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The members of a belt, its page and the bodies captured from it now agree with the belt's own oxidation: a reduced belt's dry bodies are enstatite bodies made of its own grains.
+
+### Changed
+- **A belt's dry material is made once and read everywhere** (GEN.475 slice 3a, `dry_oxidation.belt_dry`). The belt's makeup already recorded the dust enrichment it drew; it now also records the distance it was drawn at, and the dry material (whether its undifferentiated dry bodies are S or E, and their grains from the belt's own bulk, slice 2) is made again from those two and the star's snow line and ratios by the same function that made it. The belt's members (`belt_member.shares`, `member`, `typical_density_kg_m3`), the belt page's taxon shares, size table and stored members, and the on-demand tail members now give a reduced belt's dry share to taxon E and take the belt's grains for S and E, not the ordinary chondrite's table.
+- **Captured bodies.** A body caught from the tail of a stored inner belt has that belt's dry material. A body caught from a zone that is no stored belt (the outer disks) draws its own dust enrichment from its own stream over the belt's range (registry DO5, T9 L1), as its source zone is a stretch of a disk, not one belt. `captured_composition.compose` and `fragment` take the dry material; `irregular_moons.Source` gains the star's snow line and ratios.
+- No stored column is added: the dust enrichment and the distance are in the belt's stored makeup. A belt saved before this has neither and is regenerated.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.4984+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The light asteroid fields of a sector now hold the small debris that the sector's own systems threw out of their outer disks, with the collisional cascade's size law, instead of whatever mass the Rogues level left unmatched.
+
+### Changed
+- GEN.1913: the mass of a sector's light fields is the debris of its stored outer disks (`store.sector_ejected_disk_kg`: each disk's primordial mass times the share the scatter step ended ejected), less the bodies of rogue mass that became rogues (`disk_ejection.debris_kg`, the mean of the draw `rogue_bodies` makes). Only a sector that holds no generated system takes the stand-in, 1 Earth mass of planetesimals per solar mass of the stars the profile expects (`topup_field.standin_budget_kg`, row TF5, range 0.1 to 10, [R3679] section 2). Each caller takes one path: `topup_stage.field_budget_kg` reads the systems when the sector holds any, and the stand-in when it holds none.
+- The Rogues level no longer limits the fields: the level stays the ceiling of the rogue planets and what it leaves of the shortfall stays a shortfall. `topup_field.plan` takes the budget and no host star list (nothing read it).
+- The bodies follow the collisional cascade (row TF2, [R3679] section 2): mass function index 11/6 between 100 m and 100 km, the field machinery's density, the top held under the ledger's cut. A field's largest body (`largest_body_mass_kg`) is the one expected above it, and is the top of the range for every field of 1e20 kg or more, every drawn field is at least 1e21 kg; only a budget under 1e20 kg gives a lighter one. The hand-set cap of 1e17 kg and density of 1500 kg/m3 and `TopUpField.bulk_density_kg_m3` are gone. The origin stays `unbound remnant` (TF1, now L0: the name is real).
+- Check, not input: the density of 'Oumuamua-like objects ([R1124], 4 Earth masses per pc^3) is one object and sits far over the ejection budget; it is registered in the design note, not read.
+- The run's log line now says how many Earth masses of debris the fields hold and how many sectors took the stand-in.
+- Reuse: `disk_ejection` (the rogue-mass count and mean, new `expected_rogue_kg` shares its terms with `rogue_bodies`), `swept_hand_on` and the stored `scatter_fates`, `resident_mass.expected_mass_kg`, `field_dispersal.DEFAULT_DENSITY_KG_M3` and the retirement radius, `belt_ledger.L1_MASS_KG`, `rogue_topup.apparent_history`.
+- Measured, not tuned: 240 generated systems (123 solar masses of stars) threw out 3.5 Earth masses in all, from one system (none of the 20 Sun-like ones), 0.028 Earth masses per solar mass against the stand-in's 1 (range 0.1 to 10). The generator's own number is kept, with no floor (TODO 11-30); GEN.1918 makes the systems record the mass their giants and encounters eject over time, with [R3679] as the check. `reports/gen1913/report.md`.
+- Register: TF1 and TF2 rewritten and `replaced` in the burn-down register, TF5 new. R1124 (Do and others 2018) and R3679 (Raymond and others 2018a) were already in the registry, so no new reference ids were taken.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.4983+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A scattered star charted on its own now gets the same system its sector's fill would build for it.
+
+### Fixed
+- GEN.1929: `POST /api/uncharted-systems/<id>/generate` built the star's system from a bare recipe (its population and its cluster's history), while the sector fill built the same row from the run's arguments with the place's terms (`PLACE_TERMS`: how far the passing stars let a planet, a wide companion or a comet orbit) and marked a pre-placed O or B star a runaway when its seed says so. Away from the Sun's neighbourhood the single-star route used the solar neighbourhood's terms instead (on the test galaxy's star: a planet limit of 1013 AU against the sector's 256 AU, a comet cloud edge 160 times wider), so the two routes drew different planets and comets for one row. Both now call one build, `run_sector.build_bright_star_system`: the single-star route builds over a fill context of the star's own sector (its profile, stored tree and cluster), under the galaxy's seed and shape and at the sector's distance from the galactic center. Charting a star alone and charting its sector now give the same system (`tests/test_gen1929_one_chart_config.py`). The sector fill's own output is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4982+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A New galaxy job checks every step's settings before it resets the galaxy, so a setting that cannot run no longer wipes the galaxy and then fails.
+
+### Fixed
+- A job that resets the galaxy (New galaxy, Plan a new galaxy) now has a step "Check the job's settings" before the reset: it parses and validates every generating step of the job (`planetgen check-steps`, through the same parsing each step does when it runs) and runs nothing. On 12-01 a New galaxy wiped Boss's galaxy at its stage 2 and then failed at stage 3 while parsing its settings. A New galaxy job is now 25 stages, not 24.
+
+generation-output: unchanged
+
 ## [8.0.4981+db284.gen150.api14] - 2026-12-01
 
 **Headline:** TODO docs pass for 11-30 and 12-01: retired items recorded, the new items filed, the docs site rebuilt.

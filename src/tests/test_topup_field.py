@@ -1,7 +1,7 @@
 # tests/test_topup_field.py
 
-"""The light top-up asteroid field (GEN.1126, `physics/topup_field.py`): the mass of the fields is the remainder exactly, they are lighter and larger than a field with a history, they stay inside the
-retirement radius, and the same stream gives the same plan."""
+"""The light top-up asteroid field (GEN.1126, `physics/topup_field.py`): the mass of the fields is the budget exactly, the budget is the debris the systems threw out (or the stand-in per solar mass),
+the bodies follow the cascade's size law, the fields are larger in volume than a field with a history, they stay inside the retirement radius, and the same stream gives the same plan (GEN.1913)."""
 
 import math
 import random
@@ -12,11 +12,10 @@ from planetgen.physics import constants, field_dispersal, rogue_topup, topup_fie
 
 EARTH = constants.EARTH_MASS_TO_KG
 MSUN = constants.SOLAR_MASS_TO_KG
-HOSTS = (MSUN, 0.5 * MSUN)
 
 
 def run(remainder, seed=1, **kw):
-    return tf.plan(random.Random(seed), remainder, HOSTS, **kw)
+    return tf.plan(random.Random(seed), remainder, **kw)
 
 
 @pytest.mark.parametrize("remainder", [2e19, 3e21, 1.2e24, 5e24, 3 * EARTH, 1e28, 1e31])
@@ -40,13 +39,39 @@ def test_no_field_is_lighter_than_the_floor_and_the_rest_joins_the_last():
         assert all(f.mass_kg >= tf.FLOOR_MASS_KG for f in top.fields)
 
 
-def test_a_field_is_lighter_and_larger_than_a_field_with_a_history():
+def test_a_field_is_larger_in_volume_than_a_field_with_a_history_and_its_bodies_follow_the_cascade():
     for f in run(3 * EARTH).fields:
-        assert f.largest_body_mass_kg <= tf.LARGEST_BODY_MASS_KG < 1e19                      # smaller bodies than the ledger cut
-        assert f.bulk_density_kg_m3 == tf.BULK_DENSITY_KG_M3 < field_dispersal.DEFAULT_DENSITY_KG_M3
+        assert f.largest_body_mass_kg == tf.largest_body_mass_kg(f.mass_kg) <= tf.FLOOR_MASS_KG       # no body of a field is its own stored object
         assert 0.25 * constants.LIGHTYEAR_M <= f.radius_m <= constants.LIGHTYEAR_M            # a larger volume
         assert f.origin == "unbound remnant" and f.shape == "ball" and f.apparent_origin.origin == "apparent"
     assert run(3e19).fields[0].largest_body_mass_kg < 3e19                                   # even the lightest field holds many bodies
+
+
+def test_the_largest_body_is_the_one_a_cascade_expects_above_it_and_never_passes_the_top_of_the_range():
+    p = tf.CASCADE_MASS_INDEX
+    assert p == pytest.approx(11.0 / 6.0)
+    top = min(4.0 / 3.0 * math.pi * (tf.LARGEST_BODY_RADIUS_KM * 1000.0) ** 3 * field_dispersal.DEFAULT_DENSITY_KG_M3, tf.FLOOR_MASS_KG)
+    bottom = 4.0 / 3.0 * math.pi * tf.SMALLEST_BODY_RADIUS_M ** 3 * field_dispersal.DEFAULT_DENSITY_KG_M3
+    for mass in (1e19, 1e20, 1e21, 1.2e24, 3 * EARTH):
+        largest = tf.largest_body_mass_kg(mass)
+        k = largest ** (p - 1.0)                                             # N(>m) = k m^(1 - p): one body above `largest` when it is under the top
+        holds = (p - 1.0) * k / (2.0 - p) * (top ** (2.0 - p) - bottom ** (2.0 - p))
+        assert largest <= top
+        assert largest == top or holds == pytest.approx(mass, rel=1e-9)      # the law holds the field's mass exactly
+    masses = [tf.largest_body_mass_kg(m) for m in (1e19, 1e20, 1e21, 1e22)]
+    assert masses == sorted(masses) and masses[0] < masses[-1]               # heavier fields have heavier largest bodies up to the top of the range
+    assert tf.largest_body_mass_kg(1e21) == top
+    with pytest.raises(tf.TopUpFieldError):
+        tf.largest_body_mass_kg(0.0)
+
+
+def test_the_stand_in_is_one_earth_mass_per_solar_mass_of_stars_and_nothing_for_none():
+    assert tf.standin_budget_kg(MSUN) == pytest.approx(tf.EJECTED_EARTH_PER_SOLAR_MASS * EARTH)
+    assert tf.standin_budget_kg(30.0 * MSUN) == pytest.approx(30.0 * tf.standin_budget_kg(MSUN))
+    assert tf.standin_budget_kg(0.0) == 0.0
+    for bad in (-1.0, float("inf"), float("nan")):
+        with pytest.raises(tf.TopUpFieldError):
+            tf.standin_budget_kg(bad)
 
 
 def test_age_and_radius_are_one_number_and_the_field_is_not_retired():
@@ -84,4 +109,4 @@ def test_bad_arguments_are_refused():
     with pytest.raises(tf.TopUpFieldError):
         run(float("inf"))
     with pytest.raises(tf.TopUpFieldError):
-        tf.plan(random.Random(1), 1e24, ())
+        run(float("nan"))
