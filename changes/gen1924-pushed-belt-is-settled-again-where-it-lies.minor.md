@@ -2,6 +2,7 @@
 
 ### Fixed
 - GEN.1924: `validation.shift_belt` moved a belt's middle and edges and left the mass, the largest body and the density word it had at its old place, while the members were drawn later from the new place. Past the first push the two disagreed: a belt born at 2.11 AU with 5.2e17 kg had members of 1.7e23 kg once pushed to 2.75 AU, and the member promotion (`belt_planets.promote`, `mass_kg - member`) took the mass to 0, so the belt page showed members with no mass (and divided by it). `AsteroidBelt.shift_by` now moves the belt and settles it again as `implant` and `shorten_to` do (`_resettle`, members drawn again on next use); `shift_belt` calls it. The mass the belt formed with is unchanged; what the star's age of collisions leaves of it is worked out for the new place.
+- `belt_planets.promote` no longer clamps a belt to 0 when a promoted member is heavier than the belt (`_mass_after`): past the ledger's tolerance (`SOLVE_TOLERANCE`, 0.1 percent of the member) it raises, since that means the belt's mass and its members were settled for different places. The three white dwarf tail belts of the Train 70 dump with members and a mass of 0 (and a snow-line-bump belt) are the same stale state: the belt's formed mass is read from the belt before the push is settled. With the fix, a 133-belt run stores no belt with members and under 99 percent of their mass, and `test_belt_member_page` passes (8 passed).
 - Reuse: `_resettle`, `_STARS`, the `shorten_to` path. No guard that hides a zero mass: the cause was the stale state.
 
 generation-output: changed

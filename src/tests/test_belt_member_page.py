@@ -148,3 +148,14 @@ def test_pushed_belt_is_settled_again_where_it_lies():
     assert belt.distance == pytest.approx(2.6) and belt.lower_limit == pytest.approx(2.4) and belt.upper_limit == pytest.approx(2.8)
     assert (belt.largest_body_km, belt.mass_kg, belt.density) == belt_module.present_state(system.star, belt.distance, belt.lower_limit, belt.upper_limit, belt._left_earth())
     assert sum(m["mass_kg"] for m in belt.members) <= belt.mass_kg * (1 + 1e-6)
+
+
+def test_member_heavier_than_its_belt_is_a_fault_not_a_zero():
+    """GEN.1924: `belt_planets._mass_after` raises for a member that holds more than the belt does, and leaves 0 only for rounding under the ledger's tolerance."""
+    from types import SimpleNamespace
+    from planetgen.generation import belt_planets
+    belt = SimpleNamespace(mass_kg=1.0e21, distance=2.0)
+    assert belt_planets._mass_after(belt, {"mass_kg": 4.0e20, "rank": 1}) == pytest.approx(6.0e20)
+    assert belt_planets._mass_after(belt, {"mass_kg": 1.0e21 * (1 + 1e-4), "rank": 1}) == 0.0
+    with pytest.raises(ValueError, match="not of the same belt"):
+        belt_planets._mass_after(belt, {"mass_kg": 1.0e22, "rank": 1})
