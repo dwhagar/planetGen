@@ -1572,7 +1572,6 @@ class StarSystem:
                     planet = self._planet_in_ecosphere(star, habitable_zone, estimated_distance, **given)
                 else:
                     planet = Planet(self.system_config, star, habitable_zone, estimated_distance, defer_climate=True, **given)   # GEN.1282: its air and moons come once the spacing has settled
-                planet.plan_core_kg = seed.core_kg       # GEN.1925: the seed's own core, the giant's heavy-element budget for the planetesimals it throws out (`planetesimal_ejection`)
                 planet.plan_slot = i       # DB.75b: the place the plan drew it in, which the trims of the planets after this leave alone
                 planets.append(planet)
 
