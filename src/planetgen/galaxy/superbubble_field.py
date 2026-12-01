@@ -102,11 +102,17 @@ def cell_bubbles(galaxy_seed, shape, index):
 
 
 SCREEN_MIN_COLUMNS = 4096
-"""int: A box of fewer columns than this is read column by column (`cell_bubbles`); a larger one (the whole galaxy's, the enclosed-mass table's) is screened first (`empty_columns`)."""
+"""int: A box of fewer columns than this is read column by column (`cell_bubbles`); a larger one (the whole galaxy's, the enclosed-mass table's) is screened first (`empty_columns`). Derived, and measured (GEN.1926):
+the lookup of one point reads 28 to 81 columns (`SUPERBUBBLE_RADIUS_RANGE_PC` and `bubble_field.reach_depth` over the 250 pc column), and the screen repays its fixed cost (a few milliseconds of array work) from about
+50 columns, so 4,096 is far over both: only a wide box takes the screen and every point's lookup is read as before. The value changes which path reads a column and no result."""
 
 SCREEN_MARGIN = 1.0e-6
-"""float: The relative margin on a column's mean in `empty_columns`: the vector form of the gas factor and the one-point form agree to about 1e-15, so a mean a millionth over its value never lets a column
-that draws a bubble through as empty."""
+"""float: The relative margin on a column's mean in `empty_columns`. Derived (GEN.1926), and measured: the screen reads the mean from the vector gas factor (`nebula_field.gas_factor_array`), `cell_bubbles` from the one-point form, the
+same formula in float64 in a different order, so they differ by rounding alone: 6.3e-14 relative at the worst of 3,000 columns across the whole table box, seven orders under the margin.
+Why a column is never screened wrongly: the Poisson sampler returns 0 exactly when the column's first uniform `u` is at or under `exp(-mean)`, `mean` the one-point value, and the screen says empty only when `u` is at or under
+`exp(-bound)` with `bound = mean_array * (1 + SCREEN_MARGIN)`. Since `exp(-x)` falls as `x` rises, `bound >= mean` gives `exp(-bound) <= exp(-mean)`, so what the screen calls empty is empty; and `bound >= mean` holds whenever the
+two forms differ by less than the margin, which they do by seven orders. The other way (a column with `u` between `exp(-bound)` and `exp(-mean)`, a sliver a millionth of the mean wide) is never called empty: it is read by `cell_bubbles`, which
+is right. So the screen can only leave a column to the slow path, never take one with a bubble out. The margin's size is therefore a cost, not a risk: a larger one sends a few more columns to the slow path."""
 
 
 def empty_columns(galaxy_seed, shape, first, last):

@@ -101,7 +101,7 @@ def test_a_profile_inside_a_cavity_has_its_thin_gas_and_no_cold_gas():
 
 
 def test_the_screen_of_a_wide_box_finds_only_columns_that_draw_no_bubble():
-    """GEN.1926: `empty_columns` names the columns `cell_bubbles` finds empty, from one read of the gas factor and the column's first uniform: every column it names holds no bubble, and near the centre,
+    """GEN.1926: `empty_columns` names the columns `cell_bubbles` finds empty, from one read of the gas factor and the column's first uniform: every column it names holds no bubble, and near the center,
     where the means are not tiny, it still names nearly every empty column. A box under the minimum, or a shape with a satellite's gas, is not screened."""
     first, last = (-45, -45), (45, 45)
     empty = superbubble_field.empty_columns(SEED, MILKY_WAY, first, last)
@@ -144,3 +144,33 @@ def test_a_screened_box_counts_every_column_once_as_the_table_build_does(monkeyp
     superbubble_field.cell_bubbles.cache_clear()
     bubble_field._bubbles_in(SEED, MILKY_WAY, low, high)
     assert len(calls) == (last[0] - first[0] + 1) * (last[1] - first[1] + 1)
+
+
+def test_the_screens_margin_covers_the_two_forms_of_the_gas_factor_by_construction():
+    """GEN.1926: the screen is never wrong because `mean_array * (1 + SCREEN_MARGIN)` is at least the one-point mean `cell_bubbles` uses; the two forms differ by rounding alone, far under the margin."""
+    import random
+    import numpy as np
+    edge = tuning.SUPERBUBBLE_CELL_PC
+    rng = random.Random(1926)
+    columns = [(rng.randint(-60, 60), rng.randint(-60, 60)) for _ in range(300)] + [(rng.randint(-490, 490), rng.randint(-490, 490)) for _ in range(300)]
+    for i, j in columns:
+        x, y = i * edge + edge / 2, j * edge + edge / 2
+        vector = float(nebula_field.gas_factor_array(np.array([x]), np.array([y]), 0.0, MILKY_WAY)[0])
+        scalar = nebula_field.gas_factor((x, y, 0.0), MILKY_WAY)
+        assert vector * (1.0 + superbubble_field.SCREEN_MARGIN) >= scalar
+        assert abs(vector - scalar) <= 1.0e-9 * scalar     # a thousand times under the margin
+
+
+def test_a_screen_given_a_mean_that_is_too_low_is_wrong_and_the_margin_is_what_stops_it(monkeypatch):
+    """GEN.1926, the edge: with the vector mean 20% under the true one and no margin the screen calls columns that hold a bubble empty (so the test sees the error); with the margin and the true vector mean it never does."""
+    first, last = (-45, -45), (45, 45)
+
+    def wrong_columns():
+        empty = superbubble_field.empty_columns(SEED, MILKY_WAY, first, last)
+        return sum(1 for i in range(first[0], last[0] + 1) for j in range(first[1], last[1] + 1)
+                   if empty[i - first[0], j - first[1]] and superbubble_field.cell_bubbles(SEED, MILKY_WAY, (i, j)))
+    true_form = nebula_field.gas_factor_array
+    assert wrong_columns() == 0
+    monkeypatch.setattr(nebula_field, "gas_factor_array", lambda x, y, z, shape: 0.8 * true_form(x, y, z, shape))
+    monkeypatch.setattr(superbubble_field, "SCREEN_MARGIN", 0.0)
+    assert wrong_columns() > 0
