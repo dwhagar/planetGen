@@ -80,14 +80,22 @@ def _what_it_holds(system):
     return json.dumps(system.to_dict(), sort_keys=True, default=str)
 
 
-def test_a_star_charted_alone_is_the_system_its_sectors_fill_builds(mysql_config, monkeypatch):
+@pytest.mark.parametrize("which", [
+    pytest.param("COALESCE(member_count, 0) = 0", id="a single star"),
+    pytest.param("member_count > 0", id="a star with companions from its stored tree"),
+    pytest.param("yerkes_class = 'V' AND initial_mass_sol >= 2.5", id="a hot star whose seed may make it a runaway"),
+])
+def test_a_star_charted_alone_is_the_system_its_sectors_fill_builds(mysql_config, monkeypatch, which):
     scatter_tests._seed_galaxy(mysql_config, e_value=scatter_tests.SMALL_E_VALUE)
     run_plan.scatter_bright_stars(scatter_tests._scatter_args(mysql_config, "--mass"))
     conn = store.get_connection(mysql_config)
     try:
-        star_id = conn.execute("SELECT id FROM bright_stars WHERE member_count = 0 OR member_count IS NULL ORDER BY id LIMIT 1").fetchone()["id"]
+        found = conn.execute(f"SELECT id FROM bright_stars WHERE {which} ORDER BY id LIMIT 1").fetchone()
     finally:
         conn.close()
+    if found is None:
+        pytest.skip("the toy galaxy's scatter holds no such star")
+    star_id = found["id"]
     sector_fill = _the_sector_fills_route(mysql_config, star_id)
     alone = _the_single_star_route(mysql_config, star_id, monkeypatch)
     assert _what_it_holds(alone) == _what_it_holds(sector_fill)
