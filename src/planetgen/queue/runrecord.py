@@ -911,9 +911,10 @@ def hold_run(conn, run_id, error, now=None):
     return True
 
 
-def take_held_back(conn, run_id, now=None):
+def take_held_back(conn, run_id, now=None, forget=()):
     """
-    Makes the held run live again (OPS.221, the start of `held.retry_held`): takes the machine for it and sets it `running` with its error cleared and `finished` empty.
+    Makes the held run live again (OPS.221, the start of `held.retry_held`): takes the machine for it and sets it `running` with its error cleared and `finished` empty. The fields of `forget` (what
+    the hold was for, `held.HELD_FOR`) leave the record with the hold, before its durable copy is written (OPS.346).
 
     Raises:
         Busy: Another run of that kind owns the machine; the run stays held.
@@ -934,6 +935,8 @@ def take_held_back(conn, run_id, now=None):
     pipe.execute()
     touch(conn, run_id)
     conn.hset(run_key(run_id), mapping={"state": "running", "updated": now, "error": "", "finished": ""})
+    if forget:
+        conn.hdel(run_key(run_id), *forget)
     _keep(conn, run_id)
     return True
 
