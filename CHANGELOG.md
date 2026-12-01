@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4983+db284.gen150.api14] - 2026-12-01
+
+**Headline:** A scattered star charted on its own now gets the same system its sector's fill would build for it.
+
+### Fixed
+- GEN.1929: `POST /api/uncharted-systems/<id>/generate` built the star's system from a bare recipe (its population and its cluster's history), while the sector fill built the same row from the run's arguments with the place's terms (`PLACE_TERMS`: how far the passing stars let a planet, a wide companion or a comet orbit) and marked a pre-placed O or B star a runaway when its seed says so. Away from the Sun's neighbourhood the single-star route used the solar neighbourhood's terms instead (on the test galaxy's star: a planet limit of 1013 AU against the sector's 256 AU, a comet cloud edge 160 times wider), so the two routes drew different planets and comets for one row. Both now call one build, `run_sector.build_bright_star_system`: the single-star route builds over a fill context of the star's own sector (its profile, stored tree and cluster), under the galaxy's seed and shape and at the sector's distance from the galactic center. Charting a star alone and charting its sector now give the same system (`tests/test_gen1929_one_chart_config.py`). The sector fill's own output is unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4982+db284.gen150.api14] - 2026-12-01
 
 **Headline:** A New galaxy job checks every step's settings before it resets the galaxy, so a setting that cannot run no longer wipes the galaxy and then fails.
