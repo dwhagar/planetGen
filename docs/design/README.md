@@ -135,6 +135,7 @@ A note's own status line, at its top, is the authority; this page only points at
 | [mass-backfill.md](generation/mass-backfill.md) | Four rings of heavier stars around generated sectors | built |
 | [reproducible-galaxies.md](generation/reproducible-galaxies.md) | Seeds, version keys and repair | partly built |
 | [generation-determinism.md](generation/generation-determinism.md) | What makes a seed rebuild the same galaxy; fingerprints and epochs | research |
+| [sector-lite-probed-sectors.md](generation/sector-lite-probed-sectors.md) | GEN.1927: a Probed sector that stores what a full fill needs and makes only the necessities (stars, trees, places, names); the stage D stream cut that makes a later chart exact, what is stored and deferred, the upgrade rule, savings, API and map impacts, and the options | research (Boss's idea 2026-12-01; nothing built) |
 | [system-interactions.md](generation/system-interactions.md) | The principle that everything in a system affects everything else in it (Boss, 2026-11-08), the rules for new items, and the register of host-only and pair-only code paths with the item that fixes each | plan |
 | [generation-performance-study.md](generation/generation-performance-study.md) | Where generation time goes | research (recommendations built) |
 | [generation-performance.md](generation/generation-performance.md) | Every generation step timed at four galaxy sizes with `planetgen benchmark --suite`, the fixes of the first round and a ranked list of what is left (PERF.146) | reference |
