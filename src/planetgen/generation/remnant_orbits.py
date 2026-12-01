@@ -88,7 +88,7 @@ def _apply_belt_state(belt, state):
     belt.lower_limit, belt.upper_limit = state.lower_au, state.upper_au
     if not belt.lower_limit <= belt.distance <= belt.upper_limit:
         belt.distance = 0.5 * (belt.lower_limit + belt.upper_limit)
-    belt.mass_kg = belt_history.mass_kg(state, belt.formed_mass_kg)
+    belt.settle_to_mass(belt_history.mass_kg(state, belt.formed_mass_kg))     # its members and largest body are drawn for the mass it has now (GEN.1924)
     belt.scattered_mass_kg = belt_history.scattered_mass_kg(state, belt.formed_mass_kg)
     belt.history = state.history
 
