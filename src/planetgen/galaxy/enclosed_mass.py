@@ -32,7 +32,7 @@ import math
 
 import numpy as np
 
-from planetgen.galaxy import density, disk_history, mass_chain, shape_draw, superbubble_field
+from planetgen.galaxy import density, disk_history, mass_chain, shape_draw
 from planetgen.physics import unit_registry as units
 from planetgen.util import ticker
 
@@ -66,6 +66,7 @@ def _worked_out_stellar_table(shape):
     `_stellar_table` worked out. The grid's density reads about a million superbubble columns, each worked out from the gas around it (a build of 85 s and more, GEN.1926 to make it faster), and the number
     of columns is not known before they are read; each one worked out is counted (OPS.332), as the build's second-level count, so that the unit that waits for the table is seen to move.
     """
+    from planetgen.galaxy import superbubble_field   # here, not at the top: it reaches the nebula field and the sector module, whose generators import this module (a cycle at import)
     columns = [0]
     pace = ticker.Ticker("Working out the galaxy's enclosed-mass table, superbubble columns read")
 
