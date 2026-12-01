@@ -98,3 +98,79 @@ def test_a_profile_inside_a_cavity_has_its_thin_gas_and_no_cold_gas():
     assert outside.gas.superbubble is None and outside.gas.ambient != "superbubble"
     # Without a seed the place is taken to lie in none, as before.
     assert profile.profile_at(big.center_pc, MILKY_WAY, edge, 600.0).gas.superbubble is None
+
+
+def test_the_screen_of_a_wide_box_finds_only_columns_that_draw_no_bubble():
+    """GEN.1926: `empty_columns` names the columns `cell_bubbles` finds empty, from one read of the gas factor and the column's first uniform: every column it names holds no bubble, and near the center,
+    where the means are not tiny, it still names nearly every empty column. A box under the minimum, or a shape with a satellite's gas, is not screened."""
+    first, last = (-45, -45), (45, 45)
+    empty = superbubble_field.empty_columns(SEED, MILKY_WAY, first, last)
+    assert empty is not None and empty.shape == (91, 91)
+    held = named = 0
+    for i in range(first[0], last[0] + 1):
+        for j in range(first[1], last[1] + 1):
+            bubbles = superbubble_field.cell_bubbles(SEED, MILKY_WAY, (i, j))
+            held += bool(bubbles)
+            if empty[i - first[0], j - first[1]]:
+                named += 1
+                assert not bubbles
+    assert held > 0 and named == 91 * 91 - held        # nothing is left to the slow path but the columns that hold a bubble
+    assert superbubble_field.empty_columns(SEED, MILKY_WAY, (0, 0), (10, 10)) is None
+    assert superbubble_field.empty_columns(SEED, MILKY_WAY._replace(components=object()), first, last) is None
+
+
+def test_a_wide_box_lists_the_same_bubbles_with_and_without_the_screen(monkeypatch):
+    """GEN.1926: `bubble_field._bubbles_in` skips the columns the screen names, and the list (and its order) is the one the column-by-column read makes."""
+    from planetgen.galaxy import bubble_field
+    low, high = (-9000.0, -9000.0, -50.0), (9000.0, 9000.0, 50.0)
+    screened = bubble_field._bubbles_in(SEED, MILKY_WAY, low, high)
+    monkeypatch.setattr(superbubble_field, "SCREEN_MIN_COLUMNS", 10 ** 12)
+    assert bubble_field._bubbles_in(SEED, MILKY_WAY, low, high) == screened and screened
+
+
+def test_a_screened_box_counts_every_column_once_as_the_table_build_does(monkeypatch):
+    """GEN.1926 with OPS.332: `on_column_worked_out` is called once for every column of the box, by the screen for the columns it settles and by `cell_bubbles` for the ones it works out."""
+    from planetgen.galaxy import bubble_field
+    superbubble_field.cell_bubbles.cache_clear()
+    calls = []
+    monkeypatch.setattr(superbubble_field, "on_column_worked_out", lambda: calls.append(1))
+    low, high = (-9000.0, -9000.0, -50.0), (9000.0, 9000.0, 50.0)
+    reach = bubble_field.reach_depth() * tuning.SUPERBUBBLE_RADIUS_RANGE_PC[1]
+    first = superbubble_field.cell_index((low[0] - reach, low[1] - reach))
+    last = superbubble_field.cell_index((high[0] + reach, high[1] + reach))
+    assert superbubble_field.empty_columns(SEED, MILKY_WAY, first, last) is not None
+    assert len(calls) < (last[0] - first[0] + 1) * (last[1] - first[1] + 1)
+    calls.clear()
+    superbubble_field.cell_bubbles.cache_clear()
+    bubble_field._bubbles_in(SEED, MILKY_WAY, low, high)
+    assert len(calls) == (last[0] - first[0] + 1) * (last[1] - first[1] + 1)
+
+
+def test_the_screens_margin_covers_the_two_forms_of_the_gas_factor_by_construction():
+    """GEN.1926: the screen is never wrong because `mean_array * (1 + SCREEN_MARGIN)` is at least the one-point mean `cell_bubbles` uses; the two forms differ by rounding alone, far under the margin."""
+    import random
+    import numpy as np
+    edge = tuning.SUPERBUBBLE_CELL_PC
+    rng = random.Random(1926)
+    columns = [(rng.randint(-60, 60), rng.randint(-60, 60)) for _ in range(300)] + [(rng.randint(-490, 490), rng.randint(-490, 490)) for _ in range(300)]
+    for i, j in columns:
+        x, y = i * edge + edge / 2, j * edge + edge / 2
+        vector = float(nebula_field.gas_factor_array(np.array([x]), np.array([y]), 0.0, MILKY_WAY)[0])
+        scalar = nebula_field.gas_factor((x, y, 0.0), MILKY_WAY)
+        assert vector * (1.0 + superbubble_field.SCREEN_MARGIN) >= scalar
+        assert abs(vector - scalar) <= 1.0e-9 * scalar     # a thousand times under the margin
+
+
+def test_a_screen_given_a_mean_that_is_too_low_is_wrong_and_the_margin_is_what_stops_it(monkeypatch):
+    """GEN.1926, the edge: with the vector mean 20% under the true one and no margin the screen calls columns that hold a bubble empty (so the test sees the error); with the margin and the true vector mean it never does."""
+    first, last = (-45, -45), (45, 45)
+
+    def wrong_columns():
+        empty = superbubble_field.empty_columns(SEED, MILKY_WAY, first, last)
+        return sum(1 for i in range(first[0], last[0] + 1) for j in range(first[1], last[1] + 1)
+                   if empty[i - first[0], j - first[1]] and superbubble_field.cell_bubbles(SEED, MILKY_WAY, (i, j)))
+    true_form = nebula_field.gas_factor_array
+    assert wrong_columns() == 0
+    monkeypatch.setattr(nebula_field, "gas_factor_array", lambda x, y, z, shape: 0.8 * true_form(x, y, z, shape))
+    monkeypatch.setattr(superbubble_field, "SCREEN_MARGIN", 0.0)
+    assert wrong_columns() > 0
