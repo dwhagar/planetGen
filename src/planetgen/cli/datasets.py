@@ -23,6 +23,7 @@ import argparse
 import signal
 import sys
 
+import pymysql
 from rich.console import Console
 from rich.progress import BarColumn, DownloadColumn, Progress, TextColumn, TimeRemainingColumn, TransferSpeedColumn
 
@@ -187,7 +188,7 @@ def run_status(keys, disregard_missing_data):
         log.warning(f"Another data or database check is running ({exc}), so the data is checked here without a run record.")
         lines, absent = status_lines(_chosen(keys), bool(disregard_missing_data))
         found.append({"lines": lines, "absent": absent})
-    except (redisqueue.Unavailable, units.RunStopped) as exc:
+    except (redisqueue.Unavailable, units.RunStopped, pymysql.MySQLError) as exc:        # OPS.337: a database that does not answer (the run's rows are the ledger's) printed a traceback
         log.error(f"The data check could not run: {exc}")
         return EXIT_UNCHECKED
     finally:

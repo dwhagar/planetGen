@@ -31,9 +31,21 @@ def parse_star_count(text):
     if base in named:
         count = named[base]
         return (count, None) if plus or base == "quintenary" else (count, count)
-    if base.isdigit() and int(base) >= 1:
-        return (int(base), None) if plus else (int(base), int(base))
+    count = _count(base)
+    if count >= 1:
+        return (count, None) if plus else (count, count)
     raise ValueError(f"stars must be a count such as 3, 3+ for three or more, or one of {', '.join(name for name, _ in STAR_COUNT_NAMES)}; got {text!r}")
+
+
+def _count(text):
+    """The whole number `text` writes, or 0 for text that writes none (OPS.337). `str.isdecimal` and not `str.isdigit`: `int` reads the decimal digits of any script and refuses the other digits ("²"),
+    and it refuses text of over 4,300 digits; both raised its own words in place of the filter's."""
+    if not text.isdecimal():
+        return 0
+    try:
+        return int(text)
+    except ValueError:
+        return 0
 
 
 def valid_text(text):
