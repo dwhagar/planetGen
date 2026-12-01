@@ -4328,6 +4328,34 @@ def save_topup_fields(conn, sector_id, made):
     return count
 
 
+def sector_ejected_disk_kg(conn, sector_id):
+    """
+    The mass each outer disk of the sector's stored systems threw out of its system, kg (GEN.1913): for every stored outer-disk belt, its primordial mass times the share of it that the scatter step ended `ejected`
+    (`scatter_fates`, the shares the belt page lists). A disk the step left whole (no giant reached it) holds none and a system without an outer disk has no row, so a list as long as the disks that threw mass out; the
+    small interstellar debris of it is what the top-up's light fields are made of (`generation/disk_ejection.debris_kg`).
+
+    Args:
+        conn (Connection): The database.
+        sector_id (int): The sector.
+
+    Returns:
+        list: One mass, kg, for each outer disk whose ejected share is positive, in belt order.
+    """
+    rows = conn.execute("SELECT ab.primordial_mass_earth, ab.scatter_fates FROM asteroid_belts ab JOIN star_systems ss ON ss.id = ab.star_system_id "
+                        "WHERE ss.sector_id = ? AND ab.origin_cause = 'outer-disk' AND ab.scatter_fates IS NOT NULL ORDER BY ab.id", (sector_id,)).fetchall()
+    found = []
+    for row in rows:
+        ejected = (_json_loads(row["scatter_fates"], None) or {}).get("ejected", 0.0) * (row["primordial_mass_earth"] or 0.0)
+        if ejected > 0.0:
+            found.append(units.convert(ejected, "Mearth", "kg"))
+    return found
+
+
+def count_systems_in_sector(conn, sector_id):
+    """How many generated star systems a sector holds (GEN.1913: a sector with none has no record of what its disks threw out, so its top-up fields take the stand-in per solar mass)."""
+    return conn.execute("SELECT COUNT(*) AS n FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()["n"]
+
+
 def delete_topup_rogues(conn, sector_id):
     """Deletes the rogue planets a sector's top-up made (GEN.1120): the ones filed in it with no donor, so the top-up of a regenerated sector is written afresh."""
     deleted = conn.execute("DELETE FROM rogue_planets WHERE sector_id = ? AND donor_uid IS NULL", (sector_id,)).rowcount
