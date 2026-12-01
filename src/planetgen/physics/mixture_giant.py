@@ -333,6 +333,50 @@ def nasa_saturation_pa(formula, temperature_k):
     return math.exp(condensate.g_over_rt(t) - gas.g_over_rt(t)) * saturation.BAR_TO_PA
 
 
+def cap_bar(formula, temperature_k):
+    """The most of a gas a layer at `temperature_k` can carry, bar: its saturation pressure by the saturation table (`physics/saturation.py`), or by the NASA database for a gas of
+    `NASA_CONDENSATE`. `None` for a gas with no curve and for one above its critical temperature, which nothing caps."""
+    if saturation.has(formula):
+        curve = saturation.saturation(formula, temperature_k)
+        return None if curve.status == saturation.ABOVE_CRITICAL else curve.pressure_pa / saturation.BAR_TO_PA
+    pascals = nasa_saturation_pa(formula, temperature_k)
+    return None if pascals is None else pascals / saturation.BAR_TO_PA
+
+
+def held_at_level(mole_fractions, temperature_k, pressure_bar):
+    """
+    The shares of a giant's air at the level it is stored for (GEN.1938): every gas with a saturation curve is held to what that level can carry, `cap_bar(T) / P` of the air,
+    and the gases under their cap fill the rest in the proportions they had. The mixture's own cap (`cap_ices`) is worked at the layer the chemistry is quoted for
+    (`LAYER_PRESSURE_BAR` at the subject's layer temperature), which for a planet is thinner and warmer than the 1 bar level that is stored, so the stored air of a cold giant
+    listed more methane, ammonia and water vapor than that level holds as a gas. What is taken out here is the cloud under the level; it is not kept.
+
+    Args:
+        mole_fractions (dict): Formula to share of the air.
+        temperature_k (float): The temperature of the level.
+        pressure_bar (float): Its pressure.
+
+    Returns:
+        dict: The shares at the level, with the same sum; `mole_fractions` itself when no gas is over its cap.
+    """
+    caps = {}
+    for formula in mole_fractions:
+        cap = cap_bar(formula, temperature_k)
+        if cap is not None:
+            caps[formula] = cap / pressure_bar
+    held = {formula: caps[formula] for formula, share in mole_fractions.items() if formula in caps and share > caps[formula]}
+    if not held:
+        return mole_fractions
+    whole = math.fsum(mole_fractions.values())
+    while True:
+        free = math.fsum(share for formula, share in mole_fractions.items() if formula not in held)
+        room = whole - math.fsum(held.values())
+        scale = room / free if free > 0.0 and room > 0.0 else 1.0
+        more = {formula: caps[formula] for formula, share in mole_fractions.items() if formula not in held and formula in caps and share * scale > caps[formula]}
+        if not more:
+            return {formula: held[formula] if formula in held else share * scale for formula, share in mole_fractions.items()}
+        held.update(more)        # a gas that was under its cap is over it once it has more of the room
+
+
 def _over_cap(result, temperature_k, pressure_bar, tolerance):
     """The species of `result` over their saturation cap by more than `tolerance` (relative) at `temperature_k`: `{name: moles per hydrogen atom to take out}`."""
     takes = {}
@@ -340,16 +384,10 @@ def _over_cap(result, temperature_k, pressure_bar, tolerance):
         formula = species_thermo.SPECIES[name].formula
         if fraction * pressure_bar < MIN_PARTIAL_BAR:
             continue
-        if saturation.has(formula):
-            curve = saturation.saturation(formula, temperature_k)
-            if curve.status == saturation.ABOVE_CRITICAL:
-                continue
-            allowed = curve.pressure_pa / saturation.BAR_TO_PA / pressure_bar
-        else:
-            pascals = nasa_saturation_pa(formula, temperature_k)
-            if pascals is None:
-                continue
-            allowed = pascals / saturation.BAR_TO_PA / pressure_bar
+        cap = cap_bar(formula, temperature_k)
+        if cap is None:
+            continue
+        allowed = cap / pressure_bar
         if fraction > allowed * (1.0 + tolerance):
             takes[name] = (result.moles[name] - allowed * result.total_moles) / (1.0 - min(allowed, 0.999999))
     return takes

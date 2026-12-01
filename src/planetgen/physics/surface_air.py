@@ -45,7 +45,7 @@ from scipy.optimize import brentq
 
 from planetgen.physics import (
     ice_species, aerosols, albedo_color, atmosphere, atmosphere_state, clathrate_brine, climate_branches, cloud_albedo, climate_draws, constants, carbonate_buffer, continental_weathering, gas_equilibrium, gases, giant_draw, greenhouse, hydrosphere, impact_history, interior_heat, ionization, mixture_draw, orbits,
-    mixture_escape, mixture_rocky, moist_limit, photochemical_loss,
+    mixture_escape, mixture_giant, mixture_rocky, moist_limit, photochemical_loss,
     melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
 )
 from planetgen import tuning
@@ -481,6 +481,22 @@ def freeze_out(moles, gravity_m_s2, area_m2, temperature_k, reservoirs=None):
 
 
 # --- the solution ----------------------------------------------------------------------------------------------------------------
+
+def _level_partials(mole_fractions, temperature_k):
+    """
+    The partial pressures (Pa) of an air with no surface at its reference level, `REFERENCE_PRESSURE_BAR`, where that level has `temperature_k` (GEN.1938). The mixture of a giant is quoted for a
+    thinner and warmer layer than the one that is stored (`mixture_giant.LAYER_PRESSURE_BAR` at the subject's layer temperature), so each gas with a saturation curve is held to what the stored
+    level carries (`mixture_giant.held_at_level`) and the gases under their curve fill the rest. The pressures sum to the reference pressure.
+    """
+    pressure_pa = REFERENCE_PRESSURE_BAR * 1.0e5
+    return {formula: share * pressure_pa for formula, share in mixture_giant.held_at_level(mole_fractions, temperature_k, REFERENCE_PRESSURE_BAR).items()}
+
+
+def _kept(partials_pa, pressure_pa):
+    """The partial pressures an air stores: those of at least `STORE_MIN_FRACTION` of `pressure_pa`."""
+    floor = pressure_pa * STORE_MIN_FRACTION
+    return {formula: partial for formula, partial in partials_pa.items() if partial >= floor and partial > 0.0}
+
 
 def liquid_ocean(ocean_cover, temperature_k, pressure_pa):
     """Whether a surface with water that could cover `ocean_cover` of it has a liquid ocean: between the freezing point and the critical
@@ -956,7 +972,7 @@ def _solve(setting, start_temperature_k):
         condensed_kg = {}
         if family in GIANT_FAMILIES:
             new_pressure = REFERENCE_PRESSURE_BAR * 1.0e5
-            partials = {f: x * new_pressure for f, x in mixture.mole_fractions.items()}
+            partials = _level_partials(mixture.mole_fractions, temperature)       # GEN.1938: what the reference level carries at the step's own temperature
         elif family in VAPOR_FAMILIES:
             new_pressure = mixture.pressure_bar * 1.0e5
             partials = {f: x * new_pressure for f, x in mixture.mole_fractions.items()}
@@ -987,8 +1003,7 @@ def _solve(setting, start_temperature_k):
                 # to 1,000 bar, so the stored air is the 1,000 bar level of the same mixture and the water under it is the envelope (the body's hydrosphere keeps all of its water)
                 partials = {f: p * tuning.ENVELOPE_START_PA / new_pressure for f, p in partials.items()}
                 new_pressure = tuning.ENVELOPE_START_PA
-        floor = new_pressure * STORE_MIN_FRACTION
-        partials = {f: p for f, p in partials.items() if p >= floor and p > 0.0}
+        partials = _kept(partials, new_pressure)
         new_pressure = math.fsum(partials.values())
         if new_pressure <= 0.0:
             return "air", _airless(setting, mixture, step, design, ocean)
@@ -1174,6 +1189,11 @@ def _solve(setting, start_temperature_k):
         temperature_k, knee = jump_k, True
     elif not converged:
         temperature_k, knee = sliding_temperature(window, temperature_k)
+    if mixture.family in GIANT_FAMILIES:
+        # GEN.1938: the level is stored at `temperature_k`, the answer of the last step, and that step held its ices at the temperature it started from (within `TOLERANCE_K` of the answer for a settled
+        # air, where the saturation pressure of methane at 60 K moves by 3 percent). The stored ices are those of the stored temperature, so no body stores a gas over what its own level carries.
+        partials = _kept(_level_partials(mixture.mole_fractions, temperature_k), REFERENCE_PRESSURE_BAR * 1.0e5)
+        pressure = math.fsum(partials.values())
     state = atmosphere_state.air_state(partials, temperature_k, setting.gravity_m_s2)
     return Air(mixture=mixture, partials_pa=partials, pressure_pa=pressure, temperature_k=temperature_k, warming=warming, state=state,
                condensed_kg=condensed_kg, steps=step, converged=converged, ocean_present=ocean, constants=design, haze=haze, albedo=albedo_of_step,
