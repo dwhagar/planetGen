@@ -249,7 +249,7 @@ def _compose(source, window, mass_kg, stream, inner_au, outer_au, belt=None):
     """
     distance = captured_composition.draw_source_distance(inner_au, outer_au, stream.random())
     u_taxon, u_porosity, u_ice_loss, u_enrichment = stream.random(), stream.random(), stream.random(), stream.random()
-    dry = (dry_oxidation.belt_dry(dry_oxidation.enrichment_at(u_enrichment), distance, source.snow_line_au, source.host)       # its own dust enrichment: the zone it came from is no stored belt (registry DO5)
+    dry = (dry_oxidation.belt_dry(dry_oxidation.enrichment_at(u_enrichment), distance, source.snow_line_au, source.aluminium_26_ratio, source.host)       # its own dust enrichment: the zone it came from is no stored belt (registry DO5)
            if belt is None else belt.dry_in(source.snow_line_au, source.host))
     return captured_composition.compose(window, min(mass_kg, COMPOSITION_MASS_CAP_KG), distance, source.snow_line_au, source.aluminium_26_ratio, dry,
                                         u_taxon, u_porosity, u_ice_loss)

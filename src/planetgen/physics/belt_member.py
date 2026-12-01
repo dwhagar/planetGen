@@ -71,12 +71,10 @@ def shares(distance_au, snow_line_au, aluminium_26_ratio, dry):
 
 def fractions_of(taxon, dry):
     """
-    The grains of a member of `taxon` in a belt whose dry material is `dry`: the belt's own (`dry_oxidation.grains`, GEN.475) for the ordinary and enstatite taxa where the star has them,
+    The grains of a member of `taxon` in a belt whose dry material is `dry`: the belt's own (`dry_oxidation.Dry.taxon_grains`, GEN.475) for the ordinary and enstatite taxa and the altered hydrated ones C and B where the star has them,
     else the taxon's table (`small_body_composition.TAXON_DATA`).
     """
-    if taxon in ("S", taxon_kernel.REDUCED_TAXON) and dry.grains is not None:
-        return dry.grains
-    return sbc.TAXON_DATA[taxon].fractions
+    return dry.taxon_grains().get(taxon, sbc.TAXON_DATA[taxon].fractions)
 
 
 def is_differentiated(taxon):

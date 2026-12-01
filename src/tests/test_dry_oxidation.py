@@ -181,7 +181,7 @@ def test_the_belt_s_dry_material_can_be_made_again_from_what_its_makeup_records(
     with draw.bound(21):
         belt = sb.draw_belt(INNER_AU, snow, 1e-7)
     detail = belt.detail
-    again = do.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow, None)
+    again = do.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow, detail["al26_ratio"], None)
     assert detail["dry_distance_au"] == INNER_AU
     assert again.oxidation.reduced == detail["dry_reduced"] and again.oxidation.group == detail["dry_group"]
     assert again.oxidation.fayalite_mol_percent == pytest.approx(detail["dry_fayalite_mol_percent"])
