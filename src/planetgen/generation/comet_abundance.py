@@ -24,7 +24,7 @@ physics gives. A star the physics gives comets keeps them on every tier, and how
 **Science is the physics.** On `science` no multiplier acts and a star without a scattered outer disk has no comets, so the comet count of a galaxy is what its disks give.
 
 The tier reaches a system through its config (`SystemConfig.COMET_TIER`, a class attribute set on a config only for a tier other than science), which a galaxy sector sets from the galaxy's stored
-choice (`bright_stars.FillContext.apply_population`), as it does the Class M tier.
+choice (`bright_stars.FillContext.apply_tiers`, GEN.1941), as it does the Class M tier.
 """
 
 from planetgen import tuning

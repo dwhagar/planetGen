@@ -47,6 +47,7 @@ stars that overshoot it).
 
 import bisect
 import collections
+import copy
 import functools
 import itertools
 import math
@@ -1755,16 +1756,38 @@ class FillContext:
                                                   age_laws)
                    for population, density in self.densities.items()) / total
 
+    def apply_tiers(self, system_config):
+        """
+        Gives a system made in this sector the galaxy's stored Class M abundance tier and comet abundance tier (GEN.1941), each when it is not science. Every system of the sector, the
+        pre-placed ones and those of a group, a nebula or a remnant included, is made under the tiers its galaxy was planned with.
+        """
+        if self.shape.abundance_tier != abundance_tier.DEFAULT:      # GEN.1704: science sets nothing, so a config made on it is what it always was
+            system_config.ABUNDANCE_TIER = self.shape.abundance_tier
+        if self.shape.comet_tier != comet_abundance.DEFAULT:        # GEN.1775: the same for the comet tier
+            system_config.COMET_TIER = self.shape.comet_tier
+        return system_config
+
+    def args_with_tiers(self, args):
+        """
+        A copy of the generation arguments (`args`) that carry the galaxy's tiers where it has any that are not science (GEN.1941): every `run_system.build_system_config(args)` of the sector's fill then
+        gives its config the tiers, as `apply_tiers` does the configs a fill gives itself. Science sets nothing, so `args` itself comes back for a galaxy on science.
+        """
+        if self.shape.abundance_tier == abundance_tier.DEFAULT and self.shape.comet_tier == comet_abundance.DEFAULT:
+            return args
+        tiered = copy.copy(args)
+        if self.shape.abundance_tier != abundance_tier.DEFAULT:
+            tiered.class_m = self.shape.abundance_tier
+        if self.shape.comet_tier != comet_abundance.DEFAULT:
+            tiered.comet_abundance = self.shape.comet_tier
+        return tiered
+
     def apply_population(self, system_config, rng=draw):
         """Gives a body made in this sector its population (drawn from the sector's mix), the age law and [Fe/H] peaks
         of that population, and the place's terms."""
         system_config.POPULATION = pick_population(self.densities, rng)
         system_config.AGE_LAW = age_laws_of(self.shape).get(system_config.POPULATION)
         system_config.GALAXY_SHAPE = self.shape
-        if self.shape.abundance_tier != abundance_tier.DEFAULT:      # GEN.1704: science sets nothing, so a config made on it is what it always was
-            system_config.ABUNDANCE_TIER = self.shape.abundance_tier
-        if self.shape.comet_tier != comet_abundance.DEFAULT:        # GEN.1775: the same for the comet tier
-            system_config.COMET_TIER = self.shape.comet_tier
+        self.apply_tiers(system_config)
         system_config.PLACE_TERMS = self.place_terms
         if system_config.POPULATION in POPULATIONS_IN_THE_GATE:
             system_config.FE_H_PEAKS = self.profile.populations[system_config.POPULATION].fe_h
