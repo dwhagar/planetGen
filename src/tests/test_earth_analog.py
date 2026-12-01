@@ -179,7 +179,7 @@ def test_the_analog_carries_no_ring_and_no_oddity_of_the_system_it_was_drawn_fro
 
 def test_the_analogs_tilt_range_axis_and_polar_circle_follow_its_own_tilt(analog):
     """GEN.1921: the setup overwrites the tilt to the Earth's 23.4 degrees, and the fields that follow a tilt are the generator's own on it, not the ones seed 4001's planet left (a range of 61 to 90 degrees, an axis 64 degrees from the orbit's normal,
-    a polar circle at 25.6 degrees, a year of 1.51): the year of a 1 AU orbit round the Sun, the axis at 23.4 degrees to the normal, the polar circle at 90 minus the tilt (to the refraction and disc the daylight step adds) and, for a body with no sibling and no moon, no wander."""
+    a polar circle at 25.6 degrees, a year of 1.51): the year of a 1 AU orbit around the Sun, the axis at 23.4 degrees to the normal, the polar circle at 90 minus the tilt (to the refraction and disk the daylight step adds) and, for a body with no sibling and no moon, no wander."""
     import math
     import pytest
 

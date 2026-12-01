@@ -220,7 +220,7 @@ class Followed:
 
 
 SCALE_AT_AGE_TOLERANCE = 0.01
-"""float: How far the starlight the history gives the star's own age may be from the one the final setting was made with before the history is not the final air's (a moon whose exposure is its planet's, a distance override); the body then keeps its air as the solver found it. A guard, not a physical value."""
+"""float: How far the starlight the history gives the star's own age may be from the one the final setting was made with before the history is not the final air's (a moon whose exposure is its planet's, a distance override); the body then keeps its air as the solver found it. A guard, not a physical value: source tier T9 (a code tolerance), measured: on the 22 bodies with an air history of seeds 0 to 13 the history's light at the star's age differs from the final setting's by at most 3.1e-4 (the median 4e-16, 21 of 22 under 1e-6, the rounding of fields stored apart), so 1 percent keeps 30 times the largest of them."""
 
 
 def follow(body, setting, entry_state, past_runaway=None):
