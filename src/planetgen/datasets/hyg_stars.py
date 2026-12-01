@@ -20,6 +20,7 @@ FILE = "hygdata_v41.csv"
 
 DATASET = fetch.Dataset(
     key="hyg_stars",
+    page="https://github.com/astronexus/HYG-Database",
     title="HYG star database v4.1 (test oracle for the generated sky)",
     source="HYG database v4.1 (Hipparcos, Yale Bright Star and Gliese catalogs), CC BY-SA 4.0, astronexus",
     pieces=(fetch.Piece(FILE, "https://raw.githubusercontent.com/astronexus/HYG-Database/master/hyg/CURRENT/hygdata_v41.csv",

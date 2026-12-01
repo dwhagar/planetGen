@@ -26,10 +26,11 @@ START_WAIT_SECONDS = 480
 not a speed: a gate that saturates the machine took longer than 120 s, and a run that dies fails at once whatever this is."""
 
 GALAXY_SHELL = 5
-# Enough systems per sector that a loaded machine cannot finish the whole
-# run between the first sector being saved and the test's signal landing
-# (TEST.101: with 6 the run sometimes ended on its own, exit status 0).
-NUM_SYSTEMS = 16
+# Enough systems per sector that a loaded machine cannot finish the whole run between the first sector being saved and the test's signal
+# landing (TEST.101: with 6 the run sometimes ended on its own, exit status 0), few enough that the first sector is saved well inside
+# START_WAIT_SECONDS: a system's atmosphere solve costs seconds (PERF.300 measured 8 minutes for the first 16-system sector on a quiet
+# 4-core box, the run's workers busy in `surface_air.solve`), and the run has 296 sectors, so four systems each cannot end it before the signal.
+NUM_SYSTEMS = 4
 
 
 def _sector_counts(config):
@@ -52,6 +53,31 @@ def _sector_counts(config):
 _LAUNCH_GENERATE = ("from planetgen.generation import run_galaxy; run_galaxy.require_datasets = lambda: None; "
                     "from planetgen.cli import generate; generate.main()")
 """str: `python -m planetgen.cli.generate` with the data gate (GEN.590) passed: a test machine downloads no datasets."""
+
+
+def _stop_the_supervisor(redis_server):
+    """
+    The run starts a real supervisor (the test's own `_spawn` stand-in is only in this process) and it outlives the case. Left alone it keeps
+    probing the case's control database, which the next case drops, reads as starved, and holds that case's jobs (PERF.300). Ends every
+    supervisor on this test's Redis, whole with the templates it started (it ends at its next turn, which a long read or a warm-up can hold
+    up, and it may not have published its record yet), and clears its record, so each case starts as a first run does.
+    """
+    import psutil
+    import redis
+
+    found = []
+    for process in psutil.process_iter(["pid", "cmdline"]):
+        line = process.info["cmdline"] or []
+        if "planetgen.cli.supervisor" in line and redis_server in line:
+            found.append(process.info["pid"])
+    for pid in found:
+        try:
+            os.killpg(os.getpgid(pid), signal.SIGKILL)
+        except OSError:
+            pass
+    client = redis.Redis.from_url(redis_server)
+    for key in client.scan_iter(match="planetgen:supervisor:*"):
+        client.delete(key)
 
 
 @pytest.mark.slow
@@ -87,6 +113,7 @@ def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(contro
         if run.poll() is None:
             os.killpg(run.pid, signal.SIGKILL)
             run.wait()
+        _stop_the_supervisor(redis_server)
     assert run.returncode != 0
 
     sectors, short, orphans = _sector_counts(control_config)

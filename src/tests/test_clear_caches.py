@@ -1,0 +1,89 @@
+# tests/test_clear_caches.py
+
+"""
+OPS.329: `planetgen.cli.clear_caches` wipes the generated caches (the map's node cache, the band tables, the cached Redis answers) before an update and nothing else.
+"""
+
+import math
+import os
+
+import pytest
+
+from planetgen.cli import clear_caches
+from planetgen.queue import api_jobs, redisqueue
+
+
+def _tree(root):
+    for sub, count in (("", 2), ("abc/gen", 3), (".build/def", 2), (".old-1-2", 1)):
+        folder = os.path.join(root, sub)
+        os.makedirs(folder, exist_ok=True)
+        for n in range(count):
+            with open(os.path.join(folder, f"f{n}.bin"), "wb") as handle:
+                handle.write(b"x" * 100)
+    return 8
+
+
+def test_a_wipe_empties_the_folder_but_keeps_it_and_follows_no_link(tmp_path):
+    root = tmp_path / "var" / "cache" / "tiles"
+    outside = tmp_path / "var" / "cache" / "datasets"
+    outside.mkdir(parents=True)
+    (outside / "keep.dat").write_bytes(b"data")
+    count = _tree(str(root))
+    os.symlink(str(outside), str(root / "link-to-datasets"))
+    files, size, failures = clear_caches.clear_folder(str(root))
+    assert files == count + 1 and failures == 0 and size >= 100 * count      # the link is removed as a link
+    assert root.is_dir() and os.listdir(root) == []
+    assert (outside / "keep.dat").read_bytes() == b"data", "the folder a link pointed to is untouched"
+
+
+def test_a_dry_run_removes_nothing(tmp_path):
+    root = tmp_path / "var" / "cache" / "tiles"
+    count = _tree(str(root))
+    files, _size, _failures = clear_caches.clear_folder(str(root), dry_run=True)
+    assert files == count and sum(len(names) for _d, _s, names in os.walk(root)) == count
+
+
+@pytest.mark.parametrize("path", ["", "tiles", "/", "/var", "/var/cache"])
+def test_a_short_or_relative_path_is_not_wiped(path):
+    assert clear_caches.refusal(path)
+
+
+def test_a_link_is_not_wiped_as_a_folder(tmp_path):
+    real = tmp_path / "var" / "cache" / "real"
+    real.mkdir(parents=True)
+    link = tmp_path / "var" / "cache" / "tiles"
+    os.symlink(str(real), str(link))
+    assert clear_caches.refusal(str(link)) == "it is a link"
+
+
+def test_the_wipe_names_the_folders_it_cleared_and_the_ones_it_left(tmp_path, monkeypatch):
+    root = tmp_path / "var" / "cache" / "tiles"
+    _tree(str(root))
+    monkeypatch.setattr(clear_caches, "cache_folders", lambda: [("map cache", str(root)), ("band tables", str(tmp_path / "var" / "cache" / "none")), ("odd", "/tmp")])
+    lines = []
+
+    class NoRedis:
+        def scan_iter(self, **_kw):
+            raise OSError("down")
+
+    assert clear_caches.wipe(say=lines.append, connection=NoRedis()) == 0
+    assert lines[0].startswith("map cache: removed 8 file(s)") and "is not there" in lines[1] and "is left alone" in lines[2] and lines[3].startswith("redis: left alone")
+
+
+def test_the_redis_wipe_removes_derived_keys_and_leaves_the_queue_and_the_locks(redis_server):
+    connection = redisqueue.connect(redis_server)
+    job = api_jobs.submit(math.pow, 2, 10)
+    state = {"gate:db": "1", "planetgen:session:x": "s", "planetgen:lock:x": "1"}
+    for key, value in state.items():
+        connection.set(key, value)
+    derived = ["planetgen:page:db:abc", "planetgen:warmed:db:abc", "planetgen:estimate:db:abc"]
+    for key in derived:
+        connection.set(key, "answer")
+    survivors = {key for key in connection.scan_iter(match="*") if key.decode() not in derived}
+    try:
+        assert clear_caches.clear_redis(connection) == len(derived)
+        assert {key for key in connection.scan_iter(match="*")} == survivors, "every key of the queue, the jobs and the locks is still there"
+        assert api_jobs.status(job) is not None, "the queued job is still known"
+    finally:
+        for key in list(state) + derived:
+            connection.delete(key)

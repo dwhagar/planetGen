@@ -54292,18 +54292,18 @@
       "rows": [
         {
           "burn_down": [
-            "replace",
-            "GEN.1913",
-            "a physical source for the mass the Rogues level cannot hold (the unbound remnants of the channels of section 6.103) replaces the stand-in origin"
+            "replaced",
+            "-",
+            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_ejected_disk_kg`), not from what the Rogues level leaves; the origin label stays and names the real thing"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history)"
+              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
             ],
             [
               "The range it moves in",
-              "none (a label)"
+              "none (a label); the mass is the systems' own"
             ],
             [
               "Where it holds",
@@ -54311,15 +54311,15 @@
             ],
             [
               "What would show it wrong",
-              "a physical source of the mass the Rogues level cannot hold (a measured density of fields)"
+              "a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)"
             ],
             [
               "What replaces it",
-              "a real source: the unbound remnants of the physical channels of section 6.103"
+              "the apparent origin of a field resolved to the system that threw it"
             ],
             [
               "Evidence",
-              "Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in"
+              "Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in; TODO 11-30: the mass from the ejected mass the generated systems record (decision A)"
             ]
           ],
           "id": "TF1",
@@ -54328,32 +54328,32 @@
           "slug": "6-108-tf1",
           "tier": "T9",
           "tier_code": "T9",
-          "tweak": "L3",
+          "tweak": "L0",
           "unread": null,
-          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history)"
+          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
         },
         {
           "burn_down": [
-            "replace",
-            "GEN.1913",
-            "the size-frequency law of the collisional fields sets the largest body and the density of the pieces"
+            "replaced",
+            "-",
+            "GEN.1913: the bodies follow the collisional cascade of [R3679] (index 11/6, 100 m to 100 km) at the field machinery's density; the hand-set cap of 1e17 kg and density of 1500 kg/m3 are gone"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)"
+              "topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (dN/dm proportional to m^-11/6, a size law dN/dr proportional to r^-3.5) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (largest_body_mass_kg)"
             ],
             [
               "The range it moves in",
-              "mass 1e16 to 1e18; density 1000 to 2500"
+              "index 1.6 (streaming instability) to 11/6; top radius 10 to 100 km"
             ],
             [
               "Where it holds",
-              "rubble fields made to fill a mass budget"
+              "rubble fields of cascade debris"
             ],
             [
               "What would show it wrong",
-              "a survey of the size distribution of interstellar debris"
+              "a survey of the size distribution of interstellar debris, or a second interstellar object"
             ],
             [
               "What replaces it",
@@ -54361,18 +54361,18 @@
             ],
             [
               "Evidence",
-              "Boss, 5:42 PM EDT 2026-10-30: smaller bodies and lower density"
+              "[R3679] section 2 (read second-hand, the web-fetch summary of the section): index 1.6 for the streaming instability and 11/6 for a collisional cascade, radii 100 m to 100 km. The old hand-set cap of 1e17 kg and density of 1500 kg/m3 (TODO decision, TF2 of GEN.1126) are gone"
             ]
           ],
           "id": "TF2",
           "key": "6.108:TF2",
           "kind": "P",
           "slug": "6-108-tf2",
-          "tier": "T9",
-          "tier_code": "T9",
-          "tweak": "L3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
           "unread": null,
-          "what": "topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)"
+          "what": "topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (dN/dm proportional to m^-11/6, a size law dN/dr proportional to r^-3.5) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (largest_body_mass_kg)"
         },
         {
           "burn_down": [
@@ -54420,7 +54420,7 @@
           "burn_down": [
             "no data",
             "-",
-            "the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them"
+            "the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them (GEN.1913 changed the budget they cut up, not them)"
           ],
           "fields": [
             [
@@ -54433,7 +54433,7 @@
             ],
             [
               "Where it holds",
-              "the mass the rogues leave unmatched"
+              "the debris budget of a sector"
             ],
             [
               "What would show it wrong",
@@ -54441,7 +54441,7 @@
             ],
             [
               "What replaces it",
-              "the unmatched mass of a smaller or a different galaxy model"
+              "the mass spectrum of the clouds a real source makes"
             ],
             [
               "Evidence",
@@ -54457,6 +54457,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (standin_budget_kg, times the stars the profile expects)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 10"
+            ],
+            [
+              "Where it holds",
+              "a sector with no generated system"
+            ],
+            [
+              "What would show it wrong",
+              "the ejected mass of the generated systems, once measured, differs from it by more than the range"
+            ],
+            [
+              "What replaces it",
+              "the generated systems' own record (the stand-in is used for no sector that holds one)"
+            ],
+            [
+              "Evidence",
+              "[R3679] section 2 (read second-hand): about 1 Earth mass of planetesimals ejected per solar mass of stars, from 0.1 to 10, from the one object. T3 because the estimate stands on a single detection"
+            ]
+          ],
+          "id": "TF5",
+          "key": "6.108:TF5",
+          "kind": "P",
+          "slug": "6-108-tf5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (standin_budget_kg, times the stars the profile expects)"
         }
       ],
       "slug": "6-108-stand-ins-of-the-light-top-up-field",

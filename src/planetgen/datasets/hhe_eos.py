@@ -65,6 +65,7 @@ TABLE_HELIUM_SHARE = 0.275
 
 DATASET = fetch.Dataset(
     key="hhe_eos",
+    page="https://perso.ens-lyon.fr/gilles.chabrier/DirEOS/",
     title="[R0708] hydrogen-helium equation of state, (T, P) tables",
     source="[R0708, R0709], DirEOS2021, ENS Lyon",
     pieces=(fetch.Piece(ARCHIVE, "https://perso.ens-lyon.fr/gilles.chabrier/DirEOS/" + ARCHIVE,

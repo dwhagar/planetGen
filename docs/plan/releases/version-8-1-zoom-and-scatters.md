@@ -588,6 +588,12 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1918 | Systems record the planetesimals their giants and encounters eject | none | TODO, 2026-11-30 |
 | GEN.1920 | (bug) A 1,590 K carbon world keeps 25 kPa of oxygen | none | TODO, 2026-11-30 |
 | GEN.1921 | (bug) A body with several steady states takes the one its arbitrary start lands on | none | TODO, 2026-11-30 |
+| GEN.1924 | (bug) A pushed belt kept its old mass and stored members with none | none | TODO, 2026-12-01 |
+| GEN.1925 | Planetesimals a giant throws out are held to the giants' own cores, not a per-zone core | none | TODO, 2026-12-01 |
+| GEN.1928 | (bug) The spin tide torque uses 3 where its source and the code's own Q give 3/2 | none | TODO, 2026-12-01 |
+| GEN.1929 | (bug) The uncharted-system job builds a scattered star with another config than the sector fill | none | TODO, 2026-12-01 |
+| PERF.299 | (bug) Sky pages of a new sector time out | none | TODO, 2026-12-01 |
+| DOC.121 | Comments and docstrings across the code, then one dead-code pass | none | TODO, 2026-12-01 |
 | TEST.867 | (bug) test_radiation_sweep: doubling the infrared gases cools a class N ground | none | TODO, 2026-11-30 |
 | TEST.868 | (bug) test_oddities_wiring red on main since Train 65 | none | TODO, 2026-11-30 |
 | TEST.831 | (bug) test_moon_composition runs over its limit | none | TODO, 2026-11-29 backfill |

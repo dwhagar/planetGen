@@ -41,6 +41,7 @@ ARCHIVE = "sequences.tar"
 
 DATASET = fetch.Dataset(
     key="white_dwarf_models",
+    page="https://warwick.ac.uk/fac/sci/physics/research/astro/people/antoinebedard/",
     title="[R0308] white-dwarf cooling sequences",
     source="[R0308]",
     pieces=(fetch.Piece(ARCHIVE, "https://warwick.ac.uk/fac/sci/physics/research/astro/people/antoinebedard/models/"

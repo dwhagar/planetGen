@@ -119,6 +119,7 @@ def status_lines(datasets, disregard_missing_data=False):
             lines.append(_line(dataset, True, located.reason)
                          + (_DISREGARDED.format(dataset.fallback) if taken else _CONSEQUENCE.format(dataset.replaces)))
             lines.extend(_piece_line("missing", piece, reason) for piece, reason in located.lacking)
+            lines.extend(fetch.hand_lines(dataset, located.lacking))
         else:
             lines.append(_line(dataset, False, f"present in {located.folder}"))
     return lines, absent
@@ -210,6 +211,8 @@ def main(argv=None):
             log.normal(_line(dataset, False, f"{result.status} ({len(dataset.pieces)} files, stored in {fetch.folder(dataset)})"))
         for line in _result_lines(result.pieces):
             log.normal(line)
+        if result.status == "missing":
+            log.normal(f"  to download it by hand (the page, the file names and the folder): python3 -m planetgen.cli.datasets status {dataset.key}")
     return 1 if absent else 0
 
 

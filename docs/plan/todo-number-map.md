@@ -16,16 +16,16 @@ release is stamped.
 | UX | UX.325 |
 | MAP | MAP.437 |
 | NAV | NAV.82 |
-| GEN | GEN.1923 |
-| PERF | PERF.299 |
+| GEN | GEN.1931 |
+| PERF | PERF.301 |
 | DB | DB.136 |
 | API | API.52 |
 | ADM | ADM.156 |
 | SEC | SEC.51 |
-| TEST | TEST.869 |
+| TEST | TEST.875 |
 | USR | USR.33 |
-| OPS | OPS.324 |
-| DOC | DOC.121 |
+| OPS | OPS.335 |
+| DOC | DOC.122 |
 | VIEW | VIEW.49 |
 | POP | POP.52 |
 
@@ -3137,16 +3137,27 @@ Parents marked "new parent" had no old number of their own.
 | OPS.311 | (bug) test_longest_silence is red on main | none | done (PR 7585, 2026-11-29) |
 | OPS.312 | (bug) Cache warm-up stopped on one bad page | none | done (PR 7508) |
 | OPS.313 | (bug) Run 60's page says the job process ended and nothing said how | none | open (Lane 13) |
-| OPS.314 | (bug) A dead run shows Running with no worker | none | open (Lane 13) |
+| OPS.314 | (bug) A dead run shows Running with no worker | none | done (PR 7628, 2026-11-30) |
 | OPS.315 | (bug) 372 jobs wait with 0 ready on dead parents and held runs | none | open (Lane 13) |
 | OPS.316 | (bug) The queue listed dead job kinds | none | done (PR 7513) |
 | OPS.317 | (bug) The engine's _hold_while_paused ignores a halt | none | open (Lane 13) |
 | OPS.318 | (bug) Link.send reads EMSGSIZE on a big payload as SupervisorGone | none | open (Lane 13) |
-| OPS.319 | (bug) The supervisor judges a stale claim by PID only | none | open (Lane 13) |
+| OPS.319 | (bug) The supervisor judges a stale claim by PID only | none | done (PR 7630, 2026-11-30) |
 | OPS.320 | (bug) secrets_mask shows a short secret almost whole | none | done (PR 7591, 2026-11-29) |
 | OPS.321 | (bug) Name search job had no claim | none | done (PR 7518) |
 | OPS.322 | Unused imports in the queue code | none | done (PR 7591, 2026-11-29) |
 | OPS.323 | (bug) see PR 7547 | none | done (PR 7547) |
+| OPS.324 | (bug) A silent stage says what it waits on | none | done (PR 7628, 2026-11-30) |
+| OPS.325 | (bug) Tile build projects from real sizes | none | done (PR 7627, 2026-11-30) |
+| OPS.326 | (bug) Leftover tile build folders are swept | none | done (PR 7627, 2026-11-30) |
+| OPS.327 | (bug) The disk controller watches caches and datasets | OPS.288 | done (PR 7629, 2026-11-30) |
+| OPS.328 | (bug) Built-ahead tiles get a hard ceiling | OPS.325 | done (PR 7627, 2026-11-30) |
+| OPS.329 | update.sh wipes the generated caches first | none | done (PR 7627, 7648) |
+| OPS.330 | ./datasets.sh downloads the datasets | none | done (PR 7632, 2026-11-30) |
+| OPS.331 | (bug) The missing-dataset list says how to fetch by hand | OPS.330 | done (PR 7636, 7637) |
+| OPS.332 | (bug) The mass table build shows a count | PERF.300 | done (PR 7643, 2026-12-01) |
+| OPS.333 | GitHub branch cleanup script | none | done (PR 7646, 2026-12-01) |
+| OPS.334 | (bug) A New galaxy job validates before it resets | none | open (Lane 13) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -4309,7 +4320,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1908 | (bug) Two steam-start airs depend on the start | GEN.1864 | done (PR 7584, 2026-11-29) |
 | GEN.1909 | Stored rock alkalis | none | done (by design: outer-zone rocks keep chondritic alkalis) |
 | GEN.1910 | Deep steam water worlds, class X | GEN.1868 | done (Train 68, PR 7616, 2026-11-30) |
-| GEN.1911 | One disk temperature law | none | open (Lane 06) |
+| GEN.1911 | One disk temperature law | none | done (Train 69, PR 7620, 2026-11-30) |
 | GEN.1912 | Builders pass the formation temperature | GEN.1904 | open (Lane 06) |
 | GEN.1913 | A physical source for the top-up field mass replaces TF1 | GEN.1103 | open (Lane 06) |
 | GEN.1914 | (bug) A steam world over an ocean lost its air and water | GEN.1910 | done (Train 68, PR 7616, 2026-11-30) |
@@ -4318,9 +4329,17 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1917 | Pigment bands follow a measured curve | GEN.878 | open (8.2) |
 | GEN.1918 | Systems record ejected planetesimals | GEN.1913 | open (Lane 06) |
 | GEN.1919 | (bug) Oxidized ground crashed on a carbon-rock world | GEN.1901 | done (Train 68, PR 7616, 2026-11-30) |
-| GEN.1920 | (bug) A hot carbon world keeps 25 kPa oxygen | none | open (Lane 02, PR 7615, Train 69) |
+| GEN.1920 | (bug) A hot carbon world keeps 25 kPa oxygen | none | done (Train 69, PR 7620, 2026-11-30) |
 | GEN.1921 | (bug) Several steady states: history decides | GEN.1864 | open (Lane 02) |
 | GEN.1922 | Life energy curve per metabolism and by chemistry | GEN.878 | open (8.2) |
+| GEN.1923 | (bug) Class M fell on the Earth analog check | none | done (report: the analog had inherited a ring; TEST.869) |
+| GEN.1924 | (bug) A pushed belt kept its old mass | none | open (Lane 14, PR 7633, Train 71) |
+| GEN.1925 | Ejected planetesimals held to the giants' cores | GEN.1918 | open (Lane 06, PR 7641, Train 71) |
+| GEN.1926 | The enclosed-mass build screens empty columns | GEN.395 | done (PR 7644, 2026-12-01) |
+| GEN.1927 | Research: Sector-Lite probed sectors | none | open (8.2, research) |
+| GEN.1928 | (bug) Spin tide torque factor 3 against 3/2 | GEN.957 | open (physics review thread) |
+| GEN.1929 | (bug) Uncharted-system job config differs from the fill | GEN.1927 | open (Lane 16) |
+| GEN.1930 | Stars and planets on separate stage D streams | GEN.1927 | open (8.2) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4383,6 +4402,8 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.296 | (bug) Counting all systems read every row | TEST.135 | done (Train 68, PR 7616, 2026-11-30) |
 | PERF.297 | (bug) Systems table by name over budget | TEST.133 | done (PR 7613, 2026-11-30) |
 | PERF.298 | (bug) Sectors sort budget cases ran without stored counts | TEST.133 | done (PR 7603) |
+| PERF.299 | (bug) Sky pages of a new sector time out | OPS.324 | open (Lane 13) |
+| PERF.300 | (bug) The mass table is kept on disk | none | done (PR 7642, 2026-12-01) |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
 | SEC.2.3 | SEC.5 |
@@ -4416,6 +4437,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | DOC.117 | History sweep: read every commit, item, choice, issue and pull request, alive or dead, and add past choices, rejected paths and trends to the design documents | DOC.114 | open |
 | DOC.119 | A request to the spakr owner: a typed planetgen_ref field on place pages, a links lookup for public pages with a batch form, and an API version header | none | open |
 | DOC.118 | A developer page for spakr's author: the identifier spec, the galaxy key, the stability rules, the site and object calls, the integration key rules and the lookup contract | none | open |
+| DOC.121 | Comments and docstrings pass | none | open (cleanup thread) |
 | SEC.42 | Hardening after 8.1: pin and limit the workflows, harden the gunicorn unit, parse the SVG check with defusedxml | none | done, PR #5457 |
 | SEC.45 | A worker-side allowlist of the functions a queue job may name, so a Redis user without the password cannot get a worker to run an arbitrary function | none | done, PR #5468 |
 | SEC.46 | Accept /home and /Users in the config.json folder check, for installs in a home folder on a shared machine (SEC.44 follow-up, Boss) | none | done, PR #5444 |
@@ -5279,7 +5301,13 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.865 | (bug) The life-class migration test met a belt | none | done (PR 7596) |
 | TEST.866 | (bug) Two launcher tests fail together | none | done (PR 7606, 2026-11-29) |
 | TEST.867 | (bug) test_radiation_sweep class N doubling corner | GEN.1781 | open (Lane 02) |
-| TEST.868 | (bug) test_oddities_wiring red since Train 65 | none | open (Lane 05) |
+| TEST.868 | (bug) test_oddities_wiring red since Train 65 | none | done (PR 7618, 2026-11-30) |
+| TEST.869 | (bug) The Earth analog clears rings and oddities | GEN.1923 | done (PR 7624, 2026-11-30) |
+| TEST.870 | (bug) Disk size test used binary units | none | done (PR 7631, 2026-11-30) |
+| TEST.871 | (bug) models.py lacked migration 0284's indexes | PERF.294 | done (PR 7639, 2026-11-30) |
+| TEST.872 | (bug) Region fill test stale after OPS.304 | OPS.304 | done (PR 7640, 2026-11-30) |
+| TEST.873 | (bug) Interrupted galaxy run saved no sector | PERF.300 | done (PR 7642, 2026-12-01) |
+| TEST.874 | (bug) class_domains import cycle | none | done (PR 7647, 2026-12-01) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
