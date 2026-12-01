@@ -159,3 +159,20 @@ def test_member_heavier_than_its_belt_is_a_fault_not_a_zero():
     assert belt_planets._mass_after(belt, {"mass_kg": 1.0e21 * (1 + 1e-4), "rank": 1}) == 0.0
     with pytest.raises(ValueError, match="not of the same belt"):
         belt_planets._mass_after(belt, {"mass_kg": 1.0e22, "rank": 1})
+
+
+def test_belt_that_lost_mass_draws_members_for_what_is_left():
+    """GEN.1924: `settle_to_mass` (a white dwarf's mass loss and envelope take part of a belt) draws the members and the largest body for the mass the belt has left, so they never hold more than it."""
+    from planetgen.generation import belt as belt_module
+    from planetgen.generation.system import StarSystem
+    from tests.test_systems import make_config
+    system = StarSystem(system_config=make_config("G2V", PLANETS=False))
+    belt = belt_module.AsteroidBelt(system.system_config, system.star, distance=2.0, lower_limit=1.8, upper_limit=2.2)
+    whole = belt.mass_kg
+    belt.settle_to_mass(0.1 * whole)
+    assert belt.mass_kg == pytest.approx(0.1 * whole)
+    held = sum(m["mass_kg"] for m in belt.members)
+    assert 0.0 < held <= belt.mass_kg
+    assert belt.members[0]["mass_kg"] <= belt.mass_kg
+    belt.settle_to_mass(0.0)
+    assert belt.members == []
