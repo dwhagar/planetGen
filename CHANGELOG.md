@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4980+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The Sector-Lite design note records Boss's decision that Charted is per sector.
+
+### Changed
+- `docs/design/generation/sector-lite-probed-sectors.md` (GEN.1927): the status line, section 6 point 8 and section 11 question 1 now say Charted is per sector (Boss, 2:37 PM EST on 2026-12-01).
+
+generation-output: unchanged
+
 ## [8.0.4979+db284.gen150.api14] - 2026-12-01
 
 **Headline:** A galaxy job no longer fails with "cannot cache function: no locator available" after an update.
