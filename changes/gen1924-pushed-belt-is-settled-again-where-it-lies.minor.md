@@ -5,4 +5,4 @@
 - Reuse: `_resettle`, `_STARS`, the `shorten_to` path. No guard that hides a zero mass: the cause was the stale state.
 
 generation-output: changed
-generation-affects: belts
+generation-affects: fill
