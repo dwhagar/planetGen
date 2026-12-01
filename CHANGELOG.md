@@ -2,6 +2,19 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4986+db284.gen150.api14] - 2026-12-01
+
+**Headline:** The backup, population and names code now says what each helper and constant is for: 101 of them that had no description have one, and four descriptions that had gone stale are corrected.
+
+### Changed
+- DOC.121 slice 1, comments and docstrings only: no statement that runs is changed. `backup/` has 41 new docstrings (every helper of the archive code, the lock, the three report classes and the names it reads) and the steps of `take`, `verify`, `restore` and of the parity restore are marked in the order they happen. `population/` has 33 (the species and polity reads, the facility type checks, the watermark of the species scan) and comments on the four steps of `refresh_civilizations` and on which polity keeps a capital system nobody claimed. `names/` has 27 (the tree-name walks, the naming-key scramble, the word-salad filters, the lazy name of a phenomenon).
+- Four docstrings said something the code does not do. The text of `backup/core.py` said the parity part of a backup would come in 9.0: `backup/parts.py` registers it today, and the control database part is the one still to come. `do_territories_piece` no longer speaks of a `lock` piece, which `territories_pieces` never gives and the function refuses with `ValueError`; `generate_sector_name` gives the real reason it lives in `planetgen.names` (`generation.run_sector` imports `db.store`, so `db.store` cannot import it back); `generate_phoneme_salad_name` names `generate_sector_name` where it is, not in `run_sector`.
+- Trailing spaces are gone from `names/wordlists.py` (46 lines) and one blank line of `names/wordsalad.py`.
+- How it was checked: for each of the 15 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; no first line of an existing docstring changed; the constants census puts all 4,606 constants in the class they had; and none of the files is one whose bytes key a kept table or a derived stamp (`band_table_cache`, `derived_stamp`, `field_job`), so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4985+db284.gen150.api14] - 2026-12-01
 
 **Headline:** The members of a belt, its page and the bodies captured from it now agree with the belt's own oxidation: a reduced belt's dry bodies are enstatite bodies made of its own grains.
