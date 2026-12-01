@@ -344,6 +344,20 @@ class AsteroidBelt:
             self.origin_sentence = f"{self.origin_sentence} {sentence}"
         return True
 
+    def shift_by(self, amount):
+        """
+        Moves the belt outward by `amount` AU, its middle and both edges (the spacing push, `validation.shift_belt`), and settles it again where it now lies (GEN.1924): the mass the disk's solids
+        leave after the star's age, the largest body, the density word and the members all depend on where the belt is, so a pushed belt keeps the ones of its old place only if they are settled
+        again here. A belt that was not made in this run (no star known) only moves.
+        """
+        self.distance += amount
+        self.upper_limit += amount
+        self.lower_limit += amount
+        star = _STARS.get(self)
+        if star is not None:
+            self._members = None          # drawn again for the belt where it now is, on next use
+            self._resettle(star)
+
     def shorten_to(self, upper_limit):
         """
         Cuts the belt back to end at `upper_limit` AU (the orbits the star holds, once its age is final): the mass it formed with, what the giants cleared and what was scattered shrink with
