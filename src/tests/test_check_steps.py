@@ -21,7 +21,7 @@ def test_a_good_step_passes_and_a_bad_one_fails_without_running_anything():
     assert _check([["versions"]]).returncode == 0
     done = _check([["versions"], ["sector", "--no-such-option"]])
     assert done.returncode == 1, done
-    assert "step 2 of the job" in done.stderr + done.stdout
+    assert "Step 2 of the job" in done.stderr + done.stdout          # OPS.347: a log message begins with a capital letter (`tests/test_no_own_log_formatting.py`)
 
 
 def test_a_new_galaxy_checks_its_steps_before_the_reset():

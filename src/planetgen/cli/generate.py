@@ -2122,7 +2122,7 @@ def run_check_steps(args):
         except SystemExit as exc:
             if exc.code not in (0, None):
                 failed += 1
-                log.error(f"step {number} of the job ({' '.join(argv[:3])} ...) is not valid; nothing was changed.")
+                log.error(f"Step {number} of the job ({' '.join(argv[:3])} ...) is not valid; nothing was changed.")
     if failed:
         sys.exit(1)
     log.normal(f"All {len(steps)} steps of the job parse and validate.")
