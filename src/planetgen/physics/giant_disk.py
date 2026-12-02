@@ -12,7 +12,7 @@ or it did not, and that is a matter of its mass against the disk it grew in:
 thermal mass of the protoplanetary disk at its place, `M_th = (H/R)^3 M_star` ([R5392]: "planets need to be significantly super-thermal to host classical rotationally
 supported circumplanetary disks"; a Hill radius under the disk's scale height leaves the planet in a quasi-spherical envelope; in the survey the 0.3 Jupiter mass planet with
 `M / M_th` of 2.1 made no distinct disk and the Jupiter mass planet at 7.2 did; "most of the wide-orbit giant planet population will be embedded in quasi-spherical envelopes").
-The disk's aspect ratio is the passive-disk law of Hayashi's nebula ([R1854]), `T = 280 K (a / AU)^(-1/2) L^(1/4)` with the luminosity the star's disk saw
+The disk's aspect ratio is the passive-disk law of Hayashi's nebula [R1854], `T = 280 K (a / AU)^(-1/2) L^(1/4)` with the luminosity the star's disk saw
 (`formation_snow_line.formation_luminosity_sol`, GEN.1611) and the star's mass at formation, and `H/R = c_s / v_K` with a mean molecular weight of `MEAN_MOLECULAR_WEIGHT`.
 The ratio `q = M / M_th` therefore falls with orbit (a hotter, thicker disk at the planet's place leaves it less super-thermal) and rises with the planet's mass: a 20 Earth mass
 core at 1 AU of the Sun is 2 thermal masses, a Jupiter at 5 AU 7, a Jupiter at 100 AU 1.
@@ -26,8 +26,8 @@ giant that formed at the same place from the same mass in the same disk has the 
 A captured moon of planet size (`planet_moons.draw_exchange_moon`, GEN.1157) is a different route that needs no disk, so a giant that formed none still draws it.
 
 **What it leaves out (stated; stand-in rows 6.343 of the gap plan).** Migration: the generator holds no migration of a giant, so a giant that moved in from beyond about 5 AU
-would have lost the moons within about 10 of its radii to the evection resonance ([R5290]) and keeps them here; scattering and ejection, which strip moons past about 0.1 of the Hill radius
-([R5393]); an ice giant's debris disk from a giant impact (Uranus), which would give a gas-poor giant a system the thermal condition does not; the capture
+would have lost the moons within about 10 of its radii to the evection resonance [R5290] and keeps them here; scattering and ejection, which strip moons past about 0.1 of the Hill radius
+[R5393]; an ice giant's debris disk from a giant impact (Uranus), which would give a gas-poor giant a system the thermal condition does not; the capture
 of a massive moon that destroys a regular system (Triton); a disk made at an earlier, hotter time than the star's disk age.
 """
 
@@ -44,9 +44,9 @@ a stand-in for the disk's own heating). [Stand-in 6.343 GCD1, tier T5, tweak L0.
 MEAN_MOLECULAR_WEIGHT = 2.34
 """float: The mean molecular weight of a solar gas of molecular hydrogen and helium, in atomic mass units. [Stand-in 6.343 GCD2, tier T2, tweak L0.]"""
 NO_DISK_THERMAL_RATIO = 2.1
-"""float: The planet mass over the thermal mass at or below which a planet makes no distinct circumplanetary disk ([R5392] Table 2: the 0.3 Jupiter mass planet at 2.1 made none). [Stand-in 6.343 GCD3, tier T3, tweak L0.]"""
+"""float: The planet mass over the thermal mass at or below which a planet makes no distinct circumplanetary disk ([R5392: Table 2]: the 0.3 Jupiter mass planet at 2.1 made none). [Stand-in 6.343 GCD3, tier T3, tweak L0.]"""
 FULL_DISK_THERMAL_RATIO = 7.2
-"""float: The planet mass over the thermal mass at or above which a planet makes a disk ([R5392] Table 2: the Jupiter mass planet at 7.2 did). Between this and `NO_DISK_THERMAL_RATIO` the chance
+"""float: The planet mass over the thermal mass at or above which a planet makes a disk ([R5392: Table 2]: the Jupiter mass planet at 7.2 did). Between this and `NO_DISK_THERMAL_RATIO` the chance
 rises with the logarithm of the ratio, a stand-in for a curve the survey did not map. [Stand-in 6.343 GCD4, tier T6, tweak L1.]"""
 
 
