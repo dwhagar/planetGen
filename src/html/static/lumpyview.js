@@ -7,6 +7,7 @@
 //
 // A pure module: no canvas, no `document`. `lumpMesh(look)` is the grid, `rasterise(...)` draws one turn of it into a callback, so the tests need no browser.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { shapeOf, surfacePoint } = await import(`./lumpymesh.js${VERSION_QUERY}`);
 
@@ -45,6 +46,7 @@ export function lumpMesh(look, width = GRID_WIDTH, height = GRID_HEIGHT) {
     }
   }
   const normals = new Float32Array(count * 3);
+  // Where grid point (i, j) starts in the arrays: the column wraps around the body, the row stops at a pole.
   const point = (i, j) => (Math.min(rows - 1, Math.max(0, j)) * columns + ((i % width) + width) % width) * 3;
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < columns; i++) {

@@ -11,6 +11,7 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 
+// The seconds of a Julian year and, in `DAY_YEARS`, a day in years.
 export const SECONDS_PER_YEAR = convert(1, "yr", "s");
 const DAY_YEARS = convert(1, "d", "yr");
 
@@ -27,8 +28,11 @@ export const RATES = [
 // options: epochUnix (seconds; the scene's epoch, or null), nowMs (Date.now()).
 // The clock starts on the real present, running in real time.
 export function createOrbitClock(options) {
+  // The epoch in milliseconds. A scene with no epoch takes the moment the clock was made.
   const epochMs = options.epochUnix == null ? options.nowMs : options.epochUnix * 1000;
+  // The real time `ms` as years after the epoch.
   const realYears = (ms) => (ms - epochMs) / 1000 / SECONDS_PER_YEAR;
+  // The clock's state: the scene time, whether it runs, the speed step, and the real time of the last tick.
   let sceneYears = realYears(options.nowMs);
   let playing = true;
   let rateIndex = 0;
@@ -50,6 +54,7 @@ export function createOrbitClock(options) {
     play: function () { playing = true; },
     pause: function () { playing = false; },
     toggle: function () { playing = !playing; },
+    // One speed step up (a paused clock starts) and, with `slower`, one down (a paused clock stays paused).
     faster: function () { rateIndex = Math.min(RATES.length - 1, rateIndex + 1); playing = true; },
     slower: function () { rateIndex = Math.max(0, rateIndex - 1); },
     // Back to the real present, playing in real time.

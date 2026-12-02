@@ -9,7 +9,7 @@
 //     apparent = base - velocity * tau,  tau = |apparent| / c      where it was when its light left it (two passes, three for a star
 //                                                                  faster than FAST_KMS), velocity = relative + the observer's
 //     direction = apparent / |apparent|,  distance = |apparent|
-//     m        = M + 5 log10(distance / 10 pc)                     skylight.js: opacity, size and colour from m, the fade at the cut
+//     m        = M + 5 log10(distance / 10 pc)                     skylight.js: opacity, size and color from m, the fade at the cut
 //
 // The points sit on a sphere round the camera (the object's position follows the camera and its depth is not tested), so the sky is at
 // infinity: a move of the camera inside the system changes no direction. The offsets are floats on the card (the server works in doubles
@@ -18,15 +18,18 @@
 // The arithmetic that is also in the shader is in JavaScript here (`retardedOffset`, `lightPasses`) so a node test and a browser test hold
 // the two to one answer. `THREE` is passed in, so plain node can test the rest.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { SKY_LIGHT_GLSL, skyLimit, starColour } = await import(`./skylight.js${VERSION_QUERY}`);
 const { apparentMagnitude } = await import(`./starmagnitude.js${VERSION_QUERY}`);
 
+// The speed of light, km/s.
 export const LIGHT_SPEED_KMS = 299792.458;
 // The parsec in kilometers and the year in seconds are the unit registry's (unitregistry.js), not a number written here.
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 export const PARSEC_KM = convert(1, "pc", "km");
 export const YEAR_SECONDS = convert(1, "yr", "s");
+// The same number under a second name.
 export const SECONDS_PER_YEAR = YEAR_SECONDS;
 // 1 km/s in parsecs a year, and the speed of light in parsecs a year.
 export const KMS_TO_PC_PER_YEAR = YEAR_SECONDS / PARSEC_KM;
@@ -81,6 +84,7 @@ export function keepBrightest(sky, maxCount) {
   const m = Float32Array.from(order, (i) => epochMagnitude(sky, i));
   order.sort((a, b) => (m[a] - m[b]) || (a - b));
   const keep = order.slice(0, maxCount);
+  // One column of the kept stars (`width` numbers a star), in the kept order, in an array of the column's own type.
   const pick = (array, width) => {
     const out = new array.constructor(keep.length * width);
     keep.forEach((from, to) => { for (let k = 0; k < width; k++) out[to * width + k] = array[from * width + k]; });
@@ -92,7 +96,7 @@ export function keepBrightest(sky, maxCount) {
   };
 }
 
-// The colour (linear, a hue) of every star of `sky`, 3 floats each: its blackbody, white for a star with no temperature.
+// The color (linear, a hue) of every star of `sky`, 3 floats each: its blackbody, white for a star with no temperature.
 export function starColours(sky) {
   const out = new Float32Array(3 * sky.count);
   for (let i = 0; i < sky.count; i++) {
@@ -104,6 +108,9 @@ export function starColours(sky) {
   return out;
 }
 
+// The vertex shader: the header's arithmetic for one star (where it is seen, how bright, its tint and its size on screen), on top
+// of the light functions of skylight.js. The two constants are written into the source from the numbers above, so the shader and
+// `retardedOffset` cannot drift apart.
 export const VERTEX_SHADER = [
   "attribute vec3 relativeKms;",
   "attribute float absMag;",
@@ -157,7 +164,7 @@ export const FRAGMENT_SHADER = [
 
 // The sky of `sky` (skypack.js `unpackSky`) as a points object. `options`: `phone` (a lower cap and a lower limit), `limit` (the limiting
 // magnitude, default skylight.skyLimit), `pixelRatio` (default 1), `maxStars` (default MAX_STARS or MAX_STARS_PHONE).
-// Returns `{ object, count, setLimit(limit), limit(), update(camera, { years, pixelRatio }), dispose() }`:
+// Returns `{ object, count, kept (the stars drawn, for skypick.js), setLimit(limit), limit(), update(camera, { years, pixelRatio }), dispose() }`:
 // `object` goes into the scene (drawn first, depth not tested), `update` follows the camera and sets the sky's time (`years` after the list's
 // epoch: `skyYears`). Rotate `object.quaternion` to turn the sky's galactic axes into the scene's.
 export function createSkySphere(THREE, sky, options) {
@@ -189,6 +196,7 @@ export function createSkySphere(THREE, sky, options) {
     object, count: shown.count, kept: shown,
     setLimit(value) { limit = value; uniforms.limit.value = value; },
     limit() { return limit; },
+    // Follows the camera, keeps the sphere's radius between the near and the far plane, and takes the sky's time and the pixel ratio when given.
     update(camera, state) {
       object.position.copy(camera.position);
       object.updateMatrixWorld();
@@ -196,6 +204,7 @@ export function createSkySphere(THREE, sky, options) {
       if (state && Number.isFinite(state.years)) uniforms.years.value = state.years;
       if (state && state.pixelRatio) uniforms.pixelRatio.value = state.pixelRatio;
     },
+    // Frees the geometry and the material.
     dispose() {
       geometry.dispose();
       material.dispose();

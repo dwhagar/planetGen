@@ -15,6 +15,7 @@
 // to-scale drawing, not a clickable map), so mapzoom.js's own click-vs-
 // drag gate has nothing to protect here -- it's simply inert.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { formatDistanceAu } = await import(`./unitladder.js${VERSION_QUERY}`);
 
@@ -26,6 +27,7 @@ const { formatDistanceAu } = await import(`./unitladder.js${VERSION_QUERY}`);
     return formatDistanceAu(auValue);
   }
 
+  // Wires the diagram's zoom and pan, its three buttons and the readout; nothing when the diagram or mapzoom.js is not on the page.
   function init() {
     var svg = document.getElementById("phenomenonmap-svg");
     var scaleEl = document.getElementById("phenomenonmap-scale");
@@ -34,6 +36,7 @@ const { formatDistanceAu } = await import(`./unitladder.js${VERSION_QUERY}`);
       return;
     }
 
+    // Makes the readout say how wide the view is (`box.w`, in AU).
     function updateScale(box) {
       if (!scaleEl) {
         return;

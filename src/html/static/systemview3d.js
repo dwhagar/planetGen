@@ -21,6 +21,7 @@
 // one, and reset. Names are the label engine's (maplabels.js, MAP.231): laid over the canvas, the nearest
 // bodies first and none over another.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { makeGlowMaterial, paintedTexture } = await import(`./bodyRendering.js${VERSION_QUERY}`);
@@ -43,12 +44,17 @@ const { formatBodyRadiusKm, formatDistanceKm, formatPeriodYears } = await import
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 const { createLabelLayer } = await import(`./maplabels.js${VERSION_QUERY}`);
 
+// One astronomical unit in km (the heliopause is stored in AU).
 const AU_KM = convert(1, "au", "km");
+// The segments of a body's sphere: around it, and from pole to pole.
 const SPHERE_SEGMENTS = [28, 20];
 // The size a body is taken to be on screen when the host cannot say (the Galaxy Map): the small texture.
 const DEFAULT_DIAMETER_PX = 40;
+// The number of points a belt is drawn with.
 const BELT_PARTICLES = 700;
+// How near the pointer has to be to a body, in pixels, to pick it.
 const PICK_REACH_PX = 16;
+// The camera's angle from straight above, radians, is kept between these two, so the view never tips over a pole.
 const MIN_PHI = 0.05;
 const MAX_PHI = Math.PI - 0.05;
 
@@ -65,7 +71,7 @@ function randomStream(seed) {
   };
 }
 
-// A body's colour: the look record's (MAP.287; a star, planet or moon), a comet's own `color`.
+// A body's color: the look record's (MAP.287; a star, planet or moon), a comet's own `color`.
 function colorOf(body) {
   return new THREE.Color((body.look && body.look.color) || body.color || "#ffffff");
 }
@@ -74,14 +80,19 @@ function colorOf(body) {
 // MAP.277: the glow of a body's air reaches `look.glowWidth` radii past the limb (this many when the look does not say: the composition of the air is not stored),
 // as strongly as `look.glowStrength`; the night side is lit by the light the air scatters round the terminator, `look.twilight` (none for a world with no air).
 const AIR_SHELL = 1.14;
+// How the glow of the air fades from the limb outward (the `glowPower` of `makeGlowMaterial`: lower holds the brightness further out).
 const AIR_GLOW_POWER = 1.4;
 const NIGHT_FILL_NO_LOOK = 0.12;      // a body with no look record (what the system view draws as a plain sphere) keeps the old fill
+// With a look record: the fill of a world with no air, and what each unit of `look.twilight` adds to it.
 const NIGHT_FILL_NO_AIR = 0.04;
 const NIGHT_FILL_PER_TWILIGHT = 0.494;
+// How bright the night side of a body is drawn, as a share of its own color (the emissive intensity of its material).
 function nightFill(look) {
   return look ? NIGHT_FILL_NO_AIR + NIGHT_FILL_PER_TWILIGHT * (look.twilight || 0) : NIGHT_FILL_NO_LOOK;
 }
 
+// A line through the points `rel` (each km from `around`, a body's ref or a node), at the layout's drawn places about `around`. The
+// caller hangs it from `around`, so it follows that body.
 function lineFrom(layout, around, rel, color, opacity) {
   const points = rel.map((p) => new THREE.Vector3(...layout.place(around, p)));
   const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -116,13 +127,14 @@ export function buildSystemScene(scene, layout, options) {
   const beltAnchors = []; // a belt's symbol point (MAP.321): {ref, kind, name, body, x, y, z}, kept in step by update
   const lights = [];
   const trails = {}; // ref -> its orbit line
-  // The painted surfaces (MAP.287): the System Map's painters (solidpaint.js, starpaint.js) one texture per body and tier,
-  // painted one per frame, nearest first; until a body's texture is ready it is a sphere in its look colour.
+  // The painted surfaces (MAP.287): the System Map's painters (solidpaint.js, giantpaint.js, starpaint.js) one texture per body and tier,
+  // painted one per frame, nearest first; until a body's texture is ready it is a sphere in its look color.
   const textures = makeCache(64, (texture) => texture.dispose());
   const paintQueue = makeQueue();
   const paintable = []; // [{ ref, look }]
   const madeTextures = []; // every texture made here, for dispose
 
+  // Adds `object` to the scene and notes that it hangs from `parent` (a ref, or "barycenter"): `update` moves it to where the parent is.
   function hang(parent, object) {
     group.add(object);
     (hangers[parent] = hangers[parent] || []).push(object);
@@ -130,6 +142,10 @@ export function buildSystemScene(scene, layout, options) {
 
   group.add(new THREE.AmbientLight(0xffffff, 0.35));
 
+  // One mesh for each body: a sphere, or a lump, of radius 1 scaled to the body's drawn radius. A star is its own light (a material
+  // that needs none, a glow shell and a point light where it is); any other body is lit by the stars and keeps a little light of
+  // its own on the night side (`nightFill`), with a shell for its air and one for its haze. A planet, moon or comet also gets its
+  // orbit line, hung from what it goes round.
   bodies.forEach((item) => {
     const body = item.body;
     const radius = Math.max(layout.radiusOf(item.ref), 1e-9);
@@ -156,7 +172,7 @@ export function buildSystemScene(scene, layout, options) {
       mesh.add(air);
     }
     if (look && look.hazeReach && look.body !== "star" && opts.glow !== false) {
-      // MAP.420: the haze shell of a hazy body, in the haze's own colour.
+      // MAP.420: the haze shell of a hazy body, in the haze's own color.
       const hazeShell = 1 + look.hazeReach;
       const haze = new THREE.Mesh(
         new THREE.SphereGeometry(1, 20, 14), makeGlowMaterial(THREE, look.hazeColor || "#c47a35", AIR_GLOW_POWER, look.hazeStrength || 0.5, hazeShell));
@@ -253,7 +269,7 @@ export function buildSystemScene(scene, layout, options) {
       memberGroup.add(mesh);
       const ref = "belt_member:" + member.designation;
       const place = { x: 0, y: 0, z: 0, radius: radius };
-      byRef[ref] = place;      // read by the painter for the body's size on screen; not an entry, so never picked, labelled or dotted
+      byRef[ref] = place;      // read by the painter for the body's size on screen; not an entry, so never picked, labeled or dotted
       objects[ref] = mesh;
       paintable.push({ ref: ref, look: look });
       memberPlaces.push({ hung: memberGroup, local: local, place: place });
@@ -264,6 +280,9 @@ export function buildSystemScene(scene, layout, options) {
   // MAP.433: a trojan region (`belt.region`, GEN.1150) is an arc about its giant's L4 or L5, not a ring: its particles are made about longitude zero and the
   // whole set is turned about the star's axis each update to the giant's longitude plus 60 degrees (L4) or minus 60 (L5) plus the libration.
   const regionArcs = []; // {object, anchor, base, region, around}
+  // Each belt is `BELT_PARTICLES` points between its inner and its outer edge, from a stream seeded by the belt's id so that it
+  // looks the same every time. A ring is spread up to 0.04 of the distance above and below its plane; a trojan region is spread
+  // over its arc and over the sine of its mean inclination (0.5 degrees at the least).
   scene.belts.forEach((belt) => {
     const random = randomStream(belt.id * 2654435761);
     const positions = new Float32Array(BELT_PARTICLES * 3);
@@ -304,6 +323,8 @@ export function buildSystemScene(scene, layout, options) {
     const t = (scene.epoch_unix || 0) / SECONDS_PER_YEAR + years;
     return base + region.amplitude_deg * Math.sin((2 * Math.PI * t) / region.libration_period_years + (region.phase_deg * Math.PI) / 180);
   }
+  // Turns every trojan region to where its giant is at `years`: the points turn about the axis of what the belt goes round, and the
+  // belt's symbol point turns with them. A region whose giant or center has no place is left as it was.
   function turnRegions(placed, years) {
     regionArcs.forEach((arc) => {
       const host = placed[arc.region.host];
@@ -315,6 +336,7 @@ export function buildSystemScene(scene, layout, options) {
     });
   }
 
+  // The heliopause: a faint sphere seen from the inside, at the layout's drawn distance for its stored radius.
   if (scene.system.heliopause_au) {
     const radius = layout.distance("barycenter", scene.system.heliopause_au * AU_KM);
     const sphere = new THREE.Mesh(
@@ -439,7 +461,7 @@ export function buildSystemScene(scene, layout, options) {
           textures.set(key, made);
         });
       } else if (mesh.userData.textureKey !== key) {
-        // The painted star and the painted solid world already carry their own colour: a tint on top would double it.
+        // A painted picture already carries the body's own color: a tint on top would double it.
         mesh.userData.textureKey = key;
         mesh.material.map = texture;
         mesh.material.color.set("#ffffff");
@@ -448,6 +470,7 @@ export function buildSystemScene(scene, layout, options) {
     });
   }
 
+  // Frees what the scene made: the paint jobs still waiting are dropped, then every texture, geometry and material is disposed of.
   function dispose() {
     paintQueue.clear();
     madeTextures.forEach((texture) => texture.dispose());
@@ -483,6 +506,8 @@ export function buildSystemScene(scene, layout, options) {
     return target ? [target.position.x - own.x, target.position.y - own.y, target.position.z - own.z] : null;
   }
 
+  // How far the orbit line of `ref` reaches from what it goes round, in scene units (the farthest point of the line); 0 for a body
+  // with no line.
   function trailReach(ref) {
     if (!trails[ref]) return 0;
     const attribute = trails[ref].geometry.attributes.position;
@@ -523,7 +548,7 @@ export function buildSystemScene(scene, layout, options) {
 
   return { group: group, entries: entries, beltAnchors: beltAnchors, byRef: byRef, objects: objects, update: update, highlight: highlight, paintTick: paintTick, spin: spin,
     moonSystemReach: moonSystemReach, systemReach: systemReach,
-    // The look-record texture a body shows now (null: still its flat colour), for tests.
+    // The look-record texture a body shows now (null: still its flat color), for tests.
     textureKey: (ref) => objects[ref].userData.textureKey || null,
     // A body's orbit line opacity (null: it has none), for tests.
     trailOpacity: (ref) => (trails[ref] ? trails[ref].material.opacity : null),
@@ -536,6 +561,7 @@ export function buildSystemScene(scene, layout, options) {
 
 // --- The view -------------------------------------------------------------------------
 
+// A smooth start and stop for a flight: 0 at 0, 1 at 1, level at both ends.
 function easeInOut(t) {
   return t * t * (3 - 2 * t);
 }
@@ -551,9 +577,14 @@ export function createSystemView(options) {
   const stage = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, 1, 1e-6, 1e7);
   const target = new THREE.Vector3();
+  // The camera sits on a sphere about `target`: `theta` round the up axis and `phi` down from it (radians), `distance` away. `mode`
+  // is the layout's (true or compressed).
   const state = { theta: 0.6, phi: 1.15, distance: 1, mode: options.mode || MODE_COMPRESSED };
+  // The body the view rides along with (null: none).
   const follow = { ref: null };
+  // A flight to a body that is under way (`flyTo`), or null.
   let flight = null;
+  // What `buildSystemScene` returned for the layout in use, and that layout.
   let built = null;
   let layout = null;
   let selected = null;
@@ -571,6 +602,7 @@ export function createSystemView(options) {
   const labelLayer = createLabelLayer({
     container: options.labelsEl, budget: 400,
     viewport: () => ({ width: canvasEl.clientWidth || 1, height: canvasEl.clientHeight || 1 }),
+    // Where a point of the scene is on the canvas (CSS pixels) and how deep it lies; null behind the camera.
     project: (x, y, z) => {
       labelPoint.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
       if (labelPoint.z >= 0) return null;
@@ -583,12 +615,15 @@ export function createSystemView(options) {
     reducedMotion: () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
 
+  // The distance of the farthest body from the middle of the scene, 1 at the least.
   function sceneRadius() {
     let far = 1;
     built.entries.forEach((e) => { far = Math.max(far, Math.hypot(e.x, e.y, e.z)); });
     return far;
   }
 
+  // Puts the camera where `state` says and aims it at `target`. The near and far planes follow the distance, so a moon seen from
+  // close by and the whole system seen from far out both lie between them.
   function placeCamera() {
     const sinPhi = Math.sin(state.phi);
     camera.position.set(
@@ -601,6 +636,7 @@ export function createSystemView(options) {
     camera.lookAt(target);
   }
 
+  // Builds the scene again for the mode in `state` (the old one is taken out and freed) and finds the selected body in the new one.
   function rebuild() {
     if (built) {
       stage.remove(built.group);
@@ -627,6 +663,7 @@ export function createSystemView(options) {
     return fitDistance;
   }
 
+  // The opening view: nothing followed, the middle of the system in the center, the whole system in view, the first angles.
   function reset() {
     follow.ref = null;
     target.set(0, 0, 0);
@@ -651,6 +688,7 @@ export function createSystemView(options) {
     placeCamera();
   }
 
+  // Starts a flight of 0.7 seconds to body `ref`; when it ends the view follows the body.
   function flyTo(ref) {
     const entry = built.byRef[ref];
     if (!entry) return;
@@ -663,6 +701,8 @@ export function createSystemView(options) {
     };
   }
 
+  // Moves a flight on to the time `now`: the target slides to where the body is at that moment, the distance changes by equal
+  // ratios (so the last part of a flight in from far out is not rushed), and at the end the body is followed.
   function stepFlight(now) {
     if (!flight) return;
     const entry = built.byRef[flight.ref];
@@ -677,6 +717,8 @@ export function createSystemView(options) {
     }
   }
 
+  // What the info panel shows for a body: its kind, its class or star type, its radius, orbit and period, a comet's orbit fields,
+  // the links to its page, to NAV and to what is nearby, and the Go to and Follow buttons.
   function infoSpec(entry) {
     const body = entry.body;
     const fields = [["Kind", entry.kind]];
@@ -701,6 +743,7 @@ export function createSystemView(options) {
     };
   }
 
+  // Selects a body (null: none): its orbit line is highlighted, the info panel shows it, and the page is told (`onSelect`).
   function select(entry) {
     selected = entry;
     if (built) built.highlight(entry ? entry.ref : null);
@@ -708,6 +751,7 @@ export function createSystemView(options) {
     if (options.onSelect) options.onSelect(entry);
   }
 
+  // What the pointer can pick: every body that is not hidden, within `PICK_REACH_PX` of the pointer.
   picker.addLayer({
     points: () => (built ? built.entries.filter((entry) => !entry.hidden) : []),
     reach: () => PICK_REACH_PX,
@@ -719,13 +763,20 @@ export function createSystemView(options) {
     const rect = canvasEl.getBoundingClientRect();
     return skyLayer.pick(camera, { x: event.clientX - rect.left, y: event.clientY - rect.top }, { width: rect.width, height: rect.height });
   }
+  // The hover text of a star of the sky.
   const skyHoverText = (star) => star.title + ": " + star.lines.join("; ");
+  // What the info panel shows for a star of the sky.
   function skyStarSpec(star) {
     return { title: star.title, fields: star.fields, view: star.href ? { href: star.href, label: "View star →" } : null };
   }
 
+  // The camera distance at which a pinch began.
   const gesture = { distance0: 1 };
+  // `phi` kept clear of the two poles.
   const clampPhi = (phi) => Math.max(MIN_PHI, Math.min(MAX_PHI, phi));
+  // The pointer. A drag turns the view; with shift or the right button it is a pan (`panInScreenPlane`) and lets go of a followed
+  // body. Either stops a flight. A pinch zooms. A click selects the body under it, or else shows a star of the sky; hovering names
+  // what is under the pointer.
   const control = createPointerControl(canvasEl, {
     attach: true,
     dragClickPx: 5,
@@ -759,7 +810,9 @@ export function createSystemView(options) {
     onLeave: function () { hovered = null; tooltip.hide(); },
   });
   void control;
+  // The right button pans, so the browser's own menu is kept away.
   canvasEl.addEventListener("contextmenu", (event) => event.preventDefault());
+  // A double click selects a body and flies to it.
   canvasEl.addEventListener("dblclick", function (event) {
     const hit = picker.pick(event.clientX, event.clientY);
     if (hit) {
@@ -767,11 +820,14 @@ export function createSystemView(options) {
       flyTo(hit.entry.ref);
     }
   });
+  // The wheel zooms by a ratio; `wheelPixels` makes line, page and pixel wheels alike and caps one event at 200 pixels.
   canvasEl.addEventListener("wheel", function (event) {
     event.preventDefault();
     const pixels = wheelPixels(event, canvasEl.clientHeight, 200);
     state.distance *= Math.exp(pixels * 0.0015);
   }, { passive: false });
+  // The keyboard, once the canvas has the focus: the arrow keys turn the view, + and - zoom, W, A, S and D fly the target forward,
+  // left, back and right (and let go of a followed body), Home or 0 resets, C recenters.
   canvasEl.tabIndex = 0;
   canvasEl.addEventListener("keydown", function (event) {
     const stepMove = state.distance * 0.04;
@@ -820,6 +876,8 @@ export function createSystemView(options) {
   }
 
   let frame = 0;
+  // One frame, and the request for the next: the clock, the bodies' places and their spin, one texture, a flight or the followed
+  // body, the camera, the sky, the picture, the names.
   function render(now) {
     if (disposed) return;
     frame = requestAnimationFrame(render);
@@ -849,6 +907,7 @@ export function createSystemView(options) {
   frame = requestAnimationFrame(render);
 
   return {
+    // Changes the layout's mode: the scene is built again, the view is reset, and `onMode` is given the new layout.
     setMode: function (mode) {
       state.mode = mode;
       rebuild();
@@ -857,6 +916,7 @@ export function createSystemView(options) {
     },
     mode: () => state.mode,
     course: () => built.course,   // NAV.22, for the browser tests: the legs of the course drawn
+    // The sentence of the layout in use, for the page to show.
     note: () => layout.note,
     reset: reset,
     recenter: recenter,
@@ -867,12 +927,13 @@ export function createSystemView(options) {
     reachOf: (ref) => (ref ? built.moonSystemReach(ref) : built.systemReach()),
     framing: framing,
     flying: () => flight !== null,
+    // Rides along with body `ref` after a flight to it (null: with none).
     follow: function (ref) { follow.ref = ref; if (ref) flyTo(ref); },
     select: function (ref) { select(built.byRef[ref] || null); },
     selected: () => selected,
     entries: () => built.entries,
     // What each body is drawn from, for the browser tests: its look record's seed and body family, and the texture it
-    // shows now (null: still its flat colour).
+    // shows now (null: still its flat color).
     bodies: () => built.entries.map((e) => ({ ref: e.ref, family: e.body.look ? e.body.look.body : null,
       seed: e.body.look ? e.body.look.seed : null, texture: built.textureKey(e.ref) })),
     // MAP.328, for the browser tests: how far each body has turned, its rate (radians a second) and its axis.
@@ -890,6 +951,7 @@ export function createSystemView(options) {
       layer.objects.forEach((object) => stage.add(object));
       canvasEl.dataset.sky = "on";
     },
+    // Takes the sky layer out of the scene.
     detachSky: function () {
       if (skyLayer) skyLayer.objects.forEach((object) => stage.remove(object));
       skyLayer = null;
@@ -904,6 +966,7 @@ export function createSystemView(options) {
     },
     // For the browser tests: where the sky's brighter stars are on the canvas now, `[{ index, x, y }]` (CSS pixels from its top left).
     skyStarScreen: () => (skyLayer && skyLayer.screenStars ? skyLayer.screenStars(camera, canvasEl.getBoundingClientRect()) : []),
+    // Stops the frames and the fitting to the window, and frees what was built and the renderer.
     dispose: function () {
       disposed = true;
       cancelAnimationFrame(frame);

@@ -29,6 +29,9 @@
 // a star, and its edge is wide and shallow (TUBE_EDGE, TUBE_MIN_ALPHA) so
 // it leaves no visible rim or halo.
 
+// The numbers of the header's formulas. The depth fade runs from `DEPTH_FADE_START` to `DEPTH_FADE_END` of the focus distance.
+// The tube thins what is inside it to `TUBE_MIN_ALPHA`; its radius is at least `TUBE_RADIUS_FLOOR` of the focus distance, and
+// its edge is back to full at `TUBE_EDGE` radii.
 export const DEPTH_FADE_START = 0.15;
 export const DEPTH_FADE_END = 0.5;
 export const TUBE_MIN_ALPHA = 0.25;
@@ -51,6 +54,7 @@ export const CONTEXT_MAX = 0.3;
 // focus's (MAP.148 uses limitingMagnitude).
 export const CONTEXT_MAGNITUDE_DROP = 2.5;
 
+// 0 at `edge0` and below, 1 at `edge1` and above, and a smooth S-curve between.
 export function smoothstep(edge0, edge1, x) {
   const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
   return t * t * (3 - 2 * t);

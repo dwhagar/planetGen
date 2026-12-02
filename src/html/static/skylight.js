@@ -12,7 +12,7 @@
 //     opacity  = peak * smoothstep((m_lim - m) / RAMP)    peak, faded out over the last 1.5 magnitudes
 //     sigma    = 0.7 px + 0.45 px per magnitude brighter than 4.5      the point's Gaussian width
 //     size     = SIZE_SIGMAS * sigma, never under the Galaxy Map's core and never over MAX_SIZE_PX
-//     colour   = the star's blackbody (cool stars take the model's offset), blended toward white as it
+//     color   = the star's blackbody (cool stars take the model's offset), blended toward white as it
 //                dims: sat = clip(0.35 + 0.65 (5.5 - m) / 4, 0.35, 1), rgb' = 1 - (1 - rgb) sat
 //
 // The limiting magnitude is a setting: SKY_LIMIT (7.5) by default and SKY_LIMIT_PHONE (6.5) on a phone, so
@@ -24,6 +24,7 @@
 // chosen by eye, as sky-view.md says; tier Unverified, tweak level L3. The limiting magnitudes follow the
 // plan's counts and are tuned by eye too.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { STAR_MAGNITUDE_GLSL, absoluteMagnitude, apparentMagnitude, magnitudeShare } = await import(`./starmagnitude.js${VERSION_QUERY}`);
 const { LIGHT_CORE_PX } = await import(`./starlight.js${VERSION_QUERY}`);
@@ -44,12 +45,14 @@ export const MAX_SIZE_PX = 12;
 // The smallest a point is drawn: the Galaxy Map's smallest core.
 export const MIN_SIZE_PX = LIGHT_CORE_PX[0];
 
-// A dim star shows less of its colour: the share kept is SAT_MIN at SAT_FAINT_MAG and dimmer and 1 at SAT_FULL_MAG and brighter.
+// A dim star shows less of its color: the share kept is SAT_MIN at SAT_REF_MAG and dimmer, and grows by SAT_SLOPE over SAT_SPAN_MAG magnitudes
+// brighter (so it is 1 at magnitude 1.5 and brighter).
 export const SAT_MIN = 0.35;
 export const SAT_SLOPE = 0.65;
 export const SAT_REF_MAG = 5.5;
 export const SAT_SPAN_MAG = 4;
 
+// `x` held between `lo` and `hi`.
 function clamp(x, lo, hi) {
   return Math.min(hi, Math.max(lo, x));
 }
@@ -80,22 +83,25 @@ export function skySizePx(m) {
   return clamp(SIZE_SIGMAS * skySigmaPx(m), MIN_SIZE_PX, MAX_SIZE_PX);
 }
 
-// The share of its colour a star of apparent magnitude `m` keeps (1 whole, SAT_MIN at the faintest).
+// The share of its color a star of apparent magnitude `m` keeps (1 whole, SAT_MIN at the faintest).
 export function skySaturation(m) {
   return clamp(SAT_MIN + (SAT_SLOPE * (SAT_REF_MAG - m)) / SAT_SPAN_MAG, SAT_MIN, 1);
 }
 
-// Blends a linear colour `[r, g, b]` toward white for a star of apparent magnitude `m`.
+// Blends a linear color `[r, g, b]` toward white for a star of apparent magnitude `m`.
 export function skyTint(rgb, m) {
   const s = skySaturation(m);
   return [1 - (1 - rgb[0]) * s, 1 - (1 - rgb[1]) * s, 1 - (1 - rgb[2]) * s];
 }
 
-// ---- Colour: photometry.py's `star_colour` in the browser ----
+// ---- Color: photometry.py's `star_colour` in the browser ----
 
-const SECOND_RADIATION_CONSTANT_UM_K = 14387.76877; // c2 = h c / k, micrometre kelvin
+const SECOND_RADIATION_CONSTANT_UM_K = 14387.76877; // c2 = h c / k, micrometer kelvin
+// The visible band the color is summed over, nm.
 const WAVELENGTH_MIN_NM = 380;
 const WAVELENGTH_MAX_NM = 780;
+// A star this hot or hotter is a plain blackbody. From `COOL_TAPER_FROM_K` down the cool-star offset applies in full, and between
+// the two it tapers off.
 export const BLACKBODY_ABOVE_K = 4500;
 export const COOL_TAPER_FROM_K = 4000;
 // [Teff K, dx, dy]: the BT-Settl chromaticity minus the blackbody's (photometry.py COOL_OFFSETS).
@@ -108,17 +114,20 @@ export const COOL_OFFSETS = [
   [3500, 0.0026, -0.0039],
   [4000, 0.018, -0.0023],
 ];
+// The matrix from CIE XYZ to linear sRGB (D65 white).
 const XYZ_TO_LINEAR_SRGB = [
   [3.2404542, -1.5371385, -0.4985314],
   [-0.969266, 1.8760108, 0.041556],
   [0.0556434, -0.2040259, 1.0572252],
 ];
 
+// One piece of a color-matching function: a bell curve with its top at `mu` nm, one width below the top and another above.
 function lobe(lam, mu, sigmaLow, sigmaHigh) {
   const t = (lam - mu) / (lam < mu ? sigmaLow : sigmaHigh);
   return Math.exp(-0.5 * t * t);
 }
 
+// The CIE 1931 color-matching functions x, y and z at `lam` nm, by the multi-lobe fit that photometry.py uses [R4788].
 function cieBars(lam) {
   return [
     1.056 * lobe(lam, 599.8, 37.9, 31.0) + 0.362 * lobe(lam, 442.0, 16.0, 26.7) - 0.065 * lobe(lam, 501.1, 20.4, 26.2),
@@ -149,6 +158,8 @@ function blackbodyXyz(temperatureK) {
   return [xs / ys, 1, zs / ys];
 }
 
+// XYZ as linear sRGB, scaled so that its brightest channel is 1; a negative channel is cut to 0, and white stands in when
+// nothing is left.
 function linearColour(xyz) {
   const rgb = XYZ_TO_LINEAR_SRGB.map((row) => Math.max(0, row[0] * xyz[0] + row[1] * xyz[1] + row[2] * xyz[2]));
   const peak = Math.max(rgb[0], rgb[1], rgb[2]);
@@ -186,12 +197,13 @@ export function starColourExact(temperatureK) {
   return linearColour([x / y, 1, (1 - x - y) / y]);
 }
 
-// A table of the exact colour on COLOUR_GRID_POINTS temperatures spaced evenly in log between COLOUR_GRID_K[0] and [1], so a
-// sky of tens of thousands of stars reads each colour with a lookup. Built on first use.
+// A table of the exact color on COLOUR_GRID_POINTS temperatures spaced evenly in log between COLOUR_GRID_K[0] and [1], so a
+// sky of tens of thousands of stars reads each color with a lookup. Built on first use.
 export const COLOUR_GRID_K = [1500, 50000];
 export const COLOUR_GRID_POINTS = 128;
 let colourTable = null;
 
+// The table, built the first time it is asked for.
 function table() {
   if (!colourTable) {
     colourTable = [];
@@ -204,7 +216,7 @@ function table() {
   return colourTable;
 }
 
-// The linear colour of a star of `temperatureK` from the table (the ends hold beyond the grid); white with no temperature.
+// The linear color of a star of `temperatureK` from the table (the ends hold beyond the grid); white with no temperature.
 export function starColour(temperatureK) {
   if (!(temperatureK > 0)) return [1, 1, 1];
   const rows = table();
