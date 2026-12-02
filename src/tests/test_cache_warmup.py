@@ -1154,7 +1154,7 @@ def test_a_warm_up_the_update_canceled_ends_quietly_and_leaves_the_phase_record_
     with pytest.raises(warm_cli.Superseded):
         warm_cli._warm_once(_args("lists"), reason="positions")
     monkeypatch.setattr(warm_cli, "_warm_once", lambda args, reason=None: (_ for _ in ()).throw(warm_cli.Superseded("x")))
-    args = _args("--on-change", "x")
+    args = _args("--on-change", WARM_DATABASE)
     monkeypatch.setattr(warm_cli.warmstart, "drain", lambda database, runner, **kw: runner(["positions"]))
     warm_cli._warm_on_change(args)                  # returns: no SystemExit, no error
     assert "has priority over every other warm-up" in capsys.readouterr().out
