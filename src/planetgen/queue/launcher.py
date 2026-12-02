@@ -9,7 +9,8 @@ Each turn (`Launcher.turn`) begins with a new look at the ledger (one commit, wh
 1. **Ends.** Every job process that ended (`TemplateSet.poll`) is looked at: a unit writes its own attempt and its row's end (`units.run_unit_on`, as in an RQ worker), so a row that is `done` or `failed`
    is left as the unit wrote it. A row still `running` was left by a process that died without ending it: its attempt is closed `lost` with the signal named and the unit is handed out once more
    (`RETRIES`), else it is `failed` and held, as a unit that failed for good is (`Launcher._hold`, OPS.349). What a job says on its pipe is read before its end is judged. A unit that did nothing because its run is held goes back to `waiting` for Retry held; any other
-   unit that did nothing is `canceled` (`Launcher._after_skip`, OPS.348).
+   unit that did nothing is `canceled` (`Launcher._after_skip`, OPS.348). An end that could not be written (the control connection was lost, a statement was refused) is not lost with its turn: it and the ends behind
+   it are kept and settled first at the next turn (`Launcher.ended`, OPS.357).
 2. **Tickets.** Every `ready` job row whose `not_before` has passed, of a run that is not held, is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first. A turn reads `READY_WINDOW` of them
    at most; of more, the oldest of each stage in turn, so every stage with a ready row is among the tickets (`Launcher.ready_rows`, OPS.335).
 3. **Dispatch.** `dispatch.dispatch` over the tickets, the host and the claims of the jobs this launcher has running says which go now. A job that does not go has its reason written to the row's `waited`.
@@ -75,6 +76,10 @@ SPAWN_SECONDS = 2.0
 RECOVER_SECONDS = 30.0
 """float: How often the rows left `running` by a supervisor that ended are looked for."""
 
+SETTLE_TRIES = 3
+"""int: How many turns try to write the end of a job whose process ended before the end is left to `Launcher.recover` (OPS.357). A turn that failed because the control connection was lost is not one of
+them: the supervisor replaces the connection (`supervisor.Launches`) and the end is written on the new one."""
+
 HOLDER_NAME = "job-{}"
 """str: The name of a job's ticket, and of its claim among the holders, from its row id (`job-<id>`)."""
 
@@ -139,6 +144,8 @@ class Launcher:
         self.memory_kills = memory_kills if memory_kills is not None else (lambda: memorygate.oom_kill_count())      # the kernel's count of memory kills (OPS.294); a test gives its own
         self.used = used if used is not None else (lambda: {})
         self.running = {}           # job id -> Started
+        self.unsettled = []         # the ends `TemplateSet.poll` gave that are not settled yet (`ended`, OPS.357): `(template key, jobhost.Exit)`, oldest first
+        self._tries = {}            # job id -> how many turns have failed to settle its end
         self.recovered_at = None
         self.spawned_at = None
         self._stages = {}           # (ledger run, stage) -> its `open` row's arguments (`_stage_of`)
@@ -165,44 +172,77 @@ class Launcher:
         return "failed", "failed", error or f"the job process exited with code {exit_.code}"
 
     def ended(self):
-        """Settles every process that ended (see the module). Returns the ids of the jobs that ended."""
+        """
+        Settles every process that ended (see the module). Returns the ids of the jobs that ended.
+
+        `TemplateSet.poll` gives each end once, so an end whose settling failed (the control connection was lost, a statement was refused) must not be lost with the turn (OPS.357): what the settle had written
+        and not committed is rolled back, the job stays in the launcher's hands, and that end with the ends behind it is kept (`unsettled`) and settled first at the next turn, whole and with what its
+        process said. Before, the job whose settle failed had already left `running` (its row `running`, for `recover` to end as lost with a supervisor), and the ends behind it were dropped: those jobs
+        stayed in `running` for the supervisor's life, holding their claims, their rows `running` with nothing to settle them. An end that cannot be written in `SETTLE_TRIES` turns is given up as it was
+        before (the job leaves `running` and `recover` ends its row), so one end that never settles does not stop the turns. A connection that is gone is not counted against the end: it is kept for as
+        long as the database is away, since a job given up is ended as lost, whatever its process had done.
+        """
+        from planetgen.db import store
         done = []
-        for _key, exit_ in self.forker.poll():
+        ends, self.unsettled = [*self.unsettled, *self.forker.poll()], []
+        for place, (_key, exit_) in enumerate(ends):
             found = next((job_id for job_id, started in self.running.items() if started.job.id == exit_.id and started.key == _key), None)
             if found is None:
                 continue
+            try:
+                self._settle(found, exit_)
+            except Exception as exc:
+                self.unsettled = ends[place:]
+                self.control.rollback()         # never raises for a connection that is gone (`store.Connection.rollback`): the server ended its transaction with it
+                if store.is_lost_connection(exc):
+                    raise                       # the connection's failure and not this end's: the end waits for the next connection
+                self._tries[found] = self._tries.get(found, 0) + 1
+                if self._tries[found] < SETTLE_TRIES:
+                    raise
+                self.unsettled = []             # given up for this one job, as every failed settle was before: its row is `running` with no process, which `recover` ends, and the ends behind it go on
+                self.recovered_at = None
+                log.warning(f"The end of job {found} could not be written in {SETTLE_TRIES} turns ({type(exc).__name__}: {exc}); the launcher's look for lost jobs ends it.")
+            self._tries.pop(found, None)
             started = self.running.pop(found)
-            started.drain()
-            self.control.commit()                                       # a new look: the job's own last writes (its attempt done, its row done) are what this reads, not the snapshot of an earlier read
-            row = self.control.execute("SELECT state, attempt FROM engine_jobs WHERE id = ?", (found,)).fetchone()
-            opening = started.row["command"] == planrows.OPENING
-            skipped = started.skipped()
-            if row is not None and row["state"] == "running" and exit_.code == 0 and (skipped or opening):
-                ledger.end_running(self.control, found, "done")             # an opening has the launcher's attempt; a unit's attempt is its own (none when it skipped)
-                finished = opening and not skipped
-                state, waited = ("done", None) if finished else self._after_skip(started, opening)
-                ledger.set_job_state(self.control, found, state, waited=waited)
-                self.control.commit()
-            elif row is not None and row["state"] in ("running", "waiting") and exit_.code == 0 and started.asked and started.stopped():
-                ledger.end_running(self.control, found, "lost", error_kind=ledger.STOPPED, error_text="stopped between two pieces to give memory back")       # the unit wrote its own end as `lost`, kind `stopped`
-                ledger.set_job_state(self.control, found, "ready", waited=YIELDED_TEXT)         # it goes again when there is room, and the stop does not count as one of its attempts
-                self.control.commit()
-            elif row is not None and row["state"] == "running":
-                outcome, kind, text = self._outcome(started, exit_)
-                ledger.end_running(self.control, found, outcome, error_kind=kind, error_text=text)
-                page = started.row["command"] == pagerun.STEP
-                again = not page and row["attempt"] - ledger.stopped_attempts(self.control, found) <= RETRIES
-                ledger.set_job_state(self.control, found, "ready" if again else "failed", waited=None if again else text[:ledger.WAITED_CHARS])
-                if again and kind == KILLED:
-                    self._grow(found, started)
-                if page:                # the steps after the one that was cut off are not run: the job is over (the page's Retry starts the rest)
-                    pagerun.fail_rest(self.control, started.row["run_id"], text)
-                self.control.commit()
-                if not again and not page:
-                    self._hold(started.row, text, killed=kind == KILLED)        # OPS.349: with no retry left it failed for good, and its run is told
-            started.job.close()
+            try:
+                started.job.close()
+            except Exception as exc:  # noqa: BLE001 -- the end is written; a pipe that would not close is not a reason to settle it again
+                log.swallowed("queue/launcher", "ended", exc)
             done.append(found)
         return done
+
+    def _settle(self, found, exit_):
+        """Writes the end of the job `found`, whose process ended as `exit_` says (the branches are the module's step 1). The job is read from `running` and left there: `ended` takes it out once this has
+        returned, so a settle that raised is done again from its start (what the job said is kept on its `Started`, and `_grow` gives the same claim twice)."""
+        started = self.running[found]
+        started.drain()
+        self.control.commit()                                       # a new look: the job's own last writes (its attempt done, its row done) are what this reads, not the snapshot of an earlier read
+        row = self.control.execute("SELECT state, attempt FROM engine_jobs WHERE id = ?", (found,)).fetchone()
+        opening = started.row["command"] == planrows.OPENING
+        skipped = started.skipped()
+        if row is not None and row["state"] == "running" and exit_.code == 0 and (skipped or opening):
+            ledger.end_running(self.control, found, "done")             # an opening has the launcher's attempt; a unit's attempt is its own (none when it skipped)
+            finished = opening and not skipped
+            state, waited = ("done", None) if finished else self._after_skip(started, opening)
+            ledger.set_job_state(self.control, found, state, waited=waited)
+            self.control.commit()
+        elif row is not None and row["state"] in ("running", "waiting") and exit_.code == 0 and started.asked and started.stopped():
+            ledger.end_running(self.control, found, "lost", error_kind=ledger.STOPPED, error_text="stopped between two pieces to give memory back")       # the unit wrote its own end as `lost`, kind `stopped`
+            ledger.set_job_state(self.control, found, "ready", waited=YIELDED_TEXT)         # it goes again when there is room, and the stop does not count as one of its attempts
+            self.control.commit()
+        elif row is not None and row["state"] == "running":
+            outcome, kind, text = self._outcome(started, exit_)
+            ledger.end_running(self.control, found, outcome, error_kind=kind, error_text=text)
+            page = started.row["command"] == pagerun.STEP
+            again = not page and row["attempt"] - ledger.stopped_attempts(self.control, found) <= RETRIES
+            ledger.set_job_state(self.control, found, "ready" if again else "failed", waited=None if again else text[:ledger.WAITED_CHARS])
+            if again and kind == KILLED:
+                self._grow(found, started)
+            if page:                # the steps after the one that was cut off are not run: the job is over (the page's Retry starts the rest)
+                pagerun.fail_rest(self.control, started.row["run_id"], text)
+            self.control.commit()
+            if not again and not page:
+                self._hold(started.row, text, killed=kind == KILLED)        # OPS.349: with no retry left it failed for good, and its run is told
 
     def _after_skip(self, started, opening):
         """
@@ -440,6 +480,7 @@ class Launcher:
 
     def start(self, row):
         """Hands the job out: marked `running`, then one fork. Returns the `Started`, or `None` for a row another turn took."""
+        claim = self.claim(row)         # read before the row is marked and the process forked (OPS.357): a claim that cannot be read leaves the row `ready` for the next turn
         if self.control.execute("UPDATE engine_jobs SET state = 'running', waited = NULL WHERE id = ? AND state = 'ready'", (row["id"],)).rowcount == 0:
             self.control.rollback()
             return None
@@ -456,10 +497,11 @@ class Launcher:
             self.control.commit()
             self._hold(row, text)
             raise
+        # In the launcher's hands before another statement can fail (OPS.357). The attempt of an opening or a page step used to be written first, and the claim read after it: a control connection lost
+        # there left a process the launcher did not hold, and `recover`, which finds no attempt for such a row and so takes its process for gone, handed the opening out a second time beside it.
+        started = self.running[row["id"]] = Started(row, forked, key, claim, self.clock(), memory_kills=self.memory_kills())
         if row["command"] in (planrows.OPENING, pagerun.STEP):          # an opening and a page step have no unit to begin their attempt: the launcher does, with the process that runs it
             ledger.begin_attempt(self.control, row["id"], pid=forked.pid)
-        started = Started(row, forked, key, self.claim(row), self.clock(), memory_kills=self.memory_kills())
-        self.running[row["id"]] = started
         return started
 
     def _hold(self, row, text, killed=False):
