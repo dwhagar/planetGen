@@ -73,7 +73,7 @@ def tail_mass_kg(belt, star, settled, rank):
 
 
 def _record(belt, star, settled, system_config):
-    return belt_page.BeltRecord(None, belt.lower_limit, belt.upper_limit, units.convert(star.mass, "kg", "Msun"), belt_module.lit_luminosity_w(star, belt.lower_limit, belt.upper_limit),
+    return belt_page.BeltRecord(None, belt.lower_limit, belt.upper_limit, units.convert(star.mass, "kg", "Msun"), star.snow_line_au, belt_module.ring_light_ratio(star, belt.lower_limit, belt.upper_limit),
                                 belt_module.star_al26_ratio(system_config, star), belt.dry(star), settled.ledger, ())
 
 

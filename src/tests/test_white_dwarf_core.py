@@ -22,7 +22,7 @@ WATER_LINE_AU = condensate_shares.ice_line_au(SUN_W)
 
 def _belts(x, count, seed):
     with draw.bound(seed):
-        return [sb.draw_belt(x * WATER_LINE_AU, SUN_W, condensate_shares.ice_line_au(SUN_W, "H2O"), 5.2e-5) for _ in range(count)]
+        return [sb.draw_belt(x * WATER_LINE_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 5.2e-5) for _ in range(count)]
 
 
 # --- the core ----------------------------------------------------------------------------------------------------

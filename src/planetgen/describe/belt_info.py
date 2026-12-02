@@ -89,7 +89,7 @@ def belt_page_record(belt, star, object_id):
     law = belt_generation.size_law(belt.distance, star.snow_line_au, ratio)
     ledger = belt_ledger.Ledger(masses, belt_mass, max(belt_mass - sum(masses), 0.0), len(masses), False, law)
     return page_data.BeltRecord(object_id, belt.lower_limit, belt.upper_limit, units.convert(star.mass, "kg", "Msun"),
-                                belt_generation.lit_luminosity_w(star, belt.lower_limit, belt.upper_limit),
+                                star.snow_line_au, ratio,
                                 _al26_ratio(belt.system_config, star), belt.dry(star), ledger, (), fates=belt.scatter_fates)
 
 
