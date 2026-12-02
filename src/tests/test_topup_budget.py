@@ -86,6 +86,8 @@ def test_a_stored_system_gives_back_the_mass_it_threw_out(mysql_config, redis_se
         assert store.count_systems_in_sector(conn, sector_id) == 1
         stored = store.sector_planetesimals_ejected_kg(conn, sector_id)
         assert system.planetesimals_ejected_kg > 0.0 and stored == pytest.approx(system.planetesimals_ejected_kg, rel=1e-9)
+        system_id = conn.execute("SELECT id FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()["id"]
+        assert store.load_star_system(conn, system_id).planetesimals_ejected_kg == pytest.approx(system.planetesimals_ejected_kg, rel=1e-9)     # and the loaded system holds it again
         assert stored >= sum(disk_ejection.debris_kg(kg) for kg in made) > 0.0
         assert sum(disk_ejection.debris_kg(kg) for kg in made) / EARTH == pytest.approx(3.5, rel=0.1)
     finally:

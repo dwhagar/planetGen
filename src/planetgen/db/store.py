@@ -8867,7 +8867,7 @@ _SYSTEM_CONTENT_COLUMNS = (
     "binary_galactic_orbital_period_gy",
     "binary_galactic_orbital_phase_deg", "binary_galactic_min_update_interval_years",
     "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km", "binary_planetary_wobble_z_km",
-    "system_flavor_text", "runaway_class", "runaway_speed_kms", "schema_version",
+    "system_flavor_text", "runaway_class", "runaway_speed_kms", "planetesimals_ejected_kg", "schema_version",
 )
 """tuple: The `star_systems` columns that describe a system's generated
 content (everything `insert_star_system` writes except its name and
@@ -10844,6 +10844,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     system.system_flavor_text = row["system_flavor_text"]
     system.runaway_class = row["runaway_class"]
     system.runaway_speed_kms = row["runaway_speed_kms"]
+    system.planetesimals_ejected_kg = row["planetesimals_ejected_kg"] or 0.0       # GEN.1918: what the giants and the outer disks threw out, as stored with the system
     system.runaway_origin = _runaway_origin(conn, star_system_id) if row["runaway_class"] == "runaway" else None
     system.planet_count, system.belt_count, system.moon_count = system.count_objects()
     system.hab_count, system.m_count = system.count_habitable()
