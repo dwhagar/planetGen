@@ -27,6 +27,8 @@ export function levelOf(key) {
   return parseInt(String(key).split(".")[0], 10);
 }
 
+// One name for the label engine: where it stands, what a click on it flies to (`ref`) and its place in the budget (`slice`: the region
+// domain, `share` in percent stored as 0 to 1, always among the first).
 function item(id, text, center, share, extent, key) {
   return {
     id: id, text: text, x: center[0], y: center[1], z: center[2], ref: { kind: "region", key: key, extent: extent },

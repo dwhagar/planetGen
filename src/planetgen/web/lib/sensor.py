@@ -33,6 +33,7 @@ PAINTERS = ("sphere", "phenomenon", "nebula")
 - `nebula`: the cloud of `static/nebulaview.js` drawn from its points."""
 
 FACILITY_REASON = "a facility has no picture before 9.3, when stations are built"
+"""str: Why a facility has no painter (the `reason` of its entry)."""
 
 
 @dataclass(frozen=True)
@@ -45,6 +46,8 @@ class Entry:
     inputs: tuple = ()
 
     def __post_init__(self):
+        """Refuses an entry that is half made: a painter and a builder go together, the painter is one of `PAINTERS`, and an entry with
+        neither says why."""
         if (self.painter is None) != (self.build is None):
             raise ValueError(f"{self.kind}: a painter and a builder go together")
         if self.painter is not None and self.painter not in PAINTERS:
@@ -54,6 +57,7 @@ class Entry:
 
 
 def _star(conn, row):
+    """The record of a star: its look (`bodylook.star_look`), the caption of that look and what the picture guessed."""
     look = bodylook.star_look(row)
     return {"look": look, "caption": bodylook.look_note(look), "estimate": estimates_of(look)}
 
@@ -67,10 +71,12 @@ def estimates_of(look):
 
 
 def _with_air(conn, kind, row):
+    """A copy of `row` that also holds its stored gases (`store.with_gases`), read from the moons' gases when `kind` is `"moon"`."""
     return store.with_gases(conn, [row], kind == "moon")[0]
 
 
 def _host_temperature(conn, row):
+    """The temperature, K, of the star the row names (`star_id`); `None` when it names none or that star is not stored."""
     star_id = row.get("star_id")
     if star_id is None:
         return None
@@ -79,7 +85,9 @@ def _host_temperature(conn, row):
 
 
 def _planet(kind):
+    """The record builder of a planet or a moon (`kind`): the look of `bodylook.planet_look`, its caption and what the picture guessed."""
     def build(conn, row):
+        """The record of the stored row, read with its gases, its host star's temperature and, for a planet, its moons."""
         row = _with_air(conn, kind, row)
         row["_star_temperature_k"] = _host_temperature(conn, row)
         if kind == "planet":      # the gaps its moons dig in a ring
@@ -90,13 +98,17 @@ def _planet(kind):
 
 
 def _phenomenon(kind):
+    """The record builder of a phenomenon kind: the parameters and the caption of `phenomenonrender.view_params`."""
     def build(conn, row):
+        """The record of the stored row: `{kind, ...parameters}` as the look, with an empty `estimate`."""
         params, caption = phenomenonrender.view_params(kind, row)
         return {"look": {"kind": kind, **params}, "caption": caption, "estimate": []}
     return build
 
 
 def _nebula(conn, row):
+    """The record of a nebula: its id, the two paths its points and the stars round it are fetched from, and the color and the
+    core and edge opacities of its type (`starmap.nebula_look`)."""
     color, core, edge = nebula_look(row.get("nebula_type"))
     nebula_id = str(row["id"])
     return {"look": {"nebulaId": nebula_id, "volumePath": NEBULA_VOLUME_PATH.replace("{id}", nebula_id),
@@ -106,6 +118,7 @@ def _nebula(conn, row):
 
 
 def _none(kind, reason):
+    """The entry of a kind no painter draws, with the reason."""
     return Entry(kind, reason=reason)
 
 

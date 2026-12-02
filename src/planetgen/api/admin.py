@@ -1,13 +1,24 @@
 # planetgen/api/admin.py
 
 """
-Admin-only read endpoints behind the admin stats page (`html/adminstats.py`):
-server health and statistics about one content database. Both take the
-same `?db=` every read route in `routes.py` does, and both require a
-logged-in admin past the forced credential change (`require_admin(fresh=True)`),
-since table sizes and server details aren't for public visitors.
+Admin-only endpoints behind the admin Stats page (`web/admin_pages.py`,
+`/admin/stats`), all under `/api/admin`: server health and statistics about
+one content database (`/stats`, `/duplicate-names`), the newest refused
+sign-ins and the lockouts in force, with the route that lifts one
+(`/login-failures`, `/lockouts`, `/lockouts/lift`), the recorded generation
+rates and their reset (`/generation-stats`, `/generation-stats/reset`) and
+the galaxy's naming key, read and changed (`/naming-key`). Every one requires
+a logged-in admin past the forced credential change
+(`require_admin(fresh=True)`), since table sizes and server details aren't
+for public visitors. The routes about one database (`/stats`,
+`/duplicate-names`, `/naming-key` and the object timings of
+`/generation-stats`) take the same `?db=` every read route in `routes.py`
+does.
 
-The queries themselves live in `planetgen.db.stats`.
+The queries themselves live in `planetgen.db.stats` (one database's
+figures), `planetgen.generation.stats` (the generation rates and the drive
+the database is on), `planetgen.admin.auth` and `planetgen.admin.throttle`
+(refused sign-ins and lockouts) and `planetgen.names.naming_key`.
 """
 
 import os
@@ -38,6 +49,8 @@ from .schemas import LockoutLift, NamingKeyChange, parse_body
 from .routes import _paginate, _resolve_requested_db_config, get_db
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
+"""flask.Blueprint: This module's routes, under `/api/admin` (registered by `planetgen/web/app.py`'s `create_app`).
+`backups.py` adds its own routes under the same prefix."""
 
 _STARTED_AT = time.time()
 """float: When this API process imported this module -- close enough to
@@ -67,6 +80,9 @@ def _libraries_dir():
 
 
 def _api_process_info():
+    """The `api` part of `GET /api/admin/stats`, about this process: the release and the API version, the Python
+    version and prefix, where its libraries are imported from (`_libraries_dir`), its pid, its uptime in whole seconds
+    since `_STARTED_AT`, the machine's load averages (`None` on a system that has none) and its memory (`_memory_info`)."""
     try:
         load = os.getloadavg()
     except (AttributeError, OSError):
@@ -97,7 +113,9 @@ def _redis_health():
 
 def _database_disk(conn, config):
     """The drive holding the database's data directory (never the boot drive, unless the data is there),
-    for the stats page: `{"measured", "path", "mount", "total_bytes", "free_bytes", "source", "note"}`."""
+    for the stats page: `{"measured", "path", "mount", "where", "total_bytes", "free_bytes", "source", "note"}`.
+    `where` is the drive and the path measured in words (`DiskSpace.where`). A drive that could not be measured
+    answers `measured: false`, every figure `None` and the reason in `note`."""
     disk = generationStats.database_disk(conn, config.host, config.database)
     if isinstance(disk, generationStats.DiskSpace):
         return {"measured": True, "path": disk.path, "mount": disk.mount, "where": disk.where(),
@@ -176,7 +194,9 @@ def stats():
 
 
 LOGIN_FAILURES_DEFAULT_LIMIT = 20
+"""int: How many refused sign-ins `GET /api/admin/login-failures` returns when no `limit` is given."""
 LOGIN_FAILURES_MAX_LIMIT = 200
+"""int: The largest `limit` that route accepts; a larger one is a 400."""
 
 
 @bp.route("/login-failures")
@@ -288,6 +308,9 @@ def reset_generation_stats():
 
 
 def _naming_view(database, stored):
+    """The answer of both naming-key routes: `stored` is `naming_key.get`'s row for `database` (`None` before the galaxy
+    is planned, when every stored field answers `null`), the two times as ISO text, plus the codec version this build
+    writes (`current_codec_version`)."""
     stored = stored or {}
     return {
         "database": database, "key": stored.get("key"), "codec_version": stored.get("codec_version"),

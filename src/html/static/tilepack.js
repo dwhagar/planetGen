@@ -13,15 +13,19 @@
 // whole number, a printed object ID or anything else JSON holds, whatever
 // the list has (tilepack.py describes the three).
 
+// The log10 ranges the codes run over: a star's luminosity (solar, 16 bits), temperature (K, 8 bits) and radius (solar, 8 bits).
+// Code 0 is no value.
 export const LUMINOSITY_LOG_RANGE = [-8, 8];
 export const TEMPERATURE_LOG_RANGE = [2, 6];
 export const RADIUS_LOG_RANGE = [-3, 4];
 
+// The first four bytes of a node and of a response, and the largest 16-bit and 8-bit codes.
 const MAGIC = "PGT1";
 const RESPONSE_MAGIC = "PGTB";
 const U16 = 65535;
 const U8 = 255;
 
+// The four characters at `at`.
 function magicAt(bytes, at) {
   return String.fromCharCode(bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]);
 }
@@ -42,6 +46,10 @@ function column(bytes, offset, count, Constructor) {
   return new Constructor(copy.buffer);
 }
 
+// One group of star columns from `start`: the count; each axis's origin and step (f64); the three position columns (u16 steps);
+// the luminosity (a u16 log code); the temperature, the radius, the class letter and the charted byte (u8 each: the charted flag
+// in bit 0, the tier above it); then the ids, in one of three kinds (0: whole numbers as two u32 halves, 1: text of one width,
+// 2: a JSON list). Returns `{ stars, end }`, `end` the offset after the group; a count of 0 is the count alone.
 function readStars(bytes, view, start) {
   let at = start;
   const count = view.getUint32(at, true);

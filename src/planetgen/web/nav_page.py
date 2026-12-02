@@ -15,12 +15,16 @@ URL scheme (all GET, so every step is bookmarkable):
     /nav?from=system:12&to=system:40       the course and route
     /nav?from=nebula:3&to=system:40        a phenomenon endpoint
 
+The short ids above only show the shape: an id is the object's printed ID (`system:FE81000A2B-0000005-000`), and a
+sector's is its hex digits.
+
 An endpoint is an object reference (`planetgen.galaxy.objectref`):
 `system:<id>`, a body in a system (`star`, `planet`, `moon`, `belt`,
 `comet`, NAV.16), or `<phenomenon type>:<id>` (`nebula`, `asteroid_field`,
 `black_hole`, `neutron_star`, `supernova_remnant`, `rogue_planet`,
-`interstellar_comet`, `quasar`). A bare number means a system. A course
-to or from a body adds legs inside its system (see `db.query.nav_course`).
+`interstellar_comet`, `quasar`). A bare three-part printed ID means a
+system (`objectref.parse_public`). A course to or from a body adds legs
+inside its system (see `db.query.nav_course`).
 `to` may be given without `from` ("navigate to here"): the origin picker
 then carries it along, so choosing an origin lands on the course.
 
@@ -30,6 +34,10 @@ below, or in a template `page_url('nav', **{'from': 'system:12'})`.
 A phenomenon or body is never offered in the pickers (there is no bounded,
 dropdown-friendly list of every phenomenon); it becomes an endpoint only
 through a link from its own page.
+
+`/nav/chart` (admins, NAV.48) shows what charting the uncharted sectors on a course would take. The same course is
+given to the Galaxy Map by `galaxy_course` and `galaxy_course_through` (`galaxy_views.py`) and to a system's 3D view by
+`system_course` (`system_pages.py`).
 """
 
 import json
@@ -154,11 +162,15 @@ def _param_of(point):
 
 
 def _sector_options():
+    """The sector picker's options, `[{value, label}]`: the ID and the name of the first `SECTOR_PICKER_LIMIT` sectors
+    `GET /api/sectors` lists."""
     return [{"value": row["id"], "label": row["name"]}
             for row in apiclient.get_sectors(db_name(), limit=SECTOR_PICKER_LIMIT)["items"]]
 
 
 def _system_options(systems, exclude=None):
+    """A system picker's options, `[{value, label}]`: each of `systems` (a sector's `systems`) as its endpoint value and its
+    name, without the system whose ID is `exclude`."""
     return [{"value": endpoint("system", row["id"]), "label": row["name"]}
             for row in systems if row["id"] != exclude]
 
@@ -228,8 +240,9 @@ def _map_picks(pick, other):
     """
     The "pick on a map" links beside the pickers (MAP.22, design doc
     section 9): choose the `pick` endpoint (`"from"`/`"to"`) on the
-    Galaxy Map (`/galaxy?pick=...`, whose stage 8 hands a sector click to
-    the Sector Map's pick mode) or, once the `other` endpoint is a known
+    Galaxy Map (`/galaxy?pick=...`, where an object's Start Here or End
+    Here button picks it without leaving the map, `static/navpick.js`,
+    NAV.29) or, once the `other` endpoint is a known
     system in a sector, straight in that sector's Sector Map pick mode
     (`/sector/<id>?pick=...`). Both carry `other` along.
 
@@ -278,7 +291,10 @@ def _route_names(route, known):
 
 
 def _route_stops(route, names):
-    """The route's stops as `{name, url}`, in order."""
+    """The route's stops as `{name, url}`, in order.
+    A stop in unknown space has no `url`. Every stop but the last also carries the hop to the next one: `hop_text` (its
+    distance), `hop_course` (when the API gives its bearing, NAV.42), `hop_unknown` (a jump through unknown space) and
+    `hop_times` (the travel times at `READOUT_WARP_FACTORS`)."""
     stops = []
     for node in route["path"]:
         if isinstance(node, str) and node.startswith("stone:"):
@@ -362,10 +378,12 @@ def _waypoints(origin, destination, result, names):
         hops = route.get("hops", [])
 
         def to_next(index):  # NAV.42: the course to the next stop, for the map's tooltip
+            """The course of the hop that leaves stop `index`, as text; `None` for the last stop and for a hop with no bearing."""
             hop = hops[index] if index < len(hops) else None
             return format_course(hop["bearing_deg"], hop["mark_deg"]) if hop and "bearing_deg" in hop else None
 
         def arrives_unknown(index):  # NAV.36: the hop that ends at stop `index` is a jump through unknown space
+            """Whether the hop that ends at stop `index` goes through unknown space."""
             return bool(index - 1 < len(hops) and hops[index - 1].get("unknown_space"))
 
         points[0]["course"] = to_next(0)
@@ -394,6 +412,8 @@ LEG_LABELS = {
 def _leg_rows(legs, origin, destination, names):
     """The legs table's rows: label, the two ends' names, distance and course."""
     def name(ref):
+        """The name of a leg's end: the origin's or the destination's for its own reference, a system's name (from `names`,
+        else asked of the API), and the reference itself for anything else."""
         if ref == origin["ref"]:
             return origin["name"]
         if ref == destination["ref"]:
@@ -588,8 +608,16 @@ def galaxy_course(from_raw, to_raw):
             sector), `sector` (`{id, name, shell, band, wedge}`, only
             for `"sector"`, where the whole course sits inside one
             sector) and `navUrl` (back to the course on the NAV page).
-            `None` when either endpoint can't be navigated, or the two
-            can't be navigated together.
+            Also `direct` (the two ends of the straight line when the
+            route has stops between them, else `None`, NAV.20),
+            `adjusted` (the lines bent round keep-out spheres, NAV.28)
+            and `readout` (`_course_readout`, with the course `diagram`
+            when the route has stops, NAV.69); a sector whose center
+            is not known gives `scope`, `sector`, `navUrl` and an empty
+            `points` only.
+            `None` when either endpoint can't be navigated, the two
+            can't be navigated together, the course lies inside one
+            system, or its sector has no place in the galaxy.
 
     Raises:
         apiclient.NotFoundError: For an endpoint that doesn't exist.
@@ -640,6 +668,7 @@ SYSTEM_LEG_ENDS = {"out": ("origin", "the heliopause"), "into": ("the heliopause
 """dict: Where each in-system leg kind starts and ends when an end is the heliopause rather than a named body."""
 
 _km_to_au = units.converter("km", "au")
+"""callable: Kilometers to astronomical units (`unit_registry.converter`), for a drawn leg's `length_au`."""
 
 
 def system_course(system_id, from_raw, to_raw):
@@ -648,7 +677,7 @@ def system_course(system_id, from_raw, to_raw):
     system's own frame.
 
     Args:
-        system_id (int): The system being shown.
+        system_id (str): The printed ID of the system being shown.
         from_raw (str): The origin's `from` value (`endpoint(...)`).
         to_raw (str): The destination's `to` value.
 
@@ -896,6 +925,8 @@ def _point_url(point):
 
 
 def _unavailable_reason(origin):
+    """Why NAV cannot start or end at the resolved endpoint `origin`, as the page's message: a phenomenon that has no place
+    in the galaxy, or a system (a body's system too) that is in no sector. `None` when it can."""
     if origin["kind"] == "phenomenon" and not origin["placed"]:
         return "NAV is not available: this phenomenon has not been placed in the galaxy."
     if origin["kind"] != "phenomenon" and origin["sector_id"] is None:

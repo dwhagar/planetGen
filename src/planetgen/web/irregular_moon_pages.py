@@ -30,6 +30,7 @@ def irregular_moon_url(planet_ref, rank):
 
 
 def _planet_ref(planet_ref):
+    """The API reference of the planet a page's `planet_ref` names; a 404 for a reference of any other kind (`bodyview.page_ref`)."""
     return bodyview.page_ref(planet_ref, "planet")[0]
 
 

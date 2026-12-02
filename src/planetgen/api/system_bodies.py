@@ -23,13 +23,16 @@ from planetgen.util import detmath
 from planetgen.web.maps.systemscene import build_scene
 
 _km_to_au = units.converter("km", "au")
+"""callable: Kilometers to AU."""
 _au_to_km = units.converter("au", "km")
+"""callable: AU to kilometers."""
 
 PAIR_ROLES = ("primary", "secondary")
 """tuple: The roles of the stars of a close pair, the center of mass of which its own bodies go round."""
 
 
 def _position_au(km):
+    """A position triple in km as AU."""
     return tuple(_km_to_au(value) for value in km)
 
 
@@ -44,6 +47,8 @@ def _au(km):
 
 
 def _density(mass_kg, radius_km):
+    """The mean density, kg/m^3, of a sphere of that mass and radius; `None` when the mass or the radius is missing
+    or zero."""
     if not mass_kg or not radius_km or radius_km <= 0:
         return None
     return mass_kg / (4.0 / 3.0 * math.pi * (radius_km * 1000.0) ** 3)
@@ -53,6 +58,9 @@ class _Anchors:
     """Where a body that goes round `around` (a ref of the scene) is anchored: the id of the parent row and the place of that center from the parent's, in AU."""
 
     def __init__(self, stars):
+        """`stars` are the scene's, the root first. Kept: the `root`, the place of every star in AU by its ref
+        (`absolute`), the center of mass of the close pair when the system has one (`pair_center`, else `None`) and
+        the root's own place (`origin`)."""
         self.root = stars[0]
         self.absolute = {s["ref"]: _position_au(s["position_km"]) for s in stars}
         pair = [s for s in stars if s.get("role") in PAIR_ROLES]
@@ -69,7 +77,11 @@ class _Anchors:
 
 
 def _rows(conn, system_id, scene):
-    """The ledger rows and the stored mass of each belt, from the scene and the typed tables."""
+    """The ledger rows and the stored mass of each belt, from the scene and the typed tables.
+
+    Returns `(rows, belt_mass, names)`: the rows are `ledger.Body`, `belt_mass` is by the belt's ref (`None` for a
+    belt that stores no mass) and `names` holds the name of each row by its id. All three are empty for a system with
+    no star."""
     stars = scene["stars"]
     if not stars:
         return [], {}, {}
@@ -81,6 +93,9 @@ def _rows(conn, system_id, scene):
     rows, names = [], {}
 
     def add(identifier, parent, kind, name, mass_kg, position, radius_km=None, a_au=None, e=None, i_deg=None, status=None, tier="typed", density=None):
+        """Appends one `ledger.Body` and notes its name. A density that is not given is the mean density of the mass
+        and radius (`_density`). `tier` says where the row comes from (`ledger.TIERS`): a typed table unless the caller
+        says `L1` (a stored belt body) or `L3` (a belt's remainder)."""
         rows.append(ledger.Body(identifier, parent, kind, mass_kg, radius_km, density if density is not None else _density(mass_kg, radius_km), a_au, e, i_deg, status, tier,
                                 position))
         names[identifier] = name

@@ -118,6 +118,7 @@ class Table:
 
     def __init__(self, name, label, columns, load, facets=(), prefix="", noun=("row", "rows"), default_sort=None,
                  keyset=False, jump=None):
+        """Keeps what the class docstring lists; with no `default_sort` the first sortable column's key is taken, `None` when no column sorts."""
         self.name = name
         self.label = label
         self.columns = list(columns)
@@ -136,6 +137,7 @@ class Table:
                 *((f"{self.prefix}from",) if self.jump else ()), *(facet.param for facet in self.facets)}
 
     def sort_keys(self):
+        """The keys of the columns that sort, left to right."""
         return [column.key for column in self.columns if column.sortable]
 
 
@@ -190,6 +192,7 @@ def state_params(table, state, page=None, sort=None, descending=None, extra=()):
 
 
 def _href(path, pairs, anchor):
+    """`path` with the query `pairs` and the `#anchor`, each only when there is one."""
     query = urlencode(pairs)
     return path + (f"?{query}" if query else "") + (f"#{anchor}" if anchor else "")
 
@@ -271,19 +274,23 @@ class _PartsParser(HTMLParser):
     """Collects text and `<a href>` links; any other tag is dropped, its text kept."""
 
     def __init__(self):
+        """Starts with no parts and outside a link; entities are converted, so they arrive as the characters they stand for."""
         super().__init__(convert_charrefs=True)
         self.parts = []
         self._href = None
 
     def handle_starttag(self, tag, attrs):
+        """Remembers the address of an `<a>` for the text inside it."""
         if tag == "a":
             self._href = dict(attrs).get("href")
 
     def handle_endtag(self, tag):
+        """Leaves the link at `</a>`."""
         if tag == "a":
             self._href = None
 
     def handle_data(self, data):
+        """Text inside a link that has an address becomes a `{"text", "href"}` part, any other text a plain string."""
         if self._href:
             self.parts.append({"text": data, "href": self._href})
         else:
@@ -316,6 +323,7 @@ def in_memory(items, state, limit, offset, want_facets, sorts, facet_values, to_
         to_cells (callable): `to_cells(item)` -> the row's cells.
     """
     def passes(item, skip=None):
+        """Whether `item` passes every chosen filter, leaving out that of the facet `skip` (a menu counts its options as if it were unset)."""
         for param, fn in facet_values.items():
             chosen = state.filters.get(param)
             if param != skip and chosen and fn(item) not in chosen:

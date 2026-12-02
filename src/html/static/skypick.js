@@ -11,6 +11,7 @@
 //
 // No DOM and no three.js here: tests/js/skypick.test.mjs holds it to this description.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { retardedOffset, KMS_TO_PC_PER_YEAR } = await import(`./skysphere.js${VERSION_QUERY}`);
 const { apparentMagnitude } = await import(`./starmagnitude.js${VERSION_QUERY}`);
@@ -21,6 +22,7 @@ export const REACH_PX = 10;
 // The first pass keeps a star whose direction without the light time is within this many pixels of the pointer more than REACH_PX (the light time moves
 // a star by far less than this for all but the fastest).
 export const PREFILTER_SLACK_PX = 30;
+// Light-years in a parsec.
 export const PC_TO_LY = 3.261563777;
 
 // The spectral class of a temperature, by the usual cuts; null for none.
@@ -31,6 +33,7 @@ export function spectralClass(temperatureK) {
   return "M";
 }
 
+// What a star of each kind is called, by the kind's number in the packed sky (`KIND_NAMES` of skypack.js).
 const KIND_LABELS = ["Charted star", "Star not yet charted", "Compact object", "Star of a globular cluster"];
 
 // "seen as it was N years ago", in words.
@@ -51,6 +54,7 @@ export function pickSkyStar(sky, years, view, pointer, options) {
   const reach = Number.isFinite(o.reachPx) ? o.reachPx : REACH_PX;
   const limit = Number.isFinite(o.limit) ? o.limit : Infinity;
   const m = view.matrix;
+  // A point given in the galaxy's axes on the screen, `[x, y]` in CSS pixels; null for a point behind the camera.
   const toScreen = (x, y, z) => {
     const vx = m[0] * x + m[1] * y + m[2] * z;
     const vy = m[3] * x + m[4] * y + m[5] * z;

@@ -28,16 +28,21 @@ export const MODES = [
   ["depth", "Well depth", "How far down in a gravity well that spot lies: the deeper the well, the harder to climb out of."],
   ["tidal", "Stretch", "How much gravity pulls a ship apart, nose from tail, at that spot: strongest right beside a dense body."],
 ];
+// The modes' keys; then the unit each mode's numbers are in.
 export const MODE_NAMES = MODES.map(function (pair) { return pair[0]; });
 export const UNIT_TEXT = { pull: "m/s²", depth: "m²/s²", tidal: "s⁻²" };
 // Viridis, dark to bright.
 export const RAMP = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+// The most opaque a zone of the one slab is, and of each slab of the volume; then the percentiles of the sector's values that the colors
+// run between.
 export const MAX_ALPHA = 0.5;
 export const VOLUME_ALPHA = 0.04;
 export const LOW_PERCENTILE = 2;
 export const HIGH_PERCENTILE = 98;
 // The colors span at most this many decades below the top (a depth starts at 0, which has no log).
 export const DECADES = 4;
+// While the server works a grid out it is asked again every RETRY_MS, at most MAX_TRIES times; then the layer says it could not be
+// loaded. DEFAULT_SLAB is the slab shown first (counted from 0, so the ninth of sixteen).
 export const RETRY_MS = 3000;
 export const MAX_TRIES = 60;
 export const DEFAULT_SLAB = 8;
@@ -155,11 +160,13 @@ export function createGravityController(THREE, deps) {
   let retry = null;
   let view = null; // the settings' refresh
 
+  // The grids held for the current mode, once the colors' field (`centered`) has arrived; else null.
   function grid() {
     const held = state.grids[state.mode];
     return held && held.centered ? held : null;
   }
 
+  // The layer's state as `legendText` reads it.
   function currentState() {
     const held = grid();
     return {
@@ -168,11 +175,13 @@ export function createGravityController(THREE, deps) {
     };
   }
 
+  // Tells the settings' view and the host (`onChange`) that the state changed.
   function changed() {
     if (view) view();
     if (deps.onChange) deps.onChange();
   }
 
+  // Takes what is drawn out of the scene and frees it (the slabs, the saddle marks, their textures), and takes the saddles out of the picker.
   function clearDrawn() {
     if (!drawn) return;
     if (drawn.group.parent) drawn.group.parent.remove(drawn.group);
@@ -186,6 +195,8 @@ export function createGravityController(THREE, deps) {
     pickerLayer = null;
   }
 
+  // The mesh of slab `k`: a square as wide as the grid, its texture one pixel a zone and not smoothed, at the slab's middle along z;
+  // `cap` is the opacity of its strongest zone.
   function plane(held, k, cap) {
     const g = held.centered;
     const texture = new THREE.DataTexture(slabPixels(held.centered.values, g.zones, k, held.range, { cap: cap, flipY: flipY }), g.zones, g.zones, THREE.RGBAFormat);
@@ -200,6 +211,7 @@ export function createGravityController(THREE, deps) {
     return mesh;
   }
 
+  // A saddle point's hover text: its zone (counted from 1) and, once the total field has arrived, the total value there.
   function saddleText(spot, mode) {
     const total = state.grids[mode] && state.grids[mode].total;
     const g = state.grids[mode].centered;
@@ -207,6 +219,8 @@ export function createGravityController(THREE, deps) {
     return "Saddle point (zone " + spot.zone.map(function (n) { return n + 1; }).join(", ") + ")" + (at != null ? ": total " + valueText(mode, at) : "");
   }
 
+  // Draws the layer again from what is held: one slab, or all of them faintly, and a mark at each saddle point, which joins the picker.
+  // Nothing is drawn while the layer is off, no sector is attached, the grid has not arrived, or the sector has no variation to show.
   function draw() {
     clearDrawn();
     if (!attached || !state.on) return;
@@ -244,6 +258,8 @@ export function createGravityController(THREE, deps) {
     if (deps.invalidate) deps.invalidate();
   }
 
+  // Takes an answer in: false when it is no longer wanted (the sector, the mode or the switch changed since it was asked for), null
+  // while the server is still working the grid out, true once it is held. The colors' range is worked out when `centered` arrives.
   function receive(mode, field, body, mine) {
     if (mine !== token) return false;
     if (body && body.building) return null;
@@ -289,6 +305,7 @@ export function createGravityController(THREE, deps) {
     });
   }
 
+  // Starts loading afresh: an answer still on its way and a retry that is waiting no longer count.
   function start() {
     token += 1;
     if (retry) { cancel(retry); retry = null; }
@@ -304,6 +321,7 @@ export function createGravityController(THREE, deps) {
       state.failed = false;
       if (state.on) start();
     },
+    // The sector closed: what is drawn and held is dropped, and a load on its way no longer counts.
     detach: function () {
       token += 1;
       if (retry) { cancel(retry); retry = null; }
@@ -313,6 +331,7 @@ export function createGravityController(THREE, deps) {
       state.building = false;
       changed();
     },
+    // Turns the layer on (the open sector's grid is loaded) or off (what is drawn is taken away).
     setOn: function (on) {
       on = !!on;
       if (on === state.on) return;
@@ -327,23 +346,27 @@ export function createGravityController(THREE, deps) {
       }
       changed();
     },
+    // Changes the mode; an unknown one, or the one already shown, changes nothing.
     setMode: function (mode) {
       if (MODE_NAMES.indexOf(mode) < 0 || mode === state.mode) return;
       state.mode = mode;
       if (state.on && attached) start();
       changed();
     },
+    // Shows every slab at once, or one.
     setVolume: function (volume) {
       state.volume = !!volume;
       draw();
       changed();
     },
+    // Shows slab `slab` (counted from 0), held to the grid's slabs (16 before a grid has arrived).
     setSlab: function (slab) {
       const zones = grid() ? grid().centered.zones : 16;
       state.slab = stepSlab(Number(slab) || 0, 0, zones);
       draw();
       changed();
     },
+    // Moves the slab shown by `delta`, held to the grid's slabs.
     step: function (delta) {
       const zones = grid() ? grid().centered.zones : 16;
       state.slab = stepSlab(state.slab, delta, zones);
@@ -375,6 +398,7 @@ export function createGravityController(THREE, deps) {
     // The layer's own controls, under its row of the View menu (maplayers.js `settings`).
     settings: function (container) {
       const doc = container.ownerDocument;
+      // A button of the controls, added to the container; `name` goes to its `data-gravity`.
       function button(label, handler, name) {
         const b = doc.createElement("button");
         b.type = "button";

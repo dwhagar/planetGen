@@ -14,6 +14,7 @@
 //    buffer; a node that leaves is removed by moving the stars at the tail into the holes (swap-remove), so the buffer
 //    is always dense from 0 to `n` and a node landing is a write at the end of it, never a rebuild.
 
+// A number rounded to float32, as the graphics card holds it.
 export const SINGLE = Math.fround;
 
 // A value as a pair of float32s, `[high, low]`: high is the value rounded to float32, low the rest (also rounded).
@@ -48,21 +49,25 @@ export function runsOf(slots) {
 // chunk's slots by moving the tail into them and returns the moves `[{ from, to }]` to apply to every parallel array,
 // in order (each move copies slot `from` over slot `to`), after which the store is dense again at the new `n`.
 export class SlotStore {
+  // `n` is the number of slots held, `owners[slot]` the key of the chunk that holds a slot, and `chunks` each chunk's slots and tag.
   constructor() {
     this.n = 0;
     this.owners = [];
     this.chunks = new Map();   // key -> { slots: Set<number>, tag }
   }
 
+  // Whether a chunk of that key is held.
   has(key) {
     return this.chunks.has(key);
   }
 
+  // The tag a chunk was added with; undefined for a key that is not held.
   tagOf(key) {
     const chunk = this.chunks.get(key);
     return chunk ? chunk.tag : undefined;
   }
 
+  // The keys of the chunks held.
   keys() {
     return Array.from(this.chunks.keys());
   }
@@ -82,6 +87,8 @@ export class SlotStore {
     return start;
   }
 
+  // Frees a chunk: its slots are filled from the tail, the highest slot first, and the moves made are returned (none for a key that
+  // is not held, or when the chunk was the tail).
   remove(key) {
     const chunk = this.chunks.get(key);
     if (!chunk) return [];
@@ -104,6 +111,7 @@ export class SlotStore {
     return moves;
   }
 
+  // Forgets every chunk.
   clear() {
     this.n = 0;
     this.owners = [];

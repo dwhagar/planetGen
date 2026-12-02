@@ -19,9 +19,9 @@ Every object carries a `ref` of the form `kind:id` (`star:3`, `planet:12`,
     {"around": ref or "barycenter", "distance_km", "period_years",
      "inclination_deg", "ascending_node_deg", "phase_deg"}
 
-for a binary pair's circular orbit, the same without `phase_deg` and with
-`position_km`, `velocity_kms` and `epoch_unix` for a planet or moon (its
-state), or for a comet the
+for a binary pair's circular orbit (which also carries `secondary_mass_fraction`), the same without `phase_deg` and with
+`eccentricity`, `arg_periapsis_deg`, `position_km`, `velocity_kms` and `epoch_unix` for a planet or moon (its
+state, and the ellipse read off it, `_orbit`), or for a comet the
 Kepler elements (`kepler`: perihelion, eccentricity, argument of
 periapsis, mean anomaly). `position_km` is the object's position relative
 to what it goes round, as stored; the scene's frame has the system's
@@ -56,11 +56,14 @@ from planetgen.physics import unit_registry as units
 from planetgen.util import settings
 
 _kg_to_msun = units.converter("kg", "Msun")
+"""callable: Kilograms to solar masses (`unit_registry.converter`)."""
 
 _au_to_km = units.converter("au", "km")
+"""callable: Astronomical units to kilometers (`unit_registry.converter`)."""
 
 
 def _xyz(row, prefix="position_", suffix="_km"):
+    """The x, y and z columns `<prefix><axis><suffix>` of `row` as a list of floats, a missing one as 0.0."""
     values = [row.get(f"{prefix}{axis}{suffix}") for axis in "xyz"]
     return [0.0 if v is None else float(v) for v in values]
 
@@ -182,6 +185,8 @@ def _tree(conn, system_id, stars, row):
 
 
 def _planet(planet, around, kind="planet", parent=None):
+    """The scene's record of a planet, or of a moon (`kind="moon"`, `parent` the ref of its planet): its ref, name, class, size, `look`, `orbit` about
+    `around`, stored position, and the habitability and life numbers the map's symbols and reasons to look read (MAP.321, MAP.343)."""
     item = {
         "ref": f"{kind}:{planet['id']}", "id": planet["id"], "kind": kind, "name": planet["name"],
         "planet_class": planet.get("planet_class"), "radius_km": planet["radius_km"], "mass_kg": planet.get("mass_kg"),
@@ -206,6 +211,7 @@ def _planet(planet, around, kind="planet", parent=None):
 
 _MEMBER_COLUMNS = ("member_rank, mass_kg, radius_km, distance_km, eccentricity, inclination_deg, ascending_node_deg, arg_periapsis_deg, mean_anomaly_deg, taxon, density_g_cm3, "
                    "rock_fraction, metal_fraction, water_fraction, ice_fraction, status")
+"""str: The `belt_members` columns `_belt_members` reads, as the column list of its SELECT."""
 
 
 def _belt_members(conn, belt, limit=None):
@@ -271,6 +277,8 @@ def _region(belt, planets, stars):
 
 
 def _belt(belt, around, members=(), region=None):
+    """The scene's record of a belt: its ref and name, what it goes round, its inner and outer edge and its distance in km, its drawn `members`
+    (`_belt_members`), and `region` (`_region`) for a trojan region alone."""
     item = {
         "ref": f"belt:{belt['id']}", "id": belt["id"], "kind": "belt", "name": belt.get("name"),
         "body_type": belt.get("body_type"), "around": around,
@@ -283,6 +291,8 @@ def _belt(belt, around, members=(), region=None):
 
 
 def _comet(comet, around):
+    """The scene's record of a comet: its ref and name, its radius (half the nucleus diameter), `color` (the nucleus color), whether it is active,
+    its stored position and its `orbit`, whose `kepler` holds the stored elements."""
     return {
         "ref": f"comet:{comet['id']}", "id": comet["id"], "kind": "comet", "name": comet["name"],
         "radius_km": comet["nucleus_diameter_km"] / 2, "color": comet_nucleus_color(comet), "is_active": bool(comet["is_active"]),
@@ -323,7 +333,7 @@ def build_scene(conn, system_id):
 
     Returns:
         dict: `system` (id, name, ref, binary facts, heliopause), `epoch`
-            and `epoch_unix`, then `stars`, `planets` (each with its
+            and `epoch_unix`, then `stars`, `tree`, `planets` (each with its
             `moons`), `belts` and `comets`, as described in the module
             docstring.
 

@@ -19,7 +19,7 @@ format list and its own caps, and what is stored is a fresh encoding made here, 
 external references) and is served with `Content-Security-Policy: default-src 'none'; sandbox`, so even one that
 slipped through can run nothing.
 
-This module imports Flask only to build URLs for `icon_links`.
+This module imports Flask only inside `asset_url`, to build the addresses `og_image` and `icon_links` give.
 """
 
 import hashlib
@@ -40,6 +40,7 @@ BUILT_IN_OG = {"path": "/static/og-default.png", "mime": "image/png", "width": 1
 """dict: The picture a link preview shows when none was uploaded (`src/html/static/og-default.png`)."""
 
 MIME = {"png": "image/png", "ico": "image/x-icon", "jpg": "image/jpeg", "svg": "image/svg+xml", "gif": "image/gif"}
+"""dict[str, str]: The mimetype of each kind of stored file, by its extension."""
 
 KINDS = {
     "favicon_svg": {"setting": ("icons", "favicon_svg"), "title": "Icon (SVG)", "formats": ("svg",),
@@ -57,8 +58,14 @@ KINDS = {
 """dict: Each upload kind: the setting that names the file, what it accepts."""
 
 _NAME = re.compile(r"^[0-9a-f]{16}\.(png|ico|jpg|svg|gif)$")
+"""re.Pattern: A stored file's name: 16 hex digits, a dot and one of the five extensions."""
+
 _lock = threading.Lock()
+"""threading.Lock: Held while a file is written under its content name (`_write_named`) and while `_info_cache` is read or
+written."""
+
 _info_cache = {}
+"""dict: `{name: (width, height)}` of the stored pictures `dimensions` has measured, kept for the life of the process."""
 
 
 class AssetError(ValueError):
@@ -71,6 +78,7 @@ def assets_dir():
 
 
 def valid_name(name):
+    """Whether `name` has the form of a stored file's name (`_NAME`); `None` and "" do not."""
     return bool(_NAME.match(name or ""))
 
 
@@ -80,6 +88,7 @@ def path_of(name):
 
 
 def mime_of(name):
+    """The mimetype of the stored file `name`, by its extension (`MIME`). The name must be a valid one (`valid_name`)."""
     return MIME[name.rsplit(".", 1)[1]]
 
 
@@ -88,12 +97,17 @@ def mime_of(name):
 # ---------------------------------------------------------------------
 
 _SVG_BAD_TAGS = {"script", "foreignobject", "iframe", "object", "embed", "audio", "video", "link", "meta", "style"}
+"""set[str]: The elements an uploaded SVG may not hold, as lowercase names without their namespace."""
 
 
 _SVG_ENCODING = re.compile(rb"""^\s*<\?xml[^>]*\bencoding\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
+"""re.Pattern: The encoding an XML declaration at the start of the upload names (matched on the bytes)."""
 
 
 def _check_svg(data):
+    """Refuses (`AssetError`) an SVG that is not safe to serve as an icon: one not in UTF-8, with a DOCTYPE or an entity
+    definition, that does not parse, whose top element is not `<svg>`, or that holds an element of `_SVG_BAD_TAGS`, an
+    event handler attribute (`on...`), or an `href` or `url(...)` that points outside the file. Returns nothing."""
     # SEC.42: the DOCTYPE and entity screen below reads raw bytes, which only means something in UTF-8 (a UTF-16 SVG would slip
     # past it and still parse), so an SVG in any other encoding is refused instead of read.
     declared = _SVG_ENCODING.match(data)
@@ -364,6 +378,13 @@ def users_of(name, settings=None):
 
 
 def remove(name):
+    """
+    Deletes the stored file `name`; a file already gone is no error. The callers check first that nothing names it any more
+    (`users_of`, and an account's picture).
+
+    Raises:
+        AssetError: `name` is not a stored file's name, or the file can't be removed.
+    """
     path = path_of(name)
     if path is None:
         raise AssetError("That is not an uploaded file's name.")
@@ -400,6 +421,7 @@ def dimensions(name):
 
 
 def asset_url(name):
+    """The address the stored file `name` is served at (`/site-assets/<name>`, the `web.site_asset` route)."""
     from flask import url_for
     return url_for("web.site_asset", name=name)
 

@@ -24,6 +24,7 @@ ESTIMATE_PREFIX = "ESTIMATE "
 """str: `generation.run_common.ESTIMATE_PREFIX`: the line the estimate is read from."""
 
 TIMED_OUT_MESSAGE = "Working out the size and time took too long. Nothing was generated."
+"""str: What `read` raises as the `EstimateError` of a command that ran past its time."""
 
 
 class EstimateError(Exception):

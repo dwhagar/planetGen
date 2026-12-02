@@ -17,10 +17,12 @@ from .belt_member_page import member_url
 
 
 def _quantity(value):
+    """The `text` of a quantity of the API's answer; "" for one that is not there."""
     return value["text"] if value else ""
 
 
 def _composition(shares):
+    """A composition in words: each analogue with its share, comma separated."""
     return ", ".join(f"{entry['analogue']} {entry['share']['text']}" for entry in shares)
 
 

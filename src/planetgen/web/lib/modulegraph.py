@@ -22,6 +22,8 @@ import re
 from planetgen.web.lib import fmt
 
 _IMPORT_RE = re.compile(r"""import\(\s*`\./([A-Za-z0-9_./-]+\.m?js)\$\{VERSION_QUERY\}`\s*\)""")
+"""re.Pattern: The one literal form of a sibling import that is followed (the module docstring shows it), with any
+space inside the parentheses; group 1 is the path after `./`, a `.js` or `.mjs` file."""
 
 _cache = {}
 """dict: `(entry, fingerprint) -> list[str]`; a changed static folder has a new fingerprint."""

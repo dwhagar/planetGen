@@ -2,10 +2,15 @@
 
 """
 Admin editing endpoints (TODO ADM.1): delete and regenerate one planet,
-moon, asteroid belt, phenomenon or sector (ADM.8), change a planet's or
-moon's class (ADM.6) and change a single-star system's star (ADM.7).
+moon, asteroid belt, phenomenon or sector (ADM.8) and change a
+single-star system's star (ADM.7). (ADM.6, changing a body's class, ended
+with the class cut-over; `planetgen/admin/edits.py` says why.)
 Every write needs an admin whose credentials are current, writes an
-audit-log row, and answers with what the edit did.
+audit-log row, and answers with what the edit did. An edit that generates
+something, or that moves the sector paths (GEN.126), runs as a job on the
+queue (PERF.24, `routes.run_queued`): the route waits a few seconds for
+it and answers with its result, or `202` and the job's id when it is
+still running.
 
 A body edit loads its system (`store.load_star_system`), changes it with
 `planetgen.admin.edits`, re-validates it from the moons outward
@@ -34,9 +39,12 @@ from .schemas import ChangeStar, DropFacilities, parse_body
 from .routes import WRITE_RATE_LIMIT, accepted, run_queued, _resolve_requested_write_db_config, _write_conn
 
 bp = Blueprint("edits", __name__, url_prefix="/api")
+"""flask.Blueprint: This module's routes, under `/api` (registered by `planetgen/web/app.py`'s `create_app`)."""
 
 _BODY_TABLES = {"planet": "planets", "moon": "moons", "belt": "asteroid_belts"}
+"""dict: Body kind -> the table its rows are in."""
 _FACILITY_COLUMNS = {"planet": "planet_id", "moon": "moon_id", "belt": "asteroid_belt_id"}
+"""dict: Body kind -> the `facilities` column that names a facility's host of that kind."""
 
 
 def _options():
@@ -59,6 +67,8 @@ def _facilities_lost(conn, kind, body, regenerate):
 
 
 def _result_dict(result, **extra):
+    """An `adminEdits.EditResult` as a route answers it: `status` `ok`, the edit's `summary`, what the re-validation
+    `moved`, `reclassified` and `removed`, the `warnings` left, and the keys of `extra`."""
     return {"status": "ok", "summary": result.summary, "moved": result.moved,
             "reclassified": result.reclassified, "removed": result.removed,
             "warnings": result.warnings, **extra}
@@ -118,6 +128,8 @@ def edit_body_job(config, kind, body_id, regenerate, drop_facilities):
 def _body_routes(kind, plural):
     """Registers `DELETE /api/<plural>/<id>` and `POST
     /api/<plural>/<id>/regenerate` for one body kind."""
+    # The two views get their names and docstrings below, once the kind is
+    # known, so neither has a docstring written here.
     def delete(body_id):
         return _edit_body(kind, body_id, regenerate=False)
 
@@ -143,7 +155,7 @@ _body_routes("belt", "belts")
 
 
 # ---------------------------------------------------------------------
-# ADM.6 and ADM.7: a body's class, a system's star
+# Helpers shared by the edits, then ADM.7: a system's star
 # ---------------------------------------------------------------------
 
 def _load_system_of(conn, kind, body_id):
@@ -161,6 +173,7 @@ def _facility_count(conn, columns_and_ids):
 
 
 def _facilities_text(lost):
+    """`lost` facilities in words for a message: `1 facility`, `3 facilities`."""
     return f"{lost} facilit{'y' if lost == 1 else 'ies'}"
 
 

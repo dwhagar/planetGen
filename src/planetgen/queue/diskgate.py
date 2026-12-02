@@ -8,13 +8,13 @@ grow, and a Redis that cannot write refuses writes), and the engine's state fold
 refuses a run that cannot fit); none was watched while the run went on, so a run that filled the disk ended as a process that vanished. Three more are watched since OPS.327 (`cache_places`), the folders that grow
 without a run's say: the galaxy tile cache, the downloaded datasets and numba's compiled kernels. The Server health row shows each with the level of its drive (`folder_view`) before it is full.
 
-**The signal.** Once a few seconds the controller measures the free space of each of the three places (the same drive counted once) against a **reserve**: the least that is left for the engine to write its own
+**The signal.** At each turn of the supervisor (every second or two) the controller measures the free space of each of the places (`places`: the three and the three cache folders; the same drive counted once) against a **reserve**: the least that is left for the engine to write its own
 hold with, `max(RESERVE_MIN_BYTES, RESERVE_SHARE of the drive)`, never more than `RESERVE_MAX_SHARE` of a small drive. Free space under twice the reserve is *pressed*, under the reserve *starved*.
 
 **What it does** is the memory controller's own hold and release (`pressure.Controller`, reused: the same timing, the same acts in the Queue page's list, and the same `holding()` that the launcher and the light
 jobs' duty ask before they admit, so nothing of the bulk or upkeep lanes starts while a drive is short). On top of that, while the disk is starved, the live generation run is **held** (`held.drain_run` with
 `held_for="disk"`): its units stop at their next piece, keep what they committed, and the run says `DISK_REASON`: "the disk is full: free space, then Retry held or finish-run". Nothing carries it on by
-itself: freeing space is a person's business, and the hold is only the admission's to let go of. The record never says the process was gone for a full disk (`gone_text`).
+itself: freeing space is a person's business, and the hold is only the admission's to let go of. The record never says the process was gone for a full disk (`runrecord.gone_text`, which asks `full_text`).
 """
 
 import os
@@ -39,13 +39,16 @@ PRESSED_FACTOR = 2.0
 """float: Free space under this many reserves holds admission (nothing new starts); under one reserve the run is held. Stand-in."""
 
 LOOK_SECONDS = 5.0
-"""float: How long a measure of the places is kept. Stand-in."""
+"""float: Meant as how long a measure of the places is kept; nothing reads it, and `Look` measures at every turn of the supervisor. Stand-in."""
 
 WHY = "the disk is full"
+"""str: The reason this controller's hold of admission gives (`pressure.Controller`'s `why`, the words of `holding()`)."""
+
 DISK_REASON = "the disk is full: free space, then Retry held or finish-run"
 """str: What a run held for a full disk says (OPS.288)."""
 
 HELD_FOR_DISK = "disk"
+"""str: The `held_for` mark of a run held here (`held.drain_run`). It is not `update`, so the end of an update does not carry the run on (`held.resume_after_update`): only a person does, once there is room."""
 
 KERNEL_CACHE_WARN_BYTES = 512 * 1024 * 1024
 """int: The size at which the folder of numba's compiled kernels is said to have grown too far (OPS.327). A source tree's kernels are about a megabyte; numba overwrites a stale entry of a function in place, and
@@ -66,6 +69,10 @@ class Reading(NamedTuple):
     level: int
 
     def words(self):
+        """
+        The reading in words, for the supervisor's acts, the reason of a hold and the text of a run that ended on a full disk (`full_text`): the free space of the worst drive beside the reserve, or that
+        no drive could be measured.
+        """
         if not self.path:
             return "no drive could be measured"
         return (f"{format_bytes(self.free_bytes)} free of {format_bytes(self.total_bytes)} on the drive of {self.where} ({self.path}), "
@@ -191,6 +198,7 @@ class Look:
     """
 
     def __init__(self, control=None, connection=None, usage=None, find=None):
+        """`control` is a connection to the control database or a callable that makes one (`_find`), `connection` the Redis whose folder is measured; `found` holds the places once they are found."""
         self.control, self.connection, self.usage = control, connection, usage
         self.find = find or self._find
         self.found = None
@@ -206,6 +214,7 @@ class Look:
             control.close()
 
     def __call__(self):
+        """The `Reading` of the worst place now (`measure`); the places are looked for first while none has been found."""
         if not self.found:
             self.found = self.find()
         return measure(self.found, self.usage)
@@ -218,11 +227,16 @@ class Controller(pressure.Controller):
     """
 
     def __init__(self, connection, look, clock=time.time, drain=None):
+        """`held_runs` lists the runs this controller has held, so that each is held, and said, once."""
         super().__init__(launcher=None, look=look, clock=clock, why=WHY)
         self.connection, self.drain = connection, drain
         self.held_runs = []
 
     def turn(self):
+        """
+        The memory controller's turn (the hold and release of admission), then, while admission is held and a drive reads starved, the hold of the live generation run (`_hold_runs`). Returns what the
+        base turn returns, which is `None` here: this controller has no launcher to ask a job of.
+        """
         asked = super().turn()
         if self.held_since is not None and self.last is not None and self.last.level >= pressure.STARVED:
             self._hold_runs()
@@ -243,12 +257,14 @@ class Controller(pressure.Controller):
             log.swallowed("queue/diskgate", "_hold_runs", exc)
 
     def clear(self):
+        """The supervisor ends: the hold of admission is let go and the list of held runs forgotten. The runs themselves stay held."""
         super().clear()
         self.held_runs = []
 
 
 def controller(connection, control=None):
-    """The disk's controller for a supervisor: its look measures the database's drive (through `control`, a connection or a callable that gives one), the Redis server's and the state folder's."""
+    """The disk's controller for a supervisor: its look measures the database's drive (through `control`, a connection or a callable that gives one), the Redis server's and the state folder's.
+    The cache folders of `cache_places` are measured with them (OPS.327)."""
     return Controller(connection, Look(control=control, connection=connection))
 
 

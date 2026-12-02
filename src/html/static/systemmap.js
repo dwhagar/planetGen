@@ -25,6 +25,10 @@
 // marker's own `data-*`), not a second position plot: the SVG scenes
 // remain this map's actual true-position diagram, and a sphere that fails
 // to render (no WebGL) just leaves that marker's flat circle showing.
+//
+// The module also lays a scene's names out so that none overlaps another name or a marker (`layoutLabels`), measures the distance
+// between two bodies with the shortest route that keeps clear of the others (the Measure distance button), and registers the map's
+// layers: the facilities, the names, the spin and the gravity (`initLayers`).
 
 // Sibling modules are imported with this module's own `?v=<version>`
 // query (planetgen/web/lib/fmt.py's `static_url`), so they are cached and
@@ -52,6 +56,8 @@ const Spin = await import(`./spin.js${VERSION_QUERY}`);
 const { renderViewMenu } = await import(`./viewmenu.js${VERSION_QUERY}`);
 const { createSystemGravity } = await import(`./systemgravity.js${VERSION_QUERY}`);
 
+// The value of a body's Class row in the info panel: its class and, when the marker carries one (`data-classdesc`), what the class is;
+// empty for a marker with no class.
 function classField(el) {
   var cls = el.dataset.class;
   if (!cls) {
@@ -75,6 +81,7 @@ function classField(el) {
 // canvas pixels through each marker's own scene's viewBox.
 var VIEW_SIZE_PX = 700;
 
+// The viewBox of the scene `<svg>` that holds `el`; the plain 700 px frame when it has none.
 function viewBoxOf(el) {
   var svg = el.ownerSVGElement;
   var box = svg && svg.viewBox && svg.viewBox.baseVal;
@@ -133,6 +140,7 @@ function initSphereField(canvasEl) {
   var AMBIENT_PER_TWILIGHT = 1.25;
   var ambient = new THREE.AmbientLight(0xffffff, AMBIENT_STAR);
   scene.add(ambient);
+  // The one light on every planet and moon: from the upper left on the viewer's side, wherever the scene's star is drawn.
   var sun = new THREE.DirectionalLight(0xffffff, 1.15);
   sun.position.set(-3, 2, 4);
   scene.add(sun);
@@ -140,6 +148,7 @@ function initSphereField(canvasEl) {
   var bodyGroup = new THREE.Group();
   scene.add(bodyGroup);
 
+  // The radius of the body's sphere and of the glow shell around it, in the scene's own units.
   var SPHERE_R = 1;
   var GLOW_R = 1.14;
 
@@ -154,6 +163,8 @@ function initSphereField(canvasEl) {
   var sphere = new THREE.Mesh(roundGeometry, planetMaterial);
   bodyGroup.add(sphere);
 
+  // The one ring, shared like the sphere and tipped 70 degrees back from facing the viewer, so that it is seen at a slant. Its geometry and
+  // its picture are each marker's own (`configureBody`).
   var ring = new THREE.Mesh(
     new THREE.RingGeometry(1.25, 1.7, 8),
     new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false })
@@ -161,6 +172,8 @@ function initSphereField(canvasEl) {
   ring.rotation.x = THREE.MathUtils.degToRad(70);
   bodyGroup.add(ring);
 
+  // The power of a glow's fade outward from the limb (the shader's `glowPower`: a lower one holds its brightness farther out), for the air
+  // and the haze of a planet or moon and, in `STAR_GLOW_POWER`, for a star.
   var PLANET_GLOW_POWER = 1.4;
   var DEFAULT_GLOW_WIDTH = 0.14;   // how far a glow reaches past the limb, in radii, when the look record does not say (its air's composition is not stored)
   var STAR_GLOW_POWER = 1.8;
@@ -171,7 +184,7 @@ function initSphereField(canvasEl) {
   var glowMaterial = makeGlowMaterial(THREE, 0xbcdfff, PLANET_GLOW_POWER, 1.0, GLOW_R / SPHERE_R);
   var glow = new THREE.Mesh(new THREE.SphereGeometry(GLOW_R, 48, 32), glowMaterial);
   bodyGroup.add(glow);
-  // MAP.420: the haze shell of a hazy body, the same glow shader in the haze's own colour, a little farther out than the air's glow.
+  // MAP.420: the haze shell of a hazy body, the same glow shader in the haze's own color, a little farther out than the air's glow.
   var hazeMaterial = makeGlowMaterial(THREE, 0xc47a35, PLANET_GLOW_POWER, 1.0, GLOW_R / SPHERE_R);
   var hazeGlow = new THREE.Mesh(new THREE.SphereGeometry(GLOW_R, 48, 32), hazeMaterial);
   hazeGlow.visible = false;
@@ -186,17 +199,20 @@ function initSphereField(canvasEl) {
   var rects = [];
 
   // Painted surface textures (MAP.272): one per body and tier, kept least-recently-used, painted one per frame
-  // nearest (largest) first. Until a body's texture is ready it shows as a flat sphere tinted by its look colour.
+  // nearest (largest) first. Until a body's texture is ready it shows as a flat sphere tinted by its look color.
   var textureCache = makeCache(128, function (texture) {
     texture.dispose();
   });
   var paintQueue = makeQueue();
 
+  // Paints the marker's surface at the size of `tier`, with the painter of its kind: a star's, a gas giant's or a solid body's.
   function paintTexture(marker, tier) {
     return paintedTexture(THREE, marker.isStar ? paintStar : marker.isGasGiant ? paintGiant : paintSolid, marker.look, TIER_SIZES[tier]);
   }
 
-  // The texture this marker should show at its current size, or null while it is still being painted.
+  // The texture this marker should show at its current size. Null while it is still being painted (it is then put in the queue, the largest
+  // body first), for a body no painter covers, and for one too small on screen to be painted (under `TIER_LOW_PX` across, bodytexture.js):
+  // such a body is a flat sphere in its look color.
   function textureFor(marker, tier) {
     if (!marker.paintable || (tier !== "low" && tier !== "high")) {
       return null;
@@ -212,6 +228,7 @@ function initSphereField(canvasEl) {
     return null;
   }
 
+  // Frees what a marker built for itself alone: a lump's mesh and a ring's texture. (The painted surfaces belong to the cache.)
   function disposeMarker(marker) {
     if (marker.lumpy) {
       marker.lumpy.geometry.dispose();
@@ -221,6 +238,8 @@ function initSphereField(canvasEl) {
     }
   }
 
+  // Works out where each marker's sphere goes on the canvas, from its flat circle (`cx`, `cy`, `r`) through its scene's viewBox. `rects` gets the
+  // center, the side of the square the sphere is drawn in and the half-extent the camera frames; the marker gets its size on screen (`diameterPx`).
   function recomputeRects() {
     var size = canvasEl.clientWidth || 0;
     rects = markers.map(function (marker) {
@@ -249,6 +268,7 @@ function initSphereField(canvasEl) {
     });
   }
 
+  // Takes the markers of the scene now on show: frees what the old ones built, drops the paintings still waiting, and places the new ones.
   function setMarkers(list) {
     markers.forEach(disposeMarker);
     paintQueue.clear();
@@ -256,6 +276,7 @@ function initSphereField(canvasEl) {
     recomputeRects();
   }
 
+  // Fits the drawing buffer to the canvas, which is square (its width; 160 px while it has none), and places the markers again.
   function resize() {
     var size = canvasEl.clientWidth || 160;
     renderer.setSize(size, size, false);
@@ -267,6 +288,9 @@ function initSphereField(canvasEl) {
   resize();
   window.addEventListener("resize", resize);
 
+  // Makes the shared sphere, ring, glow shell, haze shell and ambient light those of `marker`, just before it is drawn: its shape (round or a
+  // lump), its painted picture or flat color, the light of its own heat, its ring, and the reach, color and strength of its glows. A star is
+  // unlit, has a glow of its own strength and reach, and no ring or haze.
   function configureBody(marker) {
     if (marker.isStar) {
       sphere.material = starMaterial;
@@ -309,7 +333,7 @@ function initSphereField(canvasEl) {
     var painted = textureFor(marker, tierForDiameter(marker.diameterPx));
     planetMaterial.map = painted;
     planetMaterial.color.set(painted ? "#ffffff" : marker.color);
-    // MAP.275: a body hot enough to shine gives itself light, in the colour of its heat over its own picture.
+    // MAP.275: a body hot enough to shine gives itself light, in the color of its heat over its own picture.
     if (marker.thermal) {
       planetMaterial.emissive.setRGB(marker.thermal.rgb[0] / 255, marker.thermal.rgb[1] / 255, marker.thermal.rgb[2] / 255);
       planetMaterial.emissiveMap = painted;
@@ -420,6 +444,7 @@ function initSphereField(canvasEl) {
     }
   }
 
+  // The loop: one frame for every frame the browser draws, for as long as the page is open.
   (function animate() {
     requestAnimationFrame(animate);
     renderFrame();
@@ -440,6 +465,7 @@ function initSphereField(canvasEl) {
   return { setMarkers: setMarkers, spins: spins };
 }
 
+// The canvas of the spheres and its field. The field is null when the page has no such canvas or WebGL cannot start.
 var spheresCanvas = document.getElementById("sysmap-spheres-canvas");
 var sphereField = spheresCanvas ? initSphereField(spheresCanvas) : null;
 if (sphereField) {
@@ -449,8 +475,8 @@ if (sphereField) {
 // Builds `sphereField`'s marker list from whichever scene `<svg>` is now
 // visible -- every `.sysmap-body` (star/planet/moon; `.sysmap-belt` isn't
 // a sphere and is left alone) with its own `<circle class="sysmap-body-
-// fill">` and its `data-look` record (planetgen/web/maps/bodylook.py). A gas giant's band/ring textures are built once
-// here (not per frame -- `renderFrame` only re-reads the cached texture),
+// fill">` and its `data-look` record (planetgen/web/maps/bodylook.py). A ring's texture and a lump's mesh are built once
+// here (not per frame; the painted surfaces come later, one a frame, from the paint queue: see `textureFor`),
 // and `sysmap-sphere-active` is added so `style.css` can drop that
 // marker's own flat circle fill/ring silhouette in favor of the sphere
 // now standing in for them -- only once WebGL is confirmed working
@@ -546,6 +572,8 @@ function irregularLink(root, el) {
   return { label: "View irregular moon →", href: template.replace("{ref}", encodeURIComponent(el.dataset.planetref).replace(/%3A/gi, ":")).replace("{rank}", el.dataset.rankhex) };
 }
 
+// Shows a marker in the shared info panel: its name, its rows, its View link, and the course actions and the links to what is near it
+// (systemnav.js).
 function showInfo(el) {
   var panel = infoPanelOf(document.getElementById("sysmap-info"));
   if (!panel) {
@@ -564,6 +592,7 @@ function showInfo(el) {
   });
 }
 
+// Puts the panel back to its opening hint.
 function resetInfo(panel) {
   infoPanelOf(panel).hint("Click a star, planet, moon, asteroid belt or facility for details.");
 }
@@ -686,6 +715,8 @@ var BODY_CLEARANCE_RADII = 1.2;
 // the true tangent-and-arc route.
 var ROUTE_POLYGON_SIDES = 72;
 
+// A marker's real place in the plane of its scene, in km from the scene's center (`data-xkm`, `data-ykm`). One that is missing or is not a
+// number counts as 0.
 function markerKm(el) {
   var x = parseFloat(el.dataset.xkm), y = parseFloat(el.dataset.ykm);
   return { x: isFinite(x) ? x : 0, y: isFinite(y) ? y : 0 };
@@ -748,6 +779,8 @@ function routeObstacles(sceneEl, elA, elB) {
   return obstacles;
 }
 
+// Whether the straight line from `a` to `b` keeps out of every keep-out circle (`skip`, when given, is left out). A line that only touches a
+// circle is clear.
 function segmentClear(a, b, obstacles, skip) {
   for (var i = 0; i < obstacles.length; i++) {
     var o = obstacles[i];
@@ -768,6 +801,8 @@ function shortestRoute(a, b, obstacles) {
   if (segmentClear(a, b, obstacles)) {
     return { points: [a, b], km: Math.hypot(b.x - a.x, b.y - a.y) };
   }
+  // The graph's nodes: the two ends (0 and 1) and the corners of a polygon around each keep-out circle, without the corners that lie inside
+  // another circle. `outward` puts the corners far enough out that the polygon's sides just clear the circle.
   var nodes = [a, b];
   var outward = 1 / Math.cos(Math.PI / ROUTE_POLYGON_SIDES) * (1 + 1e-6);
   obstacles.forEach(function (o) {
@@ -782,6 +817,8 @@ function shortestRoute(a, b, obstacles) {
       }
     }
   });
+  // Dijkstra from node 0 to node 1. Whether two nodes see each other (the straight line between them is clear) is tested only for a step
+  // that would shorten the way.
   var count = nodes.length;
   var dist = new Float64Array(count).fill(Infinity);
   var prev = new Int32Array(count).fill(-1);
@@ -815,6 +852,7 @@ function shortestRoute(a, b, obstacles) {
   if (dist[1] === Infinity) {
     return null;
   }
+  // The way back from the end to the start, turned around.
   var points = [];
   for (var at = 1; at >= 0; at = prev[at]) {
     points.unshift(nodes[at]);
@@ -833,6 +871,7 @@ function routeAvoids(route) {
   return names;
 }
 
+// What a measured body is called in the panel.
 function measurableLabel(el) {
   return el.dataset.name || "Unknown";
 }
@@ -868,8 +907,12 @@ function computeMeasurement(elA, elB, sceneEl) {
 // nudged apart for legibility), and a bend around a body keeps outside
 // that body's drawn marker.
 
+// The namespace an SVG element is made in.
 var SVG_NS = "http://www.w3.org/2000/svg";
 
+// A scene's scale, read from its `<svg>`. `lo` and `hi` are the bounds of the log radial scale in km, `min` and `spread` its inner radius and
+// its span in pixels, `c` the center (of both axes) in pixels, and `perKm` the pixels of a km in a scene on one linear scale. `ok` says the
+// scene carries the one scale or the other.
 function sceneScale(sceneEl) {
   var lo = parseFloat(sceneEl.dataset.lokm), hi = parseFloat(sceneEl.dataset.hikm);
   // MAP.308: a moon system is on one linear scale (`data-pxperkm`), so a straight line in km is a straight line.
@@ -881,6 +924,10 @@ function sceneScale(sceneEl) {
   };
 }
 
+// Where a place `x`, `y` km from the scene's center (y up) is drawn, in the scene's pixels (y down), the way the page builder placed the
+// markers. In a linear scene that is `perKm` pixels a km. Otherwise it is the place's real direction at the log scale's radius for its
+// distance, the distance held inside `lo` to `hi` (a scene whose distances are all one draws everything at the scale's outer edge). The
+// center itself is drawn at the center.
 function kmToPx(scale, x, y) {
   var d = Math.hypot(x, y);
   if (d <= 0) {
@@ -899,6 +946,8 @@ function kmToPx(scale, x, y) {
   return { x: scale.c + r * x / d, y: scale.c - r * y / d };
 }
 
+// The center of a marker as it is drawn (its first circle, or the marker itself) and half its larger side, in the scene's pixels: `{x, y, r}`.
+// Null when the browser cannot measure it (it is not rendered).
 function markerCenterPx(el) {
   var shape = el.querySelector("circle") || el;
   try {
@@ -909,6 +958,9 @@ function markerCenterPx(el) {
   }
 }
 
+// The route as the points of a line in the scene's pixels, from the drawn center of `elA` to that of `elB`. A leg between two bodies is
+// sampled in 24 steps, because a straight line in km is a curve on the log scale; a leg along one body's polygon is one step. Every point
+// between the ends is then pushed out of the drawn markers it would cross. Null when the scene carries no scale or an end is not rendered.
 function routePathPx(sceneEl, elA, elB, route) {
   var scale = sceneScale(sceneEl);
   var startPx = markerCenterPx(elA), endPx = markerCenterPx(elB);
@@ -916,6 +968,8 @@ function routePathPx(sceneEl, elA, elB, route) {
     return null;
   }
   var obstaclePx = new Map();
+  // Where a point of the route is drawn. A corner of a body's polygon is drawn in its real direction from that body's drawn center, at least 6
+  // pixels outside its marker (a group of stars has no marker of its own: its center is where its place in km maps to).
   function bendPx(p) {
     var o = p.obstacle;
     var mapped = kmToPx(scale, p.x, p.y);
@@ -947,6 +1001,7 @@ function routePathPx(sceneEl, elA, elB, route) {
       }
     }
   }
+  // `p`, moved straight out to 5 pixels beyond the edge of each drawn marker it lies inside (to the right when it is at the marker's very center).
   function clearOfGlyphs(p) {
     for (var k = 0; k < glyphs.length; k++) {
       var c = glyphs[k], need = c.r + 5;
@@ -983,6 +1038,7 @@ function routePathPx(sceneEl, elA, elB, route) {
   return out;
 }
 
+// Takes every drawn route off the map.
 function clearMeasurePath(root) {
   var old = root.querySelectorAll(".sysmap-measure-path");
   for (var i = 0; i < old.length; i++) {
@@ -990,6 +1046,8 @@ function clearMeasurePath(root) {
   }
 }
 
+// Draws the measurement's route in place of any older one: the bent route when one was found, the straight line otherwise (also when no
+// clear route exists). Draws nothing when there is no measurement or the route cannot be mapped to the scene.
 function drawMeasurePath(root, sceneEl, elA, elB, measurement) {
   clearMeasurePath(root);
   if (!measurement || !measurement.route) {
@@ -1008,6 +1066,7 @@ function drawMeasurePath(root, sceneEl, elA, elB, measurement) {
   layer.appendChild(line);
 }
 
+// After the first body is picked: the panel names it and asks for the second.
 function showMeasurementPrompt(panel, el) {
   panel.textContent = "";
   var heading = document.createElement("h3");
@@ -1020,6 +1079,9 @@ function showMeasurementPrompt(panel, el) {
   infoPanelOf(panel).reveal();
 }
 
+// The result in the panel: the two bodies, the straight-line distance (it is unavailable when a body has no position) and, when the straight
+// line is not clear, the route around what is in the way with how much longer it is (a detour under 1 km is not stated), or the word that
+// every way passes too near a body.
 function showMeasurementResult(panel, elA, elB, measurement) {
   panel.textContent = "";
   var heading = document.createElement("h3");
@@ -1045,6 +1107,8 @@ function showMeasurementResult(panel, elA, elB, measurement) {
   infoPanelOf(panel).reveal();
 }
 
+// Wires the System Map: the scenes and their crumb, the measure mode, the clicks and the keys on the markers, and the scene the address
+// asks for. Does nothing on a page without the info panel. Sets `data-ready` on the root once the handlers are on.
 function initSystemMap(root) {
   var info = document.getElementById("sysmap-info");
   var crumb = document.getElementById("sysmap-crumb");
@@ -1085,6 +1149,11 @@ function initSystemMap(root) {
     window.history.replaceState(window.history.state, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
   }
 
+  // Puts one scene on show. Hides the other scenes (both layers of each), hands the scene's markers to the sphere field, builds the crumb of a
+  // scene that is not the whole system (Back to system, what the scene is of, the switch between the enlarged and the true size, the planet's
+  // other scenes), puts the scene in the address, tells the listeners (`sysmap-scene`), drops any measurement, lays the names out, and shows the
+  // scene's own body in the info panel (the opening hint when the scene has none; nothing while the diagram is hidden, UX.290 below). An id
+  // that no scene has hides them all and does nothing more.
   function showScene(sceneId) {
     var active = null;
     scenes.forEach(function (scene) {
@@ -1191,6 +1260,7 @@ function initSystemMap(root) {
   var measureMode = false;
   var measureSelection = [];
 
+  // Lets go of the picked bodies and takes the drawn route away.
   function clearMeasureSelection() {
     measureSelection.forEach(function (el) {
       el.classList.remove("sysmap-measure-selected");
@@ -1199,6 +1269,7 @@ function initSystemMap(root) {
     clearMeasurePath(root);
   }
 
+  // Turns the measure mode on or off: the button's state, an empty selection, and the panel's words (how to measure, or the opening hint).
   function setMeasureMode(on) {
     measureMode = on;
     clearMeasureSelection();
@@ -1218,11 +1289,14 @@ function initSystemMap(root) {
     }
   }
 
+  // A star, planet or moon that carries its real position can be measured.
   function isMeasurable(el) {
     var kind = el.dataset.kind;
     return (kind === "star" || kind === "planet" || kind === "moon") && el.dataset.xkm != null;
   }
 
+  // A click in the measure mode. The first body is picked and the second asked for; the second gives the distance and its drawn route; a
+  // third starts over as the first. Another click on the one body already picked does nothing.
   function handleMeasureClick(el) {
     if (measureSelection.length >= 2) {
       clearMeasureSelection();
@@ -1248,6 +1322,8 @@ function initSystemMap(root) {
     });
   }
 
+  // A click on a marker. In the measure mode it picks a body. Otherwise it opens the marker's scene when the marker has one, and shows the
+  // marker in the info panel when it has none.
   root.addEventListener("click", function (event) {
     var el = event.target.closest("[data-kind]");
     if (!el) {
@@ -1266,6 +1342,7 @@ function initSystemMap(root) {
     }
   });
 
+  // Enter or Space on a focused marker does what a click does.
   root.addEventListener("keydown", function (event) {
     if (event.key !== "Enter" && event.key !== " ") {
       return;
@@ -1299,9 +1376,13 @@ function initSystemMap(root) {
 // --- Layers (MAP.217) ---------------------------------------------------------
 //
 // The map's toggled layers come from the registry the three maps share (maplayers.js): the Menu's buttons, the
-// legend lines and the URL's `hide=` and `show=` are made from what is registered here. The one layer so far is
-// the facilities (the diamonds at their hosts and their dashed orbits), hidden by a class on the map's root.
+// legend lines and the URL's `hide=` and `show=` are made from what is registered here. The layers are the
+// facilities (the diamonds at their hosts and their dashed orbits, hidden by a class on the map's root), the body
+// names (MAP.231), the spin of the bodies (MAP.328, a standing preference that is not in the URL) and the gravity
+// layer (MAP.169, systemgravity.js).
 
+// Registers the layers, takes their state from the address, draws the Menu and the legend, and keeps the address in step with every
+// change. Does nothing on a page without the layers menu.
 function initLayers(root) {
   var menu = document.getElementById("sysmap-layers");
   if (!menu) {
@@ -1379,6 +1460,7 @@ function initLayers(root) {
     legend: gravity.legend,
     settings: gravity.settings,
   });
+  // Puts the layers' state and the gravity layer's mode in the address, in place (no new history entry); the commas stay readable.
   function writeLayersToUrl() {
     var params = layers.writeUrl(new URLSearchParams(window.location.search));
     gravity.writeUrl(params);
@@ -1395,6 +1477,8 @@ function initLayers(root) {
   }
   layers.draw(root);
   gravity.setOn(layers.isOn("gravity"));
+  // A switch was thrown: draw again and keep the address in step. The gravity layer writes the address itself: its every drawing ends in its
+  // `onChange` above.
   layers.onChange(function (id, on) {
     layers.draw(root);
     if (id === "gravity") {
@@ -1406,6 +1490,7 @@ function initLayers(root) {
   root.__mapLayers = layers; // for the browser tests, which register a layer of their own
 }
 
+// Importing the module wires the map of the page, when the page has one.
 var rootEl = document.getElementById("sysmap-root");
 if (rootEl) {
   initSystemMap(rootEl);

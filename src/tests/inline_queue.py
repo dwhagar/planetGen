@@ -14,6 +14,7 @@ built by `run_cli`) runs before that one, so `bughunt_support.run_cli` applies i
 import contextlib
 import os
 import signal
+import threading
 import uuid
 
 import pymysql
@@ -128,8 +129,20 @@ FORKER = InlineForker
 """callable: What `run_ready_rows` hands the ready rows to; a test of the real fork (tests/test_forked_job.py) puts its own here."""
 
 
+_PUMP = threading.RLock()
+"""RLock: One turn of the pump at a time, as the supervisor's duty is one (TEST.899). Each call makes a launcher of its own, and a launcher that comes while another thread's has marked a row `running` and not yet
+begun its attempt reads that row as one a supervisor that ended left (`Launcher.recover`), hands the unit out again and runs it a second time beside the first. Reentrant: a unit run here that waits on a run of its own
+pumps again in the same thread."""
+
+
 def run_ready_rows():
-    """Hands out the ready rows of the job ledger and runs each unit here until none is ready (the launcher with an inline forker); returns how many units it ran. Nothing happens for a run with no ledger."""
+    """Hands out the ready rows of the job ledger and runs each unit here until none is ready (the launcher with an inline forker); returns how many units it ran. Nothing happens for a run with no ledger.
+    A second thread that pumps while another does waits for it (`_PUMP`)."""
+    with _PUMP:
+        return _run_ready_rows()
+
+
+def _run_ready_rows():
     from planetgen.db import store
     from planetgen.queue import launcher, memorygate, redisqueue
     try:

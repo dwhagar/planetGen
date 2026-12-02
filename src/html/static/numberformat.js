@@ -9,10 +9,13 @@
 // measurements alike go through it; IDs, page numbers and coordinates
 // don't. tests/test_number_format.py checks both copies against one table.
 
+// The rule of scientific notation, the same numbers as `util/format.py`: the count of whole digits from which a number shown
+// without decimals is written that way, the count for a number shown with decimals, and the significant figures it then gets.
 export const SCIENTIFIC_MIN_INTEGER_DIGITS = 7;
 export const SCIENTIFIC_MIN_DECIMAL_INTEGER_DIGITS = 5;
 export const SCIENTIFIC_SIGNIFICANT_FIGURES = 3;
 
+// The superscript character for each character of an exponent.
 const SUPERSCRIPTS = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
 
 // `value` as "1.23 × 10⁶".

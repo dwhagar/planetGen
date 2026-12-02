@@ -30,6 +30,12 @@ when saved (`store.add_facility`).
   facilities, then the same redirect with `?facility=removed`. The button
   sits behind a `<details>` "Remove" disclosure, the confirm step, so it
   needs no script.
+- `edit`: `PATCH /api/facilities/<id>` with the affiliation, the ratings and
+  the note of one of the system's facilities, then the redirect with
+  `?facility=edited`.
+- `suggest`: `POST /api/facilities/<id>/suggest-ratings` fills the ratings
+  nobody set, then the redirect with `?facility=suggested`, or `nothing`
+  when every rating was set already.
 """
 
 from flask import abort, redirect, request
@@ -77,13 +83,16 @@ MESSAGES = {
 nothing from the query string reaches the page as text."""
 
 _BODY_TYPES = {"t": "terrestrial", "g": "gas giant"}
+"""dict[str, str]: A stored body type letter as the host list words it; any other is shown as it is."""
 
 _WORST = ("green", "yellow", "red")
+"""tuple: The overall ratings, best first; `facility_rows` lists the facilities worst first by their place here."""
 
 
 def _api_message(exc):
     """An `ApiError`'s message without `apiclient`'s "planetGen API error
-    (NNN): " prefix."""
+    (NNN): " prefix. A 401 or 403 becomes the note about the installer's
+    login."""
     if getattr(exc, "status_code", None) in (401, 403):
         return "Not allowed. Change the admin username and password the installer set first."
     return apiclient.message_of(exc)
@@ -117,6 +126,8 @@ def host_options(system):
     an orbitable host's slider range (`None` for a belt).
     """
     def option(host_type, host_id, label, body_type, orbit):
+        """One option of the list: the `value` the form posts, the label, the host's type, id and body type, the placements
+        it takes, and the `orbit` fields (`_orbit_fields`)."""
         return {"value": f"{host_type}:{host_id}", "label": label, "type": host_type, "id": host_id,
                 "body_type": body_type, "placements": facility_rules.host_placements(host_type, body_type),
                 **orbit}
@@ -146,7 +157,7 @@ def host_options(system):
 
 
 def kind_options():
-    """`(kind, label)` for every `program_constants.FACILITY_KINDS` key,
+    """`(kind, label)` for every `tuning.FACILITY_KINDS` key,
     with its one-line meaning."""
     return [(kind, f"{facility_kind_label(kind)}: {meaning}") for kind, meaning in FACILITY_KINDS.items()]
 
@@ -164,7 +175,8 @@ def facility_rows(facilities):
     `placement`, `distance`, `period`, `speed` (the HTML ones already
     escaped by `systempage.facility_row`, marked trusted here), and the type
     (`type`, with its icon), `affiliation`, the rating `chips` and the field
-    values as `fields`."""
+    values as `fields`; also `edit` (what the edit form starts from) and
+    `polity` (`{id, name}` of the polity it is affiliated with, or `None`)."""
     rows = []
     for facility in sorted(facilities, key=lambda f: -_WORST.index(f["overall"]) if f.get("overall") else 1):
         row = {key: (trusted_html(value) if value is not None else None)

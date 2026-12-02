@@ -17,17 +17,21 @@
 // A failed load says so in the row and tries again the next time the row is opened. Nothing here writes markup of its
 // own except those messages and the "Show more" row: the rows are the server's.
 
+// What the keyboard moves between: a row's name link and a "Show more" button.
 const ROW = "a.tree-name, [data-tree-more]";
 
+// Whether a row is on show.
 function reachable(row) {
   // Not inside the list of a closed row.
   return !row.closest("ul.tree-children[hidden]");
 }
 
+// The rows of a tree that are on show, in the order of the page.
 function rows(root) {
   return Array.from(root.querySelectorAll(ROW)).filter(reachable);
 }
 
+// A row's depth in its tree, 1 for the top level: one more for every list of children it is inside.
 function levelOf(row) {
   let level = 1;
   for (let node = row.parentElement; node; node = node.parentElement) {
@@ -41,18 +45,22 @@ function levelOf(row) {
   return level;
 }
 
+// A tree item's own toggle button, or null when the item has no children.
 function toggleOf(node) {
   return node.querySelector(":scope > .tree-row > .tree-toggle");
 }
 
+// A tree item's own list of children, or null.
 function listOf(node) {
   return node.querySelector(":scope > ul.tree-children");
 }
 
+// Whether a tree item is open (`data-open`).
 function isOpen(node) {
   return node.hasAttribute("data-open");
 }
 
+// Opens or closes a tree item: `data-open`, `aria-expanded` on the item and on its toggle, and its list of children shown or hidden.
 function setOpen(node, open) {
   node.toggleAttribute("data-open", open);
   node.setAttribute("aria-expanded", open ? "true" : "false");
@@ -66,6 +74,9 @@ function setOpen(node, open) {
   }
 }
 
+// Gives the rows inside `scope` (default: the whole tree) the roles, the levels and the keyboard order of a tree. Every item
+// becomes a `treeitem` with its level, its toggle is shown and taken out of the Tab order, an item the server did not draw open is
+// closed (once per item), the lists become groups, and one row of the tree is in the Tab order: the first, unless another is.
 function enhance(root, scope) {
   const container = scope || root;
   const nodes = Array.from(container.querySelectorAll("li.tree-node"));
@@ -105,6 +116,7 @@ function enhance(root, scope) {
   }
 }
 
+// Moves the keyboard to a row and makes it the tree's one row in the Tab order.
 function focusRow(root, row) {
   for (const other of root.querySelectorAll(ROW + "[tabindex='0']")) {
     other.tabIndex = -1;
@@ -113,11 +125,13 @@ function focusRow(root, row) {
   row.focus();
 }
 
+// The route that lists the level an element is in: the `data-tree-url` of its nearest holder, or null.
 function treeUrl(element) {
   const holder = element.closest("[data-tree-url]");
   return holder ? holder.dataset.treeUrl : null;
 }
 
+// Fetches one page of a level, `{html, next}`, from `after` on when given. The promise is rejected for a failing status.
 function fetchLevel(url, after) {
   const address = after ? url + (url.includes("?") ? "&" : "?") + "after=" + encodeURIComponent(after) : url;
   return fetch(address, { credentials: "same-origin", headers: { Accept: "application/json" } }).then(function (response) {
@@ -128,12 +142,14 @@ function fetchLevel(url, after) {
   });
 }
 
+// The rows the server sent as markup, as nodes. The markup is the server's own, the same it draws on a page.
 function htmlNodes(html) {
   const template = document.createElement("template");
   template.innerHTML = html;
   return template.content;
 }
 
+// The "Show more" row of a level that goes on; its button keeps where the next page starts (`data-next`).
 function moreRow(next) {
   const item = document.createElement("li");
   item.className = "tree-more";
@@ -147,6 +163,7 @@ function moreRow(next) {
   return item;
 }
 
+// Adds a message row to a level (a load that failed).
 function say(list, text) {
   const note = document.createElement("li");
   note.className = "tree-pending tree-error";
@@ -155,6 +172,8 @@ function say(list, text) {
   list.appendChild(note);
 }
 
+// Reads one page of a level into `list`, in front of the row `before` (at the end for null), adds a "Show more" row when the level
+// goes on, and makes the new rows part of the tree.
 function loadInto(root, list, url, after, before) {
   return fetchLevel(url, after).then(function (answer) {
     const fragment = htmlNodes(answer.html);
@@ -170,6 +189,8 @@ function loadInto(root, list, url, after, before) {
   });
 }
 
+// Opens a tree item, and loads its children the first time when they are not on the page (its list then holds the pending link).
+// A load that fails says so in the row, and the next opening tries again.
 function openRow(root, node) {
   setOpen(node, true);
   const list = listOf(node);
@@ -188,6 +209,7 @@ function openRow(root, node) {
   });
 }
 
+// Closes an open tree item and opens a closed one.
 function toggleRow(root, node) {
   if (isOpen(node)) {
     setOpen(node, false);
@@ -196,6 +218,8 @@ function toggleRow(root, node) {
   }
 }
 
+// Reads the next page of a level in front of its "Show more" row and takes that row away. When the keyboard was on the button it
+// moves to the row just above where the button was, the last of the new rows. A load that fails frees the button and says so.
 function showMore(root, button) {
   const item = button.closest("li");
   const list = item.parentElement;
@@ -218,6 +242,8 @@ function showMore(root, button) {
   });
 }
 
+// The keys of the tree pattern on a row: Down and Up go to the next and the previous row on show, Home and End to the first and the
+// last, Right opens a closed item or goes to its first child, Left closes an open item or goes to its parent.
 function keydown(root, event) {
   const row = event.target.closest(ROW);
   if (!row || event.altKey || event.ctrlKey || event.metaKey) {
@@ -269,6 +295,8 @@ function keydown(root, event) {
   }
 }
 
+// Makes one tree live, once: the roles and the keyboard order, the clicks on toggles and on "Show more", the keys, and the rule
+// that the row holding the keyboard is the one in the Tab order.
 function setup(root) {
   if (root.dataset.treeReady) {
     return;
@@ -315,6 +343,7 @@ export function embedTree(url, label) {
   });
 }
 
+// Every tree the page drew.
 for (const root of document.querySelectorAll("[data-tree-root]")) {
   setup(root);
 }

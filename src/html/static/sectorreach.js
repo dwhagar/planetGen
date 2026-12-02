@@ -26,6 +26,7 @@ export const TAKE_OVER_SHARE = 0.85;
 // passing through does not fetch the sectors it flies by.
 export const DWELL_MS = 250;
 
+// The smooth step from 0 at `lo` to 1 at `hi`, level outside the two.
 function smoothstep(lo, hi, x) {
   const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
   return t * t * (3 - 2 * t);
@@ -38,6 +39,7 @@ export function sectorShare(distance, edge) {
   return 1 - smoothstep(FULL_EDGES, FADE_IN_EDGES, distance / edge);
 }
 
+// The distance between two points [x, y, z].
 function distanceBetween(a, b) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }

@@ -15,6 +15,7 @@ from planetgen.generation import evolution
 from planetgen.physics import air_events, life_ages
 from planetgen.web.lib import reference_urls
 
+# The size of the drawing and the margins round the plot that hold the axis labels, in the units of the SVG's `viewBox`.
 WIDTH, HEIGHT = 640, 280
 LEFT, RIGHT, TOP, BOTTOM = 64, 14, 24, 40
 FLOOR_KPA = 1.0e-4
@@ -50,6 +51,7 @@ CAUSES = {air_events.FLOOD_BASALT: "Flood basalt eruptions", air_events.IMPACT: 
 
 
 def _kpa_text(value):
+    """A pressure as the table writes it: `none` at zero or below, kPa from 0.01 kPa up and Pa under that, to three significant figures."""
     if value <= 0.0:
         return "none"
     return f"{value:.3g} kPa" if value >= 0.01 else f"{value * 1000.0:.3g} Pa"
@@ -67,6 +69,7 @@ def _axis_ticks(top):
 
 
 def _class_name(entry):
+    """`Class 1a`: the life class of a `by_class` entry with its variant letter, when it has one."""
     return "Class " + str(entry["life_class"]) + (entry.get("variant") or "")
 
 

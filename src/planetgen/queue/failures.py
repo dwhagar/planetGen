@@ -8,11 +8,12 @@ Every way a unit can fail is one of four kinds, and each kind has one policy:
 | kind | what it is | what happens |
 |---|---|---|
 | `passing` | a MySQL deadlock (1213), lock wait timeout (1205) or lost connection (2006, 2013, a command on a closed connection), a Redis connection that failed | the engine runs the unit again after a wait that doubles from `FIRST_WAIT_SECONDS` to `MAX_WAIT_SECONDS`, spread at random, inside the run's budget (`charge`) |
-| `killed` | the process was killed (signal 9, out of memory) or timed out | the launcher hands it out again alone (`tokens.ALONE`) with a claim `memorygate.GROW_FACTOR` times as large (`Launcher._grow`, `Launcher.claim`; OPS.236) |
-| `idle` | the unit showed no sign of life for longer than its command ever has | the existing path: `unitstuck` dumps its stack, stops it and runs it once more alone |
-| `lasting` | any other exception | not retried; the run says so (stage 3's held items, OPS.221, hold the unit and carry on) |
+| `killed` | the job process ended on a signal (the kernel's kill for want of memory, most often) | no exception reaches `classify`: the launcher sees the process end (`Launcher.ended`) and hands the unit out once more (`launcher.RETRIES`), alone (`tokens.ALONE`) and with a claim `memorygate.GROW_FACTOR` times as large (`Launcher._grow`, `Launcher.claim`; OPS.236) |
+| `idle` | the unit showed no sign of life for longer than its command ever has | the stuck-unit path: `unitstuck` dumps its stack and asks the supervisor to kill its process (`controls`, `stop_unit`), and the launcher hands it out once more; stuck a second time, it fails the run |
+| `lasting` | any other exception | not retried: a unit with a row in the ledger is held for a person and the rest of the run carries on (`units.fail_unit`, `held.hold_unit`, OPS.221); one without fails the run |
 
-`classify` is the one place that says which kind an exception is, so the three paths that name it (the unit's own `except`, RQ's failure callback and the run's error text) cannot disagree. A passing
+`classify` is the one place that says which kind an exception is, so the paths that name it (the text of the attempt's end in `units._do_unit` and `units._retry_attempt`, the engine's retry in
+`retry_wait` and the run's error text in `describe`) cannot disagree. A passing
 failure the budget no longer allows is reported as it happened, with the budget said in the text, and is then as final as a lasting one.
 
 The budget is per run: `RETRIES_PER_RUN` runs again and `WAIT_PER_RUN_SECONDS` of waiting, kept in one Redis hash (`runrecord.failures_key`), so a database that is sick for an hour is not asked the same
@@ -29,6 +30,7 @@ from planetgen.util.format import format_duration_seconds
 
 PASSING, KILLED, IDLE, LASTING = "passing", "killed", "idle", "lasting"
 KINDS = (PASSING, KILLED, IDLE, LASTING)
+"""tuple: The four kinds a failure can be (the table above), as `classify` names them."""
 
 PASSING_MYSQL_ERRORS = (1213, 1205, 2006, 2013)
 """tuple: The MySQL errors that can pass by themselves: a deadlock, a lock wait timeout, the server gone away and the connection lost during a query (the first two are what `db.contention` retries inside a transaction)."""
@@ -37,12 +39,16 @@ PASSING_REDIS_ERRORS = (redis.exceptions.ConnectionError, redis.exceptions.Timeo
 """tuple: The Redis errors that can pass by themselves: no connection, no answer in time, the server still loading its data."""
 
 KILLED_EXCEPTIONS = ("JobTimeoutException", "WorkerLostError", "AbandonedJobError")
-"""tuple: The names of the exceptions RQ gives a job whose process was killed, timed out or lost."""
+"""tuple: The names of the exceptions RQ gives a job whose process was killed, timed out or lost.
+Nothing raises them since RQ went (OPS.235): a job process that is killed is seen by the launcher (`Launcher._outcome`), not as an exception."""
 
 IDLE_EXCEPTIONS = ("UnitStuck",)
-"""tuple: The names of the exceptions that say the unit was stopped for showing no sign of life (`unitstuck`)."""
+"""tuple: The names of the exceptions that say the unit was stopped for showing no sign of life (`unitstuck`).
+Nothing raises one today: the process of a stuck unit is killed by the supervisor and its attempt closed `stuck` (`controls`, `stop_unit`)."""
 
 FIRST_WAIT_SECONDS = 2.0
+"""float: The ceiling of the wait before the first retry of a unit (described with `MAX_WAIT_SECONDS`)."""
+
 MAX_WAIT_SECONDS = 300.0
 """float: The wait before the first retry of a unit, and the longest wait there is: the waits double from the first to the cap."""
 

@@ -29,6 +29,7 @@
 // Plain DOM calls only, never markup from strings: names are database
 // content.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { addField, makeRingTexture, nearestOnScreen } = await import(`./mapcore.js${VERSION_QUERY}`);
@@ -54,11 +55,14 @@ export function createPicker(camera, canvasEl) {
     return layer;
   }
 
+  // Takes a layer out; nothing for one that is not in.
   function removeLayer(layer) {
     const index = layers.indexOf(layer);
     if (index >= 0) layers.splice(index, 1);
   }
 
+  // A layer's best candidate under the point `ctx` describes, as `{entry, distance}` (a points layer adds `px`, how far off on screen; a
+  // meshes layer adds `hit`), or null: nothing there, or the layer is not enabled.
   function candidate(layer, ctx) {
     if (layer.enabled && !layer.enabled()) return null;
     if (layer.points) {
@@ -123,6 +127,7 @@ export function createTooltip(tipEl) {
     if (tipEl) tipEl.hidden = true;
   }
 
+  // Puts the tooltip 12 pixels right of and below the pointer, held 4 pixels inside its parent; an empty text hides it.
   function show(text, clientX, clientY) {
     if (!tipEl) return;
     if (!text) {
@@ -159,6 +164,7 @@ export function createTooltip(tipEl) {
 export function createRing(scene, camera, canvasEl, color, options) {
   const o = options || {};
   const texture = makeRingTexture(color);
+  // One ring sprite, hidden to begin with: `attenuate` true for the ring sized in world units, false for the one sized in pixels.
   function sprite(attenuate) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({
       map: texture, transparent: true, depthWrite: false, depthTest: o.depthTest !== false,
@@ -174,6 +180,7 @@ export function createRing(scene, camera, canvasEl, color, options) {
   let px = 0;
   let target = null;
 
+  // Hides both rings and forgets the place.
   function hide() {
     screenRing.visible = false;
     worldRing.visible = false;
@@ -190,6 +197,8 @@ export function createRing(scene, camera, canvasEl, color, options) {
     screenRing.scale.set(scale, scale, 1);
   }
 
+  // Puts the ring at a point: with `size.radius` the world ring, its sprite twice the radius wide; else the pixel ring, `size.px` across
+  // (20 with none).
   function at(x, y, z, size) {
     target = [x, y, z];
     if (size && size.radius != null) {
@@ -229,7 +238,7 @@ function el(tag, className, text) {
   return node;
 }
 
-// A plain <a href> (GET, bookmarkable, opens in a new tab).
+// A plain <a href>: a GET the reader can bookmark or open in a new tab.
 export function pageLink(href, label, className) {
   const link = el("a", className || "btn", label);
   link.href = href || "#";
@@ -278,6 +287,8 @@ export function firstViewOf(spec) {
   return { title: spec.title || "Unknown", kind: kind, fields: fields };
 }
 
+// The info panel for `panelEl` (described above `FIRST_FIELDS`): `{show(spec), hint(text, keep), reveal(), refit(), element}`. With no
+// element every call does nothing. A map takes its panel from `infoPanelOf`, so one element has one panel.
 export function createInfoPanel(panelEl) {
   const hostIds = panelEl && panelEl.hasAttribute("data-overlay") ? (panelEl.dataset.overlay || "").split(/\s+/).filter(Boolean) : null;
   const hosts = !panelEl || !hostIds ? [] : (hostIds.length
@@ -333,6 +344,7 @@ export function createInfoPanel(panelEl) {
     panelEl.dataset.state = "selected";
   }
 
+  // A Close button: a press sets the panel's `data-state` to "closed".
   function closeButton() {
     const close = el("button", "btn btn-small btn-secondary map-info-close", "Close");
     close.type = "button";
@@ -417,6 +429,7 @@ export function createInfoPanel(panelEl) {
   let bookmarkEntry = null;
   let refreshBookmark = null;
 
+  // The panel's one ☆ button, made on first use and now for `entry`; it shows whether that entry is saved (bookmarks.js `toggleButton`).
   function bookmarkToggle(entry) {
     bookmarkEntry = entry;
     if (!bookmarkButton) {
@@ -435,6 +448,7 @@ export function createInfoPanel(panelEl) {
   let waypointEntry = null;
   let refreshWaypoint = null;
 
+  // The panel's one Waypoint button, made on first use and now for `entry` (waypoints.js `toggleButton`).
   function waypointToggle(entry) {
     waypointEntry = entry;
     if (!waypointButton) {
@@ -489,6 +503,9 @@ export function createInfoPanel(panelEl) {
     if (row.childNodes.length) panelEl.appendChild(row);
   }
 
+  // Shows one object's card (its parts are listed above `FIRST_FIELDS`). As a popup: the name with the ☆, the Waypoint button and Close
+  // beside it, the kind, the first FIRST_FIELDS rows and the main buttons; everything else goes into the region behind Expand. A panel
+  // that is no popup shows it all in one run, with the ☆ among the buttons.
   function show(spec) {
     if (!panelEl) return;
     panelEl.textContent = "";
@@ -545,6 +562,8 @@ export function createInfoPanel(panelEl) {
     fit();
   }
 
+  // Shows a hint alone (the panel goes back to rest), or with `keep` adds it under what the panel shows, inside the region behind Expand
+  // when the card has one.
   function hint(text, keep) {
     if (!panelEl) return;
     if (!keep) {
@@ -566,15 +585,18 @@ export function createInfoPanel(panelEl) {
 // MAP.348: the small card that a hovered star, system, region or cloud shows: the card's first view (its name, kind and up to three
 // values, no buttons), in a corner of the map `host`. It is never under the pointer or the hovered thing, never over the open card or the
 // map's controls, never takes a pointer event, and shows after the pointer has rested on the same thing for `delay` ms.
-// show(key, spec, avoid): `key` names the thing (the same key keeps the preview as it is), `spec` is the card's spec,
+// show(key, spec, avoid): `key` names the thing (the same key keeps the preview as it is), `spec()` returns the card's spec,
 // `avoid()` lists the client points {x, y} it must stay clear of (the pointer, the thing's spot). hide() puts it away.
 const PREVIEW_CLEAR_SELECTORS = [
   ".starmap-info[data-state=\"selected\"]", ".map-corner-stack", ".map-layer-legend", ".starmap-navpad", ".starmap-ruler", ".starmap-scale",
   ".galaxy-menu-panel", ".map-tooltip:not([hidden])",
 ];
+// How far the preview keeps from the host's edge, and from each point it must stay clear of, in pixels.
 const PREVIEW_EDGE = 8;
 const PREVIEW_CLEARANCE = 28;
 
+// The hover preview inside `host` (described above `PREVIEW_CLEAR_SELECTORS`): `{show, hide, element}`, or one that does nothing when
+// there is no host. `options.delay` is how long the pointer must rest before it shows, in milliseconds (default 180).
 export function createHoverPreview(host, options) {
   if (!host) return { show: function () {}, hide: function () {}, element: null };
   const delay = options && options.delay != null ? options.delay : 180;
@@ -585,6 +607,7 @@ export function createHoverPreview(host, options) {
   let shownKey = null;
   let timer = null;
 
+  // Puts the preview away, and drops one that was waiting to show.
   function hide() {
     if (timer) window.clearTimeout(timer);
     timer = null;
@@ -592,6 +615,7 @@ export function createHoverPreview(host, options) {
     node.hidden = true;
   }
 
+  // Whether two rectangles overlap.
   function overlaps(a, b) {
     return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
   }
@@ -630,6 +654,8 @@ export function createHoverPreview(host, options) {
     return false;
   }
 
+  // Fills the preview with the card's first view and places it: it is measured in place while invisible, and hidden again when no corner
+  // is free.
   function draw(spec, avoid) {
     const view = firstViewOf(spec);
     node.textContent = "";
@@ -648,6 +674,7 @@ export function createHoverPreview(host, options) {
     if (!fits) node.hidden = true;
   }
 
+  // Starts the wait for `key` (the same key again changes nothing); the spec is asked for only when the wait ends.
   function show(key, spec, avoid) {
     if (key === shownKey) return;
     hide();

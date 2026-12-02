@@ -5,7 +5,7 @@ Object IDs as the API's public reference (API.23).
 
 Row ids (`star_systems.id` and the rest) stay the foreign and join keys inside the database and the
 code that queries it; what the API, the pages, the URLs and `objectref` carry is the object's ID:
-the 96-bit `uid` column printed as `FE8100000A2B-0000005-000` (`galaxy/object_uid.py`), or for a sector
+the 96-bit `uid` column printed as `00FA10001804D2-0000005-000` (`galaxy/object_uid.py`), or for a sector
 its designation printed as hex (`galaxy/uid.py`). This module is the one place that turns one into
 the other:
 
@@ -13,12 +13,14 @@ the other:
   other way, in batches;
 - `UidConverter` (the `uid` URL converter) accepts the printed forms in a route and returns the text
   upper-cased, so a page route needs no database to carry one;
-- `resolve_view_args` (the app's `before_request` hook for API routes) turns the printed IDs in a
-  route's URL into row ids before the view runs, so every view keeps working with row ids;
+- `resolve_view_args` turns the printed IDs in a route's URL into row ids before the view runs, so
+  every view keeps working with row ids: the app's `before_request` hook (`_resolve_request_ids`) calls
+  it for a route anyone may ask, and `authz.require_admin` (through `resolve_kwargs`) for a route that
+  needs an admin, once the caller is known;
 - `translate` rewrites the row ids in a JSON answer into printed IDs, at the places `ID_PATHS` lists
   for the endpoint, in one query per kind.
 
-A kind prefix (`planet:FE81...`) is only a hint: the IDs of the object tables are unique on their own.
+A kind prefix (`planet:00FA...`) is only a hint: the IDs of the object tables are unique on their own.
 """
 
 import re
@@ -33,7 +35,7 @@ SECTOR = "sector"
 """str: The kind of a sector, whose ID is a plain integer (its designation)."""
 
 OBJECT_TABLES = kind_tables.kind_tables("uid", order="ids")
-"""dict: Each kind with an 96-bit `uid` column and the table that holds it. A phenomenon's kind is its type."""
+"""dict: Each kind with a 96-bit `uid` column and the table that holds it. A phenomenon's kind is its type."""
 
 PHENOMENON_KINDS = tuple(kind_tables.kind_tables("phenomenon", order="phenomenon_kinds"))
 """tuple: The kinds a generic `phenomenon` rule can resolve to (the row's `type`)."""
@@ -42,11 +44,13 @@ CONTAINER_KINDS = ("globular_cluster", "superbubble")
 """tuple: The kinds of container (UX.184): both are rows of `galaxy_containers`, told apart by its `kind` column."""
 
 CONTAINER_TABLE = "galaxy_containers"
+"""str: The table both container kinds are rows of."""
 
 PRINTED_PATTERN = r"[0-9A-Fa-f]+(?:-[0-9A-Fa-f]+){0,2}"
 """str: What a printed ID looks like in a URL (the exact digit counts are checked by `parse`)."""
 
 _SECTOR_RE = re.compile(r"^[0-9A-F]{1,16}$")
+"""re.Pattern: A sector's printed ID once upper-cased: 1 to 16 hex digits."""
 CHUNK = 1000
 """int: Ids looked up per query."""
 
@@ -56,6 +60,8 @@ class IdError(ValueError):
 
 
 def _table(kind):
+    """The table that holds the rows of `kind`: `sectors`, `CONTAINER_TABLE` for the two container kinds, else the
+    kind's own in `OBJECT_TABLES`. Raises `IdError` for a kind that is none of those."""
     if kind == SECTOR:
         return "sectors"
     if kind in CONTAINER_KINDS:
@@ -74,7 +80,7 @@ def former_designations(conn, kind, row_id):
 
 def parse(kind, text):
     """
-    The stored value a printed ID names: an int for a sector, the 10 bytes for any other kind.
+    The stored value a printed ID names: an int for a sector, the 12 bytes for any other kind.
 
     Raises:
         IdError: For text that is not that kind's printed ID.
@@ -178,6 +184,8 @@ def printed_many(conn, kind, ids):
 
 
 def _sector_value(row):
+    """The value a `sectors` row's ID prints: its stored `uid`, else the designation its grid address gives
+    (`uid.sector_uid`), else the stand-in of a sector made by hand with no address (`uid.unplaced_sector_uid`)."""
     if row["uid"] is not None:
         return row["uid"]
     if row["shell_index"] is not None:
@@ -191,6 +199,7 @@ def printed(conn, kind, row_id_):
 
 
 _REF_FORM = re.compile(r"^(?:([a-z_]+):)?(" + PRINTED_PATTERN + ")$")
+"""re.Pattern: A public reference as `resolve_ref` reads it: an optional `<kind>:` and a printed ID."""
 
 
 def resolve_ref(conn, text):
@@ -278,9 +287,12 @@ class UidConverter(BaseConverter):
     regex = PRINTED_PATTERN
 
     def to_python(self, value):
+        """The URL's text upper-cased: what the view (or the resolver before it) is handed."""
         return value.upper()
 
     def to_url(self, value):
+        """The upper-cased printed ID for a URL being built (`url_for`); `ValidationError` for a value that is not
+        shaped like one."""
         text = str(value).strip().upper()
         if not looks_printed(text):
             raise ValidationError(f"not an object ID: {value!r}")
@@ -288,7 +300,7 @@ class UidConverter(BaseConverter):
 
 
 # URL arguments of the API that carry an ID, and the kind each names. A `phenomenon_id` takes the kind of
-# the route's `phenomenon_type` argument.
+# the route's `phenomenon_type` argument, and a `body_id` the kind its URL names (`BODY_URL_KINDS`).
 VIEW_ARG_KINDS = {
     "sector_id": SECTOR,
     "system_id": "system",
@@ -364,7 +376,9 @@ KEY_KINDS = {
 """dict: Keys that name the same kind wherever they appear in an answer that has rules."""
 
 _REF_TEXT = re.compile(r"^([a-z_]+):(\d+)$")
+"""re.Pattern: A row-id reference inside an answer, `<kind>:<row id>` (`objectref`'s form)."""
 _NAV_KEY = re.compile(r"^phenomenon:([a-z_]+):(\d+)$")
+"""re.Pattern: A NAV node key that names a phenomenon by its row id: `phenomenon:<type>:<row id>`."""
 
 
 def _kind_of(kind, container, context):
@@ -419,12 +433,16 @@ class _Rules(dict):
     """`rules` plus the patterns of its wildcard paths: a `*` stands for one key, which may itself hold dots (`nodes.*.placed[].id`, key `1.3.4.2`)."""
 
     def __init__(self, rules):
+        """`rules` (`{path: kind}`) kept as the dict itself, with `wild`: `[(compiled pattern, kind)]` for the paths
+        that hold a `*`."""
         super().__init__(rules)
         self.wild = [(re.compile("^" + re.escape(path).replace(r"\*", r"[^\[\]]+") + "$"), kind)
                      for path, kind in rules.items() if "*" in path]
 
 
 def _rule(rules, here, key):
+    """The kind of the rule that applies at the path `here`: the path's own rule, else the first wildcard rule that
+    matches it, else `KEY_KINDS`' kind for the key itself; `None` when none does."""
     kind = rules.get(here)
     if kind is None and getattr(rules, "wild", None):
         kind = next((found for pattern, found in rules.wild if pattern.match(here)), None)
@@ -510,6 +528,7 @@ def translate(data, rules, conn, context=None):
 
 
 def _api_request():
+    """Whether the request is to the JSON API (a path under `/api/`)."""
     from flask import request
 
     return request.path.startswith("/api/")
@@ -533,10 +552,13 @@ def _resolve(view_args, strict):
     from planetgen.api.routes import get_db
 
     def missing(message):
+        """`resolve_view_args`' `abort_not_found`: a 404 when `strict`; otherwise it returns and row 0 stands in."""
         if strict:
             raise ApiError(message, 404)
 
     def retired(kind, text):
+        """`resolve_view_args`' `retired`: ends the request with the answer of an ID an object once had (a 301 with
+        its `Location`, a 409 or a 410, GEN.1139) and returns when no object ever had it."""
         answer = retired_answer(get_db(), kind, text, request.method)
         if answer is None:
             return
@@ -593,6 +615,8 @@ def translate_response(obj):
     from planetgen.api.routes import get_db
 
     def connection():
+        """The request's read connection, for the lookups; after a write its snapshot is ended first, so the IDs of
+        rows the write just made are found."""
         conn = get_db()
         if request.method not in ("GET", "HEAD"):
             conn.rollback()  # a write may have committed since this connection's snapshot began

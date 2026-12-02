@@ -18,8 +18,11 @@ from planetgen.physics import constants, unit_registry as units
 from planetgen.web.maps.systemscene import build_scene
 
 _km_to_ly = units.converter("km", "ly")
+"""callable: Kilometers to light-years."""
 
 _SCENE_KINDS = ("star", "planet", "moon", "comet")
+"""tuple: The kinds of body the system scene places itself. An end of a leg that is one of them goes to the planner
+by its reference, so the course is aimed at where the body will be (`_end`)."""
 
 
 def _end(ref, position_km):
@@ -71,6 +74,7 @@ def adjust_legs(conn, result):
 
 
 def _bodies(scene):
+    """Yields the scene's stars, then each planet followed by its moons."""
     yield from scene["stars"]
     for planet in scene["planets"]:
         yield planet

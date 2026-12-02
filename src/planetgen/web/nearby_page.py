@@ -100,6 +100,8 @@ def _row_url(row):
 
 
 def _parent_link(row):
+    """`{name, url}` of what a result belongs to, `None` for a result with no parent: the page of a parent sector or system, and
+    the page of the result's own system for any other parent."""
     parent = row["parent"]
     if not parent:
         return None
@@ -120,6 +122,8 @@ def _place_pickers(sector_raw):
 
 
 def _kinds(args):
+    """The kinds the request filters by: its `kinds` values that are searchable kinds (`near.SEARCH_KINDS`), each once, in the
+    order given."""
     wanted = [kind for kind in args.getlist("kinds") if kind in near_search.SEARCH_KINDS]
     return list(dict.fromkeys(wanted))
 
@@ -252,4 +256,5 @@ def nearby():
 
 
 def _place_url(place):
+    """The page of the place the list is about; `None` for a point, and for a place of a kind `_ref_page_url` has no page for."""
     return _ref_page_url(*place["ref"].split(":")) if place["ref"] is not None else None

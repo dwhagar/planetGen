@@ -11,6 +11,7 @@
 //
 // The progress is an estimate, not a count (the answer is one query), and the text says so.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 // The formatters load by the script's own version (a static import cannot carry it). The buttons are wired at once
 // and the polling starts when they have arrived: a top-level `await` here left Stop waiting on the screen, clicked
@@ -25,8 +26,11 @@ const formatters = Promise.all([
   formatDurationSeconds = ladder.formatDurationSeconds;
 });
 
+// How long between two asks about the job, in milliseconds.
 const POLL_MS = 1000;
+// The request header that has the server replace a failed job with a new one (Try again).
 const RETRY_HEADER = "X-Slow-Retry";
+// What the status line says for each state of the job when there is no progress to give.
 const STATE_TEXT = {
   queued: "Waiting for a worker to start building this page.",
   running: "Building this page.",
@@ -35,20 +39,25 @@ const STATE_TEXT = {
   succeeded: "Built. Showing it now.",
 };
 
+// The loading panel, or null on a page that is not waiting. `timer` is the next poll, `stopped` is true after Stop waiting or a
+// failure, and `busy` is true while a poll or a fetch of the page is out.
 let panel = document.querySelector("[data-slow-load]");
 let timer = null;
 let stopped = false;
 let busy = false;
 
+// The panel's element `data-slow-<name>`, or null.
 function part(name) {
   return panel.querySelector(`[data-slow-${name}]`);
 }
 
+// Writes `text` in that part, when it is there and does not read so already.
 function setText(name, text) {
   const el = part(name);
   if (el && el.textContent !== text) el.textContent = text;
 }
 
+// Shows or hides that part, when it is there.
 function show(name, visible) {
   const el = part(name);
   if (el) el.hidden = !visible;
@@ -61,6 +70,8 @@ function percentOf(job) {
   return Math.min(99, Math.floor((100 * job.done) / job.total));
 }
 
+// The status line of a job: its estimated progress and the time left while it runs and its size is known, else the plain text
+// of its state.
 function statusText(job) {
   const percent = percentOf(job);
   if (job.state !== "running" || percent === null) return STATE_TEXT[job.state] || "";
@@ -68,6 +79,9 @@ function statusText(job) {
   return `About ${percent}% (an estimate: ${formatNumber(job.done)} of ${formatNumber(job.total)} rows), ${left}.`;
 }
 
+// Draws a job's state: the bar (left without a value, which a browser draws as busy, when the progress cannot be told), the
+// percentage, the status line, the reason of a failed or canceled job, and the buttons (Stop waiting while the job goes, Try
+// again after a failure).
 function render(job) {
   panel.dataset.state = job.state;
   const bar = part("bar");
@@ -88,11 +102,15 @@ function render(job) {
   show("retry", failed);
 }
 
+// Arms the next poll, unless the visitor stopped waiting.
 function schedule() {
   window.clearTimeout(timer);
   if (!stopped) timer = window.setTimeout(poll, POLL_MS);
 }
 
+// One ask about the job. It draws the state, then brings the page in when the job has succeeded or is gone (a 404), stops on a
+// failed or canceled job, and otherwise arms the next ask. An answer that arrives after Stop waiting is dropped. When the server
+// cannot be reached the status line says so and the next ask is armed all the same.
 async function poll() {
   if (stopped || busy) return;
   busy = true;
@@ -161,6 +179,7 @@ async function bring(retry) {
   busy = false;
 }
 
+// Ends the waiting with `message` as the reason: no more polls, and only Try again is offered.
 function fail(message) {
   stopped = true;
   window.clearTimeout(timer);
@@ -176,6 +195,8 @@ function fail(message) {
   show("retry", true);
 }
 
+// Puts the finished page `next` (a parsed document) in place: its title, the module scripts this page lacks, and the children of
+// its `<main>`, which then takes the focus. When either document has no `<main>` the whole page is reloaded instead.
 function swapIn(next) {
   const main = document.getElementById("main");
   const fresh = next.getElementById("main");
@@ -198,6 +219,7 @@ function swapIn(next) {
   main.focus();
 }
 
+// Stop waiting: this page polls no more, and Check again is offered.
 function stop() {
   stopped = true;
   window.clearTimeout(timer);
@@ -206,6 +228,7 @@ function stop() {
   show("resume", true);
 }
 
+// Check again: polls once more, as soon as the formatters are in.
 function resume() {
   stopped = false;
   show("resume", false);
@@ -213,6 +236,8 @@ function resume() {
   formatters.then(poll);
 }
 
+// The three buttons are wired at once. The polling starts when the formatters are in, unless the page arrived with a job that
+// had already failed or been canceled.
 if (panel) {
   panel.querySelector("[data-slow-stop]")?.addEventListener("click", stop);
   panel.querySelector("[data-slow-resume]")?.addEventListener("click", resume);

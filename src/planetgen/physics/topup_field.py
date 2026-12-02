@@ -8,9 +8,9 @@ Stage 3 of a sector's generation (`rogue_topup.plan`) makes up the sector's mass
 (Boss, 5:41 and 5:42 PM EDT 2026-10-30: a distinct, lighter kind than a field with a real parent), and since GEN.1913 they are not the rogues' leftover: they are **the small interstellar debris that the sector's own
 systems threw out**. This module is that planning step as a pure function.
 
-**Where the mass comes from (GEN.1913, TF1).** Every outer disk a giant swept threw part of its mass out of its system (`swept_hand_on`: the `ejected` share); the bodies of rogue-planet mass among it are made as rogues
-(`generation/disk_ejection`) and the rest is the debris, "counted and not drawn". The sector's budget is that debris summed over the systems the sector holds (`store.sector_ejected_disk_kg`,
-`disk_ejection.debris_kg`), so a sector whose giants swept little holds little. Only where the sector holds no generated system at all is there no record to read, and the budget is the stand-in
+**Where the mass comes from (GEN.1913, GEN.1918, TF1).** Every giant threw the planetesimals of its chaotic zone out of its system (`planetesimal_ejection`) and every outer disk a giant swept threw part of its mass out
+(`swept_hand_on`: the `ejected` share); the bodies of rogue-planet mass among the disks' are made as rogues (`generation/disk_ejection`) and the rest is the debris, "counted and not drawn". The sector's budget is that
+debris summed over the systems the sector holds (each system's `planetesimals_ejected_kg`, `store.sector_planetesimals_ejected_kg`), so a sector whose giants threw little out holds little. Only where the sector holds no generated system at all is there no record to read, and the budget is the stand-in
 `EJECTED_EARTH_PER_SOLAR_MASS` Earth masses per solar mass of the stars the sector is expected to hold (Raymond and others 2018 [R3679], range 0.1 to 10; `standin_budget_kg`). The Rogues level does not limit the fields:
 they are small bodies, the level is the ceiling of planets. What the level leaves of the sector's mass shortfall stays a shortfall.
 
@@ -34,7 +34,7 @@ from dataclasses import dataclass
 
 from planetgen import tuning
 from planetgen.galaxy.age_law import AgeLaw
-from planetgen.physics import belt_ledger, constants, field_dispersal, rogue_topup
+from planetgen.physics import belt_ledger, constants, field_dispersal, rogue_topup, unit_registry
 
 ORIGIN = "unbound remnant"
 """str: The origin every top-up field carries: no collision event and no parent claimed; the thing it names is real since GEN.1913, planetesimals unbound from a system. [Stand-in 6.108 TF1, tier T9, tweak L0.]"""
@@ -63,6 +63,8 @@ FLOOR_MASS_KG = belt_ledger.L1_MASS_KG
 """float: The ledger's mass cut (`belt_ledger.L1_MASS_KG`, row BR17): a budget under this makes no field, and no body of a field is heavier than this, kg."""
 
 _LY = constants.LIGHTYEAR_M
+_earth_to_kg = unit_registry.converter("Mearth", "kg")
+_kg_to_msun = unit_registry.converter("kg", "Msun")
 
 
 def _sphere_kg(radius_m):
@@ -89,7 +91,7 @@ def standin_budget_kg(stellar_mass_kg):
     """The budget of a sector with no generated system to read: `EJECTED_EARTH_PER_SOLAR_MASS` Earth masses per solar mass of the stars it is expected to hold (`stellar_mass_kg`), kg."""
     if not stellar_mass_kg >= 0.0 or not math.isfinite(stellar_mass_kg):
         raise TopUpFieldError("the stars' mass must be finite and not negative")
-    return EJECTED_EARTH_PER_SOLAR_MASS * constants.EARTH_MASS_TO_KG * stellar_mass_kg / constants.SOLAR_MASS_TO_KG
+    return _kg_to_msun(_earth_to_kg(EJECTED_EARTH_PER_SOLAR_MASS) * stellar_mass_kg)     # the divide by the solar mass is `_kg_to_msun`, kept after the multiply so the number is the same to the last bit (TEST.903)
 
 
 class TopUpFieldError(ValueError):

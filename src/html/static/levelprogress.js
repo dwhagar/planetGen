@@ -7,7 +7,9 @@
 // incomplete, turns its level's bar into a line in plain words that says it will try again. Every bar is a `role="progressbar"` named
 // for its level; the colors are the map viewport's own tokens, so both themes read.
 
+// How long a load must have been going before its bars show, in milliseconds.
 export const SHOW_DELAY_MS = 400;
+// How long the bars stay, full, after a load ended well, in milliseconds.
 export const LINGER_MS = 250;
 
 // The level of a node key: its first number.
@@ -21,6 +23,9 @@ export function levelName(m) {
   return m === 1 ? "sectors" : "blocks " + m + " shells deep";
 }
 
+// Makes the progress bars of one map. They are drawn in a box added to `host` while there is something to show.
+// `options.timers` (`{set, clear}`) stands in for the browser's timers in tests. Returns the object the map's loader drives:
+// `start`, `arrived`, `stalled`, `incomplete`, `finish` and `abandon`, with `state` for a look at what is shown.
 export function createLevelProgress(host, options) {
   const doc = host.ownerDocument || document;
   const timers = options && options.timers ? options.timers : { set: (fn, ms) => setTimeout(fn, ms), clear: (handle) => clearTimeout(handle) };
@@ -30,6 +35,7 @@ export function createLevelProgress(host, options) {
   let removeTimer = null;
   let active = false;
 
+  // Adds the box to the host, unless it is there already.
   function ensureBox() {
     if (box) return;
     box = doc.createElement("div");
@@ -37,6 +43,8 @@ export function createLevelProgress(host, options) {
     host.appendChild(box);
   }
 
+  // Draws each level's row in the box: a line of plain words for a level that is stalled, else a bar with its label
+  // ("Sectors: 3 of 8") and the values a screen reader hears. A level that a stalled load found complete (`hidden`) has no row.
   function paint() {
     if (!box) return;
     levels.forEach((level, m) => {
@@ -82,6 +90,7 @@ export function createLevelProgress(host, options) {
     });
   }
 
+  // Takes the box and every row off the page. The counts are kept.
   function clearBars() {
     if (box) {
       box.remove();
@@ -90,6 +99,7 @@ export function createLevelProgress(host, options) {
     levels.forEach((level) => { level.row = null; });
   }
 
+  // The show delay ran out: draw the bars, if the load is still going.
   function show() {
     showTimer = null;
     if (!active) return;
@@ -97,6 +107,7 @@ export function createLevelProgress(host, options) {
     paint();
   }
 
+  // Calls off the removal of the bars that `finish` armed.
   function cancelRemoval() {
     if (removeTimer !== null) {
       timers.clear(removeTimer);

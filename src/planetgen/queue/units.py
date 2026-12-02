@@ -2,32 +2,33 @@
 
 """
 A stage of a run on the new work queue (PERF.97, step 3 of the rebuild, docs/design/operations/redis-and-the-work-queue.md
-5.1): the units of one stage queued on the bulk queue, run by the idle-timeout workers (`workers.ensure_workers`),
+5.1): the units of one stage, each a row of the job ledger that the supervisor's launcher hands out to a job process forked for it (OPS.228, `launcher.Launcher`; RQ and its workers are gone, OPS.235),
 and followed by the process that started the run until the stage is done. The wrapper (`queue/wrapper.py`, PERF.118)
-cuts a stage into its units and starts a run; this file queues, runs and follows them.
+cuts a stage into its units and starts a run; this file runs a unit, ends its stage and follows it.
 
-* **A unit is data.** It is an RQ job for `run_unit` with the run id, the stage, the unit's index, a `kind` and a
-  JSON dict (`planetgen.queue.redisqueue.JsonSerializer`: the queue carries data, not code). The `kind` names
-  a command in `commands.REGISTRY`, a table in code, so what Redis holds can pick a command but can't name a
-  function. A unit carries no password: the worker reads the database's credentials from its own settings.
+* **A unit is data.** Its row (`engine_jobs`, written by `planrows`) holds a `kind` and a JSON dict of arguments, and the job process is given them with the run id, the stage and the unit's index
+  (`forkedjob.run`, which calls `run_unit_on`): the ledger carries data, not code. The `kind` names
+  a command in `commands.REGISTRY`, a table in code, so what the ledger holds can pick a command but can't name a
+  function. A unit carries no password: the job process reads the database's credentials from its own settings.
 * **The barrier is the done set.** A unit that finishes stores its result (a JSON value), then adds its index to
-  the stage's done set (`runrecord.unit_done`); the unit that completes the set is the one that moves the run on.
-  A unit that runs twice (RQ's retry after a killed worker) counts once. The result is written before the index,
+  the stage's done set (`runrecord.unit_done`); the unit that completes the set is the one that moves the run on (`_end_stage`).
+  A unit that runs twice (handed out again after its process was killed) counts once. The result is written before the index,
   so a unit found done has its result.
 * **Nothing depends on the worker count.** The units are cut from the work (`static_chunks`), each draws from a
-  stream of its own, and the order the workers take them in changes nothing.
+  stream of its own, and the order they are taken in changes nothing.
 * **The starter follows** (`follow_stage`): it reads the done set, the stored results and the units' progress
-  every poll, hands them to the caller, and replaces a dead worker as it goes. It is a client: if it dies, the run
-  goes on as far as its workers take it, and the Queue page (PERF.99) can show and clear it.
-* **A failed unit ends the run** (`unit_failed`, RQ's `on_failure`, which RQ calls on every failure, before it decides
-  on the retry); the units still waiting see the run is no longer live and do nothing. A unit that is already in
-  the done set did its work: a failure after that is RQ's own bookkeeping, and neither ends the run nor runs the
-  unit again.
+  every poll, hands them to the caller, and makes sure a supervisor is alive as it goes (its `ensure`). It is a client: if it dies, the run
+  goes on as far as the supervisor takes it, and the Queue page (PERF.99) can show and clear it.
+* **A unit that fails for good is held** (`fail_unit`, which `forkedjob.run` calls when the unit raises; OPS.221, `held.hold_unit`): the rest of the run goes on, and the run is held for a person when nothing more
+  of it can run. A unit with no row in the ledger fails the run; the units still waiting then see the run is no longer live and do nothing. A unit that is already in
+  the done set did its work: a failure after that neither ends the run nor runs the unit again, unless it left the end of its stage unfinished, which the unit's next hand-out finishes
+  (`repair_unended_stages`) and which fails the run when no hand-out is left. A failure that `failures` judges passing does not come to `fail_unit`: the unit is run again in the same process after a
+  wait (`failures.retry_wait`, OPS.220).
 
 The unit that completes the last stage finishes the run; the unit that completes an earlier one queues the opening of the next
-(`open_stage`, PERF.254): the cut of a stage is a job of its own, with its own claim on the memory gate (`claims.CUT_MB`,
-`planetgen.queue.memorygate`), so it runs when the host can give it the bulk lane to itself, in a horse that is named when it fails or is
-killed, and not inside the horse of the last unit of the stage before.
+(`enqueue_open`, PERF.254): the cut of a stage is a job of its own (`run_opening_on`), with its own claim on the memory gate (`claims.CUT_MB`,
+`planetgen.queue.memorygate`), so it runs when the host can give it the bulk lane to itself, in a process that is named when it fails or is
+killed, and not inside the process of the last unit of the stage before.
 """
 
 import json
@@ -43,6 +44,7 @@ from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
 UNIT_FUNCTION = "planetgen.queue.units.run_unit"
+"""str: The dotted name RQ ran a unit under. The function went with RQ (OPS.235); only `row_of`, which nothing in the product calls, still reads the name."""
 
 MAX_UNITS = 4000
 """int: The most units one stage queues; Redis memory and queuing cost follow the unit count (about 7 MB at this
@@ -65,7 +67,7 @@ POLL_SECONDS = 0.25
 """float: How often `follow_stage` reads the run."""
 
 ENSURE_SECONDS = 5.0
-"""float: How often `follow_stage` has the workers topped up, so a dead one is replaced."""
+"""float: How often `follow_stage` calls its `ensure`: the wrapper's makes sure a supervisor is alive to hand the units out (`wrapper.supervisor_pump`)."""
 
 QUIET_LINE_SECONDS = 1800.0
 """float: How long a stage may finish no unit before `follow_stage` says so in the log, and how often it says so after (OPS.253): a stage whose units are long, or wait on one another, was silent for hours."""
@@ -76,11 +78,12 @@ class RunStopped(RuntimeError):
 
 
 KILLED_EXCEPTIONS = failures.KILLED_EXCEPTIONS
-"""tuple[str]: The names of the exceptions with which RQ ends a unit from outside (its time limit, its worker lost): a run a unit ended with one of them was killed (OPS.144), not failed by its own code."""
+"""tuple[str]: The names of the exceptions with which RQ ends a unit from outside (its time limit, its worker lost): a run a unit ended with one of them was killed (OPS.144), not failed by its own code.
+RQ is gone (OPS.235) and nothing raises an exception of these names today; `fail_unit` still asks."""
 
 
 def job_id(run_id, stage, unit):
-    """The RQ job id of a unit, so a unit can be found from the run (cancel, PERF.99)."""
+    """The name of a unit's job, `<run>-s<stage>-u<unit>`, which the engine is given as the unit's `job` (`engine.run`). It was the RQ job id, by which a unit was found from the run (cancel, PERF.99)."""
     return f"{run_id}-s{stage}-u{unit}"
 
 
@@ -89,6 +92,7 @@ def unit_timeout(expected_seconds=None):
     The time limit RQ puts on a unit: the ceiling (`redisqueue.MAX_TIMEOUT_SECONDS`, 6 hours), whatever the stage's expected time (OPS.140). It is a backstop only: a unit
     that is dead or stuck is found by its beat (`unitwatch`, `unitstuck`) in a minute or a few, and a unit whose counter moves is never ended for taking longer than
     estimated (Boss, 11-09). `expected_seconds` is kept in the signature for the callers that name it. Never -1 (no limit).
+    Nothing in the product calls this since RQ went (OPS.235): no time limit is put on a unit's job process.
     """
     return redisqueue.MAX_TIMEOUT_SECONDS
 
@@ -97,7 +101,7 @@ def coarsen(count, size):
     """
     The size of a piece, `size` or a whole multiple of it, that cuts `count` items into at most `MAX_UNITS` pieces: a
     stage whose cut has a fixed piece size (a chunk of tiles, a range of ids) uses this so a big galaxy makes bigger
-    units rather than more than the cap, which `enqueue_units` refuses. The same `count` and `size` always give the same
+    units rather than more than the cap, which the cut refuses (`wrapper._open`). The same `count` and `size` always give the same
     piece, whatever the number of workers.
     """
     pieces = -(-count // size) if count > 0 else 0
@@ -137,14 +141,16 @@ EXPECTED_SECONDS_ARG = "expected_seconds"
 
 
 def row_of(job):
-    """The ledger row id (OPS.216) a unit's RQ job was queued with, or `None` for a job that has none (an opening, a run cut before the plan was rows)."""
+    """The ledger row id (OPS.216) a unit's RQ job was queued with, or `None` for a job that has none (an opening, a run cut before the plan was rows).
+    Nothing in the product calls this since RQ went (OPS.235): the launcher gives a unit its row (`launcher.Launcher._job_of`)."""
     args = getattr(job, "args", None) or ()
     return args[6] if getattr(job, "func_name", None) == UNIT_FUNCTION and len(args) > 6 else None
 
 
 def run_unit_on(conn, run_id, stage, unit, kind, args, cost=None, row=None, halt=None):
     """
-    A unit run on the Redis connection `conn`, whoever calls it: `run_unit` for the RQ job of a unit, `forkedjob.run` for the job process the template forked (OPS.226).
+    A unit run on the Redis connection `conn`: `forkedjob.run` calls it in the job process the template forked (OPS.226). A unit whose run is no longer live, that is done already or that is held does
+    nothing (`{"skipped": True}`); one found done whose stage was left without its end finishes that end first (`{"resumed": True}`, OPS.186).
 
     `halt`, when given, is a callable the engine asks between two pieces: it returns the reason the unit is to stop there (a request from the supervisor, the supervisor gone) or `None`.
     """
@@ -156,7 +162,7 @@ def run_unit_on(conn, run_id, stage, unit, kind, args, cost=None, row=None, halt
             repair_unended_stages(conn, run_id)
             return {"resumed": True}
         return {"skipped": True}
-    if held.is_held(conn, run_id, stage, unit):         # OPS.221: RQ's retry of a unit that failed for good; "Retry held" queues it again by hand
+    if held.is_held(conn, run_id, stage, unit):         # OPS.221: a unit that failed for good and is handed out again does nothing; "Retry held" lets it run again by hand
         return {"skipped": True}
     result = _relayed(conn, run_id, wanted, lambda: _do_unit(conn, run_id, stage, unit, kind, args, cost, row, halt))
     held.settle(conn, run_id)                           # a unit that ends beside a held one may have been the last thing that could run
@@ -197,17 +203,18 @@ def _proportional_mb(pid):
 
 def peak_resident_mb():
     """
-    What the worker that ran this unit holds of the host's memory, MB (PERF.226): the horse's own and its worker's together, shared
-    pages counted once (`Pss` of the two), or, where the system does not say, the most resident memory this process has held. A horse is
-    a fork of its worker, so its resident size counts the worker's tables but not the worker's own pages beside it: a worker and its
-    horse measured 1,487 MB resident in the horse and 2,180 MB together.
+    What the process that ran this unit holds of the host's memory, MB (PERF.226): its own and its parent's together, shared
+    pages counted once (`Pss` of the two), or, where the system does not say, the most resident memory this process has held. The parent is
+    the template the job process was forked from (`template`), which holds the warm set the job shares. The measure was made for an RQ worker and its horse
+    (a fork of the worker, so its resident size counted the worker's tables but not the worker's own pages beside it): the two
+    measured 1,487 MB resident in the horse and 2,180 MB together.
     """
     resident = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0     # kilobytes on Linux
     return max(resident, resident_mb())
 
 
 def resident_mb():
-    """What this process and its parent (the worker beside a work horse) hold now, MB, shared pages counted once (`_proportional_mb`); 0.0 where the system does not say."""
+    """What this process and its parent (the template beside the job process it forked) hold now, MB, shared pages counted once (`_proportional_mb`); 0.0 where the system does not say."""
     return _proportional_mb(os.getpid()) + _proportional_mb(os.getppid())
 
 
@@ -281,6 +288,13 @@ def _retry_attempt(conn, run_id, attempt, args, latest, exc):
 
 
 def _work_of_unit(conn, run_id, stage, unit, kind, args, cost, attempt, halt=None, latest=None):
+    """
+    The work of one unit under its attempt. The command's pieces run under the unit's beat (`engine.run` inside `unitbeat.UnitBeat`); a failure that passes is run again after its wait (`failures.retry_wait`),
+    each time under an attempt of its own, the newest of which is left in `latest`. Then the unit's figures are noted (its longest gap, its rate, its profile), the attempt is finished in the galaxy
+    (`attempt.finish`), the result stored and the unit counted (`runrecord.unit_done`), and the unit that completes its stage ends it (`_end_stage`).
+
+    Returns `{"seconds": ...}`, or `{"stopped": True}` for a unit the engine stopped between two pieces or whose run ended while it waited to run again: that unit is not done and nothing of it is counted.
+    """
     started = time.monotonic()
     latest = [attempt] if latest is None else latest
     log.trace(f"unit {unit} of stage {stage} of run {run_id} starts in worker {os.getpid()}: {kind}, cost {cost}, "
@@ -366,7 +380,7 @@ def unended_stages(conn, run_id):
 def repair_unended_stages(conn, run_id, wrapper=None):
     """
     OPS.186: finds the stages of the run that finished and did not advance and ends each (`_end_stage`: concludes what was not concluded, queues the opening
-    that was not queued, and only that). The retry of a killed unit calls it for its stage (`run_unit`), and the supervisor's reconciler (OPS.210) calls it for
+    that was not queued, and only that). The next hand-out of a unit that was killed there calls it for its stage (`run_unit_on`), and the supervisor's reconciler (OPS.210) calls it for
     every live run, so a stage whose end was lost is never waited on for ever.
 
     Returns:
@@ -429,7 +443,7 @@ def enqueue_open(conn, run_id, index):
 
 def run_opening_on(conn, run_id, index):
     """
-    The opening of stage `index` run on the Redis connection `conn` by a job process the launcher forked (OPS.228): what `open_stage` does for an RQ job. A run that is no longer live, or a stage already opened, is
+    The opening of stage `index` run on the Redis connection `conn` by a job process the launcher forked (OPS.228; `forkedjob.run_opening` calls it). A run that is no longer live, or a stage already opened, is
     left alone. Returns `{"opened": True}` or `{"skipped": True}`.
     """
     live, wanted = _run_settings(conn, run_id)
@@ -439,6 +453,10 @@ def run_opening_on(conn, run_id, index):
 
 
 def _open_stage(conn, run_id, index):
+    """
+    Queues stage `index` (`wrapper.advance`: the cut of the stage, and of each stage after it that has no units, or the end of the run past the last) and marks the stage opened. A failure there
+    fails the run, with the stage named, and is raised again.
+    """
     from planetgen.queue import wrapper         # the wrapper queues units, so it imports this file
     try:
         wrapper.advance(conn, run_id, index)
@@ -452,40 +470,27 @@ def _open_stage(conn, run_id, index):
 
 
 def _short(value, limit=300):
+    """`value` as JSON text for a log line, cut to `limit` characters with its whole length said."""
     text = json.dumps(value, default=str)
     return text if len(text) <= limit else text[:limit] + f"... ({len(text)} chars)"
 
 
 TABLE_KINDS = frozenset({"scatter-mass", "scatter-luminosity", "scatter-backfill", "scatter-band", "generate-start-sector",
                          "generate-neighborhood", "generate-sectors", "generate-unplaced-sector"})
-"""frozenset: The commands whose units draw stars from the bright-star sampling tables (PERF.226), so a worker builds the tables
-before it forks a horse for one (`warm_unit`) and keeps them; any other unit runs in a worker without them. `generate-system` is not one
+"""frozenset: The commands whose units draw stars from the bright-star sampling tables (PERF.226), so a unit of one is forked
+from the template that holds the tables built (`jobhost.template_key`: `tables`, whose warm set is `warm_star_tables`); any other unit is forked from a
+template without them. `generate-system` is not one
 (PERF.266): a one-off system draws its star from the generator's own laws and never reads a sampling table, and building them all at the
-worker's start took 56 s on a cold table cache (a fresh checkout) for nothing."""
+start of its process took 56 s on a cold table cache (a fresh checkout) for nothing."""
 
 
 def warm_star_tables():
-    """Builds in the worker the sampling table of every population at the sectors' floor (PERF.42, PERF.226), which each horse it forks
-    starts with, for the units that draw stars (`TABLE_KINDS`, `warm_unit`). Opens no connection."""
+    """Builds the sampling table of every population at the sectors' floor (PERF.42, PERF.226) in the process that calls it: the `tables`
+    template (`jobhost.WARM_SETS`), so that every job forked from it starts with them, for the units that draw stars (`TABLE_KINDS`). Opens no connection."""
     from planetgen import tuning
     from planetgen.generation import star_population
     for population in star_population.POPULATIONS:
         star_population.warm_bins(tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL, population)
-
-
-def warm_shape(unit_args):
-    """A `warm` function for the units that read the galaxy's shape first thing (`unit_args["database"]`): reads it, so
-    the worker holds its component field (`warm_unit`). The connection is closed and its pool dropped before the fork,
-    so no socket is shared with a horse."""
-    config = store.MySQLConfig.from_args(unit_args["database"])
-    try:
-        conn = store.get_connection(config)
-        try:
-            store.get_galaxy_shape(conn)
-        finally:
-            conn.close()
-    finally:
-        store.close_pool(config)
 
 
 LABEL_ITEMS_SHOWN = 4
@@ -521,7 +526,7 @@ def _on(args):
 
 def fail_unit(connection, run_id, stage, unit, kind, retries_left, exc_type, exc_value, _traceback, row=None, args=None):
     """
-    What a unit's failure does to its run, whoever ran the unit (`unit_failed` for RQ, `forkedjob.run` for a forked job): the run fails with the unit and the error recorded, unless the
+    What a unit's failure does to its run (`forkedjob.run` calls it when the unit raises): the run fails with the unit and the error recorded, unless the
     unit's result is stored and counted already. `row` is the unit's row in the job ledger: a unit that has one is held for a person instead (OPS.221, `held.hold_unit`) and the run goes on.
     `args` are the unit's own arguments: the text of the failure names where the unit was working (`unit_label`, OPS.285).
     Returns whether the unit failed for good (the run was failed or the unit held).
@@ -531,7 +536,7 @@ def fail_unit(connection, run_id, stage, unit, kind, retries_left, exc_type, exc
     if connection.sismember(runrecord.done_key(run_id, stage), unit):
         unended = stage_unended(connection, run_id, stage) and runrecord._s(connection.hget(runrecord.run_key(run_id), "state")) == "running"
         if not unended or (retries_left or 0) > 0:
-            # OPS.186: with the stage's end unfinished, a retry left is what finishes it (`run_unit` resumes it); with none left the run fails below
+            # OPS.186: with the stage's end unfinished, a retry left is what finishes it (`run_unit_on` resumes it); with none left the run fails below
             log.debug(f"Unit {unit} of stage {stage} of run {run_id} was done when RQ failed it ({exc_type.__name__}: "
                       f"{exc_value}); the run goes on.")
             return False
@@ -596,7 +601,7 @@ def follow_stage(conn, run_id, stage, units, on_result, on_progress=None, ensure
     """
     Follows stage `stage` of the run until its `units` units are done: calls `on_result(unit, result)` once for
     each as it finishes and `on_progress(unit, done, estimate)` for those still working, and `ensure()` every
-    `ENSURE_SECONDS` (starting workers, replacing dead ones), and `on_debug()` at every poll and when the stage ends
+    `ENSURE_SECONDS` (the wrapper's makes sure a supervisor is alive, `wrapper.supervisor_pump`), and `on_debug()` at every poll and when the stage ends
     (a debug run prints the lines its workers relayed, `planetgen.util.log.RelayReader`).
 
     Args:
@@ -637,11 +642,16 @@ def _quiet_line(conn, run_id, stage, units, seen, quiet_for):
 
 
 def _follow(conn, run_id, stage, units, on_result, on_progress, ensure, clock, sleep, on_debug, touch, on_step=None):
+    """
+    The loop of `follow_stage` (see there). Each poll it hands on the units newly done (`drain`) and ends when all are; raises `RunStopped` when the run is no longer live; reports the progress and the step
+    of the units still working; says so in the log when no unit has finished for `QUIET_LINE_SECONDS`; and calls `ensure` every `ENSURE_SECONDS`.
+    """
     seen = set()
     last_ensure = float("-inf")
     last_finish = last_said = clock()
 
     def drain():
+        """Hands `on_result` each unit that is done and was not seen yet, in unit order, with its stored result, and notes when a unit last finished."""
         nonlocal last_finish
         done = {int(unit) for unit in conn.smembers(runrecord.done_key(run_id, stage))} - seen
         if done:

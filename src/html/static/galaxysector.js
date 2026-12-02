@@ -32,8 +32,15 @@
 //   the star's panel offers it when given;
 // - volumeSingles() (optional): true where the map draws each nebula of the scene from its own points (nebulaSources(), MAP.142);
 // - kindsChanged() (optional): called when a kind of object is shown or
-//   hidden other than by setKindHidden (a selection showing its kind).
+//   hidden other than by setKindHidden (a selection showing its kind);
+// - preview(spec, entry) (optional): the hover preview (MAP.348) of what is under the pointer: `spec()` returns its card's spec; null
+//   and null when nothing is;
+// - flyToEntry(entry) (optional): the camera flies to an entry (MAP.146); a card offers it when given;
+// - navPick (optional): the NAV pick (navpick.js), for a card's links, and so that a system is not opened while an end is picked;
+// - gravity (optional): the gravity layer's controller (gravitylayer.js), attached to the scene of the sector opened in place;
+// - deselected() (optional): the selection was cleared.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { createRing } = await import(`./mappick.js${VERSION_QUERY}`);
 const {
@@ -54,12 +61,16 @@ export function cubeCorners(center, halfEdge) {
   return points;
 }
 
+// The kinds of object left off the map until the visitor shows them (MAP.137).
 export const DEFAULT_HIDDEN_KINDS = ["roguePlanet"];
 
 // MAP.152: how much of an ambient scene must show before its stars can be hovered or picked
 // (nearfield.js's rule for what is drawn plainly enough to be clicked).
 export const PICKABLE_SHARE = 0.35;
 
+// The sector stage for `host` (its fields are listed at the top of this file). One sector's scene is up at a time: opened in place, or
+// `ambient`, up only because the camera came near it. What is hidden or marked (kinds, star classes, the luminosity floor) is kept
+// from one sector to the next.
 export function createSectorStage(host) {
   const selectionRing = createRing(host.scene, host.camera, host.canvasEl, host.accentColor, { depthTest: false, renderOrder: 5 });
   const hoverRing = createRing(host.scene, host.camera, host.canvasEl, host.accentColor, { depthTest: false, renderOrder: 5, opacity: 0.45 });
@@ -80,11 +91,15 @@ export function createSectorStage(host) {
     return !!open && !open.ambient;
   }
 
+  // Puts `ring` round an entry at the size the scene gives it; returns the entry when the ring's size must follow it every frame (a point
+  // of light), else null.
   function ringAround(ring, entry) {
     ring.at(entry.x, entry.y, entry.z, open.sector.ringSize(entry));
     return entry.light ? entry : null;
   }
 
+  // A picker layer of the scene, dressed for the map: it is picked only while enough of the scene shows; a hover shows the tooltip, the
+  // preview and a ring; a selection shows the card (with Go to and, for a star with a system, Open system here) and a ring.
   function layerFor(layer, state) {
     return Object.assign({}, layer, {
       // A scene fading in is not picked until enough of it shows.
@@ -132,6 +147,8 @@ export function createSectorStage(host) {
     return true;
   }
 
+  // Takes the scene out of the map (its picker layers, its list, its badge, the gravity layer) and frees it, and gives the cell its own
+  // node stars back; a load still on its way is dropped. The host's `closed` is told unless the scene was only ambient.
   function close() {
     token += 1;
     if (!open) return;
@@ -167,12 +184,15 @@ export function createSectorStage(host) {
     open.layers[0].select(entry);
   }
 
+  // Marks a kind of object (its points are drawn larger and brighter) or unmarks it, now and in the sectors opened later.
   function setKindMarked(kind, marked) {
     if (marked) markedKinds.add(kind);
     else markedKinds.delete(kind);
     if (open) open.sector.setKindMarked(kind, marked);
   }
 
+  // Hides or shows a kind of object, now and in the sectors opened later (MAP.79). What was selected or hovered goes with its kind, and
+  // the screen-reader list follows.
   function setKindHidden(kind, hidden) {
     if (hidden) hiddenKinds.add(kind);
     else hiddenKinds.delete(kind);
@@ -339,7 +359,7 @@ export function createSectorStage(host) {
       open.cellHidden = whole;
     }
     if (open.fade < PICKABLE_SHARE) {
-      // What was hovered or selected goes when it can no longer be picked.
+      // What was hovered goes when it can no longer be picked (a selection is left as it is).
       if (open.hovered) { hoverRing.hide(); open.hovered = open.hoveredEntry = null; }
     }
   }

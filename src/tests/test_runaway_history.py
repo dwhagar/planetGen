@@ -132,12 +132,12 @@ def test_the_surface_water_a_planet_keeps_is_what_its_class_gave_less_what_it_lo
     for seed in range(6):
         _, sunlike = _planet("G2V", 1.0, seed)
         with monkeypatch.context() as patch:
-            patch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args: 0.0)
+            patch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args, **kwargs: 0.0)
             _, sunlike_untouched = _planet("G2V", 1.0, seed)
         assert sunlike.ocean_fraction == sunlike_untouched.ocean_fraction  # the Sun-like zone loses nothing
         _, cool = _planet("M5V", 1.0, seed)      # GEN.1174: an M3V habitable zone now loses too little to show in all six draws; an M5V one does
         with monkeypatch.context() as patch:
-            patch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args: 0.0)
+            patch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args, **kwargs: 0.0)
             _, untouched = _planet("M5V", 1.0, seed)      # GEN.1174: an M3V habitable zone now loses too little to show in all six draws; an M5V one does
         assert cool.water_mass_fraction == untouched.water_mass_fraction  # the bulk water of the composition stays
         assert cool.ocean_fraction <= untouched.ocean_fraction  # the escape takes surface water, never makes it
@@ -145,7 +145,7 @@ def test_the_surface_water_a_planet_keeps_is_what_its_class_gave_less_what_it_lo
         with draw.bound(seed):
             surface = hydrosphere.draw_surface_water(cool)
         with monkeypatch.context() as patch, draw.bound(seed):                    # the same buffer draw with and without the loss
-            patch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args: 0.0)
+            patch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args, **kwargs: 0.0)
             surface_untouched = hydrosphere.draw_surface_water(cool)
         assert surface <= surface_untouched
         lost_any = lost_any or surface < surface_untouched
@@ -167,7 +167,7 @@ def test_the_loss_comes_off_the_surface_first_and_the_mantle_gives_part_back(mon
         build = BuildRecord()
 
     monkeypatch.setattr(hydrosphere, "log_uniform", lambda *args, **kwargs: 2.0)  # the mantle buffer
-    monkeypatch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args: 2e-4 * Body.mass)
+    monkeypatch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args, **kwargs: 2e-4 * Body.mass)
     layers = []
     real = hydrosphere.water_layer_depth_km
     monkeypatch.setattr(hydrosphere, "water_layer_depth_km", lambda mass, radius, fraction: layers.append(fraction) or real(mass, radius, fraction))

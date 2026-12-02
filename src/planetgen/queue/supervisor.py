@@ -135,9 +135,11 @@ class SystemClock:
     """The wall clock; the simulator gives a fake with the same two calls."""
 
     def now(self):
+        """The time now, Unix seconds."""
         return time.time()
 
     def sleep(self, seconds):
+        """Waits `seconds`."""
         time.sleep(seconds)
 
 
@@ -197,12 +199,14 @@ class RunWatches:
     """
 
     def __init__(self, connection, make=None):
+        """`watches` holds the watch of each stage in flight, by `(run_id, stage)`."""
         self.connection = connection
         self.make = make or self._unit_watch
         self.watches = {}
 
     @staticmethod
     def _unit_watch(connection, run_id, stage, kind):
+        """The watch of one stage as the supervisor makes it: a `unitwatch.UnitWatch` given the run's history of gaps (`commandgaps.history_of`) and the rates of its units (`unitrates.rate_of`)."""
         from planetgen.queue import commandgaps, unitrates, unitwatch
         return unitwatch.UnitWatch(connection, run_id, stage, kind, history_of=commandgaps.history_of(connection, run_id), rate_of=unitrates.rate_of(connection, run_id))
 
@@ -239,6 +243,7 @@ class RunWatches:
         return sorted(wanted)
 
     def _drop(self, key):
+        """Forgets the watch of the stage `key` and has it take down the verdicts it published (`clear`); a failure there is passed over, the verdicts being for the page."""
         watch = self.watches.pop(key)
         try:
             watch.clear()
@@ -278,6 +283,7 @@ class Reconciler:
     """
 
     def __init__(self, connection, clock=time.time, repair=None):
+        """Keeps the three arguments of the class; `supervisor` is set by `attach`."""
         self.connection = connection
         self.clock = clock
         self.repair = repair
@@ -288,6 +294,7 @@ class Reconciler:
         self.supervisor = supervisor
 
     def _act(self, what, reason):
+        """Says `what` this duty did and why in the supervisor's acts; nothing for a duty no supervisor took (a test)."""
         if self.supervisor is not None:
             self.supervisor.act(what, reason)
 
@@ -349,6 +356,7 @@ class LostRuns:
     """
 
     def __init__(self, connection, clock=time.time, settle=None):
+        """`at` is the clock time of the last look, `None` before the first (which is made at once); `supervisor` is set by `attach`."""
         self.connection, self.clock, self.settle = connection, clock, settle
         self.supervisor = None
         self.at = None
@@ -389,14 +397,17 @@ class RunStarts:
     """
 
     def __init__(self, connection, start=None):
+        """Keeps the two arguments of the class; `supervisor` is set by `attach`."""
         self.connection = connection
         self.start = start
         self.supervisor = None
 
     def attach(self, supervisor):
+        """Takes the supervisor that runs this duty, so each run it starts goes into the supervisor's acts."""
         self.supervisor = supervisor
 
     def _act(self, what, reason):
+        """Says `what` this duty did and why in the supervisor's acts; nothing for a duty no supervisor took (a test)."""
         if self.supervisor is not None:
             self.supervisor.act(what, reason)
 
@@ -527,6 +538,10 @@ class Supervisor:
     """
 
     def __init__(self, clock, store, table, pid=None, stop=lambda: False, idle_seconds=IDLE_SECONDS, turn_seconds=TURN_SECONDS, lines=None, duties=()):
+        """
+        `idle_seconds` is how long it goes on with nothing to watch and `turn_seconds` the wait between two turns that find nothing; `duties` are run in the order given, and each that has an `attach` is
+        given this supervisor. `since` is when the first turn began, `turns` their count and `idle_since` when it last began to find nothing to watch.
+        """
         self.clock = clock
         self.store = store
         self.table = table
@@ -545,13 +560,14 @@ class Supervisor:
         self.idle_since = None
 
     def say(self, text):
+        """One line of the supervisor's own: to `lines` where a test gave it, else to the log at debug level (area `queue`)."""
         if self.lines is not None:
             self.lines(text)
         else:
             log.debug(text, area="queue")
 
     def act(self, what, reason=""):
-        """Says what the supervisor did and why: in the log and, where the store keeps them, in the list the Queue page shows (OPS.214). Later items call it for each thing they do."""
+        """Says what the supervisor did and why: in the log and, where the store keeps them, in the list the Queue page shows (OPS.214). The duties call it for each thing they do (the supervisor they were given by `attach`)."""
         self.say(f"The supervisor {self.pid}: {what}" + (f" ({reason})" if reason else "") + ".")
         note = getattr(self.store, "note", None)
         if note is not None:
