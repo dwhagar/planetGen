@@ -212,7 +212,7 @@ def main(argv=None):
         for line in _result_lines(result.pieces):
             log.normal(line)
         if result.status == "missing":
-            log.normal(f"  to download it by hand (the page, the file names and the folder): python3 -m planetgen.cli.datasets status {dataset.key}")
+            log.normal(f"  To download it by hand (the page, the file names and the folder): python3 -m planetgen.cli.datasets status {dataset.key}")
     return 1 if absent else 0
 
 
