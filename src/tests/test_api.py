@@ -2086,11 +2086,13 @@ def test_update_and_delete_system(admin_client):
 
 def _save_wide_binary_with_moons(mysql_config):
     """Saves a wide binary whose primary has a planet with a moon, and
-    returns its system id -- retried, since generation is random."""
+    returns its system id. The moons are asked for (`MOONS = True`, TEST.897), so the system is unseeded and varied as before but
+    the first build nearly always has one; the loop stays for a build whose planets all had no room for a moon."""
     for _ in range(60):
         cfg = SystemConfig()
         cfg.PLANETS = True
         cfg.MAX_PLANETS = True
+        cfg.MOONS = True
         cfg.BINARY_SYSTEM = True
         cfg.WIDE_BINARY = True
         system = StarSystem(system_config=cfg)
