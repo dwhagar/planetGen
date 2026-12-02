@@ -84,6 +84,8 @@ def slow_route(title, section=None, breadcrumbs=(), description=None):
         description (str, optional): The page's description.
     """
     def decorate(view):
+        """`view` wrapped: outside the warm-up it runs with slow answers allowed to wait for a job (`slowpages.allow_pending`), and the
+        `slowpages.Pending` one of them raises is answered with the loading page in this page's frame."""
         @functools.wraps(view)
         def wrapper(*args, **kwargs):
             if current_app.config.get("WARMUP"):

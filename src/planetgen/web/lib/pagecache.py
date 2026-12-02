@@ -101,6 +101,7 @@ def is_cacheable(path):
 
 
 def _path_of(target):
+    """The path of a request target: the target without its query."""
     return target.partition("?")[0]
 
 
@@ -125,12 +126,15 @@ class Slice:
     """
 
     def __init__(self):
+        """An empty slice: no answers yet, and consistent so far."""
         self.keys = set()
         self.tags = {}
         self.incarnation = None
         self._consistent = True
 
     def add(self, db, key, incarnation, tags):
+        """Adds one answer: its Redis key, the incarnation it was made under and the counter of each tag it read. An incarnation or a
+        counter that differs from one already here makes the slice unusable for good. `db` is not used."""
         if self.incarnation not in (None, incarnation):
             self._consistent = False
         self.incarnation = incarnation
@@ -140,9 +144,11 @@ class Slice:
                 self._consistent = False
 
     def usable(self):
+        """Whether the slice describes one state: every answer agreed, it holds at least one answer and its incarnation is known."""
         return self._consistent and bool(self.keys) and self.incarnation is not None
 
     def as_dict(self):
+        """The slice as `save_slice` stores it: `{"i": incarnation, "tags": {tag: counter}, "keys": [the keys, sorted]}`."""
         return {"i": self.incarnation, "tags": self.tags, "keys": sorted(self.keys)}
 
 
@@ -166,6 +172,7 @@ class ResponseCache:
     """
 
     def __init__(self, changes_for, settings=None, clock=time.monotonic, rand=random.random):
+        """Reads the settings (those not given come from `DEFAULTS`) and starts with nothing cached; the arguments are the class's."""
         settings = dict(DEFAULTS, **(settings or {}))
         self._changes_for = changes_for
         self._max_entries = int(settings["max_entries"])
@@ -186,6 +193,7 @@ class ResponseCache:
         self._recording = threading.local()  # the `Slice` being recorded by this thread (PERF.239), if any
 
     def __len__(self):
+        """How many answers this process holds that have not aged out."""
         with self._lock:
             self._entries.expire()
             return len(self._entries)
@@ -196,7 +204,10 @@ class ResponseCache:
         cache was cleared) is never stored.
 
         Returns:
-            tuple or None: `None` when the versions can't be read (the answer then goes uncached).
+            tuple or None: `(generation, incarnation, count, began)`: the cache's generation (`clear` bumps it), Redis's
+                incarnation and the database's change count (both `None` without a database) and the clock's time, from
+                which `put` works out what the fetch cost. `None` when the versions can't be read (the answer then goes
+                uncached).
         """
         generation = self._generation
         began = self._clock()
@@ -217,6 +228,7 @@ class ResponseCache:
             self._refreshing.clear()
 
     def _redis(self):
+        """The shared Redis client with the short timeout (`SOCKET_SECONDS`) and one more try after a dropped connection or a timeout."""
         return redisclient.client(timeout=SOCKET_SECONDS, retries=1)
 
     def _keep(self, db, target, entry):
@@ -314,6 +326,9 @@ class ResponseCache:
         return body
 
     def _get(self, db, target):
+        """`get` without the trace line. `None` when the stamp cannot be checked, when neither this process nor Redis holds a copy,
+        when the copy's counters have moved on (this process then drops it) and for the one reader that is to fetch a costly answer
+        again early. Without a database (`db` is `None`) only this process's copy and its age count."""
         if not self._fresh_stamp(db):
             return None
         with self._lock:
@@ -388,6 +403,7 @@ class ResponseCache:
             self._recording.slice = previous
 
     def _slice_key(self, db, name):
+        """The Redis key of the slice `name` of `db`."""
         return f"planetgen:warmed:{db}:{hashlib.sha256(name.encode('utf-8')).hexdigest()[:32]}"
 
     def save_slice(self, db, name, recorded):

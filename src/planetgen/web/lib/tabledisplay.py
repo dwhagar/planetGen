@@ -6,17 +6,19 @@ Computes the same "Star Data"/"Planet Data" display strings
 the database's now-removed `table_*`/`binary_table_*` columns (see
 `schema.sql`'s "v5" header note) -- but on demand, from the raw numeric
 columns (`mass_kg`, `radius_km`, `luminosity_w`, `distance_km`, ...) that
-were always stored alongside them and still are. Reuses
-`planetgen.util.format`'s formatters directly rather than reimplementing the
-scientific-notation/Sol-relative math; only the small per-quantity branching
-(which unit to show, at what threshold) is mirrored here, operating on plain
-numbers instead of a live `Star`/`Planet` object's attributes.
+were always stored alongside them and still are. Each formatter hands its
+number to the ladder of `planetgen.util.format` for that quantity (mass,
+power, distance, period, body radius) and shows a dash for a value that is
+no real number (TEST.53); the one figure worked out here is the Earth radii
+of `format_body_radius`.
 
-Those formatters emit the HTML "coeff &times; 10<sup>exp</sup>" form.
+Only the radius formatters still emit HTML: `format_star_radius` and
+`format_body_radius` write "coeff × 10<sup>exp</sup>" (through
+`format.format_body_radius_km`, which uses `to_scientific_notation`). The
+mass, luminosity, distance and period ladders write plain text.
 
 That HTML `<sup>` form is only safe to embed where it's actually parsed as
-markup (`system.py`'s static table cells, inserted unescaped -- see its own
-comment on why). `planetgen/web/maps/systemmap.py`'s interactive map instead carries these
+markup. `planetgen/web/maps/systemmap.py`'s interactive map instead carries these
 same formatted strings through `data-*` attributes that `static/systemmap.js`
 reads back with `.textContent` (deliberately never `innerHTML`, to keep every
 database-derived value safely un-executable) -- `.textContent` shows tags
@@ -36,7 +38,10 @@ from planetgen.util.format import (
 from planetgen.web.lib.fmt import dash_unless_finite
 
 _SUP_HTML_RE = re.compile(r'<sup>(-?\d+)</sup>')
+"""re.Pattern: The one raw-HTML form the formatters write, an exponent in `<sup>`; group 1 is the exponent with its sign."""
+
 _SUPERSCRIPT_DIGITS = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+"""dict: The `str.translate` table from a minus sign and the ten digits to their Unicode superscripts."""
 
 
 def to_plain_text(formatted):
