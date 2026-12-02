@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4988+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The Owner-settings page test reads the open window the way the page now says it, as the clock reads it.
+
+### Fixed
+- TEST.883: `test_the_page_form_types_the_password_and_opens_the_owner_settings` looked for "open for 10 minutes", but the page says "open for 10m" since it prints durations through `format_duration_seconds` (the clock reading of UX.319), so the test failed on `main`. The page was right; the test now builds the expected text from `format_duration_seconds` and the window's own constant (`adminAuth.RECENT_PASSWORD_MINUTES`), so a change of either follows.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4987+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The admin code and thirteen of the dataset readers now say what each helper and constant is for: 188 of them that had no description have one, and 17 existing descriptions are corrected or filled out.
