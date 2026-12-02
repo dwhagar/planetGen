@@ -72,13 +72,16 @@ MAX_TARGET_CHARS = 2000
 """int: The longest request a job is made for."""
 
 NoQueue = api_jobs.NoQueue
+"""Exception: No Redis server answers, or an update is running, so nothing can be queued (`api_jobs.NoQueue`)."""
 
 
 def _redis():
+    """The Redis client of this module: answers as text, a timeout of `SOCKET_SECONDS` and one more try."""
     return redisclient.client(decode_responses=True, timeout=SOCKET_SECONDS, retries=1)
 
 
 def _digest(db, target):
+    """`<db>:<the first 32 hex digits of the SHA-256 of target>`: what every key of a request, or of a route, ends with."""
     return f"{db}:{hashlib.sha256(target.encode('utf-8')).hexdigest()[:32]}"
 
 
@@ -140,6 +143,7 @@ def delivered(db, target):
 
 
 def _duration(key):
+    """The seconds stored under `key`, or `None` when there are none, the value is not a number, or Redis does not answer."""
     try:
         found = _redis().get(key)
     except (redis.RedisError, OSError) as exc:
@@ -162,10 +166,12 @@ def slowest_recent_duration(db, path):
 
 
 def _unreachable(exc):
+    """The `NoQueue` to raise when Redis does not answer, naming `exc`."""
     return NoQueue(f"no Redis server answers: {exc}")
 
 
 def _read_meta(job_id):
+    """The record of page job `job_id` (`meta_key`), or `None` for an id that is not one, is unknown or has expired. Raises `NoQueue` when Redis does not answer."""
     if not isinstance(job_id, str) or not ID_RE.match(job_id):
         return None
     try:
@@ -175,6 +181,7 @@ def _read_meta(job_id):
 
 
 def _float(meta, field):
+    """`meta[field]` as a float, or `None` where the record has no such field or it is not a number."""
     try:
         return float(meta[field])
     except (KeyError, ValueError):
@@ -322,6 +329,7 @@ def cancel(job_id):
 
 
 def _cancel_asked(job_id):
+    """Whether a cancel was asked of page job `job_id` (`cancel`); false when Redis does not answer."""
     try:
         return _redis().hget(meta_key(job_id), "canceled") == "1"
     except (redis.RedisError, OSError) as exc:
@@ -330,6 +338,7 @@ def _cancel_asked(job_id):
 
 
 def _mark(job_id, **fields):
+    """Writes times (`started`, `finished`: Unix seconds) to the record of page job `job_id`. Never raises: a time that could not be written is logged at debug level."""
     try:
         _redis().hset(meta_key(job_id), mapping={name: f"{value:.3f}" for name, value in fields.items()})
     except (redis.RedisError, OSError) as exc:

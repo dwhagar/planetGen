@@ -5,11 +5,11 @@ The text of the References pages (DOC.88, References R2): the one section of the
 
 `/references` (Help > References) says where each number came from, what is a stand-in, what was fitted to a result and how sure each
 part is. Its pages are static: the numbers are read from `docs/references/*.json`, which `scripts/build_reference_pages.py` builds from
-the registries (the reference list and the stand-in registry), so a count on a page cannot differ from the registry. `page()` builds the
+the registries (the reference list and the stand-in registry), so a count on a page cannot differ from the registry. `overview()` builds the
 start page; the pages of the later items (papers, data, stand-ins, method, speculative chemistry) add their own builders here.
 
 The pages are held to the plain-words guide like every page (short sentences, American spelling, the Oxford comma); only the
-out-of-universe words are allowed here (`plainwords.exempt`). Standard library only.
+out-of-universe words are allowed here (`plainwords.exempt`). Imports no Flask.
 """
 
 import functools
@@ -39,6 +39,8 @@ BANNER_TEXT = ("You have left the story. Everywhere else the site speaks as a wo
 
 @functools.lru_cache(maxsize=8)
 def _read(path, stamp):
+    """The JSON of the file at `path`. `stamp` is the file's modification time: it is not read, it makes a changed file a new entry
+    of the cache."""
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
 
@@ -74,6 +76,7 @@ def count(number):
 
 
 def _percent_row(label, found, meaning):
+    """A row of the table "How sure the stand-ins are": the kind of value, how many stand-ins are of it, their share and what it means."""
     return [label, count(found["rows"]), f"{found['percent']}%", meaning]
 
 
@@ -149,6 +152,8 @@ PAPER_VIEWS = (("az", "A to Z"), ("area", "By area"), ("field", "By field"), ("y
 """tuple: The views of the Papers page and their names; the first is the default and lists every source once, with its anchor."""
 
 UNUSED = "none"
+"""str: The slug of the group of the sources that nothing cites, on the area axis of the Papers page; `UNUSED_TITLE` is its name."""
+
 UNUSED_TITLE = "Not cited in code, data, or notes"
 """The group of the sources that no code file, data file, registry row, or design note cites (reports and older notes may)."""
 
@@ -156,8 +161,13 @@ SHOWN = 8
 """int: How many places of one kind an entry lists before it says how many more there are."""
 
 MOST_CITED = 15
+"""int: How many sources the Totals view lists under "Most cited by us"."""
+
 SEARCH_LIMIT = 300
+"""int: How many of the sources a search finds the Papers page shows."""
+
 ADS = "https://ui.adsabs.harvard.edu/abs/"
+"""str: What the address of a source's page at the Astrophysics Data System (ADS) starts with."""
 
 
 def paper_links(row):
@@ -185,21 +195,25 @@ def paper_links(row):
 
 
 def _place(text, strip):
+    """`text` without `strip` at its start (a path as the page shows it); unchanged when it does not start with it."""
     return text[len(strip):] if text.startswith(strip) else text
 
 
 def _used(row_id, usage):
+    """The places that cite the source `row_id` (its entry of `references_usage.uses()`), or an entry with none for a source nothing cites."""
     entry = usage["uses"].get(row_id)
     return entry or {"values": [], "notes": [], "stand_ins": [], "areas": []}
 
 
 def _listed(names):
+    """`{"names": the first `SHOWN` of the names, "more": how many are left out}`."""
     names = list(names)
     return {"names": names[:SHOWN], "more": max(0, len(names) - SHOWN)}
 
 
 @functools.lru_cache(maxsize=2)
 def _keys_of(stamp):
+    """The registry key of every row of `stand-ins.json`; `stamp`, the file's modification time, makes a changed file a new entry of the cache."""
     data = load("stand-ins.json")
     return frozenset() if data is None else frozenset(row["key"] for _part, row in rows_of(data))
 
@@ -270,6 +284,7 @@ def compact_html(entry):
 
 
 def _slug(name):
+    """The slug of a group's name (`reference_urls.anchor`): `Data set` is `data-set`."""
     return anchor(name)
 
 
@@ -296,6 +311,8 @@ def paper_groups(rows, usage, axis):
 
 
 def _ordered(groups, axis):
+    """The slugs of `groups` in the order the page lists them: the areas in the order of `AREA_TITLES` with the uncited group last, the
+    decades from the oldest with "Not stated" last, and a field or a type by how many sources it holds, most first, then by name."""
     if axis == "area":
         order = [area for area in list(references_usage.AREA_TITLES) if area in groups] + ([UNUSED] if UNUSED in groups else [])
     elif axis == "year":
@@ -306,10 +323,12 @@ def _ordered(groups, axis):
 
 
 def _link(text, href):
+    """A link as the templates of these pages take one: `{"text", "href"}`."""
     return {"text": text, "href": href}
 
 
 def _paper_href(view, group=None, q=None):
+    """The address of the Papers page in `view`, with a group and a search when given; the default view (`az`) is not written."""
     query = {}
     if view != "az":
         query["view"] = view
@@ -321,6 +340,8 @@ def _paper_href(view, group=None, q=None):
 
 
 def _group_table(rows, usage, axis, name):
+    """The table of one axis: each group, linked to the list of its sources, with how many sources it holds and how many of them have
+    a DOI and an arXiv copy. `name` is the heading of the first column."""
     groups = paper_groups(rows, usage, axis)
     body = []
     for slug in _ordered(groups, axis):
@@ -331,6 +352,7 @@ def _group_table(rows, usage, axis, name):
 
 
 def _source_cell(item):
+    """A source as a table cell: its label, linked to its entry on the Papers page."""
     return _link(f"{item['label']}", reference_path("papers", item["id"]))
 
 
@@ -366,11 +388,14 @@ def totals_sections(data, usage):
 
 
 def _matches(row, words):
+    """Whether every word of `words` (in lower case) is in the source's ID, label, authors, title, DOI, arXiv id or venue."""
     text = " ".join(str(row.get(key, "")) for key in ("id", "label", "who", "title", "doi", "arxiv", "venue")).lower()
     return all(word in text for word in words)
 
 
 def _letter(row):
+    """The letter the A to Z view lists a source under: the first character of its label, in upper case, or `#` when that is not one
+    of the letters A to Z."""
     first = (row.get("label") or "#")[:1].upper()
     return first if first.isalpha() and first.isascii() else "#"
 
@@ -378,8 +403,8 @@ def _letter(row):
 def papers_page(data, usage, view="az", group="", q=""):
     """
     The Papers page, `/references/papers`, as a dict the template shows: `title`, `intro`, `views` (the tabs), `query`, `sections` (tables), `blocks`
-    (lists of entries), `note`. `view` is one of `PAPER_VIEWS`; `group` names one group of an axis; `q` is a search over the title, authors, DOI,
-    arXiv id, and ID. A source has an anchor (`paper-r0123`) in the first place the page lists it, so a citation link always lands on it.
+    (lists of entries), `note`. `view` is one of `PAPER_VIEWS`; `group` names one group of an axis; `q` is a search over the ID, label, authors,
+    title, DOI, arXiv id, and venue. A source has an anchor (`paper-r0123`) in the first place the page lists it, so a citation link always lands on it.
     """
     view = view if view in dict(PAPER_VIEWS) else "az"
     page = {
@@ -401,6 +426,8 @@ def papers_page(data, usage, view="az", group="", q=""):
     rows, seen = data["rows"], set()
 
     def block(heading, members, block_id="", compact=False):
+        """One block of the page: the entries of `members`, each with its anchor only the first time the page lists the source. A
+        compact block carries its entries as HTML already written (`compact_html`)."""
         entries = []
         for row in members:
             entries.append(paper_entry(row, usage, anchor_id=row["id"] not in seen, compact=compact))
@@ -449,14 +476,19 @@ LICENCE_FILE = os.path.join(references_usage.ROOT, "DATA-LICENSE.md")
 """str: The file that records where each data file came from and what is known of its terms (read by the Data page, never copied)."""
 
 _MARKUP = re.compile(r"`|\*\*|\\(?=\|)")
+"""re.Pattern: The Markdown a cell is stripped of: a backtick, a bold mark and the backslash before a pipe."""
+
 _MD_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
+"""re.Pattern: A Markdown link, `[text](address)`; group 1 is its text."""
 
 
 def _plain_cell(cell):
+    """A cell or a heading of `DATA-LICENSE.md` as plain text: without the marks of `_MARKUP`, and a link reduced to its text."""
     return _MD_LINK.sub(r"\1", _MARKUP.sub("", cell)).strip()
 
 
 def _american(text):
+    """`text` with the word `licence` (also capitalized) spelled `license`, the American spelling the pages are held to."""
     return re.sub(r"\bLicence\b", "License", re.sub(r"\blicence\b", "license", text))
 
 
@@ -568,10 +600,12 @@ SUMMARY_WORDS = 28
 """int: How many words of a row's description the index shows."""
 
 _BRACKET = re.compile(r"\s*\[R\d{4,}(?:,\s*R\d{4,})*(?::[^\]]*)?\]")
+"""re.Pattern: A citation in brackets (`[R0123]`, `[R0123, R0456]`, `[R0123: a note]`) with the white space before it."""
 
 _UNREAD = {
     "by design": "Nothing in the app reads this value, by design: it is a record of a choice and not an input.",
 }
+"""dict: The sentence a stand-in's page gives for a value of the row's `unread` that is not an item number."""
 
 
 def summary(text, words=SUMMARY_WORDS):
@@ -730,10 +764,12 @@ def fitted(data, targets, overview):
 
 
 def _tier_name(data, code):
+    """The name of the tier `code` in the legend of `data` (`_lookup` raises for a code the legend lacks)."""
     return _lookup(data["tiers"], code)[0]
 
 
 def _level_name(data, code):
+    """The name of the tweak level `code` in the legend of `data`."""
     return _lookup(data["tweaks"], code)[0]
 
 
@@ -801,6 +837,7 @@ MAX_GAP_ROWS = 40
 
 
 def _area_title(area):
+    """The title of an area (`references_usage.AREA_TITLES`)."""
     return references_usage.AREA_TITLES[area]
 
 
@@ -813,6 +850,7 @@ def _area_rows(data):
 
 
 def _tier_code(row):
+    """The tier code of a stand-in row (`T1` to `T9`)."""
     return row["tier_code"]
 
 
@@ -838,6 +876,7 @@ def _tiers_of(rows):
 
 
 def _percent(part, whole):
+    """`part` of `whole` as a whole percentage, a half rounded up; `none` when `whole` is 0."""
     return f"{(200 * part + whole) // (2 * whole)}%" if whole else "none"
 
 
@@ -851,6 +890,7 @@ def _sources_by_area(usage):
 
 
 def _nav(current=None):
+    """The links to the method pages, the gaps page and the scorecard, as `[{"text", "href"}]`, without the page whose address is `current`."""
     pages = [{"text": _area_title(area), "href": reference_path("method", area)} for area in references_usage.AREAS]
     pages += [{"text": "What we have and lack", "href": reference_path("gaps")}, {"text": "Scorecard", "href": reference_path("scorecard")}]
     return [page for page in pages if page["href"] != current]

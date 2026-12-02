@@ -6,7 +6,14 @@ newest first, under the number of workers active and the server's load ("x / x /
 that owns the machine and the whole-queue pause; `/admin/queue/<id>` shows one run, its stages with their counters and
 the last lines of its log. Every control (cancel, clear a run that stopped answering, retry, delete, pause the whole
 queue) first shows a confirmation page (`/admin/queue/confirm/<action>`), then posts to `/admin/queue/action`, and is
-written to the activity log.
+written to the activity log. The three buttons of the tuning panel (fix a claim, release it, forget what was learned)
+post straight to `/admin/queue/action`, with no confirmation page.
+
+`/admin/queue/<id>/jobs` and `/admin/queue/<id>/job/<job_id>` show a run's jobs as the job ledger records them, with every
+attempt (OPS.224), and `/admin/queue/<id>/log` is the run's whole log as a download. `/admin/queue` also shows what the
+engine says about itself, each panel left out when the API has nothing for it: the supervisor process (OPS.214), why jobs
+have not started (OPS.233), what the queue has learned per job kind (OPS.158), the jobs that are not units of a run
+(OPS.142), the cache warm-up (PERF.141) and the ledger's run history.
 
 Reads and controls go through the API (`api/workqueue.py`); Retry starts a Generate page job (`web/jobs.py`), like the
 Generate page's own forms.
@@ -29,6 +36,7 @@ from .admin_pages import came_from, safe_next, _api_message, _cookie_header, _fl
 from .helpers import crumb, db_name
 
 KIND_LABELS = {"generation": "Generation", "maintenance": "Maintenance", "check": "Database check"}
+"""dict[str, str]: What each kind of run is called on the pages."""
 
 STATE_LABELS = {
     "running": "Running",
@@ -38,8 +46,10 @@ STATE_LABELS = {
     "failed": "Failed",
     "canceled": "Canceled",
 }
+"""dict[str, str]: What each state of a run (`runrecord`) is called on the pages."""
 
 STAGE_STATE_LABELS = {"waiting": "Waiting", "running": "Running", "done": "Done"}
+"""dict[str, str]: What each state of a run's stage is called on the run's page."""
 
 ACTION_TEXT = {
     "cancel": ("Cancel", "Its running units are stopped and nothing more is started; the units that finished keep "
@@ -73,6 +83,8 @@ ACTION_TEXT = {
                                           "Resume. What the runs already saved stays; the runs must be started again."),
     "queue-resume-all": ("Resume", "Lifts the stop: work can start again. Nothing is started by this."),
 }
+"""dict: `{action: (button label, what the confirmation page says it does)}` for every control that has a confirmation page.
+`retry` has no fixed text: its page says what will run again (`_confirm_text`, `_retry_plan`)."""
 
 
 QUEUE_WIDE_ACTIONS = ("clear-finished",)
@@ -134,6 +146,8 @@ def _actions(run):
 
 
 def _progress_text(run):
+    """Where a run is, for its row: the stage it is at with the stage's label while it runs, else how many stages it had, then
+    how many of its units are done when it counts units. "" for a run with no stage."""
     stage = run["stage"]
     if stage is None:
         return ""
@@ -212,6 +226,9 @@ def _workers_text(count):
 
 
 def _status_view(status):
+    """The queue's state (the API's `status`) as the page's tiles show it: the workers active, the runs active, the load, the
+    pause with who set it and when, the run that owns the machine with its link, how long ago it was heard from and whether it
+    has stopped answering."""
     load = status.get("load") or {}
     return {
         "workers_active": status.get("workers_active"),       # OPS.306: None says the count could not be read (the tile says "unknown", not 0)
@@ -279,6 +296,7 @@ JOBS_TABLE = tables.register(Table(
      Column("actions", "Actions", sortable=False)],
     _jobs_load, prefix="jobs_", noun=("run", "runs"),
 ))
+"""Table: The Runs table of the Queue page (`queue-jobs`, parameters prefixed `jobs_`): the runs newest first; no column sorts."""
 
 
 JOB_STATE_LABELS = {"waiting": "Waiting", "ready": "Ready", "running": "Running", "done": "Done", "failed": "Failed", "canceled": "Canceled"}
@@ -329,6 +347,8 @@ HISTORY_TABLE = tables.register(Table(
      Column("finished", "Finished", sortable=False), Column("jobs", "Jobs", sortable=False)],
     _history_load, facets=[Facet("history_state", "State"), Facet("history_kind", "Kind")], prefix="history_", noun=("run", "runs"),
 ))
+"""Table: The Run history table of the Queue page (`queue-history`, prefix `history_`): the ledger's runs newest first, with
+the State and Kind filters."""
 
 
 def _attempt_text(last):
@@ -369,6 +389,8 @@ RUN_JOBS_TABLE = tables.register(Table(
      Column("last", "Newest attempt", sortable=False), Column("waits", "Why it waits", sortable=False)],
     _run_jobs_load, facets=[Facet("rjobs_state", "State")], prefix="rjobs_", noun=("job", "jobs"),
 ))
+"""Table: The Jobs table of one run's jobs page (`queue-run-jobs`, prefix `rjobs_`): the run's jobs from the ledger, with the
+State filter."""
 
 
 def _warm_view(warm):
@@ -556,6 +578,8 @@ def _event_view(event):
 
 
 def _stage_rows(run):
+    """The stages of `run` as the rows of its page: number, label, state, units done, when it started, how long it took, its
+    longest unit and its memory peak."""
     return [{
         "number": number,
         "label": stage["label"],
@@ -711,6 +735,7 @@ def _count_line(counts):
 
 
 def _time_cell(seconds):
+    """A time in seconds since the epoch as an attempt row shows it; "" for none."""
     return time_text(_iso(seconds)) or ""
 
 

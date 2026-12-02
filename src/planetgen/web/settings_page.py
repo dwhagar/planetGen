@@ -15,6 +15,9 @@ Only options that differ from what the page showed are sent. An option the admin
 only, or the Owner's) is listed read-only with the reason. A secret is never shown: its box is empty, "set" or
 "empty" says what is stored, a new value replaces it and "Clear it" removes it. The page works without script.
 
+The Owner's options stay closed until the Owner types the password again (`action=confirm-password`, ADM.86,
+`POST /api/auth/confirm-password`); they are then open for the minutes the API answers with.
+
 The review page carries the new values in hidden fields (secrets included, so the confirmed save is the one
 reviewed); it is sent `no-store` and protected by the CSRF token like every form.
 
@@ -53,10 +56,14 @@ RATE_FIELD = "rate."
 """str: Prefix of a rate control's fields: `rate.<option>.count`, `.per`, and `.off` (a limit of "N per period")."""
 
 RATE_PERIODS = ("second", "minute", "hour", "day")
+"""tuple[str, ...]: The periods a rate limit can be counted over. The rate control's list in `admin_settings.html` and `_RATE`
+write the same four out."""
 
 _RATE = re.compile(r"^\s*(\d+)\s*(?:per|/)\s*(second|minute|hour|day)s?\s*$", re.IGNORECASE)
+"""re.Pattern: One limit as the rate control can show it: a count, `per` or `/`, and a period (its plural too)."""
 
 DURATION_UNITS = {"seconds": 1, "hours": 3600}
+"""dict[str, int]: The seconds in one of an option's `unit`, for `duration_text`; a unit not listed counts as seconds."""
 
 
 def _text(value):
@@ -98,7 +105,8 @@ def parse_rate(text):
 
 
 def duration_text(value, unit):
-    """A duration on the units code's time ladder ("6h", "15s", "1d 1h", UX.318); "off" at zero, empty when `value` is not a number."""
+    """A duration on the units code's time ladder ("6h", "15s", "1d 1h", UX.318); "off" at zero, empty when `value` is not a number.
+    Empty for a negative value too. `unit` is the option's unit (`DURATION_UNITS`)."""
     try:
         seconds = float(value) * DURATION_UNITS.get(unit, 1)
     except (TypeError, ValueError):
@@ -117,6 +125,7 @@ def _option_text(option, key):
 
 
 def _lines(text):
+    """The lines of a list option's box: each stripped, the empty ones left out."""
     return [line.strip() for line in text.replace("\r", "").split("\n") if line.strip()]
 
 
@@ -207,6 +216,7 @@ def _shown(option, submitted):
 
 
 def _titles(view):
+    """`{option path: title}` of the view's options, to name an option in the error list, the review and the saved message."""
     return {option["path"]: option["title"] for option in view["options"]}
 
 
@@ -226,6 +236,14 @@ def _slider(option):
 
 
 def _form_page(view, submitted=None, errors=None, message=None, error=None, status=200):
+    """
+    The settings form (`admin_settings.html`), answered with `status`.
+
+    Each option's field holds what was `submitted` (else its value), and each option gets what the template draws it from: the
+    texts of its default, effective and stored value, its search text, a slider's stops and a rate's count and period.
+    `errors` is `{option path: message}`, with the key "" for a message about the whole file. `?q=` keeps only the options
+    whose search text has every word, and `?show=fixed` also shows the options that cannot be changed.
+    """
     submitted = submitted or {}
     errors = errors or {}
     show_fixed = request.args.get("show") == "fixed"
@@ -270,6 +288,7 @@ def _review_page(view, plan, hidden, confirm_url=None, heading="These changes wi
     units = {option["path"]: option["unit"] for option in view["options"] if option["unit"]}
 
     def shown(path, value):
+        """A value as the review table shows it, with the option's unit after it (not after an on or off, or an empty value)."""
         text = _show(value)
         return f"{text} {units[path]}" if path in units and text != "" and not isinstance(value, bool) else text
 
@@ -287,6 +306,8 @@ def _review_page(view, plan, hidden, confirm_url=None, heading="These changes wi
 
 
 def _saved_message(result, view):
+    """What is flashed after a save: how many settings were saved, the backup that keeps the old file, the settings that apply
+    after a restart, the ones an environment variable still overrides, and the audit rows that could not be written."""
     titles = _titles(view)
     count = len(result["changes"])
     text = f"Saved {count} {counted('setting', count)}."
@@ -305,7 +326,9 @@ def _saved_message(result, view):
 
 @bp.route("/admin/settings", methods=["GET", "POST"])
 def admin_settings():
-    """The settings form, its review step and the confirmed save."""
+    """The settings form, its review step and the confirmed save.
+    A review is refused with a 409 when the file changed after the form was drawn (`expect_hash`); `action=confirm-password`
+    opens the Owner's options (`_confirm_password`)."""
     admin, bounce = _require_admin()
     if bounce is not None:
         return bounce

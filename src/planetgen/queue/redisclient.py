@@ -24,8 +24,8 @@ A client that blocks on purpose (`blpop`) asks for `blocking=True`: no read
 timeout, since the server holds the call, with keepalive and the health
 check noticing a dead server.
 
-Workers keep RQ's own settings for their connection (RQ raises the read
-timeout above its blocking time itself); this module is for the clients.
+RQ's workers, which kept RQ's own settings for their connection, are gone
+(OPS.235): every connection the work queue makes is one of these clients.
 """
 
 import threading
@@ -49,7 +49,10 @@ HEALTH_CHECK_SECONDS = 30
 """int: A connection idle this long is pinged before its next command."""
 
 _clients = {}
+"""dict: The clients made so far, by `(url, timeout, retries, decode_responses, blocking)`."""
+
 _lock = threading.Lock()
+"""threading.Lock: Held while a client is made, so two threads that ask for the same one at once get one object."""
 
 
 def default_url():
@@ -60,6 +63,8 @@ def default_url():
 
 
 def _build(url, timeout, retries, decode_responses, blocking):
+    """Makes the client `client` keeps (the arguments are `client`'s): the connect timeout is `timeout` where that is shorter than `SOCKET_CONNECT_SECONDS`, a blocking client has no read
+    timeout, and `retries` of 0 gives a client that does not try again."""
     connect_timeout = SOCKET_CONNECT_SECONDS if timeout is None else min(SOCKET_CONNECT_SECONDS, timeout)
     read_timeout = None if blocking else (SOCKET_SECONDS if timeout is None else timeout)
     options = {

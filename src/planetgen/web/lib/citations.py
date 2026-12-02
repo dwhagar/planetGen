@@ -20,10 +20,22 @@ from planetgen.util import chem
 from .reference_urls import PAPER_ID, reference_path
 
 _ID = PAPER_ID.pattern
+"""str: The pattern of one source ID (`reference_urls.PAPER_ID`), the part the patterns below are built from."""
+
 _BRACKET = re.compile(r"\[(" + _ID + r"(?:,\s*" + _ID + r")*)(?::\s*([^\]]+))?\]")
+"""re.Pattern: A citation bracket: `[R0123]`, `[R0123, R0456]` or `[R0123: Table 2]`. Group 1 is the ID or the IDs with their commas, group 2 the
+place inside the source that follows the colon, or `None`."""
+
 _ONE = re.compile(_ID)
+"""re.Pattern: One source ID, for taking the IDs out of group 1 of `_BRACKET`."""
+
 _NAME = r"[A-Z][A-Za-zÀ-ſ'’-]{2,}"
+"""str: The pattern of a family name as a sentence writes it: a capital, then two or more letters (accented ones too), apostrophes or hyphens."""
+
 _AUTHOR_YEAR = re.compile(r"\b" + _NAME + r"(?:,? (?:and|&) " + _NAME + r"| et al\.?)?,? \(?(?:19|20)\d\d[a-z]?\b")
+"""re.Pattern: An author and year written out where a source ID belongs: a family name (`_NAME`), then optionally `and` or `&` and a second name, or
+`et al.`, then a year from 1900 to 2099, after an opening bracket or not, with a letter after it or not. `link` refuses a text that holds one
+outside its brackets when `strict`."""
 
 
 class CitationError(ValueError):

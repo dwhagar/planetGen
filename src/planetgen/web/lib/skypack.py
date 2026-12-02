@@ -35,10 +35,14 @@ import struct
 import numpy as np
 
 MAGIC = b"PGK1"
+"""bytes: The four bytes a packed list starts with, the name of the format."""
+
 MIMETYPE = "application/vnd.planetgen.sky"
 """str: What the sky list is sent as."""
 
 TEMPERATURE_LOG_RANGE = (2.0, 6.0)
+"""tuple: log10 of the temperatures, K, that the codes 1 and 255 of the temperature column stand for (100 K and a million K)."""
+
 MAGNITUDE_STEPS_PER_MAG = 512
 """int: Codes of the magnitude column to one magnitude (range -64 to +64)."""
 
@@ -84,9 +88,18 @@ def version_key(tile_stamp):
 
 
 BYTES_PER_STAR = 12 + 6 + 2 + 1 + 1 + 4
+"""int: The bytes of one star over all the columns: three `f32` offsets, three `i16` velocity codes, the `i16` magnitude, the `u8`
+temperature, the `u8` kind and the `u32` index."""
+
 _HEADER_BYTES = 4 + 4 + 8 + 4 + 4 + 24 + 4
+"""int: The bytes before the meta: the format, the count, the epoch, the limit, the velocity scale, the observer's velocity and the
+length of the meta."""
+
 _I16 = 32767
+"""int: The largest code of a signed 16-bit column (the velocity and the magnitude)."""
+
 _U8 = 255
+"""int: The largest code of the temperature column."""
 
 
 class SkyPackError(ValueError):
@@ -94,6 +107,8 @@ class SkyPackError(ValueError):
 
 
 def _log_codes(values, lo, hi, top):
+    """The codes 1 to `top` of `values`, spread evenly over their log10 from `lo` to `hi` (a value outside takes the nearest end), and 0
+    for a value that is not a positive finite number."""
     values = np.asarray(values, dtype=float)
     codes = np.zeros(len(values), dtype=np.uint8)
     good = np.isfinite(values) & (values > 0)
@@ -178,6 +193,7 @@ def unpack_sky(raw):
     at += meta_length
 
     def column(dtype):
+        """The next column, `count` values of `dtype`, read where the last one ended."""
         nonlocal at
         values = np.frombuffer(raw, dtype=dtype, count=count, offset=at)
         at += values.nbytes

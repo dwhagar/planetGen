@@ -3,27 +3,32 @@
 """
 JSON endpoints over the planetGen database.
 
-The read endpoints each open a strictly-read-only connection
-(`db.query.open_readonly` -- same `file:...?mode=ro`-equivalent guarantee
-the `planetgen.db.query` CLI already relies on, see that module's docstring for
-how "read-only" is enforced by the configured account's grants). Listing
+The read endpoints share one connection for the length of a request
+(`get_db`: opened with `db.query.open_readonly` on first use, closed by
+`close_db` when the request ends). Nothing on that connection refuses a
+write (`open_readonly` only leaves the schema DDL out) and one MySQL
+account serves the whole project (`docs/deployment/README.md`'s "MySQL
+accounts"), so "read-only" is the read routes' own discipline, not a
+guarantee of the connection or of the account's grants. Listing
 endpoints delegate straight to `planetgen.db.query`'s existing `list_sectors`/
 `list_systems` functions rather than
-re-implementing the same SQL a third time; the two detail endpoints go
-through `planetgen.db.store.load_sector`/`load_star_system` for the full
-nested object graph, serialized via each class's own `to_dict()` (Phase 1
-serialization, `planetgen/util/serialization.py`).
+re-implementing the same SQL a third time; the two detail endpoints answer
+`db.query`'s `sector_detail`/`system_detail`, flat reads of ids and display
+fields (not `planetgen.db.store.load_sector`/`load_star_system`, which
+rebuild the generation objects).
 
-Listing endpoints (`/sectors`, `/systems`) are paginated -- this project's
-own roadmap (docs/TODO.md, Phase 4) plans galaxy-scale generation, so an
-unbounded `SELECT *` here would eventually return an unbounded response.
+Listing endpoints (`/sectors`, `/systems`) are paginated: a generated
+galaxy holds far more rows than one answer should carry, so an
+unbounded `SELECT *` here would return an unbounded response.
 `_paginate` centralizes parsing/validating `limit`/`offset` so both routes
 apply the same defaults, cap, and error behavior.
 
-The write endpoints (`POST`/`PATCH`/`DELETE` on `/sectors`/`/systems`,
-near the bottom of this file) do real inserts/updates/deletes now, gated
-behind admin authentication (`authz.require_admin`) and run against a
-separate, write-capable database account -- see `docs/reference/api.md`'s
+The write endpoints (`POST`/`PATCH`/`DELETE` on `/sectors`, `/systems`,
+the bodies and `/facilities`, and the routes that start a generation; most
+of them after the "Write endpoints" comment near the bottom of this file)
+are gated behind admin authentication (`authz.require_admin`) and write on
+a connection of their own (`_write_conn`, or `store.open_write` in a queued
+job; the same MySQL account) -- see `docs/reference/api.md`'s
 "Write endpoints" section and `planetgen/admin/auth.py`.
 """
 
@@ -153,9 +158,12 @@ from .limiter import limiter, page_limit
 from planetgen.util.format import format_duration_seconds
 
 bp = Blueprint("api", __name__, url_prefix="/api")
+"""flask.Blueprint: This module's routes, under `/api` (registered by `planetgen/web/app.py`'s `create_app`)."""
 
 DEFAULT_PAGE_LIMIT = 100
+"""int: The rows a paged listing returns when the request gives no `limit` (`_paginate`)."""
 MAX_PAGE_LIMIT = 500
+"""int: The most rows one page holds: a larger `limit` is clamped to it, not refused (`_paginate`)."""
 MAX_PAGE_OFFSET = 2 ** 63 - 1
 """int: The largest `offset` MySQL's LIMIT/OFFSET takes as a plain
 integer; past it the query itself fails, so it's a 400 instead."""
@@ -178,13 +186,10 @@ against abuse than one that only reads it."""
 def _resolve_requested_db_config():
     """
     Resolves the connection config for this request: `current_app.config["MYSQL_CONFIG"]`
-    (the process-wide default -- what every route used exclusively before
-    this API learned about `?db=`) unless the request supplies a `db`
+    (the process-wide default) unless the request supplies a `db`
     query parameter, in which case it's validated against every schema on
     that same server whose name matches the configured prefix (see
-    `planetgen.db.store.list_databases`/`resolve_database`) -- the same
-    validation `html/lib/dbutil.resolve_db_name` has always applied for
-    the CGI browser's own `?db=` picker, now shared by this API so a
+    `planetgen.db.store.list_databases`/`resolve_database`), so a
     request can't select a schema this deployment never meant to expose.
 
     Returns:
@@ -272,6 +277,8 @@ def _log_database_error(exc):
 
 
 def close_db(exception=None):
+    """Closes the request's read connection when one was opened (`get_db`). `planetgen/web/app.py`'s `create_app`
+    registers it as a teardown handler; `exception` is what Flask hands every teardown and is not used."""
     db = g.pop("db", None)
     if db is not None:
         db.close()
@@ -396,6 +403,8 @@ def _parse_size_range(query_args, prefix):
             number, or if both are given with min > max.
     """
     def _parse_bound(name):
+        """The query parameter `name` as a number, `None` when it is absent or blank; a 400 for text that is not a
+        number, for one that is not finite and for one below 0."""
         raw = query_args.get(name)
         if raw is None or raw.strip() == "":
             return None
@@ -441,12 +450,16 @@ def health():
     in a schema-fixing code change -- does *not* apply a pending
     migration, and previously wasn't surfaced anywhere: a stale schema
     silently kept e.g. the pre-v25 full-table-scan behind `GET
-    /api/galaxy/view` that took the whole site down (`docs/apache-
-    deployment.md`'s single `planetgen-api` process/thread pool serializes
-    all API traffic, so one slow endpoint stalls every page). Surfaced
+    /api/galaxy/view` (the Galaxy Map's viewport route of the time, since
+    removed) that took the whole site down (the site runs as one process
+    with five threads, `docs/deployment/README.md`, so one slow endpoint
+    stalls every page). Surfaced
     here instead of only in `planetgen.cli.migrate`'s own output, so a live
     deployment that's fallen behind is visible without having to
     separately remember to go check.
+
+    The answer also carries `api_version`, `generator_version` (the
+    generator epoch) and, while the site is closed, `maintenance` (OPS.75).
     """
     try:
         get_db().execute("SELECT 1")
@@ -579,6 +592,16 @@ def sectors():
 
 @bp.route("/sectors/<uid:sector_id>")
 def sector_detail(sector_id):
+    """
+    `GET /api/sectors/<id>` -- one sector's detail (`db.query.sector_detail`): its name, size and place in the galaxy,
+    every system placed in it with its stars, the phenomena near it, its neighbors and its stats. Added here:
+    `superbubble` (`superbubble_of`), `region` (`region_of`; `None` for a sector with no place in the galaxy),
+    `unresolved` (`unresolved_of`), `scatter_tier` (`scatter_tier_of`) and `former_designations`, the names and IDs
+    the sector used to have. An uncharted sector (`uncharted`) is named from its cell and keeps its stored designation
+    as `designation` (`_show_uncharted_sector`). An uncharted cell with no sector row answers by its designation too
+    (OPS.154): `sector_id` then arrives as the cell's `(shell, band, wedge)` (`ids._resolve`), the detail is
+    `db.query.virtual_sector_detail`'s and there are no former designations. A sector that does not exist is a 404.
+    """
     conn = get_db()
     try:
         detail = virtual_sector_detail(conn, sector_id) if isinstance(sector_id, tuple) else query_sector_detail(conn, sector_id)
@@ -609,9 +632,9 @@ def _sector_row(raw, message, missing=0):
 def _parse_sector_id_filter(raw_sector_id):
     """
     Parses the `sector_id` query parameter `/api/systems` accepts: a
-    sector's ID (one sector), the literal `"none"` (standalone systems --
-    `db.query.NO_SECTOR`, `html/browse.py`'s own table of systems generated
-    with no sector), or absent (no filter).
+    sector's ID (one sector), the literal `"none"` (standalone systems,
+    those generated with no sector -- `db.query.NO_SECTOR`), or absent (no
+    filter).
 
     Raises:
         ApiError: If present and neither `"none"` nor a sector ID.
@@ -715,6 +738,12 @@ def generated():
 
 @bp.route("/systems/<uid:system_id>")
 def system_detail(system_id):
+    """
+    `GET /api/systems/<id>` -- one system's detail (`db.query.system_detail`): its stars, planets with their moons,
+    asteroid belts and comets, its description text and its sector. Added here: `region`, the named region the system
+    lies in (`region_of`, from the system's place in the galaxy as `db.query.resolve_object` gives it; `None` when it
+    has none), and `former_designations`, the names and IDs it used to have. A system that does not exist is a 404.
+    """
     conn = get_db()
     try:
         detail = query_system_detail(conn, system_id)
@@ -1082,7 +1111,7 @@ def _nav_ref_param(query_args, name):
 
 
 def _resolved_ref(raw_value, name):
-    """The row-id reference (`system:12`) of a public object reference (`system:FE81000A2B-0000005-000`).
+    """The row-id reference (`system:12`) of a public object reference (`system:00FA10001804D2-0000005-000`).
 
     Raises:
         ApiError: 400 for text that is not a reference, 404 for one that names nothing.
@@ -1258,8 +1287,8 @@ def galaxy_sectors():
     Every galaxy-placed sector (`sectors.center_x/y/z_pc` not NULL), with
     its live system count -- the data the Galaxy Map (`/galaxy`) plots.
     Not paginated: bounded by how much of the galaxy has actually been
-    generated so far (see `docs/TODO.md`'s Phase 4 lazy-generation design),
-    not by the addressable galaxy's own astronomical scale.
+    generated so far, not by the addressable galaxy's own astronomical
+    scale.
     """
     return jsonify({"items": galaxy_placed_sectors(get_db())})
 
@@ -1441,6 +1470,8 @@ def _cell_query_address(skeleton):
         ApiError: 400 for a missing, non-numeric or non-finite part, a negative shell, or a point too far out.
     """
     def number(name, cast):
+        """The query parameter `name` through `cast` (`int` or `float`), `None` when it is absent; a 400 for text
+        `cast` refuses."""
         value = request.args.get(name)
         if value is None:
             return None
@@ -1854,8 +1885,8 @@ def phenomena():
     star/supernova remnant/rogue planet/interstellar comet), across every
     sector and regardless of galaxy placement -- the flat, paginated
     counterpart to `/api/galaxy/phenomena` (which only returns the
-    galaxy-placed subset, for the Galaxy Map). `html/phenomena.py`'s own
-    listing page.
+    galaxy-placed subset, for the Galaxy Map). The Phenomena page
+    (`/phenomena`, `planetgen/web/system_pages.py`) lists from it.
 
     Query parameters: `sort` (`name` -- the default -- `type`,
     `descriptor`, `radius`, `sector` or `placed`) with `order` (`asc` or
@@ -1865,7 +1896,7 @@ def phenomena():
     `total` counts the rows that pass the filters (`total_capped`: it stopped at 10,000, PERF.69).
     `after=<scatter id>` (the `scatter_id` of a scattered row) starts the page after that row in the tail of
     unbuilt scattered phenomena instead of skipping `offset` rows (PERF.75). `after=<type>:<ID>` (the `type` and `id`
-    of a built row, such as `nebula:0008000000-3000000-000`) starts it after that row in the order of `sort`, then
+    of a built row, such as `nebula:00FA10001804D2-8000001-000`) starts it after that row in the order of `sort`, then
     the tail (PERF.205, PERF.211: any page costs the same, `offset` is ignored with it; the first page of any sort needs
     no `after` and costs the same too, while a page by `offset` past the first sorts the whole set of built rows). `from=<scatter id>` (PERF.135, the
     jump-by-value box) lists that tail from the row with that id on (the built phenomena come before it and are not
@@ -1916,7 +1947,8 @@ def phenomena():
 @bp.route("/phenomena/<phenomenon_type>/<uid:phenomenon_id>")
 def phenomenon(phenomenon_type, phenomenon_id):
     """
-    One phenomenon's full detail -- `html/phenomenon.py`'s info page.
+    One phenomenon's full detail -- what its info page shows
+    (`/phenomenon/<type>/<id>`, `planetgen/web/system_pages.py`).
     `phenomenon_type` is one of `db.query._PHENOMENON_TYPE_TO_TABLE`'s keys
     (`nebula`/`asteroid_field`/`black_hole`/`neutron_star`/
     `supernova_remnant`/`rogue_planet`/`interstellar_comet`); anything
@@ -2259,7 +2291,7 @@ def search():
     body type, supported life chemistry; asteroid belt density), a
     min/max size range per entity, plus a per-entity name search -- see
     `db.query.search`'s own docstring for the full request/response shape.
-    `html/search.py` is a thin renderer over this endpoint's JSON.
+    The Search page (`/search`, `planetgen/web/searchpage.py`) is a renderer over this endpoint's JSON.
 
     Query parameters: `sector_q`/`system_q`/`star_q`/`planet_q`/`moon_q`
     (name search terms); every name in `db.query.SEARCH_TAG_FACETS`
@@ -2347,9 +2379,9 @@ def search():
 # Write endpoints. Every one requires an authenticated admin
 # (`authz.require_admin`) whose credentials aren't still the seeded
 # default (`fresh=True` -- see `authz.py`/`admin/auth.py`), runs against
-# `WRITE_MYSQL_CONFIG` (a separate, less-privileged-than-`CREATE`
-# account -- see `config.py`) rather than the request-scoped read-only
-# `get_db()` every read route above uses, and records one
+# `WRITE_MYSQL_CONFIG` on a connection of its own (`_write_conn`; the same
+# MySQL account as `MYSQL_CONFIG`, see `config.py`) rather than the
+# request-scoped `get_db()` every read route above uses, and records one
 # `admin_audit_log` row (`authz.audit`) after it actually succeeds, never
 # speculatively. See docs/reference/api.md's "Write endpoints" section for the
 # request/response shapes.
@@ -2358,11 +2390,11 @@ def search():
 def _resolve_requested_write_db_config():
     """
     Same as `_resolve_requested_db_config` above, but resolved against
-    `WRITE_MYSQL_CONFIG` (see `config.py`) instead of the read-only
-    `MYSQL_CONFIG` every read route uses -- every write route's `?db=`
-    selection (or lack of one, falling back to the write account's own
-    configured default database) needs the write-capable account's
-    credentials, not the `SELECT`-only one.
+    `WRITE_MYSQL_CONFIG` (see `config.py`) instead of the
+    `MYSQL_CONFIG` every read route uses: every write route's `?db=`
+    selection (or lack of one, falling back to the configured default
+    database). The two name one account in `config.Config`; a `Config`
+    subclass (the tests') sets each on its own.
     """
     return _resolve_database_param(current_app.config["WRITE_MYSQL_CONFIG"])
 
@@ -2371,7 +2403,8 @@ def _write_conn():
     """Opens a write-capable connection against the content database
     `?db=` (or the configured default) selects -- `ensure_schema=False`,
     same reasoning as `db.query.open_readonly`/`store.open_write`: the
-    write-capable account has no `CREATE` grant (see `config.py`), so the
+    web app's account may be one with no `CREATE`/`ALTER` grant
+    (`docs/deployment/README.md`'s "MySQL accounts"), so the
     schema must already exist."""
     return store.open_write(_resolve_requested_write_db_config())
 
@@ -2487,13 +2520,10 @@ def generate_sector_neighborhood_route(sector_id):
     `run_galaxy.generate_sector_neighborhood`. Every new sector also gets
     the bright stars within 100 ly of it (GEN.23). **A large radius is
     genuinely large** (100 ly is ~2,000-3,000 candidate sector cells), so
-    this can run for minutes to hours, not seconds. Runs synchronously like every
-    other write route regardless (there's no background job queue in
-    this project to hand it off to) -- `apiclient.py`'s own caller uses a
-    much longer timeout than its other calls for exactly this reason, but
-    a production deployment's own reverse-proxy/gateway timeout (Apache,
-    etc.) may still need raising for this one route to ever complete over
-    HTTP at all.
+    this can run for minutes to hours, not seconds. The run is therefore
+    queued (`_generation_job`, `api_jobs.generate_neighborhood`): once the
+    estimate has passed its checks the route answers `202 Accepted` with
+    the job's id, and `GET /api/jobs/<id>` says where the job stands.
 
     PERF.3: `"estimate_only": true` returns the counts and the size and
     time `estimate` without writing anything; a run the database disk
@@ -2697,7 +2727,7 @@ def _generate_system(system_config, galactic_center_dist_ly=None, **kwargs):
 def create_system():
     """
     `POST /api/systems` -- a generation "recipe" body (see
-    `SYSTEM_CONFIG_ALLOWED_FIELDS`), the same shape `generation/run_system.py
+    `schemas.SystemRecipe`), the same shape `generation/run_system.py
     --system-file` already takes (`SystemConfig.from_dict`), plus optional
     `sector_id` and `position`. Without `sector_id` the new system is
     standalone. With it, the system joins that sector
@@ -2705,7 +2735,9 @@ def create_system():
     Hill sphere, or at `position` (`[x, y, z]` light-years from the
     sector's center, inside it), with the sector's stellar population
     when it is in the galaxy. Returns the new `star_systems.id` (and
-    `position` when placed in a sector).
+    `position` when placed in a sector). The work runs on the queue
+    (`run_queued`): done within the few seconds the route waits it answers
+    201, otherwise `202 Accepted` with the job's id.
     """
     body = given(parse_body(SystemCreate, require_json_body()))
     sector_id, position = body.pop("sector_id", None), body.pop("position", None)
@@ -2758,6 +2790,8 @@ def create_system_job(config, body, sector_id, position):
 _NAME_CLASH_LABELS = {
     "sectors": "a sector", "star_systems": "a star system", "stars": "a star",
 }
+"""dict: The table `store.name_in_use` found a clash in -> how `_require_unique_name`'s 409 names the object that
+already has the name."""
 
 
 def _require_unique_name(conn, name, exclude):
@@ -3145,6 +3179,8 @@ def facility_list():
         raise ApiError(f"kind must be one of: {', '.join(sorted(tuning.FACILITY_KINDS))}")
 
     def color(name):
+        """The query parameter `name` when it is one of `facility_ratings.COLORS`, `None` when it is absent or empty;
+        a 400 for any other value."""
         raw = args.get(name)
         if raw in (None, ""):
             return None

@@ -43,6 +43,13 @@ def _is_api_request():
 
 
 def create_app(config_object=Config):
+    """
+    The site's Flask app, built from `config_object`. What it installs, in order (a `before_request` hook runs in the order it
+    was registered): the API call log (`calllog`) and the naming codec (`naming`); unless the app is the cache warm-up's own,
+    the maintenance gate and the rebuild gate; the two request checks; the `uid` converter and the hook that resolves printed
+    IDs (`ids`); the rate limiter; the API's blueprints; the pages (`web.init_app`); the teardowns that close the databases;
+    the error handlers, the security headers and the request logging; and last the proxy fix.
+    """
     # The HTML pages (planetgen/web/), imported here rather than at the top so
     # `import planetgen.web.app` stays cheap for callers that never build an app.
     from planetgen import web
@@ -164,6 +171,7 @@ _SIGN_IN_PATHS = ("/api/auth/login", "/api/auth/change-credentials")
 guessing, logged as `AUTH login.ratelimited`."""
 
 _SECRET_WORDS = ("password", "token", "secret", "key")
+"""tuple: A query parameter whose name holds one of these is written to the debug log as `<withheld>`."""
 
 
 def _register_request_logging(app):
@@ -176,6 +184,8 @@ def _register_request_logging(app):
     """
     @app.before_request
     def _log_request_start():
+        """Notes when the request began and, with the debug log on, writes it: its query (secrets withheld), its caller, the
+        kind of credential it carries and the field names of a JSON body."""
         g.log_request_started = time.perf_counter()
         if not log.debug_log_active():
             return
@@ -205,6 +215,7 @@ def _register_request_logging(app):
 
     @app.after_request
     def _log_request_end(response):
+        """With the debug log on, writes the answer's status and size and the time the request took."""
         if log.debug_log_active():
             started = g.get("log_request_started")
             elapsed = f" in {format_duration_seconds(time.perf_counter() - started)}" if started is not None else ""
@@ -238,6 +249,7 @@ def _register_security_headers(app):
 
     @app.after_request
     def _add_headers(response):
+        """The headers the docstring above describes. A header the view set itself is kept (`setdefault`)."""
         if request.is_secure:
             response.headers.setdefault(*STRICT_TRANSPORT_SECURITY)
         if response.mimetype == "text/html":
@@ -282,6 +294,8 @@ def _register_error_handlers(app):
 
     @app.errorhandler(CacheRebuilding)
     def _handle_rebuilding(exc):
+        """A request that needs a cache being rebuilt: the API's JSON 503 (`rebuild_gate.api_response`), or the page that
+        reloads itself (`errors.rebuilding_page`)."""
         from planetgen.web import rebuild_gate
         if _is_api_request():
             return rebuild_gate.api_response(exc)
@@ -290,6 +304,8 @@ def _register_error_handlers(app):
 
     @app.errorhandler(ApiError)
     def _handle_api_error(exc):
+        """An `ApiError` a route raised: its status and `{"error": message}`, with its field errors, its extra keys and its
+        headers when it has them."""
         log.debug(f"API error {exc.status_code} on {request.method} {request.path}: {exc.message}")
         body = {"error": exc.message}
         if exc.errors:
@@ -312,6 +328,8 @@ def _register_error_handlers(app):
 
     @app.errorhandler(pymysql.err.OperationalError)
     def _handle_statement_timeout(exc):
+        """A database error. A row lock wait is a 503 and a statement over the time limit a 504: JSON with `Retry-After` for
+        the API, the page that reloads itself for a page. Any other is the 500 of `_handle_internal_error`."""
         # PERF.17: a read that ran past `mysql.statement_timeout_seconds`
         # is a 504 with a plain message; any other database error is
         # still the generic 500.
@@ -330,18 +348,21 @@ def _register_error_handlers(app):
 
     @app.errorhandler(400)
     def _handle_bad_request(exc):
+        """A 400 with its description: JSON for the API, the error page for a page."""
         if _is_api_request():
             return jsonify({"error": exc.description or "bad request"}), 400
         return render_error(400, exc.description or "Bad request.")
 
     @app.errorhandler(404)
     def _handle_not_found(exc):
+        """An address no route answers: JSON for the API, the error page for a page."""
         if _is_api_request():
             return jsonify({"error": "not found"}), 404
         return render_error(404, "There is no page at this address.")
 
     @app.errorhandler(405)
     def _handle_method_not_allowed(exc):
+        """A 405: JSON for the API, the error page for a page, with the `Allow` header naming the methods the address takes."""
         if _is_api_request():
             response = make_response(jsonify({"error": "method not allowed"}), 405)
         else:
@@ -353,6 +374,8 @@ def _register_error_handlers(app):
 
     @app.errorhandler(500)
     def _handle_internal_error(exc):
+        """Anything unexpected: the traceback goes to the log (and the request is marked as logged, for `_log_server_error`);
+        the answer is a 500 that says nothing of it."""
         # No exception detail in the body -- this fires for genuinely
         # unexpected failures (a bug, a lost DB connection), and echoing
         # str(exc) back to the client risks leaking internals (file
@@ -370,6 +393,7 @@ def _register_error_handlers(app):
 
     @app.errorhandler(413)
     def _handle_too_large(exc):
+        """A 413: JSON for the API, the error page for a page."""
         # A body over `MAX_CONTENT_LENGTH` (config.py).
         log.debug(f"Request body too large on {request.method} {request.path}: {format_bytes(request.content_length)}.")
         if _is_api_request():
@@ -378,6 +402,8 @@ def _register_error_handlers(app):
 
     @app.errorhandler(429)
     def _handle_rate_limit_exceeded(exc):
+        """A 429 from the rate limiter: JSON for the API and for the map's node route, the error page for any other page. On a
+        sign-in route it is also written to the activity log."""
         # Flask-Limiter raises flask_limiter.errors.RateLimitExceeded, a
         # werkzeug HTTPException subclass for 429 -- registering by the
         # plain integer code catches it (and anything else that ever

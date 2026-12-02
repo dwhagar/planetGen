@@ -10,7 +10,7 @@ A module registers when it is imported (the web app imports them all at start):
 
     register_category("objects", "Objects and classes", "What the objects of the galaxy are.", order=10)
     register_topic("classes", "Classes", "objects", "Every class the survey assigns.", order=10, children=class_children)
-    register_terms("life", life_terms)      # `life_terms()` returns [Term(text, endpoint, values)] for the auto-linker
+    register_terms("life", link_terms)      # `link_terms()` returns [Term(text, endpoint, values)] for the auto-linker
 
     topics()            every `Topic`, by `order`
     categories()        `[{"slug", "title", "summary", "topics": [Topic]}]`, by `order`, a category with no topic left out
@@ -34,13 +34,19 @@ Term = namedtuple("Term", "text endpoint values after", defaults=("",))
 """namedtuple: A word or phrase a description may mention, and the help page (endpoint and URL values) it links to. `after` is text that must come right before it (a bare number is a term only after "Class "); the linker leaves it outside the link."""
 
 Category = namedtuple("Category", "slug title summary order")
+"""namedtuple: A help category: its slug, its title, a one-line summary and its place among the categories (`order`, lowest first, then by title)."""
 
 INDEX_ENDPOINT = "help_index"
 """str: The endpoint of the help index page."""
 
 _categories = {}
+"""dict: Slug -> `Category`, as registered."""
+
 _topics = {}
+"""dict: Endpoint -> `Topic`, as registered."""
+
 _term_sources = {}
+"""dict: Source name -> the function that gives that source's `[Term]` (`register_terms`)."""
 
 
 def register_category(slug, title, summary, order=100):

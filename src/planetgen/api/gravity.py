@@ -49,6 +49,7 @@ def _sig(value):
 
 
 def _round(values):
+    """Every number of `values` kept to `SIGNIFICANT_DIGITS` (`_sig`), as the plain list the JSON answer carries."""
     return [_sig(v) for v in values]
 
 

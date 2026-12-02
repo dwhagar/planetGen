@@ -39,6 +39,8 @@ SECTOR_READS = (
     "scatter_members", "scatter_nodes", "sector_facets", "sector_name_registry", "sector_stats", "sectors", "sky_tier_draws", "species", "star_systems", "stars",
     "supernova_remnants", "system_configs", "system_interests", "system_name_registry",
 )
+"""tuple: The tables a command that generates sectors, or one system, reads: the row of each `generate-...` command in `READS`."""
+
 SECTOR_WRITES = (
     "asteroid_belt_composition", "asteroid_belts", "belt_members", "black_holes", "body_history", "bright_stars", "chart_ledger", "comet_coma", "comet_composition", "comets", "dark_members",
     "effect_ledger", "fallen_moons", "galaxy_block_light_parts", "galaxy_shape", "galaxy_totals", "id_blocks", "id_counters", "interstellar_comet_coma", "interstellar_comet_composition", "interstellar_comets", "irregular_moons", "irregular_sets", "lost_moons", "moon_adaptations", "moon_deposit_types",
@@ -47,6 +49,7 @@ SECTOR_WRITES = (
     "rogue_planets", "scatter_members", "scatter_nodes", "sector_facets", "sector_name_registry", "sector_stats", "sector_tree_nodes",
     "sectors", "star_systems", "stars", "system_configs", "system_interests", "system_name_registry", "system_summary",
 )
+"""tuple: The tables the same commands write: the row of each `generate-...` command in `WRITES`."""
 
 SYSTEM_RELOAD_READS = (
     "asteroid_belt_composition", "asteroid_belts", "belt_members", "black_holes", "body_history", "comet_coma", "comet_composition", "comets", "dark_members", "facilities", "fallen_moons",
@@ -61,7 +64,11 @@ SCATTER_READS = (
     "bright_stars", "chart_ledger", "galaxy_block_light_parts", "galaxy_components", "galaxy_shape", "galaxy_shape_pins", "galaxy_shell", "id_counters", "orbit_simulation_state",
     "phenomenon_scatter",
 )
+"""tuple: The tables the units of a scatter stage read (`scatter-band`, `scatter-luminosity`, `scatter-mass` and `scatter-phenomena` in `READS`); described with `SCATTER_PHENOMENON_WRITES`."""
+
 SCATTER_STAR_WRITES = ("bright_stars", "galaxy_block_light_parts", "id_counters", "scatter_members", "scatter_nodes")
+"""tuple: The tables the units of a star scatter write (`scatter-band`, `scatter-luminosity` and `scatter-mass` in `WRITES`); described with `SCATTER_PHENOMENON_WRITES`."""
+
 SCATTER_PHENOMENON_WRITES = ("galaxy_block_light_parts", "id_counters", "phenomenon_scatter", "scatter_members", "scatter_nodes")
 """tuple: What a scatter stage's units read and write, from the tap on a toy galaxy dense enough that each draws rows (`tests/pair_overlap_support.py`). The scatters work on a skeleton and write
 only their own scatter table, the light parts of the blocks, the members of what they drew and the ids of the rows; the rest is the stage's end commands'."""
@@ -181,6 +188,8 @@ READS = {
     "warm-sectors": ("*",),
     "warm-systems": ("*",),
 }
+"""dict: The tables each command reads, by command kind and by the name of an end command (`conclude-<kind>`, `finish-<kind>`): a tuple of table names, `("*",)` (`ANY`) for a command whose reads are
+not listed table by table. `ENGINE_TABLES` are left out."""
 
 WRITES = {
     "check-counts": (),
@@ -272,6 +281,7 @@ WRITES = {
     "warm-sectors": (),
     "warm-systems": (),
 }
+"""dict: The tables each command writes, keyed as `READS` is: a tuple of table names (`()` for a command that writes none), `("*",)` (`ANY`) for one that may write any. `ENGINE_TABLES` are left out."""
 
 
 OTHER = {
@@ -288,6 +298,8 @@ INDEPENDENCE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "in
 """str: The pairs of commands a test has run overlapped, in both orders and at 1 and 15 workers, with the same content hashes as the plan-order run (OPS.242 adds a pair with its proof)."""
 
 PAIR_KEYS = ("a", "b", "grain", "shared", "proof")
+"""tuple: What an entry of `pairs` in `independence.json` names (`load_pairs`): the two commands (`a`, `b`), the grain the pair was proven at, the tables the two share, and the test that proved it."""
+
 EDGE_KEYS = ("command", "after", "grain", "needs", "reach", "unit_params", "proof")
 """tuple: What an entry of `edges` in `independence.json` names (`load_edges`): the command whose unit for one sector may start when the sectors it needs are saved, the commands that save them, the grain, how the
 needed sectors are found, the numbers of that rule (each is a constant of the code a test holds the entry to), the params the unit is given, and the test that proved it (`tests/test_address_edges.py`)."""
@@ -309,6 +321,7 @@ def writes_of(kind):
 
 
 def _hits(first, second):
+    """Whether two lists of tables meet: either names every table (`ANY`), or they share a name. Nothing in the product calls it."""
     return ANY in first or ANY in second or bool(set(first) & set(second))
 
 

@@ -42,7 +42,9 @@ class HostError(Exception):
 
 @dataclasses.dataclass
 class Exit:
-    """How a job ended. `code` is its exit code, `signal` the signal that killed it; both are `None` when only the kernel's handle saw it end (`source` is `pidfd`)."""
+    """How a job ended. `code` is its exit code, `signal` the signal that killed it; both are `None` when only the kernel's handle saw it end (`source` is `pidfd`).
+    `id` is the job's id (`Job.id`) and `pid` its process id. `source` says who saw the end: `template` (the template's report), `pidfd` (the kernel's handle) or `pid` (the process was looked for, where
+    the kernel gave no handle)."""
 
     id: int
     pid: int
@@ -72,6 +74,7 @@ class Job:
     """A running job as the supervisor holds it: its id, its pid, its pipe and a kernel handle on it."""
 
     def __init__(self, job_id, pid, sock, pidfd=None):
+        """`sock` is the supervisor's end of the job's pipe (made non-blocking here) and `pidfd` the kernel's handle on the process, or `None`. `ended` is set when the template reports the job's end (`JobHost.poll`)."""
         self.id, self.pid, self.sock, self.pidfd = job_id, pid, sock, pidfd
         self.sock.setblocking(False)
         self.ended = False
@@ -122,6 +125,8 @@ class JobHost:
     """One template process and the jobs forked from it."""
 
     def __init__(self, python=None, warm=(), pidfd=True):
+        """`python` is the interpreter the template runs under (this process's own where left out), `warm` the dotted names of the functions that build its warm set and `pidfd` whether the template hands a
+        kernel handle on each job. Nothing is started here (`start`)."""
         self.python, self.warm, self.pidfd = python or sys.executable, list(warm), pidfd
         self.control = self.process = None
         self.jobs = {}              # id -> Job, until its end is reported
@@ -270,7 +275,7 @@ OPS.229) has the app built once, every other lane has nothing to warm."""
 
 
 def template_key(kind):
-    """Which template forks a unit of command `kind`: `tables` for the commands that draw from the sampling tables (`units.TABLE_KINDS`, the rule `units.warm_unit` has today), else `plain`."""
+    """Which template forks a unit of command `kind`: `tables` for the commands that draw from the sampling tables (`units.TABLE_KINDS`), else `plain`."""
     from planetgen.queue import units
     return "tables" if kind in units.TABLE_KINDS else "plain"
 
@@ -283,6 +288,8 @@ class TemplateSet:
     """The supervisor's templates: one per warm set, each started when the first job that wants it is asked for (a host with no star-drawing work never builds the tables) and stopped together."""
 
     def __init__(self, python=None, warm_sets=None, ready_seconds=READY_SECONDS, pidfd=True, background=False):
+        """`warm_sets` maps a template's key to its warm set (`WARM_SETS` where left out); `python`, `ready_seconds` and `pidfd` are handed to each `JobHost`. With `background` a template is built in a
+        thread, and asking for it raises `NotReady` until it is built (`_host_in_background`)."""
         self.python, self.warm_sets, self.ready_seconds, self.pidfd = python, dict(WARM_SETS if warm_sets is None else warm_sets), ready_seconds, pidfd
         self.background = background        # the supervisor's loop must not stand for the minute a warm set takes to build: it asks again at its next turn
         self.hosts = {}
@@ -307,6 +314,7 @@ class TemplateSet:
             made, failures = JobHost(python=self.python, warm=self.warm_sets[key], pidfd=self.pidfd), []
 
             def build():
+                """The thread's work: starts the template and keeps a failure for the turn that asks next."""
                 try:
                     made.start(self.ready_seconds)
                 except Exception as exc:  # noqa: BLE001 -- told to the turn that asks next
@@ -346,6 +354,7 @@ class TemplateSet:
         return mine
 
     def stop(self):
+        """Stops every template (`JobHost.stop`: its jobs' pipes close, so each finishes and exits). A template still building its warm set is waited for, up to `ready_seconds`, and stopped too."""
         for thread, made, _failures in self._warming.values():
             thread.join(self.ready_seconds)
             if made.control is not None:

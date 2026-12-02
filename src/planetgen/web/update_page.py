@@ -29,6 +29,8 @@ def log_lines(text):
 
 
 def _page(data, message=None, error=None, status=200):
+    """The Update page's response, with `status`. While the update is `requested` or `running` the page reloads itself every
+    `REFRESH_SECONDS`."""
     live = bool(data) and data["state"] in ("requested", "running")
     response = _render(
         "admin_update.html", flashed=True, title="Update", section="admin_update", data=data, log_lines=log_lines((data or {}).get("log") or ""), message=message,

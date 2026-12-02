@@ -7,18 +7,18 @@ see `web/transport.py`; over HTTP anywhere else).
 
 This is the concrete result of moving the interim web browser onto the
 API: every page here used to open its own read-only MySQL connection
-(`html/lib/dbutil.py`'s previous `open_readonly`/`resolve_db_name`) and
-run its own bespoke SQL; now every page is a thin HTTP client over
+(through an `html/lib/dbutil.py` that is gone) and
+run its own bespoke SQL; now every page is a thin client over
 `GET /api/...` (see `docs/reference/api.md`), and the database-querying logic those
 pages used to duplicate lives once, in `planetgen.db.query`, shared with the API
 itself. `planetgen/web/lib/fmt.py` still holds the formatting-only helpers
-(`esc`, `linkify_location`, `format_density`) that have nothing to do
+(`esc`, `linkify_nearest`, `format_density`) that have nothing to do
 with fetching data.
 
-Stdlib only (`urllib.request`) -- same "nothing beyond a system Python 3"
-deployment story this project's docs already describe for `html/`
-(see `docs/reference/html-interface.md`), now extended to reach the API process
-over HTTP rather than a database socket.
+The HTTP transport uses only the standard library (`urllib.request`). A public
+GET is read through the page cache when one is installed (`set_response_cache`,
+`pagecache.py`), and inside `slowpages.allow_pending()` a slow one may be
+answered with `slowpages.Pending` while a job builds it.
 
 The API must be reachable for this browser to work at all now -- see
 `API_BASE_URL` below and `docs/deployment/apache.md` for how it's mounted
@@ -78,6 +78,7 @@ class MovedError(NotFoundError):
     code that only handles an object that is not there treats it as one."""
 
     def __init__(self, message, retired_id=None, current_id=None):
+        """Keeps the message and the two IDs."""
         super().__init__(message)
         self.retired_id = retired_id
         self.current_id = current_id
@@ -88,10 +89,11 @@ class GoneError(NotFoundError):
 
 
 _ERROR_PREFIX = re.compile(r"^planetGen API error \(\d+\): ")
+"""re.Pattern: What `_send` puts before the API's own message in an `ApiError`: `planetGen API error (400): `."""
 
 
 def message_of(exc):
-    """The API's own message from an `ApiError`, without the `planetGen API error (400): ` prefix `_request` puts before it."""
+    """The API's own message from an `ApiError`, without the `planetGen API error (400): ` prefix `_send` puts before it."""
     return _ERROR_PREFIX.sub("", str(exc))
 
 
@@ -108,6 +110,7 @@ class ApiError(Exception):
     """
 
     def __init__(self, message, status_code=None):
+        """Keeps the message and the status code (`None` when the API never answered)."""
         super().__init__(message)
         self.status_code = status_code
 
@@ -131,6 +134,7 @@ class TransportResponse:
     __slots__ = ("status", "body", "set_cookie_headers", "reason")
 
     def __init__(self, status, body, set_cookie_headers=(), reason=""):
+        """Keeps the four parts, the `Set-Cookie` headers as a list of its own."""
         self.status = status
         self.body = body
         self.set_cookie_headers = list(set_cookie_headers)
@@ -209,10 +213,12 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
     """Hands a 301 to `_send` instead of following it: a retired ID is the page's to redirect (GEN.1139), the same under either transport."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """Follows nothing: `None` makes `urllib` raise the redirect as an `HTTPError`, which `_http_transport` hands on as a response."""
         return None
 
 
 _opener = urllib.request.build_opener(_NoRedirect)
+"""urllib.request.OpenerDirector: The opener of the HTTP transport, which follows no redirect (`_NoRedirect`)."""
 
 
 def _http_transport(method, target, data, headers, timeout):
@@ -247,12 +253,15 @@ def _send(method, target, json_body=None, cookie_header=None, timeout=_TIMEOUT_S
     the outcome onto this module's exceptions.
 
     Returns:
-        TransportResponse: For any 2xx/3xx status.
+        TransportResponse: For any status under 400 other than 301.
 
     Raises:
-        NotFoundError: On a 404 response.
+        MovedError: On a 301 response: the ID asked for is one an object gave up (GEN.1139).
+        NotFoundError: On a 404 response (a `NoGalaxyError` when its body carries the `noGalaxy` flag).
+        GoneError: On a 410 response.
         ApiError: On any other error status (with `.status_code` set), or
             if the API can't be reached.
+        cachebuild.CacheRebuilding: For a visitor's heavy GET while the caches are rebuilt (`rebuild_gate.check`); nothing is sent.
     """
     if method == "GET":
         from planetgen.web import rebuild_gate
@@ -313,6 +322,7 @@ def _flag_of(response, key):
 
 
 def _parse_json(raw_body):
+    """The parsed JSON of a response body. Raises `ApiError` for a body that is not JSON."""
     try:
         return json.loads(raw_body)
     except ValueError as exc:
@@ -431,6 +441,7 @@ def _log_call(method, url, start, outcome):
 
 
 def _build_query(params):
+    """The query string of `params` (a dict or a list of pairs) without the entries whose value is `None` or `""`; `""` when there are none."""
     if not params:
         return ""
     if isinstance(params, dict):
@@ -465,8 +476,7 @@ def _require_db(db):
     page's `web.helpers.db_name()`, forwarded straight through.
     Omitting it wouldn't error (the API falls back to its own configured
     default database, see `api/routes.py`'s `get_db`), but a missing `db`
-    is a bug in the caller, so it is raised eagerly instead, matching the old direct-database
-    `dbutil.resolve_db_name`'s own "No database specified." check.
+    is a bug in the caller, so it is raised eagerly instead.
 
     Raises:
         NotFoundError: If `db` is empty/`None`.
@@ -1299,7 +1309,7 @@ def auth_revoke_api_key(cookie_header, key_id):
 
 def admin_stats(cookie_header, db):
     """`GET /api/admin/stats?db=` -- server health and statistics about
-    one database, for `html/adminstats.py`."""
+    one database, for the admin statistics page (`admin_stats` in `web/admin_pages.py`)."""
     _require_db(db)
     body, _set_cookie_headers = _auth_request(
         "GET", f"/admin/stats?{_build_query({'db': db})}", cookie_header=cookie_header,
@@ -1772,7 +1782,7 @@ def generate_sector_neighborhood(cookie_header, sector_id, radius_ly=None, estim
     `POST /api/sectors/<id>/generate-neighborhood` -- the not-yet-generated
     sectors within `radius_ly` (`None` for the API's own default, 12 pc) of
     this already galaxy-placed sector. The admin-only "generate more
-    sectors around this one" action on `sector.py`. Uses
+    sectors around this one" action on the sector page (`web/sector_page.py`). Uses
     `_NEIGHBORHOOD_GENERATION_TIMEOUT_SECONDS` rather than this module's
     usual, much shorter timeout -- see that constant's own docstring.
 

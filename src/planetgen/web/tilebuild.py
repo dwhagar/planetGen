@@ -3,7 +3,8 @@
 """
 The whole-galaxy build of the Galaxy Map's node cache (PERF.233): every node of every level the database holds, built into a
 new cache beside the live one and swapped in when it is complete, so visitors never meet an empty cache and a killed run
-leaves the old cache serving. The nightly maintenance timer runs it after the orbital update (`planetgen.cli.tiles`).
+leaves the old cache serving. Its own nightly timer runs it through `planetgen.cli.tiles`
+(`examples/maintenance/planetgen-tiles@.timer`, at 05:00, after the hour of the monthly orbital update).
 
 A "tile" is a node (`planetgen.db.nodes`, `web/lib/tilecache.py`): one per block of each level of the ladder that holds a
 generated sector or a pre-placed object, and one per generated sector. The map's address space is 23.9 billion cells, so
@@ -183,6 +184,7 @@ def workers_setting():
 
 
 _app = None
+"""Flask or None: The app `_get_app` made for this process; `None` until it is first asked for."""
 
 
 def _get_app():
@@ -231,6 +233,8 @@ def missing_keys(database, keys, staging):
 
 
 def _folder_bytes(path):
+    """The bytes of every file under `path` (a link counts as itself, not as what it points to); a file that cannot be read
+    counts as nothing."""
     total = 0
     for dirpath, _dirnames, filenames in os.walk(path):
         for name in filenames:

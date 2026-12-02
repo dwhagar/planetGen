@@ -103,6 +103,7 @@ so `/static/...` works under `python src/html/wsgi.py` and in tests; in
 production Apache serves `/static/` itself (examples/apache/)."""
 
 bp = Blueprint("web", __name__, template_folder="templates")
+"""Blueprint: The pages' blueprint. Every page route is registered on it, so a page's endpoint is `web.<name>`."""
 # Every page shares one generous per-IP limit; /search, /galaxy and
 # /galaxy/nodes have their own (see api/limiter.py's page limits).
 page_limit("other")(bp)
@@ -215,6 +216,9 @@ def edit_flashes():
 
 @bp.app_context_processor
 def _template_globals():
+    """What every template can use without being handed it: the site's name and versions, the header's menus, the URL, icon,
+    symbol and number helpers, the admin shell and its job strip, the maintenance, stop and galaxy-status states, and the
+    CSRF field."""
     return {
         "site_name": get_settings().site_name,
         "api_version": API_VERSION,
@@ -324,6 +328,7 @@ PAGE_CACHE_EXTENSION = "planetgen_page_cache"
 `pagecache.ResponseCache` (`app.extensions`)."""
 
 _WRITE_METHODS = frozenset(("POST", "PUT", "PATCH", "DELETE"))
+"""frozenset: The methods that change data: a successful one under `/api` is noted for the page cache (`_install_page_cache`)."""
 
 
 def _app_page_cache():
@@ -384,12 +389,15 @@ def _install_page_cache(app):
 
     @app.before_request
     def _remember_sector_of_system():
+        """Before a write to `/api/systems/<id>`, notes the sector that holds the system now: `_record_write` places the change
+        there, and after the write the system may be gone."""
         g.page_cache_sector = None
         if request.method in _WRITE_METHODS and re.match(r"/api/systems/[^/]+", request.path):
             g.page_cache_sector = _sector_of_system(request.path.split("/")[3])
 
     @app.after_request
     def _record_api_writes(response):
+        """After a successful write under `/api`, notes the data change it made (`_record_write`)."""
         if (request.method in _WRITE_METHODS and request.path.startswith("/api/")
                 and response.status_code < 400):
             _record_write(response, g.get("page_cache_sector"))

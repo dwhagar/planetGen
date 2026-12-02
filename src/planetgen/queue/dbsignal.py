@@ -51,6 +51,7 @@ PROBE_SQL = "SELECT id FROM engine_jobs ORDER BY id DESC LIMIT 1"
 """str: The statement timed: the newest job row by its key, the shape of what the supervisor's ledger reads send."""
 
 WHY = "the database is the limit"
+"""str: The reason this controller's hold of admission gives (`pressure.Controller`'s `why`, the words of `holding()`)."""
 
 
 class Reading(NamedTuple):
@@ -61,6 +62,7 @@ class Reading(NamedTuple):
     level: int
 
     def words(self):
+        """The reading in words, for the supervisor's acts and the reason of a hold: how long the ledger read took beside what it takes when calm."""
         return f"a ledger read took {format_duration_seconds(self.latency_ms / 1000)} where it takes {format_duration_seconds(self.baseline_ms / 1000)} when calm"
 
 
@@ -68,10 +70,12 @@ class Baseline:
     """The calm figure: a running mean of the calm probes, learned over the first `BASELINE_PROBES`."""
 
     def __init__(self):
+        """`mean_ms` is the calm figure (`None` before the first calm probe) and `count` how many calm probes it has learned from."""
         self.mean_ms = None
         self.count = 0
 
     def ready(self):
+        """Whether `BASELINE_PROBES` calm probes are in, so that a probe can be judged against the calm figure."""
         return self.count >= BASELINE_PROBES
 
     def level(self, latency_ms, learn=True):
@@ -97,6 +101,8 @@ class Prober:
     """
 
     def __init__(self, connect, clock=time.monotonic, sql=PROBE_SQL):
+        """`sql` is the statement timed. `last_ms` is how long the last probe that came back took, `sent_at` the clock time the probe in flight was sent (`None` while none is out) and `stop` the event
+        that ends the thread (`close`)."""
         self.connect, self.clock, self.sql = connect, clock, sql
         self.last_ms = None
         self.sent_at = None
@@ -116,6 +122,7 @@ class Prober:
             conn.rollback()     # OPS.323: the connection lives as long as the supervisor and does not autocommit, so a read left its transaction open: a shared metadata lock on `engine_jobs` that blocked every ALTER and DROP of it (a test's teardown waited 81 minutes) and a snapshot that kept the purge from old row versions. Nothing was written, so ending it is a rollback; it is outside the time that was measured.
 
     def latest(self):
+        """The figure a look reads, in ms: how long the last probe took, or how long the probe in flight has been out when that is longer (or when none has come back yet); `None` before the first probe is sent."""
         out_ms = None if self.sent_at is None else (self.clock() - self.sent_at) * 1000.0
         if out_ms is not None and (self.last_ms is None or out_ms > self.last_ms):
             return out_ms
@@ -131,6 +138,10 @@ class Prober:
                 log.swallowed("queue/dbsignal", "close", exc)
 
     def run(self):
+        """
+        The thread's loop, until `close`: one probe every `PROBE_SECONDS`, on a connection kept from probe to probe. When the connection cannot be opened or the probe fails, the connection is dropped (a new
+        one is opened at the next round) and the probe counts as out from when it was sent, so `latest` reads the wait.
+        """
         conn = None
         while not self.stop.is_set():
             try:
@@ -145,11 +156,13 @@ class Prober:
         self._drop(conn)        # OPS.323: the thread's own connection ends with it
 
     def start(self):
+        """Starts the thread (a daemon named `dbsignal-probe`) and returns the prober."""
         self.thread = threading.Thread(target=self.run, name="dbsignal-probe", daemon=True)
         self.thread.start()
         return self
 
     def close(self):
+        """Asks the thread to end: it leaves its loop after the probe or the wait it is in and closes its connection."""
         self.stop.set()
 
 
@@ -157,11 +170,13 @@ class Look:
     """What the controller calls each turn: the prober's latest figure judged against the learned calm figure. No probe yet reads as calm and teaches nothing."""
 
     def __init__(self, prober, baseline=None, record=None):
+        """`prober` gives the figure and `baseline` judges it (a new `Baseline` where left out); `record` and `counted` are described where they are set."""
         self.prober, self.baseline = prober, baseline or Baseline()
         self.record = record        # `record(latency_ms, baseline_ms)` is told of each look (OPS.249: the minute's row of `pressure_minutes`); it must never raise
         self.counted = 0        # the probes already taught to the calm figure: the controller looks more often than the prober probes
 
     def __call__(self):
+        """The `Reading` now. A probe teaches the calm figure once: a look that finds no new probe back judges the same figure again and learns nothing from it."""
         latency = self.prober.latest()
         if latency is None:
             return Reading(0.0, 0.0, pressure.CALM)

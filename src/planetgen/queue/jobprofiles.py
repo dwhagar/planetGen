@@ -4,15 +4,18 @@
 What each kind of job costs in memory and time, kept as samples in the control database (OPS.155, the first piece of the self-tuning jobs in
 `docs/design/operations/self-tuning-jobs.md`).
 
-**Record only.** Nothing reads these rows but the readers named below, so no run changes until they are built: the gate's claim, the worker counts, the splits and the ETA still come from the typed tables and
-the Redis hashes. The rows are there so the data gathers while the readers (OPS.156 to OPS.160) are built.
+**The record, and its plain reads.** This module writes the rows and reads them back as they are (`peaks`, `seconds_of`, `unit_rows`); what a row changes is decided by the readers built on it: the
+gate's claim (`profileclaim`, OPS.156), the expected seconds of a unit (`profiletime`, OPS.159, which reads the table itself), the cut of a stage (`splitprofile`, OPS.161) and the time limit of a
+light job (`lightjobs.learned_limit`, OPS.251). A kind with too few rows keeps the typed tables and the Redis hashes.
 
 * **Peak and average.** Memory, time and processor each have both. A unit's come from a `usage.Usage` the unit's beat thread feeds while it runs; a gated job's from the gate's heartbeat; a stage's
   from its units (the longest and the mean unit, the largest peak, the time-weighted mean of the means).
 * **One row per finished unit or job**, in `job_profiles` (`control_schema.sql`). The writers are the paths that already measured it (REUSE RULE): a unit
-  (`units._do_unit`, with the items and worked seconds `unitrates.note` takes and the peak `units.peak_resident_mb` takes), any other job at the gate's release
-  (`memorygate.release`: its peak and the seconds it held its claim), a stage (`stagetimes.record`: its wall seconds) and a memory kill (`units.horse_killed`).
-  A unit's row is written by the unit, not by the gate's release, so a unit is not counted twice.
+  (`units._do_unit` through `_profile_unit`, with the items and worked seconds `unitrates.note` takes and the peak `units.peak_resident_mb` takes), a light job when the supervisor sees it end
+  (`lightjobs.LightJobs._learn`: its peak and the seconds it ran), any other job at the gate's release (`memorygate.release`: its peak and the seconds it held its claim) and a stage
+  (`runrecord._record_stage_time`, beside `stagetimes.record`: its wall seconds and its units' figures).
+  A unit's row is written by the unit, not by the gate's release, so a unit is not counted twice. Every one of these writers stores a `done` row: the writer of a memory kill
+  (`units.horse_killed`) went with RQ (OPS.235), and a kill is now recorded on the ledger's attempt and grows the claim of the retry (`launcher.Launcher.ended`, `memorygate.grow`).
 * **Per unit and per item.** A row has the items the unit did, the seconds it worked and its peak MB, and from those the seconds per item and the MB per item. MB per
   item is the raw peak over the items, kept beside the size bucket (a power of two of the items) so a reader can fit `peak = base + slope x items` from rows of two
   or more buckets: a unit holds a fixed base before its first item, so the raw figure alone overstates the slope.
@@ -47,9 +50,11 @@ MIN_SECONDS = 0.05
 """float: A job that worked for less than this says nothing about its time."""
 
 _state = {"retry_after": 0.0, "machine": None}
+"""dict: What this process remembers: `retry_after`, the monotonic time before which nothing is written (set by a failed write), and `machine`, what `_machine` worked out."""
 
 
 def enabled():
+    """Whether samples are recorded: not when `PLANETGEN_JOB_PROFILES` is `0`, `off`, `no` or `false`."""
     return os.environ.get(ENV_VAR, "1").strip().lower() not in ("0", "off", "no", "false")
 
 
@@ -75,6 +80,7 @@ def _machine(conn):
 
 
 def _plain(value, floor=0.0):
+    """`value` as a float where it is a reading (above zero and at least `floor`), else `None`."""
     return float(value) if value is not None and value >= floor and value > 0 else None
 
 
@@ -101,6 +107,7 @@ def sample(kind, items=None, seconds=None, peak_mb=None, outcome="done", avg_mb=
 
 _COLUMNS = ("kind", "size_bucket", "items", "parts", "seconds", "seconds_peak", "seconds_avg", "peak_mb", "avg_mb", "cpu_peak", "cpu_avg", "seconds_per_item",
             "mb_per_item", "outcome")
+"""tuple: The columns of `job_profiles` a sample fills, in the order `record` writes them (it adds the machine, the generator epoch and the time)."""
 
 
 def _said(row):

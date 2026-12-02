@@ -66,6 +66,7 @@ class AgedCache:
     """
 
     def __init__(self, ttl, min_cost=XFETCH_MIN_SECONDS, beta=XFETCH_BETA, clock=time.monotonic, rand=random.random):
+        """Takes the settings the class docstring lists and starts with nothing kept."""
         self._ttl = float(ttl)
         self._min_cost = float(min_cost)
         self._beta = float(beta)
@@ -76,11 +77,13 @@ class AgedCache:
         self._builds = {}   # key -> the lock held while that key is built
 
     def _fresh(self, key, now):
+        """The kept entry of `key`, `(value, stored_at, cost)`, while it is younger than `ttl` at `now`; else `None`."""
         with self._lock:
             entry = self._entries.get(key)
         return entry if entry is not None and now < entry[1] + self._ttl else None
 
     def _early(self, entry, now):
+        """Whether `entry` should be rebuilt at `now`, ahead of its expiry (`xfetch_early` with its build time)."""
         return xfetch_early(now, entry[1] + self._ttl, entry[2], self._beta, self._rand)
 
     def clear(self):

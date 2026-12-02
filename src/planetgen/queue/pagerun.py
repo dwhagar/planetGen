@@ -71,14 +71,17 @@ def connect():
 
 
 def _step_key(number):
+    """The item key of step `number` (from 1): three digits, so the rows of the steps sort in the order of the steps."""
     return f"{number:03d}"
 
 
 def _job_fields(job):
+    """What the job's row holds of `job`: the fields the module docstring names, `None` for one the job does not have."""
     return {name: job.get(name) for name in ("id", "kind", "title", "admin", "database", "draft", "created_at", "cwd", "root")}
 
 
 def _rows(key, named, steps):
+    """The rows of a page job's run, as `ledger.add_jobs` takes them: the job's row (item key `key`, arguments `named`), then one row for each step, numbered from 1 and claiming `STEP_MB`."""
     rows = [{"stage": STAGE, "command": JOB, "item_key": key, "arguments": named, "job_class": CLASS}]
     for number, step in enumerate(steps, start=1):
         rows.append({"stage": STAGE, "command": STEP, "item_key": _step_key(number), "job_class": CLASS, "claim_mb": STEP_MB,
@@ -121,10 +124,12 @@ def queue(control, job, steps, ticket, after_job=None, now=None):
 
 
 def _f(value):
+    """`value` as a float, `None` for none."""
     return None if value is None else float(value)
 
 
 def _loaded(text):
+    """The dict a row's `arguments` hold; `{}` for none, and for text that is not a JSON object."""
     try:
         loaded = json.loads(text) if text else {}
     except ValueError:
@@ -133,6 +138,7 @@ def _loaded(text):
 
 
 def _found(control, job_id):
+    """The row of the job `job_id` with its run (`job_row`, `run`, `arguments`, and the run's `state`, `held` reason, `started` and `finished` in Unix seconds), or `None` for a job the ledger does not know."""
     return control.execute(
         "SELECT j.id AS job_row, j.run_id AS run, j.arguments AS arguments, r.state AS state, r.held_reason AS held, UNIX_TIMESTAMP(r.started_at) AS started, UNIX_TIMESTAMP(r.finished_at) AS finished"
         " FROM engine_jobs j JOIN engine_runs r ON r.id = j.run_id WHERE r.kind = ? AND j.stage = ? AND j.command = ? AND j.item_key = ?", (KIND, STAGE, JOB, job_id)).fetchone()
@@ -154,6 +160,7 @@ def run_of(control, job_id):
 
 
 def _step_rows(control, run):
+    """The rows of the steps of `run`, in step order, each with its newest attempt (`pid`, `outcome`, `error_kind`, `error_text`, and `began` and `ended` in Unix seconds; all `None` for a step that has had none)."""
     return control.execute(
         "SELECT j.id, j.item_key, j.state, j.waited, j.arguments, j.attempt, a.pid AS pid, a.outcome AS outcome, a.error_kind AS error_kind, a.error_text AS error_text,"
         " UNIX_TIMESTAMP(a.started_at) AS began, UNIX_TIMESTAMP(a.ended_at) AS ended"
