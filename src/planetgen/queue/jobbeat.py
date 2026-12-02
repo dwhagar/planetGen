@@ -8,7 +8,8 @@ Redis server clock), and the Queue page lists them with the state `beatjudge` gi
 * **One hash, `planetgen:jobbeats`**, a field to a running job (`<kind>:<job id>`), removed when the job ends. A job that is killed leaves its record, which then reads `dead` for
   `FORGET_SECONDS` (so the page says a job died) and is dropped by the next listing after that.
 * **No counter.** These jobs have no unit of work to count (an API job is one call), so the judge can say only `working` or `dead`; what the job is
-  doing is its `phase`. A job is never ended on its state: RQ's limit stays what ends one, the page is how a person sees a dead one.
+  doing is its `phase`. A job is never ended on its state: its time limit stays what ends one (both are light jobs, and `lightjobs.LightJobs.limits` kills the one that ran past it), the page is how a
+  person sees a dead one.
 * **Fails open.** A Redis that does not answer means no beat, never a job that does not run.
 
     with jobbeat.beating("api", job_id, label="regenerate_sector") as beat:
@@ -25,6 +26,7 @@ FORGET_SECONDS = 3600.0
 
 
 def hash_key():
+    """The Redis hash the beats of these jobs are in (the module's `planetgen:jobbeats`, under the prefix of the run records)."""
     return runrecord._k("jobbeats")
 
 
@@ -32,17 +34,21 @@ class _NoBeat:
     """What a job gets where no Redis answers: every call does nothing."""
 
     def __call__(self, done, estimate):
+        """Takes the work done and its estimate, as a `UnitBeat` does, and keeps neither."""
         pass
 
     def phase(self, text):
+        """Takes what the job begins, as a `UnitBeat` does, and shows it nowhere."""
         pass
 
     def waiting(self, tag):
+        """A block that does nothing, where a `UnitBeat` would say the job waits for `tag` inside it."""
         return _null()
 
 
 @contextmanager
 def _null():
+    """A context manager that does nothing."""
     yield
 
 

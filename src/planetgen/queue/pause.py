@@ -2,8 +2,9 @@
 
 """
 The pause of the work queues (PERF.152): one flag in Redis, `planetgen:queue:paused`, written by the admin Queue
-page's Pause and Resume and read by every worker before it takes a job. A paused queue starts no new unit; a unit
-already running finishes. The flag holds who paused and when, as JSON, so the page can say so. It replaces the
+page's Pause and Resume (the supervisor sets and clears it for them, `controls.Controls`) and by Stop All (`stopall`), and read by the supervisor's hand-out of the ledger's jobs
+(`supervisor.Launches`) and by every unit between two of its pieces (`engine.Context`). While it is set no new unit is started, and a unit
+already running finishes the piece it is in and waits there until the queues are resumed. The flag holds who paused and when, as JSON, so the page can say so. It replaces the
 `paused` column of `work_lease` (control schema v21 dropped that table, PERF.100), which only the old executor ever read.
 
 Pause is for the bulk and maintenance lanes (the units of a run, the cache warm-up, the database check). The
@@ -27,15 +28,17 @@ def key():
 
 
 NEVER_HELD = ("planetgen-web-",)
-"""tuple: The queues (by name prefix) whose workers never wait for the flag: the Generate page's job queues (a paused queue must not hold the page's own starter)."""
+"""tuple: The queues (by name prefix) whose workers never wait for the flag: the Generate page's job queues (a paused queue must not hold the page's own starter).
+These were RQ's queues; nothing in the product reads this since its workers went (OPS.235)."""
 
 WAIT_SECONDS = 2.0
-"""float: How often a worker whose queue is paused looks at the flag again."""
+"""float: How often a worker whose queue is paused looks at the flag again.
+Nothing in the product reads this since the RQ workers went (OPS.235): a unit held by a pause goes by `engine.PAUSE_POLL_SECONDS`, the same value."""
 
 
 def holds(queue_name):
     """Whether a worker of the queue `queue_name` waits while the queues are paused: every queue but `NEVER_HELD`
-    (the bulk and maintenance lanes, and a run's own queue)."""
+    (the bulk and maintenance lanes, and a run's own queue). Nothing in the product calls this since the RQ workers went (OPS.235)."""
     return not queue_name.startswith(NEVER_HELD)
 
 
@@ -82,7 +85,7 @@ def pause(who, connection=None):
 
 def resume(connection=None):
     """
-    Lets the workers take jobs again.
+    Lifts the pause: the supervisor hands jobs out again and the units held between two pieces go on.
 
     Returns:
         bool: Whether it was paused.

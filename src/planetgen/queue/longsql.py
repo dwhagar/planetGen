@@ -22,6 +22,7 @@ _readable = {}      # database key -> whether the stage events can be read
 
 STAGE_SQL = ("SELECT e.WORK_COMPLETED, e.WORK_ESTIMATED FROM performance_schema.events_stages_current e "
              "JOIN performance_schema.threads t ON t.THREAD_ID = e.THREAD_ID WHERE t.PROCESSLIST_ID = ?")
+"""str: The query for the work done and the work estimated of the stage event one MySQL connection is in; its one parameter is that connection's id (`CONNECTION_ID()`)."""
 
 
 def stage_events_readable(config):
@@ -43,6 +44,7 @@ def stage_events_readable(config):
 def _stage_reader(config, connection_id):
     """A function that gives `(done, estimated)` for the statement the connection `connection_id` runs, from a second short connection (the statement's own is busy); `None` where it has none."""
     def read():
+        """`(done, estimated)` of the statement at this moment; `None` where MySQL shows no stage event for the connection, or estimates no work for it."""
         other = store.get_connection(config, ensure_schema=False)
         try:
             row = other.execute(STAGE_SQL, (connection_id,)).fetchone()

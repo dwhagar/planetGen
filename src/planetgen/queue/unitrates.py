@@ -22,6 +22,7 @@ MIN_SECONDS = 1.0
 
 
 def persisted_key():
+    """The Redis hash of the rates the server has learned across runs: a field for each command, in items a second."""
     return runrecord._k("unit-rates")
 
 
@@ -62,6 +63,7 @@ def fold(conn, run_id):
 def rate_of(conn, run_id):
     """A `rate_of(kind) -> items a second or None` for a `unitwatch.UnitWatch`: this run's so far, else the server's (read again at each call, so a unit that finished a moment ago counts)."""
     def rate(kind):
+        """The rate of the command `kind`: this run's where its units finished any, else the server's; `None` where there is neither, and where Redis does not answer."""
         try:
             return read(conn, run_id).get(kind) or persisted(conn).get(kind)
         except Exception as exc:       # noqa: BLE001 -- a Redis that cannot answer for one poll leaves the bar with the running rate alone

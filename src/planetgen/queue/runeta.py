@@ -33,14 +33,19 @@ OVERRUN_FRACTION = 0.1
 """float: A stage that outlasts what earlier runs took keeps this share of that time as its estimate."""
 
 EARLIER_RUNS = "earlier runs"
+"""str: The source of a figure that is what earlier runs took the stage (2 in the module docstring)."""
+
 THIS_RUN = "this run so far"
+"""str: The source of a figure worked out from the run's own rate so far (3)."""
+
 ROUGH = "not timed yet"
+"""str: The source of `roughtime`'s guess for a stage nothing is known about (4)."""
 
 
 @dataclass
 class Eta:
     """The estimate: `seconds` (`None` when unknown), the `low` and `high` ends of the likely range, `source`
-    of the current stage's figure (`live`, `recorded`, `earlier runs`, `this run so far` or `None`),
+    of the current stage's figure (`live`, `recorded`, `earlier runs`, `this run so far`, `not timed yet` or `None`),
     `from_earlier_runs` (the figure leans on earlier runs, not this one), `partial` (a stage had no estimate and
     was left out), `stalled` (nothing finished for longer than a stall: the figure is held, not counted down) and
     `rough` (some stage's share is `roughtime`'s guess, so `low` and `high` are wide).
@@ -71,6 +76,8 @@ def finished(stage):
 
 
 def _stalled(stage, now):
+    """Whether the stage has finished a unit and none since for longer than a stall: `progress_rate.STALL_FLOOR_SECONDS`, or 3 times the longest gap between two of its units where that is longer (the rule
+    of `progress_rate.DecayingRate.stalled`). The time counts from the end of its last unit, or from the stage's start where the record holds none."""
     last = stage.get("last_end") or stage.get("started")
     if last is None or stage["done"] == 0:
         return False

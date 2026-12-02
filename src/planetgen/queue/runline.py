@@ -37,7 +37,10 @@ from planetgen.util.format import format_duration_seconds
 from planetgen.util.settings import get_settings
 
 RUN = "run"
+"""str: The type of an entry that is a run waiting for the machine: the one type the line holds."""
+
 TYPES = (RUN,)
+"""tuple: The types `join` takes."""
 
 ALIVE_SECONDS = 30
 """int: How long a waiting run's place is kept without a sign of life (it gives one at every poll)."""
@@ -55,6 +58,8 @@ local seq = redis.call('INCR', KEYS[2])
 redis.call('ZADD', KEYS[1], seq, ARGV[2])
 return seq
 """
+"""str: The Lua script that takes a place in the line in one step. Its keys are the line and the arrival counter, its arguments the cap and the ticket: with a cap above 0 and that many entries in the line
+already it answers 0 and adds nothing; else it counts the arrival up, puts the ticket in the line under that number and answers the number."""
 
 
 class LineFull(runrecord.Busy):
@@ -63,18 +68,22 @@ class LineFull(runrecord.Busy):
 
 
 def _line_key():
+    """The sorted set of the line: ticket to arrival number."""
     return runrecord._k("line")
 
 
 def _seq_key():
+    """The arrival counter."""
     return runrecord._k("line", "seq")
 
 
 def _entry_key(ticket):
+    """The hash of the entry of `ticket`."""
     return runrecord._k("line", ticket)
 
 
 def _alive_key(ticket):
+    """The sign of life of the run that waits with `ticket` (it expires after `ALIVE_SECONDS`)."""
     return runrecord._k("line", ticket, "alive")
 
 
@@ -84,10 +93,12 @@ def max_waiting():
 
 
 def _fields(conn, ticket):
+    """The entry of `ticket` as a dict of text; `{}` for a ticket with no entry."""
     return {runrecord._s(key): runrecord._s(value) for key, value in conn.hgetall(_entry_key(ticket)).items()}
 
 
 def _drop(conn, ticket):
+    """Takes `ticket` out of the line and deletes its entry and its sign of life. The supervisor's answer to it (`_verdict_key`) stays until it expires."""
     conn.zrem(_line_key(), ticket)
     conn.delete(_entry_key(ticket), _alive_key(ticket))
 
@@ -184,10 +195,13 @@ def leave(conn, ticket):
 
 
 def sign_of_life(conn, ticket):
+    """Says the run that waits with `ticket` is still there: its place is kept for `ALIVE_SECONDS` more (`_prune` drops a run with no sign)."""
     conn.set(_alive_key(ticket), "1", ex=ALIVE_SECONDS)
 
 
 STARTS_KEY_NAME = "line:starts"
+"""str: What the key of the direct asks ends with (`_starts_key`)."""
+
 START_WAIT_SECONDS = 60.0
 """float: How long a run that nothing holds up waits for the supervisor to start it before it says the supervisor did not."""
 
@@ -205,6 +219,7 @@ def _verdict_key(ticket):
 
 
 def _answers(conn, ticket):
+    """What the supervisor has written about `ticket` so far, as a dict of text: `starting` (the id it chose for the run) and its answer (`run_id`, `busy` or `failed`); `{}` before it wrote any."""
     return {runrecord._s(key): runrecord._s(value) for key, value in conn.hgetall(_verdict_key(ticket)).items()}
 
 
@@ -227,6 +242,7 @@ def decide(conn, ticket, **fields):
 
 
 KEEP_VERDICT_SECONDS = 600
+"""int: How long the supervisor's answer to a ticket is kept after it was last written, and the hash of the direct asks after the last ask was added to it."""
 
 
 def direct_starts(conn):

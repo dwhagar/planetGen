@@ -6,16 +6,19 @@ the one place that knows the order of the run's commands, and the only code that
 
 * **It selects.** `steps` is `commands.build_steps` for the parsed arguments: the commands that will run, in order,
   and nothing else; a command the request does not ask for is not in the list.
-* **It writes the run record** (`runrecord.start_run`) with that list, declares a stage for each step that is queued
-  (`queued`), and queues the first stage's units. Each stage is cut into its units by its command's `expand`, from the
-  step's parameters and the database alone (`commands.Expansion`); the cut and a JSON summary of it (`plan`) are
-  recorded before any unit is queued.
-* **The done set is the barrier.** The unit that completes a stage calls `advance`, which expands and queues the next
-  stage from the run record (`runrecord.read_steps`), so the order is read from data and no command knows what comes
-  next.
-* **The starter follows** (`run`): it reads each stage's plan from Redis, tells the caller (`on_plan`), and follows
-  the units' results and progress (`units.follow_stage`). It is a client: a second process can follow the same run
-  from the run record alone.
+* **It has the run started** (`run`): the supervisor writes the run record (OPS.211: `runline.start_when_free` leaves the ask
+  and `supervisor.RunStarts` calls `runrecord.start_run`) with that list and a stage for each step that is queued
+  (`queued`), and the whole run is written as rows of the job ledger before its first stage opens (`planrows.record_plan`,
+  OPS.238). Each stage is cut into its units by its command's `expand`, from the step's parameters and the database
+  alone (`commands.Expansion`); the cut and a JSON summary of it (`plan`) are recorded as rows (`planrows.record_cut`)
+  before any unit is handed out.
+* **The done set is the barrier.** The unit that completes a stage ends it and queues the opening of the next
+  (`units._end_stage`, `units.enqueue_open`); the job that opens it calls `advance`, which cuts the stage from the run
+  record (`runrecord.read_steps`) and releases its units to the supervisor's launcher, so the order is read from data
+  and no command knows what comes next. The starter calls `advance` for the first stage.
+* **The starter follows** (`run`): it reads each stage's plan (`planrows.read_plan`), tells the caller (`on_plan`), and
+  follows the units' results and progress (`units.follow_stage`). It is a client: a second process can follow the same
+  run from the run record alone (`follow`).
 
 A step whose command is inline (`commands.CommandSpec.inline`) is not queued and has no stage in the run record; the
 process that started the run does it, between the queued stages. No registered command is inline now (PERF.106 to
@@ -125,8 +128,8 @@ def _expand(conn, run_id, index):
     Cuts stage `index` of the run into its units, records the cut, begins the stage and queues the units. The
     step comes from the run record, so any process can do this.
 
-    The cut is the *opening* of the stage (PERF.252). Since PERF.254 it is a job of its own (`units.open_stage`), claimed on the memory
-    gate; the run record names the stage being opened (`runrecord.begin_opening`) while it lasts, and the log says that it is opening and
+    The cut is the *opening* of the stage (PERF.252). Since PERF.254 it is a job of its own (`units.run_opening_on`: a row of the ledger the launcher hands out, `planrows.queue_opening`,
+    claiming `claims.CUT_MB`); the run record names the stage being opened (`runrecord.begin_opening`) while it lasts, and the log says that it is opening and
     how much memory the process holds after each step, since the stage's own start line is written only when the cut is done.
 
     Returns:
@@ -149,6 +152,20 @@ def _say_opening(conn, run_id, index, text, held):
 
 
 def _open(conn, run_id, index):
+    """
+    The cut itself (`_expand` says what it is for): reads the step of stage `index` from the run record, resolves its deferred parameters, has the command's `expand` cut it (a command with a
+    `window` into its first window only, OPS.240), records the cut as rows (`planrows.record_cut`), begins the stage and releases its unit rows to the launcher (`planrows.release_units`).
+
+    A stage a run before finished (`FINISHED_BY`) opens and ends at once. A run that carries on from another (`resumed.RESUMES_FROM`) takes the units that run did as done (`resumed.carry`) and, when
+    those are all of them, ends the stage here. A stage of no unit whose command has a `conclude` is concluded here (`_conclude_empty_stage`).
+
+    Returns:
+        int: How many units the caller waits for: the units left to run; the stage's whole count when a run before did every one (the end of the stage queues the next opening); 0 for a stage with
+        no unit, which `advance` ends.
+
+    Raises:
+        ValueError: The cut has more than `units.MAX_UNITS` units.
+    """
     stages = runrecord.declared_stages(conn, run_id)
     key = stages[index]["key"]
     step = next(commands.Step.from_dict(item) for item in runrecord.read_steps(conn, run_id) if item["key"] == key)
@@ -403,7 +420,8 @@ def _carry_finished_stage(conn, run_id, index, step, now):
 def conclude_stage_job(conn, run_id, index, label=None):
     """
     The `conclude` job of stage `index` (OPS.218): the command's conclusion, then its row marked done in the ledger. A failure in the conclusion is the run's failure, said at once with the stage
-    named (`label`, read from the run when not given) and raised: left to RQ it would read as a unit that failed after it was done, and the run would wait for a stage nobody queues.
+    named (`label`, read from the run when not given) and raised (when RQ ran the units, the failure left to it read as a unit that failed after it was done, and the run waited for a stage
+    nobody queued; RQ is gone, OPS.235).
 
     Returns:
         float: The seconds the conclusion took, which the stage's row counts.
@@ -484,7 +502,7 @@ def conclude_stage(conn, run_id, index):
     """
     What the unit that completes stage `index` does first (PERF.172): the command's `conclude` end command (OPS.260), with the step's
     parameters, the stage's plan, every unit's result and the seconds the stage took. What it returns is stored
-    with the stage (`read_conclusion`), and the stage counts as concluded (`wait_concluded`). A command with no
+    with the stage, which then counts as concluded (`runrecord.set_conclusion`; the process that follows the run reads it, `runrecord.conclusion`). A command with no
     `conclude` records nothing. Unlike `finish_stage` a failure here is not swallowed: it is the stage's own work,
     so it fails the run.
 
@@ -592,7 +610,7 @@ def expected_seconds(step, row):
     """
     How long earlier runs took this step's stage with the settings it runs with (`generation.stats.stage_seconds`,
     PERF.56), or `None` when none is recorded, statistics are off (`row` is `None`) or the database cannot be read.
-    The stage's ETA starts from it, and its units' time limit is a multiple of it (`units.unit_timeout`).
+    The stage's ETA starts from it. No time limit of a unit is worked out from it (`units.unit_timeout`, OPS.140).
     """
     if row is None:
         return None
@@ -612,8 +630,8 @@ def expected_seconds(step, row):
 def advance(conn, run_id, index):
     """
     Queues stage `index` of the run, and each stage after it that has no units to wait for, or finishes the run
-    when the last stage is one of them. Called by the unit that completes the stage before (the barrier), and by
-    the starter for the first. A run that is no longer running (canceling, canceled, failed) queues nothing.
+    when the last stage is one of them. Called by the job that opens the stage (`units.run_opening_on`, which the end of the stage before queued:
+    the barrier), and by the starter for the first. A run that is no longer running (canceling, canceled, failed) queues nothing.
     """
     if runrecord.run_state(conn, run_id) != "running":
         return
@@ -628,7 +646,7 @@ def advance(conn, run_id, index):
 
 
 def _await_plan(conn, run_id, index, ensure, clock=time.monotonic, sleep=time.sleep, on_debug=None, touch=True):
-    """Stage `index`'s plan once its stage has been expanded (by the unit that completed the stage before it)."""
+    """Stage `index`'s plan once its stage has been expanded (by the job that opens it, `units.run_opening_on`; by the starter for the first stage)."""
     return _await(conn, run_id, index, planrows.read_plan, "queued", ensure, clock, sleep, on_debug, touch,
                   unless_opening=True, what=f"the plan of stage {index + 1}")
 
@@ -642,7 +660,7 @@ def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touc
     """
     Polls `read(conn, run_id, index)` every `units.POLL_SECONDS` until it answers, touching the run's record (`touch`) and
     calling `on_debug` each time; `RunStopped` ("the run <state> before stage <index> was <verb>") once the run is no
-    longer live. Every `units.ENSURE_SECONDS` it calls `ensure` (a check that the stage's work is still queued), except,
+    longer live. Every `units.ENSURE_SECONDS` it calls `ensure` (the caller's pump: `supervisor_pump` makes sure a supervisor is alive), except,
     with `unless_opening`, while a worker is opening a stage. Every `runstore.WAIT_LINE_SECONDS` it says what it waits on (`what`, and what the ledger's rows say of the wait, `runstore.wait_line`):
     the wait used to be silent for as long as it lasted (OPS.324).
     """
@@ -710,9 +728,9 @@ def follow(run_id, on_plan, on_result, on_progress=None, url=None, on_stage_done
 
 
 def queue_of(kind):
-    """The queue the units of a run of `kind` go on (PERF.150, PERF.245): the bulk queue for a `GENERATION` run, the check queue
-    for a `CHECK` run and the maintenance queue for a `MAINTENANCE` run (the cache warm-up); the last two are queues of the
-    maintenance lane, served in turn."""
+    """The name of the lane of a run of `kind` (PERF.150, PERF.245): `redisqueue.BULK_QUEUE` for a `GENERATION` run, `redisqueue.CHECK_QUEUE`
+    for a `CHECK` run and `redisqueue.MAINTENANCE_QUEUE` for a `MAINTENANCE` run (the cache warm-up). No job is queued on them since RQ went
+    (OPS.235): the name is what the trace line of `run` says the run is on."""
     if kind == runrecord.GENERATION:
         return redisqueue.BULK_QUEUE
     return redisqueue.CHECK_QUEUE if kind == runrecord.CHECK else redisqueue.MAINTENANCE_QUEUE
@@ -773,6 +791,7 @@ def supervisor_pump(conn, url, clock=time.monotonic):
     since = []
 
     def pump():
+        """Asks for a supervisor; raises `units.RunStopped` once none has been alive for `SUPERVISOR_WAIT_SECONDS` since this first found none."""
         ask_supervisor(conn, url)
         if supervisor.is_alive(conn):
             since.clear()
@@ -795,6 +814,10 @@ def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, 
     sets the run's `--workers` count (`workers_count`, the most jobs of a stage that run at once) and follows each stage to
     its end. The run ends in Redis as `done`, or `failed` or `canceled` if this process stops on an error or an
     interrupt first.
+
+    The run itself is started by the supervisor (OPS.211): this process leaves the ask in Redis (`runline.start_when_free`, in the line for the machine when another run holds it) and
+    follows the run the supervisor started. It then writes the whole run as rows of the job ledger (`planrows.record_plan`, OPS.238) and cuts the first stage (`advance`); each later stage is
+    cut by the job the end of the stage before it queues (`units.enqueue_open`).
 
     Args:
         steps (list[commands.Step]): The steps to queue, in order, parameters complete (`database` in them).
