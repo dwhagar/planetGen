@@ -193,7 +193,7 @@ def draw_mixture(subject, recipe_subject=None, supply=None, escape=True, escape_
 
 RECIPE_MEMORY = 512
 """int: How many recipe draws `draw_mixture` remembers (PERF.301). A fixed point draws the recipe of one frozen subject from one seed at every trial; the draw is a function of the two alone (it reads the stream made from the seed and the subject's class and quantities), so the
-trials after the first read it again. 0 turns the memory off. Not a physical value: a cache size; it changes no result."""
+trials after the first read it again. 0 turns the memory off. Not a physical value: a cache size, defined by the memory a recipe draw costs; it changes no result."""
 
 _recipes = collections.OrderedDict()
 """OrderedDict: `draw_mixture`'s memory of recipe draws, by `(seed, class, the quantities of the subject)`."""
