@@ -40,20 +40,35 @@ TOP = frozenset({
     "web.references_speculative_page", "web.references_stand_in", "web.references_stand_ins",
     "web.species", "web.species_page", "web.polities", "web.polity_page",
 })
+"""frozenset: The endpoints of class `top`: the home page, the help, class and References pages, and the species and polity
+pages."""
+
 LISTS = frozenset({"web.sectors", "web.systems", "web.phenomena", "web.lists", "web.object_list"})
+"""frozenset: The endpoints of class `list`."""
+
 DETAIL = frozenset({
     "web.system", "web.sector", "web.sector_at", "web.phenomenon", "web.uncharted_phenomenon", "web.uncharted_star",
     "web.object_page", "web.belt_info_page", "web.belt_member_page", "web.field_member_page",
     "web.irregular_moons_page", "web.irregular_moon_page",
 })
+"""frozenset: The endpoints of class `detail`: the pages of one generated object."""
+
 OTHER_PUBLIC_UTILITY = frozenset({
     "web.search", "web.nav", "web.nav_chart", "web.nearby", "web.table_data",
     "web.galaxy_locate", "web.galaxy_status", "web.galaxy_system_nearest", "web.galaxy_regions", "web.galaxy_near", "web.galaxy_nebula_surroundings", "web.galaxy_nebula_volume", "web.galaxy_nebula_alone_volume", "web.galaxy_cloud_volume", "web.galaxy_stage", "web.galaxy_territories",
     "web.galaxy_nodes", "web.galaxy_uncharted_scene", "web.galaxy_window", "web.sector_on_galaxy_map",
     "web.sector_scene", "web.sector_gravity", "web.system_on_galaxy_map", "web.system_scene", "web.system_sky", "web.system_sky_band", "web.old_page", "web.object_tree",
 })
+"""frozenset: The public data and tool routes that were put in class `utility` on purpose. `classify` gives that class to any
+endpoint it does not know, so this set changes no class: it is what lets `is_classified` tell a route someone looked at from a
+new one."""
+
 PRIVATE_PREFIXES = ("web.admin", "web.generate", "web.download_galaxy_settings")
+"""tuple: What the endpoints of class `private` start with: every admin and Generate route, and the galaxy settings download."""
+
 PRIVATE = frozenset({"web.login", "web.logout", "web.account", "web.maintenance_page", "web.preferences"})
+"""frozenset: The other endpoints of class `private`."""
+
 GENERATED_FILES = frozenset({
     "web.robots_txt", "web.sitemap_index", "web.sitemap_pages", "web.sitemap_detail", "web.security_txt",
     "web.humans_txt", "web.site_webmanifest", "web.site_asset", "web.og_card",
@@ -81,6 +96,8 @@ def is_classified(endpoint):
 
 
 _TRACKING = re.compile(r"^(utm_.*|fbclid|gclid|msclkid|ref|(.*_)?(sort|order|dir|desc))$")
+"""re.Pattern: The query parameters `canonical_query` drops: the tracking ones (`utm_*`, `fbclid`, `gclid`, `msclkid`, `ref`) and
+every sort or order (`sort`, `order`, `dir`, `desc`, alone or after a table's prefix)."""
 
 
 def canonical_query(args):
@@ -117,6 +134,8 @@ def indexing_of(endpoint, settings=None):
 
 
 def _locale(language):
+    """The `og:locale` of a site language: `en-GB` gives `en_GB`, a bare language its usual region (ten are known), any other
+    `None`."""
     if "-" in language:
         lang, region = language.split("-", 1)
         return f"{lang.lower()}_{region.upper()}"
@@ -125,6 +144,7 @@ def _locale(language):
 
 
 def _title(settings, title):
+    """The `<title>`: the site's name alone for a page with no title, else `web.title_template` filled in."""
     if title is None:
         return settings.site_name
     return settings.web.title_template.format(title=title, site_name=settings.site_name)
@@ -207,6 +227,7 @@ def response_headers(response):
 # ---------------------------------------------------------------------
 
 AI_CRAWLERS = ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended")
+"""tuple: The user agents robots.txt shuts out while `seo.block_ai_crawlers` is on."""
 
 
 def _disallow_patterns():
@@ -274,6 +295,7 @@ def robots_warning(text, settings=None):
 
 _cache = {}
 _cache_lock = threading.Lock()
+"""`_cache` is `{key: (when built, value)}`, the built sitemaps `cached` reuses; `_cache_lock` guards it."""
 
 
 def cached(key, build):
@@ -304,6 +326,7 @@ def sitemap_urls_xml(urls):
 
 
 def sitemap_index_xml(urls):
+    """A `<sitemapindex>` of the absolute addresses of the sitemap files."""
     body = "".join(f"<sitemap><loc>{escape(url)}</loc></sitemap>" for url in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             f'<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</sitemapindex>\n')
@@ -319,6 +342,8 @@ def top_page_paths():
 
 
 def detail_indexed(settings=None):
+    """Whether the detail pages may be indexed: indexing is not off, and `seo.detail_pages` is `index` or `seo.indexing` is
+    `all`."""
     settings = settings or settingsModule.get_settings()
     return settings.seo.indexing != "off" and (settings.seo.detail_pages == "index" or settings.seo.indexing == "all")
 

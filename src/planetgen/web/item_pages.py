@@ -11,7 +11,14 @@ The dedicated page of an item (UX.143, UX.170): `/object/<ref>` for any object r
   name a link: galaxy, sector, system, star, planet, and the previous and next body at its own level); the property
   sheet (`describe/sheet.py`, every stored property with its unit); what the system's description says about it (the
   prose, facts and ratings, `describe/`); and the summary tree of everything that belongs to it
-  (`web/lib/objecttree.py`, `GET /api/objects/<ref>/children`).
+  (`web/lib/objecttree.py`, `GET /api/objects/<ref>/children`);
+- a facility (UX.183), a globular cluster or a superbubble (UX.184) gets a shorter page here: where it is, what it is and its
+  stored properties, and for a cluster or a superbubble what sits inside it. It has no tree and is no end of a course;
+- a moon of a free planet (DB.94) has no system: its page has its own description (UX.138), no previous or next body and no
+  admin actions, and links to the free planet.
+
+The routes are `system_pages.py`'s (`/object/<ref>` and `/object/<ref>/tree`); they call `object_page_response` and
+`tree_response` here.
 
 The prose is the description's section for the body (`GET /api/systems/<id>/description`), so the page and the system's
 description never say different things. A reference that names nothing is a plain not-found page. A POST with an
@@ -47,6 +54,7 @@ ITEM_PAGE_KINDS = objectref.BODY_KINDS + objectref.FACILITY_KINDS + objectref.CO
 
 KIND_LABELS = {"star": "Star", "planet": "Planet", "moon": "Moon", "belt": "Asteroid belt", "comet": "Comet",
                "facility": "Facility", "globular_cluster": "Globular cluster", "superbubble": "Superbubble"}
+"""dict[str, str]: What each kind this module draws is called: the kind line of its page and, in lowercase, the page's description."""
 
 
 def page_kinds():
@@ -105,6 +113,10 @@ def location(parents, inside, cluster=None):
         parents (list[dict]): The API's parent chain (`ref`, `kind`, `name`), galaxy first.
         inside (dict or None): The detail's `inside` (`type`, `id`, `name`), or `None` in open space.
         cluster (dict or None): The detail's `cluster` (`ref`, `name`) of a star that belongs to a globular cluster (MAP.224).
+
+    Returns:
+        dict: `chain` (`[{"label", "url"}]`, outermost first), `inside` (`{"name", "url"}` of the cloud, or `None`) and
+            `cluster` (`{"name", "url"}` of the globular cluster, or `None`).
     """
     chain = []
     for parent in parents:
@@ -135,10 +147,14 @@ CONTENT_LABELS = {
     "asteroid_field": "Asteroid fields", "rogue_planet": "Rogue planets", "interstellar_comet": "Interstellar comets",
     "black_hole": "Black holes", "neutron_star": "Neutron stars",
 }
+"""dict[str, str]: The heading of each kind of thing a cloud or a container can hold, in the order the "What is inside it" block
+lists them (`contents`, `_container_contents_html`)."""
 
 
 def contents(listing):
-    """The "What is inside it" block from `GET /api/phenomena/<type>/<id>/contents`, grouped by kind."""
+    """The "What is inside it" block from `GET /api/phenomena/<type>/<id>/contents`, grouped by kind.
+    `{"total", "shown", "groups"}`: how many things lie inside, how many of them the listing names, and for each kind with any
+    (`CONTENT_LABELS`) `{"label", "count", "entries": [{"name", "url"}]}`."""
     groups = []
     for kind, label in CONTENT_LABELS.items():
         count = listing["counts"].get(kind)
@@ -369,7 +385,19 @@ def planet_sections(name, row, sheet, species, piece, readings=()):
     `planet`: the summary sentences (UX.220), the Life and civilization paragraphs when there is something to say
     (UX.221), the PHI-6 section (the rating, radiation and survival equipment tables and the habitability rows), the
     Atmosphere section (its rows and the table of the air by mole fraction) and the Composition section (its rows and the
-    table of the body by mass), and `sheet`, the property groups left for the Properties section (UX.219).
+    table of the body by mass), and `sheet`, the property groups left for the Properties section (UX.219). Also `bands`
+    (the seven-band climate table, `bands_view`), `readout` (the description's "Sensors show ..." line, which goes under the
+    Sensor view, UX.276), `life_class` (the life class with its help links) and `notes` (whatever else of the description the
+    page still shows).
+
+    Args:
+        name (str): The body's name.
+        row (dict or None): The body's row of the system's detail; `None` for a moon of a free planet, or a body the detail
+            does not list.
+        sheet (dict): The body's property sheet (`GET /api/objects/<ref>/sheet`).
+        species (dict or None): The dominant species (`dominant_species`).
+        piece (dict or None): The description's section for the body.
+        readings (list): The life readings (`life_readings_view`).
     """
     parts = planet_layout.split_blocks(piece["blocks"] if piece else [])
     values = {r["key"]: _value_html(r) for g in sheet["groups"] for r in g["rows"] if r.get("stored", True)}
@@ -377,6 +405,8 @@ def planet_sections(name, row, sheet, species, piece, readings=()):
     groups = {group["key"]: group for group in sheet_view(sheet)}
 
     def without(key, drop):
+        """The sheet group `key`, taken out of `groups`, without the rows whose key `drop` says to leave out; `None` when the
+        sheet has no such group."""
         group = groups.pop(key, None)
         return None if group is None else {**group, "rows": [r for r in group["rows"] if not drop(r["key"])]}
 
@@ -408,7 +438,8 @@ def planet_sections(name, row, sheet, species, piece, readings=()):
 def sheet_context(sheet):
     """The template variables of a page's sheet: `sheet` (the groups), `glance` (the At a glance rows) and
     `hidden_rows` (how many rows hold nothing and are not listed, for the line that says so) and `absences` (the sentences
-    for the sections left out because they hold only zeros, UX.203)."""
+    for the sections left out because they hold only zeros, UX.203). Also `ejecta`, a supernova remnant's two-column table
+    (`ejecta_view`), `None` for anything else."""
     listed = sum(1 for group in sheet["groups"] for row in group["rows"] if _listed(row))
     total = sum(len(group["rows"]) for group in sheet["groups"])
     notes = [sheet_registry.MISSING_SENTENCES[key] for key in sheet_registry.MISSING_SENTENCES
@@ -490,6 +521,7 @@ def region_name(region, planets):
 
 
 def _name_of(kind, row, detail):
+    """A body's name as its page says it: a trojan region's (`region_name`), a belt's number (`belt_name`), else the stored name."""
     if kind == "belt" and row.get("lagrange_point"):
         return region_name(row, detail["planets"])
     return belt_name(row, detail["belts"]) if kind == "belt" else row["name"]
@@ -502,6 +534,7 @@ def _find(detail, kind, printed_id):
 
 
 def _ref(kind, row):
+    """The reference of a body's row: `<kind>:<its printed ID>`."""
     return f"{kind}:{row['id']}"
 
 
@@ -520,7 +553,8 @@ def chain_places(detail, kind, row):
 
 def neighbours(detail, kind, row):
     """`(previous, next)` of the body at its own level, each `{"ref", "kind", "name"}` or `None`: the planets that share
-    its star in their order out, a planet's moons, the system's stars, the belts or the comets of its star."""
+    its star in their order out, a planet's moons, the system's stars, the belts or the comets of its star. Each also
+    carries `url`, its page."""
     if kind == "star":
         peers = detail["stars"]
     elif kind == "planet":
@@ -536,6 +570,7 @@ def neighbours(detail, kind, row):
         return None, None
 
     def entry(peer):
+        """A peer as `{"ref", "kind", "name", "url"}`; `None` for none."""
         return None if peer is None else {"ref": _ref(kind, peer), "kind": kind, "name": _name_of(kind, peer, detail),
                                           "url": item_url(_ref(kind, peer))}
 
@@ -671,6 +706,8 @@ _CONTAINER_WORDS = {
     "globular_cluster": "a globular cluster, a dense ball of old stars",
     "superbubble": "a superbubble, a cavity that supernovae and stellar winds have blown in the gas",
 }
+"""dict[str, str]: What each kind of container is, as its About text says it after "This is"."""
+
 
 def _content_url(kind, printed_id):
     """Where an item of a container's list opens: a star on its item page, the rest as a phenomenon or a system."""
@@ -775,7 +812,8 @@ def _irregular_moons_url(db, kind, ref):
 
 
 def render_item(kind, printed_id):
-    """The page of one star, planet, moon, belt, comet, facility, globular cluster or superbubble; a missing one is a 404."""
+    """The page of one star, planet, moon, belt, comet, facility, globular cluster or superbubble; a missing one is a 404.
+    A POST with an `edit_action` is the admin's Regenerate or Delete of a body in a system (`_edit_post`)."""
     ref = f"{kind}:{printed_id}"
     post = request.method == "POST"
     db = db_name()
@@ -792,7 +830,7 @@ def render_item(kind, printed_id):
         free_planet = parent_of(found, "rogue_planet")
         if free_planet is None:
             abort(404)
-        return _free_moon_page(db, kind, printed_id, found, free_planet)    # DB.94: no system, so no description
+        return _free_moon_page(db, kind, printed_id, found, free_planet)    # DB.94: no system, so no system description to read; a moon has its own (UX.138)
     system_id = system["ref"].partition(":")[2]
     if post and "edit_action" in request.form:
         return _edit_post(kind, printed_id, system_id)

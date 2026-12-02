@@ -31,22 +31,29 @@ REGION_LABELS = {
     "nuclear": "Galactic nucleus", "bulge": "Bulge", "disk": "Disk", "halo": "Halo", "cluster": "Star cluster",
     "satellite": "Satellite galaxy",
 }
+"""dict[str, str]: The profile's `region` as the page words it; a region the table lacks is shown by its own name."""
+
 POPULATION_LABELS = {
     "young": "Young disk", "intermediate": "Intermediate disk", "old": "Old disk", "bulge": "Bulge", "halo": "Halo",
     "cluster": "Cluster", "satellite": "Old satellite stars", "nuclear_cluster": "Nuclear cluster",
     "nuclear_disk": "Nuclear disk", "satellite_young": "Young satellite stars",
     "satellite_intermediate": "Intermediate satellite stars",
 }
+"""dict[str, str]: A stellar population's name as its row's label. The open cluster populations get theirs just below, from their
+age ranges in `tuning.STELLAR_POPULATION_AGE_RANGES_GY`."""
 POPULATION_LABELS.update({
     name: "Open cluster stars, {low} to {high}".format(
         low=_age_label(tuning.STELLAR_POPULATION_AGE_RANGES_GY[name][0]),
         high=_age_label(tuning.STELLAR_POPULATION_AGE_RANGES_GY[name][1]))
     for name in tuning.OPEN_CLUSTER_POPULATIONS})
 ROTATION_LABELS = {"disk": "Follows the disk", "bar": "Follows the bar", "orbit": "Orbits the galaxy", "none": "No net motion"}
+"""dict[str, str]: A population's `rotation` as the "Motion" column words it."""
+
 AMBIENT_LABELS = {
     "disk": "Disk gas", "superbubble": "Superbubble cavity (hot, ionized gas)", "hot-halo": "Hot halo gas",
     "intergalactic": "Intergalactic medium",
 }
+"""dict[str, str]: The `ambient` kind of the place's gas as the page words it."""
 
 
 def _sig(value):
@@ -60,6 +67,7 @@ def _fe_h_text(peaks):
 
 
 def _age_text(age_gy):
+    """`"low to high"` of a population's age range (a pair, in Gyr), for the "Age (Gyr)" column."""
     low, high = age_gy
     return f"{low:g} to {high:g}"
 
@@ -76,8 +84,8 @@ def profile_view(profile, charted=False):
         dict: `region`, `expected_systems`, `density`, `rows` (one per population above `SHOWN_SHARE`, most of the
             cell first: `label`, `share_percent`, `age`, `fe_h`, `dispersion`, `rotation`), `type_ia_percent` (the share of the place's supernova remnants that are Type Ia), `gas` (`cold_percent`,
             `ambient`, `ambient_density_cm3`, `mass_solar`, `superbubble`), `dark_matter` (`density_solar_pc3`,
-            `mass_solar`), `heavy` (`None`, or the warning's figures: `systems`, `time`, `size`, `measured`) and
-            `unresolved`.
+            `mass_solar`), `heavy` (`None`, or the warning's figures: `systems`, `time`, `size`, `measured`, and `slow`, whether
+            the fill is expected to take `HEAVY_CELL_SECONDS` or more) and `unresolved`.
     """
     rows = sorted(
         ({"label": POPULATION_LABELS.get(name, name), "share_percent": format_number(100.0 * pop["share"], ",.1f"),

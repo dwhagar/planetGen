@@ -11,9 +11,11 @@ from .admin_pages import _render, _require_admin
 from .helpers import crumb, page_url
 
 SEARCH_LIMIT = 40
+"""int: The most results the admin search page lists for one query."""
 
 
 def _address(entry):
+    """The address of a registry entry (`adminregistry.url`)."""
     return adminregistry.url(entry, page_url)
 
 

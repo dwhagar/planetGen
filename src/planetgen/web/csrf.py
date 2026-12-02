@@ -50,8 +50,14 @@ from planetgen.api.authz import session_cookie_name
 from planetgen.admin import activity_log
 
 COOKIE_NAME = "pg_csrf"
+"""str: The cookie that carries the browser's nonce."""
+
 FIELD_NAME = "csrf_token"
+"""str: The hidden form field that carries the token."""
+
 UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+"""frozenset: The methods `protect` checks."""
+
 SIGN_IN_ENDPOINTS = frozenset({"web.login", "web.login_code"})
 """frozenset: The sign-in forms' endpoints (SEC.31): see `protect`."""
 
@@ -111,7 +117,8 @@ def valid(submitted, nonce, session=""):
 def protect():
     """App-wide `before_request` hook: rejects an unsafe request to any
     page (anything outside `/api`) whose form token doesn't match its
-    cookie and login session."""
+    cookie and login session. The token is read from the form field
+    `FIELD_NAME`, else from the `X-CSRF-Token` header."""
     if request.method not in UNSAFE_METHODS:
         return None
     if request.path == "/api" or request.path.startswith("/api/"):

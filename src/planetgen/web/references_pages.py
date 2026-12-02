@@ -16,6 +16,8 @@ fitted to a result and how sure each part is. Every other page keeps a quiet "Mo
 - `/references/data` (DOC.89): the data sets fetched at setup, the archives and catalogs, the standards and web pages, and the terms of use that
   `DATA-LICENSE.md` records.
 - `/references/speculative` (DOC.92): how sure the air chemistry of each life class is, with one section for each class.
+- `/references/method/<area>`, `/references/gaps` and `/references/scorecard` (DOC.91): how one area is worked out (the values of the body
+  pages, the stand-ins and the sources of the area), what we have and what we lack by area, and how well known each area is.
 
 The pages are static: no database, no script. Their numbers are read from `docs/references/*.json`, built at setup from the registries by
 `scripts/build_reference_pages.py`. Every page opens with the Out of universe banner (`id="out-of-universe-banner"`) and the site header
@@ -111,6 +113,8 @@ def references_data_page():
 
 
 def _not_built(title, crumbs):
+    """The page shown in place of one whose built data is missing (`_built` gave `None`): its title, and one section that says the
+    pages are built at setup by `scripts/build_reference_pages.py`."""
     return render_page(
         "references.html", title=title, section="references", breadcrumbs=crumbs, **_BANNER,
         page={"title": title, "intro": [], "sections": [{

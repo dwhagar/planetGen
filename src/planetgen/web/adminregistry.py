@@ -42,6 +42,7 @@ SECTION_DESTINATION = {
 """dict: A page's `render_page(section=...)` -> the rail destination it lights. Only these sections wear the shell."""
 
 DANGER = ("safe", "rewrites", "destroys")
+"""tuple: The values an entry's `danger` takes, mildest first (the module text says what each means)."""
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,7 @@ class Entry:
 
 
 def _page(key, label, summary, destination, endpoint, *keywords, danger="safe", anchor="", query=None):
+    """An `Entry` of kind `page`; the words after `endpoint` are its search keywords."""
     return Entry(key, "page", label, summary, destination, endpoint, tuple(keywords), anchor=anchor,
                  query=query or {}, danger=danger)
 
@@ -102,6 +104,8 @@ PAGES = (
     _page("account", "Account", "Your sign-in, password, two-factor codes, and API keys.", "account", "account",
           "password", "two factor", "2fa", "api key", "profile"),
 )
+"""tuple[Entry]: Every admin page, declared once. The registry test fails for an `/admin` page route that is neither here nor in
+`EXEMPT`."""
 
 EXEMPT = {
     "generate_status": "JSON for the Current job panel",
