@@ -31,7 +31,6 @@ def host_star(system, star_id):
 
 
 def belt_of(system, belt_id):
-    """The belt of the loaded `system` whose stored id is `belt_id`. Raises `BeltPageNotFound` when none of the system's bodies is that belt."""
     for body in system.all_planets:
         if getattr(body, "body_type", None) == "a" and getattr(body, "db_id", None) == belt_id:
             return body
