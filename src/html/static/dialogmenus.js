@@ -8,6 +8,7 @@
 // menu of templates/partials/admin_menu.html and the system page's
 // Navigate menu use them.
 
+// A menu item was picked: go to its page, or open its dialog.
 document.addEventListener("sl-select", (event) => {
   const item = event.detail && event.detail.item;
   if (item && item.dataset.href) {
@@ -20,6 +21,7 @@ document.addEventListener("sl-select", (event) => {
   }
 });
 
+// A click anywhere: a `data-dialog-open` button opens its dialog, a `data-dialog-close` button closes the dialog it is in.
 document.addEventListener("click", (event) => {
   // A button with data-dialog-open="ID" opens that dialog (a map's Map help).
   const opener = event.target.closest && event.target.closest("[data-dialog-open]");

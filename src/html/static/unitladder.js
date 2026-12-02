@@ -17,6 +17,7 @@ const { LADDER_OF_KIND, LADDERS, TINY_NUMBER } = await import(`./unitladders.js$
 const { toBase, unit } = await import(`./unitregistry.js${VERSION_QUERY}`);
 const { unitSystem } = await import(`./unitpreference.js${VERSION_QUERY}`);
 
+// The ladders, for the scripts that pick a rung themselves.
 export { LADDERS };
 
 // Three significant figures, or scientific notation under TINY_NUMBER, where a
@@ -81,6 +82,7 @@ export function pickRung(ladder, value) {
 // The ladder as it reads under a unit preference ("auto", "metric" or
 // "customary", UX.78): the mirror of planetgen/util/ladders.py `for_system`.
 const systemLadders = new Map();
+// Each ladder is worked out once for a preference and kept in `systemLadders`, by its base unit and the preference.
 export function forSystem(ladder, system = "auto") {
   const key = ladder.base + "|" + system;
   if (!systemLadders.has(key)) {
@@ -157,6 +159,8 @@ export function formatMeasure(quantity, options) {
 // dash. What the format names below are (planetgen/util/format.py `_format_in`).
 const formatIn = (key, value, options) => formatQuantity(ladderOf(key), value == null ? value : toBase(value, key), options);
 
+// A distance given in meters, kilometers (also spoken, for screen readers), astronomical units, light-years or parsecs, shown on
+// the length ladder.
 export const formatDistanceM = (meters) => formatIn("m", meters);
 export const formatDistanceKm = (km) => formatIn("km", km);
 export const formatDistanceKmSpoken = (km) => formatIn("km", km, { spoken: true });
@@ -164,6 +168,7 @@ export const formatDistanceAu = (au) => formatIn("au", au);
 export const formatDistanceLy = (ly) => formatIn("ly", ly);
 export const formatDistancePc = (pc) => formatIn("pc", pc);
 
+// A speed given in meters or in kilometers per second.
 export const formatSpeedMs = (ms) => formatIn("m_s", ms);
 export const formatSpeedKms = (kms) => formatIn("km_s", kms);
 
@@ -195,6 +200,7 @@ export const formatPeriodYears = (years) => formatIn("yr", years);
 // A surface temperature with °C and °F beside it, or in K alone.
 export const formatTemperatureK = (kelvin, companions = true) => formatIn("K", kelvin, { companions });
 
+// A pressure given in pascals or in standard atmospheres.
 export const formatPressurePa = (pascals) => formatIn("Pa", pascals);
 export const formatPressureAtm = (atm) => formatIn("atm", atm);
 
