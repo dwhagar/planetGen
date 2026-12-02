@@ -7112,7 +7112,7 @@ main{padding:16px 16px 60px}}
 <td>boundary 150 to 175 K; width 0.02 to 0.1</td>
 <td>all belts</td>
 <td>a family share by zone more than 0.3 from Table 6</td>
-<td>a model of aqueous alteration against ice content and heating</td>
+<td>a model of aqueous alteration against ice content and heating (the grains of C and B are now derived from it, DO6 to DO8; the line itself stays fitted)</td>
 <td>test_taxon_kernel::test_the_solar_systems_zones_come_back_as_one_realisation_of_the_derived_kernel</td>
 </tr>
 <tr>
@@ -15113,7 +15113,7 @@ main{padding:16px 16px 60px}}
 </tbody>
 </table></div>
 <h3 id="6108-stand-ins-of-the-light-top-up-field-gen1126-gen1913">6.108 Stand-ins of the light top-up field (GEN.1126, GEN.1913)</h3>
-<p>The light fields of a sector are the small debris its own systems threw out (<code>physics/topup_field.py</code>, <code>generation/topup_stage.field_budget_kg</code>; <code>region-object-store.md</code> section 8.5, Boss 5:41 and 5:42 PM EDT 2026-10-30 for the kind, TODO 11-30 for GEN.1913's mass rule). The mass is read from what the generated systems record: each stored outer disk's primordial mass times the share the scatter step ended ejected, less the bodies of rogue mass that became rogues (<code>disk_ejection.debris_kg</code>). Only a sector holding no generated system takes the stand-in TF5. The Rogues level does not limit the fields. The size law is the collisional cascade of [R3679] section 2. The measured density of 'Oumuamua-like objects, 0.2 per au^3 or 4 Earth masses per pc^3 [R1124], is a check and not an input: it is one object, and the ejection budget lies far under it (<code>reports/gen1913/design.md</code>). The speeds, radii and mass bins of the clouds are still hand-set tuning values, so each is the tier &quot;from needed output&quot; at tweak level L3 with a burn-down line; the physics they stand next to is the field machinery of sections 6.103, 6.105 and 6.107.</p>
+<p>The light fields of a sector are the small debris its own systems threw out (<code>physics/topup_field.py</code>, <code>generation/topup_stage.field_budget_kg</code>; <code>region-object-store.md</code> section 8.5, Boss 5:41 and 5:42 PM EDT 2026-10-30 for the kind, TODO 11-30 for GEN.1913's mass rule). The mass is read from what the generated systems record (<code>star_systems.planetesimals_ejected_kg</code>, GEN.1918, <code>physics/planetesimal_ejection.py</code>): the planetesimals of each giant's chaotic zone that no belt holds, times the share its Safronov number throws out (<code>swept_hand_on.ejected_share</code>), the system's sum held to the cores of its giants (the planetary budget of [R3679] section 3.2, <code>Seed.core_kg</code> carried on <code>Planet.plan_core_kg</code>; GEN.1925 replaced the isolation core taken from each zone, which emptied 29 of 30 zones), plus each stored outer disk's primordial mass times the share the scatter step ended ejected, less the bodies of rogue mass that became rogues (<code>disk_ejection.debris_kg</code>). No new number is set by hand: the zone is the chaotic zone of RGP1, the planetesimal count the one a belt starts with, the core the oligarch of <code>planet_mass</code>, the ejected share the scatter step's SX3; what it leaves out is in the module docstring. [R3679] gives the check (0.1 to 10 Earth masses per solar mass), not the rule. Only a sector holding no generated system takes the stand-in TF5. The Rogues level does not limit the fields. The size law is the collisional cascade of [R3679] section 2. The measured density of 'Oumuamua-like objects, 0.2 per au^3 or 4 Earth masses per pc^3 [R1124], is a check and not an input: it is one object, and the ejection budget lies far under it (<code>reports/gen1913/design.md</code>). The speeds, radii and mass bins of the clouds are still hand-set tuning values, so each is the tier &quot;from needed output&quot; at tweak level L3 with a burn-down line; the physics they stand next to is the field machinery of sections 6.103, 6.105 and 6.107.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -15135,7 +15135,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L0</td>
-<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (<code>store.sector_ejected_disk_kg</code>, <code>disk_ejection.debris_kg</code>)</td>
+<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (<code>store.sector_planetesimals_ejected_kg</code>, <code>disk_ejection.debris_kg</code>)</td>
 <td>none (a label); the mass is the systems' own</td>
 <td>every top-up field</td>
 <td>a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)</td>
@@ -31382,6 +31382,42 @@ main{padding:16px 16px 60px}}
 <td>a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent</td>
 <td>a source zone recorded for each capture (the belt it left, GEN.1085's parts)</td>
 <td>test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts</td>
+</tr>
+<tr>
+<td>DO6</td>
+<td>D</td>
+<td>T1</td>
+<td>L0</td>
+<td>aqueous_alteration stoichiometry and heat constants: <code>Mg2SiO4 + MgSiO3 + 2 H2O -&gt; Mg3Si2O5(OH)4</code> (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), <code>3 Fe + 4 H2O -&gt; Fe3O4 + 4 H2</code> (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15</td>
+<td>none</td>
+<td>bodies whose water is liquid and whose rock is olivine and pyroxene</td>
+<td>a measured water content of a hydrated body above what its olivine and pyroxene can bind (a CI chondrite holds about 0.17 to 0.19 against 0.08 of the rock's capacity, which is the saponite, sulfate and ferrihydrite water this slice does not make: a reported gap, not tuned)</td>
+<td>smectite and sulfate hydration and the Ca, Al and Na silicates (saponite)</td>
+<td>test_aqueous_alteration::test_the_capacity_is_two_water_per_pair_of_olivine_and_pyroxene</td>
+</tr>
+<tr>
+<td>DO7</td>
+<td>P</td>
+<td>T7</td>
+<td>L0</td>
+<td>aqueous_alteration.degrees: the degree of alteration of a body is <code>ln(R / R_ice) / ln(R_melt / R_ice)</code> from 0 where the aluminium-26 heat only just melts the ice it accreted (<code>ice_melting_ratio</code>, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (<code>taxon_kernel.melting_ratio</code>, 1.1e-5), over the accretion spread of TK5 (the reuse of <code>melting_ratio</code> and <code>ACCRETION_SPREAD_MYR</code>); B is the most altered <code>HYDRATED_SPLIT[&quot;B&quot;]</code> (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale</td>
+<td>the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio</td>
+<td>hydrated bodies of a star with aluminium-26</td>
+<td>the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered</td>
+<td>a kinetic model of the alteration against temperature and time and the reaction's own heat</td>
+<td>test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope</td>
+</tr>
+<tr>
+<td>DO8</td>
+<td>P</td>
+<td>T6</td>
+<td>L1</td>
+<td>aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (<code>TAXON_DATA[&quot;C&quot;]</code> 0.06 and 0.03, <code>[&quot;B&quot;]</code> 0.05 and 0.03) times the star's C over O against the reference disk's (<code>HostRatios.c_over_o</code> over <code>REFERENCE_C_OVER_O</code>); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)</td>
+<td>the scale 0 to 2</td>
+<td>hydrated bodies</td>
+<td>an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling</td>
+<td>the refractory carbon of a disk by temperature and C/O</td>
+<td>test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon</td>
 </tr>
 </tbody>
 </table></div>

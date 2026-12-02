@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2091 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2094 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2064</td>
+<td>2067</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -192,12 +192,12 @@ main{padding:16px 16px 60px}}
 <tbody>
 <tr>
 <td>T1</td>
-<td>232</td>
+<td>233</td>
 <td>23</td>
 <td>12</td>
 <td>1</td>
 <td>0</td>
-<td>268</td>
+<td>269</td>
 </tr>
 <tr>
 <td>T2</td>
@@ -238,20 +238,20 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>T6</td>
 <td>264</td>
-<td>147</td>
+<td>148</td>
 <td>47</td>
 <td>88</td>
 <td>8</td>
-<td>554</td>
+<td>555</td>
 </tr>
 <tr>
 <td>T7</td>
-<td>74</td>
+<td>75</td>
 <td>48</td>
 <td>11</td>
 <td>33</td>
 <td>0</td>
-<td>166</td>
+<td>167</td>
 </tr>
 <tr>
 <td>T8</td>
@@ -273,12 +273,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>All</td>
-<td>1185</td>
-<td>440</td>
+<td>1187</td>
+<td>441</td>
 <td>116</td>
 <td>284</td>
 <td>66</td>
-<td>2091</td>
+<td>2094</td>
 </tr>
 </tbody>
 </table></div>
@@ -8632,7 +8632,7 @@ main{padding:16px 16px 60px}}
 <td>boundary 150 to 175 K; width 0.02 to 0.1</td>
 <td>all belts</td>
 <td>a family share by zone more than 0.3 from Table 6</td>
-<td>a model of aqueous alteration against ice content and heating</td>
+<td>a model of aqueous alteration against ice content and heating (the grains of C and B are now derived from it, DO6 to DO8; the line itself stays fitted)</td>
 <td>test_taxon_kernel::test_the_solar_systems_zones_come_back_as_one_realisation_of_the_derived_kernel</td>
 <td>predicted only</td>
 <td>-</td>
@@ -24740,7 +24740,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L0</td>
-<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (<code>store.sector_ejected_disk_kg</code>, <code>disk_ejection.debris_kg</code>)</td>
+<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (<code>store.sector_planetesimals_ejected_kg</code>, <code>disk_ejection.debris_kg</code>)</td>
 <td>none (a label); the mass is the systems' own</td>
 <td>every top-up field</td>
 <td>a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)</td>
@@ -38002,6 +38002,51 @@ main{padding:16px 16px 60px}}
 <td>a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent</td>
 <td>a source zone recorded for each capture (the belt it left, GEN.1085's parts)</td>
 <td>test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO6</td>
+<td>D</td>
+<td>T1</td>
+<td>L0</td>
+<td>aqueous_alteration stoichiometry and heat constants: <code>Mg2SiO4 + MgSiO3 + 2 H2O -&gt; Mg3Si2O5(OH)4</code> (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), <code>3 Fe + 4 H2O -&gt; Fe3O4 + 4 H2</code> (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15</td>
+<td>none</td>
+<td>bodies whose water is liquid and whose rock is olivine and pyroxene</td>
+<td>a measured water content of a hydrated body above what its olivine and pyroxene can bind (a CI chondrite holds about 0.17 to 0.19 against 0.08 of the rock's capacity, which is the saponite, sulfate and ferrihydrite water this slice does not make: a reported gap, not tuned)</td>
+<td>smectite and sulfate hydration and the Ca, Al and Na silicates (saponite)</td>
+<td>test_aqueous_alteration::test_the_capacity_is_two_water_per_pair_of_olivine_and_pyroxene</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO7</td>
+<td>P</td>
+<td>T7</td>
+<td>L0</td>
+<td>aqueous_alteration.degrees: the degree of alteration of a body is <code>ln(R / R_ice) / ln(R_melt / R_ice)</code> from 0 where the aluminium-26 heat only just melts the ice it accreted (<code>ice_melting_ratio</code>, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (<code>taxon_kernel.melting_ratio</code>, 1.1e-5), over the accretion spread of TK5 (the reuse of <code>melting_ratio</code> and <code>ACCRETION_SPREAD_MYR</code>); B is the most altered <code>HYDRATED_SPLIT[&quot;B&quot;]</code> (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale</td>
+<td>the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio</td>
+<td>hydrated bodies of a star with aluminium-26</td>
+<td>the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered</td>
+<td>a kinetic model of the alteration against temperature and time and the reaction's own heat</td>
+<td>test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO8</td>
+<td>P</td>
+<td>T6</td>
+<td>L1</td>
+<td>aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (<code>TAXON_DATA[&quot;C&quot;]</code> 0.06 and 0.03, <code>[&quot;B&quot;]</code> 0.05 and 0.03) times the star's C over O against the reference disk's (<code>HostRatios.c_over_o</code> over <code>REFERENCE_C_OVER_O</code>); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)</td>
+<td>the scale 0 to 2</td>
+<td>hydrated bodies</td>
+<td>an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling</td>
+<td>the refractory carbon of a disk by temperature and C/O</td>
+<td>test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
