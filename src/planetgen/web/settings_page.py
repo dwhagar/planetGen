@@ -437,7 +437,7 @@ def admin_settings_update():
     except apiclient.ApiError as exc:
         try:
             plan = _update_preview(cookie_header)
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             plan = None
         return _update_page(plan, status=409 if getattr(exc, "status_code", 0) == 409 else 400, error=_api_message(exc))
     if result["errors"]:

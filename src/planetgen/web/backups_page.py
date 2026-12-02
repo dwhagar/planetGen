@@ -75,7 +75,7 @@ def _detail_page(data, name, message=None, error=None, status=200):
     titles = {}
     try:
         titles = _titles(apiclient.admin_settings(_cookie_header()))
-    except apiclient.ApiError:
+    except apiclient.ApiClientError:
         pass
     rows = [dict(change, title=titles.get(change["path"], change["path"]), old_text=_show(change["old"]),
                  new_text=_show(change["new"])) for change in diff.get("changes", [])]

@@ -148,7 +148,7 @@ def _cluster_labels(db):
 
     try:
         found = apiclient.get_containers(db, "globular_cluster")
-    except apiclient.ApiError:
+    except apiclient.ApiClientError:
         return []
     return [{"ref": "globular_cluster:" + c["uid"], "name": cluster_name(c["name"], c["uid"]), "named": bool(c["name"]),
              "href": page_url("object_page", ref="globular_cluster:" + c["uid"]),
@@ -399,7 +399,7 @@ def _with_nebula_cover(payload, db, at, g=None):
     """
     try:
         found = apiclient.get_galaxy_nebula_cover(db, at, g)
-    except apiclient.ApiError as exc:
+    except apiclient.ApiClientError as exc:
         log.error(f"Galaxy Map: the nebula cover could not be read ({exc}).")
         return {**payload, "nebula_cover": None}
     cells = found.get("cells") or []
