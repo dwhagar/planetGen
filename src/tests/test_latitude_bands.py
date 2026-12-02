@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from planetgen.physics import latitude_bands as lb
+from planetgen.physics import constants, latitude_bands as lb
 
 EARTH = dict(surface_temperature_k=288.0, atmospheric_pressure_pa=101325.0, gravity_g=1.0, rotation_period_hours=23.934, axial_tilt_deg=23.44, period_years=1.0)
 URANUS_LIKE = dict(EARTH, axial_tilt_deg=97.77, rotation_period_hours=17.24, period_years=84.0)
@@ -266,3 +266,87 @@ def test_the_climate_values_of_a_body_carry_the_share_of_the_time_its_star_is_up
     row = {**EARTH, "day_share_mean": share}                  # what the stored row gives a re-score
     assert regional_temperature.compute(values) == regional_temperature.compute(row)
     assert regional_temperature.compute(values) != regional_temperature.compute({**EARTH})
+
+
+# GEN.1969: the body's own heat is in its stored temperature (GEN.1932) and has no pattern, so only the starlight's part of the balance is spread by the light.
+
+SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
+FAR_ICE_WORLD = dict(surface_temperature_k=20.915984797745903, atmospheric_pressure_pa=0.0, gravity_g=0.13077289580462087, rotation_period_hours=22.981876287799285,
+                     axial_tilt_deg=31.930250519838236, period_years=4194.937623822609, greenhouse_factor=0.0, climate_heat_flux_w_m2=0.010852088505694048)
+"""The body the review's census found (seed 7109, planet 14): 0.014 Earth masses of rock and ice 222 au from a white dwarf, kept at 20.9 K by its own heat. Its star gives it
+27 millionths of its balance."""
+
+
+def _with_heat(values, share):
+    """`values` with the own heat that is `share` of its surface balance, at a greenhouse quantity of 0.5."""
+    return dict(values, greenhouse_factor=0.5, climate_heat_flux_w_m2=share * SIGMA * values["surface_temperature_k"] ** 4 / 1.5)
+
+
+@pytest.mark.parametrize("values", [EARTH, URANUS_LIKE, VENUS, LOCKED])
+def test_a_body_with_no_heat_of_its_own_keeps_the_bands_it_had_to_the_last_bit(values):
+    plain = lb.compute(values, ALPHA_EARTH_DEG)
+    for heat in ({"greenhouse_factor": 0.5}, {"greenhouse_factor": 0.5, "climate_heat_flux_w_m2": None}, {"greenhouse_factor": 0.5, "climate_heat_flux_w_m2": 0.0},
+                 {"climate_heat_flux_w_m2": 0.05}):       # the last: a heat with no greenhouse quantity to work the balance from is not read
+        assert lb.compute(dict(values, **heat), ALPHA_EARTH_DEG) == plain
+
+
+def test_a_body_its_own_heat_keeps_warm_has_no_contrast_its_star_cannot_make():
+    mean = FAR_ICE_WORLD["surface_temperature_k"]
+    as_before = lb.compute(dict(FAR_ICE_WORLD, climate_heat_flux_w_m2=None))
+    assert as_before[0].mean_k == pytest.approx(19.14, abs=0.01) and as_before[3].mean_k == pytest.approx(21.76, abs=0.01)       # the whole temperature spread by the light
+    bands = lb.compute(FAR_ICE_WORLD)
+    assert all(abs(b.mean_k - mean) < 1e-4 for b in bands)                               # its star moves no band by a ten-thousandth of a kelvin
+    assert bands[0].mean_k < bands[1].mean_k < bands[2].mean_k < bands[3].mean_k         # what contrast there is, is still the light's
+    assert all(0.0 < b.swing_k < 1e-6 for b in bands) and as_before[3].swing_k > 0.01
+    assert radiating_mean_k(bands) == pytest.approx(mean, rel=1e-12)
+    assert [b.state for b in bands] == [b.state for b in as_before] and [b.day_hours for b in bands] == [b.day_hours for b in as_before]       # the sky is what it was
+
+
+@pytest.mark.parametrize("values", [EARTH, URANUS_LIKE, dict(EARTH, atmospheric_pressure_pa=0.0)])
+def test_the_more_of_the_balance_is_the_bodys_own_heat_the_less_the_bands_differ(values):
+    mean = values["surface_temperature_k"]
+    contrasts, swings = [], []
+    for share in (0.0, 0.1, 0.5, 0.9, 0.999, 2.0):                                        # the last: a heat over the whole balance is read as all of it
+        bands = lb.compute(_with_heat(values, share), ALPHA_EARTH_DEG)
+        assert radiating_mean_k(bands) == pytest.approx(mean, rel=1e-12)                 # the bands still radiate what the body does (GEN.1931)
+        contrasts.append(max(b.mean_k for b in bands) - min(b.mean_k for b in bands))
+        swings.append(bands[3].swing_k)
+    assert all(a > b for a, b in zip(contrasts, contrasts[1:])) and all(a > b for a, b in zip(swings, swings[1:]))
+    assert contrasts[-1] == pytest.approx(0.0, abs=1e-12) and swings[-1] == 0.0          # all its own heat: one temperature everywhere, at every hour
+    assert contrasts[1] == pytest.approx(0.9 * contrasts[0], rel=0.06)                   # a tenth of the balance takes about a tenth of the contrast
+
+
+@pytest.mark.parametrize("values", [EARTH, dict(EARTH, atmospheric_pressure_pa=0.0), URANUS_LIKE, VENUS])
+def test_a_band_takes_the_heat_and_its_share_of_the_light(values):
+    plain = lb.compute(values, ALPHA_EARTH_DEG)
+    mean, share = values["surface_temperature_k"], 0.4
+    bands = lb.compute(_with_heat(values, share), ALPHA_EARTH_DEG)
+    for before, after in zip(plain, bands):       # the heat is added as heat: a band that radiated `p` of the mean balance radiates `f + (1 - f) p`, with an air or with none
+        assert (after.mean_k / mean) ** 4 == pytest.approx(share + (1.0 - share) * (before.mean_k / mean) ** 4, rel=1e-12)
+
+
+def test_a_little_heat_moves_a_night_side_the_air_keeps_warm_by_no_more_than_it_can_warm_it():
+    # the review's census, seed 7043 planet 2: an ocean world that keeps one face to its star under 0.9 bar, 276 K, with 1.7 parts in ten thousand of its balance its own heat
+    # (0.035 W/m2). The heat was put in before the air's share at first, and the fourth root of so small a share lifted the night rings 3.2 K and changed the world's class.
+    world = dict(surface_temperature_k=275.9581201145863, atmospheric_pressure_pa=89235.97386577378, gravity_g=1.3577905123717826, rotation_period_hours=24.0 * 20.0,
+                 axial_tilt_deg=0.0, period_years=20.0 / 365.25, greenhouse_factor=0.5514262928617661)
+    plain = lb.compute(world)
+    bands = lb.compute(dict(world, climate_heat_flux_w_m2=0.03526590088277713))
+    assert plain[-1].state == lb.NIGHT_SIDE and 240.0 < plain[-1].mean_k < 260.0
+    assert 0.0 < bands[-1].mean_k - plain[-1].mean_k < 0.02                              # the night side: warmer by what the heat can do, hundredths of a kelvin
+    assert 0.0 < plain[0].mean_k - bands[0].mean_k < 0.02                                # the day center gives it up
+    assert all(abs(after.mean_k - before.mean_k) < 0.02 for before, after in zip(plain, bands))
+    assert radiating_mean_k(bands) == pytest.approx(world["surface_temperature_k"], rel=1e-12)
+
+
+def test_the_night_side_of_a_locked_world_is_as_warm_as_its_own_heat_keeps_it():
+    airless = dict(LOCKED, atmospheric_pressure_pa=0.0)
+    mean = airless["surface_temperature_k"]
+    cold = lb.compute(airless)
+    assert cold[-1].mean_k == 20.0 and cold[-1].state == lb.NIGHT_SIDE                   # no heat of its own: the night floor
+    warm = lb.compute(_with_heat(airless, 0.5))
+    assert warm[-1].mean_k == pytest.approx(mean * 0.5 ** 0.25, rel=1e-12) and warm[-2].mean_k == warm[-1].mean_k       # no light reaches the night: the heat alone, 227 K
+    assert warm[0].mean_k < cold[0].mean_k and warm[0].mean_k > mean                     # the day center is nearer the mean
+    assert radiating_mean_k(warm) == pytest.approx(mean, rel=1e-12)
+    assert [b.state for b in warm] == [b.state for b in cold]
+

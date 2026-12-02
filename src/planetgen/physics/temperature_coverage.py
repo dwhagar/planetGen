@@ -370,8 +370,7 @@ def starlight_w_m2(values):
         return None, None
     if mean <= constants.COSMIC_BACKGROUND_TEMPERATURE_K * (1.0 + climate_draws.FLOOR_TOLERANCE):
         return None, None
-    own = values.get("climate_heat_flux_w_m2") or 0.0
-    taken = constants.STEFAN_BOLTZMANN_CONSTANT * mean ** 4 / (1.0 + greenhouse)       # what the surface balance holds: the starlight absorbed and the own heat
+    taken, own = regional_temperature.surface_balance_w_m2(values)       # what the surface balance holds, the starlight absorbed and the own heat, and the own heat in it
     if taken - own <= OWN_HEAT_ONLY * taken:
         return None, None
     # the own heat is taken off as its own term, so a row with none (a giant, a row made before the column) gives the number it always gave, to the last bit

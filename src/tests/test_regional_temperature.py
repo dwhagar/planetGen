@@ -7,7 +7,7 @@ Earth, Mars, the Moon, Mercury and Venus, and for the rules that hold for any wo
 
 import pytest
 
-from planetgen.physics import regional_temperature as rt
+from planetgen.physics import constants, regional_temperature as rt
 
 EARTH = dict(surface_temperature_k=288.0, atmospheric_pressure_pa=101_325.0, gravity_g=1.0, rotation_period_hours=24.0,
              axial_tilt_deg=23.4, period_years=1.0)
@@ -169,3 +169,62 @@ def test_the_sentence_gives_the_swing_as_plus_or_minus_and_the_equators_low_and_
     text = protection.regional_sentence(_world(15.0), regions)
     assert "from the coldest hour to the hottest (±10 K)" in text
     assert "so the equator runs from 16.9 C to 36.9 C over a day." in text
+
+
+# GEN.1969: the share of the surface balance that is the body's own heat, and the swing it leaves.
+
+SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
+
+
+def test_the_own_heat_share_is_the_heat_over_what_the_balance_holds():
+    row = dict(surface_temperature_k=288.0, greenhouse_factor=0.6, climate_heat_flux_w_m2=0.087)
+    taken, own = rt.surface_balance_w_m2(row)
+    assert taken == pytest.approx(SIGMA * 288.0 ** 4 / 1.6, rel=1e-12) and own == 0.087
+    assert rt.own_heat_share(row) == pytest.approx(0.087 * 1.6 / (SIGMA * 288.0 ** 4), rel=1e-12) == pytest.approx(3.57e-4, rel=0.01)       # an Earth: 4 parts in 10,000
+    assert rt.own_heat_share(dict(row, climate_heat_flux_w_m2=SIGMA * 288.0 ** 4 / 1.6)) == pytest.approx(1.0, rel=1e-12)                   # a body with no star
+    assert rt.own_heat_share(dict(row, climate_heat_flux_w_m2=1e6)) == 1.0                                                                  # never more than all of it
+
+
+@pytest.mark.parametrize("row", [{}, dict(surface_temperature_k=288.0, climate_heat_flux_w_m2=0.087), dict(greenhouse_factor=0.6, climate_heat_flux_w_m2=0.087),
+                                 dict(surface_temperature_k=288.0, greenhouse_factor=0.6), dict(surface_temperature_k=288.0, greenhouse_factor=0.6, climate_heat_flux_w_m2=None),
+                                 dict(surface_temperature_k=288.0, greenhouse_factor=0.6, climate_heat_flux_w_m2=0.0),
+                                 dict(surface_temperature_k=0.0, greenhouse_factor=0.6, climate_heat_flux_w_m2=0.087)])
+def test_a_row_with_no_heat_or_no_balance_to_work_it_from_has_a_share_of_none(row):
+    assert rt.own_heat_share(row) == 0.0
+
+
+def test_the_swing_is_what_the_light_alone_makes_between_noon_and_night():
+    bare = (250.0, 0.0, 1.62, 655.7)                                                        # bare ground and a slow turn: little damping
+    plain = rt.swing_k(*bare)
+    assert rt.swing_k(*bare, 0.0) == plain                                                  # no heat of its own: the number it always was, to the last bit
+    assert rt.swing_k(*bare, 1.0) == 0.0                                                    # all its own heat: no day and no night in its temperature
+    for values in (bare, (288.0, 101_325.0, 9.81, 24.0), (737.0, 9.2e6, 8.87, 5832.0), (90.0, 1.5e5, 1.35, 382.7)):
+        swings = [rt.swing_k(*values, share) for share in (0.0, 1e-6, 0.01, 0.3, 0.7, 0.99, 1.0)]
+        assert all(a > b for a, b in zip(swings, swings[1:]))
+        assert swings[1] == pytest.approx(swings[0], rel=1e-3)                              # nothing jumps where the heat starts
+
+
+def test_a_damped_swing_follows_the_light_and_an_undamped_one_stops_at_the_heat():
+    thick = (288.0, 101_325.0, 9.81, 24.0)                                                  # an Earth: the air and the ground leave a few percent of the swing
+    assert rt.swing_k(*thick) / (2.0 ** 0.5 * 288.0) < 0.05
+    for share in (3.6e-4, 0.1, 0.5, 0.9):
+        assert rt.swing_k(*thick, share) / rt.swing_k(*thick) == pytest.approx(1.0 - share, rel=0.02)       # the swing is the work of the light: half the light, half the swing
+    still = (2000.0, 0.0, 9.81, 1.0e6)                                                      # a hot bare body that turns once in a century: no damping to speak of
+    assert rt.swing_k(*still) / (2.0 ** 0.5 * 2000.0) > 0.9999
+    for share in (0.1, 0.5, 0.9):       # noon takes 4 times the light and all the heat, the night keeps the heat
+        assert rt.swing_k(*still, share) / 2000.0 == pytest.approx((4.0 - 3.0 * share) ** 0.25 - share ** 0.25, rel=2e-3)
+
+
+def test_the_distance_between_the_fourth_roots_keeps_its_digits_at_both_ends():
+    assert rt._excursion(1.0) == pytest.approx(2.0 ** 0.5, rel=1e-15) and rt._excursion(0.0) == 0.0
+    assert rt._excursion(0.5) == pytest.approx(2.5 ** 0.25 - 0.5 ** 0.25, rel=1e-14)
+    assert rt._excursion(1e-12) == pytest.approx(1e-12, rel=1e-9) and rt._excursion(1e-300) == pytest.approx(1e-300, rel=1e-9)       # the two roots differ in the last digits only
+
+
+def test_the_stored_bands_of_a_body_read_its_own_heat():
+    row = dict(MARS, greenhouse_factor=0.05)
+    plain, warm = rt.compute(row), rt.compute(dict(row, climate_heat_flux_w_m2=0.9 * SIGMA * 210.0 ** 4 / 1.05))
+    assert rt.compute(dict(row, climate_heat_flux_w_m2=0.0)) == plain
+    assert max(_means(warm)) - min(_means(warm)) < 0.12 * (max(_means(plain)) - min(_means(plain)))
+    assert warm["temp_mean_swing_k"] == pytest.approx(0.1 * plain["temp_mean_swing_k"], rel=0.1)       # a tenth of the light, about a tenth of the swing
+
