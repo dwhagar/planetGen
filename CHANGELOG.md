@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4996+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The API route list in the docs now names the six edit routes (`DELETE /api/planets|moons|belts/<id>` and `POST .../<id>/regenerate`) that no decorator registers.
+
+### Fixed
+- DOC.122: `scripts/build_reference_inventory.py` found routes by reading the `@bp.route` decorators in the source, so the routes `edits._body_routes` registers by a call had no row in `docs/generated/api-routes.md`. It now reads the routes from a bare Flask app that holds the blueprints under `src/planetgen/api/` (the `uid` converter, no database, no settings), so a route registered any way is listed with its methods and its view's first docstring sentence. The page grows from 177 to 183 routes. `tests/test_doc122_route_inventory.py` holds the page to the real app's route table (every `/api` route has a row and every row is a route). The generated site copy under `docs/site/` is rebuilt by the TODO thread with the other global documents.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4995+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The API code now says what each blueprint, check, helper and constant is for: 140 of them that had no description have one, and 44 existing descriptions are corrected or filled out.
