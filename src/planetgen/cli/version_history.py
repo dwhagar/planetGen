@@ -60,6 +60,7 @@ def _record_with_bar(config):
         task = bar.add_task("cases", total=None)
 
         def advance(done, total):
+            """Sets the bar to `done` of `total` cases (it starts without a total)."""
             bar.update(task, completed=done, total=total)
         return record_all(config, progress=advance)
 
@@ -92,6 +93,7 @@ def format_history(config):
 
 
 def main():
+    """Records the version key of every planned galaxy database and prints one line for each (the key, and whether the generated output changed); exits 1 when the history could not be recorded."""
     parser = argparse.ArgumentParser(description="Record the version key each galaxy was updated under.")
     store.add_mysql_connection_args(parser)
     log.add_debug_arguments(parser)

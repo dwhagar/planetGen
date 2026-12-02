@@ -53,8 +53,15 @@ def test_a_belt_keeps_its_history_through_its_dict_and_an_untouched_belt_has_non
     assert "history" in AsteroidBelt.SERIALIZABLE_FIELDS and belt.history == ()
 
 
+class _Belt(types.SimpleNamespace):
+    """A belt with the one thing `remnant_orbits` asks of a real one when history changes its mass (`AsteroidBelt.settle_to_mass`, GEN.1924): it takes the mass."""
+
+    def settle_to_mass(self, mass_kg):
+        self.mass_kg = mass_kg
+
+
 def test_the_events_of_the_giant_branch_make_the_lines_the_belt_stores():
-    belt = types.SimpleNamespace(lower_limit=1.0, upper_limit=3.0, distance=2.0, mass_kg=1.0e21)
+    belt = _Belt(lower_limit=1.0, upper_limit=3.0, distance=2.0, mass_kg=1.0e21)
     remnant_orbits.engulf_belt(belt, 1.5)
     assert belt.history and belt_history.history_text(belt) == " ".join(belt.history)
     assert _stored(_belt(belt.history))["history_text"] == " ".join(belt.history)

@@ -26,11 +26,14 @@ from .helpers import current_admin, db_name, page_url
 
 FLASH_OK = "edit"
 FLASH_ERROR = "edit-error"
+"""str: The flash categories of an edit's messages: what happened, and what went wrong. `messages` reads both."""
 
 ACTIONS = ("regenerate", "delete", "star")
 """tuple: The `edit_action` values the pages accept."""
 
 _BODY_PATHS = {"planet": "/planets", "moon": "/moons", "belt": "/belts"}
+"""dict[str, str]: The API path of a body kind's edits. `_call` takes any other kind (but a system or a sector) for a phenomenon
+type: `/phenomena/<kind>`."""
 
 
 def can_edit(admin):
@@ -52,6 +55,8 @@ def messages():
 
 
 def _api_message(exc):
+    """An API refusal as the page says it: the API's own words without their "planetGen API error (N): " start. A 401 or 403
+    becomes the note about the installer's login, and a refusal that names `drop_facilities` gains the hint to tick the box."""
     message = re.sub(r"^planetGen API error \(\d+\): ", "", str(exc))
     if getattr(exc, "status_code", None) in (401, 403):
         return "Not allowed. Change the admin username and password the installer set first."
@@ -88,6 +93,8 @@ def _call(kind, target_id, action, drop_facilities):
 
 
 def _flash_result(kind, action, result):
+    """Flashes what an edit did: the note that it was queued for an answer with a `job_id`, else the API's `summary`, else a
+    sentence by kind and action; then what the re-validation moved and removed, and each of its warnings as an error."""
     summary = result.get("summary")
     if result.get("job_id"):
         summary = ("This is taking a while, so it was queued (job %s). It carries on in the background; "

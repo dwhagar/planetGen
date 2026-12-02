@@ -74,7 +74,8 @@ class BeltRecord:
     Attributes:
         belt_id (int or None): The belt's object ID (its body in the system); None for a belt not yet stored, whose members then have no designation.
         inner_au, outer_au (float): The belt's limits.
-        star_mass_solar, luminosity_w, aluminium_26_ratio (float): The star's.
+        star_mass_solar, snow_line_au, aluminium_26_ratio (float): The star's (its stored snow line: the disk's temperature is the one law through it, GEN.1911).
+        light_ratio (float): The total starlight over the host's own across the belt's ring (`radiation_field.ring_light_ratio`, GEN.1444): a body's temperature and taxon are those of the distance over its square root.
         dry (dry_oxidation.Dry): The belt's dry material: whether its undifferentiated dry bodies are S or E, and their grains (`dry_oxidation.belt_dry` of the dust enrichment the belt was made with, GEN.475).
         ledger (belt_ledger.Ledger): The stored bodies and the rest (the bodies are `ledger.masses_kg`, heaviest first).
         placements (tuple): A `Placement` for each stored body, in the ledger's order.
@@ -86,7 +87,8 @@ class BeltRecord:
     inner_au: float
     outer_au: float
     star_mass_solar: float
-    luminosity_w: float
+    snow_line_au: float
+    light_ratio: float
     aluminium_26_ratio: float
     dry: object
     ledger: object
@@ -114,6 +116,11 @@ def _mass_of_diameter(diameter_km, density):
     return math.pi / 6.0 * (diameter_km * 1000.0) ** 3 * density
 
 
+def _lit(record, distance_au):
+    """The distance from a lone star of the host's light that is lit as `distance_au` is in the belt (GEN.1444): the distance itself round a lone star."""
+    return distance_au if record.light_ratio == 1.0 else distance_au / math.sqrt(record.light_ratio)
+
+
 def _shares(record):
     """The taxon shares over the belt: the kernel at `SHARE_SAMPLES` distances taken at equal steps of the belt's mass (its solids go as `a^-SURFACE_DENSITY_SLOPE`), averaged."""
     k = 2.0 - belt_history.SURFACE_DENSITY_SLOPE
@@ -121,7 +128,7 @@ def _shares(record):
     for i in range(SHARE_SAMPLES):
         u = (i + 0.5) / SHARE_SAMPLES
         distance = (record.inner_au ** k + u * (record.outer_au ** k - record.inner_au ** k)) ** (1.0 / k)
-        weights = belt_member.shares(distance, record.luminosity_w, record.aluminium_26_ratio, record.dry)
+        weights = belt_member.shares(_lit(record, distance), record.snow_line_au, record.aluminium_26_ratio, record.dry)
         norm = math.fsum(weights.values())
         for taxon, weight in weights.items():
             total[taxon] = total.get(taxon, 0.0) + weight / norm / SHARE_SAMPLES
@@ -137,8 +144,8 @@ def _check(record, placed=True):
     ledger = record.ledger
     if not 0.0 < record.inner_au < record.outer_au:
         raise BeltPageError("the belt needs 0 < inner < outer")
-    if not (record.star_mass_solar > 0.0 and record.luminosity_w > 0.0):
-        raise BeltPageError("the star's mass and luminosity must be positive")
+    if not (record.star_mass_solar > 0.0 and record.snow_line_au > 0.0):
+        raise BeltPageError("the star's mass and snow line must be positive")
     if not placed:
         return
     if len(record.placements) != len(ledger.masses_kg):
@@ -151,7 +158,7 @@ def _check(record, placed=True):
 def _member(record, mass_kg, placement):
     """`belt_member.member`, except that a body over the compaction table (`compaction.TAPER_END_KG`, for the structure solver) takes the table's top density and its own radius, and is marked."""
     clamped = min(mass_kg, compaction.TAPER_END_KG)
-    member = belt_member.member(placement.u_taxon, placement.u_porosity, clamped, placement.distance_au, record.luminosity_w, record.aluminium_26_ratio, record.dry)
+    member = belt_member.member(placement.u_taxon, placement.u_porosity, clamped, _lit(record, placement.distance_au), record.snow_line_au, record.aluminium_26_ratio, record.dry)
     if clamped == mass_kg:
         return member, False
     radius_km = (3.0 * mass_kg / (4.0 * math.pi * member.density_kg_m3)) ** (1.0 / 3.0) / 1.0e3

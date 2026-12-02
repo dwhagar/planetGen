@@ -19601,7 +19601,7 @@
             ],
             [
               "What replaces it",
-              "a model of aqueous alteration against ice content and heating"
+              "a model of aqueous alteration against ice content and heating (the grains of C and B are now derived from it, DO6 to DO8; the line itself stays fitted)"
             ],
             [
               "Evidence",
@@ -54294,12 +54294,12 @@
           "burn_down": [
             "replaced",
             "-",
-            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_ejected_disk_kg`), not from what the Rogues level leaves; the origin label stays and names the real thing"
+            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_planetesimals_ejected_kg`, GEN.1918), not from what the Rogues level leaves; the origin label stays and names the real thing"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
+              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (store.sector_planetesimals_ejected_kg, disk_ejection.debris_kg)"
             ],
             [
               "The range it moves in",
@@ -54330,7 +54330,7 @@
           "tier_code": "T9",
           "tweak": "L0",
           "unread": null,
-          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
+          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (store.sector_planetesimals_ejected_kg, disk_ejection.debris_kg)"
         },
         {
           "burn_down": [
@@ -81877,6 +81877,120 @@
           "tweak": "L1",
           "unread": null,
           "what": "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration stoichiometry and heat constants: Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4 (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), 3 Fe + 4 H2O -> Fe3O4 + 4 H2 (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "bodies whose water is liquid and whose rock is olivine and pyroxene"
+            ],
+            [
+              "What would show it wrong",
+              "a measured water content of a hydrated body above what its olivine and pyroxene can bind (a CI chondrite holds about 0.17 to 0.19 against 0.08 of the rock's capacity, which is the saponite, sulfate and ferrihydrite water this slice does not make: a reported gap, not tuned)"
+            ],
+            [
+              "What replaces it",
+              "smectite and sulfate hydration and the Ca, Al and Na silicates (saponite)"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_the_capacity_is_two_water_per_pair_of_olivine_and_pyroxene"
+            ]
+          ],
+          "id": "DO6",
+          "key": "6.342:DO6",
+          "kind": "D",
+          "slug": "6-342-do6",
+          "tier": "T1",
+          "tier_code": "T1",
+          "tweak": "L0",
+          "unread": null,
+          "what": "aqueous_alteration stoichiometry and heat constants: Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4 (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), 3 Fe + 4 H2O -> Fe3O4 + 4 H2 (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+            ],
+            [
+              "The range it moves in",
+              "the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio"
+            ],
+            [
+              "Where it holds",
+              "hydrated bodies of a star with aluminium-26"
+            ],
+            [
+              "What would show it wrong",
+              "the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered"
+            ],
+            [
+              "What replaces it",
+              "a kinetic model of the alteration against temperature and time and the reaction's own heat"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope"
+            ]
+          ],
+          "id": "DO7",
+          "key": "6.342:DO7",
+          "kind": "P",
+          "slug": "6-342-do7",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (TAXON_DATA[\"C\"] 0.06 and 0.03, [\"B\"] 0.05 and 0.03) times the star's C over O against the reference disk's (HostRatios.c_over_o over REFERENCE_C_OVER_O); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)"
+            ],
+            [
+              "The range it moves in",
+              "the scale 0 to 2"
+            ],
+            [
+              "Where it holds",
+              "hydrated bodies"
+            ],
+            [
+              "What would show it wrong",
+              "an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling"
+            ],
+            [
+              "What replaces it",
+              "the refractory carbon of a disk by temperature and C/O"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon"
+            ]
+          ],
+          "id": "DO8",
+          "key": "6.342:DO8",
+          "kind": "P",
+          "slug": "6-342-do8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": null,
+          "what": "aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (TAXON_DATA[\"C\"] 0.06 and 0.03, [\"B\"] 0.05 and 0.03) times the star's C over O against the reference disk's (HostRatios.c_over_o over REFERENCE_C_OVER_O); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",

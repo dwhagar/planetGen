@@ -64,7 +64,8 @@ def dash_unless_finite(formatter, dash="\u2013"):
 # < mpc < cpc < ly < pc < kpc < Mpc < Gpc, with a parsec value's ly/AU/km
 # parenthetical; every page passes its distances through these. Planet,
 # moon and star radii are the exception: they are always km in scientific
-# notation (`tabledisplay.format_star_radius`).
+# notation (`tabledisplay.format_star_radius`). The four distance formatters
+# write their dash as the entity `&ndash;`, the others as the character.
 format_number = dash_unless_finite(_format.format_number)
 format_speed_kms = dash_unless_finite(_format.format_speed_kms)
 format_duration_seconds = dash_unless_finite(_format.format_duration_seconds)
@@ -189,10 +190,16 @@ def _read_package_version():
 
 
 STATIC_VERSION = _read_package_version()
+"""str: The package version (`_read_package_version`), the first part of the `?v=` of every static URL."""
 
 _STATIC_DIR = os.path.normpath(os.path.join(_PACKAGE_DIR, "..", "html", "static"))
+"""str: The folder of the static files: `html/static`, beside the `planetgen` package folder."""
+
 STATIC_FINGERPRINT_TTL_SECONDS = 5.0
+"""float: How long, in seconds, a fingerprint of the static folder is trusted before the folder is looked at again."""
+
 _fingerprint_cache = {"at": -1e9, "value": ""}
+"""dict: The last fingerprint (`value`) and the monotonic time it was taken (`at`); the start value makes the first call look."""
 
 
 def _static_fingerprint():
@@ -242,8 +249,9 @@ def static_url(name):
                     `"vendor/three.module.min.js"`.
 
     Returns:
-        str: e.g. `"static/style.css?v=5.52.0"` (relative, like every
-             other link in `html/`).
+        str: e.g. `"static/style.css?v=8.0.4986%2Bdb284.gen150.api14-41af9112"`: the version, a hyphen and the
+             fingerprint, percent-encoded (the version alone when the folder cannot be read). The URL is
+             relative; `web.static_url` puts the site's root before it.
     """
     fingerprint = _static_fingerprint()
     token = f"{STATIC_VERSION}-{fingerprint}" if fingerprint else STATIC_VERSION
@@ -277,7 +285,10 @@ def esc(value):
 
 
 _LOCATION_NEIGHBOR_MARKER = " -- nearest: "
+"""str: What stands between the sector's name and the neighbors in a stored `star_systems.location`."""
+
 _LOCATION_NEIGHBOR_RE = re.compile(r'^(.*) (\([\d.]+ ly\))$')
+"""re.Pattern: One neighbor of such a string, `Name (4.2 ly)`: group 1 is the name, group 2 the distance with its parentheses."""
 
 
 NEAREST_SHOWN = 3
@@ -333,6 +344,7 @@ def nearest_systems_html(neighbors, system_url):
     comma-separated links with their distances (the nearest `NEAREST_SHOWN`).
     HTML-safe markup."""
     def _distance(neighbor):
+        """The neighbor's distance as ` (4.2 ly)`, or `""` when it has no finite one."""
         distance = _finite(neighbor.get("distance_ly"))
         return f" ({distance:.1f} ly)" if distance is not None else ""
     return ", ".join(f'<a href="{esc(system_url(n["id"]))}">{esc(n["name"])}</a>{_distance(n)}'

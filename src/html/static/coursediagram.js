@@ -11,8 +11,10 @@
 // The diagram is drawn on the server (web/maps/navdiagram.py), a drawing for each page size, each stop carrying its place in the course as
 // `data-index`; nothing here draws anything.
 
+// The class of the stop that is selected.
 const SELECTED_CLASS = "is-selected";
 
+// Every stop of every drawing of the diagram.
 function stopsOf(doc) {
   return Array.from(doc.querySelectorAll(".nav-diagram-stop[data-index]"));
 }
@@ -32,6 +34,8 @@ export function isPlainClick(event) {
   return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
 }
 
+// Links the diagram in `doc` to the map on `canvasEl`: a plain click on a stop that is not selected selects it on the map instead
+// of following its link, and the stop the map reports as selected (`galaxycoursestop`) is marked in the diagram.
 export function connectCourseDiagram(canvasEl, doc) {
   doc.addEventListener("click", function (event) {
     const target = event.target && event.target.closest ? event.target.closest(".nav-diagram-stop[data-index]") : null;

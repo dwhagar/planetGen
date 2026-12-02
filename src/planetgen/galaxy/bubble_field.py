@@ -124,6 +124,40 @@ def _smoothstep_array(x):
     return t * t * (3.0 - 2.0 * t)
 
 
+
+TREE_MIN_WORK = 50_000_000
+"""int: A slice read against this many bubble-and-point pairs or more finds each bubble's points with a KD-tree (`_multiply_in_tree`) and not by the distance of every point to every bubble. Derived (TEST.892), and
+measured: the plain loop costs about 25 ns a pair (443 bubbles over 640,000 points, the default shape's table, 7 s), the tree a build of about a second and a few milliseconds a bubble, so the tree repays itself from
+about 50 million pairs; a hostile galaxy with 113,773 bubbles over the same points (7e10 pairs) took 615 s in the loop. The value picks which path reads a slice and changes no result."""
+
+TREE_MARGIN = 1.0e-9
+"""float: The relative margin on a bubble's reach in the tree's ball. Derived (TEST.892): the ball is the sphere of `reach` radii about the center, and a point is kept for the exact test (`depth < reach`, as the plain loop reads it)
+when it is in the ball widened by this, so a point the float distance puts under `reach` is in the ball too (the two distances differ by rounding, a few parts in 1e16, seven orders under the margin). A wider ball costs
+a few more points tested, never a point wrongly kept: the exact test decides."""
+
+
+def _multiply_in_tree(bubbles, reach, x, y, z, factor):
+    """
+    `BubbleField._multiply_in`'s loop with each bubble's points found by a KD-tree: the same points are multiplied, each with the same factor, in the same order of bubbles, so `factor` is bit for bit what the plain loop leaves
+    (the depth and the factor of a point are worked out by the same expressions over the same numbers, here over the points of the ball and not over all of them).
+    """
+    from scipy.spatial import cKDTree
+    points = np.stack((x.ravel(), y.ravel(), z.ravel()), axis=1)
+    tree = cKDTree(points)
+    flat = np.array(factor, dtype=float, copy=True).ravel()
+    for bubble in bubbles:
+        cx, cy, cz = bubble.center_pc
+        near = np.asarray(tree.query_ball_point((cx, cy, cz), bubble.radius_pc * reach * (1.0 + TREE_MARGIN)), dtype=np.intp)
+        if near.size == 0:
+            continue
+        depth = np.sqrt((points[near, 0] - cx) ** 2 + (points[near, 1] - cy) ** 2 + (points[near, 2] - cz) ** 2) / bubble.radius_pc
+        inside = depth < reach
+        if inside.any():
+            hit = near[inside]
+            flat[hit] = flat[hit] * young_factor_array(bubble, depth[inside])
+    factor[...] = flat.reshape(factor.shape)
+
+
 class BubbleField:
     """
     The galaxy's superbubbles as a density modulation (GEN.392): the galaxy's seed, carried by `GalaxyShape.bubbles`. It holds no
@@ -198,7 +232,11 @@ class BubbleField:
         low = (float(x.min()), float(y.min()), float(z.min()))
         high = (float(x.max()), float(y.max()), float(z.max()))
         reach = reach_depth()
-        for bubble in self.bubbles_in_box(shape, low, high):
+        bubbles = self.bubbles_in_box(shape, low, high)
+        if len(bubbles) * x.size >= TREE_MIN_WORK:
+            _multiply_in_tree(bubbles, reach, x, y, z, factor)
+            return
+        for bubble in bubbles:
             cx, cy, cz = bubble.center_pc
             depth = np.sqrt((x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / bubble.radius_pc
             inside = depth < reach

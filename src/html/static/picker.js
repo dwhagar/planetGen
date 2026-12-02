@@ -24,9 +24,12 @@
 // A reference is any plain object; the module only compares and hands
 // them back. No DOM here: this file loads under node.
 
+// A new selection over the objects `resolver` describes (see above). Nothing is selected at first.
 export function createSelection(resolver) {
+  // How two references are compared.
   const same = resolver.same || function (a, b) { return a === b; };
   const listeners = [];
+  // The selection; null until the first `select`.
   let current = null;
 
   // Makes `ref` the selection and tells the listeners {ref, previous,
@@ -46,13 +49,16 @@ export function createSelection(resolver) {
     return ref;
   }
 
+  // The references at the level of `ref`; none when the resolver has no `siblingsOf`.
   function siblings(ref) {
     return resolver.siblingsOf ? resolver.siblingsOf(ref) || [] : [];
   }
 
   return {
+    // The selection, or null.
     current: function () { return current; },
 
+    // Makes `ref` the selection; with `options.quiet` no listener is told.
     select: function (ref, options) {
       return move(ref, "select", options && options.quiet);
     },

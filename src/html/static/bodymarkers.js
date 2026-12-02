@@ -7,6 +7,7 @@
 // items for the bodies, and the hand-off between the two levels, which has a gap between the distance it turns on at and the one
 // it turns off at so a camera resting at the boundary does not flicker (the same idea as MAP.152's ambient hand-off).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { TIER_NAMES } = await import(`./poiicons.js${VERSION_QUERY}`);
 const { PLANET_CLASS_LETTERS, LIFE_CLASS_IDS } = await import(`./galaxymarkers.js${VERSION_QUERY}`);

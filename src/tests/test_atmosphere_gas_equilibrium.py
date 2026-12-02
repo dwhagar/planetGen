@@ -223,6 +223,24 @@ def test_a_held_oxygen_fugacity_the_solve_settles_at_is_kept():
     assert result.clamped_o2_log_fugacity is None
     assert result.mole_fractions["O2"] == pytest.approx(10 ** 3.5 / 9255.38, rel=1e-6)
 
+_YOUNG_HOT_AIR = {"Ar": 2.3735451197317335e-11, "C": 8.123803915230633e-06, "N": 1.3583025522017467e-06}
+"""GEN.1921: the elements of the gas of a young, hot body of the runaway history (seed 20 of the continuation census, a 4 Earth mass body at 3,210 K and 1 bar, its hydrogen gone): carbon and nitrogen with the oxygen held by the crust."""
+
+
+def test_a_held_oxygen_the_hot_gas_cannot_hold_at_the_top_share_is_lowered_to_the_share_it_can():
+    """GEN.1921: at 3,210 K and 1 bar the O2 splits into O atoms (0.2 bar of O beside 0.8 bar of O2), so the gas cannot be 0.9 of the pressure in O2 and the solve at `MAX_HELD_O2_SHARE` never settles; the next share down does."""
+    held = math.log10(ge.MAX_HELD_O2_SHARE * 1.0)
+    with pytest.raises(ge.EquilibriumError):
+        ge._with_fewer_trace_elements(_YOUNG_HOT_AIR, 3210.659586309062, 1.0, held, None)
+    result = ge.solve(_YOUNG_HOT_AIR, 3210.659586309062, 1.0, fixed_o2_log_fugacity=2.24, lower_held_o2=True)
+    assert result.clamped_o2_log_fugacity == 2.24
+    assert result.mole_fractions["O2"] == pytest.approx(0.8, abs=1e-6) and result.mole_fractions["O"] > 0.1
+    asked = ge.solve(_YOUNG_HOT_AIR, 3210.659586309062, 1.0, fixed_o2_log_fugacity=held, lower_held_o2=True)       # a held value the gas cannot hold is lowered too, not only one over the pressure
+    assert asked.mole_fractions["O2"] == pytest.approx(0.8, abs=1e-6)
+    with pytest.raises(ge.EquilibriumError):
+        ge.solve(_YOUNG_HOT_AIR, 3210.659586309062, 1.0, fixed_o2_log_fugacity=held)
+
+
 
 def test_an_unheld_solve_that_fails_still_raises():
     with pytest.raises(ge.EquilibriumError):

@@ -29,15 +29,18 @@
 (function () {
   "use strict";
 
+  // How far a press may move and still be a click, pixels; then how much one notch of the wheel and one press of a zoom button magnify.
   var DRAG_THRESHOLD_PX = 4;
   var WHEEL_ZOOM_STEP = 1.15;
   var BUTTON_ZOOM_STEP = 1.4;
 
+  // The svg's viewBox as `{x, y, w, h}` (a box of 100 by 100 at the origin when it has none).
   function parseViewBox(svgEl) {
     var parts = (svgEl.getAttribute("viewBox") || "0 0 100 100").split(/\s+/).map(Number);
     return { x: parts[0], y: parts[1], w: parts[2], h: parts[3] };
   }
 
+  // Writes a box back as the svg's viewBox.
   function setViewBox(svgEl, box) {
     svgEl.setAttribute("viewBox", box.x + " " + box.y + " " + box.w + " " + box.h);
   }
@@ -65,7 +68,7 @@
   // stays visually still while everything else scales around it.
   function zoomedBox(box, factor, anchor, minSize, maxSize) {
     var newW = box.w / factor;
-    // Clamp on width alone (since this module's own callers both use a
+    // Clamp on width alone (since this module's one caller uses a
     // square viewBox) between minSize (the deepest allowed zoom-in) and
     // maxSize (the furthest allowed zoom-out), then rescale height to
     // match, keeping the box's own aspect ratio fixed.
@@ -83,6 +86,7 @@
     };
   }
 
+  // The middle of a box.
   function boxCenter(box) {
     return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
   }
@@ -117,6 +121,7 @@
     var minSize = options.minSize || parseFloat(svgEl.dataset.minViewSize) || initialBox.w;
     var maxSize = options.maxSize || parseFloat(svgEl.dataset.maxViewSize) || initialBox.w;
 
+    // Shows `box` and tells the caller's `onChange`.
     function apply(box) {
       setViewBox(svgEl, box);
       if (options.onChange) {
@@ -124,6 +129,7 @@
       }
     }
 
+    // Zooms the view now on show by `factor` around `anchor`.
     function zoomBy(factor, anchor) {
       apply(zoomedBox(parseViewBox(svgEl), factor, anchor, minSize, maxSize));
     }
@@ -207,6 +213,7 @@
       apply({ x: box.x - svgDx, y: box.y - svgDy, w: box.w, h: box.h });
     });
 
+    // The press ended. After a real drag, the click the browser makes next is stopped at the svg, before a listener on a marker hears it.
     function endDrag(event) {
       if (!dragState || event.pointerId !== dragState.pointerId) {
         return;
@@ -235,5 +242,6 @@
     };
   }
 
+  // The one name this file gives the page: it is a plain script, not a module, so its caller finds it on `window`.
   window.planetgenInitSvgZoomPan = initSvgZoomPan;
 })();

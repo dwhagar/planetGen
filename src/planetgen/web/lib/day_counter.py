@@ -24,6 +24,8 @@ LOCKED_TEXT = {
     "moon": "Tidally locked: one face stays toward its planet, so there is no day and night cycle of its own; what the star does to that face "
             "is on the bands below.",
 }
+"""dict: What the page says of a tidally locked body, by what it is (`"planet"` or `"moon"`); `counter` uses the planet's sentence for any other kind."""
+
 STATE_TEXT = {
     day_night.CYCLE: "Day and night alternate.",
     day_night.POLAR: "Day and night alternate, but a polar zone covers a large part of the surface, so much of it has a polar day or night.",
@@ -43,6 +45,7 @@ BAND_COLUMNS = (("mean_k", "Annual mean temperature", "K"), ("day_hours", "Day",
 
 
 def _positive(value):
+    """True for a number above zero; `None` is not one."""
     return value is not None and value > 0
 
 

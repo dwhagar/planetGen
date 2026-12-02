@@ -41,6 +41,7 @@ def forget(database=None):
 
 
 def _database():
+    """The galaxy database this request reads: its `?db=`, else the app's own (`MYSQL_CONFIG.database`)."""
     return request.args.get("db") or current_app.config["MYSQL_CONFIG"].database
 
 
@@ -71,6 +72,9 @@ class NamingJSONProvider(DefaultJSONProvider):
     """Flask's JSON provider, naming codec-named objects on the way out."""
 
     def dumps(self, obj, **kwargs):
+        """`obj` as JSON text. Inside a request it first passes through `ids.translate_response` (the row ids of an
+        API answer become printed IDs) and then `naming_key.rename_names` (a codec-named object's `name` becomes its
+        local name under the request's key); outside one it is written as it is."""
         if has_request_context():
             obj = ids.translate_response(obj)
             obj = naming_key.rename_names(obj, request_key)

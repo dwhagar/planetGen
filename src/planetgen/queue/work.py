@@ -3,11 +3,11 @@
 """
 The machine's worker count and a task's seed.
 
-The units of work themselves are RQ jobs on Redis (`planetgen.queue.units`, `planetgen.queue.wrapper`) and a run is
-recorded there (`planetgen.queue.runrecord`); this file keeps `worker_count` (at most about 80% of the machine's
-cores) and `task_seed` (a task's `random` seed from the run's seed and its own key, so what it generates doesn't
-depend on how many workers there are or which finished first). The MySQL job tree and the `work_lease` it shared
-with the queue are gone (PERF.98, PERF.100).
+The units of work themselves are rows of the job ledger that the supervisor's launcher forks (`planetgen.queue.units`,
+`planetgen.queue.launcher`; RQ is gone, OPS.235) and a run is recorded in Redis (`planetgen.queue.runrecord`); this
+file keeps `worker_count` (at most about 80% of the machine's cores) and `task_seed` (a task's `random` seed from the
+run's seed and its own key, so what it generates doesn't depend on how many workers there are or which finished
+first). The MySQL job tree and the `work_lease` it shared with the queue are gone (PERF.98, PERF.100).
 """
 
 import hashlib
@@ -44,6 +44,7 @@ def cpu_count():
 
 
 def _is_local_host(host):
+    """Whether `host` names this machine: `localhost`, the machine's own host name (in any case) or a loopback address. No host, and any other name, is another machine."""
     if not host:
         return False
     if host.lower() in ("localhost", socket.gethostname().lower()):

@@ -26,6 +26,12 @@ from planetgen.util import log
 
 
 def main(argv=None):
+    """
+    Prints one line for every species placed outside its limits (its name, id and the reasons), then how many of all the species that is. It reads on a read-only connection.
+
+    Returns:
+        int: 1 when any was found, else 0.
+    """
     parser = argparse.ArgumentParser(description="List every species placed outside its own environment limits.")
     store.add_mysql_connection_args(parser)
     log.add_debug_arguments(parser)

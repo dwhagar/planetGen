@@ -1,13 +1,13 @@
 // html/static/systemstep.js
 //
-// Stepping from the open system to a neighbouring one (MAP.121): the same six directions the step buttons and keys use
+// Stepping from the open system to a neighboring one (MAP.121): the same six directions the step buttons and keys use
 // at the other levels (north, south, east, west, out from the galaxy's center and in toward it), read in the frame of
 // the galaxy at the system's own place, go to the nearest system that lies that way. The System Map has no grid to step
 // through, so "that way" is a cone about the direction. Pure: runs under plain node (tests/js/systemstep.test.mjs).
 
 // A display tweak with no source (L4 on the stand-in scale; a step is a way to move about, not a measurement): the
 // half-angle, in degrees, of the cone about a direction within which a system counts as lying that way. At 60 degrees
-// the six cones overlap a little, so a system lies in at least one and a step is rarely refused where there are neighbours.
+// the six cones overlap a little, so a system lies in at least one and a step is rarely refused where there are neighbors.
 export const CONE_HALF_ANGLE_DEG = 60;
 
 // The unit vector of `direction` at the point (x, y, z) in parsecs, in the galaxy's frame (the origin at its center, z

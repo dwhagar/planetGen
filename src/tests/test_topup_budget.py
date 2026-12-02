@@ -1,6 +1,6 @@
 # tests/test_topup_budget.py
 
-"""GEN.1913: what the light top-up fields hold: the small debris the sector's own systems threw out (`disk_ejection.debris_kg`, `store.sector_ejected_disk_kg`), or the stand-in per solar mass where the
+"""GEN.1913: what the light top-up fields hold: the small debris the sector's own systems threw out (`store.sector_planetesimals_ejected_kg`, GEN.1918), or the stand-in per solar mass where the
 sector holds no generated system (`topup_stage.field_budget_kg`)."""
 
 from types import SimpleNamespace
@@ -32,16 +32,16 @@ def test_the_rogues_drawn_average_to_the_expected_rogue_mass():
     assert sum(totals) / len(totals) == pytest.approx(disk_ejection.expected_rogue_kg(ejected), rel=0.15)
 
 
-def test_a_sector_with_systems_reads_their_ejected_disks(monkeypatch):
+def test_a_sector_with_systems_reads_what_they_threw_out(monkeypatch):
     monkeypatch.setattr(topup_stage.store, "count_systems_in_sector", lambda conn, sector_id: 3)
-    monkeypatch.setattr(topup_stage.store, "sector_ejected_disk_kg", lambda conn, sector_id: [1e23, 5e22])
+    monkeypatch.setattr(topup_stage.store, "sector_planetesimals_ejected_kg", lambda conn, sector_id: 1.5e23)
     budget, standin = topup_stage.field_budget_kg(None, 1, SimpleNamespace())
-    assert not standin and budget == pytest.approx(disk_ejection.debris_kg(1e23) + disk_ejection.debris_kg(5e22))
+    assert not standin and budget == pytest.approx(1.5e23)
 
 
-def test_a_sector_with_systems_but_no_ejected_disk_holds_no_fields_and_does_not_take_the_stand_in(monkeypatch):
+def test_a_sector_with_systems_that_threw_nothing_out_holds_no_fields_and_does_not_take_the_stand_in(monkeypatch):
     monkeypatch.setattr(topup_stage.store, "count_systems_in_sector", lambda conn, sector_id: 2)
-    monkeypatch.setattr(topup_stage.store, "sector_ejected_disk_kg", lambda conn, sector_id: [])
+    monkeypatch.setattr(topup_stage.store, "sector_planetesimals_ejected_kg", lambda conn, sector_id: 0.0)
     assert topup_stage.field_budget_kg(None, 1, SimpleNamespace()) == (0.0, False)
 
 
@@ -60,8 +60,8 @@ def test_the_rogues_level_does_not_limit_the_fields(monkeypatch):
 
 
 @pytest.mark.fresh_database
-def test_a_stored_system_gives_back_the_mass_its_disks_threw_out(mysql_config, redis_server):
-    """The stored outer-disk belt keeps its primordial mass and its `scatter_fates`, so the mass the disk threw out can be read from the store (g1913-185 is a 3 solar mass star whose giant ejected 3.5 Earth masses)."""
+def test_a_stored_system_gives_back_the_mass_it_threw_out(mysql_config, redis_server):
+    """The star system row keeps `planetesimals_ejected_kg` (GEN.1918): what its giants threw out of their chaotic zones and the debris of what its disks ejected (g1913-185 is a 3 solar mass star whose giant ejected 3.5 Earth masses of disk)."""
     from planetgen.db import store
     from planetgen.galaxy import spherical
     from planetgen.galaxy.sector import SpaceSector
@@ -84,7 +84,11 @@ def test_a_stored_system_gives_back_the_mass_its_disks_threw_out(mysql_config, r
     try:
         sector_id = store.kept_sector_id_at(conn, *address)
         assert store.count_systems_in_sector(conn, sector_id) == 1
-        assert store.sector_ejected_disk_kg(conn, sector_id) == pytest.approx(made, rel=1e-9)
+        stored = store.sector_planetesimals_ejected_kg(conn, sector_id)
+        assert system.planetesimals_ejected_kg > 0.0 and stored == pytest.approx(system.planetesimals_ejected_kg, rel=1e-9)
+        system_id = conn.execute("SELECT id FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()["id"]
+        assert store.load_star_system(conn, system_id).planetesimals_ejected_kg == pytest.approx(system.planetesimals_ejected_kg, rel=1e-9)     # and the loaded system holds it again
+        assert stored >= sum(disk_ejection.debris_kg(kg) for kg in made) > 0.0
         assert sum(disk_ejection.debris_kg(kg) for kg in made) / EARTH == pytest.approx(3.5, rel=0.1)
     finally:
         conn.close()

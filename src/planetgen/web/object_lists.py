@@ -42,12 +42,14 @@ KIND_LABELS = {
 
 COLUMNS = [Column("name", "Name"), Column("class", "Class"), Column("mass", "Mass"), Column("radius", "Radius"),
            Column("sector", "Sector", sortable=False)]
+"""list[Column]: The columns every list has. `_columns` puts a kind's own columns before the last one, the sector."""
 
 HABITABILITY_KINDS = ("planet", "moon")
 """tuple: The kinds whose list has a Habitability column of the PHI-6 symbols (UX.100), before the Sector column."""
 
 _SPIN_COLUMNS = (Column("rotation_period", "Rotation period", sortable=False), Column("axial_tilt", "Axial tilt", sortable=False),
                  Column("internal_heat_flux", "Internal heat flow", sortable=False))
+"""tuple[Column]: The three columns that end a planet's and a moon's physics columns; none of them sorts."""
 
 PHYSICS_COLUMNS = {
     "star": (Column("temperature", "Temperature"), Column("luminosity", "Luminosity"), Column("age", "Age"),
@@ -65,13 +67,17 @@ VALUES_COLUMN = Column("values", "Values", sortable=False)
 the list only while one is in use."""
 
 _SORT_KEYS = {"name": "name", "class": "class", "mass": "mass", "radius": "radius"}
+"""dict[str, str]: The columns every list sorts by, to the API's `sort` (`_order`)."""
 
 
 def _title(value):
+    """A stored class code as words: underscores and hyphens become spaces, the first letter a capital."""
     return (value or "").replace("_", " ").replace("-", " ").capitalize()
 
 
 def _columns(kind):
+    """The columns of a kind's list: `COLUMNS` with the kind's physics columns (and, for a planet or a moon, the Habitability
+    column) before the Sector column."""
     physics = list(PHYSICS_COLUMNS.get(kind, ()))
     if kind not in HABITABILITY_KINDS:
         return [*COLUMNS[:-1], *physics, COLUMNS[-1]]
@@ -84,6 +90,7 @@ def _plain(value, formatter):
 
 
 def _eccentricity(value):
+    """An eccentricity to three decimals."""
     return f"{value:.3f}"
 
 
@@ -105,6 +112,8 @@ def _physics_cells(item, kind):
 
 
 def _row(item, kind):
+    """The cells of one item, in the order of `_columns(kind)`. The name links to the object's page; an uncharted item links to
+    the page of its scatter row when it has one, and to nothing when it has none."""
     if item.get("uncharted"):
         # MAP.400: no sector has stored it yet. A scattered row has the page of its scatter row; a field cloud has none.
         name = {"text": item["name"]}
@@ -165,7 +174,10 @@ def _values_cell(item, keys):
 
 
 def _loader(kind):
+    """The function that loads a page of a kind's list, as its `Table` takes it (`lib/datatable.py`)."""
     def load(state, limit, offset, want_facets, after=None):
+        """One page of the list from `GET /api/object-lists/<kind>` as a `Result`. While a range or an order asks for values no
+        column shows, each row carries the Values cell before its Sector cell."""
         sort, descending = _order(kind, state)
         ranges = _ranges(kind)
         extra = _extra_keys(kind, state)

@@ -6,8 +6,11 @@ The supervisor process (OPS.207): one per host, started on demand by a submit, a
 Usage:
     python -m planetgen.cli.supervisor [--url REDIS_URL] [--idle-seconds N]
 
-It takes the host's lock first (`planetgen.queue.supervisor.take_lock`) and exits at once with status 0 when another supervisor holds it. For now it only
-publishes that it is alive and logs its turns; the stages that follow give it the watch, the worker starts and the reconciler.
+It takes the host's lock first (`planetgen.queue.supervisor.take_lock`) and exits at once with status 0 when another supervisor holds it; it does not start while an update runs
+that it is not part of, or while everything is stopped (status 75, `updateguard.EX_TEMPFAIL`). With the lock it makes the duties of a turn and hands them to
+`planetgen.queue.supervisor.Supervisor`, which goes through them turn after turn until a signal, an update or the idle time ends it (`should_stop`). In the order of a turn: the runs
+Redis lost (`LostRuns`), the reconciler, the starts of runs and the watch of their units, the three holds (memory pressure, the database's latency, free disk space), the requests to
+pause, resume, stop or cancel (`controls.Controls`), and the two hand-outs, of the light jobs and of the forked jobs of the runs (`lightjobs.LightJobs`, `supervisor.Launches`).
 """
 
 import argparse
@@ -27,6 +30,13 @@ def should_stop(stopping):
 
 
 def main(argv=None):
+    """
+    Starts the supervisor and runs it to its end (this module's docstring says what it does).
+
+    Returns:
+        int: 0 when it ran to its end, or was not started because another supervisor holds the host's lock; `updateguard.EX_TEMPFAIL` (75) when it was not started because an update runs or
+            everything is stopped.
+    """
     parser = argparse.ArgumentParser(prog="planetgen.cli.supervisor", description=__doc__.strip().splitlines()[0])
     parser.add_argument("--url", help="the Redis server (default: PLANETGEN_REDIS_URL, else config.json's redis.url)")
     parser.add_argument("--idle-seconds", type=float, default=supervisor.IDLE_SECONDS,

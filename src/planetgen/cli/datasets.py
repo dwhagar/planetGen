@@ -30,10 +30,13 @@ from planetgen.util import log, process
 
 
 _CONSEQUENCE = " -- generation will not start until it is fetched (it replaces: {})"
+"""str: What follows the line of a missing dataset: generation does not start without it, and what the data replaced (`Dataset.replaces`)."""
 _DISREGARDED = " -- the run takes a labeled fallback: {}"
+"""str: What follows it instead when the run disregards missing data and the dataset has a fallback (`Dataset.fallback`)."""
 
 
 def _chosen(keys):
+    """The datasets `keys` name, in that order, or every dataset of the catalogue for no key; an unknown key ends the command with the list of the known ones."""
     by_key = {dataset.key: dataset for dataset in catalogue.ALL}
     unknown = [key for key in keys if key not in by_key]
     if unknown:
@@ -42,10 +45,12 @@ def _chosen(keys):
 
 
 def _line(dataset, missing, text):
+    """The line of one dataset: its key and `text`, with `missing` and the registry id of the fill the data replaced (`Dataset.fill`) before the text when it is missing."""
     return f"{dataset.key}: {text}" if not missing else f"{dataset.key}: missing ({dataset.fill}), {text}"
 
 
 def _piece_line(state, piece, reason=""):
+    """The line of one file, under its dataset's: what happened to it (`state`), its URL and, in brackets, why."""
     reason = reason.removeprefix(piece.url + ": ")      # the download errors already start with the URL
     return f"    {state:<8} {piece.url}" + (f" ({reason})" if reason else "")
 
@@ -71,22 +76,27 @@ class _Bars:
     """
 
     def __init__(self, console):
+        """Makes the progress on `console`; nothing is drawn until a file begins."""
         self._progress = Progress(
             TextColumn("[progress.description]{task.description}"), BarColumn(), DownloadColumn(), TransferSpeedColumn(),
             TextColumn("[dim]remaining"), TimeRemainingColumn(), console=console, transient=True)
         self._tasks = {}
 
     def begin(self, piece):
+        """A file's download starts: its bar is added, with the file's name and the file's size as the total."""
         self._progress.start()
         self._tasks[piece.name] = self._progress.add_task(piece.name, total=piece.size)
 
     def update(self, piece, count):
+        """`count` bytes of the file are down."""
         self._progress.update(self._tasks[piece.name], completed=count)
 
     def note(self, text):
+        """Prints `text` above the bars."""
         self._progress.console.print(f"    {text}", markup=False, highlight=False)
 
     def end(self, piece):
+        """The file is done, or failed: its bar goes, and the drawing stops when it was the last one."""
         task = self._tasks.pop(piece.name, None)
         if task is not None:
             self._progress.remove_task(task)
@@ -185,6 +195,13 @@ def run_status(keys, disregard_missing_data):
 
 
 def main(argv=None):
+    """
+    `fetch` brings in the files of the datasets named (of every dataset without a key; a file already there and sound is kept) and prints a line for each dataset and the lines of its
+    files (`_result_lines`); `status` only says where each stands (`run_status`).
+
+    Returns:
+        int: 1 when a dataset is still missing (for `status`: missing for good, `run_status`), else 0 (also when no dataset is registered).
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=("fetch", "status"))
     parser.add_argument("keys", nargs="*", metavar="KEY", help="Datasets to handle (default: all)")
@@ -212,7 +229,7 @@ def main(argv=None):
         for line in _result_lines(result.pieces):
             log.normal(line)
         if result.status == "missing":
-            log.normal(f"  to download it by hand (the page, the file names and the folder): python3 -m planetgen.cli.datasets status {dataset.key}")
+            log.normal(f"  To download it by hand (the page, the file names and the folder): python3 -m planetgen.cli.datasets status {dataset.key}")
     return 1 if absent else 0
 
 

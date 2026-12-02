@@ -1,8 +1,7 @@
 # planetgen/cli/benchmark.py
 
 """
-`planetgen benchmark` (PERF.31): where a generation run spends its time, from
-the plan to a finished fill.
+`planetgen benchmark` (PERF.31): where a generation run spends its time, from the plan to a finished fill.
 
 It makes a scratch database and control database and hands the real commands to the wrapper in child processes with a
 fixed galaxy seed (PERF.128): `plan` and then `galaxy` over a small shell, whose run is the whole step list (the sectors,
@@ -21,6 +20,8 @@ its own: the stages and their order are the commands'. It prints for each worker
 
 The scratch databases are dropped at the end (`--keep` leaves them for a look).
 The result also goes to `--output` as JSON, so a later run can be compared.
+
+With `--suite` the command runs the performance suite instead, which times each part of a galaxy run on its own (`benchmark_suite.py`).
 """
 
 import argparse
@@ -40,8 +41,11 @@ from planetgen.util import log
 from planetgen.util.format import format_bytes, format_duration_seconds, format_rate
 
 DEFAULT_SEED = "0000000000000000000000000000BEEF"
+"""str: The galaxy seed of a benchmark that is given none (32 hex digits): the same galaxy every time, so that one result can be held against the next."""
 DEFAULT_SECTORS = 2
+"""int: Sectors the fill makes when `--sectors` is not given."""
 DEFAULT_SHELL = 12
+"""int: The shell the fill starts in when `--shell` is not given: the outermost of the default plan (`--max-shell` is 12 too, as a number of its own), where sectors are the sparsest."""
 
 STATUS_VARIABLES = ("Questions", "Com_select", "Com_insert", "Com_update", "Com_delete", "Com_commit",
                     "Innodb_rows_read", "Innodb_rows_inserted", "Innodb_rows_updated", "Innodb_rows_deleted",
@@ -71,6 +75,7 @@ first database connection."""
 
 
 def add_benchmark_arguments(parser):
+    """Adds the `benchmark` command's options: its own, the MySQL connection and the suite's (`benchmark_suite.add_suite_arguments`)."""
     parser.add_argument("--sectors", type=int, default=DEFAULT_SECTORS, metavar="N",
                         help=f"Sectors the fill makes (default {DEFAULT_SECTORS}).")
     parser.add_argument("--shell", type=int, default=DEFAULT_SHELL, metavar="I",
@@ -90,6 +95,7 @@ def add_benchmark_arguments(parser):
 
 
 def _workers(text):
+    """The worker counts `--workers` names (`1,2,4`), as whole numbers in the order given; anything that is not a number, a count below 1 or no count at all ends the command."""
     try:
         counts = [int(part) for part in str(text).split(",") if part.strip()]
     except ValueError:
@@ -100,11 +106,13 @@ def _workers(text):
 
 
 def _admin(config):
+    """A connection to `config`'s server with no database chosen and autocommit on: the one the scratch databases are made and dropped on and the server's counters are read on."""
     return login.connect(host=config.host, port=config.port, user=config.user, password=config.password,
                            autocommit=True)
 
 
 def _status(connection):
+    """The server's counters of `STATUS_VARIABLES` as they stand (`SHOW GLOBAL STATUS`), `{name: count}`; one the server does not have counts as 0."""
     with connection.cursor() as cur:
         cur.execute("SHOW GLOBAL STATUS")
         rows = {name: value for name, value in cur.fetchall()}
@@ -151,6 +159,8 @@ def _startup_seconds(config, database, env, runs=STARTUP_RUNS):
 
 
 def _child_env(config, control, workers):
+    """The environment a child command runs in: this process's, with the server and account of `config`, the scratch control database `control`, the worker count, and the stage rows and
+    speed statistics switched on (`PLANETGEN_GENERATION_STATS`). The database itself is named on the child's command line (`connection_args`)."""
     env = dict(os.environ)
     env.update({"PLANETGEN_MYSQL_HOST": config.host, "PLANETGEN_MYSQL_PORT": str(config.port),
                 "PLANETGEN_MYSQL_USER": config.user, "PLANETGEN_MYSQL_PASSWORD": config.password or "",
@@ -160,6 +170,8 @@ def _child_env(config, control, workers):
 
 
 def _run(argv, env, label):
+    """Runs the child command `argv` to its end and returns the seconds it took. A child that fails ends the benchmark with the last 2,000 characters of what it printed; `label` says in the
+    message which child it was."""
     started = time.perf_counter()
     done = subprocess.run(argv, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                           text=True)
@@ -312,7 +324,6 @@ def run_benchmark(args):
                       f, indent=2)
 
 
-
 def _setup_lines(run):
     """The report lines about the machine a run was made on: the buffer pool, the largest tables and the worker
     start-up cost (every result records all three)."""
@@ -358,6 +369,8 @@ def format_report(args, results, profile):
 
 
 def main(argv=None):
+    """`python -m planetgen.cli.benchmark`: the options and the run of `planetgen benchmark` (`run_benchmark`), with the debug options of `log.add_debug_arguments` in place of the
+    subcommand's logging options."""
     parser = argparse.ArgumentParser(description="Times a small galaxy from the plan to the finished fill.")
     add_benchmark_arguments(parser)
     log.add_debug_arguments(parser)

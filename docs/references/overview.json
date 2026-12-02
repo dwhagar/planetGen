@@ -13,24 +13,24 @@
   },
   "stand_ins": {
     "by_tier": {
-      "T1": 268,
+      "T1": 269,
       "T2": 275,
       "T3": 244,
       "T4": 166,
       "T5": 164,
-      "T6": 554,
-      "T7": 166,
+      "T6": 555,
+      "T7": 167,
       "T8": 8,
       "T9": 247
     },
     "by_tweak": {
-      "L0": 1186,
-      "L1": 440,
+      "L0": 1188,
+      "L1": 441,
       "L2": 116,
       "L3": 284,
       "L4": 66
     },
-    "rows": 2092
+    "rows": 2095
   },
   "tiers": [
     [
@@ -113,7 +113,7 @@
     },
     "educated_guess_from_physics": {
       "percent": 43,
-      "rows": 892
+      "rows": 894
     },
     "fitted_to_a_result": {
       "percent": 22,
@@ -121,7 +121,7 @@
     },
     "read_from_a_source": {
       "percent": 26,
-      "rows": 543
+      "rows": 544
     },
     "unverified": {
       "percent": 20,

@@ -7,6 +7,8 @@
 // The textarea stays selectable by hand, so the page still works without
 // JavaScript or clipboard access.
 
+// Copies the text of the box the button names and says on the button how it went, for a second and a half: "Copied", or
+// "Press Ctrl+C" when the browser would not copy (the text is left selected for that).
 function copyFrom(button) {
   const box = document.getElementById(button.dataset.copyTarget);
   if (!box) {

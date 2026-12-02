@@ -16,11 +16,15 @@ INFLUX_KEY = "influx_kg_per_yr"
 """str: The key of the planet's derived row for the mass of belt dust and comets that reaches it each year."""
 
 _kg_to_msun = units.converter("kg", "Msun")
+"""callable: Kilograms to solar masses (the star's mass, as `physics/influx` takes it)."""
 _kg_to_mearth = units.converter("kg", "Mearth")
+"""callable: Kilograms to Earth masses (a giant's mass)."""
 _km_to_rearth = units.converter("km", "Rearth")
+"""callable: Kilometers to Earth radii (a giant's radius)."""
 
 
 def _au(km):
+    """A stored distance in km as AU."""
     return float(km) / constants.AU_TO_KM
 
 
@@ -36,7 +40,7 @@ def influx_kg_per_yr(conn, planet_id):
     comets = conn.execute("SELECT star_id, mass_kg, perihelion_distance_km FROM comets WHERE star_system_id = ?", (planet["star_system_id"],)).fetchall()
     giants = conn.execute("SELECT star_id, mass_kg, radius_km, distance_km FROM planets WHERE star_system_id = ? AND body_type = 'g' AND id <> ?",
                           (planet["star_system_id"], planet_id)).fetchall()
-    same = lambda row: row["star_id"] == planet["star_id"]
+    same = lambda row: row["star_id"] == planet["star_id"]      # only what goes round the planet's own star sends anything in
     reservoirs = [influx.Reservoir("belt", float(belt["mass_kg"]), _au(belt["lower_limit_km"]), _au(belt["upper_limit_km"]), float(star["age_gy"]) * 1.0e9)
                   for belt in belts if same(belt) and belt["mass_kg"] and belt["lower_limit_km"] and belt["upper_limit_km"]]
     reservoirs += [influx.Reservoir("comet", float(comet["mass_kg"]), _au(comet["perihelion_distance_km"]), _au(comet["perihelion_distance_km"]))

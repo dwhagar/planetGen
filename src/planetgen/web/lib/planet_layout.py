@@ -72,10 +72,13 @@ def atmosphere_colour_fact(blocks):
 
 
 def _rows(sheet, group_key):
+    """The rows of the group `group_key` of a property sheet, or `[]` when the sheet has no such group."""
     return next((group["rows"] for group in sheet["groups"] if group["key"] == group_key), [])
 
 
 def _number(row):
+    """The number of a sheet row: its `raw` value when it has one, else the value of the quantity that is the first item of what it
+    shows; `None` for a row with neither."""
     if row.get("raw") is not None:
         return row["raw"]
     item = row["value"][0] if row["value"] else None
@@ -150,6 +153,7 @@ def _label(class_id, class_url=None):
 
 
 def _class_phrase(class_id, class_url=None):
+    """A class as a sentence names it: "Class 1a (oxygenic light-eaters)", the label linked when `class_url` is given."""
     return f"{_label(class_id, class_url)} ({escape(_short_name(class_id))})"
 
 
@@ -180,6 +184,7 @@ def _glance(readings, living, best, best_score, others, class_url=None):
 
 
 def _years_text(gyr):
+    """A time in billions of years as words ("about 1.2 billion years"), or `None` for none."""
     return None if gyr is None else f"about {gyr:.1f} billion years"
 
 
@@ -230,8 +235,9 @@ def life_class_view(row, readings=(), class_url=None):
     The life lines of a planet's or moon's page (UX.237, UX.251) from its system-detail row (API.37) and, for a world with life, the
     `readings` of `GET /api/planets/<id>/life-readings`: `glance` (the paragraph of At a glance), `paragraph` (the lead of the Life
     section: what lives there and the classes the conditions suit with their suitability), `readings` (the table of the three words for each
-    kind of life), `facts` (the stage, grade, pace and ages as `[(label, text)]`), `supports`, `also`, `has` and `words` (what that class,
-    or else the best-supported one, drinks, eats, breathes and gives off, as `{"class", "name", "rows": [(label, text)]}`). A line with
+    kind of life), `facts` (the stage, grade, pace and ages as `[(label, text)]`), `alongside` (the other classes that live there,
+    `_alongside`), `supports`, `also`, `has` and `words` (what that class, or else the best-supported one, drinks, eats, breathes and gives
+    off, as `{"class", "name", "lives", "rows": [(label, text)]}`, `lives` saying whether the class lives there). A line with
     nothing to say is `None` or empty; a body that supports no class and has no life gives `None` for the whole view. `glance` and
     `paragraph` are HTML: with `class_url` (a function from a class id to the address of its help page) each class name links to it.
     """

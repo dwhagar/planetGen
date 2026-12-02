@@ -23,13 +23,17 @@ at minimum, once any write endpoint is reachable) -- see
 `RATELIMIT_DEFAULT`/`RATELIMIT_STORAGE_URI` configure Flask-Limiter (see
 `limiter.py`) -- applied to every route by default; `routes.py`'s write
 endpoints additionally layer a stricter per-route limit on top. The
-in-memory storage default suits a single-process deployment (Flask's own
-dev server, or `mod_wsgi`/`gunicorn` running exactly one worker); a
-multi-worker deployment needs a shared backend (e.g. Redis, via
-`PLANETGEN_RATELIMIT_STORAGE_URI=redis://...`) since each worker would
-otherwise track its own separate request counts, letting the true
+counts are kept on the Redis server (`redis.url`) unless
+`ratelimit.storage_uri` (`PLANETGEN_RATELIMIT_STORAGE_URI`) names another
+place (`ratelimit_storage_uri` below, SEC.30), so every worker of a
+deployment shares them. `memory://` there counts in each process's own
+memory, which suits a single-process deployment only (Flask's own dev
+server, or `mod_wsgi`/`gunicorn` running exactly one worker): each worker
+would otherwise track its own separate request counts, letting the true
 request rate exceed the configured limit by roughly a factor of the
-worker count.
+worker count (`planetgen/web/app.py` warns about that choice when the
+app starts). While Redis can't be reached the limiter counts in memory
+rather than failing requests (`RATELIMIT_IN_MEMORY_FALLBACK_ENABLED`).
 """
 
 
@@ -38,6 +42,8 @@ from planetgen.db.store import MySQLConfig, control_mysql_config
 from planetgen.util.settings import get_settings
 
 _settings = get_settings()
+"""Settings: The settings (`planetgen.util.settings`: `config.json` and the `PLANETGEN_*` environment) as they were
+when this module was imported; `Config` below is built from them once."""
 
 
 def _secret_key():
@@ -69,6 +75,9 @@ def ratelimit_storage_uri(settings=None):
 
 
 class Config:
+    """The Flask configuration of the site, `create_app`'s default `config_object`: Flask takes every uppercase name
+    here (`app.config.from_object`). A test, or the cache warm-up, passes a subclass with its own values."""
+
     MYSQL_CONFIG = MySQLConfig()
 
     # No separate write-capable account -- the sector/system write
@@ -86,7 +95,7 @@ class Config:
     RATELIMIT_IN_MEMORY_FALLBACK_ENABLED = True
     RATELIMIT_KEY_PREFIX = RATELIMIT_KEY_PREFIX
     RATELIMIT_HEADERS_ENABLED = True
-    # Per-IP limits on the HTML pages and /api/health (`web/ratelimits.py`):
+    # Per-IP limits on the HTML pages and /api/health (`limiter.page_limit`):
     # `search`, `galaxy`, `galaxy_tiles`, `health`, and `other` for every
     # other page. An empty value turns that limit off.
     RATELIMIT_PAGES = _settings.ratelimit.pages.model_dump()
@@ -108,14 +117,17 @@ class Config:
     # config.json's admin_cookie_insecure.
     SESSION_COOKIE_SECURE = not _settings.admin_cookie_insecure
 
-    # See `_proxy_fix` above. All 0 (the default) leaves the app as it is.
+    # How many reverse proxies to trust for each `X-Forwarded-*` header
+    # (`config.json`'s `proxy_fix`), applied by `planetgen/web/app.py`'s
+    # `_apply_proxy_fix`. All 0 (the default) leaves the app as it is.
     PROXY_FIX = _settings.proxy_fix.model_dump()
 
     # The largest request body the app reads (SEC, TEST.47): a bigger one
-    # is a 413 before any route parses it. The biggest real body is a
-    # system's text sent back for download (well under 1 MB); without a
-    # limit a multi-megabyte JSON or form body would be read into memory
-    # whole.
+    # is a 413 before any route parses it. The biggest real bodies are an
+    # uploaded picture (at most `web/assets.MAX_BYTES`, 1 MiB, which is
+    # about 1.4 MB as the base64 text it travels in) and a system's text
+    # sent back for download (well under 1 MB); without a limit a
+    # multi-megabyte JSON or form body would be read into memory whole.
     MAX_CONTENT_LENGTH = 2 * 1024 * 1024
 
     # See `_secret_key` above.

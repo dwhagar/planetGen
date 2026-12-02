@@ -6,8 +6,10 @@
 // No DOM and no three.js; `storage` is the browser's localStorage (or anything with getItem and setItem), which can be missing or throw,
 // so every access is guarded. tests/js/poiprefs.test.mjs holds it.
 
+// The browser storage key of the remembered choices.
 export const STORAGE_KEY = "planetgen.map.poi";
 
+// The three states a layer can be remembered in.
 const WORDS = ["hidden", "shown", "forward"];
 
 // The remembered choices, `{layerId: "hidden" | "shown" | "forward"}`, or `{}` when there are none.

@@ -5,12 +5,13 @@
 // UTC fallback text (planetgen/web/lib/fmt.py `utc_time_html`); this rewrites the
 // text with Intl.DateTimeFormat in the browser's zone, adding the zone's
 // short name, and keeps the UTC time in the title. Without script the
-// page still reads correctly, labelled UTC. Other scripts that add times
+// page still reads correctly, labeled UTC. Other scripts that add times
 // later (generatejobs.js) call window.planetgenLocalizeTimes(root).
 
 (function () {
   "use strict";
 
+  // The formatter of every time on the page, in the browser's own zone and language; null when the browser cannot make one.
   var formatter = null;
   try {
     formatter = new Intl.DateTimeFormat(undefined, {
@@ -21,6 +22,9 @@
     formatter = null;
   }
 
+  // Rewrites every `time[data-local-time]` under `root` (the whole page when none is given) in the browser's zone. The text the
+  // server wrote goes into the element's `title` the first time. An element whose `datetime` cannot be read is left as it is, and
+  // nothing is done at all without a formatter.
   function localize(root) {
     if (!formatter) {
       return;

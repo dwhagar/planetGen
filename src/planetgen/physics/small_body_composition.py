@@ -31,7 +31,7 @@ design note's section 8 are test targets).
 
 Use:
 
-    makeup = draw_belt(distance_au=3.1, luminosity_w=3.828e26, snow_line_au=2.34, al26_ratio=5.2e-5)    # SmallBodyMakeup, taxon_shares in makeup.detail
+    makeup = draw_belt(distance_au=3.1, snow_line_au=2.34, al26_ratio=5.2e-5)    # SmallBodyMakeup, taxon_shares in makeup.detail
     comet = draw_comet("jupiter_family")                            # refractory_ice_ratio, volatiles in comet.detail
     mass_kg = comet.mass_kg(nucleus_diameter_km=3.5)
     body = draw_icy_body("dwarf-planet", (1.0, 1.0))                # the star's (carbon, oxygen) over the Sun's, then body.density_at(radius_km)
@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel
+from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_ice_budget, comet_population, compaction, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -277,11 +277,11 @@ TAXON_TABLE = pt.REGISTRY.register(pt.Table(
 """Table: The belt and field taxa, a flagged stand-in at every row until GEN.475 (the weights are derived)."""
 
 
-def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, concentration=DIRICHLET_CONCENTRATION, host=None):
+def draw_belt(distance_au, snow_line_au, al26_ratio, kind=BELT, concentration=DIRICHLET_CONCENTRATION, host=None):
     """
-    The composition of a belt or a field of asteroids at `distance_au` from a star of luminosity `luminosity_w` whose disk has its snow line at `snow_line_au` (the star's stored line) and that was born with the aluminum-26 ratio
-    `al26_ratio` (`radiogenic.star_al26_ratio`): the disk is at its blackbody temperature there and `taxon_kernel` gives the taxa (GEN.475 slice 3 moves that to the one disk law,
-    `comet_ice_budget.disk_temperature_k`); the sulfur the dry grains keep reads the one disk law through `snow_line_au` (`volatile_depletion.cut_temperature_k`, GEN.1911).
+    The composition of a belt or a field of asteroids at `distance_au` from a star whose disk has its snow line at `snow_line_au` (the star's stored line) and that was born with the aluminum-26 ratio
+    `al26_ratio` (`radiogenic.star_al26_ratio`): the disk's temperature there is the one disk law through the snow line (`comet_ice_budget.disk_temperature_k`, GEN.1911), `taxon_kernel` gives the taxa
+    from it and the sulfur the dry grains keep reads the same law (`volatile_depletion.cut_temperature_k`). The light of a companion on the ring (GEN.1444) is not in it.
 
     The draws, in order: the belt's dust enrichment (`dry_oxidation.draw_enrichment`, which says whether its undifferentiated dry bodies are the ordinary taxon S or the reduced
     one E), the Dirichlet shares of the taxa the kernel gives weight (in table order), then one porosity for each of those taxa. Each taxon's bulk density is its grains' mixing density and its porosity; the belt's is the mass-weighted
@@ -291,12 +291,12 @@ def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, co
         SmallBodyMakeup: With `detail["taxon_shares"]` (all `TAXA`, zero where the kernel gave none), `detail["temperature_k"]`, `detail["al26_ratio"]`,
         `detail["taxon_porosity"]` and `detail["taxon_bulk_density_kg_m3"]`.
     """
-    if not distance_au > 0.0 or not luminosity_w > 0.0 or not snow_line_au > 0.0:
-        raise ValueError("the distance, the luminosity and the snow line must be positive")
+    if not distance_au > 0.0 or not snow_line_au > 0.0:
+        raise ValueError("the distance and the snow line must be positive")
     if not al26_ratio >= 0.0:
         raise ValueError("the aluminum-26 ratio must be zero or more")
-    temperature_k = condensate_shares.disk_temperature_k(distance_au, luminosity_w)
-    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, host)
+    temperature_k = comet_ice_budget.disk_temperature_k(distance_au, snow_line_au)
+    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, al26_ratio, host)
     oxidation = dry.oxidation
     subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "reduced": oxidation.reduced})
     probabilities = TAXON_TABLE.probabilities(subject)
@@ -305,7 +305,7 @@ def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, co
     detail = {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "dust_enrichment": oxidation.enrichment,
               "dry_fayalite_mol_percent": oxidation.fayalite_mol_percent, "dry_group": oxidation.group, "dry_reduced": oxidation.reduced,
               "dry_distance_au": distance_au}
-    return _from_taxa(kind, names, weights, concentration, detail, host=host, dry_grains=dry.grains)
+    return _from_taxa(kind, names, weights, concentration, detail, host=host, derived_grains=dry.taxon_grains())
 
 
 METAL_AXIS_ROWS = ("kamacite", "taenite", "schreibersite")
@@ -347,11 +347,11 @@ def chondrite_group(components):
     return (meteorite_groups.NONE if ice >= ICE_MAX else group), distance
 
 
-def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=None, dry_grains=None):
+def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=None, derived_grains=None):
     """
     The makeup of a mixture of the taxa `names` around the center `weights`: the Dirichlet shares, then a porosity for each taxon
     (`porosity` states one for all, drawing none); the rest as `draw_belt` says. Each taxon's mix carries its accessory minerals, scaled by the host star's bulk (`host`, GEN.1368;
-    `accessory_minerals`). `dry_grains` (`dry_oxidation.grains`, GEN.475 slice 2) are the grains of the belt's undifferentiated dry taxa, S and E, in place of the analogue's table; the
+    `accessory_minerals`). `derived_grains` (`dry_oxidation.Dry.taxon_grains`, GEN.475) are the grains of the taxa the belt's own material makes (S and E from its dry bulk, C and B altered by its water and heat), in place of the analogue's table; the
     accessories the norm already holds (`accessory_minerals.NORM_ELEMENTS`) are then left out.
     """
     drawn = draw.dirichlet([concentration * w for w in weights])
@@ -365,8 +365,8 @@ def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=
             taxon_porosity[taxon] = draw.uniform(low, high)
         else:
             taxon_porosity[taxon] = porosity
-        derived = dry_grains is not None and taxon in ("S", "E")
-        fractions = accessory_minerals.mix(taxon, dry_grains if derived else data.fractions, host, leave_out=accessory_minerals.NORM_ELEMENTS if derived else ())
+        derived = (derived_grains or {}).get(taxon)
+        fractions = accessory_minerals.mix(taxon, data.fractions if derived is None else derived, host, leave_out=() if derived is None else accessory_minerals.NORM_ELEMENTS)
         grain = compaction.grain_density_kg_m3(fractions)
         bulk[taxon] = grain * (1.0 - taxon_porosity[taxon])
         for name, value in fractions.items():
@@ -465,19 +465,21 @@ REFRACTORY_DENSITIES = {"silicate_dust": 3500.0}
 range", 2600 to 5000 for the minerals; 3500 is the value the design note took from the Rosetta reviews and sits in that range. The
 organics take the row of the shared table (1.5 g/cm3, the middle of Blum and Bischoff's 1000 to 2000; GEN.712)."""
 ICE_STAND_IN_DENSITIES = {"ch4_ice": 500.0, "nh3_ice": 850.0, "c2h6_ice": 920.0, "hcn_ice": 920.0, "formaldehyde": 920.0,
-                          "so2_ice": 920.0}
+                          "so2_ice": 920.0, "ar_ice": 1620.0, "kr_ice": 3100.0}
 """dict: Grain densities of ices the shared table holds no number for (kg/m3): the bracket of the design note (bulk-composition.md
 section 6: other ices are close to water ice; NH3 850, CH4 500), a labelled stand-in until [R1445] is read. These
-ices are a few percent of a comet's mass at most, so the density moves by under 1 percent."""
+ices are a few percent of a comet's mass at most, so the density moves by under 1 percent. Argon and krypton (GEN.1915, whose rows hold no density) are the solid noble gases' densities, recalled, 1.62 and 3.1 g/cm3 near 20 K; they are
+a few thousandths of a comet's mass at most (`comet_ice_formation.noble_percent`), so the density moves by under 0.01 percent. Xenon takes its row (3.408)."""
 COMET_DENSITIES = {**REFRACTORY_DENSITIES, **ICE_STAND_IN_DENSITIES}
 VOLATILE_ROWS = {"CO": "co_ice", "CO2": "co2_ice", "CH4": "ch4_ice", "C2H6": "c2h6_ice", "NH3": "nh3_ice", "HCN": "hcn_ice",
-                 "CH3OH": "ch3oh_ice", "H2CO": "formaldehyde", "H2S": "h2s_ice"}
+                 "CH3OH": "ch3oh_ice", "H2CO": "formaldehyde", "H2S": "h2s_ice",
+                 "Ar": "ar_ice", "Kr": "kr_ice", "Xe": "xe_ice"}
 """dict: The species of the volatile population (GEN.495) and the row of the shared table each is."""
 WATER_FORMULA = "H2O"
 COMET_DYNAMICAL_CLASS = {None: "long_period"}
 
 
-def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
+def draw_comet(period_class=None, interstellar=False, ice_ratios=None, noble_ices=None):
     """
     The composition of a comet nucleus.
 
@@ -491,6 +493,7 @@ def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
         interstellar (bool): True for an interstellar comet (the wider carbon-oxide ranges).
         ice_ratios (tuple or None): `(CO2/H2O, CO/H2O)` of the disk zone the comet formed in (`comet_ice_budget.ice_ratios`): the median
             carbon oxides come from the zone (`comet_population.draw_volatiles`); `None` keeps the population's.
+        noble_ices (dict or None): `{Ar, Kr, Xe: percent of water by number}` the zone's ice held (`comet_ice_formation.noble_percent`, GEN.1915), added to the volatiles; `None` (an interstellar comet, or a comet of no star) holds none.
 
     Returns:
         SmallBodyMakeup: With `detail` holding `refractory_ice_ratio`, `organic_share`, `volatiles` (percent of water by number),
@@ -504,14 +507,15 @@ def draw_comet(period_class=None, interstellar=False, ice_ratios=None):
     ice_fraction = 1.0 / (1.0 + delta)
     water_mass = elements.molar_mass(WATER_FORMULA)
     masses = {"water_ice": water_mass}
-    for species, percent in volatiles.percent.items():
+    percents = {**volatiles.percent, **(noble_ices or {})}
+    for species, percent in percents.items():
         row = materials.material(VOLATILE_ROWS[species])
         masses[row.id] = percent / 100.0 * elements.molar_mass(row.formula)
     ice_total = math.fsum(masses.values())
     components = {name: ice_fraction * mass / ice_total for name, mass in masses.items()}
     components["silicate_dust"] = (1.0 - ice_fraction) * (1.0 - organic)
     components["complex_organics"] = (1.0 - ice_fraction) * organic
-    detail = {"refractory_ice_ratio": delta, "organic_share": organic, "volatiles": dict(volatiles.percent),
+    detail = {"refractory_ice_ratio": delta, "organic_share": organic, "volatiles": percents,
               "carbon_chain_depleted": volatiles.carbon_chain_depleted, "ice_fraction": ice_fraction}
     return _makeup(COMET, components, porosity, detail=detail, densities=COMET_DENSITIES)
 

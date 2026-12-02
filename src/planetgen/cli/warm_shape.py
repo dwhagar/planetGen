@@ -42,6 +42,7 @@ def _save_with_bar(ages):
         last = [time.monotonic()]
 
         def line(done, total):
+            """Says how many ages are done, at most once a minute and at the last one."""
             if time.monotonic() - last[0] >= 60 or done == total:
                 last[0] = time.monotonic()
                 log.normal(f"{done} of {total} ages done.")
@@ -53,6 +54,11 @@ def _save_with_bar(ages):
 
 
 def main():
+    """
+    Works out and stores the mean system mass of every stored cluster age and says how many there were and how long it took; with no stored cluster there is nothing to do.
+
+    A failure is said as a warning and ends the process with status 1; `update.sh` goes on after it (`warm_shape_means` in `scripts/deploy-common.sh`).
+    """
     parser = argparse.ArgumentParser(description="Work out the mean system mass of every stored cluster age, once, for the web app.")
     store.add_mysql_connection_args(parser)
     log.add_debug_arguments(parser)

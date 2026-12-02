@@ -11,8 +11,11 @@
 // they are on the page; every other dropdown is a Shoelace <sl-dropdown>,
 // which flips by itself.
 
+// The clear space kept between a panel and the edge of the window, in pixels.
 const MARGIN = 8;
+// The least height a panel is capped to, in pixels, however little room there is.
 const MIN_HEIGHT = 120;
+// The space left between a panel and its button, in pixels.
 const GAP = 6;
 
 // A menu's <details> selector and the selector of its panel inside it.
@@ -22,6 +25,7 @@ export const MENUS = [
   ["details.bookmarks-menu", ".bookmarks-panel"],
 ];
 
+// Takes off everything an earlier placing set on the panel, so it is measured as the style sheet lays it out.
 function clearPlacement(panel) {
   panel.style.removeProperty("top");
   panel.style.removeProperty("bottom");
@@ -77,6 +81,8 @@ export function placeMenu(menu, panel) {
   if (shift) panel.style.setProperty("translate", `${shift}px 0`);
 }
 
+// Places the panel of one menu each time the menu opens, and again while it stays open and its content grows. `data-placed` on
+// the menu says the placing was done.
 function wire(menu, panelSelector) {
   const panel = menu.querySelector(panelSelector);
   if (!panel) return;
@@ -103,6 +109,7 @@ function wire(menu, panelSelector) {
   });
 }
 
+// Wires every menu of `MENUS` that is on the page.
 function wireAll() {
   MENUS.forEach(function ([menuSelector, panelSelector]) {
     document.querySelectorAll(menuSelector).forEach(function (menu) {

@@ -19,8 +19,10 @@ for reduced motion.
 NAV.68: when the route carries its `graph` (NAV.65) the neighbours of each stop are drawn faintly under the route: a short stub from a
 stop to each neighbour off the route (as many as the graph lists, which it caps per stop), "and N more" where the cap cut some, and an
 arc between two stops of one row that are neighbours but no hop. A link is a neighbour relation (which systems lie near each other),
-not a travel lane, and the panel says so; the route's own hops are always drawn, over the neighbours. The link to the Galaxy Map
-(NAV.69) is not drawn here yet.
+not a travel lane, and the panel says so; the route's own hops are always drawn, over the neighbors.
+
+NAV.69: every stop carries a selection ring (`.nav-diagram-select`), which `static/coursediagram.js` shows on the stop that is selected
+on the Galaxy Map's course; with `linked` the panel also says what a click on a stop does there.
 
 NAV.72: a hop that carries its `adjusted` course (NAV.6, `GET /api/nav?adjusted=1`) and is bent by it gets a small bend drawn under its
 line and its text alternative says how many keep-out spheres it goes round and how much longer that makes it. The spacing of the
@@ -52,6 +54,7 @@ NAME_STAGGER = 15
 """int: How far lower the name of every second stop is written, pixels, so two names beside each other can each take two gaps."""
 
 NODE_RADIUS = 7
+"""int: The radius of a stop's glyph, pixels; the rings of an end and of the selected stop are drawn round it."""
 
 KIND_LABELS = {
     "system": "star system", "phenomenon": "phenomenon", "bright-star": "bright star in unknown space",
@@ -62,13 +65,16 @@ KIND_LABELS = {
 """dict: The text for each kind of stop (the legend and the stop's text alternative)."""
 
 _ROLE_TEXT = {"origin": "Start", "destination": "Destination", "stop": "Stop"}
+"""dict: The word a stop's text alternative begins with, by the stop's role in the route."""
 
 
 def _esc(text):
+    """`text` as a string, escaped for HTML text and for an attribute value."""
     return html.escape(str(text), quote=True)
 
 
 def _number(value):
+    """`value` with one decimal, a trailing `.0` left off (`7.0` is `7`), as the drawing writes its coordinates."""
     return f"{float(value):.1f}".rstrip("0").rstrip(".")
 
 
@@ -109,6 +115,7 @@ def glyph(kind, x, y, radius=NODE_RADIUS):
 
 
 def _short_name(name):
+    """`name` as it is written under a stop: whole up to `NAME_LIMIT` characters, else its first `NAME_LIMIT - 1` (spaces at the cut left off) and an ellipsis."""
     return name if len(name) <= NAME_LIMIT else name[:NAME_LIMIT - 1].rstrip() + "…"
 
 
@@ -156,11 +163,13 @@ def _stub_words(stub, names):
 
 
 def _link_words(link, names):
+    """The text alternative of an arc between two stops: that they are neighbors, how far apart, and that it is not a lane."""
     return (f"{names.get(link['from'], link['from'])} and {names.get(link['to'], link['to'])} are neighbors {link['label']} apart: "
             "a neighbor relation, not a travel lane")
 
 
 def _more_words(more, names):
+    """The text alternative of an "and N more" text: how many more neighbors of the stop are not drawn."""
     return f"{more['count']} more neighbors of {names.get(more['stop'], more['stop'])} are not drawn"
 
 
@@ -189,6 +198,7 @@ def _anchored(x, text, width):
 
 
 def _hop_gap_pixels(segments):
+    """The length, pixels, of the longest piece of a hop (a hop that wraps has two): the room its label has."""
     return max(abs(s["x2"] - s["x1"]) for s in segments)
 
 
@@ -203,6 +213,9 @@ def render_drawing(route, names, urls, width, size, ids=None):
         width (int): The layout width, pixels.
         size (str): The size name (a CSS class).
         ids (str, optional): A prefix for the element ids inside the drawing (two drawings of one page must not share ids).
+
+    Returns:
+        str: The `<svg>` element.
     """
     ribbon = navribbon.layout_ribbon(route, width)
     prefix = ids or f"navdiagram-{size}"
@@ -296,7 +309,8 @@ def render_drawing(route, names, urls, width, size, ids=None):
 
 
 def render_legend(kinds, unknown=False, neighbours=False, bent=False):
-    """The legend of the glyphs the route uses: a small drawing and its words for each kind, then the unknown-space hop when `unknown`."""
+    """The legend of the glyphs the route uses: a small drawing and its words for each kind, then the unknown-space hop when `unknown`.
+    After those come the bent hop and the neighbor stub, each when its own argument is true. An empty string when there is nothing to list."""
     items = []
     for kind in KIND_LABELS:
         if kind not in kinds:
