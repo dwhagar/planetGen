@@ -29,3 +29,11 @@ The hosting gate (`physics/hosting_gate.py`) still decides which giants can hold
 ## 4. What is not modelled
 
 The binary encounter itself (the bound of Eq. 1 of [R5229] needs the ejected partner), tidal circularization of the captured orbit (the orbit here is drawn, not integrated), and the survival of a moon through the planet's migration. Each is a named stand-in or a later slice.
+
+## 5. Which giants have a regular system at all (GEN.1977)
+
+Until GEN.1977 `Planet._draw_moons` gave every giant an even chance of the whole disk system, whatever its mass and place. A regular system comes from the disk the giant grew in, and a disk is not a given: gas falling into a planet's Hill sphere makes a rotationally supported circumplanetary disk only when the planet is well above the thermal mass of the protoplanetary disk where it sits, `M_th = (H/R)^3 M_star` ([R5392]; below it the planet is wrapped in a quasi-spherical envelope and "most of the wide-orbit giant planet population" is). `physics/giant_disk.py` reads it: the disk's aspect ratio is the passive nebula of [R1854] at the place the giant formed, with the luminosity the star's disk saw (`formation_snow_line`), and the chance of a disk is 0 at 2.1 thermal masses, 1 at 7.2 and rises with the logarithm of the ratio between them (stand-in rows GCD1 to GCD4, section 6.343 of the gap plan). The same planet therefore has a disk at 5 AU and none at 100 AU, and a giant of 15 Earth masses has none anywhere past 1 AU.
+
+What the disk makes is still run through what the generator had: the room inside the stable part of the Hill sphere (a hot giant's holds none), the tide and the fall of a moon into a ring (`moon_history`), the evection resonance (GEN.1750). The capture of a moon of planet size (section 3) needs no disk and is still drawn for a giant that has none.
+
+Named gaps: the generator moves no giant, so a giant that formed beyond about 5 AU and migrated in keeps the moons within 10 of its radii that the evection resonance would have taken ([R5290]); scattering and ejection, which strip moons past about a tenth of the Hill radius ([R5393]); the debris disk of a giant impact on an ice giant (Uranus), the one route to a regular system in a gas-poor giant; the capture that destroys a regular system (Triton). The census of the change is in `reports/gen1977-giant-moon-systems-2026-12-02/`.

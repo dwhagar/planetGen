@@ -28,7 +28,7 @@ from planetgen.generation import bodybeat
 from planetgen.generation import abundance_tier, habitable_request, irregular_moons, prevalence
 from planetgen.generation.config import SystemConfig
 from planetgen.physics import isotope_record, ore_deposits
-from planetgen.physics import adaptation_record, aerosols, exosphere, atmosphere, body_colour, body_strength, bulk_composition, class_code, climate_draws, constants, core_composition, daylight, giant_interior, habitability_world, hydrosphere, interior_heat, life_ages, life_classes, magnetism, moon_composition, ocean_tides, phosphorus_budget, planet_type, planets as planetPhysics, radiation, radiogenic, rings, surface_composition
+from planetgen.physics import adaptation_record, aerosols, exosphere, atmosphere, body_colour, body_strength, bulk_composition, class_code, climate_draws, constants, core_composition, daylight, giant_disk, giant_interior, habitability_world, hydrosphere, interior_heat, life_ages, life_classes, magnetism, moon_composition, ocean_tides, phosphorus_budget, planet_type, planets as planetPhysics, radiation, radiogenic, rings, surface_composition
 from planetgen.physics.position import axis_property, velocity_axis_property
 from planetgen.util import draw
 from planetgen.generation.planetary_object import PlanetaryObject
@@ -632,6 +632,8 @@ class Planet(PlanetaryObject):
                 self.system_config.MOONS is True
                 or self._draw_moons()):
             planetPhysics.generate_moons(self, bare=bare)
+        elif self.system_config.MOONS is not False and self.body_type == "g" and prevalence.percent(self.system_config, "moons") > -100.0:
+            planetPhysics.generate_moons(self, bare=bare, regular=False)      # GEN.1977: a giant that formed no disk has no regular moons, and its captured moon of planet size (GEN.1157) needs none
         # GEN.959: the moons' history with the planet's spin (outward drift, the fall of a moon into a ring, the planet's day), from its birth spin
         if self.moons and self.build.birth_spin is not None:
             planetPhysics.generate_spin(self, self.star.mass, birth=self.build.birth_spin)
@@ -661,14 +663,16 @@ class Planet(PlanetaryObject):
         return (2.0 * math.pi / self.period) ** 2 * self.distance ** 3
 
     def _draw_moons(self):
-        """Whether a planet left to chance gets moons: an even chance, or for a small body the share of the hosting gate's
-        `satellite-share` table for its population and size (GEN.761), moved by the run's moons prevalence (GEN.52)."""
+        """Whether a planet left to chance gets moons: for a giant the chance that it formed a disk of its own (`giant_disk`, GEN.1977), for a small body the share of the hosting gate's
+        `satellite-share` table for its population and size (GEN.761), for a rocky planet the impact moon's chance (GEN.962), moved by the run's moons prevalence (GEN.52)."""
         chance = planetPhysics.satellite_share(self)
         if chance is None and self.body_type != "g":
             chance = tuning.ROCKY_IMPACT_MOON_CHANCE    # GEN.962: a rocky planet's massive moon comes from a giant impact
+        elif chance is None:
+            chance = giant_disk.regular_system_chance(self)      # GEN.1977: a giant has a regular system when it formed a disk of its own, which its mass against the disk's thermal mass allows
         if prevalence.percent(self.system_config, "moons"):
-            return draw.random() < prevalence.scaled_chance(self.system_config, "moons", 0.5 if chance is None else chance)
-        return draw.randrange(2) == 1 if chance is None else draw.random() < chance
+            return draw.random() < prevalence.scaled_chance(self.system_config, "moons", chance)
+        return draw.random() < chance
 
     def _encode(self, data):
         """`habitable_zone` is stored as a list (JSON has no tuple type); `moons` are serialized the same way,

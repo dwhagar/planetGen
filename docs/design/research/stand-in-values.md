@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2091 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2095 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2064 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2068 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 232 | 23 | 12 | 1 | 0 | 268 |
-| T2 | 193 | 76 | 5 | 0 | 0 | 274 |
-| T3 | 144 | 76 | 14 | 10 | 0 | 244 |
+| T2 | 194 | 76 | 5 | 0 | 0 | 275 |
+| T3 | 145 | 76 | 14 | 10 | 0 | 245 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
-| T5 | 122 | 31 | 8 | 1 | 2 | 164 |
-| T6 | 264 | 147 | 47 | 88 | 8 | 554 |
+| T5 | 123 | 31 | 8 | 1 | 2 | 165 |
+| T6 | 264 | 148 | 47 | 88 | 8 | 555 |
 | T7 | 74 | 48 | 11 | 33 | 0 | 166 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1185 | 440 | 116 | 284 | 66 | 2091 |
+| All | 1188 | 441 | 116 | 284 | 66 | 2095 |
 
 ## How the labels were given
 
@@ -3716,3 +3716,12 @@ The tier says how good the source of a number is; the **evidence status** says w
 | DO3 | P | T9 | L1 | dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: `volatile_depletion.retained_fraction` of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled) | matrix 8.5 to 12.5; sulfur 0.2 to 0.5 | dry bodies of a silicate disk | a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2 | a sulfur ratio in the star's ratios (`bulk_draw.HostRatios`) and the matrix of a derived body | test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one | predicted only | - | - |
 | DO4 | P | T5 | L0 | dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel `bulk_draw.dry_partition` gives it is kept | kamacite 0.05 to 0.07; taenite 0.25 to 0.50 | dry grains of a silicate disk | a belt's metal whose taenite share is far from the ordinary chondrites' 10 to 25 percent of the metal (the star's nickel gives almost none) | the metal's own phase diagram (Fe-Ni below 700 K) | test_dry_oxidation::test_the_belt_s_grains_are_its_own_rock_metal_and_troilite | predicted only | - | - |
 | DO5 | P | T9 | L1 | irregular_moons._compose draws a body's own dust enrichment (`dry_oxidation.enrichment_at` of one uniform number, over `ENRICHMENT_RANGE` of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own | the DO2 range (580 to 2000) | captured bodies of rocky taxa | a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent | a source zone recorded for each capture (the belt it left, GEN.1085's parts) | test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts | predicted only | - | - |
+
+## 6.343 Stand-ins of the giant's circumplanetary disk (GEN.1977)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GCD1 | P | T5 | L0 | `giant_disk.DISK_TEMPERATURE_K` 280 K: the passive disk's temperature at 1 AU of a star of one solar luminosity, `T = 280 K (a/AU)^(-1/2) L^(1/4)`, with the luminosity the star's disk saw (`formation_snow_line.formation_luminosity_sol`) | 200 to 300 K (a flared irradiated disk is colder at 5 AU, a viscously heated one hotter inside 1 AU) | disks of stars of 0.1 to 3 solar masses between 0.05 and 100 AU, round the star's formation luminosity | a measured aspect ratio of the disks of T Tauri stars at 5 to 100 AU that is more than 40 percent off `H/R` of this law | a disk model of the star's accretion and irradiation heating, with the opacity and the accretion rate (the `viscous_snow_line_au` inputs) | [R1854] (the blackbody nebula), read second-hand; the survey [R5392] takes `H/R` 0.05 at 5.2 AU, which this law gives to 2 percent | predicted only | - | - |
+| GCD2 | D | T2 | L0 | `giant_disk.MEAN_MOLECULAR_WEIGHT` 2.34: the mean molecular weight of a solar gas of molecular hydrogen and helium, in atomic mass units | 2.3 to 2.4 | the molecular gas of a protoplanetary disk | none: the constant of a gas | none | the usual value for a solar H2 and He gas (recalled; not opened here) | predicted only | - | - |
+| GCD3 | B | T3 | L0 | `giant_disk.NO_DISK_THERMAL_RATIO` 2.1: a planet of this many thermal masses or fewer makes no distinct circumplanetary disk | 1 to 3 | giants of 0.3 to 3 Jupiter masses in a disk of `H/R` 0.05 to 0.1 | a survey run that makes a rotationally supported disk at a planet of 2 thermal masses with a low viscosity and fast cooling | a measured curve of disk mass or circularization radius against `M / M_th` for varied viscosity and cooling | [R5392]: Table 2 gives `M / M_th` of 2.1 for the 0.3 Jupiter mass planet at `H/R` 0.05, "a distinct CPD does not form" for the lower-mass planets; the survey does not vary viscosity or cooling. Read through a model-extracted summary of the paper, the table row not opened | predicted only | - | - |
+| GCD4 | B | T6 | L1 | `giant_disk.FULL_DISK_THERMAL_RATIO` 7.2: a planet of this many thermal masses or more makes a disk; between it and GCD3 the chance rises with the logarithm of the ratio (a stand-in for a curve the survey did not map) | 4 to 10 | the same | a survey run at 5 thermal masses that makes no disk, or at 3 that always does | as GCD3 | [R5392]: Table 2 gives 7.2 for the 1 Jupiter mass planet at `H/R` 0.05, which makes a disk (read as GCD3) | predicted only | - | - |
