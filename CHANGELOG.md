@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5009+db284.gen150.api14] - 2026-12-02
+
+**Headline:** A side panel of a page no longer turns the whole page into a 404 when its own call to the API answers 404.
+
+### Fixed
+- API.59: what a call to the API can raise is now one family. `apiclient.NotFoundError` (a 404 and its kin `NoGalaxyError`, `MovedError`, `GoneError`) and `apiclient.ApiError` (any other failure) share the base `apiclient.ApiClientError`, which has no behaviour of its own. Code that needs a call's answer (an object's own page) still catches `NotFoundError` and answers 404; code that fills a side panel and shows nothing "when the API cannot say" now catches the base. I went through the 78 places in `src/planetgen/web/` that catch `ApiError` alone (`NotFoundError` was never caught there and escaped them): 15 are such panels and now catch the base: `galaxy_views._cluster_labels` (the sector page's cluster list, the failure TEST.898 found) and the nebula cover, `sector_page._with_bright_stars`, `apiclient.get_superbubbles`, `searchpage` lookup, `lib/skycache`, the Queue page's six panels (`admin_queue`), the Backups page's setting titles, the Settings page's update preview and the account page's two-factor status. The other 63 turn a failure into a message, a status or a re-raise (admin forms, JSON endpoints, 400 and 409 answers), so a 404 from them should still reach the page's 404 and they are unchanged. `tests/test_api59_apiclient_error_family.py` has a test per kind of site, including `/sector/<id>` with `/api/containers` answering 404 (the page stands) and a missing sector (404).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5008+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The test queue's pump takes one turn at a time, so a follower can no longer hand a running unit out a second time.
