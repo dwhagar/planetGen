@@ -10,6 +10,7 @@
 // a fetch fails.
 // (planetgen/web/maps/phenomenonrender.py's `render_nebula_view_panel`.)
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { createNebulaVolumeLayer } = await import(`./nebulavolumelayer.js${VERSION_QUERY}`);
@@ -25,6 +26,9 @@ var reducedMotion = typeof window.matchMedia === "function"
 
 // How dim the reference stars are against the nebula.
 var STAR_OPACITY = 0.5;
+// A reference star's size in pixels; how far a drag of one pixel turns the view, and how fast the view turns by itself (radians, and
+// radians per second); the camera's tilt above the galaxy's plane (radians) and its field of view; and the range of the zoom, as a
+// multiple of the opening distance.
 var STAR_PX = 2.2;
 var TURN_PER_PX = 0.01;
 var AUTO_TURN_PER_S = 0.12;
@@ -32,6 +36,7 @@ var TILT = 0.45;
 var FOV_DEG = 40;
 var ZOOM_RANGE = [0.35, 6];
 
+// The view's facts from the panel's `data-view` attribute (`nebulaId`, `volumePath`, `surroundingsPath`), or null when it is not JSON.
 function readView() {
   try {
     return JSON.parse(viewport.getAttribute("data-view"));
@@ -40,6 +45,7 @@ function readView() {
   }
 }
 
+// Fetches JSON; a reply that is not ok is an error.
 function getJson(url) {
   return fetch(url, { headers: { Accept: "application/json" } }).then(function (response) {
     if (!response.ok) {
@@ -58,6 +64,7 @@ function starColor(temperatureK) {
   return color;
 }
 
+// The reference stars as one cloud of points, each in the color of its temperature, all at STAR_OPACITY.
 function starPoints(stars) {
   var positions = new Float32Array(stars.length * 3);
   var colors = new Float32Array(stars.length * 3);
@@ -79,6 +86,8 @@ function starPoints(stars) {
   }));
 }
 
+// Builds the view once the surroundings are known and swaps the canvas in for the still drawing. It returns early, and the still
+// drawing stays, for a nebula never placed, without WebGL, or without a float render target.
 function start(view, around) {
   var center = around.center_pc;
   if (!center) {
@@ -98,6 +107,7 @@ function start(view, around) {
   camera.up.set(0, 0, 1);   // the galaxy's own frame: z is up
   var layer = createNebulaVolumeLayer(scene, camera, canvas, renderer, {
     colours: FAMILIES.map(function (family) { return familyColour(family, NEBULA_LOOKS); }),
+    // The nebula's own points, as the bytes the layer decodes.
     fetchBytes: function () {
       return fetch(view.volumePath).then(function (response) {
         if (!response.ok) {
@@ -121,6 +131,7 @@ function start(view, around) {
 
   var azimuth = 0;
   var zoom = 1;
+  // Puts the camera on its circle round the nebula's center: `azimuth` round it, TILT above the plane, 3.2 radii away times the zoom.
   function placeCamera() {
     var distance = radius * 3.2 * zoom;
     camera.position.set(
@@ -135,6 +146,7 @@ function start(view, around) {
   canvas.hidden = false;
   viewport.classList.add("phenomrender-live");
 
+  // Fits the renderer and the camera to the panel; nothing while the panel has no size.
   function resize() {
     var w = viewport.clientWidth;
     var h = viewport.clientHeight;
@@ -147,6 +159,7 @@ function start(view, around) {
     camera.updateProjectionMatrix();
   }
 
+  // One frame: the layer works out what shows and fills its target, then the scene is drawn.
   function draw() {
     var focalPx = (canvas.clientHeight || 1) / 2 / Math.tan(THREE.MathUtils.degToRad(FOV_DEG) / 2);
     layer.update([source], null, focalPx);

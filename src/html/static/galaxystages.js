@@ -4,12 +4,14 @@
 // MAP.150 and MAP.151 changed it; docs/design/galaxy/spherical-block-ladder.md for
 // the shell grid), without any drawing: which blocks a stage holds and how
 // many sectors each can hold, stage URLs, the breadcrumb, labels, and the
-// camera path of a flight into a block. galaxymap3d.js draws and drives them.
+// camera path of a flight into a block. galaxystageview.js draws and drives them
+// (galaxymap3d.js reads a few of the helpers).
 // Like galaxyprisms.js it has no three.js import, so it runs under plain node
 // for tests (src/tests/test_galaxystages.py).
 //
 // A stage is {win}: see "Stages" below.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
 
@@ -28,6 +30,7 @@ export const FLIGHT_SECONDS = [0.5, 1.6];
 // A view fits its blocks' extent with this much margin.
 export const FIT_MARGIN = 1.1;
 
+// A full turn, in radians.
 const TWO_PI = 2 * Math.PI;
 
 // --- The galaxy's outline -----------------------------------------------------
@@ -37,8 +40,9 @@ const TWO_PI = 2 * Math.PI;
 // (galaxyprisms.galaxyOutline).
 export { galaxyOutline };
 
-// The block shells `outline` reaches at size m, and for each the rows that can hold a sector: a row is
-// worth looking at when it meets the colatitudes the outline allows in any of its sector shells.
+// The rows (band numbers) of block shell `shell` at size `m` that can hold a sector under `outline`: a row is
+// worth looking at when it meets the colatitudes the outline allows in any of the block shell's sector shells.
+// An empty list when the outline reaches none of those shells.
 function blockRows(shell, m, outline) {
   let half = 0;
   for (let k = shell * m; k < shell * m + m; k++) {
@@ -66,28 +70,33 @@ function blockRows(shell, m, outline) {
 //
 // A stage is {win}: `win` is null for the galaxy (every level-243 block of it,
 // a click on one opens the window one size down) or a window {center, g}: `g`
-// cells across around `center`, a cell of any level (a block of 243, 27 or 3
-// shells deep, or a sector as {m: 1, shell, band, wedge}).
+// cells across around `center`, a cell of any level (a block of 243, 81, 27, 9
+// or 3 shells deep, or a sector as {m: 1, shell, band, wedge}).
 // There is nothing to pick but a cell: a click on one takes the window one
 // level down, centered on the cell clicked (a sector is opened instead), and
 // Up takes it one level up, centered on the cell holding the center (the
 // galaxy above level 243). A window's data is /galaxy/window
 // (planetgen/galaxy/window.py); the galaxy's is /galaxy/stage.
 
+// The galaxy's blocks (`galaxyBlocks`) and the blocks' sector totals (`blockTotal`), each kept per outline object.
 const galaxyCache = new WeakMap();
 const totalCache = new WeakMap();
 
+// The stage of the whole galaxy.
 export function galaxyStage() {
   return { win: null };
 }
 
+// Passed on from galaxyprisms.js: whether two cells are the same one.
 export { sameBlock };
 
+// Whether two windows are the same: both missing, or the same number of cells across round the same cell.
 function sameWindow(a, b) {
   if (!a || !b) return !a && !b;
   return a.g === b.g && sameBlock(a.center, b.center);
 }
 
+// Whether two stages show the same thing: the galaxy, or the same window.
 export function sameStage(a, b) {
   return sameWindow(a.win, b.win);
 }
@@ -188,6 +197,7 @@ export function windowChildCenter(block, at, edgePc) {
   const childM = block.m / 3;
   const b = block.bounds || drillBlockBounds(block, edgePc);
   const middle = cellCenter(b);
+  // The cell one size down at `point` when it is one of this block's, else null.
   const inside = function (point) {
     const child = cellAt(childM, point[0], point[1], point[2], edgePc);
     // A sector joins the level-3 block holding its center, so the sector at a point need not be in the block.
@@ -229,6 +239,8 @@ export function chordMiddle(bounds, at, eye) {
   return { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2, z: (first.z + last.z) / 2 };
 }
 
+// The stage of the window `g` cells across (DEFAULT_WINDOW when none is given) round the cell `center`; the cell is kept without the
+// bounds a view adds.
 export function windowStage(center, g) {
   return { win: { center: stripBlock(center), g: g || DEFAULT_WINDOW } };
 }
@@ -269,7 +281,7 @@ function sectorInGalaxy(shell, band, wedge) {
   return sectorInOutline(shell, band, wedge, REACH_OUTLINE);
 }
 
-// The stage that shows a sector among its neighbours (MAP.26): the window of
+// The stage that shows a sector among its neighbors (MAP.26): the window of
 // sectors centered on it. Null when the sector is outside the galaxy.
 export function sectorStage(shell, band, wedge) {
   if (!sectorInGalaxy(shell, band, wedge)) return null;
@@ -312,6 +324,8 @@ export function parseCellKey(key) {
   return isBlock(cell) ? cell : null;
 }
 
+// A window's name in the breadcrumb and the messages: "Sector" or "Block", its center's label (`blockLabel`) and, in brackets, the
+// center's size in shells.
 export function windowLabel(win) {
   return (win.center.m === 1 ? "Sector " : "Block ") + blockLabel(win.center) + " (" + win.center.m + ")";
 }
@@ -321,10 +335,13 @@ export function windowLabel(win) {
 // longitude) and the four radial lines. Edges that collapse onto the axis or the center are left out.
 export function cellEdgePoints(b) {
   const points = [];
+  // The point at radius `r`, colatitude `c` and longitude `t`, as [x, y, z].
   const at = function (r, c, t) {
     const plane = r * Math.sin(c);
     return [plane * Math.cos(t), plane * Math.sin(t), r * Math.cos(c)];
   };
+  // Adds the arc at radius `r` from (c0, t0) to (c1, t1) as straight pieces of at most 2 degrees of arc on the sphere (a turn of
+  // longitude near a pole takes fewer).
   const arc = function (r, c0, c1, t0, t1) {
     const turn = Math.max(Math.abs(t1 - t0) * Math.sin((c0 + c1) / 2), Math.abs(c1 - c0));
     const steps = Math.max(1, Math.ceil(turn / (Math.PI / 90)));
@@ -422,6 +439,7 @@ export function extentOf(blocks) {
 
 // --- Designations -------------------------------------------------------------
 
+// Passed on from galaxyprisms.js: a sector's hex code and its inverse.
 export { sectorDesignation, parseSectorDesignation };
 
 // --- The address bar (section 9.3) -------------------------------------------
@@ -434,8 +452,8 @@ export { sectorDesignation, parseSectorDesignation };
 // - {name} for anything else (looked up by the server);
 // - {problem} for an address that can't be a sector (a wedge past its
 //   band's end, say), or empty text.
-// Designations are 7 to 10 hex digits (the band and wedge fields alone take 7), so a short
-// name made of hex letters ("Bead") stays a name.
+// A designation is 10 to 14 hex digits today (the band and wedge fields alone take 10); the test below takes
+// 7 to 14, so a short name made of hex letters ("Bead") stays a name.
 export function parseAddress(text, edgePc) {
   const raw = String(text == null ? "" : text).trim();
   if (!raw) return { problem: "Type a designation, shell/band/wedge, x, y, z in pc, or a name." };
@@ -633,8 +651,10 @@ export function flightMs(S) {
   return 1000 * Math.min(FLIGHT_SECONDS[1], Math.max(FLIGHT_SECONDS[0], S / FLIGHT_SPEED));
 }
 
+// A quadratic ease in and out for `t` from 0 to 1 (slow at both ends: 0 at 0, 0.5 at 0.5, 1 at 1); `t` is not held to that range.
 export function easeInOut(t) {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 }
 
+// Passed on from galaxyprisms.js, for the callers that hold this module.
 export { drillBlockBounds, drillParent, drillWedgeCount, formatDrillKey, drillBlockHolds, drillBlockTotal };
