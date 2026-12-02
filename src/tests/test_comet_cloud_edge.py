@@ -45,7 +45,7 @@ def test_no_comet_reaches_past_the_edge_the_passes_leave(monkeypatch):
     assert edge < validation_ceiling(system)
     aphelia = _aphelia(system)
     assert aphelia and max(aphelia) <= edge * (1 + 1e-9)
-    assert max(_aphelia(_system(0.05, monkeypatch))) > edge       # the orbits it cut were there
+    assert max(_aphelia(_system(0.05, monkeypatch), trials=240)) > edge       # the orbits it cut were there; 240 trials, since the longest of 60 sat within 2% of the edge and any change to the comet draws could tip it
 
 
 def test_a_sparse_place_keeps_the_star_inside_its_hill_sphere_as_before(monkeypatch):
