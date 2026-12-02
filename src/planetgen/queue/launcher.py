@@ -1,8 +1,8 @@
 # planetgen/queue/launcher.py
 
 """
-The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger. Built and tested, used by
-nothing yet: the bulk lane moves to it in the cutover slice, a run at a time.
+The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger.
+`supervisor.Launches` runs it for every unit, every cut of a stage and every step of a Generate page job (RQ and its workers are gone, OPS.235).
 
 Each turn (`Launcher.turn`):
 
@@ -16,7 +16,8 @@ Each turn (`Launcher.turn`):
    ledger and runs the unit as an RQ worker does. (Taking the attempt moves to this turn when the units' own bookkeeping is deleted, OPS.228's last slice.)
 
 The launcher holds no decision of its own: the order and the reasons are `dispatch`'s, the fork is `jobhost`'s, the rows are `ledger`'s. Its state is the jobs it has started and not yet seen end; the ledger
-holds the rest, so a launcher that starts over reads `running` rows it does not hold (recovery is the supervisor's, a later slice).
+holds the rest, so a launcher that starts over reads `running` rows it does not hold and settles those whose process is gone (`Launcher.recover`, every `RECOVER_SECONDS`). A turn also
+writes the next window of unit rows of each stage that wants one (`Launcher.spawn`, OPS.240), and hands nothing out while the memory controller holds admission (`hold`, OPS.231).
 """
 
 import json
@@ -63,6 +64,7 @@ RECOVER_SECONDS = 30.0
 """float: How often the rows left `running` by a supervisor that ended are looked for."""
 
 HOLDER_NAME = "job-{}"
+"""str: The name of a job's ticket, and of its claim among the holders, from its row id (`job-<id>`)."""
 
 
 def claim_of_row(row):
@@ -72,6 +74,7 @@ def claim_of_row(row):
 
 
 def _arguments(row):
+    """The row's `arguments` (JSON) as a dict: `{}` for none and for text that does not parse, `{"value": ...}` for a value that is not a dict."""
     try:
         loaded = json.loads(row["arguments"]) if row["arguments"] else {}
     except ValueError:
@@ -90,6 +93,7 @@ class Started:
         self.asked = False          # the controller asked it to stop at its next piece (`Launcher.yield_youngest`)
 
     def drain(self):
+        """Adds what the job has written on its pipe since the last look to `said`."""
         self.said += self.job.messages()
 
     def skipped(self):
@@ -357,6 +361,7 @@ class Launcher:
         return found
 
     def _note(self, rows, turn):
+        """Writes the reason each job of `turn.reasons` was not admitted to its row's `waited`, where the Queue page reads it: only a reason that changed, and only on a row that is still `ready`."""
         for name, reason in turn.reasons.items():
             row = rows.get(name)
             if row is None or row["waited"] == reason[:ledger.WAITED_CHARS]:

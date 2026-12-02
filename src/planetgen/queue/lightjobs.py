@@ -65,6 +65,7 @@ DROPPED_TEXT = "the job was dropped: nobody was waiting for its answer any more"
 """str: The error of a job `LightJobs` dropped for want of anyone waiting."""
 
 LANE_INTERACTIVE, LANE_LONG = memorygate.LANE_INTERACTIVE, memorygate.LANE_LONG
+"""str: The two lanes of the site's own jobs, by `memorygate`'s names: a short job's and a long job's (`lane_of`)."""
 
 OWNER = "light"
 """str: What the supervisor's template set calls the jobs this duty forked, so the launcher's poll does not take their ends (`jobhost.TemplateSet.poll`)."""
@@ -85,6 +86,7 @@ NO_PID_SECONDS = 20.0
 """float: How long a job that is `running` with no process named is waited for before it is called lost: the supervisor marks it and then forks it."""
 
 LANE_MAINTENANCE = memorygate.LANE_MAINTENANCE
+"""str: The lane of the upkeep a visit asks for (the node prefetch), by `memorygate`'s name."""
 
 PROCESS_NICE = {LANE_INTERACTIVE: 5, LANE_LONG: work.WORKER_NICENESS, LANE_MAINTENANCE: work.WORKER_NICENESS}
 """dict: How much `os.nice` lowers the process of a light job of each lane: the visitor's job a little (the short jobs get the CPU before a generation run's units), a long job and the upkeep a visit asks for (the
@@ -113,6 +115,7 @@ def running_key():
 
 
 def _text(value):
+    """`value` as text: bytes (what Redis answers with) decoded as UTF-8, anything else as it is."""
     return value.decode("utf-8") if isinstance(value, bytes) else value
 
 
@@ -303,6 +306,7 @@ def finish(connection, job_id, state, result=None, error=None, error_status=None
 
 
 def _last_line(text):
+    """The last line of `text` that is not blank (of an exception's text, the line that names it), or the words for a job that said nothing."""
     lines = [line for line in (text or "").strip().splitlines() if line.strip()]
     return lines[-1] if lines else "the job ended without finishing"
 
@@ -310,6 +314,7 @@ def _last_line(text):
 # -- the job's own process -----------------------------------------------------------------------------------------------------
 
 _current = {"id": None, "url": None}
+"""dict: The light job this process runs: its `id` and the Redis `url` its record is on. Both are `None` outside a light job (`run` sets them)."""
 
 
 def current_id():
@@ -370,6 +375,10 @@ class Started:
     """A light job this duty forked and has not seen end."""
 
     def __init__(self, job_id, job, key, claim, now):
+        """
+        `job` is the forked process as the template set gave it and `key` the template it came from (`jobhost.TemplateSet.fork`); `claim` is what it holds of the host and `started` when it was forked.
+        `limit` is its time limit in seconds (`LightJobs.start` sets it), `peak_mb` the most its processes were seen to hold, and `killed` why this duty killed it (`None` while it has not).
+        """
         self.id, self.job, self.key, self.claim, self.started = job_id, job, key, claim, now
         self.limit = None
         self.peak_mb = 0.0
@@ -393,6 +402,10 @@ class LightJobs:
     """
 
     def __init__(self, connection, forker=None, read_host=memorygate.read_host, clock=time.time, also_held=None, held_mb=memorygate.held_mb, runner=RUNNER, extra=None, hold=None, private_mb=None):
+        """
+        Keeps the arguments of the class. `hold()` gives the reason admission is held (the memory controller's, OPS.231) or `None`. `running` maps the id of each job this duty forked to its `Started`,
+        `learned` a kind to `(when it was read, its learned time limit or None)`, `recovered_at` is when `recover` last looked, and `supervisor` is set by `attach`.
+        """
         self.connection, self.forker, self.read_host, self.clock = connection, forker, read_host, clock
         self.runner, self.extra = runner, dict(extra or {})
         self.also_held = also_held or (lambda: [])
@@ -405,13 +418,16 @@ class LightJobs:
         self.supervisor = None
 
     def attach(self, supervisor):
+        """Takes the supervisor that runs this duty, so what it does to a job goes into the supervisor's acts."""
         self.supervisor = supervisor
 
     def _act(self, what, reason=""):
+        """Says `what` this duty did and why in the supervisor's acts; nothing for a duty no supervisor took (a test)."""
         if self.supervisor is not None:
             self.supervisor.act(what, reason)
 
     def _forker(self):
+        """The template set the jobs are forked from: the one the duty was given, else one of its own, made at the first job."""
         if self.forker is None:
             self.forker = jobhost.TemplateSet(background=True)
         return self.forker
@@ -618,6 +634,7 @@ class LightJobs:
         pipe.execute()
 
     def _note(self, records, decided):
+        """Writes the reason each job of `decided.reasons` was not admitted to its record (`waited`, 200 characters at most), where `waited` reads it; only a reason that changed."""
         for name, reason in decided.reasons.items():
             found = records.get(name)
             if found is None:

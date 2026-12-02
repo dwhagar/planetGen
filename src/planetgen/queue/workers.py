@@ -1,10 +1,10 @@
 # planetgen/queue/workers.py
 
 """
-The workers of the shared queues (PERF.95, folding in PERF.40, PERF.78 and ADM.15): who starts them, how
-many there are, and how a running job is stopped. Section 5.4 of docs/design/operations/redis-and-the-work-queue.md.
+What is left of the workers of the shared queues (PERF.95, folding in PERF.40, PERF.78 and ADM.15) since RQ went (OPS.235): the memory
+figures that size a stage. Section 5.4 of docs/design/operations/redis-and-the-work-queue.md.
 
-* Lanes (PERF.151): `redisqueue.BULK_QUEUE` (a run's units) and the maintenance lane. The site's short and long jobs are light jobs the supervisor forks (`queue/lightjobs.py`, OPS.230).
+* Lanes (PERF.151): the launcher's `bulk` and `maintenance` classes (`planrows.JOB_CLASSES`, `launcher.LANES`). The site's short and long jobs are light jobs the supervisor forks (`queue/lightjobs.py`, OPS.230).
 * OPS.235: RQ is gone. Nothing queues a job on Redis for a worker to take; the supervisor's launcher forks each unit, and a page job is a ledger run (`queue/pagerun.py`). What is left here is what
   sizes them: the memory one worker of a stage takes (`stage_worker_mb`) and the most a stage may run at once (`stage_worker_cap`).
 """
@@ -25,8 +25,9 @@ workers of the other stages. The kernel killed the run of 2026-10-31 (36 workers
 3:22 AM EDT) with the scatters sized by a guess of 300 MB."""
 
 LEAN_WORKER_MEMORY_MB = 700
-"""int: What one worker takes at most in a stage that draws no star (PERF.226): a worker starts without the sampling tables
-(`cli/worker.warm`) and starts over to shed them before such a unit. Measured on a populated database, the worker and its horse
+"""int: What one worker takes at most in a stage that draws no star (PERF.226). When it was measured a worker started without the sampling tables
+and started over to shed them before such a unit (`cli/worker.py`, gone with RQ, OPS.235); a unit of such a stage is now forked from the `plain` template, which
+holds no table (`jobhost.template_key`). Measured on a populated database, the worker and its horse
 together: 601 MB for a link, 588 for a settle, 552 for a habitability re-score and 540 for a map-luminosity fill (1,456 to 1,564 MB
 while every worker held the tables), 700 MB with the margin."""
 
@@ -70,7 +71,7 @@ from the unit-length ceiling: a one-unit command that is cut into several units 
 2026-11-08 held 15 workers at 15,128 MB of 15,992 MB with no figure and no cap)."""
 
 REPO_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-"""str: The planetGen checkout, where workers start."""
+"""str: The planetGen checkout, where the supervisor process is started (`supervisor._spawn`)."""
 
 
 def _physical_memory_bytes():

@@ -5,9 +5,11 @@ Commands, and the step list the wrapper builds from a request (PERF.118, docs/de
 5.12 and docs/design/architecture/command-inventory.md).
 
 **A command is a kind in `REGISTRY`.** It does one thing and nothing else: it does not know what ran before it, what
-runs after it or where it sits in the order. A command with a `unit` is queued as a stage of units; one with an
-`expand` is cut into those units when its stage starts, from its `params` (plain JSON) and the database alone. A
-command with neither is *inline*: it runs in the process that started the run. PERF.106 to PERF.108 and PERF.121 to
+runs after it or where it sits in the order. A command that gives units is queued as a stage of them: `pieces` and `do`,
+the engine's loop over the pieces of a unit (OPS.191, `queue/engine.py`), which every registered command gives today, or a
+`unit` function of its own, the way before it. Its `expand` cuts the stage into those units when the stage starts, from its
+`params` (plain JSON) and the database alone. A command that gives neither `pieces` nor `unit` is *inline*
+(`CommandSpec.inline`): it runs in the process that started the run. PERF.106 to PERF.108 and PERF.121 to
 PERF.128 turned the stages into units one at a time, and none is inline now; the inline path stays for a command
 that has no units to give. Every command the wrapper can name is registered here, so a list can be printed and
 checked without running anything.
@@ -93,6 +95,12 @@ class CommandSpec:
     window: tuple = None
 
     def __post_init__(self):
+        """
+        Refuses a command whose parts do not go together: `resumes` or `gather` without `pieces`, `pieces` without `do` or `do` without `pieces`, `pieces` beside a `unit` function, and `window` without `expand`.
+
+        Raises:
+            ValueError: One of those; the message names the command and the rule it breaks.
+        """
         if self.resumes and self.pieces is None:
             raise ValueError(f"command {self.kind!r}: `resumes` is about the engine's loop over pieces, so it needs `pieces`")
         if (self.pieces is None) != (self.do is None):
@@ -111,6 +119,7 @@ class CommandSpec:
 
     @property
     def inline(self):
+        """Whether the command gives no units, neither a `unit` function nor the engine's `pieces`: its steps are not queued as stages (`wrapper.queued` leaves them out). No registered command is inline today."""
         return self.unit is None and self.pieces is None
 
 
@@ -147,14 +156,17 @@ class Step:
     params: dict = field(default_factory=dict)
 
     def as_dict(self):
+        """The step as a plain JSON dict (`key`, `kind`, `label`, `params`): the form the run record keeps a run's steps in (`wrapper.run`)."""
         return {"key": self.key, "kind": self.kind, "label": self.label, "params": dict(self.params)}
 
     @classmethod
     def from_dict(cls, data):
+        """The step a dict of `as_dict` describes, as `runrecord.read_steps` gives them back; `params` missing or `None` is no parameters."""
         return cls(data["key"], data["kind"], data["label"], dict(data.get("params") or {}))
 
 
 def _commands(*specs):
+    """`{kind: spec}` of the commands given, in the order given (`REGISTRY` is written with it)."""
     return {spec.kind: spec for spec in specs}
 
 
@@ -450,6 +462,7 @@ REGISTRY = _commands(
                 do=("planetgen.web.warmup", "do_end_map_rebuild"), gather=("planetgen.web.warmup", "gather_end_map_rebuild"),
                 expand=("planetgen.web.warmup", "expand_end_map_rebuild"), breaks=ONE_UNIT),
 )
+"""dict: Every command the wrapper can name, by kind."""
 
 
 @dataclass(frozen=True)
@@ -466,10 +479,12 @@ class EndCommand:
 
     @property
     def name(self):
+        """The command of the end's row in the ledger: `<role>-<kind>`, as in `conclude-scatter-mass`."""
         return f"{self.role}-{self.kind}"
 
 
 def _end_commands(*commands_):
+    """`{(role, kind): end}` of the end commands given (`END_COMMANDS` is written with it)."""
     return {(end.role, end.kind): end for end in commands_}
 
 
@@ -488,7 +503,7 @@ END_COMMANDS = _end_commands(
     EndCommand("finish", "warm-phenomena", ("planetgen.web.warmup", "finish_warm_phenomena")),
 )
 """dict: `(role, kind)` to the `EndCommand` that ends the stage of `kind` in that role. A stage whose kind has none ends that way with nothing of its own (`finish` still stores the stage's statistics)."""
-"""dict: Every command the wrapper can name, by kind."""
+
 
 def requires_of(kind):
     """The kinds of command `kind` waits for (OPS.238: from what it needs, `needs.requires_of`), `()` for none."""
@@ -573,6 +588,7 @@ def declaration(kind, params=None):
 
 
 def _function(pair):
+    """The function a `(module, function)` pair names; its module is imported now if it was not yet."""
     module, name = pair
     return getattr(importlib.import_module(module), name)
 
@@ -582,7 +598,7 @@ def unit_function(kind):
 
     Raises:
         KeyError: No such command.
-        ValueError: The command is inline, so it has no units.
+        ValueError: The command has no `unit` function: it is inline, or its units run through the engine's loop over `pieces` and `do` (`engine.run`), as every registered command's do today.
     """
     command = REGISTRY[kind]
     if command.unit is None:
