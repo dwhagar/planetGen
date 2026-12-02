@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5000+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The tests that scatter stars into a bare database now store the galaxy's shape first, so charting a star alone finds it.
+
+### Fixed
+- TEST.896: `tests/test_api.py::test_generating_an_uncharted_star_builds_a_standalone_system_and_takes_it_off_the_list` got 400 "the galaxy has no stored shape" since GEN.1929, because its `_scatter_stars` helper stored only `bright_stars` rows, and charting a star alone now builds it in its sector's galaxy (the stored shape and seed). A real galaxy always has a stored shape, so the helper seeds one with `tests/test_bright_star_scatter._seed_galaxy` (reused); the route is unchanged. The other users of `_scatter_stars` (`tests/test_count_cache.py`, the other uncharted-list tests in `tests/test_api.py`) pass with it.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4999+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The galaxy's enclosed-mass table builds in 7 seconds instead of 60 where the box is a halo's size, with the same table to the last bit, so the hostile-numbers fuzz test, which builds one per example, stops running out its hang guard.
