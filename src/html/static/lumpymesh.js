@@ -13,6 +13,7 @@
 //
 // Stand-ins (docs/design/research/gap-filling-plan.md section 6.160): the numbers below only shape a picture.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { makeRandom } = await import(`./bodytexture.js${VERSION_QUERY}`);
 
@@ -32,6 +33,7 @@ export const BUMP_PER_DEFICIT = 0.2;
 export const BUMP_WAVES = 7;
 /** How many smooth waves are added to make the bumps. [Stand-in LUM5, tier T9, tweak L0.] */
 
+// Mixed into the look's seed, so the lump's random stream is not the one the body's texture is painted from (the letters LUMP).
 const SEED_SALT = 0x4c554d50;
 
 /** Whether the body is drawn as a lump: a solid body with a stored roundness under 1, or without one and under `LUMPY_MAX_KM`. */

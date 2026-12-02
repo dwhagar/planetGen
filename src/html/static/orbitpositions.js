@@ -4,7 +4,7 @@
 // planetgen/physics/body_positions.py, over the scene
 // GET /api/systems/<id>/scene returns. positionsAt(scene, years) moves each
 // body `years` past the scene's epoch along its stored orbit and answers
-// {ref: [x, y, z]} in kilometres: planets and moons by their stored state
+// {ref: [x, y, z]} in kilometers: planets and moons by their stored state
 // vectors moved with the universal-variable Kepler step (GEN.289), a pair's
 // stars where the scene's tree of orbits puts them (GEN.311, MAP.255: each node
 // the Kepler orbit, eccentric when it is, of its slot-1 child about its slot-0
@@ -17,9 +17,12 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 const { formatDistanceKm, formatPeriodYears } = await import(`./unitladder.js${VERSION_QUERY}`);
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 
+// One astronomical unit in km, and a full turn in radians.
 const AU_KM = convert(1, "au", "km");
 const TWO_PI = 2 * Math.PI;
+// The pull (G times the mass) of one solar mass in AU^3 / yr^2: Kepler's third law in those units.
 const MU_AU3_YR2_PER_SOLAR_MASS = 4 * Math.PI * Math.PI;
+// Degrees to radians, and back.
 const rad = (deg) => (deg * Math.PI) / 180;
 const deg = (radians) => (radians * 180) / Math.PI;
 
@@ -60,6 +63,7 @@ export function solveEccentricAnomaly(meanAnomaly, eccentricity, tolerance = 1e-
   return (lo + hi) / 2;
 }
 
+// The real cube root, of a negative number too.
 const cubeRoot = (value) => Math.sign(value) * Math.pow(Math.abs(value), 1 / 3);
 
 // Barker's equation D^3 + 3D = 3 Mp, D = tan(true anomaly / 2).
@@ -86,6 +90,7 @@ for (let k = 0, f = 2; k < 10; k += 1, f += 2) {
   C3_COEFFICIENTS.push(1 / (factorial2 * (f + 1)));
 }
 
+// `[c2, c3]` at `z`: the series, by Horner's rule, near zero; the cosine and sine forms above it, the hyperbolic ones below.
 export function stumpff(z) {
   if (Math.abs(z) < STUMPFF_SERIES_LIMIT) {
     let c2 = 0;
@@ -104,6 +109,7 @@ export function stumpff(z) {
   return [(Math.cosh(root) - 1) / -z, (Math.sinh(root) - root) / root ** 3];
 }
 
+// `universalStep` stops when a step changes the universal anomaly by less than this share of it, and gives up after this many steps.
 const UNIVERSAL_TOLERANCE = 1e-13;
 const UNIVERSAL_MAX_ITERATIONS = 60;
 
@@ -124,6 +130,7 @@ export function universalStep(position, velocity, mu, dt) {
   const alpha = 2 / r0 - v0Sq / mu;
   let step = dt;
 
+  // Kepler's equation in the universal anomaly `chi`, with its first two derivatives: it is zero where `chi` is the anomaly `step` on.
   const residual = (chi) => {
     const z = alpha * chi * chi;
     const [c2, c3] = stumpff(z);
@@ -133,6 +140,7 @@ export function universalStep(position, velocity, mu, dt) {
     return [f, df, d2f];
   };
 
+  // The first guess, by the conic: an ellipse (a whole number of periods is dropped from the step first), a hyperbola, or a parabola.
   let chi;
   if (alpha > 1e-12 / r0) {
     chi = sqrtMu * step * alpha;
@@ -150,6 +158,7 @@ export function universalStep(position, velocity, mu, dt) {
     chi = (sqrtMu * step) / r0;
   }
 
+  // A bracket that holds the root: from zero out to the guess, doubled until the residual has changed sign.
   const guess = Math.abs(chi) || 1;
   let [low, high] = step > 0 ? [0, guess] : [-guess, 0];
   for (let n = 0; n < 200; n += 1) {
@@ -174,6 +183,7 @@ export function universalStep(position, velocity, mu, dt) {
   }
   if (!converged) throw new Error(`universalStep: no convergence in ${UNIVERSAL_MAX_ITERATIONS} iterations`);
 
+  // The Lagrange coefficients f and g, and their rates, carry the state on.
   const z = alpha * chi * chi;
   const [c2, c3] = stumpff(z);
   const f = 1 - (chi * chi * c2) / r0;
@@ -185,6 +195,7 @@ export function universalStep(position, velocity, mu, dt) {
   return { position: r, velocity: position.map((a, i) => fDot * a + gDot * velocity[i]) };
 }
 
+// One year in seconds, the unit registry's.
 const SECONDS_PER_YEAR = convert(1, "yr", "s");
 
 // A planet's or moon's position relative to what it goes round, km (GEN.289):
@@ -209,6 +220,8 @@ function ellipticalPosition(q, e, meanAnomaly, inclinationDeg, ascendingNodeDeg,
   return orbitalPosition(distance, inclinationDeg, ascendingNodeDeg, latitude);
 }
 
+// A comet's position relative to what it goes round, km, `years` after the scene's epoch: on its ellipse by Kepler's equation, or
+// on its parabola by Barker's (kepler.comet_orbital_state). The work is done in AU and years.
 function cometRelativeKm(orbit, years) {
   const k = orbit.kepler;
   const q = k.perihelion_distance_km / AU_KM;
@@ -243,16 +256,19 @@ function nodeRelativeKm(node, unix) {
 // off its path (not yet arrived, or gone for good) and is not shown.
 export const COMET_PATH_LIMIT_AU = 2000;
 
+// The sum of two vectors of three.
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 // The scene's tree of orbits as the walk needs it, built once per scene: each node's children by slot (a member or a node),
 // the one root, and the ref of the member at the origin (system_tree.member_offsets_au).
 const TREES = new WeakMap();
 
+// The layout of `tree`, worked out once and kept by the tree object itself. Throws when the tree has nodes and not exactly one root.
 function treeLayout(tree) {
   let layout = TREES.get(tree);
   if (layout) return layout;
   const children = new Map();
+  // The children of a node by slot; the map is made the first time a node is asked for.
   const slotsOf = (nodeNo) => {
     if (!children.has(nodeNo)) children.set(nodeNo, new Map());
     return children.get(nodeNo);
@@ -390,6 +406,7 @@ export function relativeAt(scene, years) {
 export function positionsAt(scene, years) {
   const relative = relativeAt(scene, years);
   const out = scene.stars.length ? starPositionsKm(scene, years) : {};
+  // The position of `ref`: its own offset on top of the position of what it goes round, worked out once.
   const resolve = (ref) => {
     if (out[ref]) return out[ref];
     const { around, rel } = relative[ref];

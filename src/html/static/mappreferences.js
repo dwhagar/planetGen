@@ -6,6 +6,7 @@
 // `getItem`, which can be missing or throw (private windows), so every read is guarded. No DOM and no three.js:
 // tests/js/mappreferences.test.mjs holds it.
 
+// What the storage key of every setting starts with.
 export const PREFIX = "planetgen.pref.";
 
 // Each number setting: its key, default and the range a stored value must lie in.

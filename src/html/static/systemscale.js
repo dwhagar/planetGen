@@ -1,6 +1,6 @@
 // html/static/systemscale.js
 //
-// How the 3D system view maps real kilometres to what is drawn (MAP.71).
+// How the 3D system view maps real kilometers to what is drawn (MAP.71).
 // True scale makes planets invisible dots, so the view has two modes:
 //   "true"        every distance and radius in km over UNIT_KM: nothing
 //                 shrunk or grown, the honest picture;
@@ -17,19 +17,24 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 
+// The two modes of a layout.
 export const MODE_TRUE = "true";
 export const MODE_COMPRESSED = "compressed";
 export const UNIT_KM = 1e6; // true scale: one world unit is a million km.
 
+// The Sun's radius in km, the yardstick of a star's drawn size.
 const SUN_RADIUS_KM = convert(1, "Rsun", "km");
 const STAR_RADIUS_UNITS = 5; // a sun-sized star, compressed
 const COMPRESSED_INNER_UNITS = 14; // the innermost orbit around the middle
 const COMPRESSED_SPAN_UNITS = 150; // inner to outer orbit
+// The gap between a planet's drawn surface and the orbit of its innermost moon, compressed.
 const MOON_GAP_UNITS = 0.8;
+// From the innermost to the outermost moon orbit of a planet, compressed.
 const MOON_SPAN_UNITS = 6;
 const MAX_CLEARED_ECCENTRICITY = 0.8; // the most eccentric node orbit drawn wide enough to clear at periapsis
 const NODE_MARGIN = 1.15; // room between the two sides of a tree node's orbit, as a share of what each side needs
 
+// The sentence the view shows for each mode.
 const NOTES = {
   [MODE_TRUE]: "True scale: distances and sizes are real, so most bodies are too small to see until you zoom in.",
   [MODE_COMPRESSED]: "Compressed scale: distances are on a log scale and bodies are drawn larger than life.",
@@ -37,6 +42,7 @@ const NOTES = {
 
 const nodeRef = (nodeNo) => `node:${nodeNo}`; // orbitpositions.js's `nodeRef`: the ref of a tree node's center of mass
 
+// The length of a 3-vector.
 const length = (v) => Math.hypot(v[0], v[1], v[2]);
 
 // Which distances a parent's children sit at: orbit radii of planets and
@@ -44,6 +50,7 @@ const length = (v) => Math.hypot(v[0], v[1], v[2]);
 // separation. Moons and planets group by `around`.
 function groupDistances(scene) {
   const groups = {};
+  // Notes a distance for a parent; a zero or negative one is left out.
   const add = (around, km) => {
     if (km > 0) (groups[around] = groups[around] || []).push(km);
   };
@@ -63,6 +70,9 @@ function groupDistances(scene) {
   return groups;
 }
 
+// How large a body of `kind` and `radiusKm` is drawn in the compressed mode, in world units: a star by a power law of its radius
+// (a Sun-sized one is `STAR_RADIUS_UNITS`), a planet, a moon and a belt's member each on a log scale of its own, a comet always
+// the same.
 export function radiusUnitsCompressed(kind, radiusKm) {
   if (kind === "star") return STAR_RADIUS_UNITS * Math.pow(Math.max(radiusKm, 1) / SUN_RADIUS_KM, 0.35);
   if (kind === "comet") return 0.18;
@@ -100,6 +110,7 @@ function nodeScales(scene, radii) {
     if (!children.has(node.parent_node_no)) children.set(node.parent_node_no, []);
     children.get(node.parent_node_no).push(node);
   }
+  // Works out one node after its child nodes: its reach and, for a pair with a separation, its scale.
   const size = (node) => {
     for (const child of children.get(node.node_no) || []) size(child);
     const sides = byParent.get(node.node_no) || [];
@@ -178,11 +189,13 @@ export function createLayout(scene, mode) {
         : (km) => km * scale;
     }
   }
+  // For a parent with no map of its own: true scale.
   const fallback = (km) => km / UNIT_KM;
 
   return {
     mode: mode,
     note: NOTES[compressed ? MODE_COMPRESSED : MODE_TRUE],
+    // The drawn radius of a body of the scene, in world units.
     radiusOf: (ref) => radii[ref],
     // The drawn radius of a body that is not in the scene's lists (a belt's member, MAP.414), from its radius in km.
     radiusFor: (kind, radiusKm) => (compressed ? radiusUnitsCompressed(kind, radiusKm) : radiusKm / UNIT_KM),
@@ -207,6 +220,7 @@ export function createLayout(scene, mode) {
 // relativeAt()'s answer: {ref: [x, y, z]} in world units.
 export function layoutPositions(layout, relative) {
   const out = {};
+  // The world position of one body: its parent's position plus its own drawn offset, worked out once.
   const resolve = (ref) => {
     if (out[ref]) return out[ref];
     const { around, rel } = relative[ref];

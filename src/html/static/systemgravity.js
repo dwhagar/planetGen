@@ -4,9 +4,9 @@
 // the tidal strength of the bodies drawn in it, the Hill sphere of each body outlined, and the five Lagrange points of each body and what it orbits marked.
 //
 // The System Map is a true-position diagram on a shared log radial scale (planetgen/web/maps/systemmap.py `_radial_px`; the scene carries its bounds as
-// data-lokm/data-hikm), or on one linear scale in a moon system (data-pxperkm). This layer works in kilometres and maps every point the way the markers were
-// placed: a pixel of the picture is turned back into the kilometres it stands for (`pixelToKm`), the field is worked out there, and a Hill sphere or a point
-// is sampled in kilometres and mapped forward (`kmToPixel`). So the heat map shows the field where the body's own markers say it is; on the log scale it is
+// data-lokm/data-hikm), or on one linear scale in a moon system (data-pxperkm). This layer works in kilometers and maps every point the way the markers were
+// placed: a pixel of the picture is turned back into the kilometers it stands for (`pixelToKm`), the field is worked out there, and a Hill sphere or a point
+// is sampled in kilometers and mapped forward (`kmToPixel`). So the heat map shows the field where the body's own markers say it is; on the log scale it is
 // drawn between the innermost and the outermost orbit only, where the scale stands for a distance.
 //
 // The numbers: the bodies are point masses (softened by their own radius, so a zone holding one stays finite) at the places their markers stand for, G in SI.
@@ -18,14 +18,22 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 const { MODES, MODE_NAMES, UNIT_TEXT, alphaOf, colorRange, rampColor, shade, valueText } = await import(`./gravitylayer.js${VERSION_QUERY}`);
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
 
+// The gravitational constant, SI (m^3 / (kg s^2)).
 export const BIG_G = 6.6743e-11;
 export const GRID = 140; // cells across the scene's frame
+// The corners of a Hill sphere's outline.
 export const HILL_STEPS = 72;
+// The opacity of the heat map where the field is strongest.
 export const MAX_ALPHA = 0.55;
+// The names of the five Lagrange points, in the order `lagrangePoints` gives them.
 export const POINT_NAMES = ["L1", "L2", "L3", "L4", "L5"];
+// The namespace of the SVG elements the layer makes.
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // The scene's scale from its body layer's attributes: {c, lo, hi, min, spread, perKm, ok}.
+// `c` is the pixel of the scene's middle (x and y alike). `perKm` is the linear scale of a moon system, pixels a km. On the log
+// scale `lo` and `hi` are the km it runs between, drawn `min` and `min + spread` pixels from the middle. `ok` says whether the
+// attributes make a scale that can be used.
 export function sceneScale(attrs) {
   const number = function (name) { return parseFloat(attrs[name]); };
   const scale = {
@@ -35,7 +43,7 @@ export function sceneScale(attrs) {
   return scale;
 }
 
-// Kilometres (x east, y north, from the scene's middle) to the picture's pixel: the log radial scale keeps the real angle and maps the distance.
+// Kilometers (x east, y north, from the scene's middle) to the picture's pixel: the log radial scale keeps the real angle and maps the distance.
 export function kmToPixel(scale, x, y) {
   const d = Math.hypot(x, y);
   if (d <= 0) return { x: scale.c, y: scale.c };
@@ -50,7 +58,7 @@ export function kmToPixel(scale, x, y) {
   return { x: scale.c + r * x / d, y: scale.c - r * y / d };
 }
 
-// The pixel back to kilometres, or null where the scale stands for no distance (inside the innermost orbit's disk, past the outermost).
+// The pixel back to kilometers, or null where the scale stands for no distance (inside the innermost orbit's disk, past the outermost).
 export function pixelToKm(scale, px, py) {
   const dx = px - scale.c;
   const dy = scale.c - py;
@@ -61,7 +69,7 @@ export function pixelToKm(scale, px, py) {
   return r > 0 ? { x: dx / r * d, y: dy / r * d } : { x: 0, y: 0 };
 }
 
-// The three modes at kilometres (x, y) in the orbital plane from `sources` [{x, y, mass, radius}] (km, kg, km): the pull in m/s^2 (the size of the acceleration),
+// The three modes at kilometers (x, y) in the orbital plane from `sources` [{x, y, mass, radius}] (km, kg, km): the pull in m/s^2 (the size of the acceleration),
 // the potential in m^2/s^2 (negative; the depth is measured from the shallowest cell), or the tidal strength in 1/s^2 (the largest eigenvalue of d a / d x, the
 // third axis being the plane's normal, where each body only squeezes).
 export function fieldAt(sources, x, y, mode) {
@@ -143,6 +151,7 @@ export function hillRadius(distance, mass, host) {
 // The x of L1, L2 and L3 in units of the separation, the barycenter at 0, the host at -mu and the body at 1 - mu (the roots of the force balance, by bisection).
 export function collinearOffsets(mu) {
   const force = function (x) { return x - (1 - mu) * (x + mu) / Math.pow(Math.abs(x + mu), 3) - mu * (x - 1 + mu) / Math.pow(Math.abs(x - 1 + mu), 3); };
+  // The root of `force` between `low` and `high`, where it has opposite signs, by 200 halvings.
   const root = function (low, high) {
     let fLow = force(low);
     for (let i = 0; i < 200; i++) {
@@ -195,6 +204,7 @@ export function sceneBodies(elements, host) {
   return { sources: sources, orbiters: orbiters, host: host };
 }
 
+// The legend's sentence for a state `{mode, range, empty}`: what the colors show and over which range, or why nothing is drawn.
 export function legendText(state) {
   if (state.empty) return "Gravity: this view has no body with a mass to work the field from.";
   const pair = MODES.find(function (entry) { return entry[0] === state.mode; });
@@ -204,17 +214,23 @@ export function legendText(state) {
     + " Worked out from the stars, planets, and moons shown here. Dashed rings are Hill spheres, where a body's own gravity wins over its star's; diamonds are its Lagrange points L1 to L5, the saddle points where the two pulls cancel.";
 }
 
+// A new SVG element with the given attributes.
 function svgElement(doc, name, attrs) {
   const e = doc.createElementNS(SVG_NS, name);
   Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
   return e;
 }
 
-// The layer: `deps` {root, onChange()}. It draws into the orbit layer of the scene on show (the decorative, aria-hidden svg under the markers).
+// The layer: `deps` {root, markerCenter(el), onChange()}. It draws into the orbit layer of the scene on show (the decorative, aria-hidden svg under the markers).
 export function createSystemGravity(deps) {
+  // `on` and `mode` are the visitor's choice; `range` is the color range of the scene last drawn, and `empty` says that scene had no
+  // body with a mass.
   const state = { on: false, mode: "pull", range: { lo: 0, hi: 0, flat: true }, empty: false };
+  // Set by `settings`: shows the mode in use on its buttons.
   let view = null;
 
+  // The scene on show: its body layer (the svg of the markers that is not hidden) and the orbit layer of the same scene; null when
+  // either is missing.
   function visibleLayers() {
     const doc = deps.root.ownerDocument;
     const body = doc.querySelector(".sysmap-svg:not(.sysmap-orbits-layer):not(.sysmap-hidden)");
@@ -223,10 +239,12 @@ export function createSystemGravity(deps) {
     return orbits ? { body: body, orbits: orbits } : null;
   }
 
+  // Takes out everything the layer drew.
   function clear() {
     deps.root.ownerDocument.querySelectorAll(".sysmap-gravity-group").forEach(function (g) { g.remove(); });
   }
 
+  // The markers of the stars, planets and moons of a body layer, each with its data attributes as `sceneBodies` reads them.
   function elementsOf(body) {
     return Array.prototype.map.call(body.querySelectorAll('[data-kind="star"],[data-kind="planet"],[data-kind="moon"]'), function (el) {
       const d = el.dataset;
@@ -234,6 +252,8 @@ export function createSystemGravity(deps) {
     });
   }
 
+  // Draws the layer for the scene on show, or only clears it when the layer is off or no scene shows: the heat map as one image
+  // under everything in the orbit layer, then the Hill spheres and the Lagrange points (when the mass the bodies orbit is known).
   function draw() {
     clear();
     state.empty = false;
@@ -305,6 +325,7 @@ export function createSystemGravity(deps) {
     });
   }
 
+  // Tells the settings' buttons and the map that the state changed.
   function changed() {
     if (view) view();
     if (deps.onChange) deps.onChange();
@@ -312,12 +333,14 @@ export function createSystemGravity(deps) {
 
   const controller = {
     state: state,
+    // Turns the layer on or off and draws.
     setOn: function (on) {
       on = !!on;
       if (on === state.on) return;
       state.on = on;
       draw();
     },
+    // Changes what the heat map shows (a name of `MODE_NAMES`); another name is ignored.
     setMode: function (mode) {
       if (MODE_NAMES.indexOf(mode) < 0 || mode === state.mode) return;
       state.mode = mode;
@@ -325,6 +348,7 @@ export function createSystemGravity(deps) {
     },
     // A scene was shown (the map switched between the system and a moon system, or between a moon system's sizes).
     sceneShown: function () { if (state.on) draw(); },
+    // The address carries the mode while the layer is on (`?gravity=<mode>`): reading takes the mode only, the map turns the layer on.
     readUrl: function (params) {
       const mode = params.get("gravity");
       if (mode && MODE_NAMES.indexOf(mode) >= 0) state.mode = mode;
@@ -332,10 +356,12 @@ export function createSystemGravity(deps) {
     writeUrl: function (params) {
       if (state.on) params.set("gravity", state.mode); else params.delete("gravity");
     },
+    // The legend's entry while the layer is on: the sentence and the color ramp's class.
     legend: function (on) {
       if (!on) return null;
       return { text: legendText({ mode: state.mode, range: state.range, empty: state.empty }), swatchClass: "gravity-ramp" };
     },
+    // Fills the layer's settings box: a button for each mode, and the hint of the mode in use.
     settings: function (container) {
       const doc = container.ownerDocument;
       container.textContent = "";

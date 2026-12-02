@@ -44,6 +44,7 @@ export const POINT_HALO_GLOW = [0.3, 0.75];
 export const POINT_WHITEN = 0.25;
 export const GROWN_WHITEN = 0.6;
 
+// The value the share `share` (held inside 0 to 1) of the way from `range[0]` to `range[1]`.
 function lerpShare(range, share) {
   return range[0] + (range[1] - range[0]) * Math.min(1, Math.max(0, share));
 }
@@ -58,6 +59,7 @@ export function pointHaloGlow(share) {
   return lerpShare(POINT_HALO_GLOW, share);
 }
 
+// `x` held inside 0 to 1, then eased: a smooth S-curve that is level at both ends.
 function ease01(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
