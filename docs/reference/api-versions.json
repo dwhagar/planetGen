@@ -18,9 +18,9 @@
       ],
       "summary": "Sectors, systems and phenomena are named by their object ID, not by their database row number.",
       "changes": [
-        "id, sector_id and ref fields of sector, system and phenomenon answers carry the printed object ID (0008000000-4000000-000)",
+        "id, sector_id and ref fields of sector, system and phenomenon answers carry the printed object ID (00FA10001804D2-0000005-000)",
         "URLs /api/systems/<id>, /api/sectors/<id>, /api/phenomena/<type>/<id>, /api/nebulae/<id>/...",
-        "from, to and course references such as system:0008000000-4000000-000",
+        "from, to and course references such as system:00FA10001804D2-0000005-000",
         "a row number in any of these is refused (404)"
       ]
     },

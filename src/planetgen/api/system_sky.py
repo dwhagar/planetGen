@@ -63,6 +63,9 @@ def band_key(info, galaxy_key, observer, limit):
 
 
 def _setup(conn, system_id):
+    """What both builders start from, `(info, circular_speed, galaxy_key, observer)`: the stored galaxy shape (read
+    light), a function giving the circular speed in km/s at a radius in the galaxy's potential, the key that names the
+    galaxy (`galaxy:<seed in hex>`) and the observer (`_observer`). Raises `SkyError` for a galaxy with no shape."""
     info = store.get_galaxy_shape(conn, light=True)
     if info is None:
         raise SkyError("the galaxy has no shape yet")
@@ -96,6 +99,10 @@ def build_system_band(conn, system_id, limit=None):
 
 
 def _observer(conn, system_id, galaxy_key, circular_speed):
+    """The `sky.Observer` of a system: its place in the galaxy (pc), its epoch (`star_systems.epoch_unix`, else the
+    orbit simulation's last update, else 0) and its velocity (the stored one, else the stand-in velocity of a star at
+    its place, `sky.unbuilt_velocity_kms`). Raises `SkyError` for a system that is not stored or has no place in the
+    galaxy."""
     row = conn.execute(
         "SELECT galaxy_x_pc, galaxy_y_pc, galaxy_z_pc, velocity_x_kms, velocity_y_kms, velocity_z_kms, epoch_unix FROM star_systems WHERE id = ?",
         (system_id,)).fetchone()

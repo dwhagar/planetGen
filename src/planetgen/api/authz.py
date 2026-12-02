@@ -38,7 +38,9 @@ def session_cookie_name(secure=None):
         secure = current_app.config.get("SESSION_COOKIE_SECURE", True)
     return HOST_SESSION_COOKIE_NAME if secure else SESSION_COOKIE_NAME
 
+
 _BEARER_PREFIX = "Bearer "
+"""str: What an `Authorization` header that carries an API key starts with; the key is the rest of the header."""
 
 
 def api_key_admin(raw_key):
@@ -117,6 +119,10 @@ def require_admin(fresh=False, session_only=False, scope="admin"):
             caller used an API key.
     """
     def decorator(view):
+        """Wraps `view` in the checks, made in this order: a valid credential at all (401), an API key where only a
+        session will do, the key's scope, default credentials not changed yet (each 403), and only then the object IDs
+        in the URL (`ids.resolve_kwargs`)."""
+        # `wrapped` takes the view's own name and docstring (`wraps`), so it has no docstring of its own.
         @wraps(view)
         def wrapped(*args, **kwargs):
             admin = _current_admin()
@@ -180,9 +186,9 @@ def audit(action, target=None, detail=None):
     """
     Writes one `admin_audit_log` row for the current request's already-
     authenticated admin (`g.admin_user`, set by `require_admin` above --
-    every write route calls this only after `require_admin`/
-    `require_fresh_credentials` has run and only after the action itself
-    has actually succeeded, never speculatively).
+    every write route calls this only after `require_admin` has run and
+    only after the action itself has actually succeeded, never
+    speculatively).
 
     Args:
         action (str): Short machine-readable label, e.g. `"sector.create"`.
