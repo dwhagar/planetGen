@@ -560,7 +560,13 @@ class LightJobs:
         return tickets, records
 
     def holders(self):
-        return [memorygate.Holder(f"light-{job_id}", started.claim, started.job.pid, "light", started.claim.mb, started.claim.mb) for job_id, started in self.running.items()]
+        """The claims the light jobs hold, each with what its processes hold now (OPS.339: it was the claim itself, so the gate saw nothing left to be taken by a job that had just started)."""
+        found = []
+        for job_id, started in self.running.items():
+            now = self.held_mb(started.job.pid)
+            started.peak_mb = max(started.peak_mb, now)
+            found.append(memorygate.Holder(f"light-{job_id}", started.claim, started.job.pid, "light", now, started.peak_mb))
+        return found
 
     def start(self, job_id, record, claim):
         """Takes the job off the pending list, marks it running and forks it. Returns the `Started`, or `None` for a job another turn, or a cancel, took."""

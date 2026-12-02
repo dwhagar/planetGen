@@ -2,6 +2,37 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4993+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The memory gate now counts the part of a running job's claim that the job has not yet taken, so units admitted in consecutive turns cannot together pass what is free.
+
+### Fixed
+- The launcher's and the light jobs' held claims reported the claim itself as what the job held (`held_mb = claim.mb`), so the gate's "claimed and not yet taken" term (claim minus held) was 0 for every running job. Units admitted in consecutive turns before any of them had grown could together pass the free memory. Each holder now reports what its processes hold (`memorygate.held_mb`) and the most they held (OPS.339).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4992+db284.gen150.api14] - 2026-12-02
+
+**Headline:** Two log lines begin with a capital letter again, so the check of the log's message rules passes on main.
+
+### Fixed
+- OPS.347 (bug): `tests/test_no_own_log_formatting.py::test_every_log_message_follows_the_message_text_rules` was red on main for two lines that began with a lowercase letter, so `scripts/pregate.py` failed on every branch: the error of `planetgen check-steps` ("step 2 of the job ... is not valid", `cli/generate.py`, new with the check of a job's steps) and the hand-download hint of `planetgen.cli.datasets` ("to download it by hand ...", `cli/datasets.py`). Both begin with a capital now; nothing reads either text (`tests/test_check_steps.py` asserts the new words).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4991+db284.gen150.api14] - 2026-12-02
+
+**Headline:** A long line of ready units in one stage no longer hides the jobs another run queued after it: the launcher reads the oldest ready rows of every stage.
+
+### Fixed
+- OPS.335 (bug): the launcher read the oldest 500 `ready` rows of the whole ledger (`launcher.READY_WINDOW`) and applied each stage's cap afterwards. A stage with 500 or more ready rows (every stage but the three sector stages writes all its unit rows at once, up to 4,000) filled the read by itself, so a row written later was never a ticket: another run's opening, a Generate page job's first step, a check or a warm-up waited, with no reason on its row, until the stage's line fell under 500. A warm-up with a long line could so keep a new generation run from opening while that run, being live, held the warm-up to `queue.maintenance_workers`; and a page job that waited this way read `interrupted` after five minutes although nothing had failed. `Launcher.ready_rows` now reads, when 500 or more rows are ready, the oldest of each stage in turn (the first row of every stage, then the second, and so on) up to 500; fewer than 500 ready rows, or a single stage with a long line, read exactly the rows they did before.
+- Measured on the test MySQL: with a stage capped at 2 and 600 or 1,500 ready rows ahead of it, another run's unit starts in the same turn (before: never read, `tests/test_launcher_ready_rows.py`). The read of a ledger of 407,000 rows with 7,000 ready takes 33 ms where the short read took 15 ms, at most once a turn and only while 500 or more rows are ready.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4990+db284.gen150.api14] - 2026-12-02
 
 **Headline:** A job kind's learned memory size no longer shrinks when its unit runs beside other units forked from the same template.
