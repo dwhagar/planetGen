@@ -42,12 +42,20 @@ ENV_VAR = "PLANETGEN_SELF_TUNING"
 """str: Set to `0`, `off`, `no` or `false` and the profile is not read: every claim is what it was before OPS.156."""
 
 WINDOW = 30
+"""int: The newest samples of a kind that a figure is worked out from: the count at which the margin has fallen to `MARGIN_AT_FULL` (`margin`) and that makes a kind proven (`PROVEN_SAMPLES`), and
+how many rows `profiletime.seconds_rows` reads. `jobprofiles.peaks`, which reads the rows of a claim, has the same number as its own default."""
 MIN_SAMPLES = 3
+"""int: The finished samples a kind needs before its history gives a figure (its own history, or that of another machine shape or epoch)."""
 MARGIN_AT_MIN = 1.25
+"""float: The margin over the 95th percentile of the peaks at `MIN_SAMPLES` samples, and the margin of a figure from other history."""
 MARGIN_AT_FULL = 1.10
+"""float: The margin at `WINDOW` samples or more (`margin` falls in a line between the two)."""
 MAX_MOVE = 0.25
+"""float: The most a figure moves from the last one in one run, as a share of the last (`settle`; a proven kind is not held to it). `profiletime` holds its expected seconds to the same share."""
 SHAPE_TOLERANCE = 0.10
+"""float: How far the memory of the machine a sample was taken on may be from this machine's, as a share of this machine's, for the sample to count as this machine shape's (`_shape_of`)."""
 KEEP_CHANGES = 100
+"""int: How many changes the Redis list of changes keeps, the newest (`log_change`, `changes`)."""
 STALE_AFTER_DAYS = 14
 """int: A kind that no table names (a stage or a name nothing emits any more) is not current once its newest sample is older than this many days (OPS.316)."""
 PROVEN_SAMPLES = WINDOW
@@ -58,6 +66,8 @@ a bad profile is held."""
 
 
 def enabled():
+    """Whether the profile is read: not when `PLANETGEN_SELF_TUNING` (`ENV_VAR`) is `0`, `off`, `no` or `false`, in any case. A pinned figure is given whatever this says (`claim`); `profiletime` and
+    `splitprofile` ask the same switch."""
     return os.environ.get(ENV_VAR, "1").strip().lower() not in ("0", "off", "no", "false")
 
 
@@ -78,6 +88,7 @@ def percentile(values, share=0.95):
 
 
 def _shape_of(row, host_memory, host_cores, epoch):
+    """Whether the profile row `row` was measured on this machine shape and epoch: its host's memory within `SHAPE_TOLERANCE` of `host_memory`, the same number of cores, and the generator epoch `epoch`."""
     near = abs(row["host_memory_mb"] - host_memory) <= SHAPE_TOLERANCE * host_memory
     return near and row["host_cores"] == host_cores and row["generator_epoch"] == epoch
 
@@ -121,6 +132,7 @@ def settle(previous, wanted, floor, proven=False, typed=None):
 
 
 def _changes_key():
+    """The Redis list of the changes made, newest first: JSON `{"at", "what", "kind", "old", "new", "reason"}` and what its writer added (`_log_change`, `log_change`)."""
     return memorygate._key("changes")
 
 
@@ -160,6 +172,9 @@ def claim(conn, kind, typed_mb, token=None, read_rows=None, now=None):
 
 
 def _log_change(conn, kind, old, new, wanted, floor, details, typed_mb, now):
+    """Logs the change of the claim of `kind` from `old` to `new` MB with why the figure is what it is (a kill floor, the clamp of a proven kind, the limit of 25 percent a run, or the profile's own
+    figure), the source and the samples behind it, and keeps it in the list of changes (`what` is `claim`; the newest `KEEP_CHANGES` stay). Unlike `log_change` it may raise: `claim`, its one caller,
+    catches."""
     proven = details.get("proven", False)
     held = ("a memory kill floor" if floor and new == floor else
             ("held to the typed figure's clamp" if proven and abs(new - wanted) >= 1.0 else
@@ -173,6 +188,7 @@ def _log_change(conn, kind, old, new, wanted, floor, details, typed_mb, now):
 
 
 def _pins_key():
+    """The Redis hash of the figures an admin fixed (OPS.158): a field for each kind, the MB as text."""
     return memorygate._key("pins")
 
 
@@ -292,8 +308,9 @@ def overview(conn):
 
 def log_change(conn, what, kind, old, new, reason, now=None, **extra):
     """
-    Logs a change the engine made (`what`: `claim`, `workers` or `start limit`; later `split` and `time`) with the kind, the old and new value and the reason, and keeps it in the list `changes`
+    Logs a change the engine made (`what` says of what: `pin`, `unpin` and `clear` here, `expected unit seconds` and `expected seconds per item` from `profiletime`) with the kind, the old and new value and the reason, and keeps it in the list `changes`
     reads (Boss, 3:03 PM EST 2026-11-12). Never raises.
+    The change of a claim is written by `_log_change`, into the same list. Nothing in the product passes `workers` or `start limit`, which the log line writes as whole numbers.
     """
     try:
         now = time.time() if now is None else now

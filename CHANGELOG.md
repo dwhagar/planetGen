@@ -2,6 +2,39 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5000+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The tests that scatter stars into a bare database now store the galaxy's shape first, so charting a star alone finds it.
+
+### Fixed
+- TEST.896: `tests/test_api.py::test_generating_an_uncharted_star_builds_a_standalone_system_and_takes_it_off_the_list` got 400 "the galaxy has no stored shape" since GEN.1929, because its `_scatter_stars` helper stored only `bright_stars` rows, and charting a star alone now builds it in its sector's galaxy (the stored shape and seed). A real galaxy always has a stored shape, so the helper seeds one with `tests/test_bright_star_scatter._seed_galaxy` (reused); the route is unchanged. The other users of `_scatter_stars` (`tests/test_count_cache.py`, the other uncharted-list tests in `tests/test_api.py`) pass with it.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.4999+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The galaxy's enclosed-mass table builds in 7 seconds instead of 60 where the box is a halo's size, with the same table to the last bit, so the hostile-numbers fuzz test, which builds one per example, stops running out its hang guard.
+
+### Fixed
+- TEST.892. `test_galaxy_runs_clean_with_hostile_numbers` was ended by the hang guard at 1,140 s when run alone on main. A profile put 81 percent of it in the enclosed-mass table: each of its 30 examples is a new galaxy seed, so each builds the table cold, and 4.4 of the 4.5 million columns it screens (`superbubble_field.empty_columns`) have a gas factor under 1e-17, where the column's `exp(-bound)` is exactly 1.0 and its first uniform (under 1) can never be above it. The screen seeded a stream for each of them all the same (about 10 microseconds each, most of the build). It now calls those columns empty with no draw, and counts each as worked out as before (OPS.332). The table is identical element for element (checked against the build with the limit switched off), as is the set of empty columns of a box (`test_superbubble_screen_exact.py`), so no galaxy's bubbles, no sector and no stored row change.
+- Builds on the screen of GEN.1926 (PR 7644), which skipped the columns that draw no bubble; this skips the draw of the columns whose bound is too small for a draw to matter. The comment in `enclosed_mass.py` that still named GEN.1926 as open is corrected.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.4998+db284.gen150.api14] - 2026-12-02
+
+**Headline:** A test can no longer lose 15 minutes to a supervisor an earlier test left running: a real supervisor a test starts now ends with that test.
+
+### Fixed
+- TEST.881 (bug): a command a test runs in a process of its own (`generate.py system`, a reset, a galaxy run) asks for a supervisor, and the stand-in the test suite puts in its place exists only in the test's own process, so a real supervisor started. It stayed alive for five idle minutes on that test worker's Redis database and control database. Every 30 seconds it looked for runs the control database called live and Redis did not have, and since every test keeps its Redis keys under a prefix of its own, it took the runs of the tests that followed for runs lost with a restart: it ended them and canceled their ledger rows. The test's own record still said running, nothing handed its units out any more, and the test waited to its 900 second limit, then passed when run alone. In the gate of PR 7653 the supervisor left by `test_generate_py_system_output_writes_a_file_and_no_database` ended the run of `test_a_run_goes_through_all_of_a_windowed_stage_one_window_after_another` five minutes later.
+- The helper that ends a test's real supervisor with everything it started (written for `tests/test_interrupted_galaxy_run.py` in PR 7642) is now shared (`conftest.stop_real_supervisors`) and reused: the three tests of `tests/test_web_generate.py` that start a supervisor end it themselves through the new `ends_its_supervisor` fixture, and the test session's start and end call it too. It also finds a supervisor that names its Redis database only in its environment, which the session's sweep of stray processes could not see, and it never kills the test's own process group.
+- As a net under that, after every test a supervisor still alive on the worker's Redis database is ended, and a warning names the test that left it and the fixture to give it. A test that started none pays one read of Redis.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4997+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The docs site and architecture map are rebuilt after the DOC.121 cleanup slices, DOC.122 and the Train 70 docs.

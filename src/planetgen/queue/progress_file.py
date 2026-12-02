@@ -36,6 +36,8 @@ MIN_INTERVAL_SECONDS = 0.5
 """float: Least time between two writes, unless `force` is given."""
 
 _last_write = 0.0
+"""float: When `report` last wrote the file (Unix seconds); 0 before its first write."""
+
 _stage = None
 """dict | None: The stage the run is in (`set_stage`), written into every report."""
 
@@ -53,7 +55,7 @@ def report(completed, total=None, description=None, force=False, rate=None, eta_
         force (bool): Write even if the last write was very recent (use
             for the final count).
         rate (float, optional): Units finished per second, the decaying
-            average the terminal's ETA uses (`progressRate`).
+            average the terminal's ETA uses (`progress_rate.DecayingRate`).
         eta_s (float, optional): Seconds left at that rate, as of
             `updated_at`.
         detail (dict, optional): A second bar under this one (PERF.4,

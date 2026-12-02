@@ -16,22 +16,43 @@ import re
 import threading
 
 _COMMENT = re.compile(r"/\*.*?\*/|--[^\n]*|#[^\n]*", re.S)
+"""re.Pattern: A comment of a statement: `/* ... */` over any number of lines, or `--` or `#` to the end of its line."""
+
 _STRING = re.compile(r"'(?:[^'\\]|\\.|'')*'|\"(?:[^\"\\]|\\.)*\"")
+"""re.Pattern: A string literal, in single quotes (a doubled quote and a backslash escape stay inside it) or in double quotes."""
+
 _NAME = r"`?([A-Za-z_][\w$]*)`?(?:\.`?([A-Za-z_][\w$]*)`?)?"
+"""str: The pattern of a name, with or without backticks, alone or as `schema.table`: group 1 is the first name and group 2 the second (`None` for a name alone). `_table` reads a match of it."""
+
 _WRITE_TARGET = re.compile(
     r"\b(?:INSERT\s+(?:IGNORE\s+)?INTO|REPLACE\s+INTO|INSERT\s+IGNORE|REPLACE|UPDATE\s+(?:IGNORE\s+)?|DELETE\s+(?:QUICK\s+)?(?:IGNORE\s+)?FROM|TRUNCATE\s+(?:TABLE\s+)?"
     r"|LOAD\s+DATA\s+(?:LOCAL\s+)?INFILE\s+\S+\s+(?:IGNORE\s+|REPLACE\s+)?INTO\s+TABLE|ALTER\s+(?:IGNORE\s+)?TABLE|DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?"
     r"|CREATE\s+(?:TEMPORARY\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?|RENAME\s+TABLE|OPTIMIZE\s+(?:NO_WRITE_TO_BINLOG\s+)?TABLE|ANALYZE\s+(?:NO_WRITE_TO_BINLOG\s+)?TABLE"
     r"|CREATE\s+(?:UNIQUE\s+)?INDEX\s+\S+\s+ON|DROP\s+INDEX\s+\S+\s+ON)\s*" + _NAME, re.I)
+"""re.Pattern: The words that open a write (the statements the module docstring lists; `CREATE INDEX` and `DROP INDEX` write the table after their `ON`) with the name of the table written after them
+(`_NAME`'s groups)."""
+
 _READ_SOURCE = re.compile(r"\b(?:FROM|JOIN)\s*" + _NAME, re.I)
+"""re.Pattern: `FROM` or `JOIN` with the name after it (`_NAME`'s groups): a table read."""
+
 _LOCK_TABLES = re.compile(r"\bLOCK\s+TABLES\b(.*)", re.I | re.S)
+"""re.Pattern: `LOCK TABLES`; group 1 is everything after it, the list of the tables locked."""
+
 _GET_LOCK = re.compile(r"\bGET_LOCK\s*\(\s*'([^']*)'", re.I)
+"""re.Pattern: `GET_LOCK('name'`; group 1 is the name of the lock."""
+
 _SCHEMA = {"information_schema", "performance_schema", "mysql", "sys"}
+"""set: The schemas of the server itself (lower case): a `schema.table` in one of them is no table of a command."""
+
 _NOT_TABLES = {"dual", "select", "values", "lateral", "unnest"}
+"""set: The words (lower case) that may stand where a table's name would and are none."""
+
 _TEMPORARY = re.compile(r"\bCREATE\s+TEMPORARY\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([A-Za-z_][\w$]*)`?", re.I)
+"""re.Pattern: `CREATE TEMPORARY TABLE`; group 1 is the name of the table made."""
 
 
 _ON_DUPLICATE = re.compile(r"\bON\s+DUPLICATE\s+KEY\s+UPDATE\b.*", re.I | re.S)
+"""re.Pattern: `ON DUPLICATE KEY UPDATE` and everything after it, which `_clean` takes out of a statement (it names columns, and its `UPDATE` would read as a write to one)."""
 
 
 def _clean(sql):
@@ -42,6 +63,7 @@ def _clean(sql):
 
 
 def _table(match):
+    """The table a match of `_NAME` names, or `None` where it names none: of `schema.table` the table, unless the schema is one of `_SCHEMA`; of a name alone that name, unless it is one of `_NOT_TABLES`."""
     schema, name = match.group(1), match.group(2)
     if name is not None:
         return None if schema.lower() in _SCHEMA else name
@@ -89,6 +111,10 @@ class Tap:
     """
 
     def __init__(self):
+        """
+        Nothing recorded yet. `touched` maps a command (or `None`) to what its statements touched and `temporary` holds the names of the temporary tables made; `_local` keeps each thread's stack of
+        the commands that are running and `_originals` the cursor methods that were wrapped, to put back. `statements` is an empty list that nothing here adds to.
+        """
         self.touched = {}
         self.statements = []
         self.temporary = set()
@@ -96,6 +122,7 @@ class Tap:
         self._originals = []
 
     def _stack(self):
+        """This thread's stack of the commands that are running (the last is the one a statement is recorded for), made at its first use."""
         stack = getattr(self._local, "stack", None)
         if stack is None:
             stack = self._local.stack = []
@@ -125,6 +152,7 @@ class Tap:
         slot["locks"].update(locks)
 
     def __enter__(self):
+        """Wraps `execute` and `executemany` of `pymysql`'s `Cursor` class, so every statement any cursor of the process sends as text or bytes is recorded (`record`) before it runs. Returns the tap."""
         import pymysql.cursors
         tap = self
         for cls in (pymysql.cursors.Cursor,):
@@ -142,6 +170,7 @@ class Tap:
         return self
 
     def __exit__(self, *_exc):
+        """Puts the wrapped cursor methods back. An exception of the block is passed on."""
         for cls, method, original in reversed(self._originals):
             setattr(cls, method, original)
         self._originals.clear()

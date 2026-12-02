@@ -2,15 +2,17 @@
 
 """
 Stop everything (PERF.186): the one way to end all work on the host and keep it from starting again until an admin says
-so. `stop_all` writes the hold, cancels every live run and the Generate page's job and its waiting one, empties every
-queue, and kills every planetgen worker, job runner and command process on this host together with the processes they
-started. While the hold is there nothing starts: `refuse_while_stopped` (called by `updateguard.refuse_while_updating`,
-which every start of a run, a job, a worker and an orbital update already calls) raises `Stopped`, `workers.ensure_workers`
-starts no worker, the tile prefetch queues nothing, and a worker that is still alive exits before it takes a job.
+so. `stop_all` writes the hold, cancels every live run and the Generate page's job and its waiting ones, stops the site's
+light jobs, has the supervisor end every job process it forked and the rows of the ledger (`controls.stop_everything`;
+there is no queue to empty since RQ went, OPS.235), and kills every planetgen job runner and command process on this host
+together with the processes they started. While the hold is there nothing starts: `refuse_while_stopped` (called by
+`updateguard.refuse_while_updating`, which every start of a run, a job, the supervisor, a whole-map build and an orbital
+update already calls) raises `Stopped`, the tile prefetch queues nothing, and a supervisor that is still alive forks no
+job while the queue pause that is set with the hold is on (`supervisor.Launches.turn`).
 `resume_all` removes the hold and the queue pause (`pause`).
 
 The hold is a file in the state folder (`maintenance.state_dir`, `stopped.json`), not a flag in Redis, so it survives a
-restart of Redis, the web server and the host, and is seen by the command line, the web server and the workers alike. The
+restart of Redis, the web server and the host, and is seen by the command line, the web server and a supervisor that starts alike. The
 Queue page and `planetgen queue stop-all` / `resume` are the controls.
 
 Only processes this user may signal can be killed: run it as root (or as the web user when the work was started from the
@@ -59,6 +61,7 @@ class Stopped(Exception):
 
 
 def _now():
+    """The time now, Unix seconds: what the hold's `at` is written from."""
     return time.time()
 
 
@@ -87,6 +90,7 @@ def is_stopped():
 
 
 def _since(held):
+    """`" since <the hold's time in UTC>"` for the refusal's message, or `""` for a hold that names no time (`held` is `state`'s dict)."""
     if not held.get("at"):
         return ""
     return " since " + datetime.fromtimestamp(held["at"], timezone.utc).strftime("%Y-%m-%d %H:%M:%SZ")
@@ -97,7 +101,7 @@ def refuse_while_stopped(what):
     Raises `Stopped` naming `what` when the hold is on.
 
     Args:
-        what (str): What was about to start ("A Generate job", "A worker").
+        what (str): What was about to start ("A Generate job", "The supervisor").
     """
     held = state()
     if not held["stopped"]:
@@ -108,6 +112,8 @@ def refuse_while_stopped(what):
 
 
 def _write_hold(who):
+    """Writes the hold's file, naming `who` (64 characters at most) and the time, through a temporary file renamed into place; the state folder is made where it is missing. A hold that is on already is
+    left as it is: the first is the one kept. Returns whether this call wrote it."""
     target = path()
     os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
     if os.path.exists(target):
@@ -141,6 +147,7 @@ def process_table():
 
 
 def _ancestors(table, pid):
+    """`pid`, its parent, the parent's parent and so on, as a set, as far as `table` (`process_table`) names a parent."""
     found = set()
     while pid and pid not in found:
         found.add(pid)
@@ -149,6 +156,7 @@ def _ancestors(table, pid):
 
 
 def _is_root(args):
+    """Whether the command line `args` runs one of `ROOT_MODULES`: the module is a word of its own in it (after `-m`), or joined to the flag (`-m<module>`)."""
     words = args.split()
     for module in ROOT_MODULES:
         if module in words or f"-m{module}" in words:
@@ -186,6 +194,7 @@ def find_targets(table, protected=()):
 
 
 _alive = process.pid_alive
+"""callable: `process.pid_alive`: whether a process with the pid is running here (a process of another user counts as running, a zombie does not)."""
 
 
 def _signal(pids, number):
@@ -203,7 +212,7 @@ def _signal(pids, number):
 
 def kill_processes(protected=None, term_seconds=None):
     """
-    Ends every planetgen worker and command process on this host and what they started: SIGTERM, then SIGKILL for what is
+    Ends every planetgen job runner and command process on this host (`find_targets`) and what they started: SIGTERM, then SIGKILL for what is
     left after `term_seconds`, looking again up to `ROUNDS` times for what the dying ones started.
 
     Returns:
@@ -240,6 +249,8 @@ def kill_processes(protected=None, term_seconds=None):
 # ---------------------------------------------------------------------
 
 def _cancel_runs(connection, who):
+    """Cancels every run of the server that is live or held (`runcontrol.cancel_run`, naming `who`; a run that is over answers `None` and is not counted). A run whose cancel fails is logged as swallowed
+    and the next is tried. Returns how many it canceled."""
     from planetgen.queue import runcontrol, runrecord
 
     canceled = 0
@@ -289,6 +300,7 @@ def _stop_jobs():
 
 
 def _free_job_locks(roots):
+    """Frees the Generate page's job lock whoever holds it (`jobs.free_lock`), where a jobs folder exists (`roots`, from `_stop_jobs`); an `OSError` from it is passed over."""
     from planetgen.web import jobs
 
     if roots:
@@ -299,7 +311,7 @@ def _free_job_locks(roots):
 def stop_all(who=None, connection=None, kill=True, hold=True):
     """
     Stops everything: the hold first (so nothing starts while the rest is done), then the Generate page's job, every live
-    run, every queue, and last every planetgen process on the host.
+    run, the site's light jobs and the job processes the supervisor forked (with the rows of the ledger), and last every planetgen process on the host.
 
     Args:
         who (str, optional): Who stopped it, for the hold, the run records and the audit.
@@ -310,7 +322,7 @@ def stop_all(who=None, connection=None, kill=True, hold=True):
             out while it runs, and the site works again after it, but nothing the update left running survives it.
 
     Returns:
-        dict: `{"already": the hold was on, "runs": canceled, "queued": jobs removed from the queues and rows of the ledger
+        dict: `{"already": the hold was on, "runs": canceled, "queued": the site's light jobs stopped and rows of the ledger
             canceled, "job": a page job was stopped, "jobs": job processes the supervisor stopped, "killed": processes ended by the scan,
             "survivors": pids this user could not signal}`.
     """

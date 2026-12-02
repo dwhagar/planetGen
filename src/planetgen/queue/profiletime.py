@@ -27,6 +27,8 @@ from planetgen.util.format import format_duration_seconds
 
 
 def _key():
+    """The Redis hash of the figures held: a field for each kind (`unit:<command>` for the seconds of a unit, `unit:<command>|seconds_per_item` for those of one item), holding JSON `{"token", "figure"}`,
+    and `asked` (when the rows were last read) where they gave no figure."""
     return memorygate._key("time-profile")
 
 

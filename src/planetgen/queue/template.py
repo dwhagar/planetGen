@@ -3,14 +3,14 @@
 """
 A warm template and the jobs forked from it (OPS.226, D1 of `docs/design/operations/job-engine.md`, section 3.3).
 
-A **template** is a process that imports the code, builds one warm set (the bright-star sampling tables of `units.warm_star_tables`, say, which every worker builds for itself on main and
+A **template** is a process that imports the code, builds one warm set (the bright-star sampling tables of `units.warm_star_tables`, say, which every worker built for itself while there were workers and
 which takes about a minute and 1.5 GB), holds no connection and runs one thread, so it is safe to fork. **Every job is a fresh fork of it**: nothing waits holding tables, and the
 tables are shared by every job the template has forked. The template is the parent of every job, so it is told how each one ended (its exit code, or the signal that killed it) and reports
 it at once; the supervisor holds a kernel handle (`pidfd`) on each job as well, so the end of a job is known even if the template is the one that died.
 
 This module is the template process and the job process. `jobhost` is the supervisor's side of it.
 
-* **The channel.** The supervisor and the template talk over one `SOCK_SEQPACKET` socket pair, a JSON object a message. The supervisor sends `{"op": "fork", "id", "runner", "job"}` and
+* **The channel.** The supervisor and the template talk over one `SOCK_SEQPACKET` socket pair, a JSON object a message. The supervisor sends `{"op": "fork", "id", "runner", "job"}` (`job_file` in place of `job` for arguments too large for a message, `spill`) and
   `{"op": "stop"}`; the template sends `{"event": "ready"}`, `{"event": "forked", "id", "pid"}` (with the supervisor's end of the job's own pipe and a `pidfd` of the job attached, `socket.send_fds`; the template opens the `pidfd` itself, while the job is still its child to reap),
   `{"event": "exit", "id", "pid", "code", "signal"}` and `{"event": "error", "id", "error"}`.
 * **The pipe.** Each job has a pipe of its own to the supervisor (`Link`): the job says what it is doing (`link.send`) and hears what it is asked (`link.requests`, `link.stop_requested`). When the
@@ -19,7 +19,7 @@ This module is the template process and the job process. `jobhost` is the superv
 * **What a job may run.** `runner` is a dotted function name that `allowlist.check_function` allows, as the function of a queued job is; it is called `runner(job, link)` in the job process and
   its return is the exit code (`None` is 0). Nothing the supervisor sends names anything else to run.
 
-In use since OPS.228: the launcher forks every unit, page step and light job from it.
+In use since OPS.228: the launcher forks every unit, opening and page step from a template, and the light jobs' duty every light job (`lightjobs.LightJobs`).
 """
 
 import contextlib
@@ -60,6 +60,7 @@ SPILL_KEPT_SECONDS = 24 * 3600
 
 
 def spill_folder():
+    """The folder the spilled arguments are written in: `SPILL_FOLDER` of the state folder (`planetgen.util.settings.state_dir`)."""
     from planetgen.util import settings as settings_module
     return os.path.join(settings_module.state_dir(), SPILL_FOLDER)
 
@@ -122,10 +123,12 @@ def _function(name):
 
 
 def encode(message):
+    """`message` as the bytes of one message: compact JSON in UTF-8."""
     return json.dumps(message, separators=(",", ":")).encode("utf-8")
 
 
 def decode(raw):
+    """The message the bytes `raw` hold (what `encode` made)."""
     return json.loads(raw.decode("utf-8"))
 
 
@@ -133,6 +136,8 @@ class Link:
     """A job's side of its pipe to the supervisor."""
 
     def __init__(self, sock):
+        """Takes the job's end of the pipe, `sock`, and makes it non-blocking. `gone` says the supervisor's end is closed, `stop_requested` that it asked the job to stop, and `pending` holds the
+        requests read and not yet handed out (`requests`)."""
         self.sock = sock
         self.sock.setblocking(False)
         self.gone = False
@@ -152,6 +157,7 @@ class Link:
             raise SupervisorGone(f"the pipe to the supervisor is closed ({exc})") from exc
 
     def _drain(self):
+        """Reads every message that waits on the pipe into `pending`, without waiting for one (a `stop` also sets `stop_requested`). A pipe that is closed or fails sets `gone`."""
         while not self.gone:
             try:
                 raw = self.sock.recv(MESSAGE_BYTES)
@@ -202,6 +208,12 @@ class Template:
     """The template process: warm set built, nothing open, one thread, a loop that forks a job on request and reports how each one ended."""
 
     def __init__(self, control, warm=(), clock=time.time, pidfd=None):
+        """
+        `control` is the template's end of the channel to the supervisor and `warm` the dotted names of the functions that build the warm set (`build`). `pidfd` says whether the supervisor is handed
+        a `pidfd` of each job: `None` hands one where the kernel has them, and none is handed on a kernel without, whatever is asked.
+        `children` maps the pid of each job that runs to the id the supervisor gave it, `wake_read` and `wake_write` are the pipe that wakes the loop at a child's end (`_watch_children`), and `stopping`
+        is set by the supervisor's `stop`.
+        """
         self.control = control
         self.warm = list(warm)
         self.clock = clock
@@ -231,6 +243,7 @@ class Template:
         signal.signal(signal.SIGCHLD, lambda number, frame: None)
 
     def say(self, message, fds=()):
+        """Sends `message` to the supervisor, with the open descriptors `fds` attached where there are any (`socket.send_fds`)."""
         socket.send_fds(self.control, [encode(message)], list(fds)) if fds else self.control.send(encode(message))
 
     def reap(self):
@@ -279,6 +292,8 @@ class Template:
                 os.close(pidfd)
 
     def handle(self, message):
+        """Acts on one message of the supervisor: `stop` ends the loop and `fork` forks the job it names (`fork`). A runner the allowlist refuses, and arguments that cannot be read (a spilled file,
+        `unspill`), are answered with an `error` event and nothing is forked. Any other message is passed over."""
         operation = message.get("op")
         if operation == "stop":
             self.stopping = True
