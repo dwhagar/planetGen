@@ -15,6 +15,7 @@ from planetgen.describe import build, model, phenomena
 from planetgen.physics import brown_dwarf as brownDwarf, unit_registry
 
 _msun_to_kg = unit_registry.converter("Msun", "kg")
+"""callable: Solar masses to kilograms: a stored black hole or neutron star keeps its mass in solar masses, and the builders read `mass` in kg."""
 
 
 TYPES = ("nebula", "quasar", "rogue_planet", "interstellar_comet", "asteroid_field", "supernova_remnant", "black_hole",
@@ -39,15 +40,18 @@ class _Row:
     """A stored row with the attribute names the generated object has; a name the row lacks is `None`."""
 
     def __init__(self, values):
+        """Takes the entries of the mapping `values` as its attributes."""
         self.__dict__.update(values)
 
     def __getattr__(self, name):
+        """Asked only for a name the row does not hold: `None`, but a name that starts with two underscores raises `AttributeError`, as it would on any object."""
         if name.startswith("__"):
             raise AttributeError(name)
         return None
 
 
 def _speed(detail):
+    """The speed round the galaxy, km/s: the length of the stored velocity, or `None` where a component is missing."""
     parts = [detail.get(f"velocity_{axis}_kms") for axis in "xyz"]
     return None if any(part is None for part in parts) else math.sqrt(sum(part * part for part in parts))
 

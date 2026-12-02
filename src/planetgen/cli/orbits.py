@@ -2,15 +2,12 @@
 # planetgen.cli.orbits
 
 """
-Advances every planet's, moon's, star's, and binary system's orbital
-position in the configured database based on real elapsed time since the
-last run -- the "dedicated update script" `docs/TODO.md`'s orbital-motion
-entry called for, meant to be run periodically (e.g. via cron, "once a
-month or so") rather than on every generation run. This is the one
-script that has to touch every table with a floating-point position/phase
-column -- `planets`/`moons` (their own orbit) and `stars`/`star_systems`
-(a star's galactic orbit, plus a binary pair's mutual orbit around each
-other) -- so a single run brings the whole database's motion up to date
+The orbital update: moves every stored object that is due along its orbit, by the real time that has passed since its position was stored.
+
+It is meant to be run now and then (the example timer, `examples/maintenance/planetgen-orbits@.timer`, runs it once a month, half an hour after the
+monthly update) rather than on every generation run. It is the one script that touches every table with a position or phase that moves with time: the
+planets and moons (their own orbits), the orbits inside a star system's tree (`orbit_nodes`), the comets and the facilities, and the galactic orbits of the
+star systems and of everything that stands alone (`TABLE_LABELS` lists what a run counts), so a single run brings the whole database's motion up to date
 in one pass.
 
 Each object keeps its own clock (GEN.106, schema v66): `epoch_unix`, when
@@ -44,7 +41,7 @@ below), on the system's clock. The orbit of a pair of stars (and of every other 
 own (its `epoch_unix`, GEN.313), and the pair's mutual position and each star's place about its center of mass are worked out from it when read
 (GEN.640 slice a, `orbit_trees.pair_places_km`): the update writes no `star_systems.binary_mutual_*` or `binary_*_position_*` column.
 
-Every standalone exotic phenomenon (`phenomenonGen.py`, schema v16/v17) --
+Every standalone exotic phenomenon (`planetgen phenomenon`, `generation/run_phenomenon.py`; schema v16/v17) --
 a black hole/neutron star with no owning `StarSystem`, a nebula, a
 supernova remnant, a rogue planet, an interstellar comet, or a standalone
 asteroid field -- gets its own `galactic_orbital_phase_deg` advanced with its galactic move,
@@ -54,11 +51,11 @@ center on the same timescale. See `schema.sql`'s "v17" header note.
 
 Star-bound comets (schema v18, `planetgen.db.store.advance_comet_orbits`)
 are handled by a SEPARATE call, not folded into `advance_orbital_phases`
-above: a comet's position isn't a linear function of elapsed time the way
-a circular planet/moon orbit's is (Kepler's second law -- it moves far
-faster near perihelion), so turning its advanced orbital anomaly into a
-distance/position requires solving Kepler's or Barker's equation in
-Python, not a set-based SQL `UPDATE`. See `advance_comet_orbits`'s own
+above: a comet keeps an orbital anomaly, not a state vector like a planet's
+or a moon's, and it moves far faster near perihelion (Kepler's second law),
+so turning its advanced anomaly into a distance and a position means solving
+Kepler's equation (an elliptical comet) or Barker's (a parabolic one), in
+`kepler.comet_orbital_state`. See `advance_comet_orbits`'s own
 docstring and `docs/design/systems/comet-orbital-realism.md`.
 
 Schema v20 layers a proper two-body (barycentric) "reflex offset"/
@@ -94,7 +91,7 @@ system, rogue planet or comet. Orbital facilities advance their orbit phase like
 (`advance_facility_orbits`). Page text is rendered from these rows
 (schema v29), so nothing else names the old sector.
 
-A night's work has a ceiling (PERF.103, `--row-ceiling`, default `tuning.ORBIT_UPDATE_ROW_CEILING`): when more rows are
+A run's work has a ceiling (PERF.103, `--row-ceiling`, default `tuning.ORBIT_UPDATE_ROW_CEILING`): when more rows are
 due than that, the run moves the oldest-due rows of each table up to a share of the ceiling, warns with the backlog and
 the tables it sits in, and leaves the rest due, so the next run takes them first. 0 moves everything that is due.
 
@@ -188,6 +185,7 @@ STAGES = (
 
 
 def _stage_label(index):
+    """What the bar says for stage `index` of `STAGES`: `Stage 2 of 5: Advancing comets and facilities`."""
     return f"{stagemark.marker(index + 1, len(STAGES))}: {STAGES[index]}"
 
 
@@ -200,11 +198,14 @@ class _Cancel:
     """
 
     def __init__(self):
+        """`moving` is set by the run when its first stage is about to begin (`_run`), `requested` by a cancel that came after that; `previous` holds the handlers to put back."""
         self.moving = False
         self.requested = False
         self.previous = {}
 
     def handle(self, signum, frame):
+        """The handler of both signals: raises `KeyboardInterrupt` while nothing has moved, and for a Ctrl+C that follows a request; otherwise it notes the request, says so once, and
+        lets the run finish."""
         if not self.moving or (self.requested and signum == signal.SIGINT):
             raise KeyboardInterrupt
         if not self.requested:
@@ -212,17 +213,25 @@ class _Cancel:
         self.requested = True
 
     def __enter__(self):
+        """Takes over SIGTERM and SIGINT and keeps the handlers they had; off the main thread, where no handler can be set, it takes over nothing."""
         for signum in (signal.SIGTERM, signal.SIGINT):
             with contextlib.suppress(ValueError):      # not the main thread
                 self.previous[signum] = signal.signal(signum, self.handle)
         return self
 
     def __exit__(self, *exc):
+        """Puts back the handlers it replaced."""
         for signum, handler in self.previous.items():
             signal.signal(signum, handler)
 
 
 def main():
+    """
+    Parses the command line and runs one orbital update (`_update`) inside its record in `orbits.log`.
+
+    The process ends with status 0 when the update ran, 75 (`updateguard.EX_TEMPFAIL`) when an update of the site was running and nothing moved, 1 when the database could not be opened or the
+    run failed, and 130 when it was interrupted: before anything moved, or by a second Ctrl+C.
+    """
     parser = argparse.ArgumentParser(
         description="Advance every planet's, moon's, star's, binary system's, and standalone exotic "
                     "phenomenon's orbital position based on real elapsed time.",
@@ -242,7 +251,7 @@ def main():
 
     config = mysql_config_from_args(args)
 
-    # OPS.101: the run is appended to orbits.log in the log folder, whoever started it (the nightly timer or a hand run).
+    # OPS.101: the run is appended to orbits.log in the log folder, whoever started it (the monthly timer or a hand run).
     with joblog.JobLog(logpaths.ORBITS_LOG_NAME, "orbits", "Orbital update", started_by=joblog.started_by_environment()):
         _update(args, config)
 
@@ -304,8 +313,8 @@ def _run(conn, cancel, row_ceiling):
     with StageProgress(len(STAGES), kind="orbits") as bar:
         bar.stage(_stage_label(0))
         counts = advance_orbital_phases(conn, clock, on_progress=bar.detail, budget=budget)
-        # A comet's position needs Kepler's or Barker's equation, so it
-        # moves in Python rather than in advance_orbital_phases' SQL.
+        # A comet keeps an anomaly, which Kepler's or Barker's equation turns
+        # into a position, so it has a step of its own (advance_comet_orbits).
         bar.stage(_stage_label(1))
         counts["comets"] = advance_comet_orbits(conn, clock, budget=budget)
         counts["facilities"] = advance_facility_orbits(conn, clock, budget=budget)

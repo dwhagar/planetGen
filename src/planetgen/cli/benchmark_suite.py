@@ -12,8 +12,8 @@ JSON for the next run to compare with:
   the satellites' and clusters' stars), the phenomena, the nebula field and the dimmer band;
 - **the fill**, one `planetgen galaxy --shell` run, with the time of each stage it records (the sectors, the
   neighbour link, the backfill, the sector paths) and the systems it made;
-- **the population pass**, **the habitability re-score**, **the map-luminosity fill** (after emptying the column it
-  fills), **the nebula block totals** and **the cache warm-up**.
+- **the population pass**, **the territories**, **the habitability re-score**, **the map-luminosity fill** (after emptying the column it
+  fills), **the nebula block totals** and **the cache warm-up** (`STEP_ORDER` is the order the steps run in).
 
 Every step is a child process of the real command, so a worker's cost is in it. For each step the suite records the
 wall time, the CPU the whole machine spent (from `/proc/stat`, with the database server's and Redis's own share
@@ -49,6 +49,7 @@ SUITE_VERSION = 1
 """int: The layout of the suite's JSON; a change that breaks a reader of an earlier result raises it."""
 
 DEFAULT_SEED = benchmark.DEFAULT_SEED
+"""str: The small benchmark's seed under the suite's name (`benchmark.DEFAULT_SEED`), which is what `--seed` defaults to for both."""
 
 SIZES = {
     "tiny": {"mass_solar": 2.0e6, "sectors": 2, "floor": 1.0e4,
@@ -196,6 +197,7 @@ def parse_steps(text):
 # --- The machine -----------------------------------------------------------------------------------------------------
 
 def _clock_ticks():
+    """The clock ticks in a second (`SC_CLK_TCK`): the unit `/proc` counts CPU time in."""
     return os.sysconf("SC_CLK_TCK")
 
 
@@ -239,6 +241,7 @@ def _process_cpu_seconds(pid):
 
 
 def _rss_mb(pid):
+    """The memory process `pid` holds in RAM (`VmRSS` of `/proc/<pid>/status`, which is in kB), in MB; 0 when the process is gone or has no such line (a kernel thread)."""
     try:
         with open(f"/proc/{pid}/status", encoding="ascii") as handle:
             for line in handle:
@@ -265,6 +268,8 @@ class Sampler(threading.Thread):
     one of them held. A generation process is any whose command line names planetgen, other than the suite's."""
 
     def __init__(self, interval=SAMPLE_SECONDS):
+        """A daemon thread that reads every `interval` seconds once it is started. `peak_total_mb` is the most the processes held together at one reading, `peak_process_mb` the most one of
+        them held and `peak_processes` the most there were; the suite's own process is left out of all three."""
         super().__init__(daemon=True)
         self.interval = interval
         self.stopped = threading.Event()
@@ -274,6 +279,7 @@ class Sampler(threading.Thread):
         self._own = os.getpid()
 
     def sample(self):
+        """One reading: adds up the memory of the generation processes that run now and raises the three peaks to it."""
         total = largest = 0.0
         count = 0
         for pid, command in _processes():
@@ -288,10 +294,12 @@ class Sampler(threading.Thread):
         self.peak_processes = max(self.peak_processes, count)
 
     def run(self):
+        """The thread's loop: a reading every `interval` seconds until `finish` stops it."""
         while not self.stopped.wait(self.interval):
             self.sample()
 
     def finish(self):
+        """Stops the loop, waits for the thread to end and takes one last reading."""
         self.stopped.set()
         self.join()
         self.sample()
@@ -321,6 +329,8 @@ def stop_workers(control):
 
 
 def _kill_group(process):
+    """Ends a step's whole process group (`measure` starts the child in a session of its own, so the processes it started are in the group): SIGTERM, and SIGKILL when the child is still
+    there 30 seconds later."""
     for sig in (signal.SIGTERM, signal.SIGKILL):
         try:
             os.killpg(process.pid, sig)
@@ -385,6 +395,7 @@ def measure(argv, env, timeout_seconds, admin=None, counts_sql=None):
 
 
 def _count(admin, database, sql):
+    """The one number the query `sql` gives in `database` (a count of `MADE`); 0 for a NULL."""
     with admin.cursor() as cur:
         cur.execute(f"USE `{database}`")
         cur.execute(sql)
@@ -416,6 +427,22 @@ class Pipeline:
     it made."""
 
     def __init__(self, config, control, database, size, steps, seed, workers, timeout_seconds, mass=None, sectors=None):
+        """
+        Sets the run up: the environment of its child commands (the scratch databases, the worker count, the automatic warm-up off), a connection of its own to count rows on, and the
+        schema of the scratch database.
+
+        Args:
+            config (MySQLConfig): The server and the account.
+            control (str): The scratch control database.
+            database (str): This run's scratch database, which exists already.
+            size (str): A key of `SIZES`.
+            steps (list[str]): The steps to run, in run order (`parse_steps`).
+            seed (str): The galaxy seed, 32 hex digits.
+            workers (int): The worker count the commands are told.
+            timeout_seconds (float): How long one step may run.
+            mass (float, optional): The galaxy's stellar mass in solar masses, instead of the size's.
+            sectors (int, optional): The sectors the fill makes, instead of the size's.
+        """
         self.config, self.control, self.database = config, control, database
         self.size = size
         self.steps = steps
@@ -437,9 +464,11 @@ class Pipeline:
         store.close_pool(scratch)
 
     def _connection(self):
+        """The `--mysql-*` options that point a step's command at this run's scratch database."""
         return benchmark.connection_args(self.config, self.database)
 
     def _floor_args(self):
+        """The option that sets a scatter's bright-star floor to the size's; none when the size leaves the generator's own default."""
         return [] if self.floor is None else ["--bright-star-min-luminosity", f"{self.floor:g}"]
 
     def command(self, step):
@@ -523,6 +552,8 @@ class Pipeline:
         return record
 
     def run(self):
+        """Runs the steps in order, printing a line as each ends (`progress_line`), and stops after one that failed or ran out of time. Returns the records of the steps that ran
+        (`run_step`); the run's connection is closed."""
         records = []
         for step in self.steps:
             record = self.run_step(step)
@@ -571,6 +602,8 @@ def rank(records):
 
 
 def machine_facts(admin, workers):
+    """What a result records of the machine and the build it was made on: the CPU count, the worker count, the versions of Python, the platform, the database server and this release, and
+    the server's buffer pool."""
     with admin.cursor() as cur:
         cur.execute("SELECT VERSION()")
         version = cur.fetchone()[0]
@@ -657,10 +690,12 @@ def run_suite(args):
 # --- The report ------------------------------------------------------------------------------------------------------
 
 def _seconds(value):
+    """`value` seconds on the duration ladder (`format_duration_seconds`); `-` for none."""
     return "-" if value is None else format_duration_seconds(value)
 
 
 def _rate(record):
+    """A step's time for each thing it made, `2s per system` (the noun with the `s` at its end taken off); empty when it made nothing or did not finish."""
     if record["seconds_per"] is None:
         return ""
     return f"{format_duration_seconds(record['seconds_per'])} per {record['made']['noun'].rstrip('s')}"

@@ -106,6 +106,7 @@ def run_check_db(args):
     results = []
 
     def on_result(index, _unit, result):
+        """Keeps each check's answer as a `CheckResult`, in the order the checks end."""
         results.append(db_check.CheckResult.from_dict(result))
 
     try:
