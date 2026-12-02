@@ -977,7 +977,7 @@ TABLES = {
             "binary_planetary_wobble_z_km",
         ),
         "K": ("binary_temperature_k",),
-        "kg": ("binary_effective_mass_kg",),
+        "kg": ("binary_effective_mass_kg", "planetesimals_ejected_kg"),
         "W": ("binary_effective_luminosity_w",),
         "Gyr": ("binary_age_gy", "binary_lifespan_gy", "binary_galactic_orbital_period_gy"),
         "deg": ("binary_galactic_orbital_phase_deg",),
