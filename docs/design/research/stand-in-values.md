@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2091 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2092 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2064 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2065 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -54,11 +54,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T3 | 143 | 76 | 13 | 10 | 0 | 242 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 122 | 31 | 8 | 1 | 2 | 164 |
-| T6 | 265 | 147 | 47 | 88 | 8 | 555 |
+| T6 | 266 | 147 | 47 | 88 | 8 | 556 |
 | T7 | 74 | 48 | 11 | 33 | 0 | 166 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1186 | 440 | 115 | 284 | 66 | 2091 |
+| All | 1187 | 440 | 115 | 284 | 66 | 2092 |
 
 ## How the labels were given
 
@@ -1251,6 +1251,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | SS18 | D | T9 | L0 | temperature_coverage.BELT_ONLY_SHARE 0.1 (a world that turns once an orbit is livable only in its terminator belt when it has some livable area and under this share of its day side and of its night side is livable) | 0.05 to 0.2 | tidally locked bodies | a decision of Boss on where the belt ends | Boss's number | the decision of 7:32 PM EST that such a world reads Yellow with a note | predicted only | - | - |
 | SS19 | P | T6 | L0 | temperature_coverage.WET_BULB_TOP_C 50 (the wet bulb rule is applied to samples up to 50 C; hotter ones are Red already) and seasonal_swing.CEILING_MARGIN 1.05 (a temperature in the series is held under the fourth root of the largest forcing over the emission, times this, so a hot airless fast spinner does not overflow the fourth power) | 45 to 60 and 1.01 to 1.2 | any body | a body whose livable share changes by more than 0.01 with the margin, or a sweep where a series is not finite | none needed | numerical choices | predicted only | - | - |
 | SS20 | P | T5 | L0 | oddity W1 gate: a tilt of 60 to 120 degrees (the seasons of a tilt and its supplement are equal) on a rocky planet whose largest moon is under 0.01 of its mass, rate 1 (no extra draw: the tilt is the planet's own, from its giant impacts) | 50 to 70 and 110 to 130 | rocky planets | a census of the planets named whose year is milder than the median planet's by `seasonal_swing` (the label would then be wrong) | the share of planets with a tilt past the split of the Cassini state and a moon too small to steady it, from a secular-resonance model of the tilt | design note W1: Uranus 98 degrees, Mars's chaotic 0 to 60 degrees, an Earth without its Moon milder than first thought | predicted only | - | - |
+| SS21 | P | T6 | L0 | seasonal_swing.MIN_FLUX_W_M2 1e-9, the least starlight the series places, W/m2. The floor is absolute: it is the refusal the two laws of the module always made (a bare number in both until GEN.1932 named it), not a share of the body's balance; under it `temperature_coverage` makes no series and the body has one temperature everywhere | 1e-12 to 1e-6 | any body | a body under the floor whose hottest place its star warms by more than 0.001 K (at the floor a body absorbs at most 2.5e-10 W/m2, 8 parts in 100,000 of what the 2.725 K background alone gives any surface: the place under the star of an airless body that keeps one face to it is 0.0002 K warmer than with no star, and any warmer body less) | the series itself, if its checks are opened to any light above 0 | a numerical choice. The share test of the same balance is `temperature_coverage.OWN_HEAT_ONLY` (1e-9 of the balance, the rounding of the back-computation); the planets of a cold neutron star fall between the two (2e-11 to 9e-10 W/m2, about a billionth of a balance their own heat makes), which is how GEN.1932 found the floor: with the own heat in their temperature they no longer sat on the 2.725 K floor that had kept them from the series | predicted only | - | - |
 
 ## 6.92 Stand-ins of the resonant chains
 

@@ -106,7 +106,7 @@ MIN_FLUX_W_M2 = 1e-9
 """float: The least starlight the laws of this module place, W/m2 (`seasonal_swing`, `temperature_series`); a fainter one is refused (`SeasonalSwingError`). A black body in such
 light is at 0.26 K, a tenth of the cosmic background's 2.725 K: under it the star is no part of a body's balance, and a body kept warm by its own heat has one temperature
 everywhere (`temperature_coverage` then makes no series: GEN.1932 put the own heat in the stored temperature, so such a body no longer sits on the 2.725 K floor that used to
-say so). Source tier T6, tweak level L0 (numerical)."""
+say so). Source tier T6, tweak level L0 (numerical; GEN.725 row SS21)."""
 CONVERGENCE_K = 0.01
 """float: The year is repeated until no temperature moves more than this, kelvin. Source tier T6, tweak level L0 (numerical)."""
 MAX_YEARS = 40
