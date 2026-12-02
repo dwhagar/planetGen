@@ -215,13 +215,27 @@ def test_an_icy_body_on_an_orbit_so_round_the_tide_underflows_stores_zero():
     pytest.fail("no icy body on an orbit in these seeds")
 
 
-def test_the_solidus_runs_through_the_three_points_it_was_made_from():
-    """1393 K at the surface, 2200 K at 10 GPa and about 4180 K at the core-mantle boundary, and Hirschmann's 1750 K at 3 GPa without being fitted to it."""
-    assert tidal_heating.solidus_k(0.0) == pytest.approx(1393.0)
-    assert tidal_heating.solidus_k(3.0) == pytest.approx(1750.0, rel=0.02)
-    assert tidal_heating.solidus_k(10.0) == pytest.approx(2200.0, rel=0.03)
+def test_the_rock_has_one_melting_curve_and_its_solidus_lies_the_melting_range_under_the_liquidus():
+    """GEN.1937: the liquidus is [R2857: Table 1]'s (1,874 K at the surface, 4,717 K at 135 GPa) and the solidus lies `MELT_RANGE_K` under it at every pressure,
+    so the two cannot cross. Before, the tide read a curve of its own through recalled points, which stood over the sourced liquidus between 10 and 60 GPa."""
+    assert tidal_heating.liquidus_k(0.0) == pytest.approx(1874.0, abs=3.0)
+    assert tidal_heating.liquidus_k(135.0) == pytest.approx(4717.0, abs=10.0)
+    for pressure_gpa in (0.0, 3.0, 10.0, 25.0, 63.7, 135.0, 400.0):
+        assert tidal_heating.liquidus_k(pressure_gpa) - tidal_heating.solidus_k(pressure_gpa) == pytest.approx(tidal_heating.MELT_RANGE_K, rel=1e-12)
+    # against the recalled points of the peridotite solidus (1,393 K at the surface, 1,750 K at 3 GPa, 2,200 K at 10 GPa, 4,180 K at 135 GPa): the ends are met to 3 percent, the
+    # curve runs 13 and 21 percent under the two points between (the melting range of real peridotite narrows there; registry TH13 names a sourced solidus as the replacement)
+    assert tidal_heating.solidus_k(0.0) == pytest.approx(1393.0, rel=0.03)
     assert tidal_heating.solidus_k(135.0) == pytest.approx(4180.0, rel=0.03)
-    assert tidal_heating.liquidus_k(3.0) == tidal_heating.solidus_k(3.0) + tidal_heating.MELT_RANGE_K
+    assert tidal_heating.solidus_k(3.0) / 1750.0 == pytest.approx(0.872, abs=0.005)
+    assert tidal_heating.solidus_k(10.0) / 2200.0 == pytest.approx(0.793, abs=0.005)
+
+
+def test_the_pressure_of_the_solidus_is_its_inverse_and_nothing_under_the_surface_solidus_is_molten():
+    for pressure_gpa in (0.5, 3.0, 10.0, 40.0, 135.0):
+        assert tidal_heating.solidus_pressure_gpa(tidal_heating.solidus_k(pressure_gpa)) == pytest.approx(pressure_gpa, rel=1e-9)
+    assert tidal_heating.solidus_pressure_gpa(tidal_heating.solidus_k(0.0)) == 0.0
+    assert tidal_heating.solidus_pressure_gpa(900.0) == 0.0
+    assert tidal_heating.solidus_pressure_gpa(2000.0) == pytest.approx(18.9, abs=0.1)
 
 
 def test_the_heat_pipe_temperature_is_the_critical_melt_fraction_of_the_range():

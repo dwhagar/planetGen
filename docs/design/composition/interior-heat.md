@@ -23,7 +23,7 @@ One-box parameterised convection for a stagnant lid: [R4339] as used by [R1716] 
 | Ea | uniform 260 to 390 kJ/mol (GEN.1185; the paper takes 200 to 300) | [R2451: Table 3], diffusion creep | READ, stand-in IHA2 |
 | core radius | `R_dry CMF^0.5`; dry radius from `radius_fit_earth` or `small_body_radius_earth` | [R4879] via the paper; part B fits | READ |
 | start | `Ts + E / C`, `E` = binding energy of the differentiated body (two uniform shells) | COMPUTED | COMPUTED |
-| ceiling | the liquidus at the middle of the mantle, `a_l (p + p_l)^c_l` with 310.317, 29.102 GPa, 0.5337 (3,100 K for the Earth, 1,900 K for a Moon-sized body); a magma ocean radiates the rest away | [R2857: Table 1], Eq. 7 | READ |
+| ceiling | the liquidus at the middle of the mantle, `a_l (p + p_l)^c_l` with 310.317, 29.102 GPa, 0.5337 (3,100 K for the Earth, 1,900 K for a Moon-sized body); a magma ocean radiates the rest away. The curve lives in `tidal_heating.liquidus_k` and is the one melting curve of the rock (GEN.1937): the tide reads its melt between this liquidus and a solidus 450 K under it | [R2857: Table 1], Eq. 7 | READ |
 
 The two draws (`eta0`, `Ea`) are the paper's own uncertainty about other planets' mantles; the stream is two `uniform` calls. Everything else follows from the stored mass, radius, composition and the star's age.
 
