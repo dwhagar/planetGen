@@ -15,6 +15,7 @@
 // because the eye reads a glow by its surface brightness (design 2.4), ending at GLOW_ALPHA_MAX so the glow never
 // outshines a star, and fading as its block grows past a few tens of pixels and gone by about a hundred and thirty (the stars are resolved by then, MAP.324, MAP.330). No DOM and no three.js here: tests/js/galaxyglow.test.mjs holds it to this description.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { geometry } = await import(`./galaxynodecut.js${VERSION_QUERY}`);
 const { absoluteMagnitude, apparentMagnitude } = await import(`./starmagnitude.js${VERSION_QUERY}`);
@@ -39,6 +40,8 @@ export const GLOW_RADIUS_PX = [3, 130];
 // The temperature of light with no stored temperature (a generated sector's), Kelvin.
 export const GLOW_DEFAULT_TEMPERATURE_K = 5200;
 
+// The light of the stars a node lists: `light`, their summed luminosity (solar; a star with none counts 0), and `moment`, the sum of
+// luminosity times position, so that both can be taken out of the node's stored total and center.
 function listedLight(stars) {
   let light = 0;
   const moment = [0, 0, 0];
@@ -99,13 +102,14 @@ export function blobsOf(entries, edgePc) {
   return found;
 }
 
+// The smooth step of `x`, held to 0..1: 0 at 0, 1 at 1, level at both ends (3t² − 2t³).
 function ease(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
 }
 
 // How strongly a blob shows from the camera at `camera` ([x, y, z] parsecs) with focal length `focalPx`, as
-// `{ alpha, radiusPx }` before the node's share (the share multiplies `alpha`). A blob the camera is inside or at is
+// `{ alpha, radiusPx, distance }` before the node's share (the share multiplies `alpha`). A blob the camera is inside or at is
 // at full radius cap.
 export function glowLook(blob, camera, focalPx) {
   const dx = blob.x - camera[0];

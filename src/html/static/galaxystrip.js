@@ -18,9 +18,11 @@
 //     azimuth = atan2(y, x)       R = hypot(x, y)       height = z       (pc from the galactic center)
 //     x_px = pad + (R - R_min) * pxPerPc        y_px = middle - z * pxPerPc * HEIGHT_EXAGGERATION
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
 
+// Heights are drawn this many times taller than true against the distance across; then the width of the wedge the strip shows, degrees.
 export const HEIGHT_EXAGGERATION = 2.2;
 export const WEDGE_DEG = 60;
 // The strip draws at most this many stars (the brightest first); 2,000 on a phone.
@@ -34,6 +36,7 @@ export const STRIP_PAD_PX = 28;
 // The least the strip's width covers across, pc, so a single star does not blow up to the whole panel.
 export const MIN_ACROSS_PC = 200;
 
+// The direction of (x, y) from the galactic center in degrees, 0 to 360: 0 along +x, turning toward +y.
 export function azimuthDeg(x, y) {
   const a = (Math.atan2(y, x) * 180) / Math.PI;
   return a < 0 ? a + 360 : a;
@@ -135,6 +138,7 @@ export function heightReadout(heightPc, shape) {
   return { heightPc: heightPc, thin: thin, thick: thick };
 }
 
+// A number rounded to one decimal, as text (a whole number has no decimal: "8").
 function oneDecimal(v) {
   return (Math.round(v * 10) / 10).toString();
 }
@@ -172,11 +176,13 @@ export function distanceTicks(rMin, rMax, count = 6) {
 
 // ---- The page's part ----
 
+// The color of a star in the strip: the red, green and blue of its `rgba()`.
 const STAR_RGB = "238,240,255";
 
 // The strip on the page. `host` (the element the strip fills), `getStars()` (the stars the map draws), `getShape()` (the
 // density shape or null), `getFocus()` ({ x, y, z } the view's center), `onPick(star)` (a star picked in the strip), and
-// `isPhone()`. Returns { setOn, isOn, setSelected, setWedge, redraw, update, entries, pickAt }.
+// `isPhone()`; and optionally `version()` (a number that changes when the stars do) and `accent` (the color of the selection's ring).
+// Returns { setOn, isOn, setSelected, setWedge, redraw, update, entries, snapshot, pickAt, canvas }.
 export function createSideStrip(options) {
   const host = options.host;
   const doc = host.ownerDocument;
@@ -211,6 +217,7 @@ export function createSideStrip(options) {
     return wedgeOverride || turnedTo || facingWedge();
   }
 
+  // The strip's size in CSS pixels: the canvas's, at least 120 by 60.
   function size() {
     const rect = host.getBoundingClientRect();
     const width = Math.max(120, Math.round(canvas.clientWidth || rect.width || 600));
@@ -218,12 +225,16 @@ export function createSideStrip(options) {
     return { width: width, height: height };
   }
 
+  // What the strip's picture depends on, as one string: whether it is on, the stars' version, the wedge's direction (to a quarter of a
+  // degree), the size, the selection (to a parsec) and the focus (to 20 pc). `update` draws again when it changes.
   function signatureOf(wedge, dims) {
     const focus = options.getFocus ? options.getFocus() : { x: 0, y: 0, z: 0 };
     return [on, options.version ? options.version() : 0, Math.round(wedge.centerDeg * 4), dims.width, dims.height,
       selected ? [selected.x, selected.y, selected.z].map(Math.round).join(",") : "-", Math.round(focus.x / 20), Math.round(focus.y / 20)].join("|");
   }
 
+  // Draws the strip: the background, the distance ticks and the plane, the disks' scale heights, the stars (the brightest on top) and the
+  // ring round the selection; then the caption, the readout and the facts the tests read.
   function draw() {
     const dims = size();
     const wedge = wedgeNow();
@@ -319,6 +330,7 @@ export function createSideStrip(options) {
     lastSignature = cached.signature;
   }
 
+  // The pointer's place on the canvas, CSS pixels.
   function pointerPx(event) {
     const rect = canvas.getBoundingClientRect();
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
@@ -338,6 +350,7 @@ export function createSideStrip(options) {
   });
 
   const api = {
+    // Shows or hides the strip; shown, it is drawn at once.
     setOn(value) {
       on = !!value;
       host.hidden = !on;
