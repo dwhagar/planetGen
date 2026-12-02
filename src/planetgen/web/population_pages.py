@@ -51,6 +51,7 @@ def format_years(years):
 
 
 def format_ly(value):
+    """A distance in light-years to one decimal (`"12.3 ly"`); `""` when unknown."""
     return f"{format_number(value, ',.1f')} ly" if value is not None else ""
 
 
@@ -68,6 +69,7 @@ NOT_RUN_NOTES = {
 """dict: The line an empty list page shows, by kind (UX.133)."""
 
 NO_POLITIES_NOTE = "No species in this galaxy has founded a polity."
+"""str: The line the empty polity list shows once the galaxy has species and none of them has founded a polity."""
 
 NO_SPECIES_NOTES = {
     "species": "The population pass has run on this galaxy and made no species.",
@@ -86,6 +88,7 @@ def _empty_note(kind, status):
 
 
 def _system_url(system_id):
+    """The page of a system; `None` for no system."""
     return page_url("system", system_id=system_id) if system_id is not None else None
 
 
@@ -104,6 +107,8 @@ def _tech_text(item):
 
 
 def _species_row(item):
+    """One species of the API as the pages show it: its name and page, homeworld, system, era (for a species with no era, the
+    stage of its most advanced life), tech level, whether it is spacefaring, and its polity."""
     return {
         "name": item["name"],
         "url": page_url("species_page", species_id=item["id"]),
@@ -119,10 +124,12 @@ def _species_row(item):
 
 
 def _link_cell(text, href):
+    """A table cell of `text`, a link when there is an `href`."""
     return {"text": text, "href": href} if href else {"text": text}
 
 
 def _species_cells(item):
+    """The cells of one species, in the order of `SPECIES_TABLE`'s columns; a dash for an era, a tech level or a polity it lacks."""
     row = _species_row(item)
     return [
         _link_cell(row["name"], row["url"]),
@@ -136,6 +143,7 @@ def _species_cells(item):
 
 
 _SPACEFARING_LABELS = {"yes": "Spacefaring", "no": "Not spacefaring"}
+"""dict[str, str]: The two choices of the Spacefaring filter menu, with the label of each."""
 
 
 def _one_flag(values):
@@ -145,11 +153,13 @@ def _one_flag(values):
 
 
 def _options(options, labels=None):
+    """The API's facet options as a filter menu's: `{value, label, count}`, the label from `labels`, else the value in words."""
     return [{"value": option["value"], "label": (labels or {}).get(option["value"]) or _label(option["value"]),
              "count": option["count"]} for option in options]
 
 
 def _species_load(state, limit, offset, want_facets, after=None):
+    """The species table's loader: one keyset page from `apiclient.get_species_list`, with the filter menus' counts when asked."""
     envelope = apiclient.get_species_list(
         db_name(), spacefaring=_one_flag(state.filters["spacefaring"]), limit=limit, offset=offset, after=after,
         sort=state.sort, descending=state.descending, eras=state.filters["era"], facets=want_facets)
@@ -169,6 +179,7 @@ SPECIES_TABLE = tables.register(Table(
     _species_load, facets=[Facet("spacefaring", "Spacefaring"), Facet("era", "Era")], prefix="species_",
     noun=("species", "species"), keyset=True,
 ))
+"""Table: The species list, registered as `species`."""
 
 
 @bp.route("/species")
@@ -191,6 +202,7 @@ def species():
 
 
 _LIMIT_SUFFIXES = ("_kpa", "_sv_yr", "_sv", "_c")
+"""tuple: The unit endings a limit's key may carry, which `_limit_label` takes off (the first that fits)."""
 
 
 def _limit_label(name):
@@ -257,6 +269,8 @@ def species_page(species_id):
 
 
 def _polity_row(item):
+    """One polity of the API as the pages show it: its name and page, color, government, species, capital, era, how many systems
+    it holds and its reach."""
     return {
         "name": item["name"],
         "url": page_url("polity_page", polity_id=item["id"]),
@@ -273,6 +287,7 @@ def _polity_row(item):
 
 
 def _polity_cells(item):
+    """The cells of one polity, in the order of `POLITIES_TABLE`'s columns; the name carries the polity's color as a swatch."""
     row = _polity_row(item)
     return [
         {**_link_cell(row["name"], row["url"]), **({"swatch": row["color"]} if row["color"] else {})},
@@ -285,6 +300,7 @@ def _polity_cells(item):
 
 
 def _polities_load(state, limit, offset, want_facets):
+    """The polity table's loader: one page by offset from `apiclient.get_polities`, with the filter menus' counts when asked."""
     envelope = apiclient.get_polities(
         db_name(), limit=limit, offset=offset, sort=state.sort, descending=state.descending,
         governments=state.filters["government"], eras=state.filters["era"], facets=want_facets)
@@ -302,6 +318,7 @@ POLITIES_TABLE = tables.register(Table(
     _polities_load, facets=[Facet("government", "Government"), Facet("era", "Era")], prefix="polities_",
     noun=("polity", "polities"),
 ))
+"""Table: The polity list, registered as `polities`."""
 
 
 @bp.route("/polities")
@@ -341,6 +358,7 @@ POLITY_SYSTEMS_TABLE = tables.register(Table(
     [Column("name", "System"), Column("distance", "From the capital")],
     _polity_systems_load, prefix="systems_", default_sort="distance", noun=("system", "systems"),
 ))
+"""Table: The systems of one polity, registered as `polity-systems`; it starts nearest the capital."""
 
 
 @bp.route("/polities/<int:polity_id>")

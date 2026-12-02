@@ -3,14 +3,14 @@
 """
 One attempt of a unit, as the ledger sees it (OPS.217, L3 of `docs/design/operations/job-engine.md`): the fenced done mark.
 
-A unit has a row in the job ledger (`engine_jobs`, made by the cut of its stage, `planrows.record_cut`). When a worker takes the unit it raises that row's attempt number and writes the number
+A unit has a row in the job ledger (`engine_jobs`, made by the cut of its stage, `planrows.record_cut`). When the unit's job process starts on it (`begin`, called by `units._do_unit`) it raises that row's attempt number and writes the number
 to the unit's row in the galaxy's own database (`engine_items`, `ledger.begin_attempt`). Every commit the unit then makes to the galaxy goes through `Attempt.commit`, which updates the row
 `WHERE attempt = mine` in the same transaction as the data: no row touched means another attempt took the unit over (a retry started while this one was still alive, a worker thought dead), so this
 one rolls back and stops (`ledger.Replaced`), and its data never lands beside the other attempt's. The last commit sets the row's done time, in the same transaction as the last data, and only then
 does the unit write its result and join the done set in Redis.
 
-* **A unit that does not go through the engine's `ctx`** (every command today: none gives `pieces` yet, so each runs as its own `unit` function) is fenced once, at the end: its own commits are not
-  fenced, so a replaced attempt of one of them can still write its earlier commits twice, as before; its done mark is fenced, so it cannot count twice. A family that converts to `pieces` and `do`
+* **A unit that does not go through the engine's `ctx`** (a command with a `unit` function of its own; none is registered today, every command gives `pieces` and `do`) is fenced once, at the end: its own commits are not
+  fenced, so a replaced attempt of one of them can still write its earlier commits twice; its done mark is fenced, so it cannot count twice. A command with `pieces` and `do`
   fences every commit it makes through `ctx.commit()`.
 * **The done set stays the barrier** of a stage until OPS.218 (open, conclude and finish become jobs and the supervisor reads the row): this item makes the unit's done mark true first, not Redis's.
 * **A unit with no row** (a run cut before the plan was rows, a test's own stage) or no database in its arguments has nothing to fence and runs as before.
@@ -31,6 +31,10 @@ class Attempt:
     """What a worker holds for one attempt: the unit's row, the attempt's number, the control connection that writes its history and where the galaxy is."""
 
     def __init__(self, control, row, number, config):
+        """
+        Keeps the control connection, the unit's ledger row, the attempt's number and the galaxy's database configuration (`None` for a unit whose arguments name no database), and notes the
+        processor seconds used so far (`usage.cpu_seconds`), which `end` measures the attempt's cost from.
+        """
         self.control, self.row, self.number, self.config = control, row, number, config
         self._cpu_at_start = usage.cpu_seconds()
 
@@ -109,6 +113,7 @@ class Attempt:
             self.close()
 
     def close(self):
+        """Closes the control connection; a failure to close is logged, never raised."""
         try:
             self.control.close()
         except Exception as exc:  # noqa: BLE001
@@ -156,6 +161,7 @@ def note_wait(conn, run_id, row, reason, now=None):
     """
     Writes why a unit is not starting (OPS.224): the reason the memory gate gave the worker that holds it, onto the job's ledger row (`engine_jobs.waited`), where the Queue page reads it. Called at
     every poll of a wait at the gate; written when the reason changes and then at most every `WAIT_NOTE_SECONDS`. Best effort: a failure to write is logged, never raised. `conn` is the run's Redis.
+    Its one caller, `dispatch.note_reasons`, has none in the product today: the launcher writes the reasons of its own turn (`Launcher._note`).
     """
     if row is None:
         return False
@@ -187,6 +193,7 @@ def close_lost(conn, run_id, row, outcome, error_kind=None, error_text=None, sta
     Writes the end of an attempt that could not write it itself (OPS.223): a horse killed for memory (`killed_memory`) or by something else (`lost`), a unit the follower stopped as stuck
     (`stuck`, with the stack it had the horse write). Closes the job's attempts that are still `running` in the ledger and moves the job back to `waiting`, for the retry. Best effort:
     a failure to write is logged, never raised. `conn` is the run's Redis, which names the control database. Returns whether an attempt was closed.
+    Nothing in the product calls it today: the launcher closes the attempt of a process that died itself (`ledger.end_running` in `Launcher.ended`), as the supervisor's `stop_unit` does for a stuck unit.
     """
     if row is None:
         return False

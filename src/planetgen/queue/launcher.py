@@ -1,21 +1,23 @@
 # planetgen/queue/launcher.py
 
 """
-The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger. Built and tested, used by
-nothing yet: the bulk lane moves to it in the cutover slice, a run at a time.
+The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger.
+`supervisor.Launches` runs it for every unit, every cut of a stage and every step of a Generate page job (RQ and its workers are gone, OPS.235).
 
 Each turn (`Launcher.turn`):
 
 1. **Ends.** Every job process that ended (`TemplateSet.poll`) is looked at: a unit writes its own attempt and its row's end (`units.run_unit_on`, as in an RQ worker), so a row that is `done` or `failed`
    is left as the unit wrote it. A row still `running` was left by a process that died without ending it: its attempt is closed `lost` with the signal named and the unit is handed out once more
    (`RETRIES`), else it is `failed`. What a job says on its pipe is read before its end is judged.
-2. **Tickets.** Every `ready` job row whose `not_before` has passed is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first.
+2. **Tickets.** Every `ready` job row whose `not_before` has passed is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first. A turn reads `READY_WINDOW` of them
+   at most; of more, the oldest of each stage in turn, so every stage with a ready row is among the tickets (`Launcher.ready_rows`, OPS.335).
 3. **Dispatch.** `dispatch.dispatch` over the tickets, the host and the claims of the jobs this launcher has running says which go now. A job that does not go has its reason written to the row's `waited`.
 4. **Starts.** Each admitted job is marked `running` (so no turn hands it out twice), then forked from the template of its lane (`TemplateSet.fork`) running `forkedjob.run`, which takes the attempt in the
    ledger and runs the unit as an RQ worker does. (Taking the attempt moves to this turn when the units' own bookkeeping is deleted, OPS.228's last slice.)
 
 The launcher holds no decision of its own: the order and the reasons are `dispatch`'s, the fork is `jobhost`'s, the rows are `ledger`'s. Its state is the jobs it has started and not yet seen end; the ledger
-holds the rest, so a launcher that starts over reads `running` rows it does not hold (recovery is the supervisor's, a later slice).
+holds the rest, so a launcher that starts over reads `running` rows it does not hold and settles those whose process is gone (`Launcher.recover`, every `RECOVER_SECONDS`). A turn also
+writes the next window of unit rows of each stage that wants one (`Launcher.spawn`, OPS.240), and hands nothing out while the memory controller holds admission (`hold`, OPS.231).
 """
 
 import json
@@ -38,7 +40,13 @@ RUNNER = "planetgen.queue.forkedjob.run"
 """str: What a handed-out job runs in its process."""
 
 READY_WINDOW = 500
-"""int: How many `ready` rows a turn reads (the oldest; `dispatch` judges the top 64 of them)."""
+"""int: How many `ready` rows a turn reads (the oldest, and of more than this many the oldest of each stage in turn, `Launcher.ready_rows`; `dispatch` judges the top 64 of them)."""
+
+READY_COLUMNS = "id, run_id, stage, command, item_key, arguments, claim_mb, job_class, waited, attempt, UNIX_TIMESTAMP(updated_at) AS since"
+"""str: What a turn reads of a `ready` row."""
+
+READY_RULE = "state = 'ready' AND (not_before IS NULL OR not_before <= NOW(6))"
+"""str: The rows a turn may hand out: `ready`, and no longer held back by a retry's wait."""
 
 LANES = {"bulk": memorygate.LANE_BULK, "maintenance": memorygate.LANE_MAINTENANCE, "interactive": memorygate.LANE_INTERACTIVE, "long": memorygate.LANE_LONG}
 """dict: The lane of each `job_class` a row can have; any other class is the `other` lane."""
@@ -56,6 +64,7 @@ RECOVER_SECONDS = 30.0
 """float: How often the rows left `running` by a supervisor that ended are looked for."""
 
 HOLDER_NAME = "job-{}"
+"""str: The name of a job's ticket, and of its claim among the holders, from its row id (`job-<id>`)."""
 
 
 def claim_of_row(row):
@@ -65,6 +74,7 @@ def claim_of_row(row):
 
 
 def _arguments(row):
+    """The row's `arguments` (JSON) as a dict: `{}` for none and for text that does not parse, `{"value": ...}` for a value that is not a dict."""
     try:
         loaded = json.loads(row["arguments"]) if row["arguments"] else {}
     except ValueError:
@@ -78,10 +88,12 @@ class Started:
     def __init__(self, row, job, key, claim, began=0.0, memory_kills=None):
         self.row, self.job, self.key, self.claim, self.began = row, job, key, claim, began
         self.memory_kills = memory_kills        # `memorygate.oom_kill_count()` when the job began (OPS.294): a SIGKILL is a memory kill only if the count has risen since
+        self.peak_mb = 0.0          # the most its processes held that a turn saw (`Launcher.holders`)
         self.said = []
         self.asked = False          # the controller asked it to stop at its next piece (`Launcher.yield_youngest`)
 
     def drain(self):
+        """Adds what the job has written on its pipe since the last look to `said`."""
         self.said += self.job.messages()
 
     def skipped(self):
@@ -104,12 +116,13 @@ class Launcher:
     """One supervisor's hand-outs. `control` is the control connection; `forker` is a `jobhost.TemplateSet` (`fork(kind, runner, job)`, `poll()`); `galaxy` is `run_id -> connection` for the
     galaxy the run writes to (or `None`); `also_held` returns the claims of the jobs another duty of the supervisor holds (OPS.230: the site's light jobs)."""
 
-    def __init__(self, control, forker, galaxy=None, clock=time.time, read_host=memorygate.read_host, used=None, runner=RUNNER, redis=None, also_held=None, hold=None, spawner=None, memory_kills=None):
+    def __init__(self, control, forker, galaxy=None, clock=time.time, read_host=memorygate.read_host, used=None, runner=RUNNER, redis=None, also_held=None, hold=None, spawner=None, memory_kills=None, held_mb=memorygate.held_mb):
         self.control, self.forker, self.galaxy, self.redis = control, forker, galaxy, redis
         self.spawner = spawner if spawner is not None else redis       # the connection whose runs' windows `spawn` writes (a test of the engine in one process gives only this one)
         self.hold = hold or (lambda: None)      # the memory controller's `holding` (OPS.231): why nothing is admitted now, or `None`
         self.also_held = also_held or (lambda: [])      # the claims the site's light jobs hold (`lightjobs.LightJobs.holders`): the bulk lane is judged against them
         self.clock, self.read_host, self.runner = clock, read_host, runner
+        self.held_mb = held_mb      # `held_mb(pid) -> MB` a process and its children hold now (a test gives its own)
         self.memory_kills = memory_kills if memory_kills is not None else (lambda: memorygate.oom_kill_count())      # the kernel's count of memory kills (OPS.294); a test gives its own
         self.used = used if used is not None else (lambda: {})
         self.running = {}           # job id -> Started
@@ -233,12 +246,22 @@ class Launcher:
 
     def tickets(self):
         """`(tickets, rows)` of the ready jobs: the tickets for `dispatch`, the rows by ticket name."""
-        rows = self.control.execute(
-            "SELECT id, run_id, stage, command, item_key, arguments, claim_mb, job_class, waited, attempt, UNIX_TIMESTAMP(updated_at) AS since FROM engine_jobs"
-            " WHERE state = 'ready' AND (not_before IS NULL OR not_before <= NOW(6)) ORDER BY id LIMIT ?", (READY_WINDOW,)).fetchall()
-        rows = self._within_caps(rows)
+        rows = self._within_caps(self.ready_rows())
         named = {HOLDER_NAME.format(row["id"]): row for row in rows}
         return [scheduler.Ticket(name, self.claim(row), float(row["since"]), 0, "launcher") for name, row in named.items()], named
+
+    def ready_rows(self):
+        """
+        The `ready` rows a turn reads, oldest first: every one of them while they are fewer than `READY_WINDOW`. Of more, the oldest of each stage in turn (the first row of every stage, then the second of
+        every stage, and so on) up to `READY_WINDOW` rows, so a stage with a long line of ready rows never fills the read by itself (OPS.335): the oldest `READY_WINDOW` of the table hid every row written
+        after them (another run's opening, a page job's first step, a check) for as long as that many of the stage's units were held back by its cap. A single stage with a long line reads the same rows as before.
+        """
+        rows = self.control.execute(f"SELECT {READY_COLUMNS} FROM engine_jobs WHERE {READY_RULE} ORDER BY id LIMIT ?", (READY_WINDOW,)).fetchall()
+        if len(rows) < READY_WINDOW:
+            return rows
+        return self.control.execute(
+            f"SELECT {READY_COLUMNS} FROM engine_jobs JOIN (SELECT id AS top_id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY run_id, stage ORDER BY id) AS place FROM engine_jobs WHERE {READY_RULE}) AS placed"
+            " ORDER BY place, id LIMIT ?) AS top ON top_id = id ORDER BY id", (READY_WINDOW,)).fetchall()
 
     def _stage_of(self, row):
         """What the `open` row of the stage of `row` says (`{"run_id", "index", "cap"}`; `{}` while the stage is not cut). Kept once read, for the cut never changes."""
@@ -326,9 +349,19 @@ class Launcher:
         return kept
 
     def holders(self):
-        return [Holder(HOLDER_NAME.format(job_id), started.claim, started.job.pid, "launcher", started.claim.mb, started.claim.mb) for job_id, started in self.running.items()]
+        """
+        The claims this launcher holds, each with what its processes hold now: the gate counts the part of a claim not yet taken (`claim - held`) as spoken for, so units admitted in consecutive turns before
+        any of them has grown cannot together pass what is free (OPS.339: `held_mb` was the claim itself, so that part was always 0).
+        """
+        found = []
+        for job_id, started in self.running.items():
+            now = self.held_mb(started.job.pid)
+            started.peak_mb = max(started.peak_mb, now)
+            found.append(Holder(HOLDER_NAME.format(job_id), started.claim, started.job.pid, "launcher", now, started.peak_mb))
+        return found
 
     def _note(self, rows, turn):
+        """Writes the reason each job of `turn.reasons` was not admitted to its row's `waited`, where the Queue page reads it: only a reason that changed, and only on a row that is still `ready`."""
         for name, reason in turn.reasons.items():
             row = rows.get(name)
             if row is None or row["waited"] == reason[:ledger.WAITED_CHARS]:

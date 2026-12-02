@@ -112,6 +112,7 @@ def format_report(entries, budgets, over):
 
 
 def _form(database, radius_pc):
+    """The New galaxy form as the Generate page posts it: the database's name typed to confirm, the radius, one neighborhood, and missing data disregarded."""
     return {"confirm": database, "radius_pc": f"{radius_pc:g}", "neighborhoods": "1", "disregard_missing_data": "1"}
 
 
@@ -183,6 +184,7 @@ def _entries(job_dir):
 
 
 def main(argv=None):
+    """Parses the command line (a budget that is not `GROUP=MB` is a usage error) and runs the smoke job. Returns `run_smoke`'s exit status."""
     parser = argparse.ArgumentParser(description="Runs a small New galaxy and judges the memory of every step.")
     add_smoke_arguments(parser)
     log.add_debug_arguments(parser)

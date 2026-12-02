@@ -15,7 +15,7 @@ these:
             section="sectors",
             breadcrumbs=[crumb("Sectors", "sectors"), crumb(detail["name"])],
             detail=detail,
-            map_html=trusted_html(starmap.map_scene_data(...)),
+            map_html=trusted_html(render_galaxy_map3d_panel(...)),
         )
 
 - `db_name()`: the one database this site shows, from config. Never read
@@ -26,8 +26,8 @@ these:
   current page, takes no `name`).
 - `render_page(template, *, title, section=None, breadcrumbs=(), **ctx)`:
   renders a template that extends `base.html`.
-- `trusted_html(html)`: marks HTML built by a `lib/` renderer (pager, star
-  map, system map, ...) safe to insert unescaped. Those renderers escape
+- `trusted_html(html)`: marks HTML built by a `lib/` or `maps/` renderer
+  (pager, galaxy map, system map, ...) safe to insert unescaped. Those renderers escape
   their own inputs with `fmt.esc`; never pass request or database text
   through this directly.
 - `current_admin()`: the logged-in admin (or `None`), looked up once per
@@ -160,6 +160,7 @@ def pager(page_param, page, total, anchor=None, label="Pages", keep=None):
 
 
 _UNSET = object()
+"""object: What `current_admin` reads from `g` before its lookup ran; `None` there means the lookup found nobody logged in."""
 
 
 def generate_target(admin):

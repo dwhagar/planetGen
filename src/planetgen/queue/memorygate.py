@@ -8,32 +8,36 @@ nothing read the host while a run went. A stage that grew past its figure was re
 was uncapped, and the cut of a stage was outside the table altogether: the full-galaxy runs of 2026-10-31 and 2026-11-08 were
 killed by the kernel that way. This is the gate that reads the host instead.
 
-**Every job holds a claim.** A job is a unit, a cut or a page step of the ledger, or a light job (OPS.235: no job is an RQ job any more). Before the launcher forks a job it takes a *claim* on the gate
-(`acquire`): the memory the job is expected to hold, in MB, the cores it keeps busy, and the lane it is on (`launcher.claim_of_row` works the three out from the row). The claim is a Redis hash entry
-under the holder's name, with an expiry that the holder's heartbeat renews, so a holder killed with `kill -9` gives its claim up by itself (`holders`).
+**Every job has a claim** (`Claim`): the memory the job is expected to hold, in MB, the cores it keeps busy, and the lane it is on. A job is a unit, a cut or a page step of the ledger, or a light job
+(OPS.235: no job is an RQ job any more). The supervisor works the claim out itself, the launcher from the job's row (`launcher.Launcher.claim`; `launcher.claim_of_row` where it has no Redis to read what
+was learned from) and the light jobs' duty from the job's record (`lightjobs.LightJobs.claim_of`). Each of the two keeps the claims of the jobs it has running (`Holder`s: `Launcher.holders`,
+`LightJobs.holders`), a waiting job is judged against them by the rule below (`decide`, asked through `dispatch.dispatch`), and nothing of it is written to Redis. A process that is not a job of the
+supervisor takes its claim on the gate itself (`hold`, which waits in `acquire`: `scripts/test.py` and `scripts/class_census.py` today): that claim is a Redis hash entry under the holder's name, with an
+expiry (`CLAIM_SECONDS`), so a holder killed with `kill -9` gives its claim up by itself (`holders`).
 
 **The rule.** A job is admitted when its claim fits what the host has left:
 
     free = MemAvailable - reserve - kept for the reserved places - the part of every other claim not yet in memory
 
-where a claim's part not yet in memory is `max(0, claim - what its worker and horse hold now)` (the proportional set size of the
-worker and every process under it, `psutil`), so a job that has grown to its claim is counted by what the host already lost to
-it, not twice. The job's own worker is credited with what it already holds (an idle worker with the star tables is 1.4 GB of the
+where a claim's part not yet in memory is `max(0, claim - what its holder's processes hold now)` (`Holder.held_mb`; for a claim read from Redis, `holders`,
+the proportional set size of the holder's process and every process under it, `held_mb`, `psutil`), so a job that has grown to its claim is counted by what the host already lost to
+it, not twice. A process that asks for itself is credited with what it already holds (`own_mb`, given by `acquire`: an idle worker with the star tables was 1.4 GB of the
 2.1 GB a scatter claims). Cores follow the same rule: the claims' cores are held to `CPU_SHARE` of the host's, and an ordinary job
 waits while the one-minute load per core is over `LOAD_LIMIT`. The places reserved for the interactive and long lanes
 (`kept_mb`) keep their memory against the bulk and the maintenance lanes, so a visitor's search is never queued
 behind a generation run's units. A job that finds nobody else holding a claim is admitted whatever it claims: a job that does not
 fit alone cannot be helped by waiting.
 
-**It cannot stall a run.** The wait is bounded (`MAX_WAIT_SECONDS`); after it the job is admitted if fewer jobs of its kind run
-than the old static table allows (`workers.stage_worker_cap`), which is the rule that stood before the gate, and otherwise it goes on
-waiting for the table cap to let it in. Every decision is written to the log (an admission at debug level, a wait and a late admission as lines the
-run's log shows).
+**It cannot stall a run.** A job that finds nobody else holding a claim is admitted whatever it claims, so a job the supervisor's dispatch keeps waiting goes, at the latest, when the claims in its way
+have ended; the launcher writes the reason it waits to its row (`launcher.Launcher._note`). A process that waits at the gate by itself (`acquire`) has a bound besides (`MAX_WAIT_SECONDS`); after it the job
+is admitted if fewer jobs of its kind hold a claim than the cap its caller gives allows (`wait_is_over`, `cap_of`: the old static table's `workers.stage_worker_cap`, the rule that stood before the gate; a
+caller that gives none, as the callers of `hold` do today, is let in), and otherwise it goes on waiting for the cap to let it in. Every decision of `acquire` is written to the log (an admission at debug
+level, a wait and a late admission as lines of their own).
 
-**Claims are learned.** A claim starts from the table (`claims`) and rises to the largest peak seen for the kind: the worker's
-heartbeat samples what the worker and its horse hold while a job runs (`refresh`), and `release` keeps the peak (`learn`). A job
-killed for memory is retried once with a larger claim (`grow`), and the run stops with the job named if it dies again
-(`units.horse_killed`).
+**Claims are learned.** A claim starts from the table (`claims`) and rises to the largest peak seen for the kind (`claim_mb`, `learned`), or is the job profile's figure once this machine has history for
+the kind (`profileclaim`, OPS.156; a unit's peak goes to its profile, `units._profile_unit`). The peaks seen come from the light jobs' duty, which notes the most each job's processes held and keeps it when
+the job ends (`lightjobs.LightJobs._learn`, `learn`), and from `release`, which keeps the peak `refresh` noted for a claim of `acquire`. A job process that a signal killed is handed out once more with a
+larger claim (`grow`, called by `launcher.Launcher._grow`); if it dies again its row is `failed` with the reason (`launcher.Launcher.ended`).
 
 Nothing here changes what a run generates: the work seed does not depend on how many jobs run at once or in what order
 (`work.task_seed`).
@@ -56,16 +60,19 @@ from planetgen.util.process import pid_alive
 from planetgen.util.format import format_duration_seconds, format_megabytes
 
 MB = 2 ** 20
+"""int: The bytes of a megabyte as the gate counts them (2 to the 20th), by which every reading in bytes is divided."""
 
 PREFIX = "planetgen:gate"
 """str: The front of the gate's Redis keys (a test gives it a prefix of its own)."""
 
 RESERVE_MIN_MB = 1024
+"""int: The least memory the gate keeps back, MB, however small the host (`reserve_mb`); described with `RESERVE_SHARE` below."""
 RESERVE_SHARE = 0.08
 """The memory the gate never hands out (MB): the larger of `RESERVE_MIN_MB` and this share of the host's. MySQL's buffer pool grows, Redis,
 the web server and the kernel's own needs come out of it. Stand-in: a design edge, not a measurement."""
 
 KEEP_CPU_PER_PLACE = 0.5
+"""float: The cores one reserved place keeps free (`kept_cores`); described with `KEEP_CPU_SHARE` below."""
 KEEP_CPU_SHARE = 0.25
 """The cores each reserved place keeps free against the bulk and maintenance lanes (OPS.130), and the most of the host's cores that all of them keep: a
 generation run or a warm-up that fills the cores still leaves the site's jobs a core to start on."""
@@ -75,11 +82,13 @@ KEEP_MB_PER_PLACE = 700
 worker's figure, `workers.LEAN_WORKER_MEMORY_MB`)."""
 
 CPU_SHARE = 1.0
+"""float: The share of the host's cores the claims may add up to when a job that is not of the interactive or long lane asks (`decide`); described with `INTERACTIVE_CPU_SHARE` below."""
 INTERACTIVE_CPU_SHARE = 1.25
 """The share of the host's cores the claims may add up to: for the bulk and maintenance lanes, and for the interactive and long lanes, which may go a quarter over so
 a visitor's job is not held by a generation run that fills the cores."""
 
 LOAD_LIMIT = 1.25
+"""float: The one-minute load average per core over which a job that is not of the interactive or long lane waits (`decide`); described with `INTERACTIVE_LOAD_LIMIT` below."""
 INTERACTIVE_LOAD_LIMIT = 2.0
 """The one-minute load average per core over which an ordinary job waits, and an interactive or long job."""
 
@@ -90,7 +99,7 @@ MAX_WAIT_SECONDS = 300.0
 """float: How long a job waits before the table cap decides (`wait_is_over`)."""
 
 CLAIM_SECONDS = 120.0
-"""float: How long a claim lives without the worker renewing it (`refresh`, at every heartbeat)."""
+"""float: How long a claim written to Redis (`acquire`) lives without `refresh` renewing it. `refresh` was called at the heartbeat of the worker that held the claim; nothing calls it today."""
 
 GROW_FACTOR = 1.5
 """float: How much a job killed for memory claims more on its retry (`grow`)."""
@@ -116,6 +125,7 @@ DISABLE_ENV = "PLANETGEN_MEMORY_GATE"
 
 
 def _key(name):
+    """The gate's Redis key `name` under `PREFIX`: `claims`, `tickets`, `learned`, `usage`, `lock` and `override:<job id>`."""
     return f"{PREFIX}:{name}"
 
 
@@ -157,7 +167,8 @@ class Host:
 
 @dataclass(frozen=True)
 class Holder:
-    """A claim that is held: who (`name`, `pid`, `host`), the `claim`, what its processes hold `held_mb` now and the most they held (`peak_mb`)."""
+    """A claim that is held: who (`name`, `pid`, `host`), the `claim`, what its processes hold `held_mb` now and the most they held (`peak_mb`).
+    `job` is the job the claim was taken for, as `acquire` was told (empty where it was not)."""
 
     name: str
     claim: Claim
@@ -170,7 +181,8 @@ class Holder:
 
 @dataclass(frozen=True)
 class Decision:
-    """The gate's answer: `admit`, and the numbers it came from (`free_mb` is what the claim was held against; `reason` says why not)."""
+    """The gate's answer: `admit`, and the numbers it came from (`free_mb` is what the claim was held against; `reason` says why not).
+    `memory` is set on the one refusal that is for want of memory (`need_mb` over `free_mb`), not on one for a token, a lane, the cores or the load."""
 
     admit: bool
     reason: str
@@ -254,11 +266,37 @@ def held_mb(pid):
         return 0.0
 
 
+def private_mb(pid):
+    """OPS.366: what process `pid` and every process under it hold that no process outside that tree maps, MB: the unique set size of each, plus the pages the tree's own members share among
+    themselves (a horse and its workers: the smaller of what the root shares and what the others share, since a page shared in the tree is among both). `held_mb` divides a page a template
+    shares with its sibling units among them, so one unit forked beside three others reads a fourth of the template and the same unit alone reads all of it; this figure reads the same either
+    way, and it is what a kind's learned peak is made from. 0.0 for a process that is gone. A test patches this."""
+    try:
+        root = psutil.Process(pid)
+        unique, shared_root, shared_rest, count = 0.0, 0.0, 0.0, 0
+        for process in [root, *root.children(recursive=True)]:
+            try:
+                info = process.memory_full_info()
+                count += 1
+                unique += getattr(info, "uss", None) or getattr(info, "pss", None) or info.rss
+                shared = float(getattr(info, "shared", 0.0))
+                if process.pid == root.pid:
+                    shared_root = shared
+                else:
+                    shared_rest += shared
+            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                continue
+        return (unique + (min(shared_root, shared_rest) if count > 1 else 0.0)) / MB
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        return 0.0
+
+
 alive = pid_alive
 """Whether a process with this id runs here (`util.process.pid_alive`). A test patches this."""
 
 
 def _decode(value):
+    """`value` as text: bytes (what a Redis client that does not decode its answers gives) read as UTF-8, anything else as it is."""
     return value.decode("utf-8") if isinstance(value, bytes) else value
 
 
@@ -274,7 +312,8 @@ def claim_of(row):
 def holders(conn, now=None):
     """
     The claims held now, as `Holder`s, with what each holds in memory. A claim whose time ran out, or whose process is gone from this
-    host, is dropped here (a worker killed with `kill -9` never calls `release`).
+    host, is dropped here (a worker killed with `kill -9` never calls `release`). These are the claims kept in Redis, which only `acquire` writes: the claims of the jobs the supervisor
+    runs are its duties' own (`launcher.Launcher.holders`, `lightjobs.LightJobs.holders`) and are not among them.
     """
     now = time.time() if now is None else now
     here = socket.gethostname()
@@ -474,6 +513,7 @@ def _decision_lock(conn, wait=LOCK_SECONDS, sleep=time.sleep):
 
 
 def _write(conn, name, claim, pid, job, now):
+    """Writes the claim of `name` to the claims hash: the claim's own fields, the holder's `pid` and host, the `job` it is for, when it `started` (`now`), when it `expires` (`CLAIM_SECONDS` later) and a `peak` of 0."""
     conn.hset(_key("claims"), name, json.dumps({
         "kind": claim.kind, "mb": claim.mb, "cpu": claim.cpu, "lane": claim.lane, "exclusive": claim.exclusive, "tokens": list(claim.tokens), "pid": pid,
         "host": socket.gethostname(), "job": job, "started": now, "expires": now + CLAIM_SECONDS, "peak": 0.0}))
@@ -509,6 +549,11 @@ def acquire(conn, claim, name, job="", pid=None, cap_of=None, on_wait=None, cloc
 
 
 def _acquire(conn, claim, name, job, pid, cap_of, on_wait, clock, sleep, max_wait, scheduler):
+    """
+    The loop of `acquire`. Each look is made under the decision lock: the holders and the host are read, a solo claim is given the whole budget (`with_solo_mb`), the rule is asked (`decide`, or the scheduler's
+    in its place; with the gate off everything is admitted) and, once the wait has reached `max_wait`, the table cap (`wait_is_over`); a claim that is admitted is written before the lock is let go. Between two
+    looks it says why it waits (a log line a minute), calls `on_wait` and sleeps `POLL_SECONDS`.
+    """
     started = clock()
     announced = float("-inf")
     asked = claim
@@ -552,7 +597,7 @@ def refresh(conn, name, now=None):
         return 0.0
     now = time.time() if now is None else now
     current = held_mb(int(row["pid"]))
-    row["peak"] = max(float(row.get("peak", 0.0)), current)
+    row["peak"] = max(float(row.get("peak", 0.0)), private_mb(int(row["pid"])))
     row["expires"] = now + CLAIM_SECONDS
     _note_usage(row, int(row["pid"]), current, now)
     conn.hset(_key("claims"), name, json.dumps(row))

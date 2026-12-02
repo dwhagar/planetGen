@@ -24,6 +24,12 @@ from planetgen.util import log
 
 
 def main(argv=None):
+    """
+    Runs `begin`, `end` or `status` (this module's docstring says what each does).
+
+    Returns:
+        int: 0, except 1 from `begin` when the update must not go on. `begin` or `end` without `--pid` is a usage error.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=("begin", "end", "status"))
     parser.add_argument("--pid", type=int, help="The update's process id (it holds the lock while it lives).")

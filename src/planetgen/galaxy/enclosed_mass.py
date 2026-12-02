@@ -63,7 +63,7 @@ def _stellar_table(shape):
 
 def _worked_out_stellar_table(shape):
     """
-    `_stellar_table` worked out. The grid's density reads about a million superbubble columns, each worked out from the gas around it (a build of 85 s and more, GEN.1926 to make it faster), and the number
+    `_stellar_table` worked out. The grid's density reads about a million superbubble columns, each worked out from the gas around it (a build of 85 s and more before GEN.1926 screened the columns that draw no bubble, and 60 s before TEST.892 left out the draw of the 4.4 million columns whose gas is too thin to matter; now 7 s), and the number
     of columns is not known before they are read; each one worked out is counted (OPS.332), as the build's second-level count, so that the unit that waits for the table is seen to move.
     """
     from planetgen.galaxy import superbubble_field   # here, not at the top: it reaches the nebula field and the sector module, whose generators import this module (a cycle at import)

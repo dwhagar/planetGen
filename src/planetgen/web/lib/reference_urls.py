@@ -40,6 +40,7 @@ ROOT = "/references"
 """str: The address of the References start page; every other address begins with it and a slash."""
 
 _RUN = re.compile(r"[^a-z0-9]+")
+"""re.Pattern: A run of characters that are neither lower-case letters nor digits; `anchor` writes one hyphen for each."""
 
 
 def anchor(text):
@@ -51,6 +52,7 @@ def anchor(text):
 
 
 def _page(name):
+    """The address function of a page whose entries are named by `anchor`: `entry -> ("/references/<name>", "#<anchor>" or "")`."""
     return lambda entry: (f"{ROOT}/{name}", f"#{anchor(entry)}" if entry is not None else "")
 
 
@@ -77,10 +79,15 @@ def _cited(name):
 
 
 _paper = _cited("papers")
+"""callable: The address function of the Papers page (`KINDS["papers"]`)."""
+
 _data = _cited("data")
+"""callable: The address function of the Data page (`KINDS["data"]`)."""
 
 
 def _method(entry):
+    """The address of a method entry: `"area"` is the area's page and `"area/value"` the value's anchor on it. A `ValueError` with no
+    entry, or for an area that is not one of `AREAS`."""
     if entry is None:
         raise ValueError("a method entry names its area: 'atmospheres' or 'atmospheres/surface_pressure'")
     area, _slash, value = str(entry).partition("/")
@@ -94,6 +101,8 @@ STAND_IN_KEY = re.compile(r"\d+\.\d+[a-z]?:\S.*")
 
 
 def _stand_in(entry):
+    """The address of the stand-in registry (`entry` is `None`) or of one stand-in's own page, named by the anchor of its key. A
+    `ValueError` for an id that is not a `STAND_IN_KEY`."""
     if entry is None:
         return f"{ROOT}/stand-ins", ""
     if not STAND_IN_KEY.fullmatch(str(entry)):
@@ -102,14 +111,17 @@ def _stand_in(entry):
 
 
 def _speculative(entry):
+    """The address of the Speculative page, with `#class-<anchor>` for one life class."""
     return f"{ROOT}/speculative", f"#class-{anchor(entry)}" if entry is not None else ""
 
 
 def _whole(name):
+    """The address function of a page that has no entries to point at: the page for `None`, `_refuse` for anything else."""
     return lambda entry: (f"{ROOT}/{name}", "") if entry is None else _refuse(name)
 
 
 def _refuse(name):
+    """Raises the `ValueError` for an entry asked of a page that has none."""
     raise ValueError(f"the {name} page has no entries to point at")
 
 
@@ -130,7 +142,7 @@ KINDS = {
 
 def reference_path(kind, entry=None):
     """
-    The address of a References entry: `reference_path("stand-in", "GR1")` is `/references/stand-ins/gr1`, `reference_path("papers",
+    The address of a References entry: `reference_path("stand-in", "5.1:GR1")` is `/references/stand-ins/5-1-gr1`, `reference_path("papers",
     "R0123")` is `/references/papers#paper-r0123` and `reference_path("speculative", "3a")` is
     `/references/speculative#class-3a`. `entry` is `None` for the page as a whole. A kind that does not exist, or an id the kind cannot
     use, is a `ValueError`, so a typo in a template fails the page and the crawl test instead of leaving a dead link.

@@ -1,7 +1,8 @@
 // html/static/mapcontrol.js
 //
 // The camera and input controller the Galaxy Map's drill-down
-// (galaxystageview.js) and the Sector Map's scene (sectorscene.js) share (MAP.64):
+// (galaxystageview.js), the Sector Map's scene (sectorscene.js) and the 3D system
+// view (systemview3d.js) share (MAP.64):
 // turning an orbit camera, moving its target in the screen's plane,
 // zooming within the view's zoom policy, a two-finger pinch, the arrow
 // keys, and telling a drag from a click. Each map keeps its own numbers
@@ -18,6 +19,7 @@
 //   "locked" -- no zoom at all: the view stays at its fit and the wheel
 //               is left to scroll the page.
 
+// The three kinds of zoom policy.
 export const ZOOM_FREE = "free";
 export const ZOOM_RANGE = "range";
 export const ZOOM_LOCKED = "locked";
@@ -216,7 +218,7 @@ export function targetAboutAnchor(target, anchor, factor) {
 //   isPan(event)    whether a press moves the view rather than turning it
 //                   (a pan press never clicks);
 //   turnAtOnce      the view follows the pointer from its first move,
-//                   before it has travelled dragClickPx;
+//                   before it has traveled dragClickPx;
 //   canDrag()       whether a press past dragClickPx may start a drag
 //                   (default yes);
 //   onDragStart()   a drag has begun;
@@ -266,15 +268,19 @@ export function createPointerControl(canvasEl, options) {
     if (o.onClick) o.onClick(event, type);
   }
 
+  // How far apart the two fingers are, pixels (1 when they are on one point, so that a ratio never divides by zero).
   function spread() {
     const p = Array.from(touches.values());
     return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) || 1;
   }
 
+  // How far the press has gone: every move added up (`measure: "path"`), or the city-block distance from where it went down.
   function travelled(event) {
     return byPath ? pointer.path : Math.abs(event.clientX - pointer.x0) + Math.abs(event.clientY - pointer.y0);
   }
 
+  // A press. A second finger on a touch screen starts a pinch, when the view allows one, and ends any press. Otherwise the press is
+  // remembered, with whether it is a pan, and the canvas captures the pointer. A mouse button the options leave out is ignored.
   function down(event) {
     if (o.buttons && o.buttons.indexOf(event.button) < 0) return;
     if (event.pointerType === "touch" && o.pinch) {
@@ -299,6 +305,9 @@ export function createPointerControl(canvasEl, options) {
     }
   }
 
+  // A move. During a pinch it reports the fingers' ratio. With a press down it adds up the travel, starts the drag once the press has
+  // gone farther than a click may (at once with `turnAtOnce`; `canDrag` can refuse), and reports each step of a drag, as a pan when the
+  // press began as one or Shift is held in a view that has pans. With no press down it is a hover.
   function move(event) {
     if (event.pointerType === "touch" && touches.has(event.pointerId)) {
       touches.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -325,6 +334,9 @@ export function createPointerControl(canvasEl, options) {
     if (o.onHover) o.onHover(event);
   }
 
+  // A release, or a cancel. A finger lifted during a pinch ends the pinch only when it was the last one down. Otherwise the press ends: a
+  // pan press that never moved is a pan click; with `clickOn: "click"` a drag makes the browser's click that follows be skipped; else a
+  // press that was no drag, and was not the right button, is delivered as a click.
   function up(event) {
     if (event.pointerType === "touch" && o.pinch) {
       touches.delete(event.pointerId);
@@ -338,7 +350,7 @@ export function createPointerControl(canvasEl, options) {
     const moved = travelled(event);
     const type = pointer.type;
     // A turn-at-once press is "dragging" from its first move: whether it
-    // was a drag is the distance it travelled.
+    // was a drag is the distance it traveled.
     const wasDrag = (pointer.dragging && !o.turnAtOnce) || pointer.pan || moved > clickPx;
     const panClick = pointer.pan && !pointer.dragging && moved <= clickPx;
     pointer = null;
@@ -363,6 +375,7 @@ export function createPointerControl(canvasEl, options) {
     deliver(event, type);
   }
 
+  // The browser's click, used only with `clickOn: "click"`: skipped once after a drag, else delivered as a mouse click.
   function click(event) {
     if (o.clickOn !== "click") return;
     if (suppressNextClick) {
@@ -372,6 +385,7 @@ export function createPointerControl(canvasEl, options) {
     deliver(event, "mouse");
   }
 
+  // The pointer left the canvas.
   function leave(event) {
     if (o.onLeave) o.onLeave(event);
   }

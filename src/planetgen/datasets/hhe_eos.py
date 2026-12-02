@@ -41,11 +41,20 @@ import numpy as np
 from planetgen.datasets import fetch
 
 ARCHIVE = "DirEOS2021.tar.gz"
+"""str: The archive setup downloads, and removes once `DERIVED` is written."""
+
 DERIVED = "hhe_eos.npz"
+"""str: The compact file kept in the cache folder (`derive` says what it holds)."""
 
 MIXTURE_MEMBER = "TABLEEOS_2021_TP_Y0275_v1"
+"""str: The archive member of the mixture at Y = 0.275, with the hydrogen-helium interactions."""
+
 HYDROGEN_MEMBER = "TABLE_H_TP_v1"
+"""str: The archive member of pure hydrogen."""
+
 HELIUM_MEMBER = "TABLE_HE_TP_v1"
+"""str: The archive member of pure helium."""
+
 MEMBERS = (MIXTURE_MEMBER, HYDROGEN_MEMBER, HELIUM_MEMBER)
 """tuple: The archive members read."""
 
@@ -77,9 +86,14 @@ DATASET = fetch.Dataset(
     derive=lambda folder: derive(folder),
     derive_version=2,
 )
+"""fetch.Dataset: The equation of state as setup downloads it and reduces it to `DERIVED`."""
 
 _COLUMNS = {"log_t": 0, "log_p": 1, "log_rho": 2, "log_s": 4}
+"""dict: The columns of a table row that are read, by name. The internal energy (column 3) and the columns after the
+entropy are not."""
+
 _WIDTH = 10
+"""int: The number of columns a table row must hold."""
 
 
 def _read_table(data, name):
@@ -152,10 +166,12 @@ class Grid:
 
     @property
     def log_t_range(self):
+        """tuple: The first and the last log10 temperature (K) of the grid."""
         return self.log_t0, self.log_t0 + self.d_log_t * (self.n_t - 1)
 
     @property
     def log_p_range_gpa(self):
+        """tuple: The first and the last log10 pressure (GPa) of the grid."""
         return self.log_p0, self.log_p0 + self.d_log_p * (self.n_p - 1)
 
     def sample(self, log_t, log_p_gpa):
@@ -240,6 +256,8 @@ class Grid:
 
 @functools.lru_cache(maxsize=2)
 def _load(path):
+    """The `Grid` of the compact file at `path`, read once and kept: the density and the slope as flat tuples of Python
+    floats, the entropy as a float64 array. The steps are taken from the first two nodes of each axis (the grid is even)."""
     with np.load(path) as data:
         log_t, log_p = data["log_t"], data["log_p"]
         arrays = {name: tuple(float(v) for v in data[name].reshape(-1)) for name in ("log_rho", "ivl_slope")}
@@ -258,10 +276,11 @@ def grid():
 def density_kg_m3(temperature_k, pressure_pa, helium_share=TABLE_HELIUM_SHARE):
     """The density of a hydrogen-helium fluid of helium mass fraction `helium_share` at the temperature and pressure: the
     Y = 0.275 interacting mixture with its volume moved by the ideal volume law for the difference in Y."""
-    log_rho, slope = grid().sample(math.log10(temperature_k), math.log10(pressure_pa) - 9.0)
+    log_rho, slope = grid().sample(math.log10(temperature_k), math.log10(pressure_pa) - 9.0)     # the tables are in GPa
+    # The table's specific volume (cm3/g) moved for the helium share, then turned back into a density in kg/m3.
     return 1000.0 / (10.0 ** -log_rho * (1.0 + (helium_share - TABLE_HELIUM_SHARE) * slope))
 
 
 def entropy_mj_kg_k(temperature_k, pressure_pa):
     """The specific entropy of the Y = 0.275 mixture at the temperature and pressure (MJ/kg/K)."""
-    return 10.0 ** grid().log_entropy(math.log10(temperature_k), math.log10(pressure_pa) - 9.0)
+    return 10.0 ** grid().log_entropy(math.log10(temperature_k), math.log10(pressure_pa) - 9.0)     # Pa to GPa

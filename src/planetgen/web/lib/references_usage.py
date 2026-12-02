@@ -85,10 +85,20 @@ SKIP_FILES = frozenset({
 """frozenset: File names that are never read as a place of use."""
 
 TEXT_SUFFIXES = (".py", ".json", ".md", ".html", ".txt")
+"""tuple: The endings of the file names that are read; a file of any other kind is not a place of use."""
+
 REGISTRY = os.path.join("docs", "design", "research", "gap-filling-plan.md")
+"""str: The stand-in registry (GEN.725), relative to `ROOT`; it is read row by row (`registry_rows`), not as a file that cites."""
+
 _HEADING = re.compile(r"^#{2,4}\s+(.*\S)")
+"""re.Pattern: A Markdown heading of level 2 to 4; group 1 is its title, the section a registry row is under."""
+
 _RULE = re.compile(r"^\|\s*:?-{3,}")
+"""re.Pattern: The line of dashes under the header of a Markdown table."""
+
 _ROW_ID = re.compile(r"^[A-Z]{1,4}(\.[a-z])?\d+[a-z]?(, [a-z]?\d+)*$")
+"""re.Pattern: The first cell of a registry row, its ID: one to four capitals and a number, with the forms `AT.a1`, `GR1b` and a list
+(`AT.a1, a2`). A table whose first cell is anything else is not the registry's."""
 
 
 def area_of(text):
@@ -101,10 +111,13 @@ def area_of(text):
 
 
 def _kind(path):
+    """The kind of place a file is: `notes` for one under `docs/`, `values` for a code or data file."""
     return "notes" if path.startswith("docs/") else "values"
 
 
 def _files(root):
+    """Yields `(path relative to root with forward slashes, path)` for every file that is read: the text files (`TEXT_SUFFIXES`) under
+    `SCAN_FOLDERS`, without the folders of `SKIP_FOLDERS` and the names of `SKIP_FILES`, each folder's in name order."""
     for folder in SCAN_FOLDERS:
         for here, dirs, names in os.walk(os.path.join(root, folder)):
             dirs[:] = sorted(name for name in dirs if name not in SKIP_FOLDERS)
@@ -146,6 +159,7 @@ def scan(root=None):
     uses, files = {}, 0
 
     def place(sid, kind, name, area):
+        """Notes that the source `sid` is cited at `name` (a place of `kind`), once, and adds the area of that place."""
         entry = uses.setdefault(sid, {"values": [], "notes": [], "stand_ins": [], "areas": set()})
         if name not in entry[kind]:
             entry[kind].append(name)
@@ -175,6 +189,7 @@ def scan(root=None):
 
 @functools.lru_cache(maxsize=1)
 def _cached():
+    """`scan()` of this project, kept for the life of the process."""
     return scan()
 
 

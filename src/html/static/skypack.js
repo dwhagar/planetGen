@@ -12,11 +12,17 @@
 // The graphics card places a star at offset + relativeVelocity * t - velocity * tau, with tau = distance / c and
 // velocity = relativeVelocity + observerVelocity.
 
+// The temperature's byte runs evenly in log10 from 100 K (code 1) to 1,000,000 K (code 255); code 0 is no temperature.
 export const TEMPERATURE_LOG_RANGE = [2, 6];
+// The magnitude's code counts 1/512 of a magnitude.
 export const MAGNITUDE_STEPS_PER_MAG = 512;
+// The kinds of star, by their number in the list.
 export const KIND_NAMES = ["charted", "bright_star", "phenomenon", "cluster"];
+// The bytes one star takes in the columns: three f32 offsets, three i16 velocity codes, the magnitude, the temperature, the kind
+// and the index.
 export const BYTES_PER_STAR = 12 + 6 + 2 + 1 + 1 + 4;
 
+// A list's first four bytes, the bytes before its JSON, and the largest temperature code.
 const MAGIC = "PGK1";
 const HEADER_BYTES = 52;
 const U8 = 255;
@@ -59,6 +65,7 @@ export function unpackSky(bytes) {
   let at = HEADER_BYTES;
   const meta = JSON.parse(new TextDecoder("utf-8").decode(bytes.subarray(at, at + metaLength)));
   at += metaLength;
+  // The next three columns (x, y and z), read with `Constructor`; moves `at` past them.
   const planes = (Constructor) => {
     const out = [];
     for (let axis = 0; axis < 3; axis++) {

@@ -8,6 +8,7 @@
 // data-follow-factor until the user sets it; "Follow the galaxy-wide limits" turns that following back on and a
 // segment's Reset button returns its sliders to the defaults.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
@@ -21,6 +22,8 @@ const significant = (value) => {
   return Math.round(number * scale) / scale;
 };
 
+// The index of the stop nearest `value`: by ratio when `scale` is "log", by difference otherwise. Of two stops equally near,
+// the first wins.
 function nearest(stops, value, scale) {
   let best = 0;
   let distance = Infinity;
@@ -31,7 +34,14 @@ function nearest(stops, value, scale) {
   return best;
 }
 
+// One limit: the bar (`data-limit-range`, which holds an index into the stops) and the number box (`data-limit-box`, the form
+// field). The root's data attributes give the stops (`data-stops`, a JSON list from the least to the greatest), the scale
+// (`data-scale`, "log" or linear), whether a typed value snaps to a stop (`data-snap`) and the default an emptied box returns to
+// (`data-default`). `touched` turns true once the user sets the limit, which ends its following of another limit.
 class LimitSlider {
+  // Reads the root and wires its two controls. Moving the bar writes its stop in the box. Typing a positive number moves the bar to
+  // the nearest stop at once. When the box is left (`change`) the value is settled: an empty or unreadable one goes back to the
+  // default, a snapping limit takes the nearest stop, any other keeps the typed value, held inside the first and last stop.
   constructor(root) {
     this.root = root;
     this.range = root.querySelector("[data-limit-range]");
@@ -71,14 +81,17 @@ class LimitSlider {
     this.changed();
   }
 
+  // Marks the limit as set by the user and says so to its segment (`limit-touched`).
   touch() {
     this.touched = true;
     this.root.dispatchEvent(new CustomEvent("limit-touched", { bubbles: true }));
   }
 
+  // Says that the limit's value moved (`limit-change`): a limit that follows this one, the core's warning and the cost line listen.
   changed() { this.root.dispatchEvent(new CustomEvent("limit-change", { bubbles: true })); }
 }
 
+// Every limit of the page that has both controls, by its root element.
 const sliders = new Map();
 for (const root of document.querySelectorAll("[data-limit-slider]")) {
   if (root.querySelector("[data-limit-range]") && root.querySelector("[data-limit-box]")) {
@@ -91,6 +104,7 @@ function follow(slider) {
   const source = document.getElementById(slider.root.dataset.follows);
   if (!source) return;
   const factor = Number(slider.root.dataset.followFactor);
+  // Takes the source's value times the factor, unless the user has set this limit.
   const update = () => {
     if (slider.touched) return;
     const value = Number(source.value);
@@ -103,6 +117,9 @@ for (const slider of sliders.values()) {
   if (slider.root.dataset.follows) follow(slider);
 }
 
+// A segment (`data-limit-segment`) groups limits. It may have a "follow" tick box (`data-core-follow`) and a Reset button
+// (`data-limit-reset`), which returns every limit of the segment to its default, turns the following back on and says so in
+// the segment's status line.
 for (const segment of document.querySelectorAll("[data-limit-segment]")) {
   const members = [...segment.querySelectorAll("[data-limit-slider]")].map((root) => sliders.get(root)).filter(Boolean);
   const tick = segment.querySelector("[data-core-follow]");
@@ -152,6 +169,7 @@ for (const note of document.querySelectorAll("[data-ceiling-cost]")) {
   if (!box) continue;
   const perSystem = Number(note.dataset.secondsPerSystem);
   const bytes = Number(note.dataset.bytesPerSystem);
+  // Writes the line for the number of systems in the box; an empty line when that is not a positive number.
   const show = () => {
     const systems = Number(box.value);
     if (!(systems > 0)) { note.textContent = ""; return; }

@@ -38,6 +38,13 @@ def lines(found):
 
 
 def main(argv=None):
+    """
+    `report`: prints what the record holds (`lines`) and, with `--csv FILE`, writes every recorded minute to `FILE` and the times of the memory kills to a second file (`FILE` with `-kills`
+    before its extension).
+
+    Returns:
+        int: 0, or 1 when the control database could not be read.
+    """
     parser = argparse.ArgumentParser(description="Read the memory controller's record of the host's pressure.")
     commands = parser.add_subparsers(dest="command", required=True)
     shown = commands.add_parser("report", help="say what the record holds and the edges it gives")

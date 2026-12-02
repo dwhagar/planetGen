@@ -19,7 +19,9 @@ LADDER_BY_KIND = {ladder.quantity: ladder for ladder in ladders.LADDERS}
 """dict: Each ladder family's `kind`, to its ladder."""
 
 _SUPERSCRIPT_TO_DIGIT = str.maketrans("⁻⁰¹²³⁴⁵⁶⁷⁸⁹", "-0123456789")
+"""dict: The table (`str.translate`) that turns the Unicode superscript minus and digits into the plain ones."""
 _POWER_OF_TEN = re.compile(r"(\d+(?:\.\d+)?) × 10([⁻⁰¹²³⁴-⁹]+)")
+"""re.Pattern: A number times a power of ten as the site's formatter writes it ("1.74 × 10⁶"): the number, then the exponent in superscripts."""
 
 FORMATS = ("text", "markdown")
 """tuple: The plain-string formats an inline list is written in."""
@@ -57,10 +59,12 @@ def quantity_text(quantity):
 
 
 def _powers(text, fmt):
+    """`text` with each power of ten as `fmt` marks it: left in Unicode superscripts for `text`, the exponent in `<sup>` for `markdown` (the HTML renderer asks for that form too)."""
     if fmt == "text":
         return text
 
     def replace(match):
+        """One power of ten with its exponent in plain digits inside `<sup>`."""
         exponent = match.group(2).translate(_SUPERSCRIPT_TO_DIGIT)
         return f"{match.group(1)} × 10<sup>{exponent}</sup>"
 

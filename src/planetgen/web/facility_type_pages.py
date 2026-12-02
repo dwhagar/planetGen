@@ -30,10 +30,13 @@ ACTIONS = ("create_type", "update_type", "delete_type", "add_field", "update_fie
 
 
 def _text(name):
+    """The form field `name`, stripped; "" when it was not sent."""
     return (request.form.get(name) or "").strip()
 
 
 def _whole(name, default=0):
+    """The form field `name` as a whole number, `default` when it is blank. Raises `ValueError`, with the words the page shows, for
+    anything else."""
     raw = _text(name)
     if not raw:
         return default
@@ -44,6 +47,8 @@ def _whole(name, default=0):
 
 
 def _number(name):
+    """The form field `name` as a float, `None` when it is blank. Raises `ValueError`, with the words the page shows, for anything
+    else."""
     raw = _text(name)
     if not raw:
         return None
@@ -76,7 +81,8 @@ def _field_body(updating):
 
 
 def _do(action, cookie_header, db):
-    """Runs one action; returns the message to flash. Raises `ValueError` (a form problem) or `ApiError`."""
+    """Runs one action; returns `(message, anchor)`: the message to flash and the anchor of the type to go back to (`None` for
+    the top of the page). Raises `ValueError` (a form problem) or `ApiError`."""
     write = lambda method, path, body=None: apiclient.facility_type_write(method, cookie_header, db, path, body)  # noqa: E731
     type_id = _whole("type_id", default=None) if action not in ("create_type", "examples") else None
     if action == "create_type":

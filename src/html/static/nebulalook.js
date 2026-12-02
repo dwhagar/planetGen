@@ -1,16 +1,18 @@
 // html/static/nebulalook.js
 //
-// MAP.175: how a nebula is painted on the Galaxy Map. A nebula is a translucent sprite on a transparent canvas, so what shows is its colour at its core
+// MAP.175: how a nebula is painted on the Galaxy Map. A nebula is a translucent sprite on a transparent canvas, so what shows is its color at its core
 // opacity composited over the map's background, which is black (`--map-bg`, UX.255 removed the light theme's looks). Every family reaches CONTRAST_TARGET
-// (3:1, WCAG's floor for graphics) against black; tests/js/nebulalook.test.mjs checks it against the real colour in style.css.
+// (3:1, WCAG's floor for graphics) against black; tests/js/nebulalook.test.mjs checks it against the real color in style.css.
 //
-// A look is [colour, core opacity, edge opacity], as galaxymap3d.js reads them. The dark family is dust, an umber (MAP.181): too dim to reach 3:1 as a
+// A look is [color, core opacity, edge opacity], as galaxymap3d.js reads them. The dark family is dust, an umber (MAP.181): too dim to reach 3:1 as a
 // fill on black (an umber that does at a fill opacity that reads as dust is not an umber any more), so it has a light rim as well (NEBULA_RIMS), drawn
 // as a ring near the cloud's edge, and it is the rim that reaches CONTRAST_TARGET. The other hues are those the Sector Map uses
 // (planetgen/web/maps/starmap.py's _NEBULA_TYPE_COLORS, MAP.175 leaves that map as it is).
 
+// The least contrast a family must reach against the map's background (3:1).
 export const CONTRAST_TARGET = 3;
 
+// Each family's look: [color, core opacity, edge opacity]; `default` is for a family not listed.
 export const NEBULA_LOOKS = {
   diffuse: ["#eabdd6", 0.47, 0.14],
   emission: ["#ff6f91", 0.69, 0.25],
@@ -20,7 +22,7 @@ export const NEBULA_LOOKS = {
   default: ["#c9a8e0", 0.56, 0.22],
 };
 
-// A family's light rim, [colour, opacity]: a ring near the edge of its sprite. Only the dark family has one.
+// A family's light rim, [color, opacity]: a ring near the edge of its sprite. Only the dark family has one.
 export const NEBULA_RIMS = {
   dark: ["#d9b48a", 0.6],
 };
@@ -35,6 +37,7 @@ export function compositeOver(colour, opacity, background) {
   return colour.map(function (c, i) { return opacity * c + (1 - opacity) * background[i]; });
 }
 
+// One sRGB channel (0 to 255) as linear light, by WCAG's formula.
 function channel(c) {
   const s = c / 255;
   return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
@@ -45,7 +48,7 @@ export function luminance(rgb) {
   return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
 }
 
-// WCAG contrast ratio of two [r, g, b] colours (1 to 21).
+// WCAG contrast ratio of two [r, g, b] colors (1 to 21).
 export function contrastRatio(a, b) {
   const la = luminance(a);
   const lb = luminance(b);

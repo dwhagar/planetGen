@@ -39,13 +39,20 @@ def iso_utc(value):
 class ApiError(Exception):
     """
     Raised by a route to end the request with a JSON `{"error": ...}` body
-    and a specific status code, handled by `app.py`'s error handler. Beats
+    and a specific status code, handled by `planetgen/web/app.py`'s error
+    handler (`_register_error_handlers`). Beats
     each route hand-rolling its own `return jsonify(...), status` for
     validation failures, so every 4xx in this API is worded and shaped the
     same way.
     """
 
     def __init__(self, message, status_code=400, errors=None, extra=None, headers=None):
+        """
+        Args:
+            message (str): The words of the body's `error` key.
+            status_code (int): The HTTP status of the answer; 400 when not given.
+            errors, extra, headers: See the attributes of the same names below.
+        """
         super().__init__(message)
         self.message = message
         self.status_code = status_code
@@ -135,6 +142,8 @@ def get_control_db():
 
 
 def close_control_db(exception=None):
+    """Closes the request's control-schema connection, if `get_control_db` opened one. `create_app` registers it as
+    an app-context teardown, which hands it the exception that ended the request, if any (not used)."""
     db = g.pop("control_db", None)
     if db is not None:
         db.close()

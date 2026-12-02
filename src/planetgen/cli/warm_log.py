@@ -10,8 +10,8 @@ used to be a `tee` into one /tmp file that stage 2 overwrote, and a background r
 says what started it and a line that says how it ended and after how long; between them are the lines the run printed, each in the
 logging layer's display form (`log.LineFormatter`): the local time with its zone, the severity, the component and the message.
 
-    2026-11-05 07:44:10 EST INFO     warm: Cache warm-up started (update.sh, part 2 of 2, the full warm-up; time limit 4 hours)
-    2026-11-05 08:01:54 EST INFO     warm: Cache warm-up finished after 17:44 (5 families)
+    2026-11-05 07:44:10 EST INFO     warm: Cache warm-up started (update.sh, part 2 of 2, the full warm-up; time limit 4h)
+    2026-11-05 08:01:54 EST INFO     warm: Cache warm-up finished after 17m 44s (5 families)
 
 What started the run is `PLANETGEN_WARM_STARTED_BY`, which `scripts/deploy-common.sh` sets for each of its stages; a run after a
 change names the change (`warmstart` hands it as the reason); any other run is "by hand". `--follow` writes nothing (a watcher is not the
@@ -76,6 +76,8 @@ class RunLog(joblog.JobLog):
     """
 
     def __init__(self, reason=None, path=None, environ=None):
+        """`reason` is the change that started the run (`None` for the update's stages and for a run by hand). `path` (another file than the log folder's `warmup.log`) and `environ` (another
+        environment than the process's) are what a test passes."""
         super().__init__(logpaths.WARMUP_LOG_NAME, COMPONENT, "Cache warm-up", path=path, words="warm-up log")
         self.reason = reason
         self.environ = environ
@@ -83,10 +85,12 @@ class RunLog(joblog.JobLog):
         self.superseded = None      # who canceled the run on purpose (OPS.117), said as the run's end instead of a count of families
 
     def __enter__(self):
+        """Works out what started the run (`started_by`) and opens the record with it."""
         self.started_by = started_by(self.reason, self.environ)
         return super().__enter__()
 
     def __exit__(self, exc_type, exc, tb):
+        """Closes the record: the closing line of a run that finished says how many families it warmed, or who canceled it on purpose (`superseded`)."""
         self.detail = (f"canceled by {self.superseded}" if self.superseded
                        else f"{self.families} famil{'y' if self.families == 1 else 'ies'}")
         return super().__exit__(exc_type, exc, tb)

@@ -77,16 +77,34 @@ CATEGORIES = ("AUTH", "AUTHZ", "DB", "GEN", "API")
 """tuple: The categories a line may carry."""
 
 _sink = log.Sink("activity")
+"""log.Sink: The logger the lines are written to. They reach only the handler attached to it, the file's
+(`_current_handler` attaches it when the file is first opened), not the console."""
 
 _lock = threading.Lock()
+"""threading.Lock: Held while the file handler is opened (`event`) or closed (`reset`)."""
+
 _handler = None
+"""logging.Handler | None: The open file handler; `None` until the first event opens it, and again after `reset`."""
+
 _handler_path = None
+"""str | None: The file `_handler` writes to (`log_path`)."""
+
 _disabled_path = None
+"""str | None: A path that could not be opened. While the configuration still names it, `_current_handler` gives no
+handler and does not try the file again, so later events are dropped."""
+
 _warned = set()
+"""set: The keys `_warn_once` has already warned about (emptied by `reset`)."""
 
 _PLAIN_VALUE = re.compile(r"^[A-Za-z0-9_.:/@+-]{1,200}$")
+"""re.Pattern: A field value that `_value` writes bare: 1 to 200 letters, digits and `_.:/@+-`. Any other text is
+quoted (`quote`)."""
+
 _ACTION = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+"""re.Pattern: An event name (`format_line`'s `action`): lower case, a letter first, 64 characters at most."""
+
 _KEY = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
+"""re.Pattern: A field name: lower case, a letter first, 32 characters at most."""
 
 
 def quote(value):
@@ -201,6 +219,8 @@ def _current_handler():
 
 
 def _warn_once(key, message):
+    """Writes `message` as a warning to stderr the first time `key` is seen (until `reset` forgets the keys), so a
+    log that cannot be written is reported once, not once per event."""
     if key not in _warned:
         _warned.add(key)
         log.warning(message, stderr=True)

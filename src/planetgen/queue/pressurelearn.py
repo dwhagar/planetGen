@@ -11,7 +11,7 @@ works out from the record how far to move them.
 reserve, the highest level, the seconds the controller held admission, the number of jobs it asked to stop and whether the host read by PSI. A row is the whole of a minute whatever the number of looks. The record never
 blocks the supervisor: a failed write drops the minute, and the writer leaves the database alone for `BACKOFF_SECONDS`. `PLANETGEN_PRESSURE_LEARN=0` turns the record and the learning off.
 
-**One number.** The five edges move together by one *sensitivity*, `k`, between `MIN_SENSITIVITY` and `MAX_SENSITIVITY` (so the typed edges are the middle and the clamp is an eighth to a
+**One number.** The five edges move together by one *sensitivity*, `k`, between `MIN_SENSITIVITY` and `MAX_SENSITIVITY` (so the typed edges are the middle and the clamp is a half to a
 double of them): the `some` and `full` edges are divided by `k`, and the shares of the reserve are multiplied by it. The ratios between the edges stay the typed stand-ins; only where the
 whole ladder sits is learned. `k` is worked out from the record every time, so it has no state of its own to drift or to clear: forget the rows and the edges are the typed ones.
 
@@ -68,6 +68,7 @@ REFRESH_SECONDS = 600.0
 """float: How often the controller asks for its edges again."""
 
 _MINUTE = 60.0
+"""float: The seconds of one row of the record."""
 
 
 class Edges(NamedTuple):
@@ -82,6 +83,7 @@ class Edges(NamedTuple):
     note: str = "the typed edges"
 
     def words(self):
+        """Why the edges are what they are (`note`), in words for a person: `pressure.Controller` gives it as the reason it moved the edges, and `planetgen.cli.pressure` prints it."""
         return self.note
 
 
@@ -97,11 +99,13 @@ def scaled(sensitivity, note):
 
 
 def enabled():
+    """Whether the record and the learning are on: not when `PLANETGEN_PRESSURE_LEARN` (`ENV_VAR`) is `0`, `off`, `no` or `false`, in any case."""
     return os.environ.get(ENV_VAR, "1").strip().lower() not in ("0", "off", "no", "false")
 
 
 class Minute(NamedTuple):
-    """One recorded minute: `start` (seconds since the epoch, the minute's own), the highest `some` and `full`, the lowest available MB, the reserve MB, the highest level, the seconds held, the jobs asked to stop, and whether the host read by PSI."""
+    """One recorded minute: `start` (seconds since the epoch, the minute's own), the highest `some` and `full`, the lowest available MB, the reserve MB, the highest level, the seconds held, the jobs asked to stop, and whether the host read by PSI.
+    `db_probe_ms` is the slowest probe of the database in the minute and `db_calm_ms` the calm figure that probe was judged against (both `None` for a minute with no probe)."""
 
     start: float
     some: float
@@ -129,6 +133,8 @@ def strength(minute):
 
 
 def _quantile(values, share):
+    """The value at `share` of the way through `values` in order (0 the least, 1 the greatest): the nearest one of them, never a figure between two (a place half way between two goes to the even one,
+    as `round` does). `values` is not empty."""
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, max(0, round(share * (len(ordered) - 1))))]
 
@@ -320,6 +326,7 @@ def report(minutes, kills):
 
 
 CSV_COLUMNS = ("minute_start_utc", "some_max", "full_max", "available_min_mb", "reserve_mb", "level_max", "held_seconds", "yields", "psi", "db_probe_max_ms", "db_calm_ms")
+"""tuple: The columns of `csv_rows`, in order."""
 
 
 def csv_rows(minutes):

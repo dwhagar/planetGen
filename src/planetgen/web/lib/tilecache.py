@@ -105,11 +105,14 @@ MAX_NODES_PER_REQUEST = 128
 """int: Mirrors `planetgen.db.nodes.MAX_NODES_PER_REQUEST` -- rejected here before anything is read or fetched."""
 
 _STAMP_RE = re.compile(r"^[0-9a-f]{16}$")
+"""re.Pattern: A stamp, and so a generation, which is a stamp: 16 lower-case hex digits."""
+
 _ROUND_DIGITS = 4
+"""int: How many decimals `_round_floats` keeps."""
 
 _STAR_KEYS = ("id", "x", "y", "z", "luminosity_sol", "temperature_k", "radius_sol", "star_type", "system_id", "name")
 """tuple: The only fields of a node's star the page's script reads (MAP.157;
-`nodeStars`, `setStars` and `starShown` in `static/galaxymap3d.js`)."""
+`nodeStars`, `syncStars` and `starShown` in `static/galaxymap3d.js`)."""
 
 _KEEP_SECTIONS = ("aggregate", "clouds", "stars", "generated", "points", "interests", "placed", "incomplete", "name", "parent", "extent", "charted", "regions", "nebula_regions")
 """tuple: The sections of a node the page reads. `incomplete` (PERF.76) names the pieces the database was too busy
@@ -123,6 +126,7 @@ class TileRequestError(ValueError):
 
 
 def _config():
+    """The `tile_cache` part of the settings."""
     return get_settings().tile_cache
 
 
@@ -166,10 +170,12 @@ class building_into:
     """
 
     def __init__(self, root):
+        """Keeps `root`; nothing changes until the block is entered."""
         self.root = root
         self._was = None
 
     def __enter__(self):
+        """Creates `root` if needed, puts it in place of the configured directory and returns it."""
         global _root_override
         self._was = _root_override
         os.makedirs(self.root, mode=0o750, exist_ok=True)
@@ -177,6 +183,7 @@ class building_into:
         return self.root
 
     def __exit__(self, *_exc):
+        """Puts back the root that was in place before the block; an exception raised inside it passes on."""
         global _root_override
         _root_override = self._was
         return False
@@ -211,12 +218,14 @@ def cache_dir():
 
 
 def _db_dir(root, db):
+    """The folder of the database `db` under the cache root."""
     # Hashed rather than the raw name, so no database name can ever form
     # an unexpected path.
     return os.path.join(root, hashlib.sha256(db.encode("utf-8")).hexdigest()[:16])
 
 
 def _read_json(path):
+    """The JSON of the file at `path`, or `None` when it cannot be read or is not JSON."""
     try:
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -228,12 +237,14 @@ def _write_json(path, payload):
     """Atomic write (temp file + rename), so a concurrent reader never sees
     half a file. Returns whether it worked."""
     def write(fd):
+        """Writes the payload to the temporary file as compact JSON."""
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             json.dump(payload, f, separators=(",", ":"))
     return _write_atomically(path, ".json", write)
 
 
 def _remove_tree(path):
+    """Deletes the folder `path` and everything in it, as far as it can: what cannot be deleted is left, without an error."""
     for dirpath, dirnames, filenames in os.walk(path, topdown=False):
         for name in filenames:
             try:
@@ -283,7 +294,10 @@ def _delete_nodes(generation_dir, node_keys):
 
 
 _owed = {}
+"""dict: `db -> (generation, [node keys])`: the stored nodes that changes deleted and `take_rebuilds` has not handed out yet."""
+
 _owed_lock = threading.Lock()
+"""threading.Lock: Guards `_owed`."""
 
 
 def _owe_rebuild(db, generation, keys):
@@ -315,6 +329,7 @@ def _stage_filename(key):
 
 
 def _delete_stages(generation_dir, stage_keys):
+    """Deletes the stored files of `stage_keys`; a key that is malformed or has no file is passed over."""
     for key in stage_keys:
         try:
             os.unlink(os.path.join(generation_dir, _stage_filename(key)))
@@ -347,7 +362,10 @@ def current_stamp(db, root=None):
         dict: `stamp`, `generation` (`None` when there's no disk cache),
             and `history` (a list of `{"from", "to", "nodes"}`, oldest
             first: each check that found changes, and the node keys it
-            found).
+            found). When it is what `stamp.json` holds (a disk cache and
+            a well-formed stamp) it also carries `state` (what the next
+            check passes to the API) and `started` (when the generation
+            began, `time.time()`).
     """
     if root is None:
         changes = get_galaxy_changes(db)
@@ -541,6 +559,7 @@ def _flight_name(root, db, generation, kind, key):
 
 
 def _read_bytes(path):
+    """The bytes of the file at `path`, or `None` when it cannot be read."""
     try:
         with open(path, "rb") as f:
             return f.read()
@@ -558,6 +577,7 @@ def _write_bytes(path, data, ahead=False):
     """Atomic write of raw bytes, like `_write_json`; `ahead` marks the file as built ahead (`AHEAD_MODE`).
     Returns whether it worked."""
     def write(fd):
+        """Writes the bytes to the temporary file."""
         with os.fdopen(fd, "wb") as f:
             f.write(data)
     return _write_atomically(path, ".part", write, ahead)
@@ -721,6 +741,7 @@ def _collect(db, keys, known_stamp, ahead=False):
         stored.update(made)
         if held:
             def read_node(name):
+                """The node the other request stored for the flight `name`, when it is a whole packed node, else `None`."""
                 raw = _read_bytes(os.path.join(generation_dir, _node_filename(by_name[name])))
                 return raw if _whole_node(raw) else None
 

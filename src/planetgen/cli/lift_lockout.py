@@ -28,6 +28,12 @@ from planetgen.util import log
 
 
 def main(argv=None):
+    """
+    Lifts the lockouts the arguments name, writes the lift to the activity log (`DB lockout.lift`, with how many) and prints how many were lifted.
+
+    Returns:
+        int: 0, or 1 when the lockouts are not kept in Redis (`lockouts.redis_store` says why) or Redis could not be used. An address that cannot be locked is a usage error.
+    """
     parser = argparse.ArgumentParser(description="Lift a login lockout (an address, a username, or every one).")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--ip", help="Lift the lockout of this address (an IPv6 address: its /64).")
@@ -37,6 +43,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     log.apply_debug_arguments(args, parser, errors_to_stderr=True)
 
+    # Both stay None for --all: the store's `lift` takes None as "any scope" and "any subject".
     scope = subject = None
     if args.ip is not None:
         scope, subject = throttle.SCOPE_IP, throttle.ip_subject(args.ip)

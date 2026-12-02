@@ -75,13 +75,16 @@ class NoLink:
     stop_requested = False
 
     def requests(self):
+        """No requests: a real pipe gives the list of what the supervisor asked since the last call (`template.Link.requests`)."""
         return []
 
     def send(self, message):
+        """Nothing: there is no supervisor to say `message` to."""
         return None
 
 
 def _write_json(path, body):
+    """Writes `body` as JSON to `path` by way of a temporary file in the same folder, so a reader never finds half a file."""
     directory = os.path.dirname(path)
     fd, tmp = tempfile.mkstemp(prefix=".state-", dir=directory)
     with os.fdopen(fd, "w", encoding="utf-8") as f:

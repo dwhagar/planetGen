@@ -42,6 +42,7 @@ from planetgen.generation.system import StarSystem
 from planetgen.db import edits as db_edits
 from planetgen.db import query
 
+from tests import test_bright_star_scatter as scatter_tests
 from tests.bright_star_rows import star_row as _star_row
 from tests.publicids import pid, pids
 
@@ -2085,11 +2086,13 @@ def test_update_and_delete_system(admin_client):
 
 def _save_wide_binary_with_moons(mysql_config):
     """Saves a wide binary whose primary has a planet with a moon, and
-    returns its system id -- retried, since generation is random."""
+    returns its system id. The moons are asked for (`MOONS = True`, TEST.897), so the system is unseeded and varied as before but
+    the first build nearly always has one; the loop stays for a build whose planets all had no room for a moon."""
     for _ in range(60):
         cfg = SystemConfig()
         cfg.PLANETS = True
         cfg.MAX_PLANETS = True
+        cfg.MOONS = True
         cfg.BINARY_SYSTEM = True
         cfg.WIDE_BINARY = True
         system = StarSystem(system_config=cfg)
@@ -2390,8 +2393,10 @@ def test_galaxy_uncharted_sector_lists_what_the_scatters_left_in_a_cell(client, 
 
 
 def _scatter_stars(mysql_config, luminosities=(800, 600, 900)):
-    """Scattered stars (B2V, ring 3 layer 0 slot 1) of these luminosities in solar units; returns their ids."""
-    _db.get_connection(mysql_config).close()  # the schema
+    """Scattered stars (B2V, ring 3 layer 0 slot 1) of these luminosities in solar units; returns their ids.
+    A galaxy with stars always has its stored shape (the planned galaxy the scatter was drawn in), and charting a star alone
+    (GEN.1929) builds it in that galaxy, so the helper seeds one the way the scatter's own tests do (TEST.896)."""
+    scatter_tests._seed_galaxy(mysql_config)  # the schema, the galaxy's stored shape and its shells
     conn = _db.get_connection(mysql_config)
     try:
         with conn:

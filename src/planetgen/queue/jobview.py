@@ -10,8 +10,8 @@ that turns it into what a page shows:
 * `history`: the ledger's runs, newest first, filtered by state, kind or galaxy, each with its jobs counted by state.
 * `jobs`: one run's jobs, filtered by state, stage and command, in the order they were planned, each with its newest attempt and, while it is not running, **why it waits**.
 * `job`: one job with every attempt it has had (how each ended, what it cost, the error and the stack file it left).
-* `why_waits`: the words for a job that is not running (reused: the reason `memorygate.decide` gave when a worker held the job at the gate, kept in `engine_jobs.waited`
-  by `attempts.note_wait`; the retry hold of `not_before`; the jobs it needs).
+* `why_waits`: the words for a job that is not running (reused: the reason the dispatch gave when the launcher did not admit the job, kept in `engine_jobs.waited`
+  by `launcher.Launcher._note`; the retry hold of `not_before`; the jobs it needs).
 
 Every function takes the control connection and does plain reads; no page touches a Redis key to know what a job is.
 """
@@ -32,6 +32,7 @@ ATTEMPT_WORDS = {
 """dict: An attempt's outcome in words."""
 
 STOPPED_WORDS = "stopped between two pieces to give memory back"
+"""str: The words for an attempt that ended because the supervisor asked its unit to stop (`attempt_words`)."""
 
 
 def attempt_words(outcome, error_kind=None):
@@ -64,6 +65,7 @@ def engine_run(conn, run_id):
 
 
 def _clamp(limit, offset):
+    """`(limit, offset)` held to what a page may ask for: a limit from 1 to `MAX_LIMIT`, an offset of 0 or more."""
     return max(1, min(int(limit), MAX_LIMIT)), max(0, int(offset))
 
 
@@ -127,7 +129,7 @@ def _needs_text(control, run, stage, needs):
 def why_waits(control, row, now):
     """
     Why the job is not running, in words, or `""` for a job that is running or over (`row` as `jobs` reads it). In this order: a retry hold (`not_before` in the future), the
-    last reason a worker held it (`waited`: the memory gate's own words), a job it still needs, and otherwise that it is queued and no worker has taken it.
+    last reason it was not handed out (`waited`: the dispatch's own words, or why its process could not be forked yet), a job it still needs, and otherwise that it is queued and nothing has taken it.
     """
     if row["state"] in ("running", "done", "failed", "canceled"):
         return ""
@@ -143,6 +145,7 @@ def why_waits(control, row, now):
 
 
 def _job_view(control, row, now):
+    """One job as the lists show it (an item of `jobs`): `row` is the job's row joined with its newest attempt; `last` is `None` for a job that has had no attempt."""
     return {"id": row["id"], "stage": row["stage"], "command": row["command"], "item": row["item_key"], "state": row["state"], "attempts": row["attempt"],
             "class": row["job_class"], "claim_mb": row["claim_mb"], "waits": why_waits(control, row, now),
             "last": None if row["attempt"] == 0 or row.get("outcome") is None else

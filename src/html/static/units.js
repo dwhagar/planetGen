@@ -9,10 +9,14 @@
 // script the page reads correctly in Automatic. Panels built by other
 // scripts read the saved preference through unitladder.js when they render.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { LADDERS, formatQuantity } = await import(`./unitladder.js${VERSION_QUERY}`);
 const { LABELS, SYSTEMS, setUnitSystem, unitSystem } = await import(`./unitpreference.js${VERSION_QUERY}`);
 
+// Rewrites every measurement under `root` (the whole page when none is given) from its SI value, in the unit system `system`.
+// One marked `data-nc` is written without the companion units beside it. One whose kind has no ladder, or whose value is not a
+// number, stays as the server wrote it.
 function render(root, system) {
   for (const node of (root || document).querySelectorAll(".qty[data-q][data-si]")) {
     const ladder = LADDERS[node.dataset.q];
@@ -23,18 +27,22 @@ function render(root, system) {
   }
 }
 
-// A colour chip of a description (GEN.420) is <span class="swatch" data-colour="#99bfff">; the page's policy forbids a style
-// attribute, so the colour is set here through the style object, which it allows. Without script the word beside it still reads.
+// A color chip of a description (GEN.420) is <span class="swatch" data-colour="#99bfff">; the page's policy forbids a style
+// attribute, so the color is set here through the style object, which it allows. Without script the word beside it still reads.
 function paintSwatches(root) {
   for (const node of (root || document).querySelectorAll(".swatch[data-colour]")) {
     node.style.backgroundColor = node.dataset.colour;
   }
 }
 
+// Writes a unit system on a Units button.
 function label(button, system) {
   button.textContent = `Units: ${LABELS[system]}`;
 }
 
+// Sets the page up for the saved unit system: marks it on `<html data-units>`, rewrites the measurements unless it is Automatic
+// (which the server already wrote), paints the swatches, and shows and wires every Units button. A click steps to the next
+// system, saves it, rewrites the page, relabels the buttons and tells the other scripts with a `planetgen:units` event.
 function wire() {
   const system = unitSystem();
   document.documentElement.dataset.units = system;

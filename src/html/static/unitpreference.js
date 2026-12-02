@@ -5,9 +5,12 @@
 // or throw (private windows, blocked site data), so every access is guarded
 // and the page works with Automatic without it.
 
+// The unit systems, in the order the Units button steps through them.
 export const SYSTEMS = ["auto", "metric", "customary"];
+// What the Units button calls each.
 export const LABELS = { auto: "Automatic", metric: "Metric only", customary: "Customary" };
 
+// The localStorage key of the preference; no key means Automatic.
 const KEY = "planetgen.units";
 
 // The saved preference, "auto" when there is none or storage is unavailable.

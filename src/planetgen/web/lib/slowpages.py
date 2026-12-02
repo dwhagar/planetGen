@@ -56,11 +56,19 @@ PATH_TABLES = {
 longest matching prefix counts."""
 
 _allowed = contextvars.ContextVar("planetgen_slow_pages_allowed", default=False)
+"""ContextVar: Whether the route being answered opted in (`allow_pending`)."""
+
 _retrying = contextvars.ContextVar("planetgen_slow_pages_retrying", default=False)
+"""ContextVar: Whether the visitor asked to try again (`allow_pending(retry=True)`), which `pending_for` passes to `pagejobs.ensure`."""
+
 _notices = threading.local()
+"""threading.local: Its `text` is the sentence `pending_for` leaves for `take_notice` to hand to the page once."""
 
 _estimates = {}
+"""dict: Database -> `(the monotonic time read, {table: rows})`: the table estimates this process keeps (`_table_rows`)."""
+
 _estimates_lock = threading.Lock()
+"""threading.Lock: Guards `_estimates`."""
 
 
 class Pending(Exception):
@@ -73,6 +81,7 @@ class Pending(Exception):
     """
 
     def __init__(self, job, target):
+        """Keeps the job and the target; the message names both."""
         super().__init__(f"{target} is being built by job {job['id']} ({job['state']})")
         self.job, self.target = job, target
 
@@ -114,6 +123,8 @@ def clear_estimates():
 
 
 def _table_rows(db):
+    """`{table: rows}` by the database's own estimate (`apiclient.get_table_estimates`), kept `tuning.SLOW_PAGE_ESTIMATE_SECONDS` in the
+    process; `{}` when the API cannot say, so that only the timed rules apply."""
     from planetgen.web.lib import apiclient
     now = time.monotonic()
     with _estimates_lock:

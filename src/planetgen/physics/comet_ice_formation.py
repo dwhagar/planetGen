@@ -20,7 +20,7 @@ The temperature a caller gives is the disk's at the comet's formation distance (
 prints how far each lands; the table is in the design note): nothing here is taken from them. The slopes are stand-ins (CY1 to CY3), the cage count and N2 per CO are registered (CY5, CY6): Ciesla and others 2018 show the
 trapping depends on the deposition rate and the partial pressure as well, which is why the temperature is a latent and not a measured quantity.
 
-Wired in row k7 (GEN.1022, GEN.1904): row k5 stores its draw as `co_over_h2o`, and k7 draws each of N2, argon, krypton and xenon log-normal about `latent_log10` with the width `residual_dex`. A caller that gives
+Wired in row k7 (GEN.1022, GEN.1904) and, for the bodies the generator makes, in `noble_percent` (GEN.1915: the comets of `generation/comet` and the icy bodies of `bulk_draw`): row k5 stores its draw as `co_over_h2o`, and k7 draws each of N2, argon, krypton and xenon log-normal about `latent_log10` with the width `residual_dex`. A caller that gives
 `formation_temperature_k` has the noble gases read it; one that does not has them read the temperature of the CO / H2O.
 """
 
@@ -153,6 +153,17 @@ def latent_log10(species, co_over_h2o, formation_temperature=None, n_over_c=1.0,
         return math.log10(N2_PER_CO * n_over_c * co_over_h2o)
     temperature = formation_temperature_k(co_over_h2o) if formation_temperature is None else formation_temperature
     return math.log10(nebular_over_h2o(species, n_over_c, ar_over_c) * noble_share(species, temperature, n_over_c, ar_over_c))
+
+
+def noble_percent(co_over_h2o, formation_temperature, normals, n_over_c=1.0, ar_over_c=1.0):
+    """
+    The argon, krypton and xenon of a generated comet or icy body, as percent of its water by number (GEN.1915, row k7's draw for a body the generator makes): each is `latent_log10` at the temperature the ice
+    formed at (`formation_temperature`, the disk's at the body's distance, `disk_formation_temperature_k`) plus the species' `residual_dex` times its own standard normal of `normals` (one for each of `NOBLE_GASES`, drawn by the caller).
+    """
+    if len(normals) != len(NOBLE_GASES):
+        raise ValueError(f"one standard normal for each of {', '.join(NOBLE_GASES)} is needed, not {len(normals)}")
+    return {species: 100.0 * 10.0 ** (latent_log10(species, co_over_h2o, formation_temperature, n_over_c, ar_over_c) + residual_dex(species) * normal)
+            for species, normal in zip(NOBLE_GASES, normals)}
 
 
 def residual_dex(species):

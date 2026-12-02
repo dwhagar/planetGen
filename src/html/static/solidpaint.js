@@ -10,10 +10,10 @@
 //     really covers) equals the stored `ocean` fraction, so the page's numbers and the picture agree;
 //   * ice sits where the mean temperature, lowered toward the poles, is below the freezing point of water, with a
 //     ragged edge from the same seeded noise;
-//   * land is one colour, two tones by height: the lab colour of the stored ground types (look.quality "composition",
+//   * land is one color, two tones by height: the lab color of the stored ground types (look.quality "composition",
 //     MAP.274), or a stand-in from temperature (look.quality "estimate") where no ground is stored;
 //   * a world with no air shows seeded craters;
-//   * the air is seen through (MAP.350): `veil` (0 to 1, the air's optical depth) tints the ground toward the sky colour `glow` and
+//   * the air is seen through (MAP.350): `veil` (0 to 1, the air's optical depth) tints the ground toward the sky color `glow` and
 //     lowers its contrast, `haze` (haze and dust depth) lowers the contrast and softens it further, and `cloudCover` with `cloudTau`
 //     lay a seeded, whitish cloud layer over it. A look without those fields is painted exactly as it was.
 //
@@ -23,20 +23,28 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { fbm, hashPixels, makeRandom, parseHex } = await import(`./bodytexture.js${VERSION_QUERY}`);
 
+// The colors of ice on land and of ice over the sea (display choices, not stored).
 export var ICE_COLOR = "#f2f6fa";
 export var SEA_ICE_COLOR = "#dbe8f2";
+// The local temperature, K, under which a pixel is drawn as ice (about where sea water freezes).
 var FREEZING_K = 271;
+// How much colder than the mean a pole is drawn, K. The cooling grows with the fourth power of the sine of the latitude, so it is
+// felt only near the poles.
 var POLE_COOLING_K = 35;
+// The number of height steps `seaLevel` sorts the heights into: the level it returns is exact to one step.
 var HISTOGRAM_BINS = 1024;
 
+// `x` held inside 0 to 1.
 function clamp01(x) {
   return x < 0 ? 0 : x > 1 ? 1 : x;
 }
 
+// The color `rgb` made `k` times as bright, each of its three numbers capped at 255.
 function scaled(rgb, k) {
   return [Math.min(255, rgb[0] * k), Math.min(255, rgb[1] * k), Math.min(255, rgb[2] * k)];
 }
 
+// The color the share `t` of the way from `a` to `b` (0 gives `a`, 1 gives `b`); a color is three numbers, 0 to 255.
 function mix(a, b, t) {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
@@ -76,19 +84,25 @@ function waterState(look) {
   return { ocean: ocean, allIce: false, haze: false };
 }
 
+// The color of a cloud whose material is not known.
 export var CLOUD_COLOR = "#f4f6f8";
+// The most the air does to the ground (MAP.350), each reached at a `veil` or a `haze` of 1: the share of a pixel's color that the
+// sky's color replaces (`VEIL_TINT_MAX`) or the haze's (`HAZE_TINT_MAX`), and the share of the contrast that is taken away
+// (`VEIL_FLATTEN_MAX`, `HAZE_FLATTEN_MAX`).
 var VEIL_TINT_MAX = 0.55;
 var VEIL_FLATTEN_MAX = 0.4;
 var HAZE_TINT_MAX = 0.45;
 var HAZE_FLATTEN_MAX = 0.6;
+// The opacity a very thick cloud reaches, and the cloud depth (`cloudTau`) at which a cloud is 63 percent of the way there.
 var CLOUD_OPACITY_MAX = 0.85;
 var CLOUD_TAU_SCALE = 2;
 
+// How bright a color is to the eye, 0 to 255 (the Rec. 709 weights of red, green and blue).
 function luminance(c) {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 }
 
-// The air over the ground (MAP.350): flattens the picture toward its mean, tints it toward the sky colour at the same brightness, and lays
+// The air over the ground (MAP.350): flattens the picture toward its mean, tints it toward the sky color at the same brightness, and lays
 // the cloud over it. Changes `rgb` in place; returns how many extra blur passes the picture takes (a thick haze softens it).
 function applyAir(look, rgb, w, h, seed) {
   var veil = clamp01(typeof look.veil === "number" ? look.veil : 0);
@@ -108,7 +122,7 @@ function applyAir(look, rgb, w, h, seed) {
     var tint = look.glow ? parseHex(look.glow) : null;
     var tintLum = tint ? luminance(tint) : 0;
     var amount = tint && tintLum > 0 ? VEIL_TINT_MAX * veil : 0;
-    // MAP.418: the haze layer is coloured by its material (tholin orange, dust tan), at the picture's own brightness.
+    // MAP.418: the haze layer is colored by its material (tholin orange, dust tan), at the picture's own brightness.
     var hazeTint = look.hazeColor ? parseHex(look.hazeColor) : null;
     var hazeLum = hazeTint ? luminance(hazeTint) : 0;
     var hazeAmount = hazeTint && hazeLum > 0 ? HAZE_TINT_MAX * haze : 0;
@@ -139,7 +153,7 @@ function applyAir(look, rgb, w, h, seed) {
     }
     var cut = seaLevel(field.map(function (f) { return clamp01(f); }), w, h, 1 - cover);
     var opacity = CLOUD_OPACITY_MAX * (1 - Math.exp(-cloudTau / CLOUD_TAU_SCALE));
-    var white = parseHex(look.cloudColor || CLOUD_COLOR);       // MAP.418: the cloud's own colour when its material is known
+    var white = parseHex(look.cloudColor || CLOUD_COLOR);       // MAP.418: the cloud's own color when its material is known
     for (var m = 0; m < n; m++) {
       var t = clamp01((field[m] - cut) / 0.12 + 0.5);
       if (cover >= 1) t = 1;
@@ -155,6 +169,9 @@ function applyAir(look, rgb, w, h, seed) {
 }
 
 // Paints `look` into a w x h RGBA array (Uint8ClampedArray).
+// Row 0 is the north pole and the picture wraps in longitude. The work, in order: the heights and the sea level, the four tones,
+// the color of each pixel (a haze deck, an ice sheet, or sea and land with a lighter coast and ice where it is cold), the air
+// over it, the craters, the blur.
 export function paintSolid(look, w, h) {
   var seed = look.seed >>> 0;
   var water = waterState(look);
@@ -176,8 +193,12 @@ export function paintSolid(look, w, h) {
     }
   }
 
+  // The sea level as a height: under every height (-1) on a world with no sea, over every height (1.01) on one that is all sea.
   var level = water.ocean > 0 ? (water.ocean >= 1 ? 1.01 : seaLevel(elev, w, h, water.ocean)) : -1;
+  // Where the land starts: land under the middle between here and the top is the low tone, the rest the high tone.
   var base = level < 0 ? 0 : Math.min(level, 1);
+  // How deep the sea is, 0 to 1 (4 km and deeper is 1; 2 km stands in for a depth that is not stored). A deeper sea is drawn darker,
+  // with a narrower shallow rim.
   var depthT = clamp01((look.oceanKm || 2) / 4);
   var deepMul = 0.85 - 0.3 * depthT;
   var shallowSpan = 0.08 + 0.05 * (1 - depthT);
@@ -194,6 +215,7 @@ export function paintSolid(look, w, h) {
   for (var yy = 0; yy < h; yy++) {
     var lat = (0.5 - (yy + 0.5) / h) * Math.PI;
     var s = Math.abs(Math.sin(lat));
+    // The share of the polar cooling this row feels: 0 at the equator, 1 at a pole.
     var cap = s * s * s * s;
     for (var xx = 0; xx < w; xx++) {
       var k = yy * w + xx;

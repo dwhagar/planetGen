@@ -1,6 +1,6 @@
-"""
-planetgen/api/lookup.py
+# planetgen/api/lookup.py
 
+"""
 `GET /api/lookup?text=` (GEN.1140): what a printed Object ID or a name is, now. An ID or a name an object used to have answers with the object
 that has it now (`docs/design/architecture/designation-history.md` section 5); a retired ID of a deleted object answers 410. The rules are
 `galaxy/designations.resolve_uid` and `resolve_name`; this module reads the stored holders and the retired rows for them.
@@ -102,12 +102,17 @@ def lookup(conn, text, near=None, config=None):
 
 
 def _by_id(conn, text, uid):
+    """`(status, body)` for text that reads as an Object ID (`uid`): the object that has the ID now, or the one that
+    used to (`designations.resolve_uid`, over the live holder and the ID's retired row)."""
     retired = designation_rows.retired_uid(conn, uid)
     found = designations.resolve_uid(uid, lambda wanted: designation_rows.live_holder(conn, wanted), [] if retired is None else [retired])
     return _answer(conn, text, found, [])
 
 
 def _by_name(conn, text):
+    """`(status, body)` for text taken as a stored name: the objects named so now and those that used to be
+    (`designations.resolve_name`). When the name is a retired one, the holders are looked up by the retired row's own
+    spelling of it."""
     retired = designation_rows.retired_names(conn, text)
     name = retired[0].designation if retired else text
     found = designations.resolve_name(name, _holders_of_name(conn, name), retired)
@@ -115,6 +120,12 @@ def _by_name(conn, text):
 
 
 def _answer(conn, text, found, retired):
+    """
+    `lookup`'s `(status, body)` for a resolution `found` (`designations.Resolution`): 404 `unknown`, 410 `gone` (also
+    when the row went without its tombstone), else 200 with the object (`_object_answer`), `retired` naming the text
+    asked for when the answer is a redirect, and `also`: up to `ALSO_LIMIT` other objects among `retired` that still
+    exist and used to have the name.
+    """
     if found.status == designations.UNKNOWN:
         return 404, {"query": text, "status": designations.UNKNOWN, "error": f"nothing has, or ever had, the ID or name {text}"}
     if found.status == designations.GONE:
@@ -196,6 +207,8 @@ def _matches_of(conn, found):
 
 
 def _search_body(conn, text, found):
+    """The body of a search as far as it got: `status` `matches`, the `matches` (`_matches_of`), `searched` of `of`
+    sectors and whether it is `complete`."""
     matches = _matches_of(conn, found)
     return {"query": text, "status": "matches", "matches": matches, "searched": found["searched"], "of": found["total"], "complete": found["complete"]}
 
@@ -219,10 +232,13 @@ def _line(searched, total, seconds):
 
 
 def _progress_key(job_id):
+    """The Redis key of a name search job's progress record."""
     return f"planetgen:namesearch:{job_id}"
 
 
 def _write_progress(job_id, url=None, **fields):
+    """Writes `fields` (each as JSON) into the job's progress record, a Redis hash on the server `url` (default the
+    configured one), and keeps the record for `PROGRESS_KEEP_SECONDS` from now."""
     connection = redisqueue.connect(url or redisqueue.redis_url())
     key = _progress_key(job_id)
     connection.hset(key, mapping={name: json.dumps(value) for name, value in fields.items()})
@@ -232,7 +248,7 @@ def _write_progress(job_id, url=None, **fields):
 def name_search_job(text, near, key, config):
     """
     The queued body of a bare local name's search that did not finish inside the request (API.38; a module-level function so a worker can import it by name): searches every sector
-    nearest `near` first, writes its counts to the progress record (`status`) as it goes and returns the finished answer.
+    nearest `near` first, writes its counts to the progress record (which `search_status` reads) as it goes and returns the finished answer.
 
     Returns:
         dict: The answer the request would have given (`status` `current`, `matches` or `unknown`) with `http_status`.
@@ -240,7 +256,7 @@ def name_search_job(text, near, key, config):
     from planetgen.queue import lightjobs
     job_id = lightjobs.current_id()
     names = {"key": key}
-    naming_key.set_resolver(lambda: names["key"])
+    naming_key.set_resolver(lambda: names["key"])       # a worker has no request to read the key from: the one the request saw is in force here
     conn = store.get_connection(config or store.DEFAULT_MYSQL_CONFIG)
     try:
         parts = local_name_search.parts_of(text, key)
@@ -249,6 +265,8 @@ def name_search_job(text, near, key, config):
         last = [0.0]
 
         def progress(searched, total):
+            """The search's progress call: writes the counts, the time so far, the time left at the pace so far and
+            the line to the progress record, at most once in `PROGRESS_SECONDS` and always at the end."""
             now = time.monotonic()
             if searched < total and now - last[0] < PROGRESS_SECONDS:
                 return

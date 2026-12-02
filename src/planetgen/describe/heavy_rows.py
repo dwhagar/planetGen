@@ -23,6 +23,7 @@ ROWS = (
 """tuple: `(key, label, group, side)` of each row: `side` 0 is the silicate, 1 the metal."""
 
 KEYS = tuple(row[0] for row in ROWS)
+"""tuple: The keys of `ROWS`."""
 
 
 def is_derived_key(key):
@@ -31,6 +32,10 @@ def is_derived_key(key):
 
 
 def _star_and_body(conn, kind, object_id):
+    """
+    `(star, body)` for a planet or a moon of a planet: `body` its row with the metal and rock shares, `star` the stored star it goes round (a moon's is its planet's; `host_star.of`, with its mass, [Fe/H], age
+    and system), which is `None` where none is stored. `(None, None)` for any other kind, a moon of no planet and a row that is gone.
+    """
     if kind == "planet":
         body = conn.execute("SELECT star_system_id, star_id, metal_mass_fraction, rock_mass_fraction FROM planets WHERE id = ?", (object_id,)).fetchone()
         host = body

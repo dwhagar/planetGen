@@ -8,15 +8,19 @@
 // never a number. Keep the kinds in step with the Python module;
 // tests/test_objectref.py checks both.
 
+// The reference of the galaxy, which has no id (`objectref.GALAXY`).
 export const GALAXY = "galaxy";
 
+// Every kind a reference can name (`objectref.KINDS`).
 export const KINDS = [
   "sector", "system", "star", "planet", "moon", "belt", "comet",
   "nebula", "asteroid_field", "black_hole", "neutron_star",
   "supernova_remnant", "rogue_planet", "interstellar_comet", "quasar", "facility", "globular_cluster", "superbubble",
 ];
 
+// A printed ID: one to three groups of hexadecimal digits joined by hyphens.
 const ID = /^[0-9A-Fa-f]+(?:-[0-9A-Fa-f]+){0,2}$/;
+// A reference: a printed ID with or without `<kind>:` before it.
 const REF = /^(?:([a-z_]+):)?([0-9A-Fa-f]+(?:-[0-9A-Fa-f]+){0,2})$/;
 
 // The reference for an object: format("moon", "FE81000A2B-0000005-003") is

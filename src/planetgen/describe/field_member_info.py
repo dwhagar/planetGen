@@ -20,6 +20,7 @@ class FieldMemberNotFound(ValueError):
 
 
 def _field_row(conn, field_id):
+    """The stored row of the field `field_id` (its Object ID, name, mass, origin and history). Raises `FieldMemberNotFound` for no such field and for one stored with no Object ID."""
     row = conn.execute("SELECT id, uid, name, mass_kg, origin, history FROM asteroid_fields WHERE id = ?", (field_id,)).fetchone()
     if row is None or row["uid"] is None:
         raise FieldMemberNotFound(f"no field has the id {field_id}")
@@ -48,6 +49,7 @@ def _field_block(field, object_id, **more):
 
 
 def _rows(conn, field_id):
+    """The `field_members` rows of the field `field_id` in the order of their rank (1 is the heaviest)."""
     return conn.execute("SELECT member_rank, mass_kg, radius_km, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status,"
                         " roundness_ratio, yield_strength_pa, binding_energy_j FROM field_members WHERE field_id = ? ORDER BY member_rank", (field_id,)).fetchall()
 

@@ -28,6 +28,12 @@ from planetgen.util import joblog, log, logpaths
 
 
 def main(argv=None):
+    """
+    Runs the whole-map build (`_build`) inside its record in `tiles.log`.
+
+    Returns:
+        int: The exit status, one of those this module's docstring lists.
+    """
     parser = argparse.ArgumentParser(
         description="Build every node of the whole Galaxy Map into a new cache and swap it in.")
     add_mysql_connection_args(parser)

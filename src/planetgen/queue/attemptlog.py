@@ -96,6 +96,7 @@ def keep_stack(row, number, text):
 
 
 def _read(path, limit):
+    """At most `limit` characters of the file at `path`, or `""` when it cannot be read or `path` is `None` (an attempt that left no stack file)."""
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as handle:
             return handle.read(limit)
@@ -104,6 +105,10 @@ def _read(path, limit):
 
 
 def _header(attempt, run_id, stage, unit, kind, before):
+    """
+    The text that opens a restarted attempt's debug log: which attempt of which unit this is and, when the attempt before it left a row (`before`, from `attempts.Attempt.previous`), how
+    that one ended and up to `HEADER_STACK_CHARS` of the stack file its row names.
+    """
     lines = [f"=== debug log of attempt {attempt.number} of unit {unit} of stage {stage} of run {run_id} ({kind}), ledger job {attempt.row}, pid {os.getpid()}, "
              f"started {time.strftime('%Y-%m-%d %H:%M:%S %Z')}"]
     if before:

@@ -54294,12 +54294,12 @@
           "burn_down": [
             "replaced",
             "-",
-            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_ejected_disk_kg`), not from what the Rogues level leaves; the origin label stays and names the real thing"
+            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_planetesimals_ejected_kg`, GEN.1918), not from what the Rogues level leaves; the origin label stays and names the real thing"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
+              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (store.sector_planetesimals_ejected_kg, disk_ejection.debris_kg)"
             ],
             [
               "The range it moves in",
@@ -54330,7 +54330,7 @@
           "tier_code": "T9",
           "tweak": "L0",
           "unread": null,
-          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
+          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (store.sector_planetesimals_ejected_kg, disk_ejection.debris_kg)"
         },
         {
           "burn_down": [

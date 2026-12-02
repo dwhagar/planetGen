@@ -601,10 +601,12 @@ def _worker_redis_database():
     url = os.environ.get("PLANETGEN_REDIS_URL")
     if url:
         stray_workers.reap_database(url)    # TEST.393: a worker an earlier, stopped session left on this database
+        stop_real_supervisors(url)          # TEST.881: and a supervisor that names the database in its environment only, which the line above does not see
         private_redis.flush(url)
     yield
     if url:
         stray_workers.reap_database(url)    # and the ones this session started and did not stop
+        stop_real_supervisors(url)
         private_redis.flush(url)
 
 
@@ -626,6 +628,166 @@ def queue_command_env():
     if url:
         stray_workers.reap_database(url)
         private_redis.flush(url)
+
+
+REAL_KEY_PREFIX = "planetgen"
+"""str: The key prefix of the product (`runrecord.PREFIX` as the code has it). A process a test starts knows no other: the private prefix a test gets (`inline_queue`) is a patch in the test's own process."""
+
+SUPERVISOR_SIGNS = (f"{REAL_KEY_PREFIX}:supervisor:alive", f"{REAL_KEY_PREFIX}:supervisor:starting")
+"""tuple: The keys a real supervisor shows itself by (`supervisor.alive_key`, kept up at each turn, and `supervisor.starting_key`, the claim of whoever is starting one): what `_no_supervisor_outlives_its_test` reads."""
+
+SUPERVISOR_GONE_SECONDS = 5.0
+"""float: How long `stop_real_supervisors` waits to see the processes it killed gone."""
+
+
+class StraySupervisor(UserWarning):
+    """A test left a real supervisor process running (TEST.881); `_no_supervisor_outlives_its_test` ended it and says which test."""
+
+
+def _redis_database(url):
+    """The database number a Redis url names (0 for none), or `None` for a url that names no number."""
+    from urllib.parse import urlsplit
+    path = urlsplit(url or "").path.strip("/")
+    return int(path) if path.isdigit() else (0 if not path else None)
+
+
+def real_supervisors(url):
+    """
+    The real supervisor processes that serve the test Redis database `url` names (TEST.881): each `python -m planetgen.cli.supervisor` whose command line names that database (`--url`), and each
+    that names none and has it as its `PLANETGEN_REDIS_URL` (a supervisor asked for with no url reads the environment: `supervisor.ensure_started(connection)`, as `held`, `warmstart` and the
+    Queue page's poll call it; `stray_workers` reads command lines only and does not see that one). A process that ended meanwhile, or whose environment cannot be read, is not one. The machine's
+    own database (0) has no test's supervisor: the answer for it is always empty.
+
+    Returns:
+        list[int]: Their process ids.
+    """
+    import psutil
+    database = _redis_database(url)
+    if database not in stray_workers.TEST_DATABASES:
+        return []
+    found = []
+    for process in psutil.process_iter(["pid", "cmdline"]):
+        line = process.info["cmdline"] or []
+        if stray_workers.SUPERVISOR_COMMAND not in line or process.info["pid"] == os.getpid():
+            continue
+        named = stray_workers.database_of(" ".join(line))
+        if named is None:
+            try:
+                named = _redis_database(process.environ().get("PLANETGEN_REDIS_URL"))
+            except (psutil.Error, OSError):
+                continue
+        if named == database:
+            found.append(process.info["pid"])
+    return found
+
+
+def stop_real_supervisors(url):
+    """
+    Ends every real supervisor on the test Redis database `url` names, whole with the templates and the jobs it started, and clears what it published, so whoever asks next starts one as a first
+    run does. Lifted from `tests/test_interrupted_galaxy_run.py` (`_stop_the_supervisor`, PR 7642) for every test that starts one (TEST.881).
+
+    A command a test runs in a process of its own (`generate.py system`, `reset`, a galaxy run) asks for a supervisor, and the stand-in the suite puts in place of `supervisor._spawn` is only in the
+    test's process: a real one starts, detached, and outlives the test by `supervisor.IDLE_SECONDS` (five minutes) with the test's Redis database and the session's control database. Its
+    `LostRuns` duty (OPS.284, every 30 s) then finds the runs of the tests that follow in that control database and not in Redis (each test keeps its keys under a prefix of its own), ends them as
+    lost and cancels their ledger rows: the test's own record stays `running`, nothing is handed out any more, and its follower waits to the time limit (the 900 s of
+    `test_a_run_goes_through_all_of_a_windowed_stage_one_window_after_another` in the gate of PR 7653).
+
+    The process is killed (it ends by itself only at its next turn, which a long read or a warm-up can hold up, and it may not have published its record yet). One that leads a process group of its
+    own, as a detached one does, is killed with its group; one started in the test's own group is killed alone, so the test's process is never among the killed.
+
+    Returns:
+        list[int]: The process ids of the supervisors it ended.
+    """
+    import signal
+    import time
+
+    import psutil
+    import redis
+
+    found = real_supervisors(url)
+    for pid in found:
+        try:
+            if os.getpgid(pid) == pid:
+                os.killpg(pid, signal.SIGKILL)
+            else:
+                os.kill(pid, signal.SIGKILL)
+        except OSError:
+            pass
+    deadline = time.monotonic() + SUPERVISOR_GONE_SECONDS
+    while found and time.monotonic() < deadline:
+        left = []
+        for pid in found:
+            try:
+                if psutil.Process(pid).status() != psutil.STATUS_ZOMBIE:
+                    left.append(pid)
+            except psutil.Error:
+                pass
+        if not left:
+            break
+        time.sleep(0.05)
+    if _redis_database(url) in stray_workers.TEST_DATABASES:
+        client = redis.Redis.from_url(url)
+        for key in client.scan_iter(match=f"{REAL_KEY_PREFIX}:supervisor:*"):
+            client.delete(key)
+    return found
+
+
+@pytest.fixture
+def ends_its_supervisor():
+    """
+    TEST.881: for a test that runs a command in a process of its own which starts a real supervisor (a run asked for from another process is started by one, OPS.211): the supervisor ends with the
+    test, where it began (`stop_real_supervisors`), not five idle minutes later in the middle of the tests that follow. Nothing happens without Redis.
+    """
+    yield
+    url = os.environ.get("PLANETGEN_REDIS_URL")
+    if url:
+        stop_real_supervisors(url)
+
+
+_sign_clients = {}
+"""dict: Redis url -> the client `_supervisor_signs` reads with, made once for the session."""
+
+
+def _supervisor_signs(url):
+    """How many of `SUPERVISOR_SIGNS` are on the Redis `url` (one read); 0 where the server does not answer."""
+    import redis
+    try:
+        client = _sign_clients.get(url)
+        if client is None:
+            client = _sign_clients[url] = redis.Redis.from_url(url, socket_timeout=5, socket_connect_timeout=5)
+        return int(client.exists(*SUPERVISOR_SIGNS))
+    except Exception:  # noqa: BLE001 -- no redis package or no server: nothing a supervisor could be on
+        return 0
+
+
+def end_stray_supervisors(url, nodeid):
+    """
+    What `_no_supervisor_outlives_its_test` does after a test: where a supervisor shows a sign on the Redis `url` (`SUPERVISOR_SIGNS`, one read, so a test that started none pays nothing else), the real
+    supervisors on it are ended (`stop_real_supervisors`) and a `StraySupervisor` warning names the test `nodeid` that left them. A sign with no process behind it (a claim the test's own process
+    made through the `_spawn` stand-in, a record a test wrote) is left as it is.
+
+    Returns:
+        list[int]: The process ids of the supervisors it ended.
+    """
+    import warnings
+    if not url or not _supervisor_signs(url) or not real_supervisors(url):
+        return []
+    ended = stop_real_supervisors(url)
+    if ended:
+        warnings.warn(StraySupervisor(
+            f"{nodeid} left {len(ended)} real supervisor process(es) running on its Redis database (pid {', '.join(map(str, ended))}); ended here, so it does not end the runs of the tests "
+            "that follow (TEST.881). A test that starts one ends it itself: give it the `ends_its_supervisor` fixture."))
+    return ended
+
+
+@pytest.fixture(autouse=True)
+def _no_supervisor_outlives_its_test(request):
+    """
+    TEST.881, the net under `ends_its_supervisor`: after every test, a real supervisor still alive on the worker's Redis database is ended and the test is named in a `StraySupervisor` warning
+    (`end_stray_supervisors`). A test that ends its own (the fixture, a `host` fixture of the supervisor's tests) is torn down before this and leaves nothing to find.
+    """
+    yield
+    end_stray_supervisors(os.environ.get("PLANETGEN_REDIS_URL"), request.node.nodeid)
 
 
 @pytest.fixture(autouse=True)

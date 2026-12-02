@@ -45,6 +45,7 @@ STUB = {}
 
 
 def _median(values):
+    """The median of `values`: the middle one, or the mean of the middle two of an even count. No caller passes an empty list (it would raise `IndexError`)."""
     ordered = sorted(values)
     middle = len(ordered) // 2
     return ordered[middle] if len(ordered) % 2 else 0.5 * (ordered[middle - 1] + ordered[middle])

@@ -73,6 +73,7 @@ class TreeContext:
 
 
 def _link(url, text_html):
+    """`text_html` as a link to `url`, or as it is when there is no URL."""
     return f'<a href="{esc(url)}">{text_html}</a>' if url else text_html
 
 
@@ -98,10 +99,13 @@ def counts_text(counts):
 
 
 def _stat(text_html):
+    """One chip of a row's summary line, or `""` for nothing to say."""
     return f'<span class="stat">{text_html}</span>' if text_html else ""
 
 
 def _star_stats(summary, context):
+    """The chips of a star: its type (`star_type_html`), its role when it is neither a single star nor a member, its mass and its
+    luminosity."""
     return [_stat(star_type_html(summary.get("star_type") or "", context.class_url)),
             _stat(esc(summary["role"].capitalize()) if summary.get("role") not in (None, "single", "member") else ""),
             _stat(measured_html("kg", summary["mass_kg"]) if summary.get("mass_kg") is not None else ""),
@@ -123,6 +127,8 @@ def has_poi_mark(items):
 
 
 def _body_stats(summary, context, page=None):
+    """The chips of a planet or a moon: its class (linked to the class page when the context has the hook), its distance, its period
+    and, for a scored body in a context with the sprite, its habitability symbols (linked to `page`, the body's own page, when given)."""
     code = summary.get("planet_class")
     class_html = _link(context.class_url("planet", code) if context.class_url and code else None, esc(code)) if code else ""
     symbols = symbol_row(summary, context.sprite_url, help_url=context.help_url, page=page) \
@@ -134,6 +140,7 @@ def _body_stats(summary, context, page=None):
 
 
 def _belt_stats(summary, context):
+    """The chips of a belt: its density word, and where it lies, from its inner to its outer limit or, without both, at its distance."""
     if summary.get("lower_limit_km") is not None and summary.get("upper_limit_km") is not None:
         where = f"{distance_km_html(summary['lower_limit_km'])} to {distance_km_html(summary['upper_limit_km'])}"
     else:
@@ -142,6 +149,8 @@ def _belt_stats(summary, context):
 
 
 def _comet_stats(summary, context):
+    """The chips of a comet: its class by name, linked to the class page (the period class of an elliptical one, `PARABOLIC_COMET_CLASS`
+    of any other), or `Elliptical comet` or `Parabolic comet` where there is no such page; whether it is active; and its period."""
     elliptical = summary.get("orbit_type") == "elliptical"
     code = summary.get("period_class") if elliptical else PARABOLIC_COMET_CLASS
     url = context.class_url("comet", code) if context.class_url and code else None
@@ -152,6 +161,7 @@ def _comet_stats(summary, context):
 
 
 def _system_stats(summary, context):
+    """The chips of a system: `Binary system` or `Single star`, and the types of its stars."""
     config = "Binary system" if summary.get("is_binary") else "Single star"
     types = ", ".join(star_type_html(star_type, context.class_url) for star_type in summary.get("star_types") or ())
     return [_stat(config), _stat(types)]
@@ -159,6 +169,8 @@ def _system_stats(summary, context):
 
 _STATS = {"star": _star_stats, "planet": _body_stats, "moon": _body_stats, "belt": _belt_stats, "comet": _comet_stats,
           "system": _system_stats}
+"""dict: Kind -> the function that builds the chips of a row of that kind from `(summary, context)`. `stats_html` calls a planet's or a
+moon's itself, to pass the body's page; a kind that is not here gets its name as its one chip."""
 
 
 def stats_html(item, context):
@@ -180,6 +192,8 @@ def stats_html(item, context):
 
 
 def _row_inner(item, context):
+    """What a row holds beside its toggle: the kind's mark, the name as the link to the object's page, the kind in words for a screen
+    reader, and the summary line."""
     name = esc(item["name"] or KIND_LABELS.get(item["kind"], item["kind"]))
     return (f'<span class="tree-kind tree-kind-{esc(item["kind"])}" aria-hidden="true"></span>'
             f'<a class="tree-name" href="{esc(context.item_url(item["ref"]))}">{name}</a>'
