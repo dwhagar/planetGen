@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2091 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2092 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2064 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2065 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,7 +50,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 232 | 23 | 12 | 1 | 0 | 268 |
-| T2 | 193 | 76 | 5 | 0 | 0 | 274 |
+| T2 | 194 | 76 | 5 | 0 | 0 | 275 |
 | T3 | 144 | 76 | 14 | 10 | 0 | 244 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 122 | 31 | 8 | 1 | 2 | 164 |
@@ -58,7 +58,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T7 | 74 | 48 | 11 | 33 | 0 | 166 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1185 | 440 | 116 | 284 | 66 | 2091 |
+| All | 1186 | 440 | 116 | 284 | 66 | 2092 |
 
 ## How the labels were given
 
@@ -2754,6 +2754,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | SE2 | T | T1 | L0 | MgSi2O5 dissociates to Mg2SiO4 + SiO2 (Fe2P-type) at 1.31 TPa: a watch entry, no density step | the pressure: 1.31 TPa; Clapeyron slope +6 MPa/K at 5,000 K | mantles with a central pressure over 1.31 TPa (about 8 Earth masses and more) | a second calculation outside 1.1 to 1.5 TPa | a table of the density of the products at each step | PREDICTED. READ [R5213: Section 3.1] | predicted only | - | - |
 | SE3 | T | T1 | L0 | Mg2SiO4 + SiO2 dissociates to CsCl-type MgO + SiO2 at 3.10 TPa: a watch entry, no density step | the pressure: 3.10 TPa (3 TPa at low temperature in the summary); Clapeyron slope -92 MPa/K at 5,000 K | mantles with a central pressure over 3 TPa (planets of about 15 Earth masses and more) | a second calculation outside 2.5 to 3.5 TPa | a table of the density of the products at each step | PREDICTED. READ [R5213: Section 3.1, Section 5] | predicted only | - | - |
 | SE4 | P | T4 | L0 | bulk_structure mantle table (`_MANTLE_RHO` to 2.8 TPa, a Gibbs minimisation of the [R4233] end-members, no dissociation steps) is kept as it is | none | rocky planets of 0.1 to 20 Earth masses | a radius of an Earth-like 5 to 10 Earth-mass planet more than 1 percent from the curve of Zeng's tables, or a measured mass and radius of such a planet that the table cannot reach | SE1 to SE3 with a density of the products | the solver against Zeng's tables: Earth-like -0.2 percent at 5 and -0.1 percent at 10 Earth masses (computed here); the tables were read from lweb.cfa.harvard.edu/~lzeng/planetmodels.html, not registered | predicted only | - | - |
+| SE5 | P | T2 | L0 | bulk_structure.core_radius_earth: the radius of the rock and iron core under an envelope is the 0.25 power of the core mass, R = M^0.25 Earth radii, the 2:1 rock to iron law of [R2741: Eq. 1] (within about 2 percent as the paper gives it); kept as it is (Boss, 7:56 PM EST 12-01, GEN.1862), with the gap below registered, and the 1 Gyr onset of the envelope loss (AM81) stays with it | none | rocky and mixed cores of 0.1 to 20 Earth masses under an envelope | a core whose radius differs from the PREM-based models of [R4882: Eq. 2] by more than 5 percent in 1 to 8 Earth masses: the 0.25 power is 3 percent under them at 5 Earth masses, so every bare core, and the sub-Neptunes and the radius valley built on them, are about 3 percent small (about 0.03 to 0.07 Earth radii at the valley; the valley at 10 days is 0.07 Earth radii low against the survey) | [R4882: Eq. 2], R = (1.07 - 0.21 f_iron) M^(1/3.7) Earth radii (about 0.01 Earth radii from its models over 1 to 8 Earth masses; the module's own interior solver agrees with it to 1 percent from 1 to 10 Earth masses: 1.002 / 0.994, 1.208 / 1.207, 1.457 / 1.454, 1.757 / 1.734 at 1, 2, 4 and 8); built as PR 7500 and not taken: the valley survey stays inside its targets with it, the census of small planets does not (the 3 to 4.57 Earth-radius tail rises 2.1 times against [R1478: Table 4]) | READ ([R2741: Eq. 1] and [R4882: Eq. 2]); KNOWN GAP of the bare core, about 3 percent, a result of the paper's own law and not a tuned number; owner GEN.1870 for the census tail | predicted only | - | - |
 
 ## 6.246 Stand-ins of the other suns in a planet's sky
 
