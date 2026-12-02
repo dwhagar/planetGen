@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5027+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The TODO list catches up after Train 71: about 150 new items filed and 25 done ones retired
+
+### Changed
+
+- The TODO list files the items found from 12-01 to 12-02 by the bug hunt, the physics review and the lanes (GEN.1931 to GEN.1990, TEST.875 to TEST.906, OPS.335 to OPS.379, SEC.51 to SEC.56, ADM.156 and ADM.157, API.52 to API.59, UX.325 to UX.336, NAV.82 and NAV.83, MAP.437 to MAP.442, DB.136 to DB.138, PERF.301), retires the items Trains 70 and 71 and the lock-free PRs finished, and records Boss's Sector-Lite answers in the design note.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5026+db285.gen150.api14] - 2026-12-02
 
 **Headline:** The rocky core radius law of the envelope model stays as it is, and the gap it leaves against the published rocky mass-radius law is registered as a stand-in row.
