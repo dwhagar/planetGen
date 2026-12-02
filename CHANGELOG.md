@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.4997+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The docs site and architecture map are rebuilt after the DOC.121 cleanup slices, DOC.122 and the Train 70 docs.
+
+### Changed
+- Rebuilt `docs/generated/architecture-map.html` and the `docs/site/` copies of the pages that changed on main (api, cli, api-compatibility, api-routes, job engine, stand-in registers and others), so `test_the_site_is_up_to_date` passes again.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.4996+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The API route list in the docs now names the six edit routes (`DELETE /api/planets|moons|belts/<id>` and `POST .../<id>/regenerate`) that no decorator registers.
