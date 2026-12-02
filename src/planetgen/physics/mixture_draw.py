@@ -39,6 +39,7 @@ The families, by what the recipe drew:
 | anything else rocky (`a` to `c`, `e1`, `e3`, `e4`) | `rocky` | `mixture_rocky` |
 """
 
+import collections
 import dataclasses
 
 from planetgen.physics import atmosphere_recipes, mixture_coma, mixture_escape, mixture_evolved, mixture_giant, mixture_lava, mixture_rocky
@@ -61,6 +62,10 @@ GIANT_INPUTS = ("radius_km", "t_layer_k")
 host's [Fe/H], is optional and 0 without it)."""
 
 
+_required = {}
+"""dict: `required_inputs`'s memory, `(id of the recipe tables, class) -> (the tables, the names)` (PERF.301): the names are a function of the tables and the class alone, and the draw asks for them at every trial of an air's fixed point (33,000 times for one system)."""
+
+
 def required_inputs(body_class):
     """
     The quantities a subject of `body_class` may have to carry for `draw_mixture`: every stored quantity a row of the recipe tables
@@ -72,6 +77,16 @@ def required_inputs(body_class):
     Returns:
         tuple: Sorted names, all in `atmosphere_recipes.INPUTS`.
     """
+    kept = _required.get((id(RECIPES), body_class))
+    if kept is not None and kept[0] is RECIPES:
+        return kept[1]
+    names = _required_inputs_of(body_class)
+    _required[(id(RECIPES), body_class)] = (RECIPES, names)
+    return names
+
+
+def _required_inputs_of(body_class):
+    """`required_inputs`, read from the recipe tables."""
     names, drawn, categories = set(), set(), set()
     for letter in CATEGORIES:
         for entry in RECIPES.in_category(letter):
@@ -158,8 +173,13 @@ def draw_mixture(subject, recipe_subject=None, supply=None, escape=True, escape_
         MixtureError: A quantity a row reads is missing (named), a family has no chemistry yet, or the gas holds more than
             `mixture_base.UNLISTED_LIMIT` of species the gas table lacks.
     """
-    with draw.bound(draw.Stream(draw.getrandbits(64))):     # GEN.1646: the recipe's rows draw a different number of values from branch to branch; a stream of their own keeps the design constants after them the same draws
-        recipe = draw_recipe(subject if recipe_subject is None else recipe_subject)
+    seed = draw.getrandbits(64)       # GEN.1646: the recipe's rows draw a different number of values from branch to branch; a stream of their own keeps the design constants after them the same draws
+    recipe = None if recipe_subject is None else _remembered_recipe(seed, recipe_subject)
+    if recipe is None:
+        with draw.bound(draw.Stream(seed)):
+            recipe = draw_recipe(subject if recipe_subject is None else recipe_subject)
+        if recipe_subject is not None:
+            _remember_recipe(seed, recipe_subject, recipe)
     family = family_of(recipe, subject)
     drawn = {group: row.name for group, row in recipe.groups.items()}
     try:
@@ -169,6 +189,41 @@ def draw_mixture(subject, recipe_subject=None, supply=None, escape=True, escape_
     if escape:
         result = mixture_escape.apply(subject, result, escape_column_bar)
     return dataclasses.replace(result, recipe=recipe)
+
+
+RECIPE_MEMORY = 512
+"""int: How many recipe draws `draw_mixture` remembers (PERF.301). A fixed point draws the recipe of one frozen subject from one seed at every trial; the draw is a function of the two alone (it reads the stream made from the seed and the subject's class and quantities), so the
+trials after the first read it again. 0 turns the memory off. Not a physical value: a cache size; it changes no result."""
+
+_recipes = collections.OrderedDict()
+"""OrderedDict: `draw_mixture`'s memory of recipe draws, by `(seed, class, the quantities of the subject)`."""
+
+
+def _recipe_key(seed, subject):
+    try:
+        return seed, subject.body_class, tuple(sorted(subject.quantities.items()))
+    except (AttributeError, TypeError):
+        return None
+
+
+def _remembered_recipe(seed, subject):
+    """The recipe draw of `subject` from the stream of `seed` as it was drawn before, or `None`."""
+    if RECIPE_MEMORY <= 0:
+        return None
+    key = _recipe_key(seed, subject)
+    found = None if key is None else _recipes.get(key)
+    if found is not None:
+        _recipes.move_to_end(key)
+    return found
+
+
+def _remember_recipe(seed, subject, recipe):
+    key = _recipe_key(seed, subject) if RECIPE_MEMORY > 0 else None
+    if key is None:
+        return
+    _recipes[key] = recipe
+    while len(_recipes) > RECIPE_MEMORY:
+        _recipes.popitem(last=False)
 
 
 def draw_recipe(subject):
