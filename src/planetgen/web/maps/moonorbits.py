@@ -7,7 +7,8 @@ A moon is stored as a state vector about its planet (`position_*_km`, `velocity_
 the osculating ellipse out of it (`physics.state_vectors.elements_from_state`, the planet's and the moon's masses for
 the gravitational parameter) and samples it in the plane the map is drawn in (x, y, the top-down view), in kilometres
 about the planet. A moon with no usable state (no velocity, no mass, or an orbit that is not a closed ellipse) falls
-back to the circle its `distance_km` names, which is what the 3D view draws (`systemview3d.js`).
+back to a circle: of the length of its stored position when it has one, else of its `distance_km`. (The 3D view draws
+its own path, an ellipse from `distance_km` and the stored eccentricity: `orbitPath` in `static/orbitpositions.js`.)
 
 Pure functions of the rows: no database, no drawing. Tests: tests/test_moon_orbits.py.
 """
@@ -25,6 +26,7 @@ SAMPLES = 96
 
 
 def _vector(row, prefix, suffix):
+    """The x, y and z columns `<prefix><axis><suffix>` of `row` as a tuple of floats, or `None` when one is missing or not finite."""
     values = [row.get(f"{prefix}{axis}{suffix}") for axis in "xyz"]
     if any(v is None or not math.isfinite(v) for v in values):
         return None
@@ -32,6 +34,7 @@ def _vector(row, prefix, suffix):
 
 
 def _circle(radius_km):
+    """The fallback orbit, a circle of `radius_km` about the planet, in the shape `moon_orbit` returns (`circular` true)."""
     points = [(radius_km * math.cos(2 * math.pi * n / SAMPLES), radius_km * math.sin(2 * math.pi * n / SAMPLES))
               for n in range(SAMPLES)]
     return {"points": points, "periapsis_km": radius_km, "apoapsis_km": radius_km, "eccentricity": 0.0, "circular": True}

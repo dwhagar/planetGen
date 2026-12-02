@@ -3,18 +3,15 @@
 """
 Stellar phenomenon diagram: a flat, zoomable SVG showing one standalone
 phenomenon's own real physical extent, drawn directly to astronomical-unit
-(AU) scale -- `phenomenon.py`'s counterpart to the Galaxy Map/Sector Map,
+(AU) scale -- the phenomenon page's counterpart to the Galaxy Map/Sector Map,
 for the one thing neither of those can show: what a nebula/asteroid field/
 supernova remnant's own real size actually looks like next to a familiar
-AU-scale yardstick, rather than as a same-size dot on a galaxy-wide plot
-(`planetgen/web/maps/galaxymap.py`'s own docstring explains why that map deliberately
-never scales a phenomenon's dot by its real `radius_ly`).
+AU-scale yardstick, rather than as a same-size dot on a galaxy-wide plot.
 
-Same `viewBox`-is-the-camera approach as `planetgen/web/maps/galaxymap.py` (see
-`static/mapzoom.js`'s own module docstring), but simpler: this diagram's
-own SVG user units ARE astronomical units directly, one-to-one -- no
-separate px-per-ly scale factor is needed the way the Galaxy Map's much
-larger, dynamically-sized canvas requires, since this diagram's dynamic
+The `viewBox` is the camera (see the header of `static/mapzoom.js`, whose one
+caller this diagram's script is since the Galaxy Map became a 3D scene), and
+this diagram's own SVG user units ARE astronomical units directly, one-to-one
+-- no separate px-per-ly scale factor is needed, since this diagram's dynamic
 range (1 AU to 1 ly, i.e. ~63,241x -- the user-facing zoom bounds, matching
 the ~1 AU to ~1 ly range explicitly asked for) is already anchored to one
 fixed, real physical unit end to end.
@@ -23,11 +20,15 @@ A black hole/neutron star has no `radius_ly` column of its own (its real
 size -- an event horizon a few km across, a neutron star ~10-20 km -- is
 utterly negligible at this diagram's own AU scale, exactly as at the
 Galaxy/Sector Map's much larger scales); it renders as a small fixed dot
-rather than a to-scale circle, same convention `galaxymap.py`'s own
-`_PHENOMENON_TABLES` comment documents.
+rather than a to-scale circle, same convention the comment in
+`db/query.py`'s `_PHENOMENON_TABLES` documents.
 
 A supernova remnant has its own real `radius_ly`, which is all this
 diagram needs, so it renders here exactly like a nebula/asteroid field.
+
+Which types get this diagram is `phenomenonrender.view_kind`'s choice (the
+`phenomenon` route of `web/system_pages.py` asks it): today only a supernova
+remnant does, and the other types have a rendered view (`phenomenonrender.py`).
 """
 
 from planetgen.web.lib.fmt import esc
@@ -77,7 +78,10 @@ _TYPE_COLORS = {
     "rogue_planet": "#7a8ba0", "interstellar_comet": "#a8d0e0",
     "quasar": "#e8f0ff",
 }
+"""dict: The color of the marker for each phenomenon type (the keys of `db.query._PHENOMENON_TYPE_TO_TABLE`)."""
+
 _DEFAULT_COLOR = "#9aa0ac"
+"""str: The marker color of a type `_TYPE_COLORS` does not list."""
 
 
 def render_phenomenon_map_panel(phenomenon_type, name, radius_ly):
@@ -89,8 +93,8 @@ def render_phenomenon_map_panel(phenomenon_type, name, radius_ly):
     Args:
         phenomenon_type (str): One of `planetgen.db.query._PHENOMENON_TYPE_TO_TABLE`'s
             keys (`"nebula"`, `"asteroid_field"`, `"black_hole"`,
-            `"neutron_star"`, `"supernova_remnant"`, `"rogue_planet"`, or
-            `"interstellar_comet"`).
+            `"neutron_star"`, `"supernova_remnant"`, `"rogue_planet"`,
+            `"interstellar_comet"`, or `"quasar"`).
         name (str): The phenomenon's own name, for the SVG's `aria-label`.
         radius_ly (float): The phenomenon's own real radius, in
             light-years -- `0`/`None` for a point-like compact remnant

@@ -54,6 +54,7 @@ GAP_MIN_SHARE = 0.006
 
 
 def _clamp(x, low, high):
+    """`x` held between `low` and `high`."""
     return low if x < low else high if x > high else x
 
 
