@@ -1,7 +1,7 @@
 # planetgen/web/maps/phenomenonrender.py
 
 """
-The "View" panel on a phenomenon page: a rendered picture of the object
+The "Sensor view" panel on a phenomenon page: a rendered picture of the object
 itself, chosen per type (UX.17), instead of the flat AU-scale diagram
 `phenomenonmap.py` draws.
 
@@ -42,7 +42,10 @@ from planetgen.web.maps import bodylook
 from planetgen.web.maps.starmap import NEBULA_SURROUNDINGS_PATH, NEBULA_VOLUME_PATH, nebula_look
 
 _RENDERED = {"neutron_star", "black_hole", "quasar", "rogue_planet", "interstellar_comet", "asteroid_field"}
+"""set: The types `static/phenomenonrender.js` paints from a record of numbers (`view_params`): `view_kind` answers `"render"` for them."""
+
 _NO_VIEW = set()
+"""set: The types with no view at all (`view_kind` answers `None`). None today."""
 
 _SHOWN_PERIOD_MIN_S = 0.6
 """float: How long the fastest pulsar (1 ms) takes per turn on screen."""
@@ -177,7 +180,7 @@ def _params(phenomenon_type, detail):
 
 def view_params(phenomenon_type, detail):
     """`(parameters, caption)` of a rendered type (`view_kind` is `"render"`), the record `static/phenomenonrender.js` paints and the line under
-    it; the Sensor registry (`web/lib/sensor.py`, UX.275) reads the same pair. `KeyError`-free for the five rendered types, `ValueError` for any other."""
+    it; the Sensor registry (`web/lib/sensor.py`, UX.275) reads the same pair. `KeyError`-free for the six rendered types, `ValueError` for any other."""
     if phenomenon_type not in _RENDERED:
         raise ValueError(f"{phenomenon_type!r} has no rendered view")
     return _params(phenomenon_type, detail)
@@ -187,6 +190,7 @@ _STILL_COLORS = {
     "neutron_star": "#cfe8ff", "black_hole": "#ffb070", "quasar": "#fff3d6",
     "rogue_planet": "#5a6878", "interstellar_comet": "#a8d0e0", "asteroid_field": "#b9a88c",
 }
+"""dict: The color `_still_svg` draws each rendered type in (the outline of its core, its disk, its points)."""
 
 
 def _still_svg(phenomenon_type, params, name):
@@ -223,7 +227,7 @@ def _still_svg(phenomenon_type, params, name):
 
 def render_phenomenon_view_panel(phenomenon_type, detail):
     """
-    The phenomenon page's "View" panel for a rendered type (see
+    The phenomenon page's "Sensor view" panel for a rendered type (see
     `view_kind`).
 
     Args:
@@ -256,7 +260,7 @@ def render_phenomenon_view_panel(phenomenon_type, detail):
 
 def render_nebula_view_panel(detail):
     """
-    A nebula page's "View" panel (MAP.105, MAP.142): the nebula drawn from its own
+    A nebula page's "Sensor view" panel (MAP.105, MAP.142): the nebula drawn from its own
     points in 3D with the brightest stars of the galaxy round it, dimmed. The script
     (`static/nebulaview.js`) draws it from the volume and surroundings
     endpoints; the still drawing reads without it.
