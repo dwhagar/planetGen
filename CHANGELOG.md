@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5008+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The test queue's pump takes one turn at a time, so a follower can no longer hand a running unit out a second time.
+
+### Fixed
+- **`test_follow_draws_the_warm_up...` failed under workers (TEST.899).** The inline queue's pump (`tests/inline_queue.py`) made a launcher on each call; one that came while another thread's had marked a row `running` and not yet begun its attempt read the row as one a supervisor that ended had left (`Launcher.recover`), handed the unit out again and ran it a second time. The pump now takes one turn at a time, as the supervisor's duty is one, with a test that holds a unit in the fork and pumps from a second thread.
+
+generation-affects: none
+
 ## [8.0.5007+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The code of the site's pages (`web/`) now says what each route, view and helper is for: 329 that had no description have one, and 65 existing descriptions are corrected.
