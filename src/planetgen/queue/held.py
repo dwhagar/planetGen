@@ -3,7 +3,8 @@
 """
 Held items and held runs (OPS.221, L7 of `docs/design/operations/job-engine.md`): a unit that fails for good no longer ends the run.
 
-* **The unit is held.** A unit that fails for good (the error reached `units.unit_failed`: nothing in the engine retries it, a kill with no retry left comes here too) is written to the run's held hash
+* **The unit is held.** A unit that fails for good (the error reached `units.unit_failed`: nothing in the engine retries it; a job whose process died with no retry left comes here from the launcher
+  that saw it die, `Launcher._hold`, OPS.349) is written to the run's held hash
   of its stage (`runrecord.held_key`: unit to ledger row), its job row is `failed` (`engine_jobs`; its attempt rows carry the error, the traceback and the stack file, OPS.223), and the run's log
   says so. Its queued retry finds it held and does nothing (`is_held`).
 * **The rest goes on.** Every other unit of the stage runs as it did. Nothing else in a run depends on a stage that did not end (the next opening is queued by the unit that completes the stage), so

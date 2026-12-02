@@ -8,7 +8,7 @@ Each turn (`Launcher.turn`):
 
 1. **Ends.** Every job process that ended (`TemplateSet.poll`) is looked at: a unit writes its own attempt and its row's end (`units.run_unit_on`, as in an RQ worker), so a row that is `done` or `failed`
    is left as the unit wrote it. A row still `running` was left by a process that died without ending it: its attempt is closed `lost` with the signal named and the unit is handed out once more
-   (`RETRIES`), else it is `failed`. What a job says on its pipe is read before its end is judged. A unit that did nothing because its run is held goes back to `waiting` for Retry held; any other
+   (`RETRIES`), else it is `failed` and held, as a unit that failed for good is (`Launcher._hold`, OPS.349). What a job says on its pipe is read before its end is judged. A unit that did nothing because its run is held goes back to `waiting` for Retry held; any other
    unit that did nothing is `canceled` (`Launcher._after_skip`, OPS.348).
 2. **Tickets.** Every `ready` job row whose `not_before` has passed, of a run that is not held, is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first. A turn reads `READY_WINDOW` of them
    at most; of more, the oldest of each stage in turn, so every stage with a ready row is among the tickets (`Launcher.ready_rows`, OPS.335).
@@ -55,6 +55,10 @@ SKIPPED_TEXT = "skipped: the run is no longer live or the unit was already done"
 
 HELD_SKIP_TEXT = "the run is held: Retry held hands it out again"
 """str: What the row of a unit says that was handed out while its run was held and is `waiting` again (OPS.348)."""
+
+HOLDABLE_STATES = (*runrecord.LIVE_STATES, runrecord.HELD)
+"""tuple[str]: The states of a run whose unit the launcher holds when its job died for good (`Launcher._hold`, OPS.349): a live run, and one held already, whose Retry held then hands the unit out with the
+rest. A run that is over has nothing to carry on, and one Redis does not have would be given keys that nothing ever removes."""
 
 LANES = {"bulk": memorygate.LANE_BULK, "maintenance": memorygate.LANE_MAINTENANCE, "interactive": memorygate.LANE_INTERACTIVE, "long": memorygate.LANE_LONG}
 """dict: The lane of each `job_class` a row can have; any other class is the `other` lane."""
@@ -194,6 +198,8 @@ class Launcher:
                 if page:                # the steps after the one that was cut off are not run: the job is over (the page's Retry starts the rest)
                     pagerun.fail_rest(self.control, started.row["run_id"], text)
                 self.control.commit()
+                if not again and not page:
+                    self._hold(started.row, text, killed=kind == KILLED)        # OPS.349: with no retry left it failed for good, and its run is told
             started.job.close()
             done.append(found)
         return done
@@ -260,25 +266,31 @@ class Launcher:
 
     def recover(self):
         """The rows `running` that this launcher did not start (a supervisor that ended took its launcher's memory with it): one whose attempt's process is gone, or that has no attempt (the supervisor
-        ended between marking it and forking it), is settled like a job that died (its attempt closed `lost`, the job handed out once more, else `failed`). A row whose process is alive is the unit's own to end.
+        ended between marking it and forking it), is settled like a job that died (its attempt closed `lost`, the job handed out once more, else `failed` and held, `_hold`). A row whose process is alive is the unit's own to end.
         Returns the ids settled."""
         now = self.clock()
         if self.recovered_at is not None and now - self.recovered_at < RECOVER_SECONDS:
             return []
         self.recovered_at = now
         settled = []
-        for row in self.control.execute("SELECT j.id, j.run_id, j.command, j.attempt, a.pid AS pid FROM engine_jobs j LEFT JOIN engine_attempts a ON a.job_id = j.id AND a.attempt = j.attempt WHERE j.state = 'running'").fetchall():
+        failed = []
+        for row in self.control.execute("SELECT j.id, j.run_id, j.stage, j.command, j.item_key, j.arguments, j.attempt, a.pid AS pid FROM engine_jobs j"
+                                        " LEFT JOIN engine_attempts a ON a.job_id = j.id AND a.attempt = j.attempt WHERE j.state = 'running'").fetchall():
             if row["id"] in self.running or not self._gone(row["pid"]):
                 continue
             text = "the supervisor that handed the job out ended and its process is gone"
             ledger.end_running(self.control, row["id"], "lost", error_kind="lost", error_text=text)
             page = row["command"] == pagerun.STEP
-            again = not page and row["attempt"] <= RETRIES
+            again = not page and row["attempt"] - ledger.stopped_attempts(self.control, row["id"]) <= RETRIES      # OPS.349: the budget `ended` counts by; an attempt that gave its memory back is not one of the unit's tries here either
             ledger.set_job_state(self.control, row["id"], "ready" if again else "failed", waited=None if again else text)
             if page:
                 pagerun.fail_rest(self.control, row["run_id"], text)
+            elif not again:
+                failed.append((row, text))
             settled.append(row["id"])
         self.control.commit()
+        for row, text in failed:
+            self._hold(row, text)           # OPS.349: with no retry left it failed for good, and its run is told
         if self.redis is not None:
             pagerun.tidy(self.control, self.redis)
         return settled
@@ -442,7 +454,7 @@ class Launcher:
             text = f"{type(exc).__name__}: {exc}"
             ledger.set_job_state(self.control, row["id"], "failed", waited=text[:ledger.WAITED_CHARS])
             self.control.commit()
-            self._hold_unstarted(row, text)
+            self._hold(row, text)
             raise
         if row["command"] in (planrows.OPENING, pagerun.STEP):          # an opening and a page step have no unit to begin their attempt: the launcher does, with the process that runs it
             ledger.begin_attempt(self.control, row["id"], pid=forked.pid)
@@ -450,9 +462,22 @@ class Launcher:
         self.running[row["id"]] = started
         return started
 
-    def _hold_unstarted(self, row, text):
-        """A job that could not be started (its process was never forked: its arguments could not be handed over, its template is gone) is as lasting a failure as one that ran and failed: its run is held
-        with the error text, the unit joining its stage's held ones (OPS.283). Before this the row was `failed` and the run went on `running` with a unit that would never end, so nothing settled it."""
+    def _hold(self, row, text, killed=False):
+        """
+        Tells the run of a job that failed for good and that no process of its own could tell: its row is `failed` already, and here its run is held with the error text, a unit joining its stage's held
+        ones (`held.hold_unit`), so the rest of the stage goes on and Retry held hands the unit out again. Two kinds of job come here:
+
+        * one that could not be started (its process was never forked: its arguments could not be handed over, its template is gone), OPS.283;
+        * one whose process died with its row still `running` and that has no retry left (`ended`: killed twice, or gone without a word; `recover`: lost with the supervisor that started it), OPS.349.
+          `held.py` has always said that a kill with no retry left is held. It was, while the kill reached `units.unit_failed` as a worker's exception; since the launcher hands the units out, the kill
+          is seen here, and nothing told the run: the row was `failed`, the run stayed `running` with a unit that would never end, there was no Retry held, and the stuck-run rule failed the whole run
+          `runstore.STUCK_FAILED_SECONDS` later.
+
+        `killed` says the process ended on a signal, which the run's record then says too (`held.hold_unit`). The rest of a Generate page job is failed (`pagerun.fail_rest`; `ended` and `recover` do that
+        themselves, in the transaction that fails the step), and an opening holds its run at once, since a stage that was not cut has no unit to wait for. A run that is over, or that Redis does not
+        have, is written nothing: it has nothing to carry on, and the failed row is its history (`HOLDABLE_STATES`). Never raises: the row is failed whatever happens here, and a run that could not be
+        held is said (`log.swallowed`) and left to the stuck-run rule.
+        """
         if self.spawner is None:
             return
         from planetgen.queue import held
@@ -464,12 +489,15 @@ class Launcher:
                 reason = f"stage {named['index'] + 1} could not be opened: {text}"
                 if runrecord.hold_run(self.spawner, named["run_id"], reason):
                     held.mark_run(self.spawner, named["run_id"], "held", reason)
+                    if killed:
+                        runrecord.mark_killed(self.spawner, named["run_id"], reason)
                 log.warning(f"Run {named['run_id']}: {reason}")
             else:
                 job = self._job_of(row)
-                held.hold_unit(self.spawner, job["run_id"], job["stage"], job["unit"], row["id"], text)
+                if runrecord.run_state(self.spawner, job["run_id"]) in HOLDABLE_STATES:
+                    held.hold_unit(self.spawner, job["run_id"], job["stage"], job["unit"], row["id"], text, killed=killed)
         except Exception as exc:  # noqa: BLE001 -- the row is failed already; say that the run could not be held
-            log.swallowed("queue/launcher", "_hold_unstarted", exc)
+            log.swallowed("queue/launcher", "_hold", exc)
 
     def spawn(self):
         """
