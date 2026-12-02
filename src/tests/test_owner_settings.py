@@ -16,6 +16,7 @@ import pytest
 from planetgen.admin import auth as adminAuth
 from planetgen.cli import accounts
 from planetgen.db import store
+from planetgen.util.format import format_duration_seconds
 from tests.test_web_settings import _post, config, site  # noqa: F401 -- the fixtures
 
 PASSWORD = "correct horse battery staple 42"
@@ -99,7 +100,8 @@ def test_the_page_form_types_the_password_and_opens_the_owner_settings(site, con
     assert refused.status_code == 400 and "incorrect" in refused.get_data(as_text=True)
     opened = _post(site, action="confirm-password", current_password=PASSWORD)
     assert opened.status_code == 303
-    assert "open for 10 minutes" in site.get("/admin/settings").get_data(as_text=True)
+    window = format_duration_seconds(adminAuth.RECENT_PASSWORD_MINUTES * 60)      # the page says it as the clock reads it (UX.319): "10m", not "10 minutes"
+    assert f"open for {window}" in site.get("/admin/settings").get_data(as_text=True)
     assert _save(site)["saved"]
 
 
