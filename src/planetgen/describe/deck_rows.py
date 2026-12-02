@@ -20,6 +20,7 @@ CEILING_KEY_PREFIX = "trace_ceiling_"
 """str: The start of the key of each trace gas's row (`trace_ceiling_geh4`)."""
 
 PASCAL_PER_BAR = 1.0e5
+"""float: The pascals in a bar: the stored decks hold a cloud base in bar, and a pressure quantity of the Document is given in pascals."""
 
 
 def is_derived_key(key):
@@ -28,12 +29,14 @@ def is_derived_key(key):
 
 
 def _cloud_row(base):
+    """The row of one cloud (`hot_cloud_deck.CloudBase`): the pressure and the temperature of its base, after "deeper than" where the profile met no base inside the search grid; `raw` is the base in bar."""
     where = [model.qty("pressure", base.base_bar * PASCAL_PER_BAR, "Pa"), " at ", model.qty("temperature", base.base_k, "K")]
     value = ["deeper than ", *where] if base.reaches_bottom else where
     return ("atmosphere", CLOUD_KEY_PREFIX + base.species.lower(), f"Base of the {base.species} cloud", value, base.base_bar)
 
 
 def _ceiling_row(formula, ceiling):
+    """The row of one trace gas (`formula`, a key of `hot_condensates.HOT_TRACE_GASES`): the most of it the gas can hold, molecules per hydrogen atom."""
     gas = hot_condensates.HOT_TRACE_GASES[formula]
     value = [model.qty("ratio", ceiling, note="molecules per hydrogen atom at most")]
     return ("atmosphere", CEILING_KEY_PREFIX + formula.lower(), f"Most {gas.name} the gas can hold", value, ceiling)

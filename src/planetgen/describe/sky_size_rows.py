@@ -41,6 +41,7 @@ MAX_OTHER_ROWS = 4
 """int: The most other suns a sheet lists; the brightest."""
 
 _ORDINALS = ("second", "third", "fourth", "fifth", "sixth")
+"""tuple: The words for the other sources of a sky by their place, the first of them "second"; a place past the last word keeps the last."""
 
 
 def is_derived_key(key):
@@ -62,10 +63,12 @@ def width_deg(radius_km, distance_km):
 
 
 def _row(key, label, degrees):
+    """One row for a width in the sky: the angle in degrees as words, to three figures, and as the `raw` number."""
     return ("orbit", key, label, [f"{three_figures_or_tiny(degrees)} degrees"], degrees)
 
 
 def _host_star(conn, planet):
+    """The radius of the stored star the planet row `planet` goes round (`host_star.of`), or `None`."""
     return host_star.of(conn, planet, "radius_km")
 
 

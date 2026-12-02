@@ -10,6 +10,7 @@ from planetgen.describe import model
 from planetgen.describe.quantity import inline_text
 
 MAX_DEPTH = 6
+"""int: The deepest heading a style is asked for; a section nested deeper than this is given this depth."""
 
 
 def share_text(part):
@@ -35,6 +36,7 @@ def render_document(document, style, fmt):
     chunks = []
 
     def walk(section, depth):
+        """Adds the pieces of `section` to `chunks` (its heading, then its blocks), then those of its child sections, one level deeper."""
         chunks.append(style.heading(min(depth, MAX_DEPTH), section))
         for block in section["blocks"]:
             if block["type"] == "prose":
