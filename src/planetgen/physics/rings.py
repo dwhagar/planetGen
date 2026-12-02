@@ -216,7 +216,7 @@ def apply(planet, host=None):
     feeders = () if planet.is_moon else tuple(ring_origin.FeederMoon(moon.radius or 0.0, _au_to_km(moon.distance)) for moon in planet.moons)
     if (planet.body_type == "g" or parent == moon_composition.GIANT) and not planet.is_moon:      # GEN.1334: a planet under a deep envelope has the small moons a giant has
         feeders += ring_origin.draw_feeders(body)
-    history = ring_origin.ring_origin(body, age_yr, getattr(planet, "fallen_moons", ()) or (), passages, feeders)
+    history = ring_origin.ring_origin(body, age_yr, getattr(planet, "fallen_moons", ()) or (), passages, feeders, cold)       # GEN.1943: the history of the ring the planet can keep
     resonance = None
     if parent == moon_composition.DWARF_PLANET and not planet.is_moon and planet.rotation_period_hours:
         resonance = small_body_rings.resonance_ring(planet.mass, planet.radius, planet.rotation_period_hours, around.distance, star_mass_kg, cold, draw)
