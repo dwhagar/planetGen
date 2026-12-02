@@ -156,12 +156,16 @@ def formation_ratios(snow_line_au, outer_au, carbon, oxygen, u):
         carbon, oxygen (float): As `nebular_ratios`.
         u (float): The uniform draw that places the comet.
     """
+    return ice_ratios(formation_distance_au(snow_line_au, outer_au, u), snow_line_au, carbon, oxygen)
+
+
+def formation_distance_au(snow_line_au, outer_au, u):
+    """The distance a comet formed at, AU: log-uniform between the star's snow line and `outer_au` by the uniform `u` in [0, 1) (the snow line itself where the disk ends inside it). The one place a comet's zone is placed, for its carbon oxides (`formation_ratios`) and its noble gases (GEN.1915)."""
     if not 0.0 <= u < 1.0:
         raise ValueError("u must be in [0, 1)")
-    inner = snow_line_au
-    if not outer_au > inner:
-        return ice_ratios(inner, snow_line_au, carbon, oxygen)
-    return ice_ratios(inner * (outer_au / inner) ** u, snow_line_au, carbon, oxygen)
+    if not outer_au > snow_line_au:
+        return snow_line_au
+    return snow_line_au * (outer_au / snow_line_au) ** u
 
 
 @finite_domain()
