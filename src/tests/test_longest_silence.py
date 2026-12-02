@@ -178,7 +178,7 @@ def test_a_command_never_stands_without_a_count_past_the_budget(mysql_config, re
     _seed_skeleton(mysql_config, shells=[(0, 0), (1, 1)])
     _place_sector(mysql_config, "One", (5.0, 5.0, 5.0))
     if kind.startswith("warm-"):
-        warmup.keep_app()      # a worker builds the warm-up app before its unit starts (PERF.257), so the imports are not the unit's silence
+        warmup.app_for()      # the maintenance template builds the warm-up app before a unit is forked from it (`jobhost.WARM_SETS`), so the imports are not the unit's silence
     params = build(mysql_config)
     params.setdefault("database", wrapper.database_args(mysql_config))
     units = [unit for unit, _cost in commands.expand_function(kind)(params).units][:UNITS_RUN]

@@ -459,33 +459,18 @@ def _short(value, limit=300):
 TABLE_KINDS = frozenset({"scatter-mass", "scatter-luminosity", "scatter-backfill", "scatter-band", "generate-start-sector",
                          "generate-neighborhood", "generate-sectors", "generate-unplaced-sector"})
 """frozenset: The commands whose units draw stars from the bright-star sampling tables (PERF.226), so a worker builds the tables
-before it forks a horse for one (`warm_unit`) and keeps them; any other unit runs in a worker without them. `generate-system` is not one
+before it forks a horse for one and keeps them; any other unit runs in a worker without them. `generate-system` is not one
 (PERF.266): a one-off system draws its star from the generator's own laws and never reads a sampling table, and building them all at the
 worker's start took 56 s on a cold table cache (a fresh checkout) for nothing."""
 
 
 def warm_star_tables():
     """Builds in the worker the sampling table of every population at the sectors' floor (PERF.42, PERF.226), which each horse it forks
-    starts with, for the units that draw stars (`TABLE_KINDS`, `warm_unit`). Opens no connection."""
+    starts with, for the units that draw stars (`TABLE_KINDS`). Opens no connection."""
     from planetgen import tuning
     from planetgen.generation import star_population
     for population in star_population.POPULATIONS:
         star_population.warm_bins(tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL, population)
-
-
-def warm_shape(unit_args):
-    """A `warm` function for the units that read the galaxy's shape first thing (`unit_args["database"]`): reads it, so
-    the worker holds its component field (`warm_unit`). The connection is closed and its pool dropped before the fork,
-    so no socket is shared with a horse."""
-    config = store.MySQLConfig.from_args(unit_args["database"])
-    try:
-        conn = store.get_connection(config)
-        try:
-            store.get_galaxy_shape(conn)
-        finally:
-            conn.close()
-    finally:
-        store.close_pool(config)
 
 
 LABEL_ITEMS_SHOWN = 4

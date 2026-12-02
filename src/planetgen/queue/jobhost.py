@@ -270,7 +270,7 @@ OPS.229) has the app built once, every other lane has nothing to warm."""
 
 
 def template_key(kind):
-    """Which template forks a unit of command `kind`: `tables` for the commands that draw from the sampling tables (`units.TABLE_KINDS`, the rule `units.warm_unit` has today), else `plain`."""
+    """Which template forks a unit of command `kind`: `tables` for the commands that draw from the sampling tables (`units.TABLE_KINDS`), else `plain`."""
     from planetgen.queue import units
     return "tables" if kind in units.TABLE_KINDS else "plain"
 

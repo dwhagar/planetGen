@@ -368,24 +368,16 @@ def warm_app():
 
 
 _KEPT = {}
-"""dict: The warm-up app a worker keeps (`keep_app`), under `None`; empty in every process that did not ask to keep one."""
-
-
-def keep_app(unit_args=None):
-    """
-    PERF.257: a `warm` function (`units.warm_unit`) of the warm commands whose units visit pages through the app: builds the warm-up app once, in the worker, before RQ
-    forks a horse for the unit. Building it is nearly all imports (8.6 s the first time in a process, 0.06 s the second, measured 2026-11-09), and a unit that built it in its own
-    horse paid the 8.6 s for every chunk (an unchanged rerun spent 22 min 48 s of 28 min there). The horse starts with the app and its imports, so `app_for` costs it nothing.
-    No connection is opened by building it, so none is shared with a horse.
-    """
-    _KEPT[None] = build_app()
+"""dict: The warm-up app this process keeps (`app_for`), under `None`; empty until the process asks for one."""
 
 
 def app_for(config=None):
-    """The warm-up app for `config`: the one the worker kept (`keep_app`) when `config` is not given, else a new one (`build_app`)."""
-    if config is None and None in _KEPT:
-        return _KEPT[None]
-    return build_app(config)
+    """The warm-up app for `config`: when `config` is not given the one this process built the first time it was asked and keeps (the imports are nearly all of the cost: 8.6 s the first time in a process, 0.06 s the second), else a new one (`build_app`)."""
+    if config is not None:
+        return build_app(config)
+    if None not in _KEPT:
+        _KEPT[None] = build_app()
+    return _KEPT[None]
 
 
 class _Visitor:
