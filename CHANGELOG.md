@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5013+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The test helper that saves a wide binary with a moon asks for the moons and no longer rebuilds the whole system up to 60 times until chance gives one.
+
+### Changed
+- TEST.897, tests only. `_save_wide_binary_with_moons` (33 calls in 10 test files) now sets `SystemConfig.MOONS = True` (`Planet.add_moons` then builds moons for every planet that has room), so a build has a moon nearly always: six builds took 1, 2, 2, 1, 2 and 2 tries. It stays unseeded, so the tests still see varied systems, and the loop and every check stay for a build whose planets had no room.
+
+generation-output: unchanged
+generation-affects: none
+
 ## [8.0.5012+db284.gen150.api14] - 2026-12-02
 
 **Headline:** A galaxy with a great many superbubbles builds its enclosed-mass table in a tenth of the time (615 s down to 46 s for one hostile galaxy of 113,773 bubbles), with the same table to the last bit.
