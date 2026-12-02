@@ -778,7 +778,7 @@ def lookup_notice(text):
         return None
     try:
         found = apiclient.get_lookup(db_name(), text)
-    except apiclient.ApiError:
+    except apiclient.ApiClientError:
         return None
     if not found:
         return None

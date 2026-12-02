@@ -62,7 +62,17 @@ and every other page here issues far fewer/cheaper queries per request, so
 raising this shared constant costs them nothing in the common case."""
 
 
-class NotFoundError(Exception):
+class ApiClientError(Exception):
+    """
+    The one family of what a call to the API can raise (API.59): `NotFoundError` (a 404 and its kin: no galaxy, a moved or deleted ID) and
+    `ApiError` (any other failure). Code that needs the answer of a call, such as an object's own page, catches `NotFoundError` first and
+    lets it through (the page answers 404) and handles `ApiError` as it must; code that fills a side panel and shows nothing "when the API
+    cannot say" catches this base, so a 404 of its own call (an unknown `db`, no galaxy, a missing list) leaves the panel empty and does not turn
+    the whole page into a 404.
+    """
+
+
+class NotFoundError(ApiClientError):
     """Raised for a 404 response (an invalid `db`, sector/system id, etc.)
     -- callers turn this into a 404 page (`web/errors.py`)."""
 
@@ -97,7 +107,7 @@ def message_of(exc):
     return _ERROR_PREFIX.sub("", str(exc))
 
 
-class ApiError(Exception):
+class ApiError(ApiClientError):
     """
     Raised for any other failure talking to the API: an unreachable
     process, a non-2xx/404 response, or an unparseable body.
@@ -691,7 +701,7 @@ def get_superbubbles(db):
     _require_db(db)
     try:
         return _request("/galaxy/superbubbles", {"db": db})["superbubbles"]
-    except ApiError:
+    except ApiClientError:
         return []
 
 
