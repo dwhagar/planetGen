@@ -25,6 +25,7 @@ def fake_host(monkeypatch):
     state = types.SimpleNamespace(host=Host(16000.0, 8000.0, 8, 0.5), held={}, dead=set())
     monkeypatch.setattr(memorygate, "read_host", lambda: state.host)
     monkeypatch.setattr(memorygate, "held_mb", lambda pid: state.held.get(pid, 0.0))
+    monkeypatch.setattr(memorygate, "private_mb", lambda pid: state.held.get(pid, 0.0))
     monkeypatch.setattr(memorygate, "alive", lambda pid: pid not in state.dead)
     monkeypatch.setattr(memorygate, "kept_mb", lambda held, places=None: 0.0)
     return state
