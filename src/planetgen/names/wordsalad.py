@@ -44,7 +44,12 @@ def split_into_syllables(name):
 
 
 _NSFW_PLAIN_WORDS = tuple(w for w in NSFW_WORDS if w and "'" not in w and " " not in w)
+"""tuple: The offensive words with no apostrophe and no space in them: `is_name_valid` finds any of these in one search of the name
+with its apostrophes and spaces taken out."""
+
 _NSFW_SPACED_WORDS = tuple(w for w in NSFW_WORDS if w and ("'" in w or " " in w))
+"""tuple: The few offensive words that hold an apostrophe or a space: `is_name_valid` looks for these in the name as it is, with its
+apostrophes taken out, and with its spaces taken out."""
 
 
 def _any_of(words):
@@ -106,7 +111,7 @@ def is_name_valid(name):
         variants = (name_lower, squeezed, name_lower.replace(" ", ""))
         if any(nsfw_spaced.search(variant) for variant in variants):
             return False
-    
+
     vowel_count = 0
     consonant_count = 0
     for char in name_lower:
@@ -228,7 +233,7 @@ def generate_phoneme_salad_name(name_list, prefix_list, suffix_list, allow_split
                             stars/planets/moons, where that reads fine as
                             one name. Callers that combine multiple calls
                             into one already-multi-word name (e.g.
-                            `run_sector.generate_sector_name`, which joins
+                            `generate_sector_name`, which joins
                             two of these into a two-word sector name) must
                             pass `False` here, or a single call splitting
                             internally would silently make the combined
@@ -238,7 +243,7 @@ def generate_phoneme_salad_name(name_list, prefix_list, suffix_list, allow_split
                             prefix/suffix are attached, trimming from the
                             end. Default `1.0` keeps every syllable
                             (unchanged behavior for stars/planets/moons).
-                            `run_sector.generate_sector_name` passes `0.5`
+                            `generate_sector_name` passes `0.5`
                             here so sector names -- built by joining two
                             of these calls into one two-word name -- come
                             out roughly half as long per word; base names
@@ -256,7 +261,7 @@ def generate_phoneme_salad_name(name_list, prefix_list, suffix_list, allow_split
                             overhead that doesn't shrink with
                             `syllable_fraction`, so a long base name can
                             still produce a longer-than-intended result
-                            without this. `run_sector.generate_sector_name`
+                            without this. `generate_sector_name`
                             passes `7` here alongside `syllable_fraction=0.5`
                             to reliably keep each half of a sector name
                             short.
@@ -347,9 +352,10 @@ def generate_sector_name():
     (`names/uniqueness.py`) also calls this directly, to draw an entirely
     fresh sector name on the rare occasion a collision exhausts every
     decoration this project has for one -- both reasons this lives here,
-    in the `planetgen` package, rather than in `planetgen` itself, which
-    `store.py` can't import (it would be a backwards/circular dependency --
-    `planetgen` already imports `planetgen.db.store`).
+    in `planetgen.names`, rather than beside the sector generator in
+    `planetgen.generation.run_sector`, which `store.py` can't import (it
+    would be a backwards/circular dependency -- `run_sector` already
+    imports `planetgen.db.store`).
 
     Returns:
         str: A newly generated sector name, e.g. "Voranthis Kelmoor" --
@@ -388,6 +394,9 @@ class LazySaladName:
 
     @property
     def name(self):
+        """The name: the one given or set, else the salad name, drawn the first time this is read and kept. The draw is from the
+        seed taken at construction; with no seed (an object that never ran `_init_salad_name`, or one given a name that was later
+        set to `None`) it is from the stream in force."""
         name = self.__dict__.get("_name")
         if name is None:
             seed = self.__dict__.get("_name_seed")
@@ -399,4 +408,5 @@ class LazySaladName:
 
     @name.setter
     def name(self, value):
+        """Sets the name; `None` makes the next read draw one."""
         self._name = value

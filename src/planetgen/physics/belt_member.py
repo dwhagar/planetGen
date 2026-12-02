@@ -61,9 +61,22 @@ class Member:
     makeup: object
 
 
-def shares(distance_au, luminosity_w, aluminium_26_ratio):
-    """The taxon weights of a member at `distance_au` from a star of luminosity `luminosity_w` born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`)."""
-    return taxon_kernel.kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio)
+def shares(distance_au, luminosity_w, aluminium_26_ratio, dry):
+    """
+    The taxon weights of a member at `distance_au` from a star of luminosity `luminosity_w` born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`), for a belt
+    whose undifferentiated dry material is `dry` (`dry_oxidation.Dry`): a reduced belt's is the enstatite taxon E and not S.
+    """
+    return taxon_kernel.kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, reduced=dry.oxidation.reduced)
+
+
+def fractions_of(taxon, dry):
+    """
+    The grains of a member of `taxon` in a belt whose dry material is `dry`: the belt's own (`dry_oxidation.grains`, GEN.475) for the ordinary and enstatite taxa where the star has them,
+    else the taxon's table (`small_body_composition.TAXON_DATA`).
+    """
+    if taxon in ("S", taxon_kernel.REDUCED_TAXON) and dry.grains is not None:
+        return dry.grains
+    return sbc.TAXON_DATA[taxon].fractions
 
 
 def is_differentiated(taxon):
@@ -105,7 +118,7 @@ def _filling(makeup, mass_kg, taxon, u_porosity):
 
 
 @finite_domain()
-def typical_density_kg_m3(taxon, mass_kg):
+def typical_density_kg_m3(taxon, mass_kg, dry):
     """
     The bulk density of a typical body of `taxon` at `mass_kg`, kg/m^3: the filling of `member` (the compaction taper's for a stored body, the middle of the family's porosity range for a light one) times the taxon's grain
     density. For the size table of a belt, which has no single body to draw.
@@ -115,13 +128,13 @@ def typical_density_kg_m3(taxon, mass_kg):
     """
     if taxon not in sbc.TAXON_DATA or not mass_kg > 0.0:
         raise BeltMemberError("the taxon must be a known one and the mass positive")
-    makeup = sbc.makeup_from_components("belt", sbc.TAXON_DATA[taxon].fractions, 0.0)
+    makeup = sbc.makeup_from_components("belt", fractions_of(taxon, dry), 0.0)
     _, filling = _filling(makeup, mass_kg, taxon, 0.5)
     return makeup.grain_density_kg_m3 * filling
 
 
 @finite_domain()
-def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26_ratio):
+def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26_ratio, dry):
     """
     The composition, density and radius of one belt member.
 
@@ -132,15 +145,16 @@ def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26
         distance_au (float): Its semi-major axis.
         luminosity_w (float): The star's luminosity.
         aluminium_26_ratio (float): The star's aluminium-26 over aluminium-27 at the birth of its solids.
+        dry (dry_oxidation.Dry): The oxidation and grains of the belt's undifferentiated dry material (`dry_oxidation.belt_dry`).
 
     Raises:
         compaction.OutOfRange: The mass is over `compaction.TAPER_END_KG`.
     """
     if not mass_kg > 0.0 or not distance_au > 0.0 or not luminosity_w > 0.0:
         raise BeltMemberError("the mass, distance and luminosity must be positive")
-    taxon = pick_taxon(u_taxon, shares(distance_au, luminosity_w, aluminium_26_ratio))
+    taxon = pick_taxon(u_taxon, shares(distance_au, luminosity_w, aluminium_26_ratio, dry))
     data = sbc.TAXON_DATA[taxon]
-    makeup = sbc.makeup_from_components("belt", data.fractions, 0.0)
+    makeup = sbc.makeup_from_components("belt", fractions_of(taxon, dry), 0.0)
     rock, filling = _filling(makeup, mass_kg, taxon, u_porosity)
     density = makeup.grain_density_kg_m3 * filling
     radius_km = relations.sphere_radius(mass_kg, density) / 1.0e3

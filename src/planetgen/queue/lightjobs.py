@@ -388,15 +388,17 @@ class LightJobs:
         clock (callable, optional): `clock() -> Unix seconds`.
         also_held (callable, optional): `also_held() -> [memorygate.Holder]`, the claims of the jobs that other duty holds.
         held_mb (callable, optional): `held_mb(pid) -> MB` a process and its children hold; the simulator and the tests pass their own.
+        private_mb (callable, optional): `private_mb(pid) -> MB` the same tree holds alone (OPS.366), what the kind's learned peak is made from; `held_mb` when only that is passed.
         runner (str, optional): What the job process runs; `extra` (dict) is added to the job it is given: the tests' runner needs the prefix of the test's keys.
     """
 
-    def __init__(self, connection, forker=None, read_host=memorygate.read_host, clock=time.time, also_held=None, held_mb=memorygate.held_mb, runner=RUNNER, extra=None, hold=None):
+    def __init__(self, connection, forker=None, read_host=memorygate.read_host, clock=time.time, also_held=None, held_mb=memorygate.held_mb, runner=RUNNER, extra=None, hold=None, private_mb=None):
         self.connection, self.forker, self.read_host, self.clock = connection, forker, read_host, clock
         self.runner, self.extra = runner, dict(extra or {})
         self.also_held = also_held or (lambda: [])
         self.hold = hold or (lambda: None)      # the memory controller's `holding` (OPS.231): the site's own lanes still go, the upkeep a visit asked for (the node prefetch) waits
         self.held_mb = held_mb
+        self.private_mb = private_mb or (memorygate.private_mb if held_mb is memorygate.held_mb else held_mb)
         self.running = {}
         self.learned = {}       # kind -> (when read, the limit its recorded runs give or None): OPS.251
         self.recovered_at = None
@@ -461,7 +463,7 @@ class LightJobs:
         killed = []
         now = self.clock()
         for job_id, started in list(self.running.items()):
-            started.peak_mb = max(started.peak_mb, self.held_mb(started.job.pid))
+            started.peak_mb = max(started.peak_mb, self.private_mb(started.job.pid))
             record = _record(self.connection, job_id)
             if started.killed or record is None:
                 continue

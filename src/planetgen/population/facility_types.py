@@ -45,12 +45,21 @@ KEY_PATTERN = re.compile(r"^[a-z][a-z0-9_]{0,31}$")
 """re.Pattern: What a field key looks like; the key names the field in the API."""
 
 _RANGE_TYPES = ("int", "decimal")
+"""tuple: The datatypes that are numbers: only these take a `unit`, a `min_value` and a `max_value`."""
+
 _TYPE_COLUMNS = ("id", "name", "kind", "icon", "description", "sort_order", "active")
+"""tuple: The `facility_types` columns a type is read with."""
+
 _FIELD_COLUMNS = ("id", "type_id", "key", "label", "datatype", "unit", "required", "min_value", "max_value",
                   "choices", "default_text", "sort_order")
+"""tuple: The `facility_type_fields` columns a field is read with."""
+
 _TYPE_EDITABLE = ("name", "kind", "icon", "description", "sort_order", "active")
+"""tuple: The columns `update_type` may change."""
+
 _FIELD_EDITABLE = ("label", "unit", "required", "min_value", "max_value", "choices", "default_text", "sort_order",
                    "datatype")
+"""tuple: The columns `update_field` may change (a field's `key` never changes)."""
 
 
 class FacilityTypeError(ValueError):
@@ -58,6 +67,7 @@ class FacilityTypeError(ValueError):
     409 (the change clashes with facilities or another type)."""
 
     def __init__(self, message, status=400):
+        """`status` is the HTTP status the API answers with; 400 unless given."""
         super().__init__(message)
         self.status = status
 
@@ -68,6 +78,8 @@ def split_choices(text):
 
 
 def _options(field):
+    """The options of a `choice` field, whether it holds them as a list (a field of `get_type`) or as the stored text (a field of
+    `definition_fields`)."""
     choices = field.get("choices")
     return list(choices) if isinstance(choices, (list, tuple)) else split_choices(choices)
 
@@ -177,6 +189,10 @@ def _clean_field(spec, existing=None):
 
 
 def _clean_type(spec, existing=None):
+    """
+    A type spec checked and normalized: the columns of a `facility_types` row (less `id`). `existing` is the stored type a change
+    applies to, so only the keys in `spec` are new. A type is active unless `active` is given as `False` or 0.
+    """
     row = dict(existing or {})
     row.update(spec)
     name = (row.get("name") or "").strip()
@@ -195,6 +211,7 @@ def _clean_type(spec, existing=None):
 
 
 def _field_dict(row):
+    """A stored field as the reads return it: `required` as a bool and `choices` as a list (`None` unless the field is a choice)."""
     field = {column: row[column] for column in _FIELD_COLUMNS}
     field["required"] = bool(field["required"])
     field["choices"] = split_choices(field["choices"]) if field["datatype"] == "choice" else None
@@ -202,6 +219,7 @@ def _field_dict(row):
 
 
 def _type_dict(row, fields, facility_count):
+    """A stored type as the reads return it: `active` as a bool, its `fields` and, as `facilities`, how many facilities use it."""
     found = {column: row[column] for column in _TYPE_COLUMNS}
     found["active"] = bool(found["active"])
     found["fields"] = fields
@@ -214,6 +232,7 @@ _FIELD_SELECT = f"SELECT {', '.join('`' + c + '`' for c in _FIELD_COLUMNS)} FROM
 
 
 def _raw_fields(conn, type_id):
+    """The stored field rows of a type, in sort order (then by id)."""
     return conn.execute(f"{_FIELD_SELECT} WHERE type_id = ? ORDER BY sort_order, id", (type_id,)).fetchall()
 
 
@@ -260,6 +279,7 @@ def require_type(conn, type_id):
 
 
 def _name_taken(conn, name, except_id=None):
+    """Raises `FacilityTypeError` 409 when a type other than `except_id` already has the name `name`."""
     row = conn.execute("SELECT id FROM facility_types WHERE name = ?", (name,)).fetchone()
     if row is not None and row["id"] != except_id:
         raise FacilityTypeError(f"a facility type named {name!r} already exists", status=409)
@@ -330,6 +350,7 @@ def delete_type(conn, type_id):
 
 
 def _insert_field(conn, type_id, field):
+    """Stores a cleaned field (`_clean_field`) on a type; returns the new field's id."""
     return conn.execute(
         "INSERT INTO facility_type_fields (type_id, `key`, label, datatype, unit, required, min_value, max_value, "
         "choices, default_text, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -339,6 +360,7 @@ def _insert_field(conn, type_id, field):
 
 
 def _values_exist(conn, field_id):
+    """How many value rows the field has: the facilities that hold a value for it."""
     return conn.execute("SELECT COUNT(*) AS n FROM facility_field_values WHERE field_id = ?",
                         (field_id,)).fetchone()["n"]
 
@@ -399,6 +421,8 @@ def update_field(conn, type_id, field_id, changes):
 
 
 def _check_in_use(conn, field_id, old, cleaned, in_use):
+    """Refuses (409) a change to a field that `in_use` facilities hold a value for when a stored value would no longer fit: a new
+    datatype, a dropped option that a facility uses, or a range that leaves a stored number outside it."""
     if cleaned["datatype"] != old["datatype"]:
         raise FacilityTypeError(f"{in_use} facilities hold a value for this field, so its datatype stays "
                                 f"{old['datatype']!r}", status=409)

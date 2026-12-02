@@ -19,7 +19,10 @@ import math
 from planetgen import tuning
 
 DOMAINS = tuning.TECH_DOMAINS
+"""tuple: The six domain names, in the order of `tuning.TECH_DOMAINS`, which every per-domain tuple of `tuning` follows."""
+
 MAX_INDEX = 7
+"""int: The top of a domain index, and so of the tech level (the weights of the six add up to 1)."""
 
 
 def _poisson(mean, rng):

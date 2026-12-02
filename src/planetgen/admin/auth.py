@@ -100,8 +100,11 @@ sends a stored hash by its prefix (anything else is an older release's
 werkzeug hash: `pbkdf2:` or `scrypt:`)."""
 
 _OLD_HASH_PREFIXES = ("pbkdf2:", "scrypt:")
+"""tuple: How a werkzeug hash of an older release starts. `verify_password` still checks such a hash, and
+`needs_rehash` has `authenticate` replace it with an Argon2id one at the next successful login."""
 
 _hashers = {}
+"""dict: The `PasswordHasher` made for each value of `hash_parameters`, so each cost setting builds its hasher once."""
 
 
 def hash_parameters():
@@ -117,6 +120,7 @@ def hash_parameters():
 
 
 def _hasher():
+    """The `PasswordHasher` for the cost `hash_parameters` names at this moment (kept in `_hashers`)."""
     parameters = hash_parameters()
     hasher = _hashers.get(parameters)
     if hasher is None:
@@ -176,6 +180,8 @@ def _hash_token(raw_token):
 
 
 def _new_token():
+    """A new secret for a session, a trusted device or (after the `pg_` prefix) an API key: 32 random bytes as
+    URL-safe text, 43 characters. Only its hash is stored (`_hash_token`)."""
     return secrets.token_urlsafe(32)
 
 
@@ -193,11 +199,16 @@ what's left once they are taken out must be at least
 `MIN_LEFT_AFTER_SITE_WORDS` characters."""
 
 MIN_LEFT_AFTER_SITE_WORDS = 8
+"""int: The fewest characters, white space not counted, a password must have left once every site word and the
+username (each of three characters or more) is taken out of it (`validate_password_policy`)."""
 
 _common_passwords = None
+"""frozenset | None: The blocklist once it is read (`_load_common_passwords`); `None` until the first check."""
 
 
 def _load_common_passwords():
+    """The blocklist, read from `COMMON_PASSWORDS_PATH` on first use and kept for the life of the process. A file
+    that cannot be read gives an empty set: no password is then refused as common."""
     global _common_passwords
     if _common_passwords is None:
         try:
@@ -346,6 +357,7 @@ when the settings allow, else on first use."""
 
 
 def _get_dummy_password_hash():
+    """`_dummy_password_hash`, made on the first call."""
     global _dummy_password_hash
     if _dummy_password_hash is None:
         _dummy_password_hash = hash_password(secrets.token_urlsafe(16))
@@ -841,6 +853,8 @@ RECOVERY_CODE_COUNT = 10
 """int: Recovery codes made when two-factor sign-in is turned on."""
 
 _RECOVERY_ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
+"""str: The 31 characters a recovery code is drawn from: the lower-case letters and the digits without the
+look-alikes i, l, o, 0 and 1."""
 
 
 def _new_recovery_code():
@@ -850,6 +864,8 @@ def _new_recovery_code():
 
 
 def _normalize_recovery_code(code):
+    """A recovery code as its hash is made from it: lower case, with no spaces or hyphens, so a code typed with
+    capitals or without the hyphen still matches. Anything but a string gives `""`."""
     return code.strip().lower().replace(" ", "").replace("-", "") if isinstance(code, str) else ""
 
 
@@ -863,13 +879,21 @@ def totp_status(conn, admin_user_id):
 
 
 def totp_enabled(conn, admin_user_id):
+    """Whether two-factor sign-in is on for this admin: a secret that was confirmed (`admin_totp.enabled_at` is
+    set). A setup that was started and not confirmed does not count."""
     row = conn.execute("SELECT enabled_at FROM admin_totp WHERE admin_user_id = ?", (admin_user_id,)).fetchone()
     return bool(row and row["enabled_at"])
 
 
 TOTP_STEP_SECONDS = 30
+"""int: The length of one time step. `verify_totp` and `totp_enrolment` build `pyotp.TOTP` with its default
+interval, which is also 30 seconds: the two must stay equal, or the step numbers here stop meaning what pyotp's do."""
+
 TOTP_DRIFT_STEPS = 1
+"""int: A code is accepted this many steps either side of the current one, for a clock that runs fast or slow."""
+
 TOTP_ISSUER = "planetGen"
+"""str: The issuer in the enrolment URI: the name an authenticator app shows beside the account."""
 
 
 def new_totp_secret():
@@ -956,6 +980,12 @@ def confirm_totp_setup(conn, admin_user_id, code):
 
 
 def _replace_recovery_codes(conn, admin_user_id):
+    """Deletes the admin's recovery codes and stores `RECOVERY_CODE_COUNT` new ones, as hashes of their normalized
+    form. Does not commit (the caller does, with whatever else it changed).
+
+    Returns:
+        list[str]: The new codes as they are shown, once.
+    """
     conn.execute("DELETE FROM admin_recovery_codes WHERE admin_user_id = ?", (admin_user_id,))
     codes = [_new_recovery_code() for _ in range(RECOVERY_CODE_COUNT)]
     for code in codes:
@@ -972,6 +1002,8 @@ def check_second_factor(conn, admin_user_id, code):
     Returns:
         str or None: `"totp"` or `"recovery"`, or `None` for a wrong code.
     """
+    # FOR UPDATE holds the row until this request commits or rolls back: a second request with the same code waits
+    # here, then reads the step the first one stored and is refused by `verify_totp` (a code is never taken twice).
     row = conn.execute("SELECT secret, last_step FROM admin_totp WHERE admin_user_id = ? AND enabled_at IS NOT NULL "
                        "FOR UPDATE", (admin_user_id,)).fetchone()
     if row is None:
@@ -1036,8 +1068,8 @@ def _insert_audit_row(conn, admin_user_id, admin_username, action, target, detai
 
 LOGIN_FAILURE_ACTIONS = ("login.failed", "login.locked", "password.failed", "totp.failed")
 """tuple: The `admin_audit_log` actions a refused sign-in writes (SEC.20):
-a wrong username or password, a locked login, and a wrong current
-password on a credential change."""
+a wrong username or password, a locked login, a wrong current
+password on a credential change, and a wrong two-factor code."""
 
 _LOGIN_FAILURE_PLACEHOLDERS = ", ".join("?" for _ in LOGIN_FAILURE_ACTIONS)
 """str: The `IN (...)` placeholders for `LOGIN_FAILURE_ACTIONS`."""

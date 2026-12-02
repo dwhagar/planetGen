@@ -17,6 +17,7 @@ import functools
 from planetgen.datasets import fetch
 
 FILE = "hygdata_v41.csv"
+"""str: The database's file, under the name it has in the archive."""
 
 DATASET = fetch.Dataset(
     key="hyg_stars",
@@ -29,6 +30,7 @@ DATASET = fetch.Dataset(
     fill="the generated-sky check",
     required=False,
 )
+"""fetch.Dataset: The database as the setup step downloads it. `required` is False: a test reads it, the generator never does."""
 
 
 @functools.lru_cache(maxsize=2)

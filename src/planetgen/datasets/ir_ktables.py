@@ -15,7 +15,7 @@ ARCiS-format correlated-k tables at resolving power 1000 from 0.3 to 50 micron, 
   (GEN.852 part 2; the five files share the axes of the first three).
 
 Each file is 340 to 470 MB. The eight are transient pieces: setup downloads them once, checks their sha256, reduces them to the
-129 bands of `BAND_EDGES_CM1` (20 cm-1 wide from 10 to 5 micron, then 50, 100 and 250 cm-1 wide) and 10 g points (six under
+129 bands of `BAND_EDGES_CM1` (20 cm-1 wide from 50 to 10 micron, then 50, 100 and 250 cm-1 wide) and 10 g points (six under
 `G_SPLIT`, four over it, so the strongest 10 percent of the lines are resolved) on the temperatures to `T_MAX_K`, writes the
 2 MB each into `ir_ktables.npz`, and removes the archives. The raw tables are never kept.
 
@@ -42,6 +42,8 @@ BLOCK_BYTES = 2880
 """int: The size of a FITS block."""
 
 DERIVED = "ir_ktables.npz"
+"""str: The file of reduced tables setup keeps in the cache folder."""
+
 SOURCE = "ExoMolOP R1000 correlated-k tables [R0795]"
 
 GASES = {
@@ -115,10 +117,13 @@ def _card_value(text):
 
 
 def _shape(header):
+    """The shape of the array a FITS header describes, as numpy indexes it: the `NAXIS1` to `NAXISn` cards in reverse,
+    because FITS names the fastest-running axis first."""
     return [header[f"NAXIS{i + 1}"] for i in range(header["NAXIS"])][::-1]
 
 
 def _skip_padding(stream, nbytes):
+    """Reads past the fill after `nbytes` of data, to the end of the last `BLOCK_BYTES` block the data is in."""
     stream.read((-nbytes) % BLOCK_BYTES)
 
 
@@ -138,6 +143,7 @@ def read_ktable(stream):
         raise ValueError("the k-table's axes do not match its NP, NT, NG and NLAM cards")
     data = np.empty((n_p, n_t, n_g, n_l), dtype=np.float32)
     row_bytes = n_t * n_g * n_l * 8
+    # One pressure at a time: the file is hundreds of megabytes of big-endian float64, and only a float32 copy is kept.
     for ip in range(n_p):
         raw = stream.read(row_bytes)
         if len(raw) != row_bytes:
@@ -188,10 +194,10 @@ def reduce_table(data, temperature, pressure, wavelength, edges_cm1=None):
     keep = temperature <= T_MAX_K
     data = data[:, keep]
     temperature = temperature[keep]
-    wavenumber = 1.0 / wavelength
-    step = np.abs(np.gradient(wavenumber))
+    wavenumber = 1.0 / wavelength                                           # the wavelengths are in cm
+    step = np.abs(np.gradient(wavenumber))                                  # the width of wavenumber each wavelength stands for
     _nodes, node_weights = np.polynomial.legendre.leggauss(data.shape[2])
-    node_weights = node_weights / 2.0
+    node_weights = node_weights / 2.0                                       # Gauss-Legendre weights add to 2 on (-1, 1): to 1 on g in (0, 1)
     _g, _w, g_edges = g_grid()
     result = np.full((len(edges_cm1) - 1, len(temperature), len(pressure), len(g_edges) - 1), np.nan, dtype=np.float32)
     for band in range(len(edges_cm1) - 1):
@@ -199,6 +205,8 @@ def reduce_table(data, temperature, pressure, wavelength, edges_cm1=None):
         if not inside.any():
             raise ValueError(f"the k-table has no wavelength in the band {edges_cm1[band]} to {edges_cm1[band + 1]} cm-1")
         sub = data[:, :, :, inside].astype(np.float64)                      # (P, T, G, n)
+        # Every (wavelength, g) value of the band in one row, wavelength by wavelength, each weighted by its g weight
+        # times its wavelength's width of wavenumber.
         k = sub.transpose(0, 1, 3, 2).reshape(len(pressure), len(temperature), -1)
         weights = np.tile(node_weights, int(inside.sum())) * np.repeat(step[inside], len(node_weights))
         reduced = reduce_distribution(k, weights / weights.sum(), g_edges)  # (P, T, g)
@@ -240,6 +248,7 @@ DATASET = fetch.Dataset(
     derive=lambda folder: derive(folder),
     derive_version=2,
 )
+"""fetch.Dataset: The eight archives as setup downloads them and reduces them to `DERIVED`."""
 
 
 load = fetch.load_arrays

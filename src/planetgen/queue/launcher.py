@@ -9,7 +9,8 @@ Each turn (`Launcher.turn`):
 1. **Ends.** Every job process that ended (`TemplateSet.poll`) is looked at: a unit writes its own attempt and its row's end (`units.run_unit_on`, as in an RQ worker), so a row that is `done` or `failed`
    is left as the unit wrote it. A row still `running` was left by a process that died without ending it: its attempt is closed `lost` with the signal named and the unit is handed out once more
    (`RETRIES`), else it is `failed`. What a job says on its pipe is read before its end is judged.
-2. **Tickets.** Every `ready` job row whose `not_before` has passed is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first.
+2. **Tickets.** Every `ready` job row whose `not_before` has passed is a `scheduler.Ticket` (its claim from the row: `claim_mb`, the lane of its `job_class`), oldest first. A turn reads `READY_WINDOW` of them
+   at most; of more, the oldest of each stage in turn, so every stage with a ready row is among the tickets (`Launcher.ready_rows`, OPS.335).
 3. **Dispatch.** `dispatch.dispatch` over the tickets, the host and the claims of the jobs this launcher has running says which go now. A job that does not go has its reason written to the row's `waited`.
 4. **Starts.** Each admitted job is marked `running` (so no turn hands it out twice), then forked from the template of its lane (`TemplateSet.fork`) running `forkedjob.run`, which takes the attempt in the
    ledger and runs the unit as an RQ worker does. (Taking the attempt moves to this turn when the units' own bookkeeping is deleted, OPS.228's last slice.)
@@ -38,7 +39,13 @@ RUNNER = "planetgen.queue.forkedjob.run"
 """str: What a handed-out job runs in its process."""
 
 READY_WINDOW = 500
-"""int: How many `ready` rows a turn reads (the oldest; `dispatch` judges the top 64 of them)."""
+"""int: How many `ready` rows a turn reads (the oldest, and of more than this many the oldest of each stage in turn, `Launcher.ready_rows`; `dispatch` judges the top 64 of them)."""
+
+READY_COLUMNS = "id, run_id, stage, command, item_key, arguments, claim_mb, job_class, waited, attempt, UNIX_TIMESTAMP(updated_at) AS since"
+"""str: What a turn reads of a `ready` row."""
+
+READY_RULE = "state = 'ready' AND (not_before IS NULL OR not_before <= NOW(6))"
+"""str: The rows a turn may hand out: `ready`, and no longer held back by a retry's wait."""
 
 LANES = {"bulk": memorygate.LANE_BULK, "maintenance": memorygate.LANE_MAINTENANCE, "interactive": memorygate.LANE_INTERACTIVE, "long": memorygate.LANE_LONG}
 """dict: The lane of each `job_class` a row can have; any other class is the `other` lane."""
@@ -235,12 +242,22 @@ class Launcher:
 
     def tickets(self):
         """`(tickets, rows)` of the ready jobs: the tickets for `dispatch`, the rows by ticket name."""
-        rows = self.control.execute(
-            "SELECT id, run_id, stage, command, item_key, arguments, claim_mb, job_class, waited, attempt, UNIX_TIMESTAMP(updated_at) AS since FROM engine_jobs"
-            " WHERE state = 'ready' AND (not_before IS NULL OR not_before <= NOW(6)) ORDER BY id LIMIT ?", (READY_WINDOW,)).fetchall()
-        rows = self._within_caps(rows)
+        rows = self._within_caps(self.ready_rows())
         named = {HOLDER_NAME.format(row["id"]): row for row in rows}
         return [scheduler.Ticket(name, self.claim(row), float(row["since"]), 0, "launcher") for name, row in named.items()], named
+
+    def ready_rows(self):
+        """
+        The `ready` rows a turn reads, oldest first: every one of them while they are fewer than `READY_WINDOW`. Of more, the oldest of each stage in turn (the first row of every stage, then the second of
+        every stage, and so on) up to `READY_WINDOW` rows, so a stage with a long line of ready rows never fills the read by itself (OPS.335): the oldest `READY_WINDOW` of the table hid every row written
+        after them (another run's opening, a page job's first step, a check) for as long as that many of the stage's units were held back by its cap. A single stage with a long line reads the same rows as before.
+        """
+        rows = self.control.execute(f"SELECT {READY_COLUMNS} FROM engine_jobs WHERE {READY_RULE} ORDER BY id LIMIT ?", (READY_WINDOW,)).fetchall()
+        if len(rows) < READY_WINDOW:
+            return rows
+        return self.control.execute(
+            f"SELECT {READY_COLUMNS} FROM engine_jobs JOIN (SELECT id AS top_id FROM (SELECT id, ROW_NUMBER() OVER (PARTITION BY run_id, stage ORDER BY id) AS place FROM engine_jobs WHERE {READY_RULE}) AS placed"
+            " ORDER BY place, id LIMIT ?) AS top ON top_id = id ORDER BY id", (READY_WINDOW,)).fetchall()
 
     def _stage_of(self, row):
         """What the `open` row of the stage of `row` says (`{"run_id", "index", "cap"}`; `{}` while the stage is not cut). Kept once read, for the cut never changes."""
