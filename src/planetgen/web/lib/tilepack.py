@@ -3,16 +3,18 @@ The packed form of a Galaxy Map node (MAP.159): what the node cache stores and
 what `/galaxy/nodes` sends.
 
 A node's stars are most of its bytes, and as JSON each costs about 150 bytes
-(28 gzipped). Packed, a star is 19 bytes in columns (about 12 gzipped), which
-is what the 78% cut in docs/design/interface/galaxy-map-wire-format.md measures. Clouds,
+(28 gzipped). Packed, a star is 12 bytes in columns and its id, 8 more for a
+whole number or 22 for a printed object ID (about 12 gzipped), which is what
+the 78% cut in docs/design/interface/galaxy-map-wire-format.md measures. Clouds,
 points, habitable-world systems and the `incomplete` list stay JSON: they are few and carry text.
 
 One node (all numbers little-endian)::
 
     "PGT1"                        4 bytes, the format
     meta_length                   u32
-    meta                          UTF-8 JSON: the sections that are not stars
-                                  (`clouds`, `points`, `interests`, `incomplete`, and the `name` and `parent` of a charted region, API.35), or `{}`
+    meta                          UTF-8 JSON: the sections that are not stars (those of `_META_SECTIONS` the node has:
+                                  `clouds`, `points`, `interests`, `incomplete`, the `name` and `parent` of a charted region, API.35,
+                                  and the rest), with the `names` and `systems` of the stars that have one; or `{}`
     then `stars`, then `generated`, each:
     count                         u32
     if count > 0:
@@ -52,22 +54,37 @@ MIMETYPE = "application/vnd.planetgen.tiles"
 """str: What `/galaxy/nodes` is sent as (the web server's compression lists name it)."""
 
 MAGIC = b"PGT1"
+"""bytes: The four bytes a packed node starts with, the name of the format."""
+
 RESPONSE_MAGIC = b"PGTB"
+"""bytes: The four bytes an answer of many nodes starts with (`pack_response`)."""
 
 # What a code means. The ends are chosen far outside what the generator
 # makes (a brown dwarf is 1e-5 L, the brightest star here 1e6; 300 K to
 # 500,000 K; a hundredth of a solar radius to 10,000), so a clamp is a
 # corrupt record, never a real one.
 LUMINOSITY_LOG_RANGE = (-8.0, 8.0)
+"""tuple: log10 of the luminosities, in solar luminosities, that the codes 1 and 65535 of the luminosity column stand for."""
+
 TEMPERATURE_LOG_RANGE = (2.0, 6.0)
+"""tuple: log10 of the temperatures, K, that the codes 1 and 255 of the temperature column stand for."""
+
 RADIUS_LOG_RANGE = (-3.0, 4.0)
+"""tuple: log10 of the radii, in solar radii, that the codes 1 and 255 of the radius column stand for."""
 
 # The sections that stay JSON.
 _META_SECTIONS = ("clouds", "points", "interests", "incomplete", "aggregate", "placed", "name", "parent", "extent", "charted", "regions", "nebula_regions")
 _STAR_SECTIONS = ("stars", "generated")
+"""tuple: The two star lists of a node, packed in this order."""
+
 _U16 = 65535
+"""int: The largest code of a 16-bit column (a coordinate, the luminosity)."""
+
 _U8 = 255
+"""int: The largest code of an 8-bit column (the temperature, the radius)."""
+
 _U32 = 0xFFFFFFFF
+"""int: The mask of the low half of a 64-bit id."""
 
 
 class TilePackError(ValueError):
@@ -96,12 +113,15 @@ def _axis(values):
 
 
 def _codes(values, low, step):
+    """The 16-bit codes of `values` on the axis `(low, step)` of `_axis`; all 0 when the values are all one number (a step of 0)."""
     if step == 0.0:
         return [0] * len(values)
     return [min(_U16, max(0, int(round((value - low) / step)))) for value in values]
 
 
 def _pack_stars(stars):
+    """One star section as a list of byte strings, in the order the module docstring gives: the count and, when there are stars, the
+    three axes, the three columns of position codes, the luminosity, temperature, radius, class and charted columns, and the ids."""
     count = len(stars)
     out = [struct.pack("<I", count)]
     if not count:
@@ -132,6 +152,8 @@ def _pack_stars(stars):
 
 
 def _pack_ids(ids):
+    """The ids as a list of byte strings, in the first of the three kinds that holds them: 0 for whole numbers from 0 to under
+    2^64 (the low halves, then the high halves), 1 for ASCII text of one length from 1 to 255, 2 (a JSON list) for anything else."""
     count = len(ids)
     if all(isinstance(i, int) and not isinstance(i, bool) and 0 <= i < 1 << 64 for i in ids):
         return [b"\x00", struct.pack(f"<{count}I", *(i & _U32 for i in ids)),
@@ -182,7 +204,11 @@ def is_incomplete(packed):
 
 
 _BYTES_PER_STAR = 6 + 2 + 1 + 1 + 1 + 1
+"""int: The bytes of one star before its id: three 16-bit position codes, the 16-bit luminosity, and a byte each for the temperature,
+the radius, the class and the charted flags."""
+
 _AXES_BYTES = 3 * 16
+"""int: The bytes of the three axes, a minimum and a step (two `f64`) each."""
 
 
 def _stars_end(raw, offset):
@@ -219,6 +245,9 @@ def is_whole(raw):
 
 
 def _unpack_stars(buffer, offset):
+    """`(stars, offset after them)` of the star section that starts at `offset`: each star a dict with its `id`, `x`, `y`, `z` and
+    `luminosity_sol` (0.0 for code 0), `temperature_k`, `radius_sol` and `star_type` (its first letter) when the column has a value, `charted` (a bool) and
+    `tier` when it is not 0. A `TilePackError` for an unknown id kind or a section that ends early."""
     (count,) = struct.unpack_from("<I", buffer, offset)
     offset += 4
     if not count:

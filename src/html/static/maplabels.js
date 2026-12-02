@@ -1,7 +1,8 @@
 // html/static/maplabels.js
 //
 // The map label engine (MAP.229, built as part of MAP.268): names placed by priority, with no overlaps, shown and
-// hidden by zoom. It is the one label code the Galaxy Map uses (and, later, the Sector Map and the System Map).
+// hidden by zoom. It is the one label code of the Galaxy Map and of the System Map (its 3D view through `createLabelLayer`, its
+// diagram through `placeBoxes`); the Sector Map does not use it yet.
 //
 // A label candidate is a plain object
 //   id        unique and stable (the same thing keeps the same id from frame to frame);
@@ -26,9 +27,13 @@
 // label a point is on, so a click on a name can fly to its item (MAP.298). The text is set with textContent
 // only, never markup: names are database content.
 
+// The most labels shown at once when the caller gives no budget; the room kept around a label, pixels; and how much wider the size
+// range of a label already shown is (`inRange`).
 export const DEFAULT_BUDGET = 60;
 export const PADDING_PX = 4;
 export const HOLD_SHARE = 0.15;
+// A cell of the collision grid, a label's height, and the gap between an anchor and its label (also the room at each end of the
+// text), all in pixels; then how long a label fades, in milliseconds.
 const GRID_PX = 96;
 const LABEL_HEIGHT_PX = 16;
 const GAP_PX = 6;
@@ -166,6 +171,7 @@ export function placeLabels(candidates, options) {
     for (let gx = x0; gx <= x1; gx++) for (let gy = y0; gy <= y1; gy++) keys.push(gx + "," + gy);
     return keys;
   }
+  // Whether `box` comes within the buffer of a box already placed in one of its cells.
   function collides(box, keys) {
     for (let k = 0; k < keys.length; k++) {
       const list = grid.get(keys[k]);
@@ -211,14 +217,17 @@ export function placeBoxes(items, options) {
   const obstacles = options.obstacles || [];
   const pad = options.padding !== undefined ? options.padding : 1;
   const kept = [];
+  // How far the span `lo` to `hi` must move to lie inside `min` to `max`: 0 when it does, and the low edge wins when it is too long for both.
   function slideIn(lo, hi, min, max) {
     if (lo < min) return min - lo;
     if (hi > max) return max - hi;
     return 0;
   }
+  // Whether two boxes overlap.
   function overlap(a, b) {
     return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   }
+  // Whether the circle `c` reaches into `box`.
   function circleHits(c, box) {
     const nx = Math.max(box.x, Math.min(c.x, box.x + box.w));
     const ny = Math.max(box.y, Math.min(c.y, box.y + box.h));
@@ -281,10 +290,11 @@ export function createLabelLayer(options) {
   }
   const measure = options.measure || createKindMeasure(fontOf);
   const pool = [];
-  const live = new Map(); // id -> {element, kind}
+  const live = new Map(); // id -> {element, shown, dropping}
   let shownIds = new Set();
   let lastPlaced = [];
 
+  // The entry of a label: the one it has, or a new one whose element comes from the pool (or is made) and goes into the container, invisible.
   function elementFor(id) {
     let entry = live.get(id);
     if (entry) return entry;
@@ -299,6 +309,7 @@ export function createLabelLayer(options) {
 
   // A label that is no longer placed fades out (at once under reduced motion), then its element goes back to the pool.
   function retire(id, entry) {
+    // Takes the element out of the page and back to the pool (at most 200 are kept); nothing when the entry is no longer the label's.
     function remove() {
       if (live.get(id) !== entry) return;
       live.delete(id);
@@ -362,6 +373,7 @@ export function createLabelLayer(options) {
     });
   }
 
+  // Takes every label away.
   function clear() {
     update([]);
   }

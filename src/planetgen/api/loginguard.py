@@ -41,10 +41,14 @@ REDIS_SCHEMES = ("redis://", "rediss://")
 """tuple: The storage URIs that name a Redis server the counters can use."""
 
 _redis_stores = {}
+"""dict: `(storage URI, key prefix) -> RedisStore`: one client for each rate-limit storage this process has used
+(`redis_store`)."""
 _warned = set()
+"""set: The keys of the warnings this process has already given (`_warn_once`)."""
 
 
 def _warn_once(key, message):
+    """Writes `message` to the error log and to stderr the first time this process sees `key`, and nothing after."""
     if key not in _warned:
         _warned.add(key)
         log.error(message, stderr=True)
@@ -108,6 +112,18 @@ class LoginGuard:
     request's address."""
 
     def __init__(self, username, admin_user_id=None, trusted_device=False):
+        """
+        Args:
+            username (str): The name being tried, as it was typed.
+            admin_user_id (int, optional): The admin's id when the caller is already signed in (a password typed
+                again), for the audit rows.
+            trusted_device (bool): The browser holds that username's device cookie (SEC.22).
+
+        `enabled` is the app's `LOGIN_BACKOFF_ENABLED`. `ip` and `user` are the subjects counted
+        (`throttle.ip_subject`, `throttle.normalize_username`), each `None` when its lock does not apply to this
+        attempt: both while the guard is off, `ip` for a loopback or allowlisted address, `user` for a trusted
+        device.
+        """
         self.username = username
         self.admin_user_id = admin_user_id
         self.enabled = current_app.config.get("LOGIN_BACKOFF_ENABLED", True)

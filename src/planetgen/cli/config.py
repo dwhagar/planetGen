@@ -9,7 +9,6 @@ Checks, documents and edits the settings.
     python3 -m planetgen.cli.config get [OPTION]               # the value that applies, and where it comes from
     python3 -m planetgen.cli.config set OPTION=VALUE [...]     # save options in config.json
     python3 -m planetgen.cli.config unset OPTION [...]         # drop them, so the default applies
-    python3 -m planetgen.cli.config retire                     # take out the options a release retired (`./update.sh` runs it)
     python3 -m planetgen.cli.config retire                     # take out the options a release retired (./update.sh runs it)
     python3 -m planetgen.cli.config restore BACKUP             # put the configuration of a backup archive back
                                                                # (`planetgen.cli.backup list` shows the archives)
@@ -23,7 +22,7 @@ GENERATED markers), `config.json.example` and `config.schema.json` from
 what it would write.
 
 `set`, `unset` and `restore` use the same writer as the configuration page
-(`planetgen.util.settings_writer`): every value is checked against the model, an
+(`planetgen.util.settings_writer`): every value is checked against the model,
 the old file is backed up first and each change is written to the audit log. Whoever
 can run the command owns the server, so every option may be set here, the database,
 the secrets and the Owner-only ones included; the Admin page cannot. If `config.json`
@@ -43,10 +42,15 @@ from planetgen.admin import auth
 from planetgen.util import log, logpaths, settings, settings_view, settings_writer
 
 DOCS_PATH = os.path.join(logpaths.PROJECT_ROOT, "docs", "reference", "config.md")
+"""str: The settings reference, whose option table `docs` rewrites."""
 EXAMPLE_PATH = os.path.join(logpaths.PROJECT_ROOT, "config.json.example")
+"""str: The example configuration `docs` writes from the model."""
 SCHEMA_PATH = os.path.join(logpaths.PROJECT_ROOT, "config.schema.json")
+"""str: The JSON schema of `config.json` that `docs` writes from the model."""
 BEGIN = "<!-- BEGIN GENERATED OPTIONS (python -m planetgen.cli.config docs) -->"
+"""str: The line of the reference the generated option table starts after."""
 END = "<!-- END GENERATED OPTIONS -->"
+"""str: The line of the reference the generated option table ends before."""
 
 
 def render_docs(current):
@@ -66,6 +70,8 @@ def generated_files():
 
 
 def run_check():
+    """`check`: reads `config.json` the way the app does, with unknown keys as errors, says whether it is valid (or that there is none), and names each `settings.json` of the dropped
+    overlay design that still exists (`unused_files`). Returns 0, or 1 with every field that does not fit logged; a leftover `settings.json` does not change the status."""
     try:
         config = settings._read_json_object(logpaths.CONFIG_PATH, "config.json")
         settings.build(config, strict=True)
@@ -89,6 +95,7 @@ def unused_files():
 
 
 def run_docs():
+    """`docs`: writes every generated file (`generated_files`) and prints its path. Returns 0."""
     for path, content in generated_files().items():
         with open(path, "w", encoding="utf-8") as f:
             f.write(content)
@@ -97,6 +104,7 @@ def run_docs():
 
 
 def _actor():
+    """Who the audit log and the activity log name for a change made from here: `cli:<login name>`, or `cli` when the login name cannot be read."""
     try:
         return f"cli:{getpass.getuser()}"
     except Exception as exc:  # noqa: BLE001
@@ -118,6 +126,8 @@ def _parse_value(option, text):
 
 
 def _read_assignments(items):
+    """`{option: value}` from the `OPTION=VALUE` arguments of `set` (`_parse_value`); `OPTION=-` reads the value from standard input. An argument without `=` or without an option ends the
+    command."""
     changes = {}
     for item in items:
         option, sep, text = item.partition("=")
@@ -141,12 +151,20 @@ def _open_audit(args):
     who = _actor()
 
     def audit(action, target, detail):
+        """Writes one row of the audit table under this command's actor (`_actor`), with no admin account."""
         auth.record_audit(conn, None, who, action, target=target, detail=detail)
 
     return audit, conn.close
 
 
 def _show_result(result, verb):
+    """
+    Prints what a save, a retire or a restore did (the result `settings_writer` gives): each refusal as an error, else each change (or that there was nothing to change), the environment
+    variables that override an option, the backup taken, what needs a restart, and each audit row that could not be written.
+
+    Returns:
+        int: 1 when anything was refused (nothing was written then), else 0.
+    """
     for option, message in result.errors.items():
         log.error(f"The setting{' ' + option if option else ''} was refused: {message}")
     if result.errors:
@@ -176,6 +194,8 @@ def _source(option, meta, config, environ):
 
 
 def run_get(option):
+    """`get`: prints the value of `option` that applies (of every option when it is `None`) and where it comes from; a secret shows only whether it is set. Returns 0, or 1 when the settings
+    cannot be read or `option` is not a setting."""
     try:
         config = settings._read_json_object(logpaths.CONFIG_PATH, "config.json")
         current = settings.get_settings()
@@ -207,15 +227,18 @@ def _write_as_host(args, verb, write):
 
 
 def run_save(args, changes, verb):
+    """`set` and `unset`: saves `changes` (`{option: value}`; `settings_writer.RESET` drops an option) as the host and shows the result under `verb`. Returns the exit status."""
     return _write_as_host(args, verb, lambda audit: settings_writer.save(changes, _actor(), role="host", audit=audit))
 
 
 def run_restore(args):
+    """`restore`: puts back the configuration of the backup archive `args.backup` as the host and shows the result. Returns the exit status."""
     return _write_as_host(args, "Restored",
                           lambda audit: settings_writer.restore(args.backup, _actor(), role="host", audit=audit))
 
 
 def main(argv=None):
+    """Parses the command line and runs the command it names. Returns that command's exit status."""
     from planetgen.db.store import add_mysql_connection_args
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)

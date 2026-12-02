@@ -8,19 +8,20 @@
 //
 // Pure data and shader text, free of three.js, so a test can hold the numbers; galaxymap3d.js builds the material.
 
-// The look: the colour (CSS hex), the fill's alpha and the rim's alpha. The rim is always the brighter of the two, and the fill is always
+// The look: the color (CSS hex), the fill's alpha and the rim's alpha. The rim is always the brighter of the two, and the fill is always
 // under the 0.14 the three circles had.
 export const LOOK = { color: "#6fb3d8", fillAlpha: 0.06, rimAlpha: 0.7 };
 
 // How wide the rim is, in the shader's own measure (about two pixels on a bubble that fills the map).
 export const RIM_PX = 4.0;
 
-// The colour as [r, g, b] in 0..1, as written to the screen (the shader writes it as it is).
+// The color as [r, g, b] in 0..1, as written to the screen (the shader writes it as it is).
 export function colorComponents(hex) {
   const value = parseInt(hex.replace("#", ""), 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 
+// The vertex half: hands the fragment shader the wall's normal and the direction from the wall to the eye, both in view space.
 export const VERTEX_SHADER = `
 varying vec3 vNormal;
 varying vec3 vView;

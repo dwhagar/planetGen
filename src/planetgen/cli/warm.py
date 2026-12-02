@@ -10,13 +10,13 @@ change starts waits for the one that runs, and one by hand refuses (`_settle_wit
 
     planetgen warm [FAMILY|PHASE ...] [--cap N]
 
-The warm-up also starts by itself (`planetgen.queue.warmstart`, PERF.141): after a generation run, `planetgen orbits`,
+The warm-up also starts by itself (`planetgen.queue.warmstart`, PERF.141): after a generation run, the orbital update (`planetgen.cli.orbits`),
 an edit or anything else that moves a data version tag, a background `planetgen warm --on-change DATABASE` waits
 `cache.warm_settle_seconds` for more changes, then warms once (and again if more came meanwhile). Nothing starts during
 an update (it warms at its end) or with `cache.warm_on_change` off.
 
 The warm-up runs in five phases (`planetgen.web.warmup.PHASES`, PERF.141), each stopping at the cache budget
-(`cache.max_mb`): (1) `opening`: the opening views and the first page of each list, (2) `built-levels`: the Galaxy
+(`cache.max_mb`): (1) `opening`: the galaxy's cluster field, the object index, the opening views and the first page of each list, (2) `built-levels`: the Galaxy
 Map's nodes to the built levels, (3) `deep-nodes`: the deep nodes along the zoom run, (4) `objects`: the sector, system
 and phenomenon pages, (5) `search`: the search page. After each phase it prints one line: what it built, what was
 already stored, what the budget or a cap left out, or `unchanged, nothing built`. A phase name stands for all of its
@@ -116,7 +116,7 @@ class Failed(Exception):
 
 
 def add_warm_arguments(parser):
-    """Adds the `warm` subcommand's options: the families to warm and the cap."""
+    """Adds the `warm` subcommand's options: the families to warm, the cap, and `--progress`, `--follow` and `--on-change`."""
     parser.add_argument("families", nargs="*", metavar="FAMILY",
                         help="the cache families or phases to warm, in order (default: every family; a phase is all "
                              "its families; see 'planetgen commands' for the warm-* commands)")
@@ -283,6 +283,7 @@ TIME_LIMIT_ENV = warm_log.TIME_LIMIT_ENV
 """str: update.sh's time limit for the stage (`WARM_STAGE_SECONDS`), told to the run so it can say the limit ended it."""
 
 _started = time.monotonic()
+"""float: When this run's clock started (`time.monotonic`): at import, and again when `_stop_on_signals` arms the signals. `_who_sent_sigterm` holds update.sh's time limit against it."""
 
 
 class Stopped(KeyboardInterrupt):
@@ -290,6 +291,7 @@ class Stopped(KeyboardInterrupt):
     in Redis and its workers stop, as Ctrl+C does."""
 
     def __init__(self, reason, status):
+        """`reason` says in words what ended the run; `status` is the exit status the process ends with (143 for a SIGTERM)."""
         super().__init__(reason)
         self.reason = reason
         self.status = status
@@ -352,6 +354,7 @@ def _stop_on_signals():
     stop_reason.clear(os.getpid())
 
     def on_term(_signum, _frame):
+        """SIGTERM: ends the run as `Stopped`, naming who sent it (`_who_sent_sigterm`), with status 143."""
         raise Stopped(_who_sent_sigterm(), 143)
 
     signal.signal(signal.SIGTERM, on_term)
@@ -417,10 +420,13 @@ def _warm_run(args, reason, record):
                 rich_bars=warm_progress.stdout_is_terminal(), expected=warmup.EXPECTED_SECONDS, mirror=record.say)
 
             def report_ended():
+                """Writes to the phase record (`warmphases`, what the admin page shows) the result of each phase the tally reported last as ended."""
                 for name in tally.ended:
                     warmphases.finish_phase(args.database, name, tally.result(name))
 
             def on_plan(index, plan):
+                """Step `index` has been queued: prints the lines of the phases that have ended now that every family before it is done, records them, marks the phase of a family
+                as started and moves the bars on."""
                 for line in tally.start(steps[index].key):
                     bars.say(line)
                 report_ended()
@@ -429,6 +435,7 @@ def _warm_run(args, reason, record):
                 bars.plan(index, plan)
 
             def on_result(index, unit, result):
+                """A unit of step `index` finished: a family's result goes into the tally, and the bars move."""
                 if steps[index].key in tally.totals:
                     tally.add(steps[index].key, result)
                 bars.result(result, unit)
@@ -485,11 +492,14 @@ def _follow(args):
     log.normal(f"Following the cache warm-up {run_id}: {len(keys)} steps. Ctrl+C stops watching; the warm-up goes on.")
 
     def on_plan(index, plan):
+        """Step `index` has been queued: prints the lines of the phases that have ended now that every family before it is done, and moves the bars on. Nothing is written to the phase
+        record: the process that runs the warm-up does that."""
         for line in tally.start(keys[index]):
             bars.say(line)
         bars.plan(index, plan)
 
     def on_result(index, unit, result):
+        """A unit of step `index` finished: a family's result goes into the tally, and the bars move."""
         if keys[index] in tally.totals:
             tally.add(keys[index], result)
         bars.result(result, unit)
@@ -516,6 +526,8 @@ def _warm_on_change(args):
         return
 
     def run(kinds):
+        """One warm-up for a batch of changes (`kinds`, the data version tags that moved): the object index is built whole when one of them is in `warmstart.FULL_INDEX_TAGS`, and only
+        refreshed otherwise."""
         log.normal(f"Warming after a change ({', '.join(kinds)}).")
         args.index_mode = "build" if set(kinds) & set(warmstart.FULL_INDEX_TAGS) else "refresh"
         _warm_once(args, reason=', '.join(kinds))

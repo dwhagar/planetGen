@@ -1423,21 +1423,14 @@ def kept_apps(monkeypatch):
     return warmup._KEPT
 
 
-def test_a_worker_builds_the_app_once_and_every_unit_after_it_uses_that_app(kept_apps, monkeypatch):
+def test_a_process_builds_the_app_once_and_every_ask_after_it_uses_that_app(kept_apps, monkeypatch):
     built = []
     monkeypatch.setattr(warmup, "build_app", lambda config=None: built.append(config) or object())
     other = warmup.app_for()
-    assert built == [None], "a process that kept no app builds one for the caller, as before"
-    warmup.keep_app({"database": "x"})
+    assert built == [None], "a process that kept no app builds one for the caller"
     kept = warmup.app_for()
-    assert built == [None, None] and warmup.app_for() is kept and warmup.app_for() is kept and kept is not other
-    assert warmup.app_for(object()) is not kept and len(built) == 3, "an app for another database is its own"
-
-
-@pytest.mark.parametrize("name", ["warm-galaxy-nodes", "warm-galaxy-deep-nodes", "warm-sectors", "warm-systems", "warm-phenomena"])
-def test_every_warm_command_whose_units_visit_pages_keeps_the_app_in_the_worker(name):
-    assert commands.spec(name).warm == ("planetgen.web.warmup", "keep_app")
-    assert commands.warm_function(name) is warmup.keep_app
+    assert built == [None] and warmup.app_for() is kept and kept is other, "the first ask builds the process's app and every later ask has it"
+    assert warmup.app_for(object()) is not kept and len(built) == 2, "an app for another database is its own"
 
 
 def test_an_unchanged_node_stage_opens_on_one_empty_unit_that_says_what_was_stored(galaxy, node_levels, monkeypatch):

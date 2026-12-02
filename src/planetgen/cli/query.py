@@ -1,9 +1,10 @@
 # planetgen.cli.query
 
 """
-List/query what's already stored in the planetGen database, from the
-command line; the queries themselves are `planetgen.db.query`'s. Run from
-the checkout's `src/`:
+Lists and searches what is already stored in the planetGen database, from the command line.
+
+The queries themselves are `planetgen.db.query`'s and `planetgen.db.near`'s; this module is the command line and the printing. It reads on a read-only connection and writes nothing. Run it from
+anywhere (the editable install makes `planetgen` importable):
 
     python3 -m planetgen.cli.query [--mysql-host HOST] ... sectors|systems|near|planets|moons
 """
@@ -144,6 +145,7 @@ def _row(conn, kind, printed_id):
 
 
 def _printed(conn, kind, row_id):
+    """The ID a listing prints for the row `row_id` of `kind` (`ids.printed`): the object's ID, which `--after` and the filters take back, not the row's number."""
     return ids.printed(conn, kind, row_id)
 
 

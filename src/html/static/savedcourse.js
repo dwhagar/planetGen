@@ -22,18 +22,23 @@
 // words: the correlative update moves systems along their galactic orbits and a regenerated system can vanish.
 // An empty list means the record still holds.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { createStore, localBackend } = await import(`./savedlist.js${VERSION_QUERY}`);
 const { formatDistanceLy } = await import(`./unitladder.js${VERSION_QUERY}`);
 
+// The `kind` every course record carries.
 export const COURSE_KIND = "course";
+// The most saved courses the list of one database holds.
 export const MAX_COURSES = 100;
+// What the localStorage key of a list starts with; the database's name follows.
 const KEY_PREFIX = "planetgen.courses.";
 
 // How far a number may move before it counts as changed: a thousandth of a light-year, a thousandth of a degree.
 const DISTANCE_EPSILON_LY = 1.0e-3;
 const ANGLE_EPSILON_DEG = 1.0e-3;
 
+// Whether `entry` is a course record: an object with a `from` and a `to` that are not empty and a `name`, all three text.
 export function isCourse(entry) {
   return !!entry && typeof entry === "object" && typeof entry.from === "string" && typeof entry.to === "string"
     && typeof entry.name === "string" && entry.from !== "" && entry.to !== "";
@@ -45,20 +50,26 @@ export function isWaypointCourse(entry) {
     && entry.stops.every(function (stop) { return !!stop && typeof stop.value === "string" && typeof stop.name === "string"; });
 }
 
+// What a course is known by in the store: `via:` and the value of every stop joined by `>` for a course through waypoints,
+// else its two ends joined by `>`. Null for something that is not a course.
 export function courseKey(entry) {
   if (!isCourse(entry)) return null;
   return isWaypointCourse(entry) ? "via:" + entry.stops.map(function (stop) { return stop.value; }).join(">") : entry.from + ">" + entry.to;
 }
 
+// A finite number as it is, and anything else as null. It does not round, whatever its name says.
 function round(value) {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+// The three numbers of a course or of a hop as a record keeps them; null for none.
 function leg(course) {
   if (!course) return null;
   return { distance_ly: round(course.distance_ly), bearing_deg: round(course.bearing_deg), mark_deg: round(course.mark_deg) };
 }
 
+// A route as a record keeps it: the references of its path as text, its length, and for each hop its three numbers and whether
+// it was a jump through unknown space. Null for no route.
 function routeOf(route) {
   if (!route) return null;
   return {
@@ -115,16 +126,20 @@ export function recordOfWaypoints(entries, name, now) {
   };
 }
 
+// A heading in words, "045 mark 010": each angle rounded to a whole degree, brought into 0 to 359 and written with three digits.
 function formatCourse(course) {
   const pad = function (degrees) { return String(Math.round(((degrees % 360) + 360) % 360) % 360).padStart(3, "0"); };
   return pad(course.bearing_deg) + " mark " + pad(course.mark_deg);
 }
 
+// Whether two numbers are more than `epsilon` apart. When either is null: whether one is null and the other is not.
 function differs(a, b, epsilon) {
   if (a === null || b === null) return a !== b;
   return Math.abs(a - b) > epsilon;
 }
 
+// The sentences for what changed between two legs, each starting with `label`: the distance, and the heading when the bearing
+// or the mark moved. None when either leg is missing.
 function legChanges(label, was, now) {
   if (!was || !now) return [];
   const changes = [];

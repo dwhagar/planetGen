@@ -61,7 +61,10 @@ RELEASE_AFTER_SECONDS = 30.0
 """float: How long the host is calm in a row before the controller admits again. Stand-in."""
 
 CALM, PRESSED, STARVED = 0, 1, 2
+"""int: The three levels of a reading, in rising order. The database's signal (`dbsignal`) and the disk's (`diskgate`) read in the same three."""
+
 LEVELS = {CALM: "calm", PRESSED: "pressed", STARVED: "starved"}
+"""dict: The name of each level."""
 
 
 class Reading(NamedTuple):
@@ -75,6 +78,7 @@ class Reading(NamedTuple):
     level: int
 
     def words(self):
+        """The reading in words, for the supervisor's acts and the reason of a hold: the two PSI figures where the kernel gave them, else the available memory beside the reserve."""
         if self.source == "psi":
             return f"memory pressure: tasks waited for memory {self.some:g}% of the last ten seconds, all of them {self.full:g}%"
         return f"{format_megabytes(self.available_mb)} of memory available, the gate keeps {format_megabytes(self.reserve_mb)} back"
@@ -120,6 +124,10 @@ class Controller:
     """
 
     def __init__(self, launcher=None, look=read, clock=time.time, why="the host is short of memory", recorder=None):
+        """
+        `why` is the reason a hold gives and `recorder` a `pressurelearn.Recorder` (OPS.249), or `None`. The `..._since` fields are the clock times at which the hold began and at which the level last became
+        pressed, starved or calm (`None` while it is not), `asked_at` when a job was last asked to stop and `last` the last `Reading`.
+        """
         self.launcher, self.look, self.clock = launcher or (lambda: None), look, clock
         self.recorder = recorder        # OPS.249: `pressurelearn.Recorder`: it keeps the minutes and gives the learned edges to the default look
         self.edges = None               # the edges the last look was judged by
@@ -133,9 +141,11 @@ class Controller:
         self.last = None            # the last Reading
 
     def attach(self, supervisor):
+        """Takes the supervisor that runs this duty, so that every change of state and every ask goes into its acts (`_act`)."""
         self.supervisor = supervisor
 
     def _act(self, what, reason=""):
+        """Says `what` the controller did and why in the supervisor's acts (`supervisor.Supervisor.act`); nothing for a controller no supervisor took (a test)."""
         if self.supervisor is not None:
             self.supervisor.act(what, reason)
 

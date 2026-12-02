@@ -12,6 +12,14 @@ Nodes go through `planetgen/web/lib/tilecache.py`'s disk cache in this (the WSGI
 process: only nodes not already cached reach the API (in-process), and
 whatever the API returns is written to the cache. The browser keeps its
 own copy in IndexedDB, so a visitor's cached nodes survive a reload.
+
+The other routes here are data for the maps' scripts, as JSON or packed bytes: `/galaxy/regions` (the charted regions),
+`/galaxy/stage` and `/galaxy/window` (the drill-down's cells, with their nebula cover), `/galaxy/near` (the sectors round
+the camera), `/galaxy/locate` (the address bar), `/galaxy/uncharted/<shell>/<band>/<wedge>/scene` (a cell nothing was
+generated in), `/galaxy/nebula-volume`, `/galaxy/nebula/<id>/volume` and `/galaxy/cloud-volume` (the points that draw
+nebulae), `/galaxy/system/<id>/nearest` (a system card's neighbors), `/galaxy/nebula/<id>/surroundings` (the stars round a
+nebula, for the nebula page) and `/galaxy/territories` (the polities' overlay). While a run changes the galaxy, `/galaxy`
+answers with a stand-in page and a 503 (`_generating_page`).
 """
 
 
@@ -140,7 +148,7 @@ def _cluster_labels(db):
 
     try:
         found = apiclient.get_containers(db, "globular_cluster")
-    except apiclient.ApiError:
+    except apiclient.ApiClientError:
         return []
     return [{"ref": "globular_cluster:" + c["uid"], "name": cluster_name(c["name"], c["uid"]), "named": bool(c["name"]),
              "href": page_url("object_page", ref="globular_cluster:" + c["uid"]),
@@ -391,7 +399,7 @@ def _with_nebula_cover(payload, db, at, g=None):
     """
     try:
         found = apiclient.get_galaxy_nebula_cover(db, at, g)
-    except apiclient.ApiError as exc:
+    except apiclient.ApiClientError as exc:
         log.error(f"Galaxy Map: the nebula cover could not be read ({exc}).")
         return {**payload, "nebula_cover": None}
     cells = found.get("cells") or []
@@ -412,6 +420,7 @@ def galaxy_stage():
     key is a 400, an API failure a 502, both as `{"error": ...}` JSON.
     """
     def fetch():
+        """The stage's payload with the nebula cover of its cells."""
         payload = fetch_stage(db_name(), request.args.get("at") or None)
         return _with_nebula_cover(payload, db_name(), request.args.get("at") or None)
     return _tile_json(fetch, "a galaxy stage")
@@ -431,6 +440,7 @@ def galaxy_window():
     API failure a 502, both as `{"error": ...}` JSON.
     """
     def fetch():
+        """The window's payload with the nebula cover of its cells."""
         payload = fetch_window(db_name(), request.args.get("at") or "", request.args.get("g") or DEFAULT_WINDOW)
         return _with_nebula_cover(payload, db_name(), request.args.get("at") or "",
                                  request.args.get("g") or DEFAULT_WINDOW)
@@ -449,6 +459,7 @@ def galaxy_near():
     malformed number is a 400, an API failure a 502, both as `{"error": ...}` JSON.
     """
     def fetch():
+        """The generated sectors near the point asked for."""
         return fetch_near(db_name(), request.args.get("x"), request.args.get("y"), request.args.get("z"), request.args.get("r") or 0)
     return _tile_json(fetch, "the sectors near a point")
 

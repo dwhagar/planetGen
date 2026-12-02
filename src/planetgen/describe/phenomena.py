@@ -22,18 +22,22 @@ from planetgen.generation.belt import format_composition_summary
 
 
 def _ly(value):
+    """A length held in light-years, as an inline quantity."""
     return build._held("ly", value)
 
 
 def _years(value):
+    """A time held in years (`build._years`)."""
     return build._years(value)
 
 
 def _density(per_cm3):
+    """A count of particles per cubic centimeter, shown as a number density."""
     return build._held("cm-3", per_cm3, shown="number density")
 
 
 def _article(word):
+    """`an` before a word that starts with a vowel letter, else `a`."""
     return "an" if word[:1].lower() in "aeiou" else "a"
 
 
@@ -44,6 +48,7 @@ def _orbit(obj):
 
 
 def _orbit_fact(obj):
+    """The Galactic orbit row every free-floating object shares: its speed round the galactic center and the time one orbit takes."""
     return fact("orbit", "Galactic orbit", build._galactic_orbit(obj.galactic_orbital_speed_kms,
                                                                 obj.galactic_orbital_period_gy))
 
@@ -59,6 +64,8 @@ def _gas_facts(obj):
 
 
 def _nebula(nebula):
+    """The section of a nebula: the facts (its class, type, radius, composition, gas and light; the stars it hosts, their age and their ionizing photons when it hosts any; its galactic orbit), then
+    what it is, how it formed and its orbit as sentences, and its flavor line."""
     class_name = tuning.NEBULA_CLASSES[nebula.nebula_class]["name"]
     rows = [
         fact("class", "Class", f"{nebula.nebula_class} ({class_name.lower()})"),
@@ -80,6 +87,8 @@ def _nebula(nebula):
 
 
 def _quasar(quasar):
+    """The section of a quasar: the facts of its black hole, its light, what it swallows and how long it has been active (the reach of its jets too when it is radio-loud), then three sentences on the
+    nucleus, its broad-line region and its jets, and its flavor line."""
     horizon = build._radius_km(quasar.event_horizon_radius_km)
     rows = [
         fact("mass", "Black Hole Mass", build._mass_solar(quasar.black_hole_mass_solar)),
@@ -135,6 +144,8 @@ def _rogue_surface_sentences(planet):
 
 
 def _rogue_planet(planet):
+    """The section of a rogue planet or a free-floating brown dwarf: its type (with its class or, when it has none, its spectral type), radius, composition and galactic orbit, then what it is, what its
+    own heat does to its surface (`_rogue_surface_sentences`) and its orbit."""
     kind = planet.kind_label.lower()
     if getattr(planet, "planet_class", None):
         kind += f", class {planet.planet_class}"
@@ -154,6 +165,7 @@ def _rogue_planet(planet):
 
 
 def _interstellar_comet(comet):
+    """The section of an interstellar comet: its nucleus, excess speed, activity and galactic orbit, then its path, speed and activity as sentences, its composition and its flavor line."""
     rows = [
         fact("type", "Type", "Interstellar Comet"),
         fact("nucleus", "Nucleus diameter", build._km(comet.nucleus_diameter_km)),
@@ -172,6 +184,8 @@ def _interstellar_comet(comet):
 
 
 def _asteroid_field(field):
+    """The section of an asteroid field: its class, density, composition family, radius, nearest meteorite group (when it stores one) and galactic orbit, then what it is, its composition by component and
+    its flavor line."""
     family = tuning.ASTEROID_FIELD_COMPOSITIONS[field.composition_family]["description"]
     rows = [
         fact("class", "Class", field.field_class),
@@ -190,6 +204,8 @@ def _asteroid_field(field):
 
 
 def _supernova_remnant(remnant):
+    """The section of a supernova remnant: its class, morphology, progenitor, age, radius, gas and galactic orbit, then what it is. The collapsed core of a generated remnant is its child section
+    (`_compact`); a stored remnant names its core, which has a page of its own; a core-collapse remnant with neither says that none has been found."""
     class_name = tuning.NEBULA_CLASSES[remnant.remnant_class]["name"]
     rows = [
         fact("class", "Class", f"{remnant.remnant_class} ({class_name.lower()})"),
@@ -218,6 +234,7 @@ def _supernova_remnant(remnant):
 
 
 def _compact(remnant):
+    """The section of a black hole or a neutron star that is in no star system, on its own or as the child of its supernova remnant (`build._black_hole_blocks`, `build._neutron_star_blocks`)."""
     if isinstance(remnant, BlackHole):
         return section("black-hole", None, remnant.name, build._black_hole_blocks(remnant))
     return section("neutron-star", None, remnant.name, build._neutron_star_blocks(remnant))
@@ -228,6 +245,7 @@ _BUILDERS = (
     (AsteroidField, _asteroid_field), (SupernovaRemnant, _supernova_remnant), (BlackHole, _compact),
     (NeutronStar, _compact),
 )
+"""tuple: `(class, builder)` for each kind of phenomenon; `describe_phenomenon` takes the first whose class the object is an instance of."""
 
 
 def describe_phenomenon(phenomenon):

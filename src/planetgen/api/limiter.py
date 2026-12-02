@@ -4,7 +4,7 @@
 Rate limiting for the planetGen API (Flask-Limiter).
 
 One shared `Limiter` instance, created here uninitialized (no `app` bound
-yet) and wired up in `app.py`'s `create_app` via `limiter.init_app(app)`
+yet) and wired up in `planetgen/web/app.py`'s `create_app` via `limiter.init_app(app)`
 -- the standard Flask-extension pattern, needed because `routes.py`'s
 individual view functions want to decorate themselves with
 `@limiter.limit(...)` for a stricter per-route limit, and importing a
@@ -91,6 +91,9 @@ def default_limit():
 limiter = Limiter(
     key_func=limit_key, default_limits=[default_limit], default_limits_exempt_when=exempt_from_default_limits,
 )
+"""flask_limiter.Limiter: The site's one limiter (see the module docstring). It counts by `limit_key` and holds every
+request that `exempt_from_default_limits` does not let through to the app's default limit (`default_limit`); a
+route's own `@limiter.limit(...)` and the page limits (`page_limit`) are set on it too."""
 
 
 # ---------------------------------------------------------------------
@@ -106,17 +109,17 @@ limiter = Limiter(
 # (`config.json`'s `ratelimit.pages`, see `config.py` and
 # `docs/reference/config.md`), read on each request:
 #
-# - `search`: `/search` (default 30 per minute)
+# - `search`: `/search` and the map's `/galaxy/locate` (default 30 per minute)
 # - `galaxy`: `/galaxy`, the Galaxy Map page (default 60 per minute)
 # - `galaxy_tiles`: the Galaxy Map's data and scene routes (`/galaxy/nodes`, `/galaxy/stage`, `/galaxy/window`,
-#   `/galaxy/territories`, the uncharted and nebula scenes) and `/sector/<id>/scene`, fetched as the map's
-#   camera moves (default 600 per minute)
+#   `/galaxy/near`, `/galaxy/regions`, `/galaxy/territories`, the uncharted, nebula and cloud scenes) and
+#   `/sector/<id>/scene`, fetched as the map's camera moves (default 600 per minute)
 # - `health`: `/api/health` (default 60 per minute)
 # - `other`: every other page, all together (default 300 per minute)
 #
 # An empty value turns that limit off. Exceeding one is a 429: the HTML
 # error page for a page, JSON under `/api` and for `/galaxy/nodes`
-# (`app.py`'s 429 handler).
+# (`planetgen/web/app.py`'s 429 handler).
 
 DEFAULT_PAGE_LIMITS = RatePages().model_dump()
 """dict: The built-in values, used for any name missing from the app's

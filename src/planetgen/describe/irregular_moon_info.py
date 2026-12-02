@@ -29,6 +29,7 @@ class IrregularMoonNotFound(ValueError):
 
 
 _KM_PER_AU = units.convert(1.0, "au", "km")
+"""float: The kilometers in an astronomical unit: a stored irregular moon keeps its orbit in AU and the page shows it in km."""
 
 
 def designation_rank(moon):
@@ -37,6 +38,7 @@ def designation_rank(moon):
 
 
 def _period_yr(distance_km, mass_kg):
+    """The period, years, of an orbit of semi-major axis `distance_km` round the mass `mass_kg` (Kepler's third law)."""
     mu = constants.G * mass_kg
     seconds = 2.0 * math.pi * math.sqrt((distance_km * 1000.0) ** 3 / mu)
     return units.convert(seconds, "s", "yr")
@@ -71,6 +73,7 @@ def _entry(planet_id, moon, belts, hill_km):
 
 
 def _planet_block(planet, planet_id):
+    """The planet as a page block: its designation, name, the name of its star, its mass and its Hill radius (`None` where none is stored)."""
     return {"designation": object_uid.format_id(planet_id), "name": planet["name"], "star": planet["star_name"], "mass": page_data._q(planet["mass_kg"], "kg"),
             "hill_radius": None if not planet["hill_radius_km"] else page_data._q(planet["hill_radius_km"], "km")}
 

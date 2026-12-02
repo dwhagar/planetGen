@@ -362,7 +362,7 @@ def test_a_stage_whose_workers_read_the_shape_gets_the_field_made_before_it_is_c
     wrapper._ensure_cluster_field({"database": named})                                          # best effort: the stage goes on
 
 
-def test_only_the_stages_whose_workers_warm_the_shape_ask_for_the_field():
-    warming = {kind for kind, spec in commands.REGISTRY.items() if spec.warm is not None}
-    assert {"scatter-mass", "scatter-luminosity", "scatter-phenomena"} <= warming
+def test_only_the_stages_whose_units_read_the_shape_ask_for_the_field():
+    warming = {kind for kind, spec in commands.REGISTRY.items() if spec.needs_cluster_field}
+    assert {"scatter-mass", "scatter-luminosity", "scatter-band", "scatter-phenomena", "warm-sectors"} <= warming
     assert "plan-skeleton" not in warming

@@ -10,7 +10,7 @@
 //     texels, row 0 at the north pole (latitude +90), column 0 at longitude -180 (the texel centers are half a texel in), longitude = atan2(y, x),
 //     latitude = asin(z), the left edge on the anti-center; 256 x 128 by default;
 //   * three floats a texel (red, green, blue), linear light, in units of one mag/arcsec^2 of 22: value = 10^(-0.4 (SB - SB_REF)) for the
-//     surface brightness SB (V mag/arcsec^2) of that colour channel's share of the unresolved light. The Milky Way at the Sun runs 21.6 to 23.0
+//     surface brightness SB (V mag/arcsec^2) of that color channel's share of the unresolved light. The Milky Way at the Sun runs 21.6 to 23.0
 //     (sky-view.md), so the band is values of about 0.4 to 1.5. Zero is no light.
 //
 // What is drawn, per pixel with the interpolated value v (the texels are bilinear, wrapping in longitude and clamped at the poles):
@@ -23,6 +23,7 @@
 // (tier Unverified, tweak level L3), the grain from needed output (the plan: "a seeded noise in the shader"). `THREE` is passed in, so plain
 // node can test the rest.
 
+// The surface brightness, V mag/arcsec^2, that an image value of 1 stands for.
 export const SB_REF = 22;
 // Display: the brightest the band is drawn (a share of white), and how fast it gets there.
 export const PEAK = 0.4;
@@ -30,6 +31,7 @@ export const GAIN = 0.5;
 // The grain: a relative variation of the light of +-GRAIN, constant over cells of this size on the sky.
 export const GRAIN = 0.2;
 export const GRAIN_CELL_DEG = 0.12;
+// The glow image's size in texels by default.
 export const DEFAULT_WIDTH = 256;
 export const DEFAULT_HEIGHT = 128;
 // The sphere sits this far between the camera's near and far planes (the depth is not tested, so it only has to be inside them).
@@ -40,6 +42,7 @@ export function valueOfSurfaceBrightness(sb) {
   return Math.pow(10, -0.4 * (sb - SB_REF));
 }
 
+// The inverse; a value of no light is infinitely faint.
 export function surfaceBrightnessOfValue(value) {
   return value > 0 ? SB_REF - 2.5 * Math.log10(value) : Infinity;
 }
@@ -64,7 +67,7 @@ export function texelDirection(column, row, width, height) {
   return [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
 }
 
-// The bilinear value of channel `channel` (0..2) of `image` ({ width, height, data: Float32Array of width*height*3 }) towards `direction`: the texture
+// The bilinear value of channel `channel` (0..2) of `image` ({ width, height, data: Float32Array of width*height*3 }) toward `direction`: the texture
 // unit's answer, wrapping in longitude and clamping at the poles.
 export function sample(image, direction, channel) {
   const [u, v] = equirectUV(direction);
@@ -74,6 +77,7 @@ export function sample(image, direction, channel) {
   const y0 = Math.floor(y);
   const fx = x - x0;
   const fy = y - y0;
+  // One texel's value: the column wraps round, the row stops at a pole.
   const at = (column, row) => {
     const c = ((column % image.width) + image.width) % image.width;
     const r = Math.min(image.height - 1, Math.max(0, row));
@@ -116,6 +120,7 @@ export function imageFromHalfFloats(THREE, bytes, width, height) {
   return { width, height, data };
 }
 
+// The vertex shader: hands on the direction of each point of the sphere, in the sky's own axes.
 export const VERTEX_SHADER = [
   "varying vec3 vDirection;",
   "void main() {",
@@ -124,6 +129,7 @@ export const VERTEX_SHADER = [
   "}",
 ].join("\n");
 
+// The fragment shader: the three lines of the header (level, grain, dither) for the direction under the pixel.
 export const FRAGMENT_SHADER = [
   "uniform sampler2D glow;",
   "uniform float seed;",
@@ -162,6 +168,7 @@ export const FRAGMENT_SHADER = [
 // it on the camera. Rotate `object.quaternion` to turn the sky's galactic axes into the scene's, as for skysphere.js.
 export function createSkyBand(THREE, image, options) {
   const o = options || {};
+  // The glow image as a texture: half floats, linear between texels, wrapping in longitude, clamped at the poles, no mipmaps.
   const make = (img) => {
     const texture = new THREE.DataTexture(halfFloatData(THREE, img), img.width, img.height, THREE.RGBAFormat, THREE.HalfFloatType);
     texture.wrapS = THREE.RepeatWrapping;
@@ -173,6 +180,7 @@ export function createSkyBand(THREE, image, options) {
     return texture;
   };
   let texture = make(image);
+  // The number of grain cells round the equator.
   const cells = Math.round(360 / GRAIN_CELL_DEG);
   const uniforms = {
     glow: { value: texture },
@@ -191,6 +199,7 @@ export function createSkyBand(THREE, image, options) {
   object.name = "sky-band";
   return {
     object,
+    // Swaps in a new glow image and frees the old texture.
     setImage(next) {
       const old = texture;
       texture = make(next);
@@ -198,12 +207,14 @@ export function createSkyBand(THREE, image, options) {
       old.dispose();
     },
     setSeed(seed) { uniforms.seed.value = seed; },
+    // Keeps the band around the camera, at a radius between its near and its far plane.
     update(camera) {
       object.position.copy(camera.position);
       const radius = Math.max(1e-6, camera.near + BAND_RADIUS_SHARE * (camera.far - camera.near));
       object.scale.setScalar(radius);
       object.updateMatrixWorld();
     },
+    // Frees the geometry, the material and the texture.
     dispose() {
       geometry.dispose();
       material.dispose();

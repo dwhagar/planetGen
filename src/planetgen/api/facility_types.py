@@ -1,3 +1,5 @@
+# planetgen/api/facility_types.py
+
 """
 Facility types and their typed fields (POP.10, schema v89): anyone may read
 them, an admin defines them. See `planetgen.population.facility_types` for
@@ -21,6 +23,7 @@ from .schemas import (
 )
 
 bp = Blueprint("facility_types", __name__, url_prefix="/api")
+"""flask.Blueprint: This module's routes, under `/api` (registered by `planetgen/web/app.py`'s `create_app`)."""
 
 
 def _write(action):
@@ -76,6 +79,7 @@ def update_facility_type(type_id):
     409 for a name already taken, and for a new `kind` while facilities use the type."""
     body = given(parse_body(FacilityTypeUpdate, require_json_body()))
     def change(conn):
+        """Makes the change and returns the type as it now stands, read on the same write connection."""
         types.update_type(conn, type_id, body)
         return types.get_type(conn, type_id)
 
@@ -126,6 +130,7 @@ def update_facility_type_field(type_id, field_id):
     change would orphan a value a facility already holds."""
     body = given(parse_body(FacilityFieldUpdate, require_json_body()))
     def change(conn):
+        """Changes the field and returns its type as it now stands, read on the same write connection."""
         types.update_field(conn, type_id, field_id, body)
         return types.get_type(conn, type_id)
 

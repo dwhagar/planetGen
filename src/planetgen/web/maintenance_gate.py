@@ -34,6 +34,7 @@ OPEN_PATHS = frozenset({
 
 
 def _is_api():
+    """Whether the request is for the API (`/api` or a path under it)."""
     return request.path == "/api" or request.path.startswith("/api/")
 
 

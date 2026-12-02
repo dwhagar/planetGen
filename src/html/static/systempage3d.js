@@ -11,14 +11,18 @@
 // and the diagram stays. A list of the bodies stands in for the canvas for
 // screen readers.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
+// The browser storage key of the view last used: "diagram" or "3d".
 const STORAGE_KEY = "planetgen.systemView";
 
+// The 3D view's wrapper, the diagram's, and the two buttons of the switch. Without all four the module does nothing.
 const root = document.getElementById("sysview3d");
 const diagram = document.getElementById("sysmap-diagram");
 const diagramButton = document.getElementById("sysmap-view-diagram");
 const button3d = document.getElementById("sysmap-view-3d");
 
+// The view last used, or null (none yet, or the browser refuses storage).
 function remembered() {
   try {
     return window.localStorage.getItem(STORAGE_KEY);
@@ -27,6 +31,7 @@ function remembered() {
   }
 }
 
+// Keeps the view last used.
 function remember(view) {
   try {
     window.localStorage.setItem(STORAGE_KEY, view);
@@ -35,6 +40,7 @@ function remember(view) {
   }
 }
 
+// Whether this browser can make a WebGL canvas.
 function hasWebGl() {
   try {
     const canvas = document.createElement("canvas");
@@ -54,6 +60,8 @@ function courseOf(element) {
   }
 }
 
+// Makes the address say the view: `?view=3d`, and `?object=<ref>` while 3D shows a selected body; neither for the diagram. The
+// history entry is replaced, so Back does not step through every selection.
 function setUrl(view, ref) {
   const url = new URL(window.location.href);
   if (view === "3d") url.searchParams.set("view", "3d");
@@ -64,12 +72,15 @@ function setUrl(view, ref) {
 }
 
 if (root && diagram && diagramButton && button3d) {
+  // Filled by `start`: the view's and the clock's modules, the view and its clock. `loading` is the promise of a start under way,
+  // so two clicks start once; `current` is the view that shows.
   let viewModule = null;
   let clockModule = null;
   let view = null;
   let clock = null;
   let loading = null;
   let current = "diagram";
+  // The page's elements the 3D view uses.
   const els = {
     canvas: document.getElementById("sysview3d-canvas"),
     labels: document.getElementById("sysview3d-labels"),
@@ -88,6 +99,7 @@ if (root && diagram && diagramButton && button3d) {
     sky: document.getElementById("sysview3d-sky"),
     skyNote: document.getElementById("sysview3d-sky-note"),
   };
+  // The sky's module and its layer, once `startSky` has loaded them.
   let skyModule = null;
   let sky = null;
 
@@ -100,6 +112,7 @@ if (root && diagram && diagramButton && button3d) {
       skyUrl: root.dataset.skyUrl, starUrl: root.dataset.skyStarUrl || "", view: view, sceneEpochUnix: scene.epoch_unix, phone: skyModule.isPhone(window),
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       storage: (() => { try { return window.localStorage; } catch (err) { return null; } })(),
+      // The sky's state changed: the note under the view, the root's `data-sky-state` and the switch follow.
       onState: (state, note) => {
         els.skyNote.textContent = note;
         root.dataset.skyState = state.kind;
@@ -115,12 +128,14 @@ if (root && diagram && diagramButton && button3d) {
     els.sky.checked = sky.enabled();
   }
 
+  // Makes the Play button and the rate line say what the clock is doing.
   function showRate() {
     els.play.textContent = clock.playing() ? "Pause" : "Play";
     els.play.setAttribute("aria-pressed", clock.playing() ? "true" : "false");
     els.rate.textContent = clock.playing() ? "Time: " + clock.rate().label : "Paused";
   }
 
+  // The list of the bodies that stands in for the canvas for screen readers: a button for each, which selects the body.
   function fillList(list) {
     els.list.textContent = "";
     list.forEach((item) => {
@@ -135,6 +150,9 @@ if (root && diagram && diagramButton && button3d) {
     });
   }
 
+  // Loads and starts the 3D view, once: fetches the scene, imports the view and the clock, creates both, and then starts the sky
+  // (when that fails, the note says the plain background is shown). Resolves to the view; rejects when the scene or a module
+  // cannot be loaded.
   async function start() {
     if (view) return view;
     if (loading) return loading;
@@ -163,6 +181,8 @@ if (root && diagram && diagramButton && button3d) {
     return loading;
   }
 
+  // Shows the diagram or the 3D view, sets the two buttons, remembers the choice (not when `keep` is set, as for a choice the
+  // visitor did not make) and updates the address.
   function show(which, keep) {
     current = which;
     const is3d = which === "3d";
@@ -188,6 +208,8 @@ if (root && diagram && diagramButton && button3d) {
     }
   }
 
+  // Switches to 3D and, with `ref`, selects that body and flies to it. Without WebGL, or when the view cannot be loaded, the
+  // diagram stays and the 3D button is turned off with the reason.
   async function choose3d(ref) {
     if (!hasWebGl()) {
       noWebGl();
@@ -208,6 +230,7 @@ if (root && diagram && diagramButton && button3d) {
     }
   }
 
+  // The switch and the controls under the view. A control does nothing until the view (or its clock, or the sky) exists.
   diagramButton.addEventListener("click", () => show("diagram"));
   button3d.addEventListener("click", () => choose3d(null));
   els.play.addEventListener("click", () => { if (clock) { clock.toggle(); showRate(); } });

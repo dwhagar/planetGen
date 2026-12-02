@@ -33,6 +33,7 @@ export function stateParams(state, defaultSort, prefix) {
   return pairs;
 }
 
+// The pairs as a query string, each name and value percent-encoded.
 function encode(pairs) {
   return pairs.map(function (pair) {
     return encodeURIComponent(pair[0]) + "=" + encodeURIComponent(pair[1]);
@@ -100,9 +101,12 @@ export var JOB_POLL_MS = 1000;
 // canceled job leaves the last `show` on the screen and throws; `jobs.stopped()` true ("Stop waiting") ends the
 // wait the same way. `jobs.show(null)` clears the display.
 export function fetchWhileBusy(request, wanted, onBusy, sleep, jobs) {
+  // The pause between asks: `sleep(ms)` when given (a test passes its own), else a timer.
   var wait = sleep || function (ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
   };
+  // Follows the job of a 202 answer: shows it, ends on Stop waiting or on a failed or canceled job, asks for the rows again once it
+  // has succeeded, and otherwise asks for its status after `JOB_POLL_MS` and follows what comes back.
   function waitForJob(body, count, retry) {
     var job = body.job;
     jobs.show(Object.assign({}, job, { percent: body.percent }));
@@ -136,6 +140,8 @@ export function fetchWhileBusy(request, wanted, onBusy, sleep, jobs) {
       });
     });
   }
+  // One ask, after `count` busy answers: a 202 hands over to `waitForJob`, a 504 waits and asks again while the page is wanted, and
+  // anything else ends the wait (a failing status throws).
   function attempt(count, retry) {
     return request(retry).then(function (response) {
       if (response.status === 202 && jobs) {
@@ -184,11 +190,17 @@ export function percentOf(job) {
 // sort or a filter changed) and makes every answer still on its way stale,
 // so a slow old answer can't land in the new table.
 export function createPageStore(pageSize, fetchPage) {
+  // page number -> its rows
   var pages = new Map();
+  // page number -> its `next` key, which the page after it is read from
   var keys = new Map();
+  // page number -> the fetch that is on its way
   var pending = new Map();
+  // Counts the resets; an answer fetched under an older count is stale.
   var generation = 0;
   var store = {
+    // What the last answer said: how many rows there are, whether that count is capped, the server's note, and the filter menus'
+    // counts (kept from the last answer that sent them).
     total: 0,
     capped: false,
     note: "",
@@ -207,10 +219,12 @@ export function createPageStore(pageSize, fetchPage) {
     stale: function (mine) {
       return mine !== generation;
     },
+    // Row `index` of the whole list, or undefined while its page is not loaded.
     row: function (index) {
       var page = pages.get(Math.floor(index / pageSize));
       return page ? page[index % pageSize] : undefined;
     },
+    // Whether a page is loaded.
     has: function (page) {
       return pages.has(page);
     },

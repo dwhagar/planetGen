@@ -10,8 +10,8 @@ aluminium-26 its star was born with, and returns the measured zone mix as one re
 
 1. **Where the families change** are the ice lines of [R2726] (`condensate_shares`): water ice condenses below 182 K, so bodies formed
    colder than that accrete water and alter to the hydrated carbonaceous taxa (C, B) instead of staying dry (S, V, A, M, K, L); ammonia hydrate
-   below 131 K, where the primitive taxon P gives way to the ice-and-organic-rich D. The temperature at a distance is the blackbody one
-   (`condensate_shares.disk_temperature_k`), so a belt's position is its own star's: nothing is in units of the Solar System's 2.7 AU. The line between
+   below 131 K, where the primitive taxon P gives way to the ice-and-organic-rich D. The temperature at a distance is the one disk law of GEN.1911
+   (`comet_ice_budget.disk_temperature_k`: 182 K at the star's stored snow line, `d^-1/2` inside it, `d^-0.771` beyond), so a belt's position is its own star's: nothing is in units of the Solar System's 2.7 AU. The line between
    hydrated (C) and primitive (P) bodies has no condensation line of its own and is a fitted temperature (`PRIMITIVE_BELOW_K`).
 2. **Mixing.** Giant planets scatter bodies between zones; the share of each zone's mass exchanged with its neighbours is `IMPLANT_FRACTION`
    (fitted to the C share of the inner belt and the S share of the outer one in Table 6; a belt without a giant has none, a wiring-step choice).
@@ -23,13 +23,13 @@ aluminium-26 its star was born with, and returns the measured zone mix as one re
 
 Limits. The families are four, and the taxa inside each are shared out by fixed fractions (`DRY_SPLIT`, `IGNEOUS_SPLIT`, `HYDRATED_SPLIT`: the E taxon is the S share of a belt whose dry
 material formed reduced, `reduced`, which `dry_oxidation` says from the belt's own dust, and zero otherwise); the hot refractory K and L taxa have no temperature of their own; the lines are Lodders's at 10^-4 bar and
-the disk is an irradiated blackbody. The Solar System's zones are test points: the families agree with Table 6 to about 0.15 (rms of the share by zone). Nothing in generation
+the disk's temperature is the one law through the star's snow line, and the light of a companion on the ring (GEN.1444) enters as a lit distance, not as a move of the snow line. The Solar System's zones are test points: the families agree with Table 6 to about 0.15 (rms of the share by zone). Nothing in generation
 calls this yet: the wiring step replaces `small_body_composition.kernel` with it, handing it the belt's temperature and the star's aluminium-26 ratio.
 """
 
 import math
 
-from planetgen.physics import condensate_shares, elements
+from planetgen.physics import comet_ice_budget, condensate_shares, elements
 from planetgen.util.checks import finite_domain
 
 WATER_LINE_K = condensate_shares.ICE_CONDENSATION_K["H2O"]
@@ -143,6 +143,9 @@ def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=
 
 
 @finite_domain()
-def kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=False):
-    """The kernel of a belt at a distance from a star of this luminosity (the blackbody disk temperature there), for a belt of the oxidation `reduced` says (`kernel`)."""
-    return kernel(condensate_shares.disk_temperature_k(distance_au, luminosity_w), aluminium_26_ratio, implant, reduced)
+def kernel_at_distance(distance_au, snow_line_au, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=False):
+    """
+    The kernel of a belt at a distance from a star whose disk has its snow line at `snow_line_au`, at the disk temperature there (`comet_ice_budget.disk_temperature_k`, the one disk law of GEN.1911), for a
+    belt of the oxidation `reduced` says (`kernel`).
+    """
+    return kernel(comet_ice_budget.disk_temperature_k(distance_au, snow_line_au), aluminium_26_ratio, implant, reduced)

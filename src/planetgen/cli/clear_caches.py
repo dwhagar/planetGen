@@ -131,6 +131,7 @@ def wipe(dry_run=False, say=print, connection=None):
 
 
 def main(argv=None):
+    """Wipes the caches (`wipe`), or with `--dry-run` only says what it would remove, one log line for each cache. Returns the exit status: 0, or 1 when something could not be removed."""
     parser = argparse.ArgumentParser(description="Wipe the generated caches (map nodes, band tables, cached Redis answers); never the datasets or the queue.")
     parser.add_argument("--dry-run", action="store_true", help="Say what would be removed and remove nothing.")
     parser.add_argument("--version", action=VersionAction, banner=version_banner("planetgen.cli.clear_caches"))

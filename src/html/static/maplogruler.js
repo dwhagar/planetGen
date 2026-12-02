@@ -37,6 +37,7 @@ export function distanceAt(share, farPc, floorPc) {
   return Math.exp(Math.log(farPc) - s * (Math.log(farPc) - Math.log(floorPc)));
 }
 
+// The share of `pc` along the ruler (0 the top, 1 the bottom), held to the ruler's ends.
 export function shareOf(pc, farPc, floorPc) {
   const share = (Math.log(farPc) - Math.log(pc)) / (Math.log(farPc) - Math.log(floorPc));
   return Math.max(0, Math.min(1, share));

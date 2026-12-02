@@ -10,11 +10,15 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
 
+// How long after the last keystroke a search is sent, in milliseconds.
 const SEARCH_DELAY_MS = 300;
 
 const finder = document.querySelector("[data-finder]");
 if (finder) setUpFinder(finder);
 
+// Wires the finder `box`: shows it (the page sends it hidden, for a browser without script), searches while a name is typed,
+// lists every filled sector page by page when asked, and fills the form when a result is picked. `request` counts the asks, so
+// that only the answer to the newest one is shown.
 function setUpFinder(box) {
   const form = box.closest("form");
   const query = box.querySelector("[data-finder-query]");
@@ -32,12 +36,15 @@ function setUpFinder(box) {
 
   box.hidden = false;
 
+  // The grid address of a match or of a listed sector in words, or "no address" for one without.
   function address(item) {
     return item.shell === null || item.shell === undefined
       ? "no address"
       : `shell ${item.shell}, band ${item.band}, wedge ${item.wedge}`;
   }
 
+  // Takes a result: writes its ID in the Sector ID field, ticks "a place" and "around a sector" (with the `change` event
+  // generateplace.js shows their panels on), and names the pick under the finder.
   function pick(id, text) {
     idInput.value = id;
     for (const [name, value] of [["what", "place"], ["place", "sector"]]) {
@@ -50,6 +57,8 @@ function setUpFinder(box) {
     if (chosen) chosen.textContent = `Center: ${text}.`;
   }
 
+  // Lists `items` as buttons that read what `describe(item)` gives. A click picks the item's sector: `sector_id` for a match of
+  // the search, `id` for a row of the list.
   function show(items, describe) {
     results.replaceChildren(
       ...items.map((item) => {
@@ -66,6 +75,8 @@ function setUpFinder(box) {
     );
   }
 
+  // The JSON body of a GET sent with the admin's session. An answer that is not OK is thrown as an Error that carries the body's
+  // `error`, or the HTTP status when it has none.
   async function getJson(url) {
     const response = await fetch(url, { headers: { Accept: "application/json" }, credentials: "same-origin" });
     const body = await response.json().catch(() => ({}));
@@ -73,6 +84,8 @@ function setUpFinder(box) {
     return body;
   }
 
+  // Shows the sectors and star systems whose name matches `term`; an empty term clears the results. The pager belongs to the
+  // list, so it is hidden.
   async function search(term) {
     const mine = ++request;
     pager.hidden = true;
@@ -99,6 +112,7 @@ function setUpFinder(box) {
     }
   }
 
+  // Shows page `wanted` of every filled sector, nearest the core first, with the pager when there is more than one page.
   async function list(wanted) {
     const mine = ++request;
     status.textContent = "Loading…";

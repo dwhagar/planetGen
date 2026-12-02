@@ -22,7 +22,9 @@
 // e.g. the ☆ button).
 export function createBreadcrumb(nav, options) {
   options = options || {};
+  // The steps shown, as `set` was given them.
   let items = [];
+  // The line's width when it was last laid out.
   let width = -1;
   // The line's "…" menu, while it has one.
   let moreMenu = null;
@@ -52,7 +54,7 @@ export function createBreadcrumb(nav, options) {
     return button;
   }
 
-  // A <details> menu of `steps` (a summary showing `text`, labelled
+  // A <details> menu of `steps` (a summary showing `text`, labeled
   // `label`); a step taken closes it.
   function stepsMenu(steps, text, label, className) {
     const menu = document.createElement("details");
@@ -94,6 +96,7 @@ export function createBreadcrumb(nav, options) {
     });
   }
 
+  // The line's `<ol>`, made at the front of the `<nav>` when the page has none.
   function listOf() {
     let list = nav.querySelector("ol");
     if (!list) {
@@ -103,6 +106,8 @@ export function createBreadcrumb(nav, options) {
     return list;
   }
 
+  // Lays the line out for its present width: every step at first, then one fewer of the last steps at a time, the others folded
+  // behind "…", until the line fits. The first step and the current one always stay.
   function layout() {
     const list = nav.querySelector("ol");
     if (!list) return;
@@ -120,6 +125,7 @@ export function createBreadcrumb(nav, options) {
     list.classList.remove("crumbs-measuring");
   }
 
+  // Fills the Steps box, when the page gave one, with every step (a step taken closes the box) and the extra element under the list.
   function renderSteps() {
     const box = options.steps;
     const panel = box && box.querySelector("[data-steps-panel]");

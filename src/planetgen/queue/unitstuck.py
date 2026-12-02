@@ -13,7 +13,8 @@ still for far longer than this command has ever stood still (`beatjudge`: dead a
 
 A unit whose counter moves is never here, at any size over its estimate: `beatjudge` only calls dead and quiet actionable. Every stop or failure sets the run's killed flag
 (`runrecord.mark_killed`, OPS.144; `finish_run(killed=True)` for the failure) with the reason. What was done to each unit is kept in `runrecord.stuck_key` (one JSON field to a unit), so a follower that is restarted
-neither forgets a stop it began nor stops the same unit twice. The unit's time limit is only the backstop (`units.unit_timeout`, 6 hours).
+neither forgets a stop it began nor stops the same unit twice. Nothing stands behind this as a backstop: the time limit RQ put on a unit (`units.unit_timeout`) went with RQ (OPS.235).
+The follower is the supervisor's watch of the run's units (`supervisor.RunWatches`, through `unitwatch.UnitWatch.check`, OPS.208); it was the process that started the run.
 """
 
 import json
@@ -85,6 +86,7 @@ class Stuck:
     """
 
     def __init__(self, conn, run_id, stage, dump=None, record_error=None, forget=None):
+        """`key` is the stage's hash of what was done to each unit (`runrecord.stuck_key`, read by `records`)."""
         self.conn, self.run_id, self.stage = conn, run_id, stage
         self.key = runrecord.stuck_key(run_id, stage)
         self._dump = dump or request_dump
@@ -131,6 +133,7 @@ class Stuck:
             control.close()
 
     def _live(self):
+        """Whether the run is still live (`runrecord.LIVE_STATES`)."""
         return runrecord.run_state(self.conn, self.run_id) in runrecord.LIVE_STATES
 
     def _beat_record(self, unit):
@@ -149,6 +152,11 @@ class Stuck:
     # --- the action -------------------------------------------------------------------------------------------
 
     def _act(self, unit, record, now, verdict):
+        """
+        Acts on the stuck unit `unit`: asks its process for its stack (not when the unit is dead and its process gone) and has the supervisor stop it (`_stop_in_ledger`). The first time, the stop under
+        way is written down (`phase` `stopping`, with the reason, the stack and the attempt that was stopped), the run's killed flag is set and the run's log and `error.log` say so; `_follow_stop`
+        takes it from there. A unit that was stopped once already fails the run (`_fail`).
+        """
         raw = self._beat_record(unit)
         attempts = int(record.get("attempts", 0)) if record else 0
         reason = f"unit {unit} is {verdict.state}: {verdict.reason}"
@@ -198,6 +206,7 @@ class Stuck:
         return row is not None and row["state"] in ("ready", "waiting")
 
     def _to_error_log(self, message, unit):
+        """Sends `message` to `error.log` (`to_error_log`: through the `record_error` this object was given, where it was)."""
         to_error_log(self._record_error, message, unit)
 
 

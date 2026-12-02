@@ -22,9 +22,13 @@
 // - viewport (optional): the map's viewport element, where the
 //   screen-reader list of the open system's bodies goes;
 // - picked(ref) (optional): a body was picked, or (null) the pick cleared;
+// - deselected() (optional): the selected body was let go;
+// - setMode(mode): the map's own change of scale mode, which a card's scale button asks for;
+// - navPick (optional): its `nearbyLinks(ref)` gives a card's links to what is near the body (NAV.45);
 // - opened() / closed() (optional): called when a system is added to or removed from the map as the system
 //   opened in place (not for a scene up only for the camera coming near it, MAP.152: `ambient`, below).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { createRing } = await import(`./mappick.js${VERSION_QUERY}`);
 const { buildSystemScene } = await import(`./systemview3d.js${VERSION_QUERY}`);
@@ -36,6 +40,8 @@ const { formatBodyRadiusKm, formatDistanceKm, formatPeriodYears } = await import
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 const Spin = await import(`./spin.js${VERSION_QUERY}`);
 
+// A parsec and an astronomical unit in kilometers (from the unit registry), and how near the pointer must be to a body to pick it, in
+// pixels.
 const KM_PER_PC = convert(1, "pc", "km");
 const AU_KM = convert(1, "au", "km");
 const PICK_REACH_PX = 16;
@@ -65,6 +71,9 @@ export function realExtentKm(scene) {
   return far;
 }
 
+// The system stage for `host` (its fields are listed at the top of this file). One system is up at a time: opened in place, or
+// `ambient`, up only because the camera came near it. Returns `open`, `close`, `update`, `setMode`, `setFade` and the readers noted
+// at the end.
 export function createSystemStage(host) {
   const THREE = host.THREE;
   const selectionRing = createRing(host.scene, host.camera, host.canvasEl, host.accentColor, { depthTest: false, renderOrder: 5 });
@@ -91,6 +100,8 @@ export function createSystemStage(host) {
     return { layout: layout, unitPc: radiusPc / (reach * 1.15), radiusPc: radiusPc };
   }
 
+  // Builds the system's scene again in the state's scale mode (the one before is taken out and freed), scales the wrapper so that the
+  // scene's units are parsecs, and lists the bodies and the belts' anchors as entries of the map's world.
   function rebuild(state) {
     if (state.built) {
       state.wrapper.remove(state.built.group);
@@ -113,6 +124,7 @@ export function createSystemStage(host) {
     syncWorld(state);
   }
 
+  // Works out where each entry is in the map's world now, and its radius, in parsecs: the system's center plus its place in the scene.
   function syncWorld(state) {
     state.markerList.forEach(function (w) {
       w.x = state.center[0] + state.unitPc * w.local.x;
@@ -122,6 +134,7 @@ export function createSystemStage(host) {
     });
   }
 
+  // A body's card: its kind, class or star type, radius, orbit and period, the links to what is near it, and the Go to and scale buttons.
   function infoSpecFor(entry, state) {
     const body = entry.body;
     const fields = [["Kind", entry.kind]];
@@ -147,11 +160,14 @@ export function createSystemStage(host) {
     };
   }
 
+  // Puts `ring` round an entry, 22 pixels across, and returns the entry.
   function ringAround(ring, entry) {
     ring.at(entry.x, entry.y, entry.z, { px: 22 });
     return entry;
   }
 
+  // The picker layer of the open system's bodies: a body is picked within PICK_REACH_PX of the pointer, hovered with a ring and its name,
+  // selected with its card, a ring and its orbit lit. A click on the selected body lets it go.
   function layerFor(state) {
     return host.picker.addLayer({
       points: function () { return state.world; },
@@ -197,6 +213,7 @@ export function createSystemStage(host) {
     return list;
   }
 
+  // Lets the selected body go (its ring, its highlight) and tells the host. False when nothing was selected.
   function deselect() {
     if (!open || !open.selected) return false;
     selectionRing.hide();
@@ -207,6 +224,8 @@ export function createSystemStage(host) {
     return true;
   }
 
+  // Takes the system out of the map (its picker layer, its list of bodies, its scene) and frees it; a load still on its way is dropped.
+  // The host's `closed` is told unless the scene was only ambient.
   function close() {
     token += 1;
     if (!open) return;
@@ -270,6 +289,7 @@ export function createSystemStage(host) {
     });
   }
 
+  // What `open` resolves with: the system's center, its radius and the corners of the cube to fit the camera to.
   function fitOf(state) {
     return { center: state.center, radiusPc: state.radiusPc, fitPoints: cubeAround(state.center, state.radiusPc) };
   }

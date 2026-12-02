@@ -58,6 +58,8 @@ _PLANET_ABSENT = frozenset({
     "atmospheric_pressure_pa", "outside_hours_day", "hydrosphere", "ocean_fraction", "water_mass_fraction",
     "dipole_class", "magnetic_moment_a_m2",
 })
+"""frozenset: The row keys of a planet or a moon that `SHOW_WHEN_ABSENT` lists: its air, the hours a person can be outside in a day, its water and its magnetic field."""
+
 SHOW_WHEN_ABSENT = {
     "planet": _PLANET_ABSENT, "moon": _PLANET_ABSENT,
     "star": frozenset({"flare_n33_per_yr", "lethal_event_rate_per_gyr"}),
@@ -185,6 +187,7 @@ _STAR = (
     *_rows("orbit", ("offset_x_au", "Offset from the system's center, x"), ("offset_y_au", "Offset, y"),
            ("offset_z_au", "Offset, z")),
 )
+"""tuple: The specs of a star's sheet."""
 
 _BODY_GROUPS = (
     *_rows("identity", ("planet_class", "Class", TEXT), ("class_variant", "Class variant (the digit of the class code; 0 is the ideal of the class, 9 a world limited by its gravity or air amount)"),
@@ -319,8 +322,11 @@ _BODY_GROUPS = (
            ("ring_inner_km", "Ring inner edge"), ("ring_outer_km", "Ring outer edge"), ("ring_mass_kg", "Ring mass"),
            ("ring_optical_depth", "Ring optical depth"), ("ring_ice_fraction", "Ring ice share"), ("ring_age_yr", "Ring age")),
 )
+"""tuple: The specs a planet and a moon share. A group may be named more than once (`composition` is, three times): a sheet lists the rows of a group in the order they stand here, whichever block they
+come from. A rogue planet takes the rows its own table also holds (`_rogue_rows`)."""
 
 _PLANET = _MOON = _BODY_GROUPS
+"""tuple: The specs of a planet's sheet and of a moon's: the same rows, of which `APPLIES` names the ones only a planet or only a moon has."""
 
 _BELT = (
     *_rows("identity", ("history_text", "What the star did to it", TEXT)),
@@ -334,10 +340,12 @@ _BELT = (
            ("chondrite_group", "Nearest meteorite group", TEXT)),
     *_rows("identity", ("origin_cause", "Formed as", TEXT), ("origin_sentence", "Where it came from", TEXT), ("formation_snow_line_au", "Snow line when it formed")),
 )
+"""tuple: The specs of a belt's sheet."""
 
 _COMA = _rows("activity", ("water_production_1au_per_s", "Water its coma loses a second at 1 AU lit distance"),
               ("coma_active_area_fraction", "Share of its surface that is active"), ("coma_outflow_1au_kms", "Speed of the gas leaving it at 1 AU lit distance"),
               ("nucleus_albedo", "Bond albedo of its nucleus"))
+"""tuple: The rows of the coma, which a comet and an interstellar comet share."""
 
 _COMET = (
     *_rows("identity", ("orbit_type", "Orbit", TEXT), ("period_class", "Period class", TEXT),
@@ -354,10 +362,13 @@ _COMET = (
     *_rows("composition", ("composition_summary", "Composition", TEXT), ("ice_mass_fraction", "Ice share of its mass")),
     *_COMA,
 )
+"""tuple: The specs of a comet's sheet."""
 
 _GALACTIC_ORBIT = _rows("galactic", ("galactic_orbital_period_gy", "Galactic orbital period"),
                         ("galactic_orbital_phase_deg", "Galactic orbital phase"))
+"""tuple: The galactic orbit rows the phenomena share: the period and the phase."""
 _DISTANCE = _rows("galactic", ("galactic_radius_pc", "Distance from the galactic center"))
+"""tuple: The distance from the galactic center, a row of every phenomenon and of a facility."""
 
 _COMPOSITION_ROWS = (
     *_rows("composition", ("mass_fraction_h", "Hydrogen share of its mass (gas and dust)"), ("mass_fraction_he", "Helium share of its mass (gas and dust)"),
@@ -398,6 +409,7 @@ _REMNANT_PARTS = (
            ("ejecta_mass_fraction_z", "Heavy-element share of the ejecta"), ("swept_mass_fraction_h", "Hydrogen share of the swept-up gas"),
            ("swept_mass_fraction_he", "Helium share of the swept-up gas"), ("swept_mass_fraction_z", "Heavy-element share of the swept-up gas")),
 )
+"""tuple: The rows only a supernova remnant adds to `_COMPOSITION_ROWS`: the star that exploded, and the mass and the makeup of what it threw out and of the gas its blast wave swept up."""
 
 _NEBULA = (
     *_rows("identity", ("nebula_class", "Class", TEXT), ("nebula_type", "Type", TEXT),
@@ -410,6 +422,7 @@ _NEBULA = (
     *_COMPOSITION_ROWS,
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: The specs of a nebula's sheet."""
 
 _ASTEROID_FIELD = (
     *_rows("identity", ("field_class", "Class", TEXT), ("density", "Density", TEXT)),
@@ -421,6 +434,7 @@ _ASTEROID_FIELD = (
            ("chondrite_group", "Nearest meteorite group", TEXT)),
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: The specs of an asteroid field's sheet."""
 
 _BLACK_HOLE = (
     *_rows("identity", ("mass_class", "Class", TEXT)),
@@ -431,6 +445,7 @@ _BLACK_HOLE = (
     *_rows("rotation", ("axial_tilt_deg", "Axial tilt")),
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: The specs of the sheet of a black hole stored on its own (the `black_holes` table)."""
 
 _NEUTRON_STAR = (
     *_rows("identity", ("pulsar_type", "Pulsar type", TEXT)),
@@ -441,6 +456,7 @@ _NEUTRON_STAR = (
     *_rows("rotation", ("spin_period_ms", "Spin period"), ("axial_tilt_deg", "Axial tilt")),
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: The specs of the sheet of a neutron star stored on its own (the `neutron_stars` table)."""
 
 _SUPERNOVA_REMNANT = (
     *_rows("identity", ("remnant_class", "Class", TEXT), ("morphology", "Morphology", TEXT),
@@ -451,6 +467,7 @@ _SUPERNOVA_REMNANT = (
     *_COMPOSITION_ROWS, *_REMNANT_PARTS,
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: The specs of a supernova remnant's sheet."""
 
 _ROGUE_OWN = (
     *_rows("identity", ("planet_type", "Type", TEXT), ("planet_class", "Class", TEXT),
@@ -484,6 +501,7 @@ _ROGUE_OWN = (
     *_rows("rotation", ("rotation_period_hours", "Rotation period"), ("axial_tilt_deg", "Axial tilt")),
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: A rogue planet's own rows, the ones a free-floating brown dwarf shows too. Where one has the key of a row of `_BODY_GROUPS`, the sheet takes this one (`_rogue_rows`)."""
 
 _ROGUE_ORIGIN = (
     *_rows("identity", ("rogue_note", "Where it came from", TEXT)),
@@ -491,6 +509,7 @@ _ROGUE_ORIGIN = (
            ("ejection_delay_gy", "Time from its birth to the throw"), ("ejection_speed_kms", "Speed it left at"),
            ("pair_separation_au", "Distance to its companion"), ("pair_period_yr", "Period round its companion")),
 )
+"""tuple: The rows of where a rogue planet came from: the note, its ejection from its system and its companion."""
 
 
 def _rogue_rows():
@@ -503,6 +522,7 @@ def _rogue_rows():
 
 
 _ROGUE_PLANET = _rogue_rows()
+"""tuple: The specs of a rogue planet's sheet."""
 
 _INTERSTELLAR_COMET = (
     *_rows("identity", ("is_active", "Active", FLAG)),
@@ -516,6 +536,7 @@ _INTERSTELLAR_COMET = (
     *_COMA,
     *_GALACTIC_ORBIT, *_DISTANCE,
 )
+"""tuple: The specs of an interstellar comet's sheet."""
 
 _QUASAR = (
     *_rows("compact", ("black_hole_mass_solar", "Black hole mass"),
@@ -527,6 +548,7 @@ _QUASAR = (
            ("active_age_years", "Active for")),
     *_DISTANCE,
 )
+"""tuple: The specs of a quasar's sheet."""
 
 _FACILITY = (
     *_rows("identity", ("kind", "Kind", TEXT), ("placement", "Placement", TEXT), ("host_type", "Built on", TEXT),
@@ -539,17 +561,18 @@ _FACILITY = (
            ("rating_health", "Health", RATING), ("ratings_source", "Rated by", TEXT), ("ratings_note", "Rating note", TEXT)),
     *_DISTANCE,
 )
+"""tuple: The specs of a facility's sheet."""
 
 _CONTAINER = (
     *_rows("physical", ("extent_pc", "Radius of its sphere")),
     *_rows("identity", ("shell_index", "Birth shell"), ("band_index", "Birth band"), ("wedge_index", "Birth wedge")),
 )
+"""tuple: The specs a globular cluster's sheet and a superbubble's share."""
 
 SPECS = {"globular_cluster": _CONTAINER, "superbubble": _CONTAINER, "facility": _FACILITY, "star": _STAR, "planet": _PLANET, "moon": _MOON, "belt": _BELT, "comet": _COMET, "nebula": _NEBULA,
          "asteroid_field": _ASTEROID_FIELD, "black_hole": _BLACK_HOLE, "neutron_star": _NEUTRON_STAR,
          "supernova_remnant": _SUPERNOVA_REMNANT, "rogue_planet": _ROGUE_PLANET,
          "interstellar_comet": _INTERSTELLAR_COMET, "quasar": _QUASAR}
-
 """dict: Each kind's ordered specs."""
 
 _BOOKKEEPING = {
@@ -566,8 +589,11 @@ _BOOKKEEPING = {
     "name": "the page title",
     "orbital_index": "the order out from the star; the page's neighbors show it",
 }
+"""dict: Why each bookkeeping column of a system body's table is not a row of its sheet, by column; `_excuse` reads it."""
 _VECTORS = "a component of the orbit state vector (position, velocity or spin axis); the Orbit and Rotation rows summarize it"
+"""str: Why a component of a state vector is not a row."""
 _EQUIPMENT = "a survival equipment level; the Required and Recommended lines of the description say it in words"
+"""str: Why a level of the survival equipment is not a row."""
 
 
 def _excuse(names, reason=None):
@@ -596,6 +622,7 @@ _PHENOMENON_BOOKKEEPING = {
     **{f"velocity_{axis}_kms": "a component of its galactic motion; the galactic orbit rows summarize it" for axis in "xyz"},
     **{f"spin_axis_{axis}": _VECTORS for axis in "xyz"},
 }
+"""dict: Why each bookkeeping column of a phenomenon's table is not a row of its sheet, by column; `_phenomenon_not_shown` keeps the ones the kind's table holds."""
 
 
 def _phenomenon_not_shown(kind, **extra):
@@ -636,6 +663,8 @@ _BODY_NOT_SHOWN = {
                "eq_dust", "eq_gas_filter", "eq_co2_scrub", "eq_supply", "eq_supply_rec", "eq_shelter", "eq_shelter_rec"),
               _EQUIPMENT),
 }
+"""dict: The columns of a planet's or a moon's table the sheet does not show, each with why. `NOT_SHOWN` adds the ones only one of the two tables has, and a rogue planet takes the ones its own table holds."""
+
 
 def _container_not_shown():
     """The columns of `galaxy_containers` a cluster's or a superbubble's sheet leaves out."""
@@ -733,10 +762,11 @@ NOT_SHOWN = {
         **{f"velocity_{axis}_kms": "a component of its galactic motion; the orbit rows summarize it" for axis in "xyz"},
     },
 }
+"""dict: For each kind, the columns of its table the sheet does not show, each with why."""
 
+# The kinds whose page prints a flavor line of their own (a planet and a moon have theirs in `_BODY_NOT_SHOWN`): the id of the line is not a row.
 for _kind in ("star", "belt", "comet", "nebula", "asteroid_field", "black_hole", "neutron_star", "supernova_remnant", "interstellar_comet", "quasar"):
     NOT_SHOWN[_kind]["flavor_key"] = "which flavor line the page says after \"Sensors show\"; the page prints the line, so the id is bookkeeping"
-"""dict: For each kind, the columns of its table the sheet does not show, each with why."""
 
 
 def specs_for(kind):
@@ -844,6 +874,8 @@ def _value(spec, table, stored):
         return [INFINITE_ENERGY]    # GEN.1162: a black hole stores -1 for an infinite binding energy
     unit = column_units.COLUMNS[(table, column)]
     info = column_units.unit_info(unit)
+    # The kind the quantity is shown as: the spec's own, else the rate ladder for a frequency, else the one that shows the unit's registry kind. A unit with no such kind,
+    # one with no SI form (no factor) and, unless the spec names the kind, one the registry does not hold is written as a number with its symbol.
     kind = quantity if quantity != AUTO else ("rate" if unit in RATE_UNITS else REGISTRY_QUANTITIES.get(info.kind))
     if kind is None or info.factor is None or (quantity == AUTO and unit not in unit_registry.UNITS):
         return [_plain_number(stored, unit)]
@@ -919,7 +951,9 @@ CORE_FRACTIONS = ("core_ni_fraction", "core_s_fraction", "core_si_fraction", "co
 """tuple: The core's make-up columns (GEN.1364): stored for a rocky body with metal."""
 _GIANT_ONLY = ("interior_kind", "core_mass_earth", "dilute_core_mass_earth", "metallization_pressure_gpa",
                "helium_depletion", "has_helium_shell", "envelope_helium_fraction", "envelope_z_fraction")
+"""tuple: The columns of a giant's deep interior and of the makeup of its envelope; they apply to a giant alone, and not to one of class T that is a rocky body under a hydrogen air."""
 _MEAN_SWING = ("temp_mean_swing_k",)
+"""tuple: The column of the day and night swing of the whole surface, one of `_SURFACE`."""
 _COVERAGE_ROWS = ("temp_livable_share", "temp_livable_area", "temp_site_coldest_k", "temp_site_hottest_k", "temp_coldest_k", "temp_hottest_k")
 """tuple: The columns of what is read off the temperature of every place that the climate table shows (GEN.1265); a giant has none."""
 _SURFACE = (
@@ -939,33 +973,48 @@ _SURFACE = (
     "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr",
     "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr", *phosphorus_budget.COLUMN_FIELDS, "magnetopause_rp",
 )
+"""tuple: The columns a rule of `_BODY_RULES` gives to a body with a surface alone: its water and ground, the chemistry of its rock and core, the ozone and the doses, the hours outside, the habitability and
+life scores, the interior heat, what is read off the surface temperatures, the phosphorus and the magnetopause distance. They do not apply to a giant."""
 _OCEAN = ("ocean_depth_km", "ocean_class", "ocean_ph", "water_activity", "phosphorus", "ocean_phosphate_umol_l", "water_base_pressure_pa")
+"""tuple: The columns that describe a liquid ocean; a body has them where its hydrosphere is one of `OCEAN_STATES`."""
 _TIDE_COLUMNS = ("ocean_liquid", "tide_range_spring_m", "tide_range_neap_m")
+"""tuple: The columns of the ocean tide: the liquid of the sea, and its spring and neap ranges."""
 OCEAN_STATES = ("surface ocean", "brine seep", "ice-covered ocean", "hycean")
 """tuple: The hydrospheres that hold a liquid ocean, the ones the ocean columns describe."""
 _LIFE_DETAIL = ("life_class", "life_class_variant", "life_class_best", "life_class_best_score", "life_animal_grade", "life_complexity",
                 "evolutionary_pace", "life_stage", "life_milestone_age_gyr", "life_system_age_gyr",
                 "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr",
                 "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr")
+"""tuple: The columns that describe the life of a living world (its class, pace, stage and ages); a body has them when one of its `LIFE_SCORES` is above 0."""
 _CLASSES_WITH_VARIANTS = frozenset(row.number for row in life_classes.CLASSES if row.variant)
+"""frozenset: The numbers of the life classes that come in lettered variants (`life_classes.CLASSES`)."""
 _LIFE_AFTER_OXYGEN = ("life_age_complex_cells_gyr", "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr")
+"""tuple: The ages of the stages from complex cells on, the stages that need free oxygen."""
 _STAGES_AFTER_OXYGEN = tuple(tuning.LIFE_MILESTONES[tuning.LIFE_MILESTONES.index("complex_cells"):])
+"""tuple: The life stages from complex cells on (`tuning.LIFE_MILESTONES`); a world whose stage is one of them has the ages of `_LIFE_AFTER_OXYGEN`."""
 _DAYLIGHT = ("day_share_equator", "solar_day_hours", "daylight_hours", "night_hours", "days_per_year")
+"""tuple: The columns of the solar day; a world that turns once an orbit has none."""
 _RING_COLUMNS = ("ring_kind", "ring_origin", "ring_inner_km", "ring_outer_km", "ring_mass_kg", "ring_optical_depth", "ring_ice_fraction")
+"""tuple: The columns a body with a ring system stores (the ring's age has a rule of its own)."""
 _AQUIFER_COLUMNS = ("aquifer_depth_km", "aquifer_thickness_km")
+"""tuple: The columns of the water underground."""
 _SURFACE_LIQUID_COLUMNS = ("surface_liquid", "surface_liquid_fraction", "surface_liquid_depth_km")
+"""tuple: The columns of the main surface liquid: what it is, the share of the surface under it and its depth."""
 ICE_SHELL_STATES = ("ice", "ice-covered ocean")
 """tuple: The hydrospheres with an ice shell (`ice_shell_km`)."""
 _AIR = ("atm_density", "atm_molar_density", "scale_height_km", "tau_haze", "tau_dust", "tau_cloud", "cloud_cover")
+"""tuple: The columns of the air column: its density, molar mass and scale height, and its haze, dust and cloud."""
+
 
 def _locked(row):
-    """Whether a body's stored rotation period is its orbital period (the regional temperatures are then three zones)."""
+    """Whether a body's stored rotation period is its orbital period (the regional temperatures are then three zones); `None` for no row, or one that lacks either period."""
     if row is None or row.get("rotation_period_hours") is None or row.get("period_years") is None:
         return None
     return regional_temperature.is_locked(row["rotation_period_hours"], row["period_years"])
 
 
 _DISK_COLUMNS = ("moon_disk_lifetime_myr", "moon_disk_alpha_over_f", "moon_disk_f_inf", "moon_disk_ice_line_km")
+"""tuple: The columns of the disk a giant planet's moons formed in."""
 _BODY_RULES = [
     (("planet_class", "class_variant", "class_match", "runner_up_class", "runner_up_match", "class_fudge_values", "class_fudge_amount"), lambda klass, row: row is None or row.get("roundness_ratio") is None or roundness.is_round(row["roundness_ratio"]) or planet_classes.holds_air_liquid_or_life(row),
      "a body under a roundness ratio of 1 that holds no air, no surface liquid and no life is an Asteroid and has no class letter, digit or match (one that holds any of them is classed by the fit)"),
@@ -1055,6 +1104,7 @@ _BODY_RULES = [
     (_DISK_COLUMNS, lambda klass, row: row is None or any(row.get(key) is not None for key in _DISK_COLUMNS),
      "only a giant planet whose moons formed in a disk keeps that disk; a rocky body, a moon and a giant with no disk-born moons store none"),
 ]
+"""list: The rules of `APPLIES` a planet and a moon share: `(keys, test, reason)` each, where `test(class, row)` is true where the columns apply."""
 
 _PLANET_RULES = [
     (("obliquity_min_deg", "obliquity_max_deg"), lambda klass, row: row is None or (
@@ -1066,12 +1116,14 @@ _PLANET_RULES = [
     (("parent_shadow_share",), lambda klass, row: False,
      "only a moon sits in the shadow of its planet; a planet orbits its star alone"),
 ]
+"""list: The rules of a planet alone: which planets have a range of tilt, and the two rows only a moon has."""
 
 _MOON_RULES = [
     (("obliquity_min_deg", "obliquity_max_deg"), lambda klass, row: False,
      "the range a tilt wanders over is worked out for a planet from the nodal modes of the other planets' pull on its orbit; a moon's tilt is held by its planet's pull or its own tide "
      "(a locked moon takes the Cassini state) and it has no range"),
 ]
+"""list: The rule of a moon alone: its tilt has no range."""
 
 _STAR_RULES = [
     (("surface_dipole_field_gauss",), lambda klass, row: row is None or row.get("surface_dipole_field_gauss") is not None or (
@@ -1095,11 +1147,14 @@ _STAR_RULES = [
      "the widest stable orbit around a star is set by a companion that orbits beyond it: the two stars of a wide pair and every further member of a "
      "system have one, but a single star has no companion, and the stars of a close pair are orbited as one body with nothing outside them to set a limit"),
 ]
+"""list: The rules of a star: which stars have a dipole field, a corona, flares and an end to their lifespan, an age since they stopped burning, an age at which hydrogen burning arrives, a disk, a
+disk mass and a widest stable orbit."""
 
 _COMET_RULES = [
     (("mean_anomaly_deg", "orbital_period_years", "period_class"), lambda klass, row: row is None or row.get("orbit_type") == "elliptical",
      "a comet on a parabolic path comes by once, so it has no period, period class, or place on an orbit to give"),
 ]
+"""list: The rule of a comet: only an elliptical orbit has a period, a period class and a mean anomaly."""
 
 _BELT_RULES = [
     (("history_text",), lambda klass, row: row is None or row.get("history_text") is not None,
@@ -1107,6 +1162,7 @@ _BELT_RULES = [
     (("thrown_inward_kg",), lambda klass, row: row is None or row.get("thrown_inward_kg") is not None,
      "only a belt of a white dwarf's system has a mass its star's mass loss threw inward; the belt of a star that has not lost its envelope has none to count"),
 ]
+"""list: The rules of a belt: only one that stores a history, or a mass thrown inward, has that row."""
 
 _ROGUE_RULES = [
     (("roundness_ratio", "yield_strength_pa"), lambda klass, row: row is None or row.get("planet_type") != "g",
@@ -1115,9 +1171,10 @@ _ROGUE_RULES = [
 
 APPLIES = {"planet": _BODY_RULES + _PLANET_RULES, "moon": _BODY_RULES + _MOON_RULES, "star": _STAR_RULES, "comet": _COMET_RULES, "rogue_planet": _ROGUE_RULES, "belt": _BELT_RULES}
 """dict: Where a sheet column does not apply (UX.208), `{kind: [(keys, test, reason)]}`: each rule names the column keys, a
-function `(class) -> bool` that is true for the classes the columns apply to, and the sentence that says why they do not
-apply elsewhere. A column no rule names applies to every class of its kind, so one that is empty there is a gap in the
-generation pathway, not a rule."""
+function `(class, row) -> bool` that is true where the columns apply, and the sentence that says why they do not
+apply elsewhere. `row` is the body's stored columns, or `None` when only the class is asked about: a test that reads the
+body then goes by the class alone. A column no rule names applies to every class of its kind, so one that is empty there
+is a gap in the generation pathway, not a rule."""
 
 
 OPEN_GAPS = {}
@@ -1180,7 +1237,9 @@ def _zone_value(letter, by_key, specs, table):
 
 
 _yr_to_h = unit_registry.converter("yr", "h")
+"""Years to hours."""
 _kg_to_msun = unit_registry.converter("kg", "Msun")
+"""Kilograms to solar masses."""
 
 VARIABILITY_KEY = "variability"
 """str: The key of the star's derived row for the kind of variable it is (GEN.944, `physics.variability`); it is worked out from the stored
@@ -1218,6 +1277,7 @@ CHEMISTRY_KEYS = tuple(CHEMISTRY_ROWS)
 """tuple: The keys of `CHEMISTRY_ROWS`."""
 
 _BRANCH_WORDS = {stellar_abundances.BRANCH_THIN: "Thin disk", stellar_abundances.BRANCH_HIGH_ALPHA: "Thick disk or halo (alpha-rich)"}
+"""dict: What the sheet calls each disk population a star's abundances are drawn from (`stellar_abundances`)."""
 
 
 def _star_distance_ly(conn, system_id):
@@ -1248,6 +1308,7 @@ def _star_makeup(conn, row):
 
 
 def _chemistry_row(key, value, raw):
+    """One derived chemistry row of a star, in the shape of `_sheet_row`: its label from `CHEMISTRY_ROWS` and its source from `source_of`."""
     return {"key": key, "label": CHEMISTRY_ROWS[key][0], "value": value, "text": inline_text(value), "raw": raw, "stored": True, "absent": False,
             "source": source_of("star", key), "show_absent": False}
 
@@ -1444,23 +1505,27 @@ def _text_row(key, label, text, ratio):
 
 
 def _gas_provider(conn, kind, object_id, row):
+    """The partial pressure of each gas of a planet's or a moon's air (`_gas_rows`), the most abundant first."""
     for spec, pascals in _gas_rows(conn, kind, object_id):
         yield spec.group, _sheet_row(spec.key, spec.label, _value(spec, GAS_TABLES[kind][0], pascals), raw=pascals,
                                      absent=not pascals, show_absent=spec.key in SHOW_WHEN_ABSENT.get(kind, ()))
 
 
 def _isotope_provider(conn, kind, object_id, row):
+    """The isotope lines of a planet or a moon, from the record its isotope table keeps: the lines of `isotope_record.sheet_rows`, then those of the mantle (`mantle_sheet_rows`)."""
     recorded = conn.execute(f"SELECT isotope, fraction, initial_ratio FROM {ISOTOPE_TABLES[kind][0]} WHERE {ISOTOPE_TABLES[kind][1]} = ? ORDER BY id", (object_id,)).fetchall()
     for key, label, text, ratio in isotope_record.sheet_rows(recorded) + isotope_record.mantle_sheet_rows(recorded):
         yield "composition", _text_row(key, label, text, ratio)
 
 
 def _small_body_provider(conn, kind, object_id, row):
+    """The isotope lines of a belt, a comet, an interstellar comet or an asteroid field, worked out from its stored values (`_small_body_rows`)."""
     for key, label, text, ratio in _small_body_rows(conn, kind, object_id, row):
         yield "composition", _text_row(key, label, text, ratio)
 
 
 def _eclipse_provider(conn, kind, object_id, row):
+    """A moon's longest eclipse in its planet's shadow (`_longest_eclipse`); no row for a moon that has none."""
     eclipse = _longest_eclipse(conn, kind, object_id)
     if eclipse:
         yield "rotation", _sheet_row(ECLIPSE_KEY, "Longest eclipse in the planet's shadow", [model.qty("time", eclipse, "h")], raw=eclipse)
@@ -1471,6 +1536,8 @@ ICE_CAPPED_KEY = "ice_capped"
 
 
 def _ice_capped_provider(conn, kind, object_id, row):
+    """The row that says a planet or a moon is ice-capped: one whose share of the surface under ice (`hydrosphere.ice_cover_share`) is above `hydrosphere.ICE_CAPPED_MIN_COVER`. No row for any other, nor for
+    a row without the three columns that share is read from."""
     columns = row.keys()
     if not {"hydrosphere", "ice_cover_fraction", "surface_temperature_k"} <= set(columns):
         return
@@ -1480,18 +1547,22 @@ def _ice_capped_provider(conn, kind, object_id, row):
 
 
 def _module_rows_provider(conn, kind, object_id, row):
+    """The derived rows the row modules work out, in this order: `clock_rows`, `heavy_rows`, `day_rows`, `sky_size_rows` and `deck_rows`. It is asked for every kind; each module gives rows for the
+    kinds it serves and none for the rest."""
     for group, key, label, value, raw in (*clock_rows.rows(conn, kind, object_id), *heavy_rows.rows(conn, kind, object_id),
                                             *day_rows.rows(conn, kind, object_id), *sky_size_rows.rows(conn, kind, object_id), *deck_rows.rows(conn, kind, object_id)):
         yield group, _sheet_row(key, label, value, raw=raw)
 
 
 def _influx_provider(conn, kind, object_id, row):
+    """The mass of belt dust and comets that reaches a planet in a year (`influx_row.influx_kg_per_yr`); no row when none arrives."""
     arriving = influx_row.influx_kg_per_yr(conn, object_id)
     if arriving:
         yield "dust", _sheet_row(influx_row.INFLUX_KEY, "Belt dust and comets reaching it, a year", [model.qty("mass", arriving, "kg")], raw=arriving)
 
 
 BELT_ORIGIN_KEY = "belt_origin"
+"""str: The key of the derived row that names the belt a planet was made from (`_belt_origin_provider`); not a column."""
 
 
 def _belt_origin_provider(conn, kind, object_id, row):
@@ -1506,6 +1577,7 @@ def _belt_origin_provider(conn, kind, object_id, row):
 
 
 TROJAN_PLANET_KEY = "trojan_planet"
+"""str: The key of the derived row that names the giant a planet shares its orbit with (`_trojan_planet_provider`); not a column."""
 
 
 def _trojan_planet_provider(conn, kind, object_id, row):
@@ -1521,6 +1593,8 @@ def _trojan_planet_provider(conn, kind, object_id, row):
 
 
 def _star_identity_provider(conn, kind, object_id, row):
+    """The derived rows that say what kind of star it is, each only for a star that is one: the kind of variable (`VARIABILITY_KEY`), a carbon or S star among the asymptotic giants (`CARBON_KEY`), a
+    chemically peculiar star (`PECULIAR_KEY`) and, in the physical group, the polar field of one that has a field (`PECULIAR_FIELD_KEY`)."""
     variable = variability.kind_of(row["state"], row["yerkes_class"], row["temperature_k"],
                                    None if row["mass_kg"] is None else _kg_to_msun(row["mass_kg"]))
     if variable:
@@ -1540,6 +1614,8 @@ def _star_identity_provider(conn, kind, object_id, row):
 
 
 def _star_composition_provider(conn, kind, object_id, row):
+    """The derived composition rows of a star, all from one `_star_makeup`: its chemistry (`_chemistry_rows`), the body a polluted white dwarf accreted and the rate rock falls on it, then the isotope
+    lines of its surface."""
     makeup = _star_makeup(conn, row)
     for sheet_row in _chemistry_rows(makeup):
         yield "composition", sheet_row
@@ -1582,6 +1658,8 @@ def sheet(conn, kind, object_id):
         dict: `kind`, `groups`: the non-empty groups in `GROUPS` order, each `{"key", "label", "rows"}`; a row is
             `{"key", "label", "value" (the inline list), "text" (it as plain text), "raw" (the stored number, `None` for text), "stored" (whether the column held a
             value), "absent" (none or 0), "source" (a one-line source for a physics row, UX.187, else `None`), "show_absent" (a page lists it even then)}`.
+            Also `missing`: the sections of a planet's or a moon's page that hold only zeros (`missing`; empty for any other kind), and for a planet or a moon `bands`: the table of
+            its bands (`bands_table`), `None` when it stores none.
 
     Raises:
         ValueError: For a kind with no sheet or a missing row.
@@ -1611,6 +1689,7 @@ def sheet(conn, kind, object_id):
         if applies(kind):
             for group, sheet_row in provide(conn, kind, object_id, row):
                 by_group[group].append(sheet_row)
+    # The air by gas: a gas row's key is `p_<gas>`.
     air = {spec.key[2:]: pascals or 0.0 for spec, pascals in _gas_rows(conn, kind, object_id)} if kind in GAS_TABLES else {}
     if air:      # UX.309: the Venus-set gas line names only the gases the air holds above their floors
         for group_rows in by_group.values():

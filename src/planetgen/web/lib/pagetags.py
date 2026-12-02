@@ -17,13 +17,18 @@ import re
 from planetgen.db import dataversion as dv
 
 _ID = r"([^/]+)"
+"""str: The pattern of one printed ID as a path segment, captured."""
+
 _SYSTEM_SUBPATHS = ("text", "description", "scene", "bodies", "facilities", "habitable-species", "owner")
+"""tuple: The parts under `/systems/<id>` whose answers read what the system's own answer reads. Their bodies are not opened for the
+sector, so `read_tags` gives them the sector and system sets where the system's own answer names its sector."""
 
 ALL_TAGS = (*dv.SET_TAGS, *dv.DATA_TAGS, dv.TAG_SYSTEM_ANY, dv.TAG_POPULATION, dv.TAG_POSITIONS)
 """tuple: What an answer nothing here describes reads, besides `epoch`."""
 
 
 def _body(body):
+    """`body` as parsed JSON, or `None` when it is not JSON."""
     try:
         return json.loads(body)
     except (TypeError, ValueError):
@@ -31,6 +36,7 @@ def _body(body):
 
 
 def _neighbour_tags(detail):
+    """The sector tag of every neighbor a sector's answer links to (the entries of its `neighbors` that carry a `sector_id`)."""
     tags = []
     for neighbour in (detail or {}).get("neighbors") or []:
         if isinstance(neighbour, dict) and neighbour.get("sector_id"):
@@ -84,6 +90,8 @@ _SECTOR_WRITES = (
     (re.compile(rf"/sectors/{_ID}/(contents|regenerate)"), "sector-contents"),
     (re.compile(rf"/sectors/{_ID}/generate-neighborhood"), "generated"),
 )
+"""tuple: `(pattern, change kind)` for the writes under one sector that are not edits of the sector's own row: new contents or a
+regeneration change what it holds, and filling its neighborhood generates."""
 
 
 def change_for_write(method, path):

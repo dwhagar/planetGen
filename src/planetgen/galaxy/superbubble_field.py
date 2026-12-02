@@ -115,6 +115,12 @@ two forms differ by less than the margin, which they do by seven orders. The oth
 is right. So the screen can only leave a column to the slow path, never take one with a bubble out. The margin's size is therefore a cost, not a risk: a larger one sends a few more columns to the slow path."""
 
 
+SCREEN_NEVER_DRAWS = 1.0e-17
+"""float: A column whose bound is under this is empty without its first uniform being drawn. Derived (TEST.892): the first uniform is under 1 (`random.Random.random` is at most 1 - 2**-53), and `math.exp(-bound)` is
+exactly 1.0 for any bound under 2**-54 (5.6e-17, half the gap below 1.0), so `u <= exp(-bound)` holds for every `u`; a bound of 1e-17 is under that by a factor of five. The check `empty_columns` makes for these columns
+is therefore always true, and leaving it out changes no result: 4.4 of the 4.5 million columns of a halo-sized table box, a gas factor too small to matter, where the seeding of a column's stream was most of the build."""
+
+
 def empty_columns(galaxy_seed, shape, first, last):
     """
     A boolean array, `[last[0] - first[0] + 1, last[1] - first[1] + 1]` over the columns from `first` to `last` (inclusive, `cell_index` pairs), true where the column
@@ -138,6 +144,11 @@ def empty_columns(galaxy_seed, shape, first, last):
     count = on_column_worked_out                        # OPS.332: each column the screen settles is counted as one worked out, as `cell_bubbles` counts the ones it works out
     if count is not None:
         for _ in range(int(empty.sum())):
+            count()
+    sure = ~empty & (bound < SCREEN_NEVER_DRAWS)          # TEST.892: `exp(-bound)` is 1.0, so the column's first uniform cannot be above it: empty with no draw
+    empty |= sure
+    if count is not None:
+        for _ in range(int(sure.sum())):
             count()
     check = np.argwhere(~empty & np.isfinite(bound) & (bound < 1.0))
     for a, b in check:

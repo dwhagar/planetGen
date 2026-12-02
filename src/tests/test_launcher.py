@@ -447,3 +447,18 @@ def test_a_sigkill_that_the_kernel_memory_kill_count_did_not_meet_is_lost_not_a_
     one.turn()
     row = ledger.attempt_row(control, job, 1)
     assert row["outcome"] == "lost" and "SIGKILL" in row["error_text"] and "not killed for memory" in row["error_text"]
+
+
+def test_a_held_claim_reports_what_its_processes_hold_not_its_claim(control):
+    """OPS.339: `held_mb` was the claim itself, so the gate's "claimed and not yet taken" part (claim minus held) was 0 for every running job."""
+    _ready(control, count=2, mb=900)
+    held = {1001: 50.0, 1002: 700.0}
+    one = launcher.Launcher(control, FakeForker(), read_host=lambda: HOST, memory_kills=_rising, held_mb=lambda pid: held[pid])
+    assert len(one.turn()) == 2
+    found = sorted(one.holders(), key=lambda holder: holder.pid)
+    assert [holder.held_mb for holder in found] == [50.0, 700.0] and all(holder.claim.mb == 900 for holder in found)
+    held[1001] = 20.0          # a process can give memory back; the most it held stays
+    found = sorted(one.holders(), key=lambda holder: holder.pid)
+    assert [(holder.held_mb, holder.peak_mb) for holder in found] == [(20.0, 50.0), (700.0, 700.0)]
+    unrealised = sum(max(0.0, holder.claim.mb - holder.held_mb) for holder in found)
+    assert unrealised == 880.0 + 200.0       # what the gate sets aside for the claims not yet taken

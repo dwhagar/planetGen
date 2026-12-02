@@ -39,6 +39,7 @@ class UnitWatch:
     """
 
     def __init__(self, conn, run_id, stage, kind, history_of=None, starved=None, record_error=None, stuck=None, rate_of=None):
+        """Keeps the arguments of the class and what the watch remembers from one check to the next (`_beats`, `_previous`, `_current`, `_announced`, each described where it is set)."""
         self.conn = conn
         self.run_id = run_id
         self.stage = stage
@@ -54,6 +55,7 @@ class UnitWatch:
         self.stuck = unitstuck.Stuck(conn, run_id, stage, record_error=record_error, forget=self.forget) if stuck is None else (stuck or None)
 
     def history(self):
+        """The history of gaps the units of this stage are judged against: `history_of(kind)`, or an empty `beatjudge.History` where none was given."""
         return beatjudge.History() if self.history_of is None else self.history_of(self.kind)
 
     def check(self):
@@ -94,6 +96,11 @@ class UnitWatch:
         return sorted(unit for unit, verdict in self._current.items() if beatjudge.agreed(self._previous.get(unit), verdict))
 
     def _announce(self, unit, verdict, beat):
+        """
+        Logs a change of the unit's state, once: nothing while its state and severity are what was last logged, and nothing for a unit that has only ever worked. A unit that works again gets an info line
+        in the run's log. Any other change gets a line there with the verdict's reason (and, for a busy unit that is flagged, its stack, with nothing stopped): at error level for a dead, a quiet and a
+        suspect unit, which also goes to `error.log`, at warning level for any other flagged unit and for one that loops, else at info level.
+        """
         shown = (verdict.state, verdict.severity)
         before = self._announced.get(unit)
         if shown == (beatjudge.WORKING, "") and before is None:
@@ -115,6 +122,7 @@ class UnitWatch:
             self._to_error_log(f"run {self.run_id} stage {self.stage}: {message}", unit)
 
     def _to_error_log(self, message, unit):
+        """Sends `message` to `error.log` (`unitstuck.to_error_log`: through `record_error` where the watch was given one)."""
         unitstuck.to_error_log(self.record_error, message, unit)
 
     def _stored_rate(self):

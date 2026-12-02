@@ -11,7 +11,7 @@ from planetgen.generation.comet import Comet
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.phenomena.rogue import InterstellarComet
 from planetgen.generation.system import StarSystem
-from planetgen.physics import condensate_shares, radiogenic, small_body_composition as sb
+from planetgen.physics import comet_ice_budget, condensate_shares, radiogenic, small_body_composition as sb
 from planetgen.util import draw
 from tests.test_systems import make_config
 
@@ -22,12 +22,12 @@ def system():
 
 
 def test_a_belt_reads_its_stars_luminosity_and_aluminium_26(system):
-    line = condensate_shares.ice_line_au(system.star.luminosity)
+    line = system.star.snow_line_au          # the star's stored snow line: the disk's temperature is the one law of GEN.1911 through it
     with draw.bound(5):
         inner = AsteroidBelt(system.system_config, system.star, 0.5 * line, 0.5 * line, 0.6 * line)
         outer = AsteroidBelt(system.system_config, system.star, 2.0 * line, 2.0 * line, 2.4 * line)
     assert inner.makeup.detail["temperature_k"] == pytest.approx(condensate_shares.ICE_CONDENSATION_K["H2O"] * 2.0 ** 0.5, rel=1e-3)
-    assert outer.makeup.detail["temperature_k"] == pytest.approx(condensate_shares.ICE_CONDENSATION_K["H2O"] * 0.5 ** 0.5, rel=1e-3)
+    assert outer.makeup.detail["temperature_k"] == pytest.approx(condensate_shares.ICE_CONDENSATION_K["H2O"] * 2.0 ** -0.771, rel=1e-3)
     assert inner.makeup.detail["al26_ratio"] == outer.makeup.detail["al26_ratio"] == radiogenic.star_al26_ratio(system.star, system.system_config.GALAXY_SHAPE)
     assert inner.makeup.rock + inner.makeup.metal > outer.makeup.rock + outer.makeup.metal - 1.0  # both are valid mixtures
     assert all(level in ("high", "moderate", "small", "trace") for _label, level in inner.composition)
@@ -81,7 +81,7 @@ def test_regenerating_a_belt_rolls_a_new_makeup_around_the_same_star(system):
     finally:
         system.primary.orbiters = original
     assert owner[0] is not belt and owner[0].makeup.detail["temperature_k"] == pytest.approx(
-        condensate_shares.disk_temperature_k(2.0, system.star.luminosity))
+        comet_ice_budget.disk_temperature_k(2.0, system.star.snow_line_au))
 
 
 def test_a_comet_mass_is_its_sphere_at_its_makeups_density():
@@ -155,9 +155,9 @@ def test_a_comet_of_a_star_takes_its_ice_from_the_zone_it_formed_in(system):
     with draw.bound(22):
         first = draw.random()
     with draw.bound(22):
-        assert comet._formation_ice_ratios(star) is not None
+        assert comet._formation_ice(star)[0] is not None
         assert draw.random() == first
-    assert Comet(system.system_config, mass, orbit_type="elliptical", star=None)._formation_ice_ratios(None) is None
+    assert Comet(system.system_config, mass, orbit_type="elliptical", star=None)._formation_ice(None) == (None, None)
 
 
 def test_a_star_with_no_abundances_keeps_the_population_ice():
@@ -165,7 +165,7 @@ def test_a_star_with_no_abundances_keeps_the_population_ice():
     from planetgen.physics import bulk_draw
     remnant = SimpleNamespace(metallicity_fe_h=None, age=1.0, mass=1e30)
     assert bulk_draw.ice_forming_ratios(remnant) is None
-    assert Comet(SystemConfig(), 1.0, orbit_type="elliptical", star=remnant)._formation_ice_ratios(remnant) is None
+    assert Comet(SystemConfig(), 1.0, orbit_type="elliptical", star=remnant)._formation_ice(remnant) == (None, None)
 
 
 def test_the_carbon_and_oxygen_of_a_star_are_ratios_to_the_suns_over_magnesium(system):

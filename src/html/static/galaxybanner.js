@@ -16,6 +16,7 @@
   var seconds = parseInt(banner.getAttribute("data-poll-seconds"), 10) || 30;
   var timer = null;
 
+  // Shows the banner with the status text while a run is active; hides and empties it otherwise.
   function show(status) {
     if (status && status.active && status.text) {
       banner.textContent = status.text;
@@ -26,6 +27,7 @@
     }
   }
 
+  // Asks for the status once and shows it. An answer that is not OK, or none at all, leaves the banner as it is.
   function poll() {
     fetch(url, { credentials: "same-origin", cache: "no-store", headers: { Accept: "application/json" } })
       .then(function (response) {
@@ -41,6 +43,7 @@
       });
   }
 
+  // Keeps the repeating ask going while the tab is visible, and stops it while the tab is hidden.
   function schedule() {
     window.clearInterval(timer);
     timer = null;

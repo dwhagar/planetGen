@@ -21,18 +21,24 @@
 //   Remove down to fewer than two, which opens the map again without the course).
 // The database comes from the first element's data-bookmark-db, as the bookmarks' does.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { createStore, localBackend } = await import(`./savedlist.js${VERSION_QUERY}`);
 const SC = await import(`./savedcourse.js${VERSION_QUERY}`);
 
+// The most waypoints a course can go through.
 export const MAX_WAYPOINTS = 20;
+// The flag a compact waypoint button shows (U+2691).
 const FLAG = "\u2691";
+// What the localStorage key of a list starts with; the database's name follows.
 const KEY_PREFIX = "planetgen.waypoints.";
 // `<kind>:<printed object ID>` (objectref.js; API.23): hex parts, up to three, joined by dashes.
 const ENDPOINT_RE = /^[a-z_]+:[0-9A-Fa-f]+(?:-[0-9A-Fa-f]+){0,2}$/;
 
 // --- The store -------------------------------------------------------------------
 
+// The database's name, from the first element that carries `data-bookmark-db` or `data-course-db`. "" when the page names
+// none; nothing is kept then.
 function database() {
   const el = document.querySelector("[data-bookmark-db], [data-course-db]");
   return el ? el.getAttribute("data-bookmark-db") || el.getAttribute("data-course-db") || "" : "";
@@ -44,10 +50,13 @@ export function isWaypoint(entry) {
     && entry.kind !== "stage" && entry.kind !== "sector" && typeof entry.name === "string";
 }
 
+// What a waypoint is known by in the store: its endpoint. Null for something that is not a waypoint.
 function keyOf(entry) {
   return isWaypoint(entry) ? entry.value : null;
 }
 
+// The waypoint as it is saved: its name trimmed (the endpoint stands in for an empty name), its kind read from the endpoint,
+// the moment it was added, and the page and the position when the entry gives them (a position is three finite numbers).
 function build(entry) {
   const saved = { name: entry.name.trim() || entry.value, kind: entry.value.split(":")[0], value: entry.value, created: new Date().toISOString() };
   if (entry.url) saved.url = entry.url;
@@ -55,6 +64,7 @@ function build(entry) {
   return saved;
 }
 
+// The saved list of this database's waypoints, with the words a refused save is answered with.
 export const store = createStore({
   backend: localBackend({ prefix: KEY_PREFIX, suffix: database }),
   keyOf: keyOf,
@@ -69,6 +79,7 @@ export const store = createStore({
 
 // --- The API ---------------------------------------------------------------------
 
+// Settles when the saved waypoints have been read.
 export const ready = store.ready;
 
 // Every waypoint, in the order they were picked.
@@ -76,6 +87,7 @@ export function list() {
   return store.list();
 }
 
+// The waypoint with the endpoint `value`, or null.
 export function find(value) {
   return store.find(value);
 }
@@ -114,8 +126,10 @@ export function replace(value, entry) {
 
 // --- The saved course the waypoints came from (NAV.58) ------------------------------------
 
+// What the localStorage key of the source course starts with; the database's name follows.
 const SOURCE_PREFIX = "planetgen.waypoint-course.";
 
+// The localStorage key that keeps this database's source course; null when the page names no database.
 function sourceKeyName() {
   const name = database();
   return name ? SOURCE_PREFIX + name : null;
@@ -132,6 +146,7 @@ export function source() {
   }
 }
 
+// Remembers the saved course the waypoints came from, or forgets it for a null key.
 function setSource(courseKey) {
   const key = sourceKeyName();
   if (!key) return;
@@ -143,6 +158,7 @@ function setSource(courseKey) {
   }
 }
 
+// The saved courses of this database (savedcourse.js). The Courses list of the NAV page (savedcourses.js) shows this same store.
 export const courses = SC.courseStore(database);
 
 // The saved courses that go through waypoints, in the order saved.
@@ -186,6 +202,9 @@ export function buttonWords(entry, place) {
 // changes. The button is hidden when the entry is not a place a course can go through. With `compact` it shows a flag (and the place,
 // once a waypoint) with the words in its label and title, to sit by an object's name as the bookmark's star does.
 export function toggleButton(button, entryFn, compact) {
+  // Shows the present state. The button is hidden for an entry no course can go through. Otherwise it reads "Add waypoint" or
+  // "Remove waypoint N" (the flag, and the place once it is a waypoint, when compact), and is disabled when the browser keeps no
+  // waypoints.
   function refresh() {
     const entry = entryFn();
     const usable = isWaypoint(entry);
@@ -217,6 +236,7 @@ export function toggleButton(button, entryFn, compact) {
   return refresh;
 }
 
+// Wires every waypoint button the server drew to the entry its data attributes describe.
 function wireToggles() {
   document.querySelectorAll("[data-waypoint-toggle]").forEach(function (button) {
     const d = button.dataset;
@@ -233,6 +253,7 @@ export function viaOf(search) {
   return value.split(",").map(function (part) { return part.trim(); }).filter(Boolean);
 }
 
+// Whether two lists hold the same values in the same order.
 export function sameList(a, b) {
   return a.length === b.length && a.every(function (value, n) { return value === b[n]; });
 }
@@ -257,12 +278,14 @@ export function plotState(search, values) {
   return sameList(via, values) ? "plotted" : "stale";
 }
 
+// This page's address without its origin: the path, the query and the fragment.
 function here() {
   return window.location.pathname + window.location.search + window.location.hash;
 }
 
 // --- The Waypoints menu --------------------------------------------------------------
 
+// A new element with a class and a text, each when given.
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -270,11 +293,15 @@ function el(tag, className, text) {
   return node;
 }
 
+// "System", or a phenomenon type's own words with a capital.
 function kindLabel(kind) {
   if (kind === "system") return "System";
   return kind.replace(/_/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
 }
 
+// Fills one Waypoints menu: the count beside its title, the waypoints in order with Up, Down and Remove, then what the address
+// says of the course (a line when it is drawn, a link that plots it, or plots it again when the map shows the course through an
+// older list), the saving block and Clear all. After a button has done its work the keyboard stays in the list.
 function renderMenu(menu) {
   const panel = menu.querySelector("[data-waypoints-panel]");
   const count = menu.querySelector("[data-waypoints-count]");
@@ -366,6 +393,7 @@ function renderSaving(menu, panel, entries) {
   const saved = stopsKey && courses.list().find(function (other) { return SC.courseKey(other) === stopsKey; });
   const from = courses.list().find(function (other) { return SC.courseKey(other) === source(); });
   if (saved) box.appendChild(el("p", "hint", "Saved as “" + saved.name + "”."));
+  // After a save: says why when it was refused, draws the menu again, and keeps the keyboard on the button if it is still there.
   function done(result, button) {
     if (!result.ok) window.alert(result.reason);
     renderMenu(menu);
@@ -422,6 +450,7 @@ export async function openAndPlot(record, href) {
 // the course through the new list, or to drop it when fewer than two are left; the menu comes back open as it was.
 const OPEN_KEY = "planetgen.waypoints-open";
 
+// Leaves a note, for the page about to be opened, that the menu was open.
 function rememberOpen() {
   try {
     window.sessionStorage.setItem(OPEN_KEY, "1");
@@ -430,6 +459,7 @@ function rememberOpen() {
   }
 }
 
+// Whether the page before this one left that note. The note is taken away once read.
 function wasOpen() {
   try {
     const open = window.sessionStorage.getItem(OPEN_KEY) === "1";
@@ -440,6 +470,8 @@ function wasOpen() {
   }
 }
 
+// The waypoints changed while the map shows the course through an older list: opens the map again with the course through the
+// new list, or with none when fewer than two are left, and keeps the menu open if one was.
 function followEdit(menus) {
   const values = list().map(function (entry) { return entry.value; });
   const shown = viaOf(window.location.search).length > 0;
@@ -458,6 +490,8 @@ function keepCourse() {
   else if (viaOf(window.location.search).length && values.length < 2 && state !== "other") window.location.replace(plotUrl(here(), []));
 }
 
+// Draws every Waypoints menu of the page and keeps it drawn (on a change of the waypoints or of the saved courses, and once the
+// saved list has been read), opens a menu that was open before the page was opened again, and lets the course stay (`keepCourse`).
 function wireMenus() {
   const menus = document.querySelectorAll("[data-waypoints-menu]");
   menus.forEach(function (menu) {

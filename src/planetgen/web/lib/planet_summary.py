@@ -18,6 +18,9 @@ from planetgen.physics.habitability_world import TIER_NAMES
 from planetgen.util.wordlist import join_words
 
 def _class_sentence(name, row, values):
+    """The opening sentence: the body's name and what it is, `Class <code>` (with the variant digit when it has one) and `gas giant` or `world`,
+    or `asteroid` for a body with no class whose roundness ratio is not a round body's; then the zone, when the row names one of
+    `sheet.ZONE_NAMES`, and how well the class fits (`_match_sentence`)."""
     code = values.get("planet_class") or escape(str(row.get("planet_class") or ""))
     if code and row.get("class_variant"):
         code = escape(class_code.format_code(row["planet_class"], row["class_variant"]))     # GEN.1220: the digit, when it is not 0
@@ -46,6 +49,9 @@ def _match_sentence(row, code):
 
 
 def _surface_sentence(row, values):
+    """The sentence on the surface: its temperature, its air (or that it has none, under `sheet.VACUUM_LIMIT_PA`) and its gravity, each only
+    when the page has the value. A body with no ground (UX.297) is described at its 1 bar reference level. `None` for a gas giant, or
+    when there is nothing to say."""
     if row.get("body_type") == "g":
         return None
     parts = []
@@ -94,6 +100,8 @@ def _shadow_sentence(values, raw):
 
 
 def _rating_sentence(row):
+    """The sentence on the ratings: the PHI-6 tier of the stored score (`phi4`), that people can live here when the score is a habitable
+    one, and the Suitability tier when the row has it. `None` for a body with no score."""
     if row.get("phi4") is None:
         return None
     overall = habitability.tier(row["phi4"])
@@ -106,6 +114,8 @@ def _rating_sentence(row):
 
 
 def _equipment_sentence(row):
+    """What safety equipment a person on the surface needs (the `required` names of the row's `equipment`), or that none is needed;
+    `None` for a row with no equipment record."""
     gear = row.get("equipment")
     if not gear:
         return None

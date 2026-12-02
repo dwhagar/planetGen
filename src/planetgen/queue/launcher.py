@@ -1,8 +1,8 @@
 # planetgen/queue/launcher.py
 
 """
-The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger. Built and tested, used by
-nothing yet: the bulk lane moves to it in the cutover slice, a run at a time.
+The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger.
+`supervisor.Launches` runs it for every unit, every cut of a stage and every step of a Generate page job (RQ and its workers are gone, OPS.235).
 
 Each turn (`Launcher.turn`):
 
@@ -16,7 +16,8 @@ Each turn (`Launcher.turn`):
    ledger and runs the unit as an RQ worker does. (Taking the attempt moves to this turn when the units' own bookkeeping is deleted, OPS.228's last slice.)
 
 The launcher holds no decision of its own: the order and the reasons are `dispatch`'s, the fork is `jobhost`'s, the rows are `ledger`'s. Its state is the jobs it has started and not yet seen end; the ledger
-holds the rest, so a launcher that starts over reads `running` rows it does not hold (recovery is the supervisor's, a later slice).
+holds the rest, so a launcher that starts over reads `running` rows it does not hold and settles those whose process is gone (`Launcher.recover`, every `RECOVER_SECONDS`). A turn also
+writes the next window of unit rows of each stage that wants one (`Launcher.spawn`, OPS.240), and hands nothing out while the memory controller holds admission (`hold`, OPS.231).
 """
 
 import json
@@ -63,6 +64,7 @@ RECOVER_SECONDS = 30.0
 """float: How often the rows left `running` by a supervisor that ended are looked for."""
 
 HOLDER_NAME = "job-{}"
+"""str: The name of a job's ticket, and of its claim among the holders, from its row id (`job-<id>`)."""
 
 
 def claim_of_row(row):
@@ -72,6 +74,7 @@ def claim_of_row(row):
 
 
 def _arguments(row):
+    """The row's `arguments` (JSON) as a dict: `{}` for none and for text that does not parse, `{"value": ...}` for a value that is not a dict."""
     try:
         loaded = json.loads(row["arguments"]) if row["arguments"] else {}
     except ValueError:
@@ -85,10 +88,12 @@ class Started:
     def __init__(self, row, job, key, claim, began=0.0, memory_kills=None):
         self.row, self.job, self.key, self.claim, self.began = row, job, key, claim, began
         self.memory_kills = memory_kills        # `memorygate.oom_kill_count()` when the job began (OPS.294): a SIGKILL is a memory kill only if the count has risen since
+        self.peak_mb = 0.0          # the most its processes held that a turn saw (`Launcher.holders`)
         self.said = []
         self.asked = False          # the controller asked it to stop at its next piece (`Launcher.yield_youngest`)
 
     def drain(self):
+        """Adds what the job has written on its pipe since the last look to `said`."""
         self.said += self.job.messages()
 
     def skipped(self):
@@ -111,12 +116,13 @@ class Launcher:
     """One supervisor's hand-outs. `control` is the control connection; `forker` is a `jobhost.TemplateSet` (`fork(kind, runner, job)`, `poll()`); `galaxy` is `run_id -> connection` for the
     galaxy the run writes to (or `None`); `also_held` returns the claims of the jobs another duty of the supervisor holds (OPS.230: the site's light jobs)."""
 
-    def __init__(self, control, forker, galaxy=None, clock=time.time, read_host=memorygate.read_host, used=None, runner=RUNNER, redis=None, also_held=None, hold=None, spawner=None, memory_kills=None):
+    def __init__(self, control, forker, galaxy=None, clock=time.time, read_host=memorygate.read_host, used=None, runner=RUNNER, redis=None, also_held=None, hold=None, spawner=None, memory_kills=None, held_mb=memorygate.held_mb):
         self.control, self.forker, self.galaxy, self.redis = control, forker, galaxy, redis
         self.spawner = spawner if spawner is not None else redis       # the connection whose runs' windows `spawn` writes (a test of the engine in one process gives only this one)
         self.hold = hold or (lambda: None)      # the memory controller's `holding` (OPS.231): why nothing is admitted now, or `None`
         self.also_held = also_held or (lambda: [])      # the claims the site's light jobs hold (`lightjobs.LightJobs.holders`): the bulk lane is judged against them
         self.clock, self.read_host, self.runner = clock, read_host, runner
+        self.held_mb = held_mb      # `held_mb(pid) -> MB` a process and its children hold now (a test gives its own)
         self.memory_kills = memory_kills if memory_kills is not None else (lambda: memorygate.oom_kill_count())      # the kernel's count of memory kills (OPS.294); a test gives its own
         self.used = used if used is not None else (lambda: {})
         self.running = {}           # job id -> Started
@@ -343,9 +349,19 @@ class Launcher:
         return kept
 
     def holders(self):
-        return [Holder(HOLDER_NAME.format(job_id), started.claim, started.job.pid, "launcher", started.claim.mb, started.claim.mb) for job_id, started in self.running.items()]
+        """
+        The claims this launcher holds, each with what its processes hold now: the gate counts the part of a claim not yet taken (`claim - held`) as spoken for, so units admitted in consecutive turns before
+        any of them has grown cannot together pass what is free (OPS.339: `held_mb` was the claim itself, so that part was always 0).
+        """
+        found = []
+        for job_id, started in self.running.items():
+            now = self.held_mb(started.job.pid)
+            started.peak_mb = max(started.peak_mb, now)
+            found.append(Holder(HOLDER_NAME.format(job_id), started.claim, started.job.pid, "launcher", now, started.peak_mb))
+        return found
 
     def _note(self, rows, turn):
+        """Writes the reason each job of `turn.reasons` was not admitted to its row's `waited`, where the Queue page reads it: only a reason that changed, and only on a row that is still `ready`."""
         for name, reason in turn.reasons.items():
             row = rows.get(name)
             if row is None or row["waited"] == reason[:ledger.WAITED_CHARS]:

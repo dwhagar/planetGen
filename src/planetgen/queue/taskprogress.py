@@ -11,7 +11,7 @@ kind of work, to whether the task shows a bar, how far along it is and how long 
   (`progress_rate.HOLD_SECONDS`: the first seconds of a unit say little about its speed). With no recorded rate the ETA is the live rate alone, with no live rate yet the recorded one.
   The same blend as `progress_rate.blended_rate` (a stored rate moving to the live one), with the weight taken from the task's own progress, because a unit is one task, not many.
 
-The record is the heartbeat's: a unit's `unitbeat.Beat` carries `done`, `estimate` (the total) and `started`, so the Queue page, the API (`/units`) and the log read one set of numbers
+The record is the heartbeat's: a unit's `beatjudge.Beat` (`unitbeat.beat_of`) carries `done`, `estimate` (the total) and `started`, so the Queue page, the API (`/units`) and the log read one set of numbers
 (`unitwatch.view`). The recorded rate is items a second per command (`unitrates`).
 """
 
@@ -59,6 +59,7 @@ class TaskProgress:
 
 
 def _good(value):
+    """Whether `value` is a finite number above zero."""
     return isinstance(value, (int, float)) and math.isfinite(value) and value > 0
 
 

@@ -5,7 +5,12 @@ The admin pages: `/login`, `/logout`, `/account` (change username/
 password), `/admin` (the admin hub and API keys) and
 `/admin/stats` (server health and database statistics). They replace
 `login.py`, `logout.py`, `changecreds.py`, `admin.py` and
-`adminstats.py`.
+`adminstats.py`. Beside them: `/login/code` (the second step of a
+two-factor login), `/account/two-factor` and `/account/avatar` (the two
+other forms of the account page), the Stats page's three buttons
+(`/admin/stats/generation-reset`, `/admin/stats/naming-key`,
+`/admin/stats/lockouts`) and `/admin/generated` (what a run has made so
+far, ADM.151).
 
 Sessions work exactly as they did on CGI: the views call the same
 `apiclient.auth_*` functions (in-process, see `transport.py`), and the
@@ -22,8 +27,8 @@ Rules every view here follows:
   (checked app-wide by `csrf.protect`), answered with a 303 redirect to a
   GET page (POST-redirect-GET). What the POST did (a new API key, a
   message, an error) reaches that GET page through a one-shot signed
-  cookie (`_flash`, scoped to `/admin`, the only page that reads it),
-  never the URL. The one exception is a form that
+  cookie (`_flash`, scoped to `/admin`; that page and `/admin/stats`
+  under it read it), never the URL. The one exception is a form that
   must be shown again with an inline error and the visitor's input
   (a wrong password on `/login` or `/account`): that answers the POST
   directly, and nothing changed.
@@ -64,6 +69,7 @@ from .helpers import crumb, current_admin, db_name, page_url, render_page, trust
 # ---------------------------------------------------------------------
 
 _CONTROL_CHARS = re.compile(r"[\x00-\x20\x7f\\]")
+"""re.Pattern: What a `next` path may not hold (`safe_next`): a control character, a space, DEL or a backslash."""
 
 
 def safe_next(value, default=None):
@@ -109,10 +115,12 @@ def _see_other(location):
 
 
 def _login_redirect():
+    """A 302 to `/login?next=<this page>`, not to be stored."""
     return _no_store(redirect(url_for("web.login", next=_here()), code=302))
 
 
 def _no_store(response):
+    """`response` (anything a view may return) as a response with `Cache-Control: no-store`."""
     response = make_response(response)
     response.headers["Cache-Control"] = "no-store"
     return response
@@ -126,6 +134,7 @@ def _relay(response, set_cookie_headers):
 
 
 def _cookie_header():
+    """The request's `Cookie` header as it came, for the `apiclient` calls made in the visitor's name; `None` without one."""
     return request.headers.get("Cookie")
 
 
@@ -157,6 +166,7 @@ def _api_message(exc):
 
 FLASH_COOKIE = "pg_flash"
 _FLASH_MAX_AGE = 300
+"""The name of the one-shot message cookie (`_flash`) and how long it lives, in seconds."""
 
 
 def _flash_path():
@@ -169,6 +179,7 @@ def _flash_path():
 
 
 def _flash_serializer():
+    """The serializer that signs and reads the flash cookie: the app's `SECRET_KEY` under this cookie's own salt."""
     return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="planetgen-web-flash")
 
 
@@ -178,7 +189,7 @@ def _flash(response, **data):
     for the next GET to show once. Signed with `SECRET_KEY` so it can't
     be forged, HttpOnly, SameSite=Strict, Secure like the session cookie,
     sent back only to `/admin` (`_flash_path`), and gone after five
-    minutes or the next `/admin` view, whichever is first.
+    minutes or the next `/admin` or `/admin/stats` view, whichever is first.
     """
     response.set_cookie(
         FLASH_COOKIE, _flash_serializer().dumps(data),
@@ -215,6 +226,8 @@ def _render(template, flashed=False, **kwargs):
 # ---------------------------------------------------------------------
 
 def _login_page(next_url, error=None, username="", status=200, pending=None):
+    """The login form (`login.html`), answered with `status`: `error` and the typed `username` are shown again, and `pending`
+    (the signed value of the first step) makes it the form that asks for the two-factor code."""
     return _render(
         "login.html", title="Admin Login", section="login", breadcrumbs=[crumb("Login")],
         description="Sign in to administer this planetGen site.",
@@ -223,6 +236,8 @@ def _login_page(next_url, error=None, username="", status=200, pending=None):
 
 
 def _signed_in(result, set_cookie_headers, next_url):
+    """The answer to a login that succeeded: a 303 to `next_url`, by way of `/account` while the default credentials have to
+    be changed, with the API's session cookie relayed."""
     if result.get("must_change_credentials"):
         destination = url_for("web.account", next=next_url)
     else:
@@ -329,7 +344,7 @@ def _account_page(admin, next_url, error=None, new_username=None, status=200, to
     if not admin.get("must_change_credentials"):
         try:
             totp.setdefault("status", apiclient.auth_totp_status(_cookie_header()))
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             totp["status"] = None  # e.g. before update.sh made admin_totp
     if totp.get("setup", {}).get("qr_svg"):
         totp["qr"] = trusted_html(totp["setup"]["qr_svg"])
@@ -460,6 +475,8 @@ def _admin_only():
 
 
 def _key_cells(key):
+    """One API key as the cells of its row: the label, the start of the key, the scopes, when it was created, last used
+    ("never") and when it expires ("never"), its status, and for a key not revoked the Revoke form."""
     revoked = key.get("revoked_at")
     action = {"text": ""}
     if not revoked:
@@ -475,6 +492,8 @@ def _key_cells(key):
 
 
 def _keys_load(state, limit, offset, want_facets):
+    """The API keys table's page of rows, for an admin only: the API's list of keys, sorted, filtered by status and cut to
+    the page in memory (`datatable.in_memory`)."""
     _admin_only()
     keys = apiclient.auth_list_api_keys(_cookie_header())
     return in_memory(
@@ -493,6 +512,8 @@ KEYS_TABLE = tables.register(Table(
      Column("expires", "Expires"), Column("status", "Status"), Column("action", "Action", sortable=False)],
     _keys_load, facets=[Facet("keys_status", "Status")], prefix="keys_", noun=("key", "keys"), default_sort="created",
 ))
+"""Table: The API keys table of `/admin` (`api-keys`, parameters prefixed `keys_`): sorted by Created unless asked otherwise,
+with a Status filter."""
 
 
 def _admin_action(cookie_header):
@@ -552,7 +573,9 @@ def _admin_action(cookie_header):
 
 @bp.route("/admin", methods=["GET", "POST"])
 def admin():
-    """The admin hub (links to the admin pages) and the API keys (a data table; create, revoke)."""
+    """The admin hub (links to the admin pages) and the API keys (a data table; create, revoke).
+    A POST is one of the page's forms (`_admin_action`): a new key, a key revoked, maintenance mode on or off, or the math
+    check. What it did is shown by the GET it redirects to (`_flash`)."""
     identity, bounce = _require_admin()
     if bounce is not None:
         return bounce
@@ -585,6 +608,7 @@ def format_duration(seconds):
 
 
 def format_count(value):
+    """A count on the site's number formatter (`format_number`: whole and comma-grouped); "unknown" for `None`."""
     return "unknown" if value is None else format_number(value)
 
 
@@ -669,7 +693,7 @@ def redis_text(info):
     """
     The Stats page's Redis row (ADM.54): whether it answers, then the settings that decide whether queued work
     survives a restart (append-only file, memory policy), the memory used, the last save and the live workers.
-    Blank when the API sent no Redis block.
+    "unknown" when the API sent no Redis block.
     """
     if not info:
         return "unknown"
@@ -701,6 +725,21 @@ def _disk_warning(level, words=None):
 
 
 def _health(stats, api_ms, cache):
+    """
+    The Server health panel of the Stats page.
+
+    Args:
+        stats (dict): The API's `admin_stats` answer.
+        api_ms (float): How long that call took, in milliseconds.
+        cache (dict): `tile_cache_info()`.
+
+    Returns:
+        dict: `status` ("healthy", "schema out of date" or "database unreachable"), `rows` (`[(label, text)]`: the API's
+            response time, versions and uptime, the Python, the load, the memory, MySQL and Redis), the tile cache's line in
+            three parts (`cache_text`, `cache_dir`, `cache_tail`) with `cache_warning` for its drive, `folders` (the other
+            folders that grow, `folder_rows`, each with its `warning`) and `database_error` (why the database can't be
+            reached, else `None`).
+    """
     api = stats["api"]
     mysql = stats.get("mysql") or {}
     database = stats["database"]
@@ -755,7 +794,7 @@ def bright_star_text(database):
     """
     The Stats page's bright-star row: how many stars the plan's scatter
     pre-placed and how many of them a sector fill has built into a system
-    (`database["bright_stars"]`, `adminStats.bright_star_counts`). Falls
+    (`database["bright_stars"]`, `db.stats.bright_star_counts`). Falls
     back to the `bright_stars` table's estimated row count when the API
     doesn't send the counts.
     """
@@ -778,7 +817,7 @@ def density_text(database):
     The Stats page's density row (PERF.11): the decaying average of the
     systems sector fills got against the systems the galaxy model
     expected, and how many sectors are measured or backfilled
-    (`database["sector_stats"]`, `adminStats.density_stats`).
+    (`database["sector_stats"]`, `db.stats.density_stats`).
     """
     stats = database.get("sector_stats")
     if not stats:
@@ -796,6 +835,8 @@ def _time_or(value, missing):
 
 
 def _schema_text(database):
+    """The Schema row: the stored schema version, and when it is not the one the code expects (or none is stored), what the
+    code expects and what to run."""
     version = database["schema_version"]
     if database["schema_current"]:
         return f"v{version} (current)"
@@ -808,6 +849,7 @@ _LEVEL_LABELS = {
     "sector": "sector vs sector",
     "system": "system vs system or sector",
 }
+"""dict[str, str]: What the Collided as column says for each level a name collided at; a level not listed is shown as it is."""
 
 
 def _name_entry(row):
@@ -842,6 +884,7 @@ NAMES_TABLE = tables.register(Table(
      Column("rows", "Now named", sortable=False)],
     _names_load, prefix="names_", noun=("name", "names"),
 ))
+"""Table: The Names made unique table of the Stats page (`duplicate-names`, parameters prefixed `names_`); no column sorts."""
 
 
 def _names_panel():
@@ -858,6 +901,7 @@ _FAILURE_LABELS = {
     "password.failed": "Wrong current password (account page)",
     "totp.failed": "Wrong two-factor code",
 }
+"""dict[str, str]: What the refused sign-ins list says for each recorded action; an action not listed is shown as recorded."""
 
 
 def _failures_panel(cookie_header):
@@ -1180,6 +1224,7 @@ def admin_generated():
     last = max(1, -(-found["total"] // GENERATED_PAGE_SIZE))
 
     def address(**changes):
+        """This page's address for the kind and the start time shown, with `changes` over them."""
         return page_url("admin_generated", **{"kind": kind, "since": since, **changes})
 
     return _render(

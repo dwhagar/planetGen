@@ -32,6 +32,7 @@ OTHER_KINDS = ("radius", "luminosity", "flux", "ratio", "angle", "density", "cou
 """tuple: Quantities with no ladder (yet). `radius` is a body radius: always km in scientific notation."""
 
 KINDS = LADDER_KINDS + OTHER_KINDS
+"""tuple: Every kind a quantity item may have: the ladder families, then `OTHER_KINDS`."""
 
 DISPLAY_UNITS = {
     "length": "m", "speed": "m_s", "time": "s", "temperature": "K", "temperature difference": "dK", "fraction": "frac", "pressure": "Pa", "gravity": "m_s2", "mass": "kg",
@@ -46,8 +47,11 @@ PLAIN_UNITS = ("ratio", "count")
 
 SECTION_KINDS = ("system", "star", "black-hole", "neutron-star", "pair", "planet", "moon", "belt", "comet", "nebula",
                  "quasar", "rogue-planet", "interstellar-comet", "asteroid-field", "supernova-remnant")
+"""tuple: The kinds a section may have; `check` refuses any other."""
 BLOCK_TYPES = ("facts", "ratings", "composition", "prose")
+"""tuple: The types a block may have; `check` refuses any other."""
 PROSE_ROLES = ("overview", "summary", "description", "depth", "interior", "life-class", "life", "timeline", "milestone", "sky", "flavor", "history")
+"""tuple: The roles a prose block may have, which say what its paragraph is about; `check` refuses any other."""
 
 
 def qty(kind, value, unit=None, **extra):
@@ -141,18 +145,20 @@ def ratings(overall, rows, gear):
 
 
 def section(kind, ref_text, title, blocks=(), children=()):
-    """A section."""
+    """A section: its `kind` (one of `SECTION_KINDS`), the `kind:id` of the stored object it describes (`None` for one that was never stored), its title, its blocks (a `None` or empty one is
+    dropped) and its child sections."""
     return {"kind": kind, "ref": ref_text, "title": title, "blocks": [b for b in blocks if b], "children": list(children)}
 
 
 def document(kind, ref_text, title, sections):
-    """The root."""
+    """The root of a Document: its `kind` (`system`, `phenomenon`, or `moon` for the moon of a free planet), the `kind:id` of the stored object or `None`, its title and its top sections."""
     return {"kind": kind, "ref": ref_text, "title": title, "sections": list(sections)}
 
 
 def walk_inline(node):
     """Every inline item (strings included) anywhere in a Document or part of one."""
     if isinstance(node, dict):
+        # An inline item is a dict that holds `qty`, or both `ref` and `name`, or nothing but one of `strong`, `chem` and `swatch`; any other dict (a section, a block, a row) is walked into.
         if "qty" in node or "ref" in node and "name" in node or ("strong" in node or "chem" in node or "swatch" in node) and len(node) == 1:
             yield node
             return

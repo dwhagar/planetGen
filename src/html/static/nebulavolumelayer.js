@@ -8,6 +8,7 @@
 //
 // A layer is `null` where the browser cannot render to a float target; the map then keeps the nebulae it had.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const {
@@ -15,9 +16,11 @@ const {
   LANES_ALPHA, LANES_FADE_PX, LANES_SPLAT_STEPS,
 } = await import(`./nebulavolume.js${VERSION_QUERY}`);
 
+// The four corners of a splat's quad, in the order the index list joins them into two triangles.
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 // The target is this share of the canvas across: the nebulae are soft, and the splats are cheap to add up at a quarter of the pixels.
 export const TARGET_SCALE = 0.5;
+// How many family colors the shader's table holds.
 const MAX_FAMILIES = 8;
 
 // Whether `renderer` can render to a half-float target (and blend into it).
@@ -44,11 +47,15 @@ export function createNebulaVolumeLayer(scene, camera, canvasEl, renderer, optio
   const store = createVolumeStore(o.fetchBytes, () => { if (o.onChange) o.onChange(); });
 
   const familyUniform = Array.from({ length: MAX_FAMILIES }, () => new THREE.Vector4(0, 0, 0, 0));
+  // Writes each family's color, and whether it shows (the fourth number), into the shader's table.
   function writeFamilies() {
     familyColours.forEach((colour, i) => { if (i < MAX_FAMILIES) familyUniform[i].set(colour[0], colour[1], colour[2], familyOn[i]); });
   }
   writeFamilies();
 
+  // The material of one volume's splats. Each point is a quad sized in pixels in the vertex shader (the splat's width in parsecs through
+  // the camera's focal length, held between MIN_SPLAT_PX and MAX_SPLAT_PX), in the color of its family times its strength, and the
+  // quads are added up in the target (an additive blend, no depth test).
   function splatMaterial(volume) {
     return new THREE.ShaderMaterial({
       uniforms: {
@@ -113,6 +120,8 @@ export function createNebulaVolumeLayer(scene, camera, canvasEl, renderer, optio
     });
   }
 
+  // The mesh of one volume: four vertices per point, the positions as offsets from the middle of the points rounded to a whole parsec
+  // (where the mesh sits), so that a float32 holds them.
   function meshOf(volume) {
     const n = volume.count;
     const frame = centerOf(volume).map(Math.round);
@@ -185,6 +194,7 @@ export function createNebulaVolumeLayer(scene, camera, canvasEl, renderer, optio
   probe.frustumCulled = false;
   probeScene.add(probe);
 
+  // Makes the half-float target at TARGET_SCALE of the canvas, and again whenever the canvas has changed size.
   function ensureTarget() {
     const width = Math.max(2, Math.floor(Math.max(1, canvasEl.clientWidth) * TARGET_SCALE));
     const height = Math.max(2, Math.floor(Math.max(1, canvasEl.clientHeight) * TARGET_SCALE));
@@ -319,6 +329,7 @@ export function createNebulaVolumeLayer(scene, camera, canvasEl, renderer, optio
     return { width, height, sums, capped };
   }
 
+  // Shows or hides one family (its index in `colours`) in every volume; an index out of range does nothing.
   function setFamilyVisible(index, value) {
     if (index >= 0 && index < familyOn.length) {
       familyOn[index] = value ? 1 : 0;

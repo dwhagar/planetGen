@@ -776,19 +776,26 @@ def test_the_escape_is_compared_to_the_pressure_the_air_settled_at_without_it(mo
     and the reducing mixtures of the first steps, which a settled air does not keep, took the whole air: an Earth-mass world in the habitable zone of a Sun-like
     star fell to a vacuum in most seeds."""
     real = sa.mixture_escape.apply
-    columns = []
+    real_solve = sa._solve
+    columns = []          # GEN.1921: one list per fixed point (the air of a body is solved at each step of its history as well as at its end)
 
     def recording(subject, result, column_bar=None):
-        columns.append(column_bar)
+        columns[-1].append(column_bar)
         return real(subject, result, column_bar)
 
+    def one_fixed_point(*args):
+        columns.append([])
+        return real_solve(*args)
+
     monkeypatch.setattr(sa.mixture_escape, "apply", recording)
+    monkeypatch.setattr(sa, "_solve", one_fixed_point)
     for seed in (3, 4, 5):                                           # (a seed whose air needs no escape step, or that leaves no air at all, is no sample of the order; 6 was one until GEN.1323, 2 until GEN.1836)
         columns.clear()
         planet = _earth_like_planet(seed)
         assert planet.atmospheric_pressure > 0.0, seed
-        assert columns and None not in columns, seed                 # no step before the air settled lost anything
-        assert len(set(columns)) == 1, seed                          # and every step after it compares to the one settled pressure
+        steps = [column for column in columns if column]
+        assert steps and all(None not in column for column in steps), seed                 # no step before the air settled lost anything
+        assert all(len(set(column)) == 1 for column in steps), seed                        # and every step after it compares to the one settled pressure
 
 
 def _escape_flags(monkeypatch, seed, max_steps=None):

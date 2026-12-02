@@ -2,7 +2,7 @@
 //
 // The Admin settings page (web/templates/admin_settings.html, ADM.103): search that filters as you type, the
 // "Show settings that cannot be changed" switch (remembered in this browser and carried in the address as
-// ?show=fixed), a live count of the changes made, a duration box that says what it means in words, a colour picker
+// ?show=fixed), a live count of the changes made, a duration box that says what it means in words, a color picker
 // that follows its box, and a rate's "No limit" box. Without script the same page works: the search and the switch
 // are a plain GET form (its Apply button), and the server draws the page they ask for.
 
@@ -10,8 +10,10 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 
+// The localStorage key of the "Show settings that cannot be changed" switch: "1" for on, "0" for off.
 const STORE_KEY = "planetgen.settings.showFixed";
 
+// Whether the switch was left on in this browser; false when the storage cannot be read.
 function stored() {
   try {
     return window.localStorage.getItem(STORE_KEY) === "1";
@@ -20,6 +22,7 @@ function stored() {
   }
 }
 
+// Keeps the switch for the next visit.
 function remember(on) {
   try {
     window.localStorage.setItem(STORE_KEY, on ? "1" : "0");
@@ -44,12 +47,17 @@ export function durationText(value, unit) {
   return parts.length ? parts.join(" ") : `${seconds} seconds`;
 }
 
+// Whether a control differs from what the page came with: the tick of a box or a radio button, the chosen options of a list,
+// else the text.
 function changed(control) {
   if (control.type === "checkbox" || control.type === "radio") return control.checked !== control.defaultChecked;
   if (control.tagName === "SELECT") return Array.from(control.options).some((o) => o.selected !== o.defaultSelected);
   return control.value !== control.defaultValue;
 }
 
+// Wires one settings page: the search and the switch over the rows (`data-setting`) and their groups (`data-group`), and, when
+// the page has the form, the count of changes, the duration words, the color pickers and the "No limit" boxes. The Apply button
+// is hidden, because the script applies the search and the switch as they change.
 export function init(root) {
   const form = root.querySelector(".settings-form");
   const filter = root.querySelector(".settings-filter");
@@ -62,6 +70,8 @@ export function init(root) {
   const fixedCount = Number(root.dataset.fixedCount || 0);
   if (apply) apply.hidden = true;
 
+  // Shows or hides the settings that cannot be changed. With `save` (the visitor moved the switch) the choice is kept in this
+  // browser and written into the address as `?show=fixed`.
   const setFixed = (on, save) => {
     root.dataset.showFixed = on ? "true" : "false";
     if (toggle) toggle.checked = on;
@@ -77,6 +87,9 @@ export function init(root) {
 
   const visible = (row) => !row.classList.contains("setting-fixed") || root.dataset.showFixed === "true";
 
+  // Applies the search and the switch. A row matches when every typed word is in its `data-search` text. A group, and its link in
+  // the list of groups, shows while one of its rows does. A match inside a folded block of advanced settings opens the block. The
+  // note says when nothing matches, or how many matches are among the settings that cannot be changed and are not shown.
   function refresh() {
     const terms = (search ? search.value : "").toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
@@ -120,6 +133,8 @@ export function init(root) {
   const save = form.querySelector("[data-settings-save]");
   const idle = count ? count.textContent : "";
 
+  // Counts the settings with a changed control and says so beside Save, which is disabled while nothing is changed. A color
+  // picker is not counted itself: the text box beside it is.
   function tally() {
     const touched = new Set();
     form.querySelectorAll("[data-setting]").forEach((row) => {
@@ -133,15 +148,18 @@ export function init(root) {
   form.addEventListener("change", tally);
   tally();
 
+  // A duration box says in words what its number means, as it is typed (`data-duration` is its unit: "hours", else seconds).
   form.querySelectorAll("[data-duration]").forEach((box) => {
     const out = box.parentElement.querySelector("[data-duration-text]");
     box.addEventListener("input", () => { if (out) out.textContent = durationText(box.value.trim(), box.dataset.duration); });
   });
+  // A color picker writes its choice in the text box beside it, and follows the box when that holds a whole `#rrggbb`.
   form.querySelectorAll("[data-color-picker]").forEach((picker) => {
     const text = picker.parentElement.querySelector("[data-color-text]");
     picker.addEventListener("input", () => { text.value = picker.value; tally(); });
     text.addEventListener("input", () => { if (/^#[0-9a-fA-F]{6}$/.test(text.value)) picker.value = text.value; });
   });
+  // A rate: ticking "No limit" empties the count, and typing a count unticks it.
   form.querySelectorAll(".setting-rate").forEach((group) => {
     const off = group.querySelector("input[type=checkbox]");
     const countBox = group.querySelector("input[type=text]");
@@ -150,4 +168,5 @@ export function init(root) {
   });
 }
 
+// Every settings page block of the document (there is one).
 document.querySelectorAll("[data-settings]").forEach(init);

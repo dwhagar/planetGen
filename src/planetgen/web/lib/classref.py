@@ -6,8 +6,10 @@ The class reference catalog behind the `/classes` pages
 spectral and luminosity classes, planet classes, nebula and supernova
 remnant classes, asteroid field letters, black hole and rogue planet
 mass classes, comet period classes), built from the generator's own
-tables (`planetgen.tuning`, `physical_constants`,
-`stellarEvolution`, `nebulaData`, `cometData`) so the pages always show
+tables (`planetgen.tuning`, `physics.constants`, `physics.stellar_evolution`,
+`physics.planet_classes` and `class_fit`, `generation.phenomena.nebula`,
+`generation.comet`, `generation.forced_star`, the Mamajek sequence of
+`datasets`) so the pages always show
 the values the program uses. Nothing here repeats a number or a
 description by hand.
 
@@ -19,8 +21,10 @@ at startup, `web.init_app`) and returns the cached result after that:
                                     "facts": [(label, text)]}}}}
 
 A type's `name` is its page title ("Planet Classes") and `label` names
-one of its classes ("Planet class" M). Every value is plain text; the
-templates escape it.
+one of its classes ("Planet class" M). A value is plain text, which the
+templates escape, or `Markup` where the catalog writes the HTML itself: a
+planet class's conditions (`_rule_html`) and a cloud's contents
+(`_contents`).
 
 The pages that show a class link it with `class_url_parts` (is this a
 real class?) and, for a star, `star_type_classes` ("G2V Yellow Main
@@ -51,7 +55,7 @@ LUMINOSITY_CLASS_ALIASES = {"D": "VII"}
 of their own and link to the class they stand for."""
 
 PLANET_TYPE_LABELS = {"t": "Terrestrial", "g": "Gas giant"}
-"""dict: `PLANET_CLASSES[...]["type"]` -> label."""
+"""dict: A planet class's kind (`kind` of a `planet_classes.CLASSES` row, the `type` of `tuning.PLANET_CLASSES`) -> label."""
 
 PLANET_ZONE_LABELS = {"h": "Hot zone", "e": "Habitable zone (ecosphere)", "c": "Cold zone",
                       "r": "Interstellar space (rogue planet)"}
@@ -62,11 +66,13 @@ ROGUE_MASS_CLASS_NAMES = {
     "jupiter": "Jupiter-mass", "brown-dwarf": "Brown dwarf",
 }
 """dict: Display name of each `rogue_planets.mass_bin`
-(`program_constants.ROGUE_PLANET_MASS_BIN_CHOICES`)."""
+(`tuning.ROGUE_PLANET_MASS_BIN_CHOICES`)."""
 
 _COMPACT_LABELS = {"neutron_star": "Neutron star", "black_hole": "Black hole", None: "None"}
+"""dict: How the kinds of compact object a remnant class allows (its `compact`) are written; `None` is a remnant with none."""
 
 _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
+"""dict: The `str.translate` table that writes the sign and the digits of an exponent as superscripts."""
 
 
 # ---------------------------------------------------------------------
@@ -74,6 +80,8 @@ _SUPERSCRIPT = str.maketrans("-0123456789", "⁻⁰¹²³⁴⁵⁶⁷⁸⁹")
 # ---------------------------------------------------------------------
 
 def _is_scientific(value):
+    """Whether `number` writes `value` as "a × 10ⁿ" when no style is forced: its size is ten thousand or more or, for a value that is
+    not 0, under a thousandth."""
     magnitude = abs(value)
     return value != 0 and (magnitude >= 1e4 or magnitude < 1e-3)
 
@@ -137,10 +145,13 @@ def _label(key):
 # ---------------------------------------------------------------------
 
 def _entry(code, name, summary, facts):
+    """One class's entry, in the shape the module docstring gives."""
     return {"code": code, "name": name, "summary": summary, "facts": facts}
 
 
 def _star_spectral():
+    """The star spectral classes: one for each letter of `SPECTRAL_CLASS_COLORS`, with its temperatures from the Mamajek sequence and
+    the mass, the luminosity and the share of its main-sequence stars from `forced_star.letter_summary`."""
     classes = {}
     for letter, color in phys.SPECTRAL_CLASS_COLORS.items():
         low_k, high_k = mamajek_sequence.letter_range_k(letter)
@@ -169,6 +180,8 @@ def _star_spectral():
 
 
 def _star_luminosity():
+    """The Yerkes luminosity classes of `YERKES_CLASS_NAMES`, each with its luminosity, its mass and, where the model gives one, its
+    share from `forced_star.class_summary`. An alias (`LUMINOSITY_CLASS_ALIASES`) has no entry; its class lists it as "Also written"."""
     classes = {}
     for code, name in YERKES_CLASS_NAMES.items():
         if code in LUMINOSITY_CLASS_ALIASES:
@@ -202,6 +215,8 @@ _RULE_UNITS = {"Pa": "Pa", "K": "K", "C": "degC", "g": "g0", "Earth masses": "Me
 """dict: The registry unit of each unit a class condition is written in (`planet_classes.DOCUMENT`'s quantities)."""
 
 _SLOT = re.compile("\ue000(\\d+)\ue001")
+"""re.Pattern: The mark `_rule_html` leaves in the words where span number N goes: N between two private-use characters, which
+escaping leaves as they are."""
 
 
 def _rule_html(words_of, prefix=""):
@@ -213,6 +228,8 @@ def _rule_html(words_of, prefix=""):
     spans = []
 
     def measure(value, unit):
+        """The hook: keeps the span of `value` in `unit` and returns the mark of its place, or `None` for a unit with no registry
+        unit, which `condition_words` then writes as usual."""
         key = _RULE_UNITS.get(unit)
         if key is None:
             return None
@@ -278,6 +295,7 @@ def _cloud_facts(data):
 
 
 def _nebula():
+    """The nebula classes (`NEBULA_CLASS_LETTERS`), each from its row of `tuning.NEBULA_CLASSES`."""
     classes = {}
     for code in NEBULA_CLASS_LETTERS:
         data = pc.NEBULA_CLASSES[code]
@@ -303,6 +321,7 @@ def _nebula():
 
 
 def _supernova_remnant():
+    """The supernova remnant classes (`REMNANT_CLASS_LETTERS`), each from its row of `tuning.NEBULA_CLASSES`."""
     classes = {}
     for code in REMNANT_CLASS_LETTERS:
         data = pc.NEBULA_CLASSES[code]
@@ -329,6 +348,8 @@ def _supernova_remnant():
 
 
 def _asteroid_field():
+    """The asteroid field letters: each letter of `tuning.ASTEROID_FIELD_COMPOSITIONS` with its composition family and the densities
+    that carry it. The notes say what the size digit after the letter means (`ASTEROID_FIELD_SIZE_DIGIT_RANGE`)."""
     densities = {}  # letter -> (family, data, [density, ...])
     for family, data in pc.ASTEROID_FIELD_COMPOSITIONS.items():
         for density, letter in data["letters"].items():
@@ -362,6 +383,8 @@ def _asteroid_field():
 
 
 def _black_hole():
+    """The black hole mass classes (`tuning.BLACK_HOLE_MASS_CLASSES`), each with its mass range and where it is found, where the
+    tables say so, and the range of spins."""
     ranges = {
         "stellar": (pc.BLACK_HOLE_MASS_RANGE_SOLAR[0], pc.BLACK_HOLE_MASS_TOP_SOLAR),   # 5 to 20 at the sun's metals, up to the top where they are few (GEN.554)
         "intermediate": pc.BLACK_HOLE_INTERMEDIATE_MASS_RANGE_SOLAR,
@@ -399,6 +422,8 @@ def _black_hole():
 
 
 def _rogue_planet():
+    """The rogue planet mass classes: the bins of `tuning.ROGUE_PLANET_MASS_BIN_EDGES_EARTH`, then the brown dwarf, with the
+    temperatures at which its L, T and Y types start (`brown_dwarf_types`)."""
     classes = {}
     for code, (low, high) in pc.ROGUE_PLANET_MASS_BIN_EDGES_EARTH.items():
         name = ROGUE_MASS_CLASS_NAMES.get(code, _label(code))
@@ -431,6 +456,8 @@ which has no period class (UX.29)."""
 
 
 def _comet():
+    """The comet classes: the period classes of `tuning.COMET_PERIOD_CLASSES`, each with its share of the periodic comets, then
+    `PARABOLIC_COMET_CLASS`."""
     total = sum(data["weight"] for data in pc.COMET_PERIOD_CLASSES.values())
     classes = {}
     for code, data in pc.COMET_PERIOD_CLASSES.items():
@@ -471,6 +498,7 @@ _BUILDERS = (
     ("rogue-planet", _rogue_planet),
     ("comet", _comet),
 )
+"""tuple: `(type slug, builder)` of every class type, in the order `catalog()` holds them."""
 
 
 @functools.lru_cache(maxsize=None)

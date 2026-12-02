@@ -16,6 +16,7 @@
  */
 export function quietReconnect(show, graceMs, timers = globalThis) {
   let pending = null;
+  // Calls off the wait for the note, if one is running.
   const cancel = () => {
     if (pending !== null) {
       timers.clearTimeout(pending);
@@ -23,6 +24,7 @@ export function quietReconnect(show, graceMs, timers = globalThis) {
     }
   };
   return {
+    // The stream reported an error: start the wait, unless one is running already. The note shows when the wait runs out.
     lost() {
       if (pending === null) {
         pending = timers.setTimeout(() => {
@@ -31,6 +33,7 @@ export function quietReconnect(show, graceMs, timers = globalThis) {
         }, graceMs);
       }
     },
+    // The stream is open again: call off the wait and clear the note.
     restored() {
       cancel();
       show("");

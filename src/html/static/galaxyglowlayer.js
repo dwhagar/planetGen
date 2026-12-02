@@ -6,10 +6,12 @@
 // capped by the driver). `setBlobs` takes what `blobsOf` made; `update` sets each blob's strength from the share the cut
 // gives its node and from its apparent brightness (call it every frame the camera or the cut may have moved).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { glowLook } = await import(`./galaxyglow.js${VERSION_QUERY}`);
 
+// The four corners of a blob's quad, in the order the index list joins them into two triangles.
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
 // A star's color from its surface temperature (Tanner Helland's fit), as [r, g, b] in 0..1.
@@ -190,6 +192,7 @@ export function createGlowLayer(scene, camera, canvasEl, options) {
     radiusAttribute.needsUpdate = true;
   }
 
+  // Turns the whole layer on or off; the next `update` works the strengths out again.
   function setVisible(value) {
     on = !!value;
     signature = "";
