@@ -461,9 +461,18 @@ def _bright_fraction(min_luminosity_sol, population, mass_range, window, fe_bin)
     The share of ALL of a population's living stars, of the age law `window` and birth [Fe/H] `fe_bin` (a population's own
     mean composition, `reference_fe_h`, GEN.661), that are at least `min_luminosity_sol` bright and born in `mass_range`:
     the mean of each cell's measure over stratified IMF quantiles. It reads the measure of a few stars a cell and no
-    bound, which is most of what a sampling table spends its time on.
+    bound, which is most of what a sampling table spends its time on. Kept across processes like the tables are (`band_table_cache`, OPS.370): a unit forked
+    from a template that holds only the floor's tables used to work out the share of every band of its stage again, 2 to 19 s a unit on a 4,699-component galaxy, and now reads it.
     """
     check_threshold(min_luminosity_sol, population)
+    return band_table_cache.kept(
+        "fraction", (min_luminosity_sol, population, mass_range, window, fe_bin),
+        lambda: _work_out_bright_fraction(min_luminosity_sol, mass_range, window, fe_bin),
+        float, float)
+
+
+def _work_out_bright_fraction(min_luminosity_sol, mass_range, window, fe_bin):
+    """What `_bright_fraction` keeps (OPS.370): its share, worked out from the cells of `_fraction_terms`."""
     living, cells = _fraction_terms(mass_range, window, fe_bin)
     bright = 0.0
     for count, masses, points in cells:
