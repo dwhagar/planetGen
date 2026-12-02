@@ -62,7 +62,7 @@ def test_a_carbon_poor_star_gives_less_organic_carbon():
 
 def test_a_belt_carries_its_altered_grains_and_the_taxa_c_and_b_read_them():
     dry = dry_oxidation.belt_dry(700.0, 2.7, 2.34, SOLAR_RATIO)
-    assert set(dry.altered) == {"C", "B", "P", "D"} and set(dry.taxon_grains()) == {"S", "E", "C", "B", "P", "D"}
+    assert set(dry.altered) == {"C", "B", "P", "D"} and set(dry.taxon_grains()) == {"S", "E", "C", "B", "P", "D", "K", "L"}
     assert dry.altered["B"]["serpentine"] > dry.altered["C"]["serpentine"] > 0.0
     young = dry_oxidation.belt_dry(700.0, 2.7, 2.34, 0.0)
     assert "serpentine" not in young.altered["C"] and young.altered["C"]["water_ice"] > 0.3, "a star born without aluminium-26 melts no ice and its hydrated-family bodies keep it"
