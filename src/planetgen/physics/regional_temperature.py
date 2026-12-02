@@ -86,9 +86,6 @@ GROUND_INERTIA = 300.0
 """float: The thermal inertia of the ground, J/(m2 K s^0.5) (DESIGN: lunar regolith 55, Mars about 300, bare rock
 2000 to 2500; a stand-in until the surface composition sets it)."""
 
-NIGHT_FLOOR_K = 20.0
-"""float: The coldest a night side drops, kelvin (the heat from the ground; DESIGN stand-in)."""
-
 LOCK_TOLERANCE = 1e-3
 """float: How close the rotation period is to the orbital period to count as locked (the generator sets them equal)."""
 

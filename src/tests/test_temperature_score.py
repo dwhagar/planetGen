@@ -12,7 +12,7 @@ import pytest
 
 from planetgen.physics import equipment, habitability as hab
 from planetgen.physics import habitability_world as hw
-from planetgen.physics import regional_temperature, rogue_habitability, seasonal_swing, temperature_coverage as tc
+from planetgen.physics import constants, regional_temperature, rogue_habitability, seasonal_swing, temperature_coverage as tc
 from planetgen.physics.habitability import World
 
 from tests.test_habitability_world import _earth
@@ -132,7 +132,7 @@ def test_a_hot_airless_body_that_spins_fast_gives_a_series_that_is_a_number():
     """A close-in airless body that turns near its orbit used to overflow in the emission and give a series of NaN (GEN.1265)."""
     series = seasonal_swing.temperature_series(22.48, 16.9, 26.25, 673.6, 67237.8, 0.305, 0.0, 0.288, 0.0)
     assert np.isfinite(series.temperature_k).all()
-    assert series.temperature_k.max() < 2000.0 and series.temperature_k.min() >= seasonal_swing.FLOOR_K
+    assert series.temperature_k.max() < 2000.0 and series.temperature_k.min() >= constants.COSMIC_BACKGROUND_TEMPERATURE_K
 
 
 def test_the_bands_are_read_off_the_series_and_average_to_the_mean():

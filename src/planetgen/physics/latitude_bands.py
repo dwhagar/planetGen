@@ -23,7 +23,9 @@ For a body that turns on its own, each band holds, from a circular orbit round a
 
 A world that turns once an orbit has no latitude day: its seven bands are rings round the point under the star, the same width, from the day side to the night side. Their
 states are `permanent day side`, `terminator band` (the ring that holds the line between them) and `permanent night side`; the temperatures follow the cosine of the angle
-from the substellar point, shared by the air with `regional_temperature.LOCKED_TRANSPORT_X0`.
+from the substellar point, shared by the air with `regional_temperature.LOCKED_TRANSPORT_X0`. A ring no light reaches and no air warms is as warm as the body's own heat
+keeps it (GEN.1969, GEN.1950: `mean f^(1/4)` with `f` the heat's share of the balance, where a floor of 20 K stood in for that heat before it was stored), and no band is under
+the cosmic background.
 
 Limits. The orbit is circular, so a north band and its south twin are equal (the bands stay separate for the eccentric orbit the model will gain). The star is a disk without
 refraction. The day and night swing is the damped-oscillator estimate of `regional_temperature` for the equator times the cosine of the band's latitude.
@@ -284,7 +286,7 @@ def _ring_state(i):
     return TERMINATOR
 
 
-def _temperatures(insolation, areas, mean, share, floor=False, own=0.0):
+def _temperatures(insolation, areas, mean, share, own=0.0):
     """
     The bands' `insolation` (any one unit, by `areas`) turned into band temperatures. Each band radiates what it takes in, `mean (I / <I>)^(1/4)` with `<I>` the area mean of the
     insolation; each is then pulled toward the stored temperature `mean` by the air's `share`, and the whole is scaled so the bands together still radiate what the body does at
@@ -299,6 +301,9 @@ def _temperatures(insolation, areas, mean, share, floor=False, own=0.0):
     equator at 21.8 K, where its star, 27 millionths of its balance, can move no place by a thousandth of a kelvin.) With `own` 0 the bands are the ones they always were,
     to the last bit. The heat is added after the air's share, not before it: the pull toward the mean works on temperatures, and a fourth root taken first would turn a
     heat of two parts in ten thousand of the balance into three kelvin on a night side the air already keeps at 250 K, where that heat can warm it by a hundredth.
+
+    No band is colder than the cosmic background (GEN.1950). A band no light reaches and no air warms (the night rings of an airless world that keeps one face to its star)
+    radiates the body's own heat alone, `mean own^(1/4)`: the 20 K that held such a ring before stood in for that heat.
     """
     total = sum(areas)
     light = sum(area * max(value, 0.0) for area, value in zip(areas, insolation)) / total
@@ -307,7 +312,7 @@ def _temperatures(insolation, areas, mean, share, floor=False, own=0.0):
     out = [temperature * mean / together for temperature in pulled]
     if own:
         out = [mean * (own + (1.0 - own) * (temperature / mean) ** 4) ** 0.25 for temperature in out]
-    return [max(temperature, rt.NIGHT_FLOOR_K) for temperature in out] if floor else out
+    return [max(temperature, constants.COSMIC_BACKGROUND_TEMPERATURE_K) for temperature in out]
 
 
 def alpha_deg_of(values):
@@ -345,7 +350,7 @@ def compute(values, alpha_deg=0.0):
     if locked:
         areas = [(math.cos(math.radians(i * BAND_WIDTH_DEG)) - math.cos(math.radians((i + 1) * BAND_WIDTH_DEG))) / 2.0 for i in range(BAND_COUNT)]
         insolation = _ring_insolation()
-        temperatures = _temperatures(insolation, areas, mean, share, floor=True, own=own)
+        temperatures = _temperatures(insolation, areas, mean, share, own=own)
         for i, (high, low) in enumerate(_bounds()):
             bands.append(Band(RING_NAMES[i], i * BAND_WIDTH_DEG, (i + 1) * BAND_WIDTH_DEG, areas[i], temperatures[i], None, None, 0.0, None, None, None, None, _ring_state(i)))
         return bands

@@ -18,6 +18,7 @@ YEAR_H = 8766.0
 EARTH = (24.0, YEAR_H, 23.4, 288.0, 1361.0, 0.30, 101325.0, 9.8, 0.7)
 NITRIKIN = (27.9 * 24.0, 28.5 * 24.0, 128.3, 288.0, 1361.0, 0.30, 101325.0, 9.8, 0.0)
 SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
+COSMIC_K = constants.COSMIC_BACKGROUND_TEMPERATURE_K
 
 
 def locked(pressure_pa):
@@ -63,7 +64,7 @@ def test_the_cells_radiate_together_at_the_stored_temperature_and_their_plain_me
     assert series.area_time_mean_k() < world[3]
     assert series.emissivity == pytest.approx((1.0 - world[5]) * world[4] / 4.0 / (SIGMA * world[3] ** 4))
     assert series.mean_k.shape == series.temperature_k.shape[:2] and series.mean_k.shape[0] == 12
-    assert series.temperature_k.min() >= ss.FLOOR_K - 1.0e-9
+    assert series.temperature_k.min() >= COSMIC_K
     assert series.temperature_k.max() <= zenith_limit_k(world, series.emissivity) * (1.0 + 1.0e-9)
     assert series.converged
 
@@ -232,7 +233,49 @@ def test_the_series_is_deterministic_and_refuses_what_it_cannot_use():
 def test_a_body_with_no_air_has_no_transport_and_the_floor_holds():
     series = ss.temperature_series(24.6 * 24.0, 24.6 * 24.0 * 3.0, 0.0, 250.0, 1361.0, 0.1, 0.0, 1.6, 0.0)
     assert series.share == 0.0
-    assert series.temperature_k.min() >= ss.FLOOR_K - 1.0e-9
+    assert series.temperature_k.min() >= COSMIC_K
+
+
+# GEN.1950: the coldest a place can be is what the body's own heat keeps it at, not a 20 K that stood in for that heat.
+
+COLD_MOON = (15.510450232411804, 15.510465265756103 * 1031736.5135464674, 32.1906418298757, 9.079300998976642, 1.372e-3, 0.4898, 0.0, 0.014846601769152099 * 9.80665, 0.0)
+"""A moon the review's census drew (seed 7039, the first moon of planet 11): 1.6e20 kg of ice and rock stored at 9.08 K, 45 percent of it its star's work and the rest its own heat."""
+COLD_MOON_HEAT_W_M2 = 0.00021036438014067593
+
+
+def test_the_coldest_place_is_what_the_bodys_own_heat_keeps_it_at_and_never_under_the_cosmic_background():
+    assert ss.coldest_place_k(0.0, SIGMA) == COSMIC_K == 2.725
+    assert ss.coldest_place_k(1.0e-9, SIGMA) == COSMIC_K                                           # a heat that alone gives 0.4 K
+    assert ss.coldest_place_k(0.087, SIGMA) == pytest.approx(35.2, abs=0.05)                       # the heat flow of an Earth
+    assert ss.coldest_place_k(0.087, SIGMA / 1.6) == pytest.approx(35.2 * 1.6 ** 0.25, abs=0.05)   # under the same blanket as the starlight
+    assert ss.coldest_place_k(COLD_MOON_HEAT_W_M2, SIGMA) == pytest.approx(7.80, abs=0.01)
+
+
+def test_the_map_of_a_body_colder_than_20_k_is_the_bodys_own():
+    """GEN.1950: the series held every place at 20 K or more, which is above the whole of this body. With the energy closure of GEN.1931 its map read 11.8 K at every place
+    and every hour (the upper bound of the clip, which numpy returns when the lower one is above it) and its passes never settled."""
+    series = ss.temperature_series(*COLD_MOON, internal_flux_w_m2=COLD_MOON_HEAT_W_M2)
+    assert series.converged and series.passes < 10
+    assert series.radiating_mean_k() == pytest.approx(COLD_MOON[3], rel=5.0e-4)                    # the cells radiate together what the body does
+    own_k = ss.coldest_place_k(COLD_MOON_HEAT_W_M2, SIGMA)
+    assert own_k - 1.0e-9 <= series.temperature_k.min() < COLD_MOON[3] < series.temperature_k.max()         # a night under the stored temperature, a day over it
+    assert series.temperature_k.max() <= ((COLD_MOON_HEAT_W_M2 + (1.0 - 0.4898) * 1.372e-3) / SIGMA) ** 0.25      # the star at the zenith and the heat: 11.3 K
+    assert series.temperature_k.max() - series.temperature_k.min() > 0.5
+
+
+@pytest.mark.parametrize("heat, night_k", [(0.5, 54.5), (0.01, 20.5), (0.001, 11.5)])
+def test_the_night_side_of_an_airless_world_that_keeps_one_face_to_its_star_is_as_warm_as_its_own_heat(heat, night_k):
+    flux, albedo = 2000.0, 0.2
+    mean = ((heat + (1.0 - albedo) * flux / 4.0) / SIGMA) ** 0.25
+    series = ss.temperature_series(240.0, 240.0, 0.0, mean, flux, albedo, 0.0, 9.8, 0.0, internal_flux_w_m2=heat)
+    assert series.converged and series.radiating_mean_k() == pytest.approx(mean, rel=5.0e-4)
+    assert series.temperature_k.min() == pytest.approx((heat / SIGMA) ** 0.25, rel=1.0e-6) == pytest.approx(night_k, abs=0.05)     # 0.01 and 0.001 W/m2: at 20 K before
+
+
+def test_a_row_with_no_heat_stored_has_a_night_side_at_the_cosmic_background():
+    series = ss.temperature_series(240.0, 240.0, 0.0, equilibrium_k(2000.0, 0.2), 2000.0, 0.2, 0.0, 9.8, 0.0)
+    assert series.converged and series.temperature_k.min() == COSMIC_K
+    assert series.radiating_mean_k() == pytest.approx(equilibrium_k(2000.0, 0.2), rel=5.0e-4)
 
 
 def test_a_body_that_turns_many_times_an_orbit_has_few_columns_and_a_slow_one_has_twelve():

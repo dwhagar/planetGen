@@ -91,7 +91,7 @@ def test_the_day_center_of_a_locked_airless_world_is_no_hotter_than_its_star_can
     bands = lb.compute(dict(LOCKED, atmospheric_pressure_pa=0.0), 0.5)
     mean = LOCKED["surface_temperature_k"]
     assert 1.2 * mean < bands[0].mean_k < 2.0 ** 0.5 * mean
-    assert bands[-1].mean_k == 20.0                                           # the night side, at the floor
+    assert bands[-1].mean_k == constants.COSMIC_BACKGROUND_TEMPERATURE_K     # the night side of a row with no heat of its own stored (GEN.1950)
     assert radiating_mean_k(bands) == pytest.approx(mean, rel=1e-3)           # the floor adds the little the night side radiates
 
 
@@ -343,7 +343,7 @@ def test_the_night_side_of_a_locked_world_is_as_warm_as_its_own_heat_keeps_it():
     airless = dict(LOCKED, atmospheric_pressure_pa=0.0)
     mean = airless["surface_temperature_k"]
     cold = lb.compute(airless)
-    assert cold[-1].mean_k == 20.0 and cold[-1].state == lb.NIGHT_SIDE                   # no heat of its own: the night floor
+    assert cold[-1].mean_k == constants.COSMIC_BACKGROUND_TEMPERATURE_K and cold[-1].state == lb.NIGHT_SIDE       # no heat of its own stored: the cosmic background (GEN.1950)
     warm = lb.compute(_with_heat(airless, 0.5))
     assert warm[-1].mean_k == pytest.approx(mean * 0.5 ** 0.25, rel=1e-12) and warm[-2].mean_k == warm[-1].mean_k       # no light reaches the night: the heat alone, 227 K
     assert warm[0].mean_k < cold[0].mean_k and warm[0].mean_k > mean                     # the day center is nearer the mean

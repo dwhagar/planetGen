@@ -65,7 +65,9 @@ def test_the_moon_is_locked_with_a_hot_day_side_and_a_cold_night():
     out = rt.compute(MOON)
     means = _means(out)
     assert [out[rt.column(number, "state")] for number in (1, 4, 7)] == ["permanent day side", "terminator band", "permanent night side"]
-    assert means[0] > 250.0 and means[6] == rt.NIGHT_FLOOR_K
+    assert means[0] > 250.0 and means[6] == constants.COSMIC_BACKGROUND_TEMPERATURE_K       # a row with no heat of its own stored: nothing warms the night but the sky
+    warm = _means(rt.compute(dict(MOON, greenhouse_factor=0.0, climate_heat_flux_w_m2=0.02)))
+    assert warm[6] == pytest.approx((0.02 / SIGMA) ** 0.25, rel=1e-9) == pytest.approx(24.4, abs=0.05)       # GEN.1950: the night side is as warm as the body's own heat keeps it
     assert means == sorted(means, reverse=True)
     assert all(out[rt.column(number, field)] is None for number in range(1, 8) for field in ("day_hours", "night_hours", "longest_day_days", "longest_night_days"))
 
