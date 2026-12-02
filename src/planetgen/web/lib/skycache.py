@@ -34,10 +34,15 @@ BAND_PREFIX = "b"
 it depends on), so the name says what the file holds and a changed galaxy is a new name."""
 
 _BAND_KEY = re.compile(r"^[0-9a-f]{16,64}$")
+"""re.Pattern: A band's key as a file name may carry it: 16 to 64 lower-case hex digits and nothing else."""
 
 
 _BAND_SIZE = (256, 128)
+"""tuple: The width and height, in pixels, of a glow image that is served from the cache."""
+
 _BAND_BYTES = _BAND_SIZE[0] * _BAND_SIZE[1] * 6
+"""int: The length of such an image: three half floats (`rgb16f`, 2 bytes each) for every pixel. A stored file of any other length is
+not served; the API is asked again."""
 
 
 def sky_filename(system_id, limit, key):
@@ -46,6 +51,7 @@ def sky_filename(system_id, limit, key):
 
 
 def _pattern(system_id, limit):
+    """The file name pattern of every stored copy of the sky of `system_id` at `limit`, whatever its version key."""
     return f"{NAME_PREFIX}{glob.escape(str(system_id))}_{int(round(limit * 100))}_*.bin"
 
 
@@ -106,11 +112,15 @@ def fetch_sky(db, system_id, limit=None):
 
 
 def _stored(directory, system_id, limit, key):
+    """The stored sky of `system_id` at `limit` for the version key `key` when it is a whole packed list, else `None`: what a
+    request that waits for another's build looks for."""
     raw = tilecache._read_bytes(os.path.join(directory, sky_filename(system_id, limit, key)))
     return raw if skypack.is_whole(raw) else None
 
 
 def _describe(raw, key, source):
+    """The header `fetch_sky` returns with the packed list `raw`: its star count, and from the list's own `meta` the number of
+    sprites (the entries of `nebulae`), the tier report and the version key (`key` when the list names none), with `source`."""
     meta = skypack.unpack_sky(raw)
     info = meta["meta"]
     report = info.get("report") or {}
