@@ -62,6 +62,26 @@ def test_a_body_with_no_star_has_no_starlight_to_read_however_warm_its_own_heat_
     assert temperature_coverage.series_of_values(row | {"rotation_period_hours": 20.0, "period_years": 3.0, "starless": True}) is None       # one temperature everywhere
 
 
+def test_a_body_its_own_heat_keeps_warm_under_a_star_too_faint_to_place_has_one_temperature_everywhere():
+    """GEN.1932: the planet of a cold neutron star. Its own heat keeps it at 10 to 30 K and its star sends it a few parts in ten billion of a watt per square meter, some billionths of
+    its balance: over the rounding that says "no star" (`OWN_HEAT_ONLY`) and under the least light the series places (`seasonal_swing.MIN_FLUX_W_M2`). Before the own heat was in
+    the stored temperature such a body sat on the 2.725 K floor and was given no starlight; with it, the faint light was handed to the series, which refused it
+    (`SeasonalSwingError`), and every system of a neutron star with a planet failed to build. It has no series: its temperature is one everywhere."""
+    from planetgen.physics import seasonal_swing
+    for light, heat in ((2.0e-11, 1.0e-3), (3.3e-10, 0.01), (9.0e-10, 0.046)):
+        row = _row(0.3, 0.0, light, heat) | {"rotation_period_hours": 20.0, "period_years": 3.0, "axial_tilt_deg": 20.0, "gravity_g": 0.4, "day_share_mean": 0.5}
+        read, albedo = temperature_coverage.starlight_w_m2(row)
+        assert read == pytest.approx(light, rel=1e-3) and albedo == 0.3                # the light is still read off the record: it is over the rounding of the balance
+        assert read < seasonal_swing.MIN_FLUX_W_M2
+        assert temperature_coverage.series_of_values(row) is None
+        cover = temperature_coverage.coverage_of_values(row)                          # and what is read off the map is read off the one temperature
+        assert cover.hottest.temperature_k == pytest.approx(row["surface_temperature_k"]) and cover.coldest.temperature_k == pytest.approx(row["surface_temperature_k"])
+    lit = _row(0.3, 0.0, 2.0e-9, 0.046) | {"rotation_period_hours": 20.0, "period_years": 3.0, "axial_tilt_deg": 20.0, "gravity_g": 0.4, "day_share_mean": 0.5}
+    assert temperature_coverage.series_of_values(lit) is not None                     # just over the least light, the series is made
+    with pytest.raises(seasonal_swing.SeasonalSwingError):
+        seasonal_swing.temperature_series(20.0, 3.0 * 8766.0, 20.0, 30.0, 3.3e-10, 0.3, 0.0, 4.0, 0.0, internal_flux_w_m2=0.046)
+
+
 def test_a_body_with_no_star_and_no_stored_heat_is_still_given_no_starlight():
     """A row made before the column (no heat stored) of a body with no star: the flag and the day share say so, whatever the balance would read."""
     row = {"bond_albedo": 0.3, "greenhouse_factor": 0.0, "surface_temperature_k": 30.0, "climate_heat_flux_w_m2": None}

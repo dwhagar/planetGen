@@ -427,12 +427,13 @@ RING_LONGITUDES = 24
 
 
 def _inputs(values):
-    """The hashable key of what the series of `values` is made from, or `None` when a series cannot be made (no spin, no orbit, or no stored albedo to work the starlight from)."""
+    """The hashable key of what the series of `values` is made from, or `None` when a series cannot be made (no spin, no orbit, no stored albedo to work the starlight from, or a
+    starlight too faint to place, `seasonal_swing.MIN_FLUX_W_M2`: the planet of a cold neutron star that its own heat keeps at 20 K takes a billionth of its balance from its star)."""
     rotation, period, mean = values.get("rotation_period_hours"), values.get("period_years"), values.get("surface_temperature_k")
     if not rotation or rotation <= 0.0 or not period or period <= 0.0 or not mean or mean <= 0.0:
         return None
     flux, albedo = starlight_w_m2(values)
-    if flux is None or flux <= 0.0:
+    if flux is None or flux < seasonal_swing.MIN_FLUX_W_M2:
         return None
     ring = tuple(values.get(name) for name in ("ring_inner_km", "ring_outer_km", "ring_optical_depth", "radius_km"))
     water = (values.get("water_mass_fraction"), values.get("mass_kg"), values.get("star_teff_k"), values.get("ground_ice_fraction"))

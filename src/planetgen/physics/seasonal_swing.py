@@ -102,6 +102,11 @@ LATITUDE_SAMPLES = 36
 """int: Latitudes (equal in sine of latitude, so equal in area) used to find the annual means' scale. Source tier T6, tweak level L0 (numerical)."""
 MAX_SHARE = 0.999
 """float: The transport share is cut here so the damping stays finite. Source tier T6, tweak level L0 (numerical)."""
+MIN_FLUX_W_M2 = 1e-9
+"""float: The least starlight the laws of this module place, W/m2 (`seasonal_swing`, `temperature_series`); a fainter one is refused (`SeasonalSwingError`). A black body in such
+light is at 0.26 K, a tenth of the cosmic background's 2.725 K: under it the star is no part of a body's balance, and a body kept warm by its own heat has one temperature
+everywhere (`temperature_coverage` then makes no series: GEN.1932 put the own heat in the stored temperature, so such a body no longer sits on the 2.725 K floor that used to
+say so). Source tier T6, tweak level L0 (numerical)."""
 CONVERGENCE_K = 0.01
 """float: The year is repeated until no temperature moves more than this, kelvin. Source tier T6, tweak level L0 (numerical)."""
 MAX_YEARS = 40
@@ -239,7 +244,7 @@ def seasonal_swing(latitudes_deg, obliquity_deg, eccentricity, mean_k, stellar_f
     Returns:
         tuple: A `Season` for each latitude.
     """
-    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", 1e-9, None), (bond_albedo, "albedo", 0.0, 0.999),
+    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", MIN_FLUX_W_M2, None), (bond_albedo, "albedo", 0.0, 0.999),
                                    (gravity_ms2, "gravity", 1e-6, None)):
         _check(value, name, low, high)
     _check(eccentricity, "eccentricity", 0.0, 0.999)
@@ -541,7 +546,7 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
     """
     if not (math.isfinite(internal_flux_w_m2) and internal_flux_w_m2 >= 0.0):
         raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2}) must be a number that is not negative.")
-    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", 1e-9, None), (bond_albedo, "albedo", 0.0, 0.999),
+    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", MIN_FLUX_W_M2, None), (bond_albedo, "albedo", 0.0, 0.999),
                                    (gravity_ms2, "gravity", 1e-6, None), (rotation_hours, "rotation period", 1e-6, None), (orbital_hours, "orbital period", 1e-6, None)):
         _check(value, name, low, high)
     _check(tilt_deg, "tilt", 0.0, 360.0)
