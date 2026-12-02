@@ -493,21 +493,6 @@ def warm_star_tables():
         star_population.warm_bins(tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL, population)
 
 
-def warm_shape(unit_args):
-    """A `warm` function for the units that read the galaxy's shape first thing (`unit_args["database"]`): reads it, so
-    the worker holds its component field (`warm_unit`). The connection is closed and its pool dropped before the fork,
-    so no socket is shared with a horse."""
-    config = store.MySQLConfig.from_args(unit_args["database"])
-    try:
-        conn = store.get_connection(config)
-        try:
-            store.get_galaxy_shape(conn)
-        finally:
-            conn.close()
-    finally:
-        store.close_pool(config)
-
-
 LABEL_ITEMS_SHOWN = 4
 """int: How many of a unit's sectors its label names (a sector unit has one; a run of them is named by its first and its count)."""
 

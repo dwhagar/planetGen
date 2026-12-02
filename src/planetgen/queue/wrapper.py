@@ -108,7 +108,7 @@ def queued(steps):
 
 def _ensure_cluster_field(params):
     """
-    Before a stage whose workers read the galaxy's shape (`CommandSpec.warm`) is cut: makes the cluster field a file in the
+    Before a stage whose workers read the galaxy's shape (`CommandSpec.needs_cluster_field`) is cut: makes the cluster field a file in the
     state folder (`galaxy.field_job.ensure_file`) so every worker reads it instead of building it again. Best effort: when
     it cannot be made here, the workers build it themselves, as before.
     """
@@ -178,7 +178,7 @@ def _open(conn, run_id, index):
         runrecord.set_opened_clock(conn, run_id, index, _database_clock(step.params))
     params = resolve_params(conn, run_id, step.params)
     prior = params.pop(resumed.RESUMES_FROM, None)
-    if commands.spec(step.kind).warm is not None:       # its workers read the galaxy's shape first thing: make the field once
+    if commands.spec(step.kind).needs_cluster_field:       # its workers read the galaxy's shape first thing: make the field once
         _ensure_cluster_field(params)
         held = _say_opening(conn, run_id, index, "the cluster field is ready", held)
     windowed = commands.spec(step.kind).window is not None        # OPS.240: a stage of a command that writes its units a window at a time is cut to its first window

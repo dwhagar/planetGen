@@ -43,9 +43,9 @@ class CommandSpec:
     """
     A registered command. `unit` and `expand` are `(module, function)` pairs (what Redis holds can pick a command
     but never names a function): `unit(args, report)` does one unit and returns a JSON-able result; `expand(params)`
-    returns the `Expansion` of the command's stage;     `warm(unit_args)`, when given, is called by the worker before it forks
-    a horse for a unit of this command (`units.warm_unit`, PERF.146): it works out in the worker what every unit
-    would otherwise work out for itself. A command with no `unit` is inline.
+    returns the `Expansion` of the command's stage;     `needs_cluster_field` is true for a command whose units read the galaxy's shape first thing: the process that cuts its stage
+    makes the cluster field a file first (`wrapper._ensure_cluster_field`) so every unit reads the file instead of building the field (OPS.369: the per-worker `warm` hook this
+    replaced saved a unit nothing once that file was there, 0.03 s against 4.4 s). A command with no `unit` is inline.
 
     The work a stage does that is not a unit (PERF.172) is a command of its own (OPS.260), an `EndCommand` in `END_COMMANDS` named `conclude-<kind>` or `finish-<kind>`: the `conclude` row of the
     stage's end runs `conclude(params, plan, results, seconds)` once when its last unit is done, before the next stage is cut (stores what the stage drew as a whole) and returns a JSON-able dict the
@@ -83,7 +83,7 @@ class CommandSpec:
     summary: str
     unit: tuple = None
     expand: tuple = None
-    warm: tuple = None
+    needs_cluster_field: bool = False
     unit_seconds: float = None
     breaks: tuple = None
     split: str = SPLIT_SUGGESTED
@@ -175,7 +175,7 @@ REGISTRY = _commands(
                 pieces=("planetgen.generation.run_plan", "scatter_shells_pieces"), do=("planetgen.generation.run_plan", "scatter_shells_do"),
                 gather=("planetgen.generation.run_plan", "scatter_shells_gather"),
                 expand=("planetgen.generation.run_plan", "expand_scatter_mass"),
-                warm=("planetgen.generation.run_plan", "scatter_shells_warm"),
+                needs_cluster_field=True,
                 unit_seconds=10, resumes=True),
     CommandSpec("plan-skeleton", "Plan the galaxy's density skeleton: one unit",
                 pieces=("planetgen.generation.run_plan", "skeleton_pieces"), do=("planetgen.generation.run_plan", "plan_skeleton_do"),
@@ -185,7 +185,7 @@ REGISTRY = _commands(
                 pieces=("planetgen.generation.run_plan", "scatter_phenomena_pieces"), do=("planetgen.generation.run_plan", "scatter_phenomena_do"),
                 gather=("planetgen.generation.run_plan", "scatter_phenomena_gather"),
                 expand=("planetgen.generation.run_plan", "expand_scatter_phenomena"),
-                warm=("planetgen.queue.units", "warm_shape"),
+                needs_cluster_field=True,
                 unit_seconds=6, resumes=True),
     CommandSpec("write-special-phenomena", "Draw and write the special phenomena (the nucleus and the hypervelocity stars) and the below-cut neutron stars and black holes of the backfill rings, with their classes, one unit",
                 pieces=("planetgen.generation.run_plan", "write_special_pieces"), do=("planetgen.generation.run_plan", "write_special_do"),
@@ -203,19 +203,19 @@ REGISTRY = _commands(
                 pieces=("planetgen.generation.run_plan", "scatter_shells_pieces"), do=("planetgen.generation.run_plan", "scatter_shells_do"),
                 gather=("planetgen.generation.run_plan", "scatter_shells_gather"),
                 expand=("planetgen.generation.run_plan", "expand_scatter_luminosity"),
-                warm=("planetgen.generation.run_plan", "scatter_shells_warm"),
+                needs_cluster_field=True,
                 unit_seconds=5, resumes=True),
     CommandSpec("scatter-backfill", "Scatter the massive stars from the neighborhood: one unit per run of sectors",
                 pieces=("planetgen.generation.run_galaxy", "backfill_pieces"), do=("planetgen.generation.run_galaxy", "backfill_do"),
                 gather=("planetgen.generation.run_galaxy", "backfill_gather"),
                 expand=("planetgen.generation.run_galaxy", "expand_backfill_bright_stars"),
-                warm=("planetgen.queue.units", "warm_shape"),
+                needs_cluster_field=True,
                 unit_seconds=12, resumes=True),
     CommandSpec("scatter-band", "Add the dimmer band of bright stars: one unit per run of shells",
                 pieces=("planetgen.generation.run_plan", "scatter_shells_pieces"), do=("planetgen.generation.run_plan", "scatter_shells_do"),
                 gather=("planetgen.generation.run_plan", "scatter_shells_gather"),
                 expand=("planetgen.generation.run_plan", "expand_scatter_band"),
-                warm=("planetgen.generation.run_plan", "scatter_shells_warm"),
+                needs_cluster_field=True,
                 unit_seconds=30, resumes=True),
     CommandSpec("refresh-block-lights", "Make the Galaxy Map's block light totals again: one unit",
                 pieces=("planetgen.generation.run_plan", "refresh_block_lights_pieces"), do=("planetgen.generation.run_plan", "refresh_block_lights_do"),
@@ -273,27 +273,27 @@ REGISTRY = _commands(
                 pieces=("planetgen.generation.run_plan", "draw_nebula_field_pieces"), do=("planetgen.generation.run_plan", "draw_nebula_field_do"),
                 gather=("planetgen.generation.run_plan", "draw_nebula_field_gather"),
                 expand=("planetgen.generation.run_plan", "expand_draw_nebula_field"),
-                warm=("planetgen.queue.units", "warm_shape"),
+                needs_cluster_field=True,
                 unit_seconds=6, resumes=True),
     CommandSpec("generate-start-sector", "Generate the starting sector: one unit per sector, written in windows",
                 pieces=("planetgen.generation.run_galaxy", "generate_sectors_pieces"), do=("planetgen.generation.run_galaxy", "generate_sectors_do"),
                 gather=("planetgen.generation.run_galaxy", "generate_sectors_gather"),
                 expand=("planetgen.generation.run_galaxy", "expand_generate_sectors"),
-                warm=("planetgen.queue.units", "warm_shape"),
+                needs_cluster_field=True,
                 window=("planetgen.generation.run_galaxy", "sector_window"),
                 unit_seconds=20),
     CommandSpec("generate-neighborhood", "Generate the neighborhood: one unit per sector, written in windows",
                 pieces=("planetgen.generation.run_galaxy", "generate_sectors_pieces"), do=("planetgen.generation.run_galaxy", "generate_sectors_do"),
                 gather=("planetgen.generation.run_galaxy", "generate_sectors_gather"),
                 expand=("planetgen.generation.run_galaxy", "expand_generate_sectors"),
-                warm=("planetgen.queue.units", "warm_shape"),
+                needs_cluster_field=True,
                 window=("planetgen.generation.run_galaxy", "sector_window"),
                 unit_seconds=20),
     CommandSpec("generate-sectors", "Generate the sectors: one unit per sector, written in windows",
                 pieces=("planetgen.generation.run_galaxy", "generate_sectors_pieces"), do=("planetgen.generation.run_galaxy", "generate_sectors_do"),
                 gather=("planetgen.generation.run_galaxy", "generate_sectors_gather"),
                 expand=("planetgen.generation.run_galaxy", "expand_generate_sectors"),
-                warm=("planetgen.queue.units", "warm_shape"),
+                needs_cluster_field=True,
                 window=("planetgen.generation.run_galaxy", "sector_window"),
                 unit_seconds=20),
     CommandSpec("link-neighbors", "Link the neighbors: one unit per run of sectors",
@@ -366,13 +366,13 @@ REGISTRY = _commands(
                 pieces=("planetgen.web.warmup", "pieces_warm_galaxy_nodes"),
                 do=("planetgen.web.warmup", "do_warm_galaxy_nodes"), gather=("planetgen.web.warmup", "gather_warm_galaxy_nodes"),
                 expand=("planetgen.web.warmup", "expand_warm_galaxy_nodes"),
-                warm=("planetgen.web.warmup", "keep_app"),
+                needs_cluster_field=True,
                 unit_seconds=64, split=SPLIT_BYTE_IDENTICAL),
     CommandSpec("warm-galaxy-deep-nodes", "Warm the Galaxy Map's deep nodes: the zoom run in to the center",
                 pieces=("planetgen.web.warmup", "pieces_warm_galaxy_deep_nodes"),
                 do=("planetgen.web.warmup", "do_warm_galaxy_deep_nodes"), gather=("planetgen.web.warmup", "gather_warm_galaxy_deep_nodes"),
                 expand=("planetgen.web.warmup", "expand_warm_galaxy_deep_nodes"),
-                warm=("planetgen.web.warmup", "keep_app"),
+                needs_cluster_field=True,
                 unit_seconds=64, split=SPLIT_BYTE_IDENTICAL),
     CommandSpec("warm-lists", "Warm the first page of every list, and its counts",
                 pieces=("planetgen.web.warmup", "pieces_warm_lists"),
@@ -383,19 +383,19 @@ REGISTRY = _commands(
                 pieces=("planetgen.web.warmup", "pieces_warm_sectors"),
                 do=("planetgen.web.warmup", "do_warm_sectors"), gather=("planetgen.web.warmup", "gather_warm_sectors"),
                 expand=("planetgen.web.warmup", "expand_warm_sectors"),
-                warm=("planetgen.web.warmup", "keep_app"),
+                needs_cluster_field=True,
                 unit_seconds=75, split=SPLIT_BYTE_IDENTICAL),
     CommandSpec("warm-systems", "Warm every system page: one unit per slice of the listing",
                 pieces=("planetgen.web.warmup", "pieces_warm_systems"),
                 do=("planetgen.web.warmup", "do_warm_systems"), gather=("planetgen.web.warmup", "gather_warm_systems"),
                 expand=("planetgen.web.warmup", "expand_warm_systems"),
-                warm=("planetgen.web.warmup", "keep_app"),
+                needs_cluster_field=True,
                 unit_seconds=75, split=SPLIT_BYTE_IDENTICAL),
     CommandSpec("warm-phenomena", "Warm every phenomenon page: one unit per slice of the listing",
                 pieces=("planetgen.web.warmup", "pieces_warm_phenomena"),
                 do=("planetgen.web.warmup", "do_warm_phenomena"), gather=("planetgen.web.warmup", "gather_warm_phenomena"),
                 expand=("planetgen.web.warmup", "expand_warm_phenomena"),
-                warm=("planetgen.web.warmup", "keep_app"),
+                needs_cluster_field=True,
                 unit_seconds=75, split=SPLIT_BYTE_IDENTICAL),
     CommandSpec("warm-search", "Warm the search page",
                 pieces=("planetgen.web.warmup", "pieces_warm_search"),
@@ -642,15 +642,6 @@ def _hook(kind, name):
     pair = getattr(REGISTRY[kind], name)
     return None if pair is None else _function(pair)
 
-
-def warm_function(kind):
-    """The function a worker calls with a unit's arguments before it forks the horse that runs it, or `None`
-    (`CommandSpec.warm`).
-
-    Raises:
-        KeyError: No such command.
-    """
-    return _hook(kind, "warm")
 
 
 def end_command(kind, role):
