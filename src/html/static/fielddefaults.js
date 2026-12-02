@@ -8,14 +8,18 @@
 // sliders) shows that value, read-only, and its bar is disabled. Unticked frees it. The tick box has no name, so it
 // adds nothing to the form, and without scripts the fields are typed into as before.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { fieldsReady } = await import(`./fieldsready.js${VERSION_QUERY}`);
 await fieldsReady();
 
 // The confirmation box is typed, and the compact limit has its own "use the star mass" tick box.
 const SKIP_NAMES = new Set(["confirm", "compact_min_mass"]);
+// Counts the ids given to help texts that have none (`default-help-N`), for the ? button's `aria-controls`.
 let serial = 0;
 
+// Builds a field's title row: the title `text`, and when a `helpText` element is given a ? button that shows and hides it.
+// The help text is hidden to start with and gets an id when it has none. Returns the row; the caller places the help text.
 function titleRow(text, helpText) {
   const row = document.createElement("div");
   row.className = "default-title";
@@ -54,6 +58,7 @@ function titleRow(text, helpText) {
   return row;
 }
 
+// A Default tick box that starts `checked`. It shows no label: a screen reader hears "Default for <text>".
 function tickBox(text, checked) {
   const box = document.createElement("sl-checkbox");
   box.checked = checked;
@@ -64,9 +69,14 @@ function tickBox(text, checked) {
   return box;
 }
 
+// Fires the `input` event a typed change gives, from a field whose value this script changed, so the scripts that follow the
+// form's typing (the star mix's total, the size line) take the change in.
 const announce = (element) => element.dispatchEvent(new Event("input", { bubbles: true }));
 
 // A Shoelace input or dropdown with its own label and help text.
+// It gets the title row, the ? help and the Default tick box. A field with `data-auto` starts with its usual value: its Default
+// shows that value read-only, so it is posted. Any other field's Default is blank and disabled, so nothing is posted and the server
+// draws the value. The box starts ticked when the field holds its default. A field named in `SKIP_NAMES` is left as it is.
 function enhanceField(field) {
   const control = field.querySelector(":scope > sl-input, :scope > sl-select");
   if (!control || SKIP_NAMES.has(control.getAttribute("name"))) return;
@@ -84,6 +94,8 @@ function enhanceField(field) {
   row.append(tick, control);
   if (help) field.append(help);
   field.classList.add("default-field");
+  // Puts the field in the state the tick box says. `fromUser` is true for a click on the box, which is then announced, and false
+  // for the first setting up.
   const apply = (fromUser) => {
     if (tick.checked) {
       if (prefilled) { control.value = auto; control.readOnly = true; } else { control.value = ""; control.disabled = true; }
@@ -98,6 +110,8 @@ function enhanceField(field) {
 }
 
 // A limit slider (limitsliders.js): a native bar and number box under a label.
+// The label becomes the title row and the tick box goes beside the number box, above the bar. Default is the number in the
+// root's `data-auto`; the box starts ticked when the number box holds it.
 function enhanceLimit(root) {
   const label = root.querySelector(":scope > label");
   const box = root.querySelector("[data-limit-box]");
@@ -114,6 +128,8 @@ function enhanceLimit(root) {
   head.append(tick, box);
   row.before(head);
   root.classList.add("default-field");
+  // Ticked makes the number box read-only and disables the bar. Ticking by hand also writes the default back and fires `change`
+  // from the box, which is what limitsliders.js settles a typed value on (the bar follows).
   const apply = (fromUser) => {
     const on = tick.checked;
     box.readOnly = on;
@@ -127,6 +143,8 @@ function enhanceLimit(root) {
   apply(false);
 }
 
+// Every block marked `data-default-toggles`: its fields (not the tick boxes, not the galaxy measures' sliders, not one already
+// done) and its limit sliders that follow no other limit.
 for (const scope of document.querySelectorAll("[data-default-toggles]")) {
   for (const field of scope.querySelectorAll(".ui-field:not(.ui-field-check)")) {
     if (field.closest(".lever-slider, .default-field")) continue;

@@ -37,6 +37,7 @@ export function install(target, base, header, version) {
   }
 }
 
+// On a page, the header and the version come from its `<meta>`. A test that imports the file has no `document`.
 if (typeof document !== "undefined") {
   const meta = document.querySelector('meta[name="planetgen-api-version"]');
   if (meta) install(window, window.location.href, meta.dataset.header, meta.getAttribute("content"));

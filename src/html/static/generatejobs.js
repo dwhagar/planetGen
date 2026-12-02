@@ -19,16 +19,24 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 const { createJobLog } = await import(`./joblog.js${VERSION_QUERY}`);
 const { quietReconnect } = await import(`./connectionnote.js${VERSION_QUERY}`);
 
+// How long between two asks of the polling fallback, in milliseconds; three times as long after an ask that failed.
 const POLL_MS = 2000;
+// How long the stream may stay down before the panel says the connection is lost, in milliseconds.
 const RECONNECT_GRACE_MS = 8000;
 
+// The Current job panel, or null on a page that shows no job.
 const panel = document.getElementById("current-job");
 
+// Writes `text` in the panel's element `selector`, when there is one and it does not read so already.
 function setText(selector, text) {
   const el = panel.querySelector(selector);
   if (el && el.textContent !== text) el.textContent = text;
 }
 
+// Redraws the panel from a job's state (a `state` event, or the `job` of a poll): the title, the status badge, the step, the list
+// of stages, the overall bar with its text and time left, the step's own bar (left without a value, which a browser draws as
+// busy, while the step has no total and the job is not finished), the elapsed and remaining time, the error, and the link to the
+// systems made so far. A finished job loses its Cancel button. Also keeps whether the job failed, for `finish`.
 function render(job) {
   failed = job.status === "failed";
   setText("[data-job-title]", job.title || "Job");
@@ -120,6 +128,7 @@ function finish() {
   window.setTimeout(() => window.location.reload(), 1000);
 }
 
+// Whether the job's last state was `failed`: `render` sets it and `finish` reads it.
 let failed = false;
 
 // Copy log (ADM.25): the job's whole output, fetched from the download
@@ -129,6 +138,7 @@ function wireCopy(url) {
   const note = panel.querySelector("[data-job-copy-note]");
   if (!button || !navigator.clipboard) return;
   button.hidden = false;
+  // Shows `text` in the note beside the button, or hides the note for an empty text.
   const say = (text) => {
     if (note) {
       note.textContent = text;
@@ -147,6 +157,7 @@ function wireCopy(url) {
   });
 }
 
+// Shows `text` in the panel's connection note, or hides the note for an empty text.
 function connection(text) {
   const note = panel.querySelector("[data-job-connection]");
   if (note) {
@@ -155,6 +166,8 @@ function connection(text) {
   }
 }
 
+// Follows the job's event stream at `url`: a `log` event goes to the terminal `log`, a `state` event to `render`, and `done`
+// closes the stream and finishes.
 function stream(url, log) {
   const source = new EventSource(url, { withCredentials: true });
   source.addEventListener("log", (event) => log.write(JSON.parse(event.data).text));
@@ -199,6 +212,9 @@ async function poll(pre) {
   }
 }
 
+// A panel that shows a job still going is kept live: by the stream when the browser has EventSource and the panel gives the
+// address template (`data-job-url-template`, with `__JOB__` where the job's id goes), else by polling, with the log box first
+// scrolled to its end.
 if (panel && panel.dataset.job && !("jobFinished" in panel.dataset)) {
   const pre = panel.querySelector("[data-job-log]");
   if (typeof EventSource !== "undefined" && panel.dataset.jobUrlTemplate) {

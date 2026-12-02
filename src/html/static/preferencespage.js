@@ -9,6 +9,7 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { preferenceList, readSetting, writeSetting, clearSetting, resetSettings } = await import(`./mappreferences.js${VERSION_QUERY}`);
 
+// This browser's localStorage, or null when it cannot be read (a private window, or storage blocked).
 function storage() {
   try {
     const store = window.localStorage;
@@ -19,6 +20,7 @@ function storage() {
   }
 }
 
+// A new element with the given attributes and, when one is given, its text.
 function element(tag, attributes, text) {
   const node = document.createElement(tag);
   Object.keys(attributes || {}).forEach(function (name) { node.setAttribute(name, attributes[name]); });
@@ -26,6 +28,8 @@ function element(tag, attributes, text) {
   return node;
 }
 
+// A setting's default in words: the name of the default choice (the words before the colon of its description), or the number
+// with its unit.
 function defaultText(entry) {
   if (entry.kind === "choice") return entry.choices[entry.fallback] ? entry.choices[entry.fallback].split(":")[0] : entry.fallback;
   return entry.fallback + " " + (entry.unit || "");
@@ -74,6 +78,8 @@ function controls(entry, store, say, changed) {
   return box;
 }
 
+// Brings every control of the page in line with what is stored: the radio button of the stored word is ticked, and a number box
+// shows the stored number, or stays empty when the browser holds none (the default then applies).
 function show(list, store, root) {
   list.forEach(function (entry) {
     const value = readSetting(store, entry.key);
@@ -84,10 +90,13 @@ function show(list, store, root) {
   });
 }
 
+// Whether the browser holds a value of its own for `key`.
 function hasStored(store, key) {
   try { return store.getItem("planetgen.pref." + key) !== null; } catch (error) { return false; }
 }
 
+// Builds the list: a section for each group, and in it each setting with its name, its description, its controls and its
+// default. Shows the Reset to defaults button. When the browser keeps no preferences the page says so and nothing is built.
 function build(root) {
   const store = storage();
   const list = preferenceList();
