@@ -42,7 +42,7 @@ class Hands:
         self.one = launcher.Launcher(self.control, self.forker, read_host=lambda: ROOMY, spawner=conn if spawner else None, memory_kills=memory_kills or (lambda: 0))
 
     def turn(self):
-        self.control.commit()           # a new look at what the test wrote on its other connections: a launcher that found nothing ready keeps the snapshot of that read, which is a find of its own and not this file's business
+        """A turn. What the test wrote on its other connections since the last one is seen by the turn's own new look (OPS.356)."""
         return self.one.turn()
 
     def begins(self, row):

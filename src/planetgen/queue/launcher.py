@@ -4,7 +4,7 @@
 The launcher (OPS.228, slice A; D3 of `/mnt/project-files/reports/job-engine-items-stage-3-6-2026-11-13.md`): the supervisor's turn that hands out the jobs of the ledger.
 `supervisor.Launches` runs it for every unit, every cut of a stage and every step of a Generate page job (RQ and its workers are gone, OPS.235).
 
-Each turn (`Launcher.turn`):
+Each turn (`Launcher.turn`) begins with a new look at the ledger (one commit, which ends the read the turn before left open, OPS.356), then:
 
 1. **Ends.** Every job process that ended (`TemplateSet.poll`) is looked at: a unit writes its own attempt and its row's end (`units.run_unit_on`, as in an RQ worker), so a row that is `done` or `failed`
    is left as the unit wrote it. A row still `running` was left by a process that died without ending it: its attempt is closed `lost` with the signal named and the unit is handed out once more
@@ -526,7 +526,17 @@ class Launcher:
         return written
 
     def turn(self):
-        """One turn: ends, windows, tickets, dispatch, starts. Returns the ids of the jobs started."""
+        """
+        One turn: a new look at the ledger, then ends, windows, tickets, dispatch, starts. Returns the ids of the jobs started.
+
+        The new look (OPS.356) is one commit before anything is read. The control connection lives as long as the supervisor and does not autocommit, so the first read of a turn opens a transaction, and every
+        read after it sees the ledger as it stood then (MySQL's repeatable read) until something commits on the connection. A turn that found nothing ready committed nothing, so the turns after it read the
+        same snapshot until a job of this launcher ended (`ended`) or `recover` ran, `RECOVER_SECONDS` apart: a row another process made `ready` while the supervisor had nothing running (a new run's
+        opening, the first step of a Generate page job, Retry held, the end of an update) was handed out up to that much later. It is the open read of OPS.323 (`dbsignal.Prober`), which also holds a shared
+        metadata lock on the ledger's tables; there the fix is a rollback after each probe, here a turn has writes of its own, each committed where it is made, so the look is a commit and changes nothing
+        that was written. The supervisor's controls read on this connection too (`controls.Controls._control_connection`) and so read no older than a turn.
+        """
+        self.control.commit()
         self.ended()
         self.recover()
         self.spawn()
