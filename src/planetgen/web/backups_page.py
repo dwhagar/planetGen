@@ -33,6 +33,8 @@ MAX_IMPORT_BYTES = 1024 * 1024
 
 
 def _backups_page(data, message=None, error=None, import_errors=None, status=200):
+    """The Backups page's response, with `status`: the archive list (`data`, `None` when it could not be read), a message or an
+    error, and the problems of a refused import (`import_errors`, `[(title, text)]`)."""
     response = _render(
         "admin_backups.html", flashed=True, title="Backups", section="admin_settings",
         breadcrumbs=[crumb("Admin", "admin"), crumb("Settings", "admin_settings"), crumb("Backups")],
@@ -67,6 +69,8 @@ def admin_backups():
 
 
 def _detail_page(data, name, message=None, error=None, status=200):
+    """The page of one archive, with `status`: the API's answer and the rows of its settings diff, each option under its title
+    (under its path when the settings could not be read)."""
     diff = data["diff"] or {}
     titles = {}
     try:
@@ -108,7 +112,7 @@ def admin_backup(archive):
 
 @bp.route("/admin/settings/backups/<archive>/restore", methods=["POST"])
 def admin_backup_restore(archive):
-    """Restores the ticked parts (all when none are named in the form's `all` field)."""
+    """Restores the ticked parts; a form with no part ticked is sent back with an error."""
     admin, bounce = _require_admin()
     if bounce is not None:
         return bounce

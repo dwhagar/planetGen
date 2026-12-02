@@ -1,7 +1,7 @@
 # planetgen/web/glance.py
 
 """
-The "At a glance" rows of the pages that are not an item page (UX.188 to UX.194): a system's, and later a sector's and the
+The "At a glance" rows of the pages that are not an item page (UX.188 to UX.194): a system's, a sector's and the
 galaxy's. An item page reads its rows from the property sheet (`describe/sheet.py` `GLANCE`); a system or a sector has no
 sheet, so its rows are worked out here from what its page already holds, in the order a captain asks: what is there,
 where is the best place to stop, what is the hazard.
@@ -22,6 +22,7 @@ GOOD_TIER = 1
 
 
 def _count(word, plural, number):
+    """`number` with its noun: `word` for one, `plural` for any other count."""
     return f"{number:,} {word if number == 1 else plural}"
 
 

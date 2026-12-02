@@ -25,6 +25,10 @@ The page also carries the sector's Profile (UX.113; `web/profile_view.py`, `GET 
 `/sector/at/<shell>/<band>/<wedge>` shows the same panel for any address of the grid: it sends a charted address to its
 sector and shows an uncharted one's place, profile, waiting stars and what charting it would take.
 
+The map panel is the Galaxy Map's own engine locked to the sector (MAP.68, `_sector_map_html`). It reads the sector's scene
+from `/sector/<id>/scene` (`sector_scene`) and its gravity layer from `/sector/<id>/gravity` (`sector_gravity`).
+`/sector/<id>/galaxy` and `/system/<id>/galaxy` redirect to the sector on the Galaxy Map.
+
 A successful action flashes its message and redirects (303) back to the
 GET page, so reloading never repeats it. A failed one re-renders the page
 with the error next to its form. A POST without an admin session, or with
@@ -77,6 +81,7 @@ PHENOMENON_TYPE_LABELS = {
 values (the same ones the phenomena list uses)."""
 
 _FLASH_CATEGORY = "sector"
+"""str: The category this page flashes its messages under, so it shows only its own."""
 
 
 def _address(sector):
@@ -85,6 +90,8 @@ def _address(sector):
 
 
 def _system_star_type(row):
+    """The star type a system's Contents row shows: a close pair's merged type, else each star's own type joined by " / "; ""
+    for a system with no stars."""
     # binary_type only describes a 'close' (P-type) pair's merged star --
     # NULL for a single star and for a 'wide' (S-type) pair, which fall
     # back to joining each star's own type (see schema.sql's "v15" note).
@@ -94,7 +101,7 @@ def _system_star_type(row):
 
 
 def _map_system(row):
-    """One placed system in `starmap.render_map_panel`'s input shape."""
+    """One placed system in the shape `starmap.map_scene_data` takes its `systems` in."""
     return {
         "id": row["id"],
         "name": row["name"],
@@ -233,6 +240,7 @@ def _contents(sector, facilities=(), fold=True):
     name_to_id = {row["name"]: row["id"] for row in systems}
 
     def system_url(system_id):
+        """The address of a system's page."""
         return page_url("system", system_id=system_id)
 
     rows = []
@@ -301,7 +309,10 @@ def _sector_data(sector_id):
 
 
 _ROGUE_LABEL = PHENOMENON_TYPE_LABELS["rogue_planet"]
+"""str: The Type of a rogue planet's row, which is also the value of the Type filter that lists them one by one."""
+
 _NO_VALUE = "–"
+"""str: What a Contents cell with nothing to say shows."""
 
 
 def _contents_cells(row, sector_id):
@@ -327,7 +338,9 @@ def _contents_cells(row, sector_id):
 
 
 def _text_key(field):
+    """The sort key of the text column `field`, for `datatable.in_memory`."""
     def key(row, descending):
+        """The row's `field`, case folded; `None` for none, which lists last."""
         value = row.get(field)
         return str(value).casefold() if value else None
     return key
@@ -347,6 +360,7 @@ _CONTENTS_SORTS = {
     "location": lambda row, descending: plain(row["location"]).casefold() if row["location"] is not None else None,
     "distance": _distance_key,
 }
+"""dict: `{column: fn(row, descending)}`: the sort keys of the Contents table's columns (`datatable.in_memory`)."""
 
 
 def _contents_load(state, limit, offset, want_facets):
@@ -379,13 +393,18 @@ CONTENTS_TABLE = tables.register(Table(
     facets=[Facet("contents_type", "Type"), Facet("contents_octant", "Octant")],
     prefix="contents_", noun=("item", "items"), default_sort="distance",
 ))
+"""Table: The sector's Contents table (`sector-contents`). Its parameters are prefixed `contents_`, its Type and Octant columns
+have a filter, and it starts in the listed order (`_distance_key`)."""
 
 
 def _handle_post(sector_id, admin):
     """
     Runs one admin action. Returns a redirect response on success (or for
     a POST that is not an admin action at all), else `(form, error)` for
-    the page to show next to that form.
+    the page to show next to that form. The first step of
+    `generate_neighborhood` returns `("neighborhood_estimate", estimate)`
+    instead: the size and time the page shows for the admin to confirm
+    (PERF.3).
     """
     page_again = redirect(url_for("web.sector", sector_id=sector_id), code=303)
     if "edit_action" in request.form:
@@ -475,6 +494,7 @@ def _with_bright_stars(neighbors):
 
 _PICK_LABELS = {"from": ("Choosing a start", "Start Here"),
                 "to": ("Choosing a destination", "End Here")}
+"""dict: `{pick: (banner text, button label)}` of NAV's two pick modes."""
 
 
 def _pick_mode(args):
@@ -663,10 +683,11 @@ def _cluster_profile(ref):
 def sector_scene(sector_id):
     """
     The Sector Map's scene JSON for one sector (`starmap.map_scene_data`,
-    the same block the sector page embeds), for the Galaxy Map, which
-    opens the sector as the drill-down's last stage on its own page
-    (MAP.66). `?pick=...` keeps NAV's pick mode in the entries' links, as
-    on the sector page. A close pair's two dots are drawn apart so they
+    read by `static/galaxymap3d.js`), for the Galaxy Map's engine, which
+    opens the sector in place as the drill-down's last stage: on the
+    Galaxy Map (MAP.66) and on the sector page's own map (MAP.68). The
+    links in it are plain page links; the request's `pick` is not read
+    here. A close pair's two dots are drawn apart so they
     read as two; `?binaries=real` draws them at their real gap (MAP.186).
     """
     detail = apiclient.get_sector(db_name(), sector_id)

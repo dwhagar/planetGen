@@ -53,6 +53,7 @@ def _file(view):
 
 
 def _text(body, mimetype="text/plain", cache=3600):
+    """A response of `body` that any cache may keep for `cache` seconds."""
     response = Response(body, mimetype=mimetype)
     response.headers["Cache-Control"] = f"public, max-age={cache}"
     return response
@@ -66,6 +67,8 @@ def robots_txt():
 
 
 def _sitemaps_on():
+    """The settings, while the sitemaps are served; a 404 while they are off (`seo.sitemap_enabled`), indexing is off or the
+    site has no address of its own (`seo.base_url`)."""
     settings = settingsModule.get_settings()
     if not settings.seo.sitemap_enabled or settings.seo.indexing == "off" or seo.base_url() is None:
         abort(404)
@@ -73,6 +76,7 @@ def _sitemaps_on():
 
 
 def _chunks(total, size):
+    """How many files of `size` addresses hold `total` of them; at least one."""
     return max(1, -(-int(total) // size))
 
 
@@ -83,6 +87,7 @@ def sitemap_index():
     settings = _sitemaps_on()
 
     def build():
+        """The index as XML: the top pages' file, then every system and sector file while the detail pages may be indexed."""
         clear_boundaries()
         files = [seo.absolute(url_for("web.sitemap_pages"))]
         if seo.detail_indexed(settings):
@@ -108,6 +113,8 @@ def sitemap_pages():
 
 _boundaries = {}
 _boundary_lock = threading.Lock()
+"""`_boundaries` is `{database: {n: the ID that system file n ended on}}` (`None` for a file the list ran out in), which
+`_system_chunk` walks on from; `_boundary_lock` guards it."""
 
 
 def clear_boundaries():
@@ -148,6 +155,7 @@ def _system_chunk(db, n, size):
 
 
 def _sector_chunk(db, n, size):
+    """The addresses of sectors `(n - 1) * size` to `n * size`, read by offset in pages of `PAGE_SIZE`."""
     urls, offset = [], (n - 1) * size
     while len(urls) < size:
         page = apiclient.get_sectors(db, limit=min(PAGE_SIZE, size - len(urls)), offset=offset + len(urls))["items"]
@@ -173,6 +181,7 @@ def sitemap_detail(listing, n):
 @bp.route("/.well-known/security.txt")
 @_file
 def security_txt():
+    """`seo.security_txt` of the settings; a 404 while it is empty."""
     text = settingsModule.get_settings().seo.security_txt.strip()
     if not text:
         abort(404)
@@ -182,6 +191,7 @@ def security_txt():
 @bp.route("/humans.txt")
 @_file
 def humans_txt():
+    """`seo.humans_txt` of the settings; a 404 while it is empty."""
     text = settingsModule.get_settings().seo.humans_txt.strip()
     if not text:
         abort(404)
@@ -191,6 +201,7 @@ def humans_txt():
 @bp.route("/site.webmanifest")
 @_file
 def site_webmanifest():
+    """The web app manifest (`seo.manifest`); a 404 while `icons.manifest_enabled` is off."""
     settings = settingsModule.get_settings()
     if not settings.icons.manifest_enabled:
         abort(404)
@@ -225,6 +236,7 @@ def card_url(endpoint, view_args):
 
 
 def _card_folder():
+    """Where the drawn cards are kept: `og.card_cache_dir`, else `og-cards` under the state folder."""
     return settingsModule.get_settings().og.card_cache_dir or os.path.join(settingsModule.state_dir(), "og-cards")
 
 

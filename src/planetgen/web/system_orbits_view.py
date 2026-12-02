@@ -12,6 +12,7 @@ from planetgen.web.lib.fmt import format_distance_au, format_mass_solar, format_
 from planetgen.web.scatter_members_view import ORBIT_LABELS
 
 _km_to_au = units.converter("km", "au")
+"""callable: Kilometers to astronomical units (`unit_registry.converter`)."""
 
 
 def _joined(detail, node_no):

@@ -23,8 +23,10 @@ bookmarkable URL:
   `quintenary` (five or more). A `stars:<value>` word typed into the main search `q` (the header search box) is the same filter.
 - One repeated parameter per tag facet (`type=star&spectral=G&spectral=K`),
   see `TAG_FACETS`.
+- `sector_coverage` and `sector_empty`: which sectors the Sectors panel lists (MAP.403, `SECTOR_SCOPE_FIELDS`).
 - `<panel>_page`: each result panel's page (`sectors_page`, ...,
-  `belts_page`).
+  `phenomena_page`), and `<panel>_sort` with `<panel>_order`, the column
+  a panel's table is ordered by (`PANEL_TABLES`).
 
 The query logic itself lives in `planetgen.db.query.search`, behind `GET /api/search`
 (`apiclient.get_search`, called in-process).
@@ -82,6 +84,7 @@ FACET_TITLES = {
     "phenomenon": "Phenomenon",
     "phenomenon_class": "Phenomenon Class",
 }
+"""dict[str, str]: The heading of each tag facet in "Browse by Tag" (`tag_groups`)."""
 
 # Facets whose values are a fixed set; anything else from a hand-edited
 # URL is dropped.
@@ -118,6 +121,7 @@ SIZE_ENTITIES = (
     ("moon", "Moon", "e.g. 1737 (Moon)"),
 )
 SIZE_FIELDS = tuple(f"{entity}_{bound}_radius_km" for entity, _l, _p in SIZE_ENTITIES for bound in ("min", "max"))
+"""tuple: The six size parameters, `<star|planet|moon>_<min|max>_radius_km`."""
 
 VALUE_ENTITIES = (("planet", "Planet"), ("moon", "Moon"), ("star", "Star"))
 """tuple: The kinds of object that take ranges on physical values (UX.227), `(entity, label)`, in the order the form shows them."""
@@ -130,6 +134,7 @@ DEFAULT_GASES = ("N2", "O2", "CO2", "H2O", "CH4", "Ar", "H2", "He", "NH3", "SO2"
 OTHER_GAS = "other_gas"
 """str: The form's "another gas" row is `<entity>_other_gas` (the formula) with `_min`, `_max` and `_unit`."""
 GAS_ENTITIES = ("planet", "moon")
+"""tuple: The kinds whose gases can be ranged; the form has an "another gas" row for each."""
 
 
 def value_field_names(entity, key):
@@ -142,6 +147,8 @@ VALUE_FIELDS = tuple(name for entity, _label in VALUE_ENTITIES for key in VALUE_
 VALUE_SORT_FIELDS = tuple(f"{entity}_value_sort" for entity, _label in VALUE_ENTITIES)
 """tuple: The parameters that order a kind of object by a physical value."""
 _OTHER_GAS_FIELDS = tuple(f"{entity}_{OTHER_GAS}{part}" for entity in GAS_ENTITIES for part in ("", "_min", "_max", "_unit"))
+"""tuple: The parameter names of the form's "another gas" rows (`SearchState.from_args` turns a row into the range of that gas's
+own key)."""
 STAR_COUNT_CHOICES = star_count.STAR_COUNT_CHOICES
 """tuple: The stars filter's choices, `(value, label)`, for the form's menu."""
 STARS_FIELD = "stars"
@@ -154,6 +161,7 @@ SECTOR_COVERAGE_CHOICES = (("charted", "Charted sectors"), ("all", "All sectors"
 TEXT_FIELDS = tuple(f[0] for f in NAME_FIELDS) + SIZE_FIELDS + VALUE_FIELDS + VALUE_SORT_FIELDS + (STARS_FIELD,) + SECTOR_SCOPE_FIELDS
 """tuple: Every parameter a state holds as text."""
 _Q_STARS = re.compile(r"(?:^|\s)stars:(\S+)", re.IGNORECASE)
+"""re.Pattern: A `stars:<value>` word in the main search box; `SearchState.from_args` takes it out and makes it the stars filter."""
 
 RESULT_PANELS = (
     # (panel, heading) -- mirrors planetgen.db.query.SEARCH_RESULT_PANELS
@@ -166,9 +174,13 @@ RESULT_PANELS = (
     ("phenomena", "Phenomena"),
 )
 PANEL_NAMES = tuple(panel for panel, _heading in RESULT_PANELS)
+"""tuple: The result panels' names, in the page's order."""
 
 _ALL_PARAMS = ("q",) + TEXT_FIELDS + TAG_FACETS + tuple(
     f"{panel}_{part}" for panel in PANEL_NAMES for part in ("page", "sort", "order"))
+"""tuple: Every parameter the page knows: `q`, the text fields, the tag facets and each panel's page, sort and order. A request
+with any other parameter, or an empty one, is redirected to the short form of the same search (`needs_canonical_redirect`); a
+panel's table keeps all of them but its own (`result_panels`)."""
 
 
 def _finite(text):
@@ -202,6 +214,7 @@ def _key_label(entity, key):
 
 @functools.lru_cache(maxsize=None)
 def _unit_symbol(unit):
+    """The symbol of the unit key `unit` (`search_values.symbol`), remembered."""
     return search_values.symbol(unit)
 
 
@@ -234,6 +247,15 @@ class SearchState:
     """One search: the request's filters, parsed and cleaned."""
 
     def __init__(self, q="", texts=None, tags=None, pages=None):
+        """
+        A state from its parts; whatever is not given is empty, and a panel's page is 1.
+
+        Args:
+            q (str): The main search box's text.
+            texts (dict or None): `{parameter: text}` of the text fields (`TEXT_FIELDS`).
+            tags (dict or None): `{facet: values}` of the ticked tags (`TAG_FACETS`), kept as sets.
+            pages (dict or None): `{panel: page number}`.
+        """
         self.q = q
         self.texts = {key: "" for key in TEXT_FIELDS}
         self.texts.update(texts or {})
@@ -247,6 +269,7 @@ class SearchState:
     def from_args(cls, args):
         """Parses a request's query (`request.args`)."""
         def first(key):
+            """The parameter `key`'s first value, stripped; "" when it was not sent."""
             return (args.get(key) or "").strip()
 
         texts = {key: first(key) for key in TEXT_FIELDS}
@@ -272,6 +295,7 @@ class SearchState:
         return cls(q, texts, tags, pages)
 
     def copy(self, **changes):
+        """A copy of this state with the attributes named in `changes` (`q`, `texts`, `tags`, `pages`) replaced."""
         state = SearchState(self.q, dict(self.texts), {k: set(v) for k, v in self.tags.items()},
                             dict(self.pages))
         for key, value in changes.items():
@@ -294,6 +318,7 @@ class SearchState:
         `None` when neither bound is a number (a non-number from a
         hand-edited URL is ignored, not an error)."""
         def parse(key):
+            """The size the box `key` holds, or `None`."""
             # Only a finite, non-negative size is a size: NaN, infinity and negatives from a hand-edited URL are ignored like
             # any other non-number (the API would refuse them).
             value = _finite(self.texts.get(key, ""))
@@ -307,6 +332,7 @@ class SearchState:
         return (low, high)
 
     def sizes(self):
+        """`{entity: size_range(entity)}` of the three kinds with a size, for `apiclient.get_search`'s `sizes`."""
         return {entity: self.size_range(entity) for entity, _l, _p in SIZE_ENTITIES}
 
     def stars(self):
@@ -382,6 +408,7 @@ class SearchState:
         return pairs
 
     def url(self, with_pages=False):
+        """This search's address: `/search` with `params`, the panels' pages too when `with_pages`."""
         pairs = self.params(with_pages)
         base = url_for("web.search")
         return f"{base}?{urlencode(pairs)}" if pairs else base
@@ -448,6 +475,8 @@ def value_chips(ranges, query_pairs, base_url, with_entity=True, anchor=""):
 # ---------------------------------------------------------------------
 
 def _toggle(state, facet, value):
+    """The address of the same search with the tag `value` of `facet` switched: on when it is off, off when it is on. Every
+    panel is back on its first page."""
     tags = {k: set(v) for k, v in state.tags.items()}
     tags[facet] ^= {value}
     return state.copy(tags=tags).url()
@@ -476,6 +505,7 @@ def tag_groups(state, facets):
 # Body radii are the distance ladder's exception (always km), and these
 # chips echo the km the visitor typed, so they stay plain km.
 def _km(value):
+    """A radius as a result row shows it: whole kilometers with thousands separators."""
     return f"{value:,.0f} km"
 
 
@@ -566,6 +596,7 @@ def value_form(state):
 
 
 def _sector_cell(sector_id):
+    """The address of the sector's page; `None` for a row with no sector."""
     return None if sector_id is None else page_url("sector", sector_id=sector_id)
 
 
@@ -607,6 +638,7 @@ def _rows(panel, rows):
 
 
 def _link(text, href):
+    """A table cell that links `text` to `href`; plain text without an address, and a dash when there is no text either."""
     return {"text": text, "href": href} if href else {"text": text or "—"}
 
 
@@ -619,14 +651,18 @@ def _name_link(row):
 
 
 def _sector_link(row):
+    """The Sector cell: "View" linked to the row's sector, "Standalone" for a row with none."""
     return _link("View", row["sector_url"]) if row["sector_url"] else {"text": "Standalone"}
 
 
 def _radius(row):
+    """The Radius cell: the row's radius text (`_km`), a dash for a row with none."""
     return {"text": row["radius"]} if row.get("radius") else {"text": "—"}
 
 
 def _show_on_map(row):
+    """The Galaxy Map cell: "Show" linked to the row's place on the Galaxy Map, its accessible name saying which row; a dash for
+    a row with no such address."""
     return (_link("Show", row["galaxy_url"]) | {"label": f"Show {row['name']} on the Galaxy Map"}
             if row.get("galaxy_url") else {"text": "—"})
 
@@ -649,11 +685,14 @@ _PANEL_COLUMNS = {
     "belts": ["Density", "Composition", "System", "Sector"],
     "phenomena": ["Name", "Type", "Class", "Sector"],
 }
+"""dict: `{panel: [column label]}`: the columns of each result panel, in order. `_cells` gives a row's cells in the same order."""
+
 _PANEL_NOUNS = {
     "sectors": ("sector", "sectors"), "systems": ("system", "systems"), "stars": ("star", "stars"),
     "planets": ("planet", "planets"), "moons": ("moon", "moons"), "belts": ("asteroid belt", "asteroid belts"),
     "phenomena": ("phenomenon", "phenomena"),
 }
+"""dict: `{panel: (singular, plural)}`: what each panel's table calls its rows in its count line."""
 
 
 def _score_cells(row):
@@ -803,7 +842,10 @@ def fetch(state):
 
 
 def _panel_loader(panel):
+    """The `load` of the result panel `panel`'s data table (`PANEL_TABLES`)."""
     def load(_table_state, limit, offset, _want_facets):
+        """One page of the panel's rows as cells: from the results `result_panels` handed over (`g.search_results`) when they
+        are the page asked for, else from the API again."""
         cached = (getattr(g, "search_results", None) or {}).get(panel)
         if cached is None or cached["offset"] != offset or cached["limit"] != limit:
             state = SearchState.from_args(request.args)
@@ -828,6 +870,9 @@ PANEL_TABLES = {
         default_sort="system" if panel in ("planets", "moons") else None))
     for panel, heading in RESULT_PANELS
 }
+"""dict: `{panel: Table}`: each result panel's data table, registered as `search-<panel>` with its parameters prefixed
+`<panel>_`. Only the planets and moons tables have columns that sort (`SORT_KEYS`); they start in the page's own order
+(`system`)."""
 
 
 def result_panels(state, results):
@@ -862,6 +907,7 @@ def result_panels(state, results):
 
 
 def api_offsets(state):
+    """`{panel: offset}` of the page each panel is on, for `apiclient.get_search`'s `offsets`."""
     return {panel: page_offset(page) for panel, page in state.pages.items()}
 
 

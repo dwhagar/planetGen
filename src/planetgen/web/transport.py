@@ -35,6 +35,7 @@ from planetgen.web.lib import apiclient
 from planetgen.api.limiter import IN_PROCESS_ENVIRON_KEY
 
 API_PREFIX = "/api"
+"""str: What an `apiclient` target gets in front of it to become the path of the API's route in this app."""
 
 
 def in_process_transport(method, target, data, headers, timeout):
