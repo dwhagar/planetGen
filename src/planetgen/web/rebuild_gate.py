@@ -22,6 +22,7 @@ from planetgen.api.limiter import is_in_process_call
 
 
 def _exempt():
+    """Whether the caller is let through a rebuild: anything outside a request, and the cache warm-up's own visits (`config["WARMUP"]`)."""
     return not has_request_context() or bool(current_app.config.get("WARMUP"))
 
 

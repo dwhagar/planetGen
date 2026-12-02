@@ -10,15 +10,18 @@
 // Sizes are illustrative, not to scale: the caption under the view says
 // what is real (the neutron star's slowed spin rate, for one).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { makeGlowMaterial, makeStarSurfaceTexture } = await import(`./bodyRendering.js${VERSION_QUERY}`);
 const { makeRandom, parseHex } = await import(`./bodytexture.js${VERSION_QUERY}`);
 const { paintSolid } = await import(`./solidpaint.js${VERSION_QUERY}`);
 
+// The panel (it carries the view's numbers in `data-view`) and the canvas inside it.
 var viewport = document.getElementById("phenomrender");
 var canvas = document.getElementById("phenomrender-canvas");
 
+// The view's numbers; null when the panel is not on the page or its JSON cannot be read.
 function readView() {
   if (!viewport) {
     return null;
@@ -30,6 +33,7 @@ function readView() {
   }
 }
 
+// Whether the visitor asks for reduced motion: then one still frame is drawn, and again only while it is dragged.
 var reducedMotion = typeof window.matchMedia === "function"
   && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -48,6 +52,7 @@ function radialTexture(stops) {
   return texture;
 }
 
+// A sprite of that texture that adds its light to what is behind it, `scale` across, at `opacity` (1 when none is given).
 function glowSprite(stops, scale, opacity) {
   var sprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: radialTexture(stops),
@@ -60,6 +65,7 @@ function glowSprite(stops, scale, opacity) {
   return sprite;
 }
 
+// The backdrop: 1,200 faint points spread evenly over a sphere 300 units out, the same for the same seed.
 function starfield(random) {
   var count = 1200;
   var positions = new Float32Array(count * 3);
@@ -90,6 +96,8 @@ var DISK_VERTEX = [
   "}",
 ].join("\n");
 
+// The disk's color at a point: from `hot` to `cool` outward, times two spiral band patterns that turn with `time` (faster near
+// the middle), fading in over the inner 8 percent of the width and out over the outer part.
 var DISK_FRAGMENT = [
   "uniform float time;",
   "uniform float inner;",
@@ -110,6 +118,7 @@ var DISK_FRAGMENT = [
   "}",
 ].join("\n");
 
+// The disk as a mesh lying flat (in the x-z plane), from radius `inner` to `outer`. Its `time` uniform is what turns the bands.
 function accretionDisk(inner, outer, hot, cool) {
   var material = new THREE.ShaderMaterial({
     uniforms: {
@@ -142,6 +151,7 @@ var BEAM_VERTEX = [
   "}",
 ].join("\n");
 
+// The cone's light: full at the apex, nothing at the far end.
 var BEAM_FRAGMENT = [
   "uniform vec3 color;",
   "uniform float strength;",
@@ -174,6 +184,9 @@ function lightCone(length, radius, color, strength) {
 
 // --- Builders: each returns {object, cameraDistance, update(t, camera)} ------
 
+// A neutron star: a small glowing sphere that turns once in `view.period_s` seconds (2 when none is given, never under 0.2),
+// hot spots at its magnetic poles and, for one that pulses (`view.pulsing`), two beams, with a flash each time a beam sweeps
+// past the camera. A magnetar's glow is violet.
 function neutronStar(view) {
   var root = new THREE.Group();
   // The spin axis leans toward the viewer, so a beam 35 degrees off it
@@ -221,6 +234,7 @@ function neutronStar(view) {
   return {
     object: root,
     cameraDistance: 9,
+    // Turns the star at its period. The flash shows, and grows, only while a beam points nearly at the camera.
     update: function (t, camera) {
       spinner.rotation.y = t * omega;
       if (!beams.length) {
@@ -239,6 +253,8 @@ function neutronStar(view) {
   };
 }
 
+// A black hole: a black sphere, the photon ring round it and, when it has one (`view.disk`), an accretion disk. The whole is
+// tipped a little, to the side its spin says.
 function blackHole(view) {
   var root = new THREE.Group();
   var shadow = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ color: 0x000000 }));
@@ -262,6 +278,7 @@ function blackHole(view) {
   return {
     object: root,
     cameraDistance: 13,
+    // Runs the disk's shader, when there is a disk.
     update: function (t) {
       if (disk) {
         disk.material.uniforms.time.value = t;
@@ -270,6 +287,8 @@ function blackHole(view) {
   };
 }
 
+// A quasar: a bright disk and glow in the middle of a dark torus of dust, lit from the middle, and with jets (`view.jets`) two
+// cones with bright knots moving out along each.
 function quasar(view) {
   var root = new THREE.Group();
   var disk = accretionDisk(1.2, 6, "#ffffff", "#ff9a4a");
@@ -304,6 +323,7 @@ function quasar(view) {
   return {
     object: root,
     cameraDistance: 34,
+    // Runs the disk's shader, and sends each knot out along its jet, fading as it goes, to start again at the foot.
     update: function (t) {
       disk.material.uniforms.time.value = t;
       knots.forEach(function (knot) {
@@ -317,7 +337,7 @@ function quasar(view) {
 
 // A rogue planet is painted from its look record (planetgen/web/maps/bodylook.py, MAP.278) like any planet: a solid
 // one by the solid painter (no sea unless it is stored as liquid, ice where it is cold), a giant as latitude bands
-// of its own cloud colour.
+// of its own cloud color.
 function planetTexture(view, random) {
   var w = 256;
   var h = 128;
@@ -377,6 +397,8 @@ function heatTexture(view, random) {
   return texture;
 }
 
+// A rogue planet: its painted sphere turning slowly in faint starlight. One with heat of its own (`view.heat`) also glows from
+// the heat texture and has a red rim.
 function roguePlanet(view, random) {
   var root = new THREE.Group();
   var material = new THREE.MeshStandardMaterial({ map: planetTexture(view, random), roughness: 0.95 });
@@ -404,6 +426,8 @@ function roguePlanet(view, random) {
   };
 }
 
+// An interstellar comet: a lumpy nucleus tumbling in light from one side. An active one (`view.active`) has a coma, an ion tail
+// straight back from the light and a dust tail of 1,500 particles that spreads and curves.
 function interstellarComet(view, random) {
   var root = new THREE.Group();
   var geometry = new THREE.IcosahedronGeometry(0.6, 4);
@@ -454,6 +478,7 @@ function interstellarComet(view, random) {
   return {
     object: root,
     cameraDistance: 13,
+    // Tumbles the nucleus and, on an active comet, moves the dust of the tail.
     update: function (t) {
       nucleus.rotation.set(t * 0.1, t * 0.23, 0);
       if (!particles) {
@@ -483,6 +508,7 @@ function asteroidField(view, random) {
   var points = view.points || [];
   var count = Math.floor(points.length / 3);
   var heroes = Math.min(view.heroes || 0, count);
+  // The field's bodies `from` to `to` (the last not included) as one set of dots of one size and color.
   function layer(from, to, size, color, opacity) {
     var n = to - from;
     var positions = new Float32Array(n * 3);
@@ -507,6 +533,7 @@ function asteroidField(view, random) {
   };
 }
 
+// The builder of each kind of view the server sends.
 var BUILDERS = {
   neutron_star: neutronStar,
   black_hole: blackHole,
@@ -516,6 +543,9 @@ var BUILDERS = {
   asteroid_field: asteroidField,
 };
 
+// Starts the picture: builds the scene of the view's kind, shows the canvas in place of the static picture, draws, and keeps
+// drawing while the panel is on screen (one still frame under reduced motion). Does nothing for a kind with no builder, with
+// no canvas, or when WebGL cannot start.
 function start(view) {
   var builder = BUILDERS[view && view.kind];
   if (!builder || !canvas) {
@@ -541,6 +571,7 @@ function start(view) {
   canvas.hidden = false;
   viewport.classList.add("phenomrender-live");
 
+  // Fits the drawing buffer and the camera to the panel; nothing while the panel has no size.
   function resize() {
     var w = viewport.clientWidth;
     var h = viewport.clientHeight;
@@ -554,7 +585,9 @@ function start(view) {
   }
 
   var timer = new THREE.Timer();  // the old clock class is deprecated since r183 (MAP.144)
+  // The moment of the animation that the still frame shows, seconds.
   var STILL_TIME = 3.7;
+  // One frame, at the timer's time or at the still frame's.
   function draw() {
     timer.update();
     var t = reducedMotion ? STILL_TIME : timer.getElapsed();
@@ -580,12 +613,14 @@ function start(view) {
       draw();
     }
   });
+  // A drag ends when the pointer is let go or lost.
   function endDrag() {
     dragging = null;
   }
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
 
+  // The picture follows the panel's size.
   if (typeof ResizeObserver === "function") {
     new ResizeObserver(function () {
       resize();

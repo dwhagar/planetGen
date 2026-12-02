@@ -2189,6 +2189,8 @@ CREATE TABLE IF NOT EXISTS star_systems (
     modified_at          TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
     -- v58: this object's unique ID, see the header comment's "v58" note. NULL for a row saved before v58.
     uid                   BINARY(12),
+    -- v285: the planetesimals the system's giants and outer disks threw out, kg (GEN.1918); NULL on a row made before v285.
+    planetesimals_ejected_kg DOUBLE,
 
     UNIQUE KEY uq_star_systems_uid (uid),
     CONSTRAINT fk_star_systems_sector
@@ -4520,7 +4522,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     shelter_column_g_cm2             DOUBLE,  -- v153
     energy_flux_w_m2                 DOUBLE,  -- v153
     -- v207 (GEN.1111): a rogue planet is a planet with no star, so it carries every column a planet does except the orbit round a host (the columns below),
-    -- and the system that ejected it, when, and how fast. Of the older columns named for the flat-rate rogue, planet_type holds the body type word (terrestrial, transitional, gas) and mass_bin the bin of its mass (v285, DB.136); has_* are NULL for these rows.
+    -- and the system that ejected it, when, and how fast. Of the older columns named for the flat-rate rogue, planet_type holds the body type word (terrestrial, transitional, gas) and mass_bin the bin of its mass (DB.136); has_* are NULL for these rows.
     body_type                        VARCHAR(4) CHECK (body_type IN ('t', 'g')),  -- v207 (GEN.1111)
     volume_km3                       DOUBLE,  -- v207 (GEN.1111)
     gravity_g                        DOUBLE,  -- v207 (GEN.1111)

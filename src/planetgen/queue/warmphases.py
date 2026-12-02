@@ -26,15 +26,34 @@ from planetgen.queue import redisclient, warmstart
 from planetgen.util import log
 
 WAITING = "waiting"
+"""str: The state of a phase the run has ahead of it."""
+
 RUNNING = "running"
+"""str: The state of a phase whose first command has started, and of a run that has begun."""
+
 BUILT = "built"
+"""str: The state of a phase that built something (`warmup.PhaseTally.result` gives this and the next three)."""
+
 UNCHANGED = "unchanged"
+"""str: The state of a phase under which nothing changed since the last run, so nothing was built."""
+
 STOPPED = "stopped"
+"""str: The state of a phase the cache budget or a cap left something out of."""
+
 NOTHING = "nothing"
+"""str: The state of a phase none of whose families had anything to warm."""
+
 FAILED = "failed"
+"""str: The state of a run that ended with an error, and of the phase that was running when it did."""
+
 INTERRUPTED = "interrupted"
+"""str: What `read` shows for a run whose record says running while its process is gone, and for its phases that were running or waiting. Nothing here stores it."""
+
 DONE = "done"
+"""str: The state of a run that ended with no error."""
+
 RUN_FIELD = "_run"
+"""str: The field of the hash that holds the state of the run as a whole."""
 
 STATE_TEXT = {
     WAITING: "Waiting", RUNNING: "Running", BUILT: "Built", UNCHANGED: "Unchanged, nothing built",
@@ -54,6 +73,7 @@ def key(database):
 
 
 def _client():
+    """The Redis client of this module: a timeout of 0.5 s and one more try, answers as text."""
     return redisclient.client(timeout=0.5, retries=1, decode_responses=True)
 
 
@@ -71,6 +91,7 @@ def _write(database, **fields):
 
 
 def _read_field(database, name):
+    """The JSON value of field `name` of the database's hash, or `None` where there is none, it is not JSON, or Redis does not answer (said as degraded)."""
     try:
         raw = _client().hget(key(database), name)
         return json.loads(raw) if raw else None

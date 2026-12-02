@@ -8,6 +8,7 @@
 // A star's `fade` is its node, `{ block: {m, shell, band, wedge} }`, or `null` for a star in no node (a landmark),
 // which is whole.
 
+// `x` held inside 0 to 1, then eased: a smooth S-curve that is level at both ends.
 export function smoothstep(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
@@ -26,6 +27,7 @@ export function starShare(fade, weigh) {
 // CLOUD_RAMP_PX[1] pixels of radius instead of switching on at 2 px.
 export const CLOUD_RAMP_PX = [1, 4];
 
+// How much of a cloud sprite shows, 0 to 1, from its radius on screen in pixels.
 export function cloudSizeShare(radiusPx) {
   return smoothstep((radiusPx - CLOUD_RAMP_PX[0]) / (CLOUD_RAMP_PX[1] - CLOUD_RAMP_PX[0]));
 }

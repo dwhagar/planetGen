@@ -15,6 +15,7 @@ import pytest
 
 from planetgen.db import store as _db
 
+from tests.conftest import stop_real_supervisors
 from tests.test_galaxy_gen import _mysql_argv, _plan_wide_galaxy
 from tests.test_work_queue import _run_states, control_config  # noqa: F401 -- fixture
 
@@ -55,31 +56,6 @@ _LAUNCH_GENERATE = ("from planetgen.generation import run_galaxy; run_galaxy.req
 """str: `python -m planetgen.cli.generate` with the data gate (GEN.590) passed: a test machine downloads no datasets."""
 
 
-def _stop_the_supervisor(redis_server):
-    """
-    The run starts a real supervisor (the test's own `_spawn` stand-in is only in this process) and it outlives the case. Left alone it keeps
-    probing the case's control database, which the next case drops, reads as starved, and holds that case's jobs (PERF.300). Ends every
-    supervisor on this test's Redis, whole with the templates it started (it ends at its next turn, which a long read or a warm-up can hold
-    up, and it may not have published its record yet), and clears its record, so each case starts as a first run does.
-    """
-    import psutil
-    import redis
-
-    found = []
-    for process in psutil.process_iter(["pid", "cmdline"]):
-        line = process.info["cmdline"] or []
-        if "planetgen.cli.supervisor" in line and redis_server in line:
-            found.append(process.info["pid"])
-    for pid in found:
-        try:
-            os.killpg(os.getpgid(pid), signal.SIGKILL)
-        except OSError:
-            pass
-    client = redis.Redis.from_url(redis_server)
-    for key in client.scan_iter(match="planetgen:supervisor:*"):
-        client.delete(key)
-
-
 @pytest.mark.slow
 @pytest.mark.parametrize("sig, group", [
     (signal.SIGINT, True),    # Ctrl+C in a terminal reaches the run and its workers
@@ -113,7 +89,9 @@ def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(contro
         if run.poll() is None:
             os.killpg(run.pid, signal.SIGKILL)
             run.wait()
-        _stop_the_supervisor(redis_server)
+        # The run starts a real supervisor (the test's own `_spawn` stand-in is only in this process) and it outlives the case. Left alone it keeps probing the case's control
+        # database, which the next case drops, reads as starved, and holds that case's jobs (PERF.300). The helper began here (PR 7642) and is every test's since TEST.881.
+        stop_real_supervisors(redis_server)
     assert run.returncode != 0
 
     sectors, short, orphans = _sector_counts(control_config)

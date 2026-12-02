@@ -65,6 +65,7 @@ export function miniEyeAt(orbit, distance) {
 export function outlineSegments(galaxyRadius, ringSegments) {
   const steps = ringSegments || 64;
   const out = [];
+  // One ring of `steps` segments round the galaxy's axis, of `radius`, at `height` above the plane.
   function ring(radius, height) {
     for (let i = 0; i < steps; i++) {
       const a = (i / steps) * 2 * Math.PI;
@@ -164,7 +165,8 @@ export function planePointAt(eye, fovDeg, rect, canvasHeight, px, py, planeZ, ga
   return [x, y, planeZ];
 }
 
-// The mini map on `renderer`. `options`: galaxyRadius (pc), fovDeg, accent and outline colours (hex numbers).
+// The mini map on `renderer`. `options`: galaxyRadius (pc), fovDeg (default 50), accent, outline and panel colors (hex numbers, each
+// with a default) and `strip` (the small canvas below a narrow map, or none).
 export function createMiniMap(THREE, renderer, options) {
   const radius = options.galaxyRadius;
   const fovDeg = options.fovDeg || 50;
@@ -226,16 +228,17 @@ export function createMiniMap(THREE, renderer, options) {
   let drawn = null;
   let drawnStrip = null;
 
-  // Draws the mini map over the canvas the main pass just drew; `orbit` and `target` are the main camera's, `eye` its position.
-  // On a narrow canvas the square is drawn into the corner of the canvas BEFORE the main pass (which clears the whole canvas, so nothing of it
-  // stays), copied to the strip canvas below the map, and `render` is asked for that phase first ("before") and does nothing after the main
-  // pass; on a wide one it draws over the corner after the main pass ("after", the default).
+  // Whether the mini map goes to the strip below the map: there is a strip canvas and the main canvas is narrow (`stripRect`).
   function narrow() {
     if (!options.strip) return false;
     renderer.getSize(sizeHolder);
     return stripRect(sizeHolder.x, sizeHolder.y) !== null;
   }
 
+  // Draws the mini map over the canvas the main pass just drew; `orbit` and `target` are the main camera's, `eye` its position.
+  // On a narrow canvas the square is drawn into the corner of the canvas BEFORE the main pass (which clears the whole canvas, so nothing of it
+  // stays), copied to the strip canvas below the map, and `render` is asked for that phase first ("before") and does nothing after the main
+  // pass; on a wide one it draws over the corner after the main pass ("after", the default).
   function render(orbit, target, eye, phase) {
     renderer.getSize(sizeHolder);
     lastCanvasHeight = sizeHolder.y;

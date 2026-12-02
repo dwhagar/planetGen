@@ -85,6 +85,7 @@ JOB_ID_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{4}$")
 from a URL becomes part of a path."""
 
 FINISHED = frozenset({"succeeded", "failed", "canceled", "interrupted"})
+"""frozenset: The statuses of a job that is over (`get_job`'s `finished`)."""
 
 LINE_JOB = "job"
 """str: The `type` the strip and the Generate page give a waiting job in `line_view` (a waiting run's is `runline.RUN`)."""
@@ -94,11 +95,13 @@ class JobBusy(Exception):
     """Another job is still running; `job` is its `get_job` dict."""
 
     def __init__(self, job):
+        """`job` is the running job's `get_job` dict, or `None` when the lock names a job that cannot be read yet."""
         super().__init__(f"job {job['id'] if job else '?'} is still running")
         self.job = job
 
 
 def _config():
+    """The `jobs` section of the settings."""
     return get_settings().jobs
 
 
@@ -139,6 +142,7 @@ def jobs_dir():
 
 
 def keep_count():
+    """How many finished jobs are kept (`jobs.keep` in the settings); `_prune` deletes the older ones."""
     return _config().keep
 
 
@@ -177,6 +181,7 @@ def mysql_env(mysql_config, database):
 # ---------------------------------------------------------------------
 
 def _read_json(path):
+    """The JSON in the file at `path`; `None` when the file cannot be read or does not hold JSON."""
     try:
         with open(path, "r", encoding="utf-8") as f:
             return json.load(f)
@@ -185,6 +190,8 @@ def _read_json(path):
 
 
 def _job_dir(root, job_id):
+    """The folder of the job `job_id` under `root`, there or not; `None` for anything that is not a job id (`JOB_ID_RE`), so
+    an id from a URL never names a path of its own choosing."""
     if not isinstance(job_id, str) or not JOB_ID_RE.match(job_id):
         return None
     return os.path.join(root, job_id)
@@ -201,7 +208,11 @@ def get_job(job_id, root=None):
             `interrupted`), `step` (1-based, 0 before the first),
             `step_label`, `step_started_at`, `step_estimates` (seconds per step in earlier
             runs, `None` where unknown; PERF.55), `started_at`, `finished_at`, `elapsed_s`,
-            `error`, and `progress` (`progressFile`'s dict or `None`).
+            `error`, and `progress` (`queue.progress_file`'s dict or `None`). Also `finished`
+            (whether the status is one of `FINISHED`), `stages` (`job_stages`), `stage_estimates`
+            (seconds per stage, as `step_estimates`), `step_marker` (where the job is, as
+            `stagemark.marker` writes it; "" before the first step) and `draft` (the form fields
+            the job was made from, `[]` when none were kept).
     """
     root = root or jobs_dir()
     path = _job_dir(root, job_id)
@@ -431,10 +442,12 @@ def _redis_errors():
 
 
 def _connection():
+    """A connection to the Redis server the queue uses (`redisqueue.connect`)."""
     return redisqueue.connect()
 
 
 def _lock_key():
+    """The Redis key of the job lock: a hash with `id` (the job that holds it) and `at` (when it was taken)."""
     return runrecord._k("job", "active")
 
 
@@ -464,11 +477,14 @@ if redis.call('HSETNX', KEYS[1], 'id', ARGV[1]) == 1 then
 end
 return 0
 """
+"""str: The Redis script that takes the job lock: it sets `id` only when the lock does not exist, then `at`. 1 when taken, 0
+when someone holds it."""
 
 _RELEASE = """
 if redis.call('HGET', KEYS[1], 'id') == ARGV[1] then return redis.call('DEL', KEYS[1]) end
 return 0
 """
+"""str: The Redis script that frees the job lock only if it still names the job given."""
 
 
 def _write_lock(connection, job_id):
@@ -482,11 +498,13 @@ def _write_lock(connection, job_id):
 
 
 def _read_lock(connection):
+    """The id of the job the lock names, or `None` when nobody holds it."""
     holder = connection.hget(_lock_key(), "id")
     return None if holder is None else runrecord._s(holder).strip()
 
 
 def _lock_age(connection):
+    """How many seconds ago the lock was taken, or `None` when it holds no time that can be read."""
     taken = connection.hget(_lock_key(), "at")
     try:
         return time.time() - float(runrecord._s(taken))
@@ -495,6 +513,7 @@ def _lock_age(connection):
 
 
 def _path_age(path):
+    """How many seconds ago `path` was last changed, or `None` when it cannot be read."""
     try:
         return time.time() - os.path.getmtime(path)
     except OSError:
@@ -572,6 +591,7 @@ def _prune(root, keep):
 
 
 def new_job_id():
+    """A new job id: the local date and time, then four random hex digits (`JOB_ID_RE`)."""
     return time.strftime("%Y%m%d-%H%M%S") + "-" + secrets.token_hex(2)
 
 
@@ -586,11 +606,15 @@ def start_job(kind, title, steps, admin=None, database=None, root=None, spawn=Tr
             step `planetgen run-job` (`job_steps.collapse`, PERF.203).
         admin (str, optional): Who started it, for the page.
         database (str, optional): Which database it writes, for the page.
+        root (str, optional): The jobs directory (`jobs_dir()` when not given).
         spawn (bool): Tests pass `False` to only write the rows, with no supervisor asked.
         draft (list, optional): The form fields (`[name, value]` pairs) the job was made from, kept so History can offer
             Run again with the same settings (ADM.115).
         queued (dict, optional): The waiting-line entry (`pagerun.waiting`) of a job that waited, whose rows become the
             job's instead of new ones being written (`promote_queued`).
+
+    Returns:
+        str: The new job's id.
 
     Raises:
         JobBusy: Another job is still running.

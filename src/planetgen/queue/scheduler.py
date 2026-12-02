@@ -7,10 +7,13 @@ warmup or other commands do not block the site so all tasks that can run get a c
 The gate (`memorygate`) answers one question, *does this job fit the host now?* (`memorygate.decide`, a pure function). When several jobs
 wait for room the gate alone gives it to whichever worker polls first, so a warm-up that queued thousands of units could take every freed
 megabyte from a visitor's job, and a big claim could wait behind small ones for ever. This file answers the other question, *which waiting job goes
-next?*, on the same view of the host and the claims held (`Scheduler.decide` is asked in place of `memorygate.decide`, under the gate's lock).
+next?*, on the same view of the host and the claims held. The supervisor asks it for all the jobs that are ready at once (`dispatch.dispatch`, OPS.227, which orders them with `rank` and judges
+each with `judge`); a process that waits at the gate by itself (`memorygate.hold`: `scripts/test.py` and `scripts/class_census.py` today) asks `Scheduler.decide` in place of `memorygate.decide`,
+under the gate's lock.
 
-**A waiting job is a ticket.** A worker that asks the gate for room writes a ticket (`planetgen:gate:tickets`: the claim, when it began to wait, its
-process; renewed at every poll, dropped when the job is admitted or the worker is gone). The tickets are the queue the scheduler orders.
+**A waiting job is a ticket** (`Ticket`). The supervisor makes its tickets anew at every turn and stores none: the launcher one of each `ready` row of the ledger it reads (`launcher.Launcher.tickets`),
+the light jobs' duty one of each pending job (`lightjobs.LightJobs.tickets`). A process that waits at the gate by itself writes its ticket to Redis (`planetgen:gate:tickets`: the claim, when it began to wait, its
+process; renewed at every poll, dropped when the job is admitted or the process is gone; `tickets` reads them). The tickets are the queue the scheduler orders.
 
 **The order** is the ticket's priority, highest first:
 
@@ -30,9 +33,9 @@ process; renewed at every poll, dropped when the job is admitted or the worker i
 admitted while it waits or runs, and its time is not charged to its kind (`memorygate.release`), so the kinds held back have the same share, and the waiting they did, when
 the hold lifts: none is starved by it.
 
-**A job goes when it is the highest ticket that fits.** A ticket is held back (`Scheduler.decide`) while a higher ticket that fits now is waiting
-(it takes the room on its next poll), and, once a higher ticket has waited `RESERVE_AFTER_SECONDS` without room, while that ticket is still inside the
-gate's bound: the room that frees up is kept for it and smaller, lower jobs stop slipping past it (a large claim is not starved by small ones).
+**A job goes when it is the highest ticket that fits.** A ticket is held back (`judge`) while a higher ticket that fits now is waiting, unless there is room for both
+(the room is the higher one's: it takes it in the same turn of the dispatch, or on its next poll of the gate), and, once a higher ticket has waited `RESERVE_AFTER_SECONDS` without room, while that ticket is still inside the
+bound its caller gives (`reserve_until`: the gate's own bound for a waiter of `memorygate.acquire`, none for the supervisor's dispatch): the room that frees up is kept for it and smaller, lower jobs stop slipping past it (a large claim is not starved by small ones).
 Otherwise a lower ticket that fits goes ahead of a higher one that does not (backfill), so the host is not left idle for the sake of order.
 
 Nothing here changes what a run generates (the work seed does not depend on the order or the number of jobs running at once).
@@ -141,7 +144,8 @@ def charge(conn, kind, core_seconds, now=None):
 
 
 def tickets(conn, now=None):
-    """The jobs waiting for room, as `Ticket`s. A ticket whose time ran out, or whose process is gone from this host, is dropped here."""
+    """The jobs waiting for room, as `Ticket`s. A ticket whose time ran out, or whose process is gone from this host, is dropped here.
+    These are the tickets kept in Redis, which only a waiter of `memorygate.acquire` writes (`Scheduler.decide`); the supervisor's tickets are never stored."""
     now = time.time() if now is None else now
     found = []
     for name, raw in conn.hgetall(memorygate._key("tickets")).items():
@@ -161,6 +165,7 @@ def tickets(conn, now=None):
 
 
 def _here():
+    """This host's name, as a ticket carries it (`Ticket.host`)."""
     return socket.gethostname()
 
 
@@ -201,6 +206,7 @@ class Scheduler:
     """The scheduler `memorygate.acquire` is given: it keeps this worker's ticket and answers `judge` in place of the gate's plain rule."""
 
     def __init__(self, places=None, clock=time.time):
+        """`places` is the count of reserved places the rule goes by (`None`: the settings', `memorygate.kept_mb`) and `clock` the time source; a test gives its own."""
         self.places = places
         self.clock = clock
 

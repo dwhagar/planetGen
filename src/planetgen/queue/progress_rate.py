@@ -8,7 +8,7 @@ galaxy, more workers, a busy database) instead of rich's own short
 window, and stays steady while many workers report at once.
 
 `planetgen`'s progress bars keep one `DecayingRate` per bar and show
-`eta()`; `progressFile` writes the same rate and ETA for the Generate
+`eta()`; `progress_file.report` writes the same rate and ETA for the Generate
 page, so the terminal and the page agree.
 
 PERF.33: a bar may start from the rate this server recorded for the same
@@ -33,11 +33,15 @@ PRIOR_WEIGHT_UNITS = 15
 the same (`w = n / (n + 15)`)."""
 
 HOLD_UNITS = 5
+"""int: The finished units before which the live rate is not used with a prior (described with `HOLD_SECONDS`)."""
+
 HOLD_SECONDS = 20.0
 """The live rate is not used with a prior until this many units have
 finished and this long has passed (a first unit finishing says little)."""
 
 ETA_LOW_FACTOR = 0.88
+"""float: The low end of the range around an estimate, in times the estimate (described with `ETA_HIGH_FACTOR`, its high end)."""
+
 ETA_HIGH_FACTOR = 1.15
 """Where the middle 80% of estimates lie, in times the true time left
 (docs/design/operations/performance-eta-queue-and-caching.md 2.3)."""
@@ -102,6 +106,11 @@ class DecayingRate:
     """
 
     def __init__(self, tau=TIME_CONSTANT_SECONDS, clock=time.monotonic, prior=None):
+        """
+        Starts the average at the clock's time, with nothing finished (the arguments are the class's).
+        `live` is the live rate (`None` until units have finished over some time), `n` how many reports `add` has counted, `started` the time
+        it began, `last` the end of the latest interval, and `longest_gap` the longest interval so far (what `stalled` measures a stall by).
+        """
         self.tau = float(tau)
         self.clock = clock
         self.prior = _positive(prior)
@@ -201,6 +210,7 @@ def _positive(value):
 
 
 def _finite(value):
+    """Whether `value` is a finite number: false for a NaN, an infinity, and what is not a number at all (`None`, text)."""
     try:
         return math.isfinite(value)
     except TypeError:

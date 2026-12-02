@@ -6,18 +6,27 @@
 // Review step shows (`planetgen galaxy --estimate-only`, cached by the form's values); nothing is started or written.
 // A big galaxy takes minutes: the server then answers "working" at once and the line asks again every few seconds.
 
+// How long after the last change the form's values are sent, in milliseconds.
 const WAIT_MS = 400;
+// What the line starts with when the values cannot be sized; the server's reason follows.
 const NOT_SIZED = "Not sized yet: ";
+// What the line says while the server works the estimate out, when its answer brings no words of its own.
 const WORKING = "Working out how big this would be. ";
+// How long until the next ask while the server is working, when its answer names no `retry_seconds`, in milliseconds.
 const RETRY_MS = 3000;
+// How many answers of "working" in a row the line asks again after.
 const MAX_RETRIES = 400;   // the server works the estimate out in the work queue (ADM.141); about twenty minutes
 
+// Writes `text` in the line, with the class `error` when `isError`, and hides the line when the text is empty.
 function show(note, text, isError) {
   note.textContent = text;
   note.classList.toggle("error", Boolean(isError));
   note.hidden = !text;
 }
 
+// Shows the server's answer by its `state`: `ready` is the estimate's line (with the refusal after it, as an error, when the run
+// would be refused), `working` the server's message or `WORKING`, `invalid` the reason after `NOT_SIZED`. Any other state
+// empties the line.
 function draw(note, answer) {
   if (answer.state === "ready") {
     show(note, answer.refused && answer.refusal ? `${answer.line} ${answer.refusal}` : answer.line, answer.refused);
@@ -35,12 +44,16 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 const { fieldsReady } = await import(`./fieldsready.js${VERSION_QUERY}`);
 await fieldsReady();
 
+// Each size line (`data-size-report`) sizes the form it sits in, from the address in its `data-url`.
 for (const note of document.querySelectorAll("[data-size-report]")) {
   const form = note.closest("form");
   let timer = null;
   let sent = 0;
   let pending = null;
   let retries = 0;
+  // Sends the form's fields (all but the CSRF token and any file) and shows the answer. Only the newest ask counts: an older
+  // request still out is aborted, and an answer that comes back after a newer ask went out is dropped. The line is `aria-busy`
+  // while the newest ask is out. A failed ask empties the line.
   const ask = async () => {
     const query = new URLSearchParams();
     for (const [name, value] of new FormData(form)) {
@@ -71,6 +84,7 @@ for (const note of document.querySelectorAll("[data-size-report]")) {
       if (mine === sent) note.removeAttribute("aria-busy");
     }
   };
+  // A change of the form: ask once the typing pauses, with the count of "working" answers started anew.
   const later = () => { clearTimeout(timer); retries = 0; timer = setTimeout(ask, WAIT_MS); };
   form.addEventListener("input", later);
   form.addEventListener("change", later);

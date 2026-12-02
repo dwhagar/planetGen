@@ -32,14 +32,18 @@
 // No DOM at import and no three.js import (the caller's own THREE is passed to `turn`), so tests/js/spin.test.mjs
 // holds the numbers to the description above.
 
+// The ends of the shared law (see above): the shortest and the longest turn on screen, in seconds, and the rotation periods, in
+// hours, that get them.
 export const FASTEST_SECONDS_PER_TURN = 20;
 export const SLOWEST_SECONDS_PER_TURN = 600;
 export const FASTEST_PERIOD_HOURS = 2;
 export const SLOWEST_PERIOD_HOURS = 10000;
 
+// The sentences a page shows beside a turning picture and beside a locked one.
 export const DISPLAY_NOTE = "Shown turning much faster than the real rotation.";
 export const LOCKED_NOTE = "Tidally locked: one face stays toward what it orbits.";
 
+// The localStorage key of the Spin switch: it holds "off", or is absent.
 const KEY = "planetgen.spin";
 
 // Seconds one turn takes on screen for a body of `periodHours`, or null for a body with no usable period.
@@ -96,6 +100,7 @@ export function angleAt(look, seconds) {
   return phaseOf(look) + rateOf(look) * seconds;
 }
 
+// The vector at length 1, or null for a zero vector.
 function unit(vector) {
   const length = Math.hypot(vector[0], vector[1], vector[2]);
   return length > 0 ? [vector[0] / length, vector[1] / length, vector[2] / length] : null;
@@ -130,8 +135,10 @@ export function bodyPoint(look, x, up, z) {
 
 // --- Whether bodies turn ----------------------------------------------------
 
+// The switch for this page, used when storage cannot be read.
 const memory = { on: true };
 
+// Whether the Spin switch is on: what storage says, else this page's own copy. On by default.
 export function switchedOn() {
   try {
     return globalThis.localStorage.getItem(KEY) !== "off";
@@ -152,6 +159,7 @@ export function setSwitch(on) {
   return !!on;
 }
 
+// Whether the reader's device asks for reduced motion.
 export function reducedMotion() {
   return typeof globalThis.matchMedia === "function" && !!globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -174,12 +182,14 @@ export function tick(nowMs) {
   return clock.seconds;
 }
 
+// The spin time as it stands, in seconds.
 export function seconds() {
   return clock.seconds;
 }
 
 // --- Drawing ------------------------------------------------------------------
 
+// The vectors and quaternions `turn` works with, kept between calls and made anew when another THREE is passed.
 const scratch = {};
 
 // Turns `object` (a three.js sphere, poles on its local Y) about `axis` ([x, y, z], default `axisOf(look)`) to where

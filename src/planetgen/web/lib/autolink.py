@@ -52,6 +52,8 @@ INLINE = frozenset({
 """frozenset: The tags that do not break a word: `x<b>4c</b>` is the word `x4c`."""
 
 OFF = "autolink:off"
+"""str: The text of the comment that switches the linker off; `ON` below says what the pair is for."""
+
 ON = "autolink:on"
 """str: The HTML comments a page's markup can use to keep the linker out of a stretch of text (`<!--autolink:off-->` ... `<!--autolink:on-->`), for
 text that is a name or a quotation and must stay as written."""
@@ -60,6 +62,7 @@ CONTEXT = 24
 """int: How many characters of the text before and after a stretch the matcher can see (for a prefix or a unit split by an inline tag)."""
 
 _VOID = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"})
+"""frozenset: The tags that have no end tag, which the reader does not count as open."""
 
 
 class _Token:
@@ -69,6 +72,7 @@ class _Token:
     __slots__ = ("kind", "raw", "tag", "segments", "skip")
 
     def __init__(self, kind, raw="", tag=""):
+        """A token of `kind` with no segments yet; `skip` (the text must not be linked) is set by the reader."""
         self.kind, self.raw, self.tag, self.segments, self.skip = kind, raw, tag, [], False
 
 
@@ -76,12 +80,16 @@ class _Reader(HTMLParser):
     """Splits a fragment into tokens and marks the text that must not be linked."""
 
     def __init__(self):
+        """Starts with no tokens, no open tag (`stack`) and the linker on (`off` counts the `autolink:off` comments not yet closed).
+        Entities are not converted, so each comes back as it was written."""
         super().__init__(convert_charrefs=False)
         self.tokens = []
         self.stack = []
         self.off = 0
 
     def _text(self):
+        """The text token the next characters belong to: the last token when it is text, else a new one, marked `skip` when the linker is
+        switched off or one of the open tags is in `SKIP`."""
         if not self.tokens or self.tokens[-1].kind != "text":
             token = _Token("text")
             token.skip = bool(self.off or any(tag in SKIP for tag in self.stack))
@@ -89,29 +97,38 @@ class _Reader(HTMLParser):
         return self.tokens[-1]
 
     def handle_starttag(self, tag, attrs):
+        """A start tag, kept as written; it is open from here on unless it is one of `_VOID`."""
         self.tokens.append(_Token("start", self.get_starttag_text(), tag))
         if tag not in _VOID:
             self.stack.append(tag)
 
     def handle_startendtag(self, tag, attrs):
+        """A tag that closes itself (`<br/>`), kept as written; it opens nothing."""
         self.tokens.append(_Token("other", self.get_starttag_text(), tag))
 
     def handle_endtag(self, tag):
+        """An end tag, kept as `</tag>` in lower case; it closes its tag and every tag opened inside it, and nothing when no such tag is
+        open."""
         self.tokens.append(_Token("end", f"</{tag}>", tag))
         if tag in self.stack:
             while self.stack and self.stack.pop() != tag:
                 pass
 
     def handle_data(self, data):
+        """Characters, added to the current text token."""
         self._text().segments.append(("d", data))
 
     def handle_entityref(self, name):
+        """A named entity (`&eacute;`), added to the current text token as one segment."""
         self._text().segments.append(("e", f"&{name};"))
 
     def handle_charref(self, name):
+        """A numbered entity (`&#52;`), added to the current text token as one segment."""
         self._text().segments.append(("e", f"&#{name};"))
 
     def handle_comment(self, data):
+        """A comment, kept as written; `autolink:off` and `autolink:on` switch the linker (the pairs nest, and an `on` with no `off`
+        does nothing)."""
         self.tokens.append(_Token("other", f"<!--{data}-->", "!--"))
         mark = data.strip()
         if mark == OFF:
@@ -120,9 +137,11 @@ class _Reader(HTMLParser):
             self.off -= 1
 
     def handle_decl(self, decl):
+        """A declaration (`<!DOCTYPE html>`), kept as written."""
         self.tokens.append(_Token("other", f"<!{decl}>", "!"))
 
     def handle_pi(self, data):
+        """A processing instruction (`<?...>`), kept as written."""
         self.tokens.append(_Token("other", f"<?{data}>", "?"))
 
 
@@ -189,6 +208,8 @@ def _neighbor(tokens, at, step, plain_of, want):
 
 
 ITEM = r"\d+[a-z]?"
+"""str: The pattern of one item of a list that follows a prefix: an id such as `3a` or `5`."""
+
 SEPARATOR = r"(?:, and |, or |, | and/or | and | or | to |/)"
 """str: What may sit between the items of a list that follows a prefix ("Class 3a, 4b and 5"): a term in such a list is still a class."""
 
@@ -214,6 +235,8 @@ def _unit_pattern():
 
 
 _units = []
+"""list: Empty until the first term with a prefix is compiled, then the unit pattern (`_unit_pattern`) as its one item, so the unit
+registry is read once and only when a term needs it."""
 
 
 def _matcher(term):
@@ -265,6 +288,7 @@ def link(fragment, terms, url_of, own_url=None):
     cache = {}
 
     def plain_of(i):
+        """The text of token `i` as a reader sees it, worked out once."""
         if i not in cache:
             cache[i] = _plain(tokens[i])
         return cache[i][0]

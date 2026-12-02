@@ -45,6 +45,7 @@ class Carried:
     """
 
     def __init__(self):
+        """Nothing found yet: no unit done, none that resumes."""
         self.done = {}
         self.resumed = 0
 

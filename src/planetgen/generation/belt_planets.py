@@ -31,7 +31,7 @@ no body that a planet caught from the belt (status `moon`) is promoted. The firs
 from planetgen import tuning
 from planetgen.generation import irregular_moons, late_accretion, validation
 from planetgen.generation.planet import Planet
-from planetgen.physics import belt_origin, body_status, bulk_draw, orbits, unit_registry as units
+from planetgen.physics import belt_ledger, belt_origin, body_status, bulk_draw, orbits, unit_registry as units
 from planetgen.util import draw, log
 
 TRIES_PER_PLANET = 2
@@ -122,6 +122,17 @@ def finish_planet(system, star, belt, member, planet, made):
         planet.finish_climate(bare_moons=False)
 
 
+def _mass_after(belt, member):
+    """
+    The belt's mass once `member` has left it (GEN.1924). A member is part of the belt's mass, so one heavier than what the belt holds (past the ledger's own tolerance, `belt_ledger.SOLVE_TOLERANCE`
+    of the member) means the belt's mass and its members were settled for different places: a fault to raise, not to clamp to 0. Rounding under that tolerance leaves 0.
+    """
+    left = belt.mass_kg - member["mass_kg"]
+    if left < -belt_ledger.SOLVE_TOLERANCE * member["mass_kg"]:
+        raise ValueError(f"belt at {belt.distance:.6g} AU holds {belt.mass_kg:.6g} kg but its member of rank {member['rank']} has {member['mass_kg']:.6g} kg: mass and members are not of the same belt")
+    return max(left, 0.0)
+
+
 def promote(system, star, bodies):
     """
     Promotes the round members of every belt in `bodies` (one star's planets and belts, in orbital order): makes their planets, takes them out of their belts' members and masses and puts them in `bodies` by distance.
@@ -150,7 +161,7 @@ def promote(system, star, bodies):
             taken += 1
             made.append(planet)
             belt.members.remove(member)
-            belt.mass_kg = max(belt.mass_kg - member["mass_kg"], 0.0)
+            belt.mass_kg = _mass_after(belt, member)
             log.choice("Belt member made a planet", f"rank {member['rank']} of the belt at {belt.distance:.4g} AU",
                        f"{member['mass_kg']:.3g} kg at {member['distance_au']:.4g} AU, {member['status']}, class {planet.planet_class}")
         largest = largest_left_km(belt)

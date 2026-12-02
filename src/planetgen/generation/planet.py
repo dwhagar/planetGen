@@ -292,6 +292,9 @@ class Planet(PlanetaryObject):
     instability, a merger, a planet over the orbit ceiling) leaves alone, so it names the planet's place in the star's orbits as the plan drew it (DB.75b). Stored as the planet's `body_history.born_index`;
     `None` for a planet made outside a plan (a pulsar's) and for one stored before the number was kept."""
 
+    plan_core_kg = None
+    """float or None: The core the planet's architecture seed grew it from, kg (GEN.1925: a giant's heavy-element budget, `physics/planetesimal_ejection`); `None` for a planet no seed made and for one loaded from the store (not stored)."""
+
     belt_member = None
     """dict or None: While a belt member promoted to a planet is being made, the member's record (`AsteroidBelt.members`); never stored (the planet keeps `belt_order` and `belt_rank`)."""
 

@@ -544,13 +544,16 @@ def test_the_other_branch_is_the_same_world_with_the_same_inventory_and_draws():
 
         def spy(setting, start_temperature_k):
             air = real(setting, start_temperature_k)
-            airs.append(air)
+            airs.append((setting, air))
             return air
 
         with pytest.MonkeyPatch.context() as monkeypatch:
             monkeypatch.setattr(surface_air, "solve", spy)
             planet = _planet_at("G2V", 1.2, f"w20-G2V-{number}", force=("W20",))
-        return planet, airs
+        # GEN.1921: the final air is the last step of the history followed (`air_history.follow`), whose earlier steps are solves of the body under the light and heat of their ages; the solves of W20 are the ones
+        # that repeat the final setting itself (the same object), in the order they were made
+        final = max((setting for setting, _ in airs), key=lambda setting: sum(1 for other, _ in airs if other is setting), default=None)
+        return planet, [air for setting, air in airs if setting is final]
 
     # TEST.714: a draw key whose planet has a second branch, found by search (the draws behind a key move with every change to the generator)
     # GEN.1715: W20 tries several starts and keeps the first answer that is a distinct branch, so the second air is the one kept: the first of the later solves that is 20 K or more from the first

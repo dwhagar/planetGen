@@ -6,9 +6,11 @@
 // `goTo`. An empty line lists the places visited. The form and the list are in the page (`planetgen.web.maps.galaxymap3d`); this
 // fills them.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const FP = await import(`./findplace.js${VERSION_QUERY}`);
 
+// How long the line must rest, in milliseconds, before the list follows what was typed.
 const TYPING_MS = 200;
 
 // deps:
@@ -23,14 +25,20 @@ const TYPING_MS = 200;
 // - notice(text): the map's one-line notice.
 // Returns {focus(), update(), submit(), query()}.
 export function createFindBox(form, input, results, deps) {
+  // The groups on the list, as `buildGroups` gave them.
   let groups = [];
+  // The server's name matches (null until it has answered) and, in `namesFor`, the line they answer.
   let names = null;
   let namesFor = "";
+  // The typing pause that is running.
   let timer = null;
+  // Counts the asks, so that the answer to an older ask is dropped.
   let asking = 0;
+  // The index of the marked result, counted across all groups; -1 for none.
   let active = -1;
   // The server's answer for the line last asked about, so a line that is typed and then submitted is asked once.
   let lookup = { text: "", promise: null };
+  // The promise of the server's matches for `text`: the one already asked for this line, else a new ask.
   function ask(text) {
     if (lookup.text !== text || !lookup.promise) {
       const promise = deps.locate(text);
@@ -40,8 +48,10 @@ export function createFindBox(form, input, results, deps) {
     }
     return lookup.promise;
   }
+  // Every result on the list in order, whatever its group.
   const flat = function () { return groups.reduce(function (all, g) { return all.concat(g.items); }, []); };
 
+  // Hides and empties the list, and marks nothing.
   function close() {
     results.hidden = true;
     results.textContent = "";
@@ -50,6 +60,7 @@ export function createFindBox(form, input, results, deps) {
     input.removeAttribute("aria-activedescendant");
   }
 
+  // Goes to a result: closes the list, empties the line, and says so when the map cannot go there.
   function choose(item) {
     close();
     input.value = "";
@@ -60,6 +71,8 @@ export function createFindBox(form, input, results, deps) {
     input.blur();
   }
 
+  // Draws the list: a headed group per kind of result, each result an option that a click chooses (its mousedown is stopped, so the
+  // line keeps the keyboard). The mark stays where it was, or moves to the last result when the list got shorter.
   function render() {
     results.textContent = "";
     const items = flat();
@@ -109,6 +122,7 @@ export function createFindBox(form, input, results, deps) {
     mark(Math.min(active, items.length - 1));
   }
 
+  // Marks result `index` (-1 for none) and tells assistive technology through `aria-activedescendant`.
   function mark(index) {
     active = index;
     results.querySelectorAll('[role="option"]').forEach(function (row) {
@@ -120,6 +134,8 @@ export function createFindBox(form, input, results, deps) {
     if (index < 0) input.removeAttribute("aria-activedescendant");
   }
 
+  // Works out the groups for the line as it stands, with the server's matches only when they answer this very line. Returns the line,
+  // what it parsed as and its object ID.
   function compute() {
     const text = input.value.trim();
     let parsed = text ? deps.parse(text) : {};
@@ -156,6 +172,7 @@ export function createFindBox(form, input, results, deps) {
     return now;
   }
 
+  // The line is a combobox whose list box is `results`.
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-expanded", "false");
@@ -163,12 +180,16 @@ export function createFindBox(form, input, results, deps) {
   results.setAttribute("role", "listbox");
   results.setAttribute("aria-label", "Places");
 
+  // Typing: the list follows after a pause of `TYPING_MS`, if the line still has the keyboard.
   input.addEventListener("input", function () {
     clearTimeout(timer);
     timer = setTimeout(function () { if (document.activeElement === input) update(); }, TYPING_MS);
   });
   input.addEventListener("focus", update);
+  // Leaving the line closes the list, a moment later so that a click on a result still lands.
   input.addEventListener("blur", function () { setTimeout(close, 150); });
+  // The arrow keys move the mark around the list (asking for the list first when it is empty); Escape closes an open list and goes no
+  // further.
   input.addEventListener("keydown", function (event) {
     const items = flat();
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {

@@ -6,15 +6,18 @@
 // background. `set` takes what `selectMarkers` chose, `update` keeps the sizes right as the canvas changes (call it
 // every frame) and `entries` lists what is drawn for the picker (mappick.js, a `points` layer).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { GLYPHS, MARKER_PX, tokenOfItem } = await import(`./galaxymarkers.js${VERSION_QUERY}`);
 const { shapesOf } = await import(`./poiicons.js${VERSION_QUERY}`);
 
+// The side of a mark's texture, in pixels.
 const TEXTURE_PX = 64;
 
 // A crowd's mark (MAP.305) is drawn this much larger than a lone one, with its count in a badge at the corner.
 const CROWD_SCALE = 1.4;
+// A badge shows a count up to COUNT_CAP, then "99+". PULLED_ORDER is the render order of a mark pulled forward (the others have 4).
 const COUNT_CAP = 99;
 const PULLED_ORDER = 5;
 
@@ -120,6 +123,8 @@ export function createMarkerLayer(scene, camera, canvasEl, outline, options) {
     return entry.item.bodyRef || entry.item.follow ? 1 : outsideShare;
   }
 
+  // The texture of a mark, made once for each look: a kind with a symbol (`kind.icon`) in the color of the item's token, any other kind
+  // as its glyph in the kind's own color. A crowd (`item.count` over 1) has its count in the look, so the badge is part of the texture.
   function textureOf(kind, item) {
     if (kind.icon) {
       const color = tokenColor(tokenOfItem(kind, item));
@@ -134,6 +139,7 @@ export function createMarkerLayer(scene, camera, canvasEl, outline, options) {
     return textures.get(key);
   }
 
+  // The sprite number `index` of the pool, made on first use.
   function spriteAt(index) {
     if (!sprites[index]) {
       const sprite = new THREE.Sprite(new THREE.SpriteMaterial({

@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from planetgen.queue.commands import SPLIT_BYTE_IDENTICAL as BYTE_IDENTICAL, SPLIT_SUGGESTED as SUGGESTED
 
 FLAGS = (BYTE_IDENTICAL, SUGGESTED)
+"""tuple: The two split flags a declaration may carry (the module docstring says what each allows)."""
 
 CLAMP_FACTOR = 4
 """int: How far from the suggested unit size the engine may go when the job gives no floor and no ceiling."""
@@ -37,6 +38,10 @@ class DeclarationError(ValueError):
 
 
 def _cuts(values, items, what):
+    """
+    `values` as a tuple of whole numbers, checked to be cut positions of a job of `items` items: strictly increasing and each from 1 to `items - 1`. `what` names them in the
+    `DeclarationError` raised when they are not.
+    """
     out = tuple(int(value) for value in values)
     if list(out) != sorted(set(out)) or any(not 0 < value < items for value in out):
         raise DeclarationError(f"{what} must be increasing positions between 1 and {items - 1}, not {list(out)[:8]}")
@@ -61,6 +66,13 @@ class Declaration:
     ceiling_items: int = None
 
     def __post_init__(self):
+        """
+        Checks the declaration and puts its fields in the form they are kept in (the cuts and spans as tuples of whole numbers, the three dependency lists as tuples).
+
+        Raises:
+            DeclarationError: Fewer than 0 items, an unknown split flag, a cut or a whole span outside the items, a floor or ceiling under 1, a floor above the ceiling, or a
+                suggested cut where no cut may fall.
+        """
         if self.items < 0:
             raise DeclarationError("a job has no fewer than 0 items")
         if self.split not in FLAGS:
@@ -118,6 +130,7 @@ class Declaration:
 
 
 def _legal(decl):
+    """`Declaration.legal_cuts` of `decl`: its boundaries (every position from 1 to `items - 1` when it gives none) that are not strictly inside a span that stays whole."""
     allowed = range(1, decl.items) if decl.boundaries is None else decl.boundaries
     return tuple(cut for cut in allowed if not any(start < cut < end for start, end in decl.whole))
 

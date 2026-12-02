@@ -24,8 +24,9 @@
 //
 // No three.js import: this module only does the arithmetic and hands back
 // plain typed arrays, so it runs under plain node for tests
-// (src/tests/test_galaxyprisms.py) and in the page's Web Worker
-// (galaxyblocks.js).
+// (src/tests/test_galaxyprisms.py), as does galaxyblocks.js, which packs the
+// arrays for the GPU (the page runs both on its main thread: no script starts
+// a Web Worker).
 
 // The drawing floor: cells thinner than this relative density are left out -- only when the
 // shape doesn't carry the galaxy's own sector threshold (shape.sector_min_density, the density
@@ -41,6 +42,7 @@ var SAMPLES_R = 2;
 var SAMPLES_LON = 2;
 var SAMPLES_COLAT = 3;
 
+// sech squared of `x`, worked out from one exponential so that a large `x` cannot overflow; 0 past 700 either way.
 function sechSquared(x) {
   var ax = Math.abs(x);
   if (ax > 700) {
@@ -116,6 +118,7 @@ function halo(rCyl, z, shape) {
   return shape.halo_amplitude * Math.pow(ratio, -(ratio < 1 ? shape.halo_inner_slope : shape.halo_outer_slope));
 }
 
+// The thick disk (galaxyDensity._thick_disk): an exponential disk with its own scale length and scale height.
 function thickDisk(rCyl, z, shape) {
   return shape.thick_disk_amplitude * Math.exp(-rCyl / shape.thick_disk_scale_length_pc)
     * vertical(z, shape.thick_disk_scale_height_pc);
@@ -151,7 +154,7 @@ function densityUpperBound(r0, zMinAbs, shape) {
 
 // --- The sector grid (mirrors planetgen/galaxy/spherical.py) ---------------
 //
-// Shell k: radius [(k - 1/2) e, (k + 1/2) e), centreline k * e, shell 0 the
+// Shell k: radius [(k - 1/2) e, (k + 1/2) e), centerline k * e, shell 0 the
 // core ball of radius e / 2. A shell from 2 out has two polar caps (colatitude
 // below alpha = asin(rho / R), rho the six-edge rim's chord radius) and an
 // odd number of bands of equal colatitude step between them; band 0 is the
@@ -160,6 +163,8 @@ function densityUpperBound(r0, zMinAbs, shape) {
 // are one cell. Shell 1 is cut by hand. Every point of space falls in
 // exactly one cell.
 
+// The rule's numbers: a full turn, the wedges on a cap's rim, the arc a band's height and a wedge's width aim at (in edges), and the
+// radius (in edges) of a circle six edges round, the `rho` above.
 var TWO_PI = 2 * Math.PI;
 var CAP_RIM_WEDGES = 6;
 var BAND_ARC_EDGES = 1.0;
@@ -222,6 +227,7 @@ function nearestSmooth(x) {
   return x * x <= lower * upper ? lower : upper;
 }
 
+// One shell's layout record (`shellLayout` lists the fields): the band step and the highest band follow from the cap and the band count.
 function makeLayout(shell, cap, bandCount, table) {
   return {
     shell: shell, cap: cap, bandCount: bandCount,
@@ -231,6 +237,7 @@ function makeLayout(shell, cap, bandCount, table) {
   };
 }
 
+// The layouts worked out so far, by shell; the cache is emptied when it holds this many.
 var LAYOUT_CACHE_MAX = 20000;
 var layouts = new Map();
 
@@ -269,10 +276,12 @@ export function bandRange(shell) {
   return [-(layout.highBand + 1), layout.highBand + 1];
 }
 
+// Whether (shell, band) is one of a shell's two polar caps; the core has none.
 export function isCap(shell, band) {
   return shell > 0 && Math.abs(band) === shellLayout(shell).highBand + 1;
 }
 
+// Throws unless `band` is one of the shell's bands.
 function checkBand(shell, band) {
   var range = bandRange(shell);
   if (!(range[0] <= band && band <= range[1])) {
@@ -324,6 +333,7 @@ export function wedgeLongitudeBounds(shell, band, wedge) {
   return [wedge * step, (wedge + 1) * step];
 }
 
+// Throws unless `wedge` is a whole number from 0 up to the band's last; returns the band's wedge count.
 function checkWedge(shell, band, wedge) {
   var n = wedgeCount(shell, band);
   if (!(wedge >= 0 && wedge < n) || Math.floor(wedge) !== wedge) {
@@ -344,7 +354,7 @@ export function bandCenterPc(shell, band, edgePc) {
   return [r * Math.sin(colat), r * Math.cos(colat)];
 }
 
-// A sector's center [x, y, z], parsecs: on its shell's centreline at the middle of its band's
+// A sector's center [x, y, z], parsecs: on its shell's centerline at the middle of its band's
 // colatitude and its wedge's longitude; a cap's is on the axis, the core's the origin.
 export function sectorPositionPc(shell, band, wedge, edgePc) {
   checkWedge(shell, band, wedge);
@@ -365,6 +375,8 @@ export function shellIndexAt(radiusPc, edgePc) {
   return guess;
 }
 
+// The band of a laid-out shell that holds a colatitude: a cap within `cap` of a pole, else the band the division gives, moved by one
+// where the rounding put the colatitude across an edge.
 function layoutBandAt(layout, colatitude) {
   var alpha = layout.cap;
   if (colatitude < alpha) return layout.highBand + 1;
@@ -477,8 +489,8 @@ export function boundsContain(b, x, y, z) {
   return t >= b.t0 && t < b.t1;
 }
 
-// provisional_sector_designation's hex code: shell << 28 | (band + 2048) << 16 | wedge (BigInt, since it runs
-// past 32 bits).
+// provisional_sector_designation's hex code: shell << 37 | (band + 131072) << 19 | wedge, the 56 bits of the
+// constants above (BigInt, since it runs past 32 bits). The shortest is "1000000000" (the core), the longest 14 digits.
 export function sectorDesignation(shell, band, wedge) {
   var packed = (((BigInt(shell) << DESIGNATION_BAND_BITS) | BigInt(band + DESIGNATION_BAND_BIAS)) << DESIGNATION_WEDGE_BITS)
     | BigInt(wedge);
@@ -514,16 +526,18 @@ export function cellExists(shell, band, wedge) {
 // top, 177147 shells (708 kpc, past the grid's last shell), is a root of three
 // blocks: the nodes of the single-space map (MAP.257). A block is {m, shell, band, wedge}:
 // block shell `shell` holds the sector shells shell*m .. shell*m + m - 1 (its
-// centreline radius is shell*m + (m - 1)/2 edges), `band` is a signed row of
+// centerline radius is shell*m + (m - 1)/2 edges), `band` is a signed row of
 // blocks (0 the equatorial row) and `wedge` one of the row's equal longitude
 // steps. At m = 1 it is a sector as spherical.py names it. A sector joins the
 // level-3 block holding its center. planetgen/galaxy/drill.py is the same
 // rules for the server, and tests/test_galaxyprisms.py checks the two agree.
 
+// The block sizes of the ladder in shells, the root first; 1 is a sector.
 export var DRILL_LEVELS = [177147, 59049, 19683, 6561, 2187, 729, 243, 81, 27, 9, 3, 1];
 
 // How many child block shells deep one block is, at every level.
 var DRILL_STEP = 3;
+// The size of the root's blocks, the top of the ladder.
 var DRILL_TOP = 177147;
 
 // The levels the drill-down stages and map windows show (drill.STAGE_LEVELS), the level-243 blocks of the galaxy's
@@ -531,6 +545,7 @@ var DRILL_TOP = 177147;
 export var STAGE_LEVELS = [243, 81, 27, 9, 3, 1];
 export var STAGE_TOP = 243;
 
+// Rounds to the nearest whole number, a half going up (drill._js_round is the same rule on the Python side).
 function jsRound(x) {
   return Math.floor(x + 0.5);
 }
@@ -545,6 +560,7 @@ export function blockRadius(m, shell) {
   return shell * m + (m - 1) / 2;
 }
 
+// Each level's place in DRILL_LEVELS, by its size.
 var LEVEL_INDEX = {};
 DRILL_LEVELS.forEach(function (m, i) { LEVEL_INDEX[m] = i; });
 
@@ -553,20 +569,25 @@ DRILL_LEVELS.forEach(function (m, i) { LEVEL_INDEX[m] = i; });
 var SHELL_KEY_SPAN = 32768;
 var BAND_KEY_SPAN = 65536;
 
+// The key of block shell `shell` at level `m`, or -1.
 function shellKey(m, shell) {
   return shell >= 0 && shell < SHELL_KEY_SPAN ? LEVEL_INDEX[m] * SHELL_KEY_SPAN + shell : -1;
 }
 
+// The key of row `band` of that block shell, or -1.
 function ladderKey(m, shell, band) {
   var key = shellKey(m, shell);
   if (key < 0 || band < -BAND_KEY_SPAN || band >= BAND_KEY_SPAN) return -1;
   return key * (2 * BAND_KEY_SPAN) + band + BAND_KEY_SPAN;
 }
 
+// What `drillBandCount` and `drillWedgeCount` have worked out, by key. The wedge counts are emptied once they pass LADDER_CACHE_MAX;
+// the band counts (one for each block shell of a level) are kept.
 var bandCounts = new Map();
 var wedgeCounts = new Map();
 var LADDER_CACHE_MAX = 600000;
 
+// Throws unless `m` is a block size of the ladder (a sector's 1 is not one).
 function checkLevel(m) {
   if (LEVEL_INDEX[m] === undefined || m === 1) {
     throw new Error("block size must be one of " + DRILL_LEVELS.slice(0, -1).join(", ") + ", got " + m);
@@ -704,6 +725,7 @@ export function formatDrillKey(block) {
   return block.m + "." + block.shell + "." + block.band + "." + block.wedge;       // PERF.200: a string made by concatenation, not an array and a join, for every block of every cut
 }
 
+// Whether two cells are the same one (level, shell, band and wedge). With one of them missing: only when both are the same missing value.
 export function sameBlock(a, b) {
   if (!a || !b) return a === b;
   return a.m === b.m && a.shell === b.shell && a.band === b.band && a.wedge === b.wedge;
@@ -746,7 +768,7 @@ function blockColatitude(m, shell, band) {
   return ((rows - 1) / 2 - band + 0.5) * Math.PI / rows;
 }
 
-// A cell's center in parsecs, [x, y, z]: a sector's own, a block's at its block shell's centreline radius, its
+// A cell's center in parsecs, [x, y, z]: a sector's own, a block's at its block shell's centerline radius, its
 // row's center colatitude and its wedge's center longitude (window.cell_position_pc).
 export function cellPositionPc(cell, edgePc) {
   if (cell.m === 1) return sectorPositionPc(cell.shell, cell.band, cell.wedge, edgePc);
@@ -813,10 +835,13 @@ export function neighbourBlock(block, direction, edgePc) {
 // at are those within the cap's angular radius, and in each the wedges within
 // a longitude half-width). tests/test_galaxyprisms.py checks the two agree.
 
+// The widths a window may have (cells across), the width used when none is given, and how far past the ball's edge (parsecs) a
+// center still counts as inside.
 export var WINDOW_WIDTHS = [3, 5, 7, 9, 11];
 export var DEFAULT_WINDOW = 9;
 var TOLERANCE_PC = 1e-9;
 
+// The band lists `shellBands` has made, by shell; emptied when it holds BAND_CACHE_MAX.
 var bandCache = new Map();
 var BAND_CACHE_MAX = 400;
 
@@ -837,7 +862,7 @@ function shellBands(shell) {
   return cached;
 }
 
-// The shell ids of level m (block shells, or sector shells for 1) whose centreline radius lies in [low, high] (pc),
+// The shell ids of level m (block shells, or sector shells for 1) whose centerline radius lies in [low, high] (pc),
 // with that radius.
 function levelShells(m, lowPc, highPc, edgePc) {
   var out = [];
@@ -1234,6 +1259,8 @@ function spherePoint(r, c, t) {
   return [plane * Math.cos(t), plane * Math.sin(t), r * Math.cos(c)];
 }
 
+// Builds that mesh for `cells` (a list of bounds): {positions, normals, uvs, owners, indices} as typed arrays, the indices 16-bit
+// while the vertex count allows.
 export function buildPrismGeometry(cells, origin) {
   // MAP.240: the vertices are written as offsets from `origin` (default the galaxy's center), the differences worked out in
   // double before they are rounded to float32; the mesh carries the origin as its position.
@@ -1267,6 +1294,7 @@ export function buildPrismGeometry(cells, origin) {
   var nv = 0;
   var ni = 0;
 
+  // Writes one vertex: its place (as an offset from `origin`), its normal, the index of its cell and its 0..1 place on the face.
   function vertex(p, n, owner, u, v) {
     uvs[2 * nv] = u;
     uvs[2 * nv + 1] = v;

@@ -125,10 +125,11 @@ COLLISIONAL_DEBRIS_PER_GYR = 0.003
 COLLISIONAL_DEBRIS_MASS_EARTH = 1.0e-4
 """float: The chance per Gyr of a standing belt of rubble from a collision of large bodies, and its mass (BG12 and BG13)."""
 
-Body = collections.namedtuple("Body", ("distance_au", "mass_kg", "eccentricity", "giant", "migrated", "formation_au", "radius_km", "clearance_au"), defaults=(0.0, False, False, None, None, None))
+Body = collections.namedtuple("Body", ("distance_au", "mass_kg", "eccentricity", "giant", "migrated", "formation_au", "radius_km", "clearance_au", "core_kg"), defaults=(0.0, False, False, None, None, None, None))
 """One body of the planet chain: where it ends, its mass, its eccentricity, whether it is a giant, whether it moved in (the architecture's hot
 Jupiter), where it formed, its radius (km; `JUPITER_RADIUS_KM` for a giant that has none) and the clearance the generator keeps around it
-(`Planet.min_orbit_distance`, AU; `None` where only the mass is known and five Hill radii are worked out from it)."""
+(`Planet.min_orbit_distance`, AU; `None` where only the mass is known and five Hill radii are worked out from it) and the core it grew from
+(kg, `Planet.plan_core_kg` from the architecture's seed; `None` where the plan holds none, as for a body a request named)."""
 
 Debris = collections.namedtuple("Debris", ("cause", "mass_earth", "distance_au", "eccentricity"), defaults=(0.0,))
 """The event behind a belt of rubble: `cause` is 'collisional-debris', `mass_earth` the mass of the belt, `distance_au` the
@@ -402,18 +403,21 @@ def _text(cause, **fields):
     return CAUSES[cause]["text"].format(**{name: fields[name] for name in CAUSES[cause]["fields"]})
 
 
+def planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio=1.0, scatter=1.0):
+    """The planetesimals of a stretch of the disk, Earth masses: the solids of the disk, less the cold disk's drift loss (past the snow line only `planetesimal_share` of them grew to planetesimals). What a belt starts with
+    (`_trace`) and what a giant's chaotic zone holds (`planetesimal_ejection`, GEN.1918) are this one count."""
+    warm_high = min(high, formation_snow_line_au)
+    warm = _primordial(low, warm_high, star_mass_kg, snow_line_au, metal_ratio, scatter) if warm_high > low else 0.0
+    cold_low = max(low, formation_snow_line_au)
+    cold = _primordial(cold_low, high, star_mass_kg, snow_line_au, metal_ratio, scatter) if high > cold_low else 0.0
+    return warm + planetesimal_share(metal_ratio) * cold
+
+
 def _trace(candidate, chain, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter, u, instability=0.0, age_myr=None):
     lower, upper = candidate["inner_au"], candidate["outer_au"]
 
-    cold_share = planetesimal_share(metal_ratio)
-
     def mass(low, high):
-        """The planetesimals of a stretch: the solids of the disk, less the cold disk's drift loss (past the snow line only `cold_share` of them grew to planetesimals)."""
-        warm_high = min(high, formation_snow_line_au)
-        warm = _primordial(low, warm_high, star_mass_kg, snow_line_au, metal_ratio, scatter) if warm_high > low else 0.0
-        cold_low = max(low, formation_snow_line_au)
-        cold = _primordial(cold_low, high, star_mass_kg, snow_line_au, metal_ratio, scatter) if high > cold_low else 0.0
-        return warm + cold_share * cold
+        return planetesimals_earth(low, high, star_mass_kg, snow_line_au, formation_snow_line_au, metal_ratio, scatter)
 
     whole = mass(lower, upper)
     primordial = candidate.get("mass_earth") or whole

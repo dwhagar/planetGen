@@ -4338,27 +4338,21 @@ def save_topup_fields(conn, sector_id, made):
     return count
 
 
-def sector_ejected_disk_kg(conn, sector_id):
+def sector_planetesimals_ejected_kg(conn, sector_id):
     """
-    The mass each outer disk of the sector's stored systems threw out of its system, kg (GEN.1913): for every stored outer-disk belt, its primordial mass times the share of it that the scatter step ended `ejected`
-    (`scatter_fates`, the shares the belt page lists). A disk the step left whole (no giant reached it) holds none and a system without an outer disk has no row, so a list as long as the disks that threw mass out; the
-    small interstellar debris of it is what the top-up's light fields are made of (`generation/disk_ejection.debris_kg`).
+    The planetesimals the sector's stored systems threw out, kg (GEN.1918): the sum of `star_systems.planetesimals_ejected_kg` over the sector's systems (what each system's giants threw out of their chaotic zones and the debris
+    of what its outer disks ejected, `planetesimal_ejection` and `disk_ejection.disk_debris_kg`; NULL, a system stored before v285, counts as 0). It is what the top-up's light fields are made of
+    (`generation/topup_stage.field_budget_kg`).
 
     Args:
         conn (Connection): The database.
         sector_id (int): The sector.
 
     Returns:
-        list: One mass, kg, for each outer disk whose ejected share is positive, in belt order.
+        float: The mass, kg; 0.0 for a sector with no system or whose systems threw nothing out.
     """
-    rows = conn.execute("SELECT ab.primordial_mass_earth, ab.scatter_fates FROM asteroid_belts ab JOIN star_systems ss ON ss.id = ab.star_system_id "
-                        "WHERE ss.sector_id = ? AND ab.origin_cause = 'outer-disk' AND ab.scatter_fates IS NOT NULL ORDER BY ab.id", (sector_id,)).fetchall()
-    found = []
-    for row in rows:
-        ejected = (_json_loads(row["scatter_fates"], None) or {}).get("ejected", 0.0) * (row["primordial_mass_earth"] or 0.0)
-        if ejected > 0.0:
-            found.append(units.convert(ejected, "Mearth", "kg"))
-    return found
+    row = conn.execute("SELECT COALESCE(SUM(planetesimals_ejected_kg), 0) AS kg FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()
+    return float(row["kg"] or 0.0)
 
 
 def count_systems_in_sector(conn, sector_id):
@@ -5149,6 +5143,7 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
     )
     star_system_id = cur.lastrowid
     confirm_system_name(conn, name_base, star_system_id, diminutive_index)
+    _update_by_id(conn, "star_systems", ("planetesimals_ejected_kg",), [(star_system_id, float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0))])     # GEN.1918
     system_epoch = getattr(star_system, "epoch_unix", None)
     if system_epoch is not None:  # a scattered hypervelocity star holds at the time it was drawn (GEN.137)
         _update_by_id(conn, "star_systems", ("epoch_unix",), [(star_system_id, system_epoch)])
@@ -8882,7 +8877,7 @@ _SYSTEM_CONTENT_COLUMNS = (
     "binary_galactic_orbital_period_gy",
     "binary_galactic_orbital_phase_deg", "binary_galactic_min_update_interval_years",
     "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km", "binary_planetary_wobble_z_km",
-    "system_flavor_text", "runaway_class", "runaway_speed_kms", "schema_version",
+    "system_flavor_text", "runaway_class", "runaway_speed_kms", "planetesimals_ejected_kg", "schema_version",
 )
 """tuple: The `star_systems` columns that describe a system's generated
 content (everything `insert_star_system` writes except its name and
@@ -10859,6 +10854,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     system.system_flavor_text = row["system_flavor_text"]
     system.runaway_class = row["runaway_class"]
     system.runaway_speed_kms = row["runaway_speed_kms"]
+    system.planetesimals_ejected_kg = row["planetesimals_ejected_kg"] or 0.0       # GEN.1918: what the giants and the outer disks threw out, as stored with the system
     system.runaway_origin = _runaway_origin(conn, star_system_id) if row["runaway_class"] == "runaway" else None
     system.planet_count, system.belt_count, system.moon_count = system.count_objects()
     system.hab_count, system.m_count = system.count_habitable()

@@ -3,7 +3,9 @@
 """
 The routes of the Flask-served pages. First pages moved from CGI: the
 home page (was `index.py`/`browse.py`), `/sectors` and `/systems` (the
-two halves of `browse.py`), and `/search` (was `search.py`).
+two halves of `browse.py`), and `/search` (was `search.py`). Also here:
+the page of one uncharted star (`/systems/uncharted/<id>`, UX.114) and the
+Generate button of the Uncharted stars list (UX.87).
 """
 
 from urllib.parse import urlencode
@@ -65,6 +67,8 @@ def sector_coverage_args(args):
 
 
 def _sectors_load(state, limit, offset, want_facets, after=None):
+    """The Sectors table's loader: one keyset page from `apiclient.get_sectors`, for the coverage the request asks for
+    (`sector_coverage_args`)."""
     coverage, show_empty = sector_coverage_args(request.args)
     envelope = apiclient.get_sectors(
         db_name(), limit=limit, offset=offset, after=after, sort=state.sort, descending=state.descending,
@@ -81,9 +85,11 @@ SECTORS_TABLE = tables.register(Table(
     _sectors_load, prefix="sectors_", default_sort="distance",
     noun=("sector", "sectors"), keyset=True,
 ))
+"""Table: The Sectors list, registered as `sectors`; it starts nearest the galactic core."""
 
 _BINARY_LABELS = {"yes": "Binary", "no": "Single star"}
 _PLACEMENT_LABELS = {"sector": "In a sector", "standalone": "Standalone"}
+"""dict[str, str]: The choices of the Systems list's "Stars" and "Where" filter menus, with the label of each."""
 
 
 def _system_row(system, with_sector):
@@ -101,6 +107,7 @@ def _system_row(system, with_sector):
 
 
 def _facet_options(options, labels=None):
+    """The API's facet options as a filter menu's: `{value, label, count}`, the label from `labels`, else the value itself."""
     return [{"value": option["value"], "label": (labels or {}).get(option["value"], option["value"]),
              "count": option["count"]} for option in options]
 
@@ -112,6 +119,8 @@ def _system_value_ranges():
 
 
 def _all_systems_load(state, limit, offset, want_facets, after=None):
+    """The Systems table's loader: one keyset page from `apiclient.get_systems` for the filters, the place to start from and the
+    request's physical-value ranges, with the filter menus' counts when asked."""
     placement = state.filters["placement"]
     envelope = apiclient.get_systems(
         db_name(), limit=limit, offset=offset, after=after, sort=state.sort, descending=state.descending,
@@ -139,11 +148,15 @@ ALL_SYSTEMS_TABLE = tables.register(Table(
     facets=[Facet("placement", "Where"), Facet("binary", "Stars"), Facet("octant", "Octant")],
     prefix="systems_", noun=("system", "systems"), keyset=True, jump={"name": "A letter or the start of a name", "sector": "A sector name or its first letters"},
 ))
+"""Table: The Systems list, registered as `systems`."""
 
 
 _FLASH_UNCHARTED = "uncharted"
+"""str: The flash category of the Uncharted stars list's messages: what a Generate button did."""
 
 _POPULATION_LABELS = {"young": "Young disk", "intermediate": "Disk", "old": "Old disk", "bulge": "Bulge"}
+"""dict[str, str]: A scattered star's stellar population as its row and its page word it; one the table lacks is shown by its
+own name."""
 
 
 def _cell_text(row):
@@ -181,6 +194,8 @@ def _uncharted_row(star, can_generate):
 
 
 def _uncharted_load(state, limit, offset, want_facets, after=None):
+    """The Uncharted stars table's loader: one keyset page from `apiclient.get_uncharted_systems`; an admin's rows carry the
+    Generate button."""
     # Brightest first is the table's default, so its ascending order is the API's descending one.
     descending = state.descending if state.sort != "luminosity" else not state.descending
     envelope, note = read_from_start(
@@ -203,6 +218,7 @@ UNCHARTED_SYSTEMS_TABLE = tables.register(Table(
     jump={"luminosity": "Solar luminosities, such as 25", "temperature": "Kelvin, such as 6000",
           "type": "A star type, such as G2", "sector": "A shell number, such as 12", "age": "Gyr, such as 3.5"},
 ))
+"""Table: The Uncharted stars list (UX.87), registered as `uncharted_systems`."""
 
 
 def _standalone_url():
@@ -212,6 +228,7 @@ def _standalone_url():
 
 
 def _systems_total(**filters):
+    """How many systems match `filters` (`apiclient.get_systems`)."""
     return apiclient.get_systems(db_name(), limit=1, offset=0, **filters)["total"]
 
 

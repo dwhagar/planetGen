@@ -1,7 +1,7 @@
 # tests/test_migration_rogue_descriptor_by_body_type.py
 
 """
-DB.137: migration 0285 builds `idx_rogue_planets_descriptor_name` again with the descriptor read from the body type (`body_type = 'g'`, the page's rule) instead of
+DB.137: migration 0286 builds `idx_rogue_planets_descriptor_name` again with the descriptor read from the body type (`body_type = 'g'`, the page's rule) instead of
 `planet_type = 'gas'`, so a transitional rogue giant sorts and filters as a gas giant. The migration can be run over a table whose index has the new expression already (a
 stopped run is started again), and an old database comes out with the index a new one has.
 """
@@ -24,7 +24,7 @@ def _expression(conn):
 
 
 def test_the_index_reads_the_body_type_after_the_migration(mysql_config):
-    load_old_schema(mysql_config, 284)
+    load_old_schema(mysql_config, 285)
     conn = store.get_connection(mysql_config, ensure_schema=False)
     try:
         assert "planet_type" in _expression(conn) and "body_type" not in _expression(conn)
@@ -39,7 +39,7 @@ def test_the_index_reads_the_body_type_after_the_migration(mysql_config):
 
 
 def test_the_migration_can_be_run_over_an_index_that_has_the_new_expression(mysql_config):
-    load_old_schema(mysql_config, 284)
+    load_old_schema(mysql_config, 285)
     conn = store.get_connection(mysql_config, ensure_schema=False)
     try:
         conn.execute(f"ALTER TABLE rogue_planets DROP KEY {INDEX}")

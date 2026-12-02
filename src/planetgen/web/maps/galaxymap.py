@@ -4,7 +4,7 @@
 Zone classification shared by the pages that group sectors by galaxy-frame position (`sector_zone`, `zone_bounds_ly`).
 
 Galaxy quadrants are gone from the site: pages name the regions where sectors are charted instead (`db/region_stats.py`).
-`star_systems.quadrant` (Roman numerals I-VIII, `spaceSector.classify_octant`) is a different, older concept -- the octant of a
+`star_systems.quadrant` (Roman numerals I-VIII, `galaxy.sector.classify_octant`) is a different, older concept -- the octant of a
 *system's* position within its own *sector* -- and every page that shows it says "Octant".
 """
 

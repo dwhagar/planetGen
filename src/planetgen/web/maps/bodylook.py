@@ -98,8 +98,10 @@ from planetgen.web.maps.starmap import star_color
 from planetgen.physics import unit_registry as units
 
 _pa_to_kpa = units.converter("Pa", "kPa")
+"""callable: Pascals to kilopascals (`unit_registry.converter`)."""
 
 LOOK_VERSION = 1
+"""int: The `v` of every look record."""
 
 # MAP.277: the glow of an atmosphere from its column. The column of the air is its mass over an area, `P / g`; the glow is the share of the light it
 # scatters out, taken as `1 - exp(-column / EARTH_COLUMN / GLOW_COLUMN_SCALE)`. Display constants (a picture, not physics): the numbers are picked so
@@ -124,8 +126,10 @@ VEIL_TAU_SCALE = 1.0
 HAZE_TAU_SCALE = 1.0
 """float: The same for the haze and dust depths, which wash out the ground's contrast: `haze = 1 - exp(-(tau_haze + tau_dust) / HAZE_TAU_SCALE)`."""
 _BOLTZMANN = 1.380649e-23
+"""float: The Boltzmann constant, J/K. `air_glow` multiplies it by the Avogadro number, which gives the gas constant its scale height needs for a molar mass in kg/mol."""
 
 _SOLAR_LUMINOSITY_W = 3.828e26
+"""float: The Sun's luminosity, W; `star_look` gives `lumSolar` in units of it."""
 
 # Ocean colour by `ocean_class`; the neutral blue is the unlabelled default.
 OCEAN_COLORS = {
@@ -146,6 +150,7 @@ _LAND_BANDS = (
     (math.inf, "#6a2c20"),  # molten-dark
 )
 _DEFAULT_LAND_COLOR = "#8a8f9c"
+"""str: The color `land_color` and `giant_color` give a body with no stored temperature."""
 
 # A giant's cloud top by temperature: methane blue, ammonia cream, water-cloud white, clear blue, alkali dark,
 # silicate-cloud hot. Bands only; never read from the class description text.
@@ -166,6 +171,7 @@ def seed_for(kind, body_id):
 
 
 def _band(bands, value):
+    """The color of the first band of `bands` (`(upper bound, color)`, rising) whose bound `value` is under."""
     for upper, color in bands:
         if value < upper:
             return color
@@ -287,11 +293,13 @@ def air_glow(planet):
 
 
 def _put(look, key, value):
+    """Puts `value` on the look record under `key`, unless it is `None`: a field with no stored value is left out."""
     if value is not None:
         look[key] = value
 
 
 def _rounded(value, digits):
+    """`value` as a float rounded to `digits` decimals; `None` stays `None`."""
     return None if value is None else round(float(value), digits)
 
 
@@ -500,6 +508,7 @@ def star_look(star):
 
 
 def ocean_color(ocean_class):
+    """The sea color of an ocean class (`OCEAN_COLORS`); the neutral blue for no class or one the table lacks."""
     return OCEAN_COLORS.get(ocean_class or "", _DEFAULT_OCEAN_COLOR)
 
 
@@ -610,6 +619,7 @@ ASTEROID_GRAIN_COLORS = {
     "collisional": "#8a8480",
 }
 _DEFAULT_GRAIN_COLOR = "#b89a6e"
+"""str: The grain color of an asteroid field whose class code names no composition family `ASTEROID_GRAIN_COLORS` has a color for."""
 
 
 def asteroid_grain_color(class_code):
@@ -668,6 +678,7 @@ def member_grain_color(member):
         return ASTEROID_GRAIN_COLORS[rock_name]
 
     def linear(byte):
+        """The linear light of an 8-bit sRGB value (the inverse of `_srgb_byte`)."""
         value = byte / 255.0
         return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
 

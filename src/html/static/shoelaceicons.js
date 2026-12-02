@@ -11,6 +11,7 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { registerIconLibrary } = await import(`./vendor/shoelace/utilities/icon-library.js${VERSION_QUERY}`);
 
+// The resolver of one icon library: gives the address of `<name>.svg` in the folder `path` of the vendored Shoelace assets.
 const folder = (path) => (name) => new URL(`./vendor/shoelace/assets/${path}/${name}.svg`, import.meta.url).href;
 
 registerIconLibrary("default", { resolver: folder("icons") });

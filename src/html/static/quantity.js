@@ -13,6 +13,8 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { KINDS, UNITS, check, convert, toBase, unit } = await import(`./unitregistry.js${VERSION_QUERY}`);
 
+// The registry row of the unit `key`, which must measure `kind`: an Error that names both when it measures something else
+// (the registry throws its own for a unit it does not know).
 const unitOfKind = (kind, key) => {
   const row = unit(key);
   if (row.kind !== kind) throw new Error(`${row.symbol} (${key}) measures ${row.kind}, not ${kind}`);
@@ -54,6 +56,7 @@ export class Quantity {
     this.forms = null;
   }
 
+  // The plain object `JSON.stringify` writes for a quantity; `fromJSON` makes the quantity again from it.
   toJSON() {
     return { kind: this.kind, value: this.value, unit: this.unit };
   }

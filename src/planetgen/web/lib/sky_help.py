@@ -19,13 +19,20 @@ from planetgen.web.lib import help_registry
 from planetgen.web.lib.skypack import MAX_LIMIT, MIN_LIMIT
 
 TITLE = "The sky behind a system"
+"""str: The page's title, as `page()` returns it."""
+
 DESCRIPTION = "What the stars, the glow and the clouds behind a system in the System View are, and how to read them."
+"""str: The page's one-line description, as `page()` returns it."""
 
 
 _number = whole_or_general
+"""callable: How the page writes a limit it reads from the code (`util.format.whole_or_general`): a whole number with thousands separators, any
+other number as `g` writes it."""
 
 
 def _section(slug, heading, paragraphs, table=None, reference=None):
+    """One section of the page, in the shape the module docstring gives. `reference` is a `(kind, id)` pair for `reference_link`.
+    `templates/sky_help.html` draws the paragraphs and that link; it reads neither `table` nor `facts` (always `None` here)."""
     return {"id": slug, "heading": heading, "paragraphs": paragraphs, "table": table, "facts": None, "reference": reference}
 
 

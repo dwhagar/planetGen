@@ -24,13 +24,17 @@
 // camera-relative arithmetic stays exact at the scales a few parsecs across (the MAP.240 class: a single-precision position
 // 8 kpc out is good to a thousandth of a parsec). No DOM at import; three.js comes in as a parameter.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { threeFigures } = await import(`./numberformat.js${VERSION_QUERY}`);
 
+// The wedge's opening, in degrees.
 export const WEDGE_DEG = 60;
 // Rings aim to be this many to a view's width, and no more than this many are drawn.
 const RINGS_ACROSS = 4;
 const MAX_RINGS = 40;
+// A ring is drawn as straight pieces of at most this many degrees, and the grid is rebuilt once the focus has moved this share of the
+// view's width from where the grid was built.
 const ARC_STEP_DEG = 2;
 const REBUILD_SHARE = 0.05;
 // MAP.372: the most stems drawn, the share of them the brightest stars near the focus may take, the pointer's reach in pixels, the
@@ -44,9 +48,11 @@ export const STEM_MIN_PX = 2;
 const STEM_EVERY_MS = 150;
 // MAP.373: the most coordinate labels at once (the selection and the stems the map has named or the pointer is near).
 const COORD_LABELS = 10;
+// MAP.373: the most the heights may be stretched.
 export const MAX_STRETCH = 10;
 
-// The round distance (1, 2 or 5 times a power of ten) nearest `value` from above in log terms: the ring spacing.
+// The round distance (1, 2 or 5 times a power of ten) nearest `value`, with the breaks at 1.5, 3.5 and 7.5 times the power of ten
+// (1.4 gives 1, 1.5 gives 2, 7.5 gives 10); 1 for a value that is not above zero. It is the ring spacing.
 export function roundStep(value) {
   if (!(value > 0)) return 1;
   const power = Math.pow(10, Math.floor(Math.log10(value)));
@@ -75,6 +81,7 @@ export function sphericalAbout(point, origin) {
   return { r: r, lonDeg: lon, latDeg: lat };
 }
 
+// An angle in degrees with one decimal and its sign always written: "+0.4" or "-12.3", each with the degree sign after it.
 function signed(degrees) {
   return `${degrees < 0 ? "-" : "+"}${Math.abs(degrees).toFixed(1)}\u00b0`;
 }
@@ -84,6 +91,7 @@ export function tripleText(triple) {
   return `${distanceLabel(triple.r)}, ${triple.lonDeg.toFixed(1)}\u00b0, ${signed(triple.latDeg)}`;
 }
 
+// An angle moved by whole turns into -pi to pi.
 function wrap(angle) {
   let a = angle;
   while (a > Math.PI) a -= 2 * Math.PI;
@@ -91,6 +99,10 @@ function wrap(angle) {
   return a;
 }
 
+// Builds the plane view of one map and returns its controls. `options`: `THREE`, `scene`, `camera`, `canvasEl`, `parent` (the element
+// the box of labels is put in), `accentColor`, and the four functions noted beside them below (`focus`, `span`, `context`,
+// `stemSources`). Nothing is drawn until `set(true)`; the host calls `update()` in every frame. The canvas also gets a
+// `galaxyPlane()` function, which reports the state to the browser tests.
 export function createPlaneView(options) {
   const THREE = options.THREE;
   const scene = options.scene;
@@ -102,8 +114,11 @@ export function createPlaneView(options) {
   const spanNow = options.span;          // () => the width in parsecs the view covers at its focus
   const contextNow = options.context || function () { return { kind: "galaxy", origin: [0, 0, 0] }; };    // () => {kind, origin}
   const stemSources = options.stemSources || function () { return { named: [], stars: [] }; };    // () => {named, stars}, plain {x, y, z} lists
+  // Half the wedge's opening, in radians.
   const half = (WEDGE_DEG / 2) * Math.PI / 180;
 
+  // Everything drawn in the scene, in one group that sits at the anchor: the rings, the wedge's two edges, the stems, their stretched
+  // extensions and the beads that top them. Frustum culling is off for each.
   const group = new THREE.Group();
   group.visible = false;
   scene.add(group);
@@ -129,34 +144,43 @@ export function createPlaneView(options) {
   group.add(beads);
   const stemColor = new THREE.Color(accent);
   const stemSelectedColor = new THREE.Color(0xffffff);
+  // Where the pointer is over the canvas (client coordinates), null while it is elsewhere: the stems about the pointer are chosen from it.
   let pointerAt = null;
   if (canvasEl.addEventListener) {
     canvasEl.addEventListener("pointermove", function (event) { pointerAt = { x: event.clientX, y: event.clientY }; });
     canvasEl.addEventListener("pointerleave", function () { pointerAt = null; });
   }
 
+  // The box of the labels (the rings' labels, the coordinate labels and the note), put in `parent` and marked `aria-hidden`.
   const labelBox = document.createElement("div");
   labelBox.className = "map-labels map-plane-labels";
   labelBox.setAttribute("aria-hidden", "true");
   if (parent) parent.appendChild(labelBox);
 
+  // What the view holds: the switches (`on`, `midplane`, `stemsOn`, `stretch`), the wedge's middle line (`centerAngle`, radians from +x),
+  // the selection ([x, y, z] or null), what the grid was last built for (`built`) with its step, its height and its labels, and the
+  // stems' counts and timings, which the browser tests read.
   const state = {
     on: false, midplane: false, centerAngle: -Math.PI / 2, selected: null,
     built: null, step: 0, ringCount: 0, labels: [], planeZ: 0, around: "galactic center",
     stemsOn: true, stretch: 1, coordLabels: [], labelPool: new Map(),
     stemCount: 0, stemShortestPx: null, stemMs: 0, stemRuns: 0, stemChosenAt: -1e9, stemKinds: { selected: 0, named: 0, pointer: 0, bright: 0 },
   };
+  // A scratch vector for projecting a place to the screen.
   const point = new THREE.Vector3();
 
+  // Turns the wedge so that its middle line passes over `target`; a target on the galaxy's axis leaves the wedge as it is.
   function setWedgeToward(target) {
     if (Math.hypot(target[0], target[1]) > 1e-6) state.centerAngle = Math.atan2(target[1], target[0]);
   }
 
+  // The height (z) the grid lies at: 0 on the midplane choice, else the selection's height, else the focus's.
   function planeHeight(target) {
     if (state.midplane) return 0;
     return state.selected ? state.selected[2] : target[2];
   }
 
+  // Empties the stems, their extensions and the beads, and takes the coordinate labels off the page.
   function clearStems() {
     [stems, extensions, beads].forEach(function (layer) {
       layer.geometry.dispose();
@@ -220,6 +244,8 @@ export function createPlaneView(options) {
     const taken = new Set();
     const kinds = { selected: 0, named: 0, pointer: 0, bright: 0 };
     let shortest = Infinity;
+    // Takes `item` as a stem of `kind`, unless the budget is spent, its place has a stem already, it lies outside the wedge, or its stem
+    // would be shorter than STEM_MIN_PX on the screen.
     function offer(item, kind, strong) {
       if (!item || chosen.length >= STEM_BUDGET) return;
       const key = `${item.x},${item.y},${item.z}`;
@@ -290,11 +316,12 @@ export function createPlaneView(options) {
       }
       if (item.kind !== "bright" && labelled.length < COORD_LABELS) labelled.push({ item: item, top: top });
     });
-    // The selection is labelled whether or not it has a stem (the plane may pass through it, or the stems be off).
+    // The selection is labeled whether or not it has a stem (the plane may pass through it, or the stems be off).
     if (state.selected && !labelled.some(function (entry) { return entry.item.strong; })) {
       const at = state.selected;
       labelled.unshift({ item: { x: at[0], y: at[1], z: at[2], strong: true, kind: "selected" }, top: stretchedZ(at[2], planeZ) });
     }
+    // Replaces a layer's geometry with these vertices and their colors.
     function fill(layer, verts, cols) {
       layer.geometry.dispose();
       layer.geometry = new THREE.BufferGeometry();
@@ -305,7 +332,7 @@ export function createPlaneView(options) {
     fill(extensions, extra, extraColors);
     fill(beads, beadAt, beadColors);
     // The coordinate labels, rebuilt with the stems: the selection first, then the names and the pointer's stars.
-    // An element is kept for as long as its star is labelled (keyed by its place), so a rebuild never removes and re-adds a label (which
+    // An element is kept for as long as its star is labeled (keyed by its place), so a rebuild never removes and re-adds a label (which
     // blinked it for a frame); only the stars that drop out lose theirs.
     const kept = new Map();
     state.coordLabels = labelled.map(function (entry) {
@@ -338,10 +365,12 @@ export function createPlaneView(options) {
     state.stemMs += (performance.now() - began - state.stemMs) / Math.min(state.stemRuns, 20);
   }
 
+  // True when (x, y), seen from the galactic center, lies inside the wedge (its edges count as inside).
   function insideWedge(x, y) {
     return Math.abs(wrap(Math.atan2(y, x) - state.centerAngle)) <= half + 1e-9;
   }
 
+  // Empties everything drawn: the stems, the rings, the edges and every label in the box (the note too; `update` puts it back).
   function clear() {
     clearStems();
     rings.geometry.dispose();
@@ -353,6 +382,7 @@ export function createPlaneView(options) {
     state.ringCount = 0;
   }
 
+  // Adds a ring's label for a place in the galaxy frame; `placeLabels` puts it on the screen.
   function pushLabel(text, x, y, z) {
     const el = document.createElement("div");
     el.className = "map-label";
@@ -362,6 +392,9 @@ export function createPlaneView(options) {
     state.labels.push({ text: text, world: [x, y, z], el: el });
   }
 
+  // Rebuilds the grid for the focus `target`: rings a round step apart (about RINGS_ACROSS of them to the view's width) reaching one and a
+  // half widths, the wedge's two edges and a label on each ring, in coordinates local to the anchor (the focus, at the plane's height).
+  // It records what it was built for (`state.built`, which `stale` reads) and has the stems chosen again at once.
   function build(target) {
     clear();
     const span = Math.max(1e-9, spanNow());
@@ -442,6 +475,9 @@ export function createPlaneView(options) {
     state.stemChosenAt = -1e9;
   }
 
+  // True when the grid must be rebuilt: none is built, the ring step changed (the zoom did), the midplane choice, the wedge's angle or
+  // the selection changed, or the focus moved more than REBUILD_SHARE of the view's width (its height counts only while the plane
+  // follows the focus).
   function stale(target) {
     const built = state.built;
     if (!built) return true;
@@ -456,6 +492,8 @@ export function createPlaneView(options) {
     return !state.midplane && !state.selected && Math.abs(target[2] - built.target[2]) > REBUILD_SHARE * span;
   }
 
+  // Puts every label (the rings' and the coordinate labels) at its place on the screen and hides one whose place is off it; the note
+  // sits in the lower left corner.
   function placeLabels() {
     const width = canvasEl.clientWidth || 1;
     const height = canvasEl.clientHeight || 1;
@@ -469,6 +507,8 @@ export function createPlaneView(options) {
     note.style.opacity = "0.9";
   }
 
+  // One frame of the plane view (nothing while it is off): turns the wedge when the focus has left it, rebuilds a stale grid, chooses
+  // the stems again when STEM_EVERY_MS have passed, and places the labels.
   function update() {
     if (!state.on) return;
     const target = focus();
@@ -485,6 +525,8 @@ export function createPlaneView(options) {
     placeLabels();    // after the stems, so a label is placed in the frame it is made
   }
 
+  // Switches the plane view on or off. On: the wedge is aimed at the focus and the grid is built at the next `update`. Off: what was
+  // drawn is emptied.
   function set(on) {
     state.on = !!on;
     group.visible = state.on;
@@ -509,6 +551,7 @@ export function createPlaneView(options) {
     return (widest * 180) / Math.PI;
   }
 
+  // The state as the browser tests read it.
   canvasEl.galaxyPlane = function () {
     return {
       maxOffsetDeg: widestOffsetDeg(),
@@ -531,10 +574,15 @@ export function createPlaneView(options) {
     // MAP.376: the wedge chosen by its middle line (radians from +x); the grid is rebuilt about it.
     setWedgeAngle: function (angle) { state.centerAngle = wrap(angle); state.stemChosenAt = -1e9; },
     wedgeAngle: function () { return state.centerAngle; },
+    // The one-click choice: the plane is the galaxy's midplane (z = 0) instead of the plane through the focus.
     setMidplane: function (on) { state.midplane = !!on; },
     isMidplane: function () { return state.midplane; },
+    // The selected object's place ([x, y, z]), or a falsy value for none: the rings are drawn about it and the other labels are measured
+    // from it.
     select: function (at) { state.selected = at ? [at[0], at[1], at[2]] : null; state.stemChosenAt = -1e9; },
+    // MAP.373: the Stems switch. Off, no stem is drawn and only the selection keeps its coordinate label.
     setStems: function (on) { state.stemsOn = !!on; state.stemChosenAt = -1e9; },
+    // MAP.373: the height stretch, held to a whole number from 1 to MAX_STRETCH.
     setStretch: function (value) {
       state.stretch = Math.max(1, Math.min(MAX_STRETCH, Math.round(Number(value) || 1)));
       state.stemChosenAt = -1e9;

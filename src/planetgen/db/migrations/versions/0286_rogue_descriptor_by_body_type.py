@@ -1,6 +1,6 @@
 """The Phenomena table's descriptor of a rogue planet is read from its body type (DB.137).
 
-Schema v285 (a placeholder: the train that merges this renumbers it to the next free revision). The descriptor of a `rogue_planets` row, "gas giant" or "terrestrial" (a brown dwarf is
+Schema v286 (a placeholder: the train that merges this renumbers it to the next free revision). The descriptor of a `rogue_planets` row, "gas giant" or "terrestrial" (a brown dwarf is
 "brown dwarf" first), was told by `planet_type = 'gas'`, but a rogue giant between the classes is `transitional` and is a giant all the same, so it listed as terrestrial. The page's rule
 is the body type (`body_type = 'g'`, `PlanetaryObject.is_giant`), which the planet chain stores for every rogue it builds. `query._PHENOMENON_TABLES` and `idx_rogue_planets_descriptor_name`
 now say it. No column and no stored value changes: the index is built again with the new expression (it cannot build online, the server refuses it for an expression, so readers carry on and
@@ -12,8 +12,8 @@ from alembic import op
 
 from planetgen.db.migrations import helpers
 
-revision = "0285"
-down_revision = "0284"
+revision = "0286"
+down_revision = "0285"
 branch_labels = None
 depends_on = None
 

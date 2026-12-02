@@ -5,10 +5,12 @@ The Generate page's limit sliders (UX.116)
 ==========================================
 
 Every scatter and fill limit on the Generate page is one control: a slider with a number box at its end that shows the
-value and accepts a typed one (`templates/generate.html`'s `limit_slider` macro, `static/limitsliders.js`). A
+value and accepts a typed one (the `limit_slider` macro of `templates/partials/generate_fields.html`,
+`static/limitsliders.js`). A
 `LimitSlider` is what the macro and the form parser share: the control's form field, label, the stops its slider moves
 between and the default. The box is the form field; the slider only moves the box, so the page still works typed into
-without JavaScript.
+without JavaScript. The admin Settings page draws its `slider` options with the same class and script
+(`settings_page._slider`, `templates/admin_settings.html`).
 
 Luminosities and system counts run over decades, so their sliders are logarithmic: the stops are a 1-2-5 ladder (the
 baseline luminosity floor keeps its own presets, `generation.luminosity_floor.PRESETS`) and a typed value between two
@@ -71,10 +73,12 @@ class LimitSlider:
 
     @property
     def low(self):
+        """The first stop: the bottom of the control's range."""
         return self.stops[0]
 
     @property
     def high(self):
+        """The last stop: the top of the control's range."""
         return self.stops[-1]
 
     def position(self, value):
@@ -90,6 +94,7 @@ class LimitSlider:
 
     @property
     def stops_json(self):
+        """The stops as a JSON list of floats, for the control's `data-stops`."""
         return json.dumps([float(stop) for stop in self.stops])
 
     @property
@@ -117,6 +122,10 @@ CELL_CEILING = LimitSlider("cell_star_ceiling", "Cell star ceiling (systems)", "
 FILL_CAP = LimitSlider("fill_luminosity_cap", "Fill luminosity cap (solar luminosities)", "log",
                        ladder(tuning.WD_LUMINOSITY_RANGE_SOL[1], tuning.BRIGHT_STAR_FLOOR_MAX_SOL),
                        tuning.FILL_LUMINOSITY_CAP_SOL)
+"""LimitSlider: The seven limits of the Generate page: the galaxy-wide mass limit of the scatters (presets only) and their
+luminosity floor, the core's own floor and mass limit (no default of their own: on the page they follow the galaxy-wide two until
+set), the halo's floor, and the two limits of a dense cell's fill: the most systems it makes, and the brightness a full cell is
+filled down to."""
 
 SLIDERS = {slider.name: slider for slider in
            (MASS_LIMIT, BRIGHT_FLOOR, CORE_FLOOR, CORE_MASS, HALO_FLOOR, CELL_CEILING, FILL_CAP)}

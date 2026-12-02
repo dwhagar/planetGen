@@ -18,7 +18,8 @@
 // m_lim is the larger of two limits (limitingMagnitude takes it):
 // - the HISTOGRAM limit: the magnitude at which the stars on screen,
 //   counted by the zoom opacity MAP.153 already gives them, reach the
-//   target (20,000; 8,000 on a phone), and
+//   target (`TARGET_STARS`: 10,000, and 4,000 on a phone; twice that in a
+//   sector opened in place), and
 // - the CALIBRATION limit: where the dimmest stars the nodes carry still
 //   show whole at the focus distance D. So the law only dims what stands
 //   much farther than the thing looked at, and never thins the same stars
@@ -26,6 +27,7 @@
 // A black hole, neutron star or quasar is ranked like a star of its mass
 // (MAP.208: the server sends that luminosity; static/starpoint.js).
 
+// The Sun's absolute magnitude.
 export const SUN_ABSOLUTE_MAGNITUDE = 4.83;
 // MAP.251: the cut order of docs/design/interface/zoom-star-visibility.md section 10 on the screen. A star of a satellite
 // galaxy (`tier` 2) or of the halo (`tier` 1) is judged as if it were this many magnitudes dimmer (a factor of 250
@@ -52,15 +54,18 @@ export const UNKNOWN_MAGNITUDE = 60;
 export const FLUX_GAIN_MIN = 0.5;
 // Flux 1 sits this many magnitudes brighter than the limit.
 export const FLUX_HALF_BELOW = 3;
+// The number of bins `histogramLimit` sorts the magnitudes into.
 export const HISTOGRAM_BINS = 64;
 // The share of the shown stars' absolute magnitudes the calibration covers.
 export const CALIBRATION_QUANTILE = 0.98;
 
+// `x` held inside 0 to 1, then eased: a smooth S-curve that is level at both ends.
 function ease01(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
 }
 
+// The absolute magnitude of a star of `luminositySol` solar luminosities; `UNKNOWN_MAGNITUDE` for a star with none on record.
 export function absoluteMagnitude(luminositySol) {
   return luminositySol > 0 ? SUN_ABSOLUTE_MAGNITUDE - 2.5 * Math.log10(luminositySol) : UNKNOWN_MAGNITUDE;
 }

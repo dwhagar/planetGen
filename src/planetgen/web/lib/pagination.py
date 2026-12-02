@@ -1,7 +1,7 @@
 # planetgen/web/lib/pagination.py
 
 """
-The site's one pagination control: every paged table in `html/` renders
+The site's one pagination control: every paged table of the site renders
 its pager through `render_pagination` below, so they all look and behave
 the same -- a "Showing X-Y of Z" summary, then First/Prev, a window of
 numbered pages (with `...` gaps out to page 1 and the last page),
@@ -155,12 +155,14 @@ def render_pagination(action, params, page_param, page, total, page_size=PAGE_SI
     base = [(key, value) for key, value in base if key != page_param]
 
     def _link(number, text, css_class="page-link", attrs=""):
+        """A link to page `number` of this table that keeps every other parameter (an empty one is left out) and the anchor."""
         query = urlencode([(key, value) for key, value in base + [(page_param, number)]
                            if value is not None and value != ""])
         href = f"{action}?{query}" + (f"#{anchor}" if anchor else "")
         return f'<a class="{esc(css_class)}" href="{esc(href)}" {attrs}>{text}</a>'
 
     def _disabled(text):
+        """A control that leads nowhere from this page (First and Prev on page 1, Next and Last on the last one)."""
         return f'<span class="page-link disabled" aria-disabled="true">{text}</span>'
 
     controls = []

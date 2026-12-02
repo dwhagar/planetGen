@@ -74,10 +74,12 @@ def extra_functions():
 
 
 def _is_extra(module, name):
+    """Whether `EXTRA_ENV` adds the function `name` of `module`: one of its entries names the module and either that function or `*`."""
     return any(module == m and n in ("*", name) for m, n in extra_functions())
 
 
 def _refuse(what, name):
+    """Refuses `name` (`what` says what kind of name it is, for the message): logs the refusal as an error and raises `ForbiddenFunction` with the same text."""
     from planetgen.util import log
     message = f"refused: a queued job named {what} {name!r}, which is not a function this program queues"
     log.error(message)
