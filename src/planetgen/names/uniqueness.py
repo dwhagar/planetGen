@@ -81,8 +81,13 @@ GREEK_ROMAN_CAPACITY = len(GREEK_LETTERS) + len(ROMAN_NUMERAL_VALUES)
 slots) before the caller must fall back to an entirely fresh base name."""
 
 _ROMAN_SUFFIX_TOKENS = set(ROMAN_NUMERALS_BY_VALUE.values())
+"""set: The roman numerals a decorated name can end in: what `strip_decoration` takes off the end."""
+
 _GREEK_PREFIX_TOKENS = set(GREEK_LETTERS)
+"""set: The Greek letters a decorated name can start with: what `strip_decoration` takes off the front."""
+
 _DIMINUTIVE_PREFIX_TOKENS = set(DIMINUTIVE_PREFIXES)
+"""set: The "small" words a decorated system name can start with (`has_diminutive`, `strip_decoration`)."""
 
 
 def resolve_greek_roman_collision(base_name, existing_count, max_words=None):
@@ -133,6 +138,8 @@ def resolve_greek_roman_collision(base_name, existing_count, max_words=None):
 
 
 def _greek_roman_collision(base_name, existing_count):
+    """`resolve_greek_roman_collision` before the word limit is applied: the `(new_name, rename)` the scheme gives for the row
+    after `existing_count` others, `(None, None)` once the base name is used up. `ValueError` for a negative count."""
     if existing_count < 0:
         raise ValueError(f"existing_count must be >= 0, got {existing_count!r}")
     n_greek = len(GREEK_LETTERS)

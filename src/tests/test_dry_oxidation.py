@@ -172,3 +172,22 @@ def test_a_drawn_belt_s_taxon_is_made_of_its_own_grains():
     assert belt.detail["taxon_shares"]["S"] + belt.detail["taxon_shares"]["E"] > 0.3
     assert belt.components["kamacite"] > 0.03 and belt.components["troilite"] > 0.0
     assert math.fsum(belt.components.values()) == pytest.approx(1.0)
+
+
+def test_the_belt_s_dry_material_can_be_made_again_from_what_its_makeup_records():
+    """GEN.475: the belt page, the belt's members and what is captured from it read the belt's dry material from the dust enrichment and the distance its makeup stored."""
+    snow = condensate_shares.ice_line_au(SUN_W, "H2O")
+    with draw.bound(21):
+        belt = sb.draw_belt(INNER_AU, SUN_W, snow, 1e-7)
+    detail = belt.detail
+    again = do.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow, None)
+    assert detail["dry_distance_au"] == INNER_AU
+    assert again.oxidation.reduced == detail["dry_reduced"] and again.oxidation.group == detail["dry_group"]
+    assert again.oxidation.fayalite_mol_percent == pytest.approx(detail["dry_fayalite_mol_percent"])
+    assert again.grains is not None and math.fsum(again.grains.values()) == pytest.approx(1.0)
+
+
+def test_a_capture_s_own_enrichment_is_the_belt_s_law_from_one_uniform_number():
+    low, high = do.ENRICHMENT_RANGE
+    assert do.enrichment_at(0.0) == pytest.approx(low) and do.enrichment_at(1.0) == pytest.approx(high)
+    assert do.enrichment_at(0.5) == pytest.approx(math.sqrt(low * high))

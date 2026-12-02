@@ -1861,6 +1861,15 @@ def build_parser():
         help="Print a digest of the generated content, to compare two builds.")
     add_fingerprint_arguments(fingerprint_parser)
 
+    check_steps_parser = subparsers.add_parser(
+        'check-steps',
+        description="Parses and validates the command lines of a job's steps (a JSON list of argument lists, each what follows `-m planetgen.cli.generate`) "
+                    "and runs nothing: a job that resets the galaxy first runs this before the reset, so a setting that cannot run does not wipe the galaxy and then fail. "
+                    "Prints each step that is not valid and exits 1.",
+        help="Check a job's steps before it runs (writes nothing).")
+    check_steps_parser.add_argument('--steps-json', required=True, help="A JSON list of argument lists, one per step.")
+    add_logging_arguments(check_steps_parser)
+
     check_db_parser = subparsers.add_parser(
         'check-db',
         description="Checks the database for damage and changes nothing: schema revision, table health, "
@@ -1993,6 +2002,7 @@ def build_parser():
         'versions': versions_parser,
         'fingerprint': fingerprint_parser,
         'check-db': check_db_parser,
+        'check-steps': check_steps_parser,
     }
 
 
@@ -2099,6 +2109,25 @@ def run_check_math(args):
     log.normal(result["report"])
 
 
+def run_check_steps(args):
+    """
+    `planetgen check-steps`: parses and validates each step of a job (`--steps-json`) through `process_args`, the very parsing the step does when it runs, so a bad
+    setting is found before the job's reset has wiped anything. Prints the steps that are not valid; exits 1 when there are any.
+    """
+    steps = json.loads(args.steps_json)
+    failed = 0
+    for number, argv in enumerate(steps, 1):
+        try:
+            process_args(list(argv))
+        except SystemExit as exc:
+            if exc.code not in (0, None):
+                failed += 1
+                log.error(f"step {number} of the job ({' '.join(argv[:3])} ...) is not valid; nothing was changed.")
+    if failed:
+        sys.exit(1)
+    log.normal(f"All {len(steps)} steps of the job parse and validate.")
+
+
 def run_versions(args):
     """`planetgen versions`: prints the version-key history (OPS.13)."""
     from planetgen.cli import version_history
@@ -2130,7 +2159,7 @@ def run_command_unit(args):
     log.normal(json.dumps(result, sort_keys=True))
 
 
-READ_ONLY_COMMANDS = ("check-db", "check-math", "fingerprint", "versions", "benchmark", "commands", "command-run", "warm", "queue",
+READ_ONLY_COMMANDS = ("check-db", "check-steps", "check-math", "fingerprint", "versions", "benchmark", "commands", "command-run", "warm", "queue",
                       "refresh-parity")
 """tuple: Subcommands that write nothing generated (`warm` only builds caches), so they aren't logged as runs
 (no activity log lines or run history)."""
@@ -2175,6 +2204,7 @@ _COMMAND_HANDLERS = {
     'check-math': run_check_math,
     'versions': run_versions,
     'check-db': checkdb_cli.run_check_db,
+    'check-steps': run_check_steps,
     'fingerprint': run_fingerprint,
     'system': run_system.run_system,
     'sector': run_sector.run_sector,

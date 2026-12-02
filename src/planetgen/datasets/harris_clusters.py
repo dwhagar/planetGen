@@ -21,6 +21,7 @@ from typing import Optional
 from planetgen.datasets import fetch
 
 FILE = "mwgc.dat"
+"""str: The catalog's file, under the name it has on Harris's page."""
 
 DATASET = fetch.Dataset(
     key="harris_clusters",
@@ -33,9 +34,15 @@ DATASET = fetch.Dataset(
     fill="SC4",
     fallback="the recalled medians of the cluster laws in tuning.py",
 )
+"""fetch.Dataset: The catalog as the setup step downloads it."""
 
 PARTS = ("Part I:", "Part II:", "Part III:")
+"""tuple: How the heading of each of the file's three tables starts, in the file's order."""
+
 _NAME_WIDTH = 12
+"""int: The columns a row's cluster name fills, at the start of the line; the three parts are joined by it."""
+
+# The columns of each part after the name, as `(field, start, end)`: the cell is `line[start:end]`.
 _PART_I = (("alias", 12, 25), ("ra", 25, 37), ("dec", 37, 50), ("l_deg", 50, 58), ("b_deg", 58, 66), ("r_sun_kpc", 66, 73),
            ("r_gc_kpc", 73, 79), ("x_kpc", 79, 85), ("y_kpc", 85, 91), ("z_kpc", 91, 97))
 _PART_II = (("fe_h", 12, 18), ("fe_h_weight", 18, 21), ("e_bv", 21, 28), ("v_hb", 28, 34), ("distance_modulus_v", 34, 40),
@@ -46,12 +53,34 @@ _PART_III = (("v_r_km_s", 12, 19), ("v_r_error_km_s", 19, 25), ("v_lsr_km_s", 25
              ("half_light_radius_arcmin", 64, 70), ("mu_v", 70, 78), ("log_rho_0", 78, 85), ("log_core_relaxation_yr", 85, 92),
              ("log_median_relaxation_yr", 92, 98))
 _TEXT = {"alias", "ra", "dec", "spectral_type", "collapse_flag"}
+"""set: The columns kept as text. Every other column is a number, `None` where the cell is blank (`_fields`)."""
 
 
 @dataclass(frozen=True)
 class Cluster:
     """One cluster. Distances are in kiloparsecs (the Galactic center at 8.0 kpc), radii in arcminutes, magnitudes as printed;
-    `ra_deg` and `dec_deg` are J2000. A field the catalog leaves blank is None."""
+    `ra_deg` and `dec_deg` are J2000. A field the catalog leaves blank is None.
+
+    The fields, by the file's own key to its columns:
+
+    - Part I: `name`, the identification the three parts are joined by, and `alias`, another commonly used name; `ra_deg` and
+      `dec_deg`; `l_deg` and `b_deg`, the Galactic longitude and latitude; `r_sun_kpc` and `r_gc_kpc`, the distance from the
+      Sun and from the Galactic center; `x_kpc`, `y_kpc` and `z_kpc`, the distance components in a Sun-centered frame, X toward
+      the Galactic center, Y in the direction of Galactic rotation, Z toward the North Galactic Pole.
+    - Part II: `fe_h`, the metallicity [Fe/H], and `fe_h_weight`, the weight of its mean (about the number of independent
+      measurements averaged); `e_bv`, the foreground reddening E(B-V); `v_hb`, the V magnitude of the horizontal branch;
+      `distance_modulus_v`, the apparent visual distance modulus; `v_total` and `m_v_total`, the integrated V magnitude and the
+      absolute visual magnitude; `u_b`, `b_v`, `v_r_colour` and `v_i`, the integrated color indices U-B, B-V, V-R and V-I, not
+      corrected for reddening; `spectral_type`, of the integrated light (text); `ellipticity`, the projected one of the
+      isophotes, 1 - b/a.
+    - Part III: `v_r_km_s` and `v_r_error_km_s`, the heliocentric radial velocity and its uncertainty; `v_lsr_km_s`, the radial
+      velocity relative to the local standard of rest; `sigma_v_km_s` and `sigma_v_error_km_s`, the central velocity dispersion
+      and its uncertainty; `concentration`, the King-model central concentration c = log(r_t/r_c), and `core_collapsed`, true
+      where the file marks the cluster with a `c` beside it; `core_radius_arcmin` and `half_light_radius_arcmin`; `mu_v`, the
+      central surface brightness in V magnitudes per square arcsecond; `log_rho_0`, log10 of the central luminosity density in
+      solar luminosities per cubic parsec; `log_core_relaxation_yr` and `log_median_relaxation_yr`, log10 of the relaxation
+      time in years at the core radius and at the half-light radius.
+    """
 
     name: str
     alias: str
@@ -93,6 +122,7 @@ class Cluster:
 
 
 def _number(text):
+    """The number in a cell, or `None` when the cell is blank."""
     text = text.strip()
     return float(text) if text else None
 
@@ -122,6 +152,7 @@ def _rows(lines, part):
 
 
 def _fields(columns, line):
+    """The cells of one row by field name: the text of a `_TEXT` column, the number (or `None`) of any other."""
     return {name: line[start:end].strip() if name in _TEXT else _number(line[start:end]) for name, start, end in columns}
 
 
@@ -146,6 +177,7 @@ def parse(text):
 
 @functools.lru_cache(maxsize=2)
 def _load(path):
+    """The clusters of the file at `path`, parsed once and kept."""
     with open(path, encoding="utf-8", errors="replace") as handle:
         return parse(handle.read())
 

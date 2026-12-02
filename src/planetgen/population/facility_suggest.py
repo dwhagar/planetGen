@@ -42,6 +42,8 @@ _WEIGHTS = {
     "maintenance": {"materials": 0.35, "energy": 0.25, "nearness": 0.25, "habitability": 0.15},
     "crime": {"information": 0.5, "nearness": 0.5},
 }
+"""dict: Per rating, the weight of each of `gather`'s inputs in its score (the table at the top of this file). Each rating's weights
+add up to 1, so a score of inputs between 0 and 1 is between 0 and 1 before the noise and the Crime penalty."""
 
 _LIVING_RESOURCES = {"richness": 0.3, "biota": 0.2, "energy": 0.25, "nearness": 0.25}
 """dict: The Resources weights on a living world (`gather` gives it a `biota`): its Flora and Fauna are a renewable resource."""

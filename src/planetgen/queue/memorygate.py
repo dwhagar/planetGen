@@ -254,6 +254,31 @@ def held_mb(pid):
         return 0.0
 
 
+def private_mb(pid):
+    """OPS.366: what process `pid` and every process under it hold that no process outside that tree maps, MB: the unique set size of each, plus the pages the tree's own members share among
+    themselves (a horse and its workers: the smaller of what the root shares and what the others share, since a page shared in the tree is among both). `held_mb` divides a page a template
+    shares with its sibling units among them, so one unit forked beside three others reads a fourth of the template and the same unit alone reads all of it; this figure reads the same either
+    way, and it is what a kind's learned peak is made from. 0.0 for a process that is gone. A test patches this."""
+    try:
+        root = psutil.Process(pid)
+        unique, shared_root, shared_rest, count = 0.0, 0.0, 0.0, 0
+        for process in [root, *root.children(recursive=True)]:
+            try:
+                info = process.memory_full_info()
+                count += 1
+                unique += getattr(info, "uss", None) or getattr(info, "pss", None) or info.rss
+                shared = float(getattr(info, "shared", 0.0))
+                if process.pid == root.pid:
+                    shared_root = shared
+                else:
+                    shared_rest += shared
+            except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+                continue
+        return (unique + (min(shared_root, shared_rest) if count > 1 else 0.0)) / MB
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        return 0.0
+
+
 alive = pid_alive
 """Whether a process with this id runs here (`util.process.pid_alive`). A test patches this."""
 
@@ -552,7 +577,7 @@ def refresh(conn, name, now=None):
         return 0.0
     now = time.time() if now is None else now
     current = held_mb(int(row["pid"]))
-    row["peak"] = max(float(row.get("peak", 0.0)), current)
+    row["peak"] = max(float(row.get("peak", 0.0)), private_mb(int(row["pid"])))
     row["expires"] = now + CLAIM_SECONDS
     _note_usage(row, int(row["pid"]), current, now)
     conn.hset(_key("claims"), name, json.dumps(row))

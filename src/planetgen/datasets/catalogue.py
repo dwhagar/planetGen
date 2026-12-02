@@ -7,7 +7,7 @@ here holds its dataset and the functions that read it: the MIST main sequence (`
 sequences with their layers (`white_dwarf_models`) and the neutron-star equations of state with the outer-crust
 compositions (`neutron_star_matter`), the ozone absorption cross sections of the radiation model (`ozone_uv`), the methane absorption of the giants' colour (`methane_visible`) and the infrared opacities
 of the greenhouse model: the ExoMol correlated-k tables of water, carbon dioxide and methane (`ir_ktables`) and the HITRAN collision-induced absorption (`hitran_cia`), the Harris globular cluster catalog (`harris_clusters`), the NOAA solar proton events
-(`noaa_proton_events`), the hydrogen-helium equation of state of giant planets (`hhe_eos`), the mean dwarf spectral-type sequence of Pecaut and Mamajek (`mamajek_sequence`) the Baraffe 2015 isochrones of low-mass stars and brown dwarfs (`baraffe_isochrones`) and the model-atmosphere spectra of stars (`stellar_spectra`). The data of the atmosphere group (AD1 to AD8) is added the same way, each by the
+(`noaa_proton_events`), the hydrogen-helium equation of state of giant planets (`hhe_eos`), the mean dwarf spectral-type sequence of Pecaut and Mamajek (`mamajek_sequence`), the Baraffe 2015 isochrones of low-mass stars and brown dwarfs (`baraffe_isochrones`) and the model-atmosphere spectra of stars (`stellar_spectra`). The data of the atmosphere group (AD1 to AD8) is added the same way, each by the
 item that reads it; every entry needs its verified source (docs/design/research/gap-filling-plan.md 6.5) and a stand-in row
 (section 6.6). The generator requires every dataset here but the ones marked `required` False (GEN.590): `missing` is the check bulk generation starts with.
 """
