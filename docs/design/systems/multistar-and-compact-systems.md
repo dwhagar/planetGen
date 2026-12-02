@@ -608,8 +608,8 @@ adds about 10 percent of the light to a planet at 1.5 AU. The simplification tha
 subtree as one point) are the registry rows RF1 to RF5 of section 6.239 of the gap plan.
 
 **Belts and comets (GEN.1444).** A belt is lit by the field across its ring, not by the host alone: `radiation_field.ring_light_ratio` is the ratio of the ring's mean total
-light to its mean host light (16 equal-width annuli, each weighted by its area), and `1.0` for a lone star. The host's luminosity times that ratio is the luminosity the belt's
-makeup is drawn at (the temperature of its bodies and the taxa of its members, `belt.lit_luminosity_w`), and the belt is on the icy or the rocky side of the snow line by its
+light to its mean host light (16 equal-width annuli, each weighted by its area), and `1.0` for a lone star. The belt's distance over the square root of that ratio is the distance the belt's
+makeup is drawn at (the temperature of its bodies and the taxa of its members, `belt.lit_distance_au`, read on the one disk law of GEN.1911 at the star's stored snow line), and the belt is on the icy or the rocky side of the snow line by its
 distance over the square root of the ratio (`belt.size_law`, the same rule as the zone letter of a planet). The snow line itself and the solids of the disk the belt grew from
 stay the formation ones. A comet's chance of showing activity is read at the light of its perihelion (`radiation_field.lit_distance_au`). A belt or a comet of a lone star gives
 the numbers of before to the last digit. The limits are the registry rows RF6 to RF8; a surface dose of a belt or a comet is not stored today and is not part of this item.

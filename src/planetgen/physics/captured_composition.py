@@ -127,7 +127,7 @@ def ice_loss_share(u):
 
 
 @finite_domain()
-def compose(window, mass_kg, source_distance_au, luminosity_w, aluminium_26_ratio, dry, u_taxon, u_porosity, u_ice_loss):
+def compose(window, mass_kg, source_distance_au, snow_line_au, aluminium_26_ratio, dry, u_taxon, u_porosity, u_ice_loss):
     """
     The composition of a body captured from `source_distance_au`.
 
@@ -135,7 +135,7 @@ def compose(window, mass_kg, source_distance_au, luminosity_w, aluminium_26_rati
         window (str): `gas`, `encounter` or `exchange` (recorded).
         mass_kg (float): The body's mass.
         source_distance_au (float): Where it came from (`draw_source_distance`).
-        luminosity_w, aluminium_26_ratio (float): The star's luminosity and aluminium-26 over aluminium-27 ratio (`belt_member.member`).
+        snow_line_au, aluminium_26_ratio (float): The star's snow line and aluminium-26 over aluminium-27 ratio (`belt_member.member`).
         dry (dry_oxidation.Dry): The dry material of the zone it came from (`dry_oxidation.belt_dry`).
         u_taxon, u_porosity, u_ice_loss (float): Uniform numbers, 0 to 1: the taxon, the porosity of a body under `compaction.DRAWN_POROSITY_BELOW_KG`, the ice loss.
 
@@ -144,7 +144,7 @@ def compose(window, mass_kg, source_distance_au, luminosity_w, aluminium_26_rati
     """
     if window not in WINDOWS:
         raise CapturedCompositionError(f"the window {window!r} is none of {WINDOWS}")
-    source = belt_member.member(u_taxon, u_porosity, mass_kg, source_distance_au, luminosity_w, aluminium_26_ratio, dry)
+    source = belt_member.member(u_taxon, u_porosity, mass_kg, source_distance_au, snow_line_au, aluminium_26_ratio, dry)
     loss = ice_loss_share(u_ice_loss)
     components = dict(source.makeup.components)
     components["water_ice"] = components.get("water_ice", 0.0) * (1.0 - loss)
@@ -178,7 +178,7 @@ def fragment_lump(parent, u):
     return parent.lumps[min(int(u * len(parent.lumps)), len(parent.lumps) - 1)]
 
 
-def fragment(parent, u_lump, mass_kg, luminosity_w, aluminium_26_ratio, dry, u_porosity):
+def fragment(parent, u_lump, mass_kg, snow_line_au, aluminium_26_ratio, dry, u_porosity):
     """One fragment of a family: the composition of the lump `u_lump` picks, at the fragment's mass and with the parent's ice loss."""
     lump = fragment_lump(parent, u_lump)
-    return compose(parent.window, mass_kg, lump.distance_au, luminosity_w, aluminium_26_ratio, dry, lump.u_taxon, u_porosity, parent.u_ice_loss)
+    return compose(parent.window, mass_kg, lump.distance_au, snow_line_au, aluminium_26_ratio, dry, lump.u_taxon, u_porosity, parent.u_ice_loss)

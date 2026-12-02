@@ -31,7 +31,7 @@ design note's section 8 are test targets).
 
 Use:
 
-    makeup = draw_belt(distance_au=3.1, luminosity_w=3.828e26, snow_line_au=2.34, al26_ratio=5.2e-5)    # SmallBodyMakeup, taxon_shares in makeup.detail
+    makeup = draw_belt(distance_au=3.1, snow_line_au=2.34, al26_ratio=5.2e-5)    # SmallBodyMakeup, taxon_shares in makeup.detail
     comet = draw_comet("jupiter_family")                            # refractory_ice_ratio, volatiles in comet.detail
     mass_kg = comet.mass_kg(nucleus_diameter_km=3.5)
     body = draw_icy_body("dwarf-planet", (1.0, 1.0))                # the star's (carbon, oxygen) over the Sun's, then body.density_at(radius_km)
@@ -43,7 +43,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_population, compaction, condensate_shares, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel
+from planetgen.physics import accessory_minerals, asteroid_vocabulary, comet_ice_budget, comet_population, compaction, constants, disk_condensation, dry_oxidation, elements, materials, meteorite_groups, taxon_kernel
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -277,11 +277,11 @@ TAXON_TABLE = pt.REGISTRY.register(pt.Table(
 """Table: The belt and field taxa, a flagged stand-in at every row until GEN.475 (the weights are derived)."""
 
 
-def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, concentration=DIRICHLET_CONCENTRATION, host=None):
+def draw_belt(distance_au, snow_line_au, al26_ratio, kind=BELT, concentration=DIRICHLET_CONCENTRATION, host=None):
     """
-    The composition of a belt or a field of asteroids at `distance_au` from a star of luminosity `luminosity_w` whose disk has its snow line at `snow_line_au` (the star's stored line) and that was born with the aluminum-26 ratio
-    `al26_ratio` (`radiogenic.star_al26_ratio`): the disk is at its blackbody temperature there and `taxon_kernel` gives the taxa (GEN.475 slice 3 moves that to the one disk law,
-    `comet_ice_budget.disk_temperature_k`); the sulfur the dry grains keep reads the one disk law through `snow_line_au` (`volatile_depletion.cut_temperature_k`, GEN.1911).
+    The composition of a belt or a field of asteroids at `distance_au` from a star whose disk has its snow line at `snow_line_au` (the star's stored line) and that was born with the aluminum-26 ratio
+    `al26_ratio` (`radiogenic.star_al26_ratio`): the disk's temperature there is the one disk law through the snow line (`comet_ice_budget.disk_temperature_k`, GEN.1911), `taxon_kernel` gives the taxa
+    from it and the sulfur the dry grains keep reads the same law (`volatile_depletion.cut_temperature_k`). The light of a companion on the ring (GEN.1444) is not in it.
 
     The draws, in order: the belt's dust enrichment (`dry_oxidation.draw_enrichment`, which says whether its undifferentiated dry bodies are the ordinary taxon S or the reduced
     one E), the Dirichlet shares of the taxa the kernel gives weight (in table order), then one porosity for each of those taxa. Each taxon's bulk density is its grains' mixing density and its porosity; the belt's is the mass-weighted
@@ -291,12 +291,12 @@ def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, co
         SmallBodyMakeup: With `detail["taxon_shares"]` (all `TAXA`, zero where the kernel gave none), `detail["temperature_k"]`, `detail["al26_ratio"]`,
         `detail["taxon_porosity"]` and `detail["taxon_bulk_density_kg_m3"]`.
     """
-    if not distance_au > 0.0 or not luminosity_w > 0.0 or not snow_line_au > 0.0:
-        raise ValueError("the distance, the luminosity and the snow line must be positive")
+    if not distance_au > 0.0 or not snow_line_au > 0.0:
+        raise ValueError("the distance and the snow line must be positive")
     if not al26_ratio >= 0.0:
         raise ValueError("the aluminum-26 ratio must be zero or more")
-    temperature_k = condensate_shares.disk_temperature_k(distance_au, luminosity_w)
-    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, host)
+    temperature_k = comet_ice_budget.disk_temperature_k(distance_au, snow_line_au)
+    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, al26_ratio, host)
     oxidation = dry.oxidation
     subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "reduced": oxidation.reduced})
     probabilities = TAXON_TABLE.probabilities(subject)
@@ -305,7 +305,7 @@ def draw_belt(distance_au, luminosity_w, snow_line_au, al26_ratio, kind=BELT, co
     detail = {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "dust_enrichment": oxidation.enrichment,
               "dry_fayalite_mol_percent": oxidation.fayalite_mol_percent, "dry_group": oxidation.group, "dry_reduced": oxidation.reduced,
               "dry_distance_au": distance_au}
-    return _from_taxa(kind, names, weights, concentration, detail, host=host, dry_grains=dry.grains)
+    return _from_taxa(kind, names, weights, concentration, detail, host=host, derived_grains=dry.taxon_grains())
 
 
 METAL_AXIS_ROWS = ("kamacite", "taenite", "schreibersite")
@@ -347,11 +347,11 @@ def chondrite_group(components):
     return (meteorite_groups.NONE if ice >= ICE_MAX else group), distance
 
 
-def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=None, dry_grains=None):
+def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=None, derived_grains=None):
     """
     The makeup of a mixture of the taxa `names` around the center `weights`: the Dirichlet shares, then a porosity for each taxon
     (`porosity` states one for all, drawing none); the rest as `draw_belt` says. Each taxon's mix carries its accessory minerals, scaled by the host star's bulk (`host`, GEN.1368;
-    `accessory_minerals`). `dry_grains` (`dry_oxidation.grains`, GEN.475 slice 2) are the grains of the belt's undifferentiated dry taxa, S and E, in place of the analogue's table; the
+    `accessory_minerals`). `derived_grains` (`dry_oxidation.Dry.taxon_grains`, GEN.475) are the grains of the taxa the belt's own material makes (S and E from its dry bulk, C and B altered by its water and heat), in place of the analogue's table; the
     accessories the norm already holds (`accessory_minerals.NORM_ELEMENTS`) are then left out.
     """
     drawn = draw.dirichlet([concentration * w for w in weights])
@@ -365,8 +365,8 @@ def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=
             taxon_porosity[taxon] = draw.uniform(low, high)
         else:
             taxon_porosity[taxon] = porosity
-        derived = dry_grains is not None and taxon in ("S", "E")
-        fractions = accessory_minerals.mix(taxon, dry_grains if derived else data.fractions, host, leave_out=accessory_minerals.NORM_ELEMENTS if derived else ())
+        derived = (derived_grains or {}).get(taxon)
+        fractions = accessory_minerals.mix(taxon, data.fractions if derived is None else derived, host, leave_out=() if derived is None else accessory_minerals.NORM_ELEMENTS)
         grain = compaction.grain_density_kg_m3(fractions)
         bulk[taxon] = grain * (1.0 - taxon_porosity[taxon])
         for name, value in fractions.items():
