@@ -36,7 +36,7 @@ Use:
 
 import math
 
-from planetgen.physics import atmosphere, constants, habitability, phase_gate
+from planetgen.physics import atmosphere, constants, phase_gate
 
 DOMAINS = ("structure", "gravity", "thermal", "air_amount", "air_chemistry", "water")
 """tuple: The six main domains, over which the overall score is taken."""
@@ -61,7 +61,7 @@ QUANTITY_DOMAIN = {
     "ocean_fraction": "water", "water_mass_fraction": "water", "relative_humidity": "water", "groundwater_present": "water",
     "hottest_region_k": "regional", "coldest_region_k": "regional", "day_temperature_k": "day", "night_temperature_k": "night",
     "wet_bulb_c": "wet_bulb", "reducing_share": "air_chemistry", "o2_partial_pa": "air_chemistry", "co2_partial_pa": "air_chemistry", "ammonia_water_mass_fraction": "water",
-    "sea_methane_ethane": "water", "acid_pool": "water", "ammonia_ocean": "water", "volcanic_heat": "structure",
+    "sea_methane_ethane": "water", "acid_pool": "water", "ammonia_ocean": "water", "water_envelope": "water", "volcanic_heat": "structure",
 }
 """dict: The domain of each quantity of the fit table that is not a gas share (`share_<gas>` is air chemistry, `phase_<family>` is the phase gate)."""
 
@@ -113,6 +113,7 @@ def derived(values):
     humidity = relative_humidity(values)
     found["relative_humidity"] = humidity
     day = found["day_temperature_k"]
+    from planetgen.physics import habitability   # here, not at the top: habitability loads the class fit, which reads this module's `domain_of` while it loads (a cycle at import)
     found["wet_bulb_c"] = None if day is None or humidity is None else habitability.wet_bulb_c(day - 273.15, humidity)
     from planetgen.physics import surface_liquid_world
     found["ammonia_water_mass_fraction"] = surface_liquid_world.ammonia_water_mass_fraction(values)      # GEN.1258: the stored percent of the liquid, else the body's ice and water
@@ -140,6 +141,19 @@ def _cover_of(values, liquids):
     return cover
 
 
+def water_envelope(values):
+    """
+    Whether a body is a water world with a supercritical envelope (class X, GEN.1910): its stored air is the 1,000 bar level of a steam-dominated air (`tuning.ENVELOPE_START_PA`, `tuning.ENVELOPE_WATER_SHARE`)
+    at a temperature over the critical temperature of water, so the water under it is one fluid with no ground. Read from the stored pressure, steam share and temperature, which are all a body keeps of it.
+    """
+    from planetgen import tuning
+    from planetgen.physics import atmosphere, surface_pressure
+    pressure, temperature = values.get("atmospheric_pressure_pa") or 0.0, values.get("surface_temperature_k")
+    if temperature is None or pressure < tuning.ENVELOPE_START_PA * (1.0 - 1.0e-6) or temperature < surface_pressure.LIQUID_WATER_K[1]:
+        return False
+    return atmosphere.partial_kpa(values, "h2o") * 1000.0 >= tuning.ENVELOPE_WATER_SHARE * pressure
+
+
 def liquid_quantities(values):
     """
     The quantities of the classes that name a liquid or a volcano, from what a body stores of its liquids (GEN.1617; each is 1.0 or 0.0, a condition `equals` 1.0):
@@ -147,6 +161,7 @@ def liquid_quantities(values):
     * `sea_methane_ethane`: seas of liquid methane or ethane cover at least `SEA_COVER_MIN` of the surface (class U; the stored `surface_liquid` and `surface_liquid_2`).
     * `acid_pool`: liquid sulfuric acid lies at the ground (class Y; the stored `surface_liquid_acid_layer` is `pool`; a body with no layer has no acid).
     * `ammonia_ocean`: the liquid of the surface or under its lid holds ammonia (class X; a stored `surface_liquid_ammonia_wt`, which a liquid water ocean and the ammonia-water solution both store).
+    * `water_envelope`: the body is a water world with a supercritical envelope (class X, GEN.1910; `water_envelope`).
     * `volcanic_heat`: the heat that flows out of the interior, with the tide's, is at least the middle of the range the ground's volcanism gate draws its floor from
       (`surface_composition.VOLCANISM_FLOOR_MIDDLE_W_M2`), so the rock melts and resurfaces (class A; reused from the ground, not a second rule).
     """
@@ -156,6 +171,7 @@ def liquid_quantities(values):
         "sea_methane_ethane": 1.0 if _cover_of(values, METHANE_ETHANE_SEAS) >= SEA_COVER_MIN else 0.0,
         "acid_pool": 1.0 if values.get("surface_liquid_acid_layer") == surface_liquid_world.POOL_LAYER else 0.0,
         "ammonia_ocean": 1.0 if values.get("surface_liquid_ammonia_wt") is not None else 0.0,
+        "water_envelope": 1.0 if water_envelope(values) else 0.0,
         "volcanic_heat": 1.0 if heat >= surface_composition.VOLCANISM_FLOOR_MIDDLE_W_M2 else 0.0,
     }
 

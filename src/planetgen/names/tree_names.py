@@ -23,10 +23,14 @@ same names, and a stored system's names can be read back to the words they were 
 from dataclasses import dataclass
 
 LEVEL_ONE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+"""str: The codes of the first path level of a branch, by slot."""
+
 LEVEL_TWO = "abcdefghijklmnopqrstuvwxyz"
+"""str: The codes of the second path level, by slot."""
 
 
 def _get(item, key):
+    """`item[key]` of a dict (a stored row) or `item.key` of an object (an `OrbitNode`): a node may be either."""
     return item[key] if isinstance(item, dict) else getattr(item, key)
 
 
@@ -65,6 +69,7 @@ def _children(nodes, members):
 
 
 def _root(nodes):
+    """The `node_no` of the tree's root, the one node with no parent; `ValueError` when there is not exactly one."""
     roots = [_get(node, "node_no") for node in nodes if _get(node, "parent_node_no") is None]
     if len(roots) != 1:
         raise ValueError(f"a tree has one root node, this has {len(roots)}")
@@ -83,6 +88,7 @@ def word_slots(nodes, members):
     found = []
 
     def walk(number):
+        """Adds the word slots at and under node `number`, depth first: each child of a wide node is one, the slot-0 child first."""
         for slot, kind, ref in children[number]:
             if kinds[number] == "wide":
                 found.append((number, slot))
@@ -112,9 +118,13 @@ def name_tree(system_name, nodes, members, words=(), primary=0):
     placed_members, placed_nodes = {}, {}
 
     def compose(*parts):
+        """The parts that are not empty, joined by spaces."""
         return " ".join(part for part in parts if part)
 
     def walk(number, scope, word, code, level):
+        """Places every member and node under node `number` as `(scope, word, code)`. A child of a wide node starts a branch: its
+        scope is its own `(node_no, slot)`, its word the branch word drawn for it, and its codes start again at level 1. A child of
+        any other node stays in the branch of its parent and adds the letter of its slot to the parent's code."""
         for slot, kind, ref in children[number]:
             if kinds[number] == "wide":
                 child = ((number, slot), word_of[(number, slot)], "")
@@ -133,6 +143,8 @@ def name_tree(system_name, nodes, members, words=(), primary=0):
     primary_scope = placed_members[primary][0] if primary in placed_members else None
 
     def stem(scope, word, code):
+        """The planet stem of what was placed at `(scope, word, code)`: with no branch word, `base` and the code; else the code after
+        the system's first word (in the branch that holds the primary) or after the branch's own word (in any other)."""
         if word is None:
             return compose(base, code)
         return compose(first_word if scope == primary_scope else word, code)

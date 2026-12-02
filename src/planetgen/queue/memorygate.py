@@ -305,11 +305,68 @@ def gate_words(conn, host=None, held=None):
     host = read_host() if host is None else host
     held = holders(conn) if held is None else held
     bulk = [holder for holder in held if holder.claim.lane not in SHORT_LANES]
+    short = [holder for holder in held if holder.claim.lane in SHORT_LANES]
     claimed, really = sum(holder.claim.mb for holder in bulk), sum(holder.held_mb for holder in bulk)
     cap = host.cores * CPU_SHARE - kept_cores(held, host)
-    return (f"the memory gate: {len(bulk)} claim(s) of the bulk lanes hold {format_megabytes(really)} (they claimed {format_megabytes(claimed)}) and use {sum(holder.claim.cpu for holder in bulk):g} of "
-            f"{cap:g} core(s); the host has {format_megabytes(host.available_mb)} of {format_megabytes(host.total_mb)} available, keeps {format_megabytes(reserve_mb(host))} back, and the load is "
-            f"{host.load_per_core:.2f} a core")
+    words = (f"the memory gate: {len(bulk)} claim(s) of the bulk lanes hold {format_megabytes(really)} (they claimed {format_megabytes(claimed)}) and use {sum(holder.claim.cpu for holder in bulk):g} of "
+             f"{cap:g} core(s)")
+    if short:
+        words += f"; {len(short)} claim(s) of the short lanes hold {format_megabytes(sum(holder.held_mb for holder in short))}"
+    words += (f"; the host has {format_megabytes(host.available_mb)} of {format_megabytes(host.total_mb)} available, keeps {format_megabytes(reserve_mb(host))} back, and the load is "
+              f"{host.load_per_core:.2f} a core")
+    return f"{words}; {owners_words(held)}"
+
+
+OWNERS_SHOWN = 3
+"""int: How many holders and how many processes outside the claims `owners_words` names."""
+OUTSIDE_MIN_MB = 256.0
+"""float: A process outside the claims holds enough of the host's memory to be named in the gate's line from this much (a log line's limit, not a physical value)."""
+
+
+def outside_owners(held, limit=OWNERS_SHOWN, minimum_mb=OUTSIDE_MIN_MB):
+    """
+    The processes of this host that hold memory and are in no claim's tree, the biggest first, `[(pid, name, mb), ...]` of `minimum_mb` or more (OPS.303: the gate's line said 0 claims through a 120 s drop of the host's
+    memory and did not say who held it). The size is the resident set (the proportional set of every process would cost a read of each one's maps).
+    """
+    mine = set()
+    for holder in held:
+        if holder.host != socket.gethostname():
+            continue
+        try:
+            root = psutil.Process(holder.pid)
+            mine.update(process.pid for process in [root, *root.children(recursive=True)])
+        except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+            mine.add(holder.pid)
+    found = []
+    for process in psutil.process_iter(["pid", "name", "memory_info"]):
+        info = process.info
+        if info["pid"] in mine or info.get("memory_info") is None:
+            continue
+        mb = info["memory_info"].rss / MB
+        if mb >= minimum_mb:
+            found.append((info["pid"], info["name"] or "?", mb))
+    return sorted(found, key=lambda one: -one[2])[:limit]
+
+
+def owners_words(held, outside=None):
+    """
+    Who holds the memory, in a clause for the gate's line (OPS.303): the biggest claims (the job that holds each, its kind and what its processes hold) and the biggest processes outside every claim, or that none holds
+    `OUTSIDE_MIN_MB`. `outside` is read when not given (`outside_owners`).
+    """
+    biggest = sorted(held, key=lambda holder: -holder.held_mb)[:OWNERS_SHOWN]
+    claims = ", ".join(f"{holder.claim.kind} ({holder.job or holder.name}, {holder.claim.lane}) {format_megabytes(holder.held_mb)}" for holder in biggest) or "no claim is held"
+    try:
+        others = outside_owners(held) if outside is None else outside
+    except (psutil.Error, OSError) as exc:
+        log.swallowed("queue/memorygate", "outside_owners", exc)
+        others = None
+    if others is None:
+        outer = "the processes outside the claims could not be read"
+    elif others:
+        outer = "outside the claims " + ", ".join(f"{name} (pid {pid}) holds {format_megabytes(mb)}" for pid, name, mb in others)
+    else:
+        outer = f"no process outside the claims holds {format_megabytes(OUTSIDE_MIN_MB)}"
+    return f"the claims hold most: {claims}; {outer}"
 
 
 def reserve_mb(host):
@@ -593,14 +650,6 @@ def grow(conn, kind, job_id, claimed_mb, peak_mb=0.0):
     conn.set(_key(f"override:{job_id}"), f"{bigger:.3f}", ex=86400)
     learn(conn, kind, bigger / LEARN_MARGIN)
     return bigger
-
-
-def kill_note(conn, name):
-    """What the worker `name` held when it was killed, for a message: its claim, the peak seen and what is held now, or `None`."""
-    row = _claim_row(conn, name)
-    if row is None:
-        return None
-    return {"kind": row["kind"], "claimed_mb": float(row["mb"]), "peak_mb": float(row.get("peak", 0.0)), "job": row.get("job", "")}
 
 
 @contextlib.contextmanager

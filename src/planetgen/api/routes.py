@@ -45,7 +45,7 @@ from planetgen.web.lib import sensor, skypack, tilecache
 from planetgen.web.maps.systemscene import build_scene
 from planetgen.generation import run_galaxy
 from planetgen.queue import api_jobs, pagejobs
-from planetgen.util import draw, generator_epoch
+from planetgen.util import generator_epoch
 
 from planetgen.db.shell_specs import galaxy_shell_specs
 from planetgen.db.query import (
@@ -116,7 +116,7 @@ from planetgen.db import cloudcontents, containers as containersDb, nebula_volum
 from planetgen.db import stats as dbStats
 from planetgen.db import designation_rows, scatter_systems, store
 from planetgen.db import edits as dbEdits
-from planetgen.generation import bright_stars as brightStars, limits as generationLimits, sector_context, stored_trees
+from planetgen.generation import limits as generationLimits, sector_context
 from planetgen import tuning
 from planetgen.admin import maintenance
 from planetgen.population import facility_ratings, facility_suggest, facility_types
@@ -135,9 +135,9 @@ from planetgen.galaxy.spherical import describe_sector_cell, sector_address_at
 from planetgen.galaxy.window import DEFAULT_WINDOW
 from planetgen.generation.system import StarSystem
 from planetgen.db.render import FORMATS as SYSTEM_TEXT_FORMATS
-from planetgen.db.render import describe_system, render_system_text
-from planetgen.physics import cluster_unbinding, oddities
-from planetgen.physics.units import ly_to_milliparsecs, pc_to_ly
+from planetgen.db.render import describe_free_moon, describe_system, render_system_text
+from planetgen.physics import oddities
+from planetgen.physics.units import ly_to_milliparsecs
 from planetgen.util import detmath
 
 from . import ids
@@ -806,6 +806,20 @@ def system_description(system_id):
     """
     try:
         return jsonify(describe_system(get_db(), system_id))
+    except ValueError as exc:
+        raise ApiError(str(exc), status_code=404) from exc
+
+
+@bp.route("/moons/<uid:moon_id>/description")
+def free_moon_description(moon_id):
+    """
+    `GET /api/moons/<id>/description` -- the Document of a moon of a free planet (UX.138, `planetgen/describe/`): a moon of a wanderer
+    belongs to no system, so it has no system description to read its words from. Its own section, as a moon of a system has: the
+    fact and rating tables, the composition and the prose, every number a typed quantity, built now from its database row. 404 for a
+    moon that circles a planet of a system (its words are in the system's description) and for an id that is no moon.
+    """
+    try:
+        return jsonify(describe_free_moon(get_db(), moon_id))
     except ValueError as exc:
         raise ApiError(str(exc), status_code=404) from exc
 
@@ -1816,19 +1830,11 @@ def generate_uncharted_system_job(config, bright_star_id):
             if row["star_system_id"] is not None:
                 raise ApiError(f"star {bright_star_id} already has a system ({row['star_system_id']})",
                                status_code=409)
-            system_config = SystemConfig()
-            system_config.POPULATION = row["population"]
-            if row["cluster_id"] is not None:         # GEN.1288: the cluster the star was born in pulls planets off it
-                cluster = store.get_galaxy_components(conn, kind="cluster", ids=[row["cluster_id"]])
-                if cluster:
-                    system_config.CLUSTER_HISTORY = cluster_unbinding.history_of(cluster[0].mass_solar, cluster[0].half_mass_radius_pc, cluster[0].age_gy) or None
-            x, y, z = (row[f"position_{axis}_mpc"] / brightStars.MPC_PER_PC for axis in "xyz")
-            # GEN.315: the system is the tree the row stored, and draws no companion of its own
-            plan = stored_trees.plan(scatter_systems.read_stored_trees(conn, "bright_stars", [bright_star_id])
-                                     .get(bright_star_id), store.get_orbit_epoch_unix(conn))
-            with draw.bound(row["seed"]):
-                system = _generate_system(system_config, pc_to_ly(math.sqrt(x * x + y * y + z * z)),
-                                          primary_star_params=brightStars.star_params(row), member_tree=plan)
+            # GEN.1929: the build the star's sector fill makes of it (its place's terms, its cluster's history, its stored tree), not a recipe of this route's own
+            try:
+                system, system_config = sector_context.build_scattered_star_system(conn, row, run_galaxy._default_generation_args(config=config))
+            except Exception as exc:
+                raise ApiError(f"system generation failed: {exc}")
             system_id = store.insert_star_system(conn, system, system_config)
             store.give_system_uid(conn, system_id, row.get("uid"))      # GEN.1254: the system keeps the Object ID its star has
             store.keep_charted_name(conn, system_id, row.get("uid"))       # GEN.1257: and the name that ID spelled until now

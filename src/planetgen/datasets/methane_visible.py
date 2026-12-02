@@ -23,6 +23,8 @@ import numpy as np
 from planetgen.datasets import fetch
 
 TABLE = "1995low.tab"
+"""str: The one file of the volume that is read, kept under its own name."""
+
 SOURCE = "[R2259], NASA PDS volume GBAT_0001, data/1995low.tab"
 
 LOSCHMIDT_CM3 = 2.6867773e19
@@ -36,6 +38,7 @@ RANGE_NM = (400.0, 1050.0)
 
 DATASET = fetch.Dataset(
     key="methane_visible",
+    page="https://atmos.nmsu.edu/PDS/data/gbat_0001/data/",
     title="Methane absorption coefficients, 300 to 1050 nm at 1 nm resolution ([R2259], NASA PDS GBAT_0001)",
     source="[R2259], Icarus 133, 134; NASA PDS Atmospheres Node volume GBAT_0001 (no license stated)",
     pieces=(fetch.Piece(TABLE, "https://atmos.nmsu.edu/PDS/data/gbat_0001/data/1995low.tab",
@@ -44,6 +47,7 @@ DATASET = fetch.Dataset(
     fill="AD12",
     fallback="the 35 band means of the gas table (physics/data/gases.json) for methane",
 )
+"""fetch.Dataset: The table as the setup step downloads it."""
 
 
 @functools.lru_cache(maxsize=2)
@@ -52,6 +56,8 @@ def _load(path):
     table = np.loadtxt(path)
     if table.ndim != 2 or table.shape[1] < 3 or np.any(np.diff(table[:, 1]) <= 0) or np.any(table[:, 2] < 0):
         raise ValueError(f"{path}: expected rising air wavelengths in column 2 and non-negative coefficients in column 3")
+    # A coefficient per kilometer of path and per amagat of gas, over the centimeters in a kilometer and the molecules
+    # in a cm3 at one amagat, is an area per molecule.
     return table[:, 1].copy(), table[:, 2] / (CM_PER_KM * LOSCHMIDT_CM3)
 
 
@@ -82,6 +88,8 @@ def cell_optical_depth(located, edges, number_column_cm2):
         if last[cell] <= first[cell]:
             continue
         tau = number_column_cm2 * sigma[first[cell]:last[cell]]
+        # -ln(mean(exp(-tau))), worked from the smallest depth of the cell so that the exponentials of a thick column
+        # do not all round to zero.
         floor = tau.min()
         depth[cell] = floor - np.log(np.mean(np.exp(floor - tau)))
     return depth

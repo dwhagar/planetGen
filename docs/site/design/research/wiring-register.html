@@ -167,12 +167,6 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>function</td>
-<td>planetgen.physics.mantle_stripping.contact_speed_ms</td>
-<td>by design</td>
-<td>the impact speed from the speed at infinity and the escape speed, for a caller that draws an impact from a population (read by the tests; the W10 effect draws the energy ratio, MT8)</td>
-</tr>
-<tr>
-<td>function</td>
 <td>planetgen.physics.mantle_stripping.speed_for_core_fraction</td>
 <td>by design</td>
 <td>the impact speed that leaves a given iron share, for the tests and for a check of the energy-ratio range of MT8 against Mercury's iron</td>
@@ -251,8 +245,6 @@ main{padding:16px 16px 60px}}
 | row | 6.98:BW4 | GEN.1110 | a constant of the band winds module, read when its wiring step lands |
 | row | 6.98:BW5 | GEN.1110 | a constant of the band winds module, read when its wiring step lands |
 | row | 6.98:BW6 | GEN.1110 | a constant of the band winds module, read when its wiring step lands |
-| module | planetgen.physics.rock_assemblage | GEN.474 | the mineral assemblage of a rock as the CIPW norm of its oxides on the rows of the materials table (lock-free part 2 of GEN.474); the wiring step replaces the fixed ground recipes of <code>GROUND_TYPES</code> with it |
-| function | planetgen.physics.rock_types.divalent_pool | GEN.474 | the divalent pool of a rock's norm, read by the unwired rock_assemblage; wired with it |
 | function | planetgen.physics.field_mass.mass_is_conserved | by design | the check the tests hold a field's stored bodies and remainder to; the generator never needs to ask |
 | function | planetgen.physics.field_rates.unbound_belt_birth_rate_per_year | by design | the birth rate of fields from supernova-unbound belts of a galaxy: the census the host rule's share of remnants is held to (tests/test_field_host.py) |
 | function | planetgen.physics.field_rates.hosted_age_share | by design | the share of remnants that still host their belt's field: the expected share the host rule's census is held to |
@@ -261,8 +253,6 @@ main{padding:16px 16px 60px}}
 | row | 6.126:RN2 | by design | <code>roundness.ICE_STRENGTH_PA, ROCK_STRENGTH_PA</code>, the named copies of the default strengths of <code>data/roundness_strengths.json</code>; the engine reads them through <code>TABLE</code> (and through <code>ice_strength_pa</code> for the strength a kind of ice is a factor of, GEN.1684), the tests and the notes read the constants |
 | row | 6.126:RN4 | by design | <code>roundness.METAL_STRENGTH_PA</code>, the named copy of the metal strength of <code>data/roundness_strengths.json</code>; the engine reads it through <code>TABLE</code>, the tests and the notes read the constant |
 | row | 6.126:RN11 | by design | <code>roundness.ROCK_CREEP_COLUMNS</code>, the named copy of the olivine creep columns of <code>data/roundness_strengths.json</code>; the engine reads them through <code>TABLE.temperature</code> (GEN.1201 gives each body the shape-set temperature it is read at), the tests and the notes read the constant |
-| column | binary_epoch_unix | by design | the daily orbit update (<code>store.advance_*</code>) reads and writes the pair's clock; nothing outside the store needs it |
-| column | binary_next_update_due | by design | the daily orbit update (<code>store.advance_*</code>) schedules the pair's next step from it; nothing outside the store needs it |
 | column | dynamical_state | GEN.291 | <code>planets</code> and <code>moons</code>: every body is <code>bound</code>; the unbind and capture test of GEN.291 is what sets <code>unbound</code> |
 | column | formed_at | GEN.346 | <code>asteroid_fields.formed_at</code>, the epoch an event-made field formed; written when a collision makes a field |
 | column | origin_event_id | GEN.346 | <code>asteroid_fields.origin_event_id</code>, the orbital event that made the field; written when a collision makes a field |
@@ -344,7 +334,6 @@ main{padding:16px 16px 60px}}
 | function | planetgen.physics.wd_pollution.class_probabilities | by design | the detection chance by class of a polluted white dwarf: the simulated side of the <code>wd_pollution</code> selection model, run by test_wd_pollution and test_tuning_harness through <code>tuning_harness.SELECTION_MODEL_MODULES</code>; the generator never needs an observed sample (TEST.527) |
 | function | planetgen.physics.wd_pollution.expected_sample | by design | the expected polluted sample of the detection model: the simulated side of the <code>wd_pollution</code> selection model, run by test_wd_pollution and test_tuning_harness through <code>tuning_harness.SELECTION_MODEL_MODULES</code>; the generator never needs an observed sample (TEST.527) |
 | function | planetgen.physics.photometry.bolometric_correction_v | by design | the strict Flower fit (3500 to 50000 K), the reference <code>sky_photometry.bolometric_correction</code> extends to all temperatures and is held to in <code>test_photometry.py</code> and <code>test_sky_photometry.py</code> (GEN.1559) |
-| function | planetgen.physics.species_thermo.log10_k | by design | the reference the equilibrium tests check the gas-equilibrium code against; only tests run it (TEST.524) |
 | function | planetgen.physics.clearance_ledger.irregular_bounds_km | by design | the span a planet's irregular moons hold, stated beside the ledger's other windows; the verifier's check 8 (<code>clearance.py</code>) holds the stored bodies to the same limits and <code>tests/test_clearance_ledger.py</code> holds the two together; nothing places a body from it, because the irregulars are drawn after the regular moons from <code>irregular_zone</code> |
 | function | planetgen.physics.seasonal_swing.peak_wet_bulb_c | by design | the hottest wet bulb of a series for a note; the Temperature score applies the wet bulb rule to each sample (<code>temperature_coverage.coverage</code>, GEN.1265) |
 | function | planetgen.physics.impact_history.erosion_efficiency | by design | the readable one-diameter form of the sum <code>erosion_per_impactor_mass</code> takes inline (PERF.229 moved the arithmetic into the loop, the same numbers); <code>test_impact_history</code> checks it against the loop |
@@ -375,15 +364,13 @@ main{padding:16px 16px 60px}}
 | row | 6.212:DP3 | by design | <code>magnetic_geometry.OFFSET_CLASS_RP</code>, a documentary constant: the offset class is drawn by kind (<code>OFFSET_KINDS</code>), the 0.15 radii is the limit the sheet text and the source state, and no code reads the constant (GEN.1632 found it) |
 | row | 6.296:SA2 | by design | <code>starlight_aloft.COVERED_BELOW_CM1</code>, read inside the module only in the text of the covered range, which <code>line_opacity.EDGES_CM1</code> sets; the row names the number the tables stop at (GEN.1632 found it) |
 | row | 6.6c:IR18 | by design | <code>greenhouse_table.FITTED_UP_TO_K</code>, a documentary constant: the table is no longer clamped there (GEN.1580), so the 4,000 K is the edge of the fit the row describes and nothing reads it (GEN.1632 found it) |
+| row | 6.6c:IR22 | by design | <code>radiative_convective.CLOUD_LIQUID_EXPONENT</code>, read by <code>liquid_contrast</code> in <code>Column.cloud_share</code> of the radiative-convective model, which the fit and the tests run and the generator reads only through its stored table (GEN.1781; the table's refit by Lane 02, GEN.1910, carries the change to generation) |
 | function | planetgen.physics.comet_coma.production_at | by design | the production of a species at any lit distance from the value stored at 1 AU lit (inverse square, the water and ratio-riding gases stopping at the activity limit): the closed form the page notes and the tests read, so the stored record needs no table of distances (GEN.455) |
 | function | planetgen.physics.comet_coma.scale_length_at | by design | the parent scale length at any lit distance from the value stored at 1 AU lit (the length grows as the lit distance to the power 1.5): read by the page notes and the tests, as <code>production_at</code> (GEN.455) |
-| module | planetgen.generation.wide_binary | GEN.640 | the draws of a wide pair's axis and eccentricity (GEN.448, GEN.103) that <code>WideBinaryPair</code> made when it was built without a stored node; since slice b the pair is read from its node (<code>pair_orbit</code>) and the tree draw (<code>multistar</code>) makes the orbit, so nothing calls them; GEN.640 deletes the module with its tests once the pair host of slice c lands, unless the draws are wired into the tree first |
-| module | planetgen.generation.companion_classes | GEN.640 | the companions-per-decade law (GEN.448) that only <code>wide_binary</code>'s draws called; goes with it, or is wired into the tree draw, under GEN.640 |
-| column | binary_apoapsis_km | GEN.640 | the pair is read from its node since slice a, so no reader is left; slice d drops the <code>star_systems.binary_*</code> columns |
-| column | binary_eccentricity | GEN.640 | as <code>binary_apoapsis_km</code>: dropped by slice d |
-| column | binary_periapsis_km | GEN.640 | as <code>binary_apoapsis_km</code>: dropped by slice d |
 | function | planetgen.physics.comet_coma.coma_class | MAP.283 | which carbon oxide leaves the nucleus faster, CO<sub>2</sub>-dominated or CO-dominated, read off the coma rows (GEN.1227); the comet painter of MAP.283 colours the coma and its ion tail from it (a CO-dominated coma shows the blue CO+ tail), the tests read it until then |
-| function | planetgen.physics.comet_coma.dominant_volatiles | MAP.283 | the gases after water that leave the nucleus fastest, read off the coma rows (GEN.1227); the comet painter of MAP.283 names the species behind a comet's colours from it, the tests read it until then |</p>
+| function | planetgen.physics.comet_coma.dominant_volatiles | MAP.283 | the gases after water that leave the nucleus fastest, read off the coma rows (GEN.1227); the comet painter of MAP.283 names the species behind a comet's colours from it, the tests read it until then |
+| function | planetgen.physics.comet_ice_formation.disk_formation_temperature_k | GEN.1915 | the disk's temperature at a comet's formation distance, the <code>formation_temperature_k</code> the noble gases of row k7 read (GEN.1904); <code>bulk_draw._with_nitrogen_ice</code> now takes its N<sub>2</sub> ice from the same comet law (N<sub>2</sub> per CO, GEN.1912), but no generated comet or icy body draws a coma mixture (the generator's comets use <code>comet_population</code>, which holds no noble gas), so the caller is GEN.1915 (generated comets and icy bodies draw their Ar, Kr and Xe from the zone they formed in); a caller that gives none has row k7 read the temperature off the CO/H2O |
+| function | planetgen.physics.comet_ice_formation.co_share | by design | the forward law of CO's trapping in amorphous ice, of which <code>formation_temperature_k</code> (read by row k7) is the algebraic inverse; the tests read it and hold the two to each other |</p>
 
 </main>
 </div>

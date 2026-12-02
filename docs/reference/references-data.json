@@ -84562,6 +84562,25 @@
    "volume": "63",
    "year": 1985
   },
+  "10.1016/0019-1035(86)90060-6": {
+   "authors": [
+    [
+     "Heisler",
+     "J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/0019-1035(86)90060-6",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "13",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The influence of the Galactic tidal field on the Oort comet cloud",
+   "type": "journal-article",
+   "volume": "65",
+   "year": 1986
+  },
   "10.1016/0019-1035(86)90125-9": {
    "authors": [
     [
@@ -90600,6 +90619,29 @@
    "volume": "97",
    "year": 2012
   },
+  "10.1016/j.gca.2013.02.020": {
+   "authors": [
+    [
+     "Fedkin",
+     "A. V."
+    ],
+    [
+     "Grossman",
+     "L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.gca.2013.02.020",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "226",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Vapor saturation of sodium: Key to unlocking the origin of chondrules",
+   "type": "journal-article",
+   "volume": "112",
+   "year": 2013
+  },
   "10.1016/j.gca.2013.03.028": {
    "authors": [
     [
@@ -95579,6 +95621,26 @@
    "type": "journal-article",
    "via": "crossref search on first author, year and the citing sentence",
    "volume": "257",
+   "year": 2015
+  },
+  "10.1016/j.icarus.2015.06.008": {
+   "arxiv": "1504.04574",
+   "authors": [
+    [
+     "Beuthe",
+     "M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.icarus.2015.06.008",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "239",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Tidal Love numbers of membrane worlds: Europa, Titan, and Co.",
+   "type": "journal-article",
+   "volume": "258",
    "year": 2015
   },
   "10.1016/j.icarus.2015.06.024": {
@@ -102859,6 +102921,29 @@
    "type": "journal-article",
    "volume": "63",
    "year": 1999
+  },
+  "10.1016/s0016-7037(99)00284-7": {
+   "authors": [
+    [
+     "Ebel",
+     "D. S."
+    ],
+    [
+     "Grossman",
+     "L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/s0016-7037(99)00284-7",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "339",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Condensation in dust-enriched systems",
+   "type": "journal-article",
+   "volume": "64",
+   "year": 2000
   },
   "10.1016/s0019-1035(03)00002-2": {
    "authors": [
@@ -126113,6 +126198,49 @@
    "volume": "1",
    "year": 2017
   },
+  "10.1038/s41550-017-0289-8": {
+   "authors": [
+    [
+     "Choblet",
+     "G."
+    ],
+    [
+     "Tobie",
+     "G."
+    ],
+    [
+     "Sotin",
+     "C."
+    ],
+    [
+     "Běhounková",
+     "M."
+    ],
+    [
+     "Čadek",
+     "O."
+    ],
+    [
+     "Postberg",
+     "F."
+    ],
+    [
+     "Souček",
+     "O."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-017-0289-8",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "841",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Powering prolonged hydrothermal activity inside Enceladus",
+   "type": "journal-article",
+   "volume": "1",
+   "year": 2017
+  },
   "10.1038/s41550-017-0325-8": {
    "authors": [
     [
@@ -130521,6 +130649,133 @@
    "publisher": "Springer Science and Business Media LLC",
    "src": "crossref",
    "title": "Sublimation-driven convection in Sputnik Planitia on Pluto",
+   "type": "journal-article",
+   "volume": "600",
+   "year": 2021
+  },
+  "10.1038/s41586-021-04124-8": {
+   "authors": [
+    [
+     "Janson",
+     "M."
+    ],
+    [
+     "Gratton",
+     "R."
+    ],
+    [
+     "Rodet",
+     "L."
+    ],
+    [
+     "Vigan",
+     "A."
+    ],
+    [
+     "Bonnefoy",
+     "M."
+    ],
+    [
+     "Delorme",
+     "P."
+    ],
+    [
+     "Mamajek",
+     "E. E."
+    ],
+    [
+     "Reffert",
+     "S."
+    ],
+    [
+     "Stock",
+     "L."
+    ],
+    [
+     "Marleau",
+     "G. D."
+    ],
+    [
+     "Langlois",
+     "M."
+    ],
+    [
+     "Chauvin",
+     "G."
+    ],
+    [
+     "Desidera",
+     "S."
+    ],
+    [
+     "Ringqvist",
+     "S."
+    ],
+    [
+     "Mayer",
+     "L."
+    ],
+    [
+     "Viswanath",
+     "G."
+    ],
+    [
+     "Squicciarini",
+     "V."
+    ],
+    [
+     "Meyer",
+     "M. R."
+    ],
+    [
+     "Samland",
+     "M."
+    ],
+    [
+     "Petrus",
+     "S."
+    ],
+    [
+     "Helled",
+     "R."
+    ],
+    [
+     "Kenworthy",
+     "M. A."
+    ],
+    [
+     "Quanz",
+     "S. P."
+    ],
+    [
+     "Biller",
+     "B."
+    ],
+    [
+     "Henning",
+     "T."
+    ],
+    [
+     "Mesa",
+     "D."
+    ],
+    [
+     "Engler",
+     "N."
+    ],
+    [
+     "Carson",
+     "J. C."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41586-021-04124-8",
+   "editors": [],
+   "journal": "Nature",
+   "page": "231",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "A wide-orbit giant planet in the high-mass b Centauri binary system",
    "type": "journal-article",
    "volume": "600",
    "year": 2021
@@ -138448,6 +138703,41 @@
    "volume": "563",
    "year": 2014
   },
+  "10.1051/0004-6361/201322360": {
+   "authors": [
+    [
+     "Reffert",
+     "S."
+    ],
+    [
+     "Bergmann",
+     "C."
+    ],
+    [
+     "Quirrenbach",
+     "A."
+    ],
+    [
+     "Trifonov",
+     "T."
+    ],
+    [
+     "Künstler",
+     "A."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1051/0004-6361/201322360",
+   "editors": [],
+   "journal": "A&A",
+   "page": "A116",
+   "publisher": "EDP Sciences",
+   "src": "crossref",
+   "title": "Precise radial velocities of giant stars",
+   "type": "journal-article",
+   "volume": "574",
+   "year": 2015
+  },
   "10.1051/0004-6361/201322531": {
    "authors": [
     [
@@ -142522,6 +142812,38 @@
    "title": "Chemical evolution of the Galactic bulge as traced by microlensed dwarf and subgiant stars",
    "type": "journal-article",
    "volume": "605",
+   "year": 2017
+  },
+  "10.1051/0004-6361/201730582": {
+   "arxiv": "1704.08449",
+   "authors": [
+    [
+     "Ribas",
+     "I."
+    ],
+    [
+     "Gregg",
+     "M. D."
+    ],
+    [
+     "Boyajian",
+     "T. S."
+    ],
+    [
+     "Bolmont",
+     "E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1051/0004-6361/201730582",
+   "editors": [],
+   "journal": "A&A",
+   "page": "A58",
+   "publisher": "EDP Sciences",
+   "src": "crossref",
+   "title": "The full spectral radiative properties of Proxima Centauri",
+   "type": "journal-article",
+   "volume": "603",
    "year": 2017
   },
   "10.1051/0004-6361/201730728": {
@@ -146863,6 +147185,129 @@
    "type": "journal-article",
    "via": "crossref search on first author, year and the citing sentence",
    "volume": "667",
+   "year": 2022
+  },
+  "10.1051/0004-6361/202243675": {
+   "authors": [
+    [
+     "Squicciarini",
+     "V."
+    ],
+    [
+     "Gratton",
+     "R."
+    ],
+    [
+     "Janson",
+     "M."
+    ],
+    [
+     "Mamajek",
+     "E. E."
+    ],
+    [
+     "Chauvin",
+     "G."
+    ],
+    [
+     "Delorme",
+     "P."
+    ],
+    [
+     "Langlois",
+     "M."
+    ],
+    [
+     "Vigan",
+     "A."
+    ],
+    [
+     "Ringqvist",
+     "S. C."
+    ],
+    [
+     "Meeus",
+     "G."
+    ],
+    [
+     "Reffert",
+     "S."
+    ],
+    [
+     "Kenworthy",
+     "M."
+    ],
+    [
+     "Meyer",
+     "M. R."
+    ],
+    [
+     "Bonnefoy",
+     "M."
+    ],
+    [
+     "Bonavita",
+     "M."
+    ],
+    [
+     "Mesa",
+     "D."
+    ],
+    [
+     "Samland",
+     "M."
+    ],
+    [
+     "Desidera",
+     "S."
+    ],
+    [
+     "D’Orazi",
+     "V."
+    ],
+    [
+     "Engler",
+     "N."
+    ],
+    [
+     "Alecian",
+     "E."
+    ],
+    [
+     "Miglio",
+     "A."
+    ],
+    [
+     "Henning",
+     "T."
+    ],
+    [
+     "Quanz",
+     "S. P."
+    ],
+    [
+     "Mayer",
+     "L."
+    ],
+    [
+     "Flasseur",
+     "O."
+    ],
+    [
+     "Marleau",
+     "G. D."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1051/0004-6361/202243675",
+   "editors": [],
+   "journal": "A&A",
+   "page": "A9",
+   "publisher": "EDP Sciences",
+   "src": "crossref",
+   "title": "A scaled-up planetary system around a supernova progenitor",
+   "type": "journal-article",
+   "volume": "664",
    "year": 2022
   },
   "10.1051/0004-6361/202244164": {
@@ -155634,6 +156079,41 @@
    "volume": "218",
    "year": 1977
   },
+  "10.1086/155692": {
+   "authors": [
+    [
+     "Weaver",
+     "R."
+    ],
+    [
+     "McCray",
+     "R."
+    ],
+    [
+     "Castor",
+     "J."
+    ],
+    [
+     "Shapiro",
+     "P."
+    ],
+    [
+     "Moore",
+     "R."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/155692",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "377",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Interstellar bubbles. II - Structure and evolution",
+   "type": "journal-article",
+   "volume": "218",
+   "year": 1977
+  },
   "10.1086/157301": {
    "authors": [
     [
@@ -155987,6 +156467,33 @@
    "via": "crossref search on first author, year and the citing sentence",
    "volume": "297",
    "year": 1985
+  },
+  "10.1086/164883": {
+   "authors": [
+    [
+     "Weinberg",
+     "M. D."
+    ],
+    [
+     "Shapiro",
+     "S. L."
+    ],
+    [
+     "Wasserman",
+     "I."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/164883",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "367",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The dynamical fate of wide binaries in the solar neighborhood",
+   "type": "journal-article",
+   "volume": "312",
+   "year": 1987
   },
   "10.1086/166645": {
    "authors": [
@@ -185973,6 +186480,29 @@
    "volume": "288",
    "year": 1997
   },
+  "10.1093/mnras/289.3.570": {
+   "authors": [
+    [
+     "Oey",
+     "M. S."
+    ],
+    [
+     "Clarke",
+     "C. J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1093/mnras/289.3.570",
+   "editors": [],
+   "journal": "MNRAS",
+   "page": "570",
+   "publisher": "Oxford University Press (OUP)",
+   "src": "crossref",
+   "title": "The superbubble size distribution in the interstellar medium of galaxies",
+   "type": "journal-article",
+   "volume": "289",
+   "year": 1997
+  },
   "10.1093/mnras/290.3.533": {
    "authors": [
     [
@@ -191769,6 +192299,30 @@
    "publisher": "Oxford University Press (OUP)",
    "src": "crossref",
    "title": "Streams in the Aquarius stellar haloes",
+   "type": "journal-article",
+   "volume": "436",
+   "year": 2013
+  },
+  "10.1093/mnras/stt1850": {
+   "arxiv": "1309.7317",
+   "authors": [
+    [
+     "Turk",
+     "P. J."
+    ],
+    [
+     "Lorimer",
+     "D. R."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1093/mnras/stt1850",
+   "editors": [],
+   "journal": "MNRAS",
+   "page": "3720",
+   "publisher": "Oxford University Press (OUP)",
+   "src": "crossref",
+   "title": "An empirical Bayesian analysis applied to the globular cluster pulsar population",
    "type": "journal-article",
    "volume": "436",
    "year": 2013
@@ -232303,6 +232857,62 @@
    "volume": "329",
    "year": 2010
   },
+  "10.1126/science.1194854": {
+   "arxiv": "1011.0143",
+   "authors": [
+    [
+     "Howard",
+     "A. W."
+    ],
+    [
+     "Marcy",
+     "G. W."
+    ],
+    [
+     "Johnson",
+     "J. A."
+    ],
+    [
+     "Fischer",
+     "D. A."
+    ],
+    [
+     "Wright",
+     "J. T."
+    ],
+    [
+     "Isaacson",
+     "H."
+    ],
+    [
+     "Valenti",
+     "J. A."
+    ],
+    [
+     "Anderson",
+     "J."
+    ],
+    [
+     "Lin",
+     "D. N. C."
+    ],
+    [
+     "Ida",
+     "S."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1126/science.1194854",
+   "editors": [],
+   "journal": "Science",
+   "page": "653",
+   "publisher": "American Association for the Advancement of Science (AAAS)",
+   "src": "crossref",
+   "title": "The Occurrence and Mass Distribution of Close-in Super-Earths, Neptunes, and Jupiters",
+   "type": "journal-article",
+   "volume": "330",
+   "year": 2010
+  },
   "10.1126/science.1204054": {
    "authors": [
     [
@@ -239024,6 +239634,33 @@
    "volume": "4",
    "year": 1992
   },
+  "10.1127/ejm/4/1/0137": {
+   "authors": [
+    [
+     "Holtz",
+     "F."
+    ],
+    [
+     "Johannes",
+     "W."
+    ],
+    [
+     "Pichavant",
+     "M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1127/ejm/4/1/0137",
+   "editors": [],
+   "journal": "ejm",
+   "page": "137",
+   "publisher": "Schweizerbart",
+   "src": "crossref",
+   "title": "Effect of excess aluminium on phase relations in the system Qz-Ab-Or: experimental investigation at 2 kbar and reduced H2O-activity",
+   "type": "journal-article",
+   "volume": "4",
+   "year": 1992
+  },
   "10.1128/aem.01885-06": {
    "authors": [
     [
@@ -239299,6 +239936,20 @@
    "type": "journal-article",
    "volume": "44",
    "year": 2016
+  },
+  "10.1130/mem74": {
+   "authors": [],
+   "book": "",
+   "doi": "10.1130/mem74",
+   "editors": [],
+   "journal": "Geological Society of America Memoirs",
+   "page": "",
+   "publisher": "Geological Society of America",
+   "src": "crossref",
+   "title": "Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O",
+   "type": "edited-book",
+   "volume": "",
+   "year": 1958
   },
   "10.1130/spe293-p51": {
    "authors": [
@@ -261042,6 +261693,26 @@
    "volume": "943",
    "year": 2023
   },
+  "10.3847/1538-4357/acafdf": {
+   "arxiv": "2212.02644",
+   "authors": [
+    [
+     "Pierrehumbert",
+     "R. T."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-4357/acafdf",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "20",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The Runaway Greenhouse on Sub-Neptune Waterworlds",
+   "type": "journal-article",
+   "volume": "944",
+   "year": 2023
+  },
   "10.3847/1538-4357/acbcc7": {
    "arxiv": "2208.09582",
    "authors": [
@@ -263307,6 +263978,74 @@
    "publisher": "American Astronomical Society",
    "src": "crossref",
    "title": "EVIDENCE FOR NON-STELLAR REST-FRAME NEAR-IR EMISSION ASSOCIATED WITH INCREASED STAR FORMATION IN GALAXIES AT z ∼ 1",
+   "type": "journal-article",
+   "volume": "819",
+   "year": 2016
+  },
+  "10.3847/2041-8205/819/2/l33": {
+   "arxiv": "1604.08827",
+   "authors": [
+    [
+     "Mousis",
+     "O."
+    ],
+    [
+     "Lunine",
+     "J. I."
+    ],
+    [
+     "Luspay-Kuti",
+     "A."
+    ],
+    [
+     "Guillot",
+     "T."
+    ],
+    [
+     "Marty",
+     "B."
+    ],
+    [
+     "Ali-Dib",
+     "M."
+    ],
+    [
+     "Wurz",
+     "P."
+    ],
+    [
+     "Altwegg",
+     "K."
+    ],
+    [
+     "Bieler",
+     "A."
+    ],
+    [
+     "Hässig",
+     "M."
+    ],
+    [
+     "Rubin",
+     "M."
+    ],
+    [
+     "Vernazza",
+     "P."
+    ],
+    [
+     "Waite",
+     "J. H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/2041-8205/819/2/l33",
+   "editors": [],
+   "journal": "ApJL",
+   "page": "L33",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "A PROTOSOLAR NEBULA ORIGIN FOR THE ICES AGGLOMERATED BY COMET 67P/CHURYUMOV–GERASIMENKO",
    "type": "journal-article",
    "volume": "819",
    "year": 2016
@@ -265711,6 +266450,54 @@
    "type": "journal-article",
    "volume": "888",
    "year": 2019
+  },
+  "10.3847/2041-8213/ab9530": {
+   "arxiv": "2002.05243",
+   "authors": [
+    [
+     "Mousis",
+     "O."
+    ],
+    [
+     "Deleuil",
+     "M."
+    ],
+    [
+     "Aguichine",
+     "A."
+    ],
+    [
+     "Marcq",
+     "E."
+    ],
+    [
+     "Naar",
+     "J."
+    ],
+    [
+     "Aguirre",
+     "L. A."
+    ],
+    [
+     "Brugger",
+     "B."
+    ],
+    [
+     "Gonçalves",
+     "T."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/2041-8213/ab9530",
+   "editors": [],
+   "journal": "ApJL",
+   "page": "L22",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Irradiated Ocean Planets Bridge Super-Earth and Sub-Neptune Populations",
+   "type": "journal-article",
+   "volume": "896",
+   "year": 2020
   },
   "10.3847/2041-8213/ab963f": {
    "authors": [
@@ -279446,6 +280233,76 @@
    "volume": "",
    "year": 2011
   },
+  "arXiv:1109.2497": {
+   "arxiv": "1109.2497",
+   "authors": [
+    [
+     "Mayor",
+     "M."
+    ],
+    [
+     "Marmier",
+     "M."
+    ],
+    [
+     "Lovis",
+     "C."
+    ],
+    [
+     "Udry",
+     "S."
+    ],
+    [
+     "Ségransan",
+     "D."
+    ],
+    [
+     "Pepe",
+     "F."
+    ],
+    [
+     "Benz",
+     "W."
+    ],
+    [
+     "Bertaux",
+     "J. L."
+    ],
+    [
+     "Bouchy",
+     "F."
+    ],
+    [
+     "Dumusque",
+     "X."
+    ],
+    [
+     "Curto",
+     "G. L."
+    ],
+    [
+     "Mordasini",
+     "C."
+    ],
+    [
+     "Queloz",
+     "D."
+    ],
+    [
+     "Santos",
+     "N. C."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "The HARPS search for southern extra-solar planets XXXIV. Occurrence, mass distribution and orbital properties of super-Earths and Neptune-mass planets",
+   "type": "preprint",
+   "volume": "",
+   "year": 2011
+  },
   "arXiv:1109.4588": {
    "arxiv": "1109.4588",
    "authors": [
@@ -279990,6 +280847,68 @@
    "page": "",
    "src": "arxiv",
    "title": "Supernova Remnant Evolution: from explosion to dissipation",
+   "type": "preprint",
+   "volume": "",
+   "year": 2016
+  },
+  "arXiv:1608.06813": {
+   "arxiv": "1608.06813",
+   "authors": [
+    [
+     "Ribas",
+     "I."
+    ],
+    [
+     "Bolmont",
+     "E."
+    ],
+    [
+     "Selsis",
+     "F."
+    ],
+    [
+     "Reiners",
+     "A."
+    ],
+    [
+     "Leconte",
+     "J."
+    ],
+    [
+     "Raymond",
+     "S. N."
+    ],
+    [
+     "Engle",
+     "S. G."
+    ],
+    [
+     "Guinan",
+     "E. F."
+    ],
+    [
+     "Morin",
+     "J."
+    ],
+    [
+     "Turbet",
+     "M."
+    ],
+    [
+     "Forget",
+     "F."
+    ],
+    [
+     "Anglada-Escude",
+     "G."
+    ]
+   ],
+   "doi": "",
+   "journal": "",
+   "journal_ref": "A&A 596, A111 (2016)",
+   "page": "",
+   "src": "arxiv",
+   "title": "The habitability of Proxima Centauri b. I. Irradiation, rotation and volatile inventory from formation to the present",
    "type": "preprint",
    "volume": "",
    "year": 2016
@@ -288341,7 +289260,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5368,
+ "id_next": 5390,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -288732,6 +289651,7 @@
   "10.1016/0019-1035(84)90105-2": "R2296",
   "10.1016/0019-1035(84)90142-8": "R2335",
   "10.1016/0019-1035(85)90048-x": "R0266",
+  "10.1016/0019-1035(86)90060-6": "R5381",
   "10.1016/0019-1035(86)90125-9": "R1557",
   "10.1016/0019-1035(86)90126-0": "R0923",
   "10.1016/0019-1035(87)90022-4": "R2051",
@@ -288946,6 +289866,7 @@
   "10.1016/j.gca.2010.08.005": "R0087",
   "10.1016/j.gca.2011.12.011": "R0270",
   "10.1016/j.gca.2012.08.035": "R2066",
+  "10.1016/j.gca.2013.02.020": "R5387",
   "10.1016/j.gca.2013.03.028": "R0136",
   "10.1016/j.gca.2013.03.030": "R1597",
   "10.1016/j.gca.2014.02.019": "R3121",
@@ -289100,6 +290021,7 @@
   "10.1016/j.icarus.2014.12.012": "R0711",
   "10.1016/j.icarus.2015.01.024": "R2473",
   "10.1016/j.icarus.2015.05.004": "R1822",
+  "10.1016/j.icarus.2015.06.008": "R5376",
   "10.1016/j.icarus.2015.06.024": "R3187",
   "10.1016/j.icarus.2015.09.039": "R1144",
   "10.1016/j.icarus.2015.10.001": "R5070",
@@ -289294,6 +290216,7 @@
   "10.1016/s0016-7037(97)00304-9": "R0821",
   "10.1016/s0016-7037(98)00134-3": "R5216",
   "10.1016/s0016-7037(98)00293-2": "R4210",
+  "10.1016/s0016-7037(99)00284-7": "R5386",
   "10.1016/s0019-1035(03)00002-2": "R2262",
   "10.1016/s0019-1035(03)00043-5": "R0895",
   "10.1016/s0019-1035(03)00076-9": "R3180",
@@ -290006,6 +290929,7 @@
   "10.1038/s41550-017-0102": "R0885",
   "10.1038/s41550-017-0148": "R3668",
   "10.1038/s41550-017-0219-9": "R2475",
+  "10.1038/s41550-017-0289-8": "R5377",
   "10.1038/s41550-017-0325-8": "R0567",
   "10.1038/s41550-018-0397-0": "R2009",
   "10.1038/s41550-018-0420-5": "R3915",
@@ -290060,6 +290984,7 @@
   "10.1038/s41586-021-03869-6": "R0415",
   "10.1038/s41586-021-03912-6": "R2701",
   "10.1038/s41586-021-04095-w": "R3161",
+  "10.1038/s41586-021-04124-8": "R5369",
   "10.1038/s41586-021-04286-5": "R4916",
   "10.1038/s41586-022-05591-3": "R0064",
   "10.1038/s41586-022-05629-6": "R3155",
@@ -290199,6 +291124,7 @@
   "10.1051/0004-6361/201322284": "R1088",
   "10.1051/0004-6361/201322342": "R3439",
   "10.1051/0004-6361/201322343": "R3897",
+  "10.1051/0004-6361/201322360": "R5368",
   "10.1051/0004-6361/201322531": "R3523",
   "10.1051/0004-6361/201322597": "R5305",
   "10.1051/0004-6361/201322631": "R0349",
@@ -290263,6 +291189,7 @@
   "10.1051/0004-6361/201730535": "R1062",
   "10.1051/0004-6361/201730547": "R4478",
   "10.1051/0004-6361/201730560": "R0346",
+  "10.1051/0004-6361/201730582": "R5379",
   "10.1051/0004-6361/201730728": "R4413",
   "10.1051/0004-6361/201730743": "R4248",
   "10.1051/0004-6361/201731004": "R4024",
@@ -290340,6 +291267,7 @@
   "10.1051/0004-6361/202243251": "R3722",
   "10.1051/0004-6361/202243377": "R4800",
   "10.1051/0004-6361/202243612": "R0718",
+  "10.1051/0004-6361/202243675": "R5370",
   "10.1051/0004-6361/202244164": "R2466",
   "10.1051/0004-6361/202244308": "R1167",
   "10.1051/0004-6361/202245625": "R2013",
@@ -290606,6 +291534,7 @@
   "10.1086/152991": "R4349",
   "10.1086/153422": "R4420",
   "10.1086/155667": "R3001",
+  "10.1086/155692": "R5374",
   "10.1086/157301": "R2048",
   "10.1086/157563": "R0611",
   "10.1086/157632": "R2777",
@@ -290621,6 +291550,7 @@
   "10.1086/161872": "R1368",
   "10.1086/162953": "R0229",
   "10.1086/163541": "R0612",
+  "10.1086/164883": "R5382",
   "10.1086/166645": "R5256",
   "10.1086/166834": "R0807",
   "10.1086/167192": "R1249",
@@ -291380,6 +292310,7 @@
   "10.1093/mnras/285.4.779": "R3776",
   "10.1093/mnras/286.3.771": "R1264",
   "10.1093/mnras/288.1.138": "R2831",
+  "10.1093/mnras/289.3.570": "R5373",
   "10.1093/mnras/290.3.533": "R1034",
   "10.1093/mnras/69.6.476": "R2754",
   "10.1093/mnras/79.5.319": "R2148",
@@ -291529,6 +292460,7 @@
   "10.1093/mnras/stt1765": "R0084",
   "10.1093/mnras/stt1780": "R2510",
   "10.1093/mnras/stt1838": "R1625",
+  "10.1093/mnras/stt1850": "R5380",
   "10.1093/mnras/stt1880": "R2269",
   "10.1093/mnras/stt1891": "R1106",
   "10.1093/mnras/stt1973": "R3224",
@@ -292460,6 +293392,7 @@
   "10.1126/science.1190371": "R5018",
   "10.1126/science.1191127": "R0760",
   "10.1126/science.1192448": "R1375",
+  "10.1126/science.1194854": "R5371",
   "10.1126/science.1204054": "R0047",
   "10.1126/science.1209840": "R4447",
   "10.1126/science.1211567": "R3297",
@@ -292530,6 +293463,7 @@
   "10.1126/science.abl7164": "R2774",
   "10.1126/science.ady0539": "R4261",
   "10.1127/ejm/4/1/0105": "R1989",
+  "10.1127/ejm/4/1/0137": "R5384",
   "10.1128/aem.01885-06": "R5348",
   "10.1128/aem.03162-14": "R3473",
   "10.1128/aem.62.12.4486-4492.1996": "R2223",
@@ -292539,6 +293473,7 @@
   "10.1128/mmbr.00015-10": "R4115",
   "10.1128/mmbr.00016-09": "R2006",
   "10.1130/g38070.1": "R0200",
+  "10.1130/mem74": "R5383",
   "10.1130/spe293-p51": "R0806",
   "10.1134/s0022476611060254": "R4852",
   "10.1134/s0038094607010030": "R4273",
@@ -293151,6 +294086,7 @@
   "10.3847/1538-4357/aca3a5": "R2441",
   "10.3847/1538-4357/acaa3b": "R4467",
   "10.3847/1538-4357/acac1e": "R1855",
+  "10.3847/1538-4357/acafdf": "R5388",
   "10.3847/1538-4357/acbcc7": "R4732",
   "10.3847/1538-4357/acbd44": "R1153",
   "10.3847/1538-4357/acc2b9": "R2245",
@@ -293191,6 +294127,7 @@
   "10.3847/2041-8205/818/1/l6": "R2734",
   "10.3847/2041-8205/819/1/l13": "R3985",
   "10.3847/2041-8205/819/1/l4": "R2556",
+  "10.3847/2041-8205/819/2/l33": "R5385",
   "10.3847/2041-8205/820/2/l39": "R3250",
   "10.3847/2041-8205/822/2/l31": "R3479",
   "10.3847/2041-8205/826/1/l5": "R0953",
@@ -293226,6 +294163,7 @@
   "10.3847/2041-8213/ab59dc": "R0340",
   "10.3847/2041-8213/ab5a89": "R4663",
   "10.3847/2041-8213/ab5c16": "R4821",
+  "10.3847/2041-8213/ab9530": "R5389",
   "10.3847/2041-8213/ab963f": "R4005",
   "10.3847/2041-8213/ab974f": "R0957",
   "10.3847/2041-8213/ab9df3": "R1915",
@@ -293563,6 +294501,7 @@
   "arxiv:1010.5550": "R3327",
   "arxiv:1010.5654": "R1029",
   "arxiv:1010.5847": "R4713",
+  "arxiv:1011.0143": "R5371",
   "arxiv:1011.1459": "R1328",
   "arxiv:1011.5655": "R4456",
   "arxiv:1012.3220": "R0335",
@@ -293601,6 +294540,7 @@
   "arxiv:1108.5631": "R0561",
   "arxiv:1108.6206": "R2843",
   "arxiv:1109.0996": "R1143",
+  "arxiv:1109.2497": "R5372",
   "arxiv:1109.4096": "R2931",
   "arxiv:1109.4330": "R1532",
   "arxiv:1109.4588": "R4999",
@@ -293741,6 +294681,7 @@
   "arxiv:1309.4167": "R3346",
   "arxiv:1309.6032": "R4326",
   "arxiv:1309.6324": "R0625",
+  "arxiv:1309.7317": "R5380",
   "arxiv:1310.0814": "R2368",
   "arxiv:1310.1979": "R2269",
   "arxiv:1310.2000": "R4341",
@@ -293874,6 +294815,7 @@
   "arxiv:1504.03320": "R1135",
   "arxiv:1504.04379": "R3903",
   "arxiv:1504.04546": "R4443",
+  "arxiv:1504.04574": "R5376",
   "arxiv:1505.00280": "R4469",
   "arxiv:1505.02221": "R2028",
   "arxiv:1505.03516": "R3193",
@@ -293958,6 +294900,7 @@
   "arxiv:1604.07624": "R2272",
   "arxiv:1604.07749": "R1875",
   "arxiv:1604.08309": "R4470",
+  "arxiv:1604.08827": "R5385",
   "arxiv:1605.01489": "R4614",
   "arxiv:1605.01665": "R0128",
   "arxiv:1605.05183": "R4634",
@@ -293989,6 +294932,7 @@
   "arxiv:1608.05284": "R1965",
   "arxiv:1608.06286": "R0536",
   "arxiv:1608.06772": "R1501",
+  "arxiv:1608.06813": "R5378",
   "arxiv:1608.08620": "R3014",
   "arxiv:1609.01626": "R2787",
   "arxiv:1609.01785": "R0518",
@@ -294045,6 +294989,7 @@
   "arxiv:1704.05413": "R4438",
   "arxiv:1704.06308": "R0826",
   "arxiv:1704.07345": "R0885",
+  "arxiv:1704.08449": "R5379",
   "arxiv:1704.08749": "R0258",
   "arxiv:1705.03555": "R3496",
   "arxiv:1705.03999": "R4490",
@@ -294303,6 +295248,7 @@
   "arxiv:1910.07573": "R2428",
   "arxiv:1910.08748": "R4482",
   "arxiv:1910.08958": "R1208",
+  "arxiv:1910.12874": "R5365",
   "arxiv:1910.12988": "R2674",
   "arxiv:1910.12989": "R1154",
   "arxiv:1910.13343": "R2517",
@@ -294331,6 +295277,7 @@
   "arxiv:2001.04499": "R0457",
   "arxiv:2001.11028": "R4718",
   "arxiv:2002.02840": "R4812",
+  "arxiv:2002.05243": "R5389",
   "arxiv:2002.06466": "R2840",
   "arxiv:2002.07126": "R2518",
   "arxiv:2003.01224": "R1970",
@@ -294562,6 +295509,7 @@
   "arxiv:2211.10488": "R0064",
   "arxiv:2211.10490": "R4437",
   "arxiv:2211.16725": "R1605",
+  "arxiv:2212.02644": "R5388",
   "arxiv:2212.03934": "R4467",
   "arxiv:2212.06927": "R1167",
   "arxiv:2212.08477": "R3515",
@@ -295001,6 +295949,7 @@
   "web:https://ntrs.nasa.gov/citations/20150002905": "R5029",
   "web:https://ntrs.nasa.gov/citations/20250004555": "R5027",
   "web:https://ntrs.nasa.gov/citations/20260005907": "R5028",
+  "web:https://petrowiki.spe.org/equilibrium_of_water_and_hydrocarbon_systems_with_hydrates": "R5375",
   "web:https://physics.nist.gov/physrefdata/asd/ionenergy.html": "R5247",
   "web:https://ryandowlingsoka.com/unreal/triplanar-dither-biplanar/": "R5059",
   "web:https://shoelace.style/": "R5033",
@@ -295550,6 +296499,15 @@
    "provider": "NIST",
    "url": "https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html",
    "year": "2024"
+  },
+  {
+   "checked": "2026-11-26",
+   "identifier": "",
+   "kind": "web page",
+   "name": "Equilibrium of water and hydrocarbon systems with hydrates",
+   "provider": "PetroWiki (Society of Petroleum Engineers)",
+   "url": "https://petrowiki.spe.org/Equilibrium_of_water_and_hydrocarbon_systems_with_hydrates",
+   "year": ""
   }
  ]
 }

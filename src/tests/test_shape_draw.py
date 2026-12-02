@@ -351,3 +351,51 @@ def test_a_pinned_neighbour_takes_the_seeds_own_draws_without_the_window():
     pinned = shape_draw.draw_galaxy(seed, flatness=3.5)
     assert pinned.disk_scale_length_pc == shape_draw.drawn_disk_scale_length_pc(seed, pinned.chain.stellar_mass_solar)
     assert pinned.disk_scale_length_pc / pinned.disk_scale_height_pc == pytest.approx(3.5)
+
+
+# --- GEN.1902: the seeded draw respects the derived height limits plan_shape holds a pinned shape to ------------------------------
+
+def _first_flatness(seed):
+    return 10.0 ** (math.log10(shape_draw.KREGEL_Q) + shape_draw._stream(seed, "height").gauss(0.0, shape_draw.KREGEL_SCATTER_DEX))
+
+
+def test_a_pinned_mass_never_draws_a_scale_height_over_the_derived_ceiling(draws):
+    """GEN.1902: the 2,000 seeds at a pinned mass leave none above 1,155 pc (10 of 2,500 did before the draw was conditioned)."""
+    assert [d for d in draws if dials.check_derived("disk_scale_height_pc", d.disk_scale_height_pc)] == []
+
+
+def test_a_seed_whose_first_flatness_gives_a_height_inside_the_limits_keeps_it():
+    ceiling = dials.DERIVED_LIMITS["disk_scale_height_pc"][1]
+    flat = dials.lever("flatness")
+    for number in range(1, 301):
+        seed, length = _seed(number), 3000.0
+        q, first = shape_draw._flatness_inside_limits(shape_draw._stream(seed, "height"), length), _first_flatness(seed)
+        assert 3000.0 / q <= ceiling
+        if flat.minimum <= first <= flat.maximum:  # a 3 kpc disk's height is inside the limits at every flatness the dial allows
+            assert q == first
+
+
+def test_a_long_disk_gets_a_flatness_that_keeps_its_height_under_the_ceiling():
+    """A 9 kpc disk with a first flatness of 3.1 would be 2.9 kpc tall: the draw is redrawn inside the window, never clamped."""
+    ceiling = dials.DERIVED_LIMITS["disk_scale_height_pc"][1]
+    flat = dials.lever("flatness")
+    moved = 0
+    for number in range(1, 401):
+        seed, length = _seed(number), 9000.0
+        q = shape_draw._flatness_inside_limits(shape_draw._stream(seed, "height"), length)
+        assert flat.minimum <= q <= flat.maximum and length / q <= ceiling
+        moved += q != _first_flatness(seed)
+    assert 0 < moved < 400
+
+
+def test_a_window_in_the_far_tail_is_filled_from_the_same_lognormal_not_a_clamp():
+    """A 17 kpc disk needs flatness 14.7 or more (5 sigma above the median): the inverse-CDF fallback gives a flatness inside the window that is not its edge."""
+    ceiling = dials.DERIVED_LIMITS["disk_scale_height_pc"][1]
+    values = {shape_draw._flatness_inside_limits(shape_draw._stream(_seed(number), "height"), 17000.0) for number in range(1, 40)}
+    assert len(values) > 30 and all(17000.0 / q <= ceiling + 1e-6 for q in values)
+    assert min(values) >= 17000.0 / ceiling
+
+
+def test_a_length_no_flatness_can_bring_under_the_ceiling_keeps_the_plain_draw_for_plan_shape_to_refuse():
+    seed = _seed(5)
+    assert shape_draw._flatness_inside_limits(shape_draw._stream(seed, "height"), 40000.0) == _first_flatness(seed)

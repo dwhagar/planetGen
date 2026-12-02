@@ -64,28 +64,26 @@ were rerun while writing this document.
 
 ## 1. What the repo does today (checked 2026-10-09)
 
-- **Close (P-type) pair.** `BinaryStarProxy` (`generation/binary.py`) merges two
-  stars into one effective star: separation `uniform(0.05, 0.25)` AU plus both
-  radii, eccentricity 0, circular position, random orientation, mass ratio
+- **Close (P-type) pair.** `PairHost` (`generation/pair_host.py`, GEN.640 slice c; it replaced
+  `BinaryStarProxy`) merges two stars into one effective star for the planets that circle both.
+  The pair's orbit is its node of the tree (a circle of a separation from the tree's draw, random
+  orientation), read as `generation.pair_orbit.PairOrbit`; the host holds the node and no copy of it. Mass ratio
   from the law of [R3108] over 0.1 to 1 (`generation/mass_ratio.py`, GEN.951, with `tuning.BINARY_MASS_RATIO_RANGE` the ends), same age as the primary
-  (GEN.53). The orbit lives in `binary_*` columns on `star_systems`; the proxy has
+  (GEN.53). The orbit is the pair's node in `orbit_nodes` (no `binary_*` orbit columns on
+  `star_systems` since v281, only the axis `binary_separation_km`); the host has
   no `stars` row ([database-schema.md](../../reference/database-schema.md), "Binary
   configuration").
-- **Wide (S-type) pair.** Its draws are in `generation/wide_binary.py` (the pair's orbit is a node of the tree, read as `generation.pair_orbit.PairOrbit`, GEN.640 slice b):
-  separation from Moe and Di Stefano's companions per decade of period, between
-  0.25 AU and the place's survival limit (GEN.448; it was log-uniform from 50 to 10,000
-  AU), thermal eccentricity capped at 0.8, live position circular ("a deliberate,
-  documented simplification"). Each star keeps its planets and its Holman and
-  Wiegert `wide_binary_a_crit_km`.
-- **Choice.** `StarSystem._companion` rolls
-  `BINARY_SYSTEM_PROBABILITY_BY_SPECTRAL_CLASS` (O 0.90, B 0.65, A 0.55, F 0.47,
-  G 0.44, K 0.40, M 0.26) for "has a companion", then shares it between the close
-  range (0.05 to 0.25 AU, a P-type pair), the inner range (0.25 to 10 AU) and the outer range (10 AU and out)
-  by the companions per decade of period of Moe and Di Stefano's Table 13
-  (`generation/companion_classes.py`, `tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS`), for the
-  primary's mass. The close and inner ranges are the ones Moe, Kratter and Badenes measured (periods under 10^4 days), so
-  since GEN.103 the odds of the two together are multiplied by `F([Fe/H]) / F(0)` of the primary's own [Fe/H]
-  (every mass); the outer range is not, and a wide pair's axis is drawn up to the place's survival limit
+- **Wide (S-type) pair.** Its orbit is a node of the tree (read as `generation.pair_orbit.PairOrbit`, GEN.640): the tree draws the period from
+  Moe and Di Stefano's companions per decade of period (`generation/companion_law.py`, GEN.448, GEN.1869; section 4), between
+  0.25 AU and the place's survival limit (it was log-uniform from 50 to 10,000 AU), a thermal eccentricity capped at 0.8
+  (`multistar.py`). Each star keeps its planets and its Holman and Wiegert `wide_binary_a_crit_km`.
+- **Choice.** Whether a star has a companion is the `star-count` table (GEN.552; it follows GEN.449's chances of a companion by
+  class, G about 0.45, M about 0.27, O 0.9), and where the companion sits is the per-decade law of Moe and Di Stefano's Table 13
+  (`tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS`, `generation/companion_law.py`), for the primary's mass: the close range
+  (0.05 to 0.25 AU, a P-type pair), the inner range (0.25 to 10 AU) and the outer range (10 AU and out). The close and inner ranges are the
+  ones Moe, Kratter and Badenes measured (periods under 10^4 days), so since GEN.103 the odds of the two together are multiplied by
+  `F([Fe/H]) / F(0)` of the primary's own [Fe/H] (every mass; `multistar.close_trend`, GEN.705); the outer range is not, and a wide pair's axis is
+  drawn up to the place's survival limit
   ([placement-by-population.md](../generation/placement-by-population.md) 3.1 and 3.3).
 - **Holman and Wiegert** is implemented in `physics/orbits.py`
   (`holman_wiegert_critical_semimajor_axis`, `holman_wiegert_circumbinary_a_crit_au`);
@@ -236,7 +234,7 @@ were [C]:
 |---|---|---|
 | below 0.26 AU | 6.6% (4.2% inside 0.05 to 0.26 AU) | `binary.py`, 0.05 to 0.25 AU |
 | 0.26 to 50 AU | 43.3% | nothing |
-| 50 to 10,000 AU | 43.6% | `wide_binary.py` |
+| 50 to 10,000 AU | 43.6% | `wide_binary.py` (retired by GEN.1869) |
 | above 10,000 AU | 6.5% | nothing (unbound by passing stars) |
 
 The 50 and 10,000 AU edges in this table are the old fixed ones: wide pairs start at 0.25 AU and the fixed 10,000 AU cap is replaced by the derived limit (GEN.448, Boss, 2026-10-16, 6:12 to 6:15 PM EDT).
@@ -244,23 +242,33 @@ The 50 and 10,000 AU edges in this table are the old fixed ones: wide pairs star
 The 0.26 to 50 AU range is where Holman and Wiegert planet zones of 0.1 to 15 AU
 and the habitable zones interact most.
 
-Built (GEN.448, no schema change): one distribution of companions over period for the
-whole range replaces the close/wide coin flip (`WIDE_BINARY_DEFAULT_CHANCE` is gone) and
-the nothing between 0.25 and 50 AU. It is Moe and Di Stefano's own (2017, Table 13: companions per decade of log P
-at 1, 3, 5 and 7 for primaries of 1.0, 3.16, 6.71, 12 and 25 solar masses, straight lines between, flat past the ends)
+Built (GEN.448; wired into the tree draw by GEN.1869; no schema change): one distribution of companions over period for the
+whole range replaces the close/wide coin flip (`WIDE_BINARY_DEFAULT_CHANCE` is gone) and the nothing between 0.25 and 50 AU. It is
+Moe and Di Stefano's own (2017, Table 13: companions per decade of log P at 1, 3, 5 and 7 for primaries of 1.0, 3.16, 6.71, 12 and
+25 solar masses, straight lines between, flat under log P 1, and past log P 7 the last line carried on at its own slope, never under
+zero: stand-in MS9, because the table stops at 1,000 AU for two solar masses and every row of it is falling there)
 rather than the log-normal law, because the lines give the massive stars their larger close share
 (a log-normal fit left them about 2%). For a 1.55 solar mass pair around a G dwarf the shares of the companions
-are 5.7% inside 0.25 AU, 24% from 0.25 to 10 AU, 17% from 10 to 50 AU, 31% from 50 to 1,000 AU and 22% beyond
-1,000 AU up to the 11,400 AU the Sun's neighbourhood keeps [C]. A pair's axis is drawn from the same lines cut at 0.25 AU and the
-place's limit, the part under 10 AU carrying the metallicity factor's weight, so the trend shapes the
-separations as well as the odds. The limit is the place's alone (the survival limit of GEN.103 and GEN.447; a place that keeps no
-pair wider than 0.25 AU loses the wide chance, and a forced companion is a close pair). The S-type stability limit of the pair
+are 5.9% inside 0.25 AU, 24.9% from 0.25 to 10 AU, 17.1% from 10 to 50 AU, 31.7% from 50 to 1,000 AU and 20.4% beyond
+1,000 AU up to the 11,400 AU the Sun's neighbourhood keeps [C]. The tree draw takes a pair's period from the lines
+(`multistar.period_days`, law "star", reading `generation/companion_law.py`): one day and up from the lines cut to the room the pair has
+(the survival limit of GEN.103 and GEN.447 on top, 20,000 AU at the most), the part under 10 AU carrying the metallicity factor's weight
+(GEN.705), so the trend shapes the separations as well as the odds; the tail under a day, which the table does not reach, keeps the
+log-normal law's share with the tight-tail weight of GEN.1855. Whether a star has a companion at all stays the `star-count` table's (GEN.552,
+with GEN.449's chances by class), so the lines move where the companions are, not how many stars a system has: over 4,000 trees for each
+of ten primary masses the mean number of stars and the shares of 1, 2 and 3 or more stars are unchanged to the third decimal. What moves
+is the separation: for a Sun-like primary the median axis of the root pair goes from 53 to 72 AU and the median of every pair of the tree
+from 14 to 17 AU (Raghavan's log-normal says 46 AU for the root's room; the two sources agree to log P 5 and part on the wide side, where the
+2017 table falls less, and the newer one is taken), the share of root pairs inside 10 AU from 0.31 to 0.30, the share beyond 1,000 AU from
+0.17 to 0.23; for a 4 solar mass primary the median goes from 11 to 35 AU and the share beyond 1,000 AU from 0.04 to 0.17 (the log-normal
+of massive stars had almost no wide pairs). A place that keeps no pair wider than 0.25 AU keeps no wide pair, and a forced companion is a close
+pair. The S-type stability limit of the pair
 (`a_crit_au`, 5.6) is unchanged: a pair a few AU apart leaves each star only a fraction of an AU for planets and comets
 (a forced comet is then an unmet requirement, like a forced habitable world), which is the physics, not a rule.
 Eccentricity stays as in 3.3, and the `wide_binary` directive keeps its meaning (forced wide or close).
 The absolute level inside 10 AU is about 0.6 of the pooled line's (a G dwarf 0.13 at [Fe/H] 0 against the line's 0.20 or 0.24 at -0.2),
 (Table 13's 0.15 companions inside log P 3.7 are a count per primary and the generator's chance is the fraction of stars with one,
-which may account for part of it; the cause is not settled [R]). TEST.196 checks the level against the published ranges.
+which may account for part of it; the cause is not settled [R]). `tests/test_place_terms.py` checks the level and the ratios against the published ranges on the tree draw's own chances.
 
 ## 5. Dynamical stability
 
@@ -566,7 +574,7 @@ Ab; Ba, Bb), write a pair of subsystems as "AB,C", and use digits at the next le
   stable hierarchy over game time spans (secular precession and Kozai-Lidov are
   ignored, a documented simplification).
 - **GEN.109:** sector point-mass tables hold one entry per system at its barycentre
-  with the total mass (section 2). `BinaryStarProxy._calculate_system_perimeter_static`
+  with the total mass (section 2). `PairHost._calculate_system_perimeter_static`
   should use the total mass.
 - **Plumbing:** migrate N=2 through the new tables first, so the old code paths are
   proven equal before any N >= 3 data exists.
@@ -726,6 +734,10 @@ fraction applied to GEN.100's scattered objects.
 | Black hole or neutron star inside a triple | a few % of those with companions [R] | hierarchical, outer period at least 5 times larger | the companion's own inner pair (PSR J0337+1715) |
 
 The black hole fraction rests on the three Gaia systems and is low confidence.
+
+Built odds (`multistar.MEMBER_STATE_BY_PLACED`, GEN.262): a stellar black hole has a star companion in 1.0% (low 0.1%, high 2.2%) and a black hole or neutron star companion in a few in 1,000 more, which with the compact companions makes about 1.25% of stellar black holes a system; a young neutron star has a star companion in 2% (1% to 3%); a planetary nebula's central star has a star in 15% and a white dwarf in 5%. The scatter divides each class's object rate by `1 + p` (`phenomenon_scatter.row_density_divisor`) so the objects of a class, rows and companions together, keep the class's density.
+
+**As built (GEN.1893).** A scattered black hole, neutron star or planetary nebula that drew a companion at scatter time (GEN.262) now keeps it when its sector is filled; before, the row's stored tree was written and never read, and the remnant was built alone. The fill reads the row's tree (`FillContext.phenomenon_plan`, `stored_trees.plan`) and `StarSystem(compact_remnant=, member_tree=)` builds the remnant as member 0, the system's primary with its own fields, its companion stars as `member_stars` hung in the stored nodes (`StarSystem._hang_about_compact_primary`; a `compact` node is accepted when member 0 is a dark kind). Design A: the remnant row is the system's primary, the companions are built from the tree's seeds, and the build spends the row's `scatter_members` and `scatter_nodes` (`store.save_sector`, the same deletion a built star row gets). The scatter draws the tree at the birth [Fe/H] of the row's place (`scatter_companions.phenomenon_fe_h`: the place's population, then `evolution.birth_fe_h`; a pure function of the row's seed and position) and stores it with the tree's age on every member row (`scatter_members.tree_age_yr`, `tree_fe_h`, schema v283); the build makes the companions at that age and [Fe/H], so the stars the scatter evolved are the stars the fill builds. The remnant's own age is the tree's age (its first draw, `COMPACT_REMNANT_AGE_RANGE_GY`), passed to `BlackHole` and `NeutronStar` as `age_gy`; where a row has no tree the remnant draws its age as before. A planetary nebula's central star keeps its hot white-dwarf draw (`PLANETARY_NEBULA_CENTRAL_STAR_TYPES`) and takes the row's tree for its companions; its age is the progenitor's life the tree was drawn at. A remnant that missed its planet roll keeps no bodies of its own (`SystemConfig.PRIMARY_HOLDS_BODIES`) while its companions keep theirs. The remnant is a `radiation_field.Companion` of each member star like any star of the tree, so the light, the XUV, the wind and a pulsar's spin-down power (`activity.neutron_star_spin_down_w`, read by `magnetism.wind_pressure_at`) reach the companions' bodies through the existing readers, and no reader was added. A tree the build cannot hold builds the remnant alone and leaves the row's members for a later build. No epoch (rides a merge train with `--affects`).
 
 ### 7.4 Radiation, tidal and size limits [C] unless marked
 

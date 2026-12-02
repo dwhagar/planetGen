@@ -40,18 +40,36 @@ _HELD = ("SELECT s.id FROM sectors s JOIN sector_facets f ON f.shell_index = s.s
 (a cell filled by hand, a galaxy from before the table, a sector in the middle of a rebuild) is counted from the tables and a read is
 right without them."""
 
-_OUTSIDE_WHERE = f"sector_id IS NULL OR sector_id NOT IN ({_HELD})"
-_OUTSIDE_SYSTEMS = f"SELECT id FROM star_systems WHERE {_OUTSIDE_WHERE}"
+_UNHELD = f"SELECT s.id FROM sectors s WHERE s.id NOT IN ({_HELD})"
+"""str: The sectors that have no rows (a few where the galaxy was built with the table, all of them where it was not)."""
+
+_UNHELD_LISTED = 2000
+"""int: The most sectors without rows `_outside_where` writes into the statement as a list of ids (PERF.296). Past it the statement keeps the subquery."""
 
 
-def _in_scope(column, kind, sector_id, free=True):
+def _outside_where(conn):
+    """
+    The condition that picks the systems `outside` counts, in terms of `sector_id` (PERF.296): the systems of no sector and those in a sector that holds no rows. The sectors that hold
+    none are read first (one read of the sectors, a few hundred thousand rows at most) and written into the condition as a list of ids, so the systems are found by `idx_star_systems_sector_id`:
+    `sector_id NOT IN (the sectors that hold rows)` read every system and every star of the galaxy (5 rows a system) for an answer that is nearly always zero. A galaxy whose sectors
+    mostly hold no rows (one from before the table) has too many to list and keeps the subquery.
+    """
+    unheld = [int(row["id"]) for row in conn.execute(f"{_UNHELD} LIMIT {_UNHELD_LISTED + 1}").fetchall()]
+    if len(unheld) > _UNHELD_LISTED:
+        return f"sector_id IS NULL OR sector_id NOT IN ({_HELD})"
+    if not unheld:
+        return "sector_id IS NULL"
+    return f"sector_id IS NULL OR sector_id IN ({', '.join(str(sector) for sector in unheld)})"
+
+
+def _in_scope(column, kind, sector_id, free=True, outside=None):
     """
     The condition that `column` (a body's `star_system_id`) lies in the scope, with its parameters. `outside` also takes a row
-    with no system (`free`: the moon of a free planet; a column that is never NULL passes `free=False`).
+    with no system (`free`: the moon of a free planet; a column that is never NULL passes `free=False`); `outside` is `_outside_where`'s text for that scope.
     """
     if kind == "sector":
         return f"{column} IN (SELECT id FROM star_systems WHERE sector_id = ?)", (sector_id,)
-    clause = f"{column} IN ({_OUTSIDE_SYSTEMS})"
+    clause = f"{column} IN (SELECT id FROM star_systems WHERE {outside})"
     return (f"({column} IS NULL OR {clause})" if free else clause), ()
 
 
@@ -68,24 +86,25 @@ def counts_in(conn, kind, sector_id=None):
         if value is not None and n:
             found[(facet, str(value))] = found.get((facet, str(value)), 0) + int(n)
 
+    outside = None if kind == "sector" else _outside_where(conn)
     if kind == "sector":
         where, params = "sector_id = ?", (sector_id,)
     else:
-        where, params = f"({_OUTSIDE_WHERE})", ()
+        where, params = f"({outside})", ()
     systems = 0
     for row in conn.execute(f"SELECT is_binary AS b, quadrant AS q, COUNT(*) AS n FROM star_systems WHERE {where} GROUP BY b, q", params).fetchall():
         systems += row["n"]
         add("binary", "yes" if row["b"] else "no", row["n"])
         add("octant", row["q"], row["n"])
     stars = 0
-    condition, params = _in_scope("st.star_system_id", kind, sector_id, free=False)
+    condition, params = _in_scope("st.star_system_id", kind, sector_id, free=False, outside=outside)
     for row in conn.execute(f"SELECT SUBSTR(st.star_type, 1, 1) AS v, st.yerkes_class AS y, COUNT(*) AS n FROM stars st WHERE {condition} GROUP BY v, y", params).fetchall():
         stars += row["n"]
         add("spectral", row["v"], row["n"])
         add("yerkes", row["y"], row["n"])
     totals = {"systems": systems, "stars": stars}
     for table, prefix in (("planets", ""), ("moons", "moon_")):
-        condition, params = _in_scope("b.star_system_id", kind, sector_id)
+        condition, params = _in_scope("b.star_system_id", kind, sector_id, outside=outside)
         count = 0
         for row in conn.execute(f"SELECT b.planet_class AS c, b.body_type AS t, COUNT(*) AS n FROM {table} b WHERE {condition} GROUP BY c, t", params).fetchall():
             count += row["n"]
@@ -94,7 +113,7 @@ def counts_in(conn, kind, sector_id=None):
         totals[table] = count
         for row in query.life_class_counts(conn, table, condition, params):
             add(f"{prefix}life", row["v"], row["c"])
-    condition, params = _in_scope("star_system_id", kind, sector_id, free=False)
+    condition, params = _in_scope("star_system_id", kind, sector_id, free=False, outside=outside)
     totals["belts"] = conn.execute(f"SELECT COUNT(*) AS n FROM asteroid_belts WHERE {condition}", params).fetchone()["n"]
     if kind == "sector":
         from planetgen.db import store

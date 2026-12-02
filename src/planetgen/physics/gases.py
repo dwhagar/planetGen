@@ -64,7 +64,9 @@ HENRY_REFERENCE_K = 298.15
 HENRY_RANGE_K = (273.15, 323.15)
 """tuple: The temperatures the research gives the Henry temperature law for (dilute physical solubility)."""
 NEUFELD_RANGE = (0.3, 100.0)
-"""tuple: The reduced temperatures kT/epsilon the Neufeld collision integral fit is written for."""
+"""tuple: The reduced temperatures kT/epsilon the Neufeld collision integral fit is written for. Below the range the viscosity is refused; above it the integral is carried on by its own law
+(GEN.1907: helium, whose epsilon/k is 10.22 K, left the range at 1,022 K, and the haze's fall through a hot giant's air took the 300 K value of 19.6 uPa s in place of 44.8, a step of 5 percent
+in the haze of a giant that sat on it and sent its temperature round a cycle). [Stand-in 6.33 HZ6, tier T5, tweak L0.]"""
 
 
 @dataclass(frozen=True)
@@ -351,7 +353,8 @@ class Gas:
 
         Raises:
             NoData: The gas has no Lennard-Jones constants, is polar (water vapor: the research gives only the NIST value at
-                300 K), or the reduced temperature kT/epsilon is outside 0.3 to 100.
+                300 K), or the reduced temperature kT/epsilon is under 0.3. Above 100 the second and third terms of the Neufeld integral are under 1e-30 and the first is its
+                power law, which is the integral there (a smooth carry-on of the fit, not a second fit).
         """
         entry = self.viscosity
         if entry is None:
@@ -360,8 +363,8 @@ class Gas:
             raise NoData(f"{self.formula} is polar: Chapman-Enskog is 10 percent off and the research has the NIST value at 300 K only "
                          f"({entry.nist_300_upa_s} uPa s)")
         reduced = temperature_k / entry.epsilon_over_k
-        if not NEUFELD_RANGE[0] <= reduced <= NEUFELD_RANGE[1]:
-            raise NoData(f"{self.formula} at {temperature_k} K has kT/epsilon {reduced:.3g}, outside the Neufeld fit's "
+        if reduced < NEUFELD_RANGE[0]:
+            raise NoData(f"{self.formula} at {temperature_k} K has kT/epsilon {reduced:.3g}, under the Neufeld fit's "
                          f"{NEUFELD_RANGE[0]} to {NEUFELD_RANGE[1]}")
         return 2.6693 * math.sqrt(self.molar_mass * 1000.0 * temperature_k) / (entry.sigma_angstrom ** 2 * _omega22(reduced))
 

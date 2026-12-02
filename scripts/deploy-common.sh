@@ -359,7 +359,7 @@ DATASETS_MISSING=0
 ensure_datasets() {
     local dir="${PLANETGEN_DATA_DIR:-/var/cache/planetgen/datasets}"
     mkdir -p "$dir"
-    if ! PLANETGEN_DATA_DIR="$dir" run_cli datasets fetch; then
+    if ! PLANETGEN_DATA_DIR="$dir" run_cli datasets fetch "$@"; then
         DATASETS_MISSING=1
         log_warning "some data could not be downloaded (above); bulk generation refuses to start until the next"
         log_warning "         update fetches it ('python3 -m planetgen.cli.datasets status' says which)."
@@ -1214,6 +1214,24 @@ record_version_key() {
     run_cli version_history || log_warning "could not record the version key (see above); the update carries on."
 }
 
+# OPS.329: wipes the caches that are made again from the database (`planetgen.cli.clear_caches`: the map's node cache, the band tables and the
+# cached page answers, warm-up records and estimates in Redis; never the raw datasets, numba's compiled code, the queue, the jobs or the locks),
+# so a new version never reads what an older one stored; the warm-up at the end of the update fills them again. Runs under the update's guard, before
+# anything is migrated or built. The lines it says are shown, and CACHES_WIPED is what the summary repeats. A failure only warns: the update carries on.
+CACHES_WIPED="the caches were not wiped"
+wipe_generated_caches() {
+    local output
+    log_info "Wiping the generated caches (the update's warm-up makes them again):"
+    if output="$(run_cli clear_caches 2>&1)"; then
+        printf '%s\n' "$output" | log_lines info
+        CACHES_WIPED="caches wiped ($(printf '%s\n' "$output" | sed -n -e 's/^[0-9-]* [0-9:]* UTC [A-Z]* *//' -e 's/^.*: removed \([0-9,]* file(s), [^,]*\),.*/\1/p' | paste -sd ';' - | sed 's/;/; /g'))"
+    else
+        printf '%s\n' "$output" | log_lines warning
+        log_warning "the caches could not be wiped (above); the update carries on."
+        CACHES_WIPED="the caches could not be wiped"
+    fi
+}
+
 # Works out, once and as part of the update, the mean system mass of every stored cluster age (`planetgen.cli.warm_shape`),
 # which building the galaxy's density shape needs and no web request may spend the time on; the web app reads the results
 # from the data cache folder. A failure only warns: the web app then works them out when it is asked.
@@ -1243,14 +1261,12 @@ build_reference_pages() {
 # reads. Silent when the table is current. It never runs the matrix (hours, on a lane machine) and never stops the update: the table is committed, so a server keeps generating with it.
 FUDGE_TABLE_FAILED=0
 check_fudge_table() {
-    local output="" status=0 line
+    local output="" status=0
     output=$("$PYTHON" "$SCRIPT_DIR/scripts/build_fudge_table.py" --check-inputs --record 2>&1) || status=$?
     FUDGE_TABLE_FAILED=$status
     [[ -z "$output" ]] && return 0
     log_info "Checking the fudge table against its inputs:"
-    while IFS= read -r line; do
-        if (( status == 0 )); then log_info "$line"; else log_warning "$line"; fi
-    done <<< "$output"
+    if (( status == 0 )); then printf '%s\n' "$output" | log_lines info; else printf '%s\n' "$output" | log_lines warning; fi
 }
 
 # Optionally runs the population pass and the territories pass (`planetgen population`: species,

@@ -116,10 +116,13 @@ log_count() {
 log_lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
 # Every non-empty line read from stdin, as a record of the given severity (default info): the instructions a script prints in a heredoc.
+# A line that carries a record's own prefix (a planetgen command's "2026-12-01 19:12:02 UTC INFO     ...") loses it first, so it is printed
+# once with this script's prefix, not twice (the cache wipe's lines, OPS.329).
 log_lines() {
     local severity="${1:-info}" line
     while IFS= read -r line || [[ -n "$line" ]]; do
         [[ -z "$line" ]] && continue
+        [[ "$line" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9:]{8}\ UTC\ [A-Z]+\ +(.*)$ ]] && line="${BASH_REMATCH[1]}"
         log_record "$severity" "$line"
     done
 }

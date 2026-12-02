@@ -119,7 +119,7 @@
 -- table_loc; planets/moons.table_class/table_distance/table_period/
 -- table_radius/table_gravity; star_systems.binary_table_*). These held a
 -- display string (e.g. "{{Exp|4.20|5}} kg (1.00% of Sol)") rendered once at
--- generation time from `Star`/`Planet`/`BinaryStarProxy.get_table_properties()`,
+-- generation time from `Star`/`Planet`/`PairHost.get_table_properties()`,
 -- baked in whichever of wikitext-template or HTML form `SystemConfig.MARKDOWN`
 -- happened to be at insert time -- wrong for any consumer wanting the other
 -- form (the interactive HTML viewer in particular, which was displaying raw
@@ -712,7 +712,7 @@
 --   `insert_star_system` used to render), and each orbit tick's current
 --   wobble and comet positions. Checked before the drop by rendering every
 --   system and comparing against the stored copy; the only fixes needed
---   were binary-pair orientation on load (`BinaryStarProxy.from_dict`/
+--   were binary-pair orientation on load (`PairHost.from_dict`/
 --   `WideBinaryPair.from_dict` re-derive which star is the heavier,
 --   matching generation). `_migrate_v28_to_v29` drops the two columns.
 --
@@ -2129,24 +2129,19 @@ CREATE TABLE IF NOT EXISTS star_systems (
     -- below), not just a 'close' (P-type) pair.
     is_binary              TINYINT(1) NOT NULL DEFAULT 0 CHECK (is_binary IN (0, 1)),
 
-    -- v15: 'close' (P-type/circumbinary, doubleStar.BinaryStarProxy) |
+    -- v15: 'close' (P-type/circumbinary, doubleStar.PairHost) |
     -- 'wide' (S-type, doubleStar.WideBinaryPair) | NULL for a single star --
     -- see the header comment's "v15" note for why this is a distinct column
     -- from the pre-existing binary_type below, not a repurposing of it.
     binary_configuration   VARCHAR(8) CHECK (binary_configuration IN ('close', 'wide')),
 
-    -- BinaryStarProxy-derived fields (doubleStar.py) -- all NULL for a
+    -- PairHost-derived fields (doubleStar.py) -- all NULL for a
     -- single-star system or a 'wide' binary (see the header comment's "v15"
     -- note), stored rather than re-derived since _effective_mass/
     -- _effective_luminosity are computed once at generation time.
+    -- The pair's axis, kept on the row for the lists and maps that read it without the tree; the rest of the pair's orbit (its
+    -- eccentricity, plane, phase, period and each star's place) is its node in `orbit_nodes` (GEN.640), with no column here.
     binary_separation_km            DOUBLE,
-    -- v15: the pair's own orbital eccentricity and periapsis/apoapsis
-    -- separation -- 0/binary_separation_km for a 'close' pair, real
-    -- (generally non-zero) values for a 'wide' one. See the header
-    -- comment's "v15" note.
-    binary_eccentricity              DOUBLE,
-    binary_periapsis_km              DOUBLE,
-    binary_apoapsis_km               DOUBLE,
     binary_type                     VARCHAR(64),
     binary_temperature_k            DOUBLE,
     binary_radius_km                DOUBLE,
@@ -2162,36 +2157,6 @@ CREATE TABLE IF NOT EXISTS star_systems (
     binary_galactic_orbital_phase_deg          DOUBLE,  -- v13, see header comment
     binary_galactic_min_update_interval_years  DOUBLE,  -- v13, see header comment
 
-    -- v13 (see header comment): the pair's own mutual orbit -- separate
-    -- from the galactic_* columns above.
-    binary_mutual_orbital_period_years         DOUBLE,
-    binary_mutual_orbital_speed_kms            DOUBLE,
-    binary_mutual_orbital_inclination_deg      DOUBLE,
-    binary_mutual_orbital_ascending_node_deg   DOUBLE,
-    binary_mutual_orbital_phase_deg            DOUBLE,
-    binary_epoch_unix                          DOUBLE,  -- v66 (GEN.106)
-    binary_next_update_due                     DOUBLE,
-    binary_mutual_min_update_interval_years    DOUBLE,
-    -- v14 (see header comment): the secondary's position relative to the
-    -- primary, kept in lockstep with binary_mutual_orbital_phase_deg --
-    -- same "position relative to whatever this orbit is around" convention
-    -- as planets/moons' own position_x/y/z_km.
-    binary_mutual_position_x_km   DOUBLE,
-    binary_mutual_position_y_km   DOUBLE,
-    binary_mutual_position_z_km   DOUBLE,
-    -- v20 (see header comment): each binary member's own offset from the
-    -- pair's barycenter -- secondary_position = primary_position +
-    -- binary_mutual_position above always holds, but both are stored
-    -- explicitly rather than derived on read.
-    binary_primary_position_x_km    DOUBLE,
-    binary_primary_position_y_km    DOUBLE,
-    binary_primary_position_z_km    DOUBLE,
-    binary_secondary_position_x_km  DOUBLE,
-    binary_secondary_position_y_km  DOUBLE,
-    binary_secondary_position_z_km  DOUBLE,
-    -- v20: secondary_mass / (primary_mass + secondary_mass), constant --
-    -- stored so advance_orbital_phases never needs to join back to `stars`.
-    binary_secondary_mass_fraction  DOUBLE,
     -- v20: additional pair-wide wobble from circumbinary (P-type) planets
     -- (star_id IS NULL) -- NULL unless binary_configuration = 'close'.
     binary_planetary_wobble_x_km    DOUBLE,
@@ -2232,7 +2197,6 @@ CREATE TABLE IF NOT EXISTS star_systems (
         FOREIGN KEY (system_config_id) REFERENCES system_configs(id),
     KEY idx_star_systems_sector_id (sector_id),
     KEY idx_star_systems_next_update_due (next_update_due),
-    KEY idx_star_systems_binary_next_update_due (binary_next_update_due),
     KEY idx_star_systems_system_config_id (system_config_id),
     KEY idx_star_systems_name (name),
     FULLTEXT KEY ft_star_systems_name (name),
@@ -2252,7 +2216,7 @@ CREATE TABLE IF NOT EXISTS star_systems (
 
 -- ---------------------------------------------------------------------
 -- stars -- one row per single star, two rows (primary/secondary) per
--- binary. Never a row for the BinaryStarProxy itself (its snapshot lives
+-- binary. Never a row for the PairHost itself (its snapshot lives
 -- on star_systems above). Fields verified against starData.py:399-445 /
 -- Star.__init__.
 -- ---------------------------------------------------------------------
@@ -2370,7 +2334,7 @@ CREATE TABLE IF NOT EXISTS planets (
     -- every 'wide' binary's planets too (each orbits one specific
     -- constituent star). Still NULL for a 'close' (P-type) binary's
     -- planets: systemData.py generates those against the merged
-    -- `BinaryStarProxy`, never one individual constituent star, and the
+    -- `PairHost`, never one individual constituent star, and the
     -- proxy is deliberately not stored as its own `stars` row (see
     -- star_systems.binary_* above). `star_system_id` above is always the
     -- reliable owning link regardless of star_id.
@@ -2418,7 +2382,7 @@ CREATE TABLE IF NOT EXISTS planets (
     eccentricity                     DOUBLE NOT NULL DEFAULT 0,  -- v159 (GEN.727): of the orbit the body was generated on (distance_km is its semi-major axis)
     -- Position/speed (v11, see header comment) -- Cartesian position
     -- relative to this planet's orbital anchor (the star, or the
-    -- BinaryStarProxy's combined center for a binary system), made from
+    -- PairHost's combined center for a binary system), made from
     -- distance_km and the orbital-motion columns above and moved by
     -- planetgen.cli.orbits with kepler.universal_step, with the velocity
     -- below and epoch_unix as its state.
@@ -2611,7 +2575,7 @@ CREATE TABLE IF NOT EXISTS planets (
     collision_count                  SMALLINT UNSIGNED NULL,  -- v255 (DB.122): how many mergers the planet architecture recorded in making the body, NULL for a row made before v255
     sky_suns                         VARCHAR(400),  -- v236 (GEN.1458): the other suns in the planet's sky, JSON `[[share, ux, uy, uz], ...]` (each other star's share of the mean light and its unit direction in the planet's equinox frame, `physics/sky_suns.py`), NULL for a lone star and for a row made before v236
     cloud_decks                      TEXT,  -- v269 (GEN.1577): a giant's hot-condensate cloud decks (the base pressure in bar and temperature in K of each cloud that forms, deepest first) and the ceiling of each trace gas in molecules per hydrogen atom, JSON text (`physics/hot_cloud_deck.py`), NULL for a body that is not a giant of a star and for a row made before v269
-    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
+    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, the first step whole and each later one only the gases that changed since the step before, a gone gas as null, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
     light_factor                     DOUBLE,  -- v242 (GEN.1484): the share of its host's light a circumbinary planet keeps after its two stars eclipse each other (`physics/eclipses.py`), NULL for every other body and for a row made before v241
     obliquity_min_deg                DOUBLE,  -- v247 (GEN.1535): the lowest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
     obliquity_max_deg                DOUBLE,  -- v247 (GEN.1535): the highest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
@@ -3215,7 +3179,7 @@ CREATE TABLE IF NOT EXISTS moons (
     oddities                         VARCHAR(40),  -- v228 (GEN.1047): the ids of the oddities the body has, comma separated ('W10,G1'), NULL for none and for a row made before v221
     collision_count                  SMALLINT UNSIGNED NULL,  -- v255 (DB.122): how many mergers the planet architecture recorded in making the body, NULL for a row made before v255
     sky_suns                         VARCHAR(400),  -- v236 (GEN.1458): the other suns in the planet's sky, JSON `[[share, ux, uy, uz], ...]` (each other star's share of the mean light and its unit direction in the planet's equinox frame, `physics/sky_suns.py`), NULL for a lone star and for a row made before v236
-    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
+    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, the first step whole and each later one only the gases that changed since the step before, a gone gas as null, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
     light_factor                     DOUBLE,  -- v242 (GEN.1484): the share of its host's light a circumbinary planet keeps after its two stars eclipse each other (`physics/eclipses.py`), NULL for every other body and for a row made before v241
     obliquity_min_deg                DOUBLE,  -- v247 (GEN.1535): the lowest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
     obliquity_max_deg                DOUBLE,  -- v247 (GEN.1535): the highest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
@@ -3683,6 +3647,9 @@ CREATE TABLE IF NOT EXISTS belt_members (
     status            VARCHAR(16) NOT NULL,  -- planet, dwarf planet, minor body or moon (`physics/body_status.py`)
     soter_mu          DOUBLE NULL,  -- Soter's mu, NULL where the zone holds nothing else
     scatter_tag       VARCHAR(24) NULL,  -- the population the scatter step put it in (GEN.1092), NULL until that step is wired
+    roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
+    yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
+    binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
 
     CONSTRAINT fk_belt_members_belt
         FOREIGN KEY (belt_id) REFERENCES asteroid_belts(id) ON DELETE CASCADE,
@@ -3706,6 +3673,9 @@ CREATE TABLE IF NOT EXISTS field_members (
     water_fraction    DOUBLE NOT NULL,
     ice_fraction      DOUBLE NOT NULL,
     status            VARCHAR(16) NOT NULL,  -- dwarf planet or minor body (`physics/body_status.py`)
+    roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
+    yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
+    binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
 
     CONSTRAINT fk_field_members_field
         FOREIGN KEY (field_id) REFERENCES asteroid_fields(id) ON DELETE CASCADE,
@@ -3756,6 +3726,9 @@ CREATE TABLE IF NOT EXISTS irregular_moons (
     mean_anomaly_deg  DOUBLE NOT NULL,
     belt_order        INT NULL,  -- v224 (GEN.1085): for a body caught from an inner belt, the belt's number among the belts of the planet's star, nearest first
     belt_rank         INT NULL,  -- v224 (GEN.1085): when it was a stored member of that belt, its rank there, which it keeps in its designation
+    roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a body stored before v282
+    yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
+    binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
 
     CONSTRAINT fk_irregular_moons_planet
         FOREIGN KEY (planet_id) REFERENCES planets(id) ON DELETE CASCADE,
@@ -4223,6 +4196,8 @@ CREATE TABLE IF NOT EXISTS nebulae (
     KEY idx_nebulae_galactic_radius_pc (galactic_radius_pc),
     -- v26: see black_holes' identical "v26" index comment above.
     KEY idx_nebulae_center (center_x_pc, center_y_pc, center_z_pc),
+    -- v284 (PERF.294): the widest placed radius is read from this index's large end, not from every row.
+    KEY idx_nebulae_radius_ly (radius_ly),
     -- v27: see the header comment's "v27" note.
     KEY idx_nebulae_modified_at (modified_at),
     -- v39: containment -- see the header comment's "v39" note.
@@ -4355,6 +4330,8 @@ CREATE TABLE IF NOT EXISTS supernova_remnants (
     -- v28: see the header comment's "v28" note.
     KEY idx_supernova_remnants_galactic_radius_pc (galactic_radius_pc),
     KEY idx_supernova_remnants_center (center_x_pc, center_y_pc, center_z_pc),
+    -- v284 (PERF.294): see `nebulae`' identical index.
+    KEY idx_supernova_remnants_radius_ly (radius_ly),
     -- v27: see the header comment's "v27" note.
     KEY idx_supernova_remnants_modified_at (modified_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -4769,7 +4746,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     oddities                         VARCHAR(40),  -- v228 (GEN.1047): the ids of the oddities the body has, comma separated ('W10,G1'), NULL for none and for a row made before v221
     collision_count                  SMALLINT UNSIGNED NULL,  -- v255 (DB.122): how many mergers the planet architecture recorded in making the body, NULL for a row made before v255
     sky_suns                         VARCHAR(400),  -- v236 (GEN.1458): the other suns in the planet's sky, JSON `[[share, ux, uy, uz], ...]` (each other star's share of the mean light and its unit direction in the planet's equinox frame, `physics/sky_suns.py`), NULL for a lone star and for a row made before v236
-    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
+    air_history                      MEDIUMTEXT,  -- v270 (GEN.1745 slice 4b): the record of the body's air history, JSON `{"s": [[age, temperature, pressure, event, oxygen law, {gas: pressure}], ...], "a": [[start, end, cause, kill], ...]}` (the steps of its history with the partial pressure of every gas of 0.1 Pa or more, the first step whole and each later one only the gases that changed since the step before, a gone gas as null, and its life ages, `physics/air_record.pack`), NULL for a giant, a body with an air under 500 Pa, a rogue planet and a row made before v269
     light_factor                     DOUBLE,  -- v242 (GEN.1484): the share of its host's light a circumbinary planet keeps after its two stars eclipse each other (`physics/eclipses.py`), NULL for every other body and for a row made before v241
     obliquity_min_deg                DOUBLE,  -- v247 (GEN.1535): the lowest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
     obliquity_max_deg                DOUBLE,  -- v247 (GEN.1535): the highest tilt the planet's axis reaches over the age of its star (`physics/obliquity_variation.py`), degrees
@@ -5535,6 +5512,7 @@ CREATE TABLE IF NOT EXISTS body_history (
     born_index          SMALLINT UNSIGNED NULL,
     held_eccentricity   DOUBLE NULL CHECK (held_eccentricity IS NULL OR (held_eccentricity >= 0 AND held_eccentricity < 1)),
     forced_eccentricity DOUBLE NULL CHECK (forced_eccentricity IS NULL OR (forced_eccentricity >= 0 AND forced_eccentricity < 1)),
+    tilt_chaotic        TINYINT UNSIGNED NULL CHECK (tilt_chaotic IS NULL OR tilt_chaotic IN (0, 1)),
     formula_version     TINYINT UNSIGNED NOT NULL,
 
     PRIMARY KEY (star_system_id, body_type, body_id),
@@ -5559,6 +5537,21 @@ CREATE TABLE IF NOT EXISTS lost_moons (
 
     PRIMARY KEY (star_system_id, planet_id, born_index),
     CONSTRAINT fk_lost_moons_star_system
+        FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought
+-- inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows,
+-- which reads as 'not kept'.
+CREATE TABLE IF NOT EXISTS fallen_moons (
+    star_system_id      BIGINT UNSIGNED NOT NULL,
+    planet_id           BIGINT UNSIGNED NOT NULL,
+    fall_index          SMALLINT UNSIGNED NOT NULL,
+    mass_kg             DOUBLE NOT NULL CHECK (mass_kg > 0),
+    time_yr             DOUBLE NOT NULL CHECK (time_yr >= 0),
+
+    PRIMARY KEY (star_system_id, planet_id, fall_index),
+    CONSTRAINT fk_fallen_moons_star_system
         FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -5768,6 +5761,8 @@ CREATE TABLE IF NOT EXISTS scatter_members (
     radius_au                   DOUBLE NULL,  -- v184 (GEN.952): the extent of the member in AU, NULL on a row made before v184
     radius_max_au               DOUBLE NULL,  -- v189 (GEN.1009): the largest radius the member has had, in AU, NULL on a row made before v187
     mass_max_solar              DOUBLE NULL,  -- v189 (GEN.1009): the largest mass the member has had, in solar masses, NULL on a row made before v187
+    tree_age_yr                 DOUBLE NULL,  -- v283 (GEN.1893): the age in years the tree was drawn at, kept by a phenomenon row's members so a build makes the same stars, NULL for a star row's (its row holds the age) and for a row made before v282
+    tree_fe_h                   DOUBLE NULL,  -- v283 (GEN.1893): the birth [Fe/H] the tree's stars were evolved at (the row's place, `MemberTree.fe_h`), NULL as tree_age_yr
     PRIMARY KEY (source, source_id, member_no),
     CONSTRAINT chk_scatter_members_source CHECK (source IN (1, 2)),
     CONSTRAINT chk_scatter_members_kind CHECK (kind IN (
@@ -6904,3 +6899,7 @@ CREATE TABLE IF NOT EXISTS engine_piece_results (
 -- v279 (GEN.163): `phenomenon_scatter` gains `cluster_id`: the `galaxy_components.id` of the globular cluster a scattered object was drawn in (`component_pass.scatter_phenomena`), NULL for an object of the field,
 -- of a satellite, and for a row made before v279, nothing is backfilled. The built system reads it (`run_sector._build_scattered`): a pulsar of a cluster may hold a captured giant (`generation/pulsar_planets.py`).
 -- It is a plain column, not a foreign key: a cluster row may be replaced while its scattered objects stay.
+
+-- v281 (GEN.640 slices c and d): `star_systems` drops the 21 columns that copied the pair's orbit (`binary_eccentricity`, `binary_periapsis_km`, `binary_apoapsis_km`, the `binary_mutual_*` orbit, position and update-interval columns,
+-- `binary_primary_position_*`, `binary_secondary_position_*`, `binary_secondary_mass_fraction`, `binary_epoch_unix` and `binary_next_update_due`) with the index on the last. The pair of a system is its node in `orbit_nodes`
+-- (`generation/pair_orbit.PairOrbit`, `db/orbit_trees.pair_places_km`); `binary_separation_km` stays as the pair's axis for the lists and maps.

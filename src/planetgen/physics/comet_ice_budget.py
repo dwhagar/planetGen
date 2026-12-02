@@ -7,9 +7,11 @@ The ices a comet can hold, from where in the disk it formed (GEN.595, part 1; do
 from the wider ranges its two objects force (CO/H2O to 2, CO2/H2O to 10). Those are the Solar System's shape with a per-system offset knob (GEN.520 D6). This module
 derives the shape from the disk instead, from the snow lines and the carbon and oxygen budget of [R3322] (ApJL 743, L16, [R3322: Table 1] and section 2, READ):
 
-1. **Where the ices freeze.** The disk is a power law `T = T0 (r / 1 AU)^-q` with the average of a large sample of disks, T0 200 K and q 0.62 (Andrews and Williams
-   2007, as Oberg et al. use it), and the star's luminosity scales T0 as `L^0.25`. The evaporation temperatures at disk densities are 135 K (H2O), 47 K (CO2) and 20 K
-   (CO), which put the lines of a Sun-like star at 1.9, 10 and 41 AU (`ice_line_au`).
+1. **Where the ices freeze (GEN.1911).** One disk temperature law serves every reader (`disk_temperature_k`): it passes through the star's own stored snow line (`Star.snow_line_au`, the
+   0.2 dex scatter kept) at the water condensation temperature of `condensate_shares` (182 K), falls as `d^-1/2` inside it (the blackbody disk the snow line itself is built on) and beyond
+   it with `OUTER_INDEX`, the slope that reaches the CO line of the average disk of a large sample, T0 200 K and q 0.62 ([R0115], as Oberg et al. use it), which puts that
+   line at 41 AU round the Sun. The evaporation temperatures at disk densities are 47 K (CO2) and 20 K (CO) ([R3322: Table 1]); the water line is the star's snow line, so a Sun-like star's
+   lines lie at 2.3, 14 and 41 AU (`ice_line_au`). A star with a wider snow line has every line moved out with it, and a star of another luminosity has them where its own snow line puts them.
 2. **What is there to freeze.** Table 1 gives the O and C in each carrier per 10^4 hydrogen: H2O 0.9, CO2 0.3 and CO 1.5 ([R3574], from the ice and gas of one
    disk, as Oberg et al. take them). So a body formed beyond the CO2 line has CO2/H2O 0.33 and beyond the CO line CO/H2O 1.67, in the star's own carbon and oxygen: the CO and
    CO2 scale with the star's carbon and the H2O with its oxygen after the rock has taken its fixed share (`condensate_shares.ROCK_OXYGEN_SHARE`).
@@ -35,19 +37,28 @@ import math
 from planetgen.physics import condensate_shares, constants
 from planetgen.util.checks import finite_domain
 
-ICE_LINES_K = {"H2O": 135.0, "CO2": 47.0, "CO": 20.0}
-"""dict: The evaporation temperature of each ice at midplane densities ([R3322: Table 1], the adopted values; the ranges are 120-150, 42-52
-and 18-22 K). [Stand-in 6.46 CI1, tier T2, tweak L0.]"""
+ICE_LINES_K = {"H2O": condensate_shares.ICE_CONDENSATION_K["H2O"], "CO2": 47.0, "CO": 20.0}
+"""dict: The temperature each ice evaporates at: water is the condensation temperature the snow line is the place of (`condensate_shares.ICE_CONDENSATION_K`, 182 K), the CO2 and CO the midplane-density
+values ([R3322: Table 1], the adopted values; the ranges are 42-52 and 18-22 K). [Stand-in 6.46 CI1, tier T2, tweak L0.]"""
 
 DISK_T0_K = 200.0
 DISK_INDEX = 0.62
-"""float: The temperature at 1 AU and the power-law index of the average protoplanetary disk round a Sun-like star ([R0115], as Oberg et al. use them). [Stand-in 6.46 CI1, tier T2, tweak L0.]"""
+"""float: The temperature at 1 AU and the power-law index of the average protoplanetary disk round a Sun-like star ([R0115], as Oberg et al. use them). Their one use here is the place of the
+CO line of the Sun (`SUN_CO_LINE_AU`), the far end of the law's outer slope. [Stand-in 6.46 CI1, tier T2, tweak L0.]"""
 
-LUMINOSITY_EXPONENT = 0.25
-"""float: The disk temperature goes as the star's luminosity to this power (radiative equilibrium: T goes as L^(1/4)). [Stand-in 6.46 CI2, tier T5, tweak L0.]"""
+SUN_CO_LINE_AU = (DISK_T0_K / ICE_LINES_K["CO"]) ** (1.0 / DISK_INDEX)
+"""float: Where the average disk is at the CO evaporation temperature round the Sun, 41 AU. Derived from the two rows above; no new number."""
 
-SOLAR_LUMINOSITY_W = constants.SOLAR_LUMINOSITY
-"""float: The luminosity the disk profile is for (the IAU nominal solar luminosity of `constants`)."""
+SUN_SNOW_LINE_AU = condensate_shares.ice_line_au(constants.SOLAR_LUMINOSITY, "H2O")
+"""float: The snow line of the Sun's blackbody disk, 2.34 AU (the center of the scatter a star draws its own line from, `formation.snow_line_au`). Derived from `condensate_shares`; no new number."""
+
+INNER_INDEX = 0.5
+"""float: The slope of the disk's temperature inside the snow line: the blackbody disk (T goes as the square root of the distance), the law of `condensate_shares` the snow line is found with [R1854]. [Stand-in 6.46 CI2, tier T3, tweak L2.]"""
+
+OUTER_INDEX = math.log(ICE_LINES_K["H2O"] / ICE_LINES_K["CO"]) / math.log(SUN_CO_LINE_AU / SUN_SNOW_LINE_AU)
+"""float: The slope of the disk's temperature beyond the snow line: the power law from the snow line (182 K) to the CO line of the average disk (20 K at 41 AU), 0.77 for every star (the line moves with the star's snow line
+and not with its luminosity). The sources give the average disk's own slope (0.62) over tens of AU, not a slope from the water line outward; this one is derived from it and from the snow line,
+so it is the one number of the law that no paper states. [Stand-in 6.46 CI2, tier T3, tweak L2.]"""
 
 NEBULA_PER_1E4_H = {"H2O": 0.9, "CO2": 0.3, "CO": 1.5}
 """dict: The molecules of each carrier per 10^4 hydrogen atoms in the midplane of a typical disk ([R3322: Table 1]: nO of H2O 0.9, of CO2 0.6 (two atoms: 0.3 molecules), of CO 1.5; from
@@ -61,21 +72,25 @@ ZONES = ("dry", "water", "carbon dioxide", "carbon monoxide")
 
 
 @finite_domain()
-def disk_temperature_k(distance_au, luminosity_w=SOLAR_LUMINOSITY_W):
-    """The midplane temperature at a distance round a star of this luminosity: `T0 (L / Lsun)^0.25 r^-q`."""
-    if not (distance_au > 0.0 and luminosity_w > 0.0):
-        raise ValueError("the distance and the luminosity must be positive")
-    return DISK_T0_K * (luminosity_w / SOLAR_LUMINOSITY_W) ** LUMINOSITY_EXPONENT * distance_au ** -DISK_INDEX
+def disk_temperature_k(distance_au, snow_line_au):
+    """
+    The midplane temperature at a distance, K, round a star whose own snow line is at `snow_line_au` (GEN.1911): the water condensation temperature there, `d^-1/2` inside it (`INNER_INDEX`) and
+    `d^-OUTER_INDEX` beyond it. Every reader of the disk's temperature takes it from here.
+    """
+    if not (distance_au > 0.0 and snow_line_au > 0.0):
+        raise ValueError("the distance and the snow line must be positive")
+    ratio = distance_au / snow_line_au
+    return ICE_LINES_K["H2O"] * ratio ** -(INNER_INDEX if ratio <= 1.0 else OUTER_INDEX)
 
 
 @finite_domain()
-def ice_line_au(ice, luminosity_w=SOLAR_LUMINOSITY_W):
-    """The distance, AU, inside which an ice is not frozen: where the disk is at its evaporation temperature (1.9, 10 and 41 AU for H2O, CO2 and CO round the Sun)."""
+def ice_line_au(ice, snow_line_au):
+    """The distance, AU, inside which an ice is not frozen round a star with this snow line: where the disk is at its evaporation temperature (2.3, 14 and 41 AU for H2O, CO2 and CO round the Sun's blackbody line)."""
     if ice not in ICE_LINES_K:
         raise ValueError(f"no ice line for {ice!r}")
-    if not luminosity_w > 0.0:
-        raise ValueError("the luminosity must be positive")
-    return (DISK_T0_K * (luminosity_w / SOLAR_LUMINOSITY_W) ** LUMINOSITY_EXPONENT / ICE_LINES_K[ice]) ** (1.0 / DISK_INDEX)
+    if not snow_line_au > 0.0:
+        raise ValueError("the snow line must be positive")
+    return snow_line_au * (ICE_LINES_K["H2O"] / ICE_LINES_K[ice]) ** (1.0 / OUTER_INDEX)
 
 
 @finite_domain()
@@ -97,19 +112,19 @@ def nebular_ratios(carbon=1.0, oxygen=1.0):
 
 
 @finite_domain()
-def zone_of(distance_au, luminosity_w=SOLAR_LUMINOSITY_W):
+def zone_of(distance_au, snow_line_au):
     """The zone a body formed in: `dry` inside the water line, `water` to the CO2 line, `carbon dioxide` to the CO line, `carbon monoxide` beyond it."""
     if not distance_au > 0.0:
         raise ValueError("the distance must be positive")
-    if distance_au < ice_line_au("H2O", luminosity_w):
+    if distance_au < snow_line_au:
         return "dry"
-    if distance_au < ice_line_au("CO2", luminosity_w):
+    if distance_au < ice_line_au("CO2", snow_line_au):
         return "water"
-    return "carbon dioxide" if distance_au < ice_line_au("CO", luminosity_w) else "carbon monoxide"
+    return "carbon dioxide" if distance_au < ice_line_au("CO", snow_line_au) else "carbon monoxide"
 
 
 @finite_domain()
-def ice_ratios(distance_au, luminosity_w=SOLAR_LUMINOSITY_W, carbon=1.0, oxygen=1.0, trapped=TRAPPED_FRACTION):
+def ice_ratios(distance_au, snow_line_au, carbon=1.0, oxygen=1.0, trapped=TRAPPED_FRACTION):
     """
     The CO2/H2O and CO/H2O of the ice of a body formed at a distance, as `(co2, co)`, or None for a body inside the water line (no water ice to hold them).
 
@@ -118,7 +133,7 @@ def ice_ratios(distance_au, luminosity_w=SOLAR_LUMINOSITY_W, carbon=1.0, oxygen=
     """
     if not 0.0 <= trapped <= 1.0:
         raise ValueError("the trapped fraction must be in [0, 1]")
-    zone = zone_of(distance_au, luminosity_w)
+    zone = zone_of(distance_au, snow_line_au)
     if zone == "dry":
         return None
     co2, co = nebular_ratios(carbon, oxygen)
@@ -130,32 +145,31 @@ def ice_ratios(distance_au, luminosity_w=SOLAR_LUMINOSITY_W, carbon=1.0, oxygen=
 
 
 @finite_domain()
-def formation_ratios(luminosity_w, snow_line_au, outer_au, carbon, oxygen, u):
+def formation_ratios(snow_line_au, outer_au, carbon, oxygen, u):
     """
     The CO2/H2O and CO/H2O of the ice of one comet, as `(co2, co)`: formed at a distance drawn log-uniformly (the equal masses in equal intervals of ln r of
-    `zone_shares`, by the uniform `u` in [0, 1)) between the star's snow line, or the water line of the disk model past it, and `outer_au`, the edge of the disk.
+    `zone_shares`, by the uniform `u` in [0, 1)) between the star's snow line and `outer_au`, the edge of the disk.
 
     Args:
-        luminosity_w (float): The star's luminosity.
-        snow_line_au (float): The star's own snow line (`Star.snow_line_au`): comets form beyond it.
+        snow_line_au (float): The star's own snow line (`Star.snow_line_au`): comets form beyond it, and the disk's temperature is the one through it (`disk_temperature_k`).
         outer_au (float): The outer edge of the disk.
         carbon, oxygen (float): As `nebular_ratios`.
         u (float): The uniform draw that places the comet.
     """
     if not 0.0 <= u < 1.0:
         raise ValueError("u must be in [0, 1)")
-    inner = max(snow_line_au, ice_line_au("H2O", luminosity_w) * (1.0 + 1e-9))
+    inner = snow_line_au
     if not outer_au > inner:
-        return ice_ratios(inner, luminosity_w, carbon, oxygen)
-    return ice_ratios(inner * (outer_au / inner) ** u, luminosity_w, carbon, oxygen)
+        return ice_ratios(inner, snow_line_au, carbon, oxygen)
+    return ice_ratios(inner * (outer_au / inner) ** u, snow_line_au, carbon, oxygen)
 
 
 @finite_domain()
-def zone_shares(inner_au, outer_au, luminosity_w=SOLAR_LUMINOSITY_W):
+def zone_shares(inner_au, outer_au, snow_line_au):
     """The share of the planetesimals formed between two distances in each zone, as a dict over `ZONES` adding to 1: equal masses form in equal intervals of ln r (a solids surface density as 1 / r)."""
     if not 0.0 < inner_au < outer_au:
         raise ValueError("the formation range needs 0 < inner < outer")
-    edges = [0.0, *(ice_line_au(ice, luminosity_w) for ice in ("H2O", "CO2", "CO")), math.inf]
+    edges = [0.0, *(ice_line_au(ice, snow_line_au) for ice in ("H2O", "CO2", "CO")), math.inf]
     total = math.log(outer_au / inner_au)
     shares = {}
     for zone, low, high in zip(ZONES, edges[:-1], edges[1:]):

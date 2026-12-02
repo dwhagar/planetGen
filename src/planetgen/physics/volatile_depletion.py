@@ -19,8 +19,8 @@ with f the share of the CI abundance (against magnesium) the body keeps. The lea
 0.013 dex between 660 and 1300 K. It reproduces the Earth's sodium, potassium and zinc untuned (the table residuals are in the tests).
 
 What this module adds beyond the fit is a lever for a body that did not form where Earth did. The cut is the temperature below which an element is lost,
-so a hotter accretion zone loses more and a colder one less: `cut_temperature_k` scales the Earth cut with the blackbody temperature of the formation
-distance in the light of the star (`condensate_shares.disk_temperature_k`, the `d^-1/2` law). Mars (1.52 AU, cut 1066 K) then keeps 2.6 times the Earth law's
+so a hotter accretion zone loses more and a colder one less: `cut_temperature_k` scales the Earth cut with the temperature of the formation
+distance in the disk of the star (`comet_ice_budget.disk_temperature_k`, GEN.1911: the one disk law through the star's own snow line, `d^-1/2` inside it). Mars (1.52 AU, cut 1066 K) then keeps 2.6 times the Earth law's
 sodium, where the research note has about twice; beyond about 4 AU (a cut under the T50 of the element) an element is kept whole. The ices and the noble gases
 have their own condensation items (N4), not this law, which holds for T50 from `MIN_T50_EARTH_K` (500 K) up whatever the cut.
 
@@ -35,7 +35,7 @@ import json
 import math
 import os
 
-from planetgen.physics import condensate_shares, elements
+from planetgen.physics import comet_ice_budget, condensate_shares, elements
 from planetgen.physics.elements import DataError, positive_number
 from planetgen.util.checks import finite_domain
 
@@ -85,17 +85,20 @@ CUT_K = LAW["cut_k"]
 MIN_T50_EARTH_K = LAW["min_t50_earth_k"]
 """float: The lowest T50 the Earth fit is used for, K (the coolest fitted element, sulfur, is 664 K); below it lie the ices and the noble gases."""
 
-REFERENCE_BLACKBODY_K = condensate_shares.disk_temperature_k(*REFERENCE_ZONE)
-"""float: The blackbody temperature of the zone the Earth fit is made for, K (the Sun's light at 1 AU: 278.3 K)."""
+REFERENCE_SNOW_LINE_AU = condensate_shares.ice_line_au(REFERENCE_ZONE[1], "H2O")
+"""float: The snow line of the star the Earth fit is made for, AU (the Sun's, where the disk is at the water condensation temperature)."""
+
+REFERENCE_BLACKBODY_K = comet_ice_budget.disk_temperature_k(REFERENCE_ZONE[0], REFERENCE_SNOW_LINE_AU)
+"""float: The temperature of the zone the Earth fit is made for, K (1 AU in the disk of the Sun: 278.3 K). The Earth is the one calibration point of the lever: it is where the cut of the fit is anchored."""
 
 
 @finite_domain()
-def cut_temperature_k(distance_au, luminosity_w):
+def cut_temperature_k(distance_au, snow_line_au):
     """
-    The cut for a body formed `distance_au` from a star of `luminosity_w`, K: the Earth cut scaled with the blackbody temperature of the zone,
-    `CUT_K * T(d, L) / REFERENCE_BLACKBODY_K`.
+    The cut for a body formed `distance_au` from a star whose disk has its snow line at `snow_line_au`, K: the Earth cut scaled with the temperature of the zone,
+    `CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K`, T the one disk law (`comet_ice_budget.disk_temperature_k`).
     """
-    return CUT_K * condensate_shares.disk_temperature_k(distance_au, luminosity_w) / REFERENCE_BLACKBODY_K
+    return CUT_K * comet_ice_budget.disk_temperature_k(distance_au, snow_line_au) / REFERENCE_BLACKBODY_K
 
 
 @finite_domain()

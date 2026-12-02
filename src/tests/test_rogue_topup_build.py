@@ -11,7 +11,7 @@ from planetgen.galaxy import spherical
 from planetgen.generation import rogue_topup_build
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
-from planetgen.physics import constants, rogue_topup
+from planetgen.physics import constants, rogue_topup, topup_field
 from planetgen.util import draw
 
 EDGE_PC = 4.0
@@ -147,7 +147,11 @@ def test_the_stage_tops_a_charted_sector_up_once(mysql_config, redis_server):
             result = topup_stage.topup_sector(conn, DB_ADDRESS, profile, "few", SystemConfig(), 4.0)
         stars = conn.execute("SELECT COUNT(*) AS n FROM stars").fetchone()["n"]
         assert result.skipped is None and result.written == int(2.5 * stars) and result.stopped_by_level      # the Few level, 2.5 a star
-        assert result.fields >= 1 and conn.execute("SELECT COUNT(*) AS n FROM asteroid_fields WHERE mass_kg > 0").fetchone()["n"] == result.fields      # the left-over mass is fields
+        sector_id = store.kept_sector_id_at(conn, *DB_ADDRESS)
+        budget, standin = topup_stage.field_budget_kg(conn, sector_id, profile)
+        assert not standin and result.standin is False and result.field_kg == pytest.approx(budget if budget >= topup_field.FLOOR_MASS_KG else 0.0)      # the fields are the debris the system threw out
+        assert conn.execute("SELECT COUNT(*) AS n FROM asteroid_fields WHERE mass_kg > 0").fetchone()["n"] == result.fields
+        assert (result.fields >= 1) == (budget >= topup_field.FLOOR_MASS_KG)
         assert chart_ledger.row(conn, DB_ADDRESS)["topped_up_at"] is not None
         with conn:
             again = topup_stage.topup_sector(conn, DB_ADDRESS, profile, "few", SystemConfig(), 4.0)

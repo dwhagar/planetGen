@@ -22,7 +22,7 @@ import math
 from dataclasses import dataclass
 
 from planetgen import tuning
-from planetgen.galaxy import nebula_field, seed as galaxySeed
+from planetgen.galaxy import density as galaxyDensity, nebula_field, seed as galaxySeed
 from planetgen.galaxy.sector import _sample_poisson_count
 from planetgen.util import draw
 from planetgen.util import detmath
@@ -76,9 +76,16 @@ def cell_index(position_pc):
     return (math.floor(position_pc[0] / edge), math.floor(position_pc[1] / edge))
 
 
+on_column_worked_out = None
+"""callable or None: Called with no argument each time a column's bubbles are worked out and not read from the cache below (OPS.332). `enclosed_mass` sets it while it works out its table, which reads about
+a million columns with no total known, so that the table's build counts them and the unit's quiet clock starts again with each one."""
+
+
 @functools.lru_cache(maxsize=8192)
 def cell_bubbles(galaxy_seed, shape, index):
     """The bubbles of column `index`, a tuple of `Superbubble`: the same every time for the same galaxy."""
+    if on_column_worked_out is not None:
+        on_column_worked_out()
     edge = tuning.SUPERBUBBLE_CELL_PC
     low = (index[0] * edge, index[1] * edge)
     middle = (low[0] + edge / 2, low[1] + edge / 2, 0.0)
@@ -94,11 +101,62 @@ def cell_bubbles(galaxy_seed, shape, index):
     return tuple(bubbles)
 
 
+SCREEN_MIN_COLUMNS = 4096
+"""int: A box of fewer columns than this is read column by column (`cell_bubbles`); a larger one (the whole galaxy's, the enclosed-mass table's) is screened first (`empty_columns`). Derived, and measured (GEN.1926):
+the lookup of one point reads 28 to 81 columns (`SUPERBUBBLE_RADIUS_RANGE_PC` and `bubble_field.reach_depth` over the 250 pc column), and the screen repays its fixed cost (a few milliseconds of array work) from about
+50 columns, so 4,096 is far over both: only a wide box takes the screen and every point's lookup is read as before. The value changes which path reads a column and no result."""
+
+SCREEN_MARGIN = 1.0e-6
+"""float: The relative margin on a column's mean in `empty_columns`. Derived (GEN.1926), and measured: the screen reads the mean from the vector gas factor (`nebula_field.gas_factor_array`), `cell_bubbles` from the one-point form, the
+same formula in float64 in a different order, so they differ by rounding alone: 6.3e-14 relative at the worst of 3,000 columns across the whole table box, seven orders under the margin.
+Why a column is never screened wrongly: the Poisson sampler returns 0 exactly when the column's first uniform `u` is at or under `exp(-mean)`, `mean` the one-point value, and the screen says empty only when `u` is at or under
+`exp(-bound)` with `bound = mean_array * (1 + SCREEN_MARGIN)`. Since `exp(-x)` falls as `x` rises, `bound >= mean` gives `exp(-bound) <= exp(-mean)`, so what the screen calls empty is empty; and `bound >= mean` holds whenever the
+two forms differ by less than the margin, which they do by seven orders. The other way (a column with `u` between `exp(-bound)` and `exp(-mean)`, a sliver a millionth of the mean wide) is never called empty: it is read by `cell_bubbles`, which
+is right. So the screen can only leave a column to the slow path, never take one with a bubble out. The margin's size is therefore a cost, not a risk: a larger one sends a few more columns to the slow path."""
+
+
+def empty_columns(galaxy_seed, shape, first, last):
+    """
+    A boolean array, `[last[0] - first[0] + 1, last[1] - first[1] + 1]` over the columns from `first` to `last` (inclusive, `cell_index` pairs), true where the column
+    draws no bubble, or `None` where the screen does not apply (a box under `SCREEN_MIN_COLUMNS` columns, or a shape with a satellite galaxy's gas, which the vector form of the gas factor leaves out).
+    The same columns `cell_bubbles` finds empty, without the work: its Knuth sampler returns 0 exactly when the column's first uniform is at or under `exp(-mean)`, so the column's gas factor is read
+    once for all of them (`nebula_field.gas_factor_array`), and a column whose first uniform is under `exp(-mean)` for a mean a little over its own (`SCREEN_MARGIN`) is empty whatever its mean is.
+    A column that is not screened out (a mean of 1 or more, or a first uniform above the bound) is simply read by `cell_bubbles`. Each column the screen settles is counted through `on_column_worked_out` (OPS.332), so that
+    the table's count of the columns it reads is the same whether a column was screened or read.
+    """
+    rows, columns = last[0] - first[0] + 1, last[1] - first[1] + 1
+    if rows * columns < SCREEN_MIN_COLUMNS or getattr(shape, "components", None) is not None:
+        return None
+    import numpy as np
+    edge = tuning.SUPERBUBBLE_CELL_PC
+    seed = bytes(galaxy_seed or FALLBACK_SEED)
+    x = ((np.arange(first[0], last[0] + 1) * edge + edge / 2)[:, None]) * np.ones((1, columns))
+    y = ((np.arange(first[1], last[1] + 1) * edge + edge / 2)[None, :]) * np.ones((rows, 1))
+    mean = centers_per_pc2() * edge * edge * nebula_field.gas_factor_array(x, y, 0.0, shape)
+    bound = mean * (1.0 + SCREEN_MARGIN)
+    empty = ~(bound > 0.0)                              # a mean of 0 draws nothing (the sampler returns 0 before any draw)
+    count = on_column_worked_out                        # OPS.332: each column the screen settles is counted as one worked out, as `cell_bubbles` counts the ones it works out
+    if count is not None:
+        for _ in range(int(empty.sum())):
+            count()
+    check = np.argwhere(~empty & np.isfinite(bound) & (bound < 1.0))
+    for a, b in check:
+        stream = draw.Stream(galaxySeed.unit_seed(seed, "superbubble-cell", (int(a) + first[0], int(b) + first[1])))
+        if stream.random() <= math.exp(-float(bound[a, b])):
+            empty[a, b] = True
+            if count is not None:
+                count()
+    return empty
+
+
 def _log_uniform(low, high):
     """The next draw of the bound stream, log-uniform between `low` and `high`."""
     return math.exp(draw.uniform(math.log(low), math.log(high)))
+
+
 def bubbles_reaching(galaxy_seed, shape, point_pc, reach_pc=0.0):
     """Every bubble whose sphere comes within `reach_pc` of `point_pc`, nearest column first."""
+    shape = galaxyDensity.bubble_free(shape)
     span = tuning.SUPERBUBBLE_RADIUS_RANGE_PC[1] + reach_pc
     low = cell_index((point_pc[0] - span, point_pc[1] - span))
     high = cell_index((point_pc[0] + span, point_pc[1] + span))
@@ -126,6 +184,7 @@ def all_bubbles(galaxy_seed, shape, radius_pc, half_height_pc=None):
     above and below the plane when given), by column then draw order: what the Galaxy Map draws.
     """
     edge = tuning.SUPERBUBBLE_CELL_PC
+    shape = galaxyDensity.bubble_free(shape)
     reach = math.floor(radius_pc / edge) + 1
     found = []
     for i in range(-reach, reach + 1):

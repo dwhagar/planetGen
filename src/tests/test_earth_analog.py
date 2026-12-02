@@ -84,12 +84,12 @@ def test_the_stored_earth_water_rows_are_the_baselines_and_redraw_the_same(analo
 
 
 def test_the_earth_water_row_is_held_at_what_main_gives_and_the_gap_to_the_earth_is_an_open_finding(analog):
-    """TEST.820: the row is held at today's 140-trial medians, not at the Earth's 288 K and 101 kPa. The gap (4.3 K cold and 9.9 kPa low at the Train 62 head; the oxygen and the CO2 are low too) is an open finding, GEN.1835 (Lane 05): when it is closed
-    the baseline is renewed on purpose, the numbers below move with it and the targets stay the Earth's. The mantle's law is the middle of the generator's draw range (no sourced Earth viscosity law is in the registry)."""
+    """TEST.820: the row is held at today's 140-trial medians, not at the Earth's 288 K and 101 kPa. The gap (4.5 K cold and 12.9 kPa low after the greenhouse table of GEN.1894, 4.0 K and 16.8 kPa after the EUV law of GEN.1890, 4.3 K and 16.8 kPa after the greenhouse table of GEN.1868, 4.3 K and 9.9 kPa at the Train 62 head; the oxygen and the CO2 are low too) is an open finding, GEN.1835 (Lane 05): when it is closed
+    the baseline is renewed on purpose, the numbers below move with it (Train 67: GEN.878 reads the pigment bands of the model-atmosphere spectrum and moved the class M count from 38 to 53 of 140, the temperature and pressure medians not at all; Train 69: the baseline renewed on its head moved it back from 53 to 38 of 140, 15 trials leaving M for G or L on the temperature-extremes check, the medians again not at all) and the targets stay the Earth's. The mantle's law is the middle of the generator's draw range (no sourced Earth viscosity law is in the registry)."""
     summary = analog.summarize_earth(analog.load_baseline()["earth_rows"])
     assert summary["trials"] == analog.EARTH_WATER_TRIALS and summary["errors"] == 0
-    assert (summary["median_temperature_k"], summary["median_pressure_kpa"], summary["class_m"]) == (283.7, 91.4, 36)
-    assert summary["temperature_gap_k"] == -4.3 and summary["pressure_gap_kpa"] == -9.9
+    assert (summary["median_temperature_k"], summary["median_pressure_kpa"], summary["class_m"]) == (283.5, 88.4, 38)
+    assert summary["temperature_gap_k"] == -4.5 and summary["pressure_gap_kpa"] == -12.9
     assert analog.EARTH_TARGET == {"temperature_k": 288.0, "pressure_kpa": 101.3}
 
 
@@ -165,3 +165,13 @@ def test_each_trial_starts_on_a_fresh_body(analog):
     import inspect
 
     assert "copy.deepcopy(planet0)" in inspect.getsource(analog.trials)
+
+
+def test_the_analog_carries_no_ring_and_no_oddity_of_the_system_it_was_drawn_from(analog):
+    """TEST.869 (GEN.1923): seed 4001's planet had a ring on main and none after GEN.1911, and the ring alone held the Earth-water row's cold extreme over class M's bound; the analog clears every `ring_` field and the oddities."""
+    import types
+    stand_in = types.SimpleNamespace(ring_kind="narrow", ring_mass_kg=4.0e15, ring_optical_depth=0.4, oddities=["W1"], name="x")
+    analog._clear_inherited(stand_in)
+    assert stand_in.ring_kind is None and stand_in.ring_mass_kg is None and stand_in.ring_optical_depth is None and stand_in.oddities == [] and stand_in.name == "x"
+    planet, _ = analog._setup(analog.AGE_GY)
+    assert all(value is None for name, value in vars(planet).items() if name.startswith("ring_")) and not planet.oddities

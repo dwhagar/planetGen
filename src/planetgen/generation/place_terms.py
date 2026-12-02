@@ -15,9 +15,10 @@ import math
 from dataclasses import dataclass, field
 
 from planetgen import tuning
+from planetgen.galaxy import galactic_tide, shape_draw
 from planetgen.galaxy import system_mass as galaxy_system_mass
 from planetgen.generation import system_mass
-from planetgen.physics import constants, planet_survival
+from planetgen.physics import constants, galactic_edge, planet_survival
 from planetgen.physics import unit_registry as units
 
 _kg_to_msun = units.converter("kg", "Msun")
@@ -72,6 +73,9 @@ class PlaceTerms:
         mean_system_mass_solar (float): The mean mass of a system there (`galaxy.system_mass.mean_over_solar`), which
             turns the mass density into the systems per volume that strip planets (`systems_per_pc3`); the default is
             the whole disk's star formation history.
+        tidal_stretch_per_s2 (float or None): The largest eigenvalue of the galaxy's tidal tensor at the place, 1/s^2 (`galaxy.galactic_tide.tide_at`, GEN.1466); `None` for a place with no galaxy (a system
+            drawn on its own), whose tide is then written from its density (`tidal_limit_au`).
+        angular_speed_per_s (float or None): The angular speed of a circular galactic orbit at the place, 1/s, with the stretch.
     """
     mass_density_solar_pc3: float
     dispersion_kms: float
@@ -79,6 +83,8 @@ class PlaceTerms:
         [(1.0, tuning.STAR_FORMATION_AGE_RANGE_GY)]))
     mean_system_mass_solar: float = field(default_factory=lambda: system_mass.window_mean_system_mass_solar(
         *tuning.STAR_FORMATION_AGE_RANGE_GY))
+    tidal_stretch_per_s2: float | None = None
+    angular_speed_per_s: float | None = None
 
     @property
     def systems_per_pc3(self):
@@ -115,8 +121,9 @@ def from_profile(profile):
     perturber = mass_weighted_perturber_mass_solar(
         (p.share, p.age_gy) for p in profile.populations.values() if p.share > 0.0)
     mean_mass = galaxy_system_mass.mean_over_solar({n: p.share for n, p in profile.populations.items()}, profile.shape)
+    stretch, angular_speed = galactic_tide.tide_at(profile.position_pc, profile.shape, shape_draw.current_shape_and_seed()[1])      # GEN.1466
     return PlaceTerms(mass_density_solar_pc3=systems_per_pc3 * mean_mass, dispersion_kms=dispersion,
-                      perturber_mass_solar=perturber, mean_system_mass_solar=mean_mass)
+                      perturber_mass_solar=perturber, mean_system_mass_solar=mean_mass, tidal_stretch_per_s2=stretch, angular_speed_per_s=angular_speed)
 
 
 def encounter_limit_au(terms, total_mass_solar, age_gy):
@@ -149,7 +156,13 @@ def planet_limit_au(terms, age_gy=None):
 
 
 def tidal_limit_au(terms, total_mass_solar):
-    """The Jacobi radius written with the local mass density, `(M / (3 rho))^(1/3)`, in AU: infinite at zero density."""
+    """
+    The Jacobi radius of a pair, in AU. A place in a galaxy holds its tide (GEN.1466): the largest eigenvalue of the galaxy's tidal tensor there and the angular speed of a circular galactic orbit,
+    which give the radius of the rotating frame, `(G M / (stretch + omega^2))^(1/3)` (`physics.galactic_edge.tidal_radius_au`), the halo's, bulge's and black hole's pull with the disk's, where the stars' own density is none.
+    A place with no galaxy writes it with the local mass density, `(M / (3 rho))^(1/3)`: infinite at zero density.
+    """
+    if terms.tidal_stretch_per_s2 is not None and terms.angular_speed_per_s is not None:
+        return galactic_edge.tidal_radius_au(total_mass_solar, terms.tidal_stretch_per_s2, terms.angular_speed_per_s)
     if terms.mass_density_solar_pc3 <= 0.0:
         return math.inf
     parsecs = (total_mass_solar / (3.0 * terms.mass_density_solar_pc3)) ** (1.0 / 3.0)
@@ -159,6 +172,14 @@ def tidal_limit_au(terms, total_mass_solar):
 def wide_axis_limit_au(terms, total_mass_solar, age_gy):
     """The widest axis a wide pair keeps (a sharp cut, GEN.103): the smaller of the encounter and tidal limits."""
     return min(encounter_limit_au(terms, total_mass_solar, age_gy), tidal_limit_au(terms, total_mass_solar))
+
+
+def cloud_limit_au(terms, total_mass_solar, age_gy):
+    """
+    The widest orbit, as a semi-major axis in AU, a star of `age_gy` still holds comets on at its place (GEN.1466): passing stars take a body out at a rate that goes with its orbit size, so the share left at `a` is `2^(-a / a_half)` with
+    `a_half` the size half are left at (`encounter_limit_au`, the same one the wide pairs keep), and the cloud ends where the share is `tuning.CLOUD_EDGE_SURVIVING_SHARE`: `a_half log2(1 / share)`. Infinite where nothing passes.
+    """
+    return encounter_limit_au(terms, total_mass_solar, age_gy) * math.log2(1.0 / tuning.CLOUD_EDGE_SURVIVING_SHARE)
 
 
 def born_mass_solar(star):

@@ -495,6 +495,22 @@ def test_sector_map_screen_reader_list_selects(page, map_site):
     assert _info_title(page) == "Fixture Pulsar"
 
 
+def _shot_when_still(page, selector, tries=40):
+    """A picture of the canvas once two in a row are alike (the stars of a first visit arrive after the stage is ready, TEST.844)."""
+    last = _shot(page, selector)
+    for _ in range(tries):
+        page.wait_for_timeout(150)
+        now = _shot(page, selector)
+        if now == last:
+            return now
+        last = now
+    return last
+
+
+NODES_DRAWN = "() => { const c = document.querySelector('#galaxymap3d-canvas'); return !!c && !!c.galaxyNodeStars && c.galaxyNodeStars().length > 0; }"
+"""True once the map has drawn the stars of at least one node (they arrive after the stage is ready)."""
+
+
 def test_sector_page_map_keeps_to_its_sector(page, map_site):
     """MAP.68: the sector page's map is the Galaxy Map's engine locked to the
     sector: no breadcrumb, steps or history of its own, and Escape and Home
@@ -504,12 +520,12 @@ def test_sector_page_map_keeps_to_its_sector(page, map_site):
                  '[data-action="back"]', '[data-action="reset"]'):
         assert page.locator(gone).count() == 0, gone
     url = _raw_query(page)
-    first = _shot(page, SECTOR_CANVAS)
+    first = _shot_when_still(page, SECTOR_CANVAS)
     page.locator(SECTOR_CANVAS).focus()
     for key in ("Escape", "Backspace", "Home"):
         page.keyboard.press(key)
     assert _raw_query(page) == url
-    assert _shot(page, SECTOR_CANVAS) == first, "no key leaves the sector"
+    assert _shot_when_still(page, SECTOR_CANVAS) == first, "no key leaves the sector"
     _x, _y, name = _click_a_star(page)
     assert name in SYSTEM_NAMES and _raw_query(page) == url, "picking a star adds no history entry"
 
@@ -1770,7 +1786,14 @@ WINDOW = "() => document.querySelector('#galaxymap3d-canvas').__mapNebulaWindow(
 def _click_nebula_name(page):
     """Clicks the fixture nebula's name where the label engine placed it (a label takes no pointer events: the map finds it under the pointer)."""
     page.wait_for_function(f"() => ({LABELS})().some((label) => label.kind === 'nebula' && label.text === 'Fixture Cloud')")
-    label = page.evaluate(f"() => ({LABELS})().find((l) => l.kind === 'nebula' && l.text === 'Fixture Cloud')")
+    find = f"() => ({LABELS})().find((l) => l.kind === 'nebula' && l.text === 'Fixture Cloud')"
+    label = page.evaluate(find)
+    for _ in range(40):     # TEST.844: the label engine places a label after a flight lands; click where it holds still
+        page.wait_for_timeout(100)
+        again = page.evaluate(find)
+        if again == label:
+            break
+        label = again
     canvas = page.locator("#galaxymap3d-canvas")
     canvas.scroll_into_view_if_needed()
     box = canvas.bounding_box()
@@ -2838,6 +2861,20 @@ def test_galaxy_map_draws_no_blocks_unless_the_cell_grid_or_a_fill_is_on(page, m
 CAMERA = "() => document.querySelector('#galaxymap3d-canvas').galaxyCamera()"
 
 
+def _camera_tilt_after_flight(page, target, seconds=8.0):
+    """TEST.848: the camera's tilt once it has come to `target` degrees, or what it holds after `seconds` if it never does. `_settle`
+    waits on the scale bar, whose width follows only the camera's distance, and a window's preset is a turn of the view that can end
+    (or start) after the bar has stopped: the last window was read at 59.7 degrees, the manual turn of the step before, and held
+    54.7 a third of a second later. A turn that really carried over would stay where it is and fail here at the end of the wait."""
+    tilt = None
+    for _ in range(int(seconds / 0.1)):
+        tilt = page.evaluate(CAMERA)["tilt"]
+        if abs(tilt - target) <= 0.5:
+            break
+        page.wait_for_timeout(100)
+    return tilt
+
+
 def test_galaxy_map_turns_past_edge_on_and_under_the_plane(page, map_site):
     """MAP.96 (MAP.378): the view turns any way by any amount: past 80 degrees,
     through edge-on and under the plane, and the camera keeps its place and its zoom (the galaxy is what it draws, MAP.337)."""
@@ -2869,8 +2906,8 @@ def test_galaxy_map_camera_presets_at_each_zoom_step(page, map_site):
     _open_galaxy(page, map_site)
     seen = []
     for _ in range(12):
-        tilt = page.evaluate(CAMERA)["tilt"]
         windowed = bool(_stage(page)["win"])
+        tilt = _camera_tilt_after_flight(page, iso if windowed else 0)
         seen.append((windowed, round(tilt, 1)))
         assert tilt == pytest.approx(iso if windowed else 0, abs=0.5), (tilt, seen)
         if windowed:
@@ -2882,13 +2919,13 @@ def test_galaxy_map_camera_presets_at_each_zoom_step(page, map_site):
     assert seen[0][0] is False and sum(1 for windowed, _ in seen if windowed) >= 2, seen
     # Back out: each step flies back to its own preset.
     _open_window(page, map_site, 27, 27, 0, 0)
-    assert page.evaluate(CAMERA)["tilt"] == pytest.approx(iso, abs=0.5)
+    assert _camera_tilt_after_flight(page, iso) == pytest.approx(iso, abs=0.5)
     page.locator(GALAXY_CANVAS).focus()
     for _ in range(3):  # 27, 81, 243 and the galaxy
         page.keyboard.press("Escape")
         _settle(page)
     assert _crumbs(page) == ["Galaxy"]
-    assert page.evaluate(CAMERA)["tilt"] == pytest.approx(0, abs=0.5)
+    assert _camera_tilt_after_flight(page, 0) == pytest.approx(0, abs=0.5)
 
 
 # --- MAP.80: every star of the sector at sector zoom ------------------------------------
@@ -3221,7 +3258,7 @@ def test_galaxy_map_black_hole_marks_start_off_and_the_dots_always_draw(page, ma
     assert "marker-black-hole" not in parse_qs(urlparse(page.url).query).get("show", [""])[0].split(",")
     assert [e for e in _markers_until(page, lambda found: not any(e["kind"] == "marker-black-hole" for e in found))
             if e["kind"] == "marker-black-hole"] == []
-    assert page.evaluate(HOLE_DOTS)["drawn"] == page.evaluate(HOLE_DOTS)["held"] > 0
+    page.wait_for_function(f"() => {{ const d = ({HOLE_DOTS})(); return d.held > 0 && d.drawn === d.held; }}", timeout=20000)    # TEST.844: the dots follow the nodes in
     assert "Black hole marks" not in legend.inner_text()
 
 
@@ -3360,7 +3397,7 @@ def test_hovering_a_group_of_nebulae_says_what_it_holds_and_a_click_flies_the_ca
     before = page.evaluate(CAMERA)["dist"]
     page.mouse.move(where[0] + 1, where[1])
     page.mouse.move(*where)
-    page.wait_for_timeout(300)
+    page.wait_for_function("() => { const t = document.querySelector('#galaxymap3d-tooltip').innerText; return t.includes(' nebula') && t.includes('mostly'); }", timeout=20000)
     text = page.locator("#galaxymap3d-tooltip").inner_text()
     assert " nebula" in text and "mostly" in text, text
     page.mouse.click(*where)
@@ -5089,6 +5126,47 @@ STORED_NODES = """() => new Promise(resolve => {
 })"""
 
 
+def _stored_keys(page):
+    """The keys (`1.10.10.20`) of the nodes kept in IndexedDB right now."""
+    return set(page.evaluate("""() => new Promise(resolve => {
+        const open = indexedDB.open("planetgen-nodes");
+        open.onerror = () => resolve([]);
+        open.onsuccess = () => {
+            const all = open.result.transaction("nodes").objectStore("nodes").getAllKeys();
+            all.onsuccess = () => resolve(all.result.map((id) => String(id).split("|").pop()));
+            all.onerror = () => resolve([]);
+        };
+    })"""))
+
+
+def _wait_until_loaded(page, requests, seconds=60):
+    """Waits until the map has finished loading its nodes: no level bar is up and no node request has come for a whole second (the first
+    visit goes on a good while after the stage is ready, and the store trims the oldest nodes once it is over its size, TEST.844)."""
+    import time
+
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        count = len(requests)
+        page.wait_for_timeout(1000)
+        if len(requests) == count and not page.evaluate("() => !!document.querySelector('.map-level-progress')"):
+            return
+    raise AssertionError("the map was still loading nodes")
+
+
+def _wait_until_stored(page, keys, seconds=30):
+    """Waits until every node in `keys` is in IndexedDB (they are written after they arrive; a count of the rows can be met by others, TEST.844)."""
+    wanted = sorted(keys)
+    page.wait_for_function("""(wanted) => new Promise(resolve => {
+        const open = indexedDB.open("planetgen-nodes");
+        open.onerror = () => resolve(false);
+        open.onsuccess = () => {
+            const all = open.result.transaction("nodes").objectStore("nodes").getAllKeys();
+            all.onsuccess = () => { const have = new Set(all.result.map((id) => String(id).split("|").pop())); resolve(wanted.every((key) => have.has(key))); };
+            all.onerror = () => resolve(false);
+        };
+    })""", arg=wanted, timeout=seconds * 1000)
+
+
 def _node_requests(page):
     """A list that fills with (seconds since now, [node keys]) for each /galaxy/nodes request."""
     import time
@@ -5108,23 +5186,24 @@ def test_galaxy_map_keeps_its_nodes_in_indexeddb_for_a_revisit(page, map_site):
     localStorage), so a reload finds them and asks the server for none of them."""
     first = _node_requests(page)
     _open_galaxy(page, map_site, f"?sector={PRIME_CODE}")
-    page.wait_for_timeout(2500)
+    _wait_until_loaded(page, first)
     asked = {key for _at, keys in first for key in keys}
     assert asked, "the first visit fetched nodes"
     # The nodes are written to IndexedDB after they arrive; under load the fixed wait above is not always enough (TEST.126).
-    deadline = time.monotonic() + 20
-    while page.evaluate(STORED_NODES) < len(asked) and time.monotonic() < deadline:
-        page.wait_for_timeout(250)
-    assert page.evaluate(STORED_NODES) >= len(asked)
+    _wait_until_stored(page, asked)
     assert not page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('planetgen:node:') && !k.endsWith('@stamp'))"), \
         "no node is kept in localStorage any more"
 
+    # The first visit goes on loading (and the store trims the nodes used longest ago once it is over its size) while this runs, so the
+    # nodes a revisit must find are the ones of the first visit that the store holds as the page is left (TEST.844).
+    kept = asked & _stored_keys(page)
+    assert kept, "the store kept nodes of the first visit"
     again = _node_requests(page)
     page.reload(wait_until="load")
     page.wait_for_selector(GALAXY_CANVAS, state="attached")
     _settle(page)
     page.wait_for_timeout(2500)
-    assert not asked & {key for _at, keys in again for key in keys}, "a revisit found the nodes it kept"
+    assert not kept & {key for _at, keys in again for key in keys}, "a revisit found the nodes it kept"
 
 
 def test_galaxy_map_prefetches_only_the_way_in_and_only_when_still(page, map_site):
@@ -5465,7 +5544,7 @@ def test_galaxy_map_window_follows_the_browser_window_when_it_is_resized(page, m
     _open_galaxy(page, map_site)
     first = page.evaluate(GEOMETRY)
     page.set_viewport_size({"width": 1200, "height": 1000})
-    page.wait_for_function("() => document.querySelector('#galaxymap3d-canvas').clientWidth > 1000")
+    page.wait_for_function(f"() => {{ const c = document.querySelector('#galaxymap3d-canvas'); return c.clientWidth > 1000 && c.clientHeight > {first['view']['height']} + 100; }}")
     second = page.evaluate(GEOMETRY)
     assert second["view"]["width"] > first["view"]["width"] + 200, (first, second)
     assert second["view"]["height"] > first["view"]["height"] + 100, (first, second)
@@ -6048,8 +6127,12 @@ def test_galaxy_map_shows_a_progress_bar_for_each_level_of_nodes_on_a_slow_netwo
 
 def test_galaxy_map_shows_no_bar_for_nodes_it_kept_from_an_earlier_visit(page, map_site):
     """MAP.364: a level served from this browser's store shows no flash of a bar."""
+    first = _node_requests(page)
     _open_galaxy(page, map_site, f"?sector={PRIME_CODE}")
-    page.wait_for_timeout(2500)
+    page.wait_for_function(NODES_DRAWN, timeout=30000)
+    _wait_until_loaded(page, first)
+    asked = {key for _at, keys in first for key in keys}
+    _wait_until_stored(page, asked)
     page.add_init_script("""(() => {
         window.__flash = 0;
         new MutationObserver((records) => records.forEach((r) => r.addedNodes.forEach((n) => {
@@ -6059,7 +6142,7 @@ def test_galaxy_map_shows_no_bar_for_nodes_it_kept_from_an_earlier_visit(page, m
     page.reload(wait_until="load")
     page.wait_for_selector(GALAXY_CANVAS, state="attached")
     _settle(page)
-    page.wait_for_timeout(2500)
+    page.wait_for_function(NODES_DRAWN, timeout=30000)
     assert page.evaluate("() => window.__flash") == 0
 
 

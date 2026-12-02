@@ -5725,7 +5725,7 @@
           "fields": [
             [
               "Evidence",
-              "TUNED (the integration of the hydro-based rate of [R2512] starts at this age; from the 10 Myr of disc dispersal every core under 15 Earth masses strips inside 30 days and no valley comes out, so the start that puts the radius valley at 1.84 Earth radii and its slope at -0.11 is taken; the loss before it is folded into the starting envelope); source tier 9, tweak level 3"
+              "TUNED (the integration of the hydro-based rate of [R2512] starts at this age; from the 10 Myr of disc dispersal every core under 15 Earth masses strips inside 30 days and no valley comes out, so the start that puts the radius valley at 1.84 Earth radii and its slope at -0.11 is taken; the loss before it is folded into the starting envelope; GEN.1860 measured it again, with the core-powered loss of [R1734] as the alternative, and kept 1 Gyr: the later starts that flatten the slope at the generator's own core-mass spread (-0.200 at 1 Gyr, -0.180 at 2 Gyr) lower the valley below its target (1.84 at 2 Gyr, 1.73 at 3 Gyr) and fail the slope and Berger mass-slope tests at the tuned width); source tier 9, tweak level 3"
             ],
             [
               "What it is",
@@ -7163,7 +7163,7 @@
           "fields": [
             [
               "What it is",
-              "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
+              "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; the width of the generator's own inner planets is about 0.65 and at it the survey gives slope -0.20 and valley 1.91 Earth radii (GEN.1860), so the slope target holds only at this tuned width; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
             ],
             [
               "The range it moves in",
@@ -7194,7 +7194,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": "by design",
-          "what": "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
+          "what": "radius_valley.CORE_MASS_SIGMA 0.25 (log-normal width of the core mass, in ln units; the width of the generator's own inner planets is about 0.65 and at it the survey gives slope -0.20 and valley 1.91 Earth radii (GEN.1860), so the slope target holds only at this tuned width; narrowed from 0.4 with the onset age of AM81 so that both valley numbers come out, GEN.822)"
         },
         {
           "burn_down": [
@@ -7587,6 +7587,44 @@
           "tweak": "L2",
           "unread": null,
           "what": "system_types.TUNING_KNOBS"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "Evidence",
+              "design note multistar-and-compact-systems 4 and placement-by-population 3.1, GEN.448, GEN.1869: [R3108: Table 13] stops at log P 7 (a = 1,000 AU for a pair of two solar masses) and every one of its five rows falls from log P 5 to 7; the tree draws pairs out to the place's widest axis (up to 20,000 AU, log P about 8.2 to 8.4), so the last line of each row is carried on past log P 7 at its own slope and held at zero, the form of the table's own fall, not a value of a paper; for a Sun-like primary it leaves 0.065 companions per decade at log P 8 (0.075 at 7) and puts 10 percent of the pairs in the last decade, where [R3646]'s log-normal puts 5.6 percent"
+            ],
+            [
+              "What it is",
+              "tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS"
+            ],
+            [
+              "The range it moves in",
+              "the last line of each row carried on past log P 7 at its own slope (generation.companion_law.companions_per_decade), never under zero"
+            ],
+            [
+              "Where it holds",
+              "pairs wider than log P 7, about 1,000 AU for two solar masses"
+            ],
+            [
+              "What would show it wrong",
+              "test_companion_law::test_past_the_last_point_the_last_line_carries_on_while_it_falls_and_never_goes_under_zero"
+            ],
+            [
+              "What replaces it",
+              "a measured count of wide companions per decade of period by primary mass past 1,000 AU (common proper motion pairs of Gaia, by mass)"
+            ]
+          ],
+          "id": "MS9",
+          "key": "6.11:MS9",
+          "kind": "P",
+          "slug": "6-11-ms9",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.COMPANIONS_PER_DECADE_BY_PRIMARY_MASS"
         }
       ],
       "slug": "6-11-stand-ins-of-the-young-group-draw",
@@ -10151,7 +10189,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "a curve per metabolism and the energy source per class (pigment band times the star's spectrum) replace the one log scale and the shares"
           ],
           "fields": [
@@ -11509,7 +11547,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11551,7 +11589,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11593,7 +11631,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11635,7 +11673,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11677,7 +11715,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -11719,7 +11757,7 @@
         {
           "burn_down": [
             "replace",
-            "GEN.878",
+            "GEN.1922",
             "energy by chemistry and the stored supplies (GEN.887, closed) replace the placeholder supplies of the classes; no measured flux of these metabolisms on other worlds exists"
           ],
           "fields": [
@@ -12557,7 +12595,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass)"
+              "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass; inside the snow line too since GEN.1861, which retired the tuned 12 Earth-mass inner cap)"
             ],
             [
               "The range it moves in",
@@ -12565,7 +12603,7 @@
             ],
             [
               "Where it holds",
-              "beyond the snow line"
+              "any solid core, inside or beyond the snow line"
             ],
             [
               "What would show it wrong",
@@ -12577,7 +12615,7 @@
             ],
             [
               "Evidence",
-              "READ-level facts (Uranus 14.5 and Neptune 17.1 Earth masses) with a recalled microlensing occurrence [R4271]"
+              "READ-level facts (Uranus 14.5 and Neptune 17.1 Earth masses) with a recalled microlensing occurrence [R4271]; the generated 10 to 30 Earth-mass share at orbits under 50 days (0.14 a star) runs about 3 times the integrated radial-velocity occurrence [R5371], and the mass function of [R5372] is still to be compared (GEN.1870)"
             ]
           ],
           "id": "PM8",
@@ -12588,7 +12626,7 @@
           "tier_code": "T5",
           "tweak": "L1",
           "unread": null,
-          "what": "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass)"
+          "what": "tuning.GIANT_NO_GAS_CORE_MAX_EARTH 20 (the core that finds no gas stops near an ice giant's mass; inside the snow line too since GEN.1861, which retired the tuned 12 Earth-mass inner cap)"
         },
         {
           "burn_down": null,
@@ -14243,11 +14281,11 @@
           "fields": [
             [
               "What it is",
-              "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows)"
+              "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows) and STEAM_FALL_STARTS_K 300, 550, 620, 350 and 250 (the starts tried in turn for the second solve of a steam-start body whose hot branch has no steady state, GEN.1864: it has cooled through the critical point of water and its ocean has condensed; the first that settles under 647 K is the answer)"
             ],
             [
               "The range it moves in",
-              "start 1200 to 2000 (it only picks the branch)"
+              "start 1200 to 2000 (it only picks the branch); fall starts 250 to 640"
             ],
             [
               "Where it holds",
@@ -14274,7 +14312,7 @@
           "tier_code": "T5",
           "tweak": "L0",
           "unread": null,
-          "what": "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows)"
+          "what": "tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed point of a body with surface water under starlight past its runaway greenhouse limit starts from, so it finds the steam air; the limit is orbits.runaway_greenhouse_flux, the one the water-loss history follows) and STEAM_FALL_STARTS_K 300, 550, 620, 350 and 250 (the starts tried in turn for the second solve of a steam-start body whose hot branch has no steady state, GEN.1864: it has cooled through the critical point of water and its ocean has condensed; the first that settles under 647 K is the answer)"
         },
         {
           "burn_down": [
@@ -14909,11 +14947,11 @@
           "fields": [
             [
               "What it is",
-              "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, the shell following the ocean under it; uniform through the thickness)"
+              "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform through the thickness) and icy_tide.MEMBRANE_FACTOR 2 (8 (1 + nu) / (5 + nu) for nu 1/3), which holds the shell to the stiffness of a membrane on an ocean: its radial Love number is h2 / (1 + h2 Lambda) with Lambda = MEMBRANE_FACTOR * mu / (rho g R) * d / R ([R5376], read in the arXiv text, tier T1 for the form; the strain factor is the argued part)"
             ],
             [
               "The range it moves in",
-              "0.5 to 2"
+              "STRAIN_FACTOR 0.5 to 2"
             ],
             [
               "Where it holds",
@@ -14929,7 +14967,7 @@
             ],
             [
               "Evidence",
-              "Europa 5e11 W in a 31 km shell against 1e11 to 1e12 W and 10 to 30 km; Enceladus 1e11 W against 1.6e10 W radiated"
+              "Europa 5e11 W in a 31 km shell against 1e11 to 1e12 W and 10 to 30 km; Enceladus 5.5e8 W in its shell against 1.6e10 W radiated (the shell's share only: the rest is the rubble core's, IC8)"
             ]
           ],
           "id": "IC1",
@@ -14940,7 +14978,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, the shell following the ocean under it; uniform through the thickness)"
+          "what": "icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform through the thickness) and icy_tide.MEMBRANE_FACTOR 2 (8 (1 + nu) / (5 + nu) for nu 1/3), which holds the shell to the stiffness of a membrane on an ocean: its radial Love number is h2 / (1 + h2 Lambda) with Lambda = MEMBRANE_FACTOR * mu / (rho g R) * d / R ([R5376], read in the arXiv text, tier T1 for the form; the strain factor is the argued part)"
         },
         {
           "burn_down": null,
@@ -15169,6 +15207,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "body_spin.icy_regime ROCK (an icy body whose surface is at or above the melting point of ice has no shell: the spin's k2/Q is the rock mantle's, tidal_rheology.rock_response, and the air's thermal tide acts as on any rocky planet; the sea's own tide is left out)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "icy_tide.core_k2_over_q: the unconsolidated rocky core of a small icy body, a homogeneous sphere of the radius the mean density gives (rock CORE_ROCK_DENSITY_KG_M3 2500 over a shell of 1000, [R5377: supplement Table S1]), of rigidity CORE_RIGIDITY_PA 1.6e7 Pa at its central pressure CORE_REFERENCE_PRESSURE_PA 3e7 Pa (the cube root of the pressure, Hertz-Mindlin) and CORE_DISSIPATION 1/Q 0.5 ([R5377: supplement], read verbatim), its rubble share exp(-P / CORE_CONSOLIDATION_PA) of 1e8 Pa (Athy compaction), and CORE_COUPLING 0.37 of what an isolated sphere dissipates"
+            ],
+            [
+              "The range it moves in",
+              "1/Q 0.2 to 0.8 and rigidity 1.6e7 to 3e8 Pa [R5377]; coupling 0.1 to 1; consolidation 3e7 to 3e8 Pa"
+            ],
+            [
+              "Where it holds",
+              "an icy body of a few hundred kilometres with an ocean under its shell and a core at under 1e8 Pa (Enceladus and smaller, Mimas)"
+            ],
+            [
+              "What would show it wrong",
+              "test_icy_tide::test_the_core_of_a_small_icy_body_is_rubble_that_makes_most_of_its_tide_and_that_of_a_large_one_is_rock_that_makes_none_here"
+            ],
+            [
+              "What replaces it",
+              "a layered Love-number solution of shell, ocean and porous core"
+            ],
+            [
+              "Evidence",
+              "Enceladus 2.1e10 W against 1.6e10 W radiated and a shell of 28 km (20 to 40 km observed); the coupling is the one number set to [R5377]'s 20 GW; the dissipation law is Peale's standard one with the numbers of [R5377: supplement], because its main text (the paper's own law and eccentricity) was not read"
+            ]
+          ],
+          "id": "IC8",
+          "key": "6.23:IC8",
+          "kind": "P",
+          "slug": "6-23-ic8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "icy_tide.core_k2_over_q: the unconsolidated rocky core of a small icy body, a homogeneous sphere of the radius the mean density gives (rock CORE_ROCK_DENSITY_KG_M3 2500 over a shell of 1000, [R5377: supplement Table S1]), of rigidity CORE_RIGIDITY_PA 1.6e7 Pa at its central pressure CORE_REFERENCE_PRESSURE_PA 3e7 Pa (the cube root of the pressure, Hertz-Mindlin) and CORE_DISSIPATION 1/Q 0.5 ([R5377: supplement], read verbatim), its rubble share exp(-P / CORE_CONSOLIDATION_PA) of 1e8 Pa (Athy compaction), and CORE_COUPLING 0.37 of what an isolated sphere dissipates"
         }
       ],
       "slug": "6-23-stand-ins-of-the-tidal-rheology",
@@ -17621,6 +17697,44 @@
           "fields": [
             [
               "What it is",
+              "gases.NEUFELD_RANGE (0.3, 100.0): the reduced temperatures kT/epsilon the Neufeld collision integral is fitted for; above 100 the viscosity of Gas.viscosity_upa_s is the integral's own power law (its other two terms are under 1e-30 there), not a refusal that sends aerosols._viscosity_pa_s to the 300 K value (GEN.1907: helium, epsilon/k 10.22 K, reaches 100 at 1,022 K, and a giant's haze took a step of 5 percent there)"
+            ],
+            [
+              "The range it moves in",
+              "the carry-on is the Neufeld form itself; a real gas departs from it as its potential softens (helium measured 46 uPa s at 1,000 K against 45 from the form)"
+            ],
+            [
+              "Where it holds",
+              "gases hotter than 100 epsilon/k, in practice helium above 1,022 K; every other tabled gas is under 100 up to 3,200 K"
+            ],
+            [
+              "What would show it wrong",
+              "a measured viscosity of helium or neon above 1,500 K more than 10 percent from the form"
+            ],
+            [
+              "What replaces it",
+              "the Neufeld integral refitted over a wider range, or the viscosity of the gas from its ab initio potential"
+            ],
+            [
+              "Evidence",
+              "test_gas_table::test_the_viscosity_goes_on_above_the_neufeld_range_by_its_own_law_and_a_haze_has_no_step_there"
+            ]
+          ],
+          "id": "HZ6",
+          "key": "6.33:HZ6",
+          "kind": "P",
+          "slug": "6-33-hz6",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "gases.NEUFELD_RANGE (0.3, 100.0): the reduced temperatures kT/epsilon the Neufeld collision integral is fitted for; above 100 the viscosity of Gas.viscosity_upa_s is the integral's own power law (its other two terms are under 1e-30 there), not a refusal that sends aerosols._viscosity_pa_s to the 300 K value (GEN.1907: helium, epsilon/k 10.22 K, reaches 100 at 1,022 K, and a giant's haze took a step of 5 percent there)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "photolysis.shielded_column_mol_m2 (light is absorbed in one layer, the column of optical depth 1 at the species' mean UV cross section of Hu, [R2026] table 6, so a thick air is photolysed only in that column; GEN.982)"
             ],
             [
@@ -18335,7 +18449,7 @@
             ],
             [
               "Evidence",
-              "Pu and Wu 2015 eq. 11 (READ, the law); the age and the retention are the lane's (the later change of orbits is the orbital update, GEN.105)"
+              "Pu and Wu 2015 eq. 11 (READ, the law); the age and the retention are the lane's (the later change of orbits is the orbital update, GEN.105) KNOWN GAP (GEN.1870, 11-28, held at 0.9): the planets over 3 Earth radii inside 100 days are 0.155 a star against the 0.081 of the California-Kepler Survey ([R1478: Table 4]) and the planets of 10 to 30 Earth masses inside 50 days are 0.095 against the 0.048 of [R5371], about twice each. Retention 0.55 fixes both but breaks the Earth-size share of the inner systems ([R1459], 0.55 against a limit of 0.42) and the M dwarf to Sun ratio of inner systems (1.44 against 1.8); raising INNER_PLANET_MASS_EARTH to 4.5 to repair those hands the heavy end back and lifts the total 20 percent over the survey (grid: reports/gen1870-joint-fit-2026-11-28/grid.md). The heavy planets are survivors of 3 to 4 mergers whatever the starting count (9 to 3 moves them 8 percent). Letting a merger of two planets whose mass ratio is over Q scatter instead (a measurement on a branch, nothing merged) cuts the heavy end at most 20 percent: over 3 Earth radii 0.458 to 0.453, 0.387 and 0.358 at Q 3, 2 and 1.5, 10 to 30 Earth masses 0.262 to 0.263, 0.229 and 0.209, while the Earth-size share rises from 0.366 to 0.357, 0.385 and 0.431, so the heavy end is not an artefact of the merge law alone."
             ]
           ],
           "id": "PA8",
@@ -19105,7 +19219,7 @@
             ],
             [
               "What would show it wrong",
-              "a star sample with a saturated fraction against age and mass differing from the model's by more than a third ([R3017] gives 2.4 +- 0.3 Gyr for 0.1 to 0.3 solar masses, and the tests keep the median curve near it)"
+              "a star sample with a saturated fraction against age and mass differing from the model's by more than a third ([R3017] gives 2.4 +- 0.3 Gyr for 0.1 to 0.3 solar masses, and the tests keep the median curve near it). GEN.1876 (11-28, report reports/gen1876-m-dwarf-activity-2026-11-28/gen1876-report.md): the activity lifetimes of M dwarfs by spectral type from the H-alpha active fractions ([R4668], second hand through [R4984]: M2 1.8, M3 2.7, M4 5.0, M5 7.0, M6 7.0, M7 8.0 Gyr) are a different measure from this saturation age; the age at which half of 300 generated stars of each type are still saturated (1.0, 1.5, 2.5, 3.0, 3.5, 4.5 Gyr) is a flat 0.43 to 0.56 of them, and the shape (about 4.5 times from M2 to M7, the step at the fully convective masses) agrees. Ruled kept (option A): consumers use the decay after saturation, which keeps 66 of 152 generated M5V older than 7 Gyr above a third of the saturated level (L_X/L_bol over 2.5e-4), and the table is not scaled to the H-alpha lifetimes"
             ],
             [
               "What replaces it",
@@ -19631,7 +19745,7 @@
           "fields": [
             [
               "What it is",
-              "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
+              "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
             ],
             [
               "The range it moves in",
@@ -19662,7 +19776,7 @@
           "tier_code": "T9",
           "tweak": "L4",
           "unread": null,
-          "what": "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
+          "what": "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
         }
       ],
       "slug": "6-41-stand-ins-of-the-derived-taxon-kernel",
@@ -20431,38 +20545,160 @@
           "fields": [
             [
               "What it is",
-              "surface_composition.GROUND_TYPES row intermediate (plagioclase 0.52, orthoclase 0.10, quartz 0.12, diopside 0.08, enstatite 0.15, biotite 0.03: the norm of an average andesite rounded onto the materials table's rows) and its K, Th and U taken as basalt's (RESERVOIR_OF)"
+              "rock_assemblage.plagioclase_cumulate and mafic_cumulate: a magma ocean's primary crusts, the flotation crust the plagioclase of the norm and the overturned crust the rest of it, with every grain of plagioclase floated and no melt trapped among the crystals"
             ],
             [
               "The range it moves in",
-              "each mineral within 0.05; the heat producers within a factor of 3 of the lower continental crust's"
+              "none: an ideal separation by mass balance"
             ],
             [
               "Where it holds",
-              "intermediate volcanic crust"
+              "rocky bodies whose magma ocean crystallised before the crust settled and whose rock stores alumina"
             ],
             [
               "What would show it wrong",
-              "a measured andesite norm differing by over 0.1 in any mineral, or a lower crust with ten times basalt's K"
+              "a measured anorthosite crust holding over 10 percent mafic minerals (the lunar highlands hold 3 percent diopside, [R2024: Table 2]) or an overturned crust holding feldspar"
             ],
             [
               "What replaces it",
-              "the norm of the generator's own melt (rock_types.cipw_norm of the crust) and a reservoir of its own ([R3842: Table 11], second-hand)"
+              "a crystallization sequence of the magma ocean by pressure (the cumulates of each depth)"
             ],
             [
               "Evidence",
-              "test_surface_composition::test_the_volcanic_crust_is_the_melt_of_the_stored_mantle"
+              "test_surface_composition::test_the_primary_crusts_of_a_magma_ocean_are_the_floated_and_the_sunk_parts_of_the_norm"
             ]
           ],
-          "id": "RT4",
-          "key": "6.45:RT4",
+          "id": "AS1",
+          "key": "6.45:AS1",
           "kind": "P",
-          "slug": "6-45-rt4",
-          "tier": "T4",
-          "tier_code": "T4",
-          "tweak": "L1",
+          "slug": "6-45-as1",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
           "unread": null,
-          "what": "surface_composition.GROUND_TYPES row intermediate (plagioclase 0.52, orthoclase 0.10, quartz 0.12, diopside 0.08, enstatite 0.15, biotite 0.03: the norm of an average andesite rounded onto the materials table's rows) and its K, Th and U taken as basalt's (RESERVOIR_OF)"
+          "what": "rock_assemblage.plagioclase_cumulate and mafic_cumulate: a magma ocean's primary crusts, the flotation crust the plagioclase of the norm and the overturned crust the rest of it, with every grain of plagioclase floated and no melt trapped among the crystals"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
+            ],
+            [
+              "The range it moves in",
+              "0.30 to 0.40 (the minimum from 0.1 to 0.5 GPa wet)"
+            ],
+            [
+              "Where it holds",
+              "bodies whose rock holds alkalis and that have plate tectonics"
+            ],
+            [
+              "What would show it wrong",
+              "a measured haplogranite minimum at crustal pressure whose quartz differs from 0.35 by more than 0.05"
+            ],
+            [
+              "What replaces it",
+              "the minimum from the papers read in full (the shift with pressure and water)"
+            ],
+            [
+              "Evidence",
+              "physics (a eutectic of the three-component system), not a measurement on a body; calcic plagioclase, biotite and amphibole of a real granitoid are not carried, they stay in the cumulate and residue of a line of descent that needs the liquidus phase equilibria of the whole system, which are not here"
+            ]
+          ],
+          "id": "HG1",
+          "key": "6.45:HG1",
+          "kind": "P",
+          "slug": "6-45-hg1",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "rock_assemblage.HAPLOGRANITE_QUARTZ 0.35 (the quartz share by mass of the quartz-albite-orthoclase minimum, where every fractionation of a silicate liquid ends; the rest is alkali feldspar). The felsic ground is that liquid's norm. Second-hand: [R5383] (the system, read through textbooks, not read) and [R5384] (the minimum moves with water activity and pressure), the number 0.35 from memory, not read in this session"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives the bulk partition coefficient of sodium and potassium for the whole assemblage of a basalt-to-granite line of descent of an arbitrary body; the mineral-by-mineral coefficients exist for terrestrial magmas but not the assemblage a stored composition crystallizes, so the 0.4 and 0 stay as stand-ins (GEN.1900, merged; the felsic ground stays at T7)"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
+            ],
+            [
+              "The range it moves in",
+              "Na2O 0.1 to 0.8; K2O 0 to 0.1"
+            ],
+            [
+              "Where it holds",
+              "fractionation of a basalt to a granitic liquid"
+            ],
+            [
+              "What would show it wrong",
+              "measured bulk partition coefficients of sodium and potassium for a basalt-to-rhyolite line of descent outside these ranges, or a felsic ground whose potassium share of its feldspar is off the Earth's upper crust by more than a factor 2"
+            ],
+            [
+              "What replaces it",
+              "the liquid line of descent from phase equilibria (rhyolite-MELTS or experiments)"
+            ],
+            [
+              "Evidence",
+              "the liquid fraction F follows the body's alkalis, which follow the volatile depletion of its formation zone (GEN.1361): about 0.8 percent of the rock at the Earth's own alkalis (Na2O 0.36 wt%), 4 to 8 percent in the outer rocky zone where the rock keeps near-chondritic alkalis (Na2O 0.9 to 1.4 wt%), so a large F is not an error; educated guess from physics: potassium incompatible, sodium partly held by plagioclase; hand-tuned to no statistic, and an Earth-like rock lands within 30 percent of the upper continental crust's 23,244 ppm potassium [R3842] without it"
+            ]
+          ],
+          "id": "HG2",
+          "key": "6.45:HG2",
+          "kind": "P",
+          "slug": "6-45-hg2",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": null,
+          "what": "rock_assemblage.ALKALI_BULK_D {Na2O 0.4, K2O 0}: the bulk partition coefficient of each alkali between the crystallizing assemblage and the basalt-to-granite liquid. Potassium is incompatible (0); sodium is held in part by plagioclase and pyroxene (0.4). With the Rayleigh law the body's alkalis fix the liquid fraction F that fills the feldspar share of the minimum (HG1) and the albite to orthoclase ratio of the felsic ground"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "no measurement gives how deep the air's oxygen oxidizes a crust on a world with free oxygen; Earth's weathering profile is one case and the rule against fixed Solar System content keeps it a check, so the 3000 kg/m2 layer (a metre of crust) stays a stand-in (GEN.1901, merged)"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "rock_assemblage.OXIDIZED_LAYER_KG_M2 3000 (a metre of crust at 3000 kg/m3): the oxidized ground is the crust's rock (the melt of the stored mantle where the crust is volcanic, else the stored rock) with the iron that the air's free oxygen can oxidize turned to hematite and magnetite by mass balance, 2 FeO + 1/2 O2 -> Fe2O3 (a quarter mole of O2 per mole of FeO); the oxygen is the air's column p / g over the layer's iron demand, at most all of it"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 10 m of crust (300 to 30,000 kg/m2)"
+            ],
+            [
+              "Where it holds",
+              "rocky bodies whose air holds free oxygen over free_oxygen_pa"
+            ],
+            [
+              "What would show it wrong",
+              "a measured ferric share of a surface layer that differs by more than a factor 3 from the oxygen column's, or a body whose oxygen is replaced faster than its column"
+            ],
+            [
+              "What replaces it",
+              "the oxidation rate of the crust against the oxygen flux and the age (a weathering-rate model)"
+            ],
+            [
+              "Evidence",
+              "mass balance, with the depth and the density of the layer registered by hand; the oxygen that air gains over the body's history (photosynthesis, escape) is not carried, only the column present; the staged melt of RT1 holds little iron, so a volcanic crust gives little hematite"
+            ]
+          ],
+          "id": "OG1",
+          "key": "6.45:OG1",
+          "kind": "P",
+          "slug": "6-45-og1",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": null,
+          "what": "rock_assemblage.OXIDIZED_LAYER_KG_M2 3000 (a metre of crust at 3000 kg/m3): the oxidized ground is the crust's rock (the melt of the stored mantle where the crust is volcanic, else the stored rock) with the iron that the air's free oxygen can oxidize turned to hematite and magnetite by mass balance, 2 FeO + 1/2 O2 -> Fe2O3 (a quarter mole of O2 per mole of FeO); the oxygen is the air's column p / g over the layer's iron demand, at most all of it"
         },
         {
           "burn_down": [
@@ -20519,11 +20755,11 @@
           "fields": [
             [
               "What it is",
-              "comet_ice_budget.ICE_LINES_K (H2O 135, CO2 47, CO 20) and DISK_T0_K 200, DISK_INDEX 0.62 ([R3322: Table 1] and [R0115], average disc)"
+              "comet_ice_budget.ICE_LINES_K (H2O 182 K, the water condensation temperature the snow line is the place of; CO2 47, CO 20 [R3322: Table 1]) and DISK_T0_K 200, DISK_INDEX 0.62 ([R0115], average disc; used once, for the CO line of the Sun, 41 AU)"
             ],
             [
               "The range it moves in",
-              "lines 120-150, 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75"
+              "CO2 and CO lines 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75"
             ],
             [
               "Where it holds",
@@ -20539,7 +20775,7 @@
             ],
             [
               "Evidence",
-              "test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_are_those_oberg_et_al_give"
+              "test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_lie_where_the_one_law_puts_them"
             ]
           ],
           "id": "CI1",
@@ -20550,45 +20786,45 @@
           "tier_code": "T2",
           "tweak": "L0",
           "unread": null,
-          "what": "comet_ice_budget.ICE_LINES_K (H2O 135, CO2 47, CO 20) and DISK_T0_K 200, DISK_INDEX 0.62 ([R3322: Table 1] and [R0115], average disc)"
+          "what": "comet_ice_budget.ICE_LINES_K (H2O 182 K, the water condensation temperature the snow line is the place of; CO2 47, CO 20 [R3322: Table 1]) and DISK_T0_K 200, DISK_INDEX 0.62 ([R0115], average disc; used once, for the CO line of the Sun, 41 AU)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_ice_budget.LUMINOSITY_EXPONENT 0.25 (radiative equilibrium, T goes as L to the quarter)"
+              "comet_ice_budget.disk_temperature_k (GEN.1911, the one disc temperature law, replacing the old L^1/4 line): 182 K at the star's own snow line, d^-1/2 inside it (INNER_INDEX 0.5, the blackbody disc) and d^-OUTER_INDEX beyond it (0.77: the power law from 182 K at the Sun's snow line to the CO line of the average disc at 41 AU, derived from CI1, no new number); the same slope for every star, so every line moves with the star's snow line and its 0.2 dex scatter"
             ],
             [
               "The range it moves in",
-              "0.2 to 0.3"
+              "outer index 0.6 to 0.9"
             ],
             [
               "Where it holds",
-              "discs heated by the star"
+              "discs round FGK stars"
             ],
             [
               "What would show it wrong",
-              "a measured line distance against luminosity with another slope"
+              "a measured disc temperature profile from the water line to the CO line with another slope; a snow line that does not scale the other lines"
             ],
             [
               "What replaces it",
-              "a disc model with the star's luminosity"
+              "a disc model with the star's accretion and age (GEN.1913)"
             ],
             [
               "Evidence",
-              "test_comet_ice_budget::test_a_more_luminous_star_pushes_every_line_out_by_the_same_factor"
+              "test_comet_ice_budget::test_the_outer_slope_reaches_the_co_line_of_the_average_disk_round_the_sun"
             ]
           ],
           "id": "CI2",
           "key": "6.46:CI2",
           "kind": "P",
           "slug": "6-46-ci2",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L0",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L2",
           "unread": null,
-          "what": "comet_ice_budget.LUMINOSITY_EXPONENT 0.25 (radiative equilibrium, T goes as L to the quarter)"
+          "what": "comet_ice_budget.disk_temperature_k (GEN.1911, the one disc temperature law, replacing the old L^1/4 line): 182 K at the star's own snow line, d^-1/2 inside it (INNER_INDEX 0.5, the blackbody disc) and d^-OUTER_INDEX beyond it (0.77: the power law from 182 K at the Sun's snow line to the CO line of the average disc at 41 AU, derived from CI1, no new number); the same slope for every star, so every line moves with the star's snow line and its 0.2 dex scatter"
         },
         {
           "burn_down": null,
@@ -22438,16 +22674,16 @@
           "burn_down": [
             "no data",
             "-",
-            "no survey measures the dust of the disks this generator builds; the limit at the Sun's temperature stands where the A, F, G and K dwarfs hold a disk as often as the surveys find (GEN.1278 made it fall with the cube of the star's temperature and summed the dust of a wide belt's rings), and goes when the outer disk's mass and width come from a planetesimal-formation model or each survey's own flux limit is used"
+            "no survey measures the dust of the disks this generator builds; the flux cut stands where G dwarfs hold a disk as often as the surveys find, with the sample's distance by luminosity from the survey's own F, G and K distances (GEN.1892), and goes when the outer disk's mass and width come from a planetesimal-formation model or each survey's own flux limit is used"
           ],
           "fields": [
             [
               "What it is",
-              "debris_dust.DETECTABLE_FRACTIONAL_LUMINOSITY 5e-5: the dust, over the star's light, a survey finds around a star of the Sun's temperature, at which the generator's outer disks are as common as the surveys' (the survey limit itself is near 1e-5); it falls as the cube of the star's temperature (DU5)"
+              "debris_dust.DETECTABLE_DUST_FLUX 1.9e-7: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
             ],
             [
               "The range it moves in",
-              "3e-5 to 7e-5"
+              "1e-7 to 4e-7"
             ],
             [
               "Where it holds",
@@ -22463,7 +22699,7 @@
             ],
             [
               "Evidence",
-              "GEN.1278 sweep of 100 systems each, 11-07: A1V 17, F5V 20, G2V 17, K3V 18 percent hold a disk (the single-ring dust and the Sun's limit 3e-5 gave 0, 8, 20 and 27 percent; A and F were short, G and K over)"
+              "GEN.1884 and GEN.1892, 11-28, 100 systems each (seeds 1000 to 1099), the real code: A1V 13, F5V 28, G2V 17, K3V 7 percent hold a disk (bands A 20 to 33, F 19 to 29, G 10 to 19, K 9 to 17: F and G inside, K 2 points and A 7 under; the A gap is GEN.1895: the belts of hot stars sit far out, a median 95 AU for A stars, and their small grains run hotter than blackbody). At the earlier cut (the cube of the temperature, 5e-5) the same belts gave 4, 26, 40 and 54 percent: since GEN.1797 (Train 49) planned the planets' spacing the belts start nearer and are heavier. GEN.1278 sweep, 11-07 (the earlier belts): 17, 20, 17 and 18 percent at 5e-5 with the cube"
             ]
           ],
           "id": "DU1",
@@ -22474,7 +22710,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "debris_dust.DETECTABLE_FRACTIONAL_LUMINOSITY 5e-5: the dust, over the star's light, a survey finds around a star of the Sun's temperature, at which the generator's outer disks are as common as the surveys' (the survey limit itself is near 1e-5); it falls as the cube of the star's temperature (DU5)"
+          "what": "debris_dust.DETECTABLE_DUST_FLUX 1.9e-7: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
         },
         {
           "burn_down": null,
@@ -22539,7 +22775,7 @@
             ],
             [
               "Evidence",
-              "the nominal Dc of [R4785] (Fig. 2 and Eq. 21)"
+              "the nominal Dc of [R4785] (Fig. 2 and Eq. 21). ALTERNATIVE MEASURED, NOT TAKEN (GEN.1897, 11-28, 400 belts, the best cut DU1 at each setting, shares A, F, G, K in percent against bands 20 to 33, 19 to 29, 10 to 19, 9 to 17): 2000 km 13, 28, 17, 7 (miss 9 points); 1000 km 21, 37, 13, 3 (14); 500 km 24, 28, 4, 0 (15); 200 km, the nominal cutoff of [R5253] (planetesimals born small, a model value varied in that paper, not a measured largest body of the cascade) 34, 18, 5, 0 at the survey distances of DU5 (16), and 30, 29, 16, 3 (6) only with the distance exponent bent from 0.164 to 0.25 (the F distance 28 pc against the published 24). Kept at 2000 km so that every constant stays tied to a published number"
             ]
           ],
           "id": "DU3",
@@ -22595,38 +22831,38 @@
           "fields": [
             [
               "What it is",
-              "debris_dust.DETECTION_TEMPERATURE_EXPONENT 3 and REFERENCE_TEMPERATURE_K 5772: the fractional luminosity a survey can tell from the star goes as the star's temperature to the minus 3 (the dust against the photosphere at a long wavelength goes as f T^3: Rayleigh-Jeans flux R^2 T over luminosity R^2 T^4)"
+              "debris_dust.SURVEY_DISTANCE_PC 21 and SURVEY_DISTANCE_LUMINOSITY_EXPONENT 0.164: the distance to which a survey's volume-limited sample of stars of luminosity L reaches, 21 pc times L^0.164 (the Herschel DEBRIS sample, 'the nearest 90 or so targets of each spectral type', has its farthest F, G and K star at 24, 21 and 16 pc, [R4081] section 2.1 and 2.2); a brighter star is seen farther, so the dust a survey can find around it is fainter as a share of its light (f_min goes as d^2 / L). It replaced the cube of the star's temperature (the dust against the photosphere at a long wavelength, T1, derived from the Rayleigh-Jeans law), which needed a cut rising 4 times from A to K stars (GEN.1884, GEN.1892)"
             ],
             [
               "The range it moves in",
-              "2 to 3"
+              "0.1 to 0.25 for the exponent; 18 to 24 pc at 1 solar luminosity"
             ],
             [
               "Where it holds",
-              "surveys at a long wavelength on the Rayleigh-Jeans tail of the star (70 to 160 micrometres)"
+              "volume-limited surveys of a flux limit, F, G and K stars from 0.3 to 3.3 solar luminosities; extended to an A star (36 pc at 30 solar luminosities, the survey gives no number but says the A stars are the farthest)"
             ],
             [
               "What would show it wrong",
-              "a survey whose limit in f is the same for A and K stars"
+              "a survey whose sample is not volume limited by type, or an F, G or K distance more than 20 percent from the law"
             ],
             [
               "What replaces it",
-              "the survey's flux limit and each star's spectrum"
+              "a distance from each star's own space density (the nearest N stars of its type in the galaxy model)"
             ],
             [
               "Evidence",
-              "derived from the Rayleigh-Jeans law, not read from a survey; a hot A star at 9,200 K shows a disk a quarter of the Sun's fractional luminosity (1.2e-5 against 5e-5), a K3 star at 4,800 K needs 1.7 times"
+              "READ ([R4081] section 2.2: F 24, G 21, K 16 pc); the exponent is a fit through the F and K distances at the generator's luminosities of 3.3 and 0.28 solar (L1); GEN.1892 measured the cube against the law on 100 systems each: the cut each type needs relative to G was A 0.07, F 0.49, K 2.1 under the cube and A 0.71, F 1.0, K 0.85 under this law. Dust temperature and wavelength were tried first and rejected: at 70 micrometres they remove the G to K climb, but the survey observed at 100 and 160 micrometres (and 70 only as follow-up), where they do not"
             ]
           ],
           "id": "DU5",
           "key": "6.53:DU5",
           "kind": "P",
           "slug": "6-53-du5",
-          "tier": "T1",
-          "tier_code": "T1",
+          "tier": "T3",
+          "tier_code": "T3",
           "tweak": "L1",
           "unread": null,
-          "what": "debris_dust.DETECTION_TEMPERATURE_EXPONENT 3 and REFERENCE_TEMPERATURE_K 5772: the fractional luminosity a survey can tell from the star goes as the star's temperature to the minus 3 (the dust against the photosphere at a long wavelength goes as f T^3: Rayleigh-Jeans flux R^2 T over luminosity R^2 T^4)"
+          "what": "debris_dust.SURVEY_DISTANCE_PC 21 and SURVEY_DISTANCE_LUMINOSITY_EXPONENT 0.164: the distance to which a survey's volume-limited sample of stars of luminosity L reaches, 21 pc times L^0.164 (the Herschel DEBRIS sample, 'the nearest 90 or so targets of each spectral type', has its farthest F, G and K star at 24, 21 and 16 pc, [R4081] section 2.1 and 2.2); a brighter star is seen farther, so the dust a survey can find around it is fainter as a share of its light (f_min goes as d^2 / L). It replaced the cube of the star's temperature (the dust against the photosphere at a long wavelength, T1, derived from the Rayleigh-Jeans law), which needed a cut rising 4 times from A to K stars (GEN.1884, GEN.1892)"
         }
       ],
       "slug": "6-53-stand-ins-of-the-debris-disks",
@@ -24769,204 +25005,6 @@
       "title": "Stand-ins of the NH3 active-Sun factor"
     },
     {
-      "key": "6.56",
-      "number": "6.56",
-      "rows": [
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:ultramafic: olivine 0.60 and enstatite 0.40, the primary crust after mantle overturn"
-            ],
-            [
-              "The range it moves in",
-              "the two proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body whose mantle overturned"
-            ],
-            [
-              "What would show it wrong",
-              "a ground type worked out from the body's bulk oxides (GEN.474) that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.474"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR5",
-          "key": "6.56:SSR5",
-          "kind": "P",
-          "slug": "6-56-ssr5",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:ultramafic: olivine 0.60 and enstatite 0.40, the primary crust after mantle overturn"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:anorthositic: plagioclase 0.97 and diopside 0.03, the primary flotation crust"
-            ],
-            [
-              "The range it moves in",
-              "the two proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body with a flotation crust and no overturn"
-            ],
-            [
-              "What would show it wrong",
-              "a ground type worked out from the body's bulk oxides (GEN.474) that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.474"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR6",
-          "key": "6.56:SSR6",
-          "kind": "P",
-          "slug": "6-56-ssr6",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:anorthositic: plagioclase 0.97 and diopside 0.03, the primary flotation crust"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:basaltic: plagioclase 0.76, diopside 0.08, enstatite 0.06, basalt powder 0.05, olivine 0.01, the crust of decompression melting"
-            ],
-            [
-              "The range it moves in",
-              "the five proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body that still resurfaces by melting"
-            ],
-            [
-              "What would show it wrong",
-              "a ground type worked out from the body's bulk oxides (GEN.474) that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.474"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR7",
-          "key": "6.56:SSR7",
-          "kind": "P",
-          "slug": "6-56-ssr7",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:basaltic: plagioclase 0.76, diopside 0.08, enstatite 0.06, basalt powder 0.05, olivine 0.01, the crust of decompression melting"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:felsic: orthoclase 0.40, quartz 0.35, plagioclase 0.20, biotite 0.05, the granitoid crust"
-            ],
-            [
-              "The range it moves in",
-              "the four proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body with a differentiated crust"
-            ],
-            [
-              "What would show it wrong",
-              "a ground type worked out from the body's bulk oxides (GEN.474) that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.474"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR8",
-          "key": "6.56:SSR8",
-          "kind": "P",
-          "slug": "6-56-ssr8",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:felsic: orthoclase 0.40, quartz 0.35, plagioclase 0.20, biotite 0.05, the granitoid crust"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "surface-ground-types:oxidized: nanophase hematite 0.50, plagioclase 0.38, diopside 0.04, enstatite 0.03, basalt powder 0.03, olivine 0.02"
-            ],
-            [
-              "The range it moves in",
-              "the six proportions"
-            ],
-            [
-              "Where it holds",
-              "a rocky body with an oxidised surface"
-            ],
-            [
-              "What would show it wrong",
-              "a ground type worked out from the body's bulk oxides (GEN.474) that differs in its minerals"
-            ],
-            [
-              "What replaces it",
-              "GEN.474"
-            ],
-            [
-              "Evidence",
-              "the assemblage of Hu, [R2024: Table 2], a library of the Earth's and the Moon's crusts"
-            ]
-          ],
-          "id": "SSR9",
-          "key": "6.56:SSR9",
-          "kind": "P",
-          "slug": "6-56-ssr9",
-          "tier": "T7",
-          "tier_code": "T7",
-          "tweak": "L0",
-          "unread": null,
-          "what": "surface-ground-types:oxidized: nanophase hematite 0.50, plagioclase 0.38, diopside 0.04, enstatite 0.03, basalt powder 0.03, olivine 0.02"
-        }
-      ],
-      "slug": "6-56-stand-ins-of-the-registered-rows-that-rest-on-a-solar-system-body",
-      "title": "Stand-ins of the registered rows that rest on a Solar System body"
-    },
-    {
       "key": "6.57",
       "number": "6.57",
       "rows": [
@@ -26811,44 +26849,6 @@
           "tweak": "L1",
           "unread": null,
           "what": "surface_liquid_world._liquid_concentration: the ammonia of an ice-covered ocean's water layer sits in the liquid that is left under the ice shell that froze out of it, so the liquid holds (liquid + shell) / liquid times the bulk ammonia share of the water (held at the eutectic LQ15); the high-pressure ice below keeps its own ammonia in hydrates (counting it in raised 75 of 76 ammonia oceans of 180 seeds to the eutectic, so it is left out)"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N2 ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N2 condenses"
-            ],
-            [
-              "The range it moves in",
-              "1e-4 to 1.4e-3 of the water mass"
-            ],
-            [
-              "Where it holds",
-              "icy bodies whose formation zone is under 28.7 K"
-            ],
-            [
-              "What would show it wrong",
-              "N2 ice outside 1e-4 to 1.4e-3 of the water on a cold body; the 67P coma and bulk N2/CO disagree five-fold"
-            ],
-            [
-              "What replaces it",
-              "the amorphous-ice and clathrate trapping law of a nitrogen-bearing gas"
-            ],
-            [
-              "Evidence",
-              "[R3835: Table 2] 67P bulk 1.4e-3, [R1599] Pluto cometary model 1.2e-4 to 7.8e-4"
-            ]
-          ],
-          "id": "GN1",
-          "key": "6.69:GN1",
-          "kind": "P",
-          "slug": "6-69-gn1",
-          "tier": "T3",
-          "tier_code": "T3",
-          "tweak": "L1",
-          "unread": null,
-          "what": "nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N2 ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N2 condenses"
         },
         {
           "burn_down": null,
@@ -35225,7 +35225,7 @@
           "fields": [
             [
               "What it is",
-              "small_body_composition.ROCK_FRACTION_LAWS icy-intact (0.70, 0.08, 0.45, 0.95): the rock mass fraction of a Kuiper belt object, class D body or dwarf planet is a truncated normal; the center is [R0390] read in full (a constant 70 percent matches 14 of 17 objects within 2 sigma, one system's objects), the width and limits are the repository's"
+              "small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about intact_rock_center, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (disk_condensation.rock_share_of_rock_and_water, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's"
             ],
             [
               "The range it moves in",
@@ -35245,7 +35245,7 @@
             ],
             [
               "Evidence",
-              "[R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only"
+              "[R0390] Table A.2 (17 densities and diameters) and the dwarf-planet statistics of [R0269] (mean 0.78, SD 0.12, seven bodies): test points, Solar System only; the derived center agrees with them (dwarf-planet mean 0.767, spread 0.126, covered objects within 2 sigma 0.885) and was not tuned to them"
             ]
           ],
           "id": "CP5",
@@ -35256,18 +35256,18 @@
           "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.ROCK_FRACTION_LAWS icy-intact (0.70, 0.08, 0.45, 0.95): the rock mass fraction of a Kuiper belt object, class D body or dwarf planet is a truncated normal; the center is [R0390] read in full (a constant 70 percent matches 14 of 17 objects within 2 sigma, one system's objects), the width and limits are the repository's"
+          "what": "small_body_composition.INTACT_SPREAD (0.08, 0.45, 0.95): the width and the limits of the rock mass fraction of a Kuiper belt object, class D body or dwarf planet, a truncated normal about intact_rock_center, which is derived (GEN.1903): the rock share of the rock, the refractory carbon grains and the water ice that the star's disk freezes below the water line (disk_condensation.rock_share_of_rock_and_water, 0.659 for the Sun's carbon and oxygen, [R2726: Table 11], [R3322: Table 1]); the width and the limits are the repository's"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "small_body_composition.ROCK_FRACTION_LAWS icy-stripped (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.79 and spread 0.11 match the seven measured dwarf planets (0.78, 0.12)"
+              "small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation)"
             ],
             [
               "The range it moves in",
-              "weight 0.3 to 0.6 (two of the seven densest are collisional)"
+              "weight 0.3 to 0.6"
             ],
             [
               "Where it holds",
@@ -35279,11 +35279,11 @@
             ],
             [
               "What replaces it",
-              "a count of dwarf planets that lost their ice in another system (none exists; NO FIXED CONTENT)"
+              "the weight from the disk's collision rate (impactor numbers, the time a body sits in the disk, the share within 30 degrees of head-on mantle_stripping.strip_probability)"
             ],
             [
               "Evidence",
-              "[R0269] qualitative (Haumea and Eris); the weight is no source's"
+              "the seven dwarf planets of one system (two of them the densest): a test point, never a target (NO FIXED CONTENT)"
             ]
           ],
           "id": "CP6",
@@ -35294,7 +35294,243 @@
           "tier_code": "T4",
           "tweak": "L0",
           "unread": null,
-          "what": "small_body_composition.ROCK_FRACTION_LAWS icy-stripped (0.88, 0.05, 0.75, 0.98) and the weight 0.5 of icy-intact and icy-stripped for a dwarf planet: a body whose ice a collision removed, at half the dwarf planets; the draw's mean 0.79 and spread 0.11 match the seven measured dwarf planets (0.78, 0.12)"
+          "what": "small_body_composition.ICY_TABLE weight 0.5 of icy-intact and icy-stripped for a dwarf planet: how many dwarf planets met a head-on impact that stripped their outer ice; no collision rate of the disk is read, so it stays a half (GEN.1905 derived the rock fraction of the stripped row, CP7 to CP10, and left this the one weight with no derivation)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (dN/dr as r^-3.5, a collisional cascade's steady state)"
+            ],
+            [
+              "The range it moves in",
+              "2 to 3 (the stripped rock fraction moves by under 0.02)"
+            ],
+            [
+              "Where it holds",
+              "impactors of 0.05 to 1 of a dwarf planet's radius"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped dwarf planet whose impactor spectrum is far from a cascade's (a mass-dominated one is shallower)"
+            ],
+            [
+              "What replaces it",
+              "the size spectrum of the disk's planetesimals from the formation model"
+            ],
+            [
+              "Evidence",
+              "theory: a cascade of bodies of one strength; no Kuiper belt count (slopes 2 to 3 move the stripped mean by 0.01, kbo-rock-fraction-tuning.md section 6)"
+            ]
+          ],
+          "id": "CP7",
+          "key": "6.119:CP7",
+          "kind": "P",
+          "slug": "6-119-cp7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_SIZE_SLOPE 2.5: the cumulative slope of impactor radii (dN/dr as r^-3.5, a collisional cascade's steady state)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (mantle_stripping.contact_speed_ms)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 2"
+            ],
+            [
+              "Where it holds",
+              "a disk stirred by its own large bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped dwarf planet that formed in a disk stirred far beyond its own escape speed (a giant planet's resonance)"
+            ],
+            [
+              "What replaces it",
+              "the speed from the stirring of the disk's embryos and the giant planets' secular and resonant excitation"
+            ],
+            [
+              "Evidence",
+              "Safronov number near 1 for a self-stirred disk (velocity dispersion about the escape speed of the largest bodies); no Kuiper belt measurement"
+            ]
+          ],
+          "id": "CP8",
+          "key": "6.119:CP8",
+          "kind": "P",
+          "slug": "6-119-cp8",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_SPEED_OVER_ESCAPE 1.0: the impactor's speed at infinity over the target's escape speed, so the contact speed is 1.41 escape speeds (mantle_stripping.contact_speed_ms)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches"
+            ],
+            [
+              "The range it moves in",
+              "0.02 to 0.1"
+            ],
+            [
+              "Where it holds",
+              "below the energy threshold CP10 sets (never reached)"
+            ],
+            [
+              "What would show it wrong",
+              "an impactor under this size that strips the body (none: the threshold binds first)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "a number set far under the threshold; it only bounds the bisection"
+            ]
+          ],
+          "id": "CP9",
+          "key": "6.119:CP9",
+          "kind": "P",
+          "slug": "6-119-cp9",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_RADIUS_RATIO_MIN 0.05: the smallest impactor radius over the target's the draw reaches"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "where a collision takes enough ice to count as stripping a dwarf planet is a definition of the row (a tenth of the mass gone); no shock-physics run of an icy dwarf planet is read, and one that gives the ice lost against the energy ratio replaces the edge"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.3 (0.1 against 0.2 moves the stripped mean by 0.04)"
+            ],
+            [
+              "Where it holds",
+              "head-on impacts on icy dwarf planets, flagged beyond a 1500 km radius"
+            ],
+            [
+              "What would show it wrong",
+              "a body that lost under a tenth of its mass and is counted as stripped (or the reverse)"
+            ],
+            [
+              "What replaces it",
+              "the loss of the ice layer from the shock physics of an icy body (a shock-physics study of icy bodies)"
+            ],
+            [
+              "Evidence",
+              "the edge between two rows; the stripping law is a law for rocky planets and the icy one is taken from its scale-free gravity regime ([R2867: Eq. 4])"
+            ]
+          ],
+          "id": "CP10",
+          "key": "6.119:CP10",
+          "kind": "P",
+          "slug": "6-119-cp10",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIP_X_MIN 0.2: the energy ratio x = Q_R / Q*_RD from which an impact counts as stripping the body (a tenth of the mass leaves: 1 - x / 2, [R2867: Eq. 2]); under it the body is an intact one"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the trace of ice a body keeps after losing all it can is not measured; a heating model of the remnant after the impact replaces the limit"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+            ],
+            [
+              "The range it moves in",
+              "0.95 to 1"
+            ],
+            [
+              "Where it holds",
+              "stripped icy bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a stripped body measured with a rock fraction above it (none is)"
+            ],
+            [
+              "What replaces it",
+              "the share of ice a stripped body keeps from the impact's shock heating of the remnant"
+            ],
+            [
+              "Evidence",
+              "the old limit of the row; nothing in a source sets a trace"
+            ]
+          ],
+          "id": "CP11",
+          "key": "6.119:CP11",
+          "kind": "P",
+          "slug": "6-119-cp11",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L3",
+          "unread": null,
+          "what": "small_body_composition.STRIPPED_ROCK_MAX 0.98: the most rock a stripped body holds (a body that lost all its ice keeps the odd trace); the upper limit the stripped row had before it was derived"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
+            ],
+            [
+              "The range it moves in",
+              "any"
+            ],
+            [
+              "Where it holds",
+              "the gravity regime of the law"
+            ],
+            [
+              "What would show it wrong",
+              "a rock fraction that changes with the reference radius (none: it is scale-free)"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "the scaling of [R2867: Eq. 4] with radius, checked in the tests by a change of the density"
+            ]
+          ],
+          "id": "CP12",
+          "key": "6.119:CP12",
+          "kind": "D",
+          "slug": "6-119-cp12",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "small_body_composition.STRIP_REFERENCE_RADIUS_KM 1000: the target radius the impact is worked at; the law is scale-free in gravity (the energy ratio goes as the radius squared in both parts), so no value changes the result"
         }
       ],
       "slug": "6-119-stand-ins-of-the-composition-of-captured-bodies",
@@ -43809,7 +44045,7 @@
           "fields": [
             [
               "What it is",
-              "envelope_capture.MEDIAN_START 0.04: the median envelope a rocky planet of 2.7 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711)"
+              "envelope_capture.MEDIAN_START 0.025: the median envelope a rocky planet of 2.3 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711), then 0.04, the fitted value itself; GEN.1845 moved it to 0.025, the low edge of the fitted interval (L1), because heavy cores (8 to 12 Earth masses) were untuned in the valley survey (core-mass width 0.25 against the generator's 1.06 in ln) and kept 3 percent at 40 days: 3.33 to 4.12 Earth radii held 0.089 planets a star against 0.034 of [R1478]"
             ],
             [
               "The range it moves in",
@@ -43817,7 +44053,7 @@
             ],
             [
               "Where it holds",
-              "rocky planets of 2.7 to 20 Earth masses"
+              "rocky planets of 2.3 to 20 Earth masses"
             ],
             [
               "What would show it wrong",
@@ -43829,7 +44065,7 @@
             ],
             [
               "Evidence",
-              "both valley targets are inside 1 sigma at 0.04 (slope z 0.02, radius at 10 days z 0.8, 24 surveys of 4000 planets, envelope-escape-wiring.md section 1); the radius law gives 2.5 to 2.75 Earth radii for 3 to 4 percent on a 4 Earth-mass core against the Kepler sub-Neptunes' 2.1 to 2.6 (reports/gen1711-hz-sub-neptune-radii-2026-11-16.md)"
+              "both valley targets are inside 1 sigma at 0.04 (slope z 0.02, radius at 10 days z 0.8) and at 0.025 (z 0.16 and 0.64; 0.02 fails at z 2.4; 24 surveys of 4000 planets; 24 surveys of 4000 planets, envelope-escape-wiring.md section 1); the radius law gives 2.5 to 2.75 Earth radii for 3 to 4 percent on a 4 Earth-mass core against the Kepler sub-Neptunes' 2.1 to 2.6 (reports/gen1711-hz-sub-neptune-radii-2026-11-16.md)"
             ]
           ],
           "id": "EC1",
@@ -43838,9 +44074,9 @@
           "slug": "6-206-ec1",
           "tier": "T1",
           "tier_code": "T1",
-          "tweak": "L0",
+          "tweak": "L1",
           "unread": null,
-          "what": "envelope_capture.MEDIAN_START 0.04: the median envelope a rocky planet of 2.7 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711)"
+          "what": "envelope_capture.MEDIAN_START 0.025: the median envelope a rocky planet of 2.3 Earth masses or more starts with, a fraction of its mass ([R3797: Table 1] model I: initial envelope 0.040 +0.015 -0.016 for cores of 3.72 Earth masses; \"typically about 4 percent\"); it was 0.1, the middle of the valley bracket (GEN.1711), then 0.04, the fitted value itself; GEN.1845 moved it to 0.025, the low edge of the fitted interval (L1), because heavy cores (8 to 12 Earth masses) were untuned in the valley survey (core-mass width 0.25 against the generator's 1.06 in ln) and kept 3 percent at 40 days: 3.33 to 4.12 Earth radii held 0.089 planets a star against 0.034 of [R1478]"
         },
         {
           "burn_down": [
@@ -43851,7 +44087,7 @@
           "fields": [
             [
               "What it is",
-              "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.7 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, the planets of 1 to 2.7 Earth masses keep their starts)"
+              "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.3 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, then 0.025 at GEN.1845, the planets of 1 to 2.3 Earth masses keep their starts)"
             ],
             [
               "The range it moves in",
@@ -43882,7 +44118,7 @@
           "tier_code": "T7",
           "tweak": "L3",
           "unread": null,
-          "what": "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.7 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, the planets of 1 to 2.7 Earth masses keep their starts)"
+          "what": "envelope_capture.MASS_EXPONENT 3 with MASS_LAW_MEDIAN 0.1 (the law's value at 3.72 Earth masses): below the 2.3 Earth masses where it meets EC1 the median start falls as 0.1 (mass / 3.72) to this power (GEN.1711 stopped the law at EC1's 0.04, then 0.025 at GEN.1845, the planets of 1 to 2.3 Earth masses keep their starts)"
         },
         {
           "burn_down": null,
@@ -45493,7 +45729,7 @@
             ],
             [
               "Evidence",
-              "STATUS predicted only; the floors are those proposed in section 10.2 of the unseen-compounds report (1 ppm of water, 0.1 ppm of chlorine) and hand-set where the report gives none; not solver floors"
+              "STATUS predicted only; the floors are those proposed in section 10.2 of the unseen-compounds report (1 ppm of water, 0.1 ppm of chlorine) and hand-set where the report gives none; not solver floors; GEN.1872: uv_c_min_w_m2 is compared with the star's UV-C band at the body (bolometric flux times the blackbody share of 100 to 280 nm times the star's uv_c_share), not with the total flux times the multiple, which passed nearly every star; the 0.5 W/m2 value is kept (tier T9, tweak L3), its basis is the same scale of cases (a young active star at Venus's distance passes, a quiet star at its warm edge does not), now measured on the census in the PR"
             ]
           ],
           "id": "CG2",
@@ -49351,7 +49587,7 @@
           "fields": [
             [
               "What it is",
-              "volatile_depletion.cut_temperature_k: the cut of a body scales with the blackbody temperature of its formation distance, CUT_K * T(d, L) / REFERENCE_BLACKBODY_K with T the blackbody temperature (the d^-1/2 L^1/4 law)"
+              "volatile_depletion.cut_temperature_k: the cut of a body scales with the disc temperature of its formation distance, CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K with T the one disc law of GEN.1911 (comet_ice_budget.disk_temperature_k: d^-1/2 inside the star's snow line, d^-0.77 beyond)"
             ],
             [
               "The range it moves in",
@@ -49359,7 +49595,7 @@
             ],
             [
               "Where it holds",
-              "rocky bodies formed anywhere a blackbody zone of 100 K and up"
+              "rocky bodies formed anywhere a disc zone of 100 K and up"
             ],
             [
               "What would show it wrong",
@@ -49382,14 +49618,14 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "volatile_depletion.cut_temperature_k: the cut of a body scales with the blackbody temperature of its formation distance, CUT_K * T(d, L) / REFERENCE_BLACKBODY_K with T the blackbody temperature (the d^-1/2 L^1/4 law)"
+          "what": "volatile_depletion.cut_temperature_k: the cut of a body scales with the disc temperature of its formation distance, CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K with T the one disc law of GEN.1911 (comet_ice_budget.disk_temperature_k: d^-1/2 inside the star's snow line, d^-0.77 beyond)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the blackbody temperature, K, of the zone the Earth fit is made for (the Sun's light of 3.828e26 W at 1 AU, data/volatile_depletion.json reference)"
+              "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the disc temperature, K, of the zone the Earth fit is made for (1 AU in the disc of the Sun, whose snow line is the one of 3.828e26 W; data/volatile_depletion.json reference). The Earth is the one calibration point of the cut: a Solar System fit to replace with a sourced condensation temperature of the lost elements"
             ],
             [
               "The range it moves in",
@@ -49409,7 +49645,7 @@
             ],
             [
               "Evidence",
-              "the Earth's own orbit; a convention that makes the cut of a body at the Earth's blackbody temperature the Earth's"
+              "the Earth's own orbit; a convention that makes the cut of a body at the Earth's disc temperature the Earth's"
             ]
           ],
           "id": "VD3",
@@ -49420,7 +49656,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the blackbody temperature, K, of the zone the Earth fit is made for (the Sun's light of 3.828e26 W at 1 AU, data/volatile_depletion.json reference)"
+          "what": "volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the disc temperature, K, of the zone the Earth fit is made for (1 AU in the disc of the Sun, whose snow line is the one of 3.828e26 W; data/volatile_depletion.json reference). The Earth is the one calibration point of the cut: a Solar System fit to replace with a sourced condensation temperature of the lost elements"
         },
         {
           "burn_down": null,
@@ -54056,18 +54292,18 @@
       "rows": [
         {
           "burn_down": [
-            "replace",
-            "GEN.1103",
-            "a physical source for the mass the Rogues level cannot hold (the unbound remnants of the channels of section 6.103) replaces the stand-in origin"
+            "replaced",
+            "-",
+            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_ejected_disk_kg`), not from what the Rogues level leaves; the origin label stays and names the real thing"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history)"
+              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
             ],
             [
               "The range it moves in",
-              "none (a label)"
+              "none (a label); the mass is the systems' own"
             ],
             [
               "Where it holds",
@@ -54075,15 +54311,15 @@
             ],
             [
               "What would show it wrong",
-              "a physical source of the mass the Rogues level cannot hold (a measured density of fields)"
+              "a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)"
             ],
             [
               "What replaces it",
-              "a real source: the unbound remnants of the physical channels of section 6.103"
+              "the apparent origin of a field resolved to the system that threw it"
             ],
             [
               "Evidence",
-              "Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in"
+              "Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in; TODO 11-30: the mass from the ejected mass the generated systems record (decision A)"
             ]
           ],
           "id": "TF1",
@@ -54092,32 +54328,32 @@
           "slug": "6-108-tf1",
           "tier": "T9",
           "tier_code": "T9",
-          "tweak": "L3",
+          "tweak": "L0",
           "unread": null,
-          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history)"
+          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (store.sector_ejected_disk_kg, disk_ejection.debris_kg)"
         },
         {
           "burn_down": [
-            "replace",
-            "GEN.1103",
-            "the size-frequency law of the collisional fields sets the largest body and the density of the pieces"
+            "replaced",
+            "-",
+            "GEN.1913: the bodies follow the collisional cascade of [R3679] (index 11/6, 100 m to 100 km) at the field machinery's density; the hand-set cap of 1e17 kg and density of 1500 kg/m3 are gone"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)"
+              "topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (dN/dm proportional to m^-11/6, a size law dN/dr proportional to r^-3.5) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (largest_body_mass_kg)"
             ],
             [
               "The range it moves in",
-              "mass 1e16 to 1e18; density 1000 to 2500"
+              "index 1.6 (streaming instability) to 11/6; top radius 10 to 100 km"
             ],
             [
               "Where it holds",
-              "rubble fields made to fill a mass budget"
+              "rubble fields of cascade debris"
             ],
             [
               "What would show it wrong",
-              "a survey of the size distribution of interstellar debris"
+              "a survey of the size distribution of interstellar debris, or a second interstellar object"
             ],
             [
               "What replaces it",
@@ -54125,18 +54361,18 @@
             ],
             [
               "Evidence",
-              "Boss, 5:42 PM EDT 2026-10-30: smaller bodies and lower density"
+              "[R3679] section 2 (read second-hand, the web-fetch summary of the section): index 1.6 for the streaming instability and 11/6 for a collisional cascade, radii 100 m to 100 km. The old hand-set cap of 1e17 kg and density of 1500 kg/m3 (TODO decision, TF2 of GEN.1126) are gone"
             ]
           ],
           "id": "TF2",
           "key": "6.108:TF2",
           "kind": "P",
           "slug": "6-108-tf2",
-          "tier": "T9",
-          "tier_code": "T9",
-          "tweak": "L3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
           "unread": null,
-          "what": "topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)"
+          "what": "topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (dN/dm proportional to m^-11/6, a size law dN/dr proportional to r^-3.5) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (largest_body_mass_kg)"
         },
         {
           "burn_down": [
@@ -54184,7 +54420,7 @@
           "burn_down": [
             "no data",
             "-",
-            "the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them"
+            "the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them (GEN.1913 changed the budget they cut up, not them)"
           ],
           "fields": [
             [
@@ -54197,7 +54433,7 @@
             ],
             [
               "Where it holds",
-              "the mass the rogues leave unmatched"
+              "the debris budget of a sector"
             ],
             [
               "What would show it wrong",
@@ -54205,7 +54441,7 @@
             ],
             [
               "What replaces it",
-              "the unmatched mass of a smaller or a different galaxy model"
+              "the mass spectrum of the clouds a real source makes"
             ],
             [
               "Evidence",
@@ -54221,6 +54457,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (standin_budget_kg, times the stars the profile expects)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 10"
+            ],
+            [
+              "Where it holds",
+              "a sector with no generated system"
+            ],
+            [
+              "What would show it wrong",
+              "the ejected mass of the generated systems, once measured, differs from it by more than the range"
+            ],
+            [
+              "What replaces it",
+              "the generated systems' own record (the stand-in is used for no sector that holds one)"
+            ],
+            [
+              "Evidence",
+              "[R3679] section 2 (read second-hand): about 1 Earth mass of planetesimals ejected per solar mass of stars, from 0.1 to 10, from the one object. T3 because the estimate stands on a single detection"
+            ]
+          ],
+          "id": "TF5",
+          "key": "6.108:TF5",
+          "kind": "P",
+          "slug": "6-108-tf5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (standin_budget_kg, times the stars the profile expects)"
         }
       ],
       "slug": "6-108-stand-ins-of-the-light-top-up-field",
@@ -54793,6 +55067,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "activity.DECAY_EXPONENTS: the exponent b of L_X/L_bol after saturation by mass (1.0 up to 0.3 solar masses, 1.35 at 0.45, 1.8 at 0.6, 1.45 at 0.8 and 1.0), tuned so each mass keeps its L_X/L_bol at 5 Gyr from the earlier table"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "activity.EUV_X_COEFFICIENT 425 and EUV_X_SLOPE -0.42: the EUV (12 to 92 nm) to X-ray (0.1 to 12 nm) ratio of a star is 425 F_X^-0.42 of its X-ray flux at its surface in erg/s/cm2 ([R0711: Eq. 2a], a fit of the Sun through its cycle; GEN.1890, which replaced the luminosity law log L_EUV = 4.80 + 0.860 log L_X of the law this replaces)"
+            ],
+            [
+              "The range it moves in",
+              "coefficient 300 to 600 and slope -0.35 to -0.5 (the fit's own scatter; the Sun's 6.6 and Proxima's 0.9 to 1.1 sit inside it)"
+            ],
+            [
+              "Where it holds",
+              "every star with a corona (F, G, K and M dwarfs, subgiants and giants by their own surface); the fit is of one star through its cycle, checked by [R0711] against eps Eri, AU Mic and AD Leo (their Table 4 ratios: 1.28, 0.33 and 0.37, against the Sun's 6.13)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured EUV to X-ray ratio of a late M dwarf outside 0.5 to 2 (Proxima: 0.9 [R5378], about 1.1 [R5379]) or of a G star outside 4 to 9 for today's Sun ([R5378]: 6.6)"
+            ],
+            [
+              "What replaces it",
+              "the DEM-based XUV spectra of cool dwarfs by mass and age (the MUSCLES and similar spectra, read from the observations)"
+            ],
+            [
+              "Evidence",
+              "test_activity::test_the_euv_to_x_ray_ratio_is_the_measured_one_of_the_sun_and_of_proxima_centauri"
+            ]
+          ],
+          "id": "AB2",
+          "key": "6.130:AB2",
+          "kind": "P",
+          "slug": "6-130-ab2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "activity.EUV_X_COEFFICIENT 425 and EUV_X_SLOPE -0.42: the EUV (12 to 92 nm) to X-ray (0.1 to 12 nm) ratio of a star is 425 F_X^-0.42 of its X-ray flux at its surface in erg/s/cm2 ([R0711: Eq. 2a], a fit of the Sun through its cycle; GEN.1890, which replaced the luminosity law log L_EUV = 4.80 + 0.860 log L_X of the law this replaces)"
         }
       ],
       "slug": "6-130-stand-ins-of-the-decay-exponent-after-x-ray-saturation",
@@ -58885,7 +59197,7 @@
           "fields": [
             [
               "What it is",
-              "comet_species.N2_OVER_CO (0.0287, 0.09), AR_OVER_H2O (5.8e-6, 8.7e-3), OCS_OVER_H2O (5e-4, 4e-3), SO2_OVER_H2O (3e-4, 2.3e-3) and O2_OVER_H2O (0.020, 0.0465): the bracket of each species between the comets measured, scaled by the host's ratio"
+              "comet_species.OCS_OVER_H2O (5e-4, 4e-3), SO2_OVER_H2O (3e-4, 2.3e-3) and O2_OVER_H2O (0.020, 0.0465): the bracket of each species between the comets measured, scaled by the host's sulfur for OCS and SO2"
             ],
             [
               "The range it moves in",
@@ -58901,11 +59213,11 @@
             ],
             [
               "What replaces it",
-              "a third comet widens it (GEN.1021 later part)"
+              "a third comet widens it, or a temperature law of the species (GEN.1021 later part)"
             ],
             [
               "Evidence",
-              "the widest range between the comets (two sources in question): N2 per CO of 67P and C/2016 R2 [R0109, R0836]; Ar per water of 67P and Hale-Bopp ([R3835, R4215], a coma, not a nucleus); OCS and SO2 the range of the comets in Table 7 of the 46P paper (A&A 648, A49, no comet named; a compilation, so T3); O2 Halley [R3836] to 67P [R0386]; test_comet_species::test_a_comet_measured_falls_inside_its_species_bracket; test_atmosphere_recipes::test_the_comet_species_k7_draws_between_the_comets_measured_and_covers_the_range"
+              "the widest range between the comets (two sources in question): OCS and SO2 the range of the comets in Table 7 of the 46P paper (A&A 648, A49, no comet named; a compilation, so T3); O2 Halley [R3836] to 67P [R0386]; test_comet_species::test_a_comet_measured_falls_inside_its_species_bracket; test_atmosphere_recipes::test_ocs_so2_and_o2_of_k7_draw_between_the_comets_measured_and_cover_the_range"
             ]
           ],
           "id": "CB1",
@@ -58916,94 +59228,56 @@
           "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "comet_species.N2_OVER_CO (0.0287, 0.09), AR_OVER_H2O (5.8e-6, 8.7e-3), OCS_OVER_H2O (5e-4, 4e-3), SO2_OVER_H2O (3e-4, 2.3e-3) and O2_OVER_H2O (0.020, 0.0465): the bracket of each species between the comets measured, scaled by the host's ratio"
+          "what": "comet_species.OCS_OVER_H2O (5e-4, 4e-3), SO2_OVER_H2O (3e-4, 2.3e-3) and O2_OVER_H2O (0.020, 0.0465): the bracket of each species between the comets measured, scaled by the host's sulfur for OCS and SO2"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_species.KR_OVER_AR 0.089 and XE_OVER_KR 0.269 (krypton follows argon, xenon follows krypton)"
+              "comet_ice_formation.AMORPHOUS_SLOPE_K 460.5 (K): the share of CO that ice holds rises as exp(slope (1/T - 1/T_CO2line)) from comet_ice_budget.TRAPPED_FRACTION at the CO2 line (reused as written, CI1 and CI4)"
             ],
             [
               "The range it moves in",
-              "0.089 +/- 0.021 and 0.269 +/- 0.064"
+              "six decades from 25 to 100 K, 300 to 700 K"
             ],
             [
               "Where it holds",
-              "comets of any formation temperature"
+              "ice formed between CO's line (20 K) and the water line"
             ],
             [
               "What would show it wrong",
-              "Kr per Ar or Xe per Kr measured in a second comet outside the errors"
+              "a trapping law of CO in water ice whose slope over 25 to 100 K is outside a factor of 2 of this one"
             ],
             [
               "What replaces it",
-              "a second comet's noble gases"
+              "the table of trapping by temperature, which cannot be read in the open text ([R0802] shows the trapping also depends on deposition rate and partial pressure)"
             ],
             [
               "Evidence",
-              "one comet, 67P [R3834]; the laboratory shifts Ar/Kr and Ar/Xe by at most 40 percent (read in the GEN.1021 report), which is the L1 slack; test_comet_species::test_krypton_and_xenon_are_argon_times_the_ratios_of_67p"
-            ]
-          ],
-          "id": "CB2",
-          "key": "6.59:CB2",
-          "kind": "P",
-          "slug": "6-59-cb2",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L1",
-          "unread": null,
-          "what": "comet_species.KR_OVER_AR 0.089 and XE_OVER_KR 0.269 (krypton follows argon, xenon follows krypton)"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "comet_ice_formation.COLD_CO_OVER_H2O 0.2 (the CO/H2O of the cold end of the comets measured, Hale-Bopp)"
-            ],
-            [
-              "The range it moves in",
-              "0.15 to 0.3"
-            ],
-            [
-              "Where it holds",
-              "comets of the population (row k5)"
-            ],
-            [
-              "What would show it wrong",
-              "a comet at the cold end of its species with CO/H2O outside 0.15 to 0.3"
-            ],
-            [
-              "What replaces it",
-              "the value read when a source opens for Hale-Bopp's CO/H2O"
-            ],
-            [
-              "Evidence",
-              "Hale-Bopp's 'notably high CO' of about 0.2, recalled from the GEN.1021 report and not opened; test_comet_ice_formation::test_the_median_comet_has_the_warm_end_of_every_species_and_hale_bopp_the_cold_end"
+              "Bar-Nun: the trapped gas falls six decades from 25 to 100 K ([R0267], NTRS N90-16610); the 7.5 percent at the CO2 line is [R1336] as cited second-hand (at most 5 to 10 percent); not taken from any comet; test_comet_ice_formation::test_co_is_trapped_in_amorphous_ice_with_the_7_5_percent_of_the_budget_at_the_co2_line_and_more_below"
             ]
           ],
           "id": "CY1",
           "key": "6.59:CY1",
           "kind": "P",
           "slug": "6-59-cy1",
-          "tier": "T2",
-          "tier_code": "T2",
+          "tier": "T3",
+          "tier_code": "T3",
           "tweak": "L1",
           "unread": null,
-          "what": "comet_ice_formation.COLD_CO_OVER_H2O 0.2 (the CO/H2O of the cold end of the comets measured, Hale-Bopp)"
+          "what": "comet_ice_formation.AMORPHOUS_SLOPE_K 460.5 (K): the share of CO that ice holds rises as exp(slope (1/T - 1/T_CO2line)) from comet_ice_budget.TRAPPED_FRACTION at the CO2 line (reused as written, CI1 and CI4)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_ice_formation.RESIDUAL_DEX N2 0.05 and Ar 0.4, and NOBLE_TIE_DEX 0.15 (decades)"
+              "comet_ice_formation.RESIDUAL_DEX N2 0.15, Ar 0.4, Kr 0.15 and Xe 0.15 (decades)"
             ],
             [
               "The range it moves in",
-              "N2 0.03 to 0.1; Ar 0.2 to 0.8; ties 0.1 to 0.2"
+              "N2 0.1 to 0.2; Ar 0.2 to 0.8; Kr and Xe 0.1 to 0.2"
             ],
             [
               "Where it holds",
@@ -59019,7 +59293,7 @@
             ],
             [
               "Evidence",
-              "the range of N2 per CO in C/2016 R2 (0.06 to 0.09, 0.18 dex) and of argon in 67P over its season (1.4 decades) over the square root of 12, and the laboratory's 40 percent fractionation; test_comet_ice_formation::test_a_residual_moves_only_its_own_species_by_its_width"
+              "N2: the range of N2 per CO of the two comets (0.0287 to 0.09, 0.5 dex) over the square root of 12; Ar: 67P's own season (1.4 decades) over the square root of 12; Kr and Xe: the laboratory's 40 percent fractionation; test_comet_ice_formation::test_a_residual_moves_only_its_own_species_by_its_width"
             ]
           ],
           "id": "CY2",
@@ -59030,34 +59304,34 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "comet_ice_formation.RESIDUAL_DEX N2 0.05 and Ar 0.4, and NOBLE_TIE_DEX 0.15 (decades)"
+          "what": "comet_ice_formation.RESIDUAL_DEX N2 0.15, Ar 0.4, Kr 0.15 and Xe 0.15 (decades)"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "comet_ice_formation.K_PER_DECADE 12.5 (75 K over six decades) through the Halley anchor (3.5 percent CO at 48 K)"
+              "comet_ice_formation.HYDRATE_SLOPE_K 2300 (K): the held share of Ar, Kr or Xe above its clathrate line falls as exp(-slope (1/T_line - 1/T)), a hydrate dissociation enthalpy of 19 kJ/mol over R"
             ],
             [
               "The range it moves in",
-              "10 to 15 K per decade; anchor +/- 5 K"
+              "15 to 35 kJ/mol (1800 to 4200 K)"
             ],
             [
               "Where it holds",
-              "ice formed between 25 and 100 K"
+              "ice formed above a noble gas's clathrate line"
             ],
             [
               "What would show it wrong",
-              "a laboratory law of CO trapping against temperature that departs from log-linear by more than a factor of 3 over 38 to 50 K"
+              "a hydrate dissociation enthalpy of Ar, Kr or Xe outside 15 to 35 kJ/mol"
             ],
             [
               "What replaces it",
-              "the table of trapping by temperature, which cannot be read in the open text ([R0802] shows the trapping also depends on deposition rate and partial pressure)"
+              "a clathrate occupancy calculation with the guests' own potentials (Mousis and others 2016, [R5385], whose curves are in figures only)"
             ],
             [
               "Evidence",
-              "Bar-Nun: the trapped gas falls six decades from 25 to 100 K and Halley's CO needs 48 +/- 5 K ([R0267], NTRS N90-16610); test_comet_ice_formation::test_the_laboratory_law_gives_halley_its_anchor_and_six_decades_in_75_kelvin"
+              "recalled from the hydrate tables, not opened; not taken from any comet, but the value was set inside the range after seeing that 67P's argon wants 19 to 21 kJ/mol, so the argon of 67P is not an independent check; test_comet_ice_formation::test_how_far_each_comet_measured_lands"
             ]
           ],
           "id": "CY3",
@@ -59068,7 +59342,121 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "comet_ice_formation.K_PER_DECADE 12.5 (75 K over six decades) through the Halley anchor (3.5 percent CO at 48 K)"
+          "what": "comet_ice_formation.HYDRATE_SLOPE_K 2300 (K): the held share of Ar, Kr or Xe above its clathrate line falls as exp(-slope (1/T_line - 1/T)), a hydrate dissociation enthalpy of 19 kJ/mol over R"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "comet_ice_formation.PURE_NOBLE_LINE_K 22.5 (the temperature below which argon, krypton and xenon freeze whole; the CO and N2 lines are disk_condensation.LINES_K)"
+            ],
+            [
+              "The range it moves in",
+              "20 to 25 K"
+            ],
+            [
+              "Where it holds",
+              "ice formed below 30 K"
+            ],
+            [
+              "What would show it wrong",
+              "a noble-gas pure ice line outside 20 to 25 K"
+            ],
+            [
+              "What replaces it",
+              "a vapour-pressure table of the three"
+            ],
+            [
+              "Evidence",
+              "[R5385] Sections 2 and 3 (second-hand): pure condensation of N2, Ar and CO at about 20 to 25 K; test_comet_ice_formation::test_the_clathrate_lines_are_the_registered_condensation_lines_and_krypton_xenon_hold_the_cage_share_where_argon_does_not"
+            ]
+          ],
+          "id": "CY4",
+          "key": "6.59:CY4",
+          "kind": "P",
+          "slug": "6-59-cy4",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "comet_ice_formation.PURE_NOBLE_LINE_K 22.5 (the temperature below which argon, krypton and xenon freeze whole; the CO and N2 lines are disk_condensation.LINES_K)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "comet_ice_formation.CAGE_PER_WATER 8/46 (a structure I clathrate takes 8 guests per 46 waters at full occupancy), shared among the CO, N2 and noble gases the nebula offers (the held share of each is about 8 percent)"
+            ],
+            [
+              "The range it moves in",
+              "0.15 to 0.2 per water; structure II 24/136"
+            ],
+            [
+              "Where it holds",
+              "a hydrate of water ice"
+            ],
+            [
+              "What would show it wrong",
+              "a hydrate of the guests that holds more than one per 4.5 waters at full occupancy"
+            ],
+            [
+              "What replaces it",
+              "a calculation of the cage occupancy of each guest by its own Langmuir constant"
+            ],
+            [
+              "Evidence",
+              "recalled from the hydrate crystallography, not opened; no comet: test_comet_ice_formation::test_the_cages_take_no_more_than_the_water_has_and_the_guests_share_them"
+            ]
+          ],
+          "id": "CY5",
+          "key": "6.59:CY5",
+          "kind": "P",
+          "slug": "6-59-cy5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "comet_ice_formation.CAGE_PER_WATER 8/46 (a structure I clathrate takes 8 guests per 46 waters at full occupancy), shared among the CO, N2 and noble gases the nebula offers (the held share of each is about 8 percent)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "comet_ice_formation.N2_PER_CO sqrt(0.0287 x 0.09), 0.051 (N2 per CO of a comet of the population, for a host with the proto-solar nitrogen per carbon; not a comet's value)"
+            ],
+            [
+              "The range it moves in",
+              "0.0287 to 0.09"
+            ],
+            [
+              "Where it holds",
+              "comets of the population"
+            ],
+            [
+              "What would show it wrong",
+              "a comet with N2 per CO outside the two measured by more than the spread (CY2)"
+            ],
+            [
+              "What replaces it",
+              "a trapping law of N2 against CO, which no source gives"
+            ],
+            [
+              "Evidence",
+              "the geometric mean of the two comets that measured it: 67P 0.0287 [R0109] and C/2016 R2 0.09 [R0836]; a statistic tuned to the comets, not a physical law; test_comet_ice_formation::test_n2_follows_the_co_by_one_number_for_the_population_not_the_value_of_a_comet"
+            ]
+          ],
+          "id": "CY6",
+          "key": "6.59:CY6",
+          "kind": "P",
+          "slug": "6-59-cy6",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L2",
+          "unread": null,
+          "what": "comet_ice_formation.N2_PER_CO sqrt(0.0287 x 0.09), 0.051 (N2 per CO of a comet of the population, for a host with the proto-solar nitrogen per carbon; not a comet's value)"
         }
       ],
       "slug": "6-59-stand-ins-of-the-comet-species",
@@ -62593,44 +62981,6 @@
           "tweak": "L0",
           "unread": null,
           "what": "bulk_structure mantle table (_MANTLE_RHO to 2.8 TPa, a Gibbs minimisation of the [R4233] end-members, no dissociation steps) is kept as it is"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "bulk_structure.core_radius_earth: the radius of the rock and iron core under an envelope, R = (1.07 - 0.21 f_iron) M^(1/3.7) Earth radii at the 2:1 rock to iron of the envelope law ([R4882: Eq. 2], read in the paper; about 0.01 Earth radii from its PREM-based models over 1 to 8 Earth masses and an iron fraction of 0 to 0.4), taken beyond 8 Earth masses as the same power law; it replaces the 0.25 power of [R2741: Eq. 1], 3 percent under the same models at 5 Earth masses (GEN.1862)"
-            ],
-            [
-              "The range it moves in",
-              "bulk_structure.CORE_RADIUS_COEFFICIENT, CORE_RADIUS_IRON_SLOPE, CORE_RADIUS_MASS_EXPONENT, CORE_RADIUS_IRON_FRACTION"
-            ],
-            [
-              "Where it holds",
-              "rocky and mixed cores of 0.1 to 20 Earth masses under an envelope (the fit's own range is 1 to 8)"
-            ],
-            [
-              "What would show it wrong",
-              "a core of 8 to 20 Earth masses whose radius differs from the interior solver's (radius_fit_earth at an Earth-like iron fraction) by more than 5 percent: the power law is 2 percent over it at 12 Earth masses and 5 percent at 20"
-            ],
-            [
-              "What replaces it",
-              "the interior solver's radius at the core's mass"
-            ],
-            [
-              "Evidence",
-              "READ ([R4882] Eq. 2 and its table of closed forms; checked here against the interior solver: 1.002 / 0.994, 1.208 / 1.207, 1.457 / 1.454, 1.757 / 1.734 at 1, 2, 4, 8 Earth masses) ; KNOWN MISS (census of 800 systems with GEN.1861 and EC1 0.025): planets of 3 to 4.57 Earth radii at orbits under 100 days are 0.148 a star against 0.071 in [R1478: Table 4] (2.1 times), and those of 1.97 to 2.43 radii are 0.4 to 0.5 of it; the valley survey is inside its targets on 7500's own base (main of 11-26, onset 1 Gyr, the older EUV law), the census shape is not, taken with GEN.1870. KNOWN GAP, valley (measured 11-28 on the Train 65 head with the EUV law of GEN.1890 and EC1 0.025): the law is 3 percent larger than the older 0.25 power at the same core mass, so the valley at 10 d rises about 0.07 Earth radii, and the radius target (1.84 +- 0.03) misses at z +2.49 at the birth median (z by f_env0: 0.03 +2.54, 0.035 +2.47, 0.04 +2.05, 0.05 +1.96, 0.07 +1.88, 0.1 +1.33, 0.2 +1.39; the slope passes at every one, z about -1); the onset of row AM81 (1 Gyr, L3) was tuned on the older law and is the only dial that moves it, so the law waits for the decision on AM81 (GEN.1862)"
-            ]
-          ],
-          "id": "SE5",
-          "key": "6.245:SE5",
-          "kind": "D",
-          "slug": "6-245-se5",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L0",
-          "unread": null,
-          "what": "bulk_structure.core_radius_earth: the radius of the rock and iron core under an envelope, R = (1.07 - 0.21 f_iron) M^(1/3.7) Earth radii at the 2:1 rock to iron of the envelope law ([R4882: Eq. 2], read in the paper; about 0.01 Earth radii from its PREM-based models over 1 to 8 Earth masses and an iron fraction of 0 to 0.4), taken beyond 8 Earth masses as the same power law; it replaces the 0.25 power of [R2741: Eq. 1], 3 percent under the same models at 5 Earth masses (GEN.1862)"
         }
       ],
       "slug": "6-245-stand-ins-of-the-dissociation-of-mgsio3-in-the-mantles-of-massive-rocky-planets",
@@ -69949,6 +70299,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "ground_albedo.weathered_albedo: the fresh albedo times 1 - d (1 - exp(-t / tau_w)) with t the body's age, tau_w log-uniform 1 to 2 Gyr and d uniform 0.3 to 0.7, applied only to a body that ends with no air (the placeholders of the design note, ground_albedo.TAU_W_GY, DEPTH)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "surface_composition.ALBEDO_ROWS[\"intermediate\"]: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands)"
+            ],
+            [
+              "The range it moves in",
+              "the two weights 0.45 to 0.55 (the silica widths of the two fields, 5 and 6 percent); one sample of each rock"
+            ],
+            [
+              "Where it holds",
+              "the intermediate volcanic ground (andesitic melt of a stored mantle), powder"
+            ],
+            [
+              "What would show it wrong",
+              "a measured andesite or basaltic andesite powder spectrum outside 0.1 of either sample in a band, or the two samples differing by more than a factor of 2 between rocks of one field"
+            ],
+            [
+              "What replaces it",
+              "a reflectance spectrum of the melt's own norm (mineral spectra mixed by the assemblage of rock_assemblage)"
+            ],
+            [
+              "Evidence",
+              "part E table 2.6 (Paragas basaltic andesite and STM 101 andesite powders, [R3425] hemispherical reflectance), computed over the bands; test_surface_composition::test_the_intermediate_ground_has_a_measured_colour"
+            ]
+          ],
+          "id": "GA4",
+          "key": "6.290:GA4",
+          "kind": "P",
+          "slug": "6-290-ga4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "surface_composition.ALBEDO_ROWS[\"intermediate\"]: the colour of the intermediate ground (52 to 63 percent silica) is half the basaltic andesite powder and half the andesite powder of part E table 2.6, one Paragas sample each (0.149, 0.153, 0.166 and 0.247, 0.280, 0.297 in the three visible bands)"
         }
       ],
       "slug": "6-290-stand-ins-of-the-bond-albedo-of-a-dry-body-s-ground",
@@ -71471,7 +71859,7 @@
           "fields": [
             [
               "what stands in (constant)",
-              "the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
+              "the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; refitted again (GEN.1854) on 750 carbon dioxide and nitrogen airs with two to six minor infrared gases at 1e-9 to 1e-2 of the air and 300 airs around a body of the radiation sweep, each with two twins (2,100 in all) that double every infrared-active gas or one of them, and a penalty that holds each twin at or above its air (the model never cools the ground for more of a greenhouse gas), and on the model's answers for about 1,800 cool airs of the generator of seeds 6000 to 6100; refitted again (GEN.1868) with the model's answers for hot rocky airs of the generator (the first refit read them at 9,000 to 11,000 K where the model gives 1,000 to 1,300 K: median error 19 percent on 144 airs the fit never saw, 4.6 after) and for 160 airs of the hydrogen envelope of test_a_metal_rich_hydrogen_envelope_reads_what_the_model_gives, with the envelope airs held at the answers of the table before; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
             ],
             [
               "What replaces it",
@@ -71486,7 +71874,7 @@
           "tier_code": "T1",
           "tweak": "L0",
           "unread": null,
-          "what": "IR11: the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
+          "what": "IR11: the fitted greenhouse table (physics/greenhouse_table.py, physics/data/greenhouse_table.json): a network of the 16 features of an air (GEN.850) fitted to the model's surface temperature on the airs the generator makes, perturbed copies, designed families and (GEN.1304) 10,000 temperate wet airs with their vapor free, refitted from the previous file with the hot airs and the airs the tests check held at their old answers; refitted again (GEN.1854) on 750 carbon dioxide and nitrogen airs with two to six minor infrared gases at 1e-9 to 1e-2 of the air and 300 airs around a body of the radiation sweep, each with two twins (2,100 in all) that double every infrared-active gas or one of them, and a penalty that holds each twin at or above its air (the model never cools the ground for more of a greenhouse gas), and on the model's answers for about 1,800 cool airs of the generator of seeds 6000 to 6100; refitted again (GEN.1868) with the model's answers for hot rocky airs of the generator (the first refit read them at 9,000 to 11,000 K where the model gives 1,000 to 1,300 K: median error 19 percent on 144 airs the fit never saw, 4.6 after) and for 160 airs of the hydrogen envelope of test_a_metal_rich_hydrogen_envelope_reads_what_the_model_gives, with the envelope airs held at the answers of the table before; its error is the file's own stated validation, the table is refused when the datasets it was fitted to change, and an air outside the fitted range is held at the range's edge"
         },
         {
           "burn_down": [
@@ -71653,6 +72041,82 @@
           "fields": [
             [
               "What it is",
+              "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+            ],
+            [
+              "The range it moves in",
+              "1e7 to 1e9 Pa (22 MPa is the critical pressure of water; the table does not converge over 1e8)"
+            ],
+            [
+              "Where it holds",
+              "steam-dominated airs of bodies past the runaway limit, over the critical temperature of water at the 1,000 bar level"
+            ],
+            [
+              "What would show it wrong",
+              "a radiative-convective run of the 1,000 bar to 10 GPa steam envelope that stands more than 20 percent off the temperature the table gives at 1,000 bar"
+            ],
+            [
+              "What replaces it",
+              "an envelope model with a high-pressure equation of state and a k-table beyond 100 bar (the equations of state of [R1754] and the patchwork of the envelope papers), which would give the base of the envelope and its radius"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics: over the critical point water has no gas and no liquid, so no ground is defined [R5388]; where to cut the stored air is argued from the model's own range, not derived"
+            ]
+          ],
+          "id": "IR23",
+          "key": "6.6c:IR23",
+          "kind": "P",
+          "slug": "6-6c-ir23",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.ENVELOPE_START_PA 1e8 (a steam-dominated air that would stand over 1,000 bar is the top of a supercritical water envelope: the air is stored at the 1,000 bar level of the same mixture and the water under it is the envelope; the pressure a steam atmosphere is connected to the hydrosphere at in [R5389] and the top of the pressure range the greenhouse table is fitted on, GEN.1910)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.ENVELOPE_WATER_SHARE 0.5 (the share of the moles of the air that is steam, over which an air of more than 1,000 bar is an envelope's; water mixes with CO2 and the other gases above its critical point, so the mixture goes down with it)"
+            ],
+            [
+              "The range it moves in",
+              "0.3 to 0.9"
+            ],
+            [
+              "Where it holds",
+              "steam-dominated airs over 1,000 bar"
+            ],
+            [
+              "What would show it wrong",
+              "a deep air of 30 to 50 percent steam that is not one fluid with the rest of its gases"
+            ],
+            [
+              "What replaces it",
+              "the miscibility of the mixture from an equation of state"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics (supercritical water is a good solvent of gases; the cut at half is a round number)"
+            ]
+          ],
+          "id": "IR24",
+          "key": "6.6c:IR24",
+          "kind": "P",
+          "slug": "6-6c-ir24",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.ENVELOPE_WATER_SHARE 0.5 (the share of the moles of the air that is steam, over which an air of more than 1,000 bar is an envelope's; water mixes with CO2 and the other gases above its critical point, so the mixture goes down with it)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "greenhouse_table.FITTED_UP_TO_K 4000 is no longer a clamp (GEN.1580): above the fit's 4,000 K the table gives T_e exp(ratio) of the same log ratio, an extrapolation of the fit; the surface stops at the ionization ceiling (CC7)"
             ],
             [
@@ -71761,6 +72225,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "gases.Gas.infrared_class (GEN.1629): a gas whose row has no ir flag (52 of 124: the atoms, radicals and rock vapours added after the first 72) takes the class its structure gives, the gas table's own rule (composition-model.md section 4a: monatomic none, homonuclear diatomics collision-induced only, the rest infrared): an atom none, a diatomic of one element cia, any other molecule ir (so the generic stand-in band of line_opacity and the ir share of the greenhouse table); the table, the thin-air scaling and the opacity all read it, where they read the null three ways before"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "radiative_convective.CLOUD_LIQUID_EXPONENT 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, (1 - T/T_c)^0.325, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own"
+            ],
+            [
+              "The range it moves in",
+              "0.30 to 0.36 (the measured spread of fluids' coexistence exponents; recalled, not read here)"
+            ],
+            [
+              "Where it holds",
+              "the surface temperature above 288 K, Column.cloud_share (the steam tables' density contrast against 288 K: 0.82 at 500 K, 0.60 at 600 K; the law gives 0.75 and 0.51)"
+            ],
+            [
+              "What would show it wrong",
+              "tests/test_radiative_convective.py::test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step"
+            ],
+            [
+              "What replaces it",
+              "a measured coexistence exponent for water outside 0.30 to 0.36, or a published cloud model of a hot steam air that keeps its cloud to the critical point"
+            ],
+            [
+              "Evidence",
+              "the form is physics (the critical scaling of the density contrast), the exponent is recalled, so the tier is an educated guess from physics; replaces a hand 500 K start TODO asked to tie to the physics"
+            ]
+          ],
+          "id": "IR22",
+          "key": "6.6c:IR22",
+          "kind": "P",
+          "slug": "6-6c-ir22",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": "by design",
+          "what": "radiative_convective.CLOUD_LIQUID_EXPONENT 0.325 (GEN.1781): the liquid water a cloud holds is the liquid-vapor density contrast of water, (1 - T/T_c)^0.325, against its value at the Earth's surface (288 K, where IR12 is fitted), whole there and under and nothing at the critical temperature 647.1 K; the exponent is that of a simple fluid's coexistence curve; no start temperature of its own"
         }
       ],
       "slug": "6-6c-stand-ins-of-the-greenhouse-table-above-and-below-what-it-was-fitted-on-gen-1238-gen-1580-gen-1588",
@@ -76989,6 +77491,44 @@
           "fields": [
             [
               "What it is",
+              "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
+            ],
+            [
+              "The range it moves in",
+              "0.81 to 0.96 at 540 Myr (the interval 300 to 1000 Myr)"
+            ],
+            [
+              "Where it holds",
+              "impacts over about 12 km (rarer than once in 100 Myr) and nothing else (floods and the threshold of life ages are under it)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured kill of the largest events of the record that differs from 0.90 at its interval, or a second event as large as the end-Permian in the Phanerozoic"
+            ],
+            [
+              "What replaces it",
+              "the kill curve of the paper read in full [R5320]"
+            ],
+            [
+              "Evidence",
+              "the figures of the end-Permian from memory, not read in this session: a secondary page's 81 to 96 percent range; the single event in 540 Myr is a count of one, so the interval is a lower bound"
+            ]
+          ],
+          "id": "EV6b",
+          "key": "6.313:EV6b",
+          "kind": "D",
+          "slug": "6-313-ev6b",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "air_events.KILL_CURVE fourth point (540 Myr, 0.90): the end-Permian, the Earth's largest extinction, once in the 540 Myr of the Phanerozoic, at 0.90 of species inside the 0.81 to 0.96 the estimates give; the curve is straight in the log from the 100 Myr point (0.65) to it and holds 0.90 for rarer events. Before GEN.1875 the curve ended at 0.65 for 100 Myr and held it for every rarer event: that cap was only the last point of the secondary article's table held flat, with no source for it (the sources reachable here, the abstract of the 1991 paper and the PNAS abstract of the 1994 paper, both by Raup, give no kill beyond 100 Myr; the 1991 abstract says craters of 100 to 150 km, about 10 km impactors, kill 45 to 60 percent of species, consistent with the curve)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
               "air_events.RECOVERY_GYR 0.010: the origination that follows an extinction lags it by about 10 Myr, the same after the large ones as after the small"
             ],
             [
@@ -77073,7 +77613,7 @@
           "fields": [
             [
               "What it is",
-              "life_ages.AGE_KILL_THRESHOLD 0.30: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 10 Myr (4.1 km), read from the kill curve. The Boss picked 0.30 from the measured range (5:50 PM EST 11-19: an extinction that kills 30 percent or more ends a life age, about one age per 10 Myr; 0.65 would give fewer, longer ages)"
+              "life_ages.AGE_KILL_THRESHOLD 0.60: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 72 Myr (about 10 km), read from the kill curve. The Boss picked 0.60 from the measured range (11:18 PM EST 11-26, GEN.1852: 9.7 events a Gyr against the Earth's Big Five at about 9; it was 0.30 until then, the pick of 5:50 PM EST 11-19, 24 a Gyr)"
             ],
             [
               "The range it moves in",
@@ -77085,7 +77625,7 @@
             ],
             [
               "What would show it wrong",
-              "a record of eras whose boundaries are not the extinctions that kill 30 percent or more, or a Boss pick of another share"
+              "a record of eras whose boundaries are not the extinctions that kill 60 percent or more, or a Boss pick of another share"
             ],
             [
               "What replaces it",
@@ -77104,7 +77644,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "life_ages.AGE_KILL_THRESHOLD 0.30: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 10 Myr (4.1 km), read from the kill curve. The Boss picked 0.30 from the measured range (5:50 PM EST 11-19: an extinction that kills 30 percent or more ends a life age, about one age per 10 Myr; 0.65 would give fewer, longer ages)"
+          "what": "life_ages.AGE_KILL_THRESHOLD 0.60: the share of species an event must kill to end a life age; the impact size that reaches it is the one the Earth has once per 72 Myr (about 10 km), read from the kill curve. The Boss picked 0.60 from the measured range (11:18 PM EST 11-26, GEN.1852: 9.7 events a Gyr against the Earth's Big Five at about 9; it was 0.30 until then, the pick of 5:50 PM EST 11-19, 24 a Gyr)"
         },
         {
           "burn_down": null,
@@ -79141,7 +79681,7 @@
           "fields": [
             [
               "What it is",
-              "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.65 like any event of 100 Myr or more)"
+              "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.90, as for any event of 540 Myr or more)"
             ],
             [
               "The range it moves in",
@@ -79172,7 +79712,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.65 like any event of 100 Myr or more)"
+          "what": "extinction_effects.RESET_RECURRENCE_MYR 1000: an extinction resets the animals only if it is an impact the Earth has less often than once in 1 Gyr (an impactor of about 37 km on the size law of air_events; the kill curve gives it 0.90, as for any event of 540 Myr or more)"
         },
         {
           "burn_down": null,
@@ -80085,7 +80625,7 @@
           "fields": [
             [
               "Evidence",
-              "[R5354] reads the secondary peak from stars of 0.7 to 1 solar masses; no source gives the lowest mass of a merger product, so 0.7 is the lower edge of that range, not a measurement"
+              "[R5354] reads the secondary peak from stars of 0.7 to 1 solar masses; no source gives the lowest mass of a merger product, so the floor is nudged from that range's lower edge (0.7) to 0.65 inside its 0.6 to 0.8 uncertainty (GEN.1896): the census of the white dwarf types (TEST.164) found 7.4 percent of old white dwarfs flagged at 0.7, under the 8 to 12 percent of [R5354], and 0.65 gives 10.8 percent (9.7 to 11.9 over the region classes)"
             ],
             [
               "What it is",
@@ -80093,7 +80633,7 @@
             ],
             [
               "The range it moves in",
-              "0.7 solar masses (0.6 to 0.8)"
+              "0.65 solar masses (0.6 to 0.8)"
             ],
             [
               "Where it holds",
@@ -80114,7 +80654,7 @@
           "slug": "6-330-wm3",
           "tier": "T4",
           "tier_code": "T4",
-          "tweak": "L0",
+          "tweak": "L1",
           "unread": null,
           "what": "tuning.WHITE_DWARF_MERGER_FLOOR_SOL"
         }
@@ -80409,6 +80949,204 @@
       "title": "Stand-ins of the size of a dwarf galaxy (GEN.612)"
     },
     {
+      "key": "6.339",
+      "number": "6.339",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.SUPERBUBBLE_DRIVING_POWER_ERG_S 6.3e36 erg/s, the one power of every bubble (Boss's choice), with SUPERBUBBLE_DRIVING_DENSITY_CM3 0.5 and SUPERBUBBLE_MEAN_MASS_PER_PARTICLE 1.25 in Weaver's R = 0.76 (L t^3 / rho)^(1/5), solved for the age (bubble_field.age_myr)"
+            ],
+            [
+              "The range it moves in",
+              "1e36 to 1e37 erg/s (the observed means of M31, M33 and the SMC are 4.8e36, 6.3e36 and 8.6e36)"
+            ],
+            [
+              "Where it holds",
+              "any bubble of 50 to 500 pc"
+            ],
+            [
+              "What would show it wrong",
+              "a measured age of a bubble of known radius more than a factor 3 from the law at this power"
+            ],
+            [
+              "What replaces it",
+              "a power drawn per bubble from the luminosity function of its association (slope 1.4 to 2.1, [R5373])"
+            ],
+            [
+              "Evidence",
+              "[R5373: section 3, eq. 24 and Table 3] (read: the Weaver radius law in cgs, n = 0.5 per cm3 with mu = 1.25, mean powers of four galaxies) and [R5374] (the law, cited second-hand through [R5373]'s eq. 24)"
+            ]
+          ],
+          "id": "SB1",
+          "key": "6.339:SB1",
+          "kind": "T",
+          "slug": "6-339-sb1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.SUPERBUBBLE_DRIVING_POWER_ERG_S 6.3e36 erg/s, the one power of every bubble (Boss's choice), with SUPERBUBBLE_DRIVING_DENSITY_CM3 0.5 and SUPERBUBBLE_MEAN_MASS_PER_PARTICLE 1.25 in Weaver's R = 0.76 (L t^3 / rho)^(1/5), solved for the age (bubble_field.age_myr)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.SUPERBUBBLE_EXPANSION_LIFETIME_MYR 40 Myr: the cap on a bubble's age, the time its driving power lasts"
+            ],
+            [
+              "The range it moves in",
+              "30 to 50 Myr"
+            ],
+            [
+              "Where it holds",
+              "every bubble"
+            ],
+            [
+              "What would show it wrong",
+              "a measured driving time of superbubbles far from 40 Myr"
+            ],
+            [
+              "What replaces it",
+              "the lifetime of the association's own stars"
+            ],
+            [
+              "Evidence",
+              "[R5373: section 2.1] (read: the constant power lasts until the lowest-mass supernova progenitors, about 8 solar masses, expire at about 40 Myr)"
+            ]
+          ],
+          "id": "SB2",
+          "key": "6.339:SB2",
+          "kind": "D",
+          "slug": "6-339-sb2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.SUPERBUBBLE_EXPANSION_LIFETIME_MYR 40 Myr: the cap on a bubble's age, the time its driving power lasts"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
+            ],
+            [
+              "The range it moves in",
+              "0.03 to 0.30"
+            ],
+            [
+              "Where it holds",
+              "young stars on and inside every bubble"
+            ],
+            [
+              "What would show it wrong",
+              "the census share of young stars on a shell outside 14 to 30 percent of the young stars [R4347], or a total of the disk's young stars far from 1"
+            ],
+            [
+              "What replaces it",
+              "a shell thickness from the cooling of the swept-up gas, or a measured shell density"
+            ],
+            [
+              "Evidence",
+              "tuned to the census (Boss chose 0.3 on 2026-11-29, 1:58 AM EST, GEN.393): the cooled-shell derivation (compression (20 / 8)^2 = 6, so t = 1/18 = 0.06) raised the disk's young stars to 1.45 of their count with 40 percent on a shell; at 0.3 the young stars are 0.99 of their count and 24 percent are on a shell, inside [R4347]'s 14 to 30 percent; the shell sits on [R4916]'s Local Bubble (young stars on its surface)"
+            ]
+          ],
+          "id": "SB3",
+          "key": "6.339:SB3",
+          "kind": "T",
+          "slug": "6-339-sb3",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.SUPERBUBBLE_SHELL_THICKNESS 0.3 of the radius, with the shell's density 1 / (3 t) = 1.11 times the disk's and its star formation that to the power SUPERBUBBLE_SCHMIDT_EXPONENT (1.17 times)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.SUPERBUBBLE_SCHMIDT_EXPONENT 1.5: the rate of star formation per volume goes as the gas density to this power"
+            ],
+            [
+              "The range it moves in",
+              "1.4 to 1.65 (the surface law's range, STAR_FORMATION_LAW_EXPONENT)"
+            ],
+            [
+              "Where it holds",
+              "gas of 0.001 to 100 atoms per cm3"
+            ],
+            [
+              "What would show it wrong",
+              "a measured volume law far from 1.5"
+            ],
+            [
+              "What replaces it",
+              "the disk's own law, 1.4, where the gas has the same density scale"
+            ],
+            [
+              "Evidence",
+              "RECALLED (the Schmidt law of the volume density, fitted from 1.4 to 2 in the literature, not opened here; the project's surface law is 1.4 +/- 0.15, [R2321]); the shell factor is 13.1 at 1.5 and 11.0 at 1.4"
+            ]
+          ],
+          "id": "SB4",
+          "key": "6.339:SB4",
+          "kind": "B",
+          "slug": "6-339-sb4",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.SUPERBUBBLE_SCHMIDT_EXPONENT 1.5: the rate of star formation per volume goes as the gas density to this power"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.SUPERBUBBLE_EDGE_SHARE 0.25: the half-width of the smooth edge of the shell as a share of its thickness"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 0.5"
+            ],
+            [
+              "Where it holds",
+              "any bubble"
+            ],
+            [
+              "What would show it wrong",
+              "not a physical quantity: no measurement can falsify it; it only removes the step so a bound and a cell mean see a smooth factor"
+            ],
+            [
+              "What replaces it",
+              "a measured shell profile"
+            ],
+            [
+              "Evidence",
+              "design: docs/design/galaxy/superbubble-density.md section 3 asks for a factor that is smooth in the depth"
+            ]
+          ],
+          "id": "SB5",
+          "key": "6.339:SB5",
+          "kind": "P",
+          "slug": "6-339-sb5",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.SUPERBUBBLE_EDGE_SHARE 0.25: the half-width of the smooth edge of the shell as a share of its thickness"
+        }
+      ],
+      "slug": "6-339-stand-ins-of-the-superbubble-factor-gen-392",
+      "title": "Stand-ins of the superbubble factor (GEN.392)"
+    },
+    {
       "key": "6.337",
       "number": "6.337",
       "rows": [
@@ -80453,6 +81191,658 @@
       ],
       "slug": "6-337-stand-ins-of-the-black-hole-mass-trend-gen-554",
       "title": "Stand-ins of the black hole mass trend (GEN.554)"
+    },
+    {
+      "key": "6.338",
+      "number": "6.338",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.PLANET_HOST_MAX_MASS_SOLAR 10: a star of 10 solar masses at birth or more holds no planet; below it the generator is unchanged"
+            ],
+            [
+              "The range it moves in",
+              "6 to 15 solar masses"
+            ],
+            [
+              "Where it holds",
+              "stars with a birth mass at and above the cut, single or the primary of a pair"
+            ],
+            [
+              "What would show it wrong",
+              "a planet found around a single star over 10 solar masses, or a disk survey of O stars with disks past 1 Myr"
+            ],
+            [
+              "What replaces it",
+              "a smooth decline of the share of stars that hold giants from 3 to 10 solar masses (the radial-velocity occurrence falls off above about 2.5 to 3), and a formation-time model of the disks of the O and early B stars"
+            ],
+            [
+              "Evidence",
+              "b Cen (AB)b: host 6 to 10 solar masses, one giant at 556 AU [R5369]; mu2 Sco b: host about 9 solar masses [R5370]; the occurrence of giants falls above 2.5 to 3 solar masses [R2172, R5368]; all second hand, the papers not read; the generator holds no giant-core growth time and the disk law is flat above 1.3 solar masses, so the cut cannot be derived from them"
+            ]
+          ],
+          "id": "PH1",
+          "key": "6.338:PH1",
+          "kind": "B",
+          "slug": "6-338-ph1",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.PLANET_HOST_MAX_MASS_SOLAR 10: a star of 10 solar masses at birth or more holds no planet; below it the generator is unchanged"
+        }
+      ],
+      "slug": "6-338-stand-in-of-the-heaviest-star-that-holds-planets-gen-1866",
+      "title": "Stand-in of the heaviest star that holds planets (GEN.1866)"
+    },
+    {
+      "key": "6.341",
+      "number": "6.341",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLOUD_EDGE_SURVIVING_SHARE 0.01: the share of a star's comet cloud that is left at its outer edge; a wide orbit is disrupted in a time that goes with 1 / a, so the share left at a is 2^(-a / a_half) and the cloud ends at a_half log2(1 / share), about 6.6 times the half-survival size (place_terms.cloud_limit_au); the aphelion limit of a comet is twice that (StarSystem._cloud_aphelion_limit_au)"
+            ],
+            [
+              "The range it moves in",
+              "0.003 to 0.03 (the edge moves from 8 to 5 times the half-survival size)"
+            ],
+            [
+              "Where it holds",
+              "comets on orbits wider than the half-survival size, a place of one density and one pass speed"
+            ],
+            [
+              "What would show it wrong",
+              "a census of the Oort cloud's number against distance (the outer edge of the cloud, recalled at 4e4 to 5e4 AU, not read), or a long-period comet whose aphelion lies past the cut at its place"
+            ],
+            [
+              "What replaces it",
+              "an integration of the comet orbits against the place's stars, with the mass spectrum"
+            ],
+            [
+              "Evidence",
+              "[R2166] the half-survival size (second-hand); [R0229, R5382] the survival of wide binaries (second-hand, the papers are not read); the Oort cloud's edge at 4e4 AU is recalled"
+            ]
+          ],
+          "id": "TD1",
+          "key": "6.341:TD1",
+          "kind": "T",
+          "slug": "6-341-td1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLOUD_EDGE_SURVIVING_SHARE 0.01: the share of a star's comet cloud that is left at its outer edge; a wide orbit is disrupted in a time that goes with 1 / a, so the share left at a is 2^(-a / a_half) and the cloud ends at a_half log2(1 / share), about 6.6 times the half-survival size (place_terms.cloud_limit_au); the aphelion limit of a comet is twice that (StarSystem._cloud_aphelion_limit_au)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit; a wide pair's tidal limit reads it at the place (place_terms.tidal_limit_au), where the stars' own density gave a radius before, and the star's own ceiling for its bodies stays its Hill sphere (the tide's radius is the larger of the two in this galaxy model, the Hill sphere the nearer wall)"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "a star that moves on a near-circular galactic orbit, smooth field"
+            ],
+            [
+              "What would show it wrong",
+              "a tidal radius from a field integrated over a star's orbit, far from the closed form"
+            ],
+            [
+              "What replaces it",
+              "the integrated radius of [R5381]'s cloud at the place"
+            ],
+            [
+              "Evidence",
+              "[R5381] (second-hand): the tide limits the cloud to about a parsec at the Sun's place; the form is the rotating frame's Jacobi radius"
+            ]
+          ],
+          "id": "TD2",
+          "key": "6.341:TD2",
+          "kind": "D",
+          "slug": "6-341-td2",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "galactic_edge.tidal_radius_au: the Jacobi radius (G M / (stretch + omega^2))^(1/3) from the largest eigenvalue of the galactic tidal tensor and the star's angular speed, no fraction of it taken for a stable orbit; a wide pair's tidal limit reads it at the place (place_terms.tidal_limit_au), where the stars' own density gave a radius before, and the star's own ceiling for its bodies stays its Hill sphere (the tide's radius is the larger of the two in this galaxy model, the Hill sphere the nearer wall)"
+        }
+      ],
+      "slug": "6-341-stand-ins-of-the-galactic-tide-and-the-passing-stars-on-a-system-s-edge-gen-1466",
+      "title": "Stand-ins of the galactic tide and the passing stars on a system's edge (GEN.1466)"
+    },
+    {
+      "key": "6.340",
+      "number": "6.340",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BLACK_HOLE_STAR_ODDS 0.10: the share of a cluster's black holes that have a star for a companion (the field's is 0.01)"
+            ],
+            [
+              "The range it moves in",
+              "0.03 to 0.2"
+            ],
+            [
+              "Where it holds",
+              "black holes of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "a spectroscopic survey of a cluster that finds black holes with a star well under 3 percent or over 20 percent of its black holes"
+            ],
+            [
+              "What replaces it",
+              "the observed share of the cluster black holes in binaries from a radial-velocity survey of several clusters"
+            ],
+            [
+              "Evidence",
+              "the design's default (multi-star-systems.md 13.4); NGC 3201: three detached black hole candidates among about 100 black holes in the cluster (the detected ones only, a lower bound), second hand, the paper not read; a cluster's core swaps a black hole's companion for a heavier star"
+            ]
+          ],
+          "id": "CB1",
+          "key": "6.340:CB1",
+          "kind": "P",
+          "slug": "6-340-cb1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_BLACK_HOLE_STAR_ODDS 0.10: the share of a cluster's black holes that have a star for a companion (the field's is 0.01)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS 0.80: the share of a cluster's millisecond pulsars that have a companion (the field's is 0.78)"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 0.9"
+            ],
+            [
+              "Where it holds",
+              "millisecond pulsars of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the binary fraction of the cluster pulsars, counted from a pulsar catalogue, outside 50 to 90 percent"
+            ],
+            [
+              "What replaces it",
+              "the catalogue's own count of binary and isolated pulsars of the clusters"
+            ],
+            [
+              "Evidence",
+              "the design's default (multi-star-systems.md 13.4); the dynamical formation of the cluster pulsars by exchange into a binary that recycles them [R2046]; second hand, the catalogue not read"
+            ]
+          ],
+          "id": "CB2",
+          "key": "6.340:CB2",
+          "kind": "P",
+          "slug": "6-340-cb2",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS 0.80: the share of a cluster's millisecond pulsars that have a companion (the field's is 0.78)"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no catalogue counts the neutron-star companions of the millisecond pulsars of globular clusters against the field's 0.002, and the design gives only \"a higher neutron-star share\"; the 0.025 is a few percent set by hand from exchange encounters leaving the heavier companion; the catalogue's own count of the double neutron star systems of the clusters replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS 0.025: the share of a cluster's millisecond pulsars that have a neutron star for a companion (the field's is 0.002); the other states keep the field's proportions inside the rest"
+            ],
+            [
+              "The range it moves in",
+              "0.01 to 0.05"
+            ],
+            [
+              "Where it holds",
+              "millisecond pulsars of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the share of cluster pulsars with a neutron-star companion, counted from the catalogue, outside 1 to 5 percent"
+            ],
+            [
+              "What replaces it",
+              "the catalogue's own count of the double neutron star systems of the clusters"
+            ],
+            [
+              "Evidence",
+              "an educated guess: the design says \"a higher neutron-star share\" and gives no number; exchange encounters leave the heavier companion, so a few percent end beside a neutron star; hand-set between the field's value and the dozen or so double neutron star candidates among the cluster binaries, second hand"
+            ]
+          ],
+          "id": "CB3",
+          "key": "6.340:CB3",
+          "kind": "P",
+          "slug": "6-340-cb3",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS 0.025: the share of a cluster's millisecond pulsars that have a neutron star for a companion (the field's is 0.002); the other states keep the field's proportions inside the rest"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no simulation or merger-rate count in hand gives the share of a cluster's black holes that have a black hole for a companion; the 0.05 maximum is set by hand between the field's 0.2 percent and the few percent a cluster simulation leaves (most pairs are ejected); a pair share from a cluster simulation or the observed merger rate replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS 0.05: the most black holes that have a black hole for a companion in a cluster, as a share of its black holes"
+            ],
+            [
+              "The range it moves in",
+              "0.02 to 0.15"
+            ],
+            [
+              "Where it holds",
+              "black holes of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the share of cluster black holes in black hole pairs, from the merger-rate and the black hole count of the clusters, over 15 percent or under 1 percent"
+            ],
+            [
+              "What replaces it",
+              "the pair share of a cluster black hole population from a cluster simulation or from the observed gravitational wave merger rate of the clusters"
+            ],
+            [
+              "Evidence",
+              "an educated guess: a pair of black holes in a core forms dynamically and most pairs are ejected, so the share saturates; the field's 0.2 percent is below the sparse clusters' and under a fortieth of this"
+            ]
+          ],
+          "id": "CB4",
+          "key": "6.340:CB4",
+          "kind": "P",
+          "slug": "6-340-cb4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS 0.05: the most black holes that have a black hole for a companion in a cluster, as a share of its black holes"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.330: no law gives the pair share of a cluster's black holes against its density; the 1000 solar masses per cubic parsec at which the share is half its maximum, in the form x / (1 + x), is set by hand between a typical cluster's half-mass density and a compact one's; a density law from the cluster black hole simulations replaces it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 1000: the half-mass density at which a cluster's black hole pair share is half its maximum, in the form x / (1 + x)"
+            ],
+            [
+              "The range it moves in",
+              "300 to 3000"
+            ],
+            [
+              "Where it holds",
+              "black holes of a globular cluster"
+            ],
+            [
+              "What would show it wrong",
+              "the black hole pair share does not rise with density across the clusters of a simulation"
+            ],
+            [
+              "What replaces it",
+              "a density law of the pair share from the simulations of cluster black holes"
+            ],
+            [
+              "Evidence",
+              "an educated guess: the three-body and exchange rate rises with the density, and the form saturates; the design asks for the pairs \"from the cluster density\" and gives no law; between the half-mass density of a typical cluster (190 solar masses per cubic parsec) and a compact one (4,400)"
+            ]
+          ],
+          "id": "CB5",
+          "key": "6.340:CB5",
+          "kind": "P",
+          "slug": "6-340-cb5",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 1000: the half-mass density at which a cluster's black hole pair share is half its maximum, in the form x / (1 + x)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS 30: how many times the field's share of neutron stars that are millisecond pulsars (PULSAR_RECYCLED_CHANCE, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is 1 + (30 - 1) (Gamma / Gamma_ref)^b (the field's channel stays, the encounters add)"
+            ],
+            [
+              "The range it moves in",
+              "10 to 100"
+            ],
+            [
+              "Where it holds",
+              "the globular clusters of a galaxy"
+            ],
+            [
+              "What would show it wrong",
+              "a census of the pulsars of the Galactic clusters outside 790 to 5,000 for all of them, or per cluster against Gamma outside the scatter of the fit"
+            ],
+            [
+              "What replaces it",
+              "a per-cluster pulsar count from the clusters' own encounter history and neutron star retention"
+            ],
+            [
+              "Evidence",
+              "calibrated to the Galactic cluster total: 2,280 (790 to 5,000) pulsars for all the clusters ([R5380], 94 clusters, second hand, the paper not read past its abstract); the generated 157 clusters hold about 2,400 at 30 and 800 at the design's rough 10 (Lane 05, GEN.1844, report); TODO ruled physics wins over the 10"
+            ]
+          ],
+          "id": "CB6",
+          "key": "6.340:CB6",
+          "kind": "P",
+          "slug": "6-340-cb6",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS 30: how many times the field's share of neutron stars that are millisecond pulsars (PULSAR_RECYCLED_CHANCE, 1e-4) a cluster holds, averaged by mass over the cluster system; one cluster's is 1 + (30 - 1) (Gamma / Gamma_ref)^b (the field's channel stays, the encounters add)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10)"
+            ],
+            [
+              "The range it moves in",
+              "0.4 to 1.0"
+            ],
+            [
+              "Where it holds",
+              "globular clusters with Gamma over 1e5 (the units of CLUSTER_ENCOUNTER_RATE_REFERENCE)"
+            ],
+            [
+              "What would show it wrong",
+              "a fit of the pulsar counts of the clusters against Gamma with a power outside the 95 percent interval of [R5380]"
+            ],
+            [
+              "What replaces it",
+              "a fit with a mass term and the clusters' own retention"
+            ],
+            [
+              "Evidence",
+              "[R5380]: \"the mean number of pulsars is proportional to exp(1.5 log Gamma)\" with log base 10 (abstract, second hand); the correlation with Gamma is also found by [R2046, R4980] (the exponents not read); a 10-cluster analysis found none that is strong (second hand)"
+            ]
+          ],
+          "id": "CB7",
+          "key": "6.340:CB7",
+          "kind": "P",
+          "slug": "6-340-cb7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT 0.651: the power of the stellar encounter rate Gamma the encounter channel's pulsar count follows (1.5 / ln 10)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE 1.7e9: the Gamma, rho_0^2 r_0^3 / sigma of the King table of the cluster (cluster_compact_binaries.encounter_rate, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars"
+            ],
+            [
+              "The range it moves in",
+              "1e9 to 3e9"
+            ],
+            [
+              "Where it holds",
+              "clusters of the generator's laws (Gamma 1.8e5 to 3.6e9 from the 5th to the 95th percentile)"
+            ],
+            [
+              "What would show it wrong",
+              "a change of the cluster laws that moves the mass-weighted mean excess off 30 by over 10 percent (test_gen_cluster_pulsar_excess)"
+            ],
+            [
+              "What replaces it",
+              "the cluster's own central dispersion and core radius, and a core-collapse flag"
+            ],
+            [
+              "Evidence",
+              "tuned so the clusters' excess averaged by mass over 471 generated clusters (three seeds) is 30; Gamma ~ rho_c^2 r_c^3 / sigma as the item and the design name it"
+            ]
+          ],
+          "id": "CB8",
+          "key": "6.340:CB8",
+          "kind": "P",
+          "slug": "6-340-cb8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L2",
+          "unread": null,
+          "what": "tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE 1.7e9: the Gamma, rho_0^2 r_0^3 / sigma of the King table of the cluster (cluster_compact_binaries.encounter_rate, solar masses, parsecs, km/s), at which the encounter channel adds 29 times the field's pulsars"
+        }
+      ],
+      "slug": "6-340-stand-ins-of-the-compact-binaries-of-the-globular-clusters-gen-330",
+      "title": "Stand-ins of the compact binaries of the globular clusters (GEN.330)"
+    },
+    {
+      "key": "6.342",
+      "number": "6.342",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.FAYALITE_AT_REFERENCE 0.019 at REFERENCE_ENRICHMENT 100 and FAYALITE_EXPONENT 0.93: the mole fraction of fayalite in the olivine at the end of direct condensation in dust enriched E times over solar, 0.019 (E / 100)^0.93, a power law through the paper's three cases (0.019, 0.088 and 0.164 at E 100, 500 and 1000; log fO2 -3.1, -1.7 and -1.2 over the iron-wustite buffer) [R5386]"
+            ],
+            [
+              "The range it moves in",
+              "exponent 0.90 to 0.95 (the paper's own two intervals); the law is held at L1 outside E 100 to 1000"
+            ],
+            [
+              "Where it holds",
+              "condensation of a solar gas with enriched dust at 1e-3 bar, E 20 to 2000"
+            ],
+            [
+              "What would show it wrong",
+              "a condensation run at another pressure or with another dust giving a fayalite more than 30 percent from the law at the same E"
+            ],
+            [
+              "What replaces it",
+              "the solar-gas end (E 1 to 10), which the part of the paper read does not give"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_law_gives_the_three_cases_of_the_paper_within_a_tenth_of_each"
+            ]
+          ],
+          "id": "DO1",
+          "key": "6.342:DO1",
+          "kind": "D",
+          "slug": "6-342-do1",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "dry_oxidation.FAYALITE_AT_REFERENCE 0.019 at REFERENCE_ENRICHMENT 100 and FAYALITE_EXPONENT 0.93: the mole fraction of fayalite in the olivine at the end of direct condensation in dust enriched E times over solar, 0.019 (E / 100)^0.93, a power law through the paper's three cases (0.019, 0.088 and 0.164 at E 100, 500 and 1000; log fO2 -3.1, -1.7 and -1.2 over the iron-wustite buffer) [R5386]"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.ENRICHMENT_RANGE (580, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
+            ],
+            [
+              "The range it moves in",
+              "lower end 400 to 620 (the reduced share runs 40 to 0 percent); upper 1500 to 2500"
+            ],
+            [
+              "Where it holds",
+              "belts of dry bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls)"
+            ],
+            [
+              "What replaces it",
+              "a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours)"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_reduced_share_of_the_dry_belts_is_the_enstatite_share_of_the_dry_falls; test_dry_oxidation::test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts"
+            ]
+          ],
+          "id": "DO2",
+          "key": "6.342:DO2",
+          "kind": "P",
+          "slug": "6-342-do2",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L2",
+          "unread": null,
+          "what": "dry_oxidation.ENRICHMENT_RANGE (580, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: volatile_depletion.retained_fraction of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled)"
+            ],
+            [
+              "The range it moves in",
+              "matrix 8.5 to 12.5; sulfur 0.2 to 0.5"
+            ],
+            [
+              "Where it holds",
+              "dry bodies of a silicate disk"
+            ],
+            [
+              "What would show it wrong",
+              "a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2"
+            ],
+            [
+              "What replaces it",
+              "a sulfur ratio in the star's ratios (bulk_draw.HostRatios) and the matrix of a derived body"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one"
+            ]
+          ],
+          "id": "DO3",
+          "key": "6.342:DO3",
+          "kind": "P",
+          "slug": "6-342-do3",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L1",
+          "unread": null,
+          "what": "dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: volatile_depletion.retained_fraction of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel bulk_draw.dry_partition gives it is kept"
+            ],
+            [
+              "The range it moves in",
+              "kamacite 0.05 to 0.07; taenite 0.25 to 0.50"
+            ],
+            [
+              "Where it holds",
+              "dry grains of a silicate disk"
+            ],
+            [
+              "What would show it wrong",
+              "a belt's metal whose taenite share is far from the ordinary chondrites' 10 to 25 percent of the metal (the star's nickel gives almost none)"
+            ],
+            [
+              "What replaces it",
+              "the metal's own phase diagram (Fe-Ni below 700 K)"
+            ],
+            [
+              "Evidence",
+              "test_dry_oxidation::test_the_belt_s_grains_are_its_own_rock_metal_and_troilite"
+            ]
+          ],
+          "id": "DO4",
+          "key": "6.342:DO4",
+          "kind": "P",
+          "slug": "6-342-do4",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel bulk_draw.dry_partition gives it is kept"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
+            ],
+            [
+              "The range it moves in",
+              "the DO2 range (580 to 2000)"
+            ],
+            [
+              "Where it holds",
+              "captured bodies of rocky taxa"
+            ],
+            [
+              "What would show it wrong",
+              "a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent"
+            ],
+            [
+              "What replaces it",
+              "a source zone recorded for each capture (the belt it left, GEN.1085's parts)"
+            ],
+            [
+              "Evidence",
+              "test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts"
+            ]
+          ],
+          "id": "DO5",
+          "key": "6.342:DO5",
+          "kind": "P",
+          "slug": "6-342-do5",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L1",
+          "unread": null,
+          "what": "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
+        }
+      ],
+      "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
+      "title": "Stand-ins of the oxidation of a belt's dry material (GEN.475)"
     }
   ]
 }

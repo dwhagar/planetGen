@@ -13,7 +13,7 @@ Jenouvrier group [R0543, R1000, R2832] and five of [R0599]:
 - 220, 240, 260, 280 and 298 K from 407 to 762 nm ([R0599]; GEN.748): the Chappuis band changes with the
   temperature by up to a third at its blue edge, and these five tables give the change as a ratio to the 298 K one.
 
-The archive is a transient piece: setup downloads it once, checks its sha256, writes `ozone_uv.npz` with the four tables and
+The archive is a transient piece: setup downloads it once, checks its sha256, writes `ozone_uv.npz` with the nine tables and
 removes the archive. The gas table's 35 coarse bins (`physics/gases.py`) are the labelled fallback: a 20 nm band mean is
 wrong where the Huggins band falls by three decades across the UV-B (300 to 320 nm), so the UV index it gives is off by a
 large factor, and a run that disregards missing data says so.
@@ -29,7 +29,11 @@ import numpy as np
 from planetgen.datasets import axes, fetch
 
 ARCHIVE = "uv-vis-spectral-atlas-2013-06-24.zip"
+"""str: The atlas snapshot setup downloads, and removes once `DERIVED` is written."""
+
 DERIVED = "ozone_uv.npz"
+"""str: The file of the nine tables setup keeps in the cache folder."""
+
 SOURCE = "Brion-team 0.01 nm (MPI-Mainz UV/VIS Spectral Atlas)"
 
 MEMBERS = {
@@ -75,6 +79,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="ozone_uv",
+    page="https://zenodo.org/records/{record}",
     title="Ozone absorption cross sections, 195 to 830 nm at 218, 243 and 295 K, and the Chappuis band at 220 to 298 K (Brion, Daumont, Malicet; Burkholder and Talukdar; MPI-Mainz atlas)",
     source="[R2303] (ESSD 5, 365), MPI-Mainz UV/VIS Spectral Atlas snapshot 2013-06-24, Zenodo [R2302], CC BY 4.0",
     pieces=(fetch.Piece(ARCHIVE, "https://zenodo.org/records/6951/files/" + ARCHIVE + "?download=1",
@@ -86,17 +91,21 @@ DATASET = fetch.Dataset(
     derive=lambda folder: derive(folder),
     derive_version=2,
 )
+"""fetch.Dataset: The atlas snapshot as setup downloads it and reduces it to `DERIVED`."""
 
 
 _load = fetch.load_arrays
+"""The tables of an `ozone_uv.npz` at a path, read once (`fetch.load_arrays`)."""
 
 
 def tables(located):
-    """The four tables as a dict of arrays (`nm_218`, `sigma_218`, ..., `nm_vis`, `sigma_vis`) from a `fetch.Located`."""
+    """The nine tables as a dict of arrays (`nm_<key>` and `sigma_<key>` for each key of `MEMBERS`: `nm_218`, `sigma_218`, ...,
+    `nm_bt298`, `sigma_bt298`) from a `fetch.Located`."""
     return _load(located.path(DERIVED))
 
 
 _cell_means = axes.cell_means
+"""The mean of a table over each cell of a wavelength grid, NaN for a cell the table does not cover (`axes.cell_means`)."""
 
 
 def chappuis_ratio(located, edges, temperature_k):
@@ -133,6 +142,7 @@ def cross_section_cm2(located, edges, temperature_k, fallback):
     data = tables(located)
     result = np.array(fallback, dtype=float)
     middle = 0.5 * (edges[:-1] + edges[1:])
+    # The ultraviolet: the two tables around the temperature (held to 218 and 295 K), mixed linearly.
     t_low, t_mid, t_high = TEMPERATURES_K
     t = min(max(temperature_k, t_low), t_high)
     if t <= t_mid:
@@ -141,7 +151,9 @@ def cross_section_cm2(located, edges, temperature_k, fallback):
         first, second, weight = "243", "295", (t - t_mid) / (t_high - t_mid)
     ultraviolet = (1.0 - weight) * _cell_means(data[f"nm_{first}"], data[f"sigma_{first}"], edges) \
         + weight * _cell_means(data[f"nm_{second}"], data[f"sigma_{second}"], edges)
+    # The visible: the one 295 K table, scaled by what the temperature does to the Chappuis band.
     visible = _cell_means(data["nm_vis"], data["sigma_vis"], edges) * chappuis_ratio(located, edges, temperature_k)
+    # A cell belongs to the range its middle lies in; one a table does not cover whole keeps the fallback.
     in_ultraviolet = (middle >= ULTRAVIOLET_RANGE_NM[0]) & (middle < ULTRAVIOLET_RANGE_NM[1]) & np.isfinite(ultraviolet)
     in_visible = (middle >= VISIBLE_RANGE_NM[0]) & (middle < VISIBLE_RANGE_NM[1]) & np.isfinite(visible)
     result = np.where(in_ultraviolet, ultraviolet, result)

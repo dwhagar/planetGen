@@ -29,8 +29,11 @@ import numpy as np
 from planetgen.datasets import axes, fetch, ir_ktables
 
 DERIVED = "ir_cia.npz"
+"""str: The file of band means setup keeps in the cache folder."""
+
 SOURCE = "HITRAN collision-induced absorption [R2267]"
 URL = "https://hitran.org/data/CIA/main/"
+"""str: The folder at hitran.org every file of `FILES` is fetched from."""
 
 FILES = {
     "N2-N2": ("N2-N2_2021.cia", "f0525f75c667802e8dbbfd7054a0a7e07863d8a4ffdb449fe80666bc658c849d", 5692968),
@@ -75,6 +78,8 @@ def parse(text):
             index += 1
             continue
         try:
+            # A block's header line: the pair's formula in the first 20 columns, then the lowest and the highest
+            # wavenumber of the block, the number of data lines that follow and the temperature in kelvin.
             fields = header[20:].split()
             count, temperature = int(fields[2]), float(fields[3])
             data = np.array([[float(value) for value in line.split()[:2]] for line in lines[index + 1:index + 1 + count]])
@@ -107,6 +112,7 @@ def band_means(blocks, edges_cm1):
         row = int(np.searchsorted(temperatures, temperature))
         wavenumber, k = data[:, 0], data[:, 1]
         cumulative = axes.cumulative_integral(wavenumber, k)
+        # Each band cut to the part of it this block reaches; a band the block misses is left with no width.
         low = np.clip(edges[:-1], wavenumber[0], wavenumber[-1])
         high = np.clip(edges[1:], wavenumber[0], wavenumber[-1])
         covered = high - low
@@ -115,6 +121,8 @@ def band_means(blocks, edges_cm1):
         mean = np.where(covered > 0.0, area / np.where(covered > 0.0, covered, 1.0), 0.0)
         sums[row] += np.where(usable, mean, 0.0)
         counts[row] += usable
+    # Several blocks of one temperature may serve a band: their means are averaged. The temperatures with no block
+    # for the band then take the value between their neighbors that have one, or the nearest one's past either end.
     result = np.zeros_like(sums)
     for band in range(len(width)):
         have = counts[:, band] > 0
@@ -137,6 +145,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="ir_cia",
+    page="https://hitran.org/cia/",
     title="Collision-induced absorption of N2, O2, CO2, H2, He and CH4 pairs (HITRAN CIA, 2011 to 2024 releases)",
     source="[R2267], HITRAN collision-induced absorption files from hitran.org",
     pieces=tuple(fetch.Piece(name, URL + name, sha, size, transient=True) for name, sha, size in FILES.values()),
@@ -147,6 +156,7 @@ DATASET = fetch.Dataset(
     derive=lambda folder: derive(folder),
     derive_version=1,
 )
+"""fetch.Dataset: The eleven files as setup downloads them and reduces them to `DERIVED`."""
 
 
 load = fetch.load_arrays

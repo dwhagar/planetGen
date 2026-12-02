@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Superbubbles shape the stars: the bubble field as a density modulation - planetGen docs</title>
-<meta name="description" content="Status: plan.">
+<meta name="description" content="Status: GEN.391 (the table of effects) is decided and GEN.392 (the handle, section 8) is built; the density terms (GEN.393), the scatters (GEN.394) and the sector fill (GEN.395) are built and the handle is attached (section 8).">
 <style>
 :root{--bg:#F3F5F8;--surface:#fff;--sunk:#E9EDF3;--ink:#152030;--muted:#566275;--line:#D8DEE7;--link:#1F5FA8;--code:#EEF1F6}
 @media (prefers-color-scheme: dark){:root{--bg:#0C1118;--surface:#141B25;--sunk:#1A2330;--ink:#E5EAF1;--muted:#97A3B5;--line:#273244;--link:#7DB4F0;--code:#1B2431;color-scheme:dark}}
@@ -43,8 +43,8 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../../" data-here="design/galaxy/superbubble-density.html"><a href="../../index.html">Site index</a></nav>
 <main>
-<h1 id="superbubbles-shape-the-stars-the-bubble-field-as-a-density-modulation">Superbubbles shape the stars: the bubble field as a density modulation</h1><p class="meta">docs/design/galaxy/superbubble-density.md</p><details class="toc"><summary>On this page (7 headings)</summary><ul><li style="margin-left:0px"><a href="#1-what-exists-today-survey-of-main-2026-10-16-933-pm-edt">1. What exists today (survey of main, 2026-10-16, 9:33 PM EDT)</a></li><li style="margin-left:0px"><a href="#2-what-a-bubble-does-to-the-stars-young-only-boss-938-pm-edt-strengths-checked-in-gen391">2. What a bubble does to the stars (young only, Boss 9:38 PM EDT; strengths checked in GEN.391)</a></li><li style="margin-left:0px"><a href="#3-the-modulation">3. The modulation</a></li><li style="margin-left:0px"><a href="#4-stored-or-derived">4. Stored or derived</a></li><li style="margin-left:0px"><a href="#5-touch-points">5. Touch points</a></li><li style="margin-left:0px"><a href="#6-the-drawn-layer">6. The drawn layer</a></li><li style="margin-left:0px"><a href="#7-decided-boss-2026-10-16-938-and-939-pm-edt">7. Decided (Boss, 2026-10-16, 9:38 and 9:39 PM EDT)</a></li></ul></details>
-<p><strong>Status:</strong> plan. Boss asked for it on 2026-10-16 at 9:27 PM EDT; nothing is built. GEN.391 turns this plan into the checked design before any code. Boss decided the three open choices on 2026-10-16 at 9:38 and 9:39 PM EDT (section 7).</p>
+<h1 id="superbubbles-shape-the-stars-the-bubble-field-as-a-density-modulation">Superbubbles shape the stars: the bubble field as a density modulation</h1><p class="meta">docs/design/galaxy/superbubble-density.md</p><details class="toc"><summary>On this page (8 headings)</summary><ul><li style="margin-left:0px"><a href="#1-what-exists-today-survey-of-main-2026-10-16-933-pm-edt">1. What exists today (survey of main, 2026-10-16, 9:33 PM EDT)</a></li><li style="margin-left:0px"><a href="#2-what-a-bubble-does-to-the-stars-young-only-boss-938-pm-edt-strengths-checked-in-gen391">2. What a bubble does to the stars (young only, Boss 9:38 PM EDT; strengths checked in GEN.391)</a></li><li style="margin-left:0px"><a href="#3-the-modulation">3. The modulation</a></li><li style="margin-left:0px"><a href="#4-stored-or-derived">4. Stored or derived</a></li><li style="margin-left:0px"><a href="#5-touch-points">5. Touch points</a></li><li style="margin-left:0px"><a href="#6-the-drawn-layer">6. The drawn layer</a></li><li style="margin-left:0px"><a href="#7-decided-boss-2026-10-16-938-and-939-pm-edt">7. Decided (Boss, 2026-10-16, 9:38 and 9:39 PM EDT)</a></li><li style="margin-left:0px"><a href="#8-the-table-of-effects-gen391-decided-by-boss-on-2026-11-26-at-742-pm-est-and-the-handle-gen392">8. The table of effects (GEN.391, decided by Boss on 2026-11-26 at 7:42 PM EST) and the handle (GEN.392)</a></li></ul></details>
+<p><strong>Status:</strong> GEN.391 (the table of effects) is decided and GEN.392 (the handle, section 8) is built; the density terms (GEN.393), the scatters (GEN.394) and the sector fill (GEN.395) are built and the handle is attached (section 8). Boss asked for it on 2026-10-16 at 9:27 PM EDT; GEN.391 turned this plan into the checked design. Boss decided the three open choices on 2026-10-16 at 9:38 and 9:39 PM EDT (section 7).</p>
 <p>Boss (2026-10-16, 9:27 PM EDT): &quot;instead of drawing the bubbles, we need a way to store the regions and have them adjust the star density function for the space they occupy, which means finding a way to shift the probability to favor one part of a sector over another. TODO should think about how to do that so when sectors get built they follow the bubbles without having to draw them.&quot;</p>
 <h2 id="1-what-exists-today-survey-of-main-2026-10-16-933-pm-edt">1. What exists today (survey of main, 2026-10-16, 9:33 PM EDT)</h2>
 <ul>
@@ -151,6 +151,87 @@ main{padding:16px 16px 60px}}
 <li><strong>Optional overlay.</strong> The drawn layer (MAP.235) stays, off by default; MAP.236 stays at lower priority.</li>
 <li><strong>Stay in 8.1.</strong> The chain (GEN.391 to GEN.395, TEST.206, DOC.61) stays in 8.1 as planned: design in phase 3, build in phase 5. It does not hold the 8.1 headline GEN.301 but it does hold the 8.1 stamp.</li>
 </ol>
+<h2 id="8-the-table-of-effects-gen391-decided-by-boss-on-2026-11-26-at-742-pm-est-and-the-handle-gen392">8. The table of effects (GEN.391, decided by Boss on 2026-11-26 at 7:42 PM EST) and the handle (GEN.392)</h2>
+<p>Boss chose option 1 on card A, option 1 on card B and option 2 on card C. The numbers below come out of the code (<code>galaxy/bubble_field.py</code>) and the tuning constants named; every stand-in has a row in section 6.339 of the stand-in list (GEN.725, rows SB1 to SB5).</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Population</th>
+<th>Inside the cavity</th>
+<th>On the shell</th>
+<th>Outside</th>
+<th>Where the number comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Young (0 to 100 Myr)</td>
+<td><code>interior_factor</code>: the stars younger than the bubble are missing, down to a floor <code>(gas inside / disk gas)^1.5</code> (0.0003 to 0.002); a bubble of the full 40 Myr is 0.6, a small young one nearly 1</td>
+<td><code>shell_factor</code>: 1.17 times as many (the shell is 0.3 of the radius thick, its gas <code>1 / (3 x 0.3)</code> = 1.11 times denser, star formation that to the power 1.5)</td>
+<td>1</td>
+<td>card A (physical), the shell thickness 0.3 (Boss, 2026-11-29, tuned to the census; card B's derived 0.06 was set aside), [R4916] (young stars on the Local Bubble's surface), [R4347] (14 to 30 percent of massive stars form triggered)</td>
+</tr>
+<tr>
+<td>Intermediate (0.1 to 3 Gyr)</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>Boss, 2026-10-16: a gas structure acts on young stars only</td>
+</tr>
+<tr>
+<td>Old disk, bulge, halo, clusters, satellites</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>Boss, 2026-10-16</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Age from radius (card C).</strong> A bubble's age is Weaver's law ([R5374], eq. 24 of [R5373]) solved for the age, <code>age = (R / 0.76)^(5/3) (rho / L)^(1/3)</code>, at one driving power for all bubbles (<code>SUPERBUBBLE_DRIVING_POWER_ERG_S</code> 6.3e36 erg/s, <code>SUPERBUBBLE_DRIVING_DENSITY_CM3</code> 0.5, mean mass 1.25 hydrogen masses) and capped at the 40 Myr the driving power lasts ([R5373] section 2.1). No real bubble is the anchor. The ages and inside factors:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Radius (pc)</th>
+<th>50</th>
+<th>75</th>
+<th>100</th>
+<th>150</th>
+<th>250</th>
+<th>400</th>
+<th>500</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Age (Myr)</td>
+<td>1.2</td>
+<td>2.4</td>
+<td>3.9</td>
+<td>7.6</td>
+<td>17.7</td>
+<td>38.8</td>
+<td>40</td>
+</tr>
+<tr>
+<td>Inside factor (gas 0.005 per cm3)</td>
+<td>0.988</td>
+<td>0.976</td>
+<td>0.961</td>
+<td>0.924</td>
+<td>0.823</td>
+<td>0.612</td>
+<td>0.600</td>
+</tr>
+</tbody>
+</table></div>
+<p>Half of the field's bubbles are under 160 pc (the radius is log-uniform, 50 to 500 pc), so most cavities are young and shallow; only those over 400 pc reach 0.6. The size law of the field is GEN.254's, not this chain's; the observed number of superbubbles by size is a power law (slope 1.4 to 2.1 in the luminosity function, [R5373: Table 2]), so real small bubbles are likelier than the log-uniform draw has them. That is for GEN.1843.</p>
+<p><strong>The factor.</strong> <code>young_factor(bubble, d)</code> with <code>d</code> the distance over the radius: the interior factor under <code>d</code> = 0.7, rising across <code>0.7 +/- 0.075</code> to the shell's peak, flat to <code>d</code> = 1, falling across <code>1 +/- 0.075</code> to 1 (smoothstep edges, <code>SUPERBUBBLE_EDGE_SHARE</code>). It is a mix of 1, the interior factor and the peak, so it never goes beyond the peak: the peak is the certified maximum of one bubble. Overlaps multiply.</p>
+<p><strong>Finding for the census.</strong> The ball's gas goes into the shell, but star formation goes as density to the 1.5, so the shell forms more stars than the swept ball would have: with the shell 0.3 thick the young stars of a full-age bubble and its shell are about 0.98 of the unmodulated count (0.6 of the 0.34 of the volume that is cavity plus 1.17 of the 0.66 that is shell); with the derived 0.06 shell they were about 2.4 times (0.6 of 0.83 plus 13.1 of 0.17). The check is the census share of young stars on a shell against 14 to 30 percent [R4347]; the first thickness missed it, and the shell's thickness moved, not the law (section below).</p>
+<p><strong>The handle.</strong> <code>GalaxyShape.bubbles</code> is a <code>BubbleField</code> holding the galaxy's seed (<code>None</code> for a shape with no seed), set where the shape is read (<code>db.store.get_galaxy_shape</code>) and planned (<code>generation.plan_outline.build</code>). It compares and hashes by seed. <code>bubbles_in_box(shape, low, high)</code> is the box cut (every bubble whose smooth edge reaches the box, by column and draw order); <code>young_factor(shape, point)</code> is the product at a point; <code>max_young_factor(shape, low, high)</code> is the certified bound (the peak to the power of the number of bubbles that reach the box, 1 for none); <code>density_without_bubbles(shape, point)</code> is the stellar density read with no bubble in it. <code>galaxy.density.bubble_free(shape)</code> strips the handle before the bubbles' own placement reads the shape, so the factor of GEN.393 cannot feed back into where the bubbles are, and a shape with and without the handle share one cache entry.</p>
+<p><strong>The density (GEN.393).</strong> <code>galaxy/density_modulation.py</code> is the one call each form of the density makes: <code>population_densities</code> and <code>population_densities_array</code> multiply the <code>young</code> population by the factor, and <code>relative_density</code> and <code>total_density_array</code> add <code>(factor - 1)</code> times the bubble-free young density, so the populations still sum to the total. The intermediate and old stars, the bulge, the halo and the components are not touched. The cloud field's gas (<code>nebula_field._gas_tracer</code>, <code>gas_factor_array</code>) reads the bubble-free density. A shape with no handle, or a point no bubble reaches, reads exactly as before. The handle is attached where the shape is read (<code>db.store.get_galaxy_shape</code>) and planned (<code>generation.plan_outline.build</code>) by GEN.395, with the scatters and the fill that follow it.</p>
+<p><strong>The census of the finished law (GEN.393, seeded Milky Way bubbles over the disk, 2 to 10 kpc).</strong> Boss chose the shell thickness 0.3 on 2026-11-29 (1:58 AM EST); the young stars of the disk are 0.99 of their bubble-free count and 24 percent of them sit on a shell, inside the 14 to 30 percent of [R4347]. The shell thickness sweep (factor, young total, shell share): 0.06 (13.1, 1.45, 40 percent), 0.10 (6.1, 1.28, 34), 0.15 (3.3, 1.16, 30), 0.20 (2.15, 1.09, 27), 0.30 (1.17, 0.99, 24). The derived 0.06 shell (a cooled shell compressed by 6) put 40 percent on a shell and raised the young stars to 1.45, so it was set aside; a mass-conserving normalization at 0.06 gives 0.97 and 10 percent. The row is SB3 of GEN.725, tier T6, tweak L2.</p>
+<p><strong>The bounds (GEN.394).</strong> A scatter thins by the density over a bound, so the bound must hold the factor. <code>BubbleField.region_bounds(shape, inner, z_near, z_far, outer)</code> gives one number per region of the galaxy (a band of a shell is one): the shell's peak to the power of the most bubbles that can hold a point of the region at once, which is at most the bubbles that reach it and at most one more than the most bubbles any one of them touches (the bubbles that hold one point all touch each other). It is 1 for a region no bubble reaches. <code>object_first.extent_majorants</code> adds <code>(region bound - 1)</code> times its bound for the young population alone (a valid bound by linearity), <code>bright_stars.row_bound_terms</code> multiplies the young bound of a row by the region bound of its ring (two edges either side of the row's center), and a shape with no handle is bounded exactly as before. Measured on a Milky Way sized seeded galaxy at 1, 3, 6 and 10 kpc, the new bound is 1.00 to 1.10 times the old one and costs 0.01 to 0.3 s per shell.</p>
+<p><strong>The fill (GEN.395).</strong> A cell is filled by the mean of the factor over it and not by its value at the center: <code>density_modulation.cell_young_scale</code> is the mean of the factor over the cell (27 points of a midpoint rule, an edge's third apart, only where a bubble reaches the cell) over the factor at the center, and <code>bright_stars._cell_means</code> applies it to the young density of a cell, in the Poisson count of the backfill (<code>_cell_densities</code>, <code>cell_band_rate</code>) and in the capacity of an object-first sector (<code>_capacity</code>). A young star's place inside its cell is drawn by the factor (<code>_young_point_in_cell</code>): uniform points kept with the chance <code>factor / bound</code>, the bound being the shell's peak to the power of the bubbles that reach the ball round the cell, and 64 refusals leave the last point (the bound is loose where bubbles overlap). The phenomena scatter counts a young class at the bubble-free density times the certified factor of the band and keeps each object with the chance <code>factor / bound</code> of its place (<code>phenomenon_scatter._young_bound_of_bands</code>), so the total of a class is what it was and the objects lie by the factor. <code>galaxy.profile.profile_at</code> shows the cell mean: the young stars of the profile's mix and the density change by the same amount. A shape with no handle, and a cell, band or shell no bubble reaches, are read and drawn exactly as before (no draw is made that was not). The region statistics (<code>region_stats</code>) count stored stars, so they follow with no change. Classes weighted by the total density (planetary nebulae, remnants) read the factor at the bin center through the young part of the total: they are not thinned by place.</p>
 
 </main>
 </div>

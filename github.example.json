@@ -1,0 +1,12 @@
+{
+  "_note": "Copy to github.json (git-ignored) and edit. Keys starting with _ are ignored.",
+  "owner": "dwhagar",
+  "repo": "planetGen",
+  "auth": "gh",
+  "token_env": "GH_TOKEN",
+  "token": "",
+  "protected_branches": ["main"],
+  "protected_prefixes": [],
+  "dry_run": true,
+  "restore_log": "github-cleanup-restore.tsv"
+}

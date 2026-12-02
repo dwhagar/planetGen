@@ -254,6 +254,8 @@ ensure_update_guard required
 resolve_api_health || { log_error "set api_base_url in config.json, then run the update again."; exit 1; }
 log_info "The API address (api_base_url in config.json) is ${API_HEALTH_URL%/health}; the update asks only that address."
 
+wipe_generated_caches      # OPS.329: before anything is migrated or built; the guard is held, so no job or whole-map build is writing them
+
 log_stage 3 8 "Checking the NLTK 'words' corpus and the downloaded data sets"
 ensure_nltk_words "$NLTK_DATA_DIR"
 ensure_datasets
@@ -359,4 +361,4 @@ run_warm_stage 2 2 "the full warm-up"
 
 # The last thing on the screen (OPS.100): how long it took, what it brought, and every warning raised, repeated.
 CODE_VERSION="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' "$SCRIPT_DIR/src/planetgen/_version.py" | head -n 1)"
-log_summary "Update" "code ${CODE_VERSION:-unknown} (schema v${DB_SCHEMA_VERSION:-unknown}), ${SITE_NOTE:-the site was not reloaded}, ${WARM_RESULT:-no cache warm-up}"
+log_summary "Update" "code ${CODE_VERSION:-unknown} (schema v${DB_SCHEMA_VERSION:-unknown}), ${SITE_NOTE:-the site was not reloaded}, ${CACHES_WIPED:-the caches were not wiped}, ${WARM_RESULT:-no cache warm-up}"

@@ -276,18 +276,21 @@ def _spectral_code(star):
     return (getattr(star, "type", "") or "").split(" ", 1)[0]
 
 
-def _add_planetary_nebula(sector, args, nebula, galactic_center_dist_ly=None, position=None):
+def _add_planetary_nebula(sector, args, nebula, galactic_center_dist_ly=None, position=None, plan=stored_trees.SINGLE, row_id=None):
     """
     Adds `nebula` (a planetary nebula) around a new system whose star is
     its hot central white dwarf (`PLANETARY_NEBULA_CENTRAL_STAR_TYPES`),
     placed like any other system, or at `position` (a scattered
     nebula's stored point, kept where it was put). Returns the nebula's
-    entry, or `None` when the sector has no room left for the system.
+    entry, or `None` when the sector has no room left for the system. A scattered nebula whose row stored a tree (`plan`, `row_id`; GEN.1893)
+    has its central star's companions built from it, the stars made at the age and [Fe/H] the tree was drawn at, where a nebula without one draws its
+    own (GEN.320); the system's entry keeps the row's id so the save spends the row's members and nodes.
     """
     config = SystemConfig()
     config.STAR_TYPE = draw.choice(program_constants.PLANETARY_NEBULA_CENTRAL_STAR_TYPES)
     nebula_contents.planetary_central_config(config)  # GEN.320: a close companion in 20%
-    system = StarSystem(system_config=config, galactic_center_dist_ly=galactic_center_dist_ly)
+    held = plan if plan.members and plan.complete else None
+    system = StarSystem(system_config=config, galactic_center_dist_ly=galactic_center_dist_ly, member_tree=held)
     try:
         if position is None:
             system_entry = sector.add_system(system, system_config=config)
@@ -295,6 +298,8 @@ def _add_planetary_nebula(sector, args, nebula, galactic_center_dist_ly=None, po
             system_entry = sector.add_preplaced_system(system, position, system_config=config)
     except ValueError:
         return None
+    if held is not None:
+        system_entry.scatter_tree_id = row_id
     log.debug(f"Sector {sector.name!r}: planetary nebula {nebula.name!r} around new central star "
               f"{config.STAR_TYPE} {system.name!r}")
     return sector.add_phenomenon(nebula, "nebula", position=system_entry.position)
@@ -633,10 +638,13 @@ def add_scattered_phenomena(sector, args, fill):
         radius_pc = math.sqrt(sum((row[axis] / brightStars.MPC_PER_PC) ** 2
                                   for axis in ("position_x_mpc", "position_y_mpc", "position_z_mpc")))
         dist_ly = pc_to_ly(radius_pc)
+        plan = fill.phenomenon_plan(row["id"]) if row.get("member_count") else stored_trees.SINGLE
         entry = _seeded_build(row["seed"], lambda: _build_scattered(sector, args, row, position, dist_ly, cut,
-                                                                    type_ia_share, ambient_density_cm3, fill))
+                                                                    type_ia_share, ambient_density_cm3, fill, plan))
         if entry is None:
             continue
+        if plan.members and plan.complete and row["kind"] in ("black-hole", "neutron-star"):
+            entry.stored_plan = plan       # GEN.1893: the system pass builds the row's companions from it, and the save spends the row's members and nodes
         entry.scatter_id = row["id"]
         entry.scatter_uid = row.get("uid")      # GEN.1254: what is built keeps the Object ID the row has
         entry.system_seed = row["seed"]
@@ -670,8 +678,14 @@ def _bubble_density(fill):
     return None if bubble is None else bubble.ambient_density_cm3
 
 
+def _tree_age_gy(plan):
+    """The age, Gy, a stored tree was drawn at (`stored_trees.StoredPlan`; its members were made at it, GEN.1893), or `None` for a row with no tree the build can hold: the remnant at its
+    head is then as old as the build draws it."""
+    return plan.members[0].age_yr / 1.0e9 if plan.members and plan.complete and plan.members[0].age_yr is not None else None
+
+
 def _build_scattered(sector, args, row, position, dist_ly, min_mass_solar=None, type_ia_share=None,
-                     ambient_density_cm3=None, fill=None):
+                     ambient_density_cm3=None, fill=None, plan=stored_trees.SINGLE):
     """One scatter row built into `sector` at `position` (sector-local
     light-years): its entry, or `None` when a planetary nebula's central
     system found no room. A neutron star's or black hole's mass is drawn
@@ -679,7 +693,8 @@ def _build_scattered(sector, args, row, position, dist_ly, min_mass_solar=None, 
     whole range). A supernova remnant is Type Ia with the share `type_ia_share` (GEN.319; `None`: the solar
     circle's). A supernova remnant is sized by `ambient_density_cm3` where the sector lies in a superbubble (GEN.298;
     `None`: its own class density). A neutron star or black hole takes its age from the population the sector's
-    `fill` gives it (GEN.553)."""
+    `fill` gives it (GEN.553). A black hole or neutron star that is the head of a stored tree `plan` (GEN.1893) is as old as the tree
+    was drawn: its companions were made at that age."""
     kind = row["kind"]
     config = SystemConfig()
     config.TYPE_IA_SHARE = type_ia_share
@@ -690,19 +705,19 @@ def _build_scattered(sector, args, row, position, dist_ly, min_mass_solar=None, 
         return _add_hypervelocity_star(sector, args, row, position, dist_ly)
     if kind == "planetary-nebula":
         nebula = Nebula(config, nebula_type="planetary")
-        return _add_planetary_nebula(sector, args, nebula, dist_ly, position=position)
+        return _add_planetary_nebula(sector, args, nebula, dist_ly, position=position, plan=plan, row_id=row["id"])
     if kind == "quasar":
         return sector.add_phenomenon(Quasar(config, black_hole_mass_solar=row["mass_solar"]), "quasar",
                                      position=position)
     if kind == "black-hole":
         black_hole = BlackHole(config, galactic_center_dist_ly=dist_ly, mass_class=phenomenon_scatter.base_subtype(kind, row["subtype"]),
                                mass_solar=row["mass_solar"],
-                               mass_range=phenomenon_scatter.mass_range(kind, row["subtype"], min_mass_solar, True))
+                               mass_range=phenomenon_scatter.mass_range(kind, row["subtype"], min_mass_solar, True), age_gy=_tree_age_gy(plan))
         return sector.add_phenomenon(black_hole, "black-hole", position=position)
     if kind == "neutron-star":
         neutron_star = NeutronStar(config, galactic_center_dist_ly=dist_ly, mass_solar=row["mass_solar"],
                                    mass_range=phenomenon_scatter.mass_range(kind, row["subtype"], min_mass_solar, True),
-                                   magnetar=row["subtype"] == phenomenon_scatter.MAGNETAR_SUBTYPE)
+                                   magnetar=row["subtype"] == phenomenon_scatter.MAGNETAR_SUBTYPE, age_gy=_tree_age_gy(plan))
         neutron_star.cluster_id = row.get("cluster_id")
         return sector.add_phenomenon(neutron_star, "neutron-star", position=position)
     if kind == "supernova-remnant":
@@ -823,6 +838,37 @@ def _flag_scattered_runaway(system, row):
     system.runaway_origin = runaway.origin
 
 
+def bright_star_config(args, fill, row):
+    """
+    The `SystemConfig` of the system built around the stored bright star `row` (GEN.1929): the run's arguments (`run_system.build_system_config`), the star's population, the terms of its place
+    (`fill.place_terms`: the passing stars' reach on the planets, the wide pair and the comet cloud) and the history of the cluster it was born in (GEN.1288: the cluster pulls planets off the stars it holds).
+    """
+    cfg = run_system.build_system_config(args)
+    cfg.POPULATION = row["population"]
+    cfg.PLACE_TERMS = fill.place_terms
+    cfg.CLUSTER_HISTORY = fill.cluster_history(row)
+    return cfg
+
+
+def build_bright_star_system(args, fill, row, galactic_center_dist_ly):
+    """
+    The one build of a system around a stored bright star (GEN.1929), for every route that makes it: the sector's fill (`_add_preplaced_systems`) and a star charted alone
+    (`sector_context.build_scattered_star_system`, `POST /api/uncharted-systems/<id>/generate`) call it, so the same row is the same system either way. The star's own data, its companion,
+    planets and moons come from its stored `seed` (without disturbing the caller's draw stream); a row with members is built from the tree it stored (`fill.stored_plan`, GEN.315),
+    a row without is one star, and neither draws a companion of its own. A pre-placed O or B star is marked a runaway when its seed says it is one (`_flag_scattered_runaway`, GEN.329).
+
+    Returns:
+        tuple: `(StarSystem, SystemConfig)`.
+    """
+    cfg = bright_star_config(args, fill, row)
+    with draw.bound(row["seed"]):
+        system = StarSystem(system_config=cfg, galactic_center_dist_ly=galactic_center_dist_ly,
+                            primary_star_params=brightStars.star_params(row),
+                            member_tree=fill.stored_plan(row["id"]))
+    _flag_scattered_runaway(system, row)
+    return system, cfg
+
+
 def _add_preplaced_systems(sector, args, fill, galactic_center_dist_ly):
     """Builds a full system around each of the sector's pre-placed bright
     stars (`fill.bright_rows`) and places it first, at its stored point.
@@ -831,15 +877,7 @@ def _add_preplaced_systems(sector, args, fill, galactic_center_dist_ly):
     (`fill.stored_plan`, GEN.315), a row without is one star: neither draws a companion of its own."""
     for place, row in enumerate(fill.bright_rows):
         bodybeat.system(f"Pre-placed star {place + 1} of {len(fill.bright_rows)}: bodies made")      # OPS.266
-        cfg = run_system.build_system_config(args)
-        cfg.POPULATION = row["population"]
-        cfg.PLACE_TERMS = fill.place_terms
-        cfg.CLUSTER_HISTORY = fill.cluster_history(row)           # GEN.1288: the cluster pulls planets off the stars it holds
-        with draw.bound(row["seed"]):
-            system = StarSystem(system_config=cfg, galactic_center_dist_ly=galactic_center_dist_ly,
-                                primary_star_params=brightStars.star_params(row),
-                                member_tree=fill.stored_plan(row["id"]))
-        _flag_scattered_runaway(system, row)
+        system, cfg = build_bright_star_system(args, fill, row, galactic_center_dist_ly)
         entry = sector.add_preplaced_system(system, brightStars.local_position_ly(row, fill.center_pc),
                                             system_config=cfg)
         entry.bright_star_id = row["id"]

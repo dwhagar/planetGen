@@ -78,12 +78,10 @@ GIANT_GAS_SURVIVAL_SHARE = 0.79
 # the critical mass before the gas is gone (direct imaging finds giants beyond 10 AU around about 1 percent of stars).
 GIANT_GAS_SURVIVAL_CUT_AU = 9.022
 # A core that finds no gas stops growing near an ice giant's mass (Uranus and Neptune are 14.5 and 17.1 Earth masses): the
-# late solids beyond the snow line are not all added to it. Earth masses.
+# late solids are not all added to it, and a heavier core binds gas and runs away or is rare (the hot-Neptune desert; the
+# mass function of close-in planets falls above 15 to 30 Earth masses, registry row PM8). Earth masses. It holds inside the snow
+# line too since GEN.1861, which retired the tuned 12 Earth masses that piled 0.08 planets a star at 11.5 to 12.
 GIANT_NO_GAS_CORE_MAX_EARTH = 20.0
-# The most a solid core inside the snow line reaches without gas, in Earth masses: heavier rock-and-iron cores bind a hydrogen
-# envelope and either run away or are rare (the hot-Neptune desert; super-Earths top out at 10 to 20 Earth masses: Fulton et al.
-# 2017, Owen and Wu 2013, recalled). A planetGen stand-in (tier L3), tuned with the pull of the outer-disk taper below.
-PLANET_INNER_CORE_MAX_EARTH = 12.0
 # How sharply a core is pressed under its cap (`planet_mass.saturate_kg`): the larger, the closer to its own mass until the cap.
 PLANET_CORE_SATURATION_SHARPNESS = 4.0
 # A runaway giant is at least this heavy: below it the envelope has not yet outweighed the core (Earth masses).
@@ -489,8 +487,8 @@ HOLMAN_WIEGERT_P_TYPE_ECCENTRICITY_RANGE = (0.0, 0.7)
 # [R3108], "after correcting for observational selection effects"): the companions per decade of log10 of the
 # period in days (mass ratios above 0.1) at log P 1, 3, 5 and 7 (each across a decade centered there, a = 0.1 to 10^3
 # AU for a pair of two solar masses), for the five mass bins the table has: solar-type (0.8 to 1.2 Msun), A and
-# late B (2 to 5), mid-B (5 to 9), early-B (9 to 16) and O (above 16). `generation.companion_classes` draws a
-# companion's class and axis from the straight lines between the four points (GEN.448). The bins' centers are the
+# late B (2 to 5), mid-B (5 to 9), early-B (9 to 16) and O (above 16). `generation.companion_law` draws the
+# period of a pair of the tree from the straight lines between the four points (GEN.448, GEN.1869), carried on past log P 7 while they fall (stand-in MS9). The bins' centers are the
 # geometric means of their edges, and 25 Msun for the open-ended O bin (a design default: the IMF-weighted middle
 # of 16 to 150 Msun). The 1 sigma errors (0.009 to 0.11) are reference values for TEST.196, not inputs.
 COMPANION_LOG_PERIODS_DAYS = (1.0, 3.0, 5.0, 7.0)
@@ -502,18 +500,14 @@ COMPANIONS_PER_DECADE_BY_PRIMARY_MASS = (
     (25.0, (0.29, 0.32, 0.30, 0.18)),
 )
 
-# S-type binary separation is drawn from the companions-per-decade lines above (GEN.448), from this lower bound,
-# the top of the close/P-type BinaryStarProxy separation range (0.05-0.25 AU), so the two configurations'
-# separations never overlap.
+# The lower bound of an S-type pair's axis: the top of the close/P-type `PairHost` separation range (0.05-0.25 AU), so the two
+# configurations' axes never overlap. The tree draws the axis from the companions-per-decade lines above (GEN.448, GEN.1869).
 # The upper bound is not a constant: a pair survives only inside the
 # widest axis its place allows (GEN.103, `generation.place_terms.
 # wide_axis_limit_au`: passing stars and the galactic tide, from the place's
 # density, velocity dispersion and the pair's age), and a place that allows
 # none under this lower bound keeps no wide pair.
 WIDE_BINARY_SEPARATION_MIN_AU = 0.25
-WIDE_BINARY_SEPARATION_CEILING_AU = 1.0e6
-"""float: Only where a place's density is zero is the survival limit infinite; no pair is a pair past a few parsecs
-(the Jacobi radius at the halo's density is under 10 pc), and this keeps the log-uniform draw finite."""
 
 HOSTING_SMALL_BODY_MAX_RADIUS_KM = 500.0
 """float: A body under this radius is a small body to the hosting gate (`planets.hosting_population`, GEN.761); the old smallest-class
@@ -1163,6 +1157,43 @@ PRE_MAIN_SEQUENCE_ENERGY_SOURCE_FACTOR = 2.0
 # radius 10 to 300 AU, each log-uniform; the inner edge is where a blackbody
 # grain sublimates (DISK_DUST_SUBLIMATION_K).
 DISK_CLASS_AGES_YR = (("0", 0.15e6), ("I", 0.5e6))
+PLANET_HOST_MAX_MASS_SOLAR = 10.0
+"""float: The birth mass of a star at and above which it holds no planets (GEN.1866, registry row PH1 of 6.338): 10 solar masses, the upper edge of the hosts seen. b Cen (AB) (6 to 10 solar masses, one giant at 556 AU) and mu2 Sco
+(about 9) are the heaviest stars with a planet found, and the radial-velocity occurrence of giants falls off above about 2.5 to 3 solar masses, so a star at the cut holds none. The decline between 3 and 10 is not modelled
+(the replacement row). A star at the cut keeps its belts, the debris of what was there. A config that asks for a class or lists its slots overrides it. Second-hand citations ([R2172, R5368, R5369, R5370]; the papers are not read). [Stand-in 6.338 PH1, tier T3, tweak L1.]"""
+CLOUD_EDGE_SURVIVING_SHARE = 0.01
+"""float: The share of a star's comet cloud that is left at its outer edge (GEN.1466, registry row TD1 of 6.341). Passing stars take a body of orbit size `a` out of a system at a rate that goes with `a` (a wide orbit is
+disrupted in a time that goes with `1 / a`: Bahcall, Hut and Tremaine, [R2166]'s restatement, `place_terms.encounter_limit_au`, the size at which half the orbits of the star's age are left), so the share left at `a` is
+`2^(-a / a_half)` and the cloud ends where it is this share: `a = a_half log2(1 / share)`, about 6.6 times the half-survival size. One in a hundred puts the edge of a Sun-like star's cloud at the 4e4 AU the Solar System's
+Oort cloud is said to reach (recalled, not read). A star in a dense place has the edge nearer, one in a sparse place has it at the tide. A planetGen stand-in (tier T6, tweak L2)."""
+CLUSTER_BLACK_HOLE_STAR_ODDS = 0.10
+"""float: The share of the stellar-mass black holes of a globular cluster that have a star for a companion (GEN.330, registry row CB1 of 6.340): 10 percent, the design's default for the cluster rate that replaces the field's 1 percent
+(`multistar.MEMBER_STATE_BY_PLACED`). The three detached black hole candidates of NGC 3201 among its roughly 100 black holes are the observed anchor (multi-star-systems.md 13.4), second hand. A cluster row draws its companion at this rate and a field row at the field's."""
+CLUSTER_MILLISECOND_PULSAR_COMPANION_ODDS = 0.80
+"""float: The share of the millisecond pulsars of a globular cluster that have a companion (GEN.330, registry row CB2 of 6.340): 80 percent, the design's default, against the field's 78 percent (the sum of `MEMBER_STATE_BY_PLACED["recycled-pulsar"]`). Two thirds of
+the field's companions are white dwarfs, and the cluster keeps the field's proportions among its other states; only the neutron-star share is raised (`CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS`)."""
+CLUSTER_MILLISECOND_PULSAR_NEUTRON_STAR_ODDS = 0.025
+"""float: The share of the millisecond pulsars of a globular cluster that have a neutron star for a companion (GEN.330, registry row CB3 of 6.340): 2.5 percent against the field's 0.2 percent. A cluster's pulsars are recycled in a binary and swapped by passing stars until a heavy
+companion is left, so more of them end in a pair of neutron stars than in the field (a handful of the 100-odd binary pulsars of the clusters; educated guess, the catalogue not read)."""
+CLUSTER_BLACK_HOLE_PAIR_MAX_ODDS = 0.05
+"""float: The most black holes that have a black hole for a companion in a cluster, as a share of the cluster's black holes (GEN.330, registry row CB4 of 6.340): 5 percent, the dense-core limit of `cluster_compact_binaries.black_hole_pair_odds`. A hard pair of black holes
+in a core is dynamical (it forms by three-body and exchange encounters, whose rate follows the density) and the cluster ejects most of them, so the share saturates; the field's 0.2 percent has no density to follow."""
+CLUSTER_BLACK_HOLE_PAIR_DENSITY_REFERENCE_SOLAR_PC3 = 1000.0
+"""float: The half-mass density, solar masses per cubic parsec, at which a cluster's share of black holes with a black hole is half its maximum (GEN.330, registry row CB5 of 6.340): 1,000, between the typical cluster (2e5 solar masses, 5 pc, 190) and a compact one (1e6, 3 pc, 4,400); the typical one reaches a sixth of the maximum. The form `x / (1 + x)` in the density over this is an educated guess; the dependence is on density, as the design says."""
+CLUSTER_MILLISECOND_PULSAR_EXCESS = 30.0
+"""float: How many times the field's share of neutron stars that are recycled millisecond pulsars (`PULSAR_RECYCLED_CHANCE`) a globular cluster holds, averaged over the cluster
+system by mass (GEN.1844, registry row CB6 of 6.340): 30, calibrated to the Galactic cluster total: the generated system of 157 clusters then holds about 2,400 pulsars against 2,280 (790 to 5,000)
+estimated for the Galactic clusters ([R5380], second hand). The design's rough "10 times the field rate per unit stellar mass" (globular-clusters.md) gives about 800, the low edge of that
+range (TODO and Lane 05: physics wins, so 30). The excess of one cluster is `1 + (this - 1) (Gamma / Gamma_ref)^b`: the field's channel (primordial binaries recycled as in the field) always stays and the
+encounters add to it (`CLUSTER_ENCOUNTER_RATE_REFERENCE`, `CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT`)."""
+CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT = 0.651
+"""float: The power of the stellar encounter rate Gamma that a cluster's millisecond pulsar count follows (GEN.1844, registry row CB7 of 6.340): 0.651 = 1.5 / ln 10, from the fit of
+94 Galactic clusters in which the mean number of pulsars is proportional to `exp(1.5 log10 Gamma)` ([R5380], second hand; [R2046, R4980] find
+the correlation with Gamma; a second analysis of 10 clusters finds none that is strong (second hand))."""
+CLUSTER_ENCOUNTER_RATE_REFERENCE = 1.7e9
+"""float: The stellar encounter rate Gamma, `rho_0^2 r_0^3 / sigma` with the cluster's King central density in solar masses per cubic parsec, King radius in parsecs and virial dispersion in km/s
+(`cluster_compact_binaries.encounter_rate`), at which a cluster's encounter channel adds `CLUSTER_MILLISECOND_PULSAR_EXCESS - 1` times the field's pulsars (GEN.1844, registry row CB8 of 6.340):
+1.7e9, set so the clusters' excess averaged by mass is `CLUSTER_MILLISECOND_PULSAR_EXCESS` over 471 generated clusters (a tuned value; their Gamma runs 1.8e5 to 3.6e9 from the 5th to the 95th percentile)."""
 RUNAWAY_HISTORY_START_YR = 30.0e6
 """float: The age the water-loss history starts at (GEN.639): 30 Myr, when the last giant impacts of the rocky planets are
 done (Earth's Moon-forming impact, 30 to 100 Myr after the disk; [R2132]) and a surface
@@ -1185,6 +1216,22 @@ RUNAWAY_FLUX_REFERENCE_W_M2 = 1361.0
 RUNAWAY_START_TEMPERATURE_K = 1500.0
 """float: The temperature the air's fixed point starts from for a body with surface water under starlight past its runaway greenhouse limit (GEN.1238), so it
 finds the steam air and not the cool one the table's greenhouse leaves standing (the molten surface radiates through its windows near 1500 to 1800 K). A start, not a result: the fixed point moves off it. DESIGN stand-in, tier educated guess from physics, tweak L0."""
+
+ENVELOPE_START_PA = 1.0e8
+"""float: The pressure, Pa, at which the steam air of a water-dominated body (`ENVELOPE_WATER_SHARE`) is the top of a supercritical water envelope and not an air over a ground (GEN.1910): 1,000 bar, the pressure a steam atmosphere is
+connected to the hydrosphere at in [R5389], and the top of the pressure range the greenhouse table is fitted on (`greenhouse_table.PRESSURE_MAX_PA`; the radiative model does not converge above it). Water over its critical point
+(647 K, 22 MPa) has no distinction between its gas and its liquid, so there is no ground to stand an air on and a waterworld's envelope has no distinct surface [R5388]: the stored air is the 1,000 bar level, and the water
+under it is the envelope. DESIGN stand-in, tier marginal educated guess from physics, tweak L0. [Stand-in 6.6c IR23, tier T6, tweak L0.]"""
+
+ENVELOPE_WATER_SHARE = 0.5
+"""float: The share of the moles of an air that is steam, over which the air is a water envelope's when it stands over `ENVELOPE_START_PA` (GEN.1910): water miscible with the rest of its gases above the critical point, so the
+mixture goes down with it. DESIGN stand-in, tier marginal educated guess from physics, tweak L0. [Stand-in 6.6c IR24, tier T6, tweak L0.]"""
+
+STEAM_FALL_STARTS_K = (300.0, 550.0, 620.0, 350.0, 250.0)
+"""tuple: The temperatures the air's fixed point is solved again from, tried in turn, when a body that began on the steam branch (`RUNAWAY_START_TEMPERATURE_K`) has no hot steady state, its air not settling (the answers cross the iterate at a
+jump) (GEN.1864): the body has cooled through the critical temperature of water and its ocean has condensed, so the first cool air that settles is the answer (the same worlds' cool air settles from some of these starts and not from others, as it does
+for the cold starts of `air_branches`: the iterate of an ocean world wanders across the boiling edge of its air before it settles, and a start that crosses it at a bad step ends unsettled). Starts, not results: the fixed point moves off them. DESIGN stand-in,
+tier educated guess from physics, tweak L1 (of the seeded keys 0 to 399 of `tests/test_surface_air.py`, key 45 settles from 300 K and not from 250, 350 or 620 K, key 349 from 550 K and not from 300 K, key 228 from 620 K and from none of the others: the order tries the one that settled most of them first)."""
 
 MANTLE_OUTGAS_SHARE = 0.3
 """float: The share of a planet's mantle water that volcanism brings to the surface after an early runaway has stripped the
@@ -2266,9 +2313,11 @@ WHITE_DWARF_MERGER_BELOW_SHARE = 0.25
 """float: The share of the white dwarfs between `WHITE_DWARF_MERGER_FLOOR_SOL` and 0.9 solar masses that are merger products. [R5354]
 puts 25 percent of the stars of 0.7 to 1 solar mass in the secondary peak at 0.80 solar masses, which is also [R5355]'s share at 0.9 to 1;
 the peak is not all mergers, so this is a stand-in. Tier T3, tweak level L0 (registry row WM2)."""
-WHITE_DWARF_MERGER_FLOOR_SOL = 0.7
-"""float: The lightest white dwarf that can be a merger product, solar masses: the lower edge of the secondary peak of [R5354] (stars of
-0.7 to 1 solar mass); no source gives the edge itself. Tier T4, tweak level L0 (registry row WM3)."""
+WHITE_DWARF_MERGER_FLOOR_SOL = 0.65
+"""float: The lightest white dwarf that can be a merger product, solar masses: [R5354]'s secondary peak is of stars of 0.7 to 1 solar mass and
+no source gives the edge itself, so it is nudged below that range's lower edge (0.7) to 0.65, inside its 0.6 to 0.8 uncertainty (GEN.1896): at
+0.7 an old population came to 7.4 percent flagged, under [R5354]'s 8 to 12 percent, at 0.65 it is 10.8 percent. Tier T4, tweak level L1
+(registry row WM3)."""
 
 # The blue stragglers of the globular clusters (GEN.326, docs/design/research/gap-filling-plan.md 6.331, rows BN1 to BN4).
 CLUSTER_BLUE_STRAGGLER_CORE_MASS_EXPONENT = 0.38
@@ -3934,6 +3983,49 @@ SUPERBUBBLE_AMBIENT_DENSITY_RANGE_CM3 = (0.001, 0.01)
 SUPERBUBBLE_TEMPERATURE_K = 1.0e6
 """float: The gas inside a cavity: ionized, about a million kelvin (the soft X-ray background)."""
 
+SUPERBUBBLE_DRIVING_POWER_ERG_S = 6.3e36
+"""float: The one mechanical power every bubble is driven at, erg per second (GEN.392). The mean power of the superbubbles of
+M33, within the few times 1e36 to 1e37 of the galaxies measured ([R5373], their observed means: 4.8e36 for M31, 6.3e36 for M33, 8.6e36
+for the SMC). One power for all bubbles is Boss's choice (2026-11-26, 7:42 PM EST); a stand-in, tier T6, tweak L1 (GEN.725, SB1)."""
+
+SUPERBUBBLE_DRIVING_DENSITY_CM3 = 0.5
+"""float: The ambient density of the gas a bubble expands into, particles per cm3 (GEN.392): the value [R5373] takes for its
+stall radius and luminosity. A stand-in of the row SB1 (GEN.725): the size law of a bubble's age, not the gas inside it
+(`SUPERBUBBLE_AMBIENT_DENSITY_RANGE_CM3`)."""
+
+SUPERBUBBLE_MEAN_MASS_PER_PARTICLE = 1.25
+"""float: The mean mass of a particle of the ambient gas, in hydrogen masses (GEN.392): [R5373]'s mu, which turns
+`SUPERBUBBLE_DRIVING_DENSITY_CM3` into the mass density Weaver's [R5374] law is written in."""
+
+SUPERBUBBLE_WEAVER_COEFFICIENT = (250.0 / (308.0 * 3.141592653589793)) ** 0.2
+"""float: The coefficient of Weaver's [R5374] radius of a wind-blown bubble in a uniform medium, `radius = coefficient * (power *
+age ** 3 / mass density) ** (1 / 5)` in cgs units, 0.76 (GEN.392, derived: `(250 / (308 pi)) ** (1 / 5)`, eq. 24 of [R5373])."""
+
+SUPERBUBBLE_EXPANSION_LIFETIME_MYR = 40.0
+"""float: How long a bubble's driving power lasts, Myr, and so the cap on its age (GEN.392): the cluster drives it at a constant power
+until its lowest-mass supernova progenitors, about 8 solar masses, expire at about 40 Myr ([R5373], section 2.1: "a
+universal lifetime for all shells"). Row SB2 of GEN.725, tier T2, tweak L0."""
+
+SUPERBUBBLE_SCHMIDT_EXPONENT = 1.5
+"""float: The power of the gas density that the rate of star formation goes as, in a volume (the Schmidt law; GEN.392). Row SB4 of GEN.725, tier T3, tweak L0; the disk's surface law is `STAR_FORMATION_LAW_EXPONENT`, 1.4 +/- 0.15, and the two agree inside that range."""
+
+SUPERBUBBLE_SHELL_THICKNESS = 0.3
+"""float: The shell's thickness over the bubble's radius, a number (GEN.392, GEN.393). The shell is the outer 0.3 of the radius, its gas
+`1 / (3 * 0.3)` = 1.11 times the disk's and its star formation that to the power 1.5 (1.17 times). Row SB3 of GEN.725, tier T6, tweak L2
+(Boss chose 0.3 on 2026-11-29, 1:58 AM EST): tuned to the census of young stars, not derived. A cooled shell compressed by `(20 / 8) ** 2` = 6
+would be `1 / 18` = 0.06 thick, but then the young stars of the disk rise to 1.45 of their count and 40 percent sit on a shell; at 0.3 they are
+0.99 of it and 24 percent are on a shell, inside the 14 to 30 percent of [R4347] (a test target, never an input)."""
+
+SUPERBUBBLE_EDGE_SHARE = 0.25
+"""float: The half-width of the smooth edge of a bubble's shell as a share of the shell's thickness: the factor goes from the interior's
+to the shell's across `2 * share * thickness` of the radius (GEN.392; not a physical quantity: it only keeps the factor smooth, so a bound
+and a mean over a cell do not see a step; the shell's effective thickness is the plateau's)."""
+
+SUPERBUBBLE_YOUNG_AGE_WINDOW_MYR = STELLAR_POPULATION_AGE_RANGES_GY["young"][1] * 1000.0
+"""float: The age window of the young population, Myr (`STELLAR_POPULATION_AGE_RANGES_GY["young"]`, 0 to 0.1 Gy; GEN.392, derived): a
+bubble that opened `age` Myr ago has no young star younger than that, which is the share `age` over this window of them
+(the disk's rate across the window is flat to a few percent, so the ages are taken uniform)."""
+
 HVS_REFERENCE_SCALE_LENGTHS = 8000.0 / 2600.0
 """float: Galactic radius the "hypervelocity-star" density is quoted at, in the galaxy's thin disk scale lengths (the Milky
 Way's 8 kpc over its 2.6 kpc, scaled to whatever galaxy this is; `galaxy.scales`, GEN.404)."""
@@ -4411,10 +4503,12 @@ biospheres keep their life chemistry but get no `species` row."""
 CIVILIZATION_CHANCE = 0.001
 """float: The chance that a planet whose timeline reached the
 `technological_civilization` milestone (which only says the window for one
-has opened -- about one generated system in seven reaches it) actually has
-a civilization now. 1 in 1,000 gives about one civilization per 7,000
-systems, so spacefaring neighbors sit roughly 150-200 ly apart and their
-territories (`TERRITORY_REACH_CAP_LY`) just about meet. A system generated
+has opened -- about 0.06 percent of generated systems reach it, GEN.1888: a
+civilization step of 60 Gyr mean and animals of grade 3) actually has
+a civilization now. 1 in 1,000 gives about one civilization per 1.7 million
+systems, so the nearest neighbor of a civilization is about 460 ly away and
+territories (`TERRITORY_REACH_CAP_LY`) do not touch
+(docs/design/habitability/population-and-politics.md, "Civilization age"). A system generated
 with intelligent life requested (`system_configs.intelligent_life = 1`)
 has the odds of that chance multiplied by `REQUEST_ODDS` and no more (GEN.1130). The rest still get a named dominant species, with no
 civilization."""

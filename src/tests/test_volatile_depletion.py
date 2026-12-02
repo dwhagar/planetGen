@@ -17,7 +17,7 @@ import pytest
 from planetgen.physics import volatile_depletion as vd
 from planetgen.physics.elements import DataError
 
-SOLAR_LUMINOSITY_W = 3.828e26
+SNOW = vd.REFERENCE_SNOW_LINE_AU
 
 
 def _hinge_fit():
@@ -73,21 +73,22 @@ def test_refractory_elements_are_kept_whole_and_the_share_falls_with_a_cooler_t5
     assert vd.retained_fraction(vd.CUT_K) == 1.0 and vd.retained_fraction(vd.CUT_K - 100.0) < 1.0
 
 
-def test_the_cut_follows_the_blackbody_temperature_of_the_formation_distance():
-    assert vd.cut_temperature_k(1.0, SOLAR_LUMINOSITY_W) == pytest.approx(vd.CUT_K)
+def test_the_cut_follows_the_disk_temperature_of_the_formation_distance_through_the_snow_line_of_the_star():
+    assert vd.cut_temperature_k(1.0, SNOW) == pytest.approx(vd.CUT_K)
     assert vd.REFERENCE_BLACKBODY_K == pytest.approx(278.3, abs=0.2)
-    assert vd.cut_temperature_k(4.0, SOLAR_LUMINOSITY_W) == pytest.approx(0.5 * vd.CUT_K)        # d^-1/2
-    assert vd.cut_temperature_k(1.0, 16.0 * SOLAR_LUMINOSITY_W) == pytest.approx(2.0 * vd.CUT_K)  # L^1/4
-    mars = vd.cut_temperature_k(1.524, SOLAR_LUMINOSITY_W)
+    assert vd.cut_temperature_k(2.0, SNOW) == pytest.approx(vd.CUT_K / math.sqrt(2.0))        # d^-1/2 inside the snow line
+    assert vd.cut_temperature_k(4.0, SNOW) < 0.5 * vd.CUT_K                                    # steeper beyond it (the one law, GEN.1911)
+    assert vd.cut_temperature_k(1.0, 4.0 * SNOW) == pytest.approx(2.0 * vd.CUT_K)  # a snow line four times out: a disk twice as hot at the same place (the L^1/4 of the blackbody)
+    mars = vd.cut_temperature_k(1.524, SNOW)
     assert 1050.0 < mars < 1080.0
     # a body formed farther out keeps more of the same element (Mars keeps about 2.6 times the Earth law's sodium; the research note has about twice)
     earth_na = vd.retained_fraction(958.0)
     assert 2.0 < vd.retained_fraction(958.0, mars) / earth_na < 3.2
     # a closer or hotter zone has a higher cut and loses more (Mercury is the known counterexample: its K/U is not lower than the Earth's)
-    assert vd.retained_fraction(958.0, vd.cut_temperature_k(0.387, SOLAR_LUMINOSITY_W)) < 0.05 * earth_na
+    assert vd.retained_fraction(958.0, vd.cut_temperature_k(0.387, SNOW)) < 0.05 * earth_na
     # beyond the zone where the cut falls under the T50 of the element the element is kept whole
-    assert vd.retained_fraction(958.0, vd.cut_temperature_k(5.0, SOLAR_LUMINOSITY_W)) == 1.0
-    assert vd.retained_fraction(958.0, vd.cut_temperature_k(0.5, 0.01 * SOLAR_LUMINOSITY_W)) == 1.0
+    assert vd.retained_fraction(958.0, vd.cut_temperature_k(5.0, SNOW)) == 1.0
+    assert vd.retained_fraction(958.0, vd.cut_temperature_k(0.5, 0.01 * SNOW)) == 1.0
 
 
 def test_a_colder_cut_keeps_more_than_the_earth_cut_and_a_hotter_cut_less():
@@ -107,7 +108,7 @@ def test_the_ices_and_noble_gases_and_bad_numbers_are_refused():
     with pytest.raises(ValueError):
         vd.retained_fraction(900.0, 0.0)
     with pytest.raises(ValueError):
-        vd.cut_temperature_k(0.0, SOLAR_LUMINOSITY_W)
+        vd.cut_temperature_k(0.0, SNOW)
     with pytest.raises(DataError):
         vd.t50_k("Unobtainium")
 

@@ -284,6 +284,10 @@ connectivity to that specific schema rather than the default one.
   shape, not the generation object graph" relationship to
   `planetgen.db.store.load_star_system(...).to_dict()` as `/api/sectors/<id>`
   above.
+- `GET /api/moons/<id>/description` — the description of a moon of a free planet (UX.138): a moon that circles a wanderer belongs to no
+  system, so it has no system description to read its words from. The same Document shape as above, one `moon` section holding the
+  moon's own facts, ratings, composition and prose (no sky: a free planet has no star). 404 for an id that is no moon and for a moon of a
+  planet in a system, whose words are in the system's description.
 - `GET /api/systems/<id>/description` — the system's description (API.25,
   `planetgen/describe/`, `docs/design/architecture/system-description.md`): `{"kind":
   "system", "ref", "title", "sections": [...]}`. A section has a `kind`
@@ -1063,7 +1067,7 @@ forced credential change. They back the admin stats page
   `{"available", "status": {"workers_active", "runs_active", "paused",
   "paused_by", "paused_at", "holder", "holder_title",
   "heartbeat_age_s", "stale", "load": {"values", "kind", "text"}}, "items": [runs, newest
-  first], "total", "limit", "offset"}`. `workers_active` is how many jobs the ledger has running now, in every run (OPS.235: it counted RQ workers before). A run is `{"id", "title", "kind"
+  first], "total", "limit", "offset"}`. `workers_active` is how many jobs are running now: the ledger's, in every run (OPS.235: it counted RQ workers before), and the site's light jobs a supervisor has started (OPS.306); `null` when a count could not be read. A run is `{"id", "title", "kind"
   ("generation", "maintenance" or "check"), "who", "database", "job" (the
   Generate page job that started it), "argv", "state" ("running",
   "canceling", "done", "failed" or "canceled"), "error", "live", "stale",

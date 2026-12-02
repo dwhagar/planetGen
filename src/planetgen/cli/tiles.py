@@ -11,8 +11,9 @@ cache beside the live one, swapped in when it is complete. Meant for the mainten
 What it builds and how is in `planetgen/web/tilebuild.py`: the nodes of `nodes.all_node_keys` (a block of each level that holds
 a generated sector or a placed object, and each generated sector), a level at a time, `tile_cache.build_workers` processes at
 once, with a progress line per level. The live cache keeps serving until the swap, and a run that is killed leaves it as it
-was; run it again and it picks up the nodes already built. It refuses to start unless twice the projected size is free on the
-cache's disk (`--force` builds anyway). `planetgen warm` rebuilds the other caches (lists, objects, search) after it.
+was; run it again and it picks up the nodes already built. It refuses to start unless twice the projected size (measured from a sample of
+each level, OPS.325) is free on the cache's disk and the size is no more than half the drive (OPS.328; `--force` builds anyway),
+and it sweeps the leftovers of an earlier killed build first (OPS.326). `planetgen warm` rebuilds the other caches (lists, objects, search) after it.
 
 Exit codes: 0 done, 1 failed, 75 an update is running (nothing was built; the timer's next firing tries again), 130 stopped.
 """
@@ -50,6 +51,15 @@ def main(argv=None):
     return record.status
 
 
+def _existing_databases(config):
+    """The names of the galaxy databases on the server (OPS.326: the cache folder of any other is swept), or `None` when the server cannot say."""
+    from planetgen.db import store
+    try:
+        return [entry["name"] for entry in store.list_databases(config)]
+    except Exception:  # noqa: BLE001 -- not knowing only means no database's folder is swept this time
+        return None
+
+
 def _build(args, config):
     """The whole-map build itself; the exit status."""
     from planetgen.cli import warm
@@ -67,7 +77,7 @@ def _build(args, config):
     work.lower_priority()       # PERF.245: the build, and the pool processes it starts (they inherit it), run at the lowered priority every queue worker runs at, so it never takes a core from a visitor's request or a short job
     try:
         with updateguard.running("tiles", "Whole-map build"):
-            tilebuild.build_all(config.database, workers=args.workers or None, force=args.force, swap=not args.no_swap)
+            tilebuild.build_all(config.database, workers=args.workers or None, force=args.force, swap=not args.no_swap, databases=_existing_databases(config))
     except tilebuild.BuildRefused as exc:
         log.error(f"The whole-map build stopped: {exc}. The live cache was not touched.")
         return 1

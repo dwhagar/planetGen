@@ -13,7 +13,7 @@ place of an ordinary `Star` -- e.g. a pulsar with a fallback-disk planet
 nothing left orbiting it at all.
 
 Both classes subclass `StellarObject` (`generation/stellar_object.py`), the
-family class `Star` and `binary.BinaryStarProxy` share, and this module fills
+family class `Star` and `pair_host.PairHost` share, and this module fills
 in the same attribute surface (`mass`, `radius`, `temperature`, `luminosity`, `age`,
 `lifespan`, `habitable_zone`, `system_perimeter`, `heliosphere_radius`,
 `galactic_orbital_*`) with values appropriate to a compact remnant instead.
@@ -233,7 +233,7 @@ class BlackHole(CompactRemnant):
     need no special-casing)."""
 
     def __init__(self, system_config: SystemConfig, name=None, galactic_center_dist_ly=None,
-                 galactic_orbital_phase_deg=None, mass_class=None, mass_range=None, mass_solar=None, mass_stretch=None):
+                 galactic_orbital_phase_deg=None, mass_class=None, mass_range=None, mass_solar=None, mass_stretch=None, age_gy=None):
         """
         Args:
             mass_class (str, optional): `"supermassive"` for a galaxy's
@@ -250,6 +250,8 @@ class BlackHole(CompactRemnant):
                 scatter already drew it (MAP.165); no mass is drawn then.
             mass_stretch (float, optional): The span of a stellar-mass hole's law at its place
                 (`remnant_density.place_stretch`, GEN.554); `mass_range` is in the anchor law's masses.
+            age_gy (float, optional): The age itself, when the hole is the placed object of a stored tree (GEN.1893): the age the tree's
+                companions were drawn at. Left out, the age is drawn as always.
         """
         super().__init__(system_config, name=name, galactic_center_dist_ly=galactic_center_dist_ly)
         self.name_given = bool(name)  # a given name is kept over an Object ID name (GEN.1256)
@@ -319,8 +321,10 @@ class BlackHole(CompactRemnant):
         self.type = f"{self.mass_class_label} Black Hole"
         self.yerkes_class = "BH"
 
-        self.age, self.lifespan = self._generate_remnant_age_and_lifespan(
-            "black-hole" if self.mass_class == "stellar" else None)
+        if age_gy is None:
+            self.age, self.lifespan = self._generate_remnant_age_and_lifespan("black-hole" if self.mass_class == "stellar" else None)
+        else:
+            self.age, self.lifespan = age_gy, float('inf')
         self._finish_init(galactic_orbital_phase_deg)
         if self.mass_class == "supermassive":
             # The galaxy's center: nothing to orbit, and its reach is its

@@ -1,6 +1,6 @@
 """Generation: building the objects a run creates, and the commands that run it.
 
-Objects: `star`, `binary`, `wide_binary`, `planet`, `belt`, `comet`, `life`,
+Objects: `star`, `binary`, `multistar`, `companion_law`, `planet`, `belt`, `comet`, `life`,
 `evolution` and `system` (a whole star system). The galaxy: `bright_stars`,
 `star_population`, `star_labels`, `luminosity_floor`, `phenomenon_scatter`
 and `object_first` (the scatters), `directives`, `prevalence` and `config`

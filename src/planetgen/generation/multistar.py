@@ -55,6 +55,7 @@ from dataclasses import dataclass
 from statistics import NormalDist
 
 from planetgen import tuning
+from planetgen.generation import companion_law
 from planetgen.generation import mass_ratio
 from planetgen.generation import member_record
 from planetgen.generation import close_binary_trend
@@ -95,6 +96,9 @@ MASSIVE_PRIMARY_MIN_MASS_SOL = 2.1
 CLOSE_COMPANION_AXIS_AU = 10.0
 """float: The axis inside which a star's [Fe/H] moves its chance of a companion (GEN.103; [R3109] measured
 the trend for periods under 10^4 days, which is 10 AU for two solar masses)."""
+ROOT_MIN_AXIS_AU = 0.05
+"""float: The lower edge of the axes the per-decade companion law is counted over (GEN.1869; the bottom of the close range, `PairHost`'s, derived from it)."""
+
 ROOT_MAX_AXIS_AU = 20_000.0
 """float: The widest root pair (0.1 pc), a directive raises it."""
 
@@ -380,6 +384,8 @@ class MemberTree:
     age_yr: float
     dropped: int = 0
     ejected: tuple = ()
+    fe_h: float = 0.0
+    """float: The birth [Fe/H] the tree's stars were evolved at (`Placed.tree_fe_h`, GEN.1893): a scatter row stores it with the age, so a build makes the same stars."""
 
     @property
     def member_count(self):
@@ -643,16 +649,18 @@ def companion_state(placed, rng=draw):
     return companion_state_at(placed, rng.random())
 
 
-def same_class_companions(kind, recycled_share=0.0):
+def same_class_companions(kind, recycled_share=0.0, tables=None):
     """
     The expected number of companions of the placed object's own kind per placed object of `kind`
     (`black-hole`, `neutron-star`, ...): the odds of a black hole's black-hole companion, a neutron star's
     neutron-star one (young and recycled pulsars weighted by `recycled_share`). The scatter divides a class's
     object rate by `1 + this`, since a row is a system keyed by its placed object and its same-class companions
-    are objects of the class too (multi-star-systems.md 6.4).
+    are objects of the class too (multi-star-systems.md 6.4). `tables` is the companion odds to read (`MEMBER_STATE_BY_PLACED` when `None`; a cluster's, GEN.330).
     """
+    table = MEMBER_STATE_BY_PLACED if tables is None else tables
+
     def odds(placed_class_name, state):
-        return MEMBER_STATE_BY_PLACED.get(placed_class_name, {}).get(state, (0.0,))[0]
+        return table.get(placed_class_name, {}).get(state, (0.0,))[0]
     if kind == "neutron-star":
         return (1.0 - recycled_share) * odds("neutron-star", kind) + recycled_share * odds("recycled-pulsar", kind)
     return odds(kind, kind)
@@ -677,13 +685,11 @@ def _tilted(u, share, weight):
 
 
 def _inside_share(initial_mass_sol):
-    """The share of a star's companions that are inside `CLOSE_COMPANION_AXIS_AU`: the part of the period law of its mass
-    under the period of that axis for the star and a companion of the mean mass ratio."""
+    """The share of a star's companions that are inside `CLOSE_COMPANION_AXIS_AU`: the part of the per-decade companion law of its mass
+    (`companion_law`, GEN.1869) under the period of that axis, for the star and a companion of the mean mass ratio, over the root axes."""
     low, high = companion_ratio_range(initial_mass_sol)
     total = initial_mass_sol * (1.0 + 0.5 * (low + high))
-    period_d = period_d_of_axis(CLOSE_COMPANION_AXIS_AU, total)
-    mu, sigma = PERIOD_LAWS_LOG10_DAYS["massive" if initial_mass_sol >= MASSIVE_PRIMARY_MIN_MASS_SOL else "solar"]
-    return NormalDist(mu, sigma).cdf(math.log10(period_d))
+    return companion_law.inside_share(initial_mass_sol, total, CLOSE_COMPANION_AXIS_AU, ROOT_MIN_AXIS_AU, ROOT_MAX_AXIS_AU)
 
 
 def close_trend(initial_mass_sol, fe_h, prevalence=1.0):
@@ -930,7 +936,7 @@ def _brown_pair_period_days(mass, a_lo, a_hi, u):
     return period_d_of_axis(10.0 ** dist.inv_cdf(point), mass)
 
 
-def period_days(law, mass, a_lo, a_hi, massive, inside_weight=1.0, u=0.5):
+def period_days(law, mass, a_lo, a_hi, massive, inside_weight=1.0, u=0.5, born_mass=None):
     """The period, days, of a pair of total mass `mass` (solar masses) from its law cut to the axes `a_lo` to `a_hi` (AU), drawn from
     the unit `u`; None when the cut leaves no period. `massive` and `inside_weight` are the primary's (the law of a massive primary;
     `close_trend`'s weight on an axis inside `CLOSE_COMPANION_AXIS_AU`)."""
@@ -954,26 +960,35 @@ def period_days(law, mass, a_lo, a_hi, massive, inside_weight=1.0, u=0.5):
     log_lo, log_hi = math.log10(lo), math.log10(hi) if math.isfinite(hi) else 12.0
     if law != "star":
         return 10.0 ** (log_lo + u * (log_hi - log_lo))
+    # GEN.1869: a period of one day or more comes from the per-decade companion law of Moe and Di Stefano (`companion_law`) cut to the room; the
+    # tail under a day, which the law's table does not reach (its first point is log P 1), keeps the log-normal of its share of the pairs, weighted
+    # by the tight-tail knob (GEN.1855). The three parts (tail, law inside `CLOSE_COMPANION_AXIS_AU`, law outside it) are picked by one draw, the
+    # two inside parts carrying the [Fe/H] weight of `close_trend`, then the point is drawn inside the part by its own distribution.
     mu, sigma = PERIOD_LAWS_LOG10_DAYS["massive" if massive else "solar"]
     dist = NormalDist(mu, sigma)
-    p_lo, p_hi = dist.cdf(log_lo), dist.cdf(log_hi)
-    if p_hi - p_lo < 1.0e-12:
-        return 10.0 ** (log_lo + u * (log_hi - log_lo))
-    # The tight-tail weight (design note 13.7) multiplies the density under a day of the pairs of solar-type
-    # primaries; at 1 this is the plain draw, and the massive law is never weighted.
     weight = 1.0 if massive else system_types.TUNING_KNOBS["tight_tail_weight"]
+    edge = math.log10(period_d_of_axis(CLOSE_COMPANION_AXIS_AU, mass))
+    born = born_mass if born_mass is not None else mass / (1.0 + mass_ratio.mean_ratio(mass))
+    p_lo, p_hi = dist.cdf(log_lo), dist.cdf(log_hi)
     split = min(max(dist.cdf(0.0), p_lo), p_hi)
     tail, rest = (split - p_lo) * weight, p_hi - split
-    if inside_weight != 1.0:
-        # The odds of an axis inside `CLOSE_COMPANION_AXIS_AU` follow the star's [Fe/H] (`close_trend`): the draw's
-        # inside part grows or shrinks, the outside part keeps its shape.
-        edge = min(max(math.log10(period_d_of_axis(CLOSE_COMPANION_AXIS_AU, mass)), log_lo), log_hi)
-        reach = min(max(dist.cdf(edge), p_lo), p_hi)
-        inside = (reach - p_lo) * weight if reach <= split else tail + (reach - split)
-        u = _tilted(u, inside / (tail + rest), inside_weight)
-    target = u * (tail + rest)
-    point = p_lo + target / weight if target < tail else split + (target - tail)
-    return 10.0 ** dist.inv_cdf(min(max(point, 1.0e-15), 1.0 - 1.0e-15))
+    law_lo = max(log_lo, 0.0)
+    if law_lo >= log_hi or tail + rest <= 0.0:
+        return 10.0 ** (log_lo + u * (log_hi - log_lo))
+    share_tail = tail / (tail + rest) if log_lo < 0.0 else 0.0
+    mid = min(max(edge, law_lo), log_hi)
+    w_in, w_out = companion_law.weights_in_out(born, law_lo, mid, log_hi)
+    whole = w_in + w_out
+    parts = [share_tail * inside_weight, (1.0 - share_tail) * (w_in / whole if whole > 0.0 else 0.0) * inside_weight,
+             (1.0 - share_tail) * (w_out / whole if whole > 0.0 else 1.0)]
+    total = sum(parts)
+    pick = u * total
+    if pick < parts[0]:
+        point = p_lo + (pick / parts[0]) * (split - p_lo)
+        return 10.0 ** dist.inv_cdf(min(max(point, 1.0e-15), 1.0 - 1.0e-15))
+    if pick < parts[0] + parts[1]:
+        return 10.0 ** companion_law.sample_log_period(born, law_lo, mid, (pick - parts[0]) / parts[1])
+    return 10.0 ** companion_law.sample_log_period(born, mid, log_hi, (pick - parts[0] - parts[1]) / parts[2])
 
 
 class _Builder:
@@ -1081,8 +1096,8 @@ class _Builder:
             return WIDE_COMPACT_AXIS_AU
         return math.inf
 
-    def period_days(self, law, mass, a_lo, a_hi, massive, inside_weight=1.0):
-        return period_days(law, mass, a_lo, a_hi, massive, inside_weight, self.rng.random())
+    def period_days(self, law, mass, a_lo, a_hi, massive, inside_weight=1.0, born_mass=None):
+        return period_days(law, mass, a_lo, a_hi, massive, inside_weight, self.rng.random(), born_mass)
 
     def eccentricity(self, law, period_d, a_au, root, limit=math.inf):
         """The pair's eccentricity from the law of its kind cut at `limit`, the largest the room it has allows (GEN.1011): the
@@ -1196,7 +1211,7 @@ class _Builder:
                 period_d = period_d_of_axis(axis, total)
             elif fixed is None:
                 period_d = self.period_days(law, total, a_lo, a_hi, massive,
-                                            self.inside_weight if parent is None else 1.0)
+                                            self.inside_weight if parent is None else 1.0, heavy)
                 if period_d is None:
                     draw.redrawn("pair.no_allowed_period")
                     continue
@@ -2204,10 +2219,11 @@ def draw_member_tree(placed, age_yr, rng=draw, max_stars=MAX_MEMBERS, n_stars=No
     if groups and placed.kind == "star":
         group = draw_young_group(placed, age_yr, rng, max_stars, prevalence, bound_runaway, max_axis_au, pair_placed)
         if group is not None:
-            return group
+            return dataclasses.replace(group, fe_h=placed.tree_fe_h)
     weights, inside_weight = close_trend(placed.birth_mass_solar, placed.fe_h, prevalence) if placed.kind == "star" else (None, 1.0)
     leaves, units = _roster(placed, age_yr, rng, max_stars, n_stars, prevalence, companion, bound_runaway, weights)
-    return _grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight, placed.tree_fe_h)
+    return dataclasses.replace(_grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight, placed.tree_fe_h),
+                               fe_h=placed.tree_fe_h)
 
 
 def _grow_tree(leaves, units, age_yr, rng, n_stars, max_axis_au, pair_placed, inside_weight=1.0, fe_h=0.0):

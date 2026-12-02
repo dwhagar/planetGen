@@ -34,7 +34,7 @@ rocky family and gives the pieces their own seeded design brackets, each a stand
 
 import dataclasses
 
-from planetgen.physics import mixture_oxygen, mixture_rocky, saturation
+from planetgen.physics import mixture_oxygen, mixture_rocky, oxygen_fugacity, saturation
 from planetgen.physics.mixture_base import MixtureDraw, NotApplicable, atoms_of, bracket, finish, require
 
 WATER_RESIDUAL = (1e-6, 1e-4, "log")
@@ -162,6 +162,13 @@ def evolved_oxidized(subject, recipe, row, supply=None):
         lost = atoms["H"] * bracket(constants, "water_photolysed", WATER_PHOTOLYSED)
         atoms["H"] -= lost
         atoms["O"] -= (lost / 2.0) * bracket(constants, "oxygen_escape", OXYGEN_ESCAPE)
+    if subject.get("carbon_rock"):
+        # GEN.1920: a body of carbon rock (silicon carbide and graphite) has no ferric silicate crust for the magnetite-hematite buffer, but graphite: the oxygen is held at
+        # the graphite buffer of its carbon-oxide gas (`oxygen_fugacity.graphite_buffer_log_fo2`), ten orders of magnitude lower, and the oxygen of the gas is the buffer's
+        temperature = min(max(subject["ts_k"], mixture_rocky.MIN_EQUILIBRIUM_K), mixture_rocky.MAX_EQUILIBRIUM_K)
+        held = oxygen_fugacity.delta_iw(oxygen_fugacity.graphite_buffer_log_fo2(temperature, subject["pressure_bar"]), temperature)
+        constants["graphite_buffer_diw"] = held
+        atoms.pop("O", None)
     atoms = {symbol: value for symbol, value in atoms.items() if value > 0.0}
     result = mixture_rocky.cool(atoms, subject, constants, held_diw=held, quenched=False)
     draw_result = finish(result, family=FAMILY_OF_ROW[row], drawn={group: drawn.name for group, drawn in recipe.groups.items()},

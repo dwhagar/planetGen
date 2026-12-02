@@ -12,9 +12,7 @@ from planetgen.generation import field_topup_build
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.phenomena import registry
 from planetgen.generation.phenomena.asteroid_field import AsteroidField, asteroid_field_class, radius_ly_at
-from planetgen.physics import constants, field_dispersal, topup_field
-
-HOSTS = (constants.SOLAR_MASS_TO_KG, 0.5 * constants.SOLAR_MASS_TO_KG)
+from planetgen.physics import field_dispersal, topup_field
 
 
 def test_a_field_made_by_hand_has_the_radius_its_age_and_speed_give():
@@ -34,7 +32,7 @@ def test_a_faster_field_is_larger_at_the_same_age():
 
 
 def test_a_top_up_field_keeps_its_plan_and_its_radius_follows_the_age():
-    plan = topup_field.plan(random.Random(3), 1.0e24, HOSTS)
+    plan = topup_field.plan(random.Random(3), 1.0e24)
     assert plan.fields
     for made in field_topup_build.build(plan.fields, SystemConfig(), "age-test:1", (1, 0, 0), 10.0):
         field, planned = made.field, made.plan

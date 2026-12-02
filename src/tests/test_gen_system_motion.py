@@ -180,9 +180,10 @@ def test_a_members_position_is_the_moved_barycenter_plus_its_offset_at_the_store
     for number, offset in offsets.items():
         expected = tuple(center[a] + offset[a] / constants.AU_PER_PARSEC for a in range(3))
         assert positions[number] == pytest.approx(expected, abs=1e-12)
-    # the widest pair of this tree is its root node's orbit, and members never stray further than that from the center
+    # two members are never further apart than the root node's orbit at its widest plus the way each inner pair swings the member away from its own
+    # barycenter (a member sits at most its node's apoapsis from the barycenter of its pair), so the sum of the apoapses of every node is the bound
     widest = max(_length(_sub(positions[a], positions[b])) * constants.AU_PER_PARSEC for a in positions for b in positions)
-    assert widest <= tree.nodes[0].separation_au * (1.0 + tree.nodes[0].eccentricity) * (1.0 + 1e-9)
+    assert widest <= sum(n.separation_au * (1.0 + n.eccentricity) for n in tree.nodes) * (1.0 + 1e-9)
 
 
 def test_a_stored_tree_and_the_point_columns_round_trip_exactly(mysql_config):

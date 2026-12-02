@@ -37,7 +37,7 @@ A class edge is a line on a finished quantity (a temperature, a pressure, a grav
 
 ## The stand-ins, largest share of any quantity first
 
-Every stand-in that makes at least 1 percent of the variance of a class quantity (25 of the 1937 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
+Every stand-in that makes at least 1 percent of the variance of a class quantity (25 of the 1973 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
 
 | Rank | Id | Section | Tier | Tweak | Score | Largest share | Width falls by | Shares of the quantities it moves | What it is |
 |---|---|---|---|---|---|---|---|---|---|
@@ -54,7 +54,7 @@ Every stand-in that makes at least 1 percent of the variance of a class quantity
 | 11 | SL2 | 6.33 | T2 | L0 | 1 | ammonia_water_mass_fraction 18% | 9% of ammonia_water_mass_fraction | ammonia_water_mass_fraction 18%, temperature_k 3%, night_temperature_k 3%, coldest_region_k 2%, co2_partial_pa 2%, hottest_region_k 2%, wet_bulb_c 1%, share_co2 1%, share_h2 1%, pressure_pa 1%, reducing_share 1% | stellar_library.FUV_OVER_XUV 1.12 (the far-ultraviolet 912 to 1700 A power of a star's chromosphere over its ... |
 | 12 | DSC7 | 6.213 | T3 | L2 | 3 | share_ch4 16% | 8% of share_ch4 | share_ch4 16%, temperature_k 7%, reducing_share 2% | disk_condensation.RECIPE_C_OVER_O_MEDIAN 0.511 (worked out by `recipe_c_over_o_median` from the shape of f7) ... |
 | 13 | DSC3 | 6.213 | T2 | L1 | 1.5 | share_ch4 15% | 8% of share_ch4 | share_ch4 15%, temperature_k 5%, reducing_share 3% | disk_condensation.REFRACTORY_CARBON_SHARE 0.5, REFRACTORY_LINE_K 500 and CO_PER_CO2 5: about half the carbon ... |
-| 14 | IC1 | 6.23 | T6 | L1 | 5.5 | night_temperature_k 12% | 6% of night_temperature_k | night_temperature_k 12%, wet_bulb_c 8%, coldest_region_k 8%, hottest_region_k 7% | icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, the ... |
+| 14 | IC1 | 6.23 | T6 | L1 | 5.5 | night_temperature_k 12% | 6% of night_temperature_k | night_temperature_k 12%, wet_bulb_c 8%, coldest_region_k 8%, hottest_region_k 7% | icy_tide.STRAIN_FACTOR 1 (the strain in the ice shell is the tide's amplitude over the body's radius, uniform ... |
 | 15 | AM44 | 6.7 | T4 | L0 | 3 | share_co2 9% | 4% of share_co2 | share_co2 9%, co2_partial_pa 4%, night_temperature_k 4%, coldest_region_k 4%, hottest_region_k 3%, pressure_pa 2%, wet_bulb_c 2%, temperature_k 1% | impact_history.IMPACTOR_ESCAPE_COEFFICIENT |
 | 16 | NEB6 | 6.75 | T9 | L0 | 8 | share_co2 5% | 2% of share_co2 | share_co2 5%, co2_partial_pa 5%, pressure_pa 4%, wet_bulb_c 4%, hottest_region_k 4%, night_temperature_k 3%, coldest_region_k 1%, temperature_k 1% | nightside_collapse.COLLAPSED_BELOW_RETAINED 0.5: a world keeping under half its gas is called collapsed |
 | 17 | CA5 | 6.199 | T6 | L0 | 5 | pressure_pa 5% | 2% of pressure_pa | pressure_pa 5%, night_temperature_k 3%, coldest_region_k 2%, hottest_region_k 1% | cloud_albedo.LOCK_Q_OVER_K2 333 (Q 100, k2 0.3), LOCK_BIRTH_SPIN_HOURS 10 and MOMENT_FACTOR 0.4 (the estimate ... |

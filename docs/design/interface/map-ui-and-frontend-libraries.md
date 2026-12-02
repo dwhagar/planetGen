@@ -596,6 +596,10 @@ benchmark varies up to about 30% between runs [C, `pickbench.mjs`].
 - Limit the mini camera with `camera.layers` (galaxy outline, a coarse star layer,
   current block and slab outlines) and skip the pass when neither camera nor
   selection changed (dirty flag).
+- Built (MAP.75 slices 1 and 2): `static/galaxyminimap.js` draws the outline, a coarse star layer (a point for each of the galaxy's level-243
+  blocks, weighted by `blockTotal`) and the outline of the blocks the view shows (`stageView.miniLayers()`); a click in the square takes the
+  point under it on the galaxy's plane at the view's height for the new center (`planePointAt`, the ray of the locked camera) and calls the
+  stage's `centerOn`, in a capture-phase `pointerdown` that ends the event. Slice 3: on a map narrower than 520 px (`STRIP_BELOW`) there is no corner square: the mini map is drawn first, into the canvas's own corner before the main pass clears over it, copied to a small `canvas.galaxy-minimap-strip` below the map (`stripRect`, `copyToStrip`) and a tap on that canvas recenters the map the same way (`pointAtStrip`). The slab outline is the outline of the blocks the view shows (the spherical grid has no separate slab).
 - Hit testing: a transparent `div` with `role="group"` over the region runs its own
   pick against slab geometry; do not route clicks through the main camera. The slab
   buttons stay as the keyboard path (MAP.54).

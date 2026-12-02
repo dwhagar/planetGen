@@ -43,12 +43,14 @@ KEY_DIGITS = 8
 """int: A naming key's length in hex digits (32 bits)."""
 
 _KEY = re.compile(r"[0-9A-Fa-f]{%d}" % KEY_DIGITS)
+"""re.Pattern: A naming key as typed: `KEY_DIGITS` hex digits, either case (`parse_key` matches the whole text against it)."""
 
 KINDS = ("constellation", "region")
 """tuple: The kinds `codec_domain` names: `"constellation"` (VIEW.4) and `"region"` (GEN.825: a region of the galaxy is named from
 its block, `galaxy.named_regions`)."""
 
 _CODEC = GatedPhonemeCodec()
+"""GatedPhonemeCodec: The codec every name of this module is spelled and read with; the domain it is given carries the key."""
 
 
 def draw_key(galaxy_seed):
@@ -105,7 +107,10 @@ SPREAD_GAP = 256
 """int: The least distance, after the scramble, between any two of the first `SPREAD_SERIALS` serials (the first word drops the low 8 bits)."""
 
 _SCRAMBLE_BITS = object_uid.LAYOUT.serial_count_bits
+"""int: How many bits the scramble permutes: the count bits of a serial."""
+
 _SCRAMBLE_MASK = (1 << _SCRAMBLE_BITS) - 1
+"""int: The mask of those bits; the scramble works modulo `_SCRAMBLE_MASK + 1`."""
 
 
 def local_domain(key):
@@ -167,6 +172,7 @@ def _sector_hex(sector):
 
 
 def _sector_of(uid):
+    """The birth sector of an Object ID (an integer): its sector field, the bits above the serial and the body number."""
     layout = object_uid.LAYOUT
     return uid >> (layout.serial_bits + layout.body_bits)
 
@@ -289,6 +295,7 @@ def uid_of_local_name(name, sector, key):
 # ---------------------------------------------------------------------
 
 _resolver = None
+"""callable or None: What `set_resolver` installed: called with nothing, it answers the naming key in force or `None`."""
 
 
 def set_resolver(function):
@@ -318,6 +325,7 @@ def stored_uid_of(stored_name):
 
 
 _STORED_ID = re.compile(r"[0-9A-Fa-f]+(-[0-9A-Fa-f]+){2}")
+"""re.Pattern: The shape of a printed Object ID (`object_uid.format_id`): three runs of hex digits with a dash between them."""
 
 
 def display_name(stored_name, key=None):
@@ -345,11 +353,14 @@ def rename_names(value, get_key):
     state = {}
 
     def key():
+        """The naming key, asked of `get_key` the first time it is wanted and kept."""
         if "key" not in state:
             state["key"] = get_key()
         return state["key"]
 
     def walk(item):
+        """`item` with the names under it replaced. A dict or a list is copied only when something in it changes, so an item
+        that comes back as itself had nothing to rename."""
         if isinstance(item, dict):
             changed = None
             for field, child in item.items():

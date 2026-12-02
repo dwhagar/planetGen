@@ -15,7 +15,7 @@ ARCiS-format correlated-k tables at resolving power 1000 from 0.3 to 50 micron, 
   (GEN.852 part 2; the five files share the axes of the first three).
 
 Each file is 340 to 470 MB. The eight are transient pieces: setup downloads them once, checks their sha256, reduces them to the
-129 bands of `BAND_EDGES_CM1` (20 cm-1 wide from 10 to 5 micron, then 50, 100 and 250 cm-1 wide) and 10 g points (six under
+129 bands of `BAND_EDGES_CM1` (20 cm-1 wide from 50 to 10 micron, then 50, 100 and 250 cm-1 wide) and 10 g points (six under
 `G_SPLIT`, four over it, so the strongest 10 percent of the lines are resolved) on the temperatures to `T_MAX_K`, writes the
 2 MB each into `ir_ktables.npz`, and removes the archives. The raw tables are never kept.
 
@@ -42,6 +42,8 @@ BLOCK_BYTES = 2880
 """int: The size of a FITS block."""
 
 DERIVED = "ir_ktables.npz"
+"""str: The file of reduced tables setup keeps in the cache folder."""
+
 SOURCE = "ExoMolOP R1000 correlated-k tables [R0795]"
 
 GASES = {
@@ -115,10 +117,13 @@ def _card_value(text):
 
 
 def _shape(header):
+    """The shape of the array a FITS header describes, as numpy indexes it: the `NAXIS1` to `NAXISn` cards in reverse,
+    because FITS names the fastest-running axis first."""
     return [header[f"NAXIS{i + 1}"] for i in range(header["NAXIS"])][::-1]
 
 
 def _skip_padding(stream, nbytes):
+    """Reads past the fill after `nbytes` of data, to the end of the last `BLOCK_BYTES` block the data is in."""
     stream.read((-nbytes) % BLOCK_BYTES)
 
 
@@ -138,6 +143,7 @@ def read_ktable(stream):
         raise ValueError("the k-table's axes do not match its NP, NT, NG and NLAM cards")
     data = np.empty((n_p, n_t, n_g, n_l), dtype=np.float32)
     row_bytes = n_t * n_g * n_l * 8
+    # One pressure at a time: the file is hundreds of megabytes of big-endian float64, and only a float32 copy is kept.
     for ip in range(n_p):
         raw = stream.read(row_bytes)
         if len(raw) != row_bytes:
@@ -164,23 +170,16 @@ def reduce_distribution(k, weights, edges):
     """
     The band k-distribution on the g `edges`: `k` is (..., n) opacities with (n,) `weights` (adding to 1); they are sorted ascending
     along the last axis, the cumulative integral of k over the weight is cut at `edges`, and each interval's mean is returned (..., len(edges)-1).
+
+    The cut is `physics.ktable_kernel.cut`, compiled, over the order numpy's `argsort` gives (PERF.291): the same bits as the numpy arithmetic it replaced, five times faster.
+    The kernel is imported here, not at the top, so that the web app (which has no numba cache) never imports it.
     """
-    order = np.argsort(k, axis=-1)
-    k_sorted = np.take_along_axis(k, order, axis=-1)
-    w_sorted = weights[order]
-    cumulative_w = np.concatenate([np.zeros(w_sorted.shape[:-1] + (1,)), np.cumsum(w_sorted, axis=-1)], axis=-1)
-    cumulative_kw = np.concatenate([np.zeros(w_sorted.shape[:-1] + (1,)), np.cumsum(k_sorted * w_sorted, axis=-1)], axis=-1)
-    size = cumulative_w.shape[-1]
-    at_edges = np.empty(k.shape[:-1] + (len(edges),))
-    for j, edge in enumerate(edges):
-        index = np.clip((cumulative_w < edge - 1.0e-12).sum(axis=-1), 1, size - 1)
-        w0 = np.take_along_axis(cumulative_w, (index - 1)[..., None], -1)[..., 0]
-        w1 = np.take_along_axis(cumulative_w, index[..., None], -1)[..., 0]
-        k0 = np.take_along_axis(cumulative_kw, (index - 1)[..., None], -1)[..., 0]
-        k1 = np.take_along_axis(cumulative_kw, index[..., None], -1)[..., 0]
-        share = np.where(w1 > w0, (edge - w0) / np.maximum(w1 - w0, 1.0e-300), 0.0)
-        at_edges[..., j] = k0 + share * (k1 - k0)
-    return np.diff(at_edges, axis=-1) / np.diff(edges)
+    from planetgen.physics import ktable_kernel
+    k = np.asarray(k)
+    rows = np.ascontiguousarray(k.reshape(-1, k.shape[-1]), dtype=float)
+    out = np.empty((rows.shape[0], len(edges) - 1))
+    ktable_kernel.cut(rows, np.argsort(rows, axis=-1), np.ascontiguousarray(weights, dtype=float), np.ascontiguousarray(edges, dtype=float), out)
+    return out.reshape(k.shape[:-1] + (len(edges) - 1,))
 
 
 def reduce_table(data, temperature, pressure, wavelength, edges_cm1=None):
@@ -195,10 +194,10 @@ def reduce_table(data, temperature, pressure, wavelength, edges_cm1=None):
     keep = temperature <= T_MAX_K
     data = data[:, keep]
     temperature = temperature[keep]
-    wavenumber = 1.0 / wavelength
-    step = np.abs(np.gradient(wavenumber))
+    wavenumber = 1.0 / wavelength                                           # the wavelengths are in cm
+    step = np.abs(np.gradient(wavenumber))                                  # the width of wavenumber each wavelength stands for
     _nodes, node_weights = np.polynomial.legendre.leggauss(data.shape[2])
-    node_weights = node_weights / 2.0
+    node_weights = node_weights / 2.0                                       # Gauss-Legendre weights add to 2 on (-1, 1): to 1 on g in (0, 1)
     _g, _w, g_edges = g_grid()
     result = np.full((len(edges_cm1) - 1, len(temperature), len(pressure), len(g_edges) - 1), np.nan, dtype=np.float32)
     for band in range(len(edges_cm1) - 1):
@@ -206,6 +205,8 @@ def reduce_table(data, temperature, pressure, wavelength, edges_cm1=None):
         if not inside.any():
             raise ValueError(f"the k-table has no wavelength in the band {edges_cm1[band]} to {edges_cm1[band + 1]} cm-1")
         sub = data[:, :, :, inside].astype(np.float64)                      # (P, T, G, n)
+        # Every (wavelength, g) value of the band in one row, wavelength by wavelength, each weighted by its g weight
+        # times its wavelength's width of wavenumber.
         k = sub.transpose(0, 1, 3, 2).reshape(len(pressure), len(temperature), -1)
         weights = np.tile(node_weights, int(inside.sum())) * np.repeat(step[inside], len(node_weights))
         reduced = reduce_distribution(k, weights / weights.sum(), g_edges)  # (P, T, g)
@@ -236,6 +237,7 @@ def derive(folder):
 
 DATASET = fetch.Dataset(
     key="ir_ktables",
+    page="https://exomol.com/data/molecules/{molecule}/",
     title="Infrared correlated-k tables of H2O, CO2, CH4, NH3, SO2, H2S, CO and HCN (ExoMolOP, R1000)",
     source="[R0795], ExoMolOP R1000 ARCiS k-tables from exomol.com",
     pieces=tuple(fetch.Piece(name, url, sha, size, transient=True) for name, url, sha, size in GASES.values()),
@@ -246,6 +248,7 @@ DATASET = fetch.Dataset(
     derive=lambda folder: derive(folder),
     derive_version=2,
 )
+"""fetch.Dataset: The eight archives as setup downloads them and reduces them to `DERIVED`."""
 
 
 load = fetch.load_arrays

@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from planetgen.galaxy import density, disk_history, enclosed_mass, keepout, mass_chain, seed as galaxySeed, shape_draw
-from planetgen.generation.binary import BinaryStarProxy
+from planetgen.generation.pair_host import PairHost
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.star import Star
 from planetgen.physics import constants
@@ -102,7 +102,7 @@ def test_a_star_and_a_pair_take_their_hill_spheres_from_the_mass_inside_their_ow
         for distance_pc in (50.0, 700.0, 9000.0):
             distance_ly = pc_to_ly(distance_pc)
             perimeter = star.calculate_system_perimeter(distance_ly)
-            pair = BinaryStarProxy._calculate_system_perimeter_static(star.mass, distance_ly)
+            pair = PairHost._calculate_system_perimeter_static(star.mass, distance_ly)
             central = enclosed_mass.enclosed_mass_kg(shape, SEED, distance_pc)
             expected = calculate_hill_sphere(distance_pc * constants.PARSEC_M, star.mass, central) / constants.AU_TO_M
             assert perimeter == pytest.approx(expected, rel=1e-9)
@@ -143,3 +143,72 @@ def test_the_star_clusters_and_satellites_of_a_shape_are_not_part_of_the_cache_k
     assert enclosed_mass.mass_model(with_components, SEED) is enclosed_mass.mass_model(shape, SEED)
 
 
+
+
+# ---- PERF.300: the galaxy's mass table is worked out once and kept ----
+
+def test_the_stellar_table_is_worked_out_once_and_kept_for_the_other_units(monkeypatch, tmp_path, shape):
+    """PERF.300: with a table folder the table of a shape is worked out by the first unit that asks and read back by every later one (a forked unit starts with no memory of the last), the same numbers to the last bit."""
+    monkeypatch.setenv("PLANETGEN_BAND_TABLE_CACHE", str(tmp_path))
+    calls = []
+    worked = enclosed_mass._worked_out_stellar_table
+    monkeypatch.setattr(enclosed_mass, "_worked_out_stellar_table", lambda one: calls.append(one) or worked(one))
+    first = enclosed_mass._stellar_table(shape)
+    again = enclosed_mass._stellar_table(shape)
+    assert len(calls) == 1
+    assert all(np.array_equal(a, b) for a, b in zip(first, again)) and all(a.dtype == float for a in again)
+    enclosed_mass._stellar_table(_doubled(shape))
+    assert len(calls) == 2, "another shape is another table"
+
+
+def test_without_a_table_folder_the_stellar_table_is_worked_out_every_time(monkeypatch, shape):
+    monkeypatch.setenv("PLANETGEN_BAND_TABLE_CACHE", "")
+    calls = []
+    worked = enclosed_mass._worked_out_stellar_table
+    monkeypatch.setattr(enclosed_mass, "_worked_out_stellar_table", lambda one: calls.append(one) or worked(one))
+    enclosed_mass._stellar_table(shape)
+    enclosed_mass._stellar_table(shape)
+    assert len(calls) == 2
+
+
+def test_an_older_code_keys_galaxy_table_folder_is_removed(monkeypatch, tmp_path, shape):
+    from planetgen.generation import band_table_cache
+    monkeypatch.setenv("PLANETGEN_BAND_TABLE_CACHE", str(tmp_path))
+    older = tmp_path / "galaxy-0123456789abcdef0123"
+    older.mkdir()
+    (older / "enclosed-mass-x.json").write_text("[]")
+    other = tmp_path / "0123456789abcdef0123"
+    other.mkdir()
+    enclosed_mass._stellar_table(shape)
+    assert not older.exists() and other.exists(), "only the galaxy tables of older code go; the star tables' folders are theirs"
+    assert (tmp_path / f"galaxy-{band_table_cache._model_code_key()[:20]}").is_dir()
+
+
+def test_the_table_build_counts_the_superbubble_columns_it_works_out(shape, monkeypatch):
+    """OPS.332: the grid's density reads about a million superbubble columns in one stretch of 85 s and more (`test_longest_silence`); the build counts each column it works out (a column read again from the
+    cache is not one), so that the unit that waits for it is seen to move, and the count is the table's alone: the hook is gone when the build ends, even by an error."""
+    from planetgen.galaxy import superbubble_field
+    from planetgen.util import ticker
+    seen = []
+    monkeypatch.setattr(ticker, "sink", lambda label, done, total: seen.append((label, done, total)))
+    superbubble_field.cell_bubbles.cache_clear()
+    free = density.bubble_free(shape)
+
+    def reads(_shape):
+        for index in ((0, 0), (1, 0), (0, 0), (2, 0)):      # a column read twice is worked out once
+            superbubble_field.cell_bubbles(SEED, free, index)
+        return "table"
+
+    monkeypatch.setattr(enclosed_mass, "_stellar_table_of", reads)
+    assert enclosed_mass._worked_out_stellar_table(shape) == "table"
+    assert [done for _label, done, _total in seen if done] == [1, 2, 3, 3]      # a count a column, and the closing one
+    assert all("superbubble columns" in label and total is None for label, _done, total in seen)
+    assert superbubble_field.on_column_worked_out is None
+
+    def fails(_shape):
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(enclosed_mass, "_stellar_table_of", fails)
+    with pytest.raises(RuntimeError):
+        enclosed_mass._worked_out_stellar_table(shape)
+    assert superbubble_field.on_column_worked_out is None

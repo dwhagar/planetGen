@@ -29,9 +29,11 @@ from dataclasses import dataclass
 from planetgen.datasets import fetch
 
 FILE = "seps.html"
+"""str: The listing's file, under the name it is served by."""
 
 DATASET = fetch.Dataset(
     key="noaa_proton_events",
+    page="https://umbra.nascom.nasa.gov/SEP/",
     title="NOAA solar proton events above 10 MeV, 1976 to 2017",
     source="NOAA Space Environment Services Center, Solar Proton Events Affecting the Earth Environment, via NASA SDAC",
     pieces=(fetch.Piece(FILE, "https://umbra.nascom.nasa.gov/SEP/seps.html",
@@ -40,10 +42,17 @@ DATASET = fetch.Dataset(
     fill="SC5",
     fallback="the stand-in dose and rigidity law of physics/radiation.py",
 )
+"""fetch.Dataset: The listing as the setup step downloads it."""
 
 _YEAR = re.compile(r"<strong>(\d{4})</strong>")
+"""re.Pattern: The year heading that comes before a year's events."""
+
 _MOMENT = re.compile(r"^([A-Za-z]{3})[A-Za-z]* (\d{1,2}) (\d{4})$")
+"""re.Pattern: A date and hour once `_normalise` has tidied it: a month name, of which the first three letters are
+kept, the day, and the hour and minute as four digits."""
+
 _MONTHS = {name: number for number, name in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
+"""dict: The number of each month by the first three letters of its English name."""
 
 
 @dataclass(frozen=True)
@@ -98,6 +107,7 @@ def parse(text):
 
 @functools.lru_cache(maxsize=2)
 def _load(path):
+    """The events of the file at `path`, parsed once and kept."""
     with open(path, encoding="utf-8", errors="replace") as handle:
         return parse(handle.read())
 

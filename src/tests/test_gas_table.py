@@ -9,7 +9,7 @@ import re
 import pytest
 
 from planetgen import tuning
-from planetgen.physics import atmosphere, elements, gases, habitability_world
+from planetgen.physics import aerosols, air_column, atmosphere, elements, gases, habitability_world
 from planetgen.physics.elements import DataError
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -209,6 +209,18 @@ def test_the_viscosity_rises_with_temperature_for_a_gas_and_refuses_water_vapor(
         gases.gas("H2O").viscosity_upa_s(300.0)
     assert gases.gas("H2O").viscosity.nist_300_upa_s == 9.77
     assert gases.gas("H2O").viscosity.state == "partly verified"
+
+
+def test_the_viscosity_goes_on_above_the_neufeld_range_by_its_own_law_and_a_haze_has_no_step_there():
+    """GEN.1907: helium's kT/epsilon passes 100 at 1,022 K, and the refusal sent the haze's fall to helium's 300 K value (19.6 uPa s against 44.8 uPa s there), a step of 5 percent in the haze of a hot giant."""
+    helium = gases.gas("He")
+    edge = gases.NEUFELD_RANGE[1] * helium.viscosity.epsilon_over_k
+    below, above = helium.viscosity_upa_s(edge - 0.01), helium.viscosity_upa_s(edge + 0.01)
+    assert above == pytest.approx(below, rel=1.0e-4) and above > below
+    assert helium.viscosity_upa_s(1000.0) == pytest.approx(46.0, rel=0.05)               # the measured value of helium at 1,000 K, about 46 uPa s
+    assert helium.viscosity_upa_s(1500.0) > helium.viscosity_upa_s(1100.0) > below
+    mixture = air_column.from_partials({"H2": 83000.0, "He": 14000.0, "CH4": 240.0}, 20.0)
+    assert aerosols._viscosity_pa_s(mixture, edge + 0.01) == pytest.approx(aerosols._viscosity_pa_s(mixture, edge - 0.01), rel=1.0e-3)
 
 
 def test_the_viscosity_is_refused_outside_the_neufeld_range_and_for_a_gas_without_constants():

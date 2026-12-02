@@ -38,8 +38,13 @@ import time
 from collections import namedtuple
 
 SCOPE_IP = "ip"
+"""str: The scope of the counter kept per client address."""
+
 SCOPE_USER = "user"
+"""str: The scope of the counter kept per username."""
+
 SCOPES = (SCOPE_IP, SCOPE_USER)
+"""tuple: Both scopes. A subject is counted under its scope and its key (`ip_subject`, `normalize_username`)."""
 
 Policy = namedtuple("Policy", "free_failures base_lock_seconds max_lock_seconds forget_after_seconds "
                               "per_lockout decay_seconds")
@@ -58,6 +63,7 @@ USER_POLICY = Policy(free_failures=10, base_lock_seconds=1.0, max_lock_seconds=9
 """Policy: Per username: 10 free failures, then 1 s doubling to 15 minutes."""
 
 POLICIES = {SCOPE_IP: IP_POLICY, SCOPE_USER: USER_POLICY}
+"""dict: The rules of each scope."""
 
 PRUNE_AFTER_SECONDS = 7 * 86400.0
 """float: A subject idle (unlocked, no failure) this long is forgotten (its
@@ -99,6 +105,8 @@ def parse_allowlist(entries):
 
 
 def _address(address):
+    """`address` as an `ipaddress` address, an IPv4-mapped IPv6 one (`::ffff:a.b.c.d`) as the IPv4 address it
+    carries; `None` when it is not an address."""
     try:
         ip = ipaddress.ip_address(str(address).strip())
     except ValueError:
@@ -217,9 +225,10 @@ class MemoryStore:
 
     def __init__(self):
         self._lock = threading.Lock()
-        self._entries = {}
+        self._entries = {}      # (scope, subject) -> state dict (`new_state`)
 
     def get(self, scope, subject):
+        """A copy of the subject's state, or `None` when nothing is held about it."""
         with self._lock:
             state = self._entries.get((scope, subject))
             return dict(state) if state is not None else None
@@ -238,11 +247,14 @@ class MemoryStore:
             return result
 
     def locked(self, now):
+        """Every subject locked at `now`: its state with its `scope` and `subject` added."""
         with self._lock:
             return [{"scope": scope, "subject": subject, **state}
                     for (scope, subject), state in self._entries.items() if state["locked_until"] > now]
 
     def lift(self, scope=None, subject=None):
+        """Forgets the subjects that match `scope` and `subject` (`None` matches any), their counts and doubling
+        levels with them. Returns how many."""
         with self._lock:
             keys = [key for key in self._entries
                     if (scope is None or key[0] == scope) and (subject is None or key[1] == subject)]
@@ -251,13 +263,17 @@ class MemoryStore:
             return len(keys)
 
     def clear(self):
+        """Forgets every subject."""
         with self._lock:
             self._entries.clear()
 
     def __len__(self):
+        """How many subjects are held."""
         return len(self._entries)
 
     def _prune(self):
+        """Keeps the store at `MAX_MEMORY_ENTRIES` or fewer: past that, the idle subjects go (`is_idle`), then as
+        many of the rest as it takes. Called by `update` with the lock held."""
         if len(self._entries) <= MAX_MEMORY_ENTRIES:
             return
         now = time.time()
@@ -281,6 +297,8 @@ class RedisStore:
     expires by itself after `PRUNE_AFTER_SECONDS`."""
 
     def __init__(self, client, prefix):
+        """`client` is a Redis client that answers in text (`decode_responses`), as `from_url` makes; a subject's key
+        is `<prefix>:login:<scope>:<subject>`."""
         self.client = client
         self.key_prefix = f"{prefix}:login:"
 
@@ -293,9 +311,11 @@ class RedisStore:
         return cls(redisclient.client(url, decode_responses=True), prefix)
 
     def _key(self, scope, subject):
+        """The Redis key of one subject."""
         return f"{self.key_prefix}{scope}:{subject}"
 
     def get(self, scope, subject):
+        """The subject's state, or `None` when nothing is held about it."""
         raw = self.client.get(self._key(scope, subject))
         return json.loads(raw) if raw else None
 
@@ -304,6 +324,8 @@ class RedisStore:
         key = self._key(scope, subject)
 
         def run(pipe):
+            """The transaction's body: reads the state while the key is watched, applies `change` and queues the
+            write. redis-py runs it again when another worker changed the key meanwhile."""
             raw = pipe.get(key)
             new, result = change(json.loads(raw) if raw else new_state())
             pipe.multi()
@@ -315,12 +337,15 @@ class RedisStore:
         return self.client.transaction(run, key, value_from_callable=True)
 
     def _keys(self, scope=None, subject=None):
+        """The keys that match: the one key when both are given, else every key of `scope` found by a scan (every
+        key of the store when `scope` is `None`; `subject` counts only together with a scope)."""
         if scope is not None and subject is not None:
             return [self._key(scope, subject)]
         pattern = f"{self.key_prefix}{scope}:*" if scope is not None else f"{self.key_prefix}*"
         return list(self.client.scan_iter(match=pattern, count=500))
 
     def locked(self, now):
+        """As `MemoryStore.locked`, the lock that lasts longest first."""
         keys = self._keys()
         rows = []
         for key, raw in zip(keys, self.client.mget(keys) if keys else ()):
@@ -331,10 +356,12 @@ class RedisStore:
         return sorted(rows, key=lambda row: -row["locked_until"])
 
     def lift(self, scope=None, subject=None):
+        """Deletes the keys that match (`_keys`) and returns how many were there."""
         keys = self._keys(scope, subject)
         return self.client.delete(*keys) if keys else 0
 
     def clear(self):
+        """Forgets every subject."""
         self.lift()
 
 
@@ -354,6 +381,7 @@ def record_failure(store, scope, subject, now=None):
     policy = POLICIES[scope]
 
     def change(state):
+        """Counts the failure in `state`, which is kept, and hands back the lock it started."""
         seconds = fail(policy, state, now)
         return state, seconds
     return store.update(scope, subject, change)

@@ -11,8 +11,6 @@ and end-to-end generation/round-trip through `WIDE_BINARY_SYSTEM=True`.
 Run with: pytest src/tests/test_wide_binary.py
 """
 import dataclasses
-import math
-import statistics
 
 import pytest
 
@@ -21,9 +19,7 @@ from planetgen import tuning
 from planetgen.util import draw
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
-from planetgen.generation import wide_binary
-from planetgen.generation.wide_binary import sample_wide_binary_eccentricity, sample_wide_binary_separation_au
-from planetgen.generation import place_terms, validation
+from planetgen.generation import mass_ratio, place_terms, validation
 from planetgen.generation.comet import Comet
 from planetgen.physics.orbits import hill_radius_in_pair_au, holman_wiegert_critical_semimajor_axis, mutual_hill_radius_au
 from tests import render_support
@@ -108,52 +104,6 @@ def test_mutual_hill_radius_scales_with_average_distance():
     r_at_1_1 = mutual_hill_radius_au(m, m, 1.0, 1.0, central)
     r_at_2_2 = mutual_hill_radius_au(m, m, 2.0, 2.0, central)
     assert r_at_2_2 == pytest.approx(2 * r_at_1_1)
-
-
-# ---------------------------------------------------------------------------
-# Separation/eccentricity samplers -- statistical sanity (randomized, so
-# these check distributional shape/range, not exact values).
-# ---------------------------------------------------------------------------
-
-def test_separation_sampler_stays_in_range_and_follows_the_companions_per_decade():
-    lo = tuning.WIDE_BINARY_SEPARATION_MIN_AU
-    hi = 10_000.0
-    samples = [sample_wide_binary_separation_au(hi) for _ in range(2000)]
-    assert all(lo <= s <= hi for s in samples)
-
-    # Moe & Di Stefano's solar-type line rises from 0.057 companions per decade at log P 3 (1.4 AU) to 0.095 at log P 5
-    # (about 30 AU) and stays near that to log P 7, so the axes are denser per decade outward from 1 AU, and
-    # the mid-point of log a lies above that of a log-uniform draw (G dwarf, pair of 2 solar masses).
-    log_samples = [math.log10(s) for s in samples]
-    assert statistics.mean(log_samples) > (math.log10(lo) + math.log10(hi)) / 2
-    inside_ten = sum(1 for s in samples if s < 10.0) / len(samples)
-    assert 0.15 < inside_ten < 0.45
-
-
-def test_the_inner_boost_moves_weight_to_the_inner_range_only():
-    plain = [sample_wide_binary_separation_au(10_000.0) for _ in range(2000)]
-    boosted = [sample_wide_binary_separation_au(10_000.0, inner_boost=3.0) for _ in range(2000)]
-    assert sum(s < 10.0 for s in boosted) > 1.5 * sum(s < 10.0 for s in plain)
-
-
-def test_a_limit_under_the_lower_edge_gives_the_lower_edge():
-    assert sample_wide_binary_separation_au(tuning.WIDE_BINARY_SEPARATION_MIN_AU / 2) == tuning.WIDE_BINARY_SEPARATION_MIN_AU
-
-
-def test_eccentricity_sampler_stays_in_range_and_follows_thermal_distribution():
-    e_max = tuning.WIDE_BINARY_ECCENTRICITY_MAX
-    samples = [sample_wide_binary_eccentricity() for _ in range(1000)]
-    assert all(0 <= e < e_max for e in samples)
-
-    # Thermal distribution f(e) = 2e (rescaled to e_max): median should sit
-    # at e_max / sqrt(2) (inverse-CDF F(e) = (e/e_max)^2 = 0.5 solved for e),
-    # not e_max / 2 the way a uniform distribution's would.
-    expected_median = e_max / math.sqrt(2)
-    assert abs(statistics.median(samples) - expected_median) < 0.05
-    # Denser at higher e than a uniform distribution would be: strictly
-    # more than half the mass should sit above the halfway point.
-    above_half = sum(1 for e in samples if e > e_max / 2)
-    assert above_half > 0.55 * len(samples)
 
 
 # ---------------------------------------------------------------------------
@@ -363,8 +313,9 @@ def test_cross_star_clearance_is_rare_for_ordinary_wide_low_eccentricity_pairs()
     """
     pruned = 0
     trials = 15
-    for _ in range(trials):
-        system = StarSystem(system_config=make_config("G2V", BINARY_SYSTEM=True, WIDE_BINARY=True))
+    for trial in range(trials):
+        with draw.bound(f"wide-binary-prune-{trial}"):        # TEST.856: fixed streams, so the trials are the same in every run
+            system = StarSystem(system_config=make_config("G2V", BINARY_SYSTEM=True, WIDE_BINARY=True))
         if system.binary_type != "wide":
             continue
         primary_before = len(system.primary.orbiters)
@@ -377,14 +328,23 @@ def test_cross_star_clearance_is_rare_for_ordinary_wide_low_eccentricity_pairs()
     assert pruned <= trials // 2
 
 
+def _wide_pair_limit_au(system):
+    """The widest axis the place keeps for the system's pair (GEN.103, `place_terms.wide_axis_limit_au`, as `StarSystem` takes it for the tree of
+    a placed star): the pair of the primary at birth and a companion of the mean mass ratio, at the primary's age."""
+    terms = getattr(system.system_config, "PLACE_TERMS", None) or place_terms.SOLAR_NEIGHBOURHOOD
+    born = place_terms.born_mass_solar(system.primary_star)
+    return place_terms.wide_axis_limit_au(terms, born * (1.0 + mass_ratio.mean_ratio(born)), system.primary_star.age)
+
+
 # ---------------------------------------------------------------------------
 # End-to-end generation and round-trip.
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("star_type", STAR_TYPES)
 def test_wide_binary_system_generates_and_stays_within_bounds(star_type):
-    for _ in range(TRIALS):
-        system = StarSystem(system_config=make_config(star_type, BINARY_SYSTEM=True, WIDE_BINARY=True, MAX_PLANETS=True))
+    for trial in range(TRIALS):
+        with draw.bound(f"wide-binary-bounds-{star_type}-{trial}"):        # TEST.856
+            system = StarSystem(system_config=make_config(star_type, BINARY_SYSTEM=True, WIDE_BINARY=True, MAX_PLANETS=True))
 
         assert system.binary_type == "wide"
         assert system.star is system.primary_star
@@ -393,7 +353,7 @@ def test_wide_binary_system_generates_and_stays_within_bounds(star_type):
 
         # GEN.103: the widest axis is the place's survival limit (a forced wide pair keeps at least the lower edge).
         lo = tuning.WIDE_BINARY_SEPARATION_MIN_AU
-        hi = max(lo, wide_binary.wide_pair_limit_au(system.system_config, system.primary_star, system.secondary_star))
+        hi = max(lo, _wide_pair_limit_au(system))
         assert lo <= system.pair_orbit.separation_au <= hi
         assert 0 <= system.pair_orbit.eccentricity < tuning.WIDE_BINARY_ECCENTRICITY_MAX
         assert system.pair_orbit.periapsis_au <= system.pair_orbit.separation_au <= system.pair_orbit.apoapsis_au
@@ -470,8 +430,9 @@ def test_hill_radius_in_pair_shrinks_at_periapsis():
 
 
 def test_each_star_limit_is_inside_its_hill_sphere_and_the_fit():
-    for _ in range(10):
-        system = StarSystem(system_config=make_config("G2V", BINARY_SYSTEM=True, WIDE_BINARY=True))
+    for trial in range(10):
+        with draw.bound(f"wide-binary-star-limit-{trial}"):        # TEST.856
+            system = StarSystem(system_config=make_config("G2V", BINARY_SYSTEM=True, WIDE_BINARY=True))
         pair = system.pair_orbit
         heavy, light = sorted((system.primary_star, system.secondary_star), key=lambda star: -star.mass)
         total = heavy.mass + light.mass
@@ -531,12 +492,14 @@ def test_check_star_system_flags_a_comet_beyond_the_limit_and_stabilize_removes_
     assert len(system.secondary_comets) == 1
 
 
-def test_wide_binaries_never_overlap():
-    """Many random wide binaries, comets forced on: no planet or comet orbit
+@pytest.mark.parametrize("chunk", range(6))
+def test_wide_binaries_never_overlap(chunk):
+    """Sixty wide binaries (six chunks of ten, so that each is under the gate's cap and the chunks run side by side, TEST.856), comets forced on: no planet or comet orbit
     reaches the other star's region, and the system passes `check_star_system`."""
     wide = 0
-    for _ in range(60):
-        system = StarSystem(system_config=make_config("G2V", BINARY_SYSTEM=True, WIDE_BINARY=True, COMETS=True))
+    for trial in range(10 * chunk, 10 * chunk + 10):
+        with draw.bound(f"wide-binary-never-overlap-{trial}"):        # TEST.856: fixed streams, so the 60 systems are the same in every run
+            system = StarSystem(system_config=make_config("G2V", BINARY_SYSTEM=True, WIDE_BINARY=True, COMETS=True))
         if system.binary_type != "wide":
             continue
         wide += 1

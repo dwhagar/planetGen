@@ -150,7 +150,7 @@ def test_the_generate_page_asks_for_the_region_with_the_box_and_drops_the_radius
 
 @pytest.mark.db
 def test_a_finished_fill_of_one_anchor_sphere_is_charted_and_named(mysql_config, monkeypatch):
-    """`--region` on an address fills the sphere about the region's anchor; once the block totals are made (a galaxy run's end) the
+    """`--region` on an address fills the sphere about the region's anchor; once the block totals are made (a run's last stage, OPS.304) the
     region is stored with that fill's sectors and has its name."""
     from planetgen.db import block_stats
     from planetgen.names import naming_key
@@ -179,11 +179,13 @@ def test_a_finished_fill_of_one_anchor_sphere_is_charted_and_named(mysql_config,
     assert all(named_regions.region_of(found) == region for found in made)
     conn = store.get_connection(mysql_config)
     try:
-        assert region_stats.region_row(conn, region) is None          # the run's end makes the totals
-        block_stats.rebuild(conn)
-        conn.commit()
+        # OPS.304: a `sectors` run ends with the stage "Update the map's block totals", so the region is charted when the run is over; the
+        # totals made again from the stored sectors give the same row.
         row = region_stats.region_row(conn, region)
         assert row is not None and row["sector_count"] == len(made)
+        block_stats.rebuild(conn)
+        conn.commit()
+        assert region_stats.region_row(conn, region)["sector_count"] == len(made)
     finally:
         conn.close()
     assert named_regions.region_name(region, "DEADBEEF").endswith("Region")

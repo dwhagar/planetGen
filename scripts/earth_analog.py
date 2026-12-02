@@ -76,6 +76,7 @@ def _setup(age_gy):
     planet.rotation_period_hours, planet.axial_tilt_deg = 24.0, 23.4
     record_of(planet).late_accreted_percent = impact_history.LATE_ACCRETED_PERCENT_EARTH     # what the air reads (TEST.820; the line that stood here set an attribute nothing read, so the planet kept its system's own 3.0, six times the Earth's veneer; [R4598] gives 0.5 to 0.8)
     _pin_interior(planet)
+    _clear_inherited(planet)
     return planet, [c for c in class_fit.CLASSES if c.letter == "M"][0]
 
 
@@ -106,6 +107,15 @@ def _pin_interior(planet):
     planet.c_th0_ppm = th_now * radiogenic.formation_mix("Th")[1]
     planet.c_u0_ppm = u_now * radiogenic.formation_mix("U")[1]
     planet.al26_ratio = radiogenic.SOLAR_AL26_RATIO
+
+
+def _clear_inherited(planet):
+    """TEST.869: the fields the generated planet carries into the Earth analog that the Earth lacks, cleared. The system of seed 4001 gives the body its ring (a narrow ring of a disrupted moon, optical depth 0.4, which shades the surface and kept the
+    cold extreme of the Earth-water row over class M's bound until GEN.1911 reshuffled that system and the ring went: 53 to 38 class M of 140, GEN.1923) and its oddities (a tilt row, W1, or a pole-to-pole obliquity range in other draws); the Earth has neither. What is
+    left of the planet's own, none of which the checks read: its moons (the Earth has one; clearing the inherited ones moves nothing in a trial), the orbit's node and inclination, the spin axis, the life ages."""
+    for name in [name for name in vars(planet) if name.startswith("ring_")]:
+        setattr(planet, name, None)
+    planet.oddities = []
 
 
 def _generate(planet):

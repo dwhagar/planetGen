@@ -49,6 +49,13 @@ def test_the_earth_gives_the_quantities_the_world_gives():
     assert q["ocean_present"] is True and q["water_lost"] is False
 
 
+def test_a_body_of_carbon_rock_says_so_to_the_mixture_and_other_bodies_say_nothing():
+    """GEN.1920: only a carbon-rock body carries `carbon_rock` into the subject, so every other subject is as it was."""
+    assert ms.quantities_of_body(_earth(carbon_rock=True), ts_k=288.0, pressure_bar=1.0)["carbon_rock"] == 1.0
+    assert "carbon_rock" not in ms.quantities_of_body(_earth(), ts_k=288.0, pressure_bar=1.0)
+    assert "carbon_rock" not in ms.quantities_of_body(_earth(carbon_rock=False), ts_k=288.0, pressure_bar=1.0)
+
+
 def test_the_xuv_index_is_the_one_stored_for_the_distance_the_body_sits_at():
     """GEN.806: a body that stored its exposure index at its distance gives that value, and the one implementation answers at another distance."""
     stored = _earth(xuv_exposure_index=7.5, build=BuildRecord(star_distance_au=1.0))
@@ -138,7 +145,7 @@ def test_a_giant_carries_the_temperature_it_formed_at_and_its_stars_disk_ratios_
     star = _sun(metallicity_fe_h=0.0, name="x")
     jupiter = _earth(body_type="g", mass=317.8 * EARTH_MASS_KG, radius=71492.0, distance=5.2, star=star, formation_distance_au=10.8)
     q = ms.quantities_of_body(jupiter, ts_k=165.0, pressure_bar=1.0)
-    assert q["formation_temperature_k"] == pytest.approx(182.0 * math.sqrt(2.7 / 10.8), rel=0.01)       # 182 K at the snow line, the 1 / sqrt(distance) of a thin disk
+    assert q["formation_temperature_k"] == pytest.approx(ms.comet_ice_budget.disk_temperature_k(10.8, star.snow_line_au))       # GEN.1911: 182 K at the star's snow line, the one law beyond it
     assert q["disk_carbon"] > 0.0 and q["disk_oxygen"] > 0.0
     assert q["disk_nitrogen"] > 0.0 and q["disk_sulfur"] > 0.0 and q["disk_noble"] > 0.0          # GEN.1372
     rocky = ms.quantities_of_body(_earth(star=star), ts_k=288.0, pressure_bar=1.0)

@@ -76,7 +76,7 @@ def test_a_galaxy_run_of_one_sector_and_its_neighborhood_has_both_stages():
 
 
 def test_a_sectors_run_has_the_sector_stages_alone():
-    assert [stage.key for stage in stages.for_command("sectors", _sectors())] == ["start", "neighborhood"]
+    assert [stage.key for stage in stages.for_command("sectors", _sectors())] == ["start", "neighborhood", "run-blocks"]      # OPS.304: and the block totals brought up to the sectors it saved
 
 
 def test_a_galaxy_run_with_an_address_has_one_sector_stage():
@@ -141,15 +141,15 @@ def _steps(action, form):
 def test_the_new_galaxy_job_counts_every_stage_of_every_step():
     steps = _steps("new_galaxy", {"confirm": "db"})
     found = jobs.job_stages(steps)
-    assert [s["label"] for s in found][:3] == [generate_page.DATA_CHECK_LABEL, "Reset the galaxy", "Plan the galaxy"]
-    assert len(found) == 23 and found[-1]["n"] == 23
+    assert [s["label"] for s in found][:4] == [generate_page.DATA_CHECK_LABEL, generate_page.CHECK_STEPS_LABEL, "Reset the galaxy", "Plan the galaxy"]
+    assert len(found) == 25 and found[-1]["n"] == 25
     assert not any(s["skipped"] for s in found)
 
 
 def test_ticking_skip_the_scatter_leaves_the_scatter_steps_out():
     found = jobs.job_stages(_steps("new_galaxy", {"confirm": "db", "skip_scatters": "on"}))
     scatter = [s for s in found if s["label"].startswith("Scatter") and "neighborhood" not in s["label"]]
-    assert scatter == [] and len(found) == 8
+    assert scatter == [] and len(found) == 10
 
 
 def test_a_plan_job_lists_its_scatter_steps_stages():
@@ -162,12 +162,12 @@ def test_a_plan_job_lists_its_scatter_steps_stages():
 
 def test_the_stage_view_names_the_running_stage_by_its_place_in_the_whole_job():
     steps = _steps("new_galaxy", {"confirm": "db"})
-    job = {"stages": jobs.job_stages(steps), "step": 7, "finished": False,
+    job = {"stages": jobs.job_stages(steps), "step": 8, "finished": False,
            "progress": {"stage": {"index": 2, "total": 3, "label": "Scatter the massive stars", "skipped": None}}}
     view = generate_page.stage_view(job)
-    assert view["stage_text"] == "Stage 9 of 23: Scatter the massive stars"
+    assert view["stage_text"] == "Stage 11 of 25: Scatter the massive stars"
     states = [s["state"] for s in view["stage_list"]]
-    assert states[:8] == ["done"] * 8 and states[8] == "running" and "waiting" in states
+    assert states[:10] == ["done"] * 10 and states[10] == "running" and "waiting" in states
     assert "skipped" not in states
 
 
@@ -527,21 +527,21 @@ def test_the_new_galaxy_log_counts_every_stage_not_every_step(tmp_path):
               "argv": [sys.executable, "-c", "import os; print(os.environ['PLANETGEN_STAGE_OFFSET'], os.environ['PLANETGEN_STAGE_TOTAL'])"]}
              for step in steps]
     counts = job_runner._step_stage_counts(shown)
-    assert counts == [1, 1, 1, 2, 1, 1, 3, 3, 9, 1] and sum(counts) == 23
+    assert counts == [1, 1, 1, 1, 3, 1, 1, 3, 3, 9, 1] and sum(counts) == 25
     from tests import page_jobs
     _job_id, job_dir, code = page_jobs.run_steps(tmp_path / "jobs", shown, kind="new_galaxy", title="New galaxy", database="db")
     assert code == 0
     job_dir = pathlib.Path(job_dir)
     log_text = (job_dir / "output.log").read_text()
-    assert "=== Stage 1 of 23: " in log_text and "=== Stage 3 of 23: " in log_text
-    assert "=== Stages 4 to 5 of 23: " in log_text and "of 10" not in log_text
-    assert "=== Stages 4 to 5 of 23 finished after " in log_text
+    assert "=== Stage 1 of 25: " in log_text and "=== Stage 3 of 25: " in log_text
+    assert "=== Stages 5 to 7 of 25: " in log_text and "of 10" not in log_text
+    assert "=== Stages 5 to 7 of 25 finished after " in log_text
     from planetgen.util import logrecord
     records = [logrecord.parse_file_line(line) for line in (job_dir / "records.log").read_text().splitlines()]
     # UX.123: the page and the download hold the display line (with its time) of each stage mark, the records file the record
     assert [logrecord.display_line(r) for r in records if r.event] == [line for line in log_text.splitlines() if " job: === " in line]
-    assert sum(1 for r in records if r.event == logrecord.STAGE_START) == 10
-    assert "\n3 23\n" in log_text      # the sectors step's process was told its stages start at 4 of 23
+    assert sum(1 for r in records if r.event == logrecord.STAGE_START) == 11
+    assert "\n4 25\n" in log_text      # the sectors step's process was told its stages start at 5 of 25 (after the data check, the job's check and the reset)
 
 
 def test_the_command_line_bar_never_shows_the_running_stages_time_as_the_whole_jobs_until_the_last(monkeypatch):

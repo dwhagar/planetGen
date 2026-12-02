@@ -31,7 +31,7 @@ from dataclasses import asdict
 import redis
 
 from planetgen.datasets import fetch
-from planetgen.queue import commandgaps, commands, planrows, profiletime, progress_file, redisqueue, resumed, runline, runrecord, splitter, stagetimes, supervisor, unitrates, unitwatch, units, workers
+from planetgen.queue import commands, planrows, profiletime, progress_file, redisqueue, resumed, runline, runrecord, runstore, splitter, stagetimes, supervisor, units, workers
 from planetgen.util import log, logrecord, secrets_mask
 from planetgen.util.settings import get_settings
 from planetgen.util.format import format_duration_seconds, format_megabytes
@@ -137,10 +137,6 @@ def _expand(conn, run_id, index):
         return _open(conn, run_id, index)
     finally:
         runrecord.end_opening(conn, run_id)
-
-def run_kind(conn, run_id):
-    """The kind of the run (`runrecord.KINDS`), as its record holds it."""
-    return runrecord._s(conn.hget(runrecord.run_key(run_id), "kind"))
 
 
 def _say_opening(conn, run_id, index, text, held):
@@ -634,22 +630,24 @@ def advance(conn, run_id, index):
 def _await_plan(conn, run_id, index, ensure, clock=time.monotonic, sleep=time.sleep, on_debug=None, touch=True):
     """Stage `index`'s plan once its stage has been expanded (by the unit that completed the stage before it)."""
     return _await(conn, run_id, index, planrows.read_plan, "queued", ensure, clock, sleep, on_debug, touch,
-                  unless_opening=True)
+                  unless_opening=True, what=f"the plan of stage {index + 1}")
 
 
 def _await_conclusion(conn, run_id, index, ensure, clock=time.monotonic, sleep=time.sleep, on_debug=None, touch=True):
     """What stage `index`'s conclusion found (`conclude_stage`), once the unit that completed the stage has made it."""
-    return _await(conn, run_id, index, runrecord.conclusion, "concluded", ensure, clock, sleep, on_debug, touch)
+    return _await(conn, run_id, index, runrecord.conclusion, "concluded", ensure, clock, sleep, on_debug, touch, what=f"the conclusion of stage {index + 1}")
 
 
-def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touch, unless_opening=False):
+def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touch, unless_opening=False, what=None):
     """
     Polls `read(conn, run_id, index)` every `units.POLL_SECONDS` until it answers, touching the run's record (`touch`) and
     calling `on_debug` each time; `RunStopped` ("the run <state> before stage <index> was <verb>") once the run is no
     longer live. Every `units.ENSURE_SECONDS` it calls `ensure` (a check that the stage's work is still queued), except,
-    with `unless_opening`, while a worker is opening a stage.
+    with `unless_opening`, while a worker is opening a stage. Every `runstore.WAIT_LINE_SECONDS` it says what it waits on (`what`, and what the ledger's rows say of the wait, `runstore.wait_line`):
+    the wait used to be silent for as long as it lasted (OPS.324).
     """
     last_ensure = float("-inf")
+    started = last_said = clock()
     while True:
         if touch:
             runrecord.touch(conn, run_id)
@@ -666,6 +664,9 @@ def _await(conn, run_id, index, read, verb, ensure, clock, sleep, on_debug, touc
                 not unless_opening or runrecord.opening(conn, run_id) is None):
             last_ensure = clock()
             ensure()
+        if what and clock() - last_said >= runstore.WAIT_LINE_SECONDS:
+            last_said = clock()
+            log.normal(runstore.wait_line(conn, run_id, what, last_said - started))
         sleep(units.POLL_SECONDS)
 
 

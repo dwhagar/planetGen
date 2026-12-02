@@ -229,3 +229,19 @@ def test_duplicate_names_leaves_out_planets_named_after_a_decorated_system(mysql
 def test_every_decorated_candidate_strips_back_to_its_base_name():
     for name in adminStats.decorated_name_candidates("Nova Vesta"):
         assert strip_decoration(name) == "Nova Vesta"
+
+
+def test_the_stats_page_shows_the_cache_folders_with_the_level_of_their_drive(admin_client, tmp_path, monkeypatch):
+    """OPS.327: a low or almost full drive of a cache folder is a badge in words on the Server health table, a calm one says nothing."""
+    import collections
+    from planetgen.datasets import fetch
+    from planetgen.queue import diskgate
+    Usage = collections.namedtuple("Usage", "total used free")
+    (tmp_path / "datasets").mkdir()
+    monkeypatch.setattr(fetch, "cache_dir", lambda: str(tmp_path / "datasets"))
+    monkeypatch.setattr(diskgate.shutil, "disk_usage", lambda path: Usage(70 * 1024 ** 3, 0, 40 * 1024 ** 3))
+    html = admin_client.get("/admin/stats").get_data(as_text=True)
+    assert "<th scope=\"row\">Datasets</th>" in html and str(tmp_path / "datasets") in html and "disk space low" not in html
+    monkeypatch.setattr(diskgate.shutil, "disk_usage", lambda path: Usage(70 * 1024 ** 3, 0, 1024 ** 3 // 4))
+    html = admin_client.get("/admin/stats").get_data(as_text=True)
+    assert '<span class="badge disk-starved">disk almost full</span>' in html

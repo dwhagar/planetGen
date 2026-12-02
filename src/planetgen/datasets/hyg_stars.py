@@ -17,9 +17,11 @@ import functools
 from planetgen.datasets import fetch
 
 FILE = "hygdata_v41.csv"
+"""str: The database's file, under the name it has in the archive."""
 
 DATASET = fetch.Dataset(
     key="hyg_stars",
+    page="https://github.com/astronexus/HYG-Database",
     title="HYG star database v4.1 (test oracle for the generated sky)",
     source="HYG database v4.1 (Hipparcos, Yale Bright Star and Gliese catalogs), CC BY-SA 4.0, astronexus",
     pieces=(fetch.Piece(FILE, "https://raw.githubusercontent.com/astronexus/HYG-Database/master/hyg/CURRENT/hygdata_v41.csv",
@@ -28,6 +30,7 @@ DATASET = fetch.Dataset(
     fill="the generated-sky check",
     required=False,
 )
+"""fetch.Dataset: The database as the setup step downloads it. `required` is False: a test reads it, the generator never does."""
 
 
 @functools.lru_cache(maxsize=2)

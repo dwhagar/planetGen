@@ -25,7 +25,7 @@ Rather than assembling a nested dict shaped like
 normalized across many flat tables) and routing through
 `StarSystem.from_dict`, each row is mapped directly to the flat dict shape
 each *leaf* class's own `from_dict` already accepts (`Star.from_dict`,
-`BinaryStarProxy.from_dict`, `Planet.from_dict`, `AsteroidBelt.from_dict`),
+`PairHost.from_dict`, `Planet.from_dict`, `AsteroidBelt.from_dict`),
 and `StarSystem` itself is assembled directly here the same way
 `StarSystem.from_dict` assembles it internally -- reusing the leaf
 allowlists/reconstruction logic from `planetgen/util/serialization.py`
@@ -76,9 +76,10 @@ from planetgen.db import alembic_runner, batched, chart_ledger, derived_stamp, d
 from planetgen.db import fingerprint_tree as fingerprintTree
 from planetgen.names import naming_key as namingKey
 from planetgen import tuning
-from planetgen.galaxy import resident_mass, component_field as componentField, dials, components as galaxyComponents, containment, mass_chain as massChain, nebula_field as nebulaField, object_uid as objectUid, scales, scatter_limits as scatterLimits, seed as galaxySeed, shape_draw, uid as galaxyUid, version_key as versionKey
+from planetgen.galaxy import resident_mass, bubble_field as bubbleField, component_field as componentField, dials, components as galaxyComponents, containment, mass_chain as massChain, nebula_field as nebulaField, object_uid as objectUid, scales, scatter_limits as scatterLimits, seed as galaxySeed, shape_draw, uid as galaxyUid, version_key as versionKey
 from planetgen.physics import activity, atmosphere, bulk_mass, constants as physical_constants, climate_draws, habitability, habitability_world, hydrosphere, insolation, interior_heat, kepler, magnetism, pre_main_sequence, radiation, radiogenic, spin
 from planetgen.physics import nebula_columns as nebulaColumns, oddities, phosphorus_budget
+from planetgen.physics import stellar_library
 from planetgen.physics import body_history, effect_ledger, moon_history, isotope_record, light_ledger, ore_deposits
 from planetgen.physics import aerosols, body_colour, belt_history, body_strength, bulk_composition, comet_coma, class_code, core_composition, daylight, giant_interior, adaptation_record, exosphere, life_ages, life_classes, moon_composition, ocean_tides, orbit_elements, planet_type, rings, surface_composition
 from planetgen.generation import generator_battery as generatorBattery, irregular_moons
@@ -95,7 +96,7 @@ from planetgen.generation.comet import Comet, comet_designation, rename_comet_de
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.hosts import MEMBER, NODE, PRIMARY, SECONDARY, Host
 from planetgen.generation.prevalence import FEATURES as PREVALENCE_FEATURES
-from planetgen.generation.binary import BinaryStarProxy
+from planetgen.generation.pair_host import PairHost
 from planetgen.galaxy.density import GalaxyShape, with_family_columns, with_system_richness
 from planetgen.galaxy.frame import galaxy_to_local_pc, local_to_galaxy_pc
 from planetgen.galaxy.spherical import (
@@ -644,7 +645,7 @@ BATCH_CHILD_TABLES = frozenset((
     "system_config_slots", "planet_reflection_spectrum", "moon_reflection_spectrum", "planet_interior_layers", "moon_interior_layers", "planet_deposit_types", "moon_deposit_types", "rogue_planet_deposit_types", "planet_isotopes", "moon_isotopes", "rogue_planet_isotopes",
     "planet_gases", "moon_gases", "planet_life_class_scores", "moon_life_class_scores", "planet_life", "moon_life", "planet_life_ages", "moon_life_ages", "planet_adaptations", "moon_adaptations", "planet_exosphere", "moon_exosphere",
     "asteroid_belt_composition", "belt_members", "irregular_sets", "irregular_moons", "field_members",
-    "comet_composition", "comet_coma", "interstellar_comet_composition", "interstellar_comet_coma", "asteroid_field_composition", "orbit_nodes", "dark_members", "effect_ledger", "body_history", "lost_moons",
+    "comet_composition", "comet_coma", "interstellar_comet_composition", "interstellar_comet_coma", "asteroid_field_composition", "orbit_nodes", "dark_members", "effect_ledger", "body_history", "lost_moons", "fallen_moons",
 ))
 """frozenset: Child tables nothing refers to by id, so `Connection.batched`
 may hold their INSERTs back and write them many rows at a time with no
@@ -3002,7 +3003,7 @@ def _store_flavor_key(conn, table, row_id, body):
 def insert_star(conn, star, star_system_id, role, parent_node_id=None, offset_au=(0.0, 0.0, 0.0), slot=None, flags=0) -> int:
     """
     Inserts a `stars` row for one individual `Star` (never a
-    `BinaryStarProxy` -- see `insert_star_system`).
+    `PairHost` -- see `insert_star_system`).
 
     Args:
         conn (Connection): An open, schema-initialized connection.
@@ -3327,12 +3328,13 @@ def with_life_inputs(conn, rows, is_moon):
     rows = with_gases(conn, rows, is_moon)
     living = body_living(conn, [row["id"] for row in rows], is_moon)
     star_ids = sorted({row["star_id"] for row in rows if row.get("star_id") is not None})
-    teff = {}
+    teff, logg = {}, {}
     for start in range(0, len(star_ids), 1000):
         chunk = star_ids[start:start + 1000]
-        for star in conn.execute(f"SELECT id, temperature_k FROM stars WHERE id IN ({', '.join('?' * len(chunk))})", tuple(chunk)).fetchall():
+        for star in conn.execute(f"SELECT id, temperature_k, mass_kg, radius_km FROM stars WHERE id IN ({', '.join('?' * len(chunk))})", tuple(chunk)).fetchall():
             teff[star["id"]] = star["temperature_k"]
-    return [{**row, "star_teff_k": teff.get(row.get("star_id")),
+            logg[star["id"]] = stellar_library.surface_logg(star["mass_kg"], star["radius_km"]) if star["mass_kg"] and star["radius_km"] else None
+    return [{**row, "star_teff_k": teff.get(row.get("star_id")), "star_logg": logg.get(row.get("star_id")),
              life_classes.LIVING_FIELD: dominant_first(living.get(row["id"]), row["life_class"], row["life_class_variant"])} for row in rows]
 
 
@@ -3416,7 +3418,8 @@ def insert_planet(conn, planet, star_system_id, star_id, orbital_index, host_nod
 
 
 IRREGULAR_MOON_COLUMNS = ("moon_rank", "capture_window", "mass_kg", "radius_km", "density_g_cm3", "taxon", "source_distance_km", "ice_loss", "rock_fraction", "metal_fraction",
-                          "water_fraction", "ice_fraction", "distance_km", "eccentricity", "inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg", "belt_order", "belt_rank")
+                          "water_fraction", "ice_fraction", "distance_km", "eccentricity", "inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg", "belt_order", "belt_rank",
+                          *body_strength.MEMBER_FIELDS)
 """tuple: The value columns of `irregular_moons`, after `planet_id`."""
 
 
@@ -3433,7 +3436,7 @@ def insert_irregular_moons(conn, planet, planet_id):
             f"INSERT INTO irregular_moons (planet_id, {', '.join(IRREGULAR_MOON_COLUMNS)}) VALUES ({', '.join('?' * (len(IRREGULAR_MOON_COLUMNS) + 1))})",
             (planet_id, d["rank"], d["window"], d["mass_kg"], d["radius_km"], d["density_kg_m3"] / 1000.0, d["taxon"], d["source_distance_au"] * _AU_KM, d["ice_loss"], d["rock"],
              d["metal"], d["water"], d["ice"], d["semi_major_axis_au"] * _AU_KM, d["eccentricity"], d["inclination_deg"], d["ascending_node_deg"], d["arg_periapsis_deg"],
-             d["mean_anomaly_deg"], d["belt_order"], d["belt_rank"]))
+             d["mean_anomaly_deg"], d["belt_order"], d["belt_rank"], *(d[name] for name in body_strength.MEMBER_FIELDS)))
 
 
 def irregular_set_dict(summary, rows):
@@ -3444,7 +3447,8 @@ def irregular_set_dict(summary, rows):
                                   "taxon": r["taxon"], "source_distance_au": r["source_distance_km"] / _AU_KM, "ice_loss": r["ice_loss"], "rock": r["rock_fraction"],
                                   "metal": r["metal_fraction"], "water": r["water_fraction"], "ice": r["ice_fraction"], "semi_major_axis_au": r["distance_km"] / _AU_KM,
                                   "eccentricity": r["eccentricity"], "inclination_deg": r["inclination_deg"], "ascending_node_deg": r["ascending_node_deg"],
-                                  "arg_periapsis_deg": r["arg_periapsis_deg"], "mean_anomaly_deg": r["mean_anomaly_deg"], "belt_order": r["belt_order"], "belt_rank": r["belt_rank"]} for r in rows]}
+                                  "arg_periapsis_deg": r["arg_periapsis_deg"], "mean_anomaly_deg": r["mean_anomaly_deg"], "belt_order": r["belt_order"], "belt_rank": r["belt_rank"],
+                                  **{name: r[name] for name in body_strength.MEMBER_FIELDS}} for r in rows]}
 
 
 def insert_moon(conn, moon, star_system_id, star_id, planet_id, orbital_index) -> int:
@@ -3569,6 +3573,19 @@ def load_moons_of_rogue_planet(conn, rogue_planet_id, system_config=None):
     return moons
 
 
+def load_free_moon(conn, moon_id, system_config=None):
+    """
+    The moon of a free planet with `moons.id` `moon_id`, rebuilt as `insert_moon_of_rogue_planet` stored it, its row id as `db_id`; `None`
+    when there is no such moon or it circles a planet of a system.
+    """
+    row = conn.execute("SELECT * FROM moons WHERE id = ? AND rogue_planet_id IS NOT NULL", (moon_id,)).fetchone()
+    if row is None:
+        return None
+    moon = Planet.from_dict(_planet_or_moon_row_to_dict(conn, row, is_moon=True), None, system_config or SystemConfig())
+    moon.db_id = row["id"]
+    return moon
+
+
 def _json_or_none(value):
     """`value` as JSON text, or None for an empty one (a belt made without an origin keeps no such column)."""
     return json.dumps(value, sort_keys=True) if value else None
@@ -3676,11 +3693,13 @@ def insert_asteroid_belt(conn, belt: AsteroidBelt, star_system_id, orbital_index
     for member in belt.members:
         conn.execute(
             "INSERT INTO belt_members (belt_id, member_rank, mass_kg, radius_km, distance_km, eccentricity, inclination_deg, ascending_node_deg, arg_periapsis_deg,"
-            " mean_anomaly_deg, taxon, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status, soter_mu, scatter_tag)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " mean_anomaly_deg, taxon, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status, soter_mu, scatter_tag,"
+            " roundness_ratio, yield_strength_pa, binding_energy_j)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (belt_id, member["rank"], member["mass_kg"], member["radius_km"], member["distance_au"] * _AU_KM, member["eccentricity"], member["inclination_deg"],
              member["node_deg"], member["periapsis_deg"], member["anomaly_deg"], member["taxon"], member["density_g_cm3"], member["rock_fraction"],
-             member["metal_fraction"], member["water_fraction"], member["ice_fraction"], member["status"], member["soter_mu"], member["scatter_tag"]),
+             member["metal_fraction"], member["water_fraction"], member["ice_fraction"], member["status"], member["soter_mu"], member["scatter_tag"],
+             member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"]),
         )
 
     return belt_id
@@ -4309,6 +4328,34 @@ def save_topup_fields(conn, sector_id, made):
     return count
 
 
+def sector_ejected_disk_kg(conn, sector_id):
+    """
+    The mass each outer disk of the sector's stored systems threw out of its system, kg (GEN.1913): for every stored outer-disk belt, its primordial mass times the share of it that the scatter step ended `ejected`
+    (`scatter_fates`, the shares the belt page lists). A disk the step left whole (no giant reached it) holds none and a system without an outer disk has no row, so a list as long as the disks that threw mass out; the
+    small interstellar debris of it is what the top-up's light fields are made of (`generation/disk_ejection.debris_kg`).
+
+    Args:
+        conn (Connection): The database.
+        sector_id (int): The sector.
+
+    Returns:
+        list: One mass, kg, for each outer disk whose ejected share is positive, in belt order.
+    """
+    rows = conn.execute("SELECT ab.primordial_mass_earth, ab.scatter_fates FROM asteroid_belts ab JOIN star_systems ss ON ss.id = ab.star_system_id "
+                        "WHERE ss.sector_id = ? AND ab.origin_cause = 'outer-disk' AND ab.scatter_fates IS NOT NULL ORDER BY ab.id", (sector_id,)).fetchall()
+    found = []
+    for row in rows:
+        ejected = (_json_loads(row["scatter_fates"], None) or {}).get("ejected", 0.0) * (row["primordial_mass_earth"] or 0.0)
+        if ejected > 0.0:
+            found.append(units.convert(ejected, "Mearth", "kg"))
+    return found
+
+
+def count_systems_in_sector(conn, sector_id):
+    """How many generated star systems a sector holds (GEN.1913: a sector with none has no record of what its disks threw out, so its top-up fields take the stand-in per solar mass)."""
+    return conn.execute("SELECT COUNT(*) AS n FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()["n"]
+
+
 def delete_topup_rogues(conn, sector_id):
     """Deletes the rogue planets a sector's top-up made (GEN.1120): the ones filed in it with no donor, so the top-up of a regenerated sector is written afresh."""
     deleted = conn.execute("DELETE FROM rogue_planets WHERE sector_id = ? AND donor_uid IS NULL", (sector_id,)).rowcount
@@ -4516,10 +4563,11 @@ def insert_asteroid_field(conn, field: AsteroidField, sector_id=None, placement=
 
     for member in field.members:
         conn.execute(
-            "INSERT INTO field_members (field_id, member_rank, mass_kg, radius_km, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO field_members (field_id, member_rank, mass_kg, radius_km, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status,"
+            " roundness_ratio, yield_strength_pa, binding_energy_j)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (field_id, member["rank"], member["mass_kg"], member["radius_km"], member["density_g_cm3"], member["rock_fraction"], member["metal_fraction"],
-             member["water_fraction"], member["ice_fraction"], member["status"]),
+             member["water_fraction"], member["ice_fraction"], member["status"], member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"]),
         )
 
     return field_id
@@ -4695,25 +4743,17 @@ def save_phenomenon(phenomenon, system_config: SystemConfig, phenomenon_type: st
 
 _NULL_PROXY_ONLY_BINARY_FIELDS = (None,) * 14
 """Placeholder for the 14 `star_systems.binary_*` columns that only ever
-describe a merged `BinaryStarProxy` (a 'close'/P-type pair) -- always NULL
+describe a merged `PairHost` (a 'close'/P-type pair) -- always NULL
 for a 'wide'/S-type pair or a single star, since no merged effective star
 exists to describe in either of those cases. See `schema.sql`'s "v15"
-header note and `_proxy_only_binary_fields`."""
-
-_NULL_MUTUAL_ORBIT_FIELDS = (None,) * 16
-"""Placeholder for the 16 `star_systems.binary_mutual_*`/
-`binary_primary_position_*`/`binary_secondary_position_*`/
-`binary_secondary_mass_fraction` columns (excluding `binary_separation_km`,
-handled separately in `insert_star_system` since it sits earlier in column
-order, alongside the eccentricity/periapsis/apoapsis columns it's grouped
-with) -- NULL for a single (non-binary) star. See
-`_mutual_orbit_fields_from_proxy`/`_mutual_orbit_fields_from_wide_binary`."""
+header note and `_proxy_only_binary_fields`. The pair's own orbit has no
+column: it is the pair's node in `orbit_nodes` (GEN.640)."""
 
 
-def _proxy_only_binary_fields(proxy: BinaryStarProxy):
+def _proxy_only_binary_fields(proxy: PairHost):
     """
     Extracts the 14 `star_systems.binary_*` column values that only ever
-    apply to a merged `BinaryStarProxy` -- `binary_type` (the pair's
+    apply to a merged `PairHost` -- `binary_type` (the pair's
     combined spectral-summary string) through
     `binary_galactic_min_update_interval_years` -- in the exact order
     `insert_star_system`'s `INSERT` lists them. NOT used for a 'wide'
@@ -4722,7 +4762,7 @@ def _proxy_only_binary_fields(proxy: BinaryStarProxy):
     own `stars` rows instead.
 
     Args:
-        proxy (BinaryStarProxy): The system's combined-pair proxy.
+        proxy (PairHost): The system's combined-pair host.
 
     Returns:
         tuple: 15 values, ready to splice into the `INSERT` parameters.
@@ -4742,75 +4782,6 @@ def _proxy_only_binary_fields(proxy: BinaryStarProxy):
         proxy.galactic_orbital_period_gy,
         proxy.galactic_orbital_phase_deg,
         proxy.galactic_min_update_interval_years,
-    )
-
-
-def _mutual_orbit_fields_from_proxy(proxy: BinaryStarProxy):
-    """
-    Extracts the 16 `star_systems.binary_mutual_*`/`binary_primary_position_*`/
-    `binary_secondary_position_*`/`binary_secondary_mass_fraction` column
-    values (period, speed, inclination, ascending node, phase,
-    update-guard interval, x/y/z position, each star's own barycenter
-    offset, and the mass fraction -- everything except
-    `binary_separation_km`, handled separately) from a 'close' pair's
-    `BinaryStarProxy`.
-
-    Returns:
-        tuple: 16 values, ready to splice into the `INSERT` parameters.
-    """
-    return (
-        proxy.binary_mutual_orbital_period_years,
-        proxy.binary_mutual_orbital_speed_kms,
-        proxy.binary_mutual_orbital_inclination_deg,
-        proxy.binary_mutual_orbital_ascending_node_deg,
-        proxy.binary_mutual_orbital_phase_deg,
-        proxy.binary_mutual_min_update_interval_years,
-        _au_to_km(proxy.binary_mutual_position_x),
-        _au_to_km(proxy.binary_mutual_position_y),
-        _au_to_km(proxy.binary_mutual_position_z),
-        _au_to_km(proxy.binary_primary_position_x),
-        _au_to_km(proxy.binary_primary_position_y),
-        _au_to_km(proxy.binary_primary_position_z),
-        _au_to_km(proxy.binary_secondary_position_x),
-        _au_to_km(proxy.binary_secondary_position_y),
-        _au_to_km(proxy.binary_secondary_position_z),
-        proxy.binary_secondary_mass_fraction,
-    )
-
-
-def _mutual_orbit_fields_from_wide_binary(pair):
-    """
-    The same 16 `star_systems.binary_mutual_*`/`binary_primary_position_*`/
-    `binary_secondary_position_*`/`binary_secondary_mass_fraction` columns
-    as `_mutual_orbit_fields_from_proxy`, from a 'wide' pair's
-    `generation.pair_orbit.PairOrbit` instead -- these columns are reused
-    unchanged across both binary configurations (see `schema.sql`'s "v15"
-    header note): a wide pair's own (circular-approximation) mutual orbit
-    fits the exact same shape a close pair's already occupies.
-
-    Args:
-        pair (PairOrbit): The system's pair orbit.
-
-    Returns:
-        tuple: 16 values, ready to splice into the `INSERT` parameters.
-    """
-    return (
-        pair.period_years,
-        pair.speed_kms,
-        pair.inclination_deg,
-        pair.ascending_node_deg,
-        pair.phase_deg,
-        pair.min_update_interval_years,
-        _au_to_km(pair.position_x_au),
-        _au_to_km(pair.position_y_au),
-        _au_to_km(pair.position_z_au),
-        _au_to_km(pair.primary_position_x_au),
-        _au_to_km(pair.primary_position_y_au),
-        _au_to_km(pair.primary_position_z_au),
-        _au_to_km(pair.secondary_position_x_au),
-        _au_to_km(pair.secondary_position_y_au),
-        _au_to_km(pair.secondary_position_z_au),
-        pair.secondary_mass_fraction,
     )
 
 
@@ -4963,13 +4934,14 @@ def insert_body_history(conn, star_system_id, star_system, saved):
         if getattr(planet, "plan_slot", None) is not None:
             born[id(planet)] = planet.plan_slot      # DB.75b: the slot of the plan the planet was made in, which its ID follows
     rows = body_history.rows(star_system_id, bodies, saved, born)
-    lost = []
+    lost, fallen = [], []
     for planet in planets:
         where = saved.get(id(planet))
         if where is not None:
             lost += body_history.lost_rows(star_system_id, planet, where[1])
+            fallen += body_history.fallen_rows(star_system_id, planet, where[1])      # GEN.1874
     batch = getattr(conn, "_batch", None) is not None      # held back with the other child rows in a sector save, as `insert_effect_ledger`'s are
-    for table, fields, written in (("body_history", body_history.ROW_FIELDS, rows), ("lost_moons", body_history.LOST_FIELDS, lost)):
+    for table, fields, written in (("body_history", body_history.ROW_FIELDS, rows), ("lost_moons", body_history.LOST_FIELDS, lost), ("fallen_moons", body_history.FALLEN_FIELDS, fallen)):
         if not written:
             continue
         sql = f"INSERT INTO {table} ({', '.join(fields)}) VALUES ({', '.join('?' for _ in fields)})"
@@ -4997,6 +4969,7 @@ def rewrite_body_history(conn, star_system_id, star_system):
     """
     conn.execute("DELETE FROM body_history WHERE star_system_id = ?", (star_system_id,))
     conn.execute("DELETE FROM lost_moons WHERE star_system_id = ?", (star_system_id,))
+    conn.execute("DELETE FROM fallen_moons WHERE star_system_id = ?", (star_system_id,))
     saved = {}
     for planet in star_system.all_planets:
         if planet.body_type == "a":
@@ -5087,33 +5060,16 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
     # binary_type (None | "close" | "wide") is the authoritative
     # discriminator (see system.StarSystem.__init__); is_binary means "this system
     # has two stars", true for either configuration. proxy_like gates
-    # exactly the columns that only ever describe a merged BinaryStarProxy
+    # exactly the columns that only ever describe a merged PairHost
     # -- see schema.sql's "v15" header note.
     binary_configuration = getattr(star_system, "binary_type", None)
     is_binary = binary_configuration is not None
-    proxy_like = isinstance(star_system.star, BinaryStarProxy)
+    proxy_like = isinstance(star_system.star, PairHost)
 
-    if proxy_like:
-        proxy_only_fields = _proxy_only_binary_fields(star_system.star)
-        mutual_orbit_fields = _mutual_orbit_fields_from_proxy(star_system.star)
-        separation_km = _au_to_km(star_system.star.binary_separation_au)
-        # A close pair's mutual orbit is treated as circular (tidal
-        # circularization is a legitimate simplification at its 0.05-0.25
-        # AU separations) -- periapsis == apoapsis == separation, eccentricity 0.
-        eccentricity = 0.0
-        periapsis_km = apoapsis_km = separation_km
-    elif binary_configuration == "wide":
-        proxy_only_fields = _NULL_PROXY_ONLY_BINARY_FIELDS
-        pair = star_system.pair_orbit
-        mutual_orbit_fields = _mutual_orbit_fields_from_wide_binary(pair)
-        separation_km = _au_to_km(pair.separation_au)
-        eccentricity = pair.eccentricity
-        periapsis_km = _au_to_km(pair.periapsis_au)
-        apoapsis_km = _au_to_km(pair.apoapsis_au)
-    else:
-        proxy_only_fields = _NULL_PROXY_ONLY_BINARY_FIELDS
-        mutual_orbit_fields = _NULL_MUTUAL_ORBIT_FIELDS
-        separation_km = eccentricity = periapsis_km = apoapsis_km = None
+    # The pair's orbit is its node's (GEN.640): the row keeps only the axis, which the sector lists, the maps and the facilities read without the tree.
+    pair = star_system.pair_orbit
+    separation_km = None if pair is None else _au_to_km(pair.separation_au)
+    proxy_only_fields = _proxy_only_binary_fields(star_system.star) if proxy_like else _NULL_PROXY_ONLY_BINARY_FIELDS
 
     # v20: circumbinary (P-type) planets' combined pull on the whole pair
     # -- only meaningful for a 'close' pair (see schema.sql's "v20" header
@@ -5156,32 +5112,24 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             sector_id, system_config_id, name,
             position_x_mpc, position_y_mpc, position_z_mpc, galaxy_x_pc, galaxy_y_pc, galaxy_z_pc, quadrant, location,
             is_binary, binary_configuration,
-            binary_separation_km, binary_eccentricity, binary_periapsis_km, binary_apoapsis_km,
+            binary_separation_km,
             binary_type, binary_temperature_k, binary_radius_km,
             binary_effective_mass_kg, binary_effective_luminosity_w, binary_age_gy, binary_lifespan_gy,
             binary_habitable_zone_inner_km, binary_habitable_zone_outer_km,
             binary_system_perimeter_km, binary_heliosphere_radius_km,
             binary_galactic_orbital_period_gy,
             binary_galactic_orbital_phase_deg, binary_galactic_min_update_interval_years,
-            binary_mutual_orbital_period_years, binary_mutual_orbital_speed_kms,
-            binary_mutual_orbital_inclination_deg, binary_mutual_orbital_ascending_node_deg,
-            binary_mutual_orbital_phase_deg, binary_mutual_min_update_interval_years,
-            binary_mutual_position_x_km, binary_mutual_position_y_km, binary_mutual_position_z_km,
-            binary_primary_position_x_km, binary_primary_position_y_km, binary_primary_position_z_km,
-            binary_secondary_position_x_km, binary_secondary_position_y_km, binary_secondary_position_z_km,
-            binary_secondary_mass_fraction,
             binary_planetary_wobble_x_km, binary_planetary_wobble_y_km, binary_planetary_wobble_z_km,
             system_flavor_text, runaway_class, runaway_speed_kms,
             velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sector_id, config_id, star_system.name,
             position_x_mpc, position_y_mpc, position_z_mpc, *galaxy_pc, quadrant, location,
             int(is_binary), binary_configuration,
-            separation_km, eccentricity, periapsis_km, apoapsis_km,
+            separation_km,
             *proxy_only_fields,
-            *mutual_orbit_fields,
             *planetary_wobble_fields,
             star_system.system_flavor_text,
             getattr(star_system, "runaway_class", None), getattr(star_system, "runaway_speed_kms", None),
@@ -5240,8 +5188,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
         elif isinstance(star_system.star, NeutronStar):
             insert_neutron_star(conn, star_system.star, star_id=primary_star_id)
 
-    member_ids = [insert_star(conn, member, star_system_id, "member", *place)
-                  for member, place in zip(star_system.member_stars, places[2:])]
+    member_ids = [insert_star(conn, member, star_system_id, "member", *place)           # the stars after the pair, or after the one compact primary (GEN.1893)
+                  for member, place in zip(star_system.member_stars, places[len(star_system.stars) - len(star_system.member_stars):])]
 
     # One loop over the hosts (GEN.1664), each its own orbital-index space told apart by its star_id: the primary's (a close pair's, which orbit the proxy, have none), a wide
     # binary's secondary, each member star (GEN.332), and the circumbinary planets of an inner pair node (GEN.332, slice A), which have no star row and name the node in `host_node_id`.
@@ -8655,6 +8603,7 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         bright_star_links = []
         cluster_links = []
         built_tree_ids = []
+        built_phenomenon_tree_ids = []
         built_scatter_ids = []
         nearest = sector.all_nearest_neighbors(3)   # PERF.81: one spatial tree, not a distance to every system each
         for entry, neighbors in zip(sector.entries, nearest):
@@ -8677,6 +8626,10 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
                     built_tree_ids.append(bright_star_id)
             if getattr(entry, "scatter_id", None) is not None:
                 built_scatter_ids.append(entry.scatter_id)
+                if getattr(entry.star_system, "tree_built", False):
+                    built_phenomenon_tree_ids.append(entry.scatter_id)       # GEN.1893: a remnant row's system holds its tree
+            if getattr(entry, "scatter_tree_id", None) is not None and getattr(entry.star_system, "tree_built", False):
+                built_phenomenon_tree_ids.append(entry.scatter_tree_id)      # GEN.1893: a planetary nebula's central system holds its row's tree
             _save_progressed(conn)
 
         for entry in sector.phenomena:
@@ -8715,6 +8668,8 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         _update_by_id(conn, "bright_stars", ("star_system_id",), bright_star_links, touch=True)
     if built_tree_ids:  # GEN.315: a built row's members and nodes are its system's stars and orbit_nodes now
         scatter_systems.delete_member_trees(conn, "bright_stars", built_tree_ids)
+    if built_phenomenon_tree_ids:       # GEN.1893: the same for a remnant row whose companions the system holds
+        scatter_systems.delete_member_trees(conn, "phenomenon_scatter", built_phenomenon_tree_ids)
     mark_phenomena_built(conn, built_scatter_ids)
     if _address_of(galaxy_position) is not None:
         fingerprintTree.store_leaf(conn, sector_id, _address_of(galaxy_position),
@@ -8909,20 +8864,13 @@ def add_system_to_sector(conn, sector_id, star_system, system_config, position=N
 
 _SYSTEM_CONTENT_COLUMNS = (
     "system_config_id", "is_binary", "binary_configuration",
-    "binary_separation_km", "binary_eccentricity", "binary_periapsis_km", "binary_apoapsis_km",
+    "binary_separation_km",
     "binary_type", "binary_temperature_k", "binary_radius_km",
     "binary_effective_mass_kg", "binary_effective_luminosity_w", "binary_age_gy", "binary_lifespan_gy",
     "binary_habitable_zone_inner_km", "binary_habitable_zone_outer_km",
     "binary_system_perimeter_km", "binary_heliosphere_radius_km",
     "binary_galactic_orbital_period_gy",
     "binary_galactic_orbital_phase_deg", "binary_galactic_min_update_interval_years",
-    "binary_mutual_orbital_period_years", "binary_mutual_orbital_speed_kms",
-    "binary_mutual_orbital_inclination_deg", "binary_mutual_orbital_ascending_node_deg",
-    "binary_mutual_orbital_phase_deg", "binary_epoch_unix", "binary_next_update_due",
-    "binary_mutual_min_update_interval_years", "binary_mutual_position_x_km", "binary_mutual_position_y_km", "binary_mutual_position_z_km",
-    "binary_primary_position_x_km", "binary_primary_position_y_km", "binary_primary_position_z_km",
-    "binary_secondary_position_x_km", "binary_secondary_position_y_km", "binary_secondary_position_z_km",
-    "binary_secondary_mass_fraction",
     "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km", "binary_planetary_wobble_z_km",
     "system_flavor_text", "runaway_class", "runaway_speed_kms", "schema_version",
 )
@@ -8933,7 +8881,7 @@ placement), which `replace_star_system_content` swaps."""
 _SYSTEM_CONTENT_TABLES = kind_tables.tables("body")
 """tuple: The tables holding a system's bodies, keyed by `star_system_id`."""
 
-_SYSTEM_HISTORY_TABLES = ("body_history", "lost_moons", "effect_ledger")
+_SYSTEM_HISTORY_TABLES = ("body_history", "lost_moons", "fallen_moons", "effect_ledger")
 """tuple: The tables holding what a system's bodies were made with or by (`physics/body_history.py`, the effect ledger of GEN.1465), keyed by `star_system_id` and body row id; they go with the bodies."""
 
 _SYSTEM_TREE_TABLES = ("orbit_nodes", "dark_members")
@@ -9723,7 +9671,8 @@ def get_galaxy_shape(conn, light=False):
     # the mass and halo the plan pinned when it did (DB.81, GEN.606).
     shape = shape._replace(components=None if light else _component_field(
                                conn, row["edge_pc"], row["expected_system_count_at_density_1"]),
-                           structure=shape_draw.structure_for(seed, pinned_mass, pins.get("stellar_halo_share")))
+                           structure=shape_draw.structure_for(seed, pinned_mass, pins.get("stellar_halo_share")),
+                           bubbles=None if seed is None else bubbleField.BubbleField(seed))      # the superbubbles' handle (GEN.392), live with the fill that follows it (GEN.395)
     if "family" in row:      # DB.66 (GEN.379): the family and component numbers; a NULL bar or thick disk number is the draw's
         shape = with_family_columns(shape, row)
     if seed is not None:      # a galaxy with no seed has no masses: its disk's size stands for them
@@ -10054,6 +10003,14 @@ def assign_uids(conn, sector_id=None, system_ids=(), phenomenon=None):
         _assign_top_level_uids(conn, table, "id", [row_id])
         if table == "rogue_planets":
             _assign_rogue_moon_uids(conn, [row_id])
+        elif table == "supernova_remnants":
+            # NAV.81: the remnant's collapsed core is a row of its own that the listing and its page ask for by ID; saved with a sector it is numbered with the sector's
+            # phenomena, saved with none it takes its ID here, as the remnant does.
+            remnant = conn.execute("SELECT compact_remnant_black_hole_id, compact_remnant_neutron_star_id FROM supernova_remnants WHERE id = ?", (row_id,)).fetchone()
+            for core_table, core_id in (("black_holes", remnant and remnant["compact_remnant_black_hole_id"]),
+                                        ("neutron_stars", remnant and remnant["compact_remnant_neutron_star_id"])):
+                if core_id is not None:
+                    _assign_top_level_uids(conn, core_table, "id", [core_id])
 
 
 def _assign_sector_uids(conn, sector_id):
@@ -10490,9 +10447,8 @@ def _load_single_star(conn, star_system_id, system_config, speed_kms):
 
 def _binary_proxy_row_to_dict(star_system_row, primary_dict, secondary_dict):
     """Maps a `star_systems` row's `binary_*` columns to
-    `BinaryStarProxy.from_dict`'s expected dict shape, inverting every unit
-    conversion `_proxy_only_binary_fields`/`_mutual_orbit_fields_from_proxy`
-    apply."""
+    `PairHost.from_dict`'s expected dict shape, inverting every unit
+    conversion `_proxy_only_binary_fields` applies."""
     row = star_system_row
     return {
         "name": row["name"],
@@ -10511,23 +10467,6 @@ def _binary_proxy_row_to_dict(star_system_row, primary_dict, secondary_dict):
         "galactic_orbital_period_gy": row["binary_galactic_orbital_period_gy"],
         "galactic_orbital_phase_deg": row["binary_galactic_orbital_phase_deg"],
         "galactic_min_update_interval_years": row["binary_galactic_min_update_interval_years"],
-        "binary_mutual_orbital_period_years": row["binary_mutual_orbital_period_years"],
-        "binary_mutual_orbital_speed_kms": row["binary_mutual_orbital_speed_kms"],
-        "binary_mutual_orbital_inclination_deg": row["binary_mutual_orbital_inclination_deg"],
-        "binary_mutual_orbital_ascending_node_deg": row["binary_mutual_orbital_ascending_node_deg"],
-        "binary_mutual_orbital_phase_deg": row["binary_mutual_orbital_phase_deg"],
-        "binary_mutual_min_update_interval_years": row["binary_mutual_min_update_interval_years"],
-        "binary_mutual_position_x": _km_to_au(row["binary_mutual_position_x_km"]),
-        "binary_mutual_position_y": _km_to_au(row["binary_mutual_position_y_km"]),
-        "binary_mutual_position_z": _km_to_au(row["binary_mutual_position_z_km"]),
-        "binary_primary_position_x": _km_to_au(row["binary_primary_position_x_km"]),
-        "binary_primary_position_y": _km_to_au(row["binary_primary_position_y_km"]),
-        "binary_primary_position_z": _km_to_au(row["binary_primary_position_z_km"]),
-        "binary_secondary_position_x": _km_to_au(row["binary_secondary_position_x_km"]),
-        "binary_secondary_position_y": _km_to_au(row["binary_secondary_position_y_km"]),
-        "binary_secondary_position_z": _km_to_au(row["binary_secondary_position_z_km"]),
-        "binary_secondary_mass_fraction": row["binary_secondary_mass_fraction"],
-        "_binary_separation_au": _km_to_au(row["binary_separation_km"]),
         "_effective_mass": row["binary_effective_mass_kg"],
         "_effective_luminosity": row["binary_effective_luminosity_w"],
         "primary": primary_dict,
@@ -10611,7 +10550,8 @@ def _belt_row_to_dict(row, composition_pairs, member_rows=()):
                         "eccentricity": m["eccentricity"], "inclination_deg": m["inclination_deg"], "node_deg": m["ascending_node_deg"],
                         "periapsis_deg": m["arg_periapsis_deg"], "anomaly_deg": m["mean_anomaly_deg"], "taxon": m["taxon"], "density_g_cm3": m["density_g_cm3"],
                         "rock_fraction": m["rock_fraction"], "metal_fraction": m["metal_fraction"], "water_fraction": m["water_fraction"],
-                        "ice_fraction": m["ice_fraction"], "status": m["status"], "soter_mu": m["soter_mu"], "scatter_tag": m["scatter_tag"]} for m in member_rows]
+                        "ice_fraction": m["ice_fraction"], "status": m["status"], "soter_mu": m["soter_mu"], "scatter_tag": m["scatter_tag"],
+                        "roundness_ratio": m["roundness_ratio"], "yield_strength_pa": m["yield_strength_pa"], "binding_energy_j": m["binding_energy_j"]} for m in member_rows]
     return data
 
 
@@ -10644,7 +10584,10 @@ def attach_body_history(conn, system, star_system_id):
         int: The bodies that got any.
     """
     stored = {(row["body_type"], row["body_id"]): row for row in conn.execute("SELECT * FROM body_history WHERE star_system_id = ?", (star_system_id,)).fetchall()}
-    if not stored:
+    fallen = {}
+    for row in conn.execute("SELECT * FROM fallen_moons WHERE star_system_id = ? ORDER BY planet_id, fall_index", (star_system_id,)).fetchall():
+        fallen.setdefault(row["planet_id"], []).append(row)      # GEN.1874: the moons the tide took, the rings of a restored planet are made from them
+    if not stored and not fallen:
         return 0
     lost = {}
     for row in conn.execute("SELECT * FROM lost_moons WHERE star_system_id = ? ORDER BY planet_id, born_index", (star_system_id,)).fetchall():
@@ -10664,6 +10607,7 @@ def attach_body_history(conn, system, star_system_id):
                 placed.append((row["born_index"], moon))
         if getattr(planet, "db_id", None) is not None:
             moon_history.restore_born(planet, placed, lost.get(planet.db_id, []))      # GEN.1753: the moons it was born with, for a history run again
+            body_history.attach_fallen(planet, fallen.get(planet.db_id, []))
     return attached
 
 
@@ -10699,6 +10643,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     binary_configuration = row["binary_configuration"]
 
     secondary_star = None
+    orbit_nodes = orbit_trees.read_nodes(conn, star_system_id)    # GEN.311
 
     if binary_configuration == "close":
         primary_row = conn.execute(
@@ -10710,7 +10655,10 @@ def load_star_system(conn, star_system_id) -> StarSystem:
         proxy_data = _binary_proxy_row_to_dict(
             row, _star_row_to_dict(primary_row, speed_kms), _star_row_to_dict(secondary_row, speed_kms)
         )
-        star = BinaryStarProxy.from_dict(proxy_data, system_config)
+        # the pair's orbit is its node's: the host holds the node, and whether the primary hangs under its slot 1 (`PairHost`)
+        pair_node_no = orbit_trees.pair_node_no(conn, star_system_id)
+        pair_node = next(node for node in orbit_nodes if node.node_no == pair_node_no)
+        star = PairHost.from_dict(proxy_data, system_config, pair_node, orbit_trees.slot_under(orbit_nodes, primary_row, pair_node_no) == 1)
     elif binary_configuration == "wide":
         primary_row = conn.execute(
             "SELECT * FROM stars WHERE star_system_id = ? AND role = 'primary'", (star_system_id,)
@@ -10738,7 +10686,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     system.system_config = system_config
     system.star = star
     system.binary_type = binary_configuration
-    system.orbit_nodes = orbit_trees.read_nodes(conn, star_system_id)    # GEN.311
+    system.orbit_nodes = orbit_nodes
     system.dark_members = orbit_trees.read_dark_members(conn, star_system_id)    # GEN.1013
 
     # v20: only meaningful (non-NULL) for a 'close' pair -- see
@@ -10757,14 +10705,8 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     )
 
     if binary_configuration == "close":
-        # `primary_star`/`secondary_star` keep generation order (the
-        # `stars.role` rows), which can differ from the proxy's own
-        # heavier-first `_primary`/`_secondary` -- `StarSystem.__str__`
-        # renders the per-star sections in this order.
-        if secondary_row["mass_kg"] > primary_row["mass_kg"]:
-            system.primary_star, system.secondary_star = star._secondary, star._primary
-        else:
-            system.primary_star, system.secondary_star = star._primary, star._secondary
+        # `primary_star`/`secondary_star` are the `stars.role` rows, the heavier first as generated.
+        system.primary_star, system.secondary_star = star._primary, star._secondary
         system.primary_star.db_id = primary_row["id"]
         system.secondary_star.db_id = secondary_row["id"]
         system.stars = [system.primary_star, system.secondary_star]
@@ -10789,7 +10731,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     if member_rows or system.dark_members:    # (GEN.1013: a tree with a dark member says where its stars hang too)
         places = (primary_row, secondary_row, *member_rows) if binary_configuration in ("close", "wide") else (
             conn.execute("SELECT parent_node_id, slot FROM stars WHERE star_system_id = ? AND role = 'single'",
-                         (star_system_id,)).fetchone(),)
+                         (star_system_id,)).fetchone(), *member_rows)     # (a compact primary's companion stars follow it, GEN.1893)
         system.star_slots = tuple((place["parent_node_id"], place["slot"]) for place in places)
     name_nodes, name_members = system._name_inputs()
     # DB.125, GEN.312: the branch words are not a column; the names of the stars under the wide splits hold them

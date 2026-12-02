@@ -75,6 +75,7 @@ class BeltRecord:
         belt_id (int or None): The belt's object ID (its body in the system); None for a belt not yet stored, whose members then have no designation.
         inner_au, outer_au (float): The belt's limits.
         star_mass_solar, luminosity_w, aluminium_26_ratio (float): The star's.
+        dry (dry_oxidation.Dry): The belt's dry material: whether its undifferentiated dry bodies are S or E, and their grains (`dry_oxidation.belt_dry` of the dust enrichment the belt was made with, GEN.475).
         ledger (belt_ledger.Ledger): The stored bodies and the rest (the bodies are `ledger.masses_kg`, heaviest first).
         placements (tuple): A `Placement` for each stored body, in the ledger's order.
         planets (tuple): `(a_au, mass_kg)` of the system's planets, for the zone of each body (Soter's mu).
@@ -87,6 +88,7 @@ class BeltRecord:
     star_mass_solar: float
     luminosity_w: float
     aluminium_26_ratio: float
+    dry: object
     ledger: object
     placements: tuple
     planets: tuple = ()
@@ -119,7 +121,7 @@ def _shares(record):
     for i in range(SHARE_SAMPLES):
         u = (i + 0.5) / SHARE_SAMPLES
         distance = (record.inner_au ** k + u * (record.outer_au ** k - record.inner_au ** k)) ** (1.0 / k)
-        weights = belt_member.shares(distance, record.luminosity_w, record.aluminium_26_ratio)
+        weights = belt_member.shares(distance, record.luminosity_w, record.aluminium_26_ratio, record.dry)
         norm = math.fsum(weights.values())
         for taxon, weight in weights.items():
             total[taxon] = total.get(taxon, 0.0) + weight / norm / SHARE_SAMPLES
@@ -149,7 +151,7 @@ def _check(record, placed=True):
 def _member(record, mass_kg, placement):
     """`belt_member.member`, except that a body over the compaction table (`compaction.TAPER_END_KG`, for the structure solver) takes the table's top density and its own radius, and is marked."""
     clamped = min(mass_kg, compaction.TAPER_END_KG)
-    member = belt_member.member(placement.u_taxon, placement.u_porosity, clamped, placement.distance_au, record.luminosity_w, record.aluminium_26_ratio)
+    member = belt_member.member(placement.u_taxon, placement.u_porosity, clamped, placement.distance_au, record.luminosity_w, record.aluminium_26_ratio, record.dry)
     if clamped == mass_kg:
         return member, False
     radius_km = (3.0 * mass_kg / (4.0 * math.pi * member.density_kg_m3)) ** (1.0 / 3.0) / 1.0e3
@@ -185,6 +187,8 @@ def body_entry(record, rank, member, held, placement, neighbours, belts):
     others = body_status.zone_mass_kg(placement.distance_au, member.mass_kg, record.star_mass_solar, neighbours, belts)
     ice = member.makeup.water + member.makeup.ice
     state = body_status.status(member.mass_kg, ice, placement.distance_au, record.star_mass_solar, others, ice_type=body_strength.ice_type_of_makeup(member.makeup))      # GEN.1684
+    strength = body_strength.member_values(member.mass_kg, member.radius_km, member.density_kg_m3, ice, member.makeup.metal, 1.0 - member.filling, body_strength.ice_type_of_makeup(member.makeup),
+                                           member.mass_kg, 2.0 * member.radius_km, placement.distance_au, rank)       # GEN.1159
     return {
         "rank": rank,
         "designation": None if record.belt_id is None else object_uid.designation(record.belt_id, rank),
@@ -200,6 +204,7 @@ def body_entry(record, rank, member, held, placement, neighbours, belts):
                         "water": _q(member.makeup.water, "frac"), "ice": _q(member.makeup.ice, "frac")},
         "status": {"word": state.word, "soter_mu": None if state.mu is None or math.isinf(state.mu) else state.mu, "roundness": state.roundness,
                    "margot_pi": state.pi, "agrees": state.pi_agrees},
+        "strength": {"roundness_ratio": strength["roundness_ratio"], "yield_strength_pa": strength["yield_strength_pa"], "binding_energy_j": strength["binding_energy_j"]},
     }
 
 
@@ -235,6 +240,7 @@ def stored_bodies(belt_id, members):
             "composition": {"rock": _q(member["rock_fraction"], "frac"), "metal": _q(member["metal_fraction"], "frac"),
                             "water": _q(member["water_fraction"], "frac"), "ice": _q(member["ice_fraction"], "frac")},
             "status": {"word": member["status"], "soter_mu": member["soter_mu"]},
+            "strength": {name: member.get(name) for name in body_strength.MEMBER_FIELDS},
             "population": member.get("scatter_tag"),
         })
     return out
@@ -292,7 +298,7 @@ def _bins(record, raw_bins, scale, shares):
         middle_kg = _mass_of_diameter(math.sqrt(low * high), density)
         typical = None
         try:
-            typical = math.fsum(share * belt_member.typical_density_kg_m3(t, middle_kg) for t, share in shares.items()) / math.fsum(shares.values())
+            typical = math.fsum(share * belt_member.typical_density_kg_m3(t, middle_kg, record.dry) for t, share in shares.items()) / math.fsum(shares.values())
         except compaction.OutOfRange:
             pass
         out.append({
