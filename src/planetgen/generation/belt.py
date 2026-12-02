@@ -183,6 +183,8 @@ class AsteroidBelt:
     scatter_fates = None
     scatter_giant_au = None
     captured_mass_kg = 0.0
+    mass_set_kg = None
+    """float or None: The mass a later event left the belt (`settle_to_mass`: the mass its star's loss and the envelope took from it, GEN.1924), which its members are drawn for. Set only where such an event acted. Not stored."""
     swept_kg = None
     """dict or None: Where the mass an outer disk lost went (GEN.1308, `physics/swept_hand_on.hand_on`: `ejected`, `implanted`, `captured`, `other`, kilograms); set by `belt_birth.hand_on`. Not stored."""
     scatter_giant_kg = None
@@ -298,8 +300,29 @@ class AsteroidBelt:
         """The mass the belt grinds from, Earth masses: what the giants left of what it formed with; None for a belt with no origin (the whole disk's)."""
         return None if self.origin is None else self.primordial_mass_earth - self.cleared_mass_earth - self.scattered_mass_earth
 
+    def _ledger_at_mass(self, star, law, mass_kg):
+        """The belt's stored bodies for `mass_kg` (`belt_ledger.ledger_from` on the draw `present_state` takes), or None for a belt with nothing left."""
+        if not mass_kg > 0.0:
+            return None
+        return belt_ledger.ledger_from(law, mass_kg, belt_ledger.draw_exponentials(draw.Stream(f"belt-largest:{self.distance!r}:{self.lower_limit!r}:{star.mass!r}")))
+
+    def settle_to_mass(self, mass_kg):
+        """
+        Gives the belt the mass a later event left it (GEN.1924: the mass loss of a white dwarf's star and the envelope take part of a belt, `belt_history`) and draws its members and its largest body for
+        that mass, so the members never hold more than the belt does. A belt that was not made in this run only takes the mass.
+        """
+        self.mass_kg = mass_kg
+        self.mass_set_kg = mass_kg
+        self._members = None
+        star = _STARS.get(self)
+        settled = None if star is None else present_settled(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
+        ledger = None if settled is None else self._ledger_at_mass(star, settled.ledger.law, mass_kg)
+        if ledger is not None:
+            self.largest_body_km = ledger.largest_km
+
     def _resettle(self, star):
         """Settles the largest body, the mass and the density again for the belt as it now stands."""
+        self.__dict__.pop("mass_set_kg", None)
         self.largest_body_km, self.mass_kg, self.density = present_state(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
 
     def dry(self, star):
@@ -318,7 +341,9 @@ class AsteroidBelt:
         settled = present_settled(star, self.distance, self.lower_limit, self.upper_limit, self._left_earth())
         if settled is None:
             return []
-        ledger = settled.ledger
+        ledger = settled.ledger if self.mass_set_kg is None else self._ledger_at_mass(star, settled.ledger.law, self.mass_set_kg)
+        if ledger is None:
+            return []
         stream = draw.Stream(f"belt-members:{self.distance!r}:{self.lower_limit!r}:{star.mass!r}")
         populations = None if self.scatter_fates is None else belt_populations.member_weights(self.scatter_fates)
         entries = belt_roster.draw_roster(len(ledger.masses_kg), self.lower_limit, self.upper_limit, star.mass, star.snow_line_au, bulk_draw.metal_ratio_to_solar(star), stream,
@@ -343,6 +368,20 @@ class AsteroidBelt:
         if sentence:
             self.origin_sentence = f"{self.origin_sentence} {sentence}"
         return True
+
+    def shift_by(self, amount):
+        """
+        Moves the belt outward by `amount` AU, its middle and both edges (the spacing push, `validation.shift_belt`), and settles it again where it now lies (GEN.1924): the mass the disk's solids
+        leave after the star's age, the largest body, the density word and the members all depend on where the belt is, so a pushed belt keeps the ones of its old place only if they are settled
+        again here. A belt that was not made in this run (no star known) only moves.
+        """
+        self.distance += amount
+        self.upper_limit += amount
+        self.lower_limit += amount
+        star = _STARS.get(self)
+        if star is not None:
+            self._members = None          # drawn again for the belt where it now is, on next use
+            self._resettle(star)
 
     def shorten_to(self, upper_limit):
         """
