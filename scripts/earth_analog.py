@@ -77,6 +77,7 @@ def _setup(age_gy):
     record_of(planet).late_accreted_percent = impact_history.LATE_ACCRETED_PERCENT_EARTH     # what the air reads (TEST.820; the line that stood here set an attribute nothing read, so the planet kept its system's own 3.0, six times the Earth's veneer; [R4598] gives 0.5 to 0.8)
     _pin_interior(planet)
     _clear_inherited(planet)
+    _settle_tilt(planet, star)
     return planet, [c for c in class_fit.CLASSES if c.letter == "M"][0]
 
 
@@ -107,6 +108,17 @@ def _pin_interior(planet):
     planet.c_th0_ppm = th_now * radiogenic.formation_mix("Th")[1]
     planet.c_u0_ppm = u_now * radiogenic.formation_mix("U")[1]
     planet.al26_ratio = radiogenic.SOLAR_AL26_RATIO
+
+
+def _settle_tilt(planet, star):
+    """GEN.1921: the tilt the setup overwrote, carried through the generator's own steps in place of the values the seed's planet left: the year of its new orbit (`period`, the pull of the star on the bulge reads it), the spin axis turned to the
+    tilt about the orbit's normal and the polar circle and day shares that follow it (`planets._retilt`, which draws nothing), and the range the tilt wanders over (`planets.settle_obliquity`: the torque of the star and of the planet's moons on its bulge
+    against the other planets' pull on its orbit; the analog has no sibling and no moon, so the law gives it no wander and a body that is free to keep 23.4 degrees; it does not redraw a tilt that is not in a chaotic zone)."""
+    from planetgen.physics import planets, spin
+
+    planet.period = (planet.distance ** 3 / (star.mass / 1.989e30)) ** 0.5
+    planets._retilt(planet, spin.spin_axis_of(planet), planet.axial_tilt_deg)
+    planets.settle_obliquity([planet], star.mass)
 
 
 def _clear_inherited(planet):
