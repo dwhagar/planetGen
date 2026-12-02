@@ -1,8 +1,0 @@
-**Headline:** The taxa of a belt, its members and the bodies captured from it now read the one disk temperature law of the star, so the families change at the star's own snow line.
-
-### Changed
-- **One disk law for the taxon kernel** (GEN.475 slice 3b, GEN.1911). `taxon_kernel.kernel_at_distance`, `small_body_composition.draw_belt`, `belt_member`, the belt page and `captured_composition` take the belt's distance and the star's stored snow line and read `comet_ice_budget.disk_temperature_k` (182 K at the snow line, `d^-1/2` inside it, `d^-0.771` beyond), not the present-day blackbody at the star's luminosity. Inside the snow line nothing changes; beyond it the disk is colder, so the families move out: for the Sun at 2.7 AU the dry share goes from 0.20 to 0.11, at 3.5 AU the primitive share from 0.76 to 0.57 and the ice-rich share from 0.09 to 0.40, at 5 AU the ice-rich share from 0.68 to 0.91. The Solar System's Table 6 zones agree with the kernel to 0.159 rms (0.164 before), so no constant is refitted. The taxon letter stays an output of the disk's temperature.
-- **Companion light stays a lit distance.** A belt lit by companions (GEN.1444) is read at its distance over the square root of the ring's light ratio (`belt.lit_distance_au`, which replaces `belt.lit_luminosity_w`), the same rule `size_law` uses; the snow line itself stays the star's stored one.
-- `draw_belt`, `belt_member.shares` and `member`, `BeltRecord`, `captured_composition.compose` and `fragment` and `irregular_moons.Source` take the snow line in place of the luminosity. No migration.
-generation-affects: fill
-generation-output: changed

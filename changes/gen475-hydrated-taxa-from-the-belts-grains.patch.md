@@ -1,8 +1,0 @@
-**Headline:** The grains of the hydrated carbonaceous bodies (taxa C and B) are made from the belt's own rock, the water of its disk and the heat of its aluminium-26, not from one meteorite's table.
-
-### Changed
-- **Aqueous alteration** (GEN.475 slice 3c part i, `aqueous_alteration`). A hydrated body is the belt's dry grains with that share of its olivine and pyroxene turned to serpentine (one mole of each to two of water, so the rock's capacity is about 0.075 to 0.08 g of water per g, less for a more oxidised belt), that share of its metal oxidised to magnetite (the hydrogen leaves the body), the water beyond what the rock binds lost, and the organic carbon and calcite scaled by the star's C over O. The degree comes from the heat of the isotope: the ratio that melts the accreted ice (7.2e-6) against the rock's solidus (1.1e-5, `taxon_kernel.melting_ratio`) over the same accretion spread (`ACCRETION_SPREAD_MYR`) gives the share of hydrated bodies whose ice melted (0.68 at the Solar System's ratio) and a degree for each; B is the most altered 15 percent and C the rest. A star born without aluminium-26 melts no ice and its hydrated-family bodies keep it.
-- The belt's members, its page and the bodies captured from it read the same grains (`Dry.altered`, `Dry.taxon_grains`; `belt_dry` takes the aluminium-26 ratio). Registry rows DO6 to DO8; CM and CI are checks, not inputs: structural water 0.06 to 0.067 g per g against about 0.09 to 0.11 (CM) and 0.17 to 0.19 (CI), reported and not tuned.
-- No stored column is added (the belt's makeup holds the enrichment, distance and ratio); no migration.
-generation-affects: fill
-generation-output: changed

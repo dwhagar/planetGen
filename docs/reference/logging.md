@@ -22,7 +22,7 @@ A record is never written with a secret in it.
 
 ## Stages
 
-A stage of a run has one marker and one divider everywhere: `Stage 4 of 12` for one stage, `Stages 4 to 12 of 12` for a run of them, drawn as `=== Stage 4 of 12: label ===` on the screen, with a matching `finished after 31 s` line or `failed after 31 s: reason` line (an `error`). A skipped stage says why.
+A stage of a run has one marker and one divider everywhere: `Stage 4 of 12` for one stage, `Stages 4 to 12 of 12` for a run of them, drawn as `=== Stage 4 of 12: label ===` on the screen, with a matching `finished after 31s` line or `failed after 31s: reason` line (an `error`). A skipped stage says why.
 
 ## Where to find it
 

@@ -2,6 +2,110 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5025+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The architecture map, docs index and docs site are rebuilt after Train 71, and the logging docs show stage times the way the code writes them ("31s").
+
+### Changed
+- Rebuilt the global documents (architecture map, docs index) and `docs/site/` so they name the new modules and migration of Train 71 (`0285_planetesimals_ejected`, `aqueous_alteration`, `planetesimal_ejection`) and the DOC.121 slices.
+- `logging-standard.md` and `reference/logging.md` show "finished after 31s" and "failed after 31s", as the code has written since UX.319.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5024+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The grains of the hydrated carbonaceous bodies (taxa C and B) are made from the belt's own rock, the water of its disk and the heat of its aluminium-26, not from one meteorite's table.
+
+### Changed
+- **Aqueous alteration** (GEN.475 slice 3c part i, `aqueous_alteration`). A hydrated body is the belt's dry grains with that share of its olivine and pyroxene turned to serpentine (one mole of each to two of water, so the rock's capacity is about 0.075 to 0.08 g of water per g, less for a more oxidised belt), that share of its metal oxidised to magnetite (the hydrogen leaves the body), the water beyond what the rock binds lost, and the organic carbon and calcite scaled by the star's C over O. The degree comes from the heat of the isotope: the ratio that melts the accreted ice (7.2e-6) against the rock's solidus (1.1e-5, `taxon_kernel.melting_ratio`) over the same accretion spread (`ACCRETION_SPREAD_MYR`) gives the share of hydrated bodies whose ice melted (0.68 at the Solar System's ratio) and a degree for each; B is the most altered 15 percent and C the rest. A star born without aluminium-26 melts no ice and its hydrated-family bodies keep it.
+- The belt's members, its page and the bodies captured from it read the same grains (`Dry.altered`, `Dry.taxon_grains`; `belt_dry` takes the aluminium-26 ratio). Registry rows DO6 to DO8; CM and CI are checks, not inputs: structural water 0.06 to 0.067 g per g against about 0.09 to 0.11 (CM) and 0.17 to 0.19 (CI), reported and not tuned.
+- No stored column is added (the belt's makeup holds the enrichment, distance and ratio); no migration.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5023+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The taxa of a belt, its members and the bodies captured from it now read the one disk temperature law of the star, so the families change at the star's own snow line.
+
+### Changed
+- **One disk law for the taxon kernel** (GEN.475 slice 3b, GEN.1911). `taxon_kernel.kernel_at_distance`, `small_body_composition.draw_belt`, `belt_member`, the belt page and `captured_composition` take the belt's distance and the star's stored snow line and read `comet_ice_budget.disk_temperature_k` (182 K at the snow line, `d^-1/2` inside it, `d^-0.771` beyond), not the present-day blackbody at the star's luminosity. Inside the snow line nothing changes; beyond it the disk is colder, so the families move out: for the Sun at 2.7 AU the dry share goes from 0.20 to 0.11, at 3.5 AU the primitive share from 0.76 to 0.57 and the ice-rich share from 0.09 to 0.40, at 5 AU the ice-rich share from 0.68 to 0.91. The Solar System's Table 6 zones agree with the kernel to 0.159 rms (0.164 before), so no constant is refitted. The taxon letter stays an output of the disk's temperature.
+- **Companion light stays a lit distance.** A belt lit by companions (GEN.1444) is read at its distance over the square root of the ring's light ratio (`belt.lit_distance_au`, which replaces `belt.lit_luminosity_w`), the same rule `size_law` uses; the snow line itself stays the star's stored one.
+- `draw_belt`, `belt_member.shares` and `member`, `BeltRecord`, `captured_composition.compose` and `fragment` and `irregular_moons.Source` take the snow line in place of the luminosity. No migration.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5022+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The planetesimals a system's giants throw out are no longer emptied by a per-zone isolation core: the system's total is held to the cores of its giants.
+
+### Changed
+- GEN.1925: `physics/planetesimal_ejection.ejected_earth` no longer takes `planet_mass.oligarch_core_kg` out of each giant's chaotic zone. The trace of 80 Sun-like systems (`reports/gen1918/gen1925-report.md`) showed that core, built from pebbles and planetesimals at the distance the giant formed, was at or over the zone's planetesimal count (planetesimals only) in 29 of 30 giants, so only 2 of 17 systems with a giant recorded anything. Now each zone's planetesimals (the belt stretches counted by the belts first, a later giant's zone less an earlier one's) are multiplied by the share the giant's Safronov number throws out, and the sum is held to the cores of the system's giants, the "planetary budget" of [R3679] section 3.2.
+- The cores are the architecture's own: `planet_architecture.Seed.core_kg` is carried on the planet (`Planet.plan_core_kg`, set where the planet is made from its seed, not stored) and on `belt_origin.Body.core_kg` (new, defaults to `None`); a giant no seed made (one a request named, or one read back from the store) holds its own mass as the budget. Reuse (named): the architecture's seeds, `belt_origin.planetesimals_earth`, `chaotic_half_width_au`, `swept_hand_on.ejected_share`, the Safronov number of `scatter`; `own_core_earth` is gone.
+- Check, not input: [R3679]'s 0.1 to 10 Earth masses of planetesimals per solar mass is the range the generated stars' total is read against (`reports/gen1918/gen1925-report.md`).
+- Not changed: the run's draws (no draw added), the belts, the disks' own ejection, the column and its migration.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.5021+db285.gen150.api14] - 2026-12-02
+
+**Headline:** A belt that the spacing step pushes outward is now settled again where it lies, so its mass, largest body, density word and members agree with each other (some belts stored members and a mass of zero).
+
+### Fixed
+- GEN.1924: `validation.shift_belt` moved a belt's middle and edges and left the mass, the largest body and the density word it had at its old place, while the members were drawn later from the new place. Past the first push the two disagreed: a belt born at 2.11 AU with 5.2e17 kg had members of 1.7e23 kg once pushed to 2.75 AU, and the member promotion (`belt_planets.promote`, `mass_kg - member`) took the mass to 0, so the belt page showed members with no mass (and divided by it). `AsteroidBelt.shift_by` now moves the belt and settles it again as `implant` and `shorten_to` do (`_resettle`, members drawn again on next use); `shift_belt` calls it. The mass the belt formed with is unchanged; what the star's age of collisions leaves of it is worked out for the new place.
+- `belt_planets.promote` no longer clamps a belt to 0 when a promoted member is heavier than the belt (`_mass_after`): past the ledger's tolerance (`SOLVE_TOLERANCE`, 0.1 percent of the member) it raises, since that means the belt's mass and its members were settled for different places. The three white dwarf tail belts of the Train 70 dump with members and a mass of 0 (and a snow-line-bump belt) are the same stale state: the belt's formed mass is read from the belt before the push is settled. With the fix, a 133-belt run stores no belt with members and under 99 percent of their mass, and `test_belt_member_page` passes (8 passed).
+- White dwarf and other remnant belts: `remnant_orbits._apply_belt_state` set the belt's mass to its share of the formed mass (the star's mass loss and the envelope take part of it) while the members were drawn for the full ledger, so members held more than the belt (sector 4/0/14 of `test_galaxy_gen`: a belt formed with 3.65e21 kg, 7.03e20 kg left, one member of 1.12e21 kg). New `AsteroidBelt.settle_to_mass` draws the members and the largest body for the mass the history left (`belt_ledger.ledger_from`, the way `solve_belt` does), and `_apply_belt_state` calls it.
+- Reuse: `_resettle`, `_STARS`, the `shorten_to` path. No guard that hides a zero mass: the cause was the stale state.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.5020+db285.gen150.api14] - 2026-12-02
+
+**Headline:** A body with more than one steady state air now ends in the one its own history reaches (formed hot, cooling as the star brightens and the interior cools, the water escape had not yet taken still on it), not the one a solver start number lands on.
+
+### Fixed
+- **The final air no longer depended on a start number (GEN.1921).** The fixed point of the air has more than one answer for some bodies (a frozen one, a warm one, a steam one), and the final air was solved once from the airless temperature or the steam start, so which answer a body kept was decided by that number, not by what its past would have given. A rocky body with an air of 500 Pa and up (the bodies that have an air history, GEN.1745) is now solved along the steps of its history (`air_history.follow`): the first from the steam start, each later one from the temperature the one before it settled at, under the light of the star at that age, the heat of the interior at that age (`aged_setting`) and the surface water it had at that age (the final surface water plus what the runaway greenhouse had not yet stripped, at most the bulk water, and the mixture's water-lost flag set only once any is gone). A step whose light is past the water's runaway limit starts from steam again (`air_final.past_runaway_with_water`: no ocean stands there, and the cool air a cold start finds is the greenhouse table having no limit, GEN.1238). The last step is the body's own setting, so the final air is the last step of the path. The history record reuses the temperatures of the steps the path solved, so the air is not solved twice.
+- **A held oxygen fugacity that a hot thin gas cannot hold is lowered until the gas settles (GEN.1921).** The young, hot steps of a history reach 3,100 to 3,500 K at 1 bar, where O2 splits into O atoms (0.2 bar of O beside 0.8 bar of O2 at 3,210 K), so the gas cannot be 0.9 of the pressure in O2 and the equilibrium never settled (three bodies of 99, seeds 20 and 27 of the census, "no convergence at 3,210 K and 1 bar"). `gas_equilibrium.solve` tries each lower share of `HELD_O2_SHARE_STEPS` (0.9, 0.8, 0.6, 0.4, 0.2, 0.1) in order; every gas that settled at 0.9 is unchanged.
+
+### Changed
+- Bodies under 500 Pa keep the path they had (GEN.1745). An air the equilibrium failed on, or whose history has no step to follow, keeps the air the solver gave it.
+- The existing seeded tests moved with the draws and keep every bound: `test_air_history` picks a world whose first-build heat is the finished body's (the final air is solved with the heat of the first build, default lid and surface, and the aged setting reads the finished body); `test_oddities_wiring` reads the solves of the final setting, not the earlier steps; `test_surface_air` counts the escape per fixed point; `test_runaway_history`'s no-loss stand-in accepts the trace argument.
+- The Earth analog baseline (`scripts/data/earth_analog_baseline.json`) is renewed for GEN.1921, because the Earth copy's air is now the last step of its own history: the Earth-water row stays at 283.5 K, 88.4 kPa and 38 of 140 in class M, with 11 of its 140 trials moving by at most 0.3 K; of the 800 sampled trials 63 change (the median temperature stays 296.1 K, the median pressure goes from 73.7 to 74.3 kPa, class M stays 50; the trials that move are cold bodies, mostly E and W, as in the census, where 7 of 723 bodies change by more than 0.5 K or 1 percent of pressure, 2 of them T to E).
+- The analog's tilt range, spin axis, polar circle and year follow its own tilt (GEN.1921, `earth_analog._settle_tilt`): the setup overwrote the tilt to 23.4 degrees and left the range (61.7 to 89.9 degrees), the axis (64 degrees from the orbit's normal), the polar circle (25.6 degrees) and the year (1.51) of seed 4001's planet; they now come from the generator's own steps (`planets._retilt`, `planets.settle_obliquity`), which give 23.4 to 23.4 degrees for a planet with no sibling and no moon. That moves 6 of the 140 Earth-water trials and 1 of the first 200 sampled by at most 0.1 K, and no class.
+
+generation-affects: fill
+
+## [8.0.5019+db285.gen150.api14] - 2026-12-02
+
+**Headline:** Each generated system now records the planetesimals its giants throw out of their chaotic zones, beside what its outer disks ejected, and the light fields of a sector are made of that record.
+
+### Changed
+- GEN.1918: `physics/planetesimal_ejection.py` counts, for each giant of a system, the planetesimals of its chaotic zone that no belt's stretch holds (the zone was in no ledger: an outer disk starts past it), less the giant's own isolation core (`planet_mass.oligarch_core_kg`, the planetary budget of [R3679] section 3.2), times the share its Safronov number throws out (`swept_hand_on.ejected_share`, the scatter step's rule SX3). A stretch inside a belt or an earlier giant's zone is counted once.
+- Each `StarSystem` keeps `planetesimals_ejected_kg`: that mass plus the debris of what its outer disks ejected (the two-giant scattering stays in `scatter_fates`, `disk_ejection.disk_debris_kg`, less the bodies of rogue mass). Stored in the new column `star_systems.planetesimals_ejected_kg` (migration 0285; NULL before it counts as 0) and carried through `to_dict`.
+- `topup_stage.field_budget_kg` reads the sum of the column over the sector's systems (`store.sector_planetesimals_ejected_kg`, replacing `sector_ejected_disk_kg`); a sector with no generated system still takes the stand-in TF5.
+- Reuse (named): `belt_origin.planetesimals_earth` (new, the count a belt starts with, now one function that `_trace` also calls), `belt_origin.chaotic_half_width_au`, `swept_hand_on.ejected_share` and the Safronov number of `scatter`, `planet_mass.oligarch_core_kg`, `disk_ejection.debris_kg`, the two-giant `belt_origin.scattering_loss_share` (unchanged, its ejected share is still in each disk's `scatter_fates`).
+- Measured, not tuned: a Jupiter at 5.2 AU of a solar-mass star throws out 0.14 Earth masses, a 7 Jupiter-mass giant at 5.8 AU 0.8, a Neptune at 30 AU 0.4, a Saturn none (its core takes the zone's planetesimals); [R3679] has 0.1 to 10 Earth masses per solar mass as a check only. The generated systems' own number stays (TODO 11-30), see `reports/gen1918/report.md`. Passing stars are not here (GEN.1466 holds them; their mass should feed this column).
+- Not changed: the run's draws (the new term takes no draw), the belts, the rogue planets.
+
+generation-output: changed
+generation-affects: fill
+
+## [8.0.5018+db285.gen150.api14] - 2026-12-02
+
+**Headline:** Generated comets and icy bodies now carry argon, krypton and xenon, each the amount the ice holds at the temperature of the disk where the body formed (the clathrate law of GEN.1904), instead of none.
+
+### Changed
+- GEN.1915: a comet of a star draws its zone's distance once (`comet_ice_budget.formation_distance_au`, the log-uniform draw the carbon oxides already used), reads the disk's temperature there (`comet_ice_formation.disk_formation_temperature_k`) and takes Ar, Kr and Xe as percent of its water from `comet_ice_formation.noble_percent`: row k7's `latent_log10` at that temperature plus a draw of the species' `residual_dex` (Ar 0.4, Kr 0.15, Xe 0.15 dex). The three draws come from the comet's own zone stream, so the run's stream is unchanged. `small_body_composition.draw_comet` adds them to the volatiles and to the nucleus's components (rows ar_ice, kr_ice, xe_ice) and stores them in `detail["volatiles"]`. An interstellar comet, a comet of no star and a comet of a star with no abundances hold none.
+- An icy body (`bulk_draw._with_noble_ice`, after the nitrogen) and a moon with ice take the same three at `formation_temperature_k(body)`, with the host's nitrogen per carbon and argon per carbon (`bulk_draw.host_n_over_c`, new `host_ar_over_c`). A body whose volatiles hold no CO draws none. `ice_species.shares_of_percent` already sends them to the other ice, so the stored ice columns need no change.
+- A zone warmer than the clathrate lines holds next to none (Sun-like star: 1e-8 percent of the water at 9 AU), a zone from about 15 AU holds Ar 0.22, Kr 1.2e-4 and Xe 1.6e-5 percent of the water (the cages' share, 67P's argon is the same order), and a zone under 12 K holds the whole nebular amount (Ar 2.7 percent).
+- Argon and krypton ice have no grain density in the table: stand-ins of 1620 and 3100 kg/m3 (`ICE_STAND_IN_DENSITIES`), under 0.01 percent of any comet's density.
+- Reuse: `comet_ice_formation.latent_log10`, `residual_dex`, `disk_formation_temperature_k` (its wiring-register line is gone, it has a caller), `comet_ice_budget.formation_ratios`, `bulk_draw.disk_volatile_ratios`, `ice_forming_ratios`, `_with_nitrogen_ice`'s host ratio (now public as `host_n_over_c`).
+
+generation-output: changed
+generation-affects: fill
+
 ## [8.0.5017+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The recipe memory's docstring carries the same "defined by" tag as the other cache sizes, so the constants guard is green again.
