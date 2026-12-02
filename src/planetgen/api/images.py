@@ -6,7 +6,7 @@ the forced credential change.
 
 - `GET /api/admin/images`: for each kind (`favicon_svg`, `favicon_png`, `apple_touch_icon`, `default_image`) what it
   accepts, the stored file now in use (`name`, `url`, `mime`, `width`, `height`; `null` for the built-in one) and the
-  built-in preview picture's address.
+  built-in preview picture's address, with `max_bytes`, the largest file an upload may be.
 - `POST /api/admin/images/<kind>` `{"data": "<base64>"}`: checks the picture (`planetgen.web.assets.check`), stores
   it under its content name and saves the setting that names it (`icons.favicon_svg`, ...) through the settings
   writer, so the change is backed up and audited like any other. A picture that cannot be used is a 422 saying why.
@@ -32,16 +32,22 @@ from .common import ApiError, get_control_db, require_json_body
 from .schemas import ImageUpload, parse_body
 
 bp = Blueprint("images", __name__, url_prefix="/api/admin/images")
+"""flask.Blueprint: This module's routes, under `/api/admin/images` (registered by `planetgen/web/app.py`'s
+`create_app`)."""
 
 ROLE = "admin"
+"""str: The settings writer's role (`settings_writer`) the picture settings are saved as: the web's `"admin"`."""
 
 
 def _audit(action, target, detail):
+    """One control-database audit row for the signed-in admin: what the settings writer is handed as its `audit`
+    (the same row `settings._audit` writes)."""
     admin = g.admin_user
     adminAuth.record_audit(get_control_db(), admin["id"], admin["username"], action, target=target, detail=detail)
 
 
 def _kind(kind):
+    """`assets.KINDS`' entry for the `kind` in the URL; a 404 that names the kinds for any other."""
     spec = assets.KINDS.get(kind)
     if spec is None:
         raise ApiError(f"Unknown kind {kind!r}; use one of {', '.join(assets.KINDS)}.", status_code=404)
@@ -49,11 +55,16 @@ def _kind(kind):
 
 
 def _current(spec):
+    """What the kind's setting holds now (`spec["setting"]` is its `(section, field)`): the stored file's name, or
+    nothing."""
     section, field = spec["setting"]
     return getattr(getattr(settingsModule.get_settings(), section), field)
 
 
 def _describe(kind):
+    """One kind as the routes answer it: its `kind`, `title`, `help` and accepted `formats`, the `setting` that names
+    its file, and the stored file in use (`name`, `url`, `mime`, `width`, `height`): each `None` when the setting is
+    empty or its file is gone, and the size also for a picture that has none to read (an SVG)."""
     spec = assets.KINDS[kind]
     name = _current(spec)
     stored = bool(name) and os.path.exists(assets.path_of(name) or "")

@@ -5,8 +5,8 @@ The Update button's API (SEC.43), under `/api/admin/update`. Both routes need a 
 credential change; an API key is not enough for the request (`session_only`), so a leaked key cannot start an update.
 
 - `GET /api/admin/update`: the state of the machinery (`planetgen.admin.webupdate.view`): `state`
-  (`not_installed`, `idle`, `requested`, `running`), `can_request` and `reason`, and the end of `update.log`. `can_ask` says whether this caller may press the button and
-  `needs_password` whether only the typed password is missing.
+  (`not_installed`, `idle`, `requested`, `running`), `can_request` and `reason`, and the end of `update.log`. `can_ask` says whether this caller may press the button,
+  `needs_password` whether only the typed password is missing, and `owner_minutes` how long a typed password counts.
 - `POST /api/admin/update` `{}`: asks root to run `update.sh`. Only the Owner whose password was typed within the
   last `adminAuth.RECENT_PASSWORD_MINUTES` may (403 otherwise; `POST /api/auth/confirm-password` opens the window). The
   request is one empty file in the state folder; no value from the request reaches the command, and the body takes no
@@ -25,11 +25,14 @@ from .limiter import limiter
 from .schemas import UpdateRequest, parse_body
 
 bp = Blueprint("update", __name__, url_prefix="/api/admin/update")
+"""flask.Blueprint: This module's two routes, at `/api/admin/update` (registered by `planetgen/web/app.py`'s
+`create_app`)."""
 
 REQUEST_RATE_LIMIT = "6 per hour"
 """str: The request route's own limit, on top of the app-wide default."""
 
 OWNER_ONLY = "Updating the site is for the Owner, who must have typed the password in the last few minutes."
+"""str: What `POST /api/admin/update` answers, with a 403, to a caller who may not ask."""
 
 
 def _may_ask():
