@@ -30,8 +30,12 @@ import numpy as np
 from planetgen.datasets import fetch
 
 COMPOSITIONS = "compositions.zip"
-EOS_COUNT = 21
+"""str: The archive of the outer-crust compositions, kept as it is downloaded."""
 
+EOS_COUNT = 21
+"""int: How many equations of state the compilation holds: the files `EOS1.txt` to `EOS21.txt`."""
+
+# The (sha256, size in bytes) of each equation of state's file, by its number.
 _EOS_SHA = {
     1: ("4ead1aca30093a9a081b996d2f2c7bd117af4a540934cf9f7b47f6047973fb2d", 10432),
     2: ("cd156b18f711428bef861f89353ad1ef3b34c2b01faf1b5b53913ed82e2bd880", 10257),
@@ -69,16 +73,20 @@ DATASET = fetch.Dataset(
     fill="SC3",
     fallback="the one outer-crust sequence of [R0722: Table 2], in place of the 20 nuclear mass models",
 )
+"""fetch.Dataset: The composition archive and the twenty-one equation-of-state files as the setup step downloads them."""
 
 _AMU_G = 1.66053906660e-24
 """float: The atomic mass unit in grams [R4361], the baryon mass for the density conversion."""
 
 _FM3_PER_CM3 = 1e-39
+"""float: What a number density per cm^3 is multiplied by to give it per fm^3 (1 cm is 1e13 fm)."""
 
 
 @dataclass(frozen=True)
 class EquationOfState:
-    """One tabulated equation of state, ascending in density."""
+    """One tabulated equation of state, ascending in density: `index` is its number in the compilation, and the three
+    arrays are the columns of its file row for row, the baryon density in fm^-3 and the energy density and pressure in
+    MeV fm^-3."""
 
     index: int
     baryon_density_fm3: np.ndarray
@@ -88,7 +96,8 @@ class EquationOfState:
 
 @dataclass(frozen=True)
 class CrustLayer:
-    """One layer of the outer crust: its nucleus, and the baryon density and pressure at its bottom."""
+    """One layer of the outer crust: its nucleus, and the baryon density and pressure at its bottom. `z` and `a` are the
+    nucleus's proton number and mass number; the other two are the file's `n1max[fm-3]` and `P12[MeV fm-3]` columns."""
 
     z: int
     a: int
@@ -119,6 +128,8 @@ def parse_crust(text):
 
 @functools.lru_cache(maxsize=4)
 def _load_compositions(path):
+    """`{model: layers}` for every file without a magnetic field in the archive at `path` (a member
+    `<model>/composition_B0_<model>.csv`), read once and kept."""
     models = {}
     with zipfile.ZipFile(path) as archive:
         for name in archive.namelist():
@@ -132,6 +143,7 @@ def _load_compositions(path):
 
 @functools.lru_cache(maxsize=4)
 def _load_eos(folder):
+    """The `EOS_COUNT` equations of state from the files in `folder`, in the order of their numbers, read once and kept."""
     tables = []
     for n in range(1, EOS_COUNT + 1):
         with open(f"{folder}/EOS{n}.txt", encoding="utf-8") as handle:

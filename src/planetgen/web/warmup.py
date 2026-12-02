@@ -70,6 +70,8 @@ _FAMILY_TEXT = {
     "phenomena": "every phenomenon page",
     "search": "the search page",
 }
+"""dict[str, str]: What each family warms, in words; `FAMILIES` holds them in the order they run."""
+
 FAMILIES = {family: _FAMILY_TEXT[family] for _name, _text, families in PHASES for family in families}
 """dict: Every family, in the order they run (the phases', see `PHASES`), and what it warms."""
 
@@ -85,6 +87,7 @@ class PhaseTally:
     """
 
     def __init__(self, families, clock=time.monotonic):
+        """`clock` gives the seconds a phase's own time is read from (a test hands its own)."""
         self._clock = clock
         self._began = {}
         self._wall = {}
@@ -161,6 +164,8 @@ class PhaseTally:
                 f"{'; stopped at the cache budget' if left_out and name in ('built-levels', 'deep-nodes') else ''}.{said}")
 
     def _ready(self):
+        """The lines of the phases whose families are all done now and that were not reported before, in the order of `PHASES`.
+        Notes how long each took since its first `start`, and leaves their names in `ended`."""
         lines, ended = [], []
         for name, _text, _families in PHASES:
             ours = [family for family in self.totals if phase_of(family) == name]
@@ -349,6 +354,8 @@ def build_app(config=None):
     from planetgen.web.app import create_app
 
     class WarmupConfig(Config):
+        """The site's configuration for the warm-up's app: marked as the warm-up's (`WARMUP`, which the pages read to let its
+        visits through a closed site) and with the rate limits off."""
         WARMUP = True
         RATELIMIT_ENABLED = False
         RATELIMIT_PAGES = PAGE_LIMITS_OFF
@@ -368,30 +375,24 @@ def warm_app():
 
 
 _KEPT = {}
-"""dict: The warm-up app a worker keeps (`keep_app`), under `None`; empty in every process that did not ask to keep one."""
-
-
-def keep_app(unit_args=None):
-    """
-    PERF.257: a `warm` function (`units.warm_unit`) of the warm commands whose units visit pages through the app: builds the warm-up app once, in the worker, before RQ
-    forks a horse for the unit. Building it is nearly all imports (8.6 s the first time in a process, 0.06 s the second, measured 2026-11-09), and a unit that built it in its own
-    horse paid the 8.6 s for every chunk (an unchanged rerun spent 22 min 48 s of 28 min there). The horse starts with the app and its imports, so `app_for` costs it nothing.
-    No connection is opened by building it, so none is shared with a horse.
-    """
-    _KEPT[None] = build_app()
+"""dict: The warm-up app this process keeps (`app_for`), under `None`; empty until the process asks for one."""
 
 
 def app_for(config=None):
-    """The warm-up app for `config`: the one the worker kept (`keep_app`) when `config` is not given, else a new one (`build_app`)."""
-    if config is None and None in _KEPT:
-        return _KEPT[None]
-    return build_app(config)
+    """The warm-up app for `config`: when `config` is not given the one this process built the first time it was asked and keeps (the imports are nearly all of the cost: 8.6 s the first time in a process, 0.06 s the second), else a new one (`build_app`)."""
+    if config is not None:
+        return build_app(config)
+    if None not in _KEPT:
+        _KEPT[None] = build_app()
+    return _KEPT[None]
 
 
 class _Visitor:
     """Visits pages through the app the way a browser does, counting what answered from the cache."""
 
     def __init__(self, app, db):
+        """`app` is the warm-up app (`build_app`) and `db` the database the site shows. The API client's cache counters are
+        noted as they stand, so `cached` and `built` count this visitor's answers alone."""
         self.app, self.db = app, db
         self.client = app.test_client()
         self.pages = 0
@@ -404,6 +405,8 @@ class _Visitor:
         self._hits, self._misses = apiclient.cache_stats["hits"], apiclient.cache_stats["misses"]
 
     def visit(self, path):
+        """Asks for `path`, and once more when it did not answer 200 (OPS.312); a page that still does not is added to
+        `failed` with what it said. Returns the last response."""
         response = self.client.get(path)
         self.pages += 1
         if response.status_code != 200:
@@ -415,10 +418,13 @@ class _Visitor:
 
     @property
     def cached(self):
+        """int: The answers that came from the cache since this visitor began, with those of the slices it did not visit
+        (`skipped_answers`)."""
         return apiclient.cache_stats["hits"] - self._hits + self.skipped_answers
 
     @property
     def built(self):
+        """int: The answers that had to be built since this visitor began (the API client's cache misses)."""
         return apiclient.cache_stats["misses"] - self._misses
 
 
@@ -432,6 +438,7 @@ def _said(response):
 
 
 def _cap(cap):
+    """The most objects of an object family to warm: `cap`, or the setting `page_cache.warm_max_objects` when it is `None`."""
     return get_settings().page_cache.warm_max_objects if cap is None else int(cap)
 
 
@@ -481,6 +488,8 @@ def _say(visitor, done, total):
 
 
 def _warm_galaxy_map(visitor, cap):
+    """Warms the Galaxy Map's opening view (`warm_opening_view`), then its page, `/galaxy`, and says each of the two steps
+    (`_say`). The warmer's result counts the opening view's nodes."""
     _say(visitor, 0, 2)
     opening = warm_opening_view(visitor.db)
     _say(visitor, 1, 2)
@@ -511,6 +520,9 @@ def _warm_galaxy_nodes(visitor, cap):
 
 
 def _warm_lists(visitor, cap):
+    """Visits the first page of every list: the home page, the sectors, the systems (the uncharted ones too), the phenomena,
+    the classes, the lists and the list of each kind (`object_lists.KIND_LABELS`), and the polities and the species once the
+    population pass has made them. The warmer's result counts the pages."""
     from planetgen.web.object_lists import KIND_LABELS
     paths = ["/", "/sectors", "/systems", "/systems?uncharted=1", "/phenomena", "/classes", "/lists"]
     paths += [f"/lists/{kind}" for kind in KIND_LABELS]   # UX.141: a keyset page costs the same at any depth
@@ -552,24 +564,28 @@ def _warm_objects(visitor, cap, fetch, pages, noun, window=None):
 
 
 def _warm_sectors(visitor, cap, window=None):
+    """`_warm_objects` for the sectors: each one's page and its scene."""
     return _warm_objects(
         visitor, cap, lambda **page: apiclient.get_sectors(visitor.db, **page),
         lambda row: (f"/sector/{row['id']}", f"/sector/{row['id']}/scene"), "sectors", window)
 
 
 def _warm_systems(visitor, cap, window=None):
+    """`_warm_objects` for the systems: each one's page and its scene."""
     return _warm_objects(
         visitor, cap, lambda **page: apiclient.get_systems(visitor.db, **page),
         lambda row: (f"/system/{row['id']}", f"/system/{row['id']}/scene"), "systems", window)
 
 
 def _warm_phenomena(visitor, cap, window=None):
+    """`_warm_objects` for the phenomena: each one's page. A scattered row has no page of that kind and is passed over."""
     return _warm_objects(
         visitor, cap, lambda **page: apiclient.get_phenomena(visitor.db, **page),
         lambda row: () if row.get("scattered") else (f"/phenomenon/{row['type']}/{row['id']}",), "phenomena", window)
 
 
 def _warm_search(visitor, cap):
+    """Visits the search page, `/search`. The warmer's result counts the pages."""
     _say(visitor, 0, 1)
     visitor.visit("/search")
     _say(visitor, 1, 1)
@@ -594,6 +610,8 @@ def _warm_node_keys(visitor, keys):
 _WARMERS = {"cluster-field": _warm_cluster_field, "galaxy-map": _warm_galaxy_map, "galaxy-nodes": _warm_galaxy_nodes,
             "galaxy-deep-nodes": _warm_galaxy_deep_nodes, "lists": _warm_lists, "sectors": _warm_sectors,
             "systems": _warm_systems, "phenomena": _warm_phenomena, "search": _warm_search}
+"""dict: The warmer of each family, `fn(visitor, cap)` (an object family's takes `window` too), for `warm_family`. `object-index`
+has none: its work is `do_warm_object_index`."""
 
 
 def warm_family(db, family, cap=None, app=None, config=None, window=None, report=None):
@@ -602,7 +620,7 @@ def warm_family(db, family, cap=None, app=None, config=None, window=None, report
 
     Args:
         db (str): The database the site shows.
-        family (str): A key of `FAMILIES`.
+        family (str): A key of `FAMILIES` that has a warmer here (`_WARMERS`: every family but `object-index`).
         cap (int, optional): Most objects of an object family (default `page_cache.warm_max_objects`).
         app (flask.Flask, optional): The warm-up app (`build_app`).
         config (MySQLConfig, optional): The database to build the app on when `app` is not given.
@@ -613,10 +631,11 @@ def warm_family(db, family, cap=None, app=None, config=None, window=None, report
 
     Returns:
         dict: `family`, `warmed`, `noun`, `cached` (answers that were already cached), `built`, `left_out` (objects
-            past the cap), `seconds` and `line`, the one line that says it all.
+            past the cap), `seconds` and `line`, the one line that says it all. When some pages did not answer, also
+            `failed`, the list of them (OPS.312), which the line names too.
 
     Raises:
-        WarmupFailed: A page did not answer 200, or the family is unknown.
+        WarmupFailed: No page answered 200 (OPS.312: a unit in which some did goes on), or the family has no warmer.
     """
     if family not in _WARMERS:
         raise WarmupFailed(f"no such cache family {family!r}; one of {', '.join(FAMILIES)}")
@@ -675,6 +694,8 @@ def _second_level(ctx, name):
     seen = {"total": None, "done": 0}
 
     def report(done, estimate):
+        """Hands the count to the unit: a new `estimate` starts the step again at that total, and `done` moves it on by what
+        was added since the last call."""
         if estimate != seen["total"]:
             ctx.step(name, estimate)
             seen["total"], seen["done"] = estimate, 0
@@ -711,6 +732,8 @@ def do_warm_search(args, piece, ctx):
 
 pieces_warm_galaxy_map = pieces_warm_lists = pieces_warm_search = pieces_of_one
 gather_warm_galaxy_map = gather_warm_lists = gather_warm_search = gather_first
+"""callable: The `pieces` and `gather` functions of `warm-galaxy-map`, `warm-lists` and `warm-search`, as `queue/commands.py`
+names them: each is a unit of one piece."""
 
 
 PIECE_OBJECTS = 50
@@ -732,10 +755,14 @@ def _pieces_of_objects(args, cursor):
 
 
 def _do_objects(family, args, piece, ctx):
+    """One piece of an object family's unit: warms the part of the slice that `piece` names (`_warm_unit`) and counts its
+    objects as the unit's second level."""
     return _warm_unit(family, {**args, **piece}, _second_level(ctx, f"Warming {_OBJECT_NOUNS[family]}"))
 
 
 _OBJECT_NOUNS = {"sectors": "sectors", "systems": "systems", "phenomena": "phenomena"}
+"""dict[str, str]: What the objects of each object family are called in its progress line ("Warming sectors") and in a
+result with no noun of its own."""
 
 
 def _gather_objects(family, args, results):
@@ -763,6 +790,7 @@ def do_warm_sectors(args, piece, ctx):
 
 
 def gather_warm_sectors(args, results, ctx):
+    """The result of a unit of `warm-sectors`, from its pieces' (`_gather_objects`)."""
     return _gather_objects("sectors", args, results)
 
 
@@ -777,6 +805,7 @@ def do_warm_systems(args, piece, ctx):
 
 
 def gather_warm_systems(args, results, ctx):
+    """The result of a unit of `warm-systems`, from its pieces' (`_gather_objects`)."""
     return _gather_objects("systems", args, results)
 
 
@@ -791,6 +820,7 @@ def do_warm_phenomena(args, piece, ctx):
 
 
 def gather_warm_phenomena(args, results, ctx):
+    """The result of a unit of `warm-phenomena`, from its pieces' (`_gather_objects`)."""
     return _gather_objects("phenomena", args, results)
 
 
@@ -839,6 +869,8 @@ OBJECT_SECONDS = 0.3
 really takes is `ITEM_SECONDS`."""
 
 _OBJECT_TOTALS = {"sectors": "get_sectors", "systems": "get_systems", "phenomena": "get_phenomena"}
+"""dict[str, str]: The `apiclient` function that lists each object family; `_expand_objects` asks it for one row to read the
+listing's `total`."""
 
 
 def _expand_objects(params, family):
@@ -895,6 +927,8 @@ def finish_warm_phenomena(params, plan, results, seconds):
 expand_warm_object_index = _expand_family
 expand_warm_galaxy_map = expand_warm_lists = _expand_family
 expand_warm_search = _expand_family
+"""callable: The `expand` function of `warm-object-index`, `warm-galaxy-map`, `warm-lists` and `warm-search`: each stage is
+one unit (`_expand_family`)."""
 
 
 def _node_result(family, warmed, cached, built, left_out, seconds, line):
@@ -989,6 +1023,7 @@ def do_warm_galaxy_nodes(args, keys, ctx):
 
 
 def gather_warm_galaxy_nodes(args, results, ctx):
+    """The result of a unit of `warm-galaxy-nodes`, from its chunks' (`_gather_nodes`)."""
     return _gather_nodes("galaxy-nodes", args, results)
 
 
@@ -1003,6 +1038,7 @@ def do_warm_galaxy_deep_nodes(args, keys, ctx):
 
 
 def gather_warm_galaxy_deep_nodes(args, results, ctx):
+    """The result of a unit of `warm-galaxy-deep-nodes`, from its chunks' (`_gather_nodes`)."""
     return _gather_nodes("galaxy-deep-nodes", args, results)
 
 
@@ -1032,6 +1068,8 @@ def expand_warm_galaxy_deep_nodes(params):
 
 
 def _finish_nodes(params, results, seconds, family):
+    """Leaves the one line of a whole stage in the activity log (`warm.family`): what the units of `family` warmed, built and
+    left out, and the seconds the stage took. The object families' stages use it as the node families' do. Returns `{}`."""
     activity_log.event("GEN", "warm.family", db=params["database"], family=family,
                        warmed=sum(result["warmed"] for result in results),
                        built=sum(result.get("built", 0) for result in results),
@@ -1065,6 +1103,7 @@ def do_end_map_rebuild(args, piece, ctx):
 
 
 gather_end_map_rebuild = gather_first
+"""callable: The `gather` function of `end-map-rebuild-maintenance`: the result of its one piece."""
 
 
 def expand_end_map_rebuild(params):

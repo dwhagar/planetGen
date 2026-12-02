@@ -9,16 +9,21 @@
 // the stage view's (galaxystageview.js); this only drives its `zoomShare`,
 // `setZoomShare`, `scaleInfo`, `goTo`, `moveCenter`, `resetCenter` and `center`.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const R = await import(`./maplogruler.js${VERSION_QUERY}`);
 const { formatDistancePc } = await import(`./unitladder.js${VERSION_QUERY}`);
 
+// How far one press of an arrow moves the center: a share of the map's width (`moveCenter` of the stage view).
 const STEP = 0.2;
 // Two stop names closer than this on the ruler (CSS pixels) would run into each other: the nearer one shows its tick only.
 const LABEL_GAP_PX = 14;
+// A held arrow steps again every REPEAT_MS; the center readout stays SHOW_MS after the last move. Milliseconds.
 const REPEAT_MS = 110;
 const SHOW_MS = 1800;
 
+// The five buttons of the direction star: its name (`data-dir` and the class), its label for a screen reader and as hover text, its
+// glyph, the step it takes (`dx` across and `dy` up, in STEPs; the middle button has none: it resets) and its place in the star's grid.
 const ARROWS = [
   { name: "up", label: "Move the center up", glyph: "▲", dx: 0, dy: 1, area: "up" },
   { name: "left", label: "Move the center left", glyph: "◀", dx: -1, dy: 0, area: "left" },
@@ -27,12 +32,15 @@ const ARROWS = [
   { name: "down", label: "Move the center down", glyph: "▼", dx: 0, dy: -1, area: "down" },
 ];
 
+// The center in words, to one decimal: "Center 12.3, -4, 0.5 pc".
 function where(point) {
   return "Center " + point.map(function (v) { return Math.round(v * 10) / 10; }).join(", ") + " pc";
 }
 
 // Builds the controls inside `host` (the map's viewport) and returns
-// {sync()}: call it whenever the camera moves.
+// {sync(), element}: call `sync` whenever the camera moves; `element` is the
+// direction star's pad. `cross` is the map's center mark (or null), which is
+// marked `is-moving` while the center readout shows.
 export function createNavPad(host, stageView, cross) {
   const doc = host.ownerDocument;
   const pad = doc.createElement("div");
@@ -76,6 +84,8 @@ export function createNavPad(host, stageView, cross) {
   let stops = [];
   let stopsFor = "";
   const stopButtons = {};
+  // Makes the ruler's stops for the range `info.farPc` to `info.floorPc` (nothing when they were made for that range already). A press on
+  // a stop flies the camera to that distance from the center it has.
   function buildStops(info) {
     const key = info.farPc + "/" + info.floorPc;
     if (key === stopsFor) return;
@@ -141,6 +151,7 @@ export function createNavPad(host, stageView, cross) {
   host.appendChild(readout);
 
   let hideTimer = null;
+  // Shows where the center is and marks the cross as moving, until SHOW_MS have passed with no further move. Nothing while the view has no center.
   function showCenter() {
     const point = stageView.center();
     if (!point) return;
@@ -160,6 +171,7 @@ export function createNavPad(host, stageView, cross) {
     clearInterval(repeat);
     repeat = null;
   }
+  // One step of a button: the middle one puts the center back, an arrow moves it one STEP; then the readout shows.
   function act(arrow) {
     if (arrow.name === "reset") stageView.resetCenter();
     else stageView.moveCenter(arrow.dx * STEP, arrow.dy * STEP);
@@ -205,6 +217,8 @@ export function createNavPad(host, stageView, cross) {
   host.appendChild(ruler);
   host.appendChild(pad);
 
+  // Brings the ruler's stops and the distance readout up to date, and marks the stop nearest the camera's distance. The readout is hidden
+  // while the view has no scale to tell.
   function syncReadout() {
     const info = stageView.scaleInfo();
     if (!info) {
@@ -224,6 +238,8 @@ export function createNavPad(host, stageView, cross) {
     });
   }
 
+  // Brings the controls in line with the view: disabled while the view cannot be zoomed and moved freely, the slider at the view's zoom
+  // (unless the reader is dragging it), the readouts up to date.
   function sync() {
     const on = stageView.controlsEnabled();
     pad.classList.toggle("is-disabled", !on);

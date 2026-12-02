@@ -72,6 +72,8 @@ export function countText(count) {
   return count.on + " of " + count.total + " on" + (count.changed ? ", " + count.changed + " changed" : "");
 }
 
+// Where the open state is kept: `options.storage` when the caller gives one (null keeps nothing), else the page's `localStorage`,
+// or null when the browser refuses it.
 function storageOf(doc, options) {
   if (options && options.storage !== undefined) return options.storage;
   try { return doc.defaultView.localStorage; } catch (error) { return null; }
@@ -91,13 +93,16 @@ export function renderViewMenu(registry, container, options) {
   const marks = new Map(); // layer id -> its "changed" mark
   const summaries = new Map(); // heading -> the count in its summary
   const groupViews = []; // [{layers, box, count}]
+  // The ids of the layers the menu was last built for, joined; the menu is built again when the set changes.
   let signature = null;
   let root = null;
 
+  // The storage key of a heading's open state, for this map's mode.
   function keyOf(heading) {
     return STORAGE_PREFIX + registry.mode + "." + heading;
   }
 
+  // What storage says of a heading: true for open, false for folded, null when nothing is kept or storage cannot be read.
   function remembered(heading) {
     try {
       const text = storage && storage.getItem(keyOf(heading));
@@ -107,11 +112,14 @@ export function renderViewMenu(registry, container, options) {
     }
   }
 
+  // Notes a heading's state for this visit, and keeps it in storage when storage takes it.
   function remember(heading, open) {
     opened.set(heading, open);
     try { if (storage) storage.setItem(keyOf(heading), open ? "1" : "0"); } catch (error) { /* the choice is not kept */ }
   }
 
+  // Whether a heading is drawn open: as the visitor set it in this visit, else as storage kept it, else open when the menu is small
+  // (`total` layers, at most `collapseAbove`) or the heading is the first.
   function startsOpen(heading, index, total) {
     if (opened.has(heading)) return opened.get(heading);
     const kept = remembered(heading);
@@ -119,10 +127,13 @@ export function renderViewMenu(registry, container, options) {
     return total <= collapseAbove || index === 0;
   }
 
+  // Copies a layer's `data` onto the element as data attributes.
   function dataOf(element, layer) {
     if (layer.data) Object.keys(layer.data).forEach(function (name) { element.dataset[name] = layer.data[name]; });
   }
 
+  // One layer's row: its checkbox (which switches the layer through the registry) and its label, the hidden "changed" mark, and a
+  // Forward box when the layer can be pulled forward. The row, the boxes and the mark are noted by the layer's id for `refresh`.
   function makeRow(layer) {
     const row = doc.createElement("div");
     row.className = "view-menu-row";
@@ -167,6 +178,8 @@ export function renderViewMenu(registry, container, options) {
     return row;
   }
 
+  // One group of a heading. A named group gets a head with its name and, for two layers or more, the all/some/none box and a count.
+  // Then come the layers' rows, and under a row the place where a layer with `settings` draws its own controls.
   function makeGroup(group) {
     const wrap = doc.createElement("div");
     wrap.className = "view-menu-group";
@@ -215,6 +228,8 @@ export function renderViewMenu(registry, container, options) {
     return wrap;
   }
 
+  // Draws the whole menu from nothing for the layers in `list`: a `<details>` per heading with its name and its count, the groups
+  // inside. A heading the visitor opens or folds is remembered.
   function build(list) {
     container.textContent = "";
     boxes.clear();
@@ -250,6 +265,8 @@ export function renderViewMenu(registry, container, options) {
     container.appendChild(root);
   }
 
+  // Brings the menu up to date with the registry: builds it again when the set of available layers has changed, then sets every box,
+  // title, "changed" mark and Forward box (disabled while its layer is off) and every count.
   function refresh() {
     const list = registry.layers().filter(function (layer) { return !layer.available || layer.available(); });
     const now = list.map(function (layer) { return layer.id; }).join("|");

@@ -17,6 +17,7 @@
 // reference plane: the galaxy's north pole (z) is the scene's up (y), the galactic x stays x. A stand-in, replaced when a system gets an orientation.
 // `THREE` is passed in, so plain node can test the rest.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { unpackSky } = await import(`./skypack.js${VERSION_QUERY}`);
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
@@ -26,6 +27,7 @@ const { createSkyBand, imageFromHalfFloats } = await import(`./skyband.js${VERSI
 const { skyLimit } = await import(`./skylight.js${VERSION_QUERY}`);
 const { pickSkyStar, describeSkyStar, skyStarsOnScreen } = await import(`./skypick.js${VERSION_QUERY}`);
 
+// The browser storage key of the preference: "on" or "off".
 export const STORAGE_KEY = "planetgen.systemSky";
 // A sky still filling in is asked for again this often (ms), this many times.
 export const POLL_MS = 30000;
@@ -45,6 +47,7 @@ export function readPreference(storage) {
   }
 }
 
+// Keeps the preference; a browser that refuses storage just does not keep it.
 export function writePreference(storage, on) {
   try {
     if (storage) storage.setItem(STORAGE_KEY, on ? "on" : "off");
@@ -53,6 +56,7 @@ export function writePreference(storage, on) {
   }
 }
 
+// Whether the window is a phone's (`PHONE_MAX_WIDTH_PX` wide or narrower); false for a window that cannot say how wide it is.
 export function isPhone(win) {
   try {
     return !!win && (win.innerWidth || Infinity) <= PHONE_MAX_WIDTH_PX;
@@ -71,6 +75,7 @@ export function bandUrlFor(band) {
   return band.href + (band.href.indexOf("?") >= 0 ? "&" : "?") + "key=" + encodeURIComponent(band.key);
 }
 
+// A distance in parsecs as text: whole parsecs under 1,000, kiloparsecs with one decimal from there.
 function parsecs(pc) {
   return pc >= 1000 ? (pc / 1000).toFixed(1) + " kpc" : Math.round(pc) + " pc";
 }
@@ -106,8 +111,10 @@ export function buildLayer(THREE, sky, band, options) {
   const glow = band ? createSkyBand(THREE, band, { seed: o.seed }) : null;
   const objects = [glow && glow.object, ...sprites.objects, sphere.object].filter(Boolean);
   testDepth(objects);
+  // Every object is turned from the galaxy's axes into the scene's.
   const turn = new THREE.Quaternion(...GALAXY_TO_SCENE);
   objects.forEach((object) => object.quaternion.copy(turn));
+  // The sky's time at the last update: a pick is worked out for the sky as it was last drawn.
   let lastYears = 0;
   // The camera's view of the sky for skypick.js: the galaxy's axes into the camera's (3 x 3, row-major) and the projection's scales.
   function viewOf(camera, size) {
@@ -122,16 +129,19 @@ export function buildLayer(THREE, sky, band, options) {
   }
   return {
     objects, count: sphere.count, sphere, sprites, band: glow,
-    // VIEW.37: the star under a point of the canvas (`pointer` `{ x, y }` CSS pixels from its top left), as `{ title, lines, href }`, or null.
+    // Where the sky's brighter stars are on the canvas at the sky's time of the last update (`skyStarsOnScreen`), for the browser tests.
     // `size` is `{ width, height }` of the canvas.
     screenStars(camera, size) {
       return skyStarsOnScreen(sphere.kept, lastYears, viewOf(camera, size), { limit: sphere.limit() });
     },
+    // VIEW.37: the star under a point of the canvas (`pointer` `{ x, y }`, CSS pixels from its top left), as `{ pick, title, lines, fields,
+    // href }` (`describeSkyStar`, with the pick itself), or null.
     pick(camera, pointer, size) {
       const view = viewOf(camera, size);
       const found = pickSkyStar(sphere.kept, lastYears, view, pointer, { limit: sphere.limit() });
       return found ? Object.assign({ pick: found }, describeSkyStar(found, sky.meta && sky.meta.charted, o.starUrl)) : null;
     },
+    // Each frame: the sky's own time from the orbit clock's, then every layer follows the camera.
     update(camera, state) {
       const years = skyYears(sky, o.sceneEpochUnix, state.years);
       lastYears = years;
@@ -139,6 +149,7 @@ export function buildLayer(THREE, sky, band, options) {
       sprites.update(camera);
       if (glow) glow.update(camera);
     },
+    // Frees every layer.
     dispose() {
       sphere.dispose();
       sprites.dispose();
@@ -152,11 +163,16 @@ export function buildLayer(THREE, sky, band, options) {
 // Returns `{ enable(), disable(), enabled(), state(), dispose(), reload() }`; `enable` and `reload` resolve when the sky is drawn or has failed.
 export function createSystemSky(THREE, options) {
   const o = options;
+  // The network and the timers, which a test replaces with its own.
   const fetcher = o.fetch || ((...args) => fetch(...args));
   const later = o.setTimeout || ((fn, ms) => setTimeout(fn, ms));
   const cancel = o.clearTimeout || ((id) => clearTimeout(id));
   const pollMs = Number.isFinite(o.pollMs) ? o.pollMs : POLL_MS;
+  // The limiting magnitude asked for: the lower one on a phone.
   const limit = skyLimit(!!o.phone);
+  // `on` is the preference and `current` the state last told. `layer` is the sky in the view; `timer` the poll that waits and `polls`
+  // how many were made. `serial` counts the loads, so an answer that arrives after a newer load began, or after the sky was
+  // switched off, is dropped.
   let on = readPreference(o.storage);
   let current = { kind: on ? "loading" : "off" };
   let layer = null;
@@ -164,11 +180,13 @@ export function createSystemSky(THREE, options) {
   let polls = 0;
   let serial = 0;
 
+  // Takes a new state and tells the page (`onState`), with the state's status line.
   function set(next) {
     current = next;
     if (o.onState) o.onState(current, noteFor(current));
   }
 
+  // Stops a poll that waits and takes the sky out of the view.
   function drop() {
     if (timer !== null) cancel(timer);
     timer = null;
@@ -179,6 +197,7 @@ export function createSystemSky(THREE, options) {
     }
   }
 
+  // The bytes at `url`. A response that is not ok throws an error that carries its `status`.
   async function fetchBytes(url) {
     const response = await fetcher(url, { headers: { Accept: "application/octet-stream" } });
     if (!response.ok) {
@@ -189,6 +208,9 @@ export function createSystemSky(THREE, options) {
     return new Uint8Array(await response.arrayBuffer());
   }
 
+  // Fetches the sky and the glow image it names, builds the layers and puts them in the view in place of the old ones; a sky that
+  // is still filling in is asked for again after `pollMs`. A sky that cannot be had leaves the state "unavailable"; a glow image
+  // that cannot be had only leaves the glow out. Resolves to the state.
   async function load() {
     const mine = ++serial;
     let sky;
@@ -228,6 +250,7 @@ export function createSystemSky(THREE, options) {
   return {
     enabled: () => on,
     state: () => current,
+    // Switches the sky on, remembers that, and loads it; the count of polls starts again.
     async enable() {
       on = true;
       writePreference(o.storage, true);
@@ -235,6 +258,7 @@ export function createSystemSky(THREE, options) {
       set({ kind: "loading" });
       return load();
     },
+    // Switches the sky off and remembers that; a load under way is dropped when it answers.
     disable() {
       on = false;
       serial += 1;
@@ -243,6 +267,7 @@ export function createSystemSky(THREE, options) {
       set({ kind: "off" });
     },
     reload: () => load(),
+    // For the page's teardown: off and out of the view, without touching the preference or telling the page.
     dispose() {
       on = false;
       serial += 1;

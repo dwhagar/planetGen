@@ -12,8 +12,8 @@ Takes, lists, verifies and restores backup archives (ADM.87).
     python3 -m planetgen.cli.backup parts                    # the parts this build can back up
 
 An archive is one `backups/<UTC time>.tar.bz2` in the state folder (`/var/lib/planetGen/state`), holding a part
-per kind of data: `settings` (your `config.json`, secrets included) now, the control database and the DB repair parity
-data later. `settings.backups_kept` of them are kept; the newest one holding every part is never deleted. A
+per kind of data: `settings` (your `config.json`, secrets included) and `parity` (the sector repair file of the DB repair,
+DB.40); the control database comes later (ADM.88). `settings.backups_kept` of them are kept; the newest one holding every part is never deleted. A
 restore verifies the archive first, backs up what it is about to replace in a safety archive, and skips (and
 reports) a part this build does not know. The archive files are mode 0600, owned by the web user: run the
 command as that user or as root. Each take and restore is written to the activity log, and a restore to the
@@ -29,6 +29,7 @@ from planetgen.util import log
 
 
 def _size(value):
+    """`value` bytes in words, in steps of 1,024 up to GB: `512 B`, `1.5 KB`, `2.0 GB`."""
     for unit in ("B", "KB", "MB", "GB"):
         if value < 1024 or unit == "GB":
             return f"{value:.0f} {unit}" if unit == "B" else f"{value:.1f} {unit}"
@@ -36,12 +37,15 @@ def _size(value):
 
 
 def run_parts():
+    """`parts`: prints the name and the label of every part this build can back up. Returns 0."""
     for name, part in backup.registered().items():
         print(f"{name}  {part.label}")
     return 0
 
 
 def run_list():
+    """`list`: prints one line for each archive (when and by whom it was taken, why, and its parts with their sizes), saying so when its manifest cannot be read, when this build does not know
+    a part, and when it does not hold every part; or that there are no backups yet. Returns 0."""
     rows = backup.list_archives()
     if not rows:
         print("There are no backups yet.")
@@ -56,6 +60,7 @@ def run_list():
 
 
 def run_take(args):
+    """`take`: backs up the parts named with `--part` (every part without one) as this user, with the reason `manual`. Returns 0, or 1 with the reason logged when the backup could not be taken."""
     try:
         archive = backup.take(args.part or None, who=config_cli._actor(), reason="manual")
     except backup.BackupError as exc:
@@ -66,6 +71,7 @@ def run_take(args):
 
 
 def run_verify(args):
+    """`verify`: checks the archive's hashes, logs each problem found and prints whether the archive is sound. Returns 0 when it is, else 1 (also when it could not be checked)."""
     try:
         checked = backup.verify(args.archive)
     except backup.BackupError as exc:
@@ -78,6 +84,14 @@ def run_verify(args):
 
 
 def run_restore(args):
+    """
+    `restore`: puts back the parts named with `--part` (the whole archive without one) as the host, with a row in the audit table when the control database can be reached
+    (`config_cli._open_audit`). It prints what was restored, the safety archive that holds what they replaced and what the restore of the `parity` part had to say, and warns of each part this
+    build has no provider for.
+
+    Returns:
+        int: 0, or 1 when the restore could not run, or when it restored nothing because it skipped what was asked for.
+    """
     audit, close = config_cli._open_audit(args)
     try:
         report = backup.restore(args.archive, args.part or None,
@@ -99,6 +113,7 @@ def run_restore(args):
 
 
 def main(argv=None):
+    """Parses the command line and runs `take`, `list`, `parts`, `verify` or `restore`. Returns that command's exit status."""
     from planetgen.db.store import add_mysql_connection_args
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)

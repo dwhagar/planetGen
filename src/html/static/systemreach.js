@@ -23,6 +23,7 @@ export const TAKE_OVER_SHARE = 0.85;
 // How long (ms) a system must stay in range before its scene is asked for.
 export const DWELL_MS = 250;
 
+// 0 at `lo` and below, 1 at `hi` and above, and a smooth S-curve between.
 function smoothstep(lo, hi, x) {
   const t = Math.min(1, Math.max(0, (x - lo) / (hi - lo)));
   return t * t * (3 - 2 * t);

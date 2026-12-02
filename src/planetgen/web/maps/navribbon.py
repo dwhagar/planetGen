@@ -69,6 +69,7 @@ STONE_KINDS = ("bright-star", "black-hole", "neutron-star", "quasar", "hypervelo
 """tuple: The kinds of a stop in unknown space (`db.stones`); the kind of any other stop is `system` or `phenomenon`."""
 
 _DIGITS = 2
+"""int: The decimals `_round` keeps in the pixel numbers of the ribbon."""
 
 
 def hop_gap(distance_ly):
@@ -83,11 +84,13 @@ def hop_gap(distance_ly):
 
 
 def _round(value):
+    """`value` as a float rounded to `_DIGITS` decimals."""
     return round(float(value), _DIGITS)
 
 
 def _kind(node, place):
-    """What a stop is: `system`, one of `STONE_KINDS`, or `phenomenon` (an end that is a nebula, a black hole and so on)."""
+    """What a stop is: `system`, one of `STONE_KINDS`, or `phenomenon` (an end that is a nebula, a black hole and so on).
+    A stop in unknown space whose kind is none of `STONE_KINDS` is `stone`."""
     if isinstance(node, str):
         if node.startswith("stone:"):
             kind = place.get("kind") or node.split(":")[1]

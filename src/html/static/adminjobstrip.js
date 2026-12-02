@@ -6,6 +6,7 @@
 // while a job runs or waits, once a minute when none does, and not at all while the tab is hidden or the admin is logged out. When the job ends the strip says so and links to the
 // job; the next page load hides it. Without script the strip is the jobs as of the page load.
 
+// How long between two asks while a job runs or waits, in milliseconds.
 export const POLL_MS = 3000;
 // PERF.263: with nothing running or waiting the strip asks this rarely (each ask looks the admin up, `/api/auth/me`), and the tab asks again at once when it is shown or focused.
 export const IDLE_POLL_MS = 60000;
@@ -85,15 +86,21 @@ export function apply(strip, parts, previous) {
   return null;
 }
 
+// Wires the strip `root` (`[data-job-strip]`): finds its parts (the `data-strip-*` elements), keeps them current from
+// `root.dataset.statusUrl` on the delays of `delayFor`, stops asking while the tab is hidden, asks at once when the tab is
+// shown or focused, and has Cancel ask "are you sure" before its form is sent.
 export function init(root) {
   const find = (name) => root.querySelector(`[data-strip-${name}]`);
   const parts = {
     root, run: find("run"), title: find("title"), text: find("text"), bar: find("bar"), elapsed: find("elapsed"),
     cancel: find("cancel"), jobId: find("job"), queued: find("queued"), line: find("line"),
   };
+  // The job the page was loaded with (only its id is known yet), or none: `apply` needs it to tell "finished" from "never ran".
   let previous = parts.run.hidden ? null : { id: parts.jobId.value };
   let timer = null;
 
+  // One ask: reads the status, shows its `strip` and arms the next ask. A 401 or 403 means the admin is logged out, and the
+  // asking ends there; any other failure is tried again on the usual delay.
   async function poll() {
     timer = null;
     try {
@@ -106,6 +113,7 @@ export function init(root) {
     schedule();
   }
 
+  // Arms the next ask, unless one is armed already or the tab is hidden. Busy (the short delay) is a job shown or a waiting list shown.
   function schedule() {
     const busy = previous !== null || !parts.queued.hidden;
     if (timer === null && !document.hidden) timer = setTimeout(poll, delayFor(busy));
@@ -121,6 +129,7 @@ export function init(root) {
   schedule();
 }
 
+// Starts the strip of the page this is loaded on. A test that imports the file outside a page has no `document`, and nothing starts.
 if (typeof document !== "undefined") {
   const root = document.querySelector("[data-job-strip]");
   if (root) init(root);

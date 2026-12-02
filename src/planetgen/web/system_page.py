@@ -5,13 +5,17 @@
 every option `planetgen system` takes, shown as the page a saved system gets
 and never saved to the database.
 
-The page runs the real command-line generator, `planetgen system
---output FILE --format=document`, in a throwaway directory and reads the
-system's Document back (`planetgen.describe`), so the
-browser and the terminal can never disagree on what an option means. A
-separate process also keeps the flavor-text overrides (which set
-`program_constants` globals) out of the web server. A system takes about
-a second, so the page waits for it rather than starting a background job.
+The page has the generator itself make the system (`generate_in_process`):
+the words `planetgen system --output FILE --format=document` would take
+are read and checked by the generator's own parser
+(`cli.generate.process_args`) and the system is drawn by the piece the
+command draws it with (`run_system.one_off`), so the browser and the
+terminal can never disagree on what an option means. The work is done
+outside the web server, as a light job in the job supervisor's warm
+process (`queue.api_jobs.call_and_wait`, OPS.244), which also keeps the
+flavor-text overrides (they set module globals of `tuning`) out of the web
+server. A system takes about a second, so the page waits for it
+(`TIMEOUT_S`) rather than starting a background job.
 
 The Document is shown as HTML (`describe.html`), and a Download button for
 each text format posts that format's text to `/admin/generate/system/download`,
@@ -66,6 +70,7 @@ STARLESS_RESULTS = (("", "A star system"), ("rogue-planet", "A rogue planet (no 
 described but not saved (`--output`). Only the name and the debug log apply to a starless result."""
 
 TRISTATE_CHOICES = (("", "Generator decides"), ("yes", "Yes"), ("no", "No"))
+"""tuple: `(value, label)` of the three choices of a `TRISTATE_FIELDS` option."""
 
 ODDS_CHOICES = (("", "Generator decides"), ("yes", "Raise the odds"), ("no", "No"))
 """tuple: The choices for the options that only raise the odds (`ODDS_OPTIONS`, GEN.1130): Yes would promise what the generator does not force."""
@@ -76,6 +81,7 @@ FORMATS = (("markdown", "Markdown", "md", "text/markdown"),
 
 _FORMAT_EXTENSIONS = {fmt: extension for fmt, _label, extension, _mimetype in FORMATS}
 _FORMAT_MIMETYPES = {fmt: mimetype for fmt, _label, _extension, mimetype in FORMATS}
+"""dict[str, str]: The file extension and the mimetype of each download format, from `FORMATS`."""
 
 SYSTEM_FILE_EXAMPLE = """{
   "num_orbits": 5,
@@ -87,6 +93,7 @@ SYSTEM_FILE_EXAMPLE = """{
     null
   ]
 }"""
+"""str: The example the System file box shows while it is empty (its placeholder)."""
 
 TIMEOUT_S = 120
 """int: How long the page waits for `planetgen` before giving up."""
@@ -96,6 +103,8 @@ MAX_LOG_BYTES = 256 * 1024
 
 
 def _tristate(form, name):
+    """The form's choice for a three-way option: `True`, `False`, or `None` for "Generator decides"; a `FormError` for any other
+    value."""
     value = form.get(name) or ""
     if value not in ("", "yes", "no"):
         raise FormError("Choose Yes, No or Generator decides.")
@@ -103,6 +112,7 @@ def _tristate(form, name):
 
 
 def _text(form, name):
+    """The form field `name`, stripped; "" when it was not sent."""
     return (form.get(name) or "").strip()
 
 
@@ -150,7 +160,9 @@ def system_request(form):
     Returns:
         dict: `argv` (the options after `system`, without `--output` or
         the logging flags), `debug` and `system_file` (the
-        parsed JSON, or `None`).
+        parsed JSON, or `None`), and `asks` (whether a class was asked
+        for; nothing reads it today). The dict of a starless result
+        (`_starless_request`) has `command` (`"phenomenon"`) in its place.
 
     Raises:
         FormError: A bad value, or a combination the generator refuses.
@@ -268,6 +280,7 @@ def system_request(form):
 
 
 def _read(path):
+    """The text of the file at `path`, bytes that are not UTF-8 replaced; "" when there is no such file."""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             return f.read()
@@ -276,6 +289,7 @@ def _read(path):
 
 
 def _tail(text, limit=None):
+    """The last `limit` characters of `text` (`MAX_LOG_BYTES` when not given); all of it when it is no longer than that."""
     limit = MAX_LOG_BYTES if limit is None else limit
     return text[-limit:] if len(text) > limit else text
 
@@ -380,6 +394,7 @@ def _downloads(document, title):
 
 
 def _page(admin, form=None, result=None, error=None, status=200):
+    """The One-off system screen (`generate_flow.render_screen`): the form with its choices and, after a run, its `result`."""
     from .generate_flow import render_screen
 
     return render_screen(

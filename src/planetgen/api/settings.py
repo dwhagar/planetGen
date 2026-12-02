@@ -36,6 +36,9 @@ from .common import ApiError, get_control_db, require_json_body
 from .schemas import SettingsChanges, SettingsUpdate, parse_body
 
 bp = Blueprint("settings", __name__, url_prefix="/api/admin/settings")
+"""flask.Blueprint: This module's routes, under `/api/admin/settings` (registered by `planetgen/web/app.py`'s
+`create_app`). `backups.py` adds the export and import routes under the same path."""
+
 
 def writer_role():
     """
@@ -128,6 +131,8 @@ def save_settings():
 def _update_view(plan):
     """An `UpdatePlan` or `UpdateResult` as JSON (secrets never shown)."""
     def item(change):
+        """One added key: its path, the value it gets as it may be shown (a secret is masked) and whether it is a
+        secret and needs a restart."""
         return {"path": change.path, "new": change.shown("new"), "secret": change.secret, "restart": change.restart}
 
     return {

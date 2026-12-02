@@ -41,6 +41,8 @@ def add_queue_arguments(parser):
 
 
 def _report(summary):
+    """The lines that say what a stop-all did (`stopall.stop_all`'s summary): the runs canceled, the queued jobs removed, the processes ended, the job processes the supervisor stopped, and the
+    processes this user could not end."""
     lines = []
     if summary["already"]:
         lines.append("Everything was already on hold; stopped again.")
@@ -109,6 +111,7 @@ def run_queue(args):
 
 
 def main(argv=None):
+    """`python -m planetgen.cli.queue ACTION`: the actions of `planetgen queue`, with a parser of its own and none of the logging options. Returns the exit status (`run_queue`)."""
     parser = argparse.ArgumentParser(prog="planetgen.cli.queue", description=__doc__.strip().splitlines()[0])
     add_queue_arguments(parser)
     return run_queue(parser.parse_args(argv))

@@ -5,8 +5,8 @@ The backup archive (ADM.87)
 ===========================
 
 Every backup is one `backups/<UTC time>.tar.bz2` taken at one moment, holding **parts**: the settings
-configuration now (`settings/`, a copy of config.json), the control database dump (`control/`, ADM.88) and the DB repair parity data
-(`parity/`, DB.40) in 9.0. A part is a small provider (`Part`: a name, `dump(directory)` and
+configuration (`settings/`, a copy of config.json) and the DB repair parity data (`parity/`, DB.40) now (`backup/parts.py` registers
+both), and the control database dump (`control/`, ADM.88) when it is built. A part is a small provider (`Part`: a name, `dump(directory)` and
 `restore(directory, context)`) registered in one table, so a later part adds a provider and not a format.
 
     20261016T193012Z.tar.bz2
@@ -50,9 +50,17 @@ from planetgen.admin import activity_log
 from planetgen.util import log
 
 FORMAT = 1
+"""int: The manifest format this build writes and the only one it reads (`_read_manifest`)."""
+
 MANIFEST = "manifest.json"
+"""str: The manifest's name inside an archive. It is always the first member, so it can be read without reading the rest."""
+
 SUFFIX = ".tar.bz2"
+"""str: The ending of every archive's file name."""
+
 ARCHIVE_MODE = 0o600
+"""int: An archive's file mode: its owner alone reads and writes it, because the settings part holds the secrets of config.json."""
+
 DEFAULT_KEPT = 20
 """int: How many archives are kept when `settings.backups_kept` can't be read."""
 
@@ -61,12 +69,24 @@ MAX_FILE_BYTES = 8 * 1024 ** 3
 
 FIX_HINT = ("The backups folder must belong to the web server's user: run ./update.sh on the server "
             "(or `sudo examples/apache/create-cache-dir.sh`) and try again.")
+"""str: What to do about a backups folder that can't be used, said at the end of every error about one."""
 
 _NAME = re.compile(r"^(\d{8}T\d{6}Z)(-\d+)?" + re.escape(SUFFIX) + r"$")
+"""re.Pattern: An archive's file name: the UTC second it was taken (group 1) and, for a later archive of the same second, `-<n>`
+(group 2). Nothing else in the folder is an archive, and a name that matches cannot point outside the folder."""
+
 _PART = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
+"""re.Pattern: A usable part name; the name is also the part's folder inside the archive."""
+
 _FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}(/[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}){0,6}$")
+"""re.Pattern: A usable path of a file inside its part: one to seven plain segments, none starting with a dot or a dash, so it
+has no `..` and no leading `/`."""
+
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
+"""str: How a manifest writes `taken_at`: UTC, to the second."""
+
 _lock = threading.Lock()
+"""threading.Lock: Held while a thread of this process works in the backups folder; `_Lock` adds the lock between processes."""
 
 
 class BackupError(OSError):
@@ -111,6 +131,7 @@ class Part:
 
 
 _PARTS = {}
+"""dict: The registered providers, `{name: Part}`, in registration order (`register`)."""
 
 
 def register(part):
@@ -137,6 +158,8 @@ def backups_dir():
 
 
 def fsync_folder(folder):
+    """Flushes the folder's own entry to the disk, so that a file just renamed into it is still there after a crash. Does nothing
+    where a folder can't be opened or synced."""
     try:
         fd = os.open(folder, os.O_RDONLY)
     except OSError:  # not possible on some platforms; the rename itself is still atomic
@@ -196,10 +219,14 @@ class _Lock:
     """Exclusive over the backups folder: a lock file between processes, a thread lock inside one."""
 
     def __init__(self, folder):
+        """`folder` is the backups folder; it is made on entry when it is missing."""
         self.folder = folder
         self.handle = None
 
     def __enter__(self):
+        """Takes the thread lock, makes the folder when it is missing (mode 0700; made by root, it gets its parent's owner) and,
+        where there is `fcntl`, takes the lock file `.lock` inside it. On any failure both locks are let go; a folder that can't be
+        used raises `BackupError` with `FIX_HINT`."""
         _lock.acquire()
         try:
             if not os.path.isdir(self.folder):
@@ -224,6 +251,7 @@ class _Lock:
         return self
 
     def _close(self):
+        """Closes the lock file, if it is open."""
         if self.handle is not None:
             try:
                 self.handle.close()
@@ -231,6 +259,7 @@ class _Lock:
                 self.handle = None
 
     def __exit__(self, *exc_info):
+        """Lets go of the lock file, then of the thread lock (the thread lock even when the first fails)."""
         try:
             if self.handle is not None and fcntl is not None:
                 fcntl.flock(self.handle, fcntl.LOCK_UN)
@@ -258,6 +287,8 @@ def write_problem(folder=None):
 
 @dataclass
 class PartInfo:
+    """One part of an archive as its manifest lists it: the part's `name`, the `size` of its files together in bytes, and the
+    `files` themselves (`{"path", "size", "sha256"}` each)."""
     name: str
     size: int
     files: list = field(default_factory=list)
@@ -269,6 +300,8 @@ class PartInfo:
 
 @dataclass
 class Archive:
+    """One archive of the backups folder (`list_archives`): its file `name` and `path`, what its manifest says (`taken_at`,
+    `taken_by`, `reason`, the planetGen `version` that took it, and its `parts` as `PartInfo`s) and the `size` of the file in bytes."""
     name: str
     path: str
     taken_at: str
@@ -280,14 +313,18 @@ class Archive:
     complete: bool = False
     """True when it holds every registered part."""
     readable: bool = True
+    """False when the manifest could not be read: `taken_at` is then the file's own time and the other manifest fields are empty."""
 
     @property
     def part_names(self):
+        """The names of the parts it holds, in the manifest's order."""
         return [p.name for p in self.parts]
 
 
 @dataclass
 class Verification:
+    """What `verify` found: `ok` when there are no `problems` (a sentence each), and the `manifest` it read (empty when the archive
+    could not be read at all)."""
     ok: bool
     problems: list = field(default_factory=list)
     manifest: dict = field(default_factory=dict)
@@ -295,6 +332,8 @@ class Verification:
 
 @dataclass
 class RestoreReport:
+    """What `restore` did: the `archive` it read, the parts `restored` (in order) and `skipped`, and in `results` what each restored
+    part's provider returned (`{part name: result}`)."""
     archive: str
     restored: list = field(default_factory=list)
     skipped: list = field(default_factory=list)
@@ -305,6 +344,7 @@ class RestoreReport:
 
 
 def _utc(when=None):
+    """`when` (default: now) as a time in UTC. A time with no zone is read as local time, as `datetime.astimezone` reads it."""
     return (when or datetime.now(timezone.utc)).astimezone(timezone.utc)
 
 
@@ -318,19 +358,25 @@ def _hash_stream(handle):
 
 
 def _hash_file(path):
+    """`(sha256 hex digest, size)` of the file at `path`."""
     with open(path, "rb") as handle:
         return _hash_stream(handle)
 
 
 def _no_backup(name):
+    """The `BackupError` for a name that is no archive in the folder (returned, for the caller to raise)."""
     return BackupError(f"There is no backup named {name!r}.")
 
 
 def _write_error(path, exc):
+    """The `BackupError` for a write of `path` that failed with `exc`: the system's reason and `FIX_HINT` (returned, for the caller
+    to raise)."""
     return BackupError(f"{path} can't be written ({exc.strerror or exc}). {FIX_HINT}")
 
 
 def _order(name):
+    """The sort key of an archive's name: its time stamp, then its number within that second (the first, which carries no number,
+    is 1)."""
     stamp, n = _NAME.match(name).groups()
     return stamp, int(n[1:]) if n else 1
 
@@ -355,6 +401,7 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
     chosen = list(registered()) if parts is None else list(parts)
     unknown = [name for name in chosen if name not in _PARTS]
     if unknown or not chosen:
+        # one message or the other: the conditional takes the whole concatenation as its first branch
         raise BackupError("No backup part named " + ", ".join(repr(n) for n in unknown) if unknown
                           else "There is nothing to back up: no part is registered.")
     when = _utc(when)
@@ -364,6 +411,7 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
         try:
             manifest = {"format": FORMAT, "taken_at": when.strftime(_ISO), "taken_by": who,
                         "reason": reason, "version": __version__, "parts": []}
+            # 1. Every part dumps into a folder of its own under the work folder, and each file it wrote is hashed for the manifest.
             for name in chosen:
                 part_dir = os.path.join(work, name)
                 os.mkdir(part_dir)
@@ -385,6 +433,8 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
                 if isinstance(info, dict) and info:
                     entry["info"] = info
                 manifest["parts"].append(entry)
+            # 2. The archive is written under a temporary name: the manifest first, then every file, each with uid and gid 0, no
+            #    user or group name and mode 0600, so an archive carries nothing of this host's accounts.
             handle, temp = tempfile.mkstemp(prefix=".archive-", dir=folder)
             os.close(handle)
             with tarfile.open(temp, "w:bz2") as tar:
@@ -403,6 +453,7 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
                             tar.addfile(info, src)
             with open(temp, "rb") as written:
                 os.fsync(written.fileno())
+            # 3. Its name is the UTC second, with -2, -3 ... when that second has an archive already; the rename makes it appear whole.
             base = when.strftime("%Y%m%dT%H%M%SZ")
             n, name = 1, f"{base}{SUFFIX}"
             while os.path.exists(os.path.join(folder, name)):
@@ -411,7 +462,7 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
             os.chmod(temp, ARCHIVE_MODE)
             match_owner(temp, folder)
             os.replace(temp, os.path.join(folder, name))
-            temp = None
+            temp = None                 # renamed: nothing is left for the `finally` to remove
             fsync_folder(folder)
         except OSError as exc:
             if isinstance(exc, BackupError):
@@ -429,6 +480,14 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
 
 
 def _read_manifest(path):
+    """
+    The manifest of the archive at `path`. Only the first member is read: it must be the manifest, a plain file of at most 64 MiB,
+    and say format `FORMAT` with a list of parts.
+
+    Raises:
+        ValueError: The first member is not a usable manifest (text that is not JSON raises it too).
+        OSError, tarfile.TarError, EOFError: The file is missing or is not a readable archive.
+    """
     with tarfile.open(path, "r:bz2") as tar:
         member = next(iter(tar), None)
         if member is None or member.name != MANIFEST or not member.isfile() or member.size > 64 * 1024 * 1024:
@@ -440,6 +499,13 @@ def _read_manifest(path):
 
 
 def _archive_row(folder, name):
+    """
+    The `Archive` of the file `name` in `folder`. A file whose manifest can't be read still gets a row (`readable` false, `taken_at`
+    from the file's own time), and a part with no usable name is left out of `parts`.
+
+    Raises:
+        OSError: The file itself is gone or can't be looked at.
+    """
     path = os.path.join(folder, name)
     stat = os.stat(path)
     try:
@@ -474,12 +540,15 @@ def list_archives(directory=None):
 
 
 def _check_name(name):
+    """`name` when it is an archive's file name (`_NAME`); `BackupError` for anything else, so a name never reaches outside the
+    backups folder."""
     if not isinstance(name, str) or not _NAME.match(name):
         raise _no_backup(name)
     return name
 
 
 def _safe_member(name):
+    """Whether a member's name stays inside the archive's own tree: not empty, no leading `/`, no `..` segment and no backslash."""
     return bool(name) and not name.startswith("/") and ".." not in name.split("/") and "\\" not in name
 
 
@@ -495,6 +564,7 @@ def verify(name, directory=None):
         raise _no_backup(name) from exc
     except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
         return Verification(False, [f"{name} can't be read ({exc})"])
+    # What the manifest promises: `{member name: its file entry}`.
     expected = {}
     for part in manifest["parts"]:
         if not isinstance(part, dict) or not _PART.match(str(part.get("name", ""))):
@@ -506,6 +576,7 @@ def verify(name, directory=None):
                 problems.append(f"{part['name']}: {rel!r} is not a usable file name")
                 continue
             expected[f"{part['name']}/{rel}"] = item
+    # What the archive really holds: every member is hashed as it is read, and anything the manifest does not list is a problem.
     seen = set()
     try:
         with tarfile.open(path, "r:bz2") as tar:
@@ -564,6 +635,9 @@ def read_file(name, part, filename, directory=None):
 
 
 def _prune(folder, keep=None):
+    """`prune` for a caller that already holds the folder's lock: deletes the archives after the newest `keep` (one at least is
+    always kept) except the newest readable one that holds every registered part, and returns the names deleted. A file that can't
+    be deleted is left and not named."""
     if keep is None:
         keep = kept()
     rows = list_archives(folder)
@@ -614,6 +688,8 @@ def restore(name, parts=None, context=None, directory=None):
     checked = verify(name, folder)
     if not checked.ok:
         raise BackupError(f"{name} is not a sound backup and was not restored: " + "; ".join(checked.problems))
+    # Which parts: `held` is what the archive has, `empty` the ones that held nothing when it was taken, `wanted` what was asked for
+    # (every part that is not empty, or the named ones once each), and `todo` those of `wanted` this build can restore.
     held = {p["name"]: p for p in checked.manifest["parts"] if isinstance(p, dict)}
     empty = [n for n, p in held.items() if isinstance(p.get("info"), dict) and p["info"].get("present") is False]
     wanted = [n for n in held if n not in empty] if parts is None else list(dict.fromkeys(parts))
@@ -627,12 +703,14 @@ def restore(name, parts=None, context=None, directory=None):
     todo = [p for p in wanted if p in _PARTS]
     if not todo:
         return report
+    # Every part may refuse before anything is changed; then the parts about to be replaced are backed up as they are now.
     for part in todo:
         _PARTS[part].check_restorable(context)
     report.safety = take(todo, who=context.who, reason=f"before restoring {name}", directory=folder).name
     path = os.path.join(folder, name)
     work = tempfile.mkdtemp(prefix=".restore-", dir=folder)
     try:
+        # Only the files the manifest lists are taken out (`verify` has matched their hashes), each part into its own folder.
         with tarfile.open(path, "r:bz2") as tar:
             for part in todo:
                 part_dir = os.path.join(work, part)

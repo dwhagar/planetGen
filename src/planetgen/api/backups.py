@@ -7,6 +7,8 @@ and import under `/api/admin/settings`. All need a logged-in admin past the forc
 - `GET /api/admin/backups`: the archives newest first, each with its parts, size, who took it and why, and
   whether it holds every part this build knows; `problem` says why the folder can't be used (missing or not
   writable by the web user); `can_download` is whether this caller may download an archive (the Owner only).
+  Also `kept` (how many archives are kept, `backup.kept`), `parts` (every part this build knows, with its label)
+  and `file_hash` (config.json's short hash, which a restore sends back as `expect_hash`).
 - `POST /api/admin/backups` `{}`: Back up now, every part. Audited as `backup.take`.
 - `GET /api/admin/backups/<name>`: one archive, whether it verifies, and the diff of its settings part against
   today's `config.json` (what a restore would change; secrets are `(changed)`). A restore that would be refused
@@ -36,15 +38,26 @@ from .common import ApiError, require_json_body
 from .schemas import BackupRestore, SettingsImport, parse_body
 
 bp = Blueprint("backups", __name__, url_prefix="/api/admin")
+"""flask.Blueprint: This module's routes, under `/api/admin` like `admin.py`'s own (registered by
+`planetgen/web/app.py`'s `create_app`)."""
 
 OWNER_ONLY = "Downloading a backup is for the Owner: it holds every secret in config.json."
+"""str: What the download route answers, with a 403, to a caller `_can_download` refuses."""
 
 
 def _labels():
+    """`{part name: label}` of the parts this build knows (`backup.registered`), as the screen names them."""
     return {name: part.label for name, part in backup.registered().items()}
 
 
 def _archive_view(archive):
+    """
+    One archive (`backup.Archive`) as the routes answer it: its `name`, when, by whom and why it was taken, the
+    release that took it (`version`), `size_bytes`, `complete` (it holds every part this build knows), `readable`
+    (false when its manifest can't be read) and its `parts`, each with `name`, `label`, `size_bytes`, how many
+    `files`, `known` (this build has a provider for it) and `empty` (the part held nothing when the archive was
+    taken; `note` then says why).
+    """
     labels = _labels()
     return {
         "name": archive.name, "taken_at": archive.taken_at, "taken_by": archive.taken_by, "reason": archive.reason,
@@ -63,10 +76,15 @@ def _refused_view(errors):
 
 
 def _can_download():
+    """Whether this caller may download an archive: the Owner, signed in with the password typed lately
+    (`settings.writer_role` answers `"owner"`). `"host"` is the command line's role (`settings_writer`), which
+    `writer_role` never answers for a web caller."""
     return config_routes.writer_role() in ("owner", "host")
 
 
 def _find(name):
+    """The archive called `name` in the backups folder: a 404 when there is none, a 409 when the folder can't be
+    listed."""
     try:
         for archive in backup.list_archives():
             if archive.name == name:

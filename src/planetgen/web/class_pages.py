@@ -8,7 +8,13 @@ once when the site starts, from the generator's own tables):
 - `/classes/<type_slug>`: one type's classes, each linking to its page.
 - `/classes/<type_slug>/<code>`: one class's facts.
 
-The habitability page (`/help/habitability`) is under the Help menu with the class pages.
+The help pages that are not a module of their own are here too, under the Help menu with the class pages:
+
+- `/help`: the index of every help page (`lib/help_registry.py`).
+- `/help/habitability`: the equipment levels and the domain colors.
+- `/help/sky` (VIEW.38): the sky behind a system in the System View.
+- `/help/life`, `/help/life/<topic>` and `/help/life/classes/<number>` (DOC.84): the kinds of life, the scales and
+  stages, and the life classes (`lib/life_help.py`).
 
 An unknown type or code is a 404. `class_url` is what the system,
 phenomenon and other pages use to link a class label here.
@@ -119,6 +125,8 @@ def _life_help_href(topic, number=None):
 
 
 def _render_life_help(topic, number=None):
+    """The page of the life help for `topic` (and, under `classes`, the class `number`); a 404 for one `life_help.page` has
+    nothing for."""
     built = life_help.page(topic, number, _life_help_href)
     if built is None:
         abort(404)

@@ -46,6 +46,8 @@ class Task:
 
     @property
     def params(self):
+        """The URL parameters of the task's page: its key for a task of the shared task page, none for a task with a page of
+        its own."""
         return {"key": self.key} if self.endpoint == "generate_task" else {}
 
 
@@ -78,6 +80,8 @@ TASKS = (
 """tuple: The tasks, in card order (the wipe card is drawn last, apart from the rest)."""
 
 DESTRUCTIVE_ACTIONS = frozenset({"new_galaxy", "new_plan", "reset"})
+"""frozenset: The actions that delete everything. Their Review step is marked destructive, and they are never kept as a draft,
+run again or saved as a recipe."""
 
 RUN_LABELS = {
     "new_galaxy": "Delete everything and start a new galaxy",
@@ -85,6 +89,7 @@ RUN_LABELS = {
     "reset": "Delete everything",
     "check_db": "Check",
 }
+"""dict[str, str]: What the Review step's button says for the actions where "Run" (or "Generate anyway") would not do."""
 
 DRAFT_SKIP = frozenset({"csrf_token", ESTIMATE_CONFIRM_FIELD, GENERATE_ANYWAY_FIELD, "back", "review", "recipe_name"})
 """frozenset: Form fields that are not part of the draft carried between the task page and its Review step."""
@@ -143,6 +148,8 @@ def recipe_views(username):
 
 
 def task_for_key(key):
+    """The task of the shared task page with this `key`; `None` for an unknown key, and for a task with a page of its own (it has
+    no actions)."""
     for task in TASKS:
         if task.key == key and task.actions:
             return task
@@ -150,6 +157,7 @@ def task_for_key(key):
 
 
 def task_for_action(action):
+    """The task whose page offers `action`; `None` when no task does."""
     for task in TASKS:
         if action in task.actions:
             return task
@@ -315,8 +323,9 @@ def generate_size(key):
     """
     The live "how big" line under a task's form (ADM.126): the fields of the form in the query string, the answer as JSON.
     `state` is `ready` (`line`, `refused`, `refusal`, `estimate`: the same estimate the Review step shows, from the
-    same `planetgen galaxy --estimate-only` and its cache), `none` (this form's job has no estimate) or `invalid`
-    (`message`: why the values cannot be sized yet). Nothing is started or written.
+    same `planetgen galaxy --estimate-only` and its cache), `none` (this form's job has no estimate), `working` (`message`,
+    `retry_seconds`: the estimate is still being worked out, ask again) or `invalid` (`message`: why the values cannot be sized
+    yet). Nothing is started or written.
     """
     admin, response = _require_admin(fresh=True)
     if response:
@@ -360,6 +369,7 @@ generate_command.json_only = True  # not a page: tests/test_web_a11y.py skips it
 
 def command_link(text):
     """`{"label", "summary", "url"}` for a typed line that is a command, `None` for one that is not.
+    The dict also carries `size_url`, the address of the task's live size line (`generate_size`) for the same fields.
 
     Raises:
         generate_commands.CommandError: A line that starts like a command but cannot be read.

@@ -41,6 +41,7 @@ _TITLES = {
     503: "Busy",
     504: "Took too long",
 }
+"""dict[int, str]: The title of an error page by its status; `render_error` gives a status the table lacks "Error"."""
 
 NO_GALAXY_TITLE = "No galaxy yet"
 """str: The title of the 404 page of a database that holds no galaxy yet (MAP.407)."""
@@ -119,21 +120,26 @@ def register(bp):
 
     @bp.app_errorhandler(apiclient.GoneError)
     def _gone(exc):
+        """The ID of a deleted object (GEN.1139): the 410 page, with what the API said."""
         log.debug(f"Gone: {exc}")
         return render_error(410, str(exc) or "This object was deleted.")
 
     @bp.app_errorhandler(apiclient.NoGalaxyError)
     def _no_galaxy(exc):
+        """A database that holds no galaxy yet (MAP.407): a 404 page under `NO_GALAXY_TITLE`, with what the API said."""
         log.debug(f"No galaxy yet on {request.path}: {exc}")
         return render_page("error.html", title=NO_GALAXY_TITLE, message=str(exc), status=404)
 
     @bp.app_errorhandler(apiclient.NotFoundError)
     def _not_found(exc):
+        """A bad id or no such database: the 404 page, with what the API said."""
         log.debug(f"Not found: {exc}")
         return render_error(404, str(exc) or "Not found.")
 
     @bp.app_errorhandler(apiclient.ApiError)
     def _api_error(exc):
+        """Any other failure of the API: the timeout page for a 504, a 409 page with the API's own words when it gave some
+        (MAP.405), else a 502 page and the error in the log."""
         if exc.status_code == 504:
             log.debug(f"Query time limit on {request.path}: {exc}")
             return timeout_page()

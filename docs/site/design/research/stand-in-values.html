@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2089 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2091 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2062</td>
+<td>2064</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -210,12 +210,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T3</td>
-<td>143</td>
-<td>75</td>
+<td>144</td>
+<td>76</td>
 <td>14</td>
 <td>10</td>
 <td>0</td>
-<td>242</td>
+<td>244</td>
 </tr>
 <tr>
 <td>T4</td>
@@ -264,21 +264,21 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T9</td>
-<td>56</td>
-<td>21</td>
+<td>57</td>
+<td>22</td>
 <td>8</td>
-<td>120</td>
+<td>118</td>
 <td>42</td>
 <td>247</td>
 </tr>
 <tr>
 <td>All</td>
-<td>1183</td>
-<td>438</td>
+<td>1185</td>
+<td>440</td>
 <td>116</td>
-<td>286</td>
+<td>284</td>
 <td>66</td>
-<td>2089</td>
+<td>2091</td>
 </tr>
 </tbody>
 </table></div>
@@ -24739,31 +24739,31 @@ main{padding:16px 16px 60px}}
 <td>TF1</td>
 <td>P</td>
 <td>T9</td>
-<td>L3</td>
-<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>)</td>
-<td>none (a label)</td>
+<td>L0</td>
+<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored outer disks (<code>store.sector_ejected_disk_kg</code>, <code>disk_ejection.debris_kg</code>)</td>
+<td>none (a label); the mass is the systems' own</td>
 <td>every top-up field</td>
-<td>a physical source of the mass the Rogues level cannot hold (a measured density of fields)</td>
-<td>a real source: the unbound remnants of the physical channels of section 6.103</td>
-<td>Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in</td>
+<td>a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)</td>
+<td>the apparent origin of a field resolved to the system that threw it</td>
+<td>Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in; TODO 11-30: the mass from the ejected mass the generated systems record (decision A)</td>
 <td>predicted only</td>
 <td>-</td>
-<td>replace (GEN.1913)</td>
+<td>replaced</td>
 </tr>
 <tr>
 <td>TF2</td>
 <td>P</td>
-<td>T9</td>
-<td>L3</td>
-<td>topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)</td>
-<td>mass 1e16 to 1e18; density 1000 to 2500</td>
-<td>rubble fields made to fill a mass budget</td>
-<td>a survey of the size distribution of interstellar debris</td>
+<td>T3</td>
+<td>L0</td>
+<td>topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (<code>dN/dm</code> proportional to <code>m^-11/6</code>, a size law <code>dN/dr</code> proportional to <code>r^-3.5</code>) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (<code>largest_body_mass_kg</code>)</td>
+<td>index 1.6 (streaming instability) to 11/6; top radius 10 to 100 km</td>
+<td>rubble fields of cascade debris</td>
+<td>a survey of the size distribution of interstellar debris, or a second interstellar object</td>
 <td>the size-frequency law of the collisional fields (GEN.1102)</td>
-<td>Boss, 5:42 PM EDT 2026-10-30: smaller bodies and lower density</td>
+<td>[R3679] section 2 (read second-hand, the web-fetch summary of the section): index 1.6 for the streaming instability and 11/6 for a collisional cascade, radii 100 m to 100 km. The old hand-set cap of 1e17 kg and density of 1500 kg/m3 (TODO decision, TF2 of GEN.1126) are gone</td>
 <td>predicted only</td>
 <td>-</td>
-<td>replace (GEN.1913)</td>
+<td>replaced</td>
 </tr>
 <tr>
 <td>TF3</td>
@@ -24787,13 +24787,28 @@ main{padding:16px 16px 60px}}
 <td>L3</td>
 <td>topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up</td>
 <td>min 1e19 to 1e22; max 1e23 to 1e25; count 4 to 40</td>
-<td>the mass the rogues leave unmatched</td>
+<td>the debris budget of a sector</td>
 <td>none</td>
-<td>the unmatched mass of a smaller or a different galaxy model</td>
+<td>the mass spectrum of the clouds a real source makes</td>
 <td>chosen to keep a sector's top-up to a dozen clouds (IF6 for the 0.27)</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
+</tr>
+<tr>
+<td>TF5</td>
+<td>P</td>
+<td>T3</td>
+<td>L1</td>
+<td>topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (<code>standin_budget_kg</code>, times the stars the profile expects)</td>
+<td>0.1 to 10</td>
+<td>a sector with no generated system</td>
+<td>the ejected mass of the generated systems, once measured, differs from it by more than the range</td>
+<td>the generated systems' own record (the stand-in is used for no sector that holds one)</td>
+<td>[R3679] section 2 (read second-hand): about 1 Earth mass of planetesimals ejected per solar mass of stars, from 0.1 to 10, from the one object. T3 because the estimate stands on a single detection</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>
@@ -37972,6 +37987,21 @@ main{padding:16px 16px 60px}}
 <td>a belt's metal whose taenite share is far from the ordinary chondrites' 10 to 25 percent of the metal (the star's nickel gives almost none)</td>
 <td>the metal's own phase diagram (Fe-Ni below 700 K)</td>
 <td>test_dry_oxidation::test_the_belt_s_grains_are_its_own_rock_metal_and_troilite</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO5</td>
+<td>P</td>
+<td>T9</td>
+<td>L1</td>
+<td>irregular_moons._compose draws a body's own dust enrichment (<code>dry_oxidation.enrichment_at</code> of one uniform number, over <code>ENRICHMENT_RANGE</code> of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own</td>
+<td>the DO2 range (580 to 2000)</td>
+<td>captured bodies of rocky taxa</td>
+<td>a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent</td>
+<td>a source zone recorded for each capture (the belt it left, GEN.1085's parts)</td>
+<td>test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>

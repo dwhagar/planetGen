@@ -30,7 +30,10 @@ UNIT_DIR_ENV = "PLANETGEN_SYSTEMD_UNIT_DIR"
 """str: Where the units are looked for (default `/etc/systemd/system`; tests point it elsewhere)."""
 
 PATH_UNIT = "planetgen-update.path"
+"""str: The systemd path unit that watches for the request file and starts `SERVICE_UNIT`."""
+
 SERVICE_UNIT = "planetgen-update.service"
+"""str: The systemd service that removes the request and runs `update.sh` as root."""
 
 LOG_TAIL_BYTES = 24 * 1024
 """int: How much of the end of the log the page shows."""
@@ -53,10 +56,12 @@ class UpdateRequestError(Exception):
 
 
 def request_path():
+    """The request file: `update.request` in the state folder."""
     return os.path.join(maintenance.state_dir(), REQUEST_NAME)
 
 
 def unit_dir():
+    """Where the two units are looked for: `PLANETGEN_SYSTEMD_UNIT_DIR`, else `/etc/systemd/system`."""
     return os.environ.get(UNIT_DIR_ENV) or "/etc/systemd/system"
 
 
@@ -66,6 +71,8 @@ def installed():
 
 
 def log_path():
+    """The file `update.sh` appends its lines to (`update.log` in the log folder), or `None` when the log folder
+    cannot be worked out."""
     try:
         return logpaths.job_log_path(logpaths.UPDATE_LOG_NAME)
     except (OSError, ValueError):

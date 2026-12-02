@@ -25,6 +25,7 @@ from planetgen.generation.planet import Planet
 from planetgen.physics import unit_registry as units
 
 _kg_to_msun = units.converter("kg", "Msun")
+"""callable: Kilograms to solar masses: a comet keeps the mass of its star in solar masses (`_rescale_comet`)."""
 
 _au_to_km = units.converter("au", "km")
 
@@ -186,6 +187,7 @@ def regenerate_body(system, kind, body, owner):
 # ---------------------------------------------------------------------
 
 def _scale_belt(belt, factor):
+    """Scales a belt's orbit by `factor`: its distance and both limits, so its width scales with it."""
     belt.distance *= factor
     belt.lower_limit *= factor
     belt.upper_limit *= factor

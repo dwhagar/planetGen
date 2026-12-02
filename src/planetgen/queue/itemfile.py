@@ -105,6 +105,13 @@ class Reader:
     """
 
     def __init__(self, path):
+        """
+        Opens `path` and checks its header and its length.
+
+        Raises:
+            ItemFileError: The file is missing, shorter than a header, not a version `VERSION` file of this program, or of a length its header rules out (too short for its records and suffix
+                offsets, or with bytes after the records where it has no suffixes).
+        """
         self.path = path
         try:
             self._handle = open(path, "rb")
@@ -130,12 +137,15 @@ class Reader:
             raise
 
     def close(self):
+        """Closes the file."""
         self._handle.close()
 
     def __enter__(self):
+        """The reader itself: `with Reader(path) as reader:` closes the file when the block ends."""
         return self
 
     def __exit__(self, *_):
+        """Closes the file, whether or not the block raised."""
         self.close()
 
     def verify(self):
@@ -153,6 +163,7 @@ class Reader:
             raise ItemFileError(f"the item file {self.path} has a suffix blob of the wrong length")
 
     def _suffix_end(self, index):
+        """Where the suffix of record `index` ends, in bytes from the start of the suffix blob, read from the table of offsets."""
         self._handle.seek(HEADER.size + self.count * RECORD.size + index * SUFFIX_OFFSET.size)
         return SUFFIX_OFFSET.unpack(self._handle.read(SUFFIX_OFFSET.size))[0]
 

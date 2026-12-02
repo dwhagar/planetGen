@@ -2,20 +2,22 @@
 // sector's stars, phenomena, neighboring-sector markers, cell outline and
 // compass, built from planetgen/web/maps/starmap.py's JSON into a
 // THREE.Group, with the picker layers (mappick.js), info-panel contents
-// and tooltip text for what is in it. The Sector Map draws it on its own
-// page; the Galaxy Map opens it as the drill-down's last stage, in its
-// place in the galaxy.
+// and tooltip text for what is in it. galaxysector.js builds it: the Galaxy
+// Map opens it as the drill-down's last stage, in its place in the galaxy,
+// and the sector page's Sector Map is that same map opened at the sector.
 //
 // Every star, and every phenomenon that gives off light (quasar, neutron
 // star, accreting black hole), is a point of light (MAP.15): a tiny bright
 // core in a soft halo a fixed number of screen pixels across, the way
 // `static/galaxymap3d.js` draws its bright stars, all in one `THREE.Points`
 // (see "Points of light" below). A rogue planet is a faint point in the
-// same set, bigger and ringed once marked (MAP.82 to MAP.84). A phenomenon
-// with no light of its own (quiescent black hole, interstellar comet) or an asteroid
-// field is a textured `THREE.Mesh` sphere with a fresnel glow shell from
-// `./bodyRendering.js`, and a nebula or supernova remnant a see-through
-// volume. Labels are sprites.
+// same set, bigger once its kind is marked in the Menu (MAP.82 to MAP.84,
+// MAP.123). A quiescent black hole gives off no light of its own but is a
+// lit point all the same (MAP.185, starmap.py's `_BLACK_HOLE_LIGHT`). An
+// interstellar comet, an asteroid field or a globular cluster is a textured
+// `THREE.Mesh` sphere with a fresnel glow shell from `./bodyRendering.js`,
+// and a nebula or supernova remnant a see-through volume. Names are not
+// drawn here: the map's label engine writes them (galaxylabels.js).
 //
 // starmap.py's numbers are scene units around the sector's center with +y
 // down the galaxy's y axis (the Sector Map's screen up). The builder
@@ -26,6 +28,7 @@
 // values (what the picker and the rings use), and `local` its place in the
 // group.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const THREE = await import(`./vendor/three.module.min.js${VERSION_QUERY}`);
 const { makeGlowMaterial } = await import(`./bodyRendering.js${VERSION_QUERY}`);
@@ -96,6 +99,8 @@ export function infoSpec(entry, data, navPick) {
   return spec;
 }
 
+// The info panel of a neighboring-sector marker: its address and designation and the bright stars waiting there; for a sector that
+// exists its bookmark, its link and the NAV links, else the Generate buttons when the page offers them (`data.generate`).
 function neighborSpec(entry, data, navPick) {
   var fields = [["Address", formatAddress(entry.shellIndex, entry.bandIndex, entry.wedgeIndex)],
     ["Designation", entry.designation]];
@@ -135,7 +140,7 @@ export function tooltipText(entry) {
 // --- Body textures -------------------------------------------------------
 //
 // A scene this size (a sector holds "only a handful of systems" -- see
-// spaceSector.py) is nowhere near enough markers for a fresh canvas
+// planetgen/galaxy/sector.py) is nowhere near enough markers for a fresh canvas
 // texture + fresh sphere geometry/material per instance to matter -- no
 // shared texture atlas/instancing here because there's no need for one
 // at this scale, the same reasoning this file already applied to its old
@@ -165,6 +170,8 @@ function makeDotTexture(fillColor, strokeColor) {
   return texture;
 }
 
+// A square canvas texture `size` pixels across filled with one radial gradient from its middle to its edge; `stops` are
+// [offset (0 to 1), CSS color] pairs.
 function makeSimpleRadialTexture(size, stops) {
   var canvasEl = document.createElement("canvas");
   canvasEl.width = canvasEl.height = size;
@@ -181,6 +188,7 @@ function makeSimpleRadialTexture(size, stops) {
   return texture;
 }
 
+// A soft ball: the core color at the middle, the edge color at 55 percent of the radius, clear from 78 percent out.
 function makeNebulaTexture(coreColor, edgeColor) {
   return makeSimpleRadialTexture(128, [
     [0, coreColor],
@@ -202,6 +210,7 @@ function makeAsteroidTexture(grainColor) {
   canvasEl.width = canvasEl.height = size;
   var ctx = canvasEl.getContext("2d");
 
+  // A disk of `color` whose outer 15 percent fades out.
   function radialDisc(cx, cy, radius, color) {
     var gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
     gradient.addColorStop(0, color);
@@ -237,18 +246,24 @@ function makeAsteroidTexture(grainColor) {
 // only ever sends `kind`, these draw what it used to mean by
 // `_BLACK_HOLE_ACCRETING_BACKGROUND`/`_BLACK_HOLE_QUIESCENT_BACKGROUND`/
 // `_NEUTRON_STAR_BACKGROUND` (also now retired from there).
+// Today starmap.py gives a `light` to the two black hole kinds, the neutron star, the quasar (`_PHENOMENON_LIGHTS`) and the rogue
+// planet (`_ROGUE_LIGHT`), and the builder draws an entry with a `light` as a point of light and a supernova remnant as a volume,
+// so of their recipes here only those of an entry that comes without a `light` are reached.
 var CLOUD_KIND_RECIPES = {
   asteroidField: makeAsteroidTexture,
+  // A black disk in an orange ring, its accretion disk.
   blackHoleAccreting: function () {
     return makeSimpleRadialTexture(96, [
       [0, "#000000f5"], [0.34, "#000000f5"], [0.55, "#ff9d4dc0"], [0.72, "#ff9d4d30"], [0.86, "rgba(0,0,0,0)"],
     ]);
   },
+  // A black disk with a faint violet rim.
   blackHoleQuiescent: function () {
     return makeSimpleRadialTexture(96, [
       [0, "#000000f5"], [0.55, "#000000f5"], [0.78, "#4b2f6660"], [0.9, "rgba(0,0,0,0)"],
     ]);
   },
+  // A white point in a pale blue halo.
   neutronStar: function () {
     return makeSimpleRadialTexture(96, [
       [0, "#ffffff"], [0.35, "#cfe8ffe0"], [0.6, "#8fc7ff80"], [0.82, "rgba(0,0,0,0)"],
@@ -289,7 +304,7 @@ var CLOUD_KIND_RECIPES = {
   },
 };
 
-// MAP.381: the colour stops of a globular cluster's ball from the cluster's own profile: `profile` is the King model's column density from
+// MAP.381: the color stops of a globular cluster's ball from the cluster's own profile: `profile` is the King model's column density from
 // the middle (1) to the tidal radius (0) in equal steps (planetgen/web/lib/cluster_profile.py). A star-field's light follows the column
 // density, shown on a square-root scale (a display choice, so the outer halo reads on a dark scene); the brightest point has the alpha
 // of the fixed fade's middle. Returns null when there is no profile (the ball keeps the fixed fade).
@@ -304,6 +319,8 @@ export function clusterBallStops(profile) {
   });
 }
 
+// The core texture of a cloud drawn as a body: a nebula's own two colors, a globular cluster's ball from its profile when it has
+// one, else the kind's fixed recipe (a pale nebula ball for a kind that has none).
 function textureForCloud(cloud) {
   if (cloud.kind === "nebula") {
     return makeNebulaTexture(cloud.coreColor, cloud.edgeColor);
@@ -336,6 +353,8 @@ var CLOUD_GLOW_RECIPES = {
   globularCluster: { color: "#f2d492", power: 2.4, strength: 0.6, scale: 1.1 },
 };
 
+// The glow shell's recipe for a cloud drawn as a body: the kind's (an asteroid field's in its own grain color), a nebula's from its
+// core color, and the asteroid field's for a kind that has none.
 function glowRecipeForCloud(cloud) {
   if (cloud.kind === "nebula") {
     // cloud.coreColor is an 8-digit RGBA hex (alpha baked in, see
@@ -405,6 +424,8 @@ var CLOUD_VOLUME_VERTEX_SHADER = [
   "}",
 ].join("\n");
 
+// The fragment half: `pathThrough` is the length of the view ray inside a sphere about the cloud's center (0 when the ray misses
+// it), and the opacity follows from it as the comment above says.
 var CLOUD_VOLUME_FRAGMENT_SHADER = [
   "uniform vec3 cloudColor;",
   "uniform vec3 cloudCenter;",
@@ -445,6 +466,8 @@ var REMNANT_AGE_YR = [50, 100000];
 var REMNANT_YOUNG = { innerRatio: 0.93, density: 4.0, alpha: 0.65, color: [255, 176, 138] };
 var REMNANT_OLD = { innerRatio: 0.62, density: 2.0, alpha: 0.3, color: [196, 80, 58] };
 
+// The shell of a remnant `ageYears` old, {innerRatio, density, alpha, color (hex)}: mixed between the young look and the old one
+// by the log of the age, held to the span. Without an age, the fixed recipe of `CLOUD_VOLUMES`.
 export function remnantShell(ageYears) {
   var base = CLOUD_VOLUMES.supernovaRemnant;
   if (!(ageYears > 0)) {
@@ -462,6 +485,8 @@ export function remnantShell(ageYears) {
   };
 }
 
+// The see-through sphere of a nebula or a supernova remnant (a remnant's recipe comes from its age). The color and the peak
+// opacity are the recipe's, or a nebula's own core color and the alpha baked into it (at most 0.45); a neighbor's cloud is dimmed.
 function makeCloudVolume(cloud, volume) {
   if (cloud.kind === "supernovaRemnant") {
     volume = remnantShell(cloud.ageYears);
@@ -532,6 +557,8 @@ function lightShare(light) {
   return Math.min(1, Math.max(0, (light.bright - 0.75) / 0.25));
 }
 
+// The far core opacity that the comment above `lightShare` describes; `lightShare` is the light's luminosity share (0 to 1), read
+// back from its `bright`.
 export function lightFarBright(light) {
   return Math.min(light.bright, pointBrightness(lightShare(light)));
 }
@@ -543,6 +570,8 @@ export function lightFarHalo(light) {
   return { px: pointHaloPx(share), glow: Math.min(light.glow, pointHaloGlow(share)) };
 }
 
+// The vertex half: a point's size, core, glow, whitening and brightness, each taken from its far value to its grown one by
+// `pointGrow` (starpoint.js) of the distance from the camera.
 var POINT_VERTEX_SHADER = [
   "#include <common>",
   "#include <logdepthbuf_pars_vertex>",
@@ -583,6 +612,8 @@ var POINT_VERTEX_SHADER = [
   "}",
 ].join("\n");
 
+// The fragment half: a round point with a core that is opaque to half of `vCore` of the radius and gone at `vCore`, whitened
+// toward its middle, in a halo that falls off to nothing at the rim; the scene's `fade` scales the opacity.
 var POINT_FRAGMENT_SHADER = [
   "#include <common>",
   "#include <logdepthbuf_pars_fragment>",
@@ -703,7 +734,10 @@ export function starClassOf(entry) {
 // (the picker layers, nearest first: points, bodies, volumes), ringSize(entry),
 // entryByKey, kinds() (the kinds in
 // it, [{kind, label, count}]), setKindHidden(kind, hidden), kindHidden(kind),
-// nebulaSources() (with `options.volumeSingles`: the nebulae the host draws from their own points, MAP.142), dispose()}.
+// nebulaSources() (with `options.volumeSingles`: the nebulae the host draws from their own points, MAP.142), dispose()},
+// and the filters, the fade and the test hook that are commented where they are defined below: setKindMarked and kindMarked,
+// setStarClassHidden, starClassHidden and starClasses, luminosityRange, setMinLuminosity and minLuminosity, hides, setFade and
+// fade, hardClouds.
 export function buildSectorScene(data, options) {
   var o = options || {};
   var origin = o.origin || [0, 0, 0];
@@ -715,6 +749,8 @@ export function buildSectorScene(data, options) {
     return [x * unit, flip * y * unit, z * unit];
   }
 
+  // Turns an entry's scene numbers into the map's in place, as the top of this file says: `local` (its place in the group), x, y
+  // and z (world), and r (times the unit).
   function place(entry) {
     var local = toLocal(entry.x, entry.y, entry.z);
     entry.local = local;
@@ -799,6 +835,7 @@ export function buildSectorScene(data, options) {
     return minLuminosity > 0 && !((entry.luminositySol || 0) >= minLuminosity);
   }
 
+  // Whether anything at all is hidden, so that the usual case filters nothing.
   function anyHidden() {
     return hiddenKinds.size > 0 || hiddenClasses.size > 0 || minLuminosity > 0;
   }
@@ -815,6 +852,7 @@ export function buildSectorScene(data, options) {
     group.add(pointsOfLight);
   }
 
+  // The attributes of the points of light that `refreshPoint` writes.
   var POINT_ATTRIBUTES = ["pointColor", "pointSize", "pointCore", "pointGlow", "pointHaloPx", "pointHaloGlow", "pointBright",
     "pointFarBright", "pointWhiten"];
 
@@ -840,6 +878,7 @@ export function buildSectorScene(data, options) {
     geometry.getAttribute("pointWhiten").array[i] = light.whiten != null ? light.whiten : 1;
   }
 
+  // Marks every point attribute for upload to the GPU after a change.
   function pointsChanged() {
     POINT_ATTRIBUTES.forEach(function (name) {
       pointsOfLight.geometry.getAttribute(name).needsUpdate = true;
@@ -938,6 +977,8 @@ export function buildSectorScene(data, options) {
       points: function () {
         return anyHidden() ? pointEntries.filter(function (entry) { return !hides(entry); }) : pointEntries;
       },
+      // How near (pixels) a click must land: right on a rogue planet's speck, else within POINT_PICK_PX, or within the point's own
+      // core when that is bigger.
       reach: function (entry) {
         return entry.kind === "roguePlanet"
           ? ROGUE_PICK_PX
@@ -1067,6 +1108,7 @@ export function buildSectorScene(data, options) {
     });
   }
 
+  // Frees every geometry, material and texture of the scene and takes the group out of its parent.
   function dispose() {
     group.traverse(function (object) {
       if (object.geometry) object.geometry.dispose();

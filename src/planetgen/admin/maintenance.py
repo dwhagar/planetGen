@@ -61,6 +61,7 @@ FIX_HINT = ("The folder must belong to the web server's user: run ./update.sh on
 class MaintenanceWriteError(OSError):
     """The maintenance switch could not be written; the message says where and what to do."""
 
+
 SECTOR_SWITCH = "sector-switch"
 """str: The `cause` of the maintenance the move to the spherical sector grid starts."""
 
@@ -71,7 +72,11 @@ MAX_ETA_CHARS = 200
 """int: The longest expected-finish text accepted."""
 
 _lock = threading.Lock()
+"""threading.Lock: Guards `_cache`."""
+
 _cache = {"key": None, "state": None}
+"""dict: The state last read from the file (`state`) and the file's `(path, mtime, size)` at that read (`key`). `read`
+opens the file again only when that key differs; `_write` clears the key."""
 
 
 def state_dir():
@@ -102,12 +107,13 @@ def write_problem():
 
 
 def _off():
+    """The state of an open site: maintenance off and every other field empty."""
     return {"enabled": False, "eta": "", "reason": "", "cause": "", "since": None, "by": None}
 
 
 def read():
     """
-    The current state: `{"enabled", "eta", "since", "by"}`. Re-read only
+    The current state: `{"enabled", "eta", "reason", "cause", "since", "by"}`. Re-read only
     when the file changes (a stat per call). Unreadable means on.
     """
     path = state_path()
@@ -149,6 +155,14 @@ def _write_error(path, exc):
 
 
 def _write(state):
+    """
+    Replaces the state file with `state`. It is written to a temporary file in the same folder, made readable by
+    everyone (0644: every process of the site reads it) and renamed over the old file, so a reader never finds half a
+    file. The folder is made when it is missing.
+
+    Raises:
+        MaintenanceWriteError: The folder or the file could not be written; the temporary file is removed.
+    """
     path = state_path()
     folder = os.path.dirname(path) or "."
     try:

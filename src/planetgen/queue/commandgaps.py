@@ -25,9 +25,12 @@ if tonumber(ARGV[2]) > old then redis.call('HSET', KEYS[1], ARGV[1], ARGV[2]) en
 redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
 return 1
 """
+"""str: The Redis script of `note`, so the compare and the write are one step: it stores the gap `ARGV[2]` of the command `ARGV[1]` in the hash `KEYS[1]` when it is larger than the one
+there, and either way sets the hash to expire in `ARGV[3]` seconds."""
 
 
 def persisted_key():
+    """The Redis key of the hash of gaps the server has learned across runs (`fold` writes it, `persisted` reads it)."""
     return runrecord._k("command-gaps")
 
 
@@ -39,6 +42,7 @@ def note(conn, run_id, kind, gap):
 
 
 def _gaps(conn, key):
+    """`{command: seconds}` of the Redis hash at `key`; `{}` when there is no such hash."""
     return {kind: float(value) for kind, value in runrecord.text_hash(conn.hgetall(key)).items()}
 
 
@@ -66,6 +70,10 @@ def history_of(conn, run_id):
     """A `history_of(kind) -> beatjudge.History` for a `unitwatch.UnitWatch`: the larger of the server's gap and this run's so far (read again at each call, so a unit that finished
     a moment ago already counts)."""
     def history(kind):
+        """
+        The `beatjudge.History` of the command `kind`: its longest gap (0 when Redis cannot answer, which leaves the judge with its floor) and how long one of its items is expected
+        to take on this machine (`profiletime.item_seconds`).
+        """
         try:
             gap = max(persisted(conn).get(kind, 0.0), read(conn, run_id).get(kind, 0.0))
         except Exception as exc:       # noqa: BLE001 -- a Redis that cannot answer for one poll leaves the judge with the floor

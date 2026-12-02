@@ -20,6 +20,8 @@
   if (hasOwnContents) return;
 
   const used = new Set([...document.querySelectorAll("[id]")].map(el => el.id));
+  // The id a heading's link points at: its own, or a new one made from its words (`toc-...`, numbered when the page already has
+  // that id), which the heading is then given.
   function idOf(h) {
     if (h.id) return h.id;
     const base = "toc-" + (h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "section");

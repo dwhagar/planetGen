@@ -9,16 +9,21 @@ is invented for a column whose rule is not written down. `tests/test_sheet_sourc
 
 _LID = ("a stagnant lid (one rigid plate) or a mobile one (plate tectonics, which needs a liquid surface ocean), drawn once with "
         "the interior")
+"""str: The two tectonic regimes in words; the line of `lid_regime` is made from it."""
 
 _STEPS = ("Five hard steps, each an exponential waiting time that starts when the one before is done, faster on a warm world "
           "[R4642]")
+"""str: How the ages of the life milestones are drawn, with no full stop: the line of complex cells says more after it."""
 _AGES = _STEPS + "."
+"""str: `_STEPS` as a sentence, the line of every milestone age that has nothing to add."""
 
 _GROUND = ("The areal share of each ground type: what the hydrosphere covers, then the dominant crust by the heat flow and the mantle "
            "[R2024], then the modifiers the body's own water, air, tectonics and tides allow.")
+"""str: The one line the ground type and each ground share have."""
 
 _GROUND_TYPES = ("ocean", "ice", "ultramafic", "anorthositic", "basaltic", "felsic", "clay", "oxidized", "metal", "carbon", "evaporite",
                  "sulfur", "intermediate")
+"""tuple: The ground types that have a share column of their own, `ground_<name>_fraction`."""
 
 _BODY = {
     "eccentricity": "A planet draws from the Kepler multi-planet law [R1307] and is circularised by its tide; a regular "

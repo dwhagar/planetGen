@@ -4,6 +4,7 @@
 // ("Fardoo Beez Region, 14 percent charted"); the list sorts by share charted or by name (population joins once it is
 // stored, MAP.318), and is empty, hidden, while no region is charted. The map says what a button does (`onOpen(blob)`).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { sortRegions, chartedText } = await import(`./galaxyregions.js${VERSION_QUERY}`);
 
@@ -15,6 +16,8 @@ export function createRegionList(root, onOpen) {
   const count = root.querySelector("[data-regions-count]");
   let blobs = [];
 
+  // Draws the list again in the order the select asks for (by share when there is no select): a button per region with its name and its
+  // share charted, and how many of its sectors are generated as the hover text. The whole list is hidden while there is no region.
   function render() {
     const by = select ? select.value : "share";
     list.textContent = "";

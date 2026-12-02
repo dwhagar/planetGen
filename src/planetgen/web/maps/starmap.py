@@ -35,6 +35,17 @@ Flask pages pass `web.helpers.page_url`) and calls it as
 `link_url("system", system_id=...)`, `link_url("phenomenon",
 phenomenon_type=..., phenomenon_id=...)` and `link_url("sector",
 sector_id=...)`; every scene entry carries the result as `href`.
+
+`uncharted_scene_data` is the same scene for a cell nothing was generated in
+(MAP.162), answered at `/galaxy/uncharted/<shell>/<band>/<wedge>/scene`.
+
+What is drawn of the scene today: the script that draws it,
+`static/galaxysector.js`, empties `neighbors` and clears `outline` and
+`compass` before it hands the scene to `buildSectorScene`
+(`static/sectorscene.js`), because the Galaxy Map shows the neighboring cells
+and the cell's frame itself. No page script reads `defaultZoom`,
+`lyPerPxAtZoom1` or `binariesCompressed`, nor a star entry's `fill` and
+`stroke` (a star is drawn as its `light`).
 """
 
 import colorsys
@@ -84,10 +95,10 @@ def _default_zoom(extent_radii_px):
     corners don't coincide with a cube's),
     and even the plain-cube fallback's own corners sit `_SCENE_HALF_PX *
     sqrt(3)` out -- both already past a "fits at zoom 1" frame.
-    `sectorscene.js`'s camera distance at zoom 1 is calibrated so a sphere of
-    radius `_SCENE_HALF_PX` exactly fills the frame (see its own
-    `_referenceDistance`), so this fraction is what that client-side
-    calibration is relative to.
+    The fraction was made for a camera whose distance at zoom 1 is
+    calibrated so a sphere of radius `_SCENE_HALF_PX` exactly fills the
+    frame. No page script holds such a calibration or reads the result
+    (`defaultZoom`) today.
 
     Args:
         extent_radii_px (list[float]): Distance from the scene's own
@@ -109,6 +120,9 @@ def _default_zoom(extent_radii_px):
     return max(_MIN_DEFAULT_ZOOM, _SCENE_HALF_PX / max_radius)
 
 _SUN_RADIUS_KM = SOLAR_RADIUS_M / 1000.0
+"""float: The Sun's radius, km: `_star_dot_radius`, `_star_light` and `systemmap._star_radius_px` measure a star's radius
+against it, and `_uncharted_star_entry` turns a waiting star's solar radii into km with it."""
+
 # A star's core radius in scene units: no longer drawn (the map draws a
 # point of light a fixed number of pixels across, `_star_light`), but it
 # still spaces a binary's pair apart and sizes the highlight ring.
@@ -145,6 +159,7 @@ _COLOR_NAME_RGB = {
     "Red": (255, 90, 77),
 }
 _NEUTRAL_RGB = (200, 200, 200)
+"""tuple: The grey a spectral letter gets when `_COLOR_NAME_RGB` lacks its color name."""
 
 # Spectral letter -> anchor RGB, derived from SPECTRAL_CLASS_COLORS so a
 # change to that mapping (or TEMP_RANGES) stays in sync here automatically.
@@ -178,9 +193,8 @@ def _cube_corners_px(half_edge_px):
     The plain axis-aligned fallback cube's own 8 corners, in the same
     index convention `_EDGE_PAIRS` expects (`4*x_bit + 2*y_bit + z_bit`) --
     the wireframe-cube replacement for the old CSS version's 6 filled,
-    bordered `.cube-face` divs (see this module's own docstring for why a
-    wireframe reads just as clearly and lets both this and the cell case
-    share one edges-list shape).
+    bordered `.cube-face` divs, which lets both this and the cell case
+    share one edges-list shape (`_outline_data`).
     """
     return [
         (
@@ -314,6 +328,7 @@ def _cell_arc_edges_px(address, edge_mpc, half_edge):
     colat_steps = max(2, int(math.ceil(abs(colat_bounds[1] - colat_bounds[0]) / _ARC_STEP_RAD)))
 
     def to_px(r, colat, lon):
+        """The scene point of the place at radius `r` (parsecs), colatitude `colat` and longitude `lon`, about the sector's center."""
         s = r * math.sin(colat)
         nx = pc_to_mpc(s * math.cos(lon) - center_pc[0]) / half_edge
         ny = pc_to_mpc(s * math.sin(lon) - center_pc[1]) / half_edge
@@ -442,9 +457,11 @@ def _neighbor_indicator_data(link_url, neighbor):
         neighbor (dict): One entry from `db.query.sector_neighbors`.
 
     Returns:
-        dict or None: The indicator's scene entry (`x`/`y`/`z`,
-            `ringIndex`/`layerIndex`/`ringSlotIndex`, `designation`, `exists`, and --
-            only when `exists` -- `name`/`href`), or
+        dict or None: The indicator's scene entry (`x`/`y`/`z`, `r`,
+            `isNeighbor`, `shellIndex`/`bandIndex`/`wedgeIndex`,
+            `designation`, `exists`, and -- only when `exists` --
+            `name`/`href`/`sectorId`; a neighbor with waiting bright stars
+            also `brightStarCount` and `brightStars`), or
             `None` if this neighbor's own direction is (within
             floating-point tolerance) undefined -- not expected in
             practice (two distinct sector centers are never that close),
@@ -493,10 +510,10 @@ def _ly_per_px_at_zoom_1(half_edge):
     straight from `half_edge` (half of `edge_mpc`, the sector's real,
     stored size) mapping to `_SCENE_HALF_PX` units, the same normalizing
     divisor every star dot and cell vertex on this map is already placed
-    by. `sectorscene.js`'s scale-bar legend divides this by the live zoom
-    factor and picks a round bar length from it, so the bar always
+    by. It was made for a scale-bar legend that divides this by the live
+    zoom factor and picks a round bar length from it, so the bar always
     reflects the sector's actual physical scale rather than an arbitrary
-    fixed guess.
+    fixed guess; no page script reads it (`lyPerPxAtZoom1`) today.
 
     Returns:
         float: ly per unit.
@@ -509,10 +526,11 @@ def _kelvin_to_hex(temp_k):
     """
     Approximates a blackbody color for `temp_k` as a `#rrggbb` string --
     the standard Tanner Helland fit (clamped to its 1000-40000 K valid
-    range). Used only as a fallback for `star_color` when `star_type`
-    doesn't start with a recognized spectral letter (malformed/unexpected
-    data) -- every normal star gets its color from the named spectral
-    color instead, not this.
+    range). `_star_light` gives every star's point of light this color.
+    `star_color` uses it only as a fallback, when `star_type` doesn't
+    start with a recognized spectral letter (malformed/unexpected data)
+    -- every normal star's `fill` comes from the named spectral color
+    instead, not this.
     """
     temp = max(1000.0, min(40000.0, temp_k)) / 100.0
 
@@ -534,12 +552,14 @@ def _kelvin_to_hex(temp_k):
         blue = 138.5177312231 * math.log(temp - 10) - 305.0447927307
 
     def _clamp(value):
+        """`value` rounded and held to 0..255."""
         return max(0, min(255, round(value)))
 
     return "#{:02x}{:02x}{:02x}".format(_clamp(red), _clamp(green), _clamp(blue))
 
 
 def _rgb_hex(rgb_float):
+    """`#rrggbb` of an `(r, g, b)` whose parts are 0 to 1 (each held to that range)."""
     return "#{:02x}{:02x}{:02x}".format(*(max(0, min(255, round(c * 255))) for c in rgb_float))
 
 
@@ -721,6 +741,7 @@ def _log_share(value, value_range):
 
 
 def _lerp(value_range, share):
+    """The number `share` (0 to 1) of the way from the first of `value_range` to its second."""
     return value_range[0] + (value_range[1] - value_range[0]) * share
 
 
@@ -761,14 +782,17 @@ def _star_light(luminosity_w, radius_km, temperature_k):
     }
 
 
-# The phenomena that give off light, each a fixed point of light (their
-# rows carry no luminosity): a quasar outshines everything on the map, an
-# accreting black hole is a hot orange point (its disk, not the hole,
-# shines, so its core is not whitened), a neutron star a small blue-white
-# one. A quiescent black hole and an interstellar comet give off no light
-# of their own and keep their spheres; a rogue planet is a faint point of
-# its own (`_ROGUE_LIGHT`); nebulae, supernova remnants and asteroid
-# fields stay clouds.
+# The phenomena that give off light, each a point of light in a fixed
+# color (their rows carry no luminosity, so `_mass_light` gives each the
+# size and brightness of a star of its mass, MAP.208, in place of the
+# `corePx`, `sizePx`, `glow` and `bright` written here): a quasar is a pale
+# blue-white point, an accreting black hole a hot orange one (its disk, not
+# the hole, shines, so its core is not whitened), a neutron star a
+# blue-white one. A quiescent black hole gives off no light of its own but
+# is a lit purple point all the same (`_BLACK_HOLE_LIGHT`, MAP.185); an
+# interstellar comet gives off none and keeps its sphere; a rogue planet is
+# a faint point of its own (`_ROGUE_LIGHT`); nebulae, supernova remnants
+# and asteroid fields stay clouds.
 _BLACK_HOLE_LIGHT = {"color": "#a43cff", "corePx": 3.8, "sizePx": 23.0, "glow": 0.54, "bright": 1.0, "whiten": 0.0}
 """dict: A quiescent black hole in the Sector Map (MAP.185) and a scattered one
 before its sector is made (MAP.164): a lit purple point, the colour the Galaxy
@@ -783,6 +807,8 @@ _PHENOMENON_LIGHTS = {
     },
     "neutronStar": {"color": "#a9d4ff", "corePx": 3.5, "sizePx": 21.0, "glow": 0.52, "bright": 1.0},
 }
+"""dict: The recipe of each cloud `kind` that `_cloud_data` draws as a point of light. It goes through `_mass_light`, which
+keeps the recipe's `color` and `whiten` and takes the other four numbers from a star of the object's mass."""
 
 # A rogue planet gives off no light of its own, so it is a dim, tiny point
 # with no glow, barely noticeable (MAP.82): Boss, "Rogue planet detail is for
@@ -856,14 +882,6 @@ def _star_data(link_url, system, star, x_px, y_px, z_px, max_r=None):
 # without an unbounded sphere size for a pathological radius_ly value.
 _MAX_CLOUD_RADIUS_PX = 6 * (2 * _SCENE_HALF_PX)
 
-# Fill color (and base opacity, baked into the alpha channel below) per
-# `nebulae.nebula_type` -- not spectral-accurate the way `star_color` is
-# (a nebula's visible color really does vary this much by type: emission
-# nebulae genuinely glow reddish-pink from ionized hydrogen's H-alpha
-# line, reflection nebulae blue from scattered starlight, planetary
-# nebulae teal/cyan from doubly-ionized oxygen, and a dark nebula is by
-# definition an opaque silhouette, not a glow at all -- hence its own
-# near-black, higher-opacity fill instead of a lighter translucent one).
 NEBULA_SURROUNDINGS_PATH = "/galaxy/nebula/{id}/surroundings"
 """str: The site's endpoint for the stars round a nebula
 (`web/galaxy_views.galaxy_nebula_surroundings`), for its page's 3D view."""
@@ -872,6 +890,14 @@ NEBULA_VOLUME_PATH = "/galaxy/nebula/{id}/volume"
 """str: The site's endpoint for the points that draw one nebula alone (`web/galaxy_views.galaxy_nebula_alone_volume`, MAP.142), for
 its page's 3D view and the Sector Map."""
 
+# Fill color (and base opacity, baked into the alpha channel below) per
+# `nebulae.nebula_type` -- not spectral-accurate the way `star_color` is
+# (a nebula's visible color really does vary this much by type: emission
+# nebulae genuinely glow reddish-pink from ionized hydrogen's H-alpha
+# line, reflection nebulae blue from scattered starlight, planetary
+# nebulae teal/cyan from doubly-ionized oxygen, and a dark nebula is by
+# definition an opaque silhouette, not a glow at all -- hence its own
+# near-black, higher-opacity fill instead of a lighter translucent one).
 _NEBULA_TYPE_COLORS = {
     "diffuse": "#e3a6c8",
     "emission": "#ff6f91",
@@ -879,6 +905,9 @@ _NEBULA_TYPE_COLORS = {
     "planetary": "#5be8c9",
     "dark": "#1c1c24",
 }
+"""dict: The color (`#rrggbb`) of each nebula type. Its keys are also the families a nebula's points can be drawn from
+(`_cloud_data`'s `family`)."""
+
 REMNANT_FAMILY = "supernova-remnant"
 """str: The family (`galaxy.nebula_blocks.FAMILIES`) whose points draw a supernova remnant (MAP.392); a nebula's is its descriptor (`_NEBULA_TYPE_COLORS`)."""
 _NEBULA_TYPE_ALPHA = {
@@ -888,17 +917,25 @@ _NEBULA_TYPE_ALPHA = {
     "planetary": (0xA8, 0x3c),
     "dark": (0xE8, 0x90),
 }
+"""dict: `(core alpha, edge alpha)` of each nebula type, 0 to 255: the two ends of the cloud's fade, which `_cloud_data`
+writes as the last two hex digits of `coreColor` and `edgeColor`."""
+
 _DEFAULT_NEBULA_COLOR = "#c9a8e0"
 _DEFAULT_NEBULA_ALPHA = (0x90, 0x38)
+"""The color and the `(core alpha, edge alpha)` of a nebula whose type the two tables lack, and of a phenomenon type
+`_cloud_data` does not know."""
 
-# Every other phenomenon kind's own look is a fixed recipe (never a
-# function of per-instance data beyond which kind/descriptor it is), so
-# unlike a nebula's per-instance core/edge color, `sectorscene.js` owns those
-# recipes directly (see its own `CLOUD_KIND_RECIPES`) -- this module only
-# ever needs to say *which* fixed kind a given phenomenon is.
+# Every other phenomenon kind's sphere is a fixed recipe, so unlike a
+# nebula's per-instance core/edge color, `sectorscene.js` owns those
+# recipes directly (see its own `CLOUD_KIND_RECIPES`) -- for them this
+# module says *which* fixed kind a given phenomenon is, plus the few things
+# that do vary by instance: an asteroid field's `grainColor`, a supernova
+# remnant's `ageYears` and the `light` of a kind drawn as a point of light.
 
 
 def _phenomenon_cloud_radius_px(radius_ly, half_edge):
+    """A cloud's drawn radius in scene units for its real `radius_ly`, held between 4.0 and `_MAX_CLOUD_RADIUS_PX`;
+    `half_edge` is half the sector's edge in milliparsecs, and without one the answer is 0.0."""
     if not half_edge:
         return 0.0
     radius_mpc = ly_to_milliparsecs(radius_ly)
@@ -925,10 +962,12 @@ def _cloud_data(link_url, phenomenon, x_px, y_px, z_px, radius_px, brightest_sol
     Builds one phenomenon's plain-dict scene entry. A nebula gets its own
     per-instance `coreColor`/`edgeColor` (two gradient stops, `#rrggbbaa`)
     computed from `_NEBULA_TYPE_COLORS`/`_NEBULA_TYPE_ALPHA`; every other
-    kind carries no color data at all -- `sectorscene.js`'s own fixed
-    recipes (mirroring this module's old `_ASTEROID_FIELD_BACKGROUND`/
+    kind's sphere is drawn by `sectorscene.js`'s own fixed recipes
+    (mirroring this module's old `_ASTEROID_FIELD_BACKGROUND`/
     `_BLACK_HOLE_*_BACKGROUND`/`_NEUTRON_STAR_BACKGROUND` constants, now
-    retired from here) draw those from `kind` alone. Carries `href`, the
+    retired from here) from its `kind`, and two colors are still sent from
+    here: an asteroid field's `grainColor` and the `light` of a kind drawn
+    as a point of light (`_PHENOMENON_LIGHTS`, `_ROGUE_LIGHT`). Carries `href`, the
     phenomenon's own detail page, the same as `_star_data` does for a star
     system -- `sectorscene.js`'s info panel links there.
 
@@ -937,7 +976,8 @@ def _cloud_data(link_url, phenomenon, x_px, y_px, z_px, radius_px, brightest_sol
         phenomenon (dict): One entry from `db.query.phenomena_near_sector`
                            (`id`, `type`, `name`, `descriptor`, `radius_ly`,
                            `distance_ly`, and `home`: `False` marks the
-                           entry `neighbor`).
+                           entry `neighbor`; when the row has them, also
+                           `class`, `mass_solar`, `age_years` and `gravity_g`).
         x_px, y_px, z_px (float): Already-normalized scene-space position.
         radius_px (float): This cloud's drawn radius (`_phenomenon_cloud_radius_px`).
         brightest_sol (float, optional): The scene's brightest star, solar luminosities: a point
@@ -1030,9 +1070,42 @@ def map_scene_data(
     compress_binaries=True, clusters=None,
 ):
     """
-    The Sector Map's scene JSON (the `#starmap-data` block `map_scene_data`
-    embeds, and what `/sector/<id>/scene` answers for the Galaxy Map's
-    sector stage, MAP.66). The arguments are `map_scene_data`'s; see it.
+    The Sector Map's scene JSON: what `/sector/<id>/scene` answers for the
+    Galaxy Map's sector stage (MAP.66, `sector_page.sector_scene`).
+
+    Args:
+        link_url (callable): Builds every entry's `href` (see the module
+            docstring).
+        edge_mpc (float): The sector's edge, milliparsecs; without one the
+            scene is laid out as if half an edge were 1.
+        address (tuple or None): The sector's `(shell_index, band_index,
+            wedge_index)`, for its cell outline (`_outline_data`); `None`,
+            or a `None` in it, gives the plain cube.
+        center_pc (tuple or None): The sector's center, galaxy-frame
+            parsecs, or `None` for a sector with no galaxy placement.
+        systems (list[dict]): The placed systems
+            (`sector_page._map_system`): `id`, `name`, `quadrant`,
+            `location`, `x`/`y`/`z` (milliparsecs from the sector's center,
+            along its own axes), `binary_separation_km` and `stars`, each
+            with `star_type`, `temperature_k`, `radius_km`, `luminosity_w`,
+            `metallicity_fe_h` and `temp_display`. The first two stars are
+            drawn.
+        phenomena (list[dict], optional): `db.query.phenomena_near_sector`'s
+            rows (see `_cloud_data`); their `offset_x_ly`/`offset_y_ly`/
+            `offset_z_ly` from the sector's center are already in the
+            galaxy frame.
+        neighbors (list[dict], optional): `db.query.sector_neighbors`'s
+            rows, a not yet generated one with its `bright_stars`
+            (`sector_page._with_bright_stars`).
+        generate (dict, optional): `web.helpers.generate_target`, for the
+            Generate buttons; passed through as `generate`.
+        compress_binaries (bool): Draws a close pair's two dots apart so
+            they read as two (`_BINARY_OFFSET_FRACTION`); false draws them
+            at their real gap (MAP.186, the route's `?binaries=real`).
+        clusters (list[dict], optional): The globular clusters whose sphere
+            reaches into the sector (`sector_page._clusters_reaching`,
+            MAP.381), each drawn as one cloud; drawn only with a
+            `center_pc`.
 
     Returns:
         dict: `sceneHalfPx`, `defaultZoom`, `lyPerPxAtZoom1`, `outline`,
@@ -1203,6 +1276,8 @@ _UNCHARTED_LIGHTS = {
 # What a scatter row has no size for: its drawn radius, in light years.
 _UNCHARTED_RADIUS_LY = {"nebula": 1.5, "supernova_remnant": 1.0}
 _UNCHARTED_COMPACT_RADIUS_LY = 0.02
+"""float: The drawn radius, light years, of every scattered type `_UNCHARTED_RADIUS_LY` does not list (a black hole, a
+neutron star, a quasar)."""
 
 # A hypervelocity star is a bright blue-white star ejected from the core.
 HYPERVELOCITY_EXPECTED_STAR = {"star_type": "B", "temperature_k": 15000.0, "luminosity_sol": 2000.0, "radius_sol": 5.0}
@@ -1211,6 +1286,8 @@ _UNCHARTED_LABELS = {
     "black_hole": "Black hole", "neutron_star": "Neutron star", "nebula": "Planetary nebula",
     "supernova_remnant": "Supernova remnant", "quasar": "Quasar", "hypervelocity_star": "Hypervelocity star",
 }
+"""dict: What each scattered type is called in the name of its scene entry ("Black hole (uncharted)"); a type the table
+lacks is called by its own word, its underscores as spaces."""
 
 
 def _uncharted_position_px(position_pc, center_pc, half_edge_pc):

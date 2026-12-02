@@ -2,8 +2,8 @@
 //
 // The painter for stars (MAP.276, R7 of the body-rendering plan, docs/design/interface/body-rendering.md): a pure
 // function from a look record (planetgen/web/maps/bodylook.py) and a size to equirectangular RGBA pixels, plus the
-// glow numbers a luminosity gives. The disk colour is the look's `color` (the blackbody colour of the star's
-// temperature, the one the sky colour assumes too); this file only adds the texture the class calls for:
+// glow numbers a luminosity gives. The disk color is the look's `color` (the blackbody color of the star's
+// temperature, the one the sky color assumes too); this file only adds the texture the class calls for:
 //
 //   * O, B, A: nearly featureless, tiny granulation contrast;
 //   * F, G: fine granulation, a few dark spots;
@@ -11,13 +11,14 @@
 //   * giants and supergiants: a few huge convection cells, no spots;
 //   * white dwarfs: a smooth hot disk, no granulation.
 //
-// A star is self-luminous, so the texture never goes below 0.7 of the base colour. Same look, same size: same
+// A star is self-luminous, so the texture never goes below 0.7 of the base color. Same look, same size: same
 // pixels. Do not change the noise without a changelog note.
 
 // Versioned like every sibling import (a static import would drop `?v=`).
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { fbm, hashPixels, makeRandom, parseHex } = await import(`./bodytexture.js${VERSION_QUERY}`);
 
+// The Yerkes classes painted as a giant (hypergiants, supergiants, bright giants and giants), in capital letters.
 var GIANT_CLASSES = { "0": 1, IA: 1, "IA+": 1, IAB: 1, IB: 1, II: 1, III: 1 };
 
 // "dwarf", "giant" or "white dwarf" from the Yerkes class; a record without one is treated as a dwarf.
@@ -84,6 +85,9 @@ export function paintStar(look, w, h) {
   }
 
   var rnd = makeRandom(seed ^ 0x2c1b3c6d);
+  // Lays `count` soft round patches on the shade: the shade is multiplied by `multiplier` at a patch's center (under 1 a dark
+  // spot, over 1 a bright patch) and left as it is at its rim. `size` is a patch's radius as a share of the picture's width,
+  // varied by lot from 0.6 to 1.4 of it and never under 1.5 pixels. A patch wraps in longitude and is cut off at a pole.
   function blot(multiplier, count, size) {
     for (var s = 0; s < count; s++) {
       var cx = rnd() * w;
@@ -117,6 +121,7 @@ export function paintStar(look, w, h) {
   return out;
 }
 
+// The picture's fingerprint, for the determinism tests.
 export function starFingerprint(look, w, h) {
   return hashPixels(paintStar(look, w, h));
 }

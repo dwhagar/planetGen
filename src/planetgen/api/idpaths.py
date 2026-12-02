@@ -5,14 +5,18 @@ Where each API answer carries an object ID (API.23).
 
 `ID_PATHS` maps an endpoint name to the rules `ids.translate` applies to its JSON answer: the row ids
 found at those places leave the API as printed IDs. A path is dotted keys with `[]` for each list level;
-a trailing `{}` renames the keys of that object. Keys in `ids.KEY_KINDS` (`sector_id`, `star_system_id`,
-`system_id`, `capital_system_id`, `ref`) are translated wherever they appear in an answer that has rules,
+a trailing `{}` renames the keys of that object, and a `*` stands for any one key (`nodes.*.placed[].id`).
+The value of a rule is the kind of object the id names, or one of the kinds `ids.translate` works out from
+the answer itself: `by-kind` (the row's own `kind`), `phenomenon` (the row's `type`), `ref` (a `kind:id`
+reference) and `navkey` (a NAV node). Keys in `ids.KEY_KINDS` (`sector_id`, `star_system_id`, `system_id`,
+`capital_system_id`, `ref` and the rest of that table) are translated wherever they appear in an answer that has rules,
 so they are not repeated here. An endpoint absent from the table answers no object IDs (an entry with no rules still gets those keys).
 
 Only the kinds in `ids.ACTIVE_KINDS` are translated (every kind has been since API.23 stage 2).
 """
 
 _NEAREST = {"nearest[].id": "system"}
+"""dict: The rule of an answer with a `nearest` list: each entry's `id` is a system's."""
 
 _BODIES = {
     "stars[].id": "star",
@@ -21,6 +25,8 @@ _BODIES = {
     "belts[].id": "belt",
     "comets[].id": "comet",
 }
+"""dict: The rules of an answer that lists a system's bodies: its stars, its planets with their moons, its belts and
+its comets."""
 
 ID_PATHS = {
     "api.sectors": {"items[].id": "sector"},

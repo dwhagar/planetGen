@@ -7,20 +7,22 @@ Four tables. Three are in the control database (`control_schema.sql`, v23): `eng
 the newest attempt) and `engine_attempts` (one row per attempt, with how it ended). The fourth, `engine_items`, is in each galaxy's own database (migration
 0261): one row per job that writes to that galaxy, so a job's commits and its done mark are one transaction.
 
-**Nothing reads or writes these rows yet.** The supervisor (OPS.207) is the writer and the plan-as-rows item (OPS.221) the first reader; this module is what
-both build on, so the column names live in one place.
+**These rows are the plan and the record of every run.** `planrows` writes a run and its jobs as each stage is cut, the supervisor's launcher hands out the `ready` rows
+(`launcher.Launcher`), a unit opens and closes its own attempt (`attempts`) and `jobview` reads the rows for the pages; this module is what they build on, so the column names live in one place.
 
 * **A plan.** `add_run` and `add_jobs` insert a run and its jobs (the cut of a stage, in one transaction with its done mark: the caller commits). `add_jobs`
   is safe to repeat: a job of the same stage, command and item key is the same job, and is not added twice.
-* **An attempt.** `begin_attempt` is the supervisor's dispatch write: it raises the job's attempt number, opens an attempt row and, given the galaxy
-  connection, writes the number to `engine_items` before the job starts. It is the only write the supervisor waits for.
+* **An attempt.** `begin_attempt` is the write that starts an attempt: it raises the job's attempt number, opens an attempt row and, given the galaxy
+  connection, writes the number to `engine_items` before the job's work starts. A unit's own process makes it (`attempts.begin`); the launcher makes it for an opening and for a step of a
+  Generate page job, which have no unit to make it (`launcher.Launcher.start`).
 * **The fence.** `commit_item` is what a job calls in the same transaction as its data: it updates its `engine_items` row `WHERE attempt = mine`. No row
   touched means another attempt took the job: the caller rolls back and stops (`Replaced`). With `done=True` it sets the done time, so the data and the mark
   commit together.
 * **The checkpoint (OPS.219).** `commit_item` given `cursor` and `results` also stores, in the same transaction, the number of pieces the unit has finished (`cursor_key`) and what the newly
   finished ones returned (`engine_piece_results`, one row for each piece that returned something). `begin_attempt` keeps both for a job run again, so `resume_point` hands the engine
   the cursor and the results to start from.
-* **The writer.** `Writer` runs ledger calls on its own thread and connection, so the supervisor's loop never waits on MySQL.
+* **The writer.** `Writer` runs ledger calls on its own thread and connection, so that a loop need not wait on MySQL. Nothing in the product makes one: each caller above writes on a
+  connection of its own.
 """
 
 import json
@@ -103,6 +105,8 @@ def set_wait(conn, job_id, reason):
     """
     Notes why a job that has not started is not starting (`reason`, the words the memory gate gave a worker that held it, OPS.224), on the row of a job that is still `waiting`; a job that has begun
     (or is over) keeps its state. Returns whether the row took it. The caller commits.
+    Its one caller, `attempts.note_wait`, is reached only from `dispatch.note_reasons`, which nothing in the product calls: the launcher writes the `waited` of a `ready` row itself
+    (`launcher.Launcher._note`).
     """
     reason = None if reason is None else (reason if len(reason) <= WAITED_CHARS else reason[:WAITED_CHARS - 3] + "...")
     return conn.execute("UPDATE engine_jobs SET waited = ?, updated_at = NOW(6) WHERE id = ? AND state = 'waiting'", (reason, job_id)).rowcount > 0
@@ -112,6 +116,7 @@ def begin_attempt(conn, job_id, galaxy_conn=None, pid=None):
     """
     The dispatch write: raises the job's attempt number, opens its attempt row (`running`) and sets the job running, and returns the new number. Given the galaxy's
     connection, it also writes the number to the job's `engine_items` row, before the job starts, so the fence has a number to hold. Commits both.
+    An attempt of the job that is still `running` is closed `lost` first (OPS.223: nobody closed it), and a run that is `waiting` becomes `running` (OPS.281).
     """
     end_running(conn, job_id, "lost", error_kind="lost", error_text="the attempt wrote no end: its process was gone when the next attempt began")       # OPS.223: an attempt nobody closed
     conn.execute("UPDATE engine_jobs SET attempt = attempt + 1, state = 'running', waited = NULL, updated_at = NOW(6) WHERE id = ?", (job_id,))
@@ -169,6 +174,7 @@ ERROR_TEXT_CHARS = 8000
 
 
 def _clip(text):
+    """`text` cut to `ERROR_TEXT_CHARS` characters, with its whole length said after the cut, when it is longer; `None` stays `None`."""
     return text if text is None or len(text) <= ERROR_TEXT_CHARS else text[:ERROR_TEXT_CHARS] + f"... ({len(text)} characters)"
 
 
@@ -193,7 +199,7 @@ def commit_item(galaxy_conn, job_id, attempt, cursor_key=None, done=False, resul
 
 
 def item_state(galaxy_conn, job_id):
-    """`{"attempt", "cursor_key", "done"}` of the job's `engine_items` row, or `None` for a job with no row: what the supervisor reads to learn a job is done."""
+    """`{"attempt", "cursor_key", "done"}` of the job's `engine_items` row, or `None` for a job with no row. Nothing in the product calls it."""
     row = galaxy_conn.execute("SELECT attempt, cursor_key, done_at FROM engine_items WHERE job_id = ?", (job_id,)).fetchone()
     return None if row is None else {"attempt": row["attempt"], "cursor_key": row["cursor_key"], "done": row["done_at"] is not None}
 
@@ -220,12 +226,14 @@ class Writer:
     """
 
     def __init__(self, connect):
+        """Starts the writer's thread (a daemon). `connect()` is called on that thread, before the first call it runs and again after a rollback that failed."""
         self._connect = connect
         self._queue = queue.Queue()
         self._thread = threading.Thread(target=self._run, name="ledger-writer", daemon=True)
         self._thread.start()
 
     def submit(self, call):
+        """Queues `call(conn)`, which the writer's thread runs and commits; returns at once."""
         self._queue.put(("call", call))
 
     def flush(self, timeout=30.0):
@@ -235,11 +243,13 @@ class Writer:
         return done.wait(timeout)
 
     def close(self, timeout=30.0):
+        """Waits for what was queued (`flush`), then stops the thread and waits for it to end, each for at most `timeout` seconds. The thread closes the connection as it ends."""
         self.flush(timeout)
         self._queue.put(("stop", None))
         self._thread.join(timeout)
 
     def _run(self):
+        """The thread: takes what was queued in order, runs and commits each call, and logs and rolls back one that raised (see the class). Ends when `close` says so."""
         conn = None
         while True:
             what, call = self._queue.get()

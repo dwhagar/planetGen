@@ -417,6 +417,9 @@ class GatedPhonemeCodec:
             prev_phoneme: Optional[str],
             digits: List[str]
         ) -> None:
+            """Reads on from `index`: tries each phoneme that could start there, the longest first, and goes on from every one the
+            encoder would itself have written in that state. A reading that reaches the end of the word is kept under its digit
+            count (the first one found for a count stays)."""
             if index == len(word):
                 readings.setdefault(len(digits), digits[:])
                 return

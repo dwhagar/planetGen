@@ -66,12 +66,16 @@ ENVELOPE_VERSION = system_module.SERIALIZATION_SCHEMA_VERSION
 """int: The version of the system envelope (`StarSystem.to_dict()`) an operation and a plan outcome use."""
 
 _km_to_au = units.converter("km", "au")
+"""callable: Kilometers to astronomical units: the orbits a planet can hold moons in come in kilometers
+(`planetPhysics.moon_orbit_bounds_km`), a plan's distances in AU."""
 
 # --- states -------------------------------------------------------------------------------------------------------
 
 DRAFT, REQUESTED, PROPOSED, APPROVED, APPLIED, UNDONE, STALE, REJECTED, WITHDRAWN = (
     "draft", "requested", "proposed", "approved", "applied", "undone", "stale", "rejected", "withdrawn")
 STATES = (DRAFT, REQUESTED, PROPOSED, APPROVED, APPLIED, UNDONE, STALE, REJECTED, WITHDRAWN)
+"""tuple: Every state a plan can be in. `TRANSITIONS` says which state follows which; `UNDONE`, `REJECTED` and
+`WITHDRAWN` are ends."""
 
 TRANSITIONS = {
     DRAFT: (REQUESTED, PROPOSED, WITHDRAWN),
@@ -88,6 +92,8 @@ TRANSITIONS = {
 
 ROLE_USER, ROLE_MODERATOR, ROLE_ADMIN, ROLE_SYSTEM = "user", "moderator", "admin", "system"
 ROLES = (ROLE_USER, ROLE_MODERATOR, ROLE_ADMIN, ROLE_SYSTEM)
+"""tuple: Every role a transition can be recorded under (`Plan._move` refuses any other)."""
+
 APPROVER_ROLES = (ROLE_ADMIN,)
 """tuple: The roles that propose, approve and reject a plan. `system` is the engine itself (a stale mark)."""
 
@@ -95,12 +101,16 @@ APPROVER_ROLES = (ROLE_ADMIN,)
 
 SYSTEM, STAR, PLANET, MOON, BELT, COMET = "system", "star", "planet", "moon", "belt", "comet"
 KINDS = (SYSTEM, STAR, PLANET, MOON, BELT, COMET)
+"""tuple: The kinds of object a `Ref` can name. A comet is part of the effect diff (`_index` lists it, so a change to
+one shows), but no operation can be aimed at one (`_locate` refuses it)."""
 
 KEEPABLE = ("name", "orbit")
 """tuple: The aspects a regeneration may be told to keep. The edit functions regenerate a body at its own orbit under
 its own name, so those two are always kept for now; redrawing them comes with the rearranger (ADM.75)."""
 
 DEFAULT_KEEP = ("name", "orbit")
+"""tuple: What a `Regenerate` keeps when it is not told: both, the only keep set `_apply_regenerate` accepts for
+now."""
 
 
 class PlanError(ValueError):
@@ -127,6 +137,7 @@ class Ref:
     id: object = None
 
     def __post_init__(self):
+        """Refuses an unknown kind, a system that carries an id, and any other object without one."""
         if self.kind not in KINDS:
             raise PlanError(f"unknown kind of object: {self.kind!r}")
         if (self.kind == SYSTEM) != (self.id is None):
@@ -138,10 +149,12 @@ class Ref:
         return str(self.system) if self.kind == SYSTEM else f"{self.system}/{self.kind}:{self.id}"
 
     def to_dict(self):
+        """The reference as JSON-ready data."""
         return {"system": self.system, "kind": self.kind, "id": self.id}
 
     @classmethod
     def from_dict(cls, data):
+        """Rebuilds a reference from `to_dict`'s data; with no kind it is a system."""
         return cls(data["system"], data.get("kind", SYSTEM), data.get("id"))
 
 
@@ -218,6 +231,8 @@ def _check_moon_distance(planet, distance, forced):
 
 
 def _number(value, label, positive=True):
+    """`value` as a finite float, above zero unless `positive` is false. Raises `PlanError` naming `label` for
+    anything else."""
     try:
         number = float(value)
     except (TypeError, ValueError) as exc:
@@ -237,6 +252,8 @@ class Operation:
     OP: ClassVar[str] = ""
 
     def to_dict(self):
+        """The operation's envelope: its `OP` name, the envelope version and every field, with a `Ref` as its own
+        dict and a tuple or set as a list (a set sorted), so the whole is JSON-ready."""
         data = {"op": self.OP, "schema_version": ENVELOPE_VERSION}
         for item in dataclasses.fields(self):
             value = getattr(self, item.name)
@@ -281,7 +298,9 @@ class Move(Operation):
     """
     Moves `target`: a planet or belt to `distance_au` from its star, a moon to `distance_au` from its planet, a
     system to `position` in its sector. `before` is what it was moved from, kept so the approval screen can show
-    the drift an orbital update causes (`Plan.drift`).
+    the drift an orbital update causes (`Plan.drift`). `forced` lets a system sit closer to a neighbor than their
+    Hill spheres need, and a moon outside the orbits its planet can hold; the limits of a planet's or belt's orbit
+    (the farthest stable orbit, the star itself) are never overridden.
     """
 
     OP: ClassVar[str] = "move"
@@ -294,7 +313,8 @@ class Move(Operation):
 
 @dataclass
 class SetAspect(Operation):
-    """Sets one aspect of `target` to `value` (`ASPECTS`). `forced` takes a value the generator would not draw."""
+    """Sets one aspect of `target` to `value` (`ASPECTS`). `forced` takes a value the generator would not draw;
+    neither aspect registered in this module reads it."""
 
     OP: ClassVar[str] = "set_aspect"
     target: Ref
@@ -305,7 +325,8 @@ class SetAspect(Operation):
 
 @dataclass
 class Regenerate(Operation):
-    """Redraws a planet, moon or belt, keeping what `keep` names (`KEEPABLE`)."""
+    """Redraws a planet, moon or belt, keeping what `keep` names (`KEEPABLE`). Nothing reads `forced` on this
+    operation."""
 
     OP: ClassVar[str] = "regenerate"
     target: Ref
@@ -318,7 +339,8 @@ class Add(Operation):
     """
     Adds a `planet` or a `belt` to the system `target`, or a `moon` to the planet `target`, at `distance_au`. A
     planet needs a `name`; a belt its `lower_au` and `upper_au`. A new body's class is derived from its conditions
-    (epoch 121), not asked for. `new_id` is the provisional id the new object goes by in the plan.
+    (epoch 121), not asked for. `new_id` is the provisional id the new object goes by in the plan. `forced` lets a
+    moon sit outside the orbits its planet can hold; it is not read for a planet or a belt.
     """
 
     OP: ClassVar[str] = "add"
@@ -334,7 +356,7 @@ class Add(Operation):
 
 @dataclass
 class Remove(Operation):
-    """Removes a planet (with its moons), a moon or a belt."""
+    """Removes a planet (with its moons), a moon or a belt. Nothing reads `forced` on this operation."""
 
     OP: ClassVar[str] = "remove"
     target: Ref
@@ -363,11 +385,14 @@ class _Sim:
     """The systems of a world, copied the first time an operation touches one, and their placements."""
 
     def __init__(self, world):
+        """Starts with no copy of a system; the placements are copied at once, because a system move changes them."""
         self.world = world
         self.systems = {}
         self.placements = dict(world.placements)
 
     def system(self, ref):
+        """The copy of the system `ref` is in, made (a deep copy of the stored one) the first time it is asked for.
+        Raises `PlanError` for a system the world does not hold."""
         if ref.system not in self.systems:
             if ref.system not in self.world.systems:
                 raise PlanError(f"no such system: {ref.system}")
@@ -376,11 +401,19 @@ class _Sim:
 
 
 def _outside_floor(system, star, body):
+    """Whether `body`'s inner edge lies inside the distance `star`'s history has emptied of planets
+    (`StarSystem._engulfment_radius_au`; that is 0 for a star with no such history, which rules nothing out)."""
     floor = system_module.StarSystem._engulfment_radius_au(star)
     return floor and validation.inner_edge_au(body) < floor
 
 
 def _move_system(sim, op):
+    """
+    Moves a system inside its sector. The position must be three finite numbers inside the sector cube (when the
+    world gives its edge), and the system must keep, from every other placed system the world holds, the distance
+    their Hill spheres need (`galaxy_sector.required_separation_ly`) unless the move is forced. Only the placement
+    changes; nothing inside the system does.
+    """
     system = sim.system(op.target)
     if op.position is None or len(op.position) != 3:
         raise PlanError("moving a system needs a position of three coordinates")
@@ -402,6 +435,14 @@ def _move_system(sim, op):
 
 
 def _move_orbit(sim, op):
+    """
+    Moves a moon, a planet or a belt to a new distance and stabilizes the system.
+
+    A moon must stay within the orbits its planet can hold unless the move is forced; its orbit and its planet's
+    reflex motion are worked out again. A planet or a belt must end inside its star's farthest stable orbit and
+    outside the star, forced or not; a belt keeps its width (both limits shift with its distance). The summary says
+    so when the spacing pass then moved the body on from the distance asked for.
+    """
     system, body, owner = _locate(sim, op.target)
     distance = _number(op.distance_au, "the distance")
     if op.target.kind == MOON:
@@ -433,6 +474,7 @@ def _move_orbit(sim, op):
 
 
 def _apply_move(sim, op):
+    """Applies a `Move`: a system by position, a planet, moon or belt by distance. Nothing else can be moved."""
     if op.target.kind == SYSTEM:
         return _move_system(sim, op)
     if op.target.kind not in (PLANET, MOON, BELT):
@@ -450,6 +492,8 @@ class Aspect:
 
 
 def _set_name(sim, op, system, obj, owner):
+    """The `name` aspect: 1 to 120 characters once stripped. Renaming a planet also renames each moon that still
+    carries the planet's old name and its letter; a moon the admin named by hand keeps its name."""
     value = str(op.value or "").strip()
     if not value or len(value) > 120:
         raise PlanError("a name is 1 to 120 characters")
@@ -463,6 +507,8 @@ def _set_name(sim, op, system, obj, owner):
 
 
 def _set_star_type(sim, op, system, obj, owner):
+    """The `star_type` aspect: `edits.change_star` on the system, which takes a single star only. What it refuses
+    (a `ValueError`) becomes a `PlanError`."""
     try:
         result, _star = edits.change_star(system, str(op.value))
     except ValueError as exc:
@@ -491,6 +537,8 @@ def register_aspect(name, kinds, apply):
 
 
 def _apply_set_aspect(sim, op):
+    """Applies a `SetAspect` with the function `ASPECTS` holds for it. Raises `PlanError` for an aspect that is
+    not registered, or one that does not apply to the target's kind."""
     aspect = ASPECTS.get(op.aspect)
     if aspect is None:
         raise PlanError(f"unknown aspect {op.aspect!r}; the aspects are {', '.join(sorted(ASPECTS))}")
@@ -502,6 +550,8 @@ def _apply_set_aspect(sim, op):
 
 
 def _apply_regenerate(sim, op):
+    """Applies a `Regenerate` with `edits.regenerate_body`. The keep set must name only aspects of `KEEPABLE`, and
+    both of them: the edit functions always keep the name and the orbit."""
     if op.target.kind not in (PLANET, MOON, BELT):
         raise PlanError(f"a {op.target.kind} cannot be regenerated by a plan yet")
     keep = tuple(op.keep)
@@ -516,6 +566,7 @@ def _apply_regenerate(sim, op):
 
 
 def _apply_remove(sim, op):
+    """Applies a `Remove` with `edits.remove_body`."""
     if op.target.kind not in (PLANET, MOON, BELT):
         raise PlanError(f"a {op.target.kind} cannot be removed by a plan yet")
     system, body, owner = _locate(sim, op.target)
@@ -523,6 +574,12 @@ def _apply_remove(sim, op):
 
 
 def _add_planet(sim, op, system):
+    """
+    Adds a planet to the system's primary star, generated at the asked distance, which must lie inside the star's
+    farthest stable orbit. When the generator settles the planet at another distance it is set back to the one asked
+    for and brought in line with it (`validation.reconcile_moved_planet`). The planet goes by the asked name and the
+    provisional id; a moon it was generated with goes by `<provisional id>-<moon name>`.
+    """
     if op.target.kind != SYSTEM:
         raise PlanError("a planet is added to a system")
     name = str(op.name or "").strip()
@@ -547,6 +604,11 @@ def _add_planet(sim, op, system):
 
 
 def _add_moon(sim, op, system):
+    """
+    Adds a moon to the planet `op.target`, at a distance the planet can hold unless the operation is forced. Every
+    moon of the planet is then named again by letter in orbital order (`edits.name_moons`), the new one among them.
+    Raises `PlanError` when the planet can hold no moon at all.
+    """
     if op.target.kind != PLANET:
         raise PlanError("a moon is added to a planet")
     _system, planet, _owner = _locate(sim, op.target)
@@ -564,6 +626,8 @@ def _add_moon(sim, op, system):
 
 
 def _add_belt(sim, op, system):
+    """Adds an asteroid belt to the system's primary star: its distance must lie between its two limits, and its
+    upper limit inside the star's farthest stable orbit."""
     if op.target.kind != SYSTEM:
         raise PlanError("a belt is added to a system")
     distance = _number(op.distance_au, "the distance")
@@ -581,6 +645,7 @@ def _add_belt(sim, op, system):
 
 
 def _apply_add(sim, op):
+    """Applies an `Add` by what it adds. The operation must carry its provisional id, which `Plan.add` gives it."""
     if op.new_id is None:
         raise PlanError("an added object needs its provisional id; add the operation with Plan.add")
     system = sim.system(op.target)
@@ -644,11 +709,13 @@ class Change:
     indirect: bool = False
 
     def to_dict(self):
+        """The change as JSON-ready data."""
         return {"ref": self.ref.to_dict(), "field": self.field, "before": self.before, "after": self.after,
                 "indirect": self.indirect}
 
     @classmethod
     def from_dict(cls, data):
+        """Rebuilds a change from `to_dict`'s data."""
         return cls(Ref.from_dict(data["ref"]), data["field"], data["before"], data["after"], data.get("indirect", False))
 
 
@@ -673,22 +740,27 @@ class Effect:
         return sorted(set(self.touched) - set(self.direct))
 
     def to_dict(self):
+        """The effect as JSON-ready data."""
         return {"changes": [change.to_dict() for change in self.changes], "summaries": list(self.summaries),
                 "warnings": list(self.warnings), "direct": list(self.direct)}
 
     @classmethod
     def from_dict(cls, data):
+        """Rebuilds an effect from `to_dict`'s data."""
         return cls([Change.from_dict(item) for item in data["changes"]], list(data["summaries"]),
                    list(data["warnings"]), list(data["direct"]))
 
 
 def _flat(obj):
+    """An object's fields for the diff (its `to_dict`), without its moons: each moon is an object of its own in the
+    index, so its changes are rows of their own."""
     data = obj.to_dict()
     data.pop("moons", None)
     return data
 
 
 def _summary(obj):
+    """What stands for a whole object the plan adds or removes (a `"*"` change): its name, class and distance."""
     return {"name": getattr(obj, "name", None), "class": getattr(obj, "planet_class", None),
             "distance": getattr(obj, "distance", None)}
 
@@ -698,6 +770,7 @@ def _index(system_id, system):
     found = {}
 
     def put(kind, ident, obj):
+        """Files `obj` under the key of its reference."""
         ref = Ref(system_id, kind, ident)
         found[ref.key] = (ref, obj)
 
@@ -783,10 +856,12 @@ class Transition:
     note: str = None
 
     def to_dict(self):
+        """The transition as JSON-ready data."""
         return dataclasses.asdict(self)
 
     @classmethod
     def from_dict(cls, data):
+        """Rebuilds a transition from `to_dict`'s data."""
         return cls(**data)
 
 
@@ -817,6 +892,9 @@ def _current_orbit(world, ref):
 
 
 def _same(a, b):
+    """Whether a value a move was planned from and the value now are the same: two floats when they agree to a
+    relative 1e-12, two sequences (a tuple and a list alike) when they have the same length and every pair of
+    elements is the same, anything else when equal."""
     if isinstance(a, (tuple, list)) and isinstance(b, (tuple, list)):
         return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
     if isinstance(a, float) and isinstance(b, float):
@@ -872,6 +950,9 @@ class Plan:
     # --- states --------------------------------------------------------------------------------------------
 
     def _move(self, to_state, who, role, now, note=None):
+        """Moves the plan to `to_state` and records the `Transition` (at `now`, or the clock's time when `None`).
+        Raises `PlanStateError` when `TRANSITIONS` does not allow the move from the state it is in, or for an
+        unknown role."""
         if to_state not in TRANSITIONS[self.state]:
             raise PlanStateError(f"a {self.state} plan cannot become {to_state}")
         if role not in ROLES:
@@ -881,6 +962,7 @@ class Plan:
 
     @staticmethod
     def _approver(role, what):
+        """Raises `PlanStateError` unless `role` is an approving one; `what` is the verb the message uses."""
         if role not in APPROVER_ROLES:
             raise PlanStateError(f"only {' or '.join(APPROVER_ROLES)} can {what} a plan, not a {role}")
 
@@ -907,6 +989,8 @@ class Plan:
                             if key in before}
 
     def _capture_before(self, world):
+        """Records on every `Move` what its target starts from in `world` (`Move.before`), which `drift` compares
+        with later."""
         for op in self.operations:
             if isinstance(op, Move):
                 op.before = _current_orbit(world, op.target)
