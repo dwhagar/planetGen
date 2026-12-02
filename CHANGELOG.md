@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5017+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The recipe memory's docstring carries the same "defined by" tag as the other cache sizes, so the constants guard is green again.
+
+### Fixed
+- `mixture_draw.RECIPE_MEMORY` (PERF.301, PR 7691) said "a cache size" without the tag its siblings `SOLVE_MEMORY` and `EXOBASE_MEMORY` carry, so `test_constants_completeness` was red on main. Words only.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5016+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The air solver remembers two things it asked for again at every trial, so a world's air solves faster; no generated number changes.
