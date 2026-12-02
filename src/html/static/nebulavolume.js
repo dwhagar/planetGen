@@ -13,6 +13,9 @@
 // What the server packs (planetgen.galaxy.nebula_volume.pack).
 export const MAGIC = "NVOL";
 export const PACK_VERSION = 1;
+// The header's length: the magic (4 bytes), the version and the level (a byte each), the count of points (a uint32) and the lattice
+// spacing in parsecs (a float32), little-endian. Each point then takes 14 bytes more, stored by column: x, y and z steps (int32s),
+// the strength and the family (a byte each).
 const HEADER_BYTES = 14;
 
 // A node's volume is asked for once a nebula in it is this many pixels across (radius), and at most this many are held at once, the
@@ -30,6 +33,7 @@ export const MAX_SPLAT_PX = 420;
 export const POINT_ALPHA = 0.045;
 export const CAP = 0.5;
 
+// The smooth step of `x`, held to 0..1: 0 at 0, 1 at 1, level at both ends (3t² − 2t³).
 function ease(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
@@ -47,6 +51,7 @@ export function decodeVolume(buffer) {
   const count = view.getUint32(6, true);
   const spacingPc = view.getFloat32(10, true);
   if (bytes.length !== HEADER_BYTES + count * 14) throw new Error("nebula volume is the wrong length");
+  // One column of `count` little-endian int32s that starts at byte `offset`.
   const column = (offset) => {
     const out = new Int32Array(count);
     for (let i = 0; i < count; i++) out[i] = view.getInt32(offset + 4 * i, true);
@@ -145,7 +150,7 @@ export const NEBULA_TINT_GLSL = [
 
 // MAP.430: the far-zoom gas lanes. The galaxy's gas (the model density every nebula contour reads, GEN.1267) is one more volume, asked for as the key
 // LANES_KEY (`GET /galaxy/nebula-volume?key=gas`, planetgen/db/nebula_volumes.py `gas_lanes_volume`): a coarse lattice of the galaxy plane, 128 pc
-// apart, each point as strong as the gas there. It is held whenever the layer is on, drawn dimly (LANES_ALPHA: a point's splat overlaps its neighbours
+// apart, each point as strong as the gas there. It is held whenever the layer is on, drawn dimly (LANES_ALPHA: a point's splat overlaps its neighbors
 // four or five deep, so a point at full strength adds a little), and each splat is faded where it is large on the screen (LANES_FADE_PX, the width of
 // one splat, LANES_SPLAT_STEPS lattice steps wide, before the clamp): as the camera comes in, the lanes dissolve into the nebulae of the nodes, which have been loading and fading in
 // (volumeAlpha) since a nebula was MIN_RADIUS_PX across, and a lane never shows as a grid of big blobs.
@@ -253,6 +258,8 @@ export function createVolumeStore(fetchBytes, onChange, clock) {
   const states = new Map();
   const queue = [];
   let inFlight = 0;
+  // Starts queued requests while fewer than MAX_REQUESTS are in flight; a key that is no longer queued (released since) is passed over.
+  // When a request ends, well or badly, `onChange(key)` is told and the queue moves on.
   function pump() {
     while (inFlight < MAX_REQUESTS && queue.length) {
       const key = queue.shift();

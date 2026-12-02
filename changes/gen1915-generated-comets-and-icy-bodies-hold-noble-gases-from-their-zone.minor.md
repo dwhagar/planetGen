@@ -1,0 +1,11 @@
+**Headline:** Generated comets and icy bodies now carry argon, krypton and xenon, each the amount the ice holds at the temperature of the disk where the body formed (the clathrate law of GEN.1904), instead of none.
+
+### Changed
+- GEN.1915: a comet of a star draws its zone's distance once (`comet_ice_budget.formation_distance_au`, the log-uniform draw the carbon oxides already used), reads the disk's temperature there (`comet_ice_formation.disk_formation_temperature_k`) and takes Ar, Kr and Xe as percent of its water from `comet_ice_formation.noble_percent`: row k7's `latent_log10` at that temperature plus a draw of the species' `residual_dex` (Ar 0.4, Kr 0.15, Xe 0.15 dex). The three draws come from the comet's own zone stream, so the run's stream is unchanged. `small_body_composition.draw_comet` adds them to the volatiles and to the nucleus's components (rows ar_ice, kr_ice, xe_ice) and stores them in `detail["volatiles"]`. An interstellar comet, a comet of no star and a comet of a star with no abundances hold none.
+- An icy body (`bulk_draw._with_noble_ice`, after the nitrogen) and a moon with ice take the same three at `formation_temperature_k(body)`, with the host's nitrogen per carbon and argon per carbon (`bulk_draw.host_n_over_c`, new `host_ar_over_c`). A body whose volatiles hold no CO draws none. `ice_species.shares_of_percent` already sends them to the other ice, so the stored ice columns need no change.
+- A zone warmer than the clathrate lines holds next to none (Sun-like star: 1e-8 percent of the water at 9 AU), a zone from about 15 AU holds Ar 0.22, Kr 1.2e-4 and Xe 1.6e-5 percent of the water (the cages' share, 67P's argon is the same order), and a zone under 12 K holds the whole nebular amount (Ar 2.7 percent).
+- Argon and krypton ice have no grain density in the table: stand-ins of 1620 and 3100 kg/m3 (`ICE_STAND_IN_DENSITIES`), under 0.01 percent of any comet's density.
+- Reuse: `comet_ice_formation.latent_log10`, `residual_dex`, `disk_formation_temperature_k` (its wiring-register line is gone, it has a caller), `comet_ice_budget.formation_ratios`, `bulk_draw.disk_volatile_ratios`, `ice_forming_ratios`, `_with_nitrogen_ice`'s host ratio (now public as `host_n_over_c`).
+
+generation-output: changed
+generation-affects: fill

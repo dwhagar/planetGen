@@ -1,7 +1,7 @@
 // html/static/ringpaint.js
 //
 // The painter for a planet's rings (MAP.275). A pure function from the ring entry of a look record (planetgen/web/maps/ringlook.py: the edges in
-// planet radii, the optical depth, the colour, the peak opacity and the gaps a moon digs at its resonances) to a strip of RGBA pixels running
+// planet radii, the optical depth, the color, the peak opacity and the gaps a moon digs at its resonances) to a strip of RGBA pixels running
 // from the ring's inner edge (pixel 0) to its outer edge: ringlets of a broad ring from seeded noise, a few thin ringlets for a narrow ring, a soft
 // haze for a dusty one, and a gap where each resonance falls. The strip is mapped onto the ring mesh by `ringGeometry` (radial UVs).
 //
@@ -10,9 +10,11 @@
 //
 // Same ring, same seed, same size: same pixels. Do not change the noise or the constants without a changelog note.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { fbm, hashPixels, makeRandom } = await import(`./bodytexture.js${VERSION_QUERY}`);
 
+// The strip's width in pixels when the caller gives none.
 export var STRIP_PIXELS = 512;
 // How much of the strip's width each kind fades over at its edges (a share of the width).
 var EDGE_SHARE = { dusty: 0.35, narrow: 0.04, broad: 0.03 };
@@ -22,15 +24,17 @@ export var RINGLET_SWING = 0.35;
 export var NARROW_RINGLETS = 4;
 export var NARROW_WIDTH = 0.025;
 export var NARROW_CONCENTRATION = 6;
+// The most opaque the core of a narrow ring's ringlet is drawn.
 var NARROW_PEAK = 0.85;
 
+// 0 at `lo` and below, 1 at `hi` and above, and a smooth S-curve between.
 function smoothstep(lo, hi, x) {
   var t = Math.max(0, Math.min(1, (x - lo) / (hi - lo)));
   return t * t * (3 - 2 * t);
 }
 
 // The opacity profile of the ring at share `x` (0 inner edge, 1 outer edge) before the gaps: `{ level, tone }`, `level` 0 to 1 of the peak opacity,
-// `tone` 0.85 to 1.15 brightening or dimming the colour with the ringlets.
+// `tone` 0.85 to 1.15 brightening or dimming the color with the ringlets.
 function profile(ring, seed, ringlets, x) {
   var edge = EDGE_SHARE[ring.kind] === undefined ? EDGE_SHARE.broad : EDGE_SHARE[ring.kind];
   var fade = smoothstep(0, edge, x) * smoothstep(0, edge, 1 - x);

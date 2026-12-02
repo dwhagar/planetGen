@@ -29,24 +29,30 @@ await fieldsReady();
 
 const G = 6.6743e-11; // m^3 kg^-1 s^-2
 
+// The `sl-option`s of a Shoelace select, as an array.
 function optionsOf(select) {
   return Array.from(select.querySelectorAll("sl-option"));
 }
 
+// The option that holds the select's value, or null when nothing is chosen.
 function chosenOption(select) {
   return optionsOf(select).find((option) => option.value === select.value) || null;
 }
 
+// Offers an option when it `fits`, and takes it out when it does not: hidden so the list does not show it, disabled so it cannot be picked.
 function offer(option, fits) {
   option.hidden = !fits;
   option.disabled = !fits;
 }
 
+// The orbit distance in km at `step` of the slider's `steps`: each step the same factor farther out, from `lowestKm` at step 0 to
+// `highestKm` at the last step, with a step outside the slider clamped to it. The same sum as `facilities.distance_from_step`.
 function distanceFromStep(step, steps, lowestKm, highestKm) {
   const fraction = Math.min(Math.max(step, 0), steps) / steps;
   return lowestKm * Math.pow(highestKm / lowestKm, fraction);
 }
 
+// Wires the Kind and Type lists of one form. Does nothing when the form has no Kind or no Type list.
 function setUpTypes(form) {
   const kind = form.querySelector("[data-facility-kind]");
   const type = form.querySelector("[data-facility-type]");
@@ -54,11 +60,14 @@ function setUpTypes(form) {
     return;
   }
   const sets = form.querySelectorAll("[data-facility-type-fields]");
+  // Shows the fields of the chosen type and hides every other type's.
   const show = () => {
     for (const fields of sets) {
       fields.hidden = fields.dataset.facilityTypeFields !== type.value;
     }
   };
+  // Offers only the types of the chosen kind (a type with no `data-kind` fits every kind), clears a chosen type that no longer fits,
+  // and shows the fields of what is chosen now.
   const filterTypes = () => {
     for (const option of optionsOf(type)) {
       offer(option, !option.dataset.kind || option.dataset.kind === kind.value);
@@ -74,6 +83,8 @@ function setUpTypes(form) {
   filterTypes();
 }
 
+// Wires one form: its Kind and Type lists first, then Placement, Host and the orbit slider. A form that lacks one of the last three
+// (or the slider's block or readout) keeps only the first.
 function setUp(form) {
   setUpTypes(form);
   const placement = form.querySelector("[data-facility-placement]");
@@ -85,6 +96,10 @@ function setUp(form) {
     return;
   }
 
+  // Writes what the slider's step means for the chosen host: the distance, the period of a circular orbit there (Kepler's third law
+  // with the host's `data-mass-kg`) and the speed along it. With no host chosen, or a host that has no slider range (no `data-min-km`:
+  // an asteroid belt, or a body whose size or mass is not known), the readout is emptied. The slider's `aria-valuetext` gets the
+  // distance in words, for a screen reader.
   const showReadout = () => {
     const option = chosenOption(host);
     if (!option || !option.dataset.minKm) {
@@ -101,6 +116,8 @@ function setUp(form) {
     slider.setAttribute("aria-valuetext", formatDistanceKmSpoken(km));
   };
 
+  // Offers only the hosts that take the chosen placement, moves the choice to the first host that fits when none is chosen or the
+  // chosen one does not fit, shows the orbit slider only for "in orbit" (`orbital`), and brings the readout up to date.
   const filterHosts = () => {
     const chosen = placement.value;
     let firstShown = null;
@@ -125,6 +142,7 @@ function setUp(form) {
   filterHosts();
 }
 
+// Every facility form of the page gets its own wiring.
 for (const form of document.querySelectorAll(".facility-form")) {
   setUp(form);
 }

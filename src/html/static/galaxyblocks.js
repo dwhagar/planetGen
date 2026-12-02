@@ -11,6 +11,7 @@
 // view's rim and the near cut are left to the shader, so a built scene
 // stays right while the camera zooms and turns within it.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 const {
@@ -80,11 +81,13 @@ const PRISM_DENSITY_SHARE = 0.45;
 const PRISM_LIGHT = normalize([0.35, -0.3, 0.9]);
 const PRISM_AMBIENT = 0.35;
 
+// A vector scaled to length 1.
 function normalize(v) {
   const length = Math.hypot(v[0], v[1], v[2]);
   return [v[0] / length, v[1] / length, v[2] / length];
 }
 
+// The point `t` of the way from `a` to `b`, component by component.
 function lerp3(a, b, t) {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
@@ -102,11 +105,14 @@ export function blockFillStep(cell) {
   return FILLED_MIN_STEP + (1 - FILLED_MIN_STEP) * share;
 }
 
+// Where a relative density stands on the blocks' log ramp: 0 at PRISM_DENSITY_LOW and under, 1 at PRISM_DENSITY_HIGH and over.
 export function prismIntensity(relativeDensity) {
   const t = Math.log(Math.max(relativeDensity, 1e-9) / PRISM_DENSITY_LOW) / Math.log(PRISM_DENSITY_HIGH / PRISM_DENSITY_LOW);
   return Math.max(0, Math.min(1, t));
 }
 
+// A block's opacity from its density and its filled share alone (no statistics): the unfilled opacity, moved toward MAX_FILL_OPACITY
+// by `blockFillStep`.
 export function blockOpacity(cell) {
   const base = BLOCK_OPACITY_SPARSE + (BLOCK_OPACITY_DENSE - BLOCK_OPACITY_SPARSE) * prismIntensity(cell.density || 0);
   return base + (MAX_FILL_OPACITY - base) * blockFillStep(cell);
@@ -126,6 +132,7 @@ export function statsRanges(cells) {
     }
     const density = Math.log1p(stats.systems / cell.filled);
     const luminosity = Math.log10(Math.max(stats.luminosity_sol, 1e-9));
+    // Takes one value into a range.
     const add = function (range, value) {
       range.min = Math.min(range.min, value);
       range.max = Math.max(range.max, value);
@@ -147,13 +154,13 @@ export function statsRanges(cells) {
   return ranges;
 }
 
-// MAP.143: the steps of the Habitable worlds colour and their hue (sRGB, one hue, light rising with the count so
-// it still reads in greyscale and against the dark map).
+// MAP.143: the steps of the Habitable worlds color and their hue (sRGB, one hue, light rising with the count so
+// it still reads in grayscale and against the dark map).
 const HABITABLE_BINS = 5;
-// MAP.177: the Nebula cover colour. COVER_EDGES are the shares (of a cell) that part its steps, from the nebula density
+// MAP.177: the Nebula cover color. COVER_EDGES are the shares (of a cell) that part its steps, from the nebula density
 // research (MAP.178: cover is about 2% at the median): none, under 0.5%, 0.5% to 1.5%, 1.5% to 3% and 3% or more. A cell with
 // none is drawn as unfilled space, so the other COVER_BINS steps are one hue, the dust umber of the dark nebulae (nebulalook.js), that
-// lightens with the share so it reads on the black map and in greyscale.
+// lightens with the share so it reads on the black map and in grayscale.
 const COVER_BINS = 4;
 export const COVER_EDGES = [0.005, 0.015, 0.03];
 const COVER_RAMP = [[0.45, 0.30, 0.18], [0.62, 0.44, 0.27], [0.80, 0.62, 0.40], [0.95, 0.84, 0.62]];
@@ -204,6 +211,7 @@ export const COLOR_MODES = {
   },
 };
 
+// A legend's number in three figures, in scientific notation from 100,000 up and under 0.01; "0" for one that is not finite.
 function formatLegend(value) {
   if (!isFinite(value)) {
     return "0";
@@ -217,26 +225,29 @@ function formatLegend(value) {
 // The ramp of a single statistic, low to high (sRGB).
 const STAT_RAMP = [[0.18, 0.10, 0.45], [0.10, 0.55, 0.60], [0.95, 0.85, 0.25]];
 
-// The step (0 to HABITABLE_BINS - 1) a share of a binned scale falls in.
+// The step (0 to `bins` - 1) a share (0 to 1) of a binned scale falls in.
 export function binOf(share, bins) {
   return Math.max(0, Math.min(bins - 1, Math.floor(share * bins)));
 }
 
+// The color (sRGB) of step `bin` of the Habitable worlds color.
 export function habitableBinColor(bin) {
   return HABITABLE_RAMP[Math.max(0, Math.min(HABITABLE_BINS - 1, bin))];
 }
 
-// MAP.177: the step (0 to COVER_BINS - 1) a cell's nebula cover (a share, 0 to 1) falls in, and that step's colour (sRGB).
+// MAP.177: the step (0 to COVER_BINS - 1) a cell's nebula cover (a share, 0 to 1) falls in, and that step's color (sRGB).
 export function coverBin(cover) {
   let bin = 0;
   COVER_EDGES.forEach(function (edge) { bin += cover >= edge ? 1 : 0; });
   return bin;
 }
 
+// The color (sRGB) of step `bin` of the Nebula cover color.
 export function coverBinColor(bin) {
   return COVER_RAMP[Math.max(0, Math.min(COVER_BINS - 1, bin))];
 }
 
+// The color (sRGB) at `share` (0 to 1) of the ramp of a single statistic.
 export function statRampColor(share) {
   const t = Math.max(0, Math.min(1, share));
   return t < 0.5 ? lerp3(STAT_RAMP[0], STAT_RAMP[1], t * 2) : lerp3(STAT_RAMP[1], STAT_RAMP[2], (t - 0.5) * 2);
@@ -250,6 +261,7 @@ export function legendFor(mode, ranges) {
   const hex = function (color) {
     return "#" + color.map(function (v) { return ("0" + Math.round(v * 255).toString(16)).slice(-2); }).join("");
   };
+  // A ramp as hard stops for a CSS gradient: each color holds its own equal share of the bar.
   const steps = function (ramp) {
     return [].concat.apply([], ramp.map(function (color, n) {
       return [hex(color) + " " + (100 * n / ramp.length) + "%", hex(color) + " " + (100 * (n + 1) / ramp.length) + "%"];
@@ -296,6 +308,7 @@ export function scaleEnds(range, name) {
   return [range.mean - half, range.mean + half];
 }
 
+// Where `value` stands between the ends of its statistic's scale, 0 to 1 (0.5 when the scale has no width).
 function rangeShare(value, range, name) {
   const ends = scaleEnds(range, name);
   if (!(ends[1] > ends[0])) {
@@ -317,6 +330,7 @@ export function unfilledOpacity(cell) {
   return BLOCK_OPACITY_SPARSE + (BLOCK_OPACITY_DENSE - BLOCK_OPACITY_SPARSE) * prismIntensity(cell.density || 0);
 }
 
+// A block's opacity from what its sectors hold, as the comment above `unfilledOpacity` describes.
 export function statsOpacity(cell) {
   const base = unfilledOpacity(cell);
   if (!(cell.filled > 0)) {
@@ -331,11 +345,12 @@ export function statsOpacity(cell) {
   return base + (Math.max(own, base) - base) * blockFillStep(cell);
 }
 
+// One sRGB component (0 to 1) as linear light.
 function srgbToLinear(v) {
   return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
 }
 
-// `color` (linear) pushed `amount` of the way from its own grey toward
+// `color` (linear) pushed `amount` of the way from its own gray toward
 // full saturation.
 function saturate(color, amount) {
   const grey = (color[0] + color[1] + color[2]) / 3;
@@ -410,18 +425,20 @@ export function createBlockScene(config) {
   const palette = config.palette;
   const armAmplitude = galaxyArmAmplitude(shape);
 
+  // The density ramp at `t` (0 to 1): from dim to accent up to 0.6, then from accent to hot.
   function prismColor(t) {
     return t < 0.6 ? lerp3(palette.dim, palette.accent, t / 0.6) : lerp3(palette.accent, palette.hot, (t - 0.6) / 0.4);
   }
+
+  // What the cells are ranked against and the color mode, as the last `buildCells` set them.
+  let ranges = statsRanges([]);
+  let colorBy = "default";
 
   // One mesh's worth of cells, packed: positions, centers (Float32),
   // colors (Uint16, normalized: dark linear colors need more than 8 bits),
   // uvs, alphas and fills (Uint8, normalized), indices, and each vertex's
   // cell (owners, for picking). Normals only light the colors here, so
   // they aren't kept.
-  let ranges = statsRanges([]);
-  let colorBy = "default";
-
   function pack(cells) {
     // MAP.240: the part's vertices are offsets from the middle of its cells, which its mesh carries as its position.
     const middlesFlat = [];

@@ -12,6 +12,7 @@
 // The most the blocks' faces and lines may add up to along any ray.
 export const GRID_ACCUMULATION_CAP = 0.5;
 
+// The middle value of `values` (the upper of the two middle ones for an even count).
 function median(values) {
   const sorted = values.slice().sort(function (a, b) { return a - b; });
   return sorted[Math.floor(sorted.length / 2)];

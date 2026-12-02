@@ -1291,6 +1291,19 @@ class _BodySubject:
                                                star_distance_au=self.star_distance_au)
 
 
+def setting_with_water(setting, body, surface_w, water_lost):
+    """
+    `setting` for the same body holding `surface_w` (mass fraction) of surface water and with the water `water_lost` (GEN.1921: the water the body had at an earlier age, before escape stripped part of it): the ocean it covers, the
+    water and the mantle's share (the bulk water less the surface's) and the flag the mixture subject reads. A setting with no ground (a giant) is returned as it is.
+    """
+    subject = setting.subject_of
+    if setting.giant or not isinstance(subject, _BodySubject):
+        return setting
+    return replace(setting, ocean_cover=hydrosphere.ocean_cover(body, surface_w), water_kg=surface_w * body.mass,
+                   mantle_water_kg=max(0.0, (body.water_mass_fraction or 0.0) * body.mass - surface_w * body.mass),
+                   subject_of=_BodySubject(body, bool(water_lost), subject.star_distance_au))
+
+
 def setting_of(body, *, albedo, starlight_w_m2, star_distance_au, heat, surface_w, water_lost):
     """
     The `Setting` of a planet or moon whose class has an air: from its mass, radius, gravity and bulk composition, the heat its

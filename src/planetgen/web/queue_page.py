@@ -531,23 +531,23 @@ def admin_queue():
     try:
         try:
             beating = _beating_view(apiclient.admin_work_jobs(cookie_header))
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             beating = None
         try:
             supervisor = _supervisor_view(apiclient.admin_work_supervisor(cookie_header))
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             supervisor = None
         try:
             waiting = _waiting_view(apiclient.admin_work_waiting(cookie_header))
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             waiting = None
         try:
             tuning = _tuning_view(apiclient.admin_work_tuning(cookie_header))
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             tuning = None
         try:
             warm = apiclient.admin_work_warm(cookie_header, db_name())
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             warm = None
         body = apiclient.admin_work(cookie_header, limit=1, offset=0)
         if body["available"]:
@@ -555,7 +555,7 @@ def admin_queue():
             try:
                 if apiclient.admin_work_history(cookie_header, limit=1)["total"]:
                     history_table = tables.render(HISTORY_TABLE, request.path, anchor="history")
-            except apiclient.ApiError:
+            except apiclient.ApiClientError:
                 history_table = None             # the ledger is not there: the page has no history panel
     except apiclient.ApiError as exc:
         body, error = {"available": False, "status": {}, "items": [], "total": 0}, _api_message(exc)

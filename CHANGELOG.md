@@ -2,6 +2,118 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5017+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The recipe memory's docstring carries the same "defined by" tag as the other cache sizes, so the constants guard is green again.
+
+### Fixed
+- `mixture_draw.RECIPE_MEMORY` (PERF.301, PR 7691) said "a cache size" without the tag its siblings `SOLVE_MEMORY` and `EXOBASE_MEMORY` carry, so `test_constants_completeness` was red on main. Words only.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5016+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The air solver remembers two things it asked for again at every trial, so a world's air solves faster; no generated number changes.
+
+### Changed
+- `mixture_draw.draw_mixture` remembers the recipe draw of a frozen subject from one seed (`RECIPE_MEMORY`, 512 draws): a fixed point draws the same recipe at every trial of its root search, and the draw is a function of the seed and the subject alone, so the later trials read it again. `required_inputs` remembers the names it works out per class and recipe table. Measured on 4 seeds (90 bodies): every stored temperature and pressure is the same to the last digit, and generation takes 8 percent less (182 s to 168 s) (PERF.301).
+
+generation-affects: none
+
+## [8.0.5015+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The scripts behind the Galaxy Map's grid, stages and layers, and the camera, names and picking that the maps share, now say what each function and constant is for: 313 comments are new in 37 scripts.
+
+### Changed
+- DOC.121 slice 6f, comments only: no statement of any script is changed. 37 page scripts of `src/html/static` have 313 new comments (423 lines). The largest groups are the shell grid and the stages (`galaxyprisms.js` 22, `galaxystages.js` 15, `galaxyblocks.js` 15, `galaxynodecut.js` 10), the plane view and the side strip (`galaxyplane.js` 31, `galaxystrip.js` 10), the opened sector and the opened system (`sectorscene.js` 23, `galaxysystem.js` 11, `galaxysector.js` 8, `sectorframe.js`, `sectorreach.js`), the layers (`gravitylayer.js` 19, `galaxymarkers.js` 13, `nebulaview.js` 10, `nebulavolumelayer.js` 8, `galaxymarkerlayer.js`, `nebulavolume.js`, `nebulalook.js`, `galaxyglow.js`, `galaxyglowlayer.js`, `galaxynebulae.js`, `superbubble.js`, `galaxyminimap.js`), the names (`maplabels.js` 9, `galaxylabels.js` 6, `labelbudget.js` 5, `regionlabels.js`, `galaxyregions.js`, `galaxyregionlist.js`), and what the maps share for the camera, the picking and the Menu (`mappick.js` 19, `maplayers.js` 15, `mapnavpad.js` 10, `mapcontrol.js` 8, `mapzoom.js` 8, `groupwindow.js`, `gridopacity.js`, `maplogruler.js`). The two largest scripts of the map (`galaxystageview.js` and `galaxymap3d.js`) follow in the next slice.
+- What a new comment says: what a function returns, also for the edge cases (a focus on the galaxy's axis, a block too far out to cache, a crowd of one), what a constant measures and in which unit, what a view's controls do, and which function of the Python side a piece of the grid arithmetic repeats.
+- Statements of existing comments that no longer matched the code are corrected or completed (41 in 22 scripts; a few of them are a description moved to the function it describes). The ones that would have misled a reader: `galaxyprisms.js` gave the sector designation's old bit layout (the code packs 56 bits: 19 for the wedge, 18 for the band, the shell above) and said that it runs in a Web Worker (no page script starts one); `galaxystages.js` said that a designation is 7 to 10 hex digits (10 to 14 today), listed three block sizes for a window (there are five, and the sector) and named `galaxymap3d.js` as the script that draws the stages (`galaxystageview.js` does); `sectorscene.js` said that a quiescent black hole is a dark sphere (a lit point since MAP.185) and that labels are sprites (the label engine writes the names), and pointed at a module that no longer exists; `maplayers.js` said that `isOn` is false for an unknown layer (it is true); `galaxyplane.js` described the ring spacing as the round number "from above in log terms" (it is the nearest of 1, 2, 5 and 10, with the breaks at 1.5, 3.5 and 7.5); `galaxymarkers.js` named `galaxymap3d.js` as the home of a constant that it defines itself.
+- TEST.900, third part: British spelling inside the existing comments of these scripts is now American (58 words in 16 scripts). Names of the code (`neighbourBlock`, `NEIGHBOUR_DIRECTIONS`) and the stop "Neighbourhood" that the zoom ruler shows are not changed here: a name is a code change and the label is text of the page, and each gets its own change.
+- How it was checked: each changed script is parsed before and after (TypeScript's parser, as JavaScript) and the two syntax trees are compared node by node, with the exact text of every name, literal, operator and keyword; comments and blank space are not part of the tree. All 37 scripts compare equal, so nothing a browser runs has moved and no text a page shows has changed. The tests that run these scripts under node or read their text were run: none fails because of this change (the ones that fail do so on the main branch too, and the pull request names each with its reason).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5014+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The scripts behind the System Map (the diagram, the 3D view, the pictures of the bodies, the gravity layer and the sky) now say what each function and constant is for: 376 comments are new in 43 scripts.
+
+### Changed
+- DOC.121 slice 6e, comments only: no statement of any script is changed. 43 page scripts of `src/html/static` have 376 new comments (490 lines). The largest groups are the 3D system view (`systemview3d.js` 47, `systempage3d.js` 17, `orbitpositions.js` 16, `systemscale.js` 12, `orbitclock.js`), the system diagram (`systemmap.js` 45), the pictures of the bodies and their painters (`giantpaint.js` 17, `solidpaint.js` 16, `bodyview.js` 11, `bodytexture.js`, `spin.js`, `starpaint.js`, `ringpaint.js`, `lumpymesh.js`, `lumpyview.js`), the pictures of the phenomena (`phenomenonrender.js` 26), the gravity layer (`systemgravity.js` 21), the sky behind a system (`systemsky.js` 20, `skyband.js` 11, `skysprites.js`, `skylight.js`, `skysphere.js`, `skypack.js`, `skypick.js`), the star helpers the maps share (`starbuffer.js`, `starmagnitude.js`, `starlight.js`, `starpoint.js`, `starfade.js`, `starthin.js`, `nearfield.js`, `tilepack.js`) and the fitting of a map to the window (`mapfit.js`).
+- What a new comment says: what a function returns, also for the edge cases (a body too small on screen to be painted, a scene with no scale, a marker the browser has not drawn), which data attribute or event of the page a script reads or sends, and what a constant measures and in which unit.
+- Statements of existing comments that no longer matched the code are corrected or completed (15 in 9 scripts). The ones that would have misled a reader: the header of `starmagnitude.js` gave the star budget as 20,000 (8,000 on a phone) where the code has 10,000 and 4,000, and twice that only in a sector opened in place; `skylight.js` named two constants that do not exist; `systemmap.js` said that the facilities were its one layer (it has four) and that a giant's bands are painted when a scene is shown (the surfaces are painted later, one picture a frame); `bodyview.js`, `bodyRendering.js` and `systemview3d.js` did not name the gas giant's painter; in `systemsky.js` the description of one function sat above another.
+- TEST.900, second part: British spelling inside the existing comments of these scripts is now American (61 words in 19 scripts). Names of the code (`COLOUR_GRID_K`, the shader attribute `colour`) and the row label "Colour" that the System Map's info panel shows are not changed here: a name is a code change and the label is text of the page, and each gets its own change.
+- Left as they are, on purpose, in `systemview3d.js`: line 300 and `regionOffsetDeg` under it, the drag handler of the pointer, and the two lines of the resize watcher (the bug hunt thread is changing them). Four scripts were read and needed nothing (`systemgroups.js`, `camerarelative.js`, `flytofit.js`, `mapcore.js`).
+- How it was checked: each changed script is parsed before and after (TypeScript's parser, as JavaScript) and the two syntax trees are compared node by node, with the exact text of every name, literal, operator and keyword; comments and blank space are not part of the tree. All 43 scripts compare equal, so nothing a browser runs has moved and no text a page shows has changed. The held place was compared with the main branch as source text and is equal. The tests that run these scripts under node or read their text were run: none fails because of this change (five of them fail on the main branch already, the same way with and without this change; the pull request names each with its reason).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5013+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The test helper that saves a wide binary with a moon asks for the moons and no longer rebuilds the whole system up to 60 times until chance gives one.
+
+### Changed
+- TEST.897, tests only. `_save_wide_binary_with_moons` (33 calls in 10 test files) now sets `SystemConfig.MOONS = True` (`Planet.add_moons` then builds moons for every planet that has room), so a build has a moon nearly always: six builds took 1, 2, 2, 1, 2 and 2 tries. It stays unseeded, so the tests still see varied systems, and the loop and every check stay for a build whose planets had no room.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.5012+db284.gen150.api14] - 2026-12-02
+
+**Headline:** A galaxy with a great many superbubbles builds its enclosed-mass table in a tenth of the time (615 s down to 46 s for one hostile galaxy of 113,773 bubbles), with the same table to the last bit.
+
+### Fixed
+- TEST.892, second part. After the first fix (PR 7671) a profile of `test_galaxy_runs_clean_with_hostile_numbers` still put one table build at 615 s: the hostile galaxy holds 113,773 to 130,829 superbubbles in the table's box, and `BubbleField._multiply_in` read the distance of each of its 640,000 points to each bubble (7e10 pairs). A slice of 50 million bubble-and-point pairs or more (`TREE_MIN_WORK`, measured: the plain loop costs about 25 ns a pair) now finds each bubble's points with a KD-tree (`_multiply_in_tree`, the way `sector.py` already reads its neighbours) and reads the depth and the factor of those points by the same expressions, in the same order of bubbles, so the factor is bit for bit what the loop leaves. The tree's ball is the bubble's reach widened by a millionth of a millionth (`TREE_MARGIN`), and the exact test `depth < reach` decides, so a point is never kept or dropped by the ball.
+- The default galaxy's table (443 bubbles) is the same to the last bit as before (equality checked on the whole table: 5.8 s with the loop, 4.3 s with the tree), and `test_superbubble_screen_exact.py` compares the two paths over 20,000 points among the bubbles of a galaxy.
+
+generation-output: unchanged
+generation-affects: none
+
+## [8.0.5011+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The scripts behind the site's forms, tables, menus and saved lists now say what each function and constant is for: 442 comments are new in 59 scripts.
+
+### Changed
+- DOC.121 slice 6d, comments only: no statement of any script is changed. 59 page scripts of `src/html/static` have 442 new comments (621 lines). The largest groups are the data table (`datatable.js` 34, `datatablestate.js` 11), waypoints and saved courses (`waypoints.js` 26, `savedcourse.js` 12, `savedcourses.js` 11), bookmarks and the saved-list store (`bookmarks.js` 16, `savedlist.js`), the summary tree (`objecttree.js` 22), the Galaxy Map's find-a-place box (`findplacebox.js` 18, `findplace.js` 14), the slow-page loader (`slowload.js` 17), the admin's command palette (`adminpalette.js` 14), the Generate page's forms and jobs (`leversliders.js` 12, `facilityform.js` 11, `generatejobs.js`, `generatebuttons.js`, `generatefinder.js`, `generatesize.js`, `generatestarmix.js`, `generatelevers.js`, `generateplace.js`, `limitsliders.js`), the settings and preferences pages, the View menu (`viewmenu.js`), the breadcrumb, the course picker (`navpick.js`, `picker.js`) and the unit formatter (`unitladder.js`).
+- What a new comment says: what a function returns, also for the edge cases (an empty list, storage the browser refuses, an answer that arrives after a newer one was asked for), which data attribute or event of the page a script reads or sends, and what a constant measures and in which unit.
+- TEST.900, first part: British spelling inside the existing comments of these scripts is now American (16 words in 10 scripts: "colour", "labelled", "greys", "neighbouring" and their forms). Names of the code (`data-colour`, which `units.js` reads) and the one tooltip a visitor reads (`theme.js`) are not changed here: a name is a code change and the tooltip is text of the page, and each gets its own change.
+- Left as they are, on purpose: the constructor of `LeverSlider` in `leversliders.js`, and `formatDurationSeconds` in `unitladder.js` with the constants above it (the bug hunt thread is changing them). `unitladders.js` and `unitregistry.js` are generated and are not edited by hand. Three scripts were read and needed nothing (`adminshell.js`, `systemcourse.js`, `viewmenusearch.js`).
+- How it was checked: each changed script is parsed before and after (TypeScript's parser, as JavaScript) and the two syntax trees are compared node by node, with the exact text of every name, literal, operator and keyword; comments and blank space are not part of the tree. All 60 scripts compare equal, so nothing a browser runs has moved and no text a page shows has changed. The two held places were compared with the main branch as source text and are equal. The tests that run these scripts under node or read their text were run: none fails because of this change (four of them fail on the main branch already, each over a line that this change leaves as it is).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5010+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The tidal radius and the stand-in light-field budget convert masses with the unit registry, and the mass conversion test is green again.
+
+### Fixed
+- TEST.903: two hand multiplies by a mass constant that GEN.1913 added (`physics/galactic_edge.py`, `physics/topup_field.py`) go through `unit_registry.converter`, in the same order of operations, so every generated number stays the same to the last bit. `test_mass_conversions.py` passes again.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5009+db284.gen150.api14] - 2026-12-02
+
+**Headline:** A side panel of a page no longer turns the whole page into a 404 when its own call to the API answers 404.
+
+### Fixed
+- API.59: what a call to the API can raise is now one family. `apiclient.NotFoundError` (a 404 and its kin `NoGalaxyError`, `MovedError`, `GoneError`) and `apiclient.ApiError` (any other failure) share the base `apiclient.ApiClientError`, which has no behaviour of its own. Code that needs a call's answer (an object's own page) still catches `NotFoundError` and answers 404; code that fills a side panel and shows nothing "when the API cannot say" now catches the base. I went through the 78 places in `src/planetgen/web/` that catch `ApiError` alone (`NotFoundError` was never caught there and escaped them): 15 are such panels and now catch the base: `galaxy_views._cluster_labels` (the sector page's cluster list, the failure TEST.898 found) and the nebula cover, `sector_page._with_bright_stars`, `apiclient.get_superbubbles`, `searchpage` lookup, `lib/skycache`, the Queue page's six panels (`admin_queue`), the Backups page's setting titles, the Settings page's update preview and the account page's two-factor status. The other 63 turn a failure into a message, a status or a re-raise (admin forms, JSON endpoints, 400 and 409 answers), so a 404 from them should still reach the page's 404 and they are unchanged. `tests/test_api59_apiclient_error_family.py` has a test per kind of site, including `/sector/<id>` with `/api/containers` answering 404 (the page stands) and a missing sector (404).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5008+db284.gen150.api14] - 2026-12-02
+
+**Headline:** The test queue's pump takes one turn at a time, so a follower can no longer hand a running unit out a second time.
+
+### Fixed
+- **`test_follow_draws_the_warm_up...` failed under workers (TEST.899).** The inline queue's pump (`tests/inline_queue.py`) made a launcher on each call; one that came while another thread's had marked a row `running` and not yet begun its attempt read the row as one a supervisor that ended had left (`Launcher.recover`), handed the unit out again and ran it a second time. The pump now takes one turn at a time, as the supervisor's duty is one, with a test that holds a unit in the fork and pumps from a second thread.
+
+generation-affects: none
+
 ## [8.0.5007+db284.gen150.api14] - 2026-12-02
 
 **Headline:** The code of the site's pages (`web/`) now says what each route, view and helper is for: 329 that had no description have one, and 65 existing descriptions are corrected.

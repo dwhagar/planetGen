@@ -63,7 +63,7 @@ def _current_directory(db):
         return root, None, None
     try:
         info = tilecache.current_stamp(db, root)
-    except apiclient.ApiError:
+    except apiclient.ApiClientError:
         info = None
     if not (info and info.get("generation")):
         return root, None, None

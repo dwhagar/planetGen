@@ -175,3 +175,19 @@ def test_the_analog_carries_no_ring_and_no_oddity_of_the_system_it_was_drawn_fro
     assert stand_in.ring_kind is None and stand_in.ring_mass_kg is None and stand_in.ring_optical_depth is None and stand_in.oddities == [] and stand_in.name == "x"
     planet, _ = analog._setup(analog.AGE_GY)
     assert all(value is None for name, value in vars(planet).items() if name.startswith("ring_")) and not planet.oddities
+
+
+def test_the_analogs_tilt_range_axis_and_polar_circle_follow_its_own_tilt(analog):
+    """GEN.1921: the setup overwrites the tilt to the Earth's 23.4 degrees, and the fields that follow a tilt are the generator's own on it, not the ones seed 4001's planet left (a range of 61 to 90 degrees, an axis 64 degrees from the orbit's normal,
+    a polar circle at 25.6 degrees, a year of 1.51): the year of a 1 AU orbit around the Sun, the axis at 23.4 degrees to the normal, the polar circle at 90 minus the tilt (to the refraction and disk the daylight step adds) and, for a body with no sibling and no moon, no wander."""
+    import math
+    import pytest
+
+    planet, _ = analog._setup(analog.AGE_GY)
+    assert planet.period == pytest.approx(1.0, rel=1e-3)
+    assert planet.axial_tilt_deg == 23.4 and planet.obliquity_min_deg == planet.obliquity_max_deg == 23.4
+    assert abs(planet.polar_circle_deg - (90.0 - 23.4)) < 0.5
+    from planetgen.physics import spin
+    normal = spin.orbit_normal(planet.orbital_inclination_deg or 0.0, planet.orbital_ascending_node_deg or 0.0)
+    axis = (planet.spin_axis_x, planet.spin_axis_y, planet.spin_axis_z)
+    assert math.degrees(math.acos(sum(a * b for a, b in zip(axis, normal)))) == pytest.approx(23.4, abs=0.05)

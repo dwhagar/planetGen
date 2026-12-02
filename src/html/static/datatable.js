@@ -28,10 +28,14 @@ const { PAGE_SIZE, createPageStore, dataQuery, fetchWhileBusy, pageAddress, page
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
 const { embedTree } = await import(`./objecttree.js${VERSION_QUERY}`);
 
+// A row's height in pixels, until `start` has measured the first real row.
 const ROW_HEIGHT_ESTIMATE = 37;
+// How many rows beyond each edge of the view are drawn as well, so that a scroll shows no gap.
 const OVERSCAN = 8;
+// The namespace an SVG element is created in.
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+// A new element with a class and a text, each when given.
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) {
@@ -65,7 +69,7 @@ function mapButton(cell, iconUrl) {
 }
 
 // The PHI-6 symbols of a `symbols` cell: `[{name, tier, label}]`, tier 0 to 3 (Blue to Red), each an `icons.svg`
-// symbol with the rating's colour class, the same markup `web/lib/habitability_symbols.py` draws.
+// symbol with the rating's color class, the same markup `web/lib/habitability_symbols.py` draws.
 const TIER_CLASSES = ["tier-blue", "tier-green", "tier-yellow", "tier-red"];
 
 // A symbol or chip that links to its section of the habitability page (UX.181), as `help_link` draws it.
@@ -101,6 +105,8 @@ function lifeCluster(life, iconUrl, helpUrl) {
   return cluster;
 }
 
+// The habitability symbols of a `symbols` cell (see `TIER_CLASSES`), each linked to its section of the habitability page when it
+// has an anchor, with the life scores after them when the cell has any.
 function symbolRow(symbols, iconUrl, helpUrl, life) {
   const row = el("span", "hab-symbols");
   symbols.forEach((symbol) => {
@@ -137,6 +143,9 @@ function chipRow(chips, helpUrl) {
 // reference across redraws, because drawing replaces the rows, so an opened row stays opened as it scrolls out and in.
 const embedded = new Map();
 
+// Puts the arrow button of an `expand` cell at the front of the cell. The first press fetches the summary tree (`embedTree`) and
+// shows it under the cell's text; later presses hide it and show it. A fetch that fails says so for four seconds and can be tried
+// again. A row that is drawn again while its tree is open gets the tree back.
 function expandToggle(td, expand) {
   const state = embedded.get(expand.ref) || { open: false, host: null, busy: false };
   embedded.set(expand.ref, state);
@@ -154,6 +163,7 @@ function expandToggle(td, expand) {
       button.setAttribute("aria-expanded", "false");
       return;
     }
+    // Puts the fetched tree into the cell and marks the button expanded.
     const show = () => {
       state.open = true;
       td.append(state.host);
@@ -225,7 +235,7 @@ function cellNode(cell, iconUrl, helpUrl) {
     // The habitability symbols (UX.100), drawn from the icon sprite as the page draws them with no scripts.
     td.append(symbolRow(cell.symbols, iconUrl, cell.page || helpUrl, cell.life));
   } else if (cell.chips) {
-    // The equipment chips (UX.154): solid for a required item, outlined for a recommended one, in the colour of the
+    // The equipment chips (UX.154): solid for a required item, outlined for a recommended one, in the color of the
     // PHI-6 domain it comes from.
     td.append(chipRow(cell.chips, helpUrl));
   } else if (cell.parts) {
@@ -261,6 +271,10 @@ function cellNode(cell, iconUrl, helpUrl) {
   return td;
 }
 
+// Makes one table live. `root` is the `[data-datatable]` wrapper the page drew. Its data attributes give the JSON route
+// (`data-source`), the sort the page came with (`data-sort`, `data-descending`) and the page's default sort, the prefix of the
+// table's query parameters, the word for one row and for many, the icon sprite and the help page, the total and whether it is
+// capped, and where the list starts (`data-start`). The script sets `data-enhanced` once the table has rows of its own.
 function enhance(root) {
   const scroller = root.querySelector(".datatable-scroll");
   const tableEl = scroller.querySelector("table");
@@ -271,6 +285,7 @@ function enhance(root) {
   const jobPanel = root.querySelector("[data-table-job]");
   const filterForm = root.querySelector(".datatable-filters");
   const facetNodes = Array.from(root.querySelectorAll(".datatable-facet"));
+  // The word for `count` rows: the page's singular or its plural.
   const noun = (count) => (count === 1 ? root.dataset.nounOne : root.dataset.nounMany);
   const clearLink = root.querySelector(".datatable-clear");
   const source = root.dataset.source;
@@ -280,10 +295,13 @@ function enhance(root) {
   const helpUrl = root.dataset.helpUrl || "";
   const jumpForm = root.querySelector(".datatable-jump");
   const jumpHints = jumpForm ? JSON.parse(jumpForm.dataset.hints || "{}") : {};
+  // The query parameters that are this table's own; the address keeps every other one as it is.
   const owned = [`${prefix}sort`, `${prefix}order`, `${prefix}page`, `${prefix}from`]
     .concat(facetNodes.map((node) => node.dataset.param));
   let rowHeight = ROW_HEIGHT_ESTIMATE;
 
+  // One column per header cell of the page's table: a row's cell is found by the column's position, and a column sorts when its
+  // header carries a sort link.
   const columns = headers.map((th, index) => ({
     id: th.dataset.col,
     header: th.textContent.trim(),
@@ -308,6 +326,8 @@ function enhance(root) {
     getRowId: (row) => String(row.index),
     getCoreRowModel: getCoreRowModel(),
   });
+  // The table's state, kept here (TanStack Table is told of every change): at first the sort and the ticked filter values the page
+  // came with.
   let tableState = {
     ...table.initialState,
     sorting: [{ id: root.dataset.sort, desc: root.dataset.descending === "true" }],
@@ -317,6 +337,8 @@ function enhance(root) {
   table.setOptions((previous) => ({
     ...previous,
     state: tableState,
+    // Takes a change of state from TanStack Table, hands the new state back to it, and fetches again when the sort or a filter
+    // changed (`stateChanged`).
     onStateChange: (updater) => {
       tableState = typeof updater === "function" ? updater(tableState) : updater;
       table.setOptions((options) => ({ ...options, state: tableState }));
@@ -324,6 +346,7 @@ function enhance(root) {
     },
   }));
 
+  // The values ticked in one filter menu.
   function checkedValues(node) {
     // A box the page has not upgraded yet has no `checked` property: its attribute is what the server drew.
     return Array.from(node.querySelectorAll("sl-checkbox"))
@@ -334,6 +357,8 @@ function enhance(root) {
   let startValue = root.dataset.start || "";
   let startSort = root.dataset.sort;
 
+  // The state datatablestate.js works with: `{sort, descending, filters, start}`. The start applies only under the sort it was
+  // typed for, and only when that sort has a jump box.
   function currentState() {
     const sorting = tableState.sorting[0] || { id: defaultSort, desc: false };
     const filters = {};
@@ -345,6 +370,7 @@ function enhance(root) {
   }
 
   // --- Fetched pages -----------------------------------------------------
+  // The pages of rows fetched so far. The function fetches one page from the table's JSON route.
   const store = createPageStore(PAGE_SIZE, (page, generation, after) => {
     // The filter-menu counts come in a request of their own (loadFacets), so a slow count never holds the rows back.
     const address = `${source}${source.includes("?") ? "&" : "?"}${dataQuery(currentState(), page * PAGE_SIZE, PAGE_SIZE, false, after)}`;
@@ -357,13 +383,18 @@ function enhance(root) {
   });
 
   let retryJob = false;       // the next fetch replaces a failed job (Try again)
+  // True once Stop waiting was pressed: the table no longer follows the job that builds its rows, until Check again or Try again.
   let stoppedWaiting = false;
+  // What `fetchWhileBusy` needs to show a job that builds a slow answer and to know when to stop following it.
   function jobs(retry) {
     return { retry, show: showJob, stopped: () => stoppedWaiting };
   }
+  // The element of the job panel marked `data-job-<name>`.
   function jobPart(name) {
     return jobPanel && jobPanel.querySelector(`[data-job-${name}]`);
   }
+  // Shows the job that is building the rows in the job panel (hidden for null): the bar and the percent, a status sentence, the
+  // error of a failed or canceled job, and whichever of Stop waiting, Check again and Try again applies.
   function showJob(job) {
     if (!jobPanel) {
       return;
@@ -410,7 +441,9 @@ function enhance(root) {
     });
   }
 
+  // The pages (and "facets", the filter counts) whose fetch is waiting on a busy database. The busy line shows while there is one.
   const busyPages = new Set();
+  // Notes that a fetch began or stopped waiting on a busy database, and shows or hides the busy line.
   function showBusy(page, busy) {
     if (busy) {
       busyPages.add(page);
@@ -448,7 +481,11 @@ function enhance(root) {
     }
   }
 
+  // What the last draw showed, as `render` sums it up.
   let drawn = "";
+  // Draws the rows on screen. Asks the store for the pages they need (and draws again when one arrives), builds a row per item (a
+  // row whose page has not come yet is drawn as pending), with a spacer row above and below standing in for the rows not drawn, or
+  // the one cell "None" for an empty table. Then the virtualizer measures the rows and the page is told (`datatable:rows`).
   function render() {
     const items = virtualizer.getVirtualItems();
     // Drawing replaces the rows, and the new rows are measured again, which reports another
@@ -468,6 +505,7 @@ function enhance(root) {
     }
     const nodes = [];
     const colSpan = columns.length;
+    // A row of the given height that stands in for the rows not drawn.
     const spacer = (height) => {
       const tr = el("tr", "datatable-spacer");
       tr.setAttribute("aria-hidden", "true");
@@ -513,6 +551,7 @@ function enhance(root) {
   }
 
   // --- Keeping the page around the table in step -------------------------
+  // Marks the sorted column: `aria-sort` on each sortable header and the arrow in its link. Then the jump box (`showJump`).
   function showHeaders() {
     const state = currentState();
     headers.forEach((th) => {
@@ -540,6 +579,8 @@ function enhance(root) {
     jumpForm.querySelector(".datatable-jump-clear").hidden = !state.start;
   }
 
+  // Writes the count line: the total (with a + when the count is capped) and the noun, "match" when a filter is on, then the
+  // server's note or where the list starts. Shows Clear filters only while a filter is on, and keeps `aria-rowcount` right.
   function showCount() {
     const state = currentState();
     const filtered = Object.keys(state.filters).some((param) => state.filters[param].length > 0);
@@ -552,6 +593,9 @@ function enhance(root) {
     tableEl.setAttribute("aria-rowcount", String(store.total + 1));
   }
 
+  // Brings the filter menus up to date with the counts the server sent: each value's count, a new box for a value the page did not
+  // have (placed in alphabetical order), a value that has no rows any more shown as (0) and hidden unless it is ticked, and
+  // "(N chosen)" in the menu's summary.
   function updateFacets(facets) {
     facetNodes.forEach((node) => {
       const options = (facets && facets[node.dataset.param]) || [];
@@ -595,6 +639,7 @@ function enhance(root) {
     });
   }
 
+  // Makes the address bar say the sort, the start and the filters, leaving the page's other parameters and its fragment alone.
   function showAddress() {
     try {
       history.replaceState(history.state, "", pageAddress(location.pathname, location.search, currentState(),
@@ -609,6 +654,9 @@ function enhance(root) {
   // True after a reload that got no rows, so Apply filters can ask again.
   let reloadFailed = false;
 
+  // Starts over from the first row after the sort, the start or a filter changed: forgets the fetched pages, fetches the first one
+  // and, when it has come and no newer reload has begun (`loadToken` counts them), scrolls to the top, draws, and asks for the
+  // filter menus' counts.
   function reload() {
     stoppedWaiting = false;
     loadToken += 1;
@@ -668,6 +716,7 @@ function enhance(root) {
   }
 
   // --- Events ---------------------------------------------------------------
+  // A click on a header's sort link sorts by that column, or turns the order round when it is the sorted one.
   tableEl.querySelector("thead").addEventListener("click", (event) => {
     const link = event.target.closest && event.target.closest(".datatable-sort");
     if (!link) {
@@ -677,6 +726,7 @@ function enhance(root) {
     table.getColumn(link.closest("th").dataset.col).toggleSorting(undefined, false);
   });
 
+  // Makes the list begin at `text` under the present sort ("" for the beginning).
   function startAt(text) {
     startValue = text;
     startSort = currentState().sort;
@@ -697,6 +747,7 @@ function enhance(root) {
     });
   }
 
+  // Hands the ticked filter values to TanStack Table, which reports the change of state.
   function filtersFromForm() {
     table.setColumnFilters(facetNodes.map((node) => ({ id: node.dataset.param, value: checkedValues(node) }))
       .filter((filter) => filter.value.length > 0));
@@ -750,4 +801,5 @@ function enhance(root) {
   start();
 }
 
+// Every table the page drew is made live.
 document.querySelectorAll("[data-datatable]").forEach(enhance);

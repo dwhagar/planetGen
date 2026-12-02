@@ -13,6 +13,7 @@
 //
 // Every storage read and write is wrapped by the store: with storage blocked there are just no saved courses, and saving says so.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { courseKey, recordOf, changesSince, isWaypointCourse } = await import(`./savedcourse.js${VERSION_QUERY}`);
 const Waypoints = await import(`./waypoints.js${VERSION_QUERY}`);
@@ -20,8 +21,10 @@ const { formatDistanceLy } = await import(`./unitladder.js${VERSION_QUERY}`);
 
 // --- Words and links (pure) -------------------------------------------------------
 
+// The two forms a saved course between two ends can show, in the order of their buttons.
 export const FORMS = ["direct", "route"];
 
+// "1 stop" or "N stops".
 function stops(count) {
   return count + (count === 1 ? " stop" : " stops");
 }
@@ -57,10 +60,12 @@ export function mapUrl(record) {
 // The saved-list store of the courses is the waypoints' own (waypoints.js), which also keeps the courses through waypoints (NAV.58).
 export const store = Waypoints.courses;
 
+// What a record is known by in the store (`courseKey`).
 function keyOfRecord(record) {
   return courseKey(record);
 }
 
+// A new element with a class and a text, each when given.
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -70,6 +75,7 @@ function el(tag, className, text) {
 
 // --- The Save course button ---------------------------------------------------------
 
+// The answer of `/api/nav` that the page put in `data-course-result`; null when it is absent, cannot be read, or lacks an end.
 function readResult(wrapper) {
   try {
     const result = JSON.parse(wrapper.getAttribute("data-course-result") || "null");
@@ -79,6 +85,9 @@ function readResult(wrapper) {
   }
 }
 
+// Wires the Save course button of a course's page, and shows it. The button saves the course under a name the visitor gives.
+// For a course that is saved already it saves it again as it is planned today, under the same name. The status line and the
+// list of changes follow the store.
 function wireSave(wrapper) {
   const result = readResult(wrapper);
   const button = wrapper.querySelector("[data-course-save-button]");
@@ -87,6 +96,7 @@ function wireSave(wrapper) {
   const changes = document.querySelector("[data-course-changes]");
   const key = result.origin.ref + ">" + result.destination.ref;
 
+  // Shows whether the course is saved, under which name, and what has changed since it was.
   function refresh() {
     const saved = store.find(key);
     button.disabled = !store.available();
@@ -130,6 +140,8 @@ function wireSave(wrapper) {
 
 const shown = new Map();      // the form each course shows, by key, for this visit
 
+// Fills the Courses panel: each saved course as a link to its NAV page, with the line of the form it shows, the Direct and Route
+// buttons (a course through waypoints has neither, and has Edit), On the map, Rename and Delete.
 function renderList(panel) {
   const target = panel.querySelector("[data-courses-panel]");
   if (!target) return;
@@ -217,6 +229,7 @@ function startRename(panel, li, entry) {
   save.type = "submit";
   const cancel = el("button", "bookmarks-action", "Cancel");
   cancel.type = "button";
+  // Draws the list again and puts the keyboard back on the link of the course that was being renamed.
   function done() {
     renderList(panel);
     const links = panel.querySelectorAll(".bookmarks-open");
@@ -245,6 +258,7 @@ function startRename(panel, li, entry) {
   input.select();
 }
 
+// Keeps one Courses panel drawn (at once, when the saved list has been read, and on every change), and shows it.
 function wireList(panel) {
   renderList(panel);
   store.ready.then(function () { renderList(panel); });

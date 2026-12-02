@@ -2,7 +2,7 @@
 //
 // The job output box (ADM.22): a terminal (Xterm.js, vendor/xterm/) that
 // takes the job's raw output as it streams, so carriage-return progress
-// redraws and colour codes show as they would in a console. If the terminal
+// redraws and color codes show as they would in a console. If the terminal
 // can't start, it falls back to writing the text into the page's <pre>.
 //
 //   const log = await createJobLog(preElement);
@@ -11,6 +11,7 @@
 // Imported by generatejobs.js with this module's own `?v=` query, as
 // systemmap.js explains.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 // The text a plain <pre> shows: each line as its last carriage return left it.
@@ -18,12 +19,15 @@ function collapse(text) {
   return text.split("\n").map((line) => line.replace(/\r$/, "").split("\r").pop()).join("\n");
 }
 
+// The fallback log, written into the page's `<pre>`: it keeps everything written so far, shows it as `collapse` leaves it, and
+// stays at the end of the box when the reader was within 24 pixels of the end before the write. `terminal` is false on it.
 function plainLog(pre) {
   // The stream replays the end of the log, so the server-rendered text is replaced, not added to.
   let buffer = "";
   pre.textContent = "";
   return {
     terminal: false,
+    // Adds `text` (a CR LF pair read as one line end) and redraws the box.
     write(text) {
       buffer += text.replace(/\r\n/g, "\n");
       const atBottom = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 24;
@@ -33,6 +37,9 @@ function plainLog(pre) {
   };
 }
 
+// Makes the log box of a job: an Xterm.js terminal put after `pre`, which is then hidden. The terminal takes no typing, keeps
+// 20,000 lines, wears the page's own colors and font, and is refitted whenever its box changes size. Resolves with
+// `{terminal, write}`: `terminal` is true for the terminal, false when it could not start and `pre` is written instead.
 export async function createJobLog(pre) {
   // The terminal starts empty and is filled by the stream, which replays the end of the log.
   try {

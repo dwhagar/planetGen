@@ -486,7 +486,7 @@ def _with_bright_stars(neighbors):
             try:
                 neighbor["bright_stars"] = apiclient.get_bright_stars_in_cell(
                     db_name(), neighbor["shell_index"], neighbor["band_index"], neighbor["wedge_index"])
-            except apiclient.ApiError:
+            except apiclient.ApiClientError:
                 neighbor["bright_stars"] = []
         result.append(neighbor)
     return result

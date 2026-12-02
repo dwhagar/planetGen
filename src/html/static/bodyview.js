@@ -1,14 +1,15 @@
 // html/static/bodyview.js
 //
 // The rendered example on an object page (planetgen/web/lib/bodyview.py): the look record in a canvas's `data-look`
-// painted by the system map's own painters (`solidpaint.js`, `starpaint.js`) and shaded as a lit sphere, with the
+// painted by the system map's own painters (`solidpaint.js`, `giantpaint.js`, `starpaint.js`) and shaded as a lit sphere, with the
 // atmosphere's limb glow or a star's corona drawn around it. The body turns slowly on its axis (MAP.328, spin.js). A world is
 // seen from the side of its orbit (UX.244): the star to the left and a little in front, so the day and night line is a curve with more than half the disk lit, the axial tilt
 // leaning the poles and the line's ends, and the surface turning past it at the display speed; a tidally locked world holds
 // still with its day side toward the star. Plain
-// 2D canvas, so it needs no WebGL. A giant, which the painters do not cover yet, is its tinted disk. With no script the
+// 2D canvas, so it needs no WebGL. A body no painter covers is its tinted disk. With no script the
 // figure stays hidden and the property table says everything the picture does.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { parseLook, parseHex } = await import(`./bodytexture.js${VERSION_QUERY}`);
 const { paintSolid } = await import(`./solidpaint.js${VERSION_QUERY}`);
@@ -19,17 +20,21 @@ const { glowed, thermalOf } = await import(`./thermalglow.js${VERSION_QUERY}`);
 const { isLumpy } = await import(`./lumpymesh.js${VERSION_QUERY}`);
 const { lumpMesh, rasterise } = await import(`./lumpyview.js${VERSION_QUERY}`);
 
+// The size of the painted texture: longitude across, latitude down.
 const TEXTURE = [512, 256];
 // UX.250: a world is lit from the left and a little from the front: the star is PHASE_DEG round from the line of sight toward the left, so the lit part is
 // more than half the disk ((1 + cos phase) / 2, 79 percent) and the day and night line is a curve bowing into the night side, not a straight line down the middle.
 const PHASE_DEG = 55;
+// The direction from the body to the star in the picture's frame: x to the right, z toward the viewer.
 const LIGHT = [-Math.sin((PHASE_DEG * Math.PI) / 180), 0, Math.cos((PHASE_DEG * Math.PI) / 180)];
 
+// A hex color as a CSS `rgba()` with the given alpha.
 function rgba(color, alpha) {
   const c = parseHex(color);
   return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + alpha + ")";
 }
 
+// The painted texture of a look: a star's, a solid world's or a giant's. Null for a body no painter covers.
 function texture(look) {
   if (look.body === "star") return paintStar(look, TEXTURE[0], TEXTURE[1]);
   if (look.body === "solid") return paintSolid(look, TEXTURE[0], TEXTURE[1]);
@@ -37,6 +42,7 @@ function texture(look) {
   return null;
 }
 
+// A glow round the disk: `color` at `strength` at the limb, fading to nothing at `outer`. The sphere is drawn over its middle.
 function drawHalo(context, centerX, centerY, radius, outer, color, strength) {
   const gradient = context.createRadialGradient(centerX, centerY, radius * 0.96, centerX, centerY, outer);
   gradient.addColorStop(0, rgba(color, strength));
@@ -152,7 +158,7 @@ function prepare(canvas, look) {
   halo.width = halo.height = size;
   const rim = star ? look.color : look.glow;
   if (look.hazeReach && !star) {
-    // MAP.420: the haze shell, in the haze's own colour, reaching as far as the look says.
+    // MAP.420: the haze shell, in the haze's own color, reaching as far as the look says.
     drawHalo(halo.getContext("2d"), centerX, centerY, radius, radius * (1.04 + look.hazeReach), look.hazeColor || "#c47a35", look.hazeStrength || 0.5);
   }
   if (rim) drawHalo(halo.getContext("2d"), centerX, centerY, radius, box / 2, rim, star ? glowFor(look.lumSolar).strength * 0.8 : look.glowStrength);
@@ -173,6 +179,8 @@ function prepare(canvas, look) {
     const lightLength = Math.hypot(LIGHT[0], LIGHT[1], LIGHT[2]);
     const data = image.data;
     const width = TEXTURE[0];
+    // Colors one pixel of the lump: the texture's color at the point's longitude and latitude (the look's base color when there is
+    // no texture), shaded by the light on the surface there.
     const paint = (pixel, longitude, latitude, nx, ny, nz) => {
       let r = base[0];
       let g = base[1];
@@ -247,6 +255,9 @@ function prepare(canvas, look) {
 // stays still.
 const FRAME_MS = 33;
 
+// Draws the body and keeps it turning. A locked world is drawn once, held with its day side toward the star. Any other is drawn
+// at the present spin time and then, when it has a period, again in every frame in which the spin time has moved, while the
+// canvas is on screen and the page is showing. The angle drawn is kept in `data-angle`.
 function animate(canvas, look, frame) {
   if (Spin.isLocked(look) && look.body !== "star") {
     // A locked world keeps its day side toward the star, on the left: the point of it facing the star is where the light comes from (to the left and front), so it holds still.
@@ -262,6 +273,7 @@ function animate(canvas, look, frame) {
   if (typeof IntersectionObserver === "function") {
     new IntersectionObserver((entries) => { visible = entries[entries.length - 1].isIntersecting; }).observe(canvas);
   }
+  // One frame: draws only when a frame is due, the canvas is on show and the spin time has moved.
   function step(now) {
     requestAnimationFrame(step);
     if (document.hidden || !visible || now - last < FRAME_MS) return;
@@ -283,6 +295,7 @@ function animate(canvas, look, frame) {
 function spinButton(figure, look) {
   const button = figure.querySelector("[data-spin]");
   if (!button || !(Spin.rateOf(look) > 0) || (Spin.isLocked(look) && look.body !== "star")) return;
+  // Shows the switch's state: pressed while bodies turn, and disabled with a reason when the device asks for reduced motion.
   function show() {
     const reduced = Spin.reducedMotion();
     button.setAttribute("aria-pressed", String(Spin.active()));
@@ -294,6 +307,7 @@ function spinButton(figure, look) {
   button.hidden = false;
 }
 
+// Every picture of the page: drawn, its figure shown, its Spin switch wired, and marked `data-drawn`.
 for (const canvas of document.querySelectorAll("canvas[data-look]")) {
   const look = parseLook(canvas.dataset.look);
   if (!look) continue;

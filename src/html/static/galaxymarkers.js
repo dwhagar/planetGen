@@ -10,9 +10,9 @@
 //   label       the Menu button's text and the legend line;
 //   glyph       the shape drawn (a key of GLYPHS), or
 //   icon        the point-of-interest symbol drawn (an id of poiicons.js, MAP.320, its file under static/poi/), a kind has
-//               one of the two; the symbol takes the colour of its token (`item.tier`, the habitability score's tier,
+//               one of the two; the symbol takes the color of its token (`item.tier`, the habitability score's tier,
 //               picks one for the habitable and the inhabited world);
-//   color       the glyph's color (CSS), also the legend swatch; an icon kind has none, its token colours it;
+//   color       the glyph's color (CSS), also the legend swatch; an icon kind has none, its token colors it;
 //   maxBlock    the largest block size (shells) whose node lists this kind completely (a node of a bigger block does not
 //               list it, so the kind is not drawn from it; default: every node does);
 //   defaultOn   shown until the visitor says otherwise (default true; the inhabited, habitable and gas giant reasons are on, MAP.303);
@@ -21,17 +21,23 @@
 //   rank        `function (item) -> number`: higher is kept first when the budget cuts the list;
 //   extentPc    optional `function (item) -> parsecs`: the item's own size, for a kind whose items are extended
 //               (a nebula): it is hidden while that is under MIN_EXTENT_PX on screen;
-//   describe    `function (item) -> string`: the hover text.
+//   describe    `function (item) -> string`: the hover text;
+//   title       optional: the tooltip of the Menu's switch (default: "Show or hide the", the label in lower case, "markers");
+//   crowds      optional (MAP.340): marks of the kind too close on the screen merge into one with a count (`mergeMarks`);
+//   nearField   optional (MAP.339): the kind's items are chosen by the view's `nearFieldRule`;
+//   interest    for an interest kind (`interestKind`): its reason's id, with `family` ("class", "lifeclass", "tech" or null: the
+//               Menu group it goes in) and `bodyName` (what one body of the reason is called).
 //
 // What shows is chosen by `selectMarkers`: only kinds that are on, only items in view, and no more than the
 // budget (MARKER_BUDGET) in all, the kinds sharing it evenly and handing on what one cannot use.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { poiIcon, tokenOf, TIER_NAMES } = await import(`./poiicons.js${VERSION_QUERY}`);
 
 // The most markers drawn at once (MAP.116's rule for the stars: a crowded view must stay readable). Each kind gets
 // an even share of it; a kind that has less hands the rest on. MAP.367: half of what it was (240); a sector opened in place raises it
-// (galaxymap3d.js's SECTOR_MARKER_BUDGET) and shows every system that fits.
+// (SECTOR_MARKER_BUDGET below, which galaxymap3d.js passes) and shows every system that fits.
 export const MARKER_BUDGET = 120;
 export const SECTOR_MARKER_BUDGET = 1500;    // an opened sector shows every system that fits, merged only when marks touch
 
@@ -68,7 +74,7 @@ export const GLYPHS = {
 };
 
 // The marks for worlds with life (MAP.311): a leaf for any life, a head and shoulders for a sentient species, a tower for a civilization. Each is
-// a disk ringed in the outline colour with a dark sign on it, so the shape and not only the colour tells them apart.
+// a disk ringed in the outline color with a dark sign on it, so the shape and not only the color tells them apart.
 function discWith(draw) {
   return function (ctx, size, color, outline) {
     const c = size / 2;
@@ -134,12 +140,12 @@ export const LIFE_CLASS_IDS = ["1a", "1b", "1c", "2", "3a", "3b", "4a", "4b", "4
 // The biggest block (shells) whose node lists the class reasons (`planetgen.db.nodes.CLASS_ABOVE`): a bigger block has too many systems.
 export const CLASS_MAX_BLOCK = 3;
 
-// The colour of every class glyph (the letter tells them apart) and of the letter on it.
+// The color of every class glyph (the letter tells them apart) and of the letter on it.
 const CLASS_COLOR = "#e3a63b";
 const LIFE_CLASS_COLOR = "#5fc77a";
 const CLASS_LETTER_COLOR = "#14161f";
 
-// A class's glyph: a disk ringed in the outline colour with the class letter on it.
+// A class's glyph: a disk ringed in the outline color with the class letter on it.
 function classGlyph(letter) {   // `letter` is the text on the disk: a planet class letter or a life class id
   return function (ctx, size, color, outline) {
     const c = size / 2;
@@ -184,6 +190,7 @@ GLYPHS.nebula = function (ctx, size, color, outline) {
   });
 };
 
+// A glyph for every planet class letter and every life class id, each under the id of its reason.
 PLANET_CLASS_LETTERS.forEach(function (letter) { GLYPHS["class-" + letter] = classGlyph(letter); });
 LIFE_CLASS_IDS.forEach(function (id) { GLYPHS["lifeclass-" + id] = classGlyph(id); });
 
@@ -215,21 +222,26 @@ export function blackHoleMass(item) {
 export function nearFieldRule(view) {
   const reach = NEAR_FIELD_REACH * Math.max(view.distance, 1e-9);
   const side = view.densityPx > 0 ? view.densityPx : BLACK_HOLE_DENSITY_PX;
+  // An item's distance from the point the camera looks at, in parsecs.
   const distanceOf = function (item) {
     return Math.hypot(item.x - view.center[0], item.y - view.center[1], item.z - view.center[2]);
   };
   return {
+    // The reach rule: inside NEAR_FIELD_REACH view distances, or beyond them and heavy enough for its distance.
     accepts: function (item) {
       const r = distanceOf(item);
       if (r <= reach) return true;
       const mass = blackHoleMass(item);
       return mass !== null && mass >= BLACK_HOLE_MIN_MASS * (r / reach) * (r / reach);
     },
+    // Mass over the square of the distance from that point. A hole that does not give its mass counts as the lightest, and the
+    // distance is held to at least a hundredth of the view distance.
     rank: function (item) {
       const mass = blackHoleMass(item) || BLACK_HOLE_MIN_MASS;
       const r = Math.max(distanceOf(item), 0.01 * view.distance, 1e-9);
       return mass / (r * r);
     },
+    // As many marks as the canvas holds at one to a square of `side` pixels; at least 1.
     cap: Math.max(1, Math.floor((Math.max(view.width, 1) * Math.max(view.height, 1)) / (side * side))),
   };
 }
@@ -246,11 +258,13 @@ export const BLACK_HOLE_KIND = {
   defaultOn: false,   // MAP.368: the marks are off until the visitor turns them on (the stored choice wins); MAP.370: the purple dots among the stars always draw
   crowds: true,       // MAP.340: marks too close on the screen merge into one with a count (`mergeMarks`), among black holes only
   nearField: true,    // MAP.339: chosen by `nearFieldRule` (the view's near field, then by mass over distance squared, then by screen area)
+  // The node's points of the type `black_hole`, each keyed by its id.
   source: function (node) {
     return (node.points || []).filter(function (point) { return point.type === "black_hole"; }).map(function (point) {
       return Object.assign({ key: String(point.id) }, point);
     });
   },
+  // The rank when `selectMarkers` is given no view rule (`near`): the map luminosity, else the mass, else the size.
   rank: function (item) { return item.map_luminosity_sol || item.mass_solar || item.size || 0; },
   describe: function (item) { return (item.name ? item.name + ", " : "") + "Black Hole" + (item.descriptor ? " (" + item.descriptor + ")" : ""); },
 };
@@ -267,6 +281,7 @@ export const NEBULA_KIND = {
   color: "#c9a8e0",
   maxBlock: Infinity,
   defaultOn: true,
+  // The node's points of the two types above, each keyed by its id.
   source: function (node) {
     return (node.points || []).filter(function (point) { return NEBULA_POINT_TYPES[point.type]; }).map(function (point) {
       return Object.assign({ key: String(point.id) }, point);
@@ -448,17 +463,18 @@ export function interestKind(reason) {
   return kind;
 }
 
+// The marker kind of every reason, in the registry's order.
 export const INTEREST_KINDS = INTEREST_REASONS.map(interestKind);
 
 // The technology bands of a civilization (MAP.344): `planetgen.tuning.TECH_BANDS`' names, lowest first; tests/test_system_interests.py holds the two
 // lists to each other. A system's band is that of its most advanced species (the civilization reason's `band`, from the species' `tech_level`).
 export const TECH_BAND_NAMES = ["Primal", "Agrarian", "Industrial", "Atomic", "Fusion", "Gravitic", "Antimatter", "Transcendent"];
 
-// The colour of each band's civilization glyph, dull for the lowest rising to bright, so a band can be told at a glance as well as chosen.
+// The color of each band's civilization glyph, dull for the lowest rising to bright, so a band can be told at a glance as well as chosen.
 const TECH_BAND_COLORS = ["#8f7a5c", "#b5903f", "#d9822b", "#e8602c", "#e04a6b", "#b45bd6", "#6f7be8", "#4fc3e8"];
 
 // One optional marker for each technology band (MAP.344): the systems whose most advanced species is in that band, drawn as the civilization
-// tower in the band's colour. They share the civilization reason (`interest`), so a system is drawn once (by its band's kind when that is on,
+// tower in the band's color. They share the civilization reason (`interest`), so a system is drawn once (by its band's kind when that is on,
 // else by the Civilizations kind) and the card lists the reason once; a system whose species is not drawn yet has no band and is in the
 // Civilizations kind alone.
 const CIVILIZATION_REASON = INTEREST_REASONS.find(function (reason) { return reason.id === "civilization"; });
@@ -475,7 +491,7 @@ export const TECH_KINDS = TECH_BAND_NAMES.map(function (band, index) {
 });
 
 // The kinds the Galaxy Map registers: the interest kinds with the technology bands ahead of the Civilizations kind, so a system with a band is
-// drawn by its band's colour when that is on. (The open system's bodies use `INTEREST_KINDS`, which have no bands.)
+// drawn by its band's color when that is on. (The open system's bodies use `INTEREST_KINDS`, which have no bands.)
 const CIVILIZATION_AT = INTEREST_KINDS.findIndex(function (kind) { return kind.interest === "civilization"; });
 export const MAP_INTEREST_KINDS = INTEREST_KINDS.slice(0, CIVILIZATION_AT).concat(TECH_KINDS, INTEREST_KINDS.slice(CIVILIZATION_AT));
 
@@ -509,6 +525,8 @@ export function blockOfKey(key) {
 export function createMarkerKinds() {
   const kinds = [];
 
+  // Adds a kind, the optional fields it leaves out filled in, and returns the registered copy. Throws for a kind without an id, a
+  // label, or a known glyph or icon, and for an id that is registered already.
   function register(kind) {
     if (!kind || !kind.id || !kind.label || !(GLYPHS[kind.glyph] || (!kind.glyph && poiIcon(kind.icon)))) {
       throw new Error("a marker kind needs an id, a label and a known glyph or icon");
@@ -605,14 +623,14 @@ export function selectMarkers(options) {
 }
 
 // The legend line of a kind for the layer registry (maplayers.js): the kind's symbol where it has one (`icon`, drawn
-// by the registry in the colour of `token`), else a swatch of the glyph's color.
+// by the registry in the color of `token`), else a swatch of the glyph's color.
 export function legendOf(kind) {
   if (kind.icon) return { text: kind.label, icon: kind.icon, token: tokenOf(kind.icon, null) };
   return { text: kind.label, swatch: kind.color, swatchClass: "map-marker-swatch" };
 }
 
-// The CSS custom property that colours `item` of `kind`: the symbol's own token, or the habitability tier's for a
-// symbol the score colours. `null` for a glyph kind (its `color` is a color, not a token).
+// The CSS custom property that colors `item` of `kind`: the symbol's own token, or the habitability tier's for a
+// symbol the score colors. `null` for a glyph kind (its `color` is a color, not a token).
 export function tokenOfItem(kind, item) {
   return kind.icon ? tokenOf(kind.icon, item && item.tier != null ? item.tier : null) : null;
 }
@@ -684,6 +702,7 @@ export function mergeMarks(chosen, screenOf, radiusPx) {
 // The one entry a crowd of marks is drawn as; `entries` are in the order of preference, the first one the best.
 function mergedEntry(entries) {
   const best = entries[0];
+  // A crowd of black holes: one mark at the middle of its holes, with their count.
   if (best.kind.crowds) {
     const mean = function (axis) { return entries.reduce(function (sum, entry) { return sum + entry.item[axis]; }, 0) / entries.length; };
     return {
@@ -692,6 +711,7 @@ function mergedEntry(entries) {
         count: entries.length, holes: true, merged: true, members: entries.map(function (entry) { return entry.item; }) },
     };
   }
+  // A crowd of systems: one mark at the middle of their places, with the sum of their bodies and the best member's reason and tier.
   const total = function (key) { return entries.reduce(function (sum, entry) { return sum + (entry.item[key] || 0); }, 0); };
   const item = {
     key: "merge:" + best.item.key, id: "merge:" + best.item.id, name: null,

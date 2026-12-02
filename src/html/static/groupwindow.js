@@ -18,14 +18,18 @@ export const EDGE_SLACK = 0.02;
 const kinds = new Map();
 
 // Adds a kind: `spec = { label(subject) -> string, members(subject, candidates) -> list of spheres {x, y, z, radius_pc}, noun(count) -> string }`.
+// A kind may also give `key(subject) -> string` (default: the subject's id) and `sphere(subject) -> {x, y, z, radius_pc}` (default: the
+// subject itself), the sphere the window's growth is measured against.
 export function registerKind(kind, spec) {
   kinds.set(kind, spec);
 }
 
+// The names of the kinds registered, in the order they were added.
 export function kindNames() {
   return Array.from(kinds.keys());
 }
 
+// The distance between two points [x, y, z].
 function distance(a, b) {
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
@@ -102,7 +106,7 @@ registerKind("nebula", {
 
 // The globular cluster kind (MAP.223): the subject is a cluster of the map's scene data (`{ ref, name, x, y, z, radius_pc }`) and its window is its own
 // sphere, whatever sectors that crosses: the stars the map draws inside it are the cluster's members (the stored ones of the filled sectors and, where a
-// sector is not yet filled, the plan's, drawn from the cluster's King profile), and nothing else is. A cluster has no neighbours to join it.
+// sector is not yet filled, the plan's, drawn from the cluster's King profile), and nothing else is. A cluster has no neighbors to join it.
 registerKind("cluster", {
   key: (cluster) => cluster.ref,
   label: (cluster) => cluster.name || "Globular cluster",

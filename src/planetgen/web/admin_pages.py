@@ -344,7 +344,7 @@ def _account_page(admin, next_url, error=None, new_username=None, status=200, to
     if not admin.get("must_change_credentials"):
         try:
             totp.setdefault("status", apiclient.auth_totp_status(_cookie_header()))
-        except apiclient.ApiError:
+        except apiclient.ApiClientError:
             totp["status"] = None  # e.g. before update.sh made admin_totp
     if totp.get("setup", {}).get("qr_svg"):
         totp["qr"] = trusted_html(totp["setup"]["qr_svg"])
