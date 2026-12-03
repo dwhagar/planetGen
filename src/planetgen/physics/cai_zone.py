@@ -64,10 +64,13 @@ DRY_TAXA = ("S", "E", "K", "L")
 """tuple: The undifferentiated dry taxa: one grain set (the belt's dry rock with its inclusions) under the label `label` gives."""
 
 ORDINARY_SHARE = 1.0e-3
+"""float: The inclusion mass fraction at the top of the ordinary and enstatite chondrites, under 0.1 percent ([R5393: Table 1]). [Stand-in 6.342 DO13, tier T2, tweak L0.]"""
+
 CARBONACEOUS_O_SHARE = 0.01
+"""float: The inclusion mass fraction of the CO chondrites, 1 percent (the paper's adopted value, [R5393: Table 1]). [Stand-in 6.342 DO13, tier T2, tweak L0.]"""
+
 CARBONACEOUS_V_SHARE = 0.03
-"""float: The inclusion mass fractions of the groups of [R5393: Table 1]: the ordinary and enstatite chondrites under 0.1 percent, the CO chondrites 1 percent and the CV chondrites 3 percent (their adopted values).
-[Stand-in 6.342 DO13, tier T2, tweak L0.]"""
+"""float: The inclusion mass fraction of the CV chondrites, 3 percent (the paper's adopted value, [R5393: Table 1]). [Stand-in 6.342 DO13, tier T2, tweak L0.]"""
 
 K_LINE = math.sqrt(ORDINARY_SHARE * CARBONACEOUS_O_SHARE)
 L_LINE = math.sqrt(CARBONACEOUS_O_SHARE * CARBONACEOUS_V_SHARE)
