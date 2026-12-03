@@ -366,7 +366,7 @@ def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=
         else:
             taxon_porosity[taxon] = porosity
         derived = (derived_grains or {}).get(taxon)
-        fractions = accessory_minerals.mix(taxon, data.fractions if derived is None else derived, host, leave_out=() if derived is None else accessory_minerals.NORM_ELEMENTS)
+        fractions = accessory_minerals.mix(taxon, data.fractions if derived is None else derived, host, leave_out=() if derived is None else accessory_minerals.derived_leave_out(taxon))
         grain = compaction.grain_density_kg_m3(fractions)
         bulk[taxon] = grain * (1.0 - taxon_porosity[taxon])
         for name, value in fractions.items():

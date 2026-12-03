@@ -82029,6 +82029,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "aqueous_alteration.ice_bearing_grains: a primitive body (P, made at PRIMITIVE_K between the water and ammonia lines) and an ice-rich body (D, ICE_RICH_K just under the ammonia line) keep every solid the disk froze, in the proportions of disk_condensation.masses_percent ([R2726: Table 11], [R3322: Table 1], scaled by the star's carbon and oxygen, HostRatios.carbon and .oxygen): the belt's dry grains for the rock, the carbon grains as organics, water ice, ammonia hydrate as water ice's row (the table has no density for the hydrate), the ammonium salts as ammonium chloride and hydrogen sulfide; no share of the ice is lost"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "refractory_inclusions.REFRACTORY_ENRICHMENT (K 1.13, L 1.35): the bulk aluminium of the carbonaceous dry taxa over a solar rock's (CO 1.13, CV 1.35 times CI in the refractory lithophiles, [R5393: Table 1], which gives 1.13 and 1.11 for CO and 1.35 and 1.35 for CV in its two compilations); the inclusions are the star's Ca, Al and Ti as perovskite, melilite (gehlenite), spinel and diopside by stoichiometry (inclusions), mixed with the belt's own norm at (E - 1) / (a_inclusions / a_rock - 1) (about 0.8 percent of K's grains and 2.2 percent of L's at the Sun's ratios); the melilite, spinel and hibonite accessories of ACC2 are left out of the derived K and L (the inclusions make them)"
+            ],
+            [
+              "The range it moves in",
+              "CO 1.1 to 1.2; CV 1.3 to 1.4"
+            ],
+            [
+              "Where it holds",
+              "carbonaceous dry bodies of a star with a norm (not carbide rock)"
+            ],
+            [
+              "What would show it wrong",
+              "a derived share of inclusions in CO or CV far from the 1 and 3 weight percent of [R5393: Table 1], or a CV enrichment over 1.45"
+            ],
+            [
+              "What replaces it",
+              "the transport law of which zones the inclusions reached (GEN.1992)"
+            ],
+            [
+              "Evidence",
+              "test_refractory_inclusions::test_the_share_of_inclusions_gives_the_bulk_its_enrichment"
+            ]
+          ],
+          "id": "DO10",
+          "key": "6.342:DO10",
+          "kind": "P",
+          "slug": "6-342-do10",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "refractory_inclusions.REFRACTORY_ENRICHMENT (K 1.13, L 1.35): the bulk aluminium of the carbonaceous dry taxa over a solar rock's (CO 1.13, CV 1.35 times CI in the refractory lithophiles, [R5393: Table 1], which gives 1.13 and 1.11 for CO and 1.35 and 1.35 for CV in its two compilations); the inclusions are the star's Ca, Al and Ti as perovskite, melilite (gehlenite), spinel and diopside by stoichiometry (inclusions), mixed with the belt's own norm at (E - 1) / (a_inclusions / a_rock - 1) (about 0.8 percent of K's grains and 2.2 percent of L's at the Sun's ratios); the melilite, spinel and hibonite accessories of ACC2 are left out of the derived K and L (the inclusions make them)"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",

@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2096 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2097 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2069 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2070 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,7 +50,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 194 | 76 | 5 | 0 | 0 | 275 |
+| T2 | 195 | 76 | 5 | 0 | 0 | 276 |
 | T3 | 144 | 76 | 14 | 10 | 0 | 244 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 122 | 31 | 8 | 1 | 2 | 164 |
@@ -58,7 +58,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T7 | 76 | 48 | 11 | 33 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1189 | 441 | 116 | 284 | 66 | 2096 |
+| All | 1190 | 441 | 116 | 284 | 66 | 2097 |
 
 ## How the labels were given
 
@@ -3721,3 +3721,4 @@ The tier says how good the source of a number is; the **evidence status** says w
 | DO7 | P | T7 | L0 | aqueous_alteration.degrees: the degree of alteration of a body is `ln(R / R_ice) / ln(R_melt / R_ice)` from 0 where the aluminium-26 heat only just melts the ice it accreted (`ice_melting_ratio`, 4.6e-6 at 0.67 water per rock) to 1 at the rock's solidus (`taxon_kernel.melting_ratio`, 1.1e-5), over the accretion spread of TK5 (the reuse of `melting_ratio` and `ACCRETION_SPREAD_MYR`); B is the most altered `HYDRATED_SPLIT["B"]` (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale | the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio | hydrated bodies of a star with aluminium-26 | the altered share (0.84 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered | a kinetic model of the alteration against temperature and time and the reaction's own heat | test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope | predicted only | - | - |
 | DO8 | P | T6 | L1 | aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (`TAXON_DATA["C"]` 0.06 and 0.03, `["B"]` 0.05 and 0.03) times the star's C over O against the reference disk's (`HostRatios.c_over_o` over `REFERENCE_C_OVER_O`); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature) | the scale 0 to 2 | hydrated bodies | an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling | the refractory carbon of a disk by temperature and C/O | test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon | predicted only | - | - |
 | DO9 | P | T7 | L0 | aqueous_alteration.ice_bearing_grains: a primitive body (P, made at PRIMITIVE_K between the water and ammonia lines) and an ice-rich body (D, ICE_RICH_K just under the ammonia line) keep every solid the disk froze, in the proportions of `disk_condensation.masses_percent` ([R2726: Table 11], [R3322: Table 1], scaled by the star's carbon and oxygen, `HostRatios.carbon` and `.oxygen`): the belt's dry grains for the rock, the carbon grains as organics, water ice, ammonia hydrate as water ice's row (the table has no density for the hydrate), the ammonium salts as ammonium chloride and hydrogen sulfide; no share of the ice is lost | the masses at 131 to 182 K (P) and 80 to 131 K (D) | primitive and ice-rich bodies of any star | a body that kept less ice than the disk gave it (comet dust to ice of 67P is above the derived 0.34 water per solids; the P and D analogue rows of TK6 hold 0.20 and 0.25) | a retained-ice law from the loss of ice by heating and sublimation over the age of the body | test_aqueous_alteration::test_a_primitive_and_an_ice_rich_body_keep_every_solid_the_disk_gave_them | predicted only | - | - |
+| DO10 | P | T2 | L0 | refractory_inclusions.REFRACTORY_ENRICHMENT (K 1.13, L 1.35): the bulk aluminium of the carbonaceous dry taxa over a solar rock's (CO 1.13, CV 1.35 times CI in the refractory lithophiles, [R5393: Table 1], which gives 1.13 and 1.11 for CO and 1.35 and 1.35 for CV in its two compilations); the inclusions are the star's Ca, Al and Ti as perovskite, melilite (gehlenite), spinel and diopside by stoichiometry (`inclusions`), mixed with the belt's own norm at `(E - 1) / (a_inclusions / a_rock - 1)` (about 0.8 percent of K's grains and 2.2 percent of L's at the Sun's ratios); the melilite, spinel and hibonite accessories of ACC2 are left out of the derived K and L (the inclusions make them) | CO 1.1 to 1.2; CV 1.3 to 1.4 | carbonaceous dry bodies of a star with a norm (not carbide rock) | a derived share of inclusions in CO or CV far from the 1 and 3 weight percent of [R5393: Table 1], or a CV enrichment over 1.45 | the transport law of which zones the inclusions reached (GEN.1992) | test_refractory_inclusions::test_the_share_of_inclusions_gives_the_bulk_its_enrichment | predicted only | - | - |
