@@ -15,7 +15,7 @@ from planetgen.generation import comet as comet_generation
 from planetgen.generation.belt import AsteroidBelt
 from planetgen.generation.comet import Comet
 from planetgen.generation.system import StarSystem
-from planetgen.physics import belt_ledger, comet_activity, condensate_shares, radiation_field as rf
+from planetgen.physics import belt_ledger, comet_activity, comet_ice_budget, condensate_shares, radiation_field as rf
 from planetgen.util import draw
 from tests.test_radiation_field import star as plain_star
 from tests.test_systems import make_config
@@ -54,7 +54,7 @@ def brute_ratio(host, lower, upper, annuli=2000):
 def test_the_ring_of_a_lone_star_has_a_light_ratio_of_exactly_one(host):
     assert rf.ring_light_ratio(host, 2.2, 3.4) == 1.0
     assert rf.lit_distance_au(host, 2.5) == 2.5
-    assert belt_generation.lit_luminosity_w(host, 2.2, 3.4) is host.luminosity
+    assert belt_generation.lit_distance_au(host, 2.5, 2.2, 3.4) == 2.5
 
 
 def test_the_ring_ratio_is_the_mean_light_over_the_ring(host):
@@ -76,7 +76,7 @@ def test_a_lit_distance_is_the_distance_of_a_lone_star_that_lights_as_much(host)
 def test_a_belt_of_a_lone_star_is_unchanged(system, host):
     with draw.bound(5):
         belt = AsteroidBelt(system.system_config, host, 2.5, 2.2, 3.4)
-    assert belt.makeup.detail["temperature_k"] == condensate_shares.disk_temperature_k(2.5, host.luminosity)
+    assert belt.makeup.detail["temperature_k"] == comet_ice_budget.disk_temperature_k(2.5, host.snow_line_au)
     assert belt_generation.size_law(2.5, host.snow_line_au) == (belt_ledger.ICY_LAW if 2.5 >= host.snow_line_au else belt_ledger.ROCKY_LAW)
 
 
@@ -88,7 +88,7 @@ def test_a_belt_close_to_a_companion_is_as_warm_as_the_ring_is_lit(system, host)
     assert ratio > 1.1
     with draw.bound(5):
         warm = AsteroidBelt(system.system_config, host, 2.5, 2.2, 3.4)
-    assert warm.makeup.detail["temperature_k"] == pytest.approx(lone.makeup.detail["temperature_k"] * ratio ** 0.25, rel=1e-9)
+    assert warm.makeup.detail["temperature_k"] == pytest.approx(comet_ice_budget.disk_temperature_k(2.5 / math.sqrt(ratio), host.snow_line_au), rel=1e-9)
     assert warm.makeup.detail["temperature_k"] > lone.makeup.detail["temperature_k"]
 
 
@@ -118,11 +118,11 @@ def test_a_belt_just_past_the_snow_line_is_rocky_when_a_companion_lights_it_like
 
 def test_the_members_of_a_belt_are_drawn_under_the_same_light_as_its_makeup(system, host):
     companion_of(host, 7.0)
-    expected = host.luminosity * rf.ring_light_ratio(host, 2.2, 3.4)
-    assert belt_generation.lit_luminosity_w(host, 2.2, 3.4) == expected
+    expected = 2.5 / math.sqrt(rf.ring_light_ratio(host, 2.2, 3.4))
+    assert belt_generation.lit_distance_au(host, 2.5, 2.2, 3.4) == expected
     with draw.bound(5):
         belt = AsteroidBelt(system.system_config, host, 2.5, 2.2, 3.4)
-    assert belt.makeup.detail["temperature_k"] == pytest.approx(condensate_shares.disk_temperature_k(2.5, expected), rel=1e-9)
+    assert belt.makeup.detail["temperature_k"] == pytest.approx(comet_ice_budget.disk_temperature_k(expected, host.snow_line_au), rel=1e-9)
 
 
 @pytest.fixture()

@@ -2,6 +2,8 @@
 // entry, a symbol that points at a body's Habitability group) opens it, and so opens any collapsed section around the
 // target, then brings the target into view. A section the visitor opened is left alone.
 (function () {
+  // Opens every collapsed section around the element the address's fragment names, and brings the element into view when one had
+  // to be opened. Runs when the page is parsed and whenever the fragment changes.
   function reveal() {
     const id = decodeURIComponent(location.hash.slice(1));
     if (!id) return;

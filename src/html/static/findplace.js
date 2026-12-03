@@ -6,10 +6,15 @@
 // region, a name the server finds (`/galaxy/locate`: sectors, systems, planets, moons), or a place visited before. No DOM and no
 // three.js: tests/js/findplace.test.mjs holds it to this description.
 
+// How many places the visit log keeps.
 export const RECENT_LIMIT = 8;
+// The localStorage key of the visit log.
 export const RECENT_KEY = "planetgen.recentPlaces";
+// The most regions a typed line lists.
 const REGION_LIMIT = 6;
+// The most visited places the list shows.
 const RECENT_SHOWN = 5;
+// The most charted regions a blank line lists.
 const CHARTED_SHOWN = 5;
 
 // A result group's order on the list and its heading.
@@ -22,7 +27,9 @@ export const GROUP_TITLES = {
   home: "Places",
 };
 
+// The kinds whose printed ID names a body inside a system (`objectIdOf` gives these an `object`).
 const BODY_KINDS = ["star", "planet", "moon", "belt", "comet"];
+// A printed object ID: two or three groups of hexadecimal digits joined by hyphens.
 const OBJECT_ID = /^[0-9A-Fa-f]+(?:-[0-9A-Fa-f]+){1,2}$/;
 
 // {sector: {shell, band, wedge}, system, object, id} for a printed object ID ("FE81000A2B-0000005-000", optionally with its kind,
@@ -45,6 +52,7 @@ export function objectIdOf(text, parseSector) {
   };
 }
 
+// The text trimmed and in lower case; "" for null or undefined.
 function lower(text) {
   return String(text == null ? "" : text).trim().toLowerCase();
 }
@@ -95,7 +103,9 @@ export function recentResults(recents, text) {
 // The visit log: the last RECENT_LIMIT places gone to by name, newest first, in `storage` (localStorage, which can be missing or
 // throw, so every access is guarded and the log is then only for this page).
 export function createRecents(storage) {
+  // The log as this page last wrote it: what `read` falls back on when storage cannot be read.
   let memory = [];
+  // The log as kept: the entries of storage that have a label and a target, or this page's own copy when storage cannot be read.
   function read() {
     try {
       const parsed = JSON.parse(storage.getItem(RECENT_KEY) || "[]");
@@ -113,6 +123,7 @@ export function createRecents(storage) {
       memory = [{ label: text, target: target }].concat(read().filter(function (r) { return lower(r.label) !== lower(text); })).slice(0, RECENT_LIMIT);
       try { storage.setItem(RECENT_KEY, JSON.stringify(memory)); } catch (error) { /* this page only */ }
     },
+    // Empties the log, in storage too.
     clear: function () {
       memory = [];
       try { storage.removeItem(RECENT_KEY); } catch (error) { /* this page only */ }
@@ -126,6 +137,7 @@ function systemIdOf(id) {
   return groups.length < 2 ? null : groups[0] + "-" + groups[1] + "-" + "0".repeat(groups[2] ? groups[2].length : 3);
 }
 
+// Whether a name match is a body that is picked inside its system: a planet or a moon.
 function isBodyKind(kind) {
   return kind === "planet" || kind === "moon";
 }
@@ -153,6 +165,7 @@ export function nameResult(match) {
 export function buildGroups(options) {
   const text = String(options.text == null ? "" : options.text).trim();
   const groups = [];
+  // Adds a group under its heading when it has items.
   const add = function (key, items) {
     if (items.length) groups.push({ key: key, title: GROUP_TITLES[key], items: items });
   };
@@ -184,6 +197,7 @@ export function buildGroups(options) {
   return groups;
 }
 
+// A sector as "shell/band/wedge".
 function sectorText(sector) {
   return [sector.shell, sector.band, sector.wedge].join("/");
 }

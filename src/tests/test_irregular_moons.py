@@ -26,7 +26,7 @@ def _planet(distance_au, mass_kg, radius_km, envelope=0.9, moons=(), disk_myr=3.
 
 
 def _source(reservoir=30.0, encounters=130.0, age_gy=4.6):
-    return irregular_moons.Source(reservoir, 30.0, 50.0, encounters, 3.828e26, 5.0e-5, 2.34, None, SUN_KG, age_gy)
+    return irregular_moons.Source(reservoir, 30.0, 50.0, encounters, 5.0e-5, 2.34, None, SUN_KG, age_gy)
 
 
 def test_a_planet_with_nothing_to_catch_from_has_none():
@@ -125,7 +125,7 @@ def test_the_system_takes_what_its_planets_caught_out_of_its_outer_disk(monkeypa
                                   irregulars=irregular_moons.NO_IRREGULARS)
     disk = types.SimpleNamespace(body_type='a', origin="outer-disk", primordial_mass_earth=30.0, lower_limit=30.0, upper_limit=50.0, mass_kg=3.0e23, members=[], captured_mass_kg=0.0)
     inner = types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=1.0, lower_limit=2.0, upper_limit=3.0, mass_kg=1.0e21, members=[], captured_mass_kg=0.0,
-                            dry_in=lambda snow_line_au, host: dry_oxidation.belt_dry(700.0, 2.5, snow_line_au, host))
+                            dry_in=lambda snow_line_au, host: dry_oxidation.belt_dry(700.0, 2.5, snow_line_au, 5.2e-5, host))
     fake = types.SimpleNamespace(hosts=[Host(star, "primary", [giant, disk, inner])], star=star, binary_type=None, system_config=None, _belt_hosts=lambda: system_module.StarSystem._belt_hosts(fake),
                                  capture_windows=lambda host: capture_windows.Windows(1, 130.0))
     monkeypatch.setattr(system_module, "star_al26_ratio", lambda config, host: 5.0e-5)
@@ -146,7 +146,7 @@ def _members(*masses):
 
 def _inner_belt(primordial_earth=25.0, members=(), lower=2.0, upper=3.0, mass_kg=1.0e23):
     return types.SimpleNamespace(body_type='a', origin="inner", primordial_mass_earth=primordial_earth, lower_limit=lower, upper_limit=upper, mass_kg=mass_kg,
-                                 members=_members(*members), captured_mass_kg=0.0, dry_in=lambda snow_line_au, host: dry_oxidation.belt_dry(700.0, 2.5, snow_line_au, host))
+                                 members=_members(*members), captured_mass_kg=0.0, dry_in=lambda snow_line_au, host: dry_oxidation.belt_dry(700.0, 2.5, snow_line_au, 5.2e-5, host))
 
 
 def _belt_source(*belts, **kwargs):

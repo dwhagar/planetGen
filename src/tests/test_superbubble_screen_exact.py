@@ -44,3 +44,20 @@ def test_a_bound_under_the_limit_makes_an_exponential_of_one():
     """The fact the limit rests on: `exp(-bound)` is exactly 1.0 there, and a uniform is never over it."""
     assert math.exp(-superbubble_field.SCREEN_NEVER_DRAWS * (1.0 + superbubble_field.SCREEN_MARGIN)) == 1.0
     assert 1.0 - 2.0 ** -53 <= 1.0
+
+
+def test_the_tree_reads_the_same_points_and_factors_as_the_loop(monkeypatch):
+    """`bubble_field._multiply_in_tree` (TEST.892): the factor over points among many bubbles is bit for bit what the plain loop leaves."""
+    from planetgen.galaxy import bubble_field
+    seed = bytes(range(16))
+    field = bubble_field.BubbleField(seed)
+    shape = BARE._replace(bubbles=field)
+    rng = np.random.default_rng(5)
+    x, y = rng.uniform(-3000.0, 3000.0, (2, 20_000))
+    z = rng.uniform(-200.0, 200.0, 20_000)
+    results = []
+    for work in (10 ** 15, 0):
+        monkeypatch.setattr(bubble_field, "TREE_MIN_WORK", work)
+        results.append(field.young_factor_array(shape, x, y, z))
+    assert (results[0] != 1.0).sum() > 100              # the points do meet bubbles
+    assert np.array_equal(results[0], results[1])

@@ -12,8 +12,10 @@
 // `/admin/generate/command`; it opens the task's Review step filled in, and nothing runs until Run is pressed there.
 // Without script the shell's search box submits to /admin/search, which lists the same entries.
 
+// ADM.121: the first words of a line that reads like a typed command. Only such a line is sent to the server to be read (`ask`).
 export const COMMAND_START = /^\s*(add|sectors|scatters?|new galaxy|wipe|check)\b/i;
 
+// The second key of a "g" pair and the destination it goes to (the `data-destination` of a link in the shell).
 export const GO_KEYS = { g: "generate", s: "settings", j: "jobs", d: "data" };
 
 // The same ranking as web/adminregistry.py `search`: every word must appear; a word that starts the label ranks above
@@ -55,9 +57,12 @@ export function meaning(event, armed) {
   return "";
 }
 
+// The badge a row shows for what it is.
 const KIND_NAMES = { page: "Page", task: "Task", setting: "Setting", command: "Command" };
+// The second badge of a row whose task changes or removes data (its `danger`); a safe one has none.
 const DANGER_NAMES = { rewrites: "Changes data", destroys: "Removes data" };
 
+// A new element `tag` with these attributes and, when given, this text.
 function el(tag, attrs = {}, text = "") {
   const node = document.createElement(tag);
   for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
@@ -65,13 +70,17 @@ function el(tag, attrs = {}, text = "") {
   return node;
 }
 
+// Builds the palette and the list of keys (two dialogs added to the page) and wires the keys of the whole page. `shell` is the
+// admin shell element: its `data-palette-url` gives the entries and its `data-command-url` reads a typed command.
 function init(shell) {
   let items = null;
   let loading = null;
+  // The time until which a "g" just pressed still waits for its second key (1.5 s after the press).
   let armedUntil = 0;
   let active = 0;
   let shown = [];
   let command = null;
+  // Counts the questions sent about typed commands, so that only the answer to the newest one is used.
   let asked = 0;
   let sizeTimer = null;
 
@@ -91,6 +100,8 @@ function init(shell) {
   help.append(el("h2", {}, "Keyboard"), keys);
   document.body.append(dialog, help);
 
+  // The entries of the registry, fetched once. A fetch that fails says so in the note, gives an empty list and is tried again
+  // the next time the palette opens.
   function load() {
     if (items) return Promise.resolve(items);
     loading = loading || fetch(shell.dataset.paletteUrl, { credentials: "same-origin", headers: { Accept: "application/json" } })
@@ -100,6 +111,8 @@ function init(shell) {
     return loading;
   }
 
+  // After each change of the box. A line that does not start like a command is drawn at once. One that does is sent to the
+  // server, and the list is drawn when the answer comes: the command's row (with where it opens), or what is wrong with it.
   function ask() {
     const text = input.value;
     command = null;
@@ -136,6 +149,8 @@ function init(shell) {
     }, tries ? 3000 : 500);
   }
 
+  // Fills the list: the typed command's row first when there is one, then the ranked entries. Keeps the highlighted row inside
+  // the list, and the note says when nothing matches or what is wrong with the command.
   function draw() {
     shown = rank(items || [], input.value);
     if (command && command.url) shown = [command, ...shown];
@@ -154,6 +169,7 @@ function init(shell) {
     else if (items) note.textContent = shown.length ? "" : "Nothing matches.";
   }
 
+  // Opens the palette empty (closing the list of keys if it is open), loads the entries the first time and puts the cursor in the box.
   function open() {
     if (help.open) help.close();
     if (!dialog.open) dialog.showModal();
@@ -178,6 +194,8 @@ function init(shell) {
   dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
   help.addEventListener("click", (event) => { if (event.target === help) help.close(); });
 
+  // Every key of the page goes through `meaning`. A key that means nothing clears the "g" that waits, unless it is a plain "g"
+  // itself, which starts the wait.
   document.addEventListener("keydown", (event) => {
     const mean = meaning(event, Date.now() < armedUntil);
     if (!mean) {
@@ -199,6 +217,7 @@ function init(shell) {
   });
 }
 
+// Starts on a page that has the admin shell with a palette address. A test that imports the file outside a page has no `document`.
 if (typeof document !== "undefined") {
   const shell = document.querySelector("[data-admin-shell]");
   if (shell && shell.dataset.paletteUrl) init(shell);

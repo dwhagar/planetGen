@@ -1,6 +1,6 @@
 // html/static/galaxylabels.js
 //
-// The Galaxy Map's names (MAP.268, MAP.229 to MAP.233): the three kinds of name the map writes through the one label
+// The Galaxy Map's names (MAP.268, MAP.229 to MAP.233): the kinds of name (LABEL_KINDS) the map writes through the one label
 // engine (maplabels.js) from what it already holds: sectors (a generated sector in view, by name), systems (the
 // named stars of the sector open or being come up to), the bodies of the system open (a planet or moon once it is
 // a few pixels across, from the far view of its sector down to the planet itself) and nebulae (their name, else their type and designation,
@@ -8,19 +8,23 @@
 // cluster is large enough to read). Each kind is a layer of the registry (maplayers.js), so the
 // Menu's "Labels" group, the URL's `hide` list and the legend come from the same declaration as every other layer.
 //
-// What a kind names comes from a `sources` object the map gives: sectors(), systems() and nebulae(), each a list of
+// What a kind names comes from a `sources` object the map gives: sectors(), systems(), bodies() and nebulae(), and where the
+// map has them regions(), clusters(), stars(), objects() and worlds(), each a list of
 // plain objects, so this file knows nothing of tiles or stages. A source anchors a label at x, y, z and may say how
 // large the thing is (`sizePc`, its width in parsecs, turned into `pixels` from the camera) or what its pixels
 // are already (`pixels`).
 //
-// The kinds are ranked so the big things win the room: a region over a nebula over a body over a sector over a system, and a system by
-// its apparent brightness (luminosity over distance squared). No DOM at import; three.js comes in as a parameter.
+// Which names are offered, and in what order, is the label budget's to say (labelbudget.js, MAP.317): each kind draws on the share of
+// one domain (DOMAIN), a sector and a region go first, and a chosen name's priority is its rank. No DOM at import; three.js comes in
+// as a parameter.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 const { createLabelLayer, inRange } = await import(`./maplabels.js${VERSION_QUERY}`);
 const { chooseLabels, labelBudget } = await import(`./labelbudget.js${VERSION_QUERY}`);
 
+// The label layers the map registers, one per kind of name: the layer's id, the kind it names, the Menu button's text and its hover text.
 export const LABEL_KINDS = [
   { id: "label-region", kind: "region", label: "Region names", title: "Show or hide the names of charted regions and the families of regions" },
   { id: "label-sector", kind: "sector", label: "Sector names", title: "Show or hide the names of generated sectors" },
@@ -43,8 +47,12 @@ export const MAX_PIXELS = { sector: 900, nebula: 1400, cluster: 1400 };
 const DOMAIN = { region: "region", nebula: "nebula", cluster: "nebula", body: "uninhabited", sector: "region", system: "star", star: "star", object: "uninhabited", world: "inhabited" };
 // Priority of a name chosen by the budget: the chosen first-ranked takes FIRST_PRIORITY and each next one a step less.
 const FIRST_PRIORITY = 10000;
+// With the camera still, the names are placed again at most this often (milliseconds).
 const REFRESH_MS = 120;
 
+// The map's names. `options`: `THREE`, `camera`, `canvasEl`, `parent` (the element the names' container is added to), `sources`,
+// `layers` (the layer registry, asked whether each label layer is on), and `budget` and `padding` for the engine. Returns
+// `{update(now, force), offered(), element}` and the engine's own `shown`, `clear`, `at` and `setHot` (maplabels.js).
 export function createGalaxyLabels(options) {
   const THREE = options.THREE;
   const camera = options.camera;
@@ -58,6 +66,7 @@ export function createGalaxyLabels(options) {
   const point = new THREE.Vector3();
   const reduced = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
 
+  // The canvas's size in CSS pixels (1 for a side that has none yet).
   function size() {
     return { width: canvasEl.clientWidth || 1, height: canvasEl.clientHeight || 1 };
   }
@@ -96,6 +105,8 @@ export function createGalaxyLabels(options) {
     function depthOf(item) {
       return camera.position.distanceTo(point.set(item.x, item.y, item.z));
     }
+    // Offers a source's things as names of `kind`: those in their size range and inside the view, each with the slice of the budget it
+    // draws on.
     function offer(kind, items) {
       items.forEach(function (item) {
         const depth = depthOf(item);

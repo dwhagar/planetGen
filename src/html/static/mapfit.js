@@ -7,6 +7,7 @@
 // watchResize). `fitHeight` is the pure part; `watchWindowFit` keeps one viewport fitted. Any page that gives a map a
 // window of its own can use it (UX.142: every viewer scales to its window). Tests: tests/js/mapfit.test.mjs.
 
+// The least height of a map's viewport, and the gap kept between it and the toolbar under it, pixels.
 export const MIN_HEIGHT_PX = 320;
 export const GAP_PX = 16;
 // MAP.350: a map that fills the window takes this share of the window's height (what a held header leaves of it); the rest
@@ -75,6 +76,8 @@ export function forgetReader() {
 // the row is not left under the held header. A block that is not shown (a `hidden` row has no height) is left out, and the view fills the window alone. The page is scrolled there once it has loaded and as what is above it settles, until the reader takes the page over: scrolls it, or presses a key, a mouse button or a finger on it (TEST.599: a
 // Tab to the skip link at the top of the page was followed by a scroll to the map, which left the focused skip link above the window).
 export function watchWindowFit(view, below, options) {
+  // `busy` keeps a refit from starting another (the height it sets wakes the observer). `readerScrolled` says the reader scrolled
+  // the page; `ourScroll` marks a scroll this code made, so that it is not taken for the reader's.
   let busy = false;
   const fill = !!(options && options.fill);
   let readerScrolled = false;
@@ -98,6 +101,8 @@ export function watchWindowFit(view, below, options) {
     const row = blockRect();
     return row ? Math.max(0, view.getBoundingClientRect().top - row.top) : 0;
   }
+  // Scrolls the page so that the view (or its block) sits in the middle of what the header leaves of the window. Only for a view
+  // that fills the window, and never once the reader has taken the page over.
   function align() {
     if (!fill || readerScrolled || readerActed) return;
     const doc = document.documentElement;
@@ -112,6 +117,7 @@ export function watchWindowFit(view, below, options) {
     window.scrollTo(0, to);
     window.requestAnimationFrame(function () { ourScroll = false; });
   }
+  // Sets the view's height to what fits now, then aligns the page.
   function refit() {
     if (busy) return;
     busy = true;
@@ -127,6 +133,7 @@ export function watchWindowFit(view, below, options) {
       busy = false;
     }
   }
+  // A scroll that is not ours is the reader's.
   function onScroll() {
     if (!ourScroll) readerScrolled = true;
   }
@@ -146,6 +153,7 @@ export function watchWindowFit(view, below, options) {
   refit();
   return {
     refit: refit,
+    // Stops watching: the observer and the window's listeners.
     stop: function () {
       if (observer) observer.disconnect();
       window.removeEventListener("resize", refit);
@@ -167,12 +175,14 @@ export function fitWidth(windowHeight, aspect, options) {
 // height follows. Returns {refit, stop}.
 export function watchWindowBox(view, aspect, options) {
   let busy = false;
+  // The height of a header held at the top of the window, as in `watchWindowFit`.
   function covered() {
     const header = document.querySelector("header");
     if (!header) return 0;
     const position = window.getComputedStyle(header).position;
     return position === "fixed" || position === "sticky" ? Math.round(header.getBoundingClientRect().bottom) : 0;
   }
+  // Sets the box's greatest width to what fits now.
   function refit() {
     if (busy) return;
     busy = true;

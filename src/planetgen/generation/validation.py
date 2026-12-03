@@ -226,10 +226,8 @@ def refresh_planet_reflex(planet, force=False):
 
 
 def shift_belt(belt, amount):
-    """Moves a belt outward by `amount` AU: its center and both edges."""
-    belt.distance += amount
-    belt.upper_limit += amount
-    belt.lower_limit += amount
+    """Moves a belt outward by `amount` AU: its center and both edges, and settles its mass, largest body and members again where it now lies (GEN.1924, `AsteroidBelt.shift_by`)."""
+    belt.shift_by(amount)
 
 
 def reflex_children(bodies):

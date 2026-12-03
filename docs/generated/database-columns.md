@@ -342,6 +342,7 @@ star_systems
 | `created_at` | TIMESTAMP | NOT NULL |  |
 | `modified_at` | TIMESTAMP(3) | NOT NULL |  |
 | `uid` | BINARY(12) | NULL |  |
+| `planetesimals_ejected_kg` | DOUBLE | NULL |  |
 | `FULLTEXT` | KEY | NULL |  |
 
 ## `stars`

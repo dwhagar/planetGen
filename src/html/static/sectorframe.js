@@ -1,21 +1,23 @@
 // html/static/sectorframe.js
 //
 // The frame of the sector the Galaxy Map has opened in place (MAP.327): a wireframe round its cell that stays where the
-// cell is (it never follows the pointer), and at the center of each wall that faces another sector a labelled icon whose
+// cell is (it never follows the pointer), and at the center of each wall that faces another sector a labeled icon whose
 // click flies to that sector. The geometry (`wallCenters`) is pure and runs under plain node (tests/js/sectorframe.test.mjs);
 // `createSectorFrame` adds the three.js lines and the DOM icons.
 //
 // A cell is bounds {r0, r1, c0, c1, t0, t1}: radius in parsecs, colatitude and longitude in radians (a block's, as
 // galaxystages.cellEdgePoints reads them). Its walls are the inner and outer radius, the two colatitudes and the two
 // longitudes. A wall on the galaxy's absolute boundary (no radius under zero, no colatitude past a pole, no longitude
-// wall when the cell goes the whole way round) has no neighbour and no icon.
+// wall when the cell goes the whole way round) has no neighbor and no icon.
 
+// A full turn, and the slack under which a wall counts as lying on the galaxy's boundary.
 const TWO_PI = 2 * Math.PI;
 const EPSILON = 1e-9;
 
-// How far past a wall, in parsecs, the neighbour is looked for: a quarter of a sector's edge.
+// How far past a wall, in parsecs, the neighbor is looked for: a quarter of a sector's edge.
 export const BEYOND_EDGE_SHARE = 0.25;
 
+// The point [x, y, z] at radius `r`, colatitude `c` and longitude `t`.
 function at(r, c, t) {
   const plane = r * Math.sin(c);
   return [plane * Math.cos(t), plane * Math.sin(t), r * Math.cos(c)];
@@ -30,12 +32,13 @@ function frameAt(c, t) {
   };
 }
 
+// The point `length` along the direction `unit` from `point`.
 function along(point, unit, length) {
   return [point[0] + unit[0] * length, point[1] + unit[1] * length, point[2] + unit[2] * length];
 }
 
-// The walls of a cell that may face a neighbour: `[{dir, point, beyond}]`, `point` the center of the wall and `beyond` a
-// point `beyondPc` parsecs past it, outward from the cell, where the neighbour is found. `dir` is `out`, `in` (from the
+// The walls of a cell that may face a neighbor: `[{dir, point, beyond}]`, `point` the center of the wall and `beyond` a
+// point `beyondPc` parsecs past it, outward from the cell, where the neighbor is found. `dir` is `out`, `in` (from the
 // galaxy's center), `north` and `south` (colatitude), `west` and `east` (longitude, the lesser and greater).
 export function wallCenters(b, beyondPc) {
   const reach = beyondPc === undefined ? 1 : beyondPc;
@@ -59,7 +62,7 @@ export function wallCenters(b, beyondPc) {
   return walls;
 }
 
-// The arrow and the words a wall's icon carries before the neighbour's name.
+// The arrow and the words a wall's icon carries before the neighbor's name.
 export const WALL_LABELS = {
   out: { arrow: "↑", words: "outward" },
   in: { arrow: "↓", words: "inward" },
@@ -86,6 +89,7 @@ export function createSectorFrame(options) {
   let line = null;
   let bounds = null;
 
+  // Takes the wireframe out of the scene (and frees it) and removes every icon.
   function clear() {
     if (line) {
       group.remove(line);
