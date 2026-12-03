@@ -299,13 +299,15 @@ def _bins(record, raw_bins, scale, shares):
     ledger = record.ledger
     density = ledger.law.density_kg_m3
     l2_km = _diameter_km(L2_FLOOR_KG, density)
+    k = 2.0 - belt_history.SURFACE_DENSITY_SLOPE
+    lit_au = _lit(record, (record.inner_au ** k + 0.5 * (record.outer_au ** k - record.inner_au ** k)) ** (1.0 / k))       # the belt's median distance by its mass: the bins' ice is what a body there has kept (GEN.1991)
     out = []
     for low, high, count, mass in raw_bins:
         count, mass = count * scale, mass * scale
         middle_kg = _mass_of_diameter(math.sqrt(low * high), density)
         typical = None
         try:
-            typical = math.fsum(share * belt_member.typical_density_kg_m3(t, middle_kg, record.dry) for t, share in shares.items()) / math.fsum(shares.values())
+            typical = math.fsum(share * belt_member.typical_density_kg_m3(t, middle_kg, record.dry, lit_au, record.snow_line_au) for t, share in shares.items()) / math.fsum(shares.values())
         except compaction.OutOfRange:
             pass
         out.append({

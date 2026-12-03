@@ -255,12 +255,14 @@ class Dry:
         altered (dict or None): The grains of the taxa the belt's water makes from `grains`, `{"C", "B", "P", "D": grains}`: C and B altered by the water its disk gave the belt and the heat of its aluminium-26, P and D
             with every ice the disk froze (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
         inclusion_bearing (dict or None): The grains of the carbonaceous dry taxa, `{"K", "L": grains}`: the rock with the star's refractory inclusions mixed in (`refractory_inclusions`, GEN.475 slice 3c-iii-a); None where `grains` is None.
+        age_gy (float or None): The age of the star the belt is round, Gy: how long its bodies have had to lose their ice (`ice_retention`); None for a disk with no star of its own (its bodies keep all of it).
     """
 
     oxidation: Oxidation
     grains: dict | None
     altered: dict | None = None
     inclusion_bearing: dict | None = None
+    age_gy: float | None = None
 
     def taxon_grains(self):
         """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: S and E from `grains`, C, B, P and D from `altered`, K and L from `inclusion_bearing`; empty where the star has none (the taxa keep their analogues)."""
@@ -295,4 +297,4 @@ def belt_dry(enrichment, distance_au, snow_line_au, al26_ratio, host=None):
     for taxon, temperature_k in (("P", aqueous_alteration.PRIMITIVE_K), ("D", aqueous_alteration.ICE_RICH_K)):
         altered[taxon] = aqueous_alteration.ice_bearing_grains(dry, temperature_k, ratios.carbon, ratios.oxygen)
     bearing = {taxon: refractory_inclusions.with_inclusions(taxon, dry, ratios) for taxon in refractory_inclusions.REFRACTORY_ENRICHMENT}
-    return Dry(result, dry, altered, bearing)
+    return Dry(result, dry, altered, bearing, ratios.age_gy)
