@@ -27,7 +27,7 @@ A captured moon of planet size (`planet_moons.draw_exchange_moon`, GEN.1157) is 
 
 **What it leaves out (stated; stand-in rows 6.343 of the gap plan).** Migration: the generator holds no migration of a giant, so a giant that moved in from beyond about 5 AU
 would have lost the moons within about 10 of its radii to the evection resonance [R5290] and keeps them here; scattering and ejection, which strip moons past about 0.1 of the Hill radius
-[R5393]; an ice giant's debris disk from a giant impact (Uranus), which would give a gas-poor giant a system the thermal condition does not; the capture
+[R5397]; an ice giant's debris disk from a giant impact (Uranus), which would give a gas-poor giant a system the thermal condition does not; the capture
 of a massive moon that destroys a regular system (Triton); a disk made at an earlier, hotter time than the star's disk age.
 """
 
