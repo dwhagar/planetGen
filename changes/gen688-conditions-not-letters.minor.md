@@ -11,3 +11,5 @@
 
 - The class redraw loop of `StarSystem.build_planet`, the log-uniform mass after eight free draws and the every-other-draw late core of a class request (`tuning.CLASS_REQUEST_FREE_ATTEMPTS`, `CLASS_REQUEST_MASS_EARTH`, `CLASS_REQUEST_LATE_CORE_EVERY`, stand-ins PA14 and EC7 and their burn-down lines). A class the disk rarely makes at a place may come out unmet and the system says so.
 - Slice 2 (the admin page and the web forms take conditions) follows in its own change.
+
+generation-affects: none
