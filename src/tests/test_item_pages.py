@@ -605,7 +605,7 @@ def test_a_planet_with_no_living_class_and_no_stored_history_has_no_chart(client
 
 
 def test_api51_a_planet_with_no_living_class_but_a_stored_air_history_has_the_chart_of_every_gas(client, monkeypatch):
-    """TEST.909: the extinction line names the share that ends a life age (`life_ages.AGE_KILL_THRESHOLD`, 60 percent since GEN.1852), read from the code, not typed in (the test held 30 after the share moved)."""
+    """TEST.890: the extinction line names the share that ends a life age (`life_ages.AGE_KILL_THRESHOLD`, 60 percent since GEN.1852), read from the code, not typed in (the test held 30 after the share moved)."""
     from planetgen.physics import stored_air
     from tests.test_stored_air import _record
     answer = stored_air.history_of(_record(), 4.0, {})
