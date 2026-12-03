@@ -20,7 +20,7 @@ is why the outer belt's bodies and the trojans keep their ice and small near-sta
 Limits (those of the paper unless noted). The model is spherical, a fast rotator with no axis tilt (an upper bound on the temperature, so the retention is conservative) and holds the regolith in place;
 the latent heat of sublimation, which slows the loss above about 190 K, is left out (the water ice of a body is gone or made at a temperature well under that); the vapor's mean free path in the
 regolith (`MEAN_FREE_PATH_M`) is the paper's assumption, 1 cm, not a measurement. Only water ice follows this law: the ammonium salt and hydrogen sulfide ice of `aqueous_alteration.ICE_ROWS` keep what
-the disk gave (their vapor pressures have no law here). The comets' ice shortfall (refractory-to-ice 3 to 7, [R1476], [R5396]) is a formation-time effect that this law does not give: a body at 30 AU
+the disk gave (their vapor pressures have no law here). The comets' ice shortfall (refractory-to-ice 3 to 7, [R1476, R5396]) is a formation-time effect that this law does not give: a body at 30 AU
 loses nothing here. [R5395] (a trojan's ice survives to under a hundred metres) is the check of the depth, not an input.
 """
 
@@ -45,7 +45,7 @@ MEAN_OVER_EFFECTIVE_TEMPERATURE = 0.98882
 
 MEAN_FREE_PATH_M = 0.01
 """float: `zeta`, the mean free path of the vapor in the regolith's pores, m: 1 cm, the value the paper assumes for the outer belt's regolith (grain and pore size are not measured for these bodies; the retention goes as
-`zeta`, so a pore size of 1 mm gives a tenth of the retained time) ([R5394]). [Stand-in 6.342 DO12, tier T3, tweak L1.]"""
+`zeta`, so a pore size of 1 mm gives a tenth of the retained time) [R5394]. [Stand-in 6.342 DO12, tier T3, tweak L1.]"""
 
 WATER_FORMULA = "H2O"
 ICE_ROW = "water_ice"

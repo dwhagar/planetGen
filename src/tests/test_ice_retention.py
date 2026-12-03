@@ -19,7 +19,7 @@ def test_the_ice_table_starts_at_the_surface_and_ends_at_the_center():
 
 
 def test_the_paper_s_milestones_hold():
-    """Half the ice volume is gone at t/t_D = 2 - 3/cbrt(4) = 0.11, and an eighth is left at t_D / 2 ([R5394])."""
+    """Half the ice volume is gone at t/t_D = 2 - 3/cbrt(4) = 0.11, and an eighth is left at t_D / 2 [R5394]."""
     assert ir.ice_table_radius(2.0 - 3.0 / 4.0 ** (1.0 / 3.0)) ** 3 == pytest.approx(0.5, abs=0.005)
     assert ir.ice_table_radius(0.5) ** 3 == pytest.approx(0.125, abs=0.005)
 
