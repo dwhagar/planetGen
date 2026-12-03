@@ -82143,6 +82143,82 @@
           "tweak": "L1",
           "unread": null,
           "what": "ice_retention.MEAN_FREE_PATH_M 1 cm: the vapor's mean free path in the regolith of the outer belt's bodies, the paper's assumed value [R5394]; the retention time goes as it, so a pore size of 1 mm gives a tenth of the time"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "cai_zone.GAPLESS_POINTS, DEPLETED_SHARE, BUMP_SHARE_AT_3_AU and BUMP_DECADES_PER_AU: the mean mass fraction of refractory inclusions in the solids of a zone: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (log-log between the points, the ends held), 0.02 percent inside a giant's gap, 3.4 percent in the pressure maximum of a giant at 3 AU (0.4 percent at 4 AU, 0.01 percent at 5.2 AU: a decade lower for each AU farther out) ([R5393: section 4.1, 4.3]); the distances are read in units of the star's snow line over the Sun's"
+            ],
+            [
+              "The range it moves in",
+              "the bump 3.0 to 4.7 percent at 3 Myr (the paper's two values), 1.7 to 4.8 percent for a gap opened at 0.9 to 0.4 Myr"
+            ],
+            [
+              "Where it holds",
+              "the dry zone of a disk with a snow line"
+            ],
+            [
+              "What would show it wrong",
+              "a derived belt whose inclusion share is far from the 1 to 3 percent of the carbonaceous chondrites in a bump or from the under 0.1 percent of the ordinary and enstatite chondrites inside a gap ([R5393: Table 1], checks)"
+            ],
+            [
+              "What replaces it",
+              "a disk model of the star's own (its opacity and temperature, not the Sun's of the paper)"
+            ],
+            [
+              "Evidence",
+              "test_cai_zone::test_the_gapless_profile_passes_through_the_papers_points, test_the_bump_follows_the_papers_giants_at_3_4_and_5_2_au"
+            ]
+          ],
+          "id": "DO13",
+          "key": "6.342:DO13",
+          "kind": "D",
+          "slug": "6-342-do13",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "cai_zone.GAPLESS_POINTS, DEPLETED_SHARE, BUMP_SHARE_AT_3_AU and BUMP_DECADES_PER_AU: the mean mass fraction of refractory inclusions in the solids of a zone: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (log-log between the points, the ends held), 0.02 percent inside a giant's gap, 3.4 percent in the pressure maximum of a giant at 3 AU (0.4 percent at 4 AU, 0.01 percent at 5.2 AU: a decade lower for each AU farther out) ([R5393: section 4.1, 4.3]); the distances are read in units of the star's snow line over the Sun's"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU)"
+            ],
+            [
+              "The range it moves in",
+              "bump 1.1 to 1.3 times the orbit; the mass 30 to 100 Earth masses"
+            ],
+            [
+              "Where it holds",
+              "systems with a giant planet"
+            ],
+            [
+              "What would show it wrong",
+              "a belt just outside a giant of 10 to 30 Earth masses that carries inclusions, or an inner system that does inside a giant's orbit"
+            ],
+            [
+              "What replaces it",
+              "the paper's gap in the Hill radius (a Gaussian of x = (r - r_J) / R_H, Eq. 12) from a model of the star's own disk"
+            ],
+            [
+              "Evidence",
+              "test_cai_zone::test_a_belt_in_the_bump_has_inclusions_and_one_inside_the_gap_has_none"
+            ]
+          ],
+          "id": "DO14",
+          "key": "6.342:DO14",
+          "kind": "P",
+          "slug": "6-342-do14",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU)"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
