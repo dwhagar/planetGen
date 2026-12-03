@@ -124,6 +124,15 @@ def apply_system_file(system_config, data):
         program_constants.FLAVOR_CHANCE_PLANET = 1
 
 
+def apply_tier_arguments(system_config, args):
+    """Gives `system_config` the Class M abundance tier (`--class-m`) and the comet abundance tier (`--comet-abundance`) the arguments carry, if any (GEN.1941: a sector's fill puts the galaxy's own tiers on its arguments, `FillContext.args_with_tiers`)."""
+    if getattr(args, "class_m", None) is not None:
+        system_config.ABUNDANCE_TIER = args.class_m
+    if getattr(args, "comet_abundance", None) is not None:
+        system_config.COMET_TIER = args.comet_abundance
+    return system_config
+
+
 def build_system_config(args):
     """
     Builds a fully-configured `SystemConfig` from parsed command-line
@@ -168,10 +177,7 @@ def build_system_config(args):
         system_config.STAR_TYPE = args.star_type
     if args.num_orbits is not None:
         system_config.NUM_ORBITS = args.num_orbits
-    if getattr(args, "class_m", None) is not None:
-        system_config.ABUNDANCE_TIER = args.class_m
-    if getattr(args, "comet_abundance", None) is not None:
-        system_config.COMET_TIER = args.comet_abundance
+    apply_tier_arguments(system_config, args)
     if getattr(args, "force_class", None):
         system_config.FORCE_CLASS = args.force_class.upper()
     if getattr(args, "force_life_class", None):

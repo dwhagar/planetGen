@@ -49,5 +49,6 @@ def test_a_sectors_config_takes_the_tier_only_when_it_is_not_science(mysql_confi
     for tier, expected in (("science", None), ("sparse", "sparse")):
         _save(mysql_config, comet_abundance=tier)
         context = types.SimpleNamespace(shape=_load(mysql_config).shape, densities={}, place_terms=None, profile=None)
+        context.apply_tiers = lambda config, context=context: bright_stars.FillContext.apply_tiers(context, config)
         config = bright_stars.FillContext.apply_population(context, SystemConfig())
         assert config.COMET_TIER == expected
