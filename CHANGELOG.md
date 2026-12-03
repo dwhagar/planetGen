@@ -2,6 +2,45 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5029+db285.gen150.api14] - 2026-12-03
+
+**Headline:** The stored-outputs guard says why a giant's plan core is not stored, and is green again.
+
+### Fixed
+- TEST.911: GEN.1925 carried the giant's heavy-element core on `Planet.plan_core_kg` so the system's ejected planetesimals can be held to the giants' cores while the system is built. `test_stored_outputs.py` found a public attribute of a planet with no column and no `HOMES` line. The attribute is build-time state: its result (`star_systems.planetesimals_ejected_kg`) is stored, and a giant read back is never built again, so it gets a `HOMES` line that says so, in the way `plan_slot` and `primary_mass_kg` do. No guard exception, no column, no generation change.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5028+db285.gen150.api14] - 2026-12-03
+
+**Headline:** A test of the item page's air history chart named the share that ends a life age by a typed 30 percent, and no longer breaks when the share is the code's 60 percent.
+
+### Fixed
+- `test_item_pages` (TEST.890) asserted "each killed at least 30 percent of the species", the share before GEN.1852 raised the share that ends a life age to 60 percent (`life_ages.AGE_KILL_THRESHOLD`). The page was right and the test was a day older than the change; it now reads the share from the code. Not caused by GEN.1921 or PERF.301.
+
+generation-affects: none
+
+## [8.0.5027+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The TODO list catches up after Train 71: about 150 new items filed and 25 done ones retired
+
+### Changed
+
+- The TODO list files the items found from 12-01 to 12-02 by the bug hunt, the physics review and the lanes (GEN.1931 to GEN.1990, TEST.875 to TEST.906, OPS.335 to OPS.379, SEC.51 to SEC.56, ADM.156 and ADM.157, API.52 to API.59, UX.325 to UX.336, NAV.82 and NAV.83, MAP.437 to MAP.442, DB.136 to DB.138, PERF.301), retires the items Trains 70 and 71 and the lock-free PRs finished, and records Boss's Sector-Lite answers in the design note.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5026+db285.gen150.api14] - 2026-12-02
+
+**Headline:** The rocky core radius law of the envelope model stays as it is, and the gap it leaves against the published rocky mass-radius law is registered as a stand-in row.
+
+### Changed
+- **GEN.1862 decided.** `bulk_structure.core_radius_earth` keeps the 0.25 power of [R2741: Eq. 1] and the envelope loss keeps its 1 Gyr onset. The bare cores' gap against the PREM-based rocky mass-radius law of [R4882: Eq. 2], about 3 percent at 5 Earth masses (0.03 to 0.07 Earth radii at the radius valley), is registered as row SE5 of the gap-filling plan (tier T2, tweak L0) with the interior solver's agreement to that law (1 percent from 1 to 10 Earth masses) and the reason the law was not taken. No code changes.
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5025+db285.gen150.api14] - 2026-12-02
 
 **Headline:** The architecture map, docs index and docs site are rebuilt after Train 71, and the logging docs show stage times the way the code writes them ("31s").

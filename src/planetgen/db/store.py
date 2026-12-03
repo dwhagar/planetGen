@@ -5125,8 +5125,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             binary_galactic_orbital_phase_deg, binary_galactic_min_update_interval_years,
             binary_planetary_wobble_x_km, binary_planetary_wobble_y_km, binary_planetary_wobble_z_km,
             system_flavor_text, runaway_class, runaway_speed_kms,
-            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version, planetesimals_ejected_kg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sector_id, config_id, star_system.name,
@@ -5139,11 +5139,11 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             getattr(star_system, "runaway_class", None), getattr(star_system, "runaway_speed_kms", None),
             *velocity_kms,
             SCHEMA_VERSION,
+            float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0),    # GEN.1918, in the INSERT: an UPDATE here flushed the batch once per system (TEST.910)
         ),
     )
     star_system_id = cur.lastrowid
     confirm_system_name(conn, name_base, star_system_id, diminutive_index)
-    _update_by_id(conn, "star_systems", ("planetesimals_ejected_kg",), [(star_system_id, float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0))])     # GEN.1918
     system_epoch = getattr(star_system, "epoch_unix", None)
     if system_epoch is not None:  # a scattered hypervelocity star holds at the time it was drawn (GEN.137)
         _update_by_id(conn, "star_systems", ("epoch_unix",), [(star_system_id, system_epoch)])
