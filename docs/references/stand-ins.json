@@ -81921,7 +81921,7 @@
           "fields": [
             [
               "What it is",
-              "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+              "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 4.6e-6 at 0.67 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
             ],
             [
               "The range it moves in",
@@ -81933,7 +81933,7 @@
             ],
             [
               "What would show it wrong",
-              "the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered"
+              "the altered share (0.84 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered"
             ],
             [
               "What replaces it",
@@ -81952,7 +81952,7 @@
           "tier_code": "T7",
           "tweak": "L0",
           "unread": null,
-          "what": "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+          "what": "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 4.6e-6 at 0.67 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
         },
         {
           "burn_down": null,
@@ -81991,6 +81991,44 @@
           "tweak": "L1",
           "unread": null,
           "what": "aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (TAXON_DATA[\"C\"] 0.06 and 0.03, [\"B\"] 0.05 and 0.03) times the star's C over O against the reference disk's (HostRatios.c_over_o over REFERENCE_C_OVER_O); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration.ice_bearing_grains: a primitive body (P, made at PRIMITIVE_K between the water and ammonia lines) and an ice-rich body (D, ICE_RICH_K just under the ammonia line) keep every solid the disk froze, in the proportions of disk_condensation.masses_percent ([R2726: Table 11], [R3322: Table 1], scaled by the star's carbon and oxygen, HostRatios.carbon and .oxygen): the belt's dry grains for the rock, the carbon grains as organics, water ice, ammonia hydrate as water ice's row (the table has no density for the hydrate), the ammonium salts as ammonium chloride and hydrogen sulfide; no share of the ice is lost"
+            ],
+            [
+              "The range it moves in",
+              "the masses at 131 to 182 K (P) and 80 to 131 K (D)"
+            ],
+            [
+              "Where it holds",
+              "primitive and ice-rich bodies of any star"
+            ],
+            [
+              "What would show it wrong",
+              "a body that kept less ice than the disk gave it (comet dust to ice of 67P is above the derived 0.34 water per solids; the P and D analogue rows of TK6 hold 0.20 and 0.25)"
+            ],
+            [
+              "What replaces it",
+              "a retained-ice law from the loss of ice by heating and sublimation over the age of the body"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_a_primitive_and_an_ice_rich_body_keep_every_solid_the_disk_gave_them"
+            ]
+          ],
+          "id": "DO9",
+          "key": "6.342:DO9",
+          "kind": "P",
+          "slug": "6-342-do9",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "aqueous_alteration.ice_bearing_grains: a primitive body (P, made at PRIMITIVE_K between the water and ammonia lines) and an ice-rich body (D, ICE_RICH_K just under the ammonia line) keep every solid the disk froze, in the proportions of disk_condensation.masses_percent ([R2726: Table 11], [R3322: Table 1], scaled by the star's carbon and oxygen, HostRatios.carbon and .oxygen): the belt's dry grains for the rock, the carbon grains as organics, water ice, ammonia hydrate as water ice's row (the table has no density for the hydrate), the ammonium salts as ammonium chloride and hydrogen sulfide; no share of the ice is lost"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",

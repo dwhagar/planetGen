@@ -126,7 +126,7 @@ def test_a_reduced_belt_s_dry_members_are_enstatite_and_hold_its_own_grains():
     reduced = bm.shares(2.0, SNOW_AU, AL26_POOR, REDUCED)
     assert ordinary["S"] > 0.5 and reduced.get("S", 0.0) == 0.0 and reduced["E"] == pytest.approx(ordinary["S"])
     assert bm.fractions_of("S", DRY) is DRY.grains and bm.fractions_of("E", REDUCED) is REDUCED.grains
-    assert bm.fractions_of("C", DRY) is DRY.altered["C"] and bm.fractions_of("P", DRY) is sbc.TAXON_DATA["P"].fractions   # C and B are the belt's own altered grains (GEN.475 slice 3c); P stays its analogue
+    assert bm.fractions_of("M", DRY) is sbc.TAXON_DATA["M"].fractions and bm.fractions_of("C", DRY) is DRY.altered["C"] and bm.fractions_of("P", DRY) is DRY.altered["P"]   # C, B, P and D are the belt's own grains (GEN.475 slice 3c); the rest stay their analogues
     assert REDUCED.grains.get("fayalite", 0.0) < DRY.grains["fayalite"]
     member = bm.member(0.1, 0.5, 1e20, 2.0, SNOW_AU, AL26_POOR, REDUCED)
     assert member.taxon == "E" and member.makeup.components.get("fayalite", 0.0) < 0.05

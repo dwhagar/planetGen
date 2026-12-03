@@ -252,8 +252,8 @@ class Dry:
     Attributes:
         oxidation (Oxidation): Its oxidation: whether its bodies are the ordinary taxon S or the reduced one E (`Oxidation.reduced`).
         grains (dict or None): The grains of those bodies from the belt's own bulk (`grains`), None for a carbon-rich star (the taxon keeps its analogue).
-        altered (dict or None): The grains of the hydrated taxa C and B, `{"C": grains, "B": grains}`, made from `grains` by the water its disk gave the belt and the heat of its aluminium-26
-            (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
+        altered (dict or None): The grains of the taxa the belt's water makes from `grains`, `{"C", "B", "P", "D": grains}`: C and B altered by the water its disk gave the belt and the heat of its aluminium-26, P and D
+            with every ice the disk froze (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
     """
 
     oxidation: Oxidation
@@ -261,7 +261,7 @@ class Dry:
     altered: dict | None = None
 
     def taxon_grains(self):
-        """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: S and E from `grains`, C and B from `altered`; empty where the star has none (the taxa keep their analogues)."""
+        """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: S and E from `grains`, C, B, P and D from `altered`; empty where the star has none (the taxa keep their analogues)."""
         if self.grains is None:
             return {}
         return {"S": self.grains, "E": self.grains, **self.altered}
@@ -281,9 +281,15 @@ def belt_dry(enrichment, distance_au, snow_line_au, al26_ratio, host=None):
         return Dry(result, None)
     ratios = reference_ratios() if host is None else host
     scale = ratios.c_over_o / reference_ratios().c_over_o
-    c_degree, b_degree = aqueous_alteration.degrees(al26_ratio, taxon_kernel.HYDRATED_SPLIT["B"])
+    water = aqueous_alteration.ice_to_rock(ratios.carbon, ratios.oxygen)
+    c_degree, b_degree = aqueous_alteration.degrees(al26_ratio, taxon_kernel.HYDRATED_SPLIT["B"], water)
     altered = {}
     for taxon, degree in (("C", c_degree), ("B", b_degree)):
+        if degree == 0.0:                       # the isotope never melted the ice: the body of the hydrated family keeps it, as the primitive body does
+            altered[taxon] = aqueous_alteration.ice_bearing_grains(dry, aqueous_alteration.PRIMITIVE_K, ratios.carbon, ratios.oxygen)
+            continue
         carbon = {row: small_body_composition.TAXON_DATA[taxon].fractions.get(row, 0.0) for row in aqueous_alteration.ORGANIC_ROWS}
         altered[taxon] = aqueous_alteration.altered_grains(dry, degree, carbon, scale)
+    for taxon, temperature_k in (("P", aqueous_alteration.PRIMITIVE_K), ("D", aqueous_alteration.ICE_RICH_K)):
+        altered[taxon] = aqueous_alteration.ice_bearing_grains(dry, temperature_k, ratios.carbon, ratios.oxygen)
     return Dry(result, dry, altered)
