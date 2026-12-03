@@ -11,9 +11,9 @@ import pytest
 
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.phenomena.rogue import RoguePlanet
-from planetgen.generation.system import StarSystem
 from planetgen.physics import constants, rings
 from planetgen.util import draw
+from tests import ring_systems
 
 
 def _roche_ceiling_km(body_radius_km, body_mass_kg):
@@ -43,14 +43,8 @@ def test_the_same_seed_gives_the_same_rogue_ring():
 
 
 def test_a_moon_s_ring_obeys_the_same_law_and_a_moon_has_no_moon_to_stop_it():
-    cfg = SystemConfig()
-    cfg.PLANETS = True
-    cfg.MAX_PLANETS = True
-    cfg.BINARY_SYSTEM = False
     ringed = moons = 0
-    for seed in range(60):
-        with draw.bound(seed):
-            system = StarSystem(system_config=cfg)
+    for system in ring_systems.systems(60):
         for planet in system.primary.orbiters:
             for moon in getattr(planet, "moons", ()):
                 moons += 1
