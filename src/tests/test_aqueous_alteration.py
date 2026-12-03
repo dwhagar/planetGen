@@ -1,5 +1,6 @@
 """GEN.475 slice 3c part i: the grains of the hydrated taxa C and B from the belt's own dry grains, the disk's water and the heat of its aluminium-26."""
 
+import dataclasses
 import math
 
 import pytest
@@ -89,3 +90,16 @@ def test_the_ice_a_body_keeps_is_counted_once_between_the_primitive_and_the_alte
     unmelted = dry_oxidation.belt_dry(700.0, 2.7, 2.34, 0.0).altered["C"]
     assert unmelted == pytest.approx(aa.ice_bearing_grains(dry_oxidation.belt_dry(700.0, 2.7, 2.34, 0.0).grains, aa.PRIMITIVE_K))
     assert aa.altered_share(SOLAR_RATIO, WATER) + (1.0 - aa.altered_share(SOLAR_RATIO, WATER)) == pytest.approx(1.0)
+
+
+def test_the_derived_icy_body_is_ice_richer_than_the_comets_lower_limit():
+    """
+    GEN.1995, a reported gap and not a target: the refractory-to-ice mass ratio of a derived ice-rich body (everything but the water ice over the water ice, the ice kept after the sublimation of GEN.1991) is
+    below 3, the 1-sigma lower limit of the comet nuclei [R1476]. The paper attributes the nuclei's high ratio mostly to erosion and fallout after formation; the formation part is GEN.2000. When that law lands this
+    test changes to hold the ratio against the limit.
+    """
+    from planetgen.physics import belt_member
+    dry = dataclasses.replace(dry_oxidation.belt_dry(700.0, 20.0, 2.34, 5.2e-5, None, (5.2,)), age_gy=4.6)
+    member = belt_member.member(0.9, 0.5, 1.0e15, 20.0, 2.34, 5.2e-5, dry)
+    ratio = (1.0 - member.makeup.water) / member.makeup.water
+    assert member.taxon in ("P", "D") and 1.0 < ratio < 3.0
