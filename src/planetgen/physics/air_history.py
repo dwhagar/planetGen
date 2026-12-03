@@ -57,8 +57,8 @@ ANCHOR_LIGHT_STEP = 0.03
 """float: A step is solved in full (an anchor) once the starlight its air absorbs has changed by this share since the last anchor; the temperature moves by a few kelvin over it. (a numerical setting of the history's steps, defined by the integration: GEN.1739)"""
 ANCHOR_HEAT_STEP = 0.25
 """float: ... or the interior's heat flow has changed by this share since the last anchor. (a numerical setting of the history's steps, defined by the integration: GEN.1739)"""
-MAX_ANCHORS = 12
-"""int: The most full air solves of one history, the first and the last included (a full solve is 60 to 600 ms; the cost guard of GEN.1745). (a numerical setting of the history's steps, defined by the integration: GEN.1739)"""
+MAX_ANCHORS = 6
+"""int: The most full air solves of one history, the first and the last included (a full solve is 60 to 600 ms; the cost guard of GEN.1745). 6 since PERF.301, from 12: on 90 bodies of seeds 0 to 3 generation takes 204 s where 12 took 395 s, 87 of 90 bodies keep every stored number and 3 move by under 0.05 K; 4 anchors moved one body to another steady state. (a numerical setting of the history's steps, defined by the integration: GEN.1739)"""
 
 NO_OXYGEN, RISE, BALANCE = "none", "rise", "balance"
 OXYGEN_LAWS = (NO_OXYGEN, RISE, BALANCE)
