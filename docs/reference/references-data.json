@@ -263062,6 +263062,34 @@
    "volume": "235",
    "year": 2018
   },
+  "10.3847/1538-4365/aad95f": {
+   "arxiv": "1710.03809",
+   "authors": [
+    [
+     "Desch",
+     "S. J."
+    ],
+    [
+     "Kalyaan",
+     "A."
+    ],
+    [
+     "Alexander",
+     "C. M. O."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-4365/aad95f",
+   "editors": [],
+   "journal": "ApJS",
+   "page": "11",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The Effect of Jupiter's Formation on the Distribution of Refractory Elements and Inclusions in Meteorites",
+   "type": "journal-article",
+   "volume": "238",
+   "year": 2018
+  },
   "10.3847/1538-4365/aaee8c": {
    "authors": [
     [
@@ -294217,6 +294245,7 @@
   "10.3847/1538-4357/ae5104": "R4479",
   "10.3847/1538-4365/aa6fb6": "R3108",
   "10.3847/1538-4365/aaa1a5": "R4385",
+  "10.3847/1538-4365/aad95f": "R5393",
   "10.3847/1538-4365/aaee8c": "R1111",
   "10.3847/1538-4365/ab22a8": "R2627",
   "10.3847/1538-4365/ab426b": "R3192",
@@ -295134,6 +295163,7 @@
   "arxiv:1709.10148": "R0199",
   "arxiv:1710.00345": "R4774",
   "arxiv:1710.01324": "R1407",
+  "arxiv:1710.03809": "R5393",
   "arxiv:1710.04946": "R2384",
   "arxiv:1710.05222": "R0902",
   "arxiv:1710.05398": "R4504",

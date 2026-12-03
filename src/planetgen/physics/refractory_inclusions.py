@@ -5,14 +5,13 @@ The refractory inclusions of the carbonaceous dry taxa K and L, from the belt's 
 
 `small_body_composition.TAXON_DATA["K"]` and `["L"]` were the CO and CV analogues' mixes, the same at every star. What sets them apart from the ordinary dry taxon S is that they hold a
 share of the first condensates, the calcium-aluminum-rich inclusions, which formed above about 1400 K and were carried out to the zone: the bulk of a CV chondrite holds about 1.35 times the
-refractory lithophiles (Ca, Al, Ti) of a solar mix and a CO chondrite about 1.13 times. Two steps:
+refractory lithophiles (Ca, Al, Ti) of CI and a CO chondrite about 1.13 times ([R5393: Table 1]). Two steps:
 
 1. **`inclusions(host)`** is what the inclusions are made of, from the star's Ca, Al and Ti per Mg by stoichiometry, in the order of the condensation sequence [R2726]: the titanium and an
    equal amount of calcium make perovskite (CaTiO3), the rest of the calcium and aluminum make melilite (gehlenite, Ca2Al2SiO7), the aluminum left makes spinel (MgAl2O4) and the calcium left (an aluminum-poor star)
    makes diopside (CaMgSi2O6). Hibonite, the first aluminum phase, is the stage melilite and spinel form from and is not a row of the end state. No mass is tuned: the mix is a mass balance.
 2. **`share(enrichment, ...)`** is how much of the grains the inclusions are: a body of inclusions and the matrix of the norm of the belt's own rock mixed so that the bulk's aluminum is `enrichment` times
-   the matrix's: `x = (E - 1) / (a_inclusions / a_rock - 1)`. About 2.9 percent for CV and 1 percent for CO at the Sun's ratios, against the 3 and 1 volume percent of the groups' counts of inclusions
-   (checks, not inputs).
+   the matrix's: `x = (E - 1) / (a_inclusions / a_rock - 1)`. About 2.9 percent for CV and 1 percent for CO at the Sun's ratios, against the 3 and 1 percent of CV and CO chondrites ([R5393: Table 1], checks, not inputs).
 
 The inclusions are added to the rock, not taken out of it: the enrichment of the carbonaceous bulk is the point (the dust was sorted, `GEN.1992` takes the law of how much reached each zone).
 """
@@ -23,8 +22,8 @@ from planetgen.physics import elements, materials
 from planetgen.util.checks import finite_domain
 
 REFRACTORY_ENRICHMENT = {"K": 1.13, "L": 1.35}
-"""dict: The bulk aluminum of the taxon over the aluminum of a solar rock: the CO chondrites' about 1.13 for K and the CV chondrites' about 1.35 for L (refractory lithophiles over CI, recalled from the
-chondrite compilations). Given as the taxon's own number until the transport law (GEN.1992) makes it an output. [Stand-in 6.342 DO10, tier T3, tweak L1.]"""
+"""dict: The bulk refractory-lithophile content of the taxon over CI's: the CO chondrites' 1.13 for K and the CV chondrites' 1.35 for L ([R5393: Table 1], (X/Mg) over CI of the refractory lithophiles: CO 1.13 and 1.11, CV 1.35 and 1.35 in its two compilations).
+Given as the taxon's own number until the transport law (GEN.1992) makes it an output. [Stand-in 6.342 DO10, tier T2, tweak L0.]"""
 
 OXIDE_ROWS = {"perovskite": "CaTiO3", "melilite": "Ca2Al2SiO7", "spinel": "MgAl2O4", "diopside": "CaMgSi2O6"}
 """dict: The rows of the inclusions and the formula whose mass is used (the materials table's `melilite` is a solid solution with no single formula; the end member is gehlenite)."""

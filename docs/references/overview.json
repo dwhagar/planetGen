@@ -6,16 +6,16 @@
   "papers": {
     "books": 32,
     "datasets": 26,
-    "entries": 5282,
-    "with_arxiv": 1570,
-    "with_doi": 5038,
+    "entries": 5283,
+    "with_arxiv": 1571,
+    "with_doi": 5039,
     "without_doi": 244
   },
   "stand_ins": {
     "by_tier": {
       "T1": 269,
-      "T2": 276,
-      "T3": 246,
+      "T2": 277,
+      "T3": 245,
       "T4": 166,
       "T5": 164,
       "T6": 555,
@@ -24,8 +24,8 @@
       "T9": 247
     },
     "by_tweak": {
-      "L0": 1190,
-      "L1": 443,
+      "L0": 1191,
+      "L1": 442,
       "L2": 116,
       "L3": 284,
       "L4": 66
@@ -121,11 +121,11 @@
     },
     "read_from_a_source": {
       "percent": 26,
-      "rows": 545
+      "rows": 546
     },
     "unverified": {
       "percent": 20,
-      "rows": 412
+      "rows": 411
     }
   }
 }

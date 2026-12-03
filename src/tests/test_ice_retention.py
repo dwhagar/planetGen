@@ -11,7 +11,7 @@ YEAR = constants.SECONDS_PER_YEAR
 SNOW_LINE_AU = 2.7
 
 
-def test_the_ice_table_starts_at_the_surface_and_ends_at_the_centre():
+def test_the_ice_table_starts_at_the_surface_and_ends_at_the_center():
     assert ir.ice_table_radius(0.0) == pytest.approx(1.0)
     assert ir.ice_table_radius(1.0) == 0.0
     assert ir.ice_table_radius(3.0) == 0.0
