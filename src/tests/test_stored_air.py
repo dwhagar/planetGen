@@ -21,7 +21,7 @@ def _record():
 
 def _history(rebuilt=None):
     text = air_record.pack(_record())
-    return stored_air.from_text(text, 4.0, {"abiogenesis": 0.4, "photosynthesis": 0.5, "multicellularity": 9.0}, rebuilt)
+    return stored_air.from_text(text, 4.0, {"abiogenesis": 0.4, "first_producers": 0.5, "multicellularity": 9.0}, rebuilt)
 
 
 def test_every_gas_of_the_record_is_in_the_answer_the_biggest_first_with_zero_where_it_is_under_the_floor():
@@ -47,7 +47,7 @@ def test_the_stages_the_star_is_old_enough_for_are_marked_and_the_rebuilt_answer
     rebuilt = {"producers_gyr": 0.5, "rose_gyr": 1.8, "classes": [{"life_class": 1, "variant": "a", "share": 1.0, "producers_gyr": 0.5}], "speculative": {"tier": "T7", "tweak": "L4"},
                "gases": [{"formula": "CH4", "name": "Methane", "steps": [[0.0, 0.0]], "by_class": [{"life_class": 1, "variant": "a", "share": 1.0}]}]}
     history = _history(rebuilt)
-    assert [stage["key"] for stage in history["stages"]] == ["abiogenesis", "photosynthesis"], "a stage the star is too young for is left out"
+    assert [stage["key"] for stage in history["stages"]] == ["abiogenesis", "first_producers"], "a stage the star is too young for is left out"
     assert history["producers_gyr"] == 0.5 and history["rose_gyr"] == 1.8 and history["classes"] == rebuilt["classes"] and history["speculative"] == rebuilt["speculative"]
     by = {gas["formula"]: gas for gas in history["gases"]}
     assert by["CH4"]["by_class"] == rebuilt["gases"][0]["by_class"] and by["O2"]["by_class"] == []

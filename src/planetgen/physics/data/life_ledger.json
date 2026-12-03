@@ -146,7 +146,7 @@
   "1": {
    "name": "Oxygenic light-eaters",
    "status": "built",
-   "methane": {"fuel": "burial", "stage": "photosynthesis", "until": "oxygen"},
+   "methane": {"fuel": "burial", "stage": "first_producers", "until": "oxygen"},
    "draws_down": [],
    "note": "Before the oxygen rise the food web of the buried organic carbon makes methane and carbon dioxide; at the rise the oxygen burns the methane (physics/biogenic_oxygen.py), so the row gives none after it. Oxygen itself is GEN.855.",
    "tier": "T5",
@@ -156,7 +156,7 @@
   "2": {
    "name": "Anoxygenic light-eaters",
    "status": "built",
-   "methane": {"fuel": "donor_supply", "stage": "photosynthesis", "until": null},
+   "methane": {"fuel": "donor_supply", "stage": "first_producers", "until": null},
    "burial": {"fuel": "donor_supply", "electrons_tmol_yr": "earth_donor_electron_tmol_yr", "electrons_per_unit": 1.0, "yield": "ceiling"},
    "draws_down": ["H2"],
    "note": "Carbon is fixed with H2, Fe2+ or H2S for electrons; the food web makes the methane, donor-limited at 1e-4 to 1e-2 of today's biosphere. Never any oxygen.",
@@ -167,7 +167,7 @@
   "3": {
    "name": "Hydrogen eaters",
    "status": "built",
-   "methane": {"fuel": "h2_supply", "stage": "photosynthesis", "until": null},
+   "methane": {"fuel": "h2_supply", "stage": "first_producers", "until": null},
    "burial": {"fuel": "h2_supply", "electrons_tmol_yr": "earth_h2_tmol_yr", "electrons_per_unit": 2.0, "yield": "growth"},
    "draws_down": ["H2"],
    "note": "A methane source on a world with open hydrogen (small); sealed sub-ice and aquifer worlds show nothing in the air because the supply is the water's contact with the rock. 3b (sulfate) makes sulfide, not methane, and is not modelled: its row gives none.",
@@ -202,7 +202,7 @@
   "6": {
    "name": "Dense-carbon-dioxide hydrogen eaters",
    "status": "built",
-   "methane": {"fuel": "h2_supply", "stage": "photosynthesis", "until": null},
+   "methane": {"fuel": "h2_supply", "stage": "first_producers", "until": null},
    "draws_down": ["H2"],
    "note": "As Class 3, in a supercritical carbon dioxide fluid.",
    "tier": "T7",
@@ -225,7 +225,7 @@
   "8": {
    "name": "Ammonia-water hydrogen eaters",
    "status": "built",
-   "methane": {"fuel": "h2_supply", "stage": "photosynthesis", "until": null},
+   "methane": {"fuel": "h2_supply", "stage": "first_producers", "until": null},
    "draws_down": ["H2"],
    "note": "As Class 3 (the net air effect is small).",
    "tier": "T7",

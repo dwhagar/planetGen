@@ -8,6 +8,7 @@ The API has a version of its own, one integer that is not the release number (`s
 
 | API version | First release | Items | Change | Routes and payload formats changed |
 |---|---|---|---|---|
+| **15** | next release | GEN.1976 | The second hard step of a world's life schedule is named first_producers, not photosynthesis: its age column is life_age_first_producers_gyr and its stage name first_producers, and the life-air chart's classes say what each class's producers do. | life_age_photosynthesis_gyr is gone from planet and moon bodies: it is life_age_first_producers_gyr<br>life_stage and the stage keys of GET /api/planets/<id>/life-air read first_producers where they read photosynthesis<br>GET /api/planets/<id>/life-air: each entry of classes has producer_step, the class's own words for the step |
 | **14** | 8.0.4527 | OPS.235 | The admin worker count is gone: the job engine sizes a stage by memory, so there is no count to read or set. | GET /api/admin/work/workers and POST /api/admin/work/workers are gone (the bulk worker count, Ludicrous Speed and the host worker cap) |
 | **13** | 8.0.3295 | GEN.1212, DOC.103 | A planet or moon no longer carries a description text of its class; the stored values and API keys spelled the British way are spelled the American way. | GET /api/systems/<id>: planets and moons have no description; the words of a class are on the system's description document (GET /api/systems/<id>/description) and the object sheet<br>GET /api/sectors/<id>, GET /api/containers/at, GET /api/containers/<id>, GET /api/galaxy/charted-regions, the extent of a region node and the galaxy block statistics: the keys centre, centre_pc and centre_distance_pc are center, center_pc and center_distance_pc<br>A body's hydrosphere value vapour is vapor; the population value nuclear_disc is nuclear_disk; the run and job states cancelling and cancelled are canceling and canceled, and the answer of a cancel is {ok, canceled, stopped} |
 | **12** | 8.0.2993 | GEN.1108 | A planet or moon gives its climate in seven bands of latitude, not in a few named places. | GET /api/systems/<id>: the regions of a planet or moon's equipment is {bands, mean_swing_k}: bands is the seven bands from the north pole to the south pole (the day centre to the night centre for a world that turns once an orbit), each {name, mean_k, swing_k, day_hours, night_hours, longest_day_days, longest_night_days, state}; polar, north, equator, south, day_side, terminator, night_side and the swings by those names are gone<br>GET /api/objects/<ref>/sheet: a planet or moon has bands, the table of its seven bands, and no temp_polar_k, temp_north_k, temp_equator_k, temp_south_k, temp_swing_k, temp_day_side_k, temp_terminator_k or temp_night_side_k rows |
@@ -37,7 +38,8 @@ Every client that exists today ships with the server, so the release a page or a
 
 | API version | Releases that speak it |
 |---|---|
-| **14** | 8.0.4527 and later |
+| **15** | next release and later |
+| **14** | 8.0.4527 up to the current release |
 | **13** | 8.0.3295 up to the release before 8.0.4527 |
 | **12** | 8.0.2993 up to the release before 8.0.3295 |
 | **11** | 8.0.2617 up to the release before 8.0.2993 |

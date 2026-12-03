@@ -557,7 +557,7 @@ TABLES = {
     },
     "moon_life": {
         "id": ("id", "moon_id"),
-        "Gyr": ("life_milestone_age_gyr", "life_system_age_gyr", "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr",
+        "Gyr": ("life_milestone_age_gyr", "life_system_age_gyr", "life_age_abiogenesis_gyr", "life_age_first_producers_gyr", "life_age_complex_cells_gyr",
                 "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr"),
         "score9": ("life_microbial", "life_flora", "life_fauna", "life_sentient"),
         "index": ("life_animal_grade",),
@@ -768,7 +768,7 @@ TABLES = {
     },
     "planet_life": {
         "id": ("id", "planet_id"),
-        "Gyr": ("life_milestone_age_gyr", "life_system_age_gyr", "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr",
+        "Gyr": ("life_milestone_age_gyr", "life_system_age_gyr", "life_age_abiogenesis_gyr", "life_age_first_producers_gyr", "life_age_complex_cells_gyr",
                 "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr"),
         "score9": ("life_microbial", "life_flora", "life_fauna", "life_sentient"),
         "index": ("life_animal_grade",),
