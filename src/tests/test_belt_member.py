@@ -12,8 +12,8 @@ from planetgen.physics import belt_member as bm, compaction, dry_oxidation, smal
 AL26_SOLAR = 5.2e-5                       # the Solar System's, over the melting ratio of about 1.1e-5
 AL26_POOR = 5.0e-6                        # under the melting ratio: no body melts
 SNOW_AU = 2.34                            # the star's snow line (the Sun's, 2.34 AU)
-DRY = dry_oxidation.belt_dry(700.0, 2.7, SNOW_AU, 5.2e-5)           # an ordinary belt: its dry bodies are taxon S (the fayalite of the dust at 700)
-REDUCED = dry_oxidation.belt_dry(300.0, 2.7, SNOW_AU, 5.2e-5)       # a reduced belt: its dry bodies are taxon E
+DRY = dry_oxidation.belt_dry(700.0, 2.7, SNOW_AU, 5.2e-5, None, (5.2,))           # an ordinary belt inside a Jupiter's gap: its dry bodies are taxon S (the fayalite of the dust at 700, the inclusions of the zone held back)
+REDUCED = dry_oxidation.belt_dry(300.0, 2.7, SNOW_AU, 5.2e-5, None, (5.2,))       # a reduced belt: its dry bodies are taxon E
 
 
 def _counts(distance_au, ratio, n=3000, mass=1e20):

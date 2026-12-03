@@ -62,3 +62,23 @@ def test_bad_inputs_are_refused():
         cz.share(2.0, SNOW, (0.0,))
     with pytest.raises(ValueError):
         cz.gapless_share(1.0, 0.0)
+
+
+def test_the_dry_taxon_of_a_zone_is_a_label_of_its_inclusion_share():
+    assert cz.label(0.0) == cz.label(cz.ORDINARY_SHARE) == "S"
+    assert cz.label(cz.CARBONACEOUS_O_SHARE) == "K" and cz.label(cz.CARBONACEOUS_V_SHARE) == "L"
+    assert cz.label(0.5, reduced=True) == "E"
+    assert cz.K_LINE < cz.L_LINE
+    with pytest.raises(ValueError):
+        cz.label(-0.1)
+
+
+def test_the_giants_of_a_system_are_the_gap_openers_at_where_they_formed():
+    from types import SimpleNamespace as body
+    earth = 5.972e24
+    bodies = [body(body_type='g', mass=300 * earth, distance=5.2, formation_distance_au=3.1),
+              body(body_type='g', mass=10 * earth, distance=8.0, formation_distance_au=None),     # a Neptune-sized planet opens no gap
+              body(body_type='g', mass=100 * earth, distance=2.0, formation_distance_au=None),
+              body(body_type='t', mass=earth, distance=1.0), body(body_type='a')]
+    assert cz.giants_of(bodies) == (2.0, 3.1)
+    assert cz.giants_of(()) == ()

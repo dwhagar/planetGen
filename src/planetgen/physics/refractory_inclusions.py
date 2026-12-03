@@ -1,29 +1,24 @@
 # planetgen/physics/refractory_inclusions.py
 
 """
-The refractory inclusions of the carbonaceous dry taxa K and L, from the belt's own Ca, Al and Ti (GEN.475, slice 3c-iii-a; docs/design/composition/small-bodies-composition.md section 15).
+The refractory inclusions of a belt's dry rock, from the star's own Ca, Al and Ti (GEN.475 slice 3c-iii-a, GEN.1992 slice b; docs/design/composition/small-bodies-composition.md section 15).
 
-`small_body_composition.TAXON_DATA["K"]` and `["L"]` were the CO and CV analogues' mixes, the same at every star. What sets them apart from the ordinary dry taxon S is that they hold a
-share of the first condensates, the calcium-aluminum-rich inclusions, which formed above about 1400 K and were carried out to the zone: the bulk of a CV chondrite holds about 1.35 times the
-refractory lithophiles (Ca, Al, Ti) of CI and a CO chondrite about 1.13 times ([R5393: Table 1]). Two steps:
+The calcium-aluminum-rich inclusions are the first condensates, formed above about 1400 K in the hot inner disk and carried out into the zone. How many of them a zone holds is the law of `cai_zone`
+(`cai_zone.share`, [R5393]); this module is what they are made of and the mix with the rock:
 
 1. **`inclusions(host)`** is what the inclusions are made of, from the star's Ca, Al and Ti per Mg by stoichiometry, in the order of the condensation sequence [R2726]: the titanium and an
    equal amount of calcium make perovskite (CaTiO3), the rest of the calcium and aluminum make melilite (gehlenite, Ca2Al2SiO7), the aluminum left makes spinel (MgAl2O4) and the calcium left (an aluminum-poor star)
    makes diopside (CaMgSi2O6). Hibonite, the first aluminum phase, is the stage melilite and spinel form from and is not a row of the end state. No mass is tuned: the mix is a mass balance.
-2. **`share(enrichment, ...)`** is how much of the grains the inclusions are: a body of inclusions and the matrix of the norm of the belt's own rock mixed so that the bulk's aluminum is `enrichment` times
-   the matrix's: `x = (E - 1) / (a_inclusions / a_rock - 1)`. About 2.9 percent for CV and 1 percent for CO at the Sun's ratios, against the 3 and 1 percent of CV and CO chondrites ([R5393: Table 1], checks, not inputs).
+2. **`with_share(grains, share, host)`** mixes them into the rock's grains at the zone's share, and **`enrichment`** gives the bulk aluminum that mix has over the rock's, which is the check against the carbonaceous
+   chondrites' 1.13 (CO) and 1.35 (CV) times CI ([R5393: Table 1]): about 0.8 and 2.2 percent of inclusions give those at the Sun's ratios.
 
-The inclusions are added to the rock, not taken out of it: the enrichment of the carbonaceous bulk is the point (the dust was sorted, `GEN.1992` takes the law of how much reached each zone).
+The inclusions are added to the rock, not taken out of it: the enrichment of the carbonaceous bulk is the point (the dust was sorted).
 """
 
 import math
 
 from planetgen.physics import elements, materials
 from planetgen.util.checks import finite_domain
-
-REFRACTORY_ENRICHMENT = {"K": 1.13, "L": 1.35}
-"""dict: The bulk refractory-lithophile content of the taxon over CI's: the CO chondrites' 1.13 for K and the CV chondrites' 1.35 for L ([R5393: Table 1], (X/Mg) over CI of the refractory lithophiles: CO 1.13 and 1.11, CV 1.35 and 1.35 in its two compilations).
-Given as the taxon's own number until the transport law (GEN.1992) makes it an output. [Stand-in 6.342 DO10, tier T2, tweak L0.]"""
 
 OXIDE_ROWS = {"perovskite": "CaTiO3", "melilite": "Ca2Al2SiO7", "spinel": "MgAl2O4", "diopside": "CaMgSi2O6"}
 """dict: The rows of the inclusions and the formula whose mass is used (the materials table's `melilite` is a solid solution with no single formula; the end member is gehlenite)."""
@@ -73,24 +68,27 @@ def alumina_fraction(grains):
 
 
 @finite_domain()
-def share(enrichment, alumina_in_inclusions, alumina_in_rock):
+def with_share(grains, share, host):
     """
-    The mass share of the grains that is inclusions, for a bulk aluminum `enrichment` times the rock's: `(E - 1) / (a_i / a_r - 1)`; 0 for an enrichment of 1 or less.
+    The grains of a belt's dry rock (the S norm, `{row: mass fraction}` adding to 1) with the star's refractory inclusions mixed in at `share` of the mass, which the zone's inclusion share gives (`cai_zone.share`,
+    GEN.1992). Adds to 1; a share of 0 is the rock itself.
     """
-    if enrichment <= 1.0:
-        return 0.0
-    if not alumina_in_rock > 0.0 or alumina_in_inclusions <= alumina_in_rock:
-        raise ValueError("the inclusions must be richer in aluminum than the rock")
-    return min((enrichment - 1.0) / (alumina_in_inclusions / alumina_in_rock - 1.0), 1.0)
-
-
-def with_inclusions(taxon, grains, host):
-    """
-    The grains of taxon K or L: the belt's rock `grains` (the S norm) and the star's refractory inclusions mixed at the share the taxon's enrichment sets. Adds to 1.
-    """
-    parts, alumina = inclusions(host)
-    x = share(REFRACTORY_ENRICHMENT[taxon], alumina, alumina_fraction(grains))
-    mixed = {row: (1.0 - x) * fraction for row, fraction in grains.items()}
+    if not 0.0 <= share < 1.0:
+        raise ValueError("the share of inclusions must be from 0 up to but not including 1")
+    if share == 0.0:
+        return dict(grains)
+    parts, _alumina = inclusions(host)
+    mixed = {row: (1.0 - share) * fraction for row, fraction in grains.items()}
     for row, fraction in parts.items():
-        mixed[row] = mixed.get(row, 0.0) + x * fraction
+        mixed[row] = mixed.get(row, 0.0) + share * fraction
     return mixed
+
+
+@finite_domain()
+def enrichment(grains, share, host):
+    """The bulk aluminum of the rock with `share` of inclusions over the rock's own (`with_share`): the refractory-lithophile enrichment the mix has, to set against the chondrite groups' ([R5393: Table 1], a check)."""
+    _parts, alumina = inclusions(host)
+    rock = alumina_fraction(grains)
+    if not rock > 0.0:
+        raise ValueError("the rock holds no aluminum")
+    return 1.0 + share * (alumina / rock - 1.0)
