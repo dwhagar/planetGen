@@ -109,10 +109,10 @@ def test_the_stored_planet_is_heated_by_its_moon_far_under_what_the_spin_and_the
     assert power * 4.6 * SECONDS_PER_GY < SPIN_ENERGY_MARGIN * supply
 
 
-@pytest.mark.parametrize("seed, moons_too", [(9101, False), (7000, True), (7001, True)])
-def test_no_body_of_a_built_system_is_heated_by_its_tide_beyond_the_energy_its_sources_can_supply(seed, moons_too):
-    """The planets of three built systems, and the moons of two. Seed 9101's moon Miorutor Va is left out on purpose and named as a finding: a moon of 8.1e22 kg on an orbit of eccentricity 0.007 round a
-    planet of 8.6e24 kg, with no other moon to pump the eccentricity, is heated 2.4e14 W (5.8 W/m2) for 4.3 Gyr: 3e31 J against the 2e29 J of its orbit (the eccentricity tide has no supply)."""
+@pytest.mark.parametrize("seed", [9101, 7000, 7001])
+def test_no_body_of_a_built_system_is_heated_by_its_tide_beyond_the_energy_its_sources_can_supply(seed):
+    """The planets and the moons of three built systems. Seed 9101 holds Miorutor Va (GEN.2003): a moon of 8.1e22 kg on an orbit of eccentricity 0.007 round a planet of 8.6e24 kg with no other moon to pump
+    it, which was heated 2.4e14 W (5.8 W/m2) for 4.3 Gyr, 3e31 J against the 2e29 J of its orbit, because a regular moon kept its drawn eccentricity for ever. It now wears down like any orbit."""
     from planetgen.generation.config import SystemConfig
     from planetgen.generation.system import StarSystem
     from tests.fuzz_support import deterministic_entropy
@@ -126,7 +126,7 @@ def test_no_body_of_a_built_system_is_heated_by_its_tide_beyond_the_energy_its_s
     for planet_body in star.orbiters + (system.secondary.orbiters if system.secondary else []):
         if planet_body.body_type == "a":
             continue
-        for body, host in [(planet_body, host_star)] + ([(moon, planet_body) for moon in planet_body.moons] if moons_too else []):
+        for body, host in [(planet_body, host_star)] + [(moon, planet_body) for moon in planet_body.moons]:
             heat = tide_heat_over_the_age_j(body, host_star.age)
             if heat > SPIN_ENERGY_MARGIN * tide_supply_j(body, host):
                 over[body.name] = (heat, tide_supply_j(body, host))
