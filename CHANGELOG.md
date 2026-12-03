@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5028+db285.gen150.api14] - 2026-12-03
+
+**Headline:** A test of the item page's air history chart named the share that ends a life age by a typed 30 percent, and no longer breaks when the share is the code's 60 percent.
+
+### Fixed
+- `test_item_pages` (TEST.890) asserted "each killed at least 30 percent of the species", the share before GEN.1852 raised the share that ends a life age to 60 percent (`life_ages.AGE_KILL_THRESHOLD`). The page was right and the test was a day older than the change; it now reads the share from the code. Not caused by GEN.1921 or PERF.301.
+
+generation-affects: none
+
 ## [8.0.5027+db285.gen150.api14] - 2026-12-02
 
 **Headline:** The TODO list catches up after Train 71: about 150 new items filed and 25 done ones retired
