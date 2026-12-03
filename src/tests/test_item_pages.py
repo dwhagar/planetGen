@@ -11,6 +11,7 @@ import pytest
 
 from planetgen.describe import model
 from planetgen.galaxy import objectref
+from planetgen.physics import life_ages
 from planetgen.web import item_pages
 from planetgen.web.app import create_app
 from planetgen.web.lib import apiclient
@@ -604,6 +605,7 @@ def test_a_planet_with_no_living_class_and_no_stored_history_has_no_chart(client
 
 
 def test_api51_a_planet_with_no_living_class_but_a_stored_air_history_has_the_chart_of_every_gas(client, monkeypatch):
+    """TEST.890: the extinction line names the share that ends a life age (`life_ages.AGE_KILL_THRESHOLD`, 60 percent since GEN.1852), read from the code, not typed in (the test held 30 after the share moved)."""
     from planetgen.physics import stored_air
     from tests.test_stored_air import _record
     answer = stored_air.history_of(_record(), 4.0, {})
@@ -611,7 +613,7 @@ def test_api51_a_planet_with_no_living_class_but_a_stored_air_history_has_the_ch
     page = client.get(f"/object/{PLANET}").get_data(as_text=True)
     block = page.split('id="life-and-air"')[1].split("</details>")[0]
     assert '<svg class="life-air-chart"' in block and block.count("<polyline") == 6, "a line for each of the six gases of the record"
-    assert "from the history stored with the world" in block and "Mass extinctions (each killed at least 30 percent of the species):" in block and "Flood basalt eruptions" in block
+    assert "from the history stored with the world" in block and f"Mass extinctions (each killed at least {round(100.0 * life_ages.AGE_KILL_THRESHOLD)} percent of the species):" in block and "Flood basalt eruptions" in block
     assert "stages of the life" not in block and 'class="life-air-ages"' in block
 
 
