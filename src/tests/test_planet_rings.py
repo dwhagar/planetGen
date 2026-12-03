@@ -11,10 +11,9 @@ import types
 
 import pytest
 
-from planetgen.generation.config import SystemConfig
-from planetgen.generation.system import StarSystem
 from planetgen.physics import ring_origin, rings
 from planetgen.util import draw
+from tests import ring_systems
 
 # name: (radius km, mass kg, material density kg/m3, outermost edge of the observed rings km, mean optical-depth case)
 GIANTS = {
@@ -108,19 +107,9 @@ def test_the_same_seed_gives_the_same_rings():
     assert first == again
 
 
-def _systems(count=40):
-    cfg = SystemConfig()
-    cfg.PLANETS = True
-    cfg.MAX_PLANETS = True
-    cfg.BINARY_SYSTEM = False
-    for seed in range(count):
-        with draw.bound(seed):
-            yield StarSystem(system_config=cfg)
-
-
 def test_a_ring_is_a_result_of_history_and_belts_have_none():
     giants = ringed = 0
-    for system in _systems(count=200):
+    for system in ring_systems.systems(200):
         if giants >= 10:      # giants are rarer since the ice boost fell to 2.17 (GEN.950): generate systems until there are enough to count
             break
         for planet in system.all_planets:
@@ -138,7 +127,7 @@ def test_a_ring_is_a_result_of_history_and_belts_have_none():
 
 
 def test_a_body_regenerated_as_another_class_loses_its_ring():
-    for system in _systems():
+    for system in ring_systems.systems(40, fresh=True):          # it changes the system it finds a ring on
         for planet in system.primary.orbiters:
             if getattr(planet, "ring_kind", None) is not None:
                 rings.clear(planet)
