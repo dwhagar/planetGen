@@ -95215,6 +95215,26 @@
    "volume": "231",
    "year": 2014
   },
+  "10.1016/j.icarus.2013.12.014": {
+   "arxiv": "1401.5196",
+   "authors": [
+    [
+     "Guilbert-Lepoutre",
+     "A."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.icarus.2013.12.014",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "232",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Survival of water ice in Jupiter Trojans",
+   "type": "journal-article",
+   "volume": "231",
+   "year": 2014
+  },
   "10.1016/j.icarus.2014.01.018": {
    "authors": [
     [
@@ -114251,6 +114271,30 @@
    "type": "journal-article",
    "volume": "124",
    "year": 2019
+  },
+  "10.1029/2018je005568": {
+   "arxiv": "1802.01293",
+   "authors": [
+    [
+     "Schörghofer",
+     "N."
+    ],
+    [
+     "Hsieh",
+     "H. H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1029/2018je005568",
+   "editors": [],
+   "journal": "JGRE",
+   "page": "2322",
+   "publisher": "American Geophysical Union (AGU)",
+   "src": "crossref",
+   "title": "Ice Loss From the Interior of Small Airless Bodies According to an Idealized Model",
+   "type": "journal-article",
+   "volume": "123",
+   "year": 2018
   },
   "10.1029/2018je005781": {
    "arxiv": "1811.11257",
@@ -202804,6 +202848,61 @@
    "volume": "469",
    "year": 2017
   },
+  "10.1093/mnras/stx983": {
+   "authors": [
+    [
+     "Fulle",
+     "M."
+    ],
+    [
+     "Della Corte",
+     "V."
+    ],
+    [
+     "Rotundi",
+     "A."
+    ],
+    [
+     "Green",
+     "S. F."
+    ],
+    [
+     "Accolla",
+     "M."
+    ],
+    [
+     "Colangeli",
+     "L."
+    ],
+    [
+     "Ferrari",
+     "M."
+    ],
+    [
+     "Ivanovski",
+     "S."
+    ],
+    [
+     "Sordini",
+     "R."
+    ],
+    [
+     "Zakharov",
+     "V."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1093/mnras/stx983",
+   "editors": [],
+   "journal": "MNRAS",
+   "page": "S45",
+   "publisher": "Oxford University Press (OUP)",
+   "src": "crossref",
+   "title": "The dust-to-ices ratio in comets and Kuiper belt objects",
+   "type": "journal-article",
+   "volume": "469",
+   "year": 2017
+  },
   "10.1093/mnras/sty082": {
    "arxiv": "1801.03949",
    "authors": [
@@ -289260,7 +289359,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5390,
+ "id_next": 5397,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -290008,6 +290107,7 @@
   "10.1016/j.icarus.2013.09.028": "R2937",
   "10.1016/j.icarus.2013.10.004": "R4341",
   "10.1016/j.icarus.2013.10.013": "R1516",
+  "10.1016/j.icarus.2013.12.014": "R5395",
   "10.1016/j.icarus.2014.01.018": "R4397",
   "10.1016/j.icarus.2014.03.029": "R2644",
   "10.1016/j.icarus.2014.03.043": "R3275",
@@ -290593,6 +290693,7 @@
   "10.1029/2018ja026132": "R0598",
   "10.1029/2018jb016240": "R1057",
   "10.1029/2018jb016558": "R2140",
+  "10.1029/2018je005568": "R5394",
   "10.1029/2018je005781": "R1779",
   "10.1029/2018sw002085": "R0562",
   "10.1029/2019gc008273": "R2666",
@@ -292697,6 +292798,7 @@
   "10.1093/mnras/stx730": "R2468",
   "10.1093/mnras/stx790": "R3720",
   "10.1093/mnras/stx897": "R0826",
+  "10.1093/mnras/stx983": "R5396",
   "10.1093/mnras/sty082": "R2225",
   "10.1093/mnras/sty089": "R0687",
   "10.1093/mnras/sty1027": "R5174",
@@ -294709,6 +294811,7 @@
   "arxiv:1401.2423": "R3575",
   "arxiv:1401.3749": "R2914",
   "arxiv:1401.4437": "R0352",
+  "arxiv:1401.5196": "R5395",
   "arxiv:1401.6827": "R4384",
   "arxiv:1402.7073": "R1200",
   "arxiv:1403.0007": "R2798",
@@ -295070,6 +295173,7 @@
   "arxiv:1801.09358": "R3685",
   "arxiv:1801.09474": "R4248",
   "arxiv:1801.10551": "R0008",
+  "arxiv:1802.01293": "R5394",
   "arxiv:1802.01352": "R4417",
   "arxiv:1802.02373": "R0687",
   "arxiv:1802.02576": "R0309",

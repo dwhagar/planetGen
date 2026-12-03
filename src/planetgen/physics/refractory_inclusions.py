@@ -7,7 +7,7 @@ The refractory inclusions of the carbonaceous dry taxa K and L, from the belt's 
 share of the first condensates, the calcium-aluminum-rich inclusions, which formed above about 1400 K and were carried out to the zone: the bulk of a CV chondrite holds about 1.35 times the
 refractory lithophiles (Ca, Al, Ti) of a solar mix and a CO chondrite about 1.13 times. Two steps:
 
-1. **`inclusions(host)`** is what the inclusions are made of, from the star's Ca, Al and Ti per Mg by stoichiometry, in the order of the condensation sequence ([R2726]): the titanium and an
+1. **`inclusions(host)`** is what the inclusions are made of, from the star's Ca, Al and Ti per Mg by stoichiometry, in the order of the condensation sequence [R2726]: the titanium and an
    equal amount of calcium make perovskite (CaTiO3), the rest of the calcium and aluminum make melilite (gehlenite, Ca2Al2SiO7), the aluminum left makes spinel (MgAl2O4) and the calcium left (an aluminum-poor star)
    makes diopside (CaMgSi2O6). Hibonite, the first aluminum phase, is the stage melilite and spinel form from and is not a row of the end state. No mass is tuned: the mix is a mass balance.
 2. **`share(enrichment, ...)`** is how much of the grains the inclusions are: a body of inclusions and the matrix of the norm of the belt's own rock mixed so that the bulk's aluminum is `enrichment` times
