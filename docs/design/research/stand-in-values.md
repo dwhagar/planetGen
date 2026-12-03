@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2099 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2101 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2072 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2074 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 196 | 76 | 5 | 0 | 0 | 277 |
-| T3 | 144 | 77 | 14 | 10 | 0 | 245 |
+| T2 | 197 | 76 | 5 | 0 | 0 | 278 |
+| T3 | 144 | 78 | 14 | 10 | 0 | 246 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 122 | 31 | 8 | 1 | 2 | 164 |
 | T6 | 264 | 148 | 47 | 88 | 8 | 555 |
 | T7 | 76 | 48 | 11 | 33 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1191 | 442 | 116 | 284 | 66 | 2099 |
+| All | 1192 | 443 | 116 | 284 | 66 | 2101 |
 
 ## How the labels were given
 
@@ -3724,3 +3724,5 @@ The tier says how good the source of a number is; the **evidence status** says w
 | DO10 | P | T2 | L0 | refractory_inclusions.REFRACTORY_ENRICHMENT (K 1.13, L 1.35): the bulk aluminium of the carbonaceous dry taxa over a solar rock's (CO 1.13, CV 1.35 times CI in the refractory lithophiles, [R5393: Table 1], which gives 1.13 and 1.11 for CO and 1.35 and 1.35 for CV in its two compilations); the inclusions are the star's Ca, Al and Ti as perovskite, melilite (gehlenite), spinel and diopside by stoichiometry (`inclusions`), mixed with the belt's own norm at `(E - 1) / (a_inclusions / a_rock - 1)` (about 0.8 percent of K's grains and 2.2 percent of L's at the Sun's ratios); the melilite, spinel and hibonite accessories of ACC2 are left out of the derived K and L (the inclusions make them) | CO 1.1 to 1.2; CV 1.3 to 1.4 | carbonaceous dry bodies of a star with a norm (not carbide rock) | a derived share of inclusions in CO or CV far from the 1 and 3 weight percent of [R5393: Table 1], or a CV enrichment over 1.45 | the transport law of which zones the inclusions reached (GEN.1992) | test_refractory_inclusions::test_the_share_of_inclusions_gives_the_bulk_its_enrichment | predicted only | - | - |
 | DO11 | D | T2 | L0 | ice_retention: a member's water ice is the share the sublimation of an idealized spherical airless body leaves, `(r_i / R)^3` with `r_i / R = 1/2 + cos[(1/3) arccos(2 t / t_D - 1) - 2 pi / 3]` and `t_D = (R^2 / 6 D)(rho_i / rho_s)` ([R5394: Eq. 40, 45]), the saturation vapor pressure `ln p_s = 28.9 - 6140 K / T` in Pa ([R5394: Eq. 49]; [R5395: Eq. 2] has 3.56e12 Pa and 6141.677 K), `rho_i / phi` 927 kg/m^3, `D / phi = v_th zeta / 3` and the mean surface temperature 0.98882 times the effective one ([R5394: Eq. 19]), the effective temperature the disk's at the body's lit distance (GEN.1911); only the water ice follows it (the other ices of ICE_ROWS keep what the disk gave) | the exponent of the paper's own two ranges; latent heat is left out (it slows loss above about 190 K) and the paper says the zero-tilt fast rotator is conservative | bodies of an airless disk with ice | a measured ice table of a belt body far from the law (a depth of metres for a few-kilometre body at 3 AU), or a vapor pressure law that differs by more than a factor of ten at 150 K | a coupled model with latent heat and tilt (the paper's own, Eq. 56) | test_ice_retention::test_the_paper_s_milestones_hold, test_a_few_kilometre_body_of_the_outer_belt_keeps_its_ice_for_the_age_of_the_system | predicted only | - | - |
 | DO12 | P | T3 | L1 | ice_retention.MEAN_FREE_PATH_M 1 cm: the vapor's mean free path in the regolith of the outer belt's bodies, the paper's assumed value [R5394]; the retention time goes as it, so a pore size of 1 mm gives a tenth of the time | 1 mm to 1 cm (the paper: up to 1 cm) | bodies with a dry regolith over the ice | a measured regolith pore size of belt bodies, or an ice table seen in a body (comets and the Trojans' radar sounding) far from the law | a regolith model from the body's size and the collisional history (grain sizes of the cascade) | test_ice_retention::test_desiccation_time_goes_as_the_radius_squared_and_falls_steeply_with_temperature | predicted only | - | - |
+| DO13 | D | T2 | L0 | cai_zone.GAPLESS_POINTS, DEPLETED_SHARE, BUMP_SHARE_AT_3_AU and BUMP_DECADES_PER_AU: the mean mass fraction of refractory inclusions in the solids of a zone: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (log-log between the points, the ends held), 0.02 percent inside a giant's gap, 3.4 percent in the pressure maximum of a giant at 3 AU (0.4 percent at 4 AU, 0.01 percent at 5.2 AU: a decade lower for each AU farther out) ([R5393: section 4.1, 4.3]); the distances are read in units of the star's snow line over the Sun's | the bump 3.0 to 4.7 percent at 3 Myr (the paper's two values), 1.7 to 4.8 percent for a gap opened at 0.9 to 0.4 Myr | the dry zone of a disk with a snow line | a derived belt whose inclusion share is far from the 1 to 3 percent of the carbonaceous chondrites in a bump or from the under 0.1 percent of the ordinary and enstatite chondrites inside a gap ([R5393: Table 1], checks) | a disk model of the star's own (its opacity and temperature, not the Sun's of the paper) | test_cai_zone::test_the_gapless_profile_passes_through_the_papers_points, test_the_bump_follows_the_papers_giants_at_3_4_and_5_2_au | predicted only | - | - |
+| DO14 | P | T3 | L1 | cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU) | bump 1.1 to 1.3 times the orbit; the mass 30 to 100 Earth masses | systems with a giant planet | a belt just outside a giant of 10 to 30 Earth masses that carries inclusions, or an inner system that does inside a giant's orbit | the paper's gap in the Hill radius (a Gaussian of x = (r - r_J) / R_H, Eq. 12) from a model of the star's own disk | test_cai_zone::test_a_belt_in_the_bump_has_inclusions_and_one_inside_the_gap_has_none | predicted only | - | - |
