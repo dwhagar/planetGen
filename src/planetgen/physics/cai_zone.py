@@ -26,7 +26,7 @@ percent in section 4.1, 3.4 percent in section 4.3: the second, at the peak's po
 
 import math
 
-from planetgen.physics import volatile_depletion
+from planetgen.physics import constants, volatile_depletion
 from planetgen.util.checks import finite_domain
 
 GAPLESS_POINTS = ((1.5, 0.071), (3.0, 0.019), (4.0, 0.002), (5.0, 1.0e-4))
@@ -58,6 +58,48 @@ MIN_GIANT_MASS_EARTH = 30.0
 
 NEAREST_GIANT_AU = 3.0
 """float: The nearest giant orbit, in the Sun's AU, the bump law was run for (3 to 5.2 AU, [R5393: section 4.3]): a nearer one has the bump of one at this orbit. [Stand-in 6.342 DO14, tier T3, tweak L1.]"""
+
+
+DRY_TAXA = ("S", "E", "K", "L")
+"""tuple: The undifferentiated dry taxa: one grain set (the belt's dry rock with its inclusions) under the label `label` gives."""
+
+ORDINARY_SHARE = 1.0e-3
+"""float: The inclusion mass fraction at the top of the ordinary and enstatite chondrites, under 0.1 percent ([R5393: Table 1]). [Stand-in 6.342 DO13, tier T2, tweak L0.]"""
+
+CARBONACEOUS_O_SHARE = 0.01
+"""float: The inclusion mass fraction of the CO chondrites, 1 percent (the paper's adopted value, [R5393: Table 1]). [Stand-in 6.342 DO13, tier T2, tweak L0.]"""
+
+CARBONACEOUS_V_SHARE = 0.03
+"""float: The inclusion mass fraction of the CV chondrites, 3 percent (the paper's adopted value, [R5393: Table 1]). [Stand-in 6.342 DO13, tier T2, tweak L0.]"""
+
+K_LINE = math.sqrt(ORDINARY_SHARE * CARBONACEOUS_O_SHARE)
+L_LINE = math.sqrt(CARBONACEOUS_O_SHARE * CARBONACEOUS_V_SHARE)
+"""float: The inclusion shares from which a dry body is K (about 0.32 percent) and L (about 1.7 percent): the geometric middles of the ordinary, CO and CV values above. [Derived: geometric means of the sourced group values.]"""
+
+
+def label(share, reduced=False):
+    """
+    The taxon of the undifferentiated dry bodies of a zone with this inclusion share: E for a belt whose dry material formed reduced, else S below `K_LINE`, K from it and L from `L_LINE`. The taxa are labels of
+    the grains (the carbonaceous chondrites' inclusions against the ordinary ones'), not draws.
+    """
+    if not share >= 0.0:
+        raise ValueError("the share must be zero or more")
+    if reduced:
+        return "E"
+    return "L" if share >= L_LINE else "K" if share >= K_LINE else "S"
+
+
+def giants_of(bodies):
+    """
+    The orbits, AU, that the gap-opening giants among `bodies` (`body_type == 'g'`, `MIN_GIANT_MASS_EARTH` and over) had when they opened their gaps: where each formed (`formation_distance_au`, its present orbit if
+    that is not recorded), nearest the star first. The gap's place is where the giant was when the inclusions were held back, not where it ended.
+    """
+    found = []
+    for body in bodies:
+        if getattr(body, "body_type", None) != 'g' or not getattr(body, "mass", 0.0) >= MIN_GIANT_MASS_EARTH * constants.EARTH_MASS_TO_KG:
+            continue
+        found.append(getattr(body, "formation_distance_au", None) or body.distance)
+    return tuple(sorted(found))
 
 
 def _reference_au(distance_au, snow_line_au):

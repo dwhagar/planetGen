@@ -17,7 +17,7 @@ It has no members in this slice. It is stored as a row of `asteroid_belts` whose
 
 from planetgen.generation import belt_birth
 from planetgen.generation.belt import AsteroidBelt, _STARS, lit_distance_au, present_state, star_al26_ratio
-from planetgen.physics import bulk_draw, small_body_composition, trojan_swarm
+from planetgen.physics import bulk_draw, cai_zone, small_body_composition, trojan_swarm
 from planetgen.physics import unit_registry as units
 from planetgen.util import draw, log
 
@@ -70,7 +70,7 @@ class TrojanRegion(AsteroidBelt):
         self.largest_body_km, self.mass_kg, self.density = present_state(star, self.distance, self.lower_limit, self.upper_limit, self.primordial_mass_earth)
         log.choice("Trojan region", region.point, f"{self.mass_kg:.4g} kg left of {region.mass:.4g} kg after {star.age:.4g} Gy, libration {region.libration_amplitude_deg:.3g} degrees")
         with draw.bound(draw.Stream(f"trojan-region-makeup:{host.distance!r}:{host.mass!r}:{star.mass!r}:{region.point}")):        # the region's own stream: the draws of what follows do not move with it
-            self.makeup = small_body_composition.draw_belt(lit_distance_au(star, self.distance, self.lower_limit, self.upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star))
+            self.makeup = small_body_composition.draw_belt(lit_distance_au(star, self.distance, self.lower_limit, self.upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star), giants_au=cai_zone.giants_of([host]))
         self.composition = small_body_composition.describe(self.makeup)
         self.chondrite_group = self.makeup.detail["group"]
 

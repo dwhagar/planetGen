@@ -25,7 +25,7 @@ import dataclasses
 import math
 from dataclasses import dataclass, field
 
-from planetgen.physics import body_status, body_strength, bulk_draw, captured_composition, compaction, dry_oxidation, hill_perturbers, irregular_orbits, irregular_population, irregular_zone, moon_composition
+from planetgen.physics import body_status, body_strength, bulk_draw, cai_zone, captured_composition, compaction, dry_oxidation, hill_perturbers, irregular_orbits, irregular_population, irregular_zone, moon_composition
 from planetgen.util import draw
 
 RESERVOIR_BINARY_FRACTION = 0.3
@@ -216,6 +216,7 @@ class Source:
         snow_line_au (float): The star's snow line (the disk's temperature is the one law through it, GEN.1911), and `host` the ratios of its elements (`bulk_draw.HostRatios`): the disk and the rock of the dry bodies caught (`dry_oxidation.belt_dry`, GEN.475).
         star_mass_kg, age_gy (float): The star's.
         belts (tuple): `(order, belt)` for each belt that is not an outer disk (`belts_of` gives the order): the inner belts a planet near enough can catch from (GEN.1085).
+        giants_au (tuple): The orbits of the gap-opening giants of the system (`cai_zone.giants_of`): the inclusion share of the zone a caught body came from (GEN.1992).
         taken (dict): `{order: set of ranks}` of the stored members planets have caught so far, so that a member is caught once; filled as the planets of the star are given their moons, in the order of the bodies.
     """
     reservoir_mass_earth: float
@@ -228,6 +229,7 @@ class Source:
     star_mass_kg: float
     age_gy: float
     belts: tuple = ()
+    giants_au: tuple = ()
     taken: dict = field(default_factory=dict, compare=False)
 
 
@@ -239,7 +241,7 @@ def source_of(bodies, star, windows, aluminium_26_ratio):
     inner = min((belt.lower_limit for belt in disks), default=0.0)
     outer = max((belt.upper_limit for belt in disks), default=0.0)
     inner_belts = tuple((order, belt) for order, belt in belts_of(bodies).items() if getattr(belt, "origin", None) != "outer-disk" and (getattr(belt, "primordial_mass_earth", None) or 0.0) > 0.0)
-    return Source(mass_earth, inner, outer, windows.encounters, aluminium_26_ratio, star.snow_line_au, bulk_draw.host_ratios(star), star.mass, star.age, inner_belts)
+    return Source(mass_earth, inner, outer, windows.encounters, aluminium_26_ratio, star.snow_line_au, bulk_draw.host_ratios(star), star.mass, star.age, inner_belts, cai_zone.giants_of(bodies))
 
 
 def _compose(source, window, mass_kg, stream, inner_au, outer_au, belt=None):
@@ -249,7 +251,7 @@ def _compose(source, window, mass_kg, stream, inner_au, outer_au, belt=None):
     """
     distance = captured_composition.draw_source_distance(inner_au, outer_au, stream.random())
     u_taxon, u_porosity, u_ice_loss, u_enrichment = stream.random(), stream.random(), stream.random(), stream.random()
-    dry = (dry_oxidation.belt_dry(dry_oxidation.enrichment_at(u_enrichment), distance, source.snow_line_au, source.aluminium_26_ratio, source.host)       # its own dust enrichment: the zone it came from is no stored belt (registry DO5)
+    dry = (dry_oxidation.belt_dry(dry_oxidation.enrichment_at(u_enrichment), distance, source.snow_line_au, source.aluminium_26_ratio, source.host, source.giants_au)       # its own dust enrichment: the zone it came from is no stored belt (registry DO5)
            if belt is None else belt.dry_in(source.snow_line_au, source.host))
     return captured_composition.compose(window, min(mass_kg, COMPOSITION_MASS_CAP_KG), distance, source.snow_line_au, source.aluminium_26_ratio, dry,
                                         u_taxon, u_porosity, u_ice_loss)

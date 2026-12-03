@@ -64,9 +64,9 @@ class Member:
 def shares(distance_au, snow_line_au, aluminium_26_ratio, dry):
     """
     The taxon weights of a member at `distance_au` from a star whose disk has its snow line at `snow_line_au`, born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`), for a belt
-    whose undifferentiated dry material is `dry` (`dry_oxidation.Dry`): a reduced belt's is the enstatite taxon E and not S.
+    whose undifferentiated dry material is `dry` (`dry_oxidation.Dry`): the dry taxon its own grains label (`Dry.dry_taxon`: E, S, K or L).
     """
-    return taxon_kernel.kernel_at_distance(distance_au, snow_line_au, aluminium_26_ratio, reduced=dry.oxidation.reduced)
+    return taxon_kernel.kernel_at_distance(distance_au, snow_line_au, aluminium_26_ratio, dry_taxon=dry.dry_taxon)
 
 
 RETENTION_PASSES = 4

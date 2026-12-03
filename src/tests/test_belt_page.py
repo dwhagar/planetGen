@@ -14,7 +14,7 @@ from planetgen.util import draw
 
 SNOW_AU = 2.34
 AL26 = 5.0e-5
-DRY = dry_oxidation.belt_dry(700.0, 2.7, 2.34, 5.2e-5)       # an ordinary belt
+DRY = dry_oxidation.belt_dry(700.0, 2.7, 2.34, 5.2e-5, None, (5.2,))       # an ordinary belt inside a Jupiter's gap
 BELT_ID = object_uid.parse_id("FE81000A2B1234-0000005-003")
 INNER, OUTER = 2.1, 3.3
 

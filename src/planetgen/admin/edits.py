@@ -18,7 +18,7 @@ returned `EditResult` says what moved and what is still wrong.
 from collections import namedtuple
 
 from planetgen.generation import validation
-from planetgen.physics import daylight, magnetism, planet_kind, planets as planetPhysics, radiation
+from planetgen.physics import cai_zone, daylight, magnetism, planet_kind, planets as planetPhysics, radiation
 from planetgen.generation.belt import AsteroidBelt
 from planetgen.names.bodies import moon_letters
 from planetgen.generation.planet import Planet
@@ -152,7 +152,7 @@ def regenerate_belt(system, belt, owner):
     """Replaces an asteroid belt with a fresh roll (density and
     composition) over the same span, keeping its row."""
     star = system.star if owner is system.primary.orbiters else system.secondary_star
-    fresh = AsteroidBelt(system.system_config, star, belt.distance, belt.lower_limit, belt.upper_limit)
+    fresh = AsteroidBelt(system.system_config, star, belt.distance, belt.lower_limit, belt.upper_limit, giants_au=cai_zone.giants_of(owner))
     fresh.db_id = belt.db_id
     owner[owner.index(belt)] = fresh
     return finish(system, f"Regenerated the asteroid belt: now {fresh.density}, "
