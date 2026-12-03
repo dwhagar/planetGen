@@ -83,7 +83,7 @@ from planetgen.generation.star_population import (
     sample_mass_band_stars,
 )
 from planetgen.physics.units import pc_to_ly
-from planetgen.util import draw
+from planetgen.util import detmath, draw
 from planetgen.util.poisson import poisson_count
 
 POPULATIONS = tuple(tuning.STELLAR_POPULATION_AGE_RANGES_GY)
@@ -333,7 +333,7 @@ def _cell_young_bound(shape, shell_index, band_index, wedge, edge_pc):
         for colat in (north, south):
             for lon in (start, end):
                 corner = (radius * math.sin(colat) * math.cos(lon), radius * math.sin(colat) * math.sin(lon), radius * math.cos(colat))
-                reach = max(reach, math.dist(center, corner) + edge_pc)
+                reach = max(reach, detmath.dist(center, corner) + edge_pc)
     return bubbles.max_young_factor(shape, tuple(c - reach for c in center), tuple(c + reach for c in center))
 
 
