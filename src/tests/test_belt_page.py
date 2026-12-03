@@ -2,6 +2,7 @@
 
 """UX.240: the data of a belt's information page (`planetgen.physics.belt_page`)."""
 
+import dataclasses
 import json
 import math
 
@@ -198,3 +199,13 @@ def test_an_outer_disk_lists_where_its_mass_went_and_the_shares_add_up():
 
 def test_a_belt_that_is_not_an_outer_disk_lists_no_fates():
     assert bp.build(_record())["belt"]["fates"] == []
+
+
+def test_the_belt_block_gives_the_inclusion_share_of_its_zone_and_the_taxon_it_labels():
+    belt = bp.build(_record())["belt"]
+    assert belt["inclusions"]["unit"] == "frac" and belt["inclusions"]["value"] == DRY.cai_share
+    assert belt["dry_taxon"] == DRY.dry_taxon == "S"
+    inner = dry_oxidation.belt_dry(700.0, 1.5, SNOW_AU, 5.2e-5)         # no giant: the gapless 7 percent of the Sun's disk at 1.5 AU
+    record = dataclasses.replace(_record(), dry=inner)
+    page = bp.build(record)["belt"]
+    assert page["dry_taxon"] == "L" and page["inclusions"]["value"] > 0.05
