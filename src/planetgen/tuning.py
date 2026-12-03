@@ -345,6 +345,10 @@ MOON_MASS_FUNCTION_SLOPE = 0.5
 # The lightest moon generated (about an Enceladus, 250 km across): the generator leaves the swarm of smaller captured rocks to the belts and
 # rings. A planetGen stand-in (tier L3): the old class draw built moons of 500 km and more, 1.1 per planet.
 MOON_MIN_MASS_KG = 1.0e20
+SMALL_BODY_MOON_MIN_MASS_RATIO = 1.0e-3
+"""float: The lightest satellite a small body (a population of the hosting gate's `satellite-share` table) is given, as a share of its own mass (GEN.1996): a tenth of its width, about the least a lightcurve or radar
+survey sees round a small body. The fixed `MOON_MIN_MASS_KG` is over a tenth of the mass of every body under about 1e21 kg, so the table's draw ended in no moon (0 of 322 bodies). [Stand-in 6.344 SBM1, tier T6, tweak L3,
+until GEN.1997 gives the size ratio of real small-body binaries.]"""
 MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 
 # GEN.962: a rocky planet's moons come from giant impacts (its regular moons) and capture (the small irregular ones of `captured_moons`), and a planet with no

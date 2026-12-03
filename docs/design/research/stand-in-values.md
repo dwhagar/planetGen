@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2095 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2096 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2068 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2069 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -54,11 +54,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T3 | 144 | 76 | 14 | 10 | 0 | 244 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 122 | 31 | 8 | 1 | 2 | 164 |
-| T6 | 264 | 148 | 47 | 88 | 8 | 555 |
+| T6 | 264 | 148 | 47 | 89 | 8 | 556 |
 | T7 | 75 | 48 | 11 | 33 | 0 | 167 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1188 | 441 | 116 | 284 | 66 | 2095 |
+| All | 1188 | 441 | 116 | 285 | 66 | 2096 |
 
 ## How the labels were given
 
@@ -3720,3 +3720,9 @@ The tier says how good the source of a number is; the **evidence status** says w
 | DO6 | D | T1 | L0 | aqueous_alteration stoichiometry and heat constants: `Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4` (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), `3 Fe + 4 H2O -> Fe3O4 + 4 H2` (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15 | none | bodies whose water is liquid and whose rock is olivine and pyroxene | a measured water content of a hydrated body above what its olivine and pyroxene can bind (a CI chondrite holds about 0.17 to 0.19 against 0.08 of the rock's capacity, which is the saponite, sulfate and ferrihydrite water this slice does not make: a reported gap, not tuned) | smectite and sulfate hydration and the Ca, Al and Na silicates (saponite) | test_aqueous_alteration::test_the_capacity_is_two_water_per_pair_of_olivine_and_pyroxene | predicted only | - | - |
 | DO7 | P | T7 | L0 | aqueous_alteration.degrees: the degree of alteration of a body is `ln(R / R_ice) / ln(R_melt / R_ice)` from 0 where the aluminium-26 heat only just melts the ice it accreted (`ice_melting_ratio`, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (`taxon_kernel.melting_ratio`, 1.1e-5), over the accretion spread of TK5 (the reuse of `melting_ratio` and `ACCRETION_SPREAD_MYR`); B is the most altered `HYDRATED_SPLIT["B"]` (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale | the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio | hydrated bodies of a star with aluminium-26 | the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered | a kinetic model of the alteration against temperature and time and the reaction's own heat | test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope | predicted only | - | - |
 | DO8 | P | T6 | L1 | aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (`TAXON_DATA["C"]` 0.06 and 0.03, `["B"]` 0.05 and 0.03) times the star's C over O against the reference disk's (`HostRatios.c_over_o` over `REFERENCE_C_OVER_O`); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature) | the scale 0 to 2 | hydrated bodies | an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling | the refractory carbon of a disk by temperature and C/O | test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon | predicted only | - | - |
+
+## 6.344 Stand-ins of the lightest satellite of a small body (GEN.1996)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SBM1 | P | T6 | L3 | `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` 1e-3: the lightest satellite of a small body, as a share of the body's mass (a tenth of its width at one density) | 1e-4 to 1e-2 | small bodies of 1 to 1,000 km in the hosting gate's four populations | a measured size-ratio distribution of small-body binaries with a large share under a tenth of the primary's width (the survey limit then sets the floor lower) or none under a third | the size-ratio distribution of real small-body binaries, secondary to primary (GEN.1997) | the surveys behind the rows see companions down to about a tenth of the primary's width by lightcurve and radar ([R2874], read second-hand; satellite mass ratios 1e-6 to 1e-2 of the large main-belt asteroids), and the fission mass ratio is mostly over 0.2 [R2131]; the number is hand-set inside that, not fitted | predicted only | - | - |
