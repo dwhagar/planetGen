@@ -19,8 +19,10 @@ FREE_KEY = "free_day_night_state"
 """str: The key of a free brown dwarf's derived row."""
 
 LABEL = "State of its day and night"
+"""str: The label of both rows: the one the stored `day_night_state` row of a planet or a moon has on its sheet."""
 
 KEYS = (STAR_KEY, FREE_KEY)
+"""tuple: The keys of the two rows this module gives."""
 
 
 def is_derived_key(key):

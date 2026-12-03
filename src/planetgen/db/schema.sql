@@ -2189,6 +2189,8 @@ CREATE TABLE IF NOT EXISTS star_systems (
     modified_at          TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
     -- v58: this object's unique ID, see the header comment's "v58" note. NULL for a row saved before v58.
     uid                   BINARY(12),
+    -- v285: the planetesimals the system's giants and outer disks threw out, kg (GEN.1918); NULL on a row made before v285.
+    planetesimals_ejected_kg DOUBLE,
 
     UNIQUE KEY uq_star_systems_uid (uid),
     CONSTRAINT fk_star_systems_sector

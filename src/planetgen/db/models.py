@@ -4105,6 +4105,7 @@ star_systems = sa.Table(
     sa.Column('created_at', mysql.TIMESTAMP(), server_default=sa.text('CURRENT_TIMESTAMP'), nullable=False),
     sa.Column('modified_at', mysql.TIMESTAMP(fsp=3), server_default=sa.text('CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)'), nullable=False),
     sa.Column('uid', mysql.BINARY(12), nullable=True),
+    sa.Column('planetesimals_ejected_kg', mysql.DOUBLE(), nullable=True),
     sa.Index('fk_star_systems_inside_nebula', 'inside_nebula_id'),
     sa.Index('fk_star_systems_inside_remnant', 'inside_remnant_id'),
     sa.Index('ft_star_systems_name', 'name', mysql_prefix='FULLTEXT'),

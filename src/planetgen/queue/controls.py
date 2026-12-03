@@ -252,6 +252,7 @@ class Pending:
     gone (or `None`), `summary` what the reply says."""
 
     def __init__(self, ids, deadline, engine, reply, summary):
+        """`deadline` is the clock time at which the processes still alive are killed; it is then set one grace later, for the launcher to see them end. `killed` says whether they were killed."""
         self.ids, self.deadline, self.engine, self.reply, self.summary = set(ids), deadline, engine, reply, summary
         self.killed = False
 
@@ -263,19 +264,24 @@ class Controls:
     """
 
     def __init__(self, connection, launches=None, clock=time.time, grace=GRACE_SECONDS, control=None):
+        """`clock` is the time source and `grace` the time a job asked to stop has before it is killed (`GRACE_SECONDS`), both given so that a test can set them. `pending` holds a `Pending` for each stop whose
+        processes have not all been seen end; `supervisor` is set by `attach`."""
         self.connection, self.launches, self.clock, self.grace = connection, launches, clock, grace
         self._control = control
         self.pending = []
         self.supervisor = None
 
     def attach(self, running):
+        """Takes the supervisor that runs this duty (`running`), so what it does goes into the supervisor's acts (`_act`)."""
         self.supervisor = running
 
     def _act(self, what, reason=""):
+        """Says `what` this duty did and why in the supervisor's acts (`supervisor.Supervisor.act`); nothing for a duty no supervisor took (a test)."""
         if self.supervisor is not None:
             self.supervisor.act(what, reason)
 
     def _launcher(self):
+        """The launcher of the `Launches` duty, which holds the job processes forked, or `None` where there is none (see the class)."""
         return self.launches.launcher if self.launches is not None else None
 
     @contextlib.contextmanager
@@ -312,6 +318,7 @@ class Controls:
         return taken
 
     def _answer(self, request, body):
+        """Pushes `body` as the reply to `request` on its reply list (`reply_key`), kept `REPLY_SECONDS` for a caller that has gone. Nothing for `None` (a stop nobody waits for) or a request with no id."""
         if request is None or not request.get("id"):
             return
         key = reply_key(request["id"])
@@ -321,6 +328,10 @@ class Controls:
         pipe.execute()
 
     def _take(self, raw):
+        """
+        Does one request (`raw`, its JSON line): calls the handler of its `op` and answers with what that returns. A line that is not a request is logged and dropped; a handler that raises is answered
+        `{"ok": False, "error": ...}`, and one that returns `None` has left the answer for later (`_settle` sends it when the processes it asked to stop are gone).
+        """
         try:
             request = json.loads(raw)
             op = request["op"]
@@ -340,6 +351,7 @@ class Controls:
     # -- the ops ------------------------------------------------------------------------------------------------------------------
 
     def _pause(self, request, _arguments, who):
+        """The `pause` request: sets the pause flag in the name of `who` (`pause.pause`: the first pause is the one kept). Answers `{"ok": ...}`, true when the queues were not paused already; only then is the act noted."""
         from planetgen.queue import pause
         ok = pause.pause(who or "the supervisor", self.connection)
         if ok:
@@ -347,6 +359,7 @@ class Controls:
         return {"ok": bool(ok)}
 
     def _resume(self, request, _arguments, who):
+        """The `resume` request: clears the pause flag (`pause.resume`). Answers `{"ok": ...}`, true when the queues were paused; only then is the act noted."""
         from planetgen.queue import pause
         ok = pause.resume(self.connection)
         if ok:
@@ -354,6 +367,10 @@ class Controls:
         return {"ok": bool(ok)}
 
     def _stop_jobs(self, request, arguments, who):
+        """
+        The `stop_jobs` request: ends the jobs of one run (`_end`), named by its Redis `run_id` or, for a run with no Redis record (a Generate page job), by its ledger id `engine_run`. A run with no rows in the ledger is answered with zeros.
+        Nobody waits for the processes: the reply is sent at once when no job process had to be asked, and not at all otherwise.
+        """
         if "engine_run" in arguments:                   # a run of the ledger with no Redis record: a Generate page job
             with self._control_connection() as control:
                 return self._end(request, control, int(arguments["engine_run"]), who, f"ledger run {int(arguments['engine_run'])}", wait_for_reply=False)
@@ -365,6 +382,7 @@ class Controls:
             return self._end(request, control, engine, who, f"run {run_id}", wait_for_reply=False)
 
     def _stop_all(self, request, _arguments, who):
+        """The `stop_all` request: ends every job of the ledger (`_end`). Its reply goes when the last job process asked to stop is gone (`_settle`), or at once when there was none to ask."""
         with self._control_connection() as control:
             return self._end(request, control, None, who, "everything", wait_for_reply=True)
 
@@ -430,6 +448,7 @@ class Controls:
         self.pending = keep
 
     def _finish(self, item):
+        """A stop whose processes are gone (`item`, a `Pending`): ends its rows once more (`end_rows`, best effort) and sends the reply it held, if any."""
         with contextlib.suppress(Exception):
             with self._control_connection() as control:
                 end_rows(control, item.engine)

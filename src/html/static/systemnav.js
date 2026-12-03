@@ -16,6 +16,7 @@
 // The printed object ID (API.23: `0008000000-4000000-00D`), as `objectref.js` parses it; a plain number matches too.
 const REF = /^(star|planet|moon|belt|comet):[0-9A-Fa-f]+(-[0-9A-Fa-f]+){0,2}$/;
 
+// The URL of a template for a body: `{ref}` replaced by the reference, percent-encoded with its colon kept readable.
 function fill(template, ref) {
   return template.replace("{ref}", encodeURIComponent(ref).replace(/%3A/gi, ":"));
 }

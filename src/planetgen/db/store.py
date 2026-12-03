@@ -4334,6 +4334,28 @@ def save_topup_fields(conn, sector_id, made):
     return count
 
 
+def sector_planetesimals_ejected_kg(conn, sector_id):
+    """
+    The planetesimals the sector's stored systems threw out, kg (GEN.1918): the sum of `star_systems.planetesimals_ejected_kg` over the sector's systems (what each system's giants threw out of their chaotic zones and the debris
+    of what its outer disks ejected, `planetesimal_ejection` and `disk_ejection.disk_debris_kg`; NULL, a system stored before v285, counts as 0). It is what the top-up's light fields are made of
+    (`generation/topup_stage.field_budget_kg`).
+
+    Args:
+        conn (Connection): The database.
+        sector_id (int): The sector.
+
+    Returns:
+        float: The mass, kg; 0.0 for a sector with no system or whose systems threw nothing out.
+    """
+    row = conn.execute("SELECT COALESCE(SUM(planetesimals_ejected_kg), 0) AS kg FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()
+    return float(row["kg"] or 0.0)
+
+
+def count_systems_in_sector(conn, sector_id):
+    """How many generated star systems a sector holds (GEN.1913: a sector with none has no record of what its disks threw out, so its top-up fields take the stand-in per solar mass)."""
+    return conn.execute("SELECT COUNT(*) AS n FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()["n"]
+
+
 def delete_topup_rogues(conn, sector_id):
     """Deletes the rogue planets a sector's top-up made (GEN.1120): the ones filed in it with no donor, so the top-up of a regenerated sector is written afresh."""
     deleted = conn.execute("DELETE FROM rogue_planets WHERE sector_id = ? AND donor_uid IS NULL", (sector_id,)).rowcount
@@ -5099,8 +5121,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             binary_galactic_orbital_phase_deg, binary_galactic_min_update_interval_years,
             binary_planetary_wobble_x_km, binary_planetary_wobble_y_km, binary_planetary_wobble_z_km,
             system_flavor_text, runaway_class, runaway_speed_kms,
-            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version, planetesimals_ejected_kg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sector_id, config_id, star_system.name,
@@ -5113,6 +5135,7 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             getattr(star_system, "runaway_class", None), getattr(star_system, "runaway_speed_kms", None),
             *velocity_kms,
             SCHEMA_VERSION,
+            float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0),    # GEN.1918, in the INSERT: an UPDATE here flushed the batch once per system (TEST.910)
         ),
     )
     star_system_id = cur.lastrowid
@@ -8850,7 +8873,7 @@ _SYSTEM_CONTENT_COLUMNS = (
     "binary_galactic_orbital_period_gy",
     "binary_galactic_orbital_phase_deg", "binary_galactic_min_update_interval_years",
     "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km", "binary_planetary_wobble_z_km",
-    "system_flavor_text", "runaway_class", "runaway_speed_kms", "schema_version",
+    "system_flavor_text", "runaway_class", "runaway_speed_kms", "planetesimals_ejected_kg", "schema_version",
 )
 """tuple: The `star_systems` columns that describe a system's generated
 content (everything `insert_star_system` writes except its name and
@@ -10827,6 +10850,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     system.system_flavor_text = row["system_flavor_text"]
     system.runaway_class = row["runaway_class"]
     system.runaway_speed_kms = row["runaway_speed_kms"]
+    system.planetesimals_ejected_kg = row["planetesimals_ejected_kg"] or 0.0       # GEN.1918: what the giants and the outer disks threw out, as stored with the system
     system.runaway_origin = _runaway_origin(conn, star_system_id) if row["runaway_class"] == "runaway" else None
     system.planet_count, system.belt_count, system.moon_count = system.count_objects()
     system.hab_count, system.m_count = system.count_habitable()

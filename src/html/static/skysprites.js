@@ -9,7 +9,7 @@
 // (`asin(R / d)`), the dimming through its middle, its mean V surface brightness (null for none) and the two verdicts of `sprite_data`.
 //
 // What is drawn, by what makes the light (nebula_sprites.py):
-//   * a nebula with a surface brightness under the naked-eye limit (the record's `visible`): a soft disk in its family's colour. The ball is a uniform
+//   * a nebula with a surface brightness under the naked-eye limit (the record's `visible`): a soft disk in its family's color. The ball is a uniform
 //     one, so what a line of sight crosses is a chord, sqrt(1 - r^2) at a share r of the radius: the disk follows it, scaled so its mean over the
 //     disk is the surface brightness. Its strength is SB_RAMP mag/arcsec^2 of smoothstep to GLOW_MAX under the limit (the sky does not blind);
 //   * a supernova remnant that has been seen: the same law through a shell SHELL_THICKNESS of its radius thick, so a ring;
@@ -22,6 +22,7 @@
 // Stand-ins: SB_RAMP and GLOW_MAX are chosen by eye (tier Unverified, L3), like skylight.js's; the limit (23) and the shell thickness (1/12) are
 // nebula_sprites.py's registered values. `THREE` is passed in, so plain node can test the rest.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { NEBULA_LOOKS } = await import(`./nebulalook.js${VERSION_QUERY}`);
 const { colourOf, familyColour } = await import(`./galaxynebulae.js${VERSION_QUERY}`);
@@ -30,7 +31,7 @@ const { colourOf, familyColour } = await import(`./galaxynebulae.js${VERSION_QUE
 export const SB_LIMIT = 23;
 // A sprite goes from nothing at the limit to GLOW_MAX over this many magnitudes brighter.
 export const SB_RAMP = 5;
-// The brightest a sprite's mean is drawn (a share of its colour).
+// The brightest a sprite's mean is drawn (a share of its color).
 export const GLOW_MAX = 0.55;
 // A shell's thickness over its radius (nebula_sprites.SHELL_THICKNESS_OVER_RADIUS).
 export const SHELL_THICKNESS = 1 / 12;
@@ -38,9 +39,11 @@ export const SHELL_THICKNESS = 1 / 12;
 export const MAX_ANGLE = (80 * Math.PI) / 180;
 // Under this a cloud's dimming is not worth a sprite (magnitudes).
 export const MIN_EXTINCTION = 0.02;
+// The color a supernova remnant glows in, and the families drawn as a remnant (a shell, where any other nebula is a ball).
 export const REMNANT_COLOUR = "#f0a050";
 export const REMNANT_FAMILIES = ["supernova-remnant", "plerion"];
 
+// `x` held inside 0 to 1, then eased: a smooth S-curve that is level at both ends.
 function ease(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
@@ -89,6 +92,7 @@ export function tangentBasis(direction) {
   const d = direction;
   const length = Math.hypot(d[0], d[1], d[2]) || 1;
   const n = [d[0] / length, d[1] / length, d[2] / length];
+  // Any vector that is not along the direction spans the plane with it: z, or x for a direction near a pole.
   const helper = Math.abs(n[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
   const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
   const unit = (v) => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
@@ -96,6 +100,7 @@ export function tangentBasis(direction) {
   return { n, e1, e2: cross(n, e1) };
 }
 
+// The four corners of a sprite's quad in its tangent plane, in units of the quad's half-width.
 const CORNERS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
 // The geometry arrays of `looks` ([{ record, look }]) as quads: `position` (3 a vertex, a point of the tangent plane at unit distance), `offset` (the
@@ -128,6 +133,7 @@ export function quads(looks) {
   return { position, offset, theta, colour, shape, index };
 }
 
+// The vertex shader of both kinds: passes the quad's own numbers on and puts the corner on the sprites' sphere round the camera.
 const VERTEX = [
   "attribute vec2 offset;",
   "attribute float theta;",
@@ -156,6 +162,8 @@ const SHARE = [
   "float share() { return atan(length(vOffset)) / vTheta; }",
 ].join("\n");
 
+// A glowing sprite: `profile` in GLSL (the chord through the ball or the shell, over its mean) times the strength, never more
+// than the color itself, with the last 4 percent of the radius faded so the edge is not a hard line.
 export const GLOW_FRAGMENT = [
   SHARE,
   "void main() {",
@@ -170,6 +178,7 @@ export const GLOW_FRAGMENT = [
   "}",
 ].join("\n");
 
+// A dark cloud: `darkOpacity` in GLSL, black at the opacity of its chord's dimming, the edge faded the same way.
 export const DARK_FRAGMENT = [
   SHARE,
   "void main() {",
@@ -185,6 +194,7 @@ export const DARK_FRAGMENT = [
 export function createSkySprites(THREE, records, options) {
   const looks = (records || []).map((record) => ({ record, look: spriteLook(record) })).filter((entry) => entry.look.kind !== "none");
   const uniforms = { spriteRadius: { value: 1 } };
+  // One mesh that holds every sprite of a kind, or null when there is none.
   const make = (kind, fragmentShader, blending, renderOrder) => {
     const own = looks.filter((entry) => entry.look.kind === kind);
     if (!own.length) return null;

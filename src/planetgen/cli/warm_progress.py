@@ -73,6 +73,7 @@ class WarmProgress:
     """
 
     def __init__(self, keys, say, show=True, rich_bars=False, clock=time.monotonic, expected=None, mirror=None):
+        """Starts before any stage is queued: every step weighs its expected cost, and at least `FALLBACK_SECONDS` (all a step without one weighs), until `plan` gives it the cost it was queued with."""
         self.keys = list(keys)
         self.say = say
         self.mirror = mirror
@@ -84,23 +85,24 @@ class WarmProgress:
         """list[float]: Each step's cost: its `expected` until the step is queued, then its queued cost."""
         self.queued = 0
         """int: Steps queued so far."""
-        self.progress = None
+        self.progress = None        # the drawn bars: the rich progress, its bar of the whole warm-up (`overall`) and of the stage in progress (`task`); None when lines are printed
         self.overall = None
         self.task = None
-        self.index = -1
-        self.units = 0
+        self.index = -1             # the stage in progress, as its place in `keys`
+        self.units = 0              # the units (chunks) that stage was queued as, and how many of them have ended
         self.done = 0
-        self.sums = {}
+        self.sums = {}              # what the stage's units reported, added up: warmed, built, cached, left_out and their own seconds
         self.inflight = {}
         """dict[int, float]: Unit number to the fraction (0 to 1) of it done, for the units of the current stage that have reported."""
-        self.noun = "items"
-        self.biggest = 0
-        self.started = 0.0
+        self.noun = "items"         # what the stage warms (the units name it), for its lines
+        self.biggest = 0            # the largest chunk of the stage, for its closing line
+        self.started = 0.0          # when the stage was queued, and when the first stage was (the whole warm-up's start)
         self.run_started = None
-        self.last_line_at = 0.0
+        self.last_line_at = 0.0     # when the stage's last progress line was printed, and the percent it said (`_due`)
         self.last_line_percent = 0
 
     def __enter__(self):
+        """With `rich_bars`: starts the drawing with the bar of the whole warm-up, and sends `say` to the bars' console, so that a line is printed above them."""
         if self.rich_bars:
             from rich.progress import BarColumn, Progress, ProgressColumn, TextColumn, TimeElapsedColumn
             from rich.text import Text
@@ -109,10 +111,12 @@ class WarmProgress:
                 """Shows a text the progress keeps in the task's fields."""
 
                 def __init__(self, name):
+                    """`name` is the field of the task this column shows (`left`, `rate`)."""
                     super().__init__()
                     self.name = name
 
                 def render(self, task):
+                    """The field's text; nothing for a task that has none."""
                     return Text(str(task.fields.get(self.name) or ""))
 
             self.progress = Progress(TextColumn("{task.description}", markup=False), BarColumn(),
@@ -123,11 +127,13 @@ class WarmProgress:
         return self
 
     def __exit__(self, exc_type, exc, tb):
+        """Stops the drawing, which takes the bars away. The exception goes on."""
         if self.progress is not None:
             self.progress.stop()
         return False
 
     def _console_say(self, line):
+        """Prints `line` above the bars and hands it to `mirror`."""
         self.progress.console.print(line, markup=False, highlight=False)
         if self.mirror is not None:      # the bars' console is not the logging layer: the warm-up log gets the line here (OPS.96)
             self.mirror(line)
@@ -159,10 +165,12 @@ class WarmProgress:
                                  description=self._overall_text(), left=self._overall_left_text())
 
     def _description(self):
+        """What the stage's bar says: the stage's key, with `chunk N of M` after it for a stage of several units."""
         key = self.keys[self.index]
         return f"{key} chunk {self.done} of {self.units}" if self.units > 1 else key
 
     def _overall_text(self):
+        """What the bar of the whole warm-up says: which family of how many is in progress."""
         return f"warm-up, family {self.index + 1} of {len(self.keys)}"
 
     def _weight_done(self):
@@ -175,6 +183,7 @@ class WarmProgress:
         return self.done + sum(self.inflight.values())
 
     def _enough(self):
+        """Whether enough of the stage's chunks are done (`MIN_CHUNKS`, the parts of the chunks in flight counted) for a time left to mean anything."""
         return self._position() >= MIN_CHUNKS
 
     def unit_progress(self, index, unit, done, estimate):
@@ -219,6 +228,7 @@ class WarmProgress:
         return self.queued < len(self.keys)
 
     def _overall_left_text(self):
+        """The whole warm-up's time left in words, marked as a rough guess while a later step is not queued yet; empty while it is not known."""
         left = self.overall_left()
         if left is None:
             return ""
@@ -255,6 +265,7 @@ class WarmProgress:
             self.say(self.progress_line(key, elapsed))
 
     def _percent(self):
+        """How far the stage is, in whole percent of its chunks (the parts of the chunks in flight counted)."""
         return int(100 * min(1.0, self._position() / self.units)) if self.units > 0 else 0
 
     def _due(self):
@@ -264,7 +275,7 @@ class WarmProgress:
 
     def progress_line(self, key, elapsed):
         """
-        `galaxy-nodes 16% (28 of 180 chunks), 1:56 elapsed, about 10:10 left; warm-up about 11:07 left (rough guess)`. The time left, from
+        `galaxy-nodes 16% (28 of 180 chunks), 1m 56s elapsed, about 10m 10s left; warm-up about 11m 7s left (rough guess)`. The time left, from
         the overall rate, is left out until `MIN_CHUNKS` chunks are done.
         """
         self.last_line_at = self.clock()

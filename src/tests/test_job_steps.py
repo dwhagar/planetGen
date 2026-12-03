@@ -41,14 +41,14 @@ def _entries(step):
 def test_the_generating_steps_of_a_job_are_one_run_job_step(action, form):
     title, steps = _built(action, form)
     ran = job_steps.collapse(steps, title)
-    work = [step for step in ran if step["argv"][1:3] == jobs.GENERATE_COMMAND]
+    work = [step for step in ran if step["argv"][1:3] == jobs.GENERATE_COMMAND and step["argv"][3] == "run-job"]
     assert len(work) == 1 and work[0]["argv"][3] == "run-job" and work[0]["label"] == title
     assert [step["label"] for step in ran if step not in work] == [
-        step["label"] for step in steps if step["argv"][1:3] != jobs.GENERATE_COMMAND]
+        step["label"] for step in steps if job_steps.entry_of(step) is None]
     spec = json.loads(work[0]["argv"][4])
     assert [(entry["command"], entry["argv"]) for entry in spec] == [
         (step["argv"][3], [word for word in step["argv"][4:] if word not in job_steps.SHARED_FLAGS])
-        for step in steps if step["argv"][1:3] == jobs.GENERATE_COMMAND]
+        for step in steps if step["argv"][1:3] == jobs.GENERATE_COMMAND and job_steps.entry_of(step) is not None]
 
 
 @pytest.mark.parametrize("action, form", JOBS)
@@ -57,7 +57,7 @@ def test_the_stage_list_of_the_step_is_the_one_the_run_makes(action, form):
     stage for stage, with the block light totals once at the last scatter."""
     title, steps = _built(action, form)
     ran = job_steps.collapse(steps, title)
-    (step,) = [step for step in ran if step["argv"][1:3] == jobs.GENERATE_COMMAND]
+    (step,) = [step for step in ran if step["argv"][1:3] == jobs.GENERATE_COMMAND and step["argv"][3] == "run-job"]
     entries = _entries(step)
     args = generate_cli.build_parser()[1]["run-job"].parse_args([step["argv"][4]])
     args.job = entries
@@ -70,8 +70,8 @@ def test_the_stage_list_of_the_step_is_the_one_the_run_makes(action, form):
 def test_a_new_galaxy_keeps_its_data_check_and_reset_steps_apart():
     title, steps = _built("new_galaxy", {"confirm": DB})
     ran = job_steps.collapse(steps, title)
-    assert [step["label"] for step in ran] == [generate_page.DATA_CHECK_LABEL, "Reset the galaxy", "New galaxy"]
-    assert ran[0] is steps[0] and ran[1] is steps[1]
+    assert [step["label"] for step in ran] == [generate_page.DATA_CHECK_LABEL, generate_page.CHECK_STEPS_LABEL, "Reset the galaxy", "New galaxy"]
+    assert ran[0] is steps[0] and ran[1] is steps[1] and ran[2] is steps[2]
 
 
 def test_the_flags_the_page_adds_to_every_step_are_given_once():

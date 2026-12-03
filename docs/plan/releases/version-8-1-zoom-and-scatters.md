@@ -588,6 +588,12 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | GEN.1918 | Systems record the planetesimals their giants and encounters eject | none | TODO, 2026-11-30 |
 | GEN.1920 | (bug) A 1,590 K carbon world keeps 25 kPa of oxygen | none | TODO, 2026-11-30 |
 | GEN.1921 | (bug) A body with several steady states takes the one its arbitrary start lands on | none | TODO, 2026-11-30 |
+| GEN.1924 | (bug) A pushed belt kept its old mass and stored members with none | none | TODO, 2026-12-01 |
+| GEN.1925 | Planetesimals a giant throws out are held to the giants' own cores, not a per-zone core | none | TODO, 2026-12-01 |
+| GEN.1928 | (bug) The spin tide torque uses 3 where its source and the code's own Q give 3/2 | none | TODO, 2026-12-01 |
+| GEN.1929 | (bug) The uncharted-system job builds a scattered star with another config than the sector fill | none | TODO, 2026-12-01 |
+| PERF.299 | (bug) Sky pages of a new sector time out | none | TODO, 2026-12-01 |
+| DOC.121 | Comments and docstrings across the code, then one dead-code pass | none | TODO, 2026-12-01 |
 | TEST.867 | (bug) test_radiation_sweep: doubling the infrared gases cools a class N ground | none | TODO, 2026-11-30 |
 | TEST.868 | (bug) test_oddities_wiring red on main since Train 65 | none | TODO, 2026-11-30 |
 | TEST.831 | (bug) test_moon_composition runs over its limit | none | TODO, 2026-11-29 backfill |
@@ -615,3 +621,154 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| GEN.1931 | (bug) The seasonal temperature map closes its energy | none | TODO, 2026-12-02 |
+| GEN.1932 | (bug) A lit body keeps its own heat in its balance | none | TODO, 2026-12-02 |
+| GEN.1933 | (bug) Light gases escape before the rest freeze out | none | TODO, 2026-12-02 |
+| GEN.1934 | (bug) The orbital period uses both masses, not the primary's alone | none | TODO, 2026-12-02 |
+| GEN.1935 | (bug) A giant's depth text reads the stored levels | none | TODO, 2026-12-02 |
+| GEN.1936 | The oxygen buffer of a molten surface follows the melt's own chemistry | none | TODO, 2026-12-02 |
+| GEN.1937 | One melting-curve set | none | TODO, 2026-12-02 |
+| GEN.1938 | Giant ices capped at the stored 1 bar level | none | TODO, 2026-12-02 |
+| GEN.1939 | Class T has no pressure floor | none | TODO, 2026-12-02 |
+| GEN.1940 | Thin-shell induction takes the derived factor 1/3 | none | TODO, 2026-12-02 |
+| GEN.1941 | (bug) Pre-placed bright stars take the galaxy's own abundance and comet tiers | none | TODO, 2026-12-02 |
+| GEN.1942 | (bug) A star past the heaviest track node gets a NaN lifetime | none | TODO, 2026-12-02 |
+| GEN.1943 | (bug) A ring's cold flag was always true | none | TODO, 2026-12-02 |
+| GEN.1944 | A giant's heat refuses a missing age instead of taking 4.6 Gyr | none | TODO, 2026-12-02 |
+| GEN.1945 | (bug) An airless rogue with surface water was stored at 2.725 K | none | TODO, 2026-12-02 |
+| GEN.1946 | (bug) A rogue's temperature map had a day side | none | TODO, 2026-12-02 |
+| GEN.1948 | (bug) The iron core adiabat is a straight line | none | TODO, 2026-12-02 |
+| GEN.1949 | (bug) A rogue planet draws a star's cosmic-ray modulation | none | TODO, 2026-12-02 |
+| GEN.1950 | (bug) The 20 K night floor becomes the body's own heat, then 2.725 K | none | TODO, 2026-12-02 |
+| GEN.1951 | (bug) Sea relief is bounded by the body's size | none | TODO, 2026-12-02 |
+| GEN.1952 | (bug) A water table is bounded by the radius | none | TODO, 2026-12-02 |
+| GEN.1953 | (bug) Ground heat uses the half-space form | none | TODO, 2026-12-02 |
+| GEN.1954 | (bug) The stored bands read the map | none | TODO, 2026-12-02 |
+| GEN.1955 | (bug) Magnetic induction uses the conducting shell's radius | none | TODO, 2026-12-02 |
+| GEN.1956 | (bug) The 4.5 Gyr no-age fallback in 13 more places | none | TODO, 2026-12-02 |
+| GEN.1957 | (bug) A thick air's greenhouse runs past the star's own temperature | none | TODO, 2026-12-02 |
+| GEN.1958 | (bug) A lava-family body ends under the melting point | none | TODO, 2026-12-02 |
+| GEN.1959 | (bug) Sulfur fills the crust's sinks while the surface is molten | none | TODO, 2026-12-02 |
+| GEN.1960 | A sourced solidus | none | TODO, 2026-12-02 |
+| GEN.1961 | (bug) Diffusion-limited escape uses the rest of the air's mass | none | TODO, 2026-12-02 |
+| GEN.1962 | A main light gas drags heavier gases with it | none | TODO, 2026-12-02 |
+| GEN.1963 | (bug) The temperature series aliases and rings the day | none | TODO, 2026-12-02 |
+| GEN.1964 | How deep starlight reaches in a thick air over ground | none | TODO, 2026-12-02 |
+| GEN.1965 | (bug) Each ring draws its own stream | none | TODO, 2026-12-02 |
+| GEN.1966 | (bug) A moon's climate reads its planet's year, not its month | none | TODO, 2026-12-02 |
+| GEN.1967 | (bug) Work days per year count standard-year hours | none | TODO, 2026-12-02 |
+| GEN.1969 | (bug) The band law spreads only the starlight's share | none | TODO, 2026-12-02 |
+| GEN.1970 | (bug) Generator maths go through util.detmath | none | TODO, 2026-12-02 |
+| GEN.1971 | A star above the heaviest track node holds that node's shares | none | TODO, 2026-12-02 |
+| GEN.1973 | Seasons of an eccentric orbit | none | TODO, 2026-12-02 |
+| GEN.1974 | (bug) An ice giant's radius comes from giant_structure | none | TODO, 2026-12-02 |
+| GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | TODO, 2026-12-02 |
+| GEN.1976 | The second hard life milestone is named for the class's energy source | none | TODO, 2026-12-02 |
+| GEN.1977 | (bug) A giant's regular moons follow circumplanetary disk physics | none | TODO, 2026-12-02 |
+| GEN.1978 | Small-body binary rate | none | TODO, 2026-12-02 |
+| GEN.1979 | (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios | none | TODO, 2026-12-02 |
+| GEN.1980 | (bug) A sub-Neptune's radius includes R_atm | none | TODO, 2026-12-02 |
+| GEN.1981 | (bug) Cassini state tilt sign | none | TODO, 2026-12-02 |
+| GEN.1982 | (bug) A giant's own heat comes from a sourced cooling law | none | TODO, 2026-12-02 |
+| GEN.1983 | (bug) The planetesimal share counts per radian, not per orbit | none | TODO, 2026-12-02 |
+| GEN.1984 | (bug) A resonant pair's outer coefficient takes the outer body's own term | none | TODO, 2026-12-02 |
+| GEN.1985 | (bug) The cascade ratio takes the star's mass | none | TODO, 2026-12-02 |
+| GEN.1986 | (bug) Lava vapor reads the body's own rock | none | TODO, 2026-12-02 |
+| GEN.1987 | (bug) One white dwarf mass-radius relation | none | TODO, 2026-12-02 |
+| GEN.1988 | (bug) Trona's charge balance, and trona or natron below 305.65 K | none | TODO, 2026-12-02 |
+| GEN.1990 | Life-stage carbon burial and the CO2 floor | none | TODO, 2026-12-02 |
+| TEST.875 | (bug) Engine kill launcher windows and abandoned test databases | none | TODO, 2026-12-02 |
+| TEST.876 | (bug) finite_domain takes dicts and complex numbers | none | TODO, 2026-12-02 |
+| TEST.877 | Four low finds of the bug hunt | none | TODO, 2026-12-02 |
+| TEST.878 | (bug) Sheet fill audit misses magnetopause_rp | none | TODO, 2026-12-02 |
+| TEST.879 | Class M census by tier on the Train 71 head | none | TODO, 2026-12-02 |
+| TEST.880 | (bug) test_finish_run_generation cases miss 900 s alone | none | TODO, 2026-12-02 |
+| TEST.882 | (bug) Census sample fixture tests always hit 900 s when picked | none | TODO, 2026-12-02 |
+| TEST.885 | (bug) test_melt_sulfur's seed no longer drew a lava world | none | TODO, 2026-12-02 |
+| TEST.886 | (bug) test_hot_cloud_deck's seeds drew no giant | none | TODO, 2026-12-02 |
+| TEST.887 | (bug) The circumbinary light bound comes from the law | none | TODO, 2026-12-02 |
+| TEST.888 | Help texts tied to LIFE_SCORE_MAX and the rule file | none | TODO, 2026-12-02 |
+| TEST.889 | (bug) leversliders.js rounds a number with toPrecision | none | TODO, 2026-12-02 |
+| TEST.890 | (bug) The api51 page test reads AGE_KILL_THRESHOLD | none | TODO, 2026-12-02 |
+| TEST.891 | (bug) test_web_generate's system test takes up to 98 s of 120 | none | TODO, 2026-12-02 |
+| TEST.892 | (bug) The hostile fuzz galaxy test misses its cap | none | TODO, 2026-12-02 |
+| TEST.894 | (bug) The depmap test's child inherits PLANETGEN_PROGRESS_LOG | none | TODO, 2026-12-02 |
+| TEST.895 | (bug) File-list gates always run the static guards | none | TODO, 2026-12-02 |
+| TEST.900 | The spelling guard reads the page scripts and compound words | none | TODO, 2026-12-02 |
+| TEST.902 | (bug) runstore.py writes "10 s" by hand | none | TODO, 2026-12-02 |
+| TEST.904 | (bug) test_log_records expects "30 s" | none | TODO, 2026-12-02 |
+| OPS.336 | (bug) end_stage's lease of a dead holder | none | TODO, 2026-12-02 |
+| OPS.337 | (bug) Five small util bugs | none | TODO, 2026-12-02 |
+| OPS.338 | The command line redo | none | TODO, 2026-12-02 |
+| OPS.340 | (bug) settle_lost ends a restored run failed | none | TODO, 2026-12-02 |
+| OPS.341 | (bug) dataset_problems exit 1 means missing | none | TODO, 2026-12-02 |
+| OPS.342 | (bug) The masker turns "password: NO" into X's | none | TODO, 2026-12-02 |
+| OPS.343 | (bug) The generate update refusal ends in a traceback | none | TODO, 2026-12-02 |
+| OPS.346 | (bug) drain_run held fields after the durable copy | none | TODO, 2026-12-02 |
+| OPS.348 | (bug) A held run's ready units were canceled by the warm-up launcher | none | TODO, 2026-12-02 |
+| OPS.349 | (bug) A killed unit with no retry is held | none | TODO, 2026-12-02 |
+| OPS.351 | (bug) Fair share is charged for engine jobs | none | TODO, 2026-12-02 |
+| OPS.352 | (bug) A SIGKILL that is not a memory kill does not grow the claim | none | TODO, 2026-12-02 |
+| OPS.353 | (bug) A script's memory gate claim is renewed | none | TODO, 2026-12-02 |
+| OPS.354 | (bug) The database probe's wait does not restart | none | TODO, 2026-12-02 |
+| OPS.355 | (bug) "the host has been calm" text | none | TODO, 2026-12-02 |
+| OPS.356 | (bug) The launcher takes a fresh look every turn | none | TODO, 2026-12-02 |
+| OPS.357 | (bug) A launcher that lost its connection reconnects | none | TODO, 2026-12-02 |
+| OPS.358 | (bug) The Queue page shows the memory gate's sentence | none | TODO, 2026-12-02 |
+| OPS.359 | (bug) PLANETGEN_MEMORY_GATE=0 switches nothing off | none | TODO, 2026-12-02 |
+| OPS.360 | (bug) unitstuck says "stuck twice" once | none | TODO, 2026-12-02 |
+| OPS.361 | (bug) The memory-kill floor reads what the launcher records | none | TODO, 2026-12-02 |
+| OPS.362 | (bug) lightjobs.claim_of errors on a missing claim | none | TODO, 2026-12-02 |
+| OPS.363 | (bug) _reap names the supervisor | none | TODO, 2026-12-02 |
+| OPS.364 | (bug) runline keys under planetgen: | none | TODO, 2026-12-02 |
+| OPS.365 | (bug) pressurelearn records the stop minute and purges | none | TODO, 2026-12-02 |
+| OPS.367 | (bug) A canceled step is not sent SIGTERM every quarter second | none | TODO, 2026-12-02 |
+| OPS.368 | (bug) A failed runner kills every process of the step | none | TODO, 2026-12-02 |
+| OPS.371 | (bug) Stop everything works with Redis down | none | TODO, 2026-12-02 |
+| OPS.372 | (bug) Stop everything reports a process it could not signal | none | TODO, 2026-12-02 |
+| OPS.373 | (bug) controls.ask waits past the client's read timeout | none | TODO, 2026-12-02 |
+| OPS.374 | (bug) A dead template's running job is not lost | none | TODO, 2026-12-02 |
+| OPS.375 | (bug) Stop everything finds the template and supervisor | none | TODO, 2026-12-02 |
+| OPS.376 | (bug) Light job tickets do not starve a visitor's job | none | TODO, 2026-12-02 |
+| OPS.377 | (bug) Cancel checks a pid is ours before signalling | none | TODO, 2026-12-02 |
+| OPS.378 | (bug) Joining the waiting line is one atomic step | none | TODO, 2026-12-02 |
+| OPS.379 | (bug) pid_alive answers for damaged ids | none | TODO, 2026-12-02 |
+| SEC.51 | (bug) The activity log pattern ends in \Z | none | TODO, 2026-12-02 |
+| SEC.52 | (bug) cachebuild trusts its marker files | none | TODO, 2026-12-02 |
+| SEC.53 | (bug) A refuse marker is believed only from root or the site user | none | TODO, 2026-12-02 |
+| SEC.54 | (bug) lift_lockout with an empty user lifts nothing | none | TODO, 2026-12-02 |
+| SEC.55 | (bug) Ten admin read routes ask for a fresh login | none | TODO, 2026-12-02 |
+| SEC.56 | (bug) assets._NAME ends in \Z | none | TODO, 2026-12-02 |
+| ADM.156 | (bug) _generation_since | none | TODO, 2026-12-02 |
+| ADM.157 | (bug) "Around a sector" reads a printed hex id | none | TODO, 2026-12-02 |
+| API.52 | (bug) _resolved_ref's 400 example id | none | TODO, 2026-12-02 |
+| API.53 | (bug) A facility PATCH with a null name answers 500 | none | TODO, 2026-12-02 |
+| API.54 | (bug) A name clash answers 409 for every unique-name table | none | TODO, 2026-12-02 |
+| API.55 | (bug) Sector routes check unique names and collapse whitespace | none | TODO, 2026-12-02 |
+| API.56 | (bug) The star change route chooses 409 or 400 by typed errors | none | TODO, 2026-12-02 |
+| API.57 | (bug) apiclient's population compat path is removed | none | TODO, 2026-12-02 |
+| API.58 | (bug) The adjusted course speaks printed ids | none | TODO, 2026-12-02 |
+| UX.325 | (bug) The Life and air chart key shows markup | none | TODO, 2026-12-02 |
+| UX.326 | (bug) Field body counts use the shared formatter | none | TODO, 2026-12-02 |
+| UX.327 | (bug) A gas rogue is drawn as a gas giant | none | TODO, 2026-12-02 |
+| UX.328 | (bug) The Life and air table has one row per span | none | TODO, 2026-12-02 |
+| UX.329 | (bug) Page texts never print raw exponents | none | TODO, 2026-12-02 |
+| UX.330 | (bug) The Location block names the sector | none | TODO, 2026-12-02 |
+| UX.331 | (bug) A facility in a sector's contents links to its page | none | TODO, 2026-12-02 |
+| UX.332 | (bug) The Generate page's measure tick sits at its Auto mark | none | TODO, 2026-12-02 |
+| UX.333 | (bug) Show more focuses the first new row | none | TODO, 2026-12-02 |
+| UX.334 | (bug) A sector designation has 10 to 14 hex digits | none | TODO, 2026-12-02 |
+| UX.335 | (bug) A system scene overtaken while loading is not failed | none | TODO, 2026-12-02 |
+| UX.336 | (bug) "All shown" tells the listeners once | none | TODO, 2026-12-02 |
+| NAV.82 | (bug) The course diagram's warnings and legend | none | TODO, 2026-12-02 |
+| NAV.83 | (bug) The NAV page takes a phenomenon's printed id | none | TODO, 2026-12-02 |
+| MAP.437 | (bug) An uncharted cell draws its hosted nebulae | none | TODO, 2026-12-02 |
+| MAP.438 | (bug) systemview3d.js reads its year from unitregistry.js | none | TODO, 2026-12-02 |
+| MAP.439 | (bug) The mini map strip is black | none | TODO, 2026-12-02 |
+| MAP.440 | (bug) The 3D system view pans | none | TODO, 2026-12-02 |
+| MAP.441 | (bug) The 3D system view stops watching for resizes | none | TODO, 2026-12-02 |
+| MAP.442 | (bug) Two navy surfaces the black guard cannot read | none | TODO, 2026-12-02 |
+| DB.136 | (bug) A thrown-out rogue stores its mass class | none | TODO, 2026-12-02 |
+| DB.137 | (bug) The Phenomena table lists a rogue giant by body type | none | TODO, 2026-12-02 |
+| DB.138 | A system's stored location text | none | TODO, 2026-12-02 |
+| PERF.301 | (bug) The air history solve makes generation slow | none | TODO, 2026-12-02 |

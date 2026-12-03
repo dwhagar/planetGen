@@ -15,6 +15,7 @@ import pytest
 
 from planetgen.db import store as _db
 
+from tests.conftest import stop_real_supervisors
 from tests.test_galaxy_gen import _mysql_argv, _plan_wide_galaxy
 from tests.test_work_queue import _run_states, control_config  # noqa: F401 -- fixture
 
@@ -26,10 +27,11 @@ START_WAIT_SECONDS = 480
 not a speed: a gate that saturates the machine took longer than 120 s, and a run that dies fails at once whatever this is."""
 
 GALAXY_SHELL = 5
-# Enough systems per sector that a loaded machine cannot finish the whole
-# run between the first sector being saved and the test's signal landing
-# (TEST.101: with 6 the run sometimes ended on its own, exit status 0).
-NUM_SYSTEMS = 16
+# Enough systems per sector that a loaded machine cannot finish the whole run between the first sector being saved and the test's signal
+# landing (TEST.101: with 6 the run sometimes ended on its own, exit status 0), few enough that the first sector is saved well inside
+# START_WAIT_SECONDS: a system's atmosphere solve costs seconds (PERF.300 measured 8 minutes for the first 16-system sector on a quiet
+# 4-core box, the run's workers busy in `surface_air.solve`), and the run has 296 sectors, so four systems each cannot end it before the signal.
+NUM_SYSTEMS = 4
 
 
 def _sector_counts(config):
@@ -87,6 +89,9 @@ def test_interrupting_a_parallel_galaxy_run_leaves_no_half_written_sector(contro
         if run.poll() is None:
             os.killpg(run.pid, signal.SIGKILL)
             run.wait()
+        # The run starts a real supervisor (the test's own `_spawn` stand-in is only in this process) and it outlives the case. Left alone it keeps probing the case's control
+        # database, which the next case drops, reads as starved, and holds that case's jobs (PERF.300). The helper began here (PR 7642) and is every test's since TEST.881.
+        stop_real_supervisors(redis_server)
     assert run.returncode != 0
 
     sectors, short, orphans = _sector_counts(control_config)

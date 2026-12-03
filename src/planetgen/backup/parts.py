@@ -13,8 +13,13 @@ from planetgen.backup.core import BackupError, Part, fsync_folder, match_owner, 
 from planetgen.util.format import format_bytes
 
 CONFIG_FILE = "config.json"
+"""str: The name of the settings part's one file."""
+
 PARITY_COPY = "sector-parity.pgpr"
+"""str: The name of the parity part's one file, the copy of the sector parity file."""
+
 COPY_CHUNK = 8 * 1024 * 1024
+"""int: How many bytes of the parity file are read and written at a time (8 MiB)."""
 
 
 class SettingsPart(Part):
@@ -25,6 +30,7 @@ class SettingsPart(Part):
     label = "Settings"
 
     def dump(self, directory):
+        """Writes config.json byte for byte; writes nothing (and so leaves the part empty) when there is no config.json."""
         from planetgen.util import settings_writer
         data = settings_writer.read_bytes(settings_writer.config_path())
         if data is not None:
@@ -32,6 +38,8 @@ class SettingsPart(Part):
                 out.write(data)
 
     def restore(self, directory, context):
+        """Puts the archived config.json back through `settings_writer.restore_bytes`, which checks it against today's settings model,
+        writes it and returns the options that changed. `BackupError` when the part is empty."""
         from planetgen.util import settings_writer
         path = os.path.join(directory, CONFIG_FILE)
         if not os.path.isfile(path):
@@ -54,6 +62,9 @@ class ParityRestore:
     found: object = field(default=None)
 
     def lines(self):
+        """What a page or the command line says about the restore, a sentence or two to a line: the file put back, what the check
+        against the database found, and (only when there are any) the sectors left unprotected and the damaged ones (the first ten
+        named)."""
         found = self.found
         out = [f"Put back the repair file: {format_bytes(self.bytes)}, {self.sectors:,} sector(s) in {self.groups:,} group(s).",
                f"Checked against the database: {found.checked:,} sector(s), {found.healthy:,} matching, {found.recomputed:,} records made again "
@@ -67,10 +78,12 @@ class ParityRestore:
         return out
 
     def __str__(self):
+        """`lines()` as one text."""
         return "\n".join(self.lines())
 
 
 _BUSY = "A save is writing the repair file right now, so it was not restored: try again when the save is done."
+"""str: The refusal given while a save holds the parity file's lock."""
 
 
 def _coverage(index):
@@ -96,6 +109,8 @@ class ParityPart(Part):
     label = "Sector repair file"
 
     def dump(self, directory):
+        """Copies the parity file into `directory` as the class says and returns the part's `info`. `BackupError` when the file is
+        damaged (its copy could repair nothing) or turns out shorter than its index says."""
         from planetgen.db import parity, parity_file
         from planetgen.util.settings import get_settings
         if not get_settings().settings.backup_parity:
@@ -109,7 +124,7 @@ class ParityPart(Part):
             if source.damaged_at is not None:
                 raise BackupError(f"The parity file {path} is damaged at byte {source.damaged_at}: it would make a backup that cannot repair "
                                   f"anything. Run `planetgen repair-db` (it makes the file again from the database) and back up again.")
-            copied, wanted = 0, source.valid_end
+            copied, wanted = 0, source.valid_end       # up to the end of the last whole record, and no further
             with open(path, "rb") as reading, open(target, "wb") as out:
                 while copied < wanted:
                     block = reading.read(min(COPY_CHUNK, wanted - copied))
@@ -155,11 +170,13 @@ class ParityPart(Part):
         copy = os.path.join(directory, PARITY_COPY)
         if not os.path.isfile(copy):
             raise BackupError("This archive's parity part is empty: there was no repair file to copy when it was taken (the manifest's info says why).")
+        # 1. The copy must be a whole file of whole records.
         looked = parity_file.ParityFile(copy)
         with looked.locked():
             if looked.damaged_at is not None or looked.valid_end != os.path.getsize(copy):
                 raise BackupError("The repair file in this archive is damaged (it is not a whole number of whole records); it was not restored.")
             sectors, groups = _coverage(looked)
+        # 2. The database must answer before anything is changed: the restored file is checked against it at the end.
         try:
             conn = store.get_connection(context.database or store.MySQLConfig(), ensure_schema=False)
         except Exception as exc:  # noqa: BLE001 -- say what it was, change nothing
@@ -170,6 +187,8 @@ class ParityPart(Part):
             folder = os.path.dirname(os.path.abspath(path))
             live = parity_file.open_file(path)
             temp = path + ".restore"
+            # 3. With the live file locked (no waiting: a save in progress refuses the restore), the copy is written beside it, synced,
+            #    given the live file's mode (0640 when there is none) and the folder's owner, and renamed over it.
             try:
                 with live.locked(wait=False):
                     os.makedirs(folder, exist_ok=True)
@@ -186,6 +205,7 @@ class ParityPart(Part):
             finally:
                 if os.path.exists(temp):
                     os.unlink(temp)
+            # 4. The file now in place is checked against the rows of the database.
             found = parity.reconcile(conn, parity.store())
         finally:
             conn.close()

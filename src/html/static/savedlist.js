@@ -25,6 +25,8 @@
 // (`add`, `rename`, `remove`, `move`, `replace`, `setAll`) read the stored list again first, so a change made elsewhere is never overwritten, then
 // save, and answer when the backend has. `onChange` is called after every change, here or elsewhere.
 
+// The event a save fires on `window`, so that another copy of the script on the same page reads the list again. (Another tab
+// hears of it through the browser's own `storage` event.)
 export const CHANGE_EVENT = "planetgen-saved-change";
 
 // The list kept in `localStorage` under `prefix + suffix()` (suffix() is "" when no database is named: then
@@ -39,6 +41,7 @@ export function localBackend({ prefix, suffix, storage }) {
 
   return {
     available: function () { return key() !== null; },
+    // The stored array; an empty one when no database is named, nothing is stored, or what is stored does not read as an array.
     load: function () {
       const k = key();
       if (!k) return [];
@@ -49,6 +52,7 @@ export function localBackend({ prefix, suffix, storage }) {
         return [];
       }
     },
+    // Stores the whole list and fires `CHANGE_EVENT`. False when no database is named or the browser refuses the write.
     save: function (entries) {
       const k = key();
       if (!k) return false;
@@ -60,6 +64,8 @@ export function localBackend({ prefix, suffix, storage }) {
       window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { key: k } }));
       return true;
     },
+    // Calls `fn` when this page saved the list (`CHANGE_EVENT`) or another tab changed it (`storage`, also when the whole storage
+    // was cleared).
     subscribe: function (fn) {
       window.addEventListener(CHANGE_EVENT, function (event) {
         if (!event.detail || event.detail.key === key()) fn();
@@ -71,6 +77,8 @@ export function localBackend({ prefix, suffix, storage }) {
   };
 }
 
+// Makes a store from a backend and from what makes an entry of its kind (each part is described at the top of the file).
+// Returns `{ready, available, list, find, add, rename, remove, move, setAll, replace, onChange}`.
 export function createStore({ backend, keyOf, build, max, words, stamp }) {
   const reasons = Object.assign({
     invalid: "That can't be saved.",
@@ -82,6 +90,7 @@ export function createStore({ backend, keyOf, build, max, words, stamp }) {
   let entries = [];
   let writes = Promise.resolve();
 
+  // What the backend gave, as the store holds it: only what `keyOf` knows as an entry, and no more than `max`.
   function clean(raw) {
     return (Array.isArray(raw) ? raw : []).filter(function (entry) { return keyOf(entry) !== null; }).slice(0, max);
   }
@@ -109,6 +118,8 @@ export function createStore({ backend, keyOf, build, max, words, stamp }) {
     return list.findIndex(function (entry) { return keyOf(entry) === key; });
   }
 
+  // Saves `next` as the whole list. When the backend kept it, the store holds it and the listeners are told. Resolves with
+  // whether it was kept.
   async function keep(next) {
     if (!(await backend.save(next))) return false;
     entries = next;
@@ -126,6 +137,7 @@ export function createStore({ backend, keyOf, build, max, words, stamp }) {
     available: function () { return backend.available(); },
     // Every entry, oldest first.
     list: function () { return entries.slice(); },
+    // The entry known by `key`, or null.
     find: function (key) {
       const index = indexOf(entries, key);
       return index < 0 ? null : entries[index];

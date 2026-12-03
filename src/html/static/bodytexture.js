@@ -29,6 +29,7 @@ function lattice(ix, iy, seed) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+// The smoothstep curve from 0 to 1, so that the noise has no kink where two lattice cells meet.
 function smooth(t) {
   return t * t * (3 - 2 * t);
 }
@@ -40,6 +41,7 @@ export function valueNoise(x, y, seed, wrapX) {
   var y0 = Math.floor(y);
   var fx = smooth(x - x0);
   var fy = smooth(y - y0);
+  // The lattice value of a cell, its x wrapped when `wrapX` is given.
   function cell(ix, iy) {
     var wrapped = wrapX ? ((ix % wrapX) + wrapX) % wrapX : ix;
     return lattice(wrapped, iy, seed);
@@ -71,6 +73,7 @@ export function fbm(u, v, seed, baseX, octaves) {
 export function makeCache(capacity, onEvict) {
   var map = new Map();
   return {
+    // The value of a key, which becomes the most recently used; undefined when absent.
     get: function (key) {
       if (!map.has(key)) return undefined;
       var value = map.get(key);
@@ -78,6 +81,7 @@ export function makeCache(capacity, onEvict) {
       map.set(key, value);
       return value;
     },
+    // Stores a value as the most recently used, and pushes out the oldest ones over the capacity.
     set: function (key, value) {
       if (map.has(key)) map.delete(key);
       map.set(key, value);
@@ -103,6 +107,7 @@ export function makeCache(capacity, onEvict) {
 export function makeQueue() {
   var jobs = new Map();
   return {
+    // Queues a job, in place of one already waiting under the key.
     add: function (key, priority, run) {
       jobs.set(key, { priority: priority, run: run });
     },
@@ -115,6 +120,7 @@ export function makeQueue() {
     size: function () {
       return jobs.size;
     },
+    // Runs the most urgent job and takes it off the queue. False when nothing waits.
     runOne: function () {
       var bestKey = null;
       var best = null;
@@ -132,7 +138,7 @@ export function makeQueue() {
   };
 }
 
-// How much detail a body of this on-screen diameter gets. "point": a coloured dot, no texture. "disk": a flat tinted
+// How much detail a body of this on-screen diameter gets. "point": a colored dot, no texture. "disk": a flat tinted
 // sphere. "low": the 128 x 64 texture. "high": the 256 x 128 texture. "shader": reserved for the close-up tier
 // (R16, 9.1); nothing paints it yet, so it asks for the high texture.
 export var TIER_DISK_PX = 3;
@@ -140,6 +146,7 @@ export var TIER_LOW_PX = 24;
 export var TIER_HIGH_PX = 120;
 export var TIER_SHADER_PX = 500;
 
+// The tier of a body `px` pixels across on screen; a size that is not a number is a point.
 export function tierForDiameter(px) {
   if (!(px >= TIER_DISK_PX)) return "point";
   if (px < TIER_LOW_PX) return "disk";
@@ -147,6 +154,7 @@ export function tierForDiameter(px) {
   return "high";
 }
 
+// The texture of each painted tier: its width and height in pixels.
 export var TIER_SIZES = { low: [128, 64], high: [256, 128] };
 
 // FNV-1a over RGBA bytes: the picture's fingerprint for the determinism tests.
@@ -159,6 +167,7 @@ export function hashPixels(data) {
   return h >>> 0;
 }
 
+// A `#rrggbb` color as `[r, g, b]`; a neutral gray (`#8a8f9c`) for anything else.
 export function parseHex(hex) {
   var m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
   var n = m ? parseInt(m[1], 16) : 0x8a8f9c;

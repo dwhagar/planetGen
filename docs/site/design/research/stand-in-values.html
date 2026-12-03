@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2089 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2095 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2062</td>
+<td>2068</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -192,30 +192,30 @@ main{padding:16px 16px 60px}}
 <tbody>
 <tr>
 <td>T1</td>
-<td>232</td>
+<td>233</td>
 <td>23</td>
 <td>12</td>
 <td>1</td>
 <td>0</td>
-<td>268</td>
+<td>269</td>
 </tr>
 <tr>
 <td>T2</td>
-<td>193</td>
+<td>194</td>
 <td>76</td>
 <td>5</td>
 <td>0</td>
 <td>0</td>
-<td>274</td>
+<td>275</td>
 </tr>
 <tr>
 <td>T3</td>
-<td>143</td>
+<td>144</td>
 <td>76</td>
-<td>13</td>
+<td>14</td>
 <td>10</td>
 <td>0</td>
-<td>242</td>
+<td>244</td>
 </tr>
 <tr>
 <td>T4</td>
@@ -238,20 +238,20 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>T6</td>
 <td>264</td>
-<td>147</td>
+<td>148</td>
 <td>47</td>
 <td>88</td>
 <td>8</td>
-<td>554</td>
+<td>555</td>
 </tr>
 <tr>
 <td>T7</td>
-<td>74</td>
+<td>75</td>
 <td>48</td>
 <td>11</td>
 <td>33</td>
 <td>0</td>
-<td>166</td>
+<td>167</td>
 </tr>
 <tr>
 <td>T8</td>
@@ -264,21 +264,21 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T9</td>
-<td>56</td>
-<td>21</td>
+<td>57</td>
+<td>22</td>
 <td>8</td>
-<td>120</td>
+<td>118</td>
 <td>42</td>
 <td>247</td>
 </tr>
 <tr>
 <td>All</td>
-<td>1183</td>
-<td>439</td>
-<td>115</td>
-<td>286</td>
+<td>1188</td>
+<td>441</td>
+<td>116</td>
+<td>284</td>
 <td>66</td>
-<td>2089</td>
+<td>2095</td>
 </tr>
 </tbody>
 </table></div>
@@ -8632,7 +8632,7 @@ main{padding:16px 16px 60px}}
 <td>boundary 150 to 175 K; width 0.02 to 0.1</td>
 <td>all belts</td>
 <td>a family share by zone more than 0.3 from Table 6</td>
-<td>a model of aqueous alteration against ice content and heating</td>
+<td>a model of aqueous alteration against ice content and heating (the grains of C and B are now derived from it, DO6 to DO8; the line itself stays fitted)</td>
 <td>test_taxon_kernel::test_the_solar_systems_zones_come_back_as_one_realisation_of_the_derived_kernel</td>
 <td>predicted only</td>
 <td>-</td>
@@ -9173,12 +9173,12 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T2</td>
 <td>L0</td>
-<td>comet_ice_budget.ICE_LINES_K (H<sub>2</sub>O 135, CO<sub>2</sub> 47, CO 20) and DISK_T0_K 200, DISK_INDEX 0.62 ([R3322: Table 1] and [R0115], average disc)</td>
-<td>lines 120-150, 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75</td>
+<td>comet_ice_budget.ICE_LINES_K (H<sub>2</sub>O 182 K, the water condensation temperature the snow line is the place of; CO<sub>2</sub> 47, CO 20 [R3322: Table 1]) and DISK_T0_K 200, DISK_INDEX 0.62 ([R0115], average disc; used once, for the CO line of the Sun, 41 AU)</td>
+<td>CO<sub>2</sub> and CO lines 42-52, 18-22 K; T0 100 to 300 K; index 0.4 to 0.75</td>
 <td>protoplanetary discs round FGK stars</td>
 <td>a disc whose CO snow line is measured outside 20 to 80 AU round a Sun-like star</td>
 <td>a disc model with the star's accretion and age</td>
-<td>test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_are_those_oberg_et_al_give</td>
+<td>test_comet_ice_budget::test_the_snow_lines_of_a_sun_like_star_lie_where_the_one_law_puts_them</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -9186,14 +9186,14 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>CI2</td>
 <td>P</td>
-<td>T5</td>
-<td>L0</td>
-<td>comet_ice_budget.LUMINOSITY_EXPONENT 0.25 (radiative equilibrium, T goes as L to the quarter)</td>
-<td>0.2 to 0.3</td>
-<td>discs heated by the star</td>
-<td>a measured line distance against luminosity with another slope</td>
-<td>a disc model with the star's luminosity</td>
-<td>test_comet_ice_budget::test_a_more_luminous_star_pushes_every_line_out_by_the_same_factor</td>
+<td>T3</td>
+<td>L2</td>
+<td>comet_ice_budget.disk_temperature_k (GEN.1911, the one disc temperature law, replacing the old L^1/4 line): 182 K at the star's own snow line, <code>d^-1/2</code> inside it (INNER_INDEX 0.5, the blackbody disc) and <code>d^-OUTER_INDEX</code> beyond it (0.77: the power law from 182 K at the Sun's snow line to the CO line of the average disc at 41 AU, derived from CI1, no new number); the same slope for every star, so every line moves with the star's snow line and its 0.2 dex scatter</td>
+<td>outer index 0.6 to 0.9</td>
+<td>discs round FGK stars</td>
+<td>a measured disc temperature profile from the water line to the CO line with another slope; a snow line that does not scale the other lines</td>
+<td>a disc model with the star's accretion and age (GEN.1913)</td>
+<td>test_comet_ice_budget::test_the_outer_slope_reaches_the_co_line_of_the_average_disk_round_the_sun</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -11975,21 +11975,6 @@ main{padding:16px 16px 60px}}
 <td>a measured ammonia share of an icy moon's ocean that is not between the bulk share and the eutectic once the shell is counted in</td>
 <td>a freezing-path model of an ammonia-water ocean with its hydrates (GEN.1563 follow-up)</td>
 <td>the way Titan's and Enceladus's oceans are thought to reach tens of percent, as recalled; measured on 180 seeds: bodies at or over 0.1 of the water 2 of 76, now 18 of 76</td>
-<td>predicted only</td>
-<td>-</td>
-<td>-</td>
-</tr>
-<tr>
-<td>GN1</td>
-<td>P</td>
-<td>T3</td>
-<td>L1</td>
-<td>nitrogen_ice.TRAPPING_EFFICIENCY_RANGE 0.001 to 0.013: the share of the solar N<sub>2</sub> ceiling (0.107 of the water's mass) that cold ice keeps, drawn log-uniform per body that formed colder than N<sub>2</sub> condenses</td>
-<td>1e-4 to 1.4e-3 of the water mass</td>
-<td>icy bodies whose formation zone is under 28.7 K</td>
-<td>N<sub>2</sub> ice outside 1e-4 to 1.4e-3 of the water on a cold body; the 67P coma and bulk N<sub>2</sub>/CO disagree five-fold</td>
-<td>the amorphous-ice and clathrate trapping law of a nitrogen-bearing gas</td>
-<td>[R3835: Table 2] 67P bulk 1.4e-3, [R1599] Pluto cometary model 1.2e-4 to 7.8e-4</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -22399,9 +22384,9 @@ main{padding:16px 16px 60px}}
 <td>T</td>
 <td>T6</td>
 <td>L0</td>
-<td>volatile_depletion.cut_temperature_k: the cut of a body scales with the blackbody temperature of its formation distance, <code>CUT_K * T(d, L) / REFERENCE_BLACKBODY_K</code> with T the blackbody temperature (the d^-1/2 L^1/4 law)</td>
+<td>volatile_depletion.cut_temperature_k: the cut of a body scales with the disc temperature of its formation distance, <code>CUT_K * T(d, snow line) / REFERENCE_BLACKBODY_K</code> with T the one disc law of GEN.1911 (<code>comet_ice_budget.disk_temperature_k</code>: d^-1/2 inside the star's snow line, d^-0.77 beyond)</td>
 <td>the exponent 0.5 to 1 on the distance</td>
-<td>rocky bodies formed anywhere a blackbody zone of 100 K and up</td>
+<td>rocky bodies formed anywhere a disc zone of 100 K and up</td>
 <td>a measured K/U, Na or Zn of Mercury or Mars outside the lever: Mercury's K/U 14,311 against the Earth's 9,704 [R1003] says it kept more potassium than the Earth, where the lever predicts a twentieth of the Earth law's; Mars's sodium is about twice the Earth law's (research note, not opened) against 2.6 here</td>
 <td>a cut from the accretion temperature history of the feeding zone of the body</td>
 <td>the direction (a colder zone keeps more) is the standard picture of volatile loss; the size is a stand-in, one test point (Mars) agrees and one (Mercury) disagrees; the Earth law (no cut passed) is the central case</td>
@@ -22414,12 +22399,12 @@ main{padding:16px 16px 60px}}
 <td>D</td>
 <td>T6</td>
 <td>L1</td>
-<td>volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the blackbody temperature, K, of the zone the Earth fit is made for (the Sun's light of 3.828e26 W at 1 AU, <code>data/volatile_depletion.json</code> reference)</td>
+<td>volatile_depletion.REFERENCE_BLACKBODY_K 278.3: the disc temperature, K, of the zone the Earth fit is made for (1 AU in the disc of the Sun, whose snow line is the one of 3.828e26 W; <code>data/volatile_depletion.json</code> reference). The Earth is the one calibration point of the cut: a Solar System fit to replace with a sourced condensation temperature of the lost elements</td>
 <td>the zone of the bulk Earth's accretion, 0.7 to 1.3 AU</td>
 <td>the lever of VD2</td>
 <td>a bulk Earth formed from a zone that was not near 1 AU</td>
 <td>the zone read from the formation history of the body</td>
-<td>the Earth's own orbit; a convention that makes the cut of a body at the Earth's blackbody temperature the Earth's</td>
+<td>the Earth's own orbit; a convention that makes the cut of a body at the Earth's disc temperature the Earth's</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -24754,31 +24739,31 @@ main{padding:16px 16px 60px}}
 <td>TF1</td>
 <td>P</td>
 <td>T9</td>
-<td>L3</td>
-<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>)</td>
-<td>none (a label)</td>
+<td>L0</td>
+<td>topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's <code>apparent_history</code>). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (<code>store.sector_planetesimals_ejected_kg</code>, <code>disk_ejection.debris_kg</code>)</td>
+<td>none (a label); the mass is the systems' own</td>
 <td>every top-up field</td>
-<td>a physical source of the mass the Rogues level cannot hold (a measured density of fields)</td>
-<td>a real source: the unbound remnants of the physical channels of section 6.103</td>
-<td>Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in</td>
+<td>a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)</td>
+<td>the apparent origin of a field resolved to the system that threw it</td>
+<td>Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in; TODO 11-30: the mass from the ejected mass the generated systems record (decision A)</td>
 <td>predicted only</td>
 <td>-</td>
-<td>replace (GEN.1913)</td>
+<td>replaced</td>
 </tr>
 <tr>
 <td>TF2</td>
 <td>P</td>
-<td>T9</td>
-<td>L3</td>
-<td>topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)</td>
-<td>mass 1e16 to 1e18; density 1000 to 2500</td>
-<td>rubble fields made to fill a mass budget</td>
-<td>a survey of the size distribution of interstellar debris</td>
+<td>T3</td>
+<td>L0</td>
+<td>topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (<code>dN/dm</code> proportional to <code>m^-11/6</code>, a size law <code>dN/dr</code> proportional to <code>r^-3.5</code>) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (<code>largest_body_mass_kg</code>)</td>
+<td>index 1.6 (streaming instability) to 11/6; top radius 10 to 100 km</td>
+<td>rubble fields of cascade debris</td>
+<td>a survey of the size distribution of interstellar debris, or a second interstellar object</td>
 <td>the size-frequency law of the collisional fields (GEN.1102)</td>
-<td>Boss, 5:42 PM EDT 2026-10-30: smaller bodies and lower density</td>
+<td>[R3679] section 2 (read second-hand, the web-fetch summary of the section): index 1.6 for the streaming instability and 11/6 for a collisional cascade, radii 100 m to 100 km. The old hand-set cap of 1e17 kg and density of 1500 kg/m3 (TODO decision, TF2 of GEN.1126) are gone</td>
 <td>predicted only</td>
 <td>-</td>
-<td>replace (GEN.1913)</td>
+<td>replaced</td>
 </tr>
 <tr>
 <td>TF3</td>
@@ -24802,13 +24787,28 @@ main{padding:16px 16px 60px}}
 <td>L3</td>
 <td>topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up</td>
 <td>min 1e19 to 1e22; max 1e23 to 1e25; count 4 to 40</td>
-<td>the mass the rogues leave unmatched</td>
+<td>the debris budget of a sector</td>
 <td>none</td>
-<td>the unmatched mass of a smaller or a different galaxy model</td>
+<td>the mass spectrum of the clouds a real source makes</td>
 <td>chosen to keep a sector's top-up to a dozen clouds (IF6 for the 0.27)</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
+</tr>
+<tr>
+<td>TF5</td>
+<td>P</td>
+<td>T3</td>
+<td>L1</td>
+<td>topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (<code>standin_budget_kg</code>, times the stars the profile expects)</td>
+<td>0.1 to 10</td>
+<td>a sector with no generated system</td>
+<td>the ejected mass of the generated systems, once measured, differs from it by more than the range</td>
+<td>the generated systems' own record (the stand-in is used for no sector that holds one)</td>
+<td>[R3679] section 2 (read second-hand): about 1 Earth mass of planetesimals ejected per solar mass of stars, from 0.1 to 10, from the one object. T3 because the estimate stands on a single detection</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>
@@ -28801,6 +28801,21 @@ main{padding:16px 16px 60px}}
 <td>a radius of an Earth-like 5 to 10 Earth-mass planet more than 1 percent from the curve of Zeng's tables, or a measured mass and radius of such a planet that the table cannot reach</td>
 <td>SE1 to SE3 with a density of the products</td>
 <td>the solver against Zeng's tables: Earth-like -0.2 percent at 5 and -0.1 percent at 10 Earth masses (computed here); the tables were read from lweb.cfa.harvard.edu/~lzeng/planetmodels.html, not registered</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>SE5</td>
+<td>P</td>
+<td>T2</td>
+<td>L0</td>
+<td>bulk_structure.core_radius_earth: the radius of the rock and iron core under an envelope is the 0.25 power of the core mass, R = M^0.25 Earth radii, the 2:1 rock to iron law of [R2741: Eq. 1] (within about 2 percent as the paper gives it); kept as it is (Boss, 7:56 PM EST 12-01, GEN.1862), with the gap below registered, and the 1 Gyr onset of the envelope loss (AM81) stays with it</td>
+<td>none</td>
+<td>rocky and mixed cores of 0.1 to 20 Earth masses under an envelope</td>
+<td>a core whose radius differs from the PREM-based models of [R4882: Eq. 2] by more than 5 percent in 1 to 8 Earth masses: the 0.25 power is 3 percent under them at 5 Earth masses, so every bare core, and the sub-Neptunes and the radius valley built on them, are about 3 percent small (about 0.03 to 0.07 Earth radii at the valley; the valley at 10 days is 0.07 Earth radii low against the survey)</td>
+<td>[R4882: Eq. 2], R = (1.07 - 0.21 f_iron) M^(1/3.7) Earth radii (about 0.01 Earth radii from its models over 1 to 8 Earth masses; the module's own interior solver agrees with it to 1 percent from 1 to 10 Earth masses: 1.002 / 0.994, 1.208 / 1.207, 1.457 / 1.454, 1.757 / 1.734 at 1, 2, 4 and 8); built as PR 7500 and not taken: the valley survey stays inside its targets with it, the census of small planets does not (the 3 to 4.57 Earth-radius tail rises 2.1 times against [R1478: Table 4])</td>
+<td>READ ([R2741: Eq. 1] and [R4882: Eq. 2]); KNOWN GAP of the bare core, about 3 percent, a result of the paper's own law and not a tuned number; owner GEN.1870 for the census tail</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -37951,8 +37966,8 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L2</td>
-<td>dry_oxidation.ENRICHMENT_RANGE (560, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.4 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2.4 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)</td>
-<td>lower end 400 to 600 (the reduced share runs 40 to 0 percent); upper 1500 to 2500</td>
+<td>dry_oxidation.ENRICHMENT_RANGE (580, 2000): the dust enrichment of a belt is drawn log-uniform over it, one draw for the belt. Fayalite 9.7 to 31 mol percent (the ordinary chondrites' H, L and LL) with the lower end set so about 2 percent of the dry belts of a Sun-like star are reduced, the enstatite chondrites' share of the dry falls (2 of 82, recalled)</td>
+<td>lower end 400 to 620 (the reduced share runs 40 to 0 percent); upper 1500 to 2500</td>
 <td>belts of dry bodies</td>
 <td>a measured share of reduced bodies in a dry belt far from 2 or 3 percent, or a spread of the ordinary groups' Fa not roughly H 19, L 25 and LL 31 (the log-uniform draw gives H 70, L 22 and LL 8 percent against 42, 47 and 10 of the falls)</td>
 <td>a model of the dust enrichment of a disk's own history (transport of solids, GEN.1745's neighbours)</td>
@@ -37966,12 +37981,87 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L1</td>
-<td>dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon, because HostRatios has no sulfur)</td>
+<td>dry_oxidation.DRY_MATRIX_VOL_PERCENT 10.5 (the matrix axis a dry body is placed at: the middle of EH's 8.5 and the ordinary groups' 12.5), REFERENCE_C_OVER_O 0.55 (the disk of a belt with no host star) and SOLAR_SULFUR_OVER_SILICON 0.41 (the sulfur a star's iron meets as troilite, in the Sun's proportion to its silicon because HostRatios has no sulfur, times the share the zone keeps: <code>volatile_depletion.retained_fraction</code> of sulfur's T50 at the zone's cut (read from the one disk temperature law through the star's stored snow line, GEN.1911), 0.6 at 2.7 AU round the Sun, against about 0.3 of the ordinary chondrites' sulfur over the Sun's, recalled)</td>
 <td>matrix 8.5 to 12.5; sulfur 0.2 to 0.5</td>
 <td>dry bodies of a silicate disk</td>
 <td>a host star whose sulfur per silicon differs from the Sun's by more than a factor of 2</td>
 <td>a sulfur ratio in the star's ratios (<code>bulk_draw.HostRatios</code>) and the matrix of a derived body</td>
 <td>test_dry_oxidation::test_the_metal_falls_as_the_iron_oxidizes_and_the_reduced_end_is_the_enstatite_one</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO4</td>
+<td>P</td>
+<td>T5</td>
+<td>L0</td>
+<td>dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel <code>bulk_draw.dry_partition</code> gives it is kept</td>
+<td>kamacite 0.05 to 0.07; taenite 0.25 to 0.50</td>
+<td>dry grains of a silicate disk</td>
+<td>a belt's metal whose taenite share is far from the ordinary chondrites' 10 to 25 percent of the metal (the star's nickel gives almost none)</td>
+<td>the metal's own phase diagram (Fe-Ni below 700 K)</td>
+<td>test_dry_oxidation::test_the_belt_s_grains_are_its_own_rock_metal_and_troilite</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO5</td>
+<td>P</td>
+<td>T9</td>
+<td>L1</td>
+<td>irregular_moons._compose draws a body's own dust enrichment (<code>dry_oxidation.enrichment_at</code> of one uniform number, over <code>ENRICHMENT_RANGE</code> of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own</td>
+<td>the DO2 range (580 to 2000)</td>
+<td>captured bodies of rocky taxa</td>
+<td>a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent</td>
+<td>a source zone recorded for each capture (the belt it left, GEN.1085's parts)</td>
+<td>test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO6</td>
+<td>D</td>
+<td>T1</td>
+<td>L0</td>
+<td>aqueous_alteration stoichiometry and heat constants: <code>Mg2SiO4 + MgSiO3 + 2 H2O -&gt; Mg3Si2O5(OH)4</code> (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), <code>3 Fe + 4 H2O -&gt; Fe3O4 + 4 H2</code> (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15</td>
+<td>none</td>
+<td>bodies whose water is liquid and whose rock is olivine and pyroxene</td>
+<td>a measured water content of a hydrated body above what its olivine and pyroxene can bind (a CI chondrite holds about 0.17 to 0.19 against 0.08 of the rock's capacity, which is the saponite, sulfate and ferrihydrite water this slice does not make: a reported gap, not tuned)</td>
+<td>smectite and sulfate hydration and the Ca, Al and Na silicates (saponite)</td>
+<td>test_aqueous_alteration::test_the_capacity_is_two_water_per_pair_of_olivine_and_pyroxene</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO7</td>
+<td>P</td>
+<td>T7</td>
+<td>L0</td>
+<td>aqueous_alteration.degrees: the degree of alteration of a body is <code>ln(R / R_ice) / ln(R_melt / R_ice)</code> from 0 where the aluminium-26 heat only just melts the ice it accreted (<code>ice_melting_ratio</code>, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (<code>taxon_kernel.melting_ratio</code>, 1.1e-5), over the accretion spread of TK5 (the reuse of <code>melting_ratio</code> and <code>ACCRETION_SPREAD_MYR</code>); B is the most altered <code>HYDRATED_SPLIT[&quot;B&quot;]</code> (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale</td>
+<td>the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio</td>
+<td>hydrated bodies of a star with aluminium-26</td>
+<td>the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered</td>
+<td>a kinetic model of the alteration against temperature and time and the reaction's own heat</td>
+<td>test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>DO8</td>
+<td>P</td>
+<td>T6</td>
+<td>L1</td>
+<td>aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (<code>TAXON_DATA[&quot;C&quot;]</code> 0.06 and 0.03, <code>[&quot;B&quot;]</code> 0.05 and 0.03) times the star's C over O against the reference disk's (<code>HostRatios.c_over_o</code> over <code>REFERENCE_C_OVER_O</code>); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)</td>
+<td>the scale 0 to 2</td>
+<td>hydrated bodies</td>
+<td>an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling</td>
+<td>the refractory carbon of a disk by temperature and C/O</td>
+<td>test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>

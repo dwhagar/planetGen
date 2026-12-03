@@ -41,7 +41,9 @@
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { createStore, localBackend } = await import(`./savedlist.js${VERSION_QUERY}`);
 
+// The most bookmarks the list of one database holds.
 export const MAX_BOOKMARKS = 100;
+// What the localStorage key of a list starts with; the database's name follows.
 const KEY_PREFIX = "planetgen.bookmarks.";
 // `<kind>:<printed object ID>` (objectref.js; API.23): hex parts, up to three, joined by dashes.
 const ENDPOINT_RE = /^[a-z_]+:[0-9A-Fa-f]+(?:-[0-9A-Fa-f]+){0,2}$/;
@@ -54,15 +56,20 @@ function database() {
   return el ? el.getAttribute("data-bookmark-db") || "" : "";
 }
 
+// Whether `entry` is an object with a `kind` and a `value` that are not empty and a `name`, all three text.
 function isEntry(entry) {
   return !!entry && typeof entry === "object" && typeof entry.kind === "string" && typeof entry.value === "string"
     && typeof entry.name === "string" && entry.kind !== "" && entry.value !== "";
 }
 
+// What an entry is known by in the store: its kind and its value with a NUL character between them, which neither can hold.
+// Null for something that is not an entry.
 function keyOf(entry) {
   return isEntry(entry) ? entry.kind + "\u0000" + entry.value : null;
 }
 
+// The entry as it is saved: its name trimmed (the value stands in for an empty name), the moment it was saved, and the page and
+// the sector's ID when the entry gives them.
 function build(entry) {
   const saved = { name: entry.name.trim() || entry.value, kind: entry.kind, value: entry.value, created: new Date().toISOString() };
   if (entry.url) saved.url = entry.url;
@@ -70,6 +77,7 @@ function build(entry) {
   return saved;
 }
 
+// The saved list of this database's bookmarks, with the words a refused save is answered with.
 export const store = createStore({
   backend: localBackend({ prefix: KEY_PREFIX, suffix: database }),
   keyOf: keyOf,
@@ -82,6 +90,7 @@ export const store = createStore({
   },
 });
 
+// Where the bookmark of that kind and value is in `entries`, or -1.
 function indexOf(entries, kind, value) {
   return entries.findIndex(function (entry) { return entry.kind === kind && entry.value === value; });
 }
@@ -96,6 +105,7 @@ export function list() {
   return store.list();
 }
 
+// The saved bookmark of that kind and value, or null.
 export function find(kind, value) {
   return store.find(keyOf({ kind: kind, value: value, name: "" }));
 }
@@ -169,6 +179,8 @@ export function pickUrlOf(entry, pick) {
   return withParams(url, [["pick", pick.pick], ["from", null], ["to", null], [pick.keepName, pick.keepValue]]);
 }
 
+// What a bookmark's kind is called in the lists: "Map view", "Sector", "System", or a phenomenon type's own words with a
+// capital.
 export function kindLabel(kind) {
   if (kind === "stage") return "Map view";
   if (kind === "sector") return "Sector";
@@ -182,6 +194,8 @@ export function kindLabel(kind) {
 // (null: nothing to save here). It shows just the star, with the words in
 // its aria-label and title. Returns refresh(), for when the entry changes.
 export function toggleButton(button, entryFn) {
+  // Shows the present state: a filled star and "Bookmarked: ..." when the entry is saved, an open star when it is not. The
+  // button is disabled when there is nothing to save here or the browser keeps no bookmarks.
   function refresh() {
     const entry = entryFn();
     const saved = entry ? find(entry.kind, entry.value) : null;
@@ -210,6 +224,7 @@ export function toggleButton(button, entryFn) {
   return refresh;
 }
 
+// Wires every Bookmark button the server drew to the entry its data attributes describe, and shows it.
 function wireToggles() {
   document.querySelectorAll("[data-bookmark-toggle]").forEach(function (button) {
     const d = button.dataset;
@@ -222,6 +237,7 @@ function wireToggles() {
 
 // --- The Bookmarks menu ----------------------------------------------------------
 
+// A new element with a class and a text, each when given.
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -297,6 +313,7 @@ function startRename(menu, li, entry) {
   save.type = "submit";
   const cancel = el("button", "bookmarks-action", "Cancel");
   cancel.type = "button";
+  // Draws the list again and puts the keyboard back on the link of the bookmark that was being renamed.
   function done() {
     renderMenu(menu);
     const links = menu.querySelectorAll(".bookmarks-open");
@@ -325,12 +342,17 @@ function startRename(menu, li, entry) {
   input.select();
 }
 
+// Whether a key press went to something that takes typing (an input, a text area, a list, editable text): the keys 1 to 9 then
+// belong to it.
 function isTextField(target) {
   if (!target || !target.tagName) return false;
   const tag = target.tagName.toLowerCase();
   return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
 }
 
+// Keeps one Bookmarks menu drawn (at once, when the saved list has been read, on every change, and each time it opens) and closes
+// it on Escape or a click elsewhere. A menu with `data-bookmarks-keys` also opens the first nine bookmarks on the keys 1 to 9
+// while the keyboard is inside the element that attribute names.
 function wireMenu(menu) {
   renderMenu(menu);
   ready.then(function () { renderMenu(menu); });
@@ -401,6 +423,9 @@ function renderNavSelect(form) {
   if (group) group.hidden = !Array.prototype.some.call(group.querySelectorAll("[data-bookmarks-nav]"), function (f) { return !f.hidden; });
 }
 
+// Keeps one Bookmarks select of the NAV page filled, and on its Go sends the visitor on. A map view opens the Galaxy Map in
+// pick mode. A system or a phenomenon becomes the endpoint being picked. A sector goes to the NAV page as `<pick>_sector`, where
+// its systems are then listed. The endpoint already chosen is kept in every case.
 function wireNavSelect(form) {
   renderNavSelect(form);
   ready.then(function () { renderNavSelect(form); });

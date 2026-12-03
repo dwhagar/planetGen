@@ -6,6 +6,7 @@
 // {url, csrfField, csrfToken} (web/helpers.generate_target), given to the
 // page only for a logged-in admin who can use the Generate page.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
@@ -21,6 +22,7 @@ export var NEIGHBORHOOD_MAX_LY = 652;
 // More sectors than this asks before it starts.
 export var NEIGHBORHOOD_CONFIRM_SECTORS = 5000;
 
+// Light years as parsecs.
 export function lyToPc(ly) {
   return convert(ly, "ly", "pc");
 }
@@ -97,10 +99,13 @@ export function neighborhoodForm(target, shell, band, wedge, edgeLy) {
   form.insertBefore(field, form.lastChild);
   form.insertBefore(reach, form.lastChild);
 
+  // The typed radius held between the least and the greatest allowed; a blank or unreadable one counts as the least.
   function radiusLy() {
     return Math.min(NEIGHBORHOOD_MAX_LY, Math.max(NEIGHBORHOOD_MIN_LY, Number(input.value) || 0));
   }
 
+  // Brings the hidden parsec field and the line under the radius up to date with what is typed: about how many sectors that
+  // reaches when the sector's edge is known, else how far it reaches in parsecs.
   function update() {
     var ly = radiusLy();
     var sectors = neighborhoodSectors(ly, edgeLy);

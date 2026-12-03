@@ -56,6 +56,7 @@ export function starMass(item) {
   return item.luminositySol > 0 ? Math.pow(item.luminositySol, 1 / MASS_LUMINOSITY_EXPONENT) : 0;
 }
 
+// An item's id as a string: the last word in every order, so that equal items always come out the same way.
 function byKey(item) {
   return String(item.id);
 }
@@ -93,6 +94,7 @@ function roundRobin(lists) {
   return out;
 }
 
+// The items in lists by `key(item)`, the lists in the order of their keys (sorted as strings).
 function groupBy(items, key) {
   const groups = new Map();
   items.forEach(function (item) {
@@ -103,6 +105,7 @@ function groupBy(items, key) {
   return Array.from(groups.keys()).sort().map(function (k) { return groups.get(k); });
 }
 
+// A number that counts only when it is positive (a missing one, a negative one and NaN are 0); and whether an item is marked inhabited.
 const num = function (value) { return value > 0 ? value : 0; };
 const isInhabited = function (item) { return item.inhabited === true; };
 
@@ -122,12 +125,14 @@ const DOMAINS = {
     });
     return roundRobin(lists);
   },
+  // Per `category`, an equal share; within one by mass, else by volume, else by size.
   uninhabited: function (items) {
     const lists = groupBy(items, function (item) { return item.category || ""; }).map(function (group) {
       return ranked(group, [function (item) { return num(item.mass) || num(item.volume) || num(item.size); }]);
     });
     return roundRobin(lists);
   },
+  // A third each by size, by brightness and by mass; a star already taken from one list is passed over in the others.
   star: function (items) {
     return roundRobin([
       ranked(items, [function (item) { return num(item.radiusSol); }]),
@@ -144,7 +149,8 @@ const DOMAINS = {
 };
 
 // Chooses the names to offer. `items` is [{id, domain, category?, drawn?, first?, ...the domain's numbers}]; options:
-// `budget` (the count to offer, default labelBudget is the caller's to work out), `weights` (default SLICE_WEIGHTS).
+// `budget` (the count to offer; with none everything drawn is offered, so `labelBudget` is the caller's to work out), `weights`
+// (default SLICE_WEIGHTS).
 // Returns the chosen items, the first to name first, each as a copy with `rank` (0 is first).
 export function chooseLabels(items, options) {
   const weights = (options && options.weights) || SLICE_WEIGHTS;

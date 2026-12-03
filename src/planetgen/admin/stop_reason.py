@@ -35,6 +35,7 @@ def folder():
 
 
 def _path(pid):
+    """The reason file of process `pid`: `<pid>.txt` in the folder."""
     return os.path.join(folder(), f"{int(pid)}.txt")
 
 

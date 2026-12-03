@@ -17,7 +17,7 @@ import os
 from typing import Optional
 
 from planetgen import tuning
-from planetgen.physics import air_branches, climate_draws, constants, ground_albedo, oddities, orbits, surface_air
+from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, ground_albedo, oddities, orbits, surface_air
 from planetgen.physics import unit_registry as units
 from planetgen.util import log
 
@@ -87,9 +87,18 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     steam = past_runaway_with_water(planet, starlight_w_m2, surface_w)
     start_k = air_branches.formation_start_k(no_air_temperature_k, steam=steam, ice_law=setting.albedo_law is not None and not giant)
     air = surface_air.solve(setting, start_k)
+    followed = None
+    if not giant and air is not None and (air.converged or air.jump) and air.pressure_pa >= air_record.MIN_AIR_PA:       # (an air the equilibrium failed on is kept as it is: no history follows a failure)
+        # GEN.1921: an air of 500 Pa and up has a history (`air_record`), and a body with more than one steady state takes the one its own history reaches (hot at its formation, cooling as the star brightens
+        # and the air evolves), not the one the solver's start number lands on; a lighter air is built as it was (GEN.1745)
+        followed = air_history.follow(planet, setting, air.entry_state, lambda aged: past_runaway_with_water(planet, aged.starlight_w_m2, aged.water_kg / planet.mass))
+        if followed is not None and followed.air.converged and followed.air.partials_pa:
+            air = followed.air
+        else:
+            followed = None
     if not planet.is_moon and not giant and air is not None and air.partials_pa:       # GEN.1493: the late accretion this air was made with and what it is small or large against, for `remake_air`
         planet.build.air_replay = (*planet.build.air_replay[:3], (setting, air.late_state, air.late, air.degassed))
-    planet.build.air_input = None if air is None else (setting, start_k, air.entry_state)     # GEN.1745: kept, not stored; the history solves the air again from these at each age
+    planet.build.air_input = None if air is None else (setting, start_k, air.entry_state, *(() if followed is None else (followed.path,)))     # GEN.1745: kept, not stored; the history solves the air again from these at each age (GEN.1921: the anchors it followed, when it did)
     planet.build.retention_cap_pa = None if air is None else air.retention_cap_pa     # GEN.1340: kept, not stored; the life stage keeps its oxygen inside it
     air = _air_oddities(planet, setting, air, steam, starlight_w_m2, distance_au, albedo, giant)
     planet.build.co2_sink = None if air is None else air.co2_sink                      # GEN.1309 A: kept, not stored; the life stage balances the CO2 again at the temperature the oxygen rise leaves

@@ -22,6 +22,12 @@ from planetgen.util import log
 
 
 def main(argv=None):
+    """
+    Turns the switch on or off (`status` changes nothing), then prints how it stands.
+
+    Returns:
+        int: 0, or 1 when the switch could not be written or `--eta` is longer than `maintenance.MAX_ETA_CHARS`; nothing is printed about the state then.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=("on", "off", "status"))
     parser.add_argument("--eta", default="", help="When it should finish, in words (shown to visitors)")

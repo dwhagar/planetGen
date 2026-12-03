@@ -244,6 +244,65 @@ def _building(path):
             handle.close()
 
 
+CODE_FOLDERS = ("galaxy", "physics", "util")
+"""tuple: The folders of the package (and `tuning.py`) a table kept by `kept_by_code` can be worked out from (PERF.300): a table of the galaxy's own model reads the galaxy, the physics and the helpers, not the star files `INPUT_FILES` lists."""
+
+
+@functools.lru_cache(maxsize=1)
+def _model_code_key():
+    """The key of the code a galaxy-model table is made from, worked out once: the contents of every `.py` file in `CODE_FOLDERS` and `tuning.py`, and the library versions (not the file times, so a `git checkout` of the same code keeps the tables)."""
+    digest = hashlib.sha256()
+    digest.update(json.dumps(battery_digest_cache._library_versions(), sort_keys=True).encode("utf-8"))
+    paths = [os.path.join(_PACKAGE, "tuning.py")]
+    for folder in CODE_FOLDERS:
+        for where, names, files in os.walk(os.path.join(_PACKAGE, folder)):
+            names[:] = sorted(name for name in names if name != "__pycache__")
+            paths.extend(os.path.join(where, name) for name in sorted(files) if name.endswith(".py"))
+    for path in paths:
+        with open(path, "rb") as handle:
+            digest.update(os.path.relpath(path, _PACKAGE).encode("utf-8") + hashlib.sha256(handle.read()).digest())
+    return digest.hexdigest()
+
+
+def kept_by_code(kind, arguments, compute, encode, decode):
+    """
+    Like `kept`, for a table of the galaxy's own model (the mass inside a radius, `galaxy.enclosed_mass`, which took a minute and a half to work out for every unit a worker forked): kept in the folder `ENV`
+    names under a key of the code of `CODE_FOLDERS` instead of the star tables' (`_model_code_key`), one process building it while the others wait for it (`_building`). A folder of an older code key is removed
+    when the folder of the new one is made. With `ENV` unset it is `compute()`.
+    """
+    base = root()
+    if not base:
+        return compute()
+    try:
+        folder = os.path.join(base, f"galaxy-{_model_code_key()[:20]}")
+        if not os.path.isdir(folder):
+            os.makedirs(folder, exist_ok=True)
+            for name in os.listdir(base):
+                old = os.path.join(base, name)
+                if name.startswith("galaxy-") and old != folder and os.path.isdir(old):
+                    shutil.rmtree(old, ignore_errors=True)
+        path = os.path.join(folder, f"{kind}-{hashlib.sha256(repr(arguments).encode('utf-8')).hexdigest()}.json")
+    except OSError:
+        return compute()
+    found = _read(path, decode)
+    if found is not None:
+        return found
+    with _building(path):
+        found = _read(path, decode)
+        if found is not None:
+            return found
+        unitbeat.phase(f"Working out the galaxy's {kind} table (kept for the other units once it is done)")
+        table = compute()
+        try:
+            descriptor, temporary = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                json.dump(encode(table), handle)
+            os.replace(temporary, path)
+        except OSError:
+            pass
+    return table
+
+
 def kept(kind, arguments, compute, encode, decode):
     """
     The table `compute()` makes for `arguments` (a tuple whose `repr` names the table), or the one kept for the same key in the folder `ENV`

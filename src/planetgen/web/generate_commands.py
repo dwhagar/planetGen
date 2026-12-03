@@ -37,6 +37,7 @@ VALUE_WORDS = {
     "radius": "radius", "density": "density", "shell": "shell", "band": "band", "wedge": "wedge", "sector": "sector",
     "shells": "shells", "bands": "bands", "wedges": "wedges", "limit": "limit",
 }
+"""dict[str, str]: The words of an "add sectors" line that take a value after them, and the key each value is kept under."""
 
 
 FILLER = frozenset({"around", "at", "near", "of", "within"})
@@ -59,6 +60,7 @@ class Command:
 
 
 def _number(word, label, kind=float):
+    """`word` as a number of `kind`; a `CommandError` that names `label` for a word that is not one, or is not finite."""
     try:
         value = kind(word)
     except ValueError:
@@ -109,6 +111,8 @@ def parse(text):
 
 
 def _add_sectors(words):
+    """The `Command` of an "add sectors" line, from the words after the verb: the filler words dropped, each value word kept with
+    the word after it, and the bare numbers kept as a position."""
     values, position = {}, []
     words = [w for w in words if w not in FILLER]
     index = 0
@@ -131,6 +135,7 @@ def _add_sectors(words):
 
 
 def _is_number(word):
+    """Whether `word` reads as a number."""
     try:
         float(word)
     except ValueError:
@@ -199,6 +204,7 @@ def _build(values, position):
 
 
 def _need_radius(values):
+    """The radius of a place in parsecs, as the form takes it (`_radius_pc`); a `CommandError` when the line gave none."""
     if "radius" not in values:
         raise CommandError("This place needs a radius: add 'radius 12'.")
     return _radius_pc(values["radius"])

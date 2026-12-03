@@ -5,8 +5,8 @@ Generate
 ========
 
 The single entry point for every generator, dispatched by subcommand
-(run from the checkout's `src/` as `python3 -m planetgen.cli.generate`,
-or as the installed `planetgen` command):
+(run as the installed `planetgen` command, or from anywhere as
+`python3 -m planetgen.cli.generate`):
 
     planetgen system [options]      -- one star system
     planetgen sector [options]      -- one or more independent sectors
@@ -24,17 +24,30 @@ or as the installed `planetgen` command):
     planetgen fill-block-totals     -- make the Galaxy Map's block light totals again
     planetgen clear-scatter         -- empty one kind of scatter, so a scatter can draw it again
     planetgen clean-nebula-field    -- count (or with --apply delete) the stored field clouds the keep rate rejects
+    planetgen run-job SPEC          -- a list of generation commands as one run (a Generate job)
+    planetgen finish-run            -- carry on the last generation run that stopped before it was done
     planetgen phenomenon [options]  -- one exotic stellar phenomenon
     planetgen population [options]  -- species, civilizations and polities
     planetgen territories [options] -- which polity owns which system
+    planetgen bring-to-epoch        -- bring a stored galaxy to the running generator epoch
+    planetgen check-db              -- check the database for damage (writes nothing)
+    planetgen check-steps           -- check the settings of a job's steps and run none of them
+    planetgen refresh-parity        -- make the sector parity file current
+    planetgen repair-db             -- rebuild damaged sectors from the parity file
     planetgen check-math            -- the math check (update.sh runs it; so does the admin page)
     planetgen versions              -- the version keys each update recorded
     planetgen fingerprint [options] -- a digest of the generated content (GEN.58)
+    planetgen benchmark [options]   -- where generation spends its time
+    planetgen warm [FAMILY ...]     -- build the site's caches
+    planetgen queue ACTION          -- stop everything, resume, or show the hold
+    planetgen commands              -- list the work queue's commands
+    planetgen command-run KIND ARGS -- run one unit of a queue command from its JSON arguments
 
 Run `planetgen <command> --help` for that command's own full option
 list. This module is the command line: every command's options and
-their validation, the parser, the run history, and `main`. Each
-command's work is in `planetgen.generation.run_<command>`.
+their validation, the parser, the run history, and `main`. Most
+commands' work is in `planetgen.generation.run_<command>`;
+`_COMMAND_HANDLERS` names the function of each.
 """
 
 import argparse
@@ -93,6 +106,7 @@ class TristateAction(argparse.Action):
     """
 
     def __call__(self, parser, namespace, values, option_string=None):
+        """Stores True for the `+name` spelling and False for `-name`."""
         setattr(namespace, self.dest, option_string.startswith('+'))
 
 
@@ -106,6 +120,7 @@ class SingleSystemOnlyAction(argparse.Action):
     """
 
     def __call__(self, parser, namespace, values, option_string=None):
+        """Ends the command with the message that names the option (`parser.error`, a usage error)."""
         parser.error(f"{option_string} forces one system, so it only works with 'planetgen system' "
                      f"(and the one-off system page); sector and galaxy runs no longer take forcing options.")
 
@@ -155,6 +170,7 @@ COMPACT_MIN_MASS_HELP = (
       "far more rows: 1 solar mass is about 1.2 billion rows (161 GB), 2 about 390 million (54 GB), "
       "4 about 220 million (30 GB), 6 about 200 million (28 GB). The central supermassive black hole "
       "or quasar is always created.")
+"""str: The help of `--compact-min-mass` (GEN.195), which `galaxy` and `scatter` share."""
 
 
 def finite_float(text):
@@ -197,6 +213,7 @@ def _validate_class_request(args, parser):
             slots = None
         if slots:
             parser.error("--class and --condition cannot be combined with a system file's slots: a slot already names its conditions.")
+
 
 def _validate_oddities(args, parser):
     """--weirdness-dial must be 0 or more, and --force-oddities must name oddity ids of `physics/oddities.py` (UX.299)."""
@@ -290,11 +307,13 @@ STRICT_HELP = ("Stop instead of warning: a run the console would otherwise go ah
                f"{_RING_LIMIT} sectors without --limit or --yes, an address outside the "
                "galaxy's outline, --min-habitable above a sector's drawn count, a forced body no "
                "system had room for) ends with an error and nothing generated.")
+"""str: The help of `--strict`, which `system` and the sector commands (`sector`, `sectors`, `galaxy`) share."""
 
 
 MAX_STARS_HELP = (f"The most stars a system may hold: the cap on the star-count draw (default {program_constants.MAX_STARS_DEFAULT}, "
                   f"at most {program_constants.MAX_STARS_CEILING}). Raise it to let a rare system hold more; "
                   f"--prevalence multi_star=PERCENT changes how often five or more stars come up.")
+"""str: The help of `--max-stars` (GEN.267), shared by the same commands."""
 
 
 def _add_flavor_arguments(parser):
@@ -312,9 +331,12 @@ def add_system_arguments(parser):
     Adds every option the `system` subcommand accepts (besides
     `--version`, which only the top-level parser offers) to `parser` --
     the tri-state `+name`/`-name` flags (see `TRISTATE_OPTIONS`),
-    `--system-file`, the MySQL connection args, `--format`,
-    `--star-type`, `--num-orbits`, `--name`, `--age`, the flavor-text
-    overrides, and the logging options (see `add_logging_arguments`).
+    `--system-file`, the MySQL connection args, `--strict`, `--format`
+    and `--output`, the logging options (see `add_logging_arguments`),
+    `--star-type`, `--force-class` and `--force-life-class`,
+    `--num-orbits`, `--weirdness-dial` and `--force-oddities`, `--stars`
+    and `--max-stars`, `--name`, `--age`, `--class-m`,
+    `--comet-abundance`, and the flavor-text overrides.
 
     Args:
         parser (argparse.ArgumentParser): The parser to add options to.
@@ -413,7 +435,7 @@ def add_system_arguments(parser):
 
 WORKERS_HELP = ("How many worker processes the run uses at most. Default: 80%% of this machine's cores "
                 "(one fewer when MySQL runs here too), or PLANETGEN_WORKERS.")
-"""str: The help of the `--workers` option every run command shares (`plan`, `scatter`, `fill`, `run-job`)."""
+"""str: The help of the `--workers` option every run command shares (`plan`, `scatter`, `run-job` and the commands of `add_fill_arguments`)."""
 
 
 def _validate_workers(args, parser):
@@ -516,6 +538,7 @@ def _validate_star_count(args, parser, file_data):
     command-line value wins over the system file's. The message is `run_system.stars_problem`'s.
     """
     def resolved(name):
+        """The value of `name` the run will use: the command line's, else the system file's."""
         value = getattr(args, name, None)
         return file_data.get(name) if value is None else value
 
@@ -674,10 +697,9 @@ def validate_shared_generation_args(args, parser):
 
     if args.density is None and args.num_systems is None:
         # `galaxy` and `sectors` modes leave both None rather than defaulting to a flat
-        # count here -- run_shell_batch/run_local_neighborhood compute each
-        # sector's own --density from the galaxy skeleton's real
-        # position-based relative_density instead (see their own
-        # docstrings and `_resolve_batch_density`), the same mechanism
+        # count here -- the batch runs work out each sector's own --density
+        # from the galaxy skeleton's real position-based relative_density
+        # instead (`run_galaxy._BatchDensity`), the same mechanism
         # a single-address run uses, applied uniformly across a whole batch run.
         # `getattr` (not `args.command` directly): `_default_generation_args`
         # calls this same validator against a bare, subcommand-less
@@ -1328,7 +1350,8 @@ def add_clear_scatter_arguments(parser):
 
 def add_fill_arguments(parser):
     """Adds the options of a command that only runs units on the queue and takes no setting of its own
-    (`fill-map-luminosity`, `rescore-habitability`): the worker count, the MySQL connection and the logging."""
+    (`fill-map-luminosity`, `rescore-habitability`, `refill-effect-ledger`, `fill-nebula-blocks`, `fill-block-totals`): the worker count, the MySQL connection and the logging. The
+    commands that add one option of their own first end with these too (`add_since_arguments` for `link`, `backfill` and `settle`; `add_clean_nebula_field_arguments`)."""
     parser.add_argument('--workers', type=int, default=None,
                         help=WORKERS_HELP)
     store.add_mysql_connection_args(parser)
@@ -1391,7 +1414,8 @@ def add_phenomenon_arguments(parser):
     Adds every option the `phenomenon` subcommand accepts (besides
     `--version`) to `parser` -- `--type`, `--anchor-system`,
     `--num-orbits`, `--sector-id`, the MySQL connection args,
-    `--name`, and the logging options (see `add_logging_arguments`).
+    `--format` and `--output`, `--name`, and the logging options (see
+    `add_logging_arguments`).
 
     Args:
         parser (argparse.ArgumentParser): The parser to add options to.
@@ -1563,7 +1587,8 @@ def run_refresh_parity(args):
 def add_repair_db_arguments(parser):
     """
     Adds the `repair-db` subcommand's options: `--shell` and `--sector` (as `check-db`), `--dry-run`, and the MySQL
-    connection and logging args.
+    connection and logging args; also `--regenerate` (DB.17) and the two steps of a table rebuild, `--salvage` and `--reload`, with
+    `--restore-sectors` and `--dump-dir` (DB.48).
 
     Args:
         parser (argparse.ArgumentParser): The parser to add options to.
@@ -1599,7 +1624,9 @@ def run_repair_db(args):
     (`planetgen.db.repair`), and makes the parity file again from the database if it is the damaged part. Exits 1 when a damaged
     sector is left (or, with `--dry-run`, when there is any damage) and 2 when there is no parity file. `--salvage TABLE` and
     `--reload TABLE` are the two steps of rebuilding a table with an unreadable clustered-index page
-    (`planetgen.db.table_rebuild`); a reload ends with the repair above."""
+    (`planetgen.db.table_rebuild`); a reload ends with the repair above. `--regenerate` (DB.17) also draws again from the galaxy's
+    seed each sector parity could not rebuild (every damaged sector when there is no parity file, which is then not an exit 2); the
+    control database is opened for it only to read the admin audit log, which names the sectors with admin edits (they are not restored)."""
     if args.salvage and args.reload:
         _fatal("--salvage and --reload are two steps with a restart between them; give one")
     config = store.mysql_config_from_args(args)
@@ -1657,8 +1684,8 @@ def build_parser():
     Returns:
         tuple: `(parser, subparsers)` -- `parser` is the top-level
               `argparse.ArgumentParser`; `subparsers` is a `dict` mapping
-              each command name (`"system"`, `"sector"`, `"galaxy"`,
-              `"plan"`, `"phenomenon"`) to its own subparser, so
+              each command name (`"system"`, `"sector"`, `"galaxy"`
+              and every other one) to its own subparser, so
               `process_args` can route `parser.error`-raised messages
               (and `--help`/usage text) through the right one.
     """
@@ -1867,6 +1894,15 @@ def build_parser():
         help="Print a digest of the generated content, to compare two builds.")
     add_fingerprint_arguments(fingerprint_parser)
 
+    check_steps_parser = subparsers.add_parser(
+        'check-steps',
+        description="Parses and validates the command lines of a job's steps (a JSON list of argument lists, each what follows `-m planetgen.cli.generate`) "
+                    "and runs nothing: a job that resets the galaxy first runs this before the reset, so a setting that cannot run does not wipe the galaxy and then fail. "
+                    "Prints each step that is not valid and exits 1.",
+        help="Check a job's steps before it runs (writes nothing).")
+    check_steps_parser.add_argument('--steps-json', required=True, help="A JSON list of argument lists, one per step.")
+    add_logging_arguments(check_steps_parser)
+
     check_db_parser = subparsers.add_parser(
         'check-db',
         description="Checks the database for damage and changes nothing: schema revision, table health, "
@@ -1999,6 +2035,7 @@ def build_parser():
         'versions': versions_parser,
         'fingerprint': fingerprint_parser,
         'check-db': check_db_parser,
+        'check-steps': check_steps_parser,
     }
 
 
@@ -2105,6 +2142,25 @@ def run_check_math(args):
     log.normal(result["report"])
 
 
+def run_check_steps(args):
+    """
+    `planetgen check-steps`: parses and validates each step of a job (`--steps-json`) through `process_args`, the very parsing the step does when it runs, so a bad
+    setting is found before the job's reset has wiped anything. Prints the steps that are not valid; exits 1 when there are any.
+    """
+    steps = json.loads(args.steps_json)
+    failed = 0
+    for number, argv in enumerate(steps, 1):
+        try:
+            process_args(list(argv))
+        except SystemExit as exc:
+            if exc.code not in (0, None):
+                failed += 1
+                log.error(f"Step {number} of the job ({' '.join(argv[:3])} ...) is not valid; nothing was changed.")
+    if failed:
+        sys.exit(1)
+    log.normal(f"All {len(steps)} steps of the job parse and validate.")
+
+
 def run_versions(args):
     """`planetgen versions`: prints the version-key history (OPS.13)."""
     from planetgen.cli import version_history
@@ -2136,7 +2192,7 @@ def run_command_unit(args):
     log.normal(json.dumps(result, sort_keys=True))
 
 
-READ_ONLY_COMMANDS = ("check-db", "check-math", "fingerprint", "versions", "benchmark", "commands", "command-run", "warm", "queue",
+READ_ONLY_COMMANDS = ("check-db", "check-steps", "check-math", "fingerprint", "versions", "benchmark", "commands", "command-run", "warm", "queue",
                       "refresh-parity")
 """tuple: Subcommands that write nothing generated (`warm` only builds caches), so they aren't logged as runs
 (no activity log lines or run history)."""
@@ -2181,6 +2237,7 @@ _COMMAND_HANDLERS = {
     'check-math': run_check_math,
     'versions': run_versions,
     'check-db': checkdb_cli.run_check_db,
+    'check-steps': run_check_steps,
     'fingerprint': run_fingerprint,
     'system': run_system.run_system,
     'sector': run_sector.run_sector,
@@ -2207,6 +2264,8 @@ _COMMAND_HANDLERS = {
     'refresh-parity': run_refresh_parity,
     'repair-db': run_repair_db,
 }
+"""dict: Each subcommand's name -> the function `main` hands the parsed arguments to. A handler ends the run by returning, or with `SystemExit` for a status of its own (`queue` exits with
+what `run_queue` returns)."""
 
 
 DATA_CHANGES = {"plan": ("everything",), "scatter": ("everything",), "clear-scatter": ("everything",),
@@ -2341,6 +2400,7 @@ def _exit_on_sigterm():
         return None
 
     def on_term(signum, _frame):
+        """SIGTERM: ends the run as `SystemExit(128 + 15)`."""
         raise SystemExit(128 + signum)
 
     return signal.signal(signal.SIGTERM, on_term)
@@ -2447,10 +2507,11 @@ def _fatal(message, logger_ready=True, traceback=False):
     `traceback` is set (ADM.25: the error being handled is shown in full,
     on the console, in a job's web log and in the debug log, so it can be
     copied into a report). Goes through `log.error` (shown even under
-    --quiet/--silent) once the logger is configured, else straight to
-    stderr. A run at a terminal then waits for Enter (ADM.24), so a
-    console window that closes with the run doesn't take the error with
-    it."""
+    --quiet/--silent) whether or not the logger is configured yet
+    (`logger_ready`); the traceback comes from `log.exception` once it
+    is, and from `traceback.print_exc` (stderr) before. A run at a
+    terminal then waits for Enter (ADM.24), so a console window that
+    closes with the run doesn't take the error with it."""
     if logger_ready:
         if traceback:
             log.exception(message)

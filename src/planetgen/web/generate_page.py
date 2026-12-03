@@ -2,33 +2,47 @@
 
 """
 `/admin/generate`: galaxy generation from the browser, so an admin never
-needs a terminal on the server. Four actions, each a background job
-(`web/jobs.py`) running the same command-line tools an admin would type:
+needs a terminal on the server. Each action is a background job
+(`web/jobs.py`) running the same command-line tools an admin would type
+(`_build_job_steps`):
 
 - New galaxy: wipe the database (`python3 -m planetgen.cli.reset --yes`), build the
   density skeleton (`planetgen plan`), then generate
   a first neighborhood around a random start and only then scatter the
-  bright stars, leaving those sectors out (`planetgen sectors`, `link`, the scatters, `backfill` and `settle` as steps of
+  bright stars, leaving those sectors out (`planetgen sectors`, `link`, `backfill`, the scatters and `settle` as steps of
   one job, GEN.30, PERF.123).
-- Plan: rebuild the density skeleton, then scatter the bright stars.
-  The scatter is its own step so the job shows its progress bar and the
-  count it placed; a checkbox on either form skips it.
-- Rebuild bright stars: the scatter alone, on the stored plan (filled
-  sectors are always left out).
+- Plan a new galaxy (UX.147): the wipe and the plan alone, with no
+  sectors and no scatter.
+- Plan: rebuild the density skeleton, then run the scatters (the massive
+  stars, the bright stars, the phenomena). Each scatter is its own step so
+  the job shows its progress bar and the count it placed; a checkbox on
+  either form skips them.
+- Redo scatters (GEN.196): clear and draw again the scatters whose boxes
+  are ticked, on the stored plan (filled sectors are always left out).
 - Add a dimmer step: keep the bright stars already placed and add only
   those from a lower level up to the current one
   (`planetgen scatter --band --down-to N`).
 - Generate sectors: `planetgen sectors` in any of its modes (random
-  start, a whole shell, around a sector, one address, ...). "Around a
+  start, a whole shell, a range, around a sector, one address, a block of
+  the Galaxy Map's ladder, the sectors on a NAV course). "Around a
   sector" names its center as a filled sector (searched by name or
   picked from `/admin/generate/sectors`'s list), a sector address, or a
   galaxy-frame position in pc. The bright-star backfill runs once the
   sectors are done, out from the run's edge (GEN.30, GEN.98).
+- Bring to epoch (GEN.764): `planetgen bring-to-epoch`.
+- Finish the last run (PERF.182): `planetgen finish-run` on the run that
+  stopped.
+- Check the database: `planetgen check-db`, with the list of slow checks
+  (`commands.DEEP_CHECKS`) when the form's `deep` box is ticked.
 - Reset: wipe the database only.
 
-New galaxy and Reset delete every generated sector and system, so both
-ask for the database name to be typed back, the same confirmation
-`planetgen.cli.reset` asks for in a terminal.
+A job that generates starts with the data check (`DATA_CHECK_LABEL`), and
+one that wipes the database checks the settings of its generating steps
+next, before the wipe (`_check_steps_step`).
+
+New galaxy, Plan a new galaxy and Reset delete every generated sector and
+system, so each asks for the database name to be typed back, the same
+confirmation `planetgen.cli.reset` asks for in a terminal.
 
 The page shows the running job (step, progress bar, elapsed time and the
 output in a terminal), kept live by `static/generatejobs.js` over a
@@ -36,6 +50,9 @@ Server-Sent Events stream (`/admin/generate/jobs/<id>/stream`, ADM.22;
 `/admin/generate/status` is the polling fallback), plus the last few
 jobs, each with its page at `/admin/generate/jobs/<id>` and its full
 output to download at `/admin/generate/jobs/<id>/log`.
+`/admin/generate/shape-report` is the line under the Plan dials (GEN.617).
+A POST can also cancel a job, or take a waiting job out of the list or
+start it now (`generate`).
 
 The Generate page is a Start screen with a card per task; each task has
 its own page and a Review step before anything runs (`generate_flow.py`).
@@ -93,11 +110,14 @@ PLAN_FIELDS = dials.LEVERS
 `planetgen plan`'s flags, so the page and the command line cannot differ. Every row is Auto (blank) until given."""
 
 MASS_LIMIT_LABEL = "Mass limit (solar masses)"
+"""str: The mass-limit slider's label (GEN.183)."""
+
 COMPACT_LIMIT_LABEL = "Neutron star and black hole limit (solar masses)"
+"""str: The label of the neutron star and black hole limit (GEN.195), the form's `compact_min_mass`."""
+
 COMPACT_STORAGE_WARNINGS = ((1.0, "about 1.2 billion rows (161 GB)"), (2.0, "about 390 million rows (54 GB)"),
                             (4.0, "about 220 million rows (30 GB)"), (6.0, "about 200 million rows (28 GB)"))
 """tuple: What each compact-object limit costs in the database (GEN.195, Boss 2026-10-10), beside the control."""
-"""str: The mass-limit slider's label (GEN.183)."""
 
 
 def _backfill_text():
@@ -151,27 +171,32 @@ FINDER_PAGE_SIZE = 50
 pages 50 rows)."""
 
 CONFIRM_ACTIONS = frozenset({"new_galaxy", "new_plan", "reset"})
+"""frozenset: The actions that wipe the galaxy first: `build_job` builds one only when the form's `confirm` field holds the
+database's name."""
 
 BAND_LABEL = "Add a dimmer step of bright stars"
+"""str: The one step of Add a dimmer step (`planetgen scatter --band --down-to N`)."""
 
 MASS_SCATTER_LABEL = "Scatter the massive stars"
+"""str: The step that scatters the massive stars (`planetgen scatter --mass`)."""
 
 SCATTER_LABEL = "Scatter the bright stars"
-
-PHENOMENA_LABEL = "Scatter the phenomena"
-
-BRIGHT_THRESHOLD_LABEL = "Bright stars from (solar luminosities)"
-"""str: The galaxy-wide scatter threshold field (GEN.30), on New galaxy,
-Plan, and Rebuild the bright stars."""
-
 """str: The step that pre-places every bright star
 (`tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL` and up) on the plan."""
 
+PHENOMENA_LABEL = "Scatter the phenomena"
+"""str: The step that scatters the phenomena (`planetgen scatter --phenomena`)."""
+
+BRIGHT_THRESHOLD_LABEL = "Bright stars from (solar luminosities)"
+"""str: The galaxy-wide scatter threshold field (GEN.30), on New galaxy,
+Plan, and Redo scatters."""
+
 DISREGARD_FLAG = "--disregard-missing-data"
+"""str: The option a job's generating commands and its data check get when the form's "Disregard missing data files" box is ticked (GEN.599)."""
+
 DEBUG_FLAG = "--debug"
 """str: Added to every step of a job whose form has the Debug box ticked: each command logs every decision to stdout,
 which is the job log. Debug mode in `config.json` does the same for every job."""
-"""str: The option a job's generating commands and its data check get when the form's "Disregard missing data files" box is ticked (GEN.599)."""
 
 DATA_CHECK_LABEL = "Check the data"
 """str: Every generating job's first step (GEN.590): `python -m planetgen.cli.datasets
@@ -272,6 +297,8 @@ def collecting_problems():
 
 
 def _problem(message):
+    """Reports a bad field: adds `message` (once) to the list `collecting_problems` is filling, or raises `FormError` with it
+    when nothing is collecting."""
     found = _problems.get()
     if found is None:
         raise FormError(message)
@@ -280,6 +307,15 @@ def _problem(message):
 
 
 def _number(form, name, label, kind, required=False, minimum=None, maximum=None, exclusive_max=False):
+    """
+    The form field `name` as a number of type `kind` (`int` or `float`).
+
+    Returns:
+        int or float or None: The number. `None` for a blank field, and for one that is refused: a blank that is
+            `required`, text that is not a number of that kind, a number that is not finite, or one outside `minimum` to
+            `maximum` (with `exclusive_max` the maximum itself is refused too). Every refusal is reported with `label`
+            through `_problem`, so it raises `FormError` unless `collecting_problems` is gathering them.
+    """
     raw = (form.get(name) or "").strip()
     if not raw:
         if required:
@@ -715,6 +751,7 @@ TIER_FEATURES = ("comets",)
 added later) decides how many stars hold comets, and its Science default gives a share of systems far from the 32.1 percent this field once started at, so a percentage of a usual share would mislead."""
 
 _PAGE_REPLACED = STAR_MIX_FEATURES + TIER_FEATURES
+"""tuple[str]: The features that get no prevalence field: `PREVALENCE_FIELDS` and `PREVALENCE_LIMITS` leave them out."""
 
 PREVALENCE_FIELDS = tuple((f"prevalence_{feature}", PREVALENCE_LABELS[feature], _usual_percent(feature))
                           for feature in prevalence.FEATURES if feature not in _PAGE_REPLACED)
@@ -813,6 +850,8 @@ DIRECTIVE_FIELDS = (
     ("directive_type_k", "K-type stars", "type:K"),
     ("directive_type_m", "M-type stars", "type:M"),
 )
+"""tuple: The minimums of the Override section (GEN.96), `(field name, label, directive key)`; `directive_argv` turns each
+one that is given into `--directive KEY>=N`."""
 
 
 def directive_argv(form):
@@ -898,13 +937,17 @@ def after_sectors_steps(generate, scatters=()):
 def build_job(action, form, database, edge_pc=None):
     """
     The job a form asks for (`edge_pc`: see `galaxy_argv`). Every job
-    that generates starts with the data check (`DATA_CHECK_LABEL`); a plain reset and a database check don't.
+    that generates starts with the data check (`DATA_CHECK_LABEL`); a plain reset, a database check and the finish of a
+    run don't. A job that resets the galaxy checks the settings of its generating steps right after the data check
+    (`_check_steps_step`), "Disregard missing data files" adds `DISREGARD_FLAG` to the data check and to every generating
+    step, the Debug box adds `DEBUG_FLAG` to every step, and each step is given its `stages` (`step_stages`).
 
     Returns:
         tuple: `(kind, title, steps)` for `jobs.start_job`.
 
     Raises:
-        FormError: A bad value, or a missing/wrong typed confirmation.
+        FormError: A bad value (every bad field of the form in one message, `collecting_problems`), a missing/wrong typed
+            confirmation, or nothing that Bring to epoch or Finish the last run could do.
     """
     if action in CONFIRM_ACTIONS and (form.get("confirm") or "").strip() != database:
         raise FormError(f"Type the database name ({database}) to confirm. Nothing was changed.")
@@ -920,14 +963,32 @@ def build_job(action, form, database, edge_pc=None):
             for step in steps:
                 if step["argv"][:len(generating)] == generating:
                     step["argv"] = step["argv"] + [DISREGARD_FLAG]
+        checked = _check_steps_step(python, steps)
         steps = [{"label": DATA_CHECK_LABEL,
-                  "argv": [python, *jobs.DATASETS_COMMAND, "status", *([DISREGARD_FLAG] if disregard else [])]}, *steps]
+                  "argv": [python, *jobs.DATASETS_COMMAND, "status", *([DISREGARD_FLAG] if disregard else [])]}, *checked, *steps]
     if form.get("debug"):
         for step in steps:
             step["argv"] = step["argv"] + [DEBUG_FLAG]
     for step in steps:
         step["stages"] = step_stages(step)
     return kind, title, steps
+
+
+CHECK_STEPS_LABEL = "Check the job's settings"
+"""str: The step that checks the settings of a job's generating steps before its reset runs (`_check_steps_step`)."""
+
+
+def _check_steps_step(python, steps):
+    """
+    A step that parses and validates every generating step of a job before its reset runs (`generate check-steps`), as a list of that one step, or none when the
+    job does not reset the galaxy: a setting that cannot run must not wipe the galaxy and then fail (12-01: a New galaxy failed at its stage 3 after the reset).
+    """
+    reset = [python, *jobs.RESET_COMMAND]
+    if not any(step["argv"][:len(reset)] == reset for step in steps):
+        return []
+    generating = [python, *jobs.GENERATE_COMMAND]
+    rest = [step["argv"][len(generating):] for step in steps if step["argv"][:len(generating)] == generating]
+    return [{"label": CHECK_STEPS_LABEL, "argv": generating + ["check-steps", "--steps-json", json.dumps(rest)]}]
 
 
 def step_stages(step):
@@ -1060,6 +1121,8 @@ def _json_error(message, status):
 
 
 def _admin_or_403():
+    """The logged-in admin. Anyone else, and an admin who still has to change the default credentials, gets a 403, which
+    is noted in the activity log (`admin.required`)."""
     admin = current_admin()
     if admin is None or admin.get("must_change_credentials"):
         activity_log.event("AUTHZ", "admin.required", user=admin.get("username") if admin else None,
@@ -1226,6 +1289,8 @@ def line_entries(root=None):
 
 
 def _line_note(entry):
+    """The words beside one entry of the waiting list: why it is held when it is, a run's place in the line for the machine,
+    else how many jobs start before it."""
     if entry["held"]:
         return entry["held"]
     if entry["type"] == "run":
@@ -1431,6 +1496,7 @@ ADVANCED_PREFIXES = ("prevalence_", "star_mix_", "directive_", "max_stars")
 
 
 def _line():
+    """The waiting list (`line_entries`); `[]` when the jobs folder cannot be read."""
     try:
         return line_entries()
     except OSError:
@@ -1449,7 +1515,12 @@ def _line_full():
 def generate():
     """The Generate page (GET) and its forms (POST, answered with a 303
     back to the page, or the page again with an error when nothing
-    started)."""
+    started).
+
+    A POST's `action` is a job to build and start (`build_job`), `cancel` (the job named by `job`), or `discard_queued`
+    and `start_queued` for the waiting list. A galaxy run and a deep database check show their size and time on the
+    Review page first, until the form carries `ESTIMATE_CONFIRM_FIELD`. A job sent while another runs waits in the list
+    and starts by itself (PERF.154). A script that asks for JSON is answered in JSON (`_wants_json`)."""
     if request.method in ("GET", "HEAD"):
         admin, response = _require_admin(fresh=True)
         return response or generate_flow.start_page(admin)
@@ -1589,7 +1660,10 @@ def _wants_json():
     """True when the form was sent by script (the Galaxy Map's Generate
     buttons) asking for JSON: `Accept: application/json`. Such a caller
     gets `{"job", "url", "status_url"}` (202) or `{"error"}` instead of a
-    redirect or the page."""
+    redirect or the page; for a job that waits behind a running one
+    `{"queued", "ticket", "position", "waiting_for", "status_url"}` (202),
+    and for a run whose estimate is not confirmed yet a 409 with the
+    `estimate` and the names of the two fields that confirm it."""
     best = request.accept_mimetypes.best_match(["application/json", "text/html"])
     return best == "application/json" and request.accept_mimetypes[best] > request.accept_mimetypes["text/html"]
 
@@ -1598,7 +1672,9 @@ def _wants_json():
 def generate_status():
     """
     JSON for `static/generatejobs.js`: the running job (or the one named
-    by `?job=`, to see it finish) with the tail of its output.
+    by `?job=`, to see it finish) with the tail of its output, and under
+    `strip` what the admin shell's job strip shows (`strip_view`, for
+    `static/adminjobstrip.js`).
     """
     _admin_or_403()
     root = jobs.jobs_dir()
@@ -1681,6 +1757,8 @@ SHAPE_ANSWERS_KEPT = 32
 
 _shape_answers = {}
 _shape_lock = threading.Lock()
+"""The shape reports `_shape_preview` keeps, by `(argv, seed)` with the oldest first, and the lock it holds while it looks
+one up or works one out."""
 
 
 def _shape_preview(argv, seed):
@@ -1733,12 +1811,17 @@ the stream ends well before and the browser's `EventSource` reconnects,
 resuming from the `Last-Event-ID` (the byte offset reached)."""
 
 STREAM_POLL_SECONDS = 0.5
+"""float: How long the stream waits between two looks at the job and its log."""
+
 STREAM_KEEPALIVE_SECONDS = 15
+"""int: After this long with nothing to send, the stream sends a comment line (`: keep-alive`), which the browser ignores."""
+
 STREAM_REPLAY_BYTES = 256 * 1024
 """int: A first connection (no offset) replays at most this much of the log's end."""
 
 
 def _sse(event, data, event_id=None):
+    """One Server-Sent Event as text: its `event` name, its `id` when `event_id` is given, and `data` (one line)."""
     lines = [f"event: {event}"]
     if event_id is not None:
         lines.append(f"id: {event_id}")
@@ -1782,6 +1865,9 @@ def generate_job_stream(job_id):
 
     @stream_with_context
     def events():
+        """The stream's body: at every look (`STREAM_POLL_SECONDS` apart) the log's new text, the job's state when it changed
+        and `done` once it has finished, with a keep-alive comment after `STREAM_KEEPALIVE_SECONDS` of silence, until
+        `STREAM_SECONDS` have passed or the job is gone."""
         nonlocal offset
         yield "retry: 2000\n\n"
         deadline = time.monotonic() + STREAM_SECONDS
@@ -1879,7 +1965,9 @@ generate_sectors.json_only = True  # not a page: tests/test_web_a11y.py skips it
 
 @bp.route("/admin/generate/jobs/<job_id>")
 def generate_job(job_id):
-    """One job and the last 256 KB of its output."""
+    """One job and the last 256 KB of its output.
+    Also the runs the job started (`job_runs`). `back_url` is the admin page the visitor came from (`?next=`, else the
+    referrer), where Cancel on this page returns."""
     admin, response = _require_admin(fresh=True)
     if response:
         return response

@@ -35,12 +35,17 @@ BANNER_KEEP_SECONDS = 86400
 """int: How long the figure shown is remembered."""
 
 INACTIVE = {"active": False}
+"""dict: The answer when there is no run to show; `compute` and `status` hand out copies of it."""
 
 _lock = threading.Lock()
+"""threading.Lock: Guards `_cache`."""
+
 _cache = {}
+"""dict: Database name -> `(the monotonic time the answer is kept until, the answer)`: what this process keeps for `status`."""
 
 
 def _client():
+    """The shared Redis client with the short timeout (`SOCKET_SECONDS`) and one more try after a dropped connection or a timeout."""
     return redisclient.client(timeout=SOCKET_SECONDS, retries=1)
 
 

@@ -20,6 +20,8 @@ UNKNOWN_STAGE_WORKER_SECONDS = 600.0
 """float: Worker seconds assumed for a stage whose units are not known yet (not begun), divided by the workers."""
 
 ROUGH_LOW_FACTOR = 0.4
+"""float: The low end of the range around a rough figure, in times the figure (see `ROUGH_HIGH_FACTOR`, its high end)."""
+
 ROUGH_HIGH_FACTOR = 3.0
 """float: The range around a rough figure, in times the figure: a guess with no measurement behind it is wide."""
 

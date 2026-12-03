@@ -24,10 +24,12 @@ MIN_SECONDS = 0.5
 
 
 def times_key():
+    """The Redis hash of the learned times: a field for each stage key, holding JSON `{"seconds", "worker_rate", "runs"}`."""
     return runrecord._k("stage-times")
 
 
 def _fold(old, new):
+    """The running average once `new` is folded into `old`: `KEEP_WEIGHT` of the old figure and the rest of the new one, or `new` alone where there was no figure yet."""
     return new if old is None else KEEP_WEIGHT * old + (1.0 - KEEP_WEIGHT) * new
 
 

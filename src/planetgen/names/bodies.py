@@ -42,6 +42,8 @@ _ROMAN_PAIRS = (
     (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
     (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
 )
+"""tuple: `(value, numeral)` from the largest down, the subtractive pairs (900 `CM`, 4 `IV` and the like) in their places, so that
+`to_roman` takes each as many times as it still fits."""
 
 
 def to_roman(number):

@@ -34,6 +34,7 @@ import numpy as np
 
 from planetgen.galaxy import density, disk_history, mass_chain, shape_draw
 from planetgen.physics import unit_registry as units
+from planetgen.util import ticker
 
 _msun_to_kg = units.converter("Msun", "kg")
 
@@ -51,8 +52,37 @@ TABLE_POINTS = 512
 
 def _stellar_table(shape):
     """
-    `(log10 radius_pc, enclosed solar masses)` arrays of the stars inside each radius of the model `shape` describes.
+    `(log10 radius_pc, enclosed solar masses)` arrays of the stars inside each radius of the model `shape` describes. Worked out once for the code and the shape and kept in the table folder
+    (`band_table_cache.kept_by_code`, PERF.300): a galaxy with its superbubbles took 85 seconds, and every unit a worker forked worked it out again before its first star.
     """
+    from planetgen.generation import band_table_cache
+    return band_table_cache.kept_by_code(
+        "enclosed-mass", (shape,), lambda: _worked_out_stellar_table(shape),
+        lambda table: [[float(value) for value in array] for array in table], lambda form: tuple(np.array(array, dtype=float) for array in form))
+
+
+def _worked_out_stellar_table(shape):
+    """
+    `_stellar_table` worked out. The grid's density reads about a million superbubble columns, each worked out from the gas around it (a build of 85 s and more before GEN.1926 screened the columns that draw no bubble, and 60 s before TEST.892 left out the draw of the 4.4 million columns whose gas is too thin to matter; now 7 s), and the number
+    of columns is not known before they are read; each one worked out is counted (OPS.332), as the build's second-level count, so that the unit that waits for the table is seen to move.
+    """
+    from planetgen.galaxy import superbubble_field   # here, not at the top: it reaches the nebula field and the sector module, whose generators import this module (a cycle at import)
+    columns = [0]
+    pace = ticker.Ticker("Working out the galaxy's enclosed-mass table, superbubble columns read")
+
+    def counted():
+        columns[0] += 1
+        pace.tick(columns[0])
+
+    superbubble_field.on_column_worked_out = counted
+    try:
+        return _stellar_table_of(shape)
+    finally:
+        superbubble_field.on_column_worked_out = None
+        pace.finish(columns[0])
+
+
+def _stellar_table_of(shape):
     terms = density.model_terms(shape)
     stellar_mass, halo_mass = disk_history.stellar_and_halo_masses(shape)
     outer = (NO_HALO_OUTER_PC if halo_mass is None else mass_chain.virial_radius_kpc(halo_mass) * 1000.0)

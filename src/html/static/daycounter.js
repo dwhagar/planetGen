@@ -10,10 +10,12 @@
 //
 // No DOM at import; `tests/js/daycounter.test.mjs` holds the numbers.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const { convert } = await import(`./unitregistry.js${VERSION_QUERY}`);
 const { formatNumber } = await import(`./numberformat.js${VERSION_QUERY}`);
 
+// Milliseconds in an hour.
 export const MS_PER_HOUR = 3600000;
 
 // Where the clock stands `nowMs` milliseconds since 1970, for a day of `dayHours` counted from `epochMs` and a night of `nightHours` (null when not known):
@@ -61,6 +63,7 @@ export function sentences(reading, dayHours, nightHours) {
   return parts;
 }
 
+// A data attribute as a number; null when it is absent, empty or not a finite number.
 function number(text) {
   if (text === undefined || text === null || text === "") return null;
   const value = Number(text);
@@ -73,6 +76,8 @@ export function start(element, now = () => Date.now(), setTimer = setInterval, c
   const nightHours = number(element.dataset.nightHours);
   const epoch = number(element.dataset.epochMs);
   const target = (name) => element.querySelector(`[data-day-counter-${name}]`);
+  // Writes the sentences for this moment into the element's parts (`data-day-counter-day`, `-in-day` and `-phase`); nothing for a
+  // body with no usable day.
   const show = () => {
     const parts = sentences(clockAt(now(), epoch, dayHours, nightHours), dayHours, nightHours);
     if (!parts) return;
@@ -86,10 +91,12 @@ export function start(element, now = () => Date.now(), setTimer = setInterval, c
   return () => clearTimer(timer);
 }
 
+// Starts the clock of every `[data-day-counter]` under `root` that carries a day length.
 export function startAll(root = document) {
   for (const element of root.querySelectorAll("[data-day-counter]")) {
     if (element.dataset.dayHours) start(element);
   }
 }
 
+// On a page. A test that imports the file has no `document`, and nothing starts.
 if (typeof document !== "undefined") startAll();

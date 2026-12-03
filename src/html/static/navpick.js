@@ -14,10 +14,13 @@
 // buttons are `actionsFor(endpoint, name)`. Plain data in, plain data out:
 // no DOM here but the banner's.
 
+// How far the "What's within N pc" link asks for when the page gives no distance, in parsecs.
 const DEFAULT_NEARBY_PC = 10;
+// The words of the two buttons.
 const START_LABEL = "Start Here";
 const END_LABEL = "End Here";
 
+// The button's words for the end being picked.
 function labelOf(pick) {
   return pick === "from" ? START_LABEL : END_LABEL;
 }
@@ -27,6 +30,7 @@ function roundPc(value) {
   return String(Math.round(Number(value) * 100) / 100);
 }
 
+// An endpoint for a URL: percent-encoded, with its colon kept readable.
 function encodeEndpoint(endpoint) {
   return encodeURIComponent(endpoint).replace(/%3A/gi, ":");
 }
@@ -39,7 +43,9 @@ function encodeEndpoint(endpoint) {
 // nearbyDistance (parsecs the link asks for; default 10).
 export function createNavPick(options) {
   const navUrl = String(options.navUrl || "/nav");
+  // The end being chosen, "from" or "to"; null while no pick is on.
   let pick = options.pick === "from" || options.pick === "to" ? options.pick : null;
+  // The end already chosen (an endpoint string) and, in `otherName`, its name; null when there is none.
   let other = pick && options.other ? String(options.other) : null;
   let otherName = other ? options.otherName || other : null;
   const cancelUrl = options.cancelUrl || null;
@@ -47,6 +53,7 @@ export function createNavPick(options) {
   const nearbyPc = options.nearbyDistance > 0 ? options.nearbyDistance : DEFAULT_NEARBY_PC;
   let began = false; // the pick was begun on the map, so Cancel clears it in place
 
+  // Tells the page that the state changed.
   function changed() {
     if (options.onChange) options.onChange(api);
   }
@@ -69,6 +76,7 @@ export function createNavPick(options) {
     changed();
   }
 
+  // Ends the pick: nothing is being chosen and no end is kept.
   function clear() {
     began = false;
     pick = null;
@@ -77,6 +85,7 @@ export function createNavPick(options) {
     changed();
   }
 
+  // The pick state the maps hold.
   const api = {
     active: function () { return pick !== null; },
     pick: function () { return pick; },
@@ -133,4 +142,5 @@ export function createNavPick(options) {
   return api;
 }
 
+// The two buttons' words, for the scripts that draw them.
 export const NAV_LABELS = { start: START_LABEL, end: END_LABEL };

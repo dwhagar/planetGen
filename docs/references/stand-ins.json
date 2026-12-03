@@ -19559,7 +19559,7 @@
             ],
             [
               "What replaces it",
-              "a model of aqueous alteration against ice content and heating"
+              "a model of aqueous alteration against ice content and heating (the grains of C and B are now derived from it, DO6 to DO8; the line itself stays fitted)"
             ],
             [
               "Evidence",
@@ -54208,18 +54208,18 @@
       "rows": [
         {
           "burn_down": [
-            "replace",
-            "GEN.1913",
-            "a physical source for the mass the Rogues level cannot hold (the unbound remnants of the channels of section 6.103) replaces the stand-in origin"
+            "replaced",
+            "-",
+            "GEN.1913: the mass of the light fields now comes from the debris the sector's own generated systems threw out (`store.sector_planetesimals_ejected_kg`, GEN.1918), not from what the Rogues level leaves; the origin label stays and names the real thing"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history)"
+              "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (store.sector_planetesimals_ejected_kg, disk_ejection.debris_kg)"
             ],
             [
               "The range it moves in",
-              "none (a label)"
+              "none (a label); the mass is the systems' own"
             ],
             [
               "Where it holds",
@@ -54227,15 +54227,15 @@
             ],
             [
               "What would show it wrong",
-              "a physical source of the mass the Rogues level cannot hold (a measured density of fields)"
+              "a measured density of interstellar debris that the generated systems' ejection cannot reach (the one-object density of [R1124] is 80 times over the budget at 0.1 stars per pc^3 and is held as a check)"
             ],
             [
               "What replaces it",
-              "a real source: the unbound remnants of the physical channels of section 6.103"
+              "the apparent origin of a field resolved to the system that threw it"
             ],
             [
               "Evidence",
-              "Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in"
+              "Boss, 5:42 PM EDT 2026-10-30: accepted as a registered stand-in; TODO 11-30: the mass from the ejected mass the generated systems record (decision A)"
             ]
           ],
           "id": "TF1",
@@ -54244,32 +54244,32 @@
           "slug": "6-108-tf1",
           "tier": "T9",
           "tier_code": "T9",
-          "tweak": "L3",
+          "tweak": "L0",
           "unread": null,
-          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history)"
+          "what": "topup_field.ORIGIN 'unbound remnant': the origin of a light top-up field, no collision event and no parent claimed; it is given an apparent origin and velocity as if from elsewhere (the rogue top-up's apparent_history). Since GEN.1913 the thing it names is real: planetesimals unbound from the systems the sector holds, their mass read from the stored systems (store.sector_planetesimals_ejected_kg, disk_ejection.debris_kg)"
         },
         {
           "burn_down": [
-            "replace",
-            "GEN.1913",
-            "the size-frequency law of the collisional fields sets the largest body and the density of the pieces"
+            "replaced",
+            "-",
+            "GEN.1913: the bodies follow the collisional cascade of [R3679] (index 11/6, 100 m to 100 km) at the field machinery's density; the hand-set cap of 1e17 kg and density of 1500 kg/m3 are gone"
           ],
           "fields": [
             [
               "What it is",
-              "topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)"
+              "topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (dN/dm proportional to m^-11/6, a size law dN/dr proportional to r^-3.5) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (largest_body_mass_kg)"
             ],
             [
               "The range it moves in",
-              "mass 1e16 to 1e18; density 1000 to 2500"
+              "index 1.6 (streaming instability) to 11/6; top radius 10 to 100 km"
             ],
             [
               "Where it holds",
-              "rubble fields made to fill a mass budget"
+              "rubble fields of cascade debris"
             ],
             [
               "What would show it wrong",
-              "a survey of the size distribution of interstellar debris"
+              "a survey of the size distribution of interstellar debris, or a second interstellar object"
             ],
             [
               "What replaces it",
@@ -54277,18 +54277,18 @@
             ],
             [
               "Evidence",
-              "Boss, 5:42 PM EDT 2026-10-30: smaller bodies and lower density"
+              "[R3679] section 2 (read second-hand, the web-fetch summary of the section): index 1.6 for the streaming instability and 11/6 for a collisional cascade, radii 100 m to 100 km. The old hand-set cap of 1e17 kg and density of 1500 kg/m3 (TODO decision, TF2 of GEN.1126) are gone"
             ]
           ],
           "id": "TF2",
           "key": "6.108:TF2",
           "kind": "P",
           "slug": "6-108-tf2",
-          "tier": "T9",
-          "tier_code": "T9",
-          "tweak": "L3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
           "unread": null,
-          "what": "topup_field.LARGEST_BODY_MASS_KG 1e17, BULK_DENSITY_KG_M3 1500: the largest body of a light field (a rubble pile about 50 km across, a hundredth of the ledger cut of 1e19) and its bulk density (a porous pile, half of the silicate pieces of IF17)"
+          "what": "topup_field.CASCADE_MASS_INDEX 11/6, SMALLEST_BODY_RADIUS_M 100 and LARGEST_BODY_RADIUS_KM 100: the bodies of a light field follow the collisional cascade's mass function (dN/dm proportional to m^-11/6, a size law dN/dr proportional to r^-3.5) from 100 m to 100 km (the planetesimals of the streaming instability), the density of the field machinery (IF17) and a top held under the ledger's cut (BR17); the largest body is the one expected above it (largest_body_mass_kg)"
         },
         {
           "burn_down": [
@@ -54336,7 +54336,7 @@
           "burn_down": [
             "no data",
             "-",
-            "the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them"
+            "the counts and masses are chosen to keep a sector's top-up to a dozen clouds; no measurement exists to replace them (GEN.1913 changed the budget they cut up, not them)"
           ],
           "fields": [
             [
@@ -54349,7 +54349,7 @@
             ],
             [
               "Where it holds",
-              "the mass the rogues leave unmatched"
+              "the debris budget of a sector"
             ],
             [
               "What would show it wrong",
@@ -54357,7 +54357,7 @@
             ],
             [
               "What replaces it",
-              "the unmatched mass of a smaller or a different galaxy model"
+              "the mass spectrum of the clouds a real source makes"
             ],
             [
               "Evidence",
@@ -54373,6 +54373,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "topup_field.MIN_FIELD_MASS_KG 1e21, MAX_FIELD_MASS_KG 1.2e24, MAX_FIELDS 12: the lightest field drawn, the heaviest drawn before the last one takes the rest (0.2 Earth masses, under the 0.27 a collision field keeps at most), and the most fields in a sector's top-up"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (standin_budget_kg, times the stars the profile expects)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 10"
+            ],
+            [
+              "Where it holds",
+              "a sector with no generated system"
+            ],
+            [
+              "What would show it wrong",
+              "the ejected mass of the generated systems, once measured, differs from it by more than the range"
+            ],
+            [
+              "What replaces it",
+              "the generated systems' own record (the stand-in is used for no sector that holds one)"
+            ],
+            [
+              "Evidence",
+              "[R3679] section 2 (read second-hand): about 1 Earth mass of planetesimals ejected per solar mass of stars, from 0.1 to 10, from the one object. T3 because the estimate stands on a single detection"
+            ]
+          ],
+          "id": "TF5",
+          "key": "6.108:TF5",
+          "kind": "P",
+          "slug": "6-108-tf5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "topup_field.EJECTED_EARTH_PER_SOLAR_MASS 1.0: the planetesimal mass one solar mass of stars throws out of its systems, Earth masses, where the sector holds no generated system to read it from (standin_budget_kg, times the stars the profile expects)"
         }
       ],
       "slug": "6-108-stand-ins-of-the-light-top-up-field",
@@ -62859,6 +62897,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "bulk_structure mantle table (_MANTLE_RHO to 2.8 TPa, a Gibbs minimisation of the [R4233] end-members, no dissociation steps) is kept as it is"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "bulk_structure.core_radius_earth: the radius of the rock and iron core under an envelope is the 0.25 power of the core mass, R = M^0.25 Earth radii, the 2:1 rock to iron law of [R2741: Eq. 1] (within about 2 percent as the paper gives it); kept as it is (Boss, 7:56 PM EST 12-01, GEN.1862), with the gap below registered, and the 1 Gyr onset of the envelope loss (AM81) stays with it"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "rocky and mixed cores of 0.1 to 20 Earth masses under an envelope"
+            ],
+            [
+              "What would show it wrong",
+              "a core whose radius differs from the PREM-based models of [R4882: Eq. 2] by more than 5 percent in 1 to 8 Earth masses: the 0.25 power is 3 percent under them at 5 Earth masses, so every bare core, and the sub-Neptunes and the radius valley built on them, are about 3 percent small (about 0.03 to 0.07 Earth radii at the valley; the valley at 10 days is 0.07 Earth radii low against the survey)"
+            ],
+            [
+              "What replaces it",
+              "[R4882: Eq. 2], R = (1.07 - 0.21 f_iron) M^(1/3.7) Earth radii (about 0.01 Earth radii from its models over 1 to 8 Earth masses; the module's own interior solver agrees with it to 1 percent from 1 to 10 Earth masses: 1.002 / 0.994, 1.208 / 1.207, 1.457 / 1.454, 1.757 / 1.734 at 1, 2, 4 and 8); built as PR 7500 and not taken: the valley survey stays inside its targets with it, the census of small planets does not (the 3 to 4.57 Earth-radius tail rises 2.1 times against [R1478: Table 4])"
+            ],
+            [
+              "Evidence",
+              "READ ([R2741: Eq. 1] and [R4882: Eq. 2]); KNOWN GAP of the bare core, about 3 percent, a result of the paper's own law and not a tuned number; owner GEN.1870 for the census tail"
+            ]
+          ],
+          "id": "SE5",
+          "key": "6.245:SE5",
+          "kind": "P",
+          "slug": "6-245-se5",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "bulk_structure.core_radius_earth: the radius of the rock and iron core under an envelope is the 0.25 power of the core mass, R = M^0.25 Earth radii, the 2:1 rock to iron law of [R2741: Eq. 1] (within about 2 percent as the paper gives it); kept as it is (Boss, 7:56 PM EST 12-01, GEN.1862), with the gap below registered, and the 1 Gyr onset of the envelope loss (AM81) stays with it"
         }
       ],
       "slug": "6-245-stand-ins-of-the-dissociation-of-mgsio3-in-the-mantles-of-massive-rocky-planets",
@@ -81679,6 +81755,158 @@
           "tweak": "L0",
           "unread": null,
           "what": "dry_oxidation.KAMACITE_NICKEL 0.06 and TAENITE_NICKEL 0.35 (the nickel mass fractions of the two metal rows, 5 to 7 and 25 to 50 percent in the metal of the ordinary chondrites, recalled): the belt's metal is split between kamacite and taenite so the nickel bulk_draw.dry_partition gives it is kept"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
+            ],
+            [
+              "The range it moves in",
+              "the DO2 range (580 to 2000)"
+            ],
+            [
+              "Where it holds",
+              "captured bodies of rocky taxa"
+            ],
+            [
+              "What would show it wrong",
+              "a measured share of enstatite-like bodies among the captured irregular satellites (none is known) far from the belt's 2 or 3 percent"
+            ],
+            [
+              "What replaces it",
+              "a source zone recorded for each capture (the belt it left, GEN.1085's parts)"
+            ],
+            [
+              "Evidence",
+              "test_irregular_moons::test_a_captured_body_draws_its_own_enrichment_and_a_belt_tail_body_takes_the_belts"
+            ]
+          ],
+          "id": "DO5",
+          "key": "6.342:DO5",
+          "kind": "P",
+          "slug": "6-342-do5",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L1",
+          "unread": null,
+          "what": "irregular_moons._compose draws a body's own dust enrichment (dry_oxidation.enrichment_at of one uniform number, over ENRICHMENT_RANGE of DO2) for a body caught from a zone that is no stored belt (the outer disks, or the tail of a belt's stretch), so a captured rocky body's S or E and its grains are those of its own source zone and not the belt's: the source zone of a capture is a stretch of a disk, not one belt. A body caught from a stored belt's tail takes that belt's own"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration stoichiometry and heat constants: Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4 (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), 3 Fe + 4 H2O -> Fe3O4 + 4 H2 (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15"
+            ],
+            [
+              "The range it moves in",
+              "none"
+            ],
+            [
+              "Where it holds",
+              "bodies whose water is liquid and whose rock is olivine and pyroxene"
+            ],
+            [
+              "What would show it wrong",
+              "a measured water content of a hydrated body above what its olivine and pyroxene can bind (a CI chondrite holds about 0.17 to 0.19 against 0.08 of the rock's capacity, which is the saponite, sulfate and ferrihydrite water this slice does not make: a reported gap, not tuned)"
+            ],
+            [
+              "What replaces it",
+              "smectite and sulfate hydration and the Ca, Al and Na silicates (saponite)"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_the_capacity_is_two_water_per_pair_of_olivine_and_pyroxene"
+            ]
+          ],
+          "id": "DO6",
+          "key": "6.342:DO6",
+          "kind": "D",
+          "slug": "6-342-do6",
+          "tier": "T1",
+          "tier_code": "T1",
+          "tweak": "L0",
+          "unread": null,
+          "what": "aqueous_alteration stoichiometry and heat constants: Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4 (two water per mole of the scarcer of olivine and pyroxene, the iron end alike), 3 Fe + 4 H2O -> Fe3O4 + 4 H2 (the hydrogen leaves the body), FUSION_J_PER_KG 3.34e5, ICE_HEAT_J_PER_KG_K 2100, ROCK_HEAT_J_PER_KG_K 900 (the 900 of TK4), START_K 150 and MELTING_K 273.15"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+            ],
+            [
+              "The range it moves in",
+              "the ice-melt ratio 5e-6 to 1e-5; the degree law linear in the logarithm of the ratio"
+            ],
+            [
+              "Where it holds",
+              "hydrated bodies of a star with aluminium-26"
+            ],
+            [
+              "What would show it wrong",
+              "the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered"
+            ],
+            [
+              "What replaces it",
+              "a kinetic model of the alteration against temperature and time and the reaction's own heat"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_the_altered_share_and_degrees_follow_the_isotope"
+            ]
+          ],
+          "id": "DO7",
+          "key": "6.342:DO7",
+          "kind": "P",
+          "slug": "6-342-do7",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (TAXON_DATA[\"C\"] 0.06 and 0.03, [\"B\"] 0.05 and 0.03) times the star's C over O against the reference disk's (HostRatios.c_over_o over REFERENCE_C_OVER_O); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)"
+            ],
+            [
+              "The range it moves in",
+              "the scale 0 to 2"
+            ],
+            [
+              "Where it holds",
+              "hydrated bodies"
+            ],
+            [
+              "What would show it wrong",
+              "an organic carbon content of the hydrated bodies of a carbon-rich or carbon-poor star far from the scaling"
+            ],
+            [
+              "What replaces it",
+              "the refractory carbon of a disk by temperature and C/O"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_a_carbon_poor_star_gives_less_organic_carbon"
+            ]
+          ],
+          "id": "DO8",
+          "key": "6.342:DO8",
+          "kind": "P",
+          "slug": "6-342-do8",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": null,
+          "what": "aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (TAXON_DATA[\"C\"] 0.06 and 0.03, [\"B\"] 0.05 and 0.03) times the star's C over O against the reference disk's (HostRatios.c_over_o over REFERENCE_C_OVER_O); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",

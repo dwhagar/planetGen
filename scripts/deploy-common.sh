@@ -1224,7 +1224,7 @@ wipe_generated_caches() {
     log_info "Wiping the generated caches (the update's warm-up makes them again):"
     if output="$(run_cli clear_caches 2>&1)"; then
         printf '%s\n' "$output" | log_lines info
-        CACHES_WIPED="caches wiped ($(printf '%s\n' "$output" | sed -n 's/^[^:]*: removed \([0-9,]* file(s), [^,]*\),.*/\1/p' | paste -sd ';' - | sed 's/;/; /g'))"
+        CACHES_WIPED="caches wiped ($(printf '%s\n' "$output" | sed -n -e 's/^[0-9-]* [0-9:]* UTC [A-Z]* *//' -e 's/^.*: removed \([0-9,]* file(s), [^,]*\),.*/\1/p' | paste -sd ';' - | sed 's/;/; /g'))"
     else
         printf '%s\n' "$output" | log_lines warning
         log_warning "the caches could not be wiped (above); the update carries on."
@@ -1261,14 +1261,12 @@ build_reference_pages() {
 # reads. Silent when the table is current. It never runs the matrix (hours, on a lane machine) and never stops the update: the table is committed, so a server keeps generating with it.
 FUDGE_TABLE_FAILED=0
 check_fudge_table() {
-    local output="" status=0 line
+    local output="" status=0
     output=$("$PYTHON" "$SCRIPT_DIR/scripts/build_fudge_table.py" --check-inputs --record 2>&1) || status=$?
     FUDGE_TABLE_FAILED=$status
     [[ -z "$output" ]] && return 0
     log_info "Checking the fudge table against its inputs:"
-    while IFS= read -r line; do
-        if (( status == 0 )); then log_info "$line"; else log_warning "$line"; fi
-    done <<< "$output"
+    if (( status == 0 )); then printf '%s\n' "$output" | log_lines info; else printf '%s\n' "$output" | log_lines warning; fi
 }
 
 # Optionally runs the population pass and the territories pass (`planetgen population`: species,

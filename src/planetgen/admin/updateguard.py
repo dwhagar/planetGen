@@ -72,7 +72,10 @@ OWNER_ENV = "PLANETGEN_UPDATE_PID"
 update already holds the lock."""
 
 LOCK_NAME = "update.lock"
+"""str: The lock file's name in the state folder (`lock_path`)."""
+
 RUNNING_DIR = "running"
+"""str: The name, in the state folder, of the folder the long command-line runs register in (`running_dir`)."""
 
 STOP_SECONDS = 600
 """int: How long the update waits for the work it canceled to end."""
@@ -100,6 +103,7 @@ def _iso(moment):
 
 
 def _now():
+    """This moment as the guard's time text."""
     return _iso(datetime.now(timezone.utc))
 
 
@@ -160,6 +164,11 @@ def refuse_while_updating(what):
 
 
 def _write_lock(pid, by, kept):
+    """
+    Writes the lock for process `pid`: a temporary file renamed into place, so a reader never finds half a lock.
+    `by` says who started the update. `kept` says the site was already closed by an admin when the update began, so
+    `end` leaves that closing alone.
+    """
     path = lock_path()
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     temp = f"{path}.{os.getpid()}.tmp"
@@ -171,6 +180,7 @@ def _write_lock(pid, by, kept):
 
 
 def _remove_lock():
+    """Removes the lock file. One that is not there, or cannot be removed, is passed over."""
     with contextlib.suppress(OSError):
         os.unlink(lock_path())
 
@@ -241,8 +251,11 @@ class MarkerSource:
     """The registered command-line runs (`running`). Canceled with SIGTERM."""
 
     name = "run"
+    """str: The `source` of this source's items, by which `cancel_all` finds the source that cancels one."""
 
     def items(self):
+        """The registered runs: every marker of the running folder that is a plain file, parses, names a live process
+        and is genuine (`marker_is_genuine`). The marker of a process that is gone is removed."""
         found = []
         try:
             names = sorted(os.listdir(running_dir()))
@@ -271,6 +284,8 @@ class MarkerSource:
         return found
 
     def cancel(self, item):
+        """Leaves the stop reason for the run's process (`item["why"]`, or the guard's standard one) and sends it
+        SIGTERM."""
         stop_reason.leave(item["pid"], item.get("why") or "the update guard canceled it, because an update or a cancel from the Stats page needs the machine")
         with contextlib.suppress(OSError):
             os.kill(item["pid"], signal.SIGTERM)
@@ -282,8 +297,11 @@ class GenerateJobSource:
     where the job directory is without creating it: an update on a new machine must not make it as root."""
 
     name = "generate-job"
+    """str: The `source` of this source's items."""
 
     def items(self):
+        """The active job of each job folder that exists: the configured one and the temporary folder's
+        `planetgen-jobs`. Marked `protect`: an update that systemd started never cancels it."""
         from planetgen.web import jobs
         found = []
         for root in dict.fromkeys((jobs.configured_jobs_dir(), os.path.join(tempfile.gettempdir(), "planetgen-jobs"))):
@@ -301,6 +319,7 @@ class GenerateJobSource:
         return found
 
     def cancel(self, item):
+        """Cancels the job through its supervisor."""
         from planetgen.web import jobs
         return jobs.cancel_job(item["id"], item["root"])
 
@@ -312,6 +331,7 @@ class _RedisSource:
         self.url = url
 
     def _connection(self):
+        """A connection that has answered a ping; raises the client's error when no server does."""
         from planetgen.queue import redisqueue
         connection = redisqueue.connect(self.url or redisqueue.redis_url())
         connection.ping()
@@ -323,8 +343,10 @@ class QueuedJobSource(_RedisSource):
     no other job to list). Canceled with `lightjobs.request_stop`."""
 
     name = "queue-job"
+    """str: The `source` of this source's items."""
 
     def items(self):
+        """The light jobs that wait or run; none when no Redis server answers."""
         try:
             connection = self._connection()
         except Exception as exc:  # noqa: BLE001 -- no Redis server: nothing is queued
@@ -343,6 +365,7 @@ class QueuedJobSource(_RedisSource):
             return []
 
     def cancel(self, item):
+        """Asks the light job to stop."""
         from planetgen.queue import lightjobs
         lightjobs.request_stop(self._connection(), item["id"])
         return True
@@ -354,8 +377,12 @@ class RunRecordSource(_RedisSource):
     (PERF.99), which takes the run's waiting units off the queue and stops the started ones."""
 
     name = "run-record"
+    """str: The `source` of this source's items; `cancel_all` asks this source first."""
 
     def items(self):
+        """The live runs of the run record. A generation run is marked `protect` (an update that systemd started
+        never cancels it) and `drain` (any other update holds it and carries it on afterwards). A record that
+        cannot be read is passed over with a warning; no Redis server means no runs."""
         from planetgen.queue import runrecord
         try:
             connection = self._connection()

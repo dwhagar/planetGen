@@ -28,8 +28,8 @@ process, 166 MB for the 573,713 targets of the backfill and 940 MB after the fir
 full cut seen. It claims the bulk lane to itself (`Claim.exclusive`) and is learned per command it opens (`cut:<command>`)."""
 
 SUPERVISOR_MB = 700
-"""int: A job that supervises (a run's starter inside an API job, the Generate page's job): its own process is small; the units it queues and the
-processes it starts hold the memory, and the gate counts them under the worker (`memorygate.held_mb` takes every process under it)."""
+"""int: A job that supervises (a run's starter inside an API job, the Generate page's job): its own process is small. The units of the runs it starts are jobs of the launcher with claims of
+their own (`launcher.Launcher.claim`); the processes it starts itself are counted under it (`memorygate.held_mb` takes every process under one)."""
 
 UNIT_BY_NATURE_MB = {
     "plan-skeleton": 1000, "write-special-phenomena": 1000, "build-phenomenon-indexes": 1000, "refresh-run-blocks": 1000, "clean-nebula-field": 700, "clear-scatter": 700,
@@ -144,7 +144,8 @@ def typed_mb(kind):
 
 
 def cap_of(kind):
-    """The most workers of claim kind `kind` the old static table allows (`workers.stage_worker_cap`), `None` for a kind it never limited."""
+    """The most workers of claim kind `kind` the old static table allows (`workers.stage_worker_cap`), `None` for a kind it never limited.
+    Nothing in the product calls it."""
     if kind.startswith("unit:"):
         return workers.stage_worker_cap(kind.partition(":")[2])
     return None

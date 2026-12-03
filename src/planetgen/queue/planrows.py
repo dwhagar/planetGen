@@ -8,14 +8,21 @@ marks itself done, in one transaction, and everything that wants to know what a 
   and predicted cost) and the row of the cut itself (command `open`, state `done`, `arguments` = the plan summary the stage's command gave; `makes` is a TEXT column and a plan with the starts of a big galaxy is longer), and commits once. A cut that
   stopped half way left nothing; a cut that finished is found by its `open` row and is not made again, so the retry of a killed opening reuses the same rows and the same
   ids, and a stage is never cut into two sets of units.
-* **The ids.** `enqueue_units` hands RQ each unit's row id with the unit (`units.run_unit`'s `row`), so what runs is what the plan says.
-* **The reading.** `read_plan` is the stage's plan summary (what the Redis string `<prefix>:run:<id>:s<k>:plan` held until now, and no longer does); `unit_rows` the
+* **The ids.** The launcher hands a unit out by its row (`launcher.Launcher._job_of`: the job process is given the row's id with the unit's command, arguments and cost, `units.run_unit_on`'s `row`), so what
+  runs is what the plan says.
+* **The reading.** `read_plan` is the stage's plan summary (what the Redis string `<prefix>:run:<id>:s<k>:plan` held before, and no longer does); `unit_rows` the
   stage's units. A plan never changes once it is cut, so a plan that was read is kept for the life of the process.
-* **The run.** A run's rows hang on an `engine_runs` row, made by the first cut and named in the run record's `engine_run` field.
+* **The run.** A run's rows hang on an `engine_runs` row, named in the run record's `engine_run` field and made by the first function that asks for it (`engine_run`: the stored plan for a run `wrapper.run`
+  starts, else the first cut, opening or end row).
+* **The stored plan (OPS.238).** `record_plan` writes the whole run as rows when it starts: an `open` row for each step, `waiting`, with what it needs and what it makes. The cut of a stage fills its row in.
+* **The opening and the end (OPS.228, OPS.218).** The job that cuts a stage is a row too (`OPENING`, made `ready` by `queue_opening`), and so are the three jobs that end it (`END_ROLES`, marked done by
+  `mark_ended`). `release_units` makes the stage's unit rows `ready` for the launcher to hand out.
 * **The windows (OPS.240).** A stage whose command has `window` (a sector for each unit, whatever the galaxy's size) is cut into the rows of its first window only, and a `spawn` row (`SPAWN`, `waiting`; its arguments
   are the cursor `next` and the `total`) says there are more. The launcher's turn calls `spawn_window` for each such row: when the units of the stage that are not done fall under `LOW_WATER` of a window it writes the
   next window of unit rows, in one transaction with the cursor's move, so a restart finds the cursor where the rows are. The stage's `units` (the plan summary, the stage's hash) is the total, so the follower, the
   bar and the end of the stage count the units not yet written too.
+* **The fold (OPS.240).** Once a big stage has ended, `fold_finished` takes the arguments and the attempt row off its units that finished at their first attempt (all but the `FOLD_KEEP` slowest); every
+  row stays.
 
 The ledger lives in the control database, found from the database the run's steps name (`wrapper.expected_seconds` reads the same one).
 """
@@ -84,6 +91,7 @@ def job_class(conn, run_id):
 
 
 def _classed(jobs, name):
+    """`jobs` with the job class `name` on each: a new list of new dicts, the ones given are not changed."""
     return [{**job, "job_class": name} for job in jobs]
 
 
@@ -113,6 +121,7 @@ def control_connection(conn, run_id):
 
 
 def _galaxy_name(conn, run_id):
+    """The name of the galaxy database the run's first step with one names (its `database` parameter, read as `store.MySQLConfig.from_args` reads it), or `None` for a run whose steps name none."""
     for item in runrecord.read_steps(conn, run_id):
         named = (item.get("params") or {}).get("database")
         if named:
@@ -142,6 +151,7 @@ def engine_run(conn, run_id, control):
 
 
 def _stage_key(conn, run_id, index):
+    """The key of stage `index` of the run, as its record declares it (`runrecord.declared_stages`). An index past the last stage raises `IndexError`."""
     return runrecord._s(runrecord.declared_stages(conn, run_id)[index]["key"])
 
 
@@ -261,7 +271,7 @@ OPENING = "opening"
 
 def queue_opening(conn, run_id, index):
     """
-    Makes the opening of stage `index` a job the supervisor's launcher hands out (OPS.228), in place of the RQ job `units.enqueue_open` queues: the stage's `opening` row, added if it is not there and made `ready`
+    Makes the opening of stage `index` a job the supervisor's launcher hands out (OPS.228; `units.enqueue_open` calls this): the stage's `opening` row, added if it is not there and made `ready`
     (a row of an opening that ended or failed is handed out again, as a queued job of it would be). Claims the cut's memory (`claims.CUT_MB`). Returns the row's id.
     """
     from planetgen.queue import claims
@@ -309,8 +319,8 @@ def release_units(conn, run_id, index, skip=()):
 
 def add_to_unit_args(conn, run_id, index, extra):
     """
-    Adds the keys of `extra` to the `args` of the unit rows of stage `index` that are still `waiting` (OPS.228): what a run that carries on from an earlier one tells a unit that cannot resume (`resumed.AGAIN`),
-    which the RQ path puts on the arguments it queues. Returns how many rows it changed.
+    Adds the keys of `extra` to the `args` of the unit rows of stage `index` that are still `waiting` (OPS.228): what a run that carries on from an earlier one tells a unit that cannot resume (`resumed.AGAIN`).
+    The cut (`wrapper._open`) and each later window (`_release_window`) call it. Returns how many rows it changed.
     """
     control = control_connection(conn, run_id)
     try:
@@ -454,6 +464,8 @@ def fold_finished(conn, run_id, index):
 
 
 def _cut_row(control, run, stage):
+    """The stage's `open` row once the cut has filled it in (state `done`; its `arguments` hold the plan summary under `plan`), or `None` while the stage is not cut: the row the stored plan wrote
+    (`record_plan`) is `waiting` until then, so it is not found."""
     return control.execute("SELECT arguments FROM engine_jobs WHERE run_id = ? AND stage = ? AND command = ? AND item_key = '' AND state = 'done'", (run, stage, OPEN)).fetchone()
 
 

@@ -25,6 +25,8 @@ FIRST_HEADING = 2
 
 
 def _quantity(quantity):
+    """A quantity as HTML: for a kind with a ladder and a finite value, the `<span class="qty">` that carries its kind and its value in the kind's display unit (`data-nc` when it is shown without the
+    units beside the main one); for any other, its plain text with a power of ten in `<sup>`."""
     kind, value = quantity["kind"], display_value(quantity)
     if kind in LADDER_BY_KIND and value is not None and math.isfinite(value):
         companions = quantity.get("companions", True)
@@ -61,6 +63,7 @@ def inline_html(items, link=None):
 
 
 def _table(css, header, rows, caption=None):
+    """A table of class `css` in a scroll box. The `header` cells and the `caption` are escaped here; the cells of `rows` are HTML already, and the first of each row is its row header."""
     head = "".join(f'<th scope="col">{html.escape(cell)}</th>' for cell in header)
     body = []
     for first, *rest in rows:
@@ -72,11 +75,13 @@ def _table(css, header, rows, caption=None):
 
 
 def _facts(block, link):
+    """A facts block as a table of two columns, the property and its value."""
     rows = [(html.escape(row["label"]), inline_html(row["value"], link)) for row in block["rows"]]
     return _table("doc-facts", ("Property", "Value"), rows, block.get("caption"))
 
 
 def _composition(block):
+    """A composition block: its summary as a sentence under its label, its parts as a table of shares; either or both."""
     parts = []
     if block["summary"]:
         parts.append(f'<p class="doc-prose doc-composition-summary"><strong>{html.escape(block["label"])}</strong>: '
@@ -88,6 +93,7 @@ def _composition(block):
 
 
 def _ratings(block, link):
+    """A ratings block: the sentence of the overall score and tier, with the gear line after it, then the table of the categories."""
     overall = block["overall"]
     gear = inline_html(block["gear"], link)
     headline = (f'<p class="doc-prose doc-rating-headline">{html.escape(overall["name"])} habitability is '
@@ -98,10 +104,12 @@ def _ratings(block, link):
 
 
 def _tier(tier):
+    """A tier's name in a span of its color class (`tier-blue` to `tier-red`)."""
     return f'<span class="tier tier-{html.escape(tier.lower())}">{html.escape(tier)}</span>'
 
 
 def _block(block, link):
+    """One block as HTML, by its type: prose is one paragraph that carries its role as a class; a block that is none of prose, facts or composition is written as ratings."""
     if block["type"] == "prose":
         text = " ".join(inline_html(sentence, link) for sentence in block["text"])
         return f'<p class="doc-prose doc-{html.escape(block["role"])}">{text}</p>'
@@ -119,6 +127,7 @@ def blocks_html(blocks, link=None):
 
 
 def _section(section, depth, link):
+    """A section and all under it: its heading at level `depth` (`<h6>` at the deepest), its blocks, then each child section one level deeper."""
     level = min(depth, 6)
     ref = f' data-ref="{html.escape(section["ref"], quote=True)}"' if section["ref"] else ""
     parts = [f'<section class="doc-section doc-{html.escape(section["kind"])}"{ref}>',

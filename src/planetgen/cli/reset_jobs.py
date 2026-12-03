@@ -4,7 +4,7 @@
 """
 Resets every job and the queue: for the day a job is stuck somewhere and nothing else will go on.
 
-    python3 -m planetgen.cli.reset_jobs [--yes] [--dry-run] [--mysql-* ...]
+    python3 -m planetgen.cli.reset_jobs [--yes] [--dry-run]
 
 It stops what the update guard lists (Generate jobs, runs in the run record, queued jobs, registered command-line runs), asks the supervisor to stop every job process it forked and ends the
 ledger's rows (OPS.234: `controls.stop_everything`, the rows ended here when no supervisor is alive), kills the queue workers on this host, then removes what is left:
@@ -50,7 +50,7 @@ def _redis(url):
 
 QUEUE_PREFIX, STARTED_PREFIX, WORKER_PREFIX = "rq:queue:", "rq:wip:", "rq:worker:"
 """str: The names of the keys RQ left in Redis (the queue's list, its registry of started jobs, a worker's record). Read as keys, not through RQ: this command removes them all (`KEY_PATTERNS`), and
-RQ is going (OPS.235), so what an older run left behind is still found and removed."""
+RQ is gone (OPS.235), and what a run of an older version left behind is still found and removed."""
 
 
 def _count_queues(connection):
@@ -63,6 +63,7 @@ def _count_queues(connection):
 
 
 def _redis_keys(connection):
+    """Every key the reset removes: those of `KEY_PATTERNS` and the pause flag."""
     keys = []
     for pattern in (*KEY_PATTERNS, pause.key()):
         keys.extend(connection.scan_iter(match=pattern, count=500))
@@ -105,6 +106,7 @@ def reset_jobs(redis_url=None, assume_yes=False, dry_run=False, sources=None, wr
         dry_run (bool): Print what there is, change nothing.
         sources: What the update guard looks at (default `updateguard.default_sources()`).
         write, answer: Where the lines go and how a question is asked.
+        stop_seconds (float): How long the running work is given to stop when asked, before what is left is removed by force (default `STOP_SECONDS`).
 
     Returns:
         bool: Whether it finished (a dry run counts); `False` when the operator said no.
@@ -167,6 +169,12 @@ def reset_jobs(redis_url=None, assume_yes=False, dry_run=False, sources=None, wr
 
 
 def main(argv=None):
+    """
+    Resets the jobs and the queue (`reset_jobs`), asking first unless `--yes` or `--dry-run` is given.
+
+    Returns:
+        int: 0 when it finished (a dry run and nothing to reset count), 1 when the operator said no, when there is no terminal to ask on and no `--yes`, or when it failed.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--yes", "-y", action="store_true", help="Do not ask.")
     parser.add_argument("--dry-run", action="store_true", help="Print what there is, change nothing.")

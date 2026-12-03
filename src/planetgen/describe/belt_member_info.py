@@ -58,9 +58,10 @@ def _belt_block(belt, star, belt_id, class_d_count):
 
 def planet_block(system, star, belt, rank):
     """
-    The planet the body of `rank` is when asked for (GEN.1674): `belt_ondemand.planet_of_rank` makes it with the one planet generator, and this is its class and a few of what the pass gave it. `None` for a
-    belt whose body the generator cannot make a planet of (a body under `FLOOR_KG` is not asked for).
+    The planet the body of `rank` is when asked for (GEN.1674): `belt_ondemand.planet_of_rank` makes it with the one planet generator, and this is its class and a few of what the pass gave it. A rank the
+    belt holds no body of (a body under `FLOOR_KG` is not asked for) raises `belt_ondemand.OnDemandError`; `member_info` asks only for a body it has found.
     """
+    # The belt's place among the belts of the system's primary (`irregular_moons.belts_of` counts them from 0); 1 for a belt that is not one of them.
     order = next((place for place, held in irregular_moons.belts_of(system.primary.orbiters).items() if held is belt), 1)
     planet = belt_ondemand.planet_of_rank(system, star, belt, order, rank)
     q = page_data._q
@@ -80,6 +81,7 @@ def planet_block(system, star, belt, rank):
 def neighbour_designations(ranks, place, designation):
     """The designations (`designation(rank)`) of the members before and after `ranks[place]`, `None` at the ends."""
     def at(index):
+        """The designation of `ranks[index]`, `None` for an index past either end."""
         return designation(ranks[index]) if 0 <= index < len(ranks) else None
     return at(place - 1), at(place + 1)
 

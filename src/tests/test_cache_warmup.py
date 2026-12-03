@@ -818,10 +818,15 @@ def test_prune_marks_the_cache_full_for_the_background_build(tmp_path, monkeypat
     assert tileprefetch.is_full(str(tmp_path))
 
 
+WARM_DATABASE = dbpool.owned_name("planetgen_test_warm_")
+"""str: The database the warm-up tests of this process work in. One name for the whole server ("x") was shared by every xdist worker: the first worker to finish the module dropped it under the others, which then
+failed with "Unknown database 'x'" (TEST.884). `dbpool.owned_name` is this process's own, and `dbpool.drop_abandoned` sweeps it if the process is killed."""
+
+
 def _args(*argv):
     parser, _parsers = generate_cli.build_parser()
     args = parser.parse_args(["warm", *argv])
-    args.database = "x"
+    args.database = WARM_DATABASE
     return args
 
 
@@ -829,14 +834,14 @@ def test_the_list_is_every_family_in_order_and_then_the_command_that_opens_the_s
     steps = wrapper.steps_for("warm", _args())
     assert [step.kind for step in steps] == [f"warm-{family}" for family in warmup.FAMILIES] + [commands.END_MAP_REBUILD]
     assert [step.key for step in steps][:-1] == list(warmup.FAMILIES)
-    assert all(step.params == {"database": "x", "cap": None} for step in steps[:-1])
+    assert all(step.params == {"database": WARM_DATABASE, "cap": None} for step in steps[:-1])
     assert steps == wrapper.steps_for("warm", _args()), "the same arguments give the same list"
 
 
 def test_a_part_of_the_families_is_in_the_order_of_the_families_and_does_not_open_the_site():
     steps = wrapper.steps_for("warm", _args("search", "lists", "--cap", "7"))
     assert [step.kind for step in steps] == ["warm-lists", "warm-search"]
-    assert all(step.params == {"database": "x", "cap": 7} for step in steps)
+    assert all(step.params == {"database": WARM_DATABASE, "cap": 7} for step in steps)
     with pytest.raises(ValueError, match="no such cache family or phase 'nonsense'"):
         wrapper.steps_for("warm", _args("nonsense"))
 
@@ -853,13 +858,13 @@ def state_file(tmp_path, monkeypatch):
 
 @pytest.fixture(scope="module", autouse=False)
 def named_x():
-    """A unit takes its attempt in the galaxy (OPS.219, `attempts.begin`), so the database "x" of the warm-up tests is a real one with the schema, empty (TEST.771)."""
+    """A unit takes its attempt in the galaxy (OPS.219, `attempts.begin`), so the database of the warm-up tests (`WARM_DATABASE`) is a real one with the schema, empty (TEST.771)."""
     server = conftest._test_server_kwargs()
     with pymysql.connect(**server) as admin:
-        admin.cursor().execute("CREATE DATABASE IF NOT EXISTS `x`")
-    store.get_connection(store.MySQLConfig(database="x", **server)).close()
+        admin.cursor().execute(f"CREATE DATABASE IF NOT EXISTS `{WARM_DATABASE}`")
+    store.get_connection(store.MySQLConfig(database=WARM_DATABASE, **server)).close()
     yield
-    dbpool.drop_database(server, "x")
+    dbpool.drop_database(server, WARM_DATABASE)
 
 
 @pytest.fixture
@@ -879,8 +884,8 @@ def script(monkeypatch, redis_server, named_x):
         return {"family": family, "warmed": 3, "cached": 3, "built": 0, "left_out": 0, "seconds": 0.1,
                 "line": f"{family}: 3 pages warmed (0 answers built, 3 already cached, 0 left out by the cap) in 0.1 s"}
 
-    monkeypatch.setattr(warm_cli, "_site_database", lambda: "x")
-    # OPS.114: a warm-up of a database with no galaxy says so and warms nothing; "x" is only a name here, so the run goes as if it held one.
+    monkeypatch.setattr(warm_cli, "_site_database", lambda: WARM_DATABASE)
+    # OPS.114: a warm-up of a database with no galaxy says so and warms nothing; the database is only a name here, so the run goes as if it held one.
     monkeypatch.setattr(warm_cli, "galaxy_is_empty", lambda _database: False)
     monkeypatch.setattr(warmup, "warm_family", warm_family)
     # The node commands are many units on a real galaxy; here, like the other families, each is one unit that is faked.
@@ -917,7 +922,7 @@ def test_the_script_prints_one_line_per_family(script, capsys):
     warm_cli.run_warm(_args())
     out = capsys.readouterr().out
     assert [family for family, _cap, _db in script.ran] == list(warmup.FAMILIES)
-    assert {db for _family, _cap, db in script.ran} == {"x"}
+    assert {db for _family, _cap, db in script.ran} == {WARM_DATABASE}
     for family in warmup.FAMILIES:
         assert f"{family}: 3 pages warmed" in out
     assert "Maintenance mode was not the map rebuild's" in out and f"Cache warm-up done: {len(warmup.FAMILIES)} families." in out
@@ -974,9 +979,9 @@ def test_the_warm_up_is_a_maintenance_run_that_leaves_the_machine_free(script, r
     assert run["kind"] == runrecord.MAINTENANCE and run["state"] == "done"
     assert runrecord.active_run(conn) == generating and runrecord.active_run(conn, runrecord.MAINTENANCE) is None
     from planetgen.web.lib import galaxystatus
-    assert galaxystatus.compute(conn, "x")["active"] is True, "the banner is the generation run's"
+    assert galaxystatus.compute(conn, WARM_DATABASE)["active"] is True, "the banner is the generation run's"
     runrecord.finish_run(conn, generating)
-    assert galaxystatus.compute(conn, "x")["active"] is False
+    assert galaxystatus.compute(conn, WARM_DATABASE)["active"] is False
 
 
 def test_a_second_warm_up_while_one_runs_is_refused(script, redis_server, caplog):
@@ -1149,7 +1154,7 @@ def test_a_warm_up_the_update_canceled_ends_quietly_and_leaves_the_phase_record_
     with pytest.raises(warm_cli.Superseded):
         warm_cli._warm_once(_args("lists"), reason="positions")
     monkeypatch.setattr(warm_cli, "_warm_once", lambda args, reason=None: (_ for _ in ()).throw(warm_cli.Superseded("x")))
-    args = _args("--on-change", "x")
+    args = _args("--on-change", WARM_DATABASE)
     monkeypatch.setattr(warm_cli.warmstart, "drain", lambda database, runner, **kw: runner(["positions"]))
     warm_cli._warm_on_change(args)                  # returns: no SystemExit, no error
     assert "has priority over every other warm-up" in capsys.readouterr().out
@@ -1418,21 +1423,14 @@ def kept_apps(monkeypatch):
     return warmup._KEPT
 
 
-def test_a_worker_builds_the_app_once_and_every_unit_after_it_uses_that_app(kept_apps, monkeypatch):
+def test_a_process_builds_the_app_once_and_every_ask_after_it_uses_that_app(kept_apps, monkeypatch):
     built = []
     monkeypatch.setattr(warmup, "build_app", lambda config=None: built.append(config) or object())
     other = warmup.app_for()
-    assert built == [None], "a process that kept no app builds one for the caller, as before"
-    warmup.keep_app({"database": "x"})
+    assert built == [None], "a process that kept no app builds one for the caller"
     kept = warmup.app_for()
-    assert built == [None, None] and warmup.app_for() is kept and warmup.app_for() is kept and kept is not other
-    assert warmup.app_for(object()) is not kept and len(built) == 3, "an app for another database is its own"
-
-
-@pytest.mark.parametrize("name", ["warm-galaxy-nodes", "warm-galaxy-deep-nodes", "warm-sectors", "warm-systems", "warm-phenomena"])
-def test_every_warm_command_whose_units_visit_pages_keeps_the_app_in_the_worker(name):
-    assert commands.spec(name).warm == ("planetgen.web.warmup", "keep_app")
-    assert commands.warm_function(name) is warmup.keep_app
+    assert built == [None] and warmup.app_for() is kept and kept is other, "the first ask builds the process's app and every later ask has it"
+    assert warmup.app_for(object()) is not kept and len(built) == 2, "an app for another database is its own"
 
 
 def test_an_unchanged_node_stage_opens_on_one_empty_unit_that_says_what_was_stored(galaxy, node_levels, monkeypatch):

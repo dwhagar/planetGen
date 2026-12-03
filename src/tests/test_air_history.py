@@ -116,7 +116,12 @@ def _a_world_with_its_air_input():
             if body.body_type != "t" or not body.life_class or not body.star.age:
                 continue
             for setting, start, state, air in reversed(caught):
-                if abs(setting.radius_m - body.radius * 1000.0) < 1e-6 * setting.radius_m and air_history.aged_setting(setting, body, body.star.age) is not None:
+                if abs(setting.radius_m - body.radius * 1000.0) > 1e-6 * setting.radius_m:
+                    continue
+                now = air_history.aged_setting(setting, body, body.star.age)
+                # GEN.1921: the final air is solved with the heat of the first build (default lid and surface, the regime is drawn after it), the aged setting with the finished body's: a
+                # world whose two heats are one is a world where the aged setting of the star's age is the setting of the final air, which is what these tests hold up
+                if now is not None and abs(now.heat_flux_w_m2 - setting.heat_flux_w_m2) <= 1e-9 * max(setting.heat_flux_w_m2, 1e-30):
                     return body, (setting, start, state)
     finally:
         surface_air.solve = real
@@ -132,6 +137,30 @@ def test_the_aged_setting_of_the_star_s_age_is_the_setting_of_the_final_air():
     young = air_history.aged_setting(setting, body, 0.2)
     assert young.heat_flux_w_m2 > now.heat_flux_w_m2 and young.released_j < now.released_j
     assert young.water_kg == setting.water_kg and young.mantle_kg == setting.mantle_kg
+
+
+def test_the_water_escape_had_not_yet_stripped_is_still_on_the_body_at_an_earlier_age(monkeypatch):
+    """GEN.1921: the aged setting carries the water of its age: the final surface water plus what the runaway had not yet taken (at most the bulk water), the subject's water-lost flag only once any is gone; the star's age and a body that lost nothing keep the final water."""
+    body, (setting, _, _) = _a_world_with_its_air_input()
+    total = 1.0e-4 * body.mass
+    trace_of = [(1.0e6, 0.2 * total), (1.0e8, 0.6 * total), (body.star.age * 1.0e9, total)]
+
+    def loss(star, distance_au, mass_kg, radius_km, trace=None):
+        trace.extend(trace_of)
+        return total
+
+    monkeypatch.setattr(air_history.runaway_history, "loss_kg", loss)
+    bulk_kg = (body.water_mass_fraction or 0.0) * body.mass
+    now = air_history.aged_setting(setting, body, body.star.age)
+    assert now.water_kg == setting.water_kg and now.ocean_cover == setting.ocean_cover and now.mantle_water_kg == setting.mantle_water_kg
+    before_loss = air_history.aged_setting(setting, body, 1.0e-4)             # 0.1 Myr: nothing is gone yet
+    assert before_loss.water_kg == pytest.approx(min(bulk_kg, setting.water_kg + total))
+    assert before_loss.subject_of.water_lost is False and now.subject_of.water_lost == setting.subject_of.water_lost
+    middle = air_history.aged_setting(setting, body, 0.05)                      # 50 Myr: the first step of the loss is gone
+    assert middle.water_kg == pytest.approx(min(bulk_kg, setting.water_kg + 0.8 * total))
+    assert middle.subject_of.water_lost is True
+    assert before_loss.mantle_water_kg == pytest.approx(max(0.0, bulk_kg - before_loss.water_kg))
+    assert before_loss.water_kg >= middle.water_kg >= setting.water_kg
 
 
 def test_the_anchors_are_the_first_and_the_last_step_and_at_most_the_cap_and_move_where_light_or_heat_move():
@@ -340,3 +369,64 @@ def test_a_giant_and_a_body_with_no_air_get_the_air_they_have_at_every_age(monke
     body.body_type = "g"
     found = {"H2": 1.0e20}
     assert [moles for _, moles in air_history.gas_trajectory(body, living, ages, found)] == [found] * len(ages)
+
+
+# --- GEN.1921: the air a body ends with is the one its own history reaches ---
+
+class _FakeAir:
+    def __init__(self, temperature_k):
+        self.temperature_k = temperature_k
+        self.partials_pa = {"CO2": 1.0}
+        self.converged = True
+
+
+def test_a_followed_history_solves_its_anchors_in_order_each_from_the_temperature_before_and_ends_at_the_final_setting(monkeypatch):
+    """GEN.1921: the first anchor starts from the steam start, every later one from the temperature the one before settled at, all on the draws the final air began with, and the last is the final setting itself."""
+    from planetgen import tuning
+    from planetgen.physics import surface_air
+    from planetgen.util import draw
+    body, (setting, _, state) = _a_world_with_its_air_input()
+    calls = []
+
+    def fake(aged, start_k):
+        calls.append((aged, start_k, draw.getstate()))
+        return _FakeAir(300.0 + 10.0 * len(calls))
+
+    monkeypatch.setattr(surface_air, "solve", fake)
+    followed = air_history.follow(body, setting, state)
+    assert followed is not None and 2 <= len(calls) <= air_history.MAX_ANCHORS
+    assert calls[0][1] == tuning.RUNAWAY_START_TEMPERATURE_K
+    assert [call[1] for call in calls[1:]] == [310.0 + 10.0 * k for k in range(len(calls) - 1)]
+    assert calls[-1][0] is setting and all(call[2] == state for call in calls)
+    assert [age for age, _ in followed.path][0] == air_history.schedule(body.star.age)[0] and followed.path[-1][0] == body.star.age
+    assert followed.air.temperature_k == followed.path[-1][1] == 300.0 + 10.0 * len(calls)
+
+
+def test_a_followed_history_that_cannot_be_followed_leaves_the_air_to_the_solver(monkeypatch):
+    from planetgen.physics import gas_equilibrium, surface_air
+    import dataclasses
+    body, (setting, _, state) = _a_world_with_its_air_input()
+    assert air_history.follow(body, dataclasses.replace(setting, giant=True), state) is None
+    assert air_history.follow(body, dataclasses.replace(setting, starlight_w_m2=setting.starlight_w_m2 * 1.5), state) is None      # a setting the history does not give at the star's age
+
+    def hopeless(aged, start_k):
+        raise gas_equilibrium.EquilibriumError("no convergence")
+
+    monkeypatch.setattr(surface_air, "solve", hopeless)
+    assert air_history.follow(body, setting, state) is None
+    monkeypatch.setattr(surface_air, "solve", lambda aged, start_k: None)
+    assert air_history.follow(body, setting, state) is None
+
+
+def test_a_temperature_history_reads_the_anchors_a_followed_air_settled_at_and_solves_nothing_again(monkeypatch):
+    body, (setting, start_k, state) = _a_world_with_its_air_input()
+    steps = air_history.run(body)
+    ages = [step.age_gyr for step in steps]
+    path = tuple((ages[index], 250.0 + index) for index in (0, len(ages) // 2, len(ages) - 1))
+    monkeypatch.setattr(air_history, "_solved_temperature", lambda *args: pytest.fail("a followed history is not solved again"))
+    result = air_history.run(body, air_input=(setting, start_k, state, path))
+    assert [step.temperature_k for step in result if step.anchor] == [temperature for _, temperature in path]
+    assert result[0].temperature_k == 250.0 and result[-1].temperature_k == 250.0 + len(ages) - 1
+    unmatched = ((ages[0], 250.0), (ages[3] * 1.01, 255.0), (ages[-1], 260.0))        # an age the schedule has no step at: the history is solved in full as before
+    monkeypatch.setattr(air_history, "_solved_temperature", lambda aged, start_k, entry_state: 200.0)
+    assert all(step.temperature_k == 200.0 for step in air_history.run(body, air_input=(setting, start_k, state, unmatched)) if step.anchor)

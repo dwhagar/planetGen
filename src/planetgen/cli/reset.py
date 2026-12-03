@@ -2,17 +2,19 @@
 # planetgen.cli.reset
 
 """
-Wipes every generated sector/system/galaxy row out of the configured
-planetGen database, leaving it empty and ready for a fresh galaxy --
-`TRUNCATE TABLE` (not `DROP DATABASE`/`DROP TABLE`) against every real
-table `schema.sql` defines except `schema_migrations`, so:
+Wipes every generated row out of the configured planetGen database, leaving it empty and ready for a new galaxy.
+
+It runs `TRUNCATE TABLE` (not `DROP DATABASE`/`DROP TABLE`) against every real
+table of the database except the bookkeeping tables (`_EXCLUDED_TABLES`:
+`schema_migrations`, the id counters `id_blocks` and `id_counters`, and the
+job engine's own `engine_items` and `engine_piece_results`), so:
 
   - The schema itself (tables, indexes, foreign keys, the `sector_objects`
     view) is left completely intact -- nothing needs re-creating
     afterward, and `schema_migrations`'s own bookkeeping (this database's
     current DDL version) is untouched, so a later `planetgen.cli.migrate` run still
     correctly sees "already current" instead of re-running migrations
-    against a wiped-but-still-v22 database.
+    against a database whose schema is current.
   - `id_blocks` (the id counters writers reserve blocks of ids from,
     PERF.13) is kept too (DB.3). Another process that is still running
     (the web app, a generation worker) may hold a block of ids it reserved
@@ -21,18 +23,23 @@ table `schema.sql` defines except `schema_migrations`, so:
     one of them would fail on a duplicate primary key. Kept, they carry
     on past every block ever handed out, so the new galaxy's ids start
     where the old one's stopped rather than at 1.
-  - The table list is discovered live via `SHOW FULL TABLES ... WHERE
-    Table_type = 'BASE TABLE'` (excluding `_EXCLUDED_TABLES`), not
+  - The table list is discovered live from `information_schema.tables`
+    (every `BASE TABLE` of the database, less `_EXCLUDED_TABLES`), not
     hand-maintained here -- a future schema change that adds a new content
     table is picked up automatically, and a view (`sector_objects`) is
     never a `BASE TABLE` so it's excluded for free, no special-casing
     needed.
+  - A table that holds no row and whose id counter was never used is not
+    truncated at all: there is nothing in it to clear (OPS.254).
 
-Deliberately does NOT touch the separate control schema
+The wipe is a run of the job engine (the `reset-galaxy` command through the wrapper, OPS.196): one piece to a table and a last one that tidies, so a reset that
+is stopped leaves the tables wiped so far wiped, and running it again finishes the rest.
+
+Deliberately does NOT wipe the separate control schema
 (`control_schema.sql` -- admin logins/sessions/API keys/audit log,
 `planetgen.db.store.control_mysql_config`'s own database): resetting the
 galaxy's content has no reason to also sign every admin out or forget
-their accounts, and this script never even connects to that schema.
+their accounts. (As a run of the job engine the reset does write there: the ledger of a run's jobs lives in the control database, `queue/planrows.py`.)
 
 This is destructive and cannot be undone -- by default, prompts for the
 exact database name to be typed back before doing anything (`--yes` skips
@@ -70,7 +77,7 @@ _EXCLUDED_TABLES = {"schema_migrations", "id_blocks", "id_counters", "engine_ite
 """set: Real tables that exist in every fresh database but hold
 bookkeeping, not galaxy content -- never truncated (`id_blocks`: see this
 module's docstring, DB.3; `id_counters`, DB.20: a number is never given twice). `sector_objects` (a
-VIEW) needs no equivalent entry here; `SHOW FULL TABLES ... BASE TABLE`
+VIEW) needs no equivalent entry here; the `BASE TABLE` filter of `_table_facts`
 already excludes it."""
 
 
@@ -177,13 +184,14 @@ class _Tally:
     """What a wipe has counted so far, table by table: `with_rows`, `exact_rows` and `estimated_rows` as `Wiped` has them."""
 
     def __init__(self):
+        """Nothing counted yet; `_wipe_table` adds each table it wipes."""
         self.with_rows = self.exact_rows = self.estimated_rows = 0
 
 
 def _wipe_table(conn, config, table, facts, number, tally):
     """
     Wipes one table of a wipe (OPS.196: the piece of `reset-galaxy`; `wipe` loops over the same): counts what it holds into `tally` and truncates it as one long statement named for the beat, `number`
-    of `len(facts)`; a table with no row and an id counter never used has nothing to clear (OPS.254). `FOREIGN_KEY_CHECKS` must be off on `conn` (`_foreign_keys_off`).
+    of `len(facts)`; a table with no row and an id counter never used has nothing to clear (OPS.254). `FOREIGN_KEY_CHECKS` must be off on `conn` (`wipe` and `_wipe_facts` turn it off).
     """
     held, exact = _rows_held(conn, table, facts[table][0])
     tally.with_rows += 1 if held else 0
@@ -262,6 +270,7 @@ def reset_galaxy_pieces(params, cursor):
 def _wipe_facts(ctx):
     """The facts of the tables the unit wipes and what it has counted, read once for the unit and on the connection that wipes (`FOREIGN_KEY_CHECKS` off for it, until `TIDY_PIECE`)."""
     def make():
+        """Reads the facts and turns the foreign key checks off on the unit's connection: run once, by the first piece that asks (`ctx.kept`)."""
         facts = _table_facts(ctx.db, ctx.config.database)
         ctx.db.execute("SET FOREIGN_KEY_CHECKS = 0")
         return facts
@@ -344,6 +353,13 @@ def reset_database(config, dry_run=False, assume_yes=False):
 
 
 def main():
+    """
+    Parses the command line and resets the database (`reset_database`), which asks first unless `--yes` or `--dry-run` is given.
+
+    The process ends with status 0 after a reset or a dry run; 1 when nothing was wiped (the confirmation was declined, or the database has no content table), when the database could
+    not be used (also one whose schema is newer than this code), when Redis did not answer, when another run holds the machine or when the run was stopped in the queue; and 143 when a
+    SIGTERM stopped the reset (`process.Stopped`).
+    """
     parser = argparse.ArgumentParser(
         description="Wipe every generated sector/system/galaxy row from the configured planetGen "
                      "database, leaving its schema and control (admin) schema intact.",

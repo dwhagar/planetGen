@@ -838,6 +838,37 @@ def _flag_scattered_runaway(system, row):
     system.runaway_origin = runaway.origin
 
 
+def bright_star_config(args, fill, row):
+    """
+    The `SystemConfig` of the system built around the stored bright star `row` (GEN.1929): the run's arguments (`run_system.build_system_config`), the star's population, the terms of its place
+    (`fill.place_terms`: the passing stars' reach on the planets, the wide pair and the comet cloud) and the history of the cluster it was born in (GEN.1288: the cluster pulls planets off the stars it holds).
+    """
+    cfg = run_system.build_system_config(args)
+    cfg.POPULATION = row["population"]
+    cfg.PLACE_TERMS = fill.place_terms
+    cfg.CLUSTER_HISTORY = fill.cluster_history(row)
+    return cfg
+
+
+def build_bright_star_system(args, fill, row, galactic_center_dist_ly):
+    """
+    The one build of a system around a stored bright star (GEN.1929), for every route that makes it: the sector's fill (`_add_preplaced_systems`) and a star charted alone
+    (`sector_context.build_scattered_star_system`, `POST /api/uncharted-systems/<id>/generate`) call it, so the same row is the same system either way. The star's own data, its companion,
+    planets and moons come from its stored `seed` (without disturbing the caller's draw stream); a row with members is built from the tree it stored (`fill.stored_plan`, GEN.315),
+    a row without is one star, and neither draws a companion of its own. A pre-placed O or B star is marked a runaway when its seed says it is one (`_flag_scattered_runaway`, GEN.329).
+
+    Returns:
+        tuple: `(StarSystem, SystemConfig)`.
+    """
+    cfg = bright_star_config(args, fill, row)
+    with draw.bound(row["seed"]):
+        system = StarSystem(system_config=cfg, galactic_center_dist_ly=galactic_center_dist_ly,
+                            primary_star_params=brightStars.star_params(row),
+                            member_tree=fill.stored_plan(row["id"]))
+    _flag_scattered_runaway(system, row)
+    return system, cfg
+
+
 def _add_preplaced_systems(sector, args, fill, galactic_center_dist_ly):
     """Builds a full system around each of the sector's pre-placed bright
     stars (`fill.bright_rows`) and places it first, at its stored point.
@@ -846,15 +877,7 @@ def _add_preplaced_systems(sector, args, fill, galactic_center_dist_ly):
     (`fill.stored_plan`, GEN.315), a row without is one star: neither draws a companion of its own."""
     for place, row in enumerate(fill.bright_rows):
         bodybeat.system(f"Pre-placed star {place + 1} of {len(fill.bright_rows)}: bodies made")      # OPS.266
-        cfg = run_system.build_system_config(args)
-        cfg.POPULATION = row["population"]
-        cfg.PLACE_TERMS = fill.place_terms
-        cfg.CLUSTER_HISTORY = fill.cluster_history(row)           # GEN.1288: the cluster pulls planets off the stars it holds
-        with draw.bound(row["seed"]):
-            system = StarSystem(system_config=cfg, galactic_center_dist_ly=galactic_center_dist_ly,
-                                primary_star_params=brightStars.star_params(row),
-                                member_tree=fill.stored_plan(row["id"]))
-        _flag_scattered_runaway(system, row)
+        system, cfg = build_bright_star_system(args, fill, row, galactic_center_dist_ly)
         entry = sector.add_preplaced_system(system, brightStars.local_position_ly(row, fill.center_pc),
                                             system_config=cfg)
         entry.bright_star_id = row["id"]

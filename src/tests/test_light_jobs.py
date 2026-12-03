@@ -393,3 +393,16 @@ def test_a_job_that_ends_on_its_own_leaves_its_seconds_for_its_kind_and_one_the_
     forker.end(fine)
     duty.turn()
     assert len(kept) == 1 and kept[0][1] == 7.0 and kept[0][0].startswith(("api:", "fn:"))
+
+
+def test_a_light_jobs_holder_reports_what_its_processes_hold_not_its_claim(duty):
+    """OPS.339: the held figure was the claim itself, so nothing of a running job's claim was left to be taken in the gate's reckoning."""
+    connection, _clock, _forker, _held = duty.test
+    _submit(connection)
+    duty.turn()
+    duty.held_mb = lambda pid: 33.0
+    (holder,) = duty.holders()
+    assert (holder.held_mb, holder.peak_mb) == (33.0, 33.0) and holder.claim.mb > 33.0
+    duty.held_mb = lambda pid: 10.0
+    (holder,) = duty.holders()
+    assert (holder.held_mb, holder.peak_mb) == (10.0, 33.0)

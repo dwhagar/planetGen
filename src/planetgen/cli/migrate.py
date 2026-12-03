@@ -16,6 +16,10 @@ for a one-off check/migration outside of a deployment.
 Run it as `python3 -m planetgen.cli.migrate` from anywhere (the editable
 install makes `planetgen` importable).
 
+Run by hand with a migration pending (`update.sh` holds the guard already when it runs this), it takes the update guard first (`_update_guard`, OPS.41, OPS.53): it lists the running and
+queued work and asks before it cancels it (`--yes` does not ask), closes the site, and opens it again when the migration has finished (a failed one leaves it closed). After the migration it makes sure of the control
+schema (the admin logins) beside the database, and prints the first admin login once when it has just made one.
+
 Shows a progress bar while it migrates: one tick per migration step,
 with the elapsed time and an estimate of the time left, and under it a
 bar for a step that works in batches (`alembic_runner.report_progress`),
@@ -26,18 +30,19 @@ every 30 seconds and at each 10 percent.
 Usage:
     python3 -m planetgen.cli.migrate [--mysql-host HOST] [--mysql-port PORT]
                              [--mysql-user USER] [--mysql-password PASSWORD]
-                             [--mysql-database DATABASE] [--status]
+                             [--mysql-database DATABASE] [--status] [--yes]
 
     --status prints "<current version> <target version> <pending steps>
     <database>" and changes nothing (update.sh reads it to decide whether
     to ask about the database).
 
+    --yes cancels the running and queued work without asking, when a
+    migration is pending and update.sh is not the one running this.
+
     Every flag defaults to the same $PLANETGEN_MYSQL_* environment
     variable every other entry point in this project reads (see
-    `planetgen.db.store.MySQLConfig`) -- unlike the pre-MySQL-port version
-    of this script, there is exactly one database to migrate (a MySQL
-    server, not a directory of `*.db` files), so this needs a connection
-    to point at rather than a directory to scan.
+    `planetgen.db.store.MySQLConfig`): the one database the connection
+    names is migrated.
 """
 
 import argparse
@@ -70,15 +75,18 @@ class _LineReporter:
     every `LINE_SECONDS` and at each 10 percent."""
 
     def __init__(self, write=print, clock=time.monotonic):
+        """`write` takes each line and `clock` gives the seconds the lines are spaced by; a test replaces both."""
         self.write, self.clock = write, clock
         self.label = None
         self.last_time = self.last_decile = None
 
     def on_step(self, number, total, from_version, to_version):
+        """A step starts: its line is written, and the lines of a batch start over."""
         self.write(f"Migrating v{from_version} -> v{to_version} (step {number} of {total})")
         self.label = None
 
     def on_progress(self, label, done, total):
+        """`done` of `total` of the batch `label`: a line when the label is new, at each tenth, when `LINE_SECONDS` have passed since the last line, and once at the end."""
         now = self.clock()
         decile = int(10 * done / total) if total else 0
         if label != self.label:
@@ -104,6 +112,7 @@ def _migrate_with_progress(config):
     stage = None
 
     def on_step(number, total, from_version, to_version):
+        """A step starts: the bars are opened at the first one (nothing pending draws nothing) and the step bar moves on."""
         nonlocal stage
         if stage is None:
             stage = stage_progress.StageProgress(total, kind="migrate", stats=_stats_or_none(config))
@@ -111,6 +120,7 @@ def _migrate_with_progress(config):
         stage.stage(f"Migrating v{from_version} -> v{to_version} (step {number} of {total})")
 
     def on_progress(label, done, total):
+        """`done` of `total` of a step that works in batches, on the bar under the steps'."""
         if stage is not None:
             stage.detail(label, done, total)
 
@@ -223,6 +233,12 @@ def _update_guard(config, yes):
 
 
 def main():
+    """
+    Migrates the database the connection names and makes sure of the control schema beside it; `--status` only prints where the schema stands.
+
+    It exits 1 when the status could not be read, when the running work was not canceled (`_update_guard`), when the migration failed or ended short of the current version, or when the control
+    schema could not be set up.
+    """
     parser = argparse.ArgumentParser(
         description="Bring the configured MySQL database's schema_migrations bookkeeping up to date, "
                      "and the control schema (admin logins/sessions/API keys -- see control_schema.sql) "

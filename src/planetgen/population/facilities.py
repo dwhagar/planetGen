@@ -22,6 +22,7 @@ from planetgen.util import draw
 from planetgen.physics import unit_registry as units
 
 _km_to_au = units.converter("km", "au")
+"""callable: Kilometers to astronomical units (the period and speed formulas take the orbit's radius in au)."""
 
 PLACEMENTS = ("terrestrial", "orbital", "asteroid", "standalone")
 """tuple: Every `facilities.placement`."""

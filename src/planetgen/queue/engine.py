@@ -11,7 +11,7 @@ A command that declares `pieces` and `do` (`commands.CommandSpec`) does not writ
   a unit of pieces that cost unequal amounts (a dense sector against a sparse one) has a bar, a judge's expected rate and a profile that follow the work and not the number of pieces. The cursor,
   the fence and the done mark count pieces, never weights.
 * **Stop and pause between two pieces.** Before a piece, at most every `CHECK_SECONDS`, the engine reads whether the run is still live and whether the queues are held. A run that is no longer
-  live (canceled, failed, ended from outside) ends the unit with `UnitStopped`, which `units._do_unit` answers by leaving the unit undone; a pause holds the unit where it stands, shown in
+  live (canceled, failed, ended from outside) ends the unit with `UnitStopped`, which `units._work_of_unit` answers by leaving the unit undone; a pause holds the unit where it stands, shown in
   the beat as waiting on `pause`, until the queues are let go or the run ends.
 * **`ctx`**, the one object a piece is handed: `ctx.args` and `ctx.kind`, `ctx.cursor`, the unit's database connection (`ctx.db`, opened from `args["database"]` the first time it is asked
   for and closed by the engine), `ctx.commit()`, `ctx.sql(statement, label)` (`queue/longsql.py`) and the second-level count, `ctx.step(name, total)` and `ctx.advance(n)` (OPS.192: a bar under the unit's own on the pages). A converted command commits only through `ctx.commit()`: where the cursor is stored with the
@@ -24,7 +24,8 @@ has a ledger row it is the fence (OPS.217: `attempts.Attempt.commit`) and the sa
 JSON before the unit keeps it, so a resumed unit and an undisturbed one hand `gather` the same kinds of value. A command that does not `resume` always starts at 0 and stores no cursor. A unit with no
 ledger row (a command run alone, a test's own stage) starts at 0 and commits plainly.
 
-**A command without `pieces` runs as it always has** (`commands.unit_function`) until the item of its family converts it. Nothing here changes what a command computes.
+**A command without `pieces` runs as its own `unit` function** (`commands.unit_function`). Every registered command gives `pieces` and `do` today; the path stays for one that does not. Nothing
+here changes what a command computes.
 """
 
 import json
@@ -39,7 +40,7 @@ CHECK_SECONDS = 1.0
 costs Redis one read of each a second, and a cancel or a pause is honoured within a second of the piece in hand ending."""
 
 PAUSE_POLL_SECONDS = 2.0
-"""float: How often a unit held by a pause looks at the flag and the run again. Defined by the program, not a physical value (the same as `pause.WAIT_SECONDS`, which a worker waits by)."""
+"""float: How often a unit held by a pause looks at the flag and the run again. Defined by the program, not a physical value (the same value as `pause.WAIT_SECONDS`)."""
 
 PAUSE_TAG = "pause"
 """str: What the beat says a unit held between two pieces by a pause waits on (`unitbeat.waiting`)."""
@@ -71,6 +72,11 @@ class Context:
     """
 
     def __init__(self, kind, args, report, *, redis=None, run_id=None, stage=None, unit=None, job=None, cursor=0, clock=time.monotonic, attempt=None, halt=None):
+        """
+        `report(done, total)` is the unit's beat and `cursor` the number of pieces an earlier attempt finished (0 for a unit that starts at its first). `redis`, `run_id`, `stage`, `unit` and `job` say
+        where the unit runs: without `redis` and `run_id` the run's state and the pause are not read. `attempt` is the unit's `attempts.Attempt` (or `None`) and `halt` the callable asked before every
+        piece (`run`).
+        """
         self.kind, self.args, self.report, self.cursor = kind, args, report, cursor
         self.redis, self.run_id, self.stage, self.unit, self.job = redis, run_id, stage, unit, job
         self.clock = clock
@@ -246,6 +252,7 @@ class Context:
         self._checked_at = self.clock()
 
     def _check_live(self):
+        """Reads the run's state from its record and raises `UnitStopped` unless it is `running` (held, canceled, failed, done, or the record gone)."""
         state = runrecord._s(self.redis.hget(runrecord.run_key(self.run_id), "state"))
         if state != "running":
             raise UnitStopped(f"the run is {state or 'gone'}")

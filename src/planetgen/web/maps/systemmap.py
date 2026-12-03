@@ -1,8 +1,8 @@
 # planetgen/web/maps/systemmap.py
 
 """
-Interactive 2D "System Map" for `system.py`: a true top-down plot of every
-body's *real* position, not a schematic. Each star, planet, moon, and
+Interactive 2D "System Map" for the system page (`web/system_pages.py`): a true
+top-down plot of every body's *real* position, not a schematic. Each star, planet, moon, and
 asteroid belt is placed at its actual angle (from `position_x/y_km`,
 already stored relative to whatever it orbits -- see
 `physics.planets.update_orbital_position`'s docstring) and a distance from
@@ -24,32 +24,46 @@ origin too, split by their real mass ratio from
 `query.system_detail`'s `binary_mutual_position_x/y/z_km` (read from the pair's orbit node), the secondary's position
 relative to the primary). A 'wide' (S-type) pair's two stars each anchor
 their own independent set of planets/belts (`planets.star_id`/
-`asteroid_belts.star_id` says which) -- unlike the old schematic map, this
-one draws both stars' full systems in the same true-position scene (no
-need for the old "primary only, see the tables below for the secondary"
-compromise: once real absolute positions exist, a wide pair's second star
-and its planets are just more points in the same frame).
+`asteroid_belts.star_id` says which), and each star gets a scene of its
+own (`_render_wide_binary_scenes`): the primary's is the "system" scene,
+with a small marker for the secondary at its real direction, and a click
+on that marker opens the secondary's scene. A wide pair's real separation
+(tens to thousands of AU) is far larger than either star's own planetary
+system, so one radial scale shared by both would crush the planets. A
+system's further stars, and the inner pairs of its tree that hold planets
+or belts, get a marker and a scene of their own the same way
+(`_member_stars_scenes`, MAP.290; `_node_pair_hosts`, GEN.332).
 
-Each body is colored by planet class and sized (log-scaled, so a Class D
-moonlet and a Class J gas giant both stay visible on the same diagram) by
-`radius_km` -- unrelated to the *radial position* log scale above, which
-only ever concerns where a body sits, never how big its own marker is.
+Each body is colored by planet class, and a planet's marker is sized
+(log-scaled, so a small Class D body and a Class J gas giant both stay
+visible on the same diagram) by `radius_km` -- unrelated to the *radial
+position* log scale above, which only ever concerns where a body sits,
+never how big its own marker is.
 
-Unlike `starmap.py`'s draggable 3D cube (positions come straight from
-stored (x, y, z) coordinates -- there's real 3D data to project), this
-map only ever needs a flat top-down projection (x, y; z is dropped, the
+Unlike the Sector Map's 3D scene (`starmap.py`: positions come straight
+from stored (x, y, z) coordinates -- there's real 3D data to project), this
+diagram only ever needs a flat top-down projection (x, y; z is dropped, the
 same way a real solar-system diagram ignores the small inclination every
 planet's orbit actually has) -- so instead of a rotatable scene, this
-renders one flat `<svg>` per "scene": the whole system, plus one more for
-every planet that has moons (moons orbit their own parent planet, a
-completely different distance scale, so they get their own scene and
-their own local log-radial fit rather than sharing the system scene's).
-`static/systemmap.js` just toggles which scene is visible. Clicking a
-planet with moons swaps the view so that planet sits at the scene's own
-origin with its own moons arranged around it (mirroring a real "zoom into
-this planet's moon system" diagram); clicking any other object or a belt
-instead fills the info side panel from its `data-*` attributes, exactly
-like `starmap.py`/`sectorscene.js`'s own click-for-info pattern.
+renders one flat drawing (two sibling `<svg>` layers, `_scene_svg_pair`)
+per "scene": the whole system, plus one more for every planet that has
+moons (moons orbit their own parent planet, a completely different
+distance scale, so they get their own scene on one linear scale of its
+own, MAP.308, rather than sharing the system scene's log scale; a second
+scene at true body size where that differs, and one for a planet's
+irregular moons, GEN.1086). `static/systemmap.js` just toggles which scene
+is visible. Clicking a planet with moons swaps the view so that planet
+sits at the scene's own origin with its own moons arranged around it
+(mirroring a real "zoom into this planet's moon system" diagram); clicking
+any other object or a belt instead fills the info side panel from its
+`data-*` attributes, the same click-for-info pattern the Sector Map has
+(`static/sectorscene.js`).
+
+The panel also holds the 3D view when `render_system_map_panel` is given a
+`scene_url` (MAP.74): the page scripts (`static/systempage3d.js`,
+`static/systemview3d.js`) fetch the system's scene JSON there
+(`systemscene.build_scene`) and draw it, and the Diagram and 3D buttons
+switch between the two.
 
 Every star/planet/moon marker's flat SVG circle is also live-rendered as a
 small rotating shaded sphere (three.js, same vendored build
@@ -103,6 +117,8 @@ from planetgen.physics import planet_class_text, planet_type, trojan_overlay, tr
 # what keeps that bounded).
 _VIEW_SIZE_PX = 700.0
 _CENTER_PX = _VIEW_SIZE_PX / 2
+"""float: The middle of the square frame on both axes: where a scene's own anchor is drawn (its star, a pair's barycenter, a
+moon scene's planet)."""
 
 # A body's *ideal* radial distance from its own anchor is log-scaled
 # between these two bounds (see `_radial_scale_bounds`/`_radial_px`) --
@@ -127,29 +143,35 @@ _COMPANION_STEP_PX = 36.0
 _COMPANION_TURN_RAD = 0.35
 _GOLDEN_ANGLE_RAD = 2.399963
 _RELAX_ITERATIONS = 30
+"""int: The most passes `_relax_markers` makes over the markers; it stops sooner, after a pass that moves none."""
 
-# Planet/moon marker radius is log-scaled against these two bounds --
-# Class D's own floor and Class J's own ceiling (see
-# `program_constants.PLANET_CLASSES`) -- rather than each system's own
+# A planet's marker radius is log-scaled against these two fixed bounds
+# (a small Class D body and the largest Class J giant; `tuning.PLANET_CLASSES`
+# itself lists no sizes) -- rather than each system's own
 # min/max, so a given radius_km always maps to the same dot size across
 # every system's map, not just relative to its own system-mates.
 _BODY_RADIUS_LO_KM = 50.0
 _BODY_RADIUS_HI_KM = 250_000.0
 _PLANET_MIN_R = 6.0
 _PLANET_MAX_R = 24.0
+"""float: With `_PLANET_MIN_R`, the smallest and the largest radius, px, of a planet's marker (`_planet_radius_px`)."""
 _MOON_MIN_R = 4.5
 _MOON_MAX_R = 19.0
+"""float: With `_MOON_MIN_R`, the same two bounds for a moon's marker. Nothing reads them today: a moon scene sizes its bodies
+on its own linear scale (`_moon_scene_scale`, MAP.308)."""
 
 _STAR_MIN_R = 22.0
 _STAR_MAX_R = 48.0
+"""float: With `_STAR_MIN_R`, the smallest and the largest radius, px, of a star's marker (`_star_radius_px`)."""
 
-# A drilled-into planet acting as its own moon-system's "star" is drawn at
-# one fixed size regardless of its actual radius_km -- it's the diagram's
-# new focal point, not a body being measured against its own moons on the
-# same log scale.
+# The one fixed size a drilled-into planet was drawn at as its own
+# moon-system's "star", regardless of its actual radius_km. Nothing reads
+# it today: a moon scene sizes its planet from its real radius on the
+# scene's own linear scale (`_moon_scene_scale`, MAP.308).
 _CENTER_PLANET_R = 36.0
 
 _ZONE_LABELS = {"h": "Hot zone", "e": "Ecosphere", "c": "Cold zone"}
+"""dict: The info panel's words for a planet's or a moon's stored `zone` letter; any other value shows nothing."""
 
 # An asteroid belt is a *range* of orbit radii -- drawn as a full ring
 # around its own anchor, the natural true-position shape for "every angle
@@ -206,23 +228,29 @@ _CLASS_COLORS = {
     "Z": "#d6b08a",
 }
 _DEFAULT_CLASS_COLOR = "#8a8f9c"
+"""str: The grey `class_color` gives a body with no class letter or one `_CLASS_COLORS` lacks."""
 
 
 def class_color(planet_class):
+    """The marker color (`#rrggbb`) of a planet class letter, in either case; `_DEFAULT_CLASS_COLOR` for none or an unknown one."""
     return _CLASS_COLORS.get((planet_class or "").upper(), _DEFAULT_CLASS_COLOR)
 
 
 def _class_description(planet_class, moon=False):
+    """The info panel's description of a class letter (`planet_class_text.description`; `moon` words it for a moon), or "" for
+    none or a letter `planet_class_text.DESCRIPTIONS` lacks."""
     letter = (planet_class or "").upper()
     return planet_class_text.description(letter, moon) if letter in planet_class_text.DESCRIPTIONS else ""
 
 
 def _hex_to_rgb01(hex_color):
+    """`(r, g, b)`, each 0 to 1, of a `#rrggbb` color."""
     hex_color = hex_color.lstrip("#")
     return tuple(int(hex_color[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
 def _darken_hex(hex_color, amount):
+    """`hex_color` with its lightness (HLS) lowered by `amount`, never under 0: a marker's stroke is its fill darkened."""
     r, g, b = _hex_to_rgb01(hex_color)
     hue, light, sat = colorsys.rgb_to_hls(r, g, b)
     light = max(0.0, light - amount)
@@ -240,6 +268,8 @@ def _text_color_for(hex_color):
 
 
 def _log_scale(value_km, lo_km, hi_km, min_px, max_px):
+    """Where `value_km`, held between `lo_km` and `hi_km`, falls on a log scale that runs from `min_px` to `max_px`; `min_px`
+    for no value or one of 0 or less."""
     if not value_km or value_km <= 0:
         return min_px
     value_km = max(lo_km, min(hi_km, value_km))
@@ -248,10 +278,13 @@ def _log_scale(value_km, lo_km, hi_km, min_px, max_px):
 
 
 def _planet_radius_px(radius_km):
+    """A planet marker's radius, px: its `radius_km` on the fixed log scale from `_BODY_RADIUS_LO_KM` to `_BODY_RADIUS_HI_KM`."""
     return _log_scale(radius_km, _BODY_RADIUS_LO_KM, _BODY_RADIUS_HI_KM, _PLANET_MIN_R, _PLANET_MAX_R)
 
 
 def _star_radius_px(radius_km):
+    """A star marker's radius, px: `_STAR_MIN_R` plus 9 px times the square root of its radius in solar radii, at most
+    `_STAR_MAX_R`; `_STAR_MIN_R` for a star with no radius."""
     if not radius_km or radius_km <= 0:
         return _STAR_MIN_R
     ratio = radius_km / _SUN_RADIUS_KM
@@ -402,6 +435,8 @@ _LABEL_CHAR_WIDTH_PX = 8.5
 _LABEL_MIN_HALFWIDTH_PX = 20.0
 _LABEL_HALF_HEIGHT_PX = 9.0
 _LABEL_GAP_PX = 4.0
+"""The numbers a name label's box is worked out from, px: the width a character is taken to have and the least half width of
+a label (`_label_half_width_px`), half the height of a line of text, and the gap between a marker's edge and its label."""
 
 # Tried in this order for every body -- "below"/"above" first (the
 # original two, cheapest to read since they sit on the marker's own
@@ -482,6 +517,7 @@ _RING_REACH = 1.7  # a gas giant's ring ellipse, `rx` = 1.7 r
 
 
 def _circle_box(cx, cy, r):
+    """The `(x1, y1, x2, y2)` box of a circle."""
     return (cx - r, cy - r, cx + r, cy + r)
 
 
@@ -520,6 +556,7 @@ def _label_half_width_px(text):
 
 
 def _rects_overlap(a, b):
+    """Whether two `(x1, y1, x2, y2)` boxes overlap; two that only touch do not."""
     ax1, ay1, ax2, ay2 = a
     bx1, by1, bx2, by2 = b
     return ax1 < bx2 and ax2 > bx1 and ay1 < by2 and ay2 > by1
@@ -627,11 +664,13 @@ def _label_sides_2d(entries, seed_rects=None, bounds=_DEFAULT_BOUNDS):
 
 
 def _data_attrs(attrs):
+    """`attrs` as ` data-<key>="<value>"` attributes, each value escaped; a key whose value is `None` is left out."""
     return "".join(f' data-{key}="{esc(value)}"' for key, value in attrs.items() if value is not None)
 
 
 _LIFE_BADGE_FILL = "#3ecf6e"
 _LIFE_BADGE_STROKE = "#1c7a3e"
+"""str: The fill and the rim of the small green "Supports life" badge on a marker (`_body_marker_svg`)."""
 
 
 def _label_position(cx, cy, r_px, direction, gap):
@@ -778,6 +817,9 @@ def _body_marker_svg(cx, cy, r_px, planet_class, body_type, label_text, extra_cl
 
 
 def _star_marker_svg(cx, cy, r_px, star, attrs, bounds=_DEFAULT_BOUNDS):
+    """One star's clickable `<g>`: a circle in the star's color (`star_color`) with its name under it, the name slid back
+    inside `bounds` where it would cross a side edge. `attrs` are its `data-*` attributes (`_star_attrs`); its look record
+    (`bodylook.star_look`) is added to them as `data-look`."""
     fill, stroke = star_color(star["star_type"], star["temperature_k"], star["luminosity_w"])
     name = attrs.get("name", "star")
     # Handed to the client as `data-look` like a planet's (see `_planet_attrs`) so `static/systemmap.js`'s
@@ -807,13 +849,15 @@ def _life_class_text(planet):
 
 
 def _atmosphere_text(planet):
+    """The info panel's atmosphere line: the stored `atmosphere` text, or "None (airless)" when the row has none or stores
+    the word "None"."""
     atmosphere = planet.get("atmosphere")
     return atmosphere if atmosphere and atmosphere != "None" else "None (airless)"
 
 
 def _pressure_text(planet, has_atmosphere):
-    """MAP.117: the side panel's surface pressure, "None" for an airless
-    body (as the habitability text says it, "0 kPa"), left out when the row has no value."""
+    """MAP.117: the side panel's surface pressure, "0 kPa" for an airless
+    body (as the habitability text says it), left out when the row has no value."""
     if not has_atmosphere:
         return "0 kPa"
     pressure_pa = planet.get("atmospheric_pressure_pa")
@@ -821,6 +865,18 @@ def _pressure_text(planet, has_atmosphere):
 
 
 def _planet_attrs(planet, kind="planet", parent_name=None, scene_target=None):
+    """
+    The `data-*` attributes of a planet's or a moon's marker (`_data_attrs`): what the info panel shows, already formatted,
+    the look record its sphere is painted from, and the raw numbers the page scripts work with (`xkm`, `ykm`, `radiuskm`,
+    `masskg`, `vxkms`, `vykms`).
+
+    Args:
+        planet (dict): The `planets` or `moons` row.
+        kind (str): `"planet"` or `"moon"`.
+        parent_name (str, optional): For a moon, the name of its planet (`parent`).
+        scene_target (str, optional): The scene a click on the marker opens (`scene`); with it goes `moons`, the count of
+            the body's moons.
+    """
     atmosphere = planet.get("atmosphere")
     has_atmosphere = bool(atmosphere) and atmosphere != "None"
     surface_temp_k = planet.get("surface_temperature_k")
@@ -994,14 +1050,18 @@ def _trojan_region_svg(region, planets, star_of, anchor_of, lo, hi):
 
 _FACILITY_HALF_PX = 4.5
 _FACILITY_HOST_GAP_PX = 6.0
+"""float: Half the width of a facility's diamond, and the least distance outside its host's marker an orbital facility's ring
+is drawn at, px."""
 
 
 def _facility_angle_deg(facility):
+    """A facility's angle round its host, degrees: its stored `orbit_phase_deg`, or without one a fixed angle worked out from its id."""
     phase = facility.get("orbit_phase_deg")
     return phase if phase is not None else (int(str(facility["id"]).replace("-", ""), 16) % 4096 * 137.5) % 360.0
 
 
 def _facility_point(anchor_x_px, anchor_y_px, radius_px, facility):
+    """The point `radius_px` from the anchor at the facility's angle (`_facility_angle_deg`), +y up the page."""
     theta = math.radians(_facility_angle_deg(facility))
     return anchor_x_px + radius_px * math.cos(theta), anchor_y_px - radius_px * math.sin(theta)
 
@@ -1034,6 +1094,7 @@ def _facility_marker_svg(cx, cy, facility):
 
 
 def _facility_orbit_svg(cx, cy, radius_px):
+    """The ring an orbital facility is drawn on (`.sysmap-facility-orbit`)."""
     return (f'<circle class="sysmap-facility-orbit" cx="{cx:.1f}" cy="{cy:.1f}" '
             f'r="{radius_px:.1f}"></circle>')
 
@@ -1209,10 +1270,10 @@ def _star_scene_svg(scene_id, aria_label, hidden, star, planets, belts, star_att
     Builds one star-centered scene: the given `star` fixed at this scene's
     own origin with its own `planets`/`belts` arranged around it on their
     own dedicated log scale (`_radial_scale_bounds`, computed from nothing
-    but this star's own bodies) -- shared by the "system" scene a
-    single-star or 'wide' (S-type) binary's primary gets
-    (`_render_system_scene`) and the secondary's own drilled-into scene
-    (`_render_wide_secondary_scene`), so each star's planetary system
+    but this star's own bodies) -- shared by a 'wide' (S-type) binary's
+    two scenes, the primary's "system" scene and the secondary's own
+    drilled-into one (`_render_wide_binary_scenes`), and by the scene of
+    each further star or inner pair (`_member_stars_scenes`), so each star's planetary system
     always gets this diagram's full radial pixel budget to itself, never
     sharing it with a companion star's own (potentially vastly larger,
     tens-to-thousands-of-AU) orbital separation the way one shared scale
@@ -1252,7 +1313,7 @@ def _star_scene_svg(scene_id, aria_label, hidden, star, planets, belts, star_att
             (`_facilities_svg`).
 
     Returns:
-        str: A complete `<svg class="sysmap-svg">` scene.
+        str: The scene's two sibling `<svg class="sysmap-svg">` layers (`_scene_svg_pair`).
     """
     regions = [belt for belt in belts if belt.get("lagrange_point")]       # GEN.1150: a giant's trojan region is an arc about its point, not a ring
     belts = [belt for belt in belts if not belt.get("lagrange_point")]
@@ -1316,6 +1377,8 @@ def _star_scene_svg(scene_id, aria_label, hidden, star, planets, belts, star_att
 
 
 def _star_temp_text(star):
+    """A star's temperature for its info panel, in K alone (`format_temperature_k` without the Celsius and Fahrenheit); an en
+    dash when the row has none."""
     temperature_k = star.get("temperature_k")
     return format_temperature_k(temperature_k, companions=False) if temperature_k is not None else "\u2013"
 
@@ -1439,7 +1502,8 @@ def _member_stars_scenes(system, members, facilities, placed):
 
     Args:
         members (list[tuple]): `(star, planets, belts)` for each further star: its `stars` row (with
-            `offset_x_au`/`offset_y_au`) and its own planets and belts.
+            `offset_x_au`/`offset_y_au`) and its own planets and belts. An inner pair that holds planets or belts comes
+            the same way (`_node_pair_hosts`), its row carrying its own `scene_id` and `map_role`.
         placed (list[dict]): The obstacles already in the whole-system
             scene; each marker drawn here is appended.
 
@@ -1585,6 +1649,8 @@ def _render_system_scene(system, stars, planets, belts, facilities=None, members
     star_anchor_px = {m["star"]["id"]: (m["cx"], m["cy"]) for m in star_markers}
 
     def anchor_px(star_id):
+        """The scene point the bodies of star `star_id` are drawn around: the middle for a single star or a close pair (the
+        shared barycenter), else that star's own marker."""
         if close_binary or not is_binary:
             return _CENTER_PX, _CENTER_PX
         return star_anchor_px.get(star_id, (_CENTER_PX, _CENTER_PX))
@@ -1827,6 +1893,7 @@ def _render_moon_scene(planet, facilities=None):
 _MOON_MU_KM3_PER_KG_S2 = constants.G * 1.0e-9
 """float: The gravitational constant in km^3 / (kg s^2), for positions in km and speeds in km/s."""
 _SECONDS_PER_YEAR = constants.SECONDS_PER_YEAR
+"""float: Seconds in a year (`physics.constants`), for an irregular moon's period in years (`_irregular_rows`)."""
 
 _IRREGULAR_WINDOWS = {"gas": "the gas of the planet's disk", "encounter": "a close encounter between giants", "exchange": "an exchange with a binary"}
 """dict: The capture window of an irregular moon in the words its info panel uses."""
@@ -1896,6 +1963,7 @@ _POSITION_NOTE = "Position not recorded: drawn at its orbit distance, due east o
 
 
 def _is_bad_number(value):
+    """Whether `value` is a float that is NaN or infinite."""
     return isinstance(value, float) and not math.isfinite(value)
 
 
@@ -1937,6 +2005,7 @@ def _node_pair_hosts(system, stars, planets, belts=()):
         children.setdefault(node.get("parent_node_no"), []).append(node["node_no"])
 
     def below(node_no):
+        """Every star of `stars` under node `node_no` of the stored tree, at any depth."""
         found = [star for star in stars if star.get("parent_node_no") == node_no]
         for sub in children.get(node_no, ()):
             found.extend(below(sub))
@@ -2018,7 +2087,7 @@ def _course_in_system_html(course):
 def render_system_map_panel(system, stars, planets, belts, facilities=None, scene_url=None, nav=None, sky_url=None, sky_star_url=None, sky_help_url=None,
                             course=None):
     """
-    Builds the "System Map" panel embedded in `system.py`: TWO sibling
+    Builds the "System Map" panel embedded in the system page (`web/system_pages.py`): TWO sibling
     `<svg>`s per scene (an orbits-only layer plus a body-marker layer --
     see `_scene_svg_pair`'s own docstring for why two, not one), for the
     whole system plus one more pair for every planet with moons (see the

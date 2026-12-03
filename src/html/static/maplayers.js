@@ -20,7 +20,7 @@
 //                    begin off need urlKeyOn, the parameter that lists the ones turned ON ("show");
 //   legend           null, a string, `{text, swatch, swatchClass}` or `{text, icon, token}`, or `function (on) -> the
 //                    same | null` (`swatch` is a CSS color, `swatchClass` a CSS class that draws the mark; `icon` is a
-//                    point-of-interest symbol of poiicons.js and `token` the CSS custom property that colours it, MAP.320);
+//                    point-of-interest symbol of poiicons.js and `token` the CSS custom property that colors it, MAP.320);
 //   pickerLayer      null, or the picker layer's declaration (mappick.js `addLayer`'s argument), added to a
 //                    map's picker while the layer is on;
 //   fadedWithSectors true when the blocker fade (MAP.149, nearfield.js) hides the layer with the sectors; a
@@ -56,9 +56,13 @@ export const MODES = ["galaxy", "sector", "system"];
 // UX.277: the headings of the View menu a layer is placed under (design-drafts/view-menu-many-options-ux274-2026-11-05.md section 4).
 export const HEADINGS = ["Show", "Color and fill", "Chart and side views", "Move and Settings"];
 
+// This module's own `?v=` query, which the legend puts on the address of a symbol file (static/poi/*.svg) so that it is fetched at the
+// same version; then the namespace of the SVG elements the legend's symbols are made of.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+// A layer's `legend` as `{text, swatch, swatchClass, icon, token}` (null for what it does not give), or null for a layer that has no
+// line: `legend` is a string, an object, or a function of `on` that returns either.
 function entryOf(legend, on) {
   const value = typeof legend === "function" ? legend(on) : legend;
   if (!value) return null;
@@ -67,6 +71,7 @@ function entryOf(legend, on) {
     icon: value.icon || null, token: value.token || null };
 }
 
+// A comma list (a URL parameter's value) as its names, trimmed and the empty ones dropped; [] for none.
 function listOf(value) {
   return String(value || "").split(",").map(function (name) { return name.trim(); }).filter(Boolean);
 }
@@ -88,24 +93,29 @@ export function createLayerRegistry(mode, options) {
   const views = new Map(); // container -> its refresh, one menu or legend per container
   const keyEntries = []; // MAP.234: lines of the key for things drawn that are not a toggled layer, or several layers at once
 
+  // The registered layer `id`, of any mode, or null.
   function find(id) {
     return layers.find(function (layer) { return layer.id === id; }) || null;
   }
 
+  // Whether the layer is on until someone says otherwise.
   function defaultOf(layer) {
     return layer.defaultOn !== false;
   }
 
+  // Whether the layer belongs to this registry's mode.
   function mine(layer) {
     return layer.modes.indexOf(mode) >= 0;
   }
 
+  // A layer's state changed: every menu and legend is brought up to date, then each listener (`onChange`) is told the id and whether the
+  // layer is on.
   function changed(id) {
     views.forEach(function (refresh) { refresh(); });
     listeners.slice().forEach(function (listener) { listener(id, isOn(id)); });
   }
 
-  // The layer's state: what the visitor or the URL set, else its default; false for an unknown id with
+  // The layer's state: what the visitor or the URL set, else its default; true for an unknown id with
   // nothing set.
   function isOn(id) {
     if (state.has(id)) return state.get(id);
@@ -139,7 +149,8 @@ export function createLayerRegistry(mode, options) {
     return !isOn(id) ? "hidden" : isPulled(id) ? "forward" : "shown";
   }
 
-  // Sets every forward-capable layer of the mode in `group` to "hidden", "shown" or "forward" at once.
+  // Sets every layer of the mode in `group` to "hidden", "shown" or "forward" at once; under "forward", a layer that cannot be
+  // pulled forward is shown.
   function setGroup(group, word) {
     forMode().filter(function (layer) { return layer.group === group; }).forEach(function (layer) {
       if (word === "hidden") {
@@ -155,6 +166,11 @@ export function createLayerRegistry(mode, options) {
     });
   }
 
+  // Declares a layer (its fields are listed at the top of this file) and returns it with the defaults filled in; `modes` is the
+  // registry's own mode when not given. Throws for a layer with no id or label, an id already registered, a mode not of MODES, a layer
+  // that begins off with a `urlKey` but no `urlKeyOn`, `keywords` that is not a list of strings, or `settings` that is not a function.
+  // What a URL or the visitor set for the id before the layer came stays in force (the hiding a URL asked for applies when the layer
+  // comes).
   function register(spec) {
     if (!spec || !spec.id || !spec.label) throw new Error("a layer needs an id and a label");
     if (find(spec.id)) throw new Error("layer " + spec.id + " is already registered");
@@ -240,6 +256,8 @@ export function createLayerRegistry(mode, options) {
     if (index >= 0) layers.splice(index, 1);
   }
 
+  // Shows or hides a layer and returns its state. Only a state that differs from the layer's default is held (for an id not registered,
+  // always); the menus, legends and listeners hear of it only when the state changed.
   function setOn(id, on) {
     on = !!on;
     const layer = find(id);
@@ -251,10 +269,12 @@ export function createLayerRegistry(mode, options) {
     return isOn(id);
   }
 
+  // Switches a layer over and returns its new state.
   function toggle(id) {
     return setOn(id, !isOn(id));
   }
 
+  // The layers of this registry's mode, in registration order.
   function forMode() {
     return layers.filter(mine);
   }
@@ -314,7 +334,8 @@ export function createLayerRegistry(mode, options) {
     return params;
   }
 
-  // The legend lines of the layers that are on, in registration order, then the key lines whose thing is drawn: [{id, text, swatch}].
+  // The legend lines of the layers that are on, in registration order, then the key lines whose thing is drawn:
+  // [{id, text, swatch, swatchClass, icon, token}].
   function legend() {
     const lines = [];
     forMode().forEach(function (layer) {
@@ -348,6 +369,7 @@ export function createLayerRegistry(mode, options) {
     return Math.min(1, Math.max(0, sectorShare));
   }
 
+  // Calls the `draw` hook of every layer of the mode that has one, with the scene and whether the layer is on.
   function draw(scene) {
     forMode().forEach(function (layer) {
       if (layer.draw) layer.draw(scene, isOn(layer.id));
@@ -364,6 +386,8 @@ export function createLayerRegistry(mode, options) {
     const buttons = new Map();
     const forwards = new Map();
     let signature = null;
+    // Makes the buttons again for `list` (the layers to show): a heading where the group changes, under it the bulk row of a group that
+    // has one, then a button per layer, with a Forward button beside it for a layer that can be pulled forward.
     function build(list) {
       container.textContent = "";
       buttons.clear();
@@ -406,7 +430,7 @@ export function createLayerRegistry(mode, options) {
         buttons.set(layer.id, button);
         if (layer.forward) {
           // MAP.306: the second button of a row, pulled forward or not (it shows the layer too). MAP.397: the two sit in one row that
-          // never breaks, so "Forward" is never left alone at the start of a line (it said only "Forward" there, and was greyed out for a
+          // never breaks, so "Forward" is never left alone at the start of a line (it said only "Forward" there, and was grayed out for a
           // hidden layer); pulling a hidden layer forward shows it, so the button is always there to press.
           const pair = doc.createElement("span");
           pair.className = "galaxy-kinds-row";
@@ -426,6 +450,8 @@ export function createLayerRegistry(mode, options) {
         }
       });
     }
+    // Brings the menu up to date: the buttons are made again only when the list of available layers changed (their ids, in order); then
+    // every button says whether its layer is on and takes the layer's title, when it has one.
     function refresh() {
       const list = forMode().filter(function (layer) { return !layer.available || layer.available(); });
       const now = list.map(function (layer) { return layer.id; }).join("|");
@@ -478,6 +504,8 @@ export function createLayerRegistry(mode, options) {
         try { doc.defaultView.localStorage.setItem(storageKey, fold.open ? "0" : "1"); } catch (error) { /* the choice is not kept */ }
       });
     }
+    // Draws the lines again from `legend()`: the symbol or the swatch of a line that has one, then its text. The container is hidden while
+    // there is no line.
     function refresh() {
       const lines = legend();
       body.textContent = "";
@@ -487,7 +515,7 @@ export function createLayerRegistry(mode, options) {
         row.className = "map-layer-legend-line";
         row.dataset.layer = line.id;
         if (line.icon) {
-          // MAP.320: the kind's own symbol (static/poi/<icon>.svg) in its token's colour; the words beside it name it.
+          // MAP.320: the kind's own symbol (static/poi/<icon>.svg) in its token's color; the words beside it name it.
           const symbol = doc.createElementNS(SVG_NS, "svg");
           symbol.setAttribute("class", "poi-icon map-layer-legend-icon poi-" + line.icon);
           symbol.setAttribute("aria-hidden", "true");
@@ -539,9 +567,10 @@ export function createLayerRegistry(mode, options) {
     // Asks every menu and legend drawn from this registry to bring itself up to date (an `available` or a
     // `title` changed without a layer being switched).
     refresh: function () { views.forEach(function (refresh) { refresh(); }); },
+    // UX.277: the headings of the View menu (a copy of HEADINGS), which viewmenu.js lays its menu out by.
+    headings: HEADINGS.slice(),
     // UX.278: a menu drawn by another module (viewmenu.js) hands its refresh over, one per container, so a layer switching
     // brings it up to date as it does the menu `renderMenu` draws.
-    headings: HEADINGS.slice(),
     attachView: function (container, refresh) { views.set(container, refresh); },
     readUrl: readUrl,
     writeUrl: writeUrl,

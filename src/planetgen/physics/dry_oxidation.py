@@ -25,8 +25,10 @@ condensing olivine holds. This module is that law and what follows from it:
 
 Limits. The paper was read in part (the abstract and the section of the three cases above); the solar-gas end (`E` of 1 to 10) is not in what was read, so the reduced end
 rests on the enstatite chondrites' 0.4 mol percent. The minor oxides of the rock are left out of the iron balance (`rock_feo` is found from the Mg, Si, Ca and Al oxides alone,
-a few percent too high in FeO). Metal here is iron-nickel metal and the troilite takes the iron of the sulfur `volatile_depletion` keeps at the zone's cut, which is about twice the ordinary chondrites' (0.6 against 0.3 of the Sun's at 2.7 AU). The norm shares one iron fraction between its olivine and pyroxene; a carbon-rich star's belt keeps the analogue's grains. The belt's members
-(`belt_member`, `captured_composition`, the belt page) still read the ordinary column of the kernel and the analogue's table until the belt records its enrichment.
+a few percent too high in FeO). Metal here is iron-nickel metal and the troilite takes the iron of the sulfur `volatile_depletion` keeps at the zone's cut, which is about twice the ordinary chondrites' (0.6 against 0.3 of the Sun's at 2.7 AU). The norm shares one iron fraction between its olivine and pyroxene; a carbon-rich star's belt keeps the analogue's grains. 
+
+The belt's dry material (`Dry`, from `belt_dry`) is what the belt's own makeup records and everything after it reads: the members (`belt_member`), the belt page and what is captured from the belt
+(`captured_composition`). A body caught from a zone that is no stored belt draws its own enrichment (`enrichment_at`, registry DO5). K and L, the hydrated and primitive taxa and the fields still keep the analogue tables.
 """
 
 import dataclasses
@@ -108,6 +110,12 @@ def fayalite_fraction(enrichment):
     if not enrichment > 0.0:
         raise ValueError("the enrichment must be positive")
     return min(FAYALITE_AT_REFERENCE * (enrichment / REFERENCE_ENRICHMENT) ** FAYALITE_EXPONENT, 1.0)
+
+
+def enrichment_at(u):
+    """The dust enrichment a uniform number `u` (0 to 1) picks, log-uniform over `ENRICHMENT_RANGE`."""
+    low, high = ENRICHMENT_RANGE
+    return math.exp(math.log(low) + u * (math.log(high) - math.log(low)))
 
 
 def draw_enrichment():
@@ -234,3 +242,48 @@ def grains(result, host=None, cut_k=None):
         parts["taenite"] = masses.metal_g * taenite / total
     parts["troilite"] = masses.troilite_g / total
     return {row: value for row, value in parts.items() if value > 0.0}
+
+
+@dataclasses.dataclass(frozen=True)
+class Dry:
+    """
+    The undifferentiated dry material of one belt, from its dust enrichment (`belt_dry`), and the hydrated bodies made from it.
+
+    Attributes:
+        oxidation (Oxidation): Its oxidation: whether its bodies are the ordinary taxon S or the reduced one E (`Oxidation.reduced`).
+        grains (dict or None): The grains of those bodies from the belt's own bulk (`grains`), None for a carbon-rich star (the taxon keeps its analogue).
+        altered (dict or None): The grains of the hydrated taxa C and B, `{"C": grains, "B": grains}`, made from `grains` by the water its disk gave the belt and the heat of its aluminium-26
+            (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
+    """
+
+    oxidation: Oxidation
+    grains: dict | None
+    altered: dict | None = None
+
+    def taxon_grains(self):
+        """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: S and E from `grains`, C and B from `altered`; empty where the star has none (the taxa keep their analogues)."""
+        if self.grains is None:
+            return {}
+        return {"S": self.grains, "E": self.grains, **self.altered}
+
+
+def belt_dry(enrichment, distance_au, snow_line_au, al26_ratio, host=None):
+    """
+    The `Dry` of a belt (or of one captured body's source zone) at `distance_au` from a star whose disk has its snow line at `snow_line_au`, its aluminium-26 over aluminium-27 at `al26_ratio` and the ratios `host`
+    (`bulk_draw.HostRatios`; None is the reference disk), for the dust enrichment `enrichment`: the zone's cut is the one disk law's (`volatile_depletion.cut_temperature_k`, GEN.1911).
+    The one path of a belt's making (`small_body_composition.draw_belt`) and of everything that reads the belt later (its members, its page, what is captured from it).
+    """
+    from planetgen.physics import aqueous_alteration, small_body_composition, taxon_kernel       # here, not at the top (see `reference_ratios`)
+    cut_k = volatile_depletion.cut_temperature_k(distance_au, snow_line_au)
+    result = oxidation(enrichment, host, cut_k)
+    dry = grains(result, host, cut_k)
+    if dry is None:
+        return Dry(result, None)
+    ratios = reference_ratios() if host is None else host
+    scale = ratios.c_over_o / reference_ratios().c_over_o
+    c_degree, b_degree = aqueous_alteration.degrees(al26_ratio, taxon_kernel.HYDRATED_SPLIT["B"])
+    altered = {}
+    for taxon, degree in (("C", c_degree), ("B", b_degree)):
+        carbon = {row: small_body_composition.TAXON_DATA[taxon].fractions.get(row, 0.0) for row in aqueous_alteration.ORGANIC_ROWS}
+        altered[taxon] = aqueous_alteration.altered_grains(dry, degree, carbon, scale)
+    return Dry(result, dry, altered)

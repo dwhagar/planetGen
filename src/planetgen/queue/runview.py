@@ -13,6 +13,7 @@ WAITING, RUNNING, DONE = "waiting", "running", "done"
 
 
 def stage_state(stage):
+    """The stage's state: `WAITING` before it began, `DONE` once `runeta.finished` says it ended, else `RUNNING`."""
     if stage["started"] is None:
         return WAITING
     return DONE if runeta.finished(stage) else RUNNING
