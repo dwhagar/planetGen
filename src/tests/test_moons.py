@@ -16,7 +16,7 @@ from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
 from planetgen import tuning as prog_c
-from planetgen.physics import constants, planet_kind, planet_moons
+from planetgen.physics import constants, hosting_gate, planet_kind, planet_moons, planets
 
 EARTH = constants.EARTH_MASS_TO_KG
 
@@ -65,7 +65,8 @@ def assert_moons_are_valid(host):
         ceiling = planet_kind.moon_mass_ceiling_kg(host.mass, host.body_type == "g")
         if moon.moon_origin == "exchange":     # GEN.1157: a giant's captured moon of planet size has its own ceiling
             ceiling = host.mass      # GEN.1700: the bound of the encounter never passes its partner, which is lighter than the parent (and the one-tenth limit below still holds)
-        assert prog_c.MOON_MIN_MASS_KG * 0.999 <= moon.mass <= ceiling * 1.001
+        lightest = hosting_gate.lightest_satellite_kg(planets.hosting_host(host))      # GEN.1996: a small body's lightest moon is a share of its own mass, the gate's one rule
+        assert lightest * 0.999 <= moon.mass <= ceiling * 1.001
         assert moon.mass <= host.mass / 10 * 1.001
         assert moon.radius <= host.radius / (10 ** (1 / 3)) * 1.001
         if i > 0:
