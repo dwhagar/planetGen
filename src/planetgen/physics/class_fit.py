@@ -229,6 +229,11 @@ def _found(body):
     return found
 
 
+def found_of(body):
+    """The named quantities of a planet, moon or stored-column mapping, as the fit and every request for conditions read them (`condition_request`, GEN.688)."""
+    return _found(body)
+
+
 def _options(found, relax=(), only=None):
     """The `Option` of every class whose gates the body passes (among the letters `only`, if given), in no order."""
     options = []

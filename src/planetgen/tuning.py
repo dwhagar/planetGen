@@ -264,18 +264,9 @@ GIVEN_RADIUS_KM_BOUNDS = (0.5, 200000.0)
 # How well a body must match the class it was given for the class to count as an outcome (GEN.1315): a requested class is met, and a Class M world is counted, only by a body whose stored
 # `class_match` (1 for a full fit, `1 - total / (values * largest cap)` for a fudged one, `class_fit.match_of`) is at least this. Below it the class is shown with its match but is not an outcome.
 CLASS_MATCH_THRESHOLD = 0.5
-# How many planets a request that names a class (a slot's `planet_class`, `FORCE_CLASS`) draws at its distance before it keeps the last
-# (`StarSystem.build_planet`), and how many a habitable request draws for one place before it keeps the last (`habitable_request`).
+# How many planets a request for conditions draws at one place before it keeps the last: a slot's `conditions` (`StarSystem.build_planet`, GEN.688) and a request for a habitable
+# world (`StarSystem._planet_in_ecosphere`, `habitable_request`). A draw that meets the conditions stands, any other one time in `REQUEST_ODDS`.
 REQUEST_MAX_PLANET_ATTEMPTS = 40
-CLASS_REQUEST_FREE_ATTEMPTS = 8
-CLASS_REQUEST_LATE_CORE_EVERY = 2
-"""int: After the free attempts of a class request, every this-many-th draw is a core that finished growing after the gas disk went and captured no envelope
-(GEN.1323, `Planet(late_core=True)`): a class that needs a bare dense core (V, 2 g or more) is out of reach of the envelope draw at most places. A planetGen
-stand-in (tier T9, tweak L3; registry row EC7)."""
-CLASS_REQUEST_MASS_EARTH = (0.05, 1000.0)
-"""int, tuple: A request for a planet class (a slot's `planet_class`, `FORCE_CLASS`) is first left to chance for this many draws; the draws
-after it take a mass log-uniform over this range in Earth masses, so a class the disk rarely makes at that slot (an ice giant at a cold
-one) is still reached inside `REQUEST_MAX_PLANET_ATTEMPTS`. A planetGen stand-in (tier T9, tweak L3; registry row PA14)."""
 # What a request for a habitable world asks of a finished planet or moon (GEN.916, `generation/habitable_request.py`): conditions, not a
 # class letter. The surface temperature range is the liquid-water range, the water a surface ocean, and (GEN.1702, Boss's card "Yes, add land and
 # pressure", 11:18 PM EST 2026-11-13) the ocean covers 20 to 95 percent of the surface, so there is land and there is sea, under an air of 50 to 250 kPa.

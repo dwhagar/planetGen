@@ -4327,7 +4327,7 @@ system_config_slots = sa.Table(
     sa.Column('config_id', mysql.BIGINT(unsigned=True), nullable=False),
     sa.Column('orbit_index', mysql.INTEGER(), nullable=False),
     sa.Column('type', sa.String(16), nullable=True),
-    sa.Column('planet_class', sa.String(16), nullable=True),
+    sa.Column('conditions', sa.Text(), nullable=True),
     sa.Column('moons', mysql.INTEGER(), nullable=True),
     sa.Index('idx_system_config_slots_config_id', 'config_id'),
     sa.ForeignKeyConstraint(['config_id'], ['system_configs.id'], name='fk_system_config_slots_config', ondelete='CASCADE'),
