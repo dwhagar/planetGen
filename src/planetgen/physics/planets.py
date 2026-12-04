@@ -1890,7 +1890,7 @@ MOON_REJECTION_LIMIT = 5
 """int: How many moons in a row `generate_moons` may discard for being larger than their parent can hold before it stops."""
 
 
-def generate_moons(planet, moon_count=None, bare=False):
+def generate_moons(planet, moon_count=None, bare=False, regular=True):
     """
     Generates a system of moons for the given planet.
 
@@ -1910,6 +1910,7 @@ def generate_moons(planet, moon_count=None, bare=False):
             than requested may be generated.
         bare (bool, optional): Builds each moon without its air, class and spin (`Planet(defer_climate=True)`, GEN.1548) but with its orbit's state, for `Planet.finish_moons` to
             finish once the orbits are settled.
+        regular (bool, optional): Whether the planet formed a disk of its own and so has a regular system (GEN.1977, `giant_disk`). False leaves the disk's moons out; a giant still draws its captured moon of planet size, which needs no disk.
     """
     if moon_count == 0:
         return
@@ -1937,7 +1938,7 @@ def generate_moons(planet, moon_count=None, bare=False):
     total_orbit_distance = low_orbit
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
     # GEN.466: a giant's regular moons share one circumplanetary disk (the lifetime, the ice line, the ice ramp)
-    disk_system = moon_composition.draw_disk_system(planet.mass) if parent_kind == moon_composition.GIANT else None
+    disk_system = moon_composition.draw_disk_system(planet.mass) if regular and parent_kind == moon_composition.GIANT else None
     if disk_system is not None:
         moon_composition.store_disk(planet, disk_system)
 
@@ -1948,7 +1949,7 @@ def generate_moons(planet, moon_count=None, bare=False):
     disk_zone = (moon_disk_zone.zone_km(planet.mass, planet.radius, (planet.build.birth_spin or (None,))[0], low_orbit, high_orbit)
                  if disk_system is not None else None)
     rejected = 0
-    while total_orbit_distance < high_orbit and total_orbit_distance < _au_to_km(planet.distance):
+    while regular and total_orbit_distance < high_orbit and total_orbit_distance < _au_to_km(planet.distance):
         if moon_count is not None and len(planet.moons) >= moon_count:
             break
 
