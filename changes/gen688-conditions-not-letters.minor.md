@@ -3,7 +3,7 @@
 ### Changed
 
 - GEN.688 slice 1: a request is a list of conditions (`quantity` with `min`, `lt` or `equals`, the shape of the class table), judged on the finished planet and kept by the same odds method as a request for a habitable world: a draw that meets them stands and any other one time in ten, up to forty draws for the place. `generation/condition_request.py` holds the one parser (`parse`), the check (`meets`) and `conditions_of_class(letter)`, which types a class letter as the conditions of its row of the class table.
-- A slot of a system file takes `conditions` (a list, or text such as `mass_earth>=1, mass_earth<10`) in place of `planet_class`; a slot that still names `planet_class` is refused in words that name `conditions`. The example system files are written in conditions. `system_config_slots` loses `planet_class` and gains `conditions` (migration 0286, numbered at merge: the train that merges takes the next free number).
+- A slot of a system file takes `conditions` (a list, or text such as `mass_earth>=1, mass_earth<10`) in place of `planet_class`; a slot that still names `planet_class` is refused in words that name `conditions`. The example system files are written in conditions. `system_config_slots` loses `planet_class` and gains `conditions` (migration 0287).
 - The command line has `--class LETTER` and `--condition TEXT` (both can be given; a planet that meets all of them) in place of `--force-class`, and the system form has "Ask for a class" and "Ask for conditions". The report says which body meets the conditions, or that none does.
 - `SystemConfig.FORCE_CLASS` is now `SystemConfig.CONDITIONS`; `class_sample.fill` asks for the conditions of each class.
 

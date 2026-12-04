@@ -22,6 +22,7 @@ import numpy as np
 
 from planetgen.galaxy import gravity_field, potential
 from planetgen.physics import constants
+from planetgen.util import detmath
 
 _MIN_RADIUS_PC = constants.MIN_TIDAL_DISTANCE_LY * constants.LY_TO_M / constants.PARSEC_M
 """float: The nearest to the galactic axis a place's rotation is worked out at, parsecs (`constants.MIN_TIDAL_DISTANCE_LY`)."""
@@ -45,6 +46,6 @@ def tide_at(position_pc, shape, galaxy_seed):
     if distance_pc < _MIN_RADIUS_PC:                # the core ball: the nearest the tide is worked out at, along the same direction (the x axis at the center itself)
         x, y, z = (_MIN_RADIUS_PC, 0.0, 0.0) if distance_pc == 0.0 else (x * _MIN_RADIUS_PC / distance_pc, y * _MIN_RADIUS_PC / distance_pc, z * _MIN_RADIUS_PC / distance_pc)
     stretch = float(gravity_field.tidal_strength(gravity_field.smooth_fields(np.asarray([[x, y, z]], dtype=np.float64), pot))[0]) * gravity_field.TENSOR_TO_SI
-    radius_pc = max(math.hypot(x, y), 1.0e-3 * _MIN_RADIUS_PC)
+    radius_pc = max(detmath.hypot(x, y), 1.0e-3 * _MIN_RADIUS_PC)
     angular_speed = potential.circular_speed_kms(pot, radius_pc) * 1000.0 / (radius_pc * constants.PARSEC_M)
     return stretch, angular_speed

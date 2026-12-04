@@ -203,7 +203,7 @@ class AsteroidBelt:
     """tuple: What the star's evolution did to the belt, one sentence per event, in order (GEN.1232: `physics/belt_history`, run by `remnant_orbits` for the giant branch and the mass loss). Stored as one
     paragraph (`asteroid_belts.history_text`) and shown on the belt's page; empty for a belt nothing has happened to."""
 
-    def __init__(self, system_config: SystemConfig, star, distance, lower_limit, upper_limit, origin=None, scatter_fates=None, scatter_giant_au=None): # Added system_config
+    def __init__(self, system_config: SystemConfig, star, distance, lower_limit, upper_limit, origin=None, scatter_fates=None, scatter_giant_au=None, giants_au=()): # Added system_config
         """
         Initializes an AsteroidBelt object.
 
@@ -215,6 +215,7 @@ class AsteroidBelt:
             upper_limit (float): The outer boundary of the belt in AU.
             origin (belt_origin.BeltOrigin, optional): Where the belt came from; its mass after the giants is the mass the belt begins to grind from (GEN.1068).
             scatter_fates (dict, optional): The shares of an outer disk in each population after the scatter step (`scatter.scatter_shares`).
+            giants_au (tuple, optional): The orbits, AU, of the gap-opening giants (`cai_zone.giants_of`, where they formed) of the system; the inclusion share of the belt's zone reads them (GEN.1992), and its makeup keeps them.
             scatter_giant_au (float, optional): The distance of the giant that swept that disk; the resonant, scattered and crossing members of the disk are placed from it (GEN.1092). Not stored: the members it placed are.
         """
         self.system_config = system_config # Store system_config
@@ -233,7 +234,7 @@ class AsteroidBelt:
             self.cleared_spans = tuple(origin.cleared_spans)
             self.scatter_giant_au = scatter_giant_au
         log.choice("Asteroid belt density", self.density, f"{self.mass_kg:.4g} kg left of the disk's solids after {star.age:.4g} Gy, its largest body {self.largest_body_km:.4g} km (stand-in)")
-        self.makeup = small_body_composition.draw_belt(lit_distance_au(star, distance, lower_limit, upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star))
+        self.makeup = small_body_composition.draw_belt(lit_distance_au(star, distance, lower_limit, upper_limit), star.snow_line_au, star_al26_ratio(system_config, star), host=bulk_draw.host_ratios(star), giants_au=giants_au)
         self.composition = small_body_composition.describe(self.makeup)
         self.chondrite_group = self.makeup.detail["group"]
 
@@ -332,7 +333,7 @@ class AsteroidBelt:
     def dry_in(self, snow_line_au, host):
         """The belt's dry material (`dry_oxidation.Dry`): the dust enrichment and the distance its makeup was drawn at (both in `makeup.detail`) over the snow line and the ratios of its star (GEN.475)."""
         detail = self.makeup.detail
-        return dry_oxidation.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow_line_au, detail["al26_ratio"], host)
+        return dry_oxidation.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow_line_au, detail["al26_ratio"], host, detail["cai_giants_au"])
 
     def _draw_members(self):
         star = _STARS.get(self)

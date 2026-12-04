@@ -8,6 +8,8 @@ Boss asked (4:37 PM EDT 2026-10-30) for a page per belt that shows "the bodies i
 designation, not a name (`galaxy/object_uid.designation`), so the first block is the individually tracked bodies by designation. This module is the pure structure that the page and the API both read; the route and the template are UX.241.
 It is a plain dict of strings, numbers and lists (so already JSON), and **every number is a quantity**: `{"value", "unit", "text"}` with `unit` a key of the unit registry (or `count`) and `text` the number written with its unit.
 
+The `belt` block also gives the share of the solids that are refractory inclusions where the belt's dry bodies formed (`inclusions`, `cai_zone.share`, GEN.1992) and the dry taxon that share labels (`dry_taxon`: E, S, K or L).
+
 The three blocks, over a `BeltRecord` (the belt's limits and star, its `belt_ledger.Ledger`, and where each stored body is):
 
 1. **`bodies`**: one entry for each stored body of the ledger, heaviest first: its designation, mass, diameter, orbit distance, taxon and composition shares (`belt_member.member` at its own distance, the taxon the caller's uniform number picks), density, and
@@ -299,13 +301,15 @@ def _bins(record, raw_bins, scale, shares):
     ledger = record.ledger
     density = ledger.law.density_kg_m3
     l2_km = _diameter_km(L2_FLOOR_KG, density)
+    k = 2.0 - belt_history.SURFACE_DENSITY_SLOPE
+    lit_au = _lit(record, (record.inner_au ** k + 0.5 * (record.outer_au ** k - record.inner_au ** k)) ** (1.0 / k))       # the belt's median distance by its mass: the bins' ice is what a body there has kept (GEN.1991)
     out = []
     for low, high, count, mass in raw_bins:
         count, mass = count * scale, mass * scale
         middle_kg = _mass_of_diameter(math.sqrt(low * high), density)
         typical = None
         try:
-            typical = math.fsum(share * belt_member.typical_density_kg_m3(t, middle_kg, record.dry) for t, share in shares.items()) / math.fsum(shares.values())
+            typical = math.fsum(share * belt_member.typical_density_kg_m3(t, middle_kg, record.dry, lit_au, record.snow_line_au) for t, share in shares.items()) / math.fsum(shares.values())
         except compaction.OutOfRange:
             pass
         out.append({
@@ -361,6 +365,7 @@ def build(record, bodies=None):
     return {
         "belt": {"designation": object_uid.format_id(record.belt_id), "inner": _q(record.inner_au, "au"), "outer": _q(record.outer_au, "au"),
                  "mass": _q(ledger.belt_mass_kg, "kg"), "composition": _composition_list(shares),
+                 "inclusions": _q(record.dry.cai_share, "frac"), "dry_taxon": record.dry.dry_taxon,
                  "fates": fates_list(record.fates)},
         "bodies": bodies,
         "bins": bins,

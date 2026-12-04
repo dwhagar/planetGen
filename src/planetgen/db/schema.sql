@@ -4522,7 +4522,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     shelter_column_g_cm2             DOUBLE,  -- v153
     energy_flux_w_m2                 DOUBLE,  -- v153
     -- v207 (GEN.1111): a rogue planet is a planet with no star, so it carries every column a planet does except the orbit round a host (the columns below),
-    -- and the system that ejected it, when, and how fast. The older columns named for the flat-rate rogue (planet_type, mass_bin, has_*) are NULL for these rows.
+    -- and the system that ejected it, when, and how fast. Of the older columns named for the flat-rate rogue, planet_type holds the body type word (terrestrial, transitional, gas) and mass_bin the bin of its mass (DB.136); has_* are NULL for these rows.
     body_type                        VARCHAR(4) CHECK (body_type IN ('t', 'g')),  -- v207 (GEN.1111)
     volume_km3                       DOUBLE,  -- v207 (GEN.1111)
     gravity_g                        DOUBLE,  -- v207 (GEN.1111)
@@ -4804,7 +4804,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     CONSTRAINT chk_rogue_planets_parent_type CHECK (parent_type IN ('star', 'planet', 'system', 'node', 'rogue_planet', 'free')),
     KEY idx_rogue_planets_name (name),  -- v40: name uniqueness lookups
     KEY idx_rogue_planets_placed_name (((center_x_pc IS NOT NULL)), name),   -- v186 (PERF.211): the Phenomena table's sorts read in index order
-    KEY idx_rogue_planets_descriptor_name (((CASE WHEN mass_bin = 'brown-dwarf' THEN 'brown dwarf' WHEN planet_type = 'gas' THEN 'gas giant' ELSE 'terrestrial' END) COLLATE utf8mb4_unicode_ci), name),
+    KEY idx_rogue_planets_descriptor_name (((CASE WHEN mass_bin = 'brown-dwarf' THEN 'brown dwarf' WHEN body_type = 'g' THEN 'gas giant' ELSE 'terrestrial' END) COLLATE utf8mb4_unicode_ci), name),
     KEY idx_rogue_planets_next_update_due (next_update_due),
     -- v28: named explicitly -- see `nebulae`'s identical "v18" CHECK comment.
     CONSTRAINT chk_rogue_planets_placement CHECK (

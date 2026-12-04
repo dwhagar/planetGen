@@ -7,6 +7,7 @@ giant now, as every other list of belts does (`belt_names.names_for_belts`), and
 
 import pytest
 
+from planetgen.generation import condition_request
 from planetgen.db import query, store
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
@@ -22,7 +23,7 @@ def _saved_system_with_regions(conn, config):
     cfg.PLANETS = True
     cfg.MAX_PLANETS = True
     cfg.BINARY_SYSTEM = False
-    cfg.FORCE_CLASS = "J"
+    cfg.CONDITIONS = condition_request.conditions_of_class("J")
     with draw.bound(3):
         made = StarSystem(system_config=cfg)
     giant = next(planet for planet in made.primary.orbiters if planet.body_type == "g")

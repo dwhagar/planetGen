@@ -15,6 +15,8 @@ One summed ring system per body: a kind, an origin, an inner and an outer radius
 
 ## What is drawn
 
+Every draw of a body's ring comes from that body's own stream (`draw.body_stream_of("rings", body, slot)`, keyed to its birth numbers as GEN.1547 does for the air; the slot tells a moon from a planet), not from the unit's stream in the order the ring pass takes the bodies (GEN.1965). A change to one ring (a moon more that fell, a different count of comets) moves no other ring and no draw made after the ring pass; the same body gets the same ring under any unit stream.
+
 | Draw | Rule | Registry |
 |---|---|---|
 | Whether, from where, and which kind | from history (GEN.1057): a moon that fell inside the Roche limit or a comet that passed inside it, none inside 0.1 AU; the kind from the ring's mass (`dusty` under 1e12 kg, `narrow` under 3e17, else `broad`) | BC20, BC22 |

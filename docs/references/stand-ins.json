@@ -19703,7 +19703,7 @@
           "fields": [
             [
               "What it is",
-              "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
+              "taxon_kernel.IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass (the dry family has no split: its undifferentiated share is one taxon, E, S, K or L, the label of the belt's own grains, DO13)"
             ],
             [
               "The range it moves in",
@@ -19734,7 +19734,7 @@
           "tier_code": "T9",
           "tweak": "L4",
           "unread": null,
-          "what": "taxon_kernel.DRY_SPLIT (S 0.85, K 0.10, L 0.05; the S share is the ordinary or, in a reduced belt, the enstatite taxon E, by the belt's own oxidation, section 6.342), IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass"
+          "what": "taxon_kernel.IGNEOUS_SPLIT (M 0.25, A 0.65, V 0.10) and HYDRATED_SPLIT (C 0.85, B 0.15): how the taxa of a family share its mass (the dry family has no split: its undifferentiated share is one taxon, E, S, K or L, the label of the belt's own grains, DO13)"
         }
       ],
       "slug": "6-41-stand-ins-of-the-derived-taxon-kernel",
@@ -81837,7 +81837,7 @@
           "fields": [
             [
               "What it is",
-              "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+              "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 4.6e-6 at 0.67 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
             ],
             [
               "The range it moves in",
@@ -81849,7 +81849,7 @@
             ],
             [
               "What would show it wrong",
-              "the altered share (0.68 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered"
+              "the altered share (0.84 at the Solar System's ratio) more than a third from the hydrated share of the middle belt, or a hydrated body of a star born without aluminium-26 that is altered"
             ],
             [
               "What replaces it",
@@ -81868,7 +81868,7 @@
           "tier_code": "T7",
           "tweak": "L0",
           "unread": null,
-          "what": "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 7.2e-6 at 1.17 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
+          "what": "aqueous_alteration.degrees: the degree of alteration of a body is ln(R / R_ice) / ln(R_melt / R_ice) from 0 where the aluminium-26 heat only just melts the ice it accreted (ice_melting_ratio, 4.6e-6 at 0.67 water per rock) to 1 at the rock's solidus (taxon_kernel.melting_ratio, 1.1e-5), over the accretion spread of TK5 (the reuse of melting_ratio and ACCRETION_SPREAD_MYR); B is the most altered HYDRATED_SPLIT[\"B\"] (TK6) of the bodies whose ice melted and C the rest, so the taxon is a label on a part of one scale"
         },
         {
           "burn_down": null,
@@ -81907,6 +81907,196 @@
           "tweak": "L1",
           "unread": null,
           "what": "aqueous_alteration.altered_grains: the organic carbon and calcite of C and B are the analogue's (TAXON_DATA[\"C\"] 0.06 and 0.03, [\"B\"] 0.05 and 0.03) times the star's C over O against the reference disk's (HostRatios.c_over_o over REFERENCE_C_OVER_O); the water beyond what the rock binds, and all hydrogen of oxidised metal, leaves the body; the hydrated bodies that were not warmed enough to alter are not given taxon P (the families stay those of the disk temperature)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "aqueous_alteration.ice_bearing_grains: a primitive body (P, made at PRIMITIVE_K between the water and ammonia lines) and an ice-rich body (D, ICE_RICH_K just under the ammonia line) keep every solid the disk froze, in the proportions of disk_condensation.masses_percent ([R2726: Table 11], [R3322: Table 1], scaled by the star's carbon and oxygen, HostRatios.carbon and .oxygen): the belt's dry grains for the rock, the carbon grains as organics, water ice, ammonia hydrate as water ice's row (the table has no density for the hydrate), the ammonium salts as ammonium chloride and hydrogen sulfide; no share of the ice is lost"
+            ],
+            [
+              "The range it moves in",
+              "the masses at 131 to 182 K (P) and 80 to 131 K (D)"
+            ],
+            [
+              "Where it holds",
+              "primitive and ice-rich bodies of any star"
+            ],
+            [
+              "What would show it wrong",
+              "a body that kept less ice than the disk gave it (comet dust to ice of 67P is above the derived 0.34 water per solids; the P and D analogue rows of TK6 hold 0.20 and 0.25)"
+            ],
+            [
+              "What replaces it",
+              "the sublimation part is replaced (GEN.1991, DO11): a member keeps the water ice its radius and age allow; the part that is a formation effect is not: a derived icy body is 1.8 refractory to ice (0.36 of its mass is water ice) against the lower limit of 3 of the comet nuclei, which [R1476] attributes mostly to erosion and fallout after formation (the check, test_aqueous_alteration::test_the_derived_icy_body_is_ice_richer_than_the_comets_lower_limit), and the formation law is GEN.2000 (the 3 to 9 of the pebbles of a streaming instability, second hand, is to be read at the paper)"
+            ],
+            [
+              "Evidence",
+              "test_aqueous_alteration::test_a_primitive_and_an_ice_rich_body_keep_every_solid_the_disk_gave_them"
+            ]
+          ],
+          "id": "DO9",
+          "key": "6.342:DO9",
+          "kind": "P",
+          "slug": "6-342-do9",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "aqueous_alteration.ice_bearing_grains: a primitive body (P, made at PRIMITIVE_K between the water and ammonia lines) and an ice-rich body (D, ICE_RICH_K just under the ammonia line) keep every solid the disk froze, in the proportions of disk_condensation.masses_percent ([R2726: Table 11], [R3322: Table 1], scaled by the star's carbon and oxygen, HostRatios.carbon and .oxygen): the belt's dry grains for the rock, the carbon grains as organics, water ice, ammonia hydrate as water ice's row (the table has no density for the hydrate), the ammonium salts as ammonium chloride and hydrogen sulfide; no share of the ice is lost"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "ice_retention: a member's water ice is the share the sublimation of an idealized spherical airless body leaves, (r_i / R)^3 with r_i / R = 1/2 + cos[(1/3) arccos(2 t / t_D - 1) - 2 pi / 3] and t_D = (R^2 / 6 D)(rho_i / rho_s) ([R5394: Eq. 40, 45]), the saturation vapor pressure ln p_s = 28.9 - 6140 K / T in Pa ([R5394: Eq. 49]; [R5395: Eq. 2] has 3.56e12 Pa and 6141.677 K), rho_i / phi 927 kg/m^3, D / phi = v_th zeta / 3 and the mean surface temperature 0.98882 times the effective one ([R5394: Eq. 19]), the effective temperature the disk's at the body's lit distance (GEN.1911); only the water ice follows it (the other ices of ICE_ROWS keep what the disk gave)"
+            ],
+            [
+              "The range it moves in",
+              "the exponent of the paper's own two ranges; latent heat is left out (it slows loss above about 190 K) and the paper says the zero-tilt fast rotator is conservative"
+            ],
+            [
+              "Where it holds",
+              "bodies of an airless disk with ice"
+            ],
+            [
+              "What would show it wrong",
+              "a measured ice table of a belt body far from the law (a depth of metres for a few-kilometre body at 3 AU), or a vapor pressure law that differs by more than a factor of ten at 150 K"
+            ],
+            [
+              "What replaces it",
+              "a coupled model with latent heat and tilt (the paper's own, Eq. 56)"
+            ],
+            [
+              "Evidence",
+              "test_ice_retention::test_the_paper_s_milestones_hold, test_a_few_kilometre_body_of_the_outer_belt_keeps_its_ice_for_the_age_of_the_system"
+            ]
+          ],
+          "id": "DO11",
+          "key": "6.342:DO11",
+          "kind": "D",
+          "slug": "6-342-do11",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "ice_retention: a member's water ice is the share the sublimation of an idealized spherical airless body leaves, (r_i / R)^3 with r_i / R = 1/2 + cos[(1/3) arccos(2 t / t_D - 1) - 2 pi / 3] and t_D = (R^2 / 6 D)(rho_i / rho_s) ([R5394: Eq. 40, 45]), the saturation vapor pressure ln p_s = 28.9 - 6140 K / T in Pa ([R5394: Eq. 49]; [R5395: Eq. 2] has 3.56e12 Pa and 6141.677 K), rho_i / phi 927 kg/m^3, D / phi = v_th zeta / 3 and the mean surface temperature 0.98882 times the effective one ([R5394: Eq. 19]), the effective temperature the disk's at the body's lit distance (GEN.1911); only the water ice follows it (the other ices of ICE_ROWS keep what the disk gave)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "ice_retention.MEAN_FREE_PATH_M 1 cm: the vapor's mean free path in the regolith of the outer belt's bodies, the paper's assumed value [R5394]; the retention time goes as it, so a pore size of 1 mm gives a tenth of the time"
+            ],
+            [
+              "The range it moves in",
+              "1 mm to 1 cm (the paper: up to 1 cm)"
+            ],
+            [
+              "Where it holds",
+              "bodies with a dry regolith over the ice"
+            ],
+            [
+              "What would show it wrong",
+              "a measured regolith pore size of belt bodies, or an ice table seen in a body (comets and the Trojans' radar sounding) far from the law"
+            ],
+            [
+              "What replaces it",
+              "a regolith model from the body's size and the collisional history (grain sizes of the cascade)"
+            ],
+            [
+              "Evidence",
+              "test_ice_retention::test_desiccation_time_goes_as_the_radius_squared_and_falls_steeply_with_temperature"
+            ]
+          ],
+          "id": "DO12",
+          "key": "6.342:DO12",
+          "kind": "P",
+          "slug": "6-342-do12",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "ice_retention.MEAN_FREE_PATH_M 1 cm: the vapor's mean free path in the regolith of the outer belt's bodies, the paper's assumed value [R5394]; the retention time goes as it, so a pore size of 1 mm gives a tenth of the time"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "cai_zone.GAPLESS_POINTS, DEPLETED_SHARE, BUMP_SHARE_AT_3_AU and BUMP_DECADES_PER_AU: the mean mass fraction of refractory inclusions in the solids of a zone: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (log-log between the points, the ends held), 0.02 percent inside a giant's gap, 3.4 percent in the pressure maximum of a giant at 3 AU (0.4 percent at 4 AU, 0.01 percent at 5.2 AU: a decade lower for each AU farther out) ([R5393: section 4.1, 4.3]); the distances are read in units of the star's snow line over the Sun's"
+            ],
+            [
+              "The range it moves in",
+              "the bump 3.0 to 4.7 percent at 3 Myr (the paper's two values), 1.7 to 4.8 percent for a gap opened at 0.9 to 0.4 Myr"
+            ],
+            [
+              "Where it holds",
+              "the dry zone of a disk with a snow line"
+            ],
+            [
+              "What would show it wrong",
+              "a derived belt whose inclusion share is far from the 1 to 3 percent of the carbonaceous chondrites in a bump or from the under 0.1 percent of the ordinary and enstatite chondrites inside a gap ([R5393: Table 1], checks)"
+            ],
+            [
+              "What replaces it",
+              "a disk model of the star's own (its opacity and temperature, not the Sun's of the paper)"
+            ],
+            [
+              "Evidence",
+              "test_cai_zone::test_the_gapless_profile_passes_through_the_papers_points, test_the_bump_follows_the_papers_giants_at_3_4_and_5_2_au"
+            ]
+          ],
+          "id": "DO13",
+          "key": "6.342:DO13",
+          "kind": "D",
+          "slug": "6-342-do13",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "cai_zone.GAPLESS_POINTS, DEPLETED_SHARE, BUMP_SHARE_AT_3_AU and BUMP_DECADES_PER_AU: the mean mass fraction of refractory inclusions in the solids of a zone: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (log-log between the points, the ends held), 0.02 percent inside a giant's gap, 3.4 percent in the pressure maximum of a giant at 3 AU (0.4 percent at 4 AU, 0.01 percent at 5.2 AU: a decade lower for each AU farther out) ([R5393: section 4.1, 4.3]); the distances are read in units of the star's snow line over the Sun's"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU)"
+            ],
+            [
+              "The range it moves in",
+              "bump 1.1 to 1.3 times the orbit; the mass 30 to 100 Earth masses"
+            ],
+            [
+              "Where it holds",
+              "systems with a giant planet"
+            ],
+            [
+              "What would show it wrong",
+              "a belt just outside a giant of 10 to 30 Earth masses that carries inclusions, or an inner system that does inside a giant's orbit"
+            ],
+            [
+              "What replaces it",
+              "the paper's gap in the Hill radius (a Gaussian of x = (r - r_J) / R_H, Eq. 12) from a model of the star's own disk"
+            ],
+            [
+              "Evidence",
+              "test_cai_zone::test_a_belt_in_the_bump_has_inclusions_and_one_inside_the_gap_has_none"
+            ]
+          ],
+          "id": "DO14",
+          "key": "6.342:DO14",
+          "kind": "P",
+          "slug": "6-342-do14",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU)"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",

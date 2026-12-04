@@ -9,7 +9,7 @@ from planetgen.db import store
 from planetgen.generation import ejection_events, rogue_landing
 from planetgen.generation.phenomena import starless_host
 from planetgen.galaxy.sector import SpaceSector
-from planetgen.physics import constants
+from planetgen.physics import constants, rogue_topup
 from planetgen.util import draw
 from tests.test_gen_builder_internals import make_system
 
@@ -109,3 +109,22 @@ def test_saving_a_donor_again_replaces_its_rogues_and_never_duplicates_them(worl
     assert conn.execute("SELECT COUNT(*) AS n FROM rogue_planets WHERE donor_uid = ?", (DONOR_UID,)).fetchone()["n"] == 0
     assert conn.execute("SELECT COUNT(*) AS n FROM moons WHERE rogue_planet_id IS NOT NULL").fetchone()["n"] == 0
     assert conn.execute("SELECT COUNT(*) AS n FROM rogue_planet_gases").fetchone()["n"] == 0
+
+
+@pytest.mark.parametrize("mass_earth, bin_name", [(0.5, "terrestrial"), (3.0, "sub-neptune"), (80.0, "saturn"), (300.0, "saturn"), (600.0, "jupiter")])
+def test_a_rogue_planets_mass_bin_is_the_one_its_mass_falls_in(world, mass_earth, bin_name):
+    """DB.136: the row carries the mass bin of its mass (`rogue_topup.mass_bin_of`, the one the top-up's rogues have), not the column's default `terrestrial`: a 300 Earth mass
+    giant is a `saturn`, a 600 Earth mass one a `jupiter`."""
+    conn, sector_id = world
+    planet, landing = _rogue(1, mass_earth, 0)
+    row_id = _insert(conn, sector_id, planet, landing)
+    row = conn.execute("SELECT mass_bin, mass_kg FROM rogue_planets WHERE id = ?", (row_id,)).fetchone()
+    assert row["mass_bin"] == bin_name == rogue_topup.mass_bin_of(row["mass_kg"] / EARTH_KG)
+
+
+def test_a_rogue_planet_lighter_than_the_lightest_bin_is_in_the_lightest(world):
+    conn, sector_id = world
+    planet, landing = _rogue(1, 3.0, 0)
+    planet.mass = 0.05 * EARTH_KG
+    row_id = _insert(conn, sector_id, planet, landing)
+    assert conn.execute("SELECT mass_bin FROM rogue_planets WHERE id = ?", (row_id,)).fetchone()["mass_bin"] == "terrestrial"

@@ -41,7 +41,7 @@ class SystemConfig:
     """
     bool: Whether the primary of a system anchored by a compact remnant (`StarSystem(compact_remnant=...)`) draws planets and belts of its own. A remnant that
     is the placed object of a stored tree (GEN.1893) is built whether or not its row's roll of the remnant satellite table gave it planets, since its companion
-    stars are the system; `False` is a miss of that roll: the remnant keeps no bodies and its companions draw theirs. A class attribute like `FORCE_CLASS`: not
+    stars are the system; `False` is a miss of that roll: the remnant keeps no bodies and its companions draw theirs. A class attribute like `CONDITIONS`: not
     saved with the system, and a default run never sets it. Defaults to True.
     """
 
@@ -80,7 +80,7 @@ class SystemConfig:
     str or None: The Class M abundance tier the system is made under (GEN.1704, `generation.abundance_tier.TIERS`: "abundant", the box "More Habitable Worlds"
     ticked), which moves the water and envelope draws of rocky planets in the ecosphere and the share of systems given the
     habitable request. None is "science": nothing is moved. A class attribute like `CONDITIONS`, so a config holds it only when it is set: a
-    galaxy sector sets it from the galaxy's stored choice when that is not science (`FillContext.apply_population`), a config made on science
+    galaxy sector sets it from the galaxy's stored choice when that is not science (`FillContext.apply_tiers`, on every system its fill builds, GEN.1941), a config made on science
     carries no field of it, and a seeded system and its golden digest are what they were before the tier existed. Not saved with the system.
     """
 

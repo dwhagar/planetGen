@@ -1,6 +1,6 @@
 """A slot of a system file names conditions, not a class letter (GEN.688).
 
-Schema v286 (numbered at merge: it takes the next free number). `system_config_slots` loses `planet_class` and gains `conditions`: the text a
+Schema v287. `system_config_slots` loses `planet_class` and gains `conditions`: the text a
 slot asked for (`generation/condition_request.request_text`, read back by `condition_request.parse`), such as `mass_earth>=1.0, mass_earth<10.0`. A request no longer names a class
 letter anywhere, so a slot stored before v285 keeps its type and moon count and loses the letter it named; nothing is backfilled (a migration does not draw and the letter is not a request any
 more). A column already there or already gone is skipped, so a stopped run can be started again.
@@ -10,8 +10,8 @@ from alembic import op
 
 from planetgen.db.migrations import helpers
 
-revision = "0286"
-down_revision = "0285"
+revision = "0287"
+down_revision = "0286"
 branch_labels = None
 depends_on = None
 
