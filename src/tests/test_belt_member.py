@@ -12,8 +12,8 @@ from planetgen.physics import belt_member as bm, compaction, dry_oxidation, smal
 AL26_SOLAR = 5.2e-5                       # the Solar System's, over the melting ratio of about 1.1e-5
 AL26_POOR = 5.0e-6                        # under the melting ratio: no body melts
 SNOW_AU = 2.34                            # the star's snow line (the Sun's, 2.34 AU)
-DRY = dry_oxidation.belt_dry(700.0, 2.7, SNOW_AU, 5.2e-5)           # an ordinary belt: its dry bodies are taxon S (the fayalite of the dust at 700)
-REDUCED = dry_oxidation.belt_dry(300.0, 2.7, SNOW_AU, 5.2e-5)       # a reduced belt: its dry bodies are taxon E
+DRY = dry_oxidation.belt_dry(700.0, 2.7, SNOW_AU, 5.2e-5, None, (5.2,))           # an ordinary belt inside a Jupiter's gap: its dry bodies are taxon S (the fayalite of the dust at 700, the inclusions of the zone held back)
+REDUCED = dry_oxidation.belt_dry(300.0, 2.7, SNOW_AU, 5.2e-5, None, (5.2,))       # a reduced belt: its dry bodies are taxon E
 
 
 def _counts(distance_au, ratio, n=3000, mass=1e20):
@@ -126,7 +126,7 @@ def test_a_reduced_belt_s_dry_members_are_enstatite_and_hold_its_own_grains():
     reduced = bm.shares(2.0, SNOW_AU, AL26_POOR, REDUCED)
     assert ordinary["S"] > 0.5 and reduced.get("S", 0.0) == 0.0 and reduced["E"] == pytest.approx(ordinary["S"])
     assert bm.fractions_of("S", DRY) is DRY.grains and bm.fractions_of("E", REDUCED) is REDUCED.grains
-    assert bm.fractions_of("C", DRY) is DRY.altered["C"] and bm.fractions_of("P", DRY) is sbc.TAXON_DATA["P"].fractions   # C and B are the belt's own altered grains (GEN.475 slice 3c); P stays its analogue
+    assert bm.fractions_of("M", DRY) is sbc.TAXON_DATA["M"].fractions and bm.fractions_of("C", DRY) is DRY.altered["C"] and bm.fractions_of("P", DRY) is DRY.altered["P"]   # C, B, P and D are the belt's own grains (GEN.475 slice 3c); the rest stay their analogues
     assert REDUCED.grains.get("fayalite", 0.0) < DRY.grains["fayalite"]
     member = bm.member(0.1, 0.5, 1e20, 2.0, SNOW_AU, AL26_POOR, REDUCED)
     assert member.taxon == "E" and member.makeup.components.get("fayalite", 0.0) < 0.05

@@ -92,6 +92,15 @@ NORM_ELEMENTS = ("Cr", "Ti", "P")
 only repeat them (chromite, merrillite, chlorapatite; the daubreelite of a reduced belt is left to the norm's chromite)."""
 
 
+INCLUSION_TAXA = ("K", "L")
+"""tuple: The taxa whose derived grains already carry the refractory inclusions (`refractory_inclusions`, GEN.475 slice 3c-iii-a): their melilite, spinel and hibonite accessories (the aluminium-controlled ones) are left out too."""
+
+
+def derived_leave_out(taxon):
+    """The elements whose accessory minerals a taxon's derived grains leave out: the norm's (`NORM_ELEMENTS`) and, for K and L, the aluminium ones the inclusions make."""
+    return NORM_ELEMENTS + ("Al",) if taxon in INCLUSION_TAXA else NORM_ELEMENTS
+
+
 def accessories(taxon, host=None, leave_out=()):
     """The taxon's accessory minerals as mass shares of its grains, scaled by the host star's bulk (`scale`); the minerals of the elements in `leave_out` are not given."""
     return {row: share * (scale(CONTROL[row], host) if row in CONTROL else 1.0) for row, share in ACCESSORIES.get(taxon, {}).items() if CONTROL.get(row) not in leave_out}

@@ -2,6 +2,157 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5045+db286.gen150.api14] - 2026-12-04
+
+**Headline:** Every selection of tests (`scripts/test.py changed`, the train gate and the PR picker) now runs one named list of guard tests, whatever the change.
+
+### Fixed
+- TEST.895: a guard test, a static check that reads the source tree, the docs or the data as text (spelling, citations, wiring, registries, units), is selected by no list of changed files, so trains and slices merged with one red that no run had started (TEST.826, TEST.902). The guards are now one list, `scripts/data/guard_tests.txt`, read by `pytest --changed` (so `scripts/test.py changed`; the guards also stay under a time limit), by `scripts/train_gate.py files` (a guard is not left to the census run) and by `scripts/pick_tests.py`; the train gate's separate fixed tuple is gone. `tests/test_guard_list.py` fails when a test file that walks the tree (rglob, os.walk, glob, `git ls-files`) is not on the list or a listed file is gone.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5044+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The TODO list catches up after Train 72: new items filed, finished ones retired, and the global docs rebuilt
+
+### Changed
+
+- The TODO list files the items found from 12-02 to 12-04 (GEN.1991 to GEN.2008, TEST.907 to TEST.917), retires the items Train 72 and the lock-free PRs finished (GEN.1941, GEN.1965, GEN.1970, GEN.1991, GEN.1992, GEN.1995, DB.136, DB.137, TEST.890, TEST.910, TEST.911, TEST.915), closes the reports and non-bugs, and rebuilds the architecture map and docs index for migrations 0285 and 0286.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5043+db286.gen150.api14] - 2026-12-04
+
+**Headline:** A rogue planet's page now names the mass class of its mass, and a transitional rogue giant lists as a gas giant in the Phenomena table.
+
+### Fixed
+- **Every ejected rogue planet read "Mass Class: Terrestrial" (DB.136).** `store.insert_rogue_body` never wrote `mass_bin`, so the column's default stood for all of them, a 300 Earth mass giant too. The row now carries the bin of its mass, from `rogue_topup.mass_bin_of`, the one function the top-up's rogues use (a body lighter than the lightest bin is `terrestrial`).
+- **A transitional rogue giant listed as terrestrial in the Phenomena table (DB.137).** The descriptor, and `idx_rogue_planets_descriptor_name` that serves its sort, told a gas giant by `planet_type = 'gas'`; it now uses the page's rule, `body_type = 'g'`. Migration 0286 builds the index again (schema v286); no stored value changes.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5042+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The primitive and ice-rich bodies (taxa P and D) are made of the belt's own rock and every solid the disk froze, and the water of a hydrated body is counted once, from the same disk law.
+
+### Changed
+- **P and D from the disk's masses** (GEN.475 slice 3c part ii, `aqueous_alteration.ice_bearing_grains`). A body made between the water and ammonia lines (P) or just under the ammonia line (D) keeps the belt's dry grains for its rock, the disk's carbon grains as organics and the ices frozen there (water, ammonia hydrate as water ice's row, the ammonium salts, hydrogen sulfide), in the proportions of `disk_condensation.masses_percent` scaled by the star's carbon and oxygen. For the Sun's disk P is 0.34 water ice and 0.15 organics by mass, against the analogue rows' 0.20 and 0.10: the gap is reported, not tuned (registry DO9).
+- **One water per rock.** The hydrated bodies of slice 3c part i read the same disk law, in which the oxygen the carbon oxides hold is out of the water: 0.67 g of water per g of rock, not the 1.17 of the Lodders table alone. The ice-melting ratio is 4.6e-6, the share of hydrated bodies whose ice melted 0.84 at the Solar System's ratio, and a hydrated body whose ice never melted is the same body as P, so a body's water is counted once. `HostRatios` carries the star's carbon and oxygen over the Sun's.
+- No stored column is added; no migration.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5041+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The carbonaceous dry bodies (taxa K and L) are the belt's own rock with the star's refractory inclusions mixed in, made from its calcium, aluminium and titanium, and no longer a fixed meteorite mix.
+
+### Changed
+- **K and L from the star's refractory inclusions** (GEN.475 slice 3c part iii-a, `refractory_inclusions`). The inclusions are perovskite, melilite (the gehlenite end member), spinel and, for an aluminium-poor star, diopside, in the proportions the star's Ca, Al and Ti give by stoichiometry. They are mixed with the belt's own norm so that the bulk's aluminium is 1.13 times (K, the CO chondrites') or 1.35 times (L, the CV chondrites') the rock's ([R5393: Table 1]): about 0.8 and 2.2 percent of the grains at the Sun's ratios, against the 1 and 3 percent [R5393: Table 1] gives CO and CV (reported as a check). The melilite, spinel and hibonite accessories are left out of a derived K and L, since the inclusions make them (registry DO10).
+- A derived K and L carry no serpentine, magnetite or organics (the analogue rows' 0.10, 0.08 and 0.06): a dry zone has no water to alter the rock with and no carbon retention law yet (reported gap). The sourced distance law of the inclusions is GEN.1992.
+- No stored column is added; no migration.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5040+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The ice a derived icy body keeps is now checked against the comets' lower limit of refractory to ice, and the gap is recorded.
+
+### Added
+- **A check on the ice kept at formation** (GEN.1995, registry DO9). A derived ice-rich body at 20 AU is 1.8 refractory to ice (0.36 of its mass water ice) against the lower limit of 3 of the comet nuclei [R1476], which the paper attributes mostly to erosion and fallout after formation. The test reports the gap and does not tune it; the formation law is GEN.2000.
+- No generator change; no stored column; no migration.
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5039+db286.gen150.api14] - 2026-12-04
+
+**Headline:** A belt's information page now says how much of its solids are refractory inclusions and which dry taxon that makes.
+
+### Added
+- **The belt page's Refractory inclusions row** (GEN.1992 slice c). The page's table shows the inclusion share of the zone the belt's dry bodies formed in (`cai_zone.share`) and the dry taxon it labels (E, S, K or L); the page data carries both as `belt.inclusions` (a fraction quantity) and `belt.dry_taxon`, so the API gives them too.
+- The design document names the page's row beside the law (`small-bodies-composition.md`).
+- No stored column is added; no migration.
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5038+db286.gen150.api14] - 2026-12-04
+
+**Headline:** A belt's dry bodies now carry the refractory inclusions of the zone they formed in, from a sourced law that depends on distance and on where the giants opened their gaps, and K and L are the labels of that share.
+
+### Changed
+- **The zone's inclusion share sets every dry body's inclusions** (GEN.1992 slice b, registry DO13 and DO14). `dry_oxidation.belt_dry` takes the orbits of the system's gap-opening giants (`cai_zone.giants_of`: planets of 30 Earth masses and over, at the distance they formed) and mixes the star's inclusions into the belt's dry rock at the share `cai_zone.share` gives for its distance (`refractory_inclusions.with_share`). A belt inside a giant's gap carries almost none, one in a giant's pressure maximum carries about 3 percent, and one in a system with no giant carries the gapless profile (7 percent at 1.5 AU of the Sun's disk, falling to under 0.01 percent past 5 AU).
+- **K and L are labels, not draws** (`cai_zone.label`). The undifferentiated dry bodies of a belt are E (reduced), else S under 0.32 percent of inclusions, K from it and L from 1.7 percent. The fixed 0.10 and 0.05 of the dry split of TK6 are retired (`taxon_kernel.DRY_SPLIT` is gone; `taxon_kernel.kernel` takes the belt's `dry_taxon`), and so is DO10's enrichment stand-in (`REFRACTORY_ENRICHMENT`): the enrichments of the CO and CV chondrites are now a check (`refractory_inclusions.enrichment`, 1.13 and 1.35 at 0.8 and 2.2 percent of inclusions).
+- The belt's makeup keeps `cai_giants_au`, `cai_share` and `dry_taxon`, so its members, page and captures read the same material. Trojan regions read the law at their host giant; a companion-lit belt at the distance of its lit ring.
+- Not in this change: the belt page and the document (slice c), the ice kept at formation (GEN.1995) and the carbon retention of dry zones (GEN.1993).
+- No stored column is added; no migration.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5037+db286.gen150.api14] - 2026-12-04
+
+**Headline:** A sourced law for how many refractory inclusions each zone of a disk received (not wired into the belts yet).
+
+### Added
+- **`physics/cai_zone.py`** (GEN.1992 slice a, registry DO13 and DO14). The mean mass fraction of refractory inclusions in the solids of a zone, from the transport model of [R5393]: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (read in units of the star's snow line), 0.02 percent inside a giant's gap and 3.4 percent in the pressure maximum just outside the gap of a giant at 3 AU (a decade lower for each AU farther out). The chondrite contrast (1 to 3 percent in the carbonaceous groups, under 0.1 percent in the ordinary and enstatite ones) is the check.
+- Nothing reads it yet: slice b gives the dry bodies of a belt the zone's share (K and L become labels of the group map and TK6's 0.10 and 0.05 retire), slice c the page and the documents.
+- No stored column is added; no migration.
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5036+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The Earth analog starts from its system's planet with no moon of the system's drawing, so a moon that a changed draw order gives that planet no longer heats every Earth-water trial.
+
+### Fixed
+- The Earth analog script clears the moons of the system planet it starts from (GEN.1992), as it already clears the rings and oddities: after slice b reshuffled seed 4001's system that planet held a giant-impact moon whose tide moved every Earth-water trial by about 90 K, and the analog is the Earth with no body of the system's drawing. The baseline numbers stay main's.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5035+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The primitive and ice-rich belt bodies now keep the water ice their own radius, temperature and age allow, so a small body near the snow line has lost its ice and a large or distant one has not.
+
+### Changed
+- **Ice a member keeps** (GEN.1991, `ice_retention`, registry DO11 and DO12). Each belt member's water ice is the share the sublimation of a spherical airless body leaves after the star's age, in closed form (Schorghofer and Hsieh, [R5394]): the drying time `(R^2 / 6 D)(rho_i / rho_s)`, the ice table and the share left `(r_i / R)^3`, at the disk's temperature at the body's lit distance. A hundred-metre body at 3 AU of a Sun-like star holds no ice after 4.6 Gy, a 10 km one at 3.2 AU about 85 percent, and bodies past 5 AU all of it. Only the water ice follows the law; the rock, organics and other ices stay. The belt page's size table uses the belt's median distance.
+- `HostRatios` carries the star's age (`age_gy`) and `Dry` carries it to the members; a belt with no star age keeps all its ice.
+- Reported, not tuned: the law does not give the comets' refractory-to-ice ratio of 3 to 7 (a formation effect), and the belt's own makeup is still the grains as formed.
+- No stored column is added; no migration.
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5034+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The galactic tide's radius, the bright-star scatter's reach and the scattered-nebula reach now use the version-independent `detmath.hypot` and `detmath.dist`, so they come out the same on any Python.
+
+### Fixed
+- GEN.1970: `tests/test_reproducible_draws.py` holds generation and read code to `planetgen.util.detmath` for `hypot` and `dist` (Python's `math.hypot` and `math.dist` change their last bit between versions). Three places still used the `math` ones: `galaxy/galactic_tide.py` (`tide_at`: the radius in the plane, GEN.1466 slice 1), `generation/bright_stars.py` (the reach of a sector's young-star factor) and `db/query.py` (`galaxy_scattered_nebulae_in_box`: half the box's diagonal, a read path). All three now use `detmath`, which adds the squares left to right. The two generator ones can move the last bit of a value (about one in six of random inputs differs in the last bit), so the note says the output changed.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5033+db286.gen150.api14] - 2026-12-04
+
+**Headline:** Each ring is drawn from its own body's stream, so a change to one ring no longer moves the rings of the other bodies or any draw made after the ring pass.
+
+### Fixed
+- GEN.1965 (bug): `rings.apply` drew the comet passages, the feeder moons, the ring's ice share and edges and the resonance ring of a dwarf planet from the unit's stream, one body after the other, so a change to one ring (one more fallen moon, a different comet count) moved the draws of every ring after it and of everything the system drew after the ring pass (found in the physics review's GEN.1943 census). The draws of a body's ring now come from `draw.body_stream_of("rings", body, slot)`, the stream keyed to the body's birth numbers (GEN.1547), with the slot telling a moon from a planet. A ring's values depend on that body alone. Tests: `tests/test_planet_rings.py` (changing one ring leaves the other ring and the next draw of the stream unchanged; the same ring under another unit stream; the dwarf-planet test now varies the body, because a body no longer varies with the seed).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5032+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The pre-placed stars of a sector, and every other system its fill builds from the run's arguments, are now made under the galaxy's Class M and comet tiers, as the sector's own systems always were.
+
+### Fixed
+- GEN.1941: a sector's fill gave the galaxy's stored Class M abundance tier ("More Habitable Worlds", on by default since GEN.1832) and comet abundance tier only to the systems it draws itself (`FillContext.apply`). The systems made around the pre-placed bright stars, the members of a group, the hypervelocity stars, the central stars of planetary nebulae and the systems anchored by remnants were made from the run's arguments alone, which carry no tier in a galaxy run, so they were made on science whatever the galaxy was planned with: a default galaxy's pre-placed stars never held the extra water worlds and envelope dials. `FillContext.apply_tiers` is now the one place the tiers are put on a config, and the fill hands its arguments on with the galaxy's tiers (`args_with_tiers`), so every `build_system_config` of the fill, the pre-placed stars and the single-star route (GEN.1929) included, takes them. A galaxy planned on science changes nothing. `tests/test_gen1941_tiers_for_every_system.py` builds the same on a tiered galaxy (it fails on the code before).
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5031+db285.gen150.api14] - 2026-12-03
 
 **Headline:** The ring tests and the debris-disk tests read each seeded system from a shared builder, so a system two tests both need is built once for the run (tests only).

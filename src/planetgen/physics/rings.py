@@ -32,7 +32,7 @@ What is drawn (every number is a labelled stand-in; the registry rows are BC20 t
 2. **Which kind.** From the ring's mass (`kind_of_mass`): a faint one is `dusty`, a middling one `narrow`, a massive one `broad` (Jupiter, Uranus and Neptune, Saturn).
 3. **Ice share, extent.** See `RANGES`. The ice share drawn is the one the ring began with; the share stored is the one it has now, after the dark dust that fell on it over its age (`darken`, GEN.1055, R6).
 
-The draw order is the order above and is part of the generator epoch.
+The draw order is the order above and is part of the generator epoch. `apply` draws from the body's own stream (`draw.body_stream_of("rings", planet)`, GEN.1965), keyed to its birth numbers, so a ring's draws depend on that body alone: a change to one ring moves no other ring and no draw after the ring pass.
 
 Use:
 
@@ -212,15 +212,16 @@ def apply(planet, host=None):
     star_mass_kg = planet.star.mass
     age_yr = planet.star.age * 1.0e9
     body = ring_origin.Planet(planet.mass, planet.radius, around.distance, star_mass_kg)
-    passages = ring_origin.draw_comet_passages(body, age_yr, cold)
-    feeders = () if planet.is_moon else tuple(ring_origin.FeederMoon(moon.radius or 0.0, _au_to_km(moon.distance)) for moon in planet.moons)
-    if (planet.body_type == "g" or parent == moon_composition.GIANT) and not planet.is_moon:      # GEN.1334: a planet under a deep envelope has the small moons a giant has
-        feeders += ring_origin.draw_feeders(body)
-    history = ring_origin.ring_origin(body, age_yr, getattr(planet, "fallen_moons", ()) or (), passages, feeders)
-    resonance = None
-    if parent == moon_composition.DWARF_PLANET and not planet.is_moon and planet.rotation_period_hours:
-        resonance = small_body_rings.resonance_ring(planet.mass, planet.radius, planet.rotation_period_hours, around.distance, star_mass_kg, cold, draw)
-    ring = build_ring(history.origin, history.mass_kg, history.age_yr, planet.radius, planet.mass, cold, distances) if history.exists else None
+    with draw.bound(draw.body_stream_of("rings", planet, slot=str(int(bool(planet.is_moon))))):      # GEN.1965: the body's own stream (as GEN.1547), so one ring's draws never move another's, or any draw after the ring pass
+        passages = ring_origin.draw_comet_passages(body, age_yr, cold)
+        feeders = () if planet.is_moon else tuple(ring_origin.FeederMoon(moon.radius or 0.0, _au_to_km(moon.distance)) for moon in planet.moons)
+        if (planet.body_type == "g" or parent == moon_composition.GIANT) and not planet.is_moon:      # GEN.1334: a planet under a deep envelope has the small moons a giant has
+            feeders += ring_origin.draw_feeders(body)
+        history = ring_origin.ring_origin(body, age_yr, getattr(planet, "fallen_moons", ()) or (), passages, feeders)
+        resonance = None
+        if parent == moon_composition.DWARF_PLANET and not planet.is_moon and planet.rotation_period_hours:
+            resonance = small_body_rings.resonance_ring(planet.mass, planet.radius, planet.rotation_period_hours, around.distance, star_mass_kg, cold, draw)
+        ring = build_ring(history.origin, history.mass_kg, history.age_yr, planet.radius, planet.mass, cold, distances) if history.exists else None
     if ring is None and resonance is not None:
         ring = resonance.ring
     if ring is not None:
