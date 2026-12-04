@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5040+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The ice a derived icy body keeps is now checked against the comets' lower limit of refractory to ice, and the gap is recorded.
+
+### Added
+- **A check on the ice kept at formation** (GEN.1995, registry DO9). A derived ice-rich body at 20 AU is 1.8 refractory to ice (0.36 of its mass water ice) against the lower limit of 3 of the comet nuclei [R1476], which the paper attributes mostly to erosion and fallout after formation. The test reports the gap and does not tune it; the formation law is GEN.2000.
+- No generator change; no stored column; no migration.
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5039+db286.gen150.api14] - 2026-12-04
 
 **Headline:** A belt's information page now says how much of its solids are refractory inclusions and which dry taxon that makes.
