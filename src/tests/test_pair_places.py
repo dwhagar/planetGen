@@ -24,7 +24,7 @@ def _store(conn, system, config):
         sector_id = conn.execute(
             "INSERT INTO sectors (name, edge_mpc, center_x_pc, center_y_pc, center_z_pc, galactic_radius_pc)"
             " VALUES (?, ?, ?, ?, ?, ?)", (f"Pair {system.name}", 11500, 8000.0, 0.0, 0.0, 8000.0)).lastrowid
-        return store.insert_star_system(conn, system, config, sector_id=sector_id, position=(1.0, 2.0, 3.0), location="x")
+        return store.insert_star_system(conn, system, config, sector_id=sector_id, position=(1.0, 2.0, 3.0))
 
 
 def _system(seed, stars, wide):

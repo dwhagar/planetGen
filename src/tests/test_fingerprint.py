@@ -4,7 +4,7 @@
 GEN.58: `planetgen fingerprint` (`planetgen.db.fingerprint`) gives two
 builds of one galaxy seed the same digests whatever their row ids, a
 different seed different ones, and a change to one sector's content
-changes only that sector's digest; clocks, location text and nearest
+changes only that sector's digest; clocks and nearest
 links don't count.
 """
 
@@ -142,9 +142,8 @@ def test_a_change_moves_only_its_own_sectors_digest(make_database, monkeypatch):
     before = _region(config)
     conn = store.get_connection(config)
     try:
-        # Clocks, the location text and the nearest links don't count.
+        # Clocks and the nearest links don't count.
         conn.execute("UPDATE planets SET epoch_unix = 12345, next_update_due = 67890")
-        conn.execute("UPDATE star_systems SET location = 'somewhere else'")
         conn.execute("DELETE FROM nearest_systems")
         conn.commit()
         assert _region(config) == before

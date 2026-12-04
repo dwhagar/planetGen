@@ -44,7 +44,6 @@ ID_PATHS = {
     "api.system_detail": {
         "id": "system",
         "nearest_neighbors[].id": "system",
-        "sector_siblings[].id": "system",
         "inside.id": "phenomenon",
         **_BODIES,
     },

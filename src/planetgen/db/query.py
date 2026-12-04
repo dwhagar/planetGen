@@ -2625,7 +2625,7 @@ def sector_detail(conn, sector_id):
             `center_y_pc`/`center_z_pc`, `shell_index`, `band_index`,
             `wedge_index`, `placed`, `uncharted` (a placeholder, MAP.399), `system_count`, and `systems` (one entry per system
             placed in this sector, nearest the sector's center first,
-            then any with no position by name: `id`, `name`, `quadrant`, `location`,
+            then any with no position by name: `id`, `name`, `quadrant`,
             `is_binary`, `binary_type`, `binary_separation_km`,
             `position_x_mpc`/`position_y_mpc`/
             `position_z_mpc`, `center_distance_ly` (`None` with no
@@ -2645,7 +2645,7 @@ def sector_detail(conn, sector_id):
 
     system_rows = conn.execute(
         """
-        SELECT id, name, is_binary, quadrant, location, binary_type, binary_separation_km,
+        SELECT id, name, is_binary, quadrant, binary_type, binary_separation_km,
                position_x_mpc, position_y_mpc, position_z_mpc, runaway_class, runaway_speed_kms,
                inside_nebula_id, inside_remnant_id
         FROM star_systems
@@ -2673,7 +2673,7 @@ def sector_detail(conn, sector_id):
     for row in system_rows:
         star_rows = stars_by_system.get(row["id"], [])
         systems.append({
-            "id": row["id"], "name": row["name"], "quadrant": row["quadrant"], "location": row["location"],
+            "id": row["id"], "name": row["name"], "quadrant": row["quadrant"],
             "is_binary": row["is_binary"], "binary_type": row["binary_type"],
             "binary_separation_km": row["binary_separation_km"],
             "position_x_mpc": row["position_x_mpc"], "position_y_mpc": row["position_y_mpc"],
@@ -4416,7 +4416,7 @@ def system_detail(conn, system_id):
         system_id (int): The `star_systems.id` to look up.
 
     Returns:
-        dict: `id`, `name`, `sector_id`, `quadrant`, `location`,
+        dict: `id`, `name`, `sector_id`, `sector_name` (`None` for a standalone system), `quadrant`,
             `is_binary`, `binary_type`, `binary_configuration` (`'close'`,
             `'wide'`, or `None` -- see `schema.sql`'s "v15" note),
             `binary_separation_km` and `binary_heliosphere_radius_km` (a
@@ -4439,10 +4439,7 @@ def system_detail(conn, system_id):
             `star_id`, plus `composition`: its `asteroid_belt_composition`
             rows as `{component, concentration}`, largest share first), `comets` (`comets` rows, including `star_id` --
             no `orbital_index`, see `insert_comet`'s docstring), and
-            `sector_siblings` (`{id, name}` for every other system in the
-            same sector, empty if standalone -- for linkifying
-            `location`'s "nearest: ..." names without a second round
-            trip), and `nearest_neighbors` (`{id, name, distance_ly}` for
+            `nearest_neighbors` (`{id, name, distance_ly}` for
             the closest same-sector systems, nearest first -- see
             `_nearest_sector_siblings`), `inside` (`containing_cloud`), and
             `heliopause_au` (the system's heliopause, pressed in by the
@@ -4517,15 +4514,15 @@ def system_detail(conn, system_id):
         "SELECT * FROM comets WHERE star_system_id = ? ORDER BY id", (system_id,)
     ).fetchall()
 
-    sector_siblings = []
+    sector_name = None
     nearest_neighbors = []
     if system["sector_id"] is not None:
+        sector_name = conn.execute("SELECT name FROM sectors WHERE id = ?", (system["sector_id"],)).fetchone()["name"]
         sibling_rows = conn.execute(
             "SELECT id, name, position_x_mpc, position_y_mpc, position_z_mpc"
             " FROM star_systems WHERE sector_id = ?",
             (system["sector_id"],),
         ).fetchall()
-        sector_siblings = [{"id": r["id"], "name": r["name"]} for r in sibling_rows]
         # The stored neighbors (schema v41) are searched across sector
         # boundaries; a system generated before them falls back to its
         # own sector's.
@@ -4537,8 +4534,8 @@ def system_detail(conn, system_id):
     pair = orbit_trees.pair_places_km(conn, system_id) if system["is_binary"] else None
 
     return {
-        "id": system["id"], "name": system["name"], "sector_id": system["sector_id"],
-        "quadrant": system["quadrant"], "location": system["location"],
+        "id": system["id"], "name": system["name"], "sector_id": system["sector_id"], "sector_name": sector_name,
+        "quadrant": system["quadrant"],
         "is_binary": system["is_binary"], "binary_type": system["binary_type"],
         "binary_configuration": system["binary_configuration"],
         "binary_separation_km": system["binary_separation_km"],
@@ -4552,7 +4549,6 @@ def system_detail(conn, system_id):
         "planets": planets,
         "belts": belts,
         "comets": [_with_printed_uid(c) for c in comets],
-        "sector_siblings": sector_siblings,
         "nearest_neighbors": nearest_neighbors,
         "inside": cloud,
         "heliopause_au": heliopause_au,
@@ -4603,20 +4599,15 @@ def _with_life_fields(body, colonized=(), compact_host=None, class_scores=None, 
 
 
 NEAREST_NEIGHBOR_COUNT = 3
-"""int: How many nearest same-sector systems `system_detail` lists -- the
-same count the stored `location` string was generated with
-(`store._location_for_entry`)."""
+"""int: How many nearest same-sector systems `system_detail` lists when it has no stored nearest systems."""
 
 
 def _nearest_sector_siblings(system, sibling_rows, count=NEAREST_NEIGHBOR_COUNT):
     """
     The `count` systems in `system`'s own sector nearest to it, computed
-    from their current rows rather than parsed back out of the stored
-    `location` string. That string is written at generation time, before
-    each neighbor's name has been made unique (`store.insert_star_system`'s
-    `reserve_system_name` can still add a suffix afterwards) and never
-    updated when a system is renamed, so the names it lists often no
-    longer match any row and can't be linked.
+    from their current rows: the answer for a system with no stored nearest
+    systems (`nearest_systems`, schema v41), which are searched across sector
+    boundaries.
 
     Args:
         system (dict-like): The `star_systems` row being shown.

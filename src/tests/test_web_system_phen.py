@@ -24,7 +24,7 @@ from planetgen.api.authz import SESSION_COOKIE_NAME
 from planetgen.api.config import Config
 
 from planetgen.web.lib import apiclient  # noqa: E402
-from planetgen.web.lib.fmt import linkify_nearest, nearest_systems_html  # noqa: E402
+from planetgen.web.lib.fmt import nearest_systems_html  # noqa: E402
 from planetgen.db import store  # noqa: E402
 from planetgen.generation.config import SystemConfig  # noqa: E402
 from planetgen.describe import model  # noqa: E402
@@ -52,12 +52,11 @@ def _star(i, name="Sol", role="single"):
 def _system_detail(system_id=5, name="Kepler <b>42</b>", sector_id=7):
     return {
         "id": system_id, "name": name, "sector_id": sector_id, "quadrant": "III",
-        "location": "Voranthis & Kelmoor -- nearest: Alpha (4.2 ly), Beta (5.1 ly)" if sector_id else None,
+        "sector_name": "Voranthis & Kelmoor" if sector_id else None,
         "is_binary": 0, "binary_type": None, "binary_configuration": None,
         "binary_mutual_position_x_km": None, "binary_mutual_position_y_km": None,
         "binary_mutual_position_z_km": None,
         "stars": [_star(1)], "planets": [], "belts": [], "comets": [],
-        "sector_siblings": [{"id": 8, "name": "Alpha"}, {"id": 9, "name": "Beta"}],
         "nearest_neighbors": [{"id": 8, "name": "Alpha", "distance_ly": 4.2},
                               {"id": 9, "name": "Be<ta>", "distance_ly": 5.1}],
     }
@@ -567,8 +566,6 @@ def test_location_link_hook():
     url = lambda system_id: f"/system/{system_id}"  # noqa: E731
     html = nearest_systems_html([{"id": 3, "name": "A&B", "distance_ly": 1.0}], url)
     assert html == '<a href="/system/3">A&amp;B</a> (1.0 ly)'
-    html = linkify_nearest("S -- nearest: A (1.0 ly), Z (2.0 ly)", {"A": 3}, url)
-    assert html == '<a href="/system/3">A</a> (1.0 ly), Z (2.0 ly)'
 
 
 # --- Real database, in-process ---------------------------------------------------------

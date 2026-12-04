@@ -295,7 +295,7 @@ class _Fake:
     def __init__(self):
         self.phenomenon = None
         self.system = {
-            "id": 5, "name": "Sol", "sector_id": None, "quadrant": None, "location": None, "is_binary": 0,
+            "id": 5, "name": "Sol", "sector_id": None, "sector_name": None, "quadrant": None, "is_binary": 0,
             "binary_type": None, "binary_configuration": None,
             **{key: value for key, value in _system().items() if key != "binary_configuration"},
         }

@@ -4789,58 +4789,6 @@ def _proxy_only_binary_fields(proxy: PairHost):
     )
 
 
-def _format_location_string(sector_name, neighbors):
-    """
-    Builds the `star_systems.location` display string: the owning sector's
-    name, followed by up to 3 nearest neighbors and their distances in
-    light-years, nearest first -- see `schema.sql`'s "v3" header note.
-
-    Used by the live-object write path (`_location_for_entry`, used from
-    `insert_sector`).
-
-    Args:
-        sector_name (str): The owning `sectors.name`.
-        neighbors (list): Up to 3 `(name, distance_ly)` tuples, nearest
-                          first. Empty when the sector has no other systems.
-
-    Returns:
-        str: e.g. `"Voranthis Kelmoor -- nearest: Alpha Vesta (4.2 ly), ..."`,
-             or just `sector_name` when `neighbors` is empty.
-    """
-    if not neighbors:
-        return sector_name
-    parts = [f"{name} ({distance_ly:.1f} ly)" for name, distance_ly in neighbors]
-    return f"{sector_name} -- nearest: " + ", ".join(parts)
-
-
-def _location_for_entry(sector: SpaceSector, entry: SectorSystemEntry, neighbors=None) -> str:
-    """
-    Computes `entry`'s `star_systems.location` string from the live
-    `sector` it belongs to -- up to 3 nearest neighbors
-    (`SpaceSector.nearest_neighbors`), nearest first, with their distances
-    in light-years (`distance_between`; `SectorSystemEntry.position` is
-    already light-years, so no `milliparsecs_to_ly` conversion is needed
-    here -- that only applies to the `position_x/y/z_mpc` storage columns,
-    not this in-memory computation).
-
-    Args:
-        sector (SpaceSector): The sector `entry` belongs to.
-        entry (SectorSystemEntry): The system to compute a location for.
-        neighbors (list, optional): `entry`'s 3 nearest neighbors when the caller already has them for every
-            entry (`SpaceSector.all_nearest_neighbors`, PERF.81); worked out here otherwise.
-
-    Returns:
-        str: See `_format_location_string`.
-    """
-    if neighbors is None:
-        neighbors = sector.nearest_neighbors(entry, count=3)
-    neighbor_info = [
-        (neighbor.star_system.name, distance_between(entry, neighbor))
-        for neighbor in neighbors
-    ]
-    return _format_location_string(sector.name, neighbor_info)
-
-
 def _designate_comets(star_system):
     """
     Gives every comet in `star_system` its designation
@@ -4899,7 +4847,7 @@ def _system_velocity_kms(conn, star_system, sector_id, position_pc):
 
 
 def insert_star_system(conn, star_system: StarSystem, system_config: SystemConfig,
-                       sector_id=None, position=None, location=None) -> int:
+                       sector_id=None, position=None) -> int:
     """
     Inserts a full `StarSystem` (`_insert_star_system_rows`) and then its effect ledger (`system.effect_ledger`, GEN.1465) and the numbers its planets' and
     moons' history left (`insert_body_history`, GEN.1497), whose rows name the bodies by the rows they were just saved as.
@@ -4908,7 +4856,7 @@ def insert_star_system(conn, star_system: StarSystem, system_config: SystemConfi
         int: The new `star_systems.id`.
     """
     with object_rows.logged_rows() as saved:
-        star_system_id = _insert_star_system_rows(conn, star_system, system_config, sector_id=sector_id, position=position, location=location)
+        star_system_id = _insert_star_system_rows(conn, star_system, system_config, sector_id=sector_id, position=position)
         insert_effect_ledger(conn, star_system_id, getattr(star_system, "effect_ledger", None), saved)
         if getattr(conn, "deferred_summary", None) is None:
             stamp_ledger(conn, [star_system_id])        # GEN.1498: its light and ultraviolet rows were just written by this code (a sector save stamps all its systems at once)
@@ -5017,7 +4965,7 @@ def insert_effect_ledger(conn, star_system_id, ledger, saved, floor=None):
 
 
 def _insert_star_system_rows(conn, star_system: StarSystem, system_config: SystemConfig,
-                             sector_id=None, position=None, location=None) -> int:
+                             sector_id=None, position=None) -> int:
     """
     Inserts a full `StarSystem` -- the `star_systems` row, its `stars` row(s),
     and every planet/moon/asteroid belt/comet it contains -- into the database.
@@ -5043,18 +4991,10 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
                                     the sector's center (as stored on
                                     `SectorSystemEntry.position`). `None`
                                     if the system isn't placed in a sector
-                                    -- `position_x/y/z_mpc`, `quadrant`, and
-                                    `location` are then left `NULL`
-                                    regardless of the `location` argument.
-        location (str, optional): The precomputed `star_systems.location`
-                                  string (see `schema.sql`'s "v3" header
-                                  note and `_location_for_entry`) -- callers
-                                  with a full `SpaceSector` (`insert_sector`)
-                                  compute this once per entry and pass it in,
-                                  since deriving it needs sibling systems
-                                  this function doesn't otherwise see.
-                                  Ignored (forced `None`) when `position` is
-                                  `None`.
+                                    -- `position_x/y/z_mpc` and `quadrant`
+                                    are then left `NULL`. (DB.138: a system's
+                                    sector name and nearest systems are
+                                    read, not stored with it.)
 
     Returns:
         int: The new `star_systems.id`.
@@ -5096,7 +5036,6 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
     else:
         position_x_mpc = position_y_mpc = position_z_mpc = None
         quadrant = None
-        location = None
     velocity_kms = _system_velocity_kms(conn, star_system, sector_id,
                                         None if position is None else tuple(ly_to_pc(c) for c in position))
     galaxy_pc = _galaxy_point_pc(conn, sector_id, None if position is None else
@@ -5114,7 +5053,7 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
         """
         INSERT INTO star_systems (
             sector_id, system_config_id, name,
-            position_x_mpc, position_y_mpc, position_z_mpc, galaxy_x_pc, galaxy_y_pc, galaxy_z_pc, quadrant, location,
+            position_x_mpc, position_y_mpc, position_z_mpc, galaxy_x_pc, galaxy_y_pc, galaxy_z_pc, quadrant,
             is_binary, binary_configuration,
             binary_separation_km,
             binary_type, binary_temperature_k, binary_radius_km,
@@ -5126,11 +5065,11 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             binary_planetary_wobble_x_km, binary_planetary_wobble_y_km, binary_planetary_wobble_z_km,
             system_flavor_text, runaway_class, runaway_speed_kms,
             velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version, planetesimals_ejected_kg
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sector_id, config_id, star_system.name,
-            position_x_mpc, position_y_mpc, position_z_mpc, *galaxy_pc, quadrant, location,
+            position_x_mpc, position_y_mpc, position_z_mpc, *galaxy_pc, quadrant,
             int(is_binary), binary_configuration,
             separation_km,
             *proxy_only_fields,
@@ -6345,7 +6284,7 @@ def delete_facility(conn, facility_id):
 # Galactic motion (GEN.6): the correlative update moves every placed
 # star system, phenomenon and stand-alone facility along its galactic orbit,
 # refiles it under whichever generated sector it drifted into, then refreshes
-# containment, octants, nearest systems and location text.
+# containment, octants and nearest systems.
 # ---------------------------------------------------------------------------
 
 def _rotate_about_axis(point, angle_rad):
@@ -6426,7 +6365,7 @@ def advance_galactic_positions(conn, clock, on_progress=None, budget=None):
     the period of the circular orbit they were born with. Sectors are fixed cells,
     so an object that drifts into another generated sector is refiled
     there (`sector_id`, its sector-relative position, and later its
-    octant, location text, containment and nearest systems -- see
+    octant, containment and nearest systems -- see
     `refresh_after_motion`). A pure move keeps `modified_at`; a change of
     sector bumps it.
 
@@ -6837,63 +6776,31 @@ def advance_facility_orbits(conn, clock, budget=None):
     return moved
 
 
-def refresh_after_motion(conn, refiled_sectors=(), on_progress=None):
+def refresh_after_motion(conn, on_progress=None):
     """
     Brings everything that depends on where things are up to date after
     `advance_galactic_positions`: containment (`refresh_containment`),
     each phenomenon's octant and every object's nearest systems
-    (`refresh_nearest_systems`) for every placed sector, then the
-    `star_systems.location` text of every system whose nearest systems
-    changed or that sits in a sector something moved in or out of, built
-    from its sector's name and the stored nearest systems.
+    (`refresh_nearest_systems`) for every placed sector. (DB.138: a system's
+    sector name and neighbors are read from the sector and `nearest_systems`
+    rows, so there is no stored text to rewrite.)
 
     Args:
         conn (Connection): An open, read-write connection.
-        refiled_sectors (iterable): The sectors something moved in or out of.
         on_progress (callable, optional): `on_progress(label, done, total)`
-            as containment (`"Containment: sectors"`), nearest systems
-            (`"Nearest systems: sectors"`) and locations (`"Locations:
-            systems"`) are refreshed.
+            as containment (`"Containment: sectors"`) and nearest systems
+            (`"Nearest systems: sectors"`) are refreshed.
 
     Returns:
-        dict: `"locations"`, how many location texts were rewritten, and
-            how many objects entered or left a nebula or supernova remnant
+        dict: How many objects entered or left a nebula or supernova remnant
             (`refresh_containment`'s counts, GEN.107).
     """
     placed = [row["id"] for row in conn.execute("SELECT id FROM sectors WHERE center_x_pc IS NOT NULL").fetchall()]
     containment = refresh_containment(
         conn, placed, lambda _label, done, total: _report(on_progress, "Containment: sectors", done, total))
-    changed = refresh_nearest_systems(
+    refresh_nearest_systems(
         conn, placed, lambda _label, done, total: _report(on_progress, "Nearest systems: sectors", done, total))
-    system_ids = {object_id for table, object_id in changed if table == "star_systems"}
-    refiled_sectors = sorted(set(refiled_sectors) - {None})
-    for start in range(0, len(refiled_sectors), 500):
-        batch = refiled_sectors[start:start + 500]
-        marks = ", ".join("?" * len(batch))
-        system_ids.update(row["id"] for row in conn.execute(
-            f"SELECT id FROM star_systems WHERE sector_id IN ({marks})", tuple(batch)).fetchall())
-    system_ids = sorted(system_ids)
-    rewritten = 0
-    for start in range(0, len(system_ids), 500):
-        batch = system_ids[start:start + 500]
-        marks = ", ".join("?" * len(batch))
-        names = {row["id"]: row["name"] for row in conn.execute(
-            f"SELECT ss.id, sec.name FROM star_systems ss JOIN sectors sec ON sec.id = ss.sector_id"
-            f" WHERE ss.id IN ({marks})", tuple(batch)).fetchall()}
-        neighbors = {}
-        for row in conn.execute(
-            f"SELECT n.object_id, n.distance_pc, ss.name FROM nearest_systems n"
-            f" JOIN star_systems ss ON ss.id = n.neighbor_system_id"
-            f" WHERE n.object_table = 'star_systems' AND n.object_id IN ({marks})"
-            f" ORDER BY n.object_id, n.neighbor_rank", tuple(batch)).fetchall():
-            neighbors.setdefault(row["object_id"], []).append((row["name"], pc_to_ly(row["distance_pc"])))
-        updates = [(_format_location_string(names[system_id], neighbors.get(system_id, [])), system_id)
-                   for system_id in batch if system_id in names]
-        if updates:
-            conn.executemany("UPDATE star_systems SET location = ?, modified_at = modified_at WHERE id = ?", updates)
-            rewritten += len(updates)
-        _report(on_progress, "Locations: systems", min(start + 500, len(system_ids)), len(system_ids))
-    return {"locations": rewritten, **containment}
+    return dict(containment)
 
 
 # ---------------------------------------------------------------------------
@@ -8610,13 +8517,11 @@ def _insert_sector_rows(conn, sector, galaxy_position, link_neighbors=True, run_
         built_tree_ids = []
         built_phenomenon_tree_ids = []
         built_scatter_ids = []
-        nearest = sector.all_nearest_neighbors(3)   # PERF.81: one spatial tree, not a distance to every system each
-        for entry, neighbors in zip(sector.entries, nearest):
+        for entry in sector.entries:
             _give_scatter_uid(conn, entry)
             star_system_id = insert_star_system(
                 conn, entry.star_system, entry.system_config,
                 sector_id=sector_id, position=entry.position,
-                location=_location_for_entry(sector, entry, neighbors),
             )
             _give_scatter_uid(conn, None)
             keep_charted_name(conn, star_system_id, getattr(entry, "bright_star_uid", None))     # GEN.1257
@@ -8837,7 +8742,7 @@ def add_system_to_sector(conn, sector_id, star_system, system_config, position=N
     """
     Saves one generated system into an existing sector: placed clear of
     every stored system's Hill sphere (`SpaceSector.add_system`), or at
-    `position` when given, with its location text, and for a galaxy-placed
+    `position` when given, and for a galaxy-placed
     sector its containment and nearest-systems rows (and its neighbors').
 
     Args:
@@ -8859,7 +8764,7 @@ def add_system_to_sector(conn, sector_id, star_system, system_config, position=N
         raise ValueError(f"position {tuple(position)!r} is outside sector {sector_id}")
     entry = sector.add_system(star_system, position=position, system_config=system_config)
     system_id = insert_star_system(conn, star_system, system_config, sector_id=sector_id,
-                                   position=entry.position, location=_location_for_entry(sector, entry))
+                                   position=entry.position)
     assign_uids(conn, sector_id=sector_id)
     if get_sector_galaxy_position(conn, sector_id) is not None:
         refresh_containment(conn, [sector_id])
@@ -9007,7 +8912,7 @@ def replace_star_system_content(conn, star_system_id, star_system, system_config
     Swaps a stored system's generated content -- its stars, planets,
     moons, asteroid belts, comets and the system-level star/binary fields
     -- for a newly generated system's, keeping the system's id, name,
-    sector, position, location, and containment. The new
+    sector, position and containment. The new
     bodies are renamed from the system's name. Facilities hosted on the
     old system or its bodies are deleted with them (check
     `system_content_blockers` first).

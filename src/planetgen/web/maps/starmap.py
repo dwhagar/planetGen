@@ -866,7 +866,7 @@ def _star_data(link_url, system, star, x_px, y_px, z_px, max_r=None):
         # The star's [Fe/H] as the info panel shows it (GEN.158), or None for a star saved before it was stored.
         "metallicity": _fe_h_text(star.get("metallicity_fe_h")),
         "quadrant": system["quadrant"],
-        "location": system["location"],
+        "nearest": system["nearest"],
         # `sectorscene.js`'s info panel links here with a plain `<a href>`.
         "href": link_url("system", system_id=system["id"]),
         # The system's NAV endpoint (`nav_page.endpoint`), what its ☆
@@ -1085,7 +1085,7 @@ def map_scene_data(
             parsecs, or `None` for a sector with no galaxy placement.
         systems (list[dict]): The placed systems
             (`sector_page._map_system`): `id`, `name`, `quadrant`,
-            `location`, `x`/`y`/`z` (milliparsecs from the sector's center,
+            `nearest` (its neighbors as text, or `None`), `x`/`y`/`z` (milliparsecs from the sector's center,
             along its own axes), `binary_separation_km` and `stars`, each
             with `star_type`, `temperature_k`, `radius_km`, `luminosity_w`,
             `metallicity_fe_h` and `temp_display`. The first two stars are

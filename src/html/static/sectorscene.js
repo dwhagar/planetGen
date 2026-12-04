@@ -89,7 +89,7 @@ export function infoSpec(entry, data, navPick) {
     return spec;
   }
   spec.fields = [["Star type", entry.starType], ["Temperature", entry.temp], ["Metallicity [Fe/H]", entry.metallicity],
-    ["Octant", entry.quadrant], ["Location", entry.location]];
+    ["Octant", entry.quadrant], ["Nearest", entry.nearest]];
   spec.bookmark = withPosition(endpointBookmark(entry.endpoint, entry.name, entry.href), entry);
   if (navPick) spec.nav = navPick.actionsFor(entry.endpoint, entry.name);
   if (!picking) {

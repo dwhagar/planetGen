@@ -2121,9 +2121,8 @@ CREATE TABLE IF NOT EXISTS star_systems (
     -- I-VIII, see the header comment) -- NULL iff position is NULL.
     quadrant                VARCHAR(4) CHECK (quadrant IN ('I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII')),
 
-    -- Human-readable "sector name + nearest neighbors" summary, see the
-    -- header comment's "v3" note -- NULL iff position is NULL.
-    location                TEXT,
+    -- (The "v3" `location` text, "sector name + nearest neighbors", was dropped by DB.138: the sector's name and the
+    -- `nearest_systems` rows are read with the system instead.)
 
     -- v15: now true for EITHER binary configuration (see binary_configuration
     -- below), not just a 'close' (P-type) pair.

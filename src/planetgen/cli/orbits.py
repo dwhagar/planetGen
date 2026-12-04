@@ -83,9 +83,7 @@ into another generated sector is refiled there: `sector_id`, its
 sector-relative position and octant. `refresh_after_motion` then
 recomputes containment (`refresh_containment`, counting what entered or
 left a nebula or supernova remnant, GEN.107), octants and the stored
-nearest systems (`refresh_nearest_systems`) for every placed sector, and
-rewrites the `location` text of every system whose sector or nearest
-systems changed. Last, the saved sector paths (GEN.123,
+nearest systems (`refresh_nearest_systems`) for every placed sector. Last, the saved sector paths (GEN.123,
 `planetgen.db.sector_paths`) are recomputed for every sector holding a star
 system, rogue planet or comet. Orbital facilities advance their orbit phase like moons
 (`advance_facility_orbits`). Page text is rendered from these rows
@@ -178,7 +176,7 @@ STAGES = (
     "Advancing orbital phases",
     "Advancing comets and facilities",
     "Moving along galactic orbits",
-    "Refreshing containment, nearest systems and locations",
+    "Refreshing containment and nearest systems",
     "Recomputing sector paths",
 )
 """tuple: The stages of a run, in order, as the progress bar names them."""
@@ -321,14 +319,13 @@ def _run(conn, cancel, row_ceiling):
 
         # Galactic motion: move what is due along its galactic orbit,
         # refile what drifted into another sector, then recompute what
-        # depends on position (containment, octants, nearest systems,
-        # location text).
+        # depends on position (containment, octants, nearest systems).
         bar.stage(_stage_label(2))
         motion = advance_galactic_positions(conn, clock, on_progress=bar.detail, budget=budget)
         counts.update(motion["counts"])
         finish_orbit_update(conn, clock)
         bar.stage(_stage_label(3))
-        after = refresh_after_motion(conn, motion["sectors"], on_progress=bar.detail)
+        after = refresh_after_motion(conn, on_progress=bar.detail)
         conn.commit()
         # Paths of every sector holding a star system, rogue planet or comet (they all begin
         # where their body is now, which just moved), and of the ones that emptied.
@@ -349,7 +346,7 @@ def _run(conn, cancel, row_ceiling):
     elif budget.limits:
         log.normal("Everything that was due fit under the row ceiling.")
     log.normal(f"Moved {motion['moved']} object(s) along their galactic orbits; {motion['refiled']} changed "
-          f"sector. Refreshed nearest systems and containment; rewrote {after['locations']} location(s).")
+          f"sector. Refreshed nearest systems and containment.")
     log.normal(f"{after['entered_nebula']} object(s) entered a nebula and {after['left_nebula']} left one; "
           f"{after['entered_remnant']} entered a supernova remnant and {after['left_remnant']} left one.")
 

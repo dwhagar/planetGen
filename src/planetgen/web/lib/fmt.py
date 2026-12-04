@@ -284,59 +284,8 @@ def esc(value):
     return html.escape(str(value), quote=True)
 
 
-_LOCATION_NEIGHBOR_MARKER = " -- nearest: "
-"""str: What stands between the sector's name and the neighbors in a stored `star_systems.location`."""
-
-_LOCATION_NEIGHBOR_RE = re.compile(r'^(.*) (\([\d.]+ ly\))$')
-"""re.Pattern: One neighbor of such a string, `Name (4.2 ly)`: group 1 is the name, group 2 the distance with its parentheses."""
-
-
 NEAREST_SHOWN = 3
 """int: How many neighbours a "Nearest:" list shows."""
-
-
-def linkify_nearest(location, name_to_id, system_url):
-    """
-    The neighbours listed in a `star_systems.location` string, as HTML with
-    each name linked to that system's page, or `""` when it lists none.
-    The sector's own name is left out (the breadcrumb carries it, UX.52).
-
-    `location` is plain text baked in at generation time by
-    `planetgen.db.store._format_location_string`, e.g.
-    `"Voranthis Kelmoor -- nearest: Alpha Vesta (4.2 ly), Beta (5.1 ly)"`:
-    the sector name, then up to 3 "Name (distance ly)" entries comma-joined
-    after a fixed `" -- nearest: "` marker. This matches that exact format
-    to pull the names back out; an entry that doesn't fit it, or a name not
-    found in `name_to_id`, is left as plain escaped text rather than
-    guessed at. Used where live neighbour data (`nearest_systems_html`) is
-    not at hand.
-
-    Args:
-        location (str): The raw `star_systems.location` value.
-        name_to_id (dict[str, int]): Every `star_systems.name` -> `id` in
-                                     the same sector, for resolving each
-                                     neighbor name to a link target.
-        system_url (callable): `system_url(system_id)` -> the URL each
-                       neighbor links to.
-
-    Returns:
-        str: HTML-safe markup, neighbor names linked where resolvable.
-    """
-    if not location or _LOCATION_NEIGHBOR_MARKER not in location:
-        return ""
-    neighbors_part = location.split(_LOCATION_NEIGHBOR_MARKER, 1)[1]
-    linked_entries = []
-    for entry in neighbors_part.split(", ")[:NEAREST_SHOWN]:
-        match = _LOCATION_NEIGHBOR_RE.match(entry)
-        name = match.group(1) if match else None
-        system_id = name_to_id.get(name) if name is not None else None
-        if match and system_id is not None:
-            distance = match.group(2)
-            link = f'<a href="{esc(system_url(system_id))}">{esc(name)}</a>'
-            linked_entries.append(f'{link} {esc(distance)}')
-        elif entry:
-            linked_entries.append(esc(entry))
-    return ", ".join(linked_entries)
 
 
 def nearest_systems_html(neighbors, system_url):

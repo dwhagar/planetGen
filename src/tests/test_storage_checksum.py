@@ -123,7 +123,7 @@ def test_the_orbit_update_of_a_placed_binary_changes_no_checksum(mysql_config):
             sector_id = conn.execute(
                 "INSERT INTO sectors (name, edge_mpc, center_x_pc, center_y_pc, center_z_pc, galactic_radius_pc)"
                 " VALUES (?, ?, ?, ?, ?, ?)", ("Placed", 11500, 8000.0, 0.0, 0.0, 8000.0)).lastrowid
-            store.insert_star_system(conn, system, cfg, sector_id=sector_id, position=(1.0, 2.0, 3.0), location="x")
+            store.insert_star_system(conn, system, cfg, sector_id=sector_id, position=(1.0, 2.0, 3.0))
             sc.seal(conn, sector_id)
         before = sc.checksum(conn, sector_id)
         snap = {t: [dict(zip(c, [r[x] for x in c])) for r in rows] for t, c, rows in sc.sector_rows(conn, sector_id)}
@@ -304,7 +304,6 @@ WRITERS = {
     ("db/store.py", "_age_asteroid_fields"): VOLATILE + " (the age, radius and class of a field, GEN.1107)",
     ("db/store.py", "advance_galactic_positions"): VOLATILE + "; a refile marks both sectors through touch_sector",
     ("db/store.py", "advance_facility_orbits"): VOLATILE,
-    ("db/store.py", "refresh_after_motion"): VOLATILE,
     ("db/store.py", "_insert_sector_rows"): NEW,
     ("db/store.py", "replace_star_system_content"): MARKS,
     ("db/store.py", "set_sector_uid"): MARKS,

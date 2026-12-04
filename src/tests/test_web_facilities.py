@@ -66,7 +66,7 @@ def _planet(planet_id, name, body_type, distance_au, moons=()):
 
 def _system():
     return {
-        "id": 5, "name": "Sol", "sector_id": None, "quadrant": None, "location": None,
+        "id": 5, "name": "Sol", "sector_id": None, "sector_name": None, "quadrant": None,
         "is_binary": 0, "binary_type": None, "binary_configuration": None,
         "binary_mutual_position_x_km": None, "binary_mutual_position_y_km": None,
         "binary_mutual_position_z_km": None,
@@ -77,7 +77,7 @@ def _system():
         "belts": [{"id": 20, "star_id": 1, "distance_km": 2.8 * AU_KM, "lower_limit_km": 2.2 * AU_KM,
                    "upper_limit_km": 3.3 * AU_KM, "density": "typical", "composition_summary": "rock",
                    "orbital_index": 3}],
-        "comets": [], "sector_siblings": [], "nearest_neighbors": [],
+        "comets": [], "nearest_neighbors": [],
     }
 
 

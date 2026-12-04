@@ -52,7 +52,7 @@ def _star(star_type="G2V"):
 def _sector_system(system_id, name, distance, x=1.0):
     return {
         "id": system_id, "name": name, "is_binary": 0, "binary_type": None, "stars": [_star()],
-        "quadrant": "+x+y+z", "location": f"Fake Sector -- nearest: Other ({distance:.1f} ly)",
+        "quadrant": "+x+y+z", "nearest": [{"id": 1002, "name": "Other", "distance_ly": distance}],
         "center_distance_ly": distance,
         "position_x_mpc": x, "position_y_mpc": 0.5, "position_z_mpc": -0.5,
     }
@@ -320,7 +320,7 @@ def test_sector_page_renders_badges_map_and_contents(client, fake):
     assert '<a href="/system/1001">Alpha</a>' in contents
     assert '<a href="/phenomenon/nebula/3">Veil</a>' in contents
     assert "Emission, 2.5 ly radius" in contents
-    # Location's neighbor names link too.
+    # The Nearest column links the stored neighbors.
     assert "Fake Sector --" not in contents and '<a href="/system/1002">Other</a> (1.0 ly)' in contents
     # Anonymous visitors get no forms at all.
     assert "<form method=\"post\"" not in html and "data-nav" not in html

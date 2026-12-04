@@ -73,7 +73,7 @@ def _rogue(i, distance):
 def test_many_rogue_planets_fold_into_one_contents_row():
     sector = {
         "systems": [{
-            "id": 1, "name": "Sol", "quadrant": "+X+Y+Z", "location": "", "is_binary": 0, "binary_type": None,
+            "id": 1, "name": "Sol", "quadrant": "+X+Y+Z", "is_binary": 0, "binary_type": None,
             "position_x_mpc": None, "position_y_mpc": None, "position_z_mpc": None, "center_distance_ly": 1.0,
             "runaway_class": "runaway", "runaway_speed_kms": 50.0,
             "stars": [{"star_type": "G2V", "temperature_k": 5800, "radius_km": 7e5, "luminosity_w": 3.8e26}],
@@ -121,7 +121,7 @@ def test_inside_text_and_contents_details():
     assert fmt.inside_text({"inside": {"type": "nebula", "id": 4, "name": "Veil", "class": "E"}}) == "Inside Veil"
     sector = {
         "systems": [{
-            "id": 1, "name": "Sol", "quadrant": "+X+Y+Z", "location": "", "is_binary": 0, "binary_type": None,
+            "id": 1, "name": "Sol", "quadrant": "+X+Y+Z", "is_binary": 0, "binary_type": None,
             "position_x_mpc": None, "position_y_mpc": None, "position_z_mpc": None, "center_distance_ly": 1.0,
             "runaway_class": None, "runaway_speed_kms": None,
             "inside": {"type": "nebula", "id": 4, "name": "Veil", "class": "E"},

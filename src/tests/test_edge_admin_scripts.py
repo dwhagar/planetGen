@@ -401,7 +401,7 @@ def test_the_orbit_steps_report_how_far_they_are(seeded):
         assert [done for _label, done, _total in reports] == sorted({done for _label, done, _total in reports})
 
         reports.clear()
-        store.refresh_after_motion(conn, motion["sectors"], on_progress=lambda *args: reports.append(args))
+        store.refresh_after_motion(conn, on_progress=lambda *args: reports.append(args))
         labels = {label for label, _done, _total in reports}
         assert "Nearest systems: sectors" in labels  # containment reports only once a sector is placed
         for label in labels:

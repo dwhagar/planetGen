@@ -132,7 +132,7 @@ test("an object left in an uncharted sector says so and has no page, bookmark or
 
 test("a charted star's info panel lists its metallicity when one is stored (GEN.158)", () => {
   const nav = { active: () => false, actionsFor: () => [], nearbyLinks: () => [] };
-  const star = { name: "Sol", starType: "G2V", temp: "5772 K", metallicity: "−0.40 dex", quadrant: "I", location: "here",
+  const star = { name: "Sol", starType: "G2V", temp: "5772 K", metallicity: "−0.40 dex", quadrant: "I", nearest: "Alpha (4.2 ly)",
     endpoint: "system:x", href: "/system/x" };
   const fields = (entry) => SS.infoSpec(entry, {}, nav).fields;
   assert.deepEqual(fields(star).find((field) => field[0] === "Metallicity [Fe/H]"), ["Metallicity [Fe/H]", "−0.40 dex"]);

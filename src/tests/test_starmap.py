@@ -45,7 +45,7 @@ def _vec_norm(v):
 
 def _make_system(x=100.0, y=50.0, z=-30.0):
     return {
-        "id": 1, "name": "Test System", "quadrant": "Q1", "location": "loc",
+        "id": 1, "name": "Test System", "quadrant": "Q1", "nearest": "Alpha (4.2 ly)",
         "x": x, "y": y, "z": z,
         "stars": [{
             "star_type": "G2V", "temperature_k": 5772, "radius_km": 696000,

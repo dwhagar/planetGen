@@ -39,7 +39,7 @@ def galaxy(mysql_config):
     try:
         # Two standalone systems: no sector, no octant.
         conn.execute("UPDATE star_systems SET sector_id = NULL, quadrant = NULL, position_x_mpc = NULL,"
-                     " position_y_mpc = NULL, position_z_mpc = NULL, location = NULL ORDER BY id LIMIT 2")
+                     " position_y_mpc = NULL, position_z_mpc = NULL ORDER BY id LIMIT 2")
         conn.commit()
     finally:
         conn.close()
@@ -58,7 +58,7 @@ def mixed_galaxy(mysql_config):
     conn = store.get_connection(mysql_config)
     try:
         conn.execute("UPDATE star_systems SET sector_id = NULL, quadrant = NULL, position_x_mpc = NULL,"
-                     " position_y_mpc = NULL, position_z_mpc = NULL, location = NULL ORDER BY id LIMIT 3")
+                     " position_y_mpc = NULL, position_z_mpc = NULL ORDER BY id LIMIT 3")
         conn.commit()
     finally:
         conn.close()

@@ -37,7 +37,7 @@ from planetgen.util import log
 from planetgen.web.lib import apiclient, facility_display, skycache, skypack
 from planetgen.web.lib.slowroute import slow_route
 from planetgen.web.lib.fmt import (
-    distance_km_html, distance_ly_html, format_members, format_number, linkify_nearest,
+    distance_km_html, distance_ly_html, format_members, format_number,
     measured_html, nearest_systems_html, period_years_html, runaway_text, speed_kms_html,
 )
 from planetgen.web.lib.datatable import Column, Facet, Result, Table, read_from_start
@@ -72,9 +72,6 @@ from .nearby_page import DEFAULT_DISTANCE_PC, nearby_url
 
 CODE_FORMATS = {"markdown": "Markdown"}
 """dict: `?code=` values the system page accepts, with their labels."""
-
-_LOCATION_MARKER = " -- nearest: "
-
 
 def _system_url(system_id):
     """`fmt`'s location `system_url` hook: a plain GET link."""
@@ -145,23 +142,18 @@ def _nearest_html(system):
     distance (the breadcrumb carries the sector, UX.52), or `None` for a
     system with none."""
     neighbors = system.get("nearest_neighbors")
-    if neighbors:
-        return trusted_html(nearest_systems_html(neighbors, _system_url))
-    name_to_id = {row["name"]: row["id"] for row in system.get("sector_siblings") or []}
-    text = linkify_nearest(system["location"], name_to_id, _system_url)
-    return trusted_html(text) if text else None
+    return trusted_html(nearest_systems_html(neighbors, _system_url)) if neighbors else None
 
 
 def _system_crumbs(system):
     """Home > Sectors > <sector> > <system>, or Home > Systems > <system>
-    for a standalone system. The sector's name is the stored location's
-    prefix (the system detail carries no separate sector name)."""
+    for a standalone system. The sector's name is the sector's own current
+    name, read with the system (UX.330, DB.138)."""
     if system["sector_id"] is None:
         return "systems", [crumb("Systems", "systems"), crumb(system["name"])]
-    sector_name = (system["location"] or "").split(_LOCATION_MARKER, 1)[0].strip() or "Sector"
     return "sectors", [
         crumb("Sectors", "sectors"),
-        crumb(sector_name, "sector", sector_id=system["sector_id"]),
+        crumb(system["sector_name"], "sector", sector_id=system["sector_id"]),
         crumb(system["name"]),
     ]
 

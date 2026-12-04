@@ -307,7 +307,6 @@ star_systems
 | `galaxy_z_pc` | DOUBLE | NULL |  |
 | `cell_key` | BIGINT UNSIGNED | NULL |  |
 | `quadrant` | VARCHAR(4) | NULL |  |
-| `location` | TEXT | NULL |  |
 | `is_binary` | TINYINT(1) | NOT NULL |  |
 | `binary_configuration` | VARCHAR(8) | NULL |  |
 | `binary_separation_km` | DOUBLE | NULL |  |

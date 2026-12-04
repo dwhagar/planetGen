@@ -2,13 +2,13 @@
 
 """The correlative update's galactic motion (GEN.6): everything
 moves along its galactic orbit and is refiled into the sector it drifts
-into, with octant, location, containment and nearest systems following."""
+into, with octant, containment and nearest systems following."""
 
 import math
 
 import pytest
 
-from planetgen.db import store
+from planetgen.db import query, store
 from planetgen.generation.config import SystemConfig
 from planetgen.galaxy.frame import local_to_galaxy_pc
 from planetgen.galaxy.spherical import band_center_pc, sector_address_at, sector_position_pc, wedge_longitude_bounds
@@ -66,12 +66,11 @@ def test_a_system_that_drifts_across_a_boundary_is_refiled(mysql_config):
         elapsed = 1.0 * physical_constants.LIGHTYEAR_M / (speed_kms * 1000.0) / physical_constants.SECONDS_PER_YEAR
         with conn:
             motion = store.advance_galactic_positions(conn, store.orbit_clock(conn, elapsed))
-            rewritten = store.refresh_after_motion(conn, motion["sectors"])["locations"]
+            store.refresh_after_motion(conn)
         assert motion["refiled"] >= 1 and {first, second} <= motion["sectors"]
         row = conn.execute("SELECT * FROM star_systems WHERE id = ?", (mover,)).fetchone()
         assert row["sector_id"] == second
-        assert row["location"].startswith("Leading")
-        assert rewritten >= 1
+        assert query.system_detail(conn, mover)["sector_name"].startswith("Leading")      # DB.138: the name is the sector's own, read with the system
         # It sits where the turn put it, in its new sector's frame.
         center = sector_position_pc(SHELL, 0, 1, EDGE_PC)
         point = local_to_galaxy_pc(center, (row["position_x_mpc"] / 1000, row["position_y_mpc"] / 1000,

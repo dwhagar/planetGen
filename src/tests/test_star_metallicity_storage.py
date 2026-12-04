@@ -90,7 +90,7 @@ def test_the_map_writes_the_fe_h_with_a_true_minus_sign_and_leaves_an_old_row_bl
     assert starmap._fe_h_text(None) is None
     star = {"star_type": "G2V", "temperature_k": 5772.0, "radius_km": 7e5, "luminosity_w": 3.8e26,
             "temp_display": "5772 K", "name": "Sol", "metallicity_fe_h": -0.4}
-    system = {"id": "x", "name": "Sol", "quadrant": "I", "location": ""}
+    system = {"id": "x", "name": "Sol", "quadrant": "I", "nearest": None}
     link = lambda kind, **kwargs: "/system/x"  # noqa: E731
     assert starmap._star_data(link, system, star, 0, 0, 0)["metallicity"] == "−0.40 dex"
     assert starmap._star_data(link, system, {**star, "metallicity_fe_h": None}, 0, 0, 0)["metallicity"] is None

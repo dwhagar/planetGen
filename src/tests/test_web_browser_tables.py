@@ -134,7 +134,7 @@ def _contents_system(i):
     return {
         "id": 3000 + i, "name": f"Star {i:03d}", "is_binary": 0, "binary_type": None,
         "stars": [{"star_type": "G2V", "temperature_k": 5772.0, "radius_km": 696000.0, "luminosity_w": 3.8e26}],
-        "quadrant": "+x+y+z", "location": f"Fixture Sector -- nearest: Star {(i + 1) % 130:03d} (1.0 ly)",
+        "quadrant": "+x+y+z", "nearest": [{"id": 3000 + (i + 1) % 130, "name": f"Star {(i + 1) % 130:03d}", "distance_ly": 1.0}],
         "center_distance_ly": float(i), "position_x_mpc": 1.0, "position_y_mpc": 0.5, "position_z_mpc": -0.5,
     }
 

@@ -44,7 +44,7 @@ from planetgen.queue import runline
 from planetgen.web import formerly
 from planetgen.web.lib import apiclient
 from planetgen.web.lib.fmt import (
-    esc, format_luminosity_sol, format_number, format_distance_ly, format_mass_solar, inside_text, linkify_nearest,
+    esc, format_luminosity_sol, format_number, format_distance_ly, format_mass_solar, inside_text,
     nearest_systems_html, runaway_text,
 )
 from planetgen.web.lib.datatable import Column, Facet, Table, in_memory, parts_of, plain
@@ -106,7 +106,7 @@ def _map_system(row):
         "id": row["id"],
         "name": row["name"],
         "quadrant": row["quadrant"],
-        "location": row["location"],
+        "nearest": ", ".join(f"{near['name']} ({near['distance_ly']:.1f} ly)" for near in row.get("nearest") or []) or None,
         "x": row["position_x_mpc"],
         "y": row["position_y_mpc"],
         "z": row["position_z_mpc"],
@@ -167,18 +167,9 @@ def _rogue_group_row(rogues, system_url):
     }
 
 
-def _system_nearest_html(row, name_to_id, system_url):
-    """A system's Nearest cell: its three nearest neighbours linked (UX.52), or
-    `None` when it has none."""
-    if row.get("nearest"):
-        return trusted_html(nearest_systems_html(row["nearest"], system_url))
-    text = linkify_nearest(row["location"], name_to_id, system_url)
-    return trusted_html(text) if text else None
-
-
 def _nearest_html(nearest, system_url):
-    """A phenomenon's Nearest cell, or `None` when it has no stored
-    neighbors."""
+    """A Nearest cell: the stored neighbors linked, or `None` when there are
+    none."""
     return trusted_html(nearest_systems_html(nearest, system_url)) if nearest else None
 
 
@@ -237,7 +228,6 @@ def _contents(sector, facilities=(), fold=True):
     one folded row.
     """
     systems = sector["systems"]
-    name_to_id = {row["name"]: row["id"] for row in systems}
 
     def system_url(system_id):
         """The address of a system's page."""
@@ -257,7 +247,7 @@ def _contents(sector, facilities=(), fold=True):
                 bit for bit in (_system_star_type(row), runaway_text(row), inside_text(row)) if bit
             ),
             "octant": row["quadrant"],
-            "location": _system_nearest_html(row, name_to_id, system_url),
+            "location": _nearest_html(row.get("nearest"), system_url),
         })
         if row["position_x_mpc"] is not None and row["stars"]:
             map_systems.append(_map_system(row))

@@ -12,7 +12,7 @@ either module exposes), so a new one is swept without touching this file;
 every other public function must be listed in `NOT_NUMBER_FORMATTERS`
 with its own check below, so a new one can't slip past unnoticed.
 
-Plus: empty tables (no neighbors, no rows, an empty location, an empty
+Plus: empty tables (no neighbors, no rows, an empty
 pager) render as empty markup rather than raising.
 """
 
@@ -48,7 +48,6 @@ NOT_NUMBER_FORMATTERS = {
     (fmt, "distance_ly_html"),
     (fmt, "period_years_html"),
     (fmt, "speed_kms_html"),
-    (fmt, "linkify_nearest"),
     (fmt, "nearest_systems_html"),
     (fmt, "utc_time_html"),
     (fmt, "inside_text"),
@@ -278,7 +277,6 @@ def test_to_plain_text_of_dashes_and_empty():
 def test_empty_tables_render():
     url = lambda i: f"/system/{i}"  # noqa: E731
     assert fmt.nearest_systems_html([], url) == ""
-    assert fmt.linkify_nearest("", {}, url) == "" and fmt.linkify_nearest(None, {}, url) == ""
     assert pagination.render_pagination("/sectors", {}, "sectors_page", 1, 0) == ""
     assert pagination.page_slice([], 7) == ([], 1)
     assert pagination.page_count(0) == 1

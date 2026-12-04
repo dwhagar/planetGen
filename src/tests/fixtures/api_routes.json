@@ -1,5 +1,5 @@
 {
- "api_version": 14,
+ "api_version": 15,
  "routes": [
   "/api/admin/backups GET",
   "/api/admin/backups POST",

@@ -170,6 +170,19 @@
       "changes": [
         "GET /api/admin/work/workers and POST /api/admin/work/workers are gone (the bulk worker count, Ludicrous Speed and the host worker cap)"
       ]
+    },
+    {
+      "version": 15,
+      "first_release": null,
+      "pending": true,
+      "items": [
+        "DB.138"
+      ],
+      "summary": "A system's stored location text is gone: the sector's name and the nearest systems are read, not copied.",
+      "changes": [
+        "GET /api/sectors/<id>: a system of `systems` has no `location`; its `nearest` (stored nearest systems) says what was in it",
+        "GET /api/systems/<id>: no `location` and no `sector_siblings`; it has `sector_name` (null for a standalone system), and `nearest_neighbors` was already there"
+      ]
     }
   ]
 }

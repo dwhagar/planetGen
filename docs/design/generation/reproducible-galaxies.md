@@ -288,8 +288,8 @@ full key text living on the `generation_runs` row. Detail:
   an object's `uid`, a system configuration's digest); a sector's digest
   is the SHA-256 of its lines sorted, so save order doesn't count; the
   region's is over its sectors' lines in address order, with the plan's
-  first for the whole galaxy. Clocks (GEN.106), nearest systems, the
-  location text, sector paths and stats, and population data are left
+  first for the whole galaxy. Clocks (GEN.106), nearest systems,
+  sector paths and stats, and population data are left
   out. It reads the galaxy as stored; the settings-file layer waits for
   GEN.59.
   Built (GEN.304, `planetgen/util/fingerprint_encoding.py`): the one

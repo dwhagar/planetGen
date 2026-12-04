@@ -26,7 +26,7 @@ PROSE_TEXT_COLUMNS = {
     ("facility_type_fields", "choices"), ("planets", "atmosphere"),
     ("planets", "composition"), ("moons", "atmosphere"),
     ("moons", "composition"),
-    ("star_systems", "location"), ("star_systems", "system_flavor_text"),
+    ("star_systems", "system_flavor_text"),
     ("asteroid_belts", "composition_summary"), ("asteroid_fields", "composition_summary"),
     ("comets", "composition_summary"), ("interstellar_comets", "composition_summary"),
     ("rogue_planets", "composition"), ("nebulae", "composition"), ("nebulae", "formation_cause"),

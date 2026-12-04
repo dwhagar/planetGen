@@ -652,7 +652,7 @@ def sector_detail(sector_id=SECTOR_ID):
     for system_id, system_name, x, y, z, stars in systems_of(sector_id):
         systems.append({
             "id": system_id, "name": system_name, "is_binary": int(len(stars) > 1), "binary_type": None,
-            "stars": stars, "quadrant": "+x+y+z", "location": f"{name} -- near the middle",
+            "stars": stars, "quadrant": "+x+y+z", "nearest": "Alpha Vesta (4.2 ly)",
             "center_distance_ly": round(math.sqrt(x * x + y * y + z * z) / 306.6, 2),
             "position_x_mpc": x, "position_y_mpc": y, "position_z_mpc": z,
         })

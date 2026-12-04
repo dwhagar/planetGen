@@ -12,7 +12,7 @@ run its own bespoke SQL; now every page is a thin client over
 `GET /api/...` (see `docs/reference/api.md`), and the database-querying logic those
 pages used to duplicate lives once, in `planetgen.db.query`, shared with the API
 itself. `planetgen/web/lib/fmt.py` still holds the formatting-only helpers
-(`esc`, `linkify_nearest`, `format_density`) that have nothing to do
+(`esc`, `format_density`) that have nothing to do
 with fetching data.
 
 The HTTP transport uses only the standard library (`urllib.request`). A public

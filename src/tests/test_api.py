@@ -357,7 +357,8 @@ def test_system_detail_found_and_not_found(client, seeded_sector):
     # No stored page text since schema v28 -- see /text and /sections.
     assert "markdown_content" not in body and "wikitext_content" not in body
     assert "wikijs_url" not in body and "mediawiki_url" not in body
-    assert {s["id"] for s in body["sector_siblings"]} == set(pids("system", system_ids))
+    # DB.138: the sector's own name comes with the system, and the stored location text and `sector_siblings` are gone.
+    assert body["sector_name"] and "location" not in body and "sector_siblings" not in body
     # Nearest same-sector systems come from live rows (ids, current
     # names), never the system itself, nearest first.
     neighbors = body["nearest_neighbors"]
@@ -1985,7 +1986,7 @@ def test_create_system_inside_a_sector_keeps_clear_of_its_systems(seeded_sector,
 
     detail = admin_client.get(f"/api/systems/{body['id']}").get_json()
     assert detail["sector_id"] == pid("sector", sector_id)
-    assert detail["location"]
+    assert detail["sector_name"]
 
     conn = _db.get_connection(config)
     try:
@@ -2022,8 +2023,8 @@ def test_regenerate_keeps_the_system_but_replaces_its_bodies(seeded_sector, admi
     assert response.get_json()["regenerated"] is True
 
     after = admin_client.get(f"/api/systems/{pid('system', system_id)}").get_json()
-    assert (after["name"], after["sector_id"], after["location"]) == (before["name"], before["sector_id"],
-                                                                       before["location"])
+    assert (after["name"], after["sector_id"], after["sector_name"]) == (before["name"], before["sector_id"],
+                                                                          before["sector_name"])
     assert after["stars"][0]["star_type"].startswith("K1V")
     assert after["stars"][0]["name"] == before["name"]
     # The slot keeps its ID: the star that takes the primary slot is the object that held it (DB.75).

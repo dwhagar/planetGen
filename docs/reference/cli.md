@@ -700,7 +700,7 @@ It compares what [`design/generation/reproducible-galaxies.md`](../design/genera
 section 2 defines: every object's address, position, properties and
 name, with their child rows and the cell's bright stars and phenomenon
 scatter. Row ids, timestamps, each row's update clock, the nearest
-systems and the location text written from them, sector paths and
+systems, sector paths and
 stats, population data and bookkeeping are left out; a foreign key
 counts as what it points at (a sector's address, an object's unique
 ID). It reads the galaxy as stored; comparing a rebuild with the
@@ -819,7 +819,7 @@ python3 -m planetgen.cli.tiles
 
 ### orbits
 
-The positional update. Each planet, moon, star, binary pair, comet, facility and standalone phenomenon keeps its own clock (`epoch_unix`) and a time it next needs storing (`next_update_due`); a run moves only what is due, from its own epoch to now by the database server's clock, then refiles anything that drifted into another sector, refreshes containment (nebulae and remnants), nearest systems and location text, and recomputes the sector paths. A run prints how many years passed since the last one, what it moved and how many objects changed sector. It never moves anything backwards: if the server's clock went back it says so, moves nothing and restarts the clock. There is no `update-orbits` command; this is it. On Linux with systemd a deploy installs a timer that runs it at 03:30 on the first of each month ([Scheduled maintenance](../../INSTALL.md#scheduled-maintenance)); run it by hand as often as you like (a run with nothing due changes nothing). `--row-ceiling N` is the most rows one run moves, counted across every table (10 million by default, `tuning.ORBIT_UPDATE_ROW_CEILING`; 0 moves everything that is due): when more are due the run moves the oldest of each table, warns with the backlog and leaves the rest due for the next run. It exits 0 when the update ran, 75 when an update of the site was running (nothing moved), 1 when the database could not be opened or the run failed, and 130 when it was interrupted.
+The positional update. Each planet, moon, star, binary pair, comet, facility and standalone phenomenon keeps its own clock (`epoch_unix`) and a time it next needs storing (`next_update_due`); a run moves only what is due, from its own epoch to now by the database server's clock, then refiles anything that drifted into another sector, refreshes containment (nebulae and remnants), and nearest systems, and recomputes the sector paths. A run prints how many years passed since the last one, what it moved and how many objects changed sector. It never moves anything backwards: if the server's clock went back it says so, moves nothing and restarts the clock. There is no `update-orbits` command; this is it. On Linux with systemd a deploy installs a timer that runs it at 03:30 on the first of each month ([Scheduled maintenance](../../INSTALL.md#scheduled-maintenance)); run it by hand as often as you like (a run with nothing due changes nothing). `--row-ceiling N` is the most rows one run moves, counted across every table (10 million by default, `tuning.ORBIT_UPDATE_ROW_CEILING`; 0 moves everything that is due): when more are due the run moves the oldest of each table, warns with the backlog and leaves the rest due for the next run. It exits 0 when the update ran, 75 when an update of the site was running (nothing moved), 1 when the database could not be opened or the run failed, and 130 when it was interrupted.
 
 ```bash
 python3 -m planetgen.cli.orbits
