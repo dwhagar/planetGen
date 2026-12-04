@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5039+db286.gen150.api14] - 2026-12-04
+
+**Headline:** A belt's information page now says how much of its solids are refractory inclusions and which dry taxon that makes.
+
+### Added
+- **The belt page's Refractory inclusions row** (GEN.1992 slice c). The page's table shows the inclusion share of the zone the belt's dry bodies formed in (`cai_zone.share`) and the dry taxon it labels (E, S, K or L); the page data carries both as `belt.inclusions` (a fraction quantity) and `belt.dry_taxon`, so the API gives them too.
+- The design document names the page's row beside the law (`small-bodies-composition.md`).
+- No stored column is added; no migration.
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5038+db286.gen150.api14] - 2026-12-04
 
 **Headline:** A belt's dry bodies now carry the refractory inclusions of the zone they formed in, from a sourced law that depends on distance and on where the giants opened their gaps, and K and L are the labels of that share.
