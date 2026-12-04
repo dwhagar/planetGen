@@ -116,6 +116,14 @@ measurement does not reach (stand-in BR20).
 Missing: the tidal-stripping timescale by the planet for ordinary moons is only what that paper's equation gives; no
 measured submoon exists to calibrate against.
 
+### 2.1a The lightest satellite of a small body (GEN.1996)
+
+The table's share is of bodies that have a satellite at all. Before GEN.1996 the gate held a body to a 10 m satellite while `planets.generate_moons` held it to a fixed lightest moon of 1e20 kg, so a body under about 1e21 kg (every
+small body of the four populations but a few) drew "binary" and then got no moon: 0 of 322 in a census of 120 systems, against 18 expected. One rule now decides, `hosting_gate.lightest_satellite_kg`: a small body's lightest
+satellite is `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` (1e-3, stand-in 6.344 SBM1) of its own mass, a tenth of its width, never under the floor-sized satellite; the gate holds the host to it and the moon draw
+(`planet_kind.draw_moon_mass_kg`) starts from it. A small body takes one satellite. Named gaps, for GEN.1997 and GEN.1998: the size ratio of real small-body binaries (cold classical pairs are near equal, past the
+gate's tenth of the mass), triples, and the moon rate of the large trans-neptunian bodies (the 500 km and over "planet" population, still the 1 in 12 impact rule).
+
 ### 2.2 Recommended rows for the hosting gate (GEN.579)
 
 Under the widest-range rule, with the stand-in cut of Boss's card S5 (1 km) kept as the default:

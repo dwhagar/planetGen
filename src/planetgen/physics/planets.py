@@ -1917,12 +1917,12 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
     # GEN.761: a body asks the hosting gate first (a satellite must fit, a stable orbit must exist, and the body's
     # population and size must have a chance of satellites at all); the share of the gated table is the draw's, in
     # `Planet._draw_moons`
-    if not hosting_gate.can_host(hosting_host(planet)).allowed:
+    host = hosting_host(planet)
+    if not hosting_gate.can_host(host).allowed:
         return
-    # The lightest moon must fit under the largest the parent can hold (`moon_size_limits`).
+    # GEN.1996: the one rule of the lightest moon is the gate's (`lightest_satellite_kg`), which `can_host` has just held the planet to: the lightest moon fits under the largest the parent can hold (`moon_size_limits`)
     limit_radius_km, limit_mass_kg = moon_size_limits(planet)
-    if limit_mass_kg <= tuning.MOON_MIN_MASS_KG:
-        return
+    lightest_moon_kg = hosting_gate.lightest_satellite_kg(host)
     # GEN.1334: a rocky planet under a deep envelope (a sub-Neptune, 1 percent or more) has a disk of its own, so it is a giant parent for its moons' masses and origins alike (it
     # drew massive rocky impact moons and then disk moons of ice that were too large for it to hold)
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
@@ -1953,7 +1953,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
         if moon_count is not None and len(planet.moons) >= moon_count:
             break
 
-        moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg)
+        moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg, lightest_moon_kg)
         if moon_mass is None:
             break
 
@@ -2002,6 +2002,8 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
             new_moon.finish_motion()      # GEN.1548: its place on its orbit now (the reflex, the Kozai pumping and the tide read it); the air waits
         planet.moons.append(new_moon)
         total_orbit_distance = _au_to_km(new_moon.distance) + _au_to_km(new_moon.min_orbit_distance)
+        if host.population in hosting_gate.SATELLITE_SHARE_CLASSES:    # GEN.1996: the table's share is of bodies that are binary, each with one satellite (a triple is a gap of the table's sources, GEN.1997)
+            break
         if impact_moons and moon_count is None and draw.random() >= tuning.ROCKY_IMPACT_MOON_CHANCE:    # GEN.962: a further impact, or no more
             break
 
