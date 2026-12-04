@@ -123,11 +123,12 @@ def _settle_tilt(planet, star):
 
 def _clear_inherited(planet):
     """TEST.869: the fields the generated planet carries into the Earth analog that the Earth lacks, cleared. The system of seed 4001 gives the body its ring (a narrow ring of a disrupted moon, optical depth 0.4, which shades the surface and kept the
-    cold extreme of the Earth-water row over class M's bound until GEN.1911 reshuffled that system and the ring went: 53 to 38 class M of 140, GEN.1923) and its oddities (a tilt row, W1, or a pole-to-pole obliquity range in other draws); the Earth has neither. What is
-    left of the planet's own, none of which the checks read: its moons (the Earth has one; clearing the inherited ones moves nothing in a trial), the orbit's node and inclination, the spin axis, the life ages."""
+    cold extreme of the Earth-water row over class M's bound until GEN.1911 reshuffled that system and the ring went: 53 to 38 class M of 140, GEN.1923) and its oddities (a tilt row, W1, or a pole-to-pole obliquity range in other draws); the Earth has neither. Its moons are cleared too (GEN.1992: a moon the system drew moved the trials by 90 K through its tide, so the analog keeps none, and the baseline holds the Earth with no moon at all). What is
+    left of the planet's own, none of which the checks read: the orbit's node and inclination, the spin axis, the life ages."""
     for name in [name for name in vars(planet) if name.startswith("ring_")]:
         setattr(planet, name, None)
     planet.oddities = []
+    planet.moons, planet.fallen_moons = [], None        # GEN.1992: seed 4001's planet drew a giant-impact moon of 0.6 lunar masses at 0.47 of the Moon's distance after GEN.1992 slice b reshuffled that system, and its tide alone took the Earth-water trials from 278 to 372 K and 190 to 437 kPa; the analog is the Earth with no body of the system's drawing
 
 
 def _generate(planet):

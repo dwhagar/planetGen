@@ -264,7 +264,7 @@ REPLACEMENT = "the meteorite-group map (each taxon's mix of materials is still a
 def _taxon_row(taxon):
     data = TAXON_DATA[taxon]
     return pt.Row(
-        name=f"taxon-{taxon}", classes=(BELT, FIELD), weight=lambda subject, taxon=taxon: taxon_kernel.kernel(subject["temperature_k"], subject["al26_ratio"], reduced=subject.get("reduced", False))[taxon],
+        name=f"taxon-{taxon}", classes=(BELT, FIELD), weight=lambda subject, taxon=taxon: taxon_kernel.kernel(subject["temperature_k"], subject["al26_ratio"], dry_taxon=subject.get("dry_taxon", "S"))[taxon],
         source="the belt's taxa from the disk's ice lines and the early heating by aluminum-26 (taxon_kernel); the mix of each taxon is a meteorite analogue [R1065]",
         state=pt.STAND_IN, replacement=REPLACEMENT, fractions=data.fractions, concentration=None,
         notes=f"{data.analogue}; {data.family} family; albedo {data.albedo}")
@@ -277,14 +277,14 @@ TAXON_TABLE = pt.REGISTRY.register(pt.Table(
 """Table: The belt and field taxa, a flagged stand-in at every row until GEN.475 (the weights are derived)."""
 
 
-def draw_belt(distance_au, snow_line_au, al26_ratio, kind=BELT, concentration=DIRICHLET_CONCENTRATION, host=None):
+def draw_belt(distance_au, snow_line_au, al26_ratio, kind=BELT, concentration=DIRICHLET_CONCENTRATION, host=None, giants_au=()):
     """
     The composition of a belt or a field of asteroids at `distance_au` from a star whose disk has its snow line at `snow_line_au` (the star's stored line) and that was born with the aluminum-26 ratio
     `al26_ratio` (`radiogenic.star_al26_ratio`): the disk's temperature there is the one disk law through the snow line (`comet_ice_budget.disk_temperature_k`, GEN.1911), `taxon_kernel` gives the taxa
     from it and the sulfur the dry grains keep reads the same law (`volatile_depletion.cut_temperature_k`). The light of a companion on the ring (GEN.1444) is not in it.
 
     The draws, in order: the belt's dust enrichment (`dry_oxidation.draw_enrichment`, which says whether its undifferentiated dry bodies are the ordinary taxon S or the reduced
-    one E), the Dirichlet shares of the taxa the kernel gives weight (in table order), then one porosity for each of those taxa. Each taxon's bulk density is its grains' mixing density and its porosity; the belt's is the mass-weighted
+    one E, and the inclusion share of its zone `cai_zone.share` given the gap-opening giants `giants_au` says whether they are K or L, GEN.1992), the Dirichlet shares of the taxa the kernel gives weight (in table order), then one porosity for each of those taxa. Each taxon's bulk density is its grains' mixing density and its porosity; the belt's is the mass-weighted
     harmonic mean of those, and its albedo the mass-weighted mean.
 
     Returns:
@@ -296,15 +296,15 @@ def draw_belt(distance_au, snow_line_au, al26_ratio, kind=BELT, concentration=DI
     if not al26_ratio >= 0.0:
         raise ValueError("the aluminum-26 ratio must be zero or more")
     temperature_k = comet_ice_budget.disk_temperature_k(distance_au, snow_line_au)
-    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, al26_ratio, host)
+    dry = dry_oxidation.belt_dry(dry_oxidation.draw_enrichment(), distance_au, snow_line_au, al26_ratio, host, giants_au)
     oxidation = dry.oxidation
-    subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "reduced": oxidation.reduced})
+    subject = pt.Subject(kind, {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "dry_taxon": dry.dry_taxon})
     probabilities = TAXON_TABLE.probabilities(subject)
     names = [row.name[len("taxon-"):] for row, _p in probabilities]
     weights = [p for _row, p in probabilities]
     detail = {"temperature_k": temperature_k, "al26_ratio": al26_ratio, "dust_enrichment": oxidation.enrichment,
               "dry_fayalite_mol_percent": oxidation.fayalite_mol_percent, "dry_group": oxidation.group, "dry_reduced": oxidation.reduced,
-              "dry_distance_au": distance_au}
+              "dry_distance_au": distance_au, "cai_giants_au": list(giants_au), "cai_share": dry.cai_share, "dry_taxon": dry.dry_taxon}
     return _from_taxa(kind, names, weights, concentration, detail, host=host, derived_grains=dry.taxon_grains())
 
 
@@ -366,7 +366,7 @@ def _from_taxa(kind, names, weights, concentration, detail, porosity=None, host=
         else:
             taxon_porosity[taxon] = porosity
         derived = (derived_grains or {}).get(taxon)
-        fractions = accessory_minerals.mix(taxon, data.fractions if derived is None else derived, host, leave_out=() if derived is None else accessory_minerals.NORM_ELEMENTS)
+        fractions = accessory_minerals.mix(taxon, data.fractions if derived is None else derived, host, leave_out=() if derived is None else accessory_minerals.derived_leave_out(taxon))
         grain = compaction.grain_density_kg_m3(fractions)
         bulk[taxon] = grain * (1.0 - taxon_porosity[taxon])
         for name, value in fractions.items():

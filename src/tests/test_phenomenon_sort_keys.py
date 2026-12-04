@@ -55,7 +55,7 @@ def _row(table, rng, sector_ids, serial):
         row["has_accretion_disk"] = rng.randrange(2)
     if table == "rogue_planets":
         row["mass_bin"] = rng.choice(["terrestrial", "brown-dwarf", "jupiter"])
-        row["planet_type"] = rng.choice(["t", "g"])
+        row["planet_type"], row["body_type"] = rng.choice([("terrestrial", "t"), ("transitional", "g"), ("gas", "g")])
     if table == "interstellar_comets":
         row["is_active"] = rng.randrange(2)
     if table == "quasars":
@@ -187,3 +187,29 @@ def test_each_tables_index_serves_the_walk_without_a_sort(fresh_mysql_config, ph
                 assert "filesort" not in (plan[0]["Extra"] or ""), (table, sort, direction, plan[0])
     finally:
         conn.close()
+
+
+def test_a_rogue_giant_between_the_classes_lists_as_a_gas_giant(fresh_mysql_config):
+    """DB.137: the descriptor of a rogue planet is its body type's, so a transitional giant (`planet_type` `transitional`, body type `g`) is a gas giant like a
+    `gas` one, a rock is terrestrial, and a brown dwarf is one whatever its type."""
+    conn = store.get_connection(fresh_mysql_config)
+    try:
+        conn.execute("SET FOREIGN_KEY_CHECKS = 0")
+        for name, planet_type, body_type, mass_bin in (
+                ("Rock", "terrestrial", "t", "terrestrial"), ("Between", "transitional", "g", "saturn"), ("Giant", "gas", "g", "jupiter"),
+                ("Failed", "gas", "g", "brown-dwarf")):
+            insert_filled_row(conn, "rogue_planets", parent_type="free", name=name, uid=os.urandom(12), planet_type=planet_type, body_type=body_type,
+                              mass_bin=mass_bin)
+        conn.commit()
+    finally:
+        conn.close()
+    reader = query.open_readonly(fresh_mysql_config)
+    try:
+        for descending in (False, True):
+            rows = query.list_phenomena(reader, sort="descriptor", descending=descending)
+            assert {row["name"]: row["descriptor"] for row in rows} == {
+                "Rock": "terrestrial", "Between": "gas giant", "Giant": "gas giant", "Failed": "brown dwarf"}
+            assert [row["descriptor"] for row in rows] == sorted((row["descriptor"] for row in rows), key=str.lower, reverse=descending)
+        assert [row["name"] for row in query.list_phenomena(reader, descriptors=["gas giant"])] == ["Between", "Giant"]
+    finally:
+        reader.close()

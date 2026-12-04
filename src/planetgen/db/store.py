@@ -112,7 +112,7 @@ from planetgen.names.uniqueness import (
 from planetgen.generation.phenomena.nebula import Nebula
 from planetgen.generation.planet import Planet
 from planetgen.physics.position import MAX_UPDATE_INTERVAL_S, THRESHOLDS_M, update_interval_s
-from planetgen.physics import rings, rogue_habitability
+from planetgen.physics import rings, rogue_habitability, rogue_topup
 from planetgen.physics.rogue_surface import ROGUE_SURFACE_FIELDS
 from planetgen.generation.phenomena.rogue import InterstellarComet, RoguePlanet, interstellar_comet_designation
 from planetgen.galaxy.sector import SectorSystemEntry, SpaceSector, classify_octant, distance_between
@@ -4153,8 +4153,18 @@ def _from_context(column):
     return object_rows.Field((column,), lambda obj, context: context.get(column))
 
 
+def _rogue_mass_bin(planet, context):
+    """
+    The mass bin of a rogue planet built through the planet chain (DB.136), from its mass by the one function the top-up uses for the rogues it makes
+    (`rogue_topup.mass_bin_of`). A body lighter than the lightest bin has no bin of its own and is the lightest, `terrestrial`.
+    """
+    mass_earth = planet.mass / physical_constants.EARTH_MASS_TO_KG
+    return rogue_topup.mass_bin_of(max(mass_earth, rogue_topup.MIN_MASS_EARTH))
+
+
 ROGUE_BODY_ROW_FIELDS = (
-    object_rows.context("sector_id"), *ROGUE_BODY_FIELDS, _FREE_VECTOR_FIELD, _GALACTIC_ORBIT_FIELD, _PLACEMENT_FIELD,
+    object_rows.context("sector_id"), *ROGUE_BODY_FIELDS, object_rows.computed("mass_bin", _rogue_mass_bin),
+    _FREE_VECTOR_FIELD, _GALACTIC_ORBIT_FIELD, _PLACEMENT_FIELD,
     *(_from_context(column) for column in ROGUE_EJECTION_COLUMNS),
 )
 """tuple: The `Field`s of a `rogue_planets` row of a rogue planet built through the planet chain (GEN.1111)."""

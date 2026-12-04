@@ -1,7 +1,7 @@
 # planetgen/physics/aqueous_alteration.py
 
 """
-The grains of the hydrated carbonaceous taxa (C and B) from the belt's own dry grains, the water its disk gave it and the heat of its aluminium-26 (GEN.475 slice 3c, part i;
+The grains of the taxa that hold the water of the disk (C, B, P and D) from the belt's own dry grains, the disk's masses and the heat of its aluminium-26 (GEN.475 slice 3c, parts i and ii;
 docs/design/composition/small-bodies-composition.md section 13).
 
 The taxa C and B were two fixed tables, a CI/CM chondrite's modal mix at every star and every distance. They are now the two ends of one scale, the degree to which a body's rock was altered by
@@ -9,7 +9,7 @@ water, read from the belt's own material:
 
 1. **What the rock can hold.** Olivine and pyroxene turn to serpentine and no more: `Mg2SiO4 + MgSiO3 + 2 H2O -> Mg3Si2O5(OH)4` (and the iron end the same), one mole of olivine and one of pyroxene
    for two of water, so the water a body can bind is `2 H2O` per mole of the scarcer of the two (`capacity`; about 0.075 to 0.08 g per g of an ordinary or reduced belt's dry grains, 0.013 for the most
-   oxidized). The disk beyond its snow line holds 1.17 g of water per g of rock (`condensate_shares.condensed_masses`), so the rock and not the water limits it. The Ca, Al and Na silicates
+   oxidized). The disk beyond its snow line holds 0.67 g of water per g of rock for the Sun's carbon and oxygen ([R2726: Table 11] with the oxygen the carbon oxides hold taken out, [R3322: Table 1]; `disk_condensation`), so the rock and not the water limits it. The Ca, Al and Na silicates
    (saponite, the smectites) bind a further 0.01 or so and are left out (a limit, below). A metal grain that the water oxidises to magnetite, `3 Fe + 4 H2O -> Fe3O4 + 4 H2`, takes its oxygen
    from the water and gives the hydrogen off: **that hydrogen leaves the solid body** (it is not booked to any volatile of the body, which a belt member does not keep) and the mix is renormalised
    without it.
@@ -23,14 +23,18 @@ water, read from the belt's own material:
    lost with the later heat: a hydrated body carries no free ice). The organic carbon and the calcite are the analogue's, scaled by the star's carbon over oxygen against the reference disk's
    (`bulk_draw.HostRatios.c_over_o`); a carbon-poor star gives bodies with less of both.
 
+4. **The bodies that kept their ice (P and D, part ii).** A body that formed at `PRIMITIVE_K` (between the water and ammonia lines) or `ICE_RICH_K` (just under the ammonia line) kept every solid the disk gave it: the belt's dry grains for the rock, the disk's carbon grains
+   as organics and each frozen ice in the proportion of `disk_condensation.masses_percent` ([R2726: Table 11], [R3322: Table 1]; the Sun's: 0.34 water and 0.15 organics of the solids). A hydrated-family body whose ice the isotope never melted is the same body as P, so the ice of a body is counted
+   once: it either melted (and what the rock could not bind left) or it is still ice here.
+
 Limits. The saponite of the Ca and Al silicates is not made; the rock's Ni stays in the oxidized metal's magnetite (no awaruite); the hydrated bodies that were not warmed enough to alter
-(1 minus `altered_share`) are not given the taxon P here: the family shares of `taxon_kernel` are those of the disk temperature; the share of the carbon and the calcite that is organic is the
+(1 minus `altered_share`) are not given the taxon P here: the family shares of `taxon_kernel` are those of the disk temperature; the carbon oxides, methane, nitrogen and the noble gases a cold body may hold are the exosphere's (as `draw_icy_body` says); ammonia hydrate is water ice's row; the share of the carbon and the calcite that is organic is the
 analogue's. Where this gives less water than a CI chondrite holds (about 0.17 to 0.19 against 0.08 of the rock's capacity) the gap is reported, not tuned. [Stand-in 6.342 DO6 to DO8.]
 """
 
 import math
 
-from planetgen.physics import condensate_shares, elements, taxon_kernel
+from planetgen.physics import disk_condensation, elements, taxon_kernel
 from planetgen.util.checks import finite_domain
 
 WATER_G_PER_MOL = 2.0 * elements.element("H").molar_mass * 1.0e3 + elements.element("O").molar_mass * 1.0e3
@@ -57,15 +61,30 @@ HYDROGEN_PER_METAL = 4.0 * 2.016 / (3.0 * 55.845)
 """float: The mass of hydrogen that leaves per mass of iron the water oxidizes (it is lost from the body). Derived from the stoichiometry: `4 M(H2) / (3 M(Fe))` with M(H2) 2.016 and M(Fe) 55.845 g/mol."""
 ORGANIC_ROWS = ("complex_organics", "calcite")
 """tuple: The rows of the carbon of an altered body."""
-WATER_PER_ROCK_COLUMN_K = 150.0
-"""float: The temperature at which the water per rock of the disk is read, K. Derived, not a free number: any temperature between the ammonia line and the water line gives the same water per rock in `condensate_shares.condensed_masses`."""
+
+
+ICE_ROWS = {"H2O": "water_ice", "NH3": "water_ice", "NH4": "nh4cl", "H2S": "h2s_ice"}
+"""dict: The row of the materials table of each ice of `disk_condensation.masses_percent` a primitive or ice-rich body keeps: water, ammonia hydrate (as water ice: the table has no grain density for the hydrate's own row, and a hydrate of ammonia is within a tenth of ice's), the ammonium salts (as ammonium chloride, the one salt row with a density) and
+hydrogen sulfide. The carbon oxides, methane, nitrogen and the noble gases a cold body may keep are the exosphere's business (as `small_body_composition.draw_icy_body` says), so they are not in the mix."""
+
+PRIMITIVE_K = disk_condensation.SNOW_LINE_SOLID_JUMP_K
+"""float: The temperature a primitive body (the taxon P) is made at, K: between the water and the ammonia line, where the water is frozen and the ammonia is not (`disk_condensation.SNOW_LINE_SOLID_JUMP_K`; the masses are the same at every temperature of the band)."""
+
+ICE_RICH_K = math.nextafter(disk_condensation.LINES_K["NH3"], 0.0)
+"""float: The temperature an ice-rich body (the taxon D) is made at, K: just under the ammonia line, where ammonia hydrate and the ammonium salts are frozen as well (the hydrogen sulfide and the noble gases freeze much colder)."""
 
 
 @finite_domain()
-def ice_to_rock():
-    """The water the disk holds per mass of rock beyond its snow line, at the Sun's oxygen (1.17)."""
-    masses = condensate_shares.condensed_masses(WATER_PER_ROCK_COLUMN_K)
-    return masses["H2O"] / masses[condensate_shares.ROCK]
+def disk_masses(temperature_k, carbon=1.0, oxygen=1.0):
+    """The mass each solid of the disk makes at `temperature_k` for a star of these (carbon, oxygen) ratios over the Sun's, in percent of the nebula (`disk_condensation.masses_percent`; the rock, the carbon grains `C` and each ice)."""
+    return disk_condensation.masses_percent(temperature_k, carbon, oxygen)
+
+
+@finite_domain()
+def ice_to_rock(carbon=1.0, oxygen=1.0):
+    """The water the disk holds per mass of rock beyond its snow line, for a star of these (carbon, oxygen) ratios over the Sun's (`disk_condensation`: the oxygen the carbon oxides hold is out of the water; 0.67 for the Sun)."""
+    masses = disk_masses(PRIMITIVE_K, carbon, oxygen)
+    return masses.get("H2O", 0.0) / masses[disk_condensation.condensate_shares.ROCK]
 
 
 @finite_domain()
@@ -77,10 +96,9 @@ def capacity(grains):
 
 
 @finite_domain()
-def ice_melting_ratio(water_to_rock=None):
-    """The aluminium-26 over aluminium-27 ratio at which a body's heat melts the water it accreted: the heat per kg of rock that warms the rock and the ice from 150 K to 273 K and melts the ice."""
-    water = ice_to_rock() if water_to_rock is None else water_to_rock
-    heat = water * (ICE_HEAT_J_PER_KG_K * (MELTING_K - START_K) + FUSION_J_PER_KG) + ROCK_HEAT_J_PER_KG_K * (MELTING_K - START_K)
+def ice_melting_ratio(water_to_rock):
+    """The aluminium-26 over aluminium-27 ratio at which a body's heat melts the water it accreted (`water_to_rock`, `ice_to_rock`): the heat per kg of rock that warms the rock and the ice from 150 K to 273 K and melts the ice."""
+    heat = water_to_rock * (ICE_HEAT_J_PER_KG_K * (MELTING_K - START_K) + FUSION_J_PER_KG) + ROCK_HEAT_J_PER_KG_K * (MELTING_K - START_K)
     return heat * taxon_kernel.melting_ratio() / taxon_kernel.MELT_ENERGY_J_PER_KG
 
 
@@ -100,9 +118,9 @@ def _mean_degree(t0, t1, full_until, scale):
 
 
 @finite_domain()
-def altered_share(aluminium_26_ratio):
+def altered_share(aluminium_26_ratio, water_to_rock):
     """The share of the water-bearing bodies whose ice the isotope's heat melted: the time an accreted body can wait and still melt its ice, over the spread of accretion times."""
-    threshold = ice_melting_ratio()
+    threshold = ice_melting_ratio(water_to_rock)
     if aluminium_26_ratio <= threshold:
         return 0.0
     latest = taxon_kernel.ALUMINIUM_26_MEAN_LIFE_MYR * math.log(aluminium_26_ratio / threshold)
@@ -110,7 +128,7 @@ def altered_share(aluminium_26_ratio):
 
 
 @finite_domain()
-def degrees(aluminium_26_ratio, upper_share):
+def degrees(aluminium_26_ratio, upper_share, water_to_rock):
     """
     The mean degree of alteration of the two taxa of the hydrated family, `(C, B)`: of the bodies whose ice melted, B is the most altered `upper_share` and C the rest. A degree is 0 where the heat only
     just melts the ice and 1 where it reaches the rock's solidus. A star that melts no ice gives `(0.0, 0.0)`.
@@ -118,7 +136,7 @@ def degrees(aluminium_26_ratio, upper_share):
     if not 0.0 <= upper_share <= 1.0:
         raise ValueError("upper_share must be from 0 to 1")
     mean_life = taxon_kernel.ALUMINIUM_26_MEAN_LIFE_MYR
-    threshold = ice_melting_ratio()
+    threshold = ice_melting_ratio(water_to_rock)
     if aluminium_26_ratio <= threshold:
         return 0.0, 0.0
     first = math.log(aluminium_26_ratio / threshold)                                  # ln(R0 / R_ice), in e-folds
@@ -140,18 +158,13 @@ def altered_grains(dry_grains, degree, organics, carbon_scale=1.0):
     """
     The grains of a body made from `dry_grains` (`{row: mass fraction}` adding to 1) altered to `degree` (0 to 1): that share of the olivine and pyroxene the rock can bind goes to serpentine with
     its water, that share of the metal goes to magnetite (the hydrogen leaving), and the carbon rows `organics` (`{row: mass fraction}` of an unaltered analogue) scaled by `carbon_scale` are added. The
-    fractions add to 1. A body of degree 0 had no ice melted and keeps it all, as `water_ice`.
+    fractions add to 1. A body whose ice never melted is not altered: it is `ice_bearing_grains`.
     """
     if not 0.0 <= degree <= 1.0:
         raise ValueError("degree must be from 0 to 1")
     if not carbon_scale >= 0.0:
         raise ValueError("carbon_scale must be zero or more")
     parts = dict(dry_grains)
-    if degree == 0.0:                                          # the heat never melted the ice: the body keeps all the water it accreted, as ice
-        ice = ice_to_rock()
-        parts = {row: value / (1.0 + ice) for row, value in parts.items()}
-        parts["water_ice"] = ice / (1.0 + ice)
-        return _with_carbon(parts, organics, carbon_scale)
     olivine, pyroxene = _moles(parts, OLIVINE), _moles(parts, PYROXENE)
     used = degree * min(math.fsum(olivine.values()), math.fsum(pyroxene.values()))     # moles of serpentine made
     serpentine = 0.0
@@ -183,6 +196,24 @@ def _with_carbon(rock, organics, carbon_scale):
     mix = {row: value * keep for row, value in rock.items()}
     for row, share in carbon.items():
         mix[row] = mix.get(row, 0.0) + share
+    return mix
+
+
+@finite_domain()
+def ice_bearing_grains(dry_grains, temperature_k, carbon=1.0, oxygen=1.0):
+    """
+    The grains of a body that formed at `temperature_k` in the disk of a star of these (carbon, oxygen) ratios over the Sun's and kept every solid the disk gave it: the belt's dry grains for the rock,
+    the carbon grains as `complex_organics`, and the ices of `ICE_ROWS` that are frozen at that temperature, each in the proportion the disk's masses are in (`disk_condensation.masses_percent`). The taxon P is made at
+    `PRIMITIVE_K`, the taxon D at `ICE_RICH_K`, and a hydrated-family body whose ice the isotope never melted is made at `PRIMITIVE_K`. The fractions add to 1.
+    """
+    masses = disk_masses(temperature_k, carbon, oxygen)
+    rock = masses[disk_condensation.condensate_shares.ROCK]
+    total = math.fsum(masses.values())
+    mix = {row: value * rock / total for row, value in dry_grains.items()}
+    mix["complex_organics"] = masses.get("C", 0.0) / total
+    for species, row in ICE_ROWS.items():
+        if species in masses:
+            mix[row] = mix.get(row, 0.0) + masses[species] / total
     return mix
 
 

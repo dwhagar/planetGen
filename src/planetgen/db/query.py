@@ -2790,7 +2790,7 @@ _PHENOMENON_TABLES = (
     ("supernova_remnants", "supernova_remnant", "morphology", "radius_ly"),
     ("rogue_planets", "rogue_planet",
      "(CASE WHEN mass_bin = 'brown-dwarf' THEN 'brown dwarf' "
-     "WHEN planet_type = 'gas' THEN 'gas giant' ELSE 'terrestrial' END)", "0"),
+     "WHEN body_type = 'g' THEN 'gas giant' ELSE 'terrestrial' END)", "0"),
     ("interstellar_comets", "interstellar_comet",
      "(CASE WHEN is_active THEN 'active' ELSE 'dormant' END)", "0"),
     # v31: a galaxy's active nucleus, always at the galactic center
@@ -6226,7 +6226,7 @@ def galaxy_scattered_nebulae_in_box(conn, lo, hi, edge_pc, limit):
     kind_params = [cls[0] for cls in SCATTERED_NEBULA_CLASSES]
     box_params = _scatter_box_params(lo, hi)
     pool = int(limit) * EVEN_DROP_POOL
-    reach = 0.5 * math.dist(lo, hi)
+    reach = 0.5 * detmath.dist(lo, hi)
     if reach <= SCATTER_REGION_REACH_PC:
         # PERF.295: a tile reads its own rows through the cell key (`idx_phenomenon_scatter_cell`), as the field clouds do: the id-ordered read below stops early
         # only when the box is full, and a tile of few rows read the whole table. The box is tested exactly here and the lowest ids kept, as the statement below keeps them.

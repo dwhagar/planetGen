@@ -31,7 +31,7 @@ mass is that of warm dust a survey could see, a stand-in. [Stand-in 6.97 BG14, t
 from planetgen import tuning
 from planetgen.generation.belt import AsteroidBelt, present_state
 from planetgen.generation import late_accretion, remnant_orbits
-from planetgen.physics import belt_origin, bulk_draw, disk_size, disk_truncation, planet_mass, planetesimal_ejection, scatter, swept_hand_on, trojans
+from planetgen.physics import belt_origin, bulk_draw, cai_zone, disk_size, disk_truncation, planet_mass, planetesimal_ejection, scatter, swept_hand_on, trojans
 from planetgen.physics import unit_registry as units
 from planetgen.util import draw
 
@@ -153,7 +153,7 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
     belts = []
     for _mass, origin, lower, upper in kept:
         shares, sentence, giant_au, giant = _fates(star, star_mass_kg, planets, origin, origin.outer_au, instability)     # the disk's edge as a companion cut it (GEN.1451); the star's own edge when none did
-        belt = AsteroidBelt(system_config, star, lower, lower, upper, origin=origin, scatter_fates=shares, scatter_giant_au=giant_au)
+        belt = AsteroidBelt(system_config, star, lower, lower, upper, origin=origin, scatter_fates=shares, scatter_giant_au=giant_au, giants_au=cai_zone.giants_of(planets))
         if giant is not None:
             belt.scatter_giant_kg, belt.scatter_giant_radius_km = giant.mass, giant.radius
         if sentence:
