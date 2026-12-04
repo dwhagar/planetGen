@@ -16,13 +16,13 @@ release is stamped.
 | UX | UX.337 |
 | MAP | MAP.443 |
 | NAV | NAV.84 |
-| GEN | GEN.1991 |
+| GEN | GEN.2009 |
 | PERF | PERF.302 |
 | DB | DB.139 |
 | API | API.60 |
 | ADM | ADM.158 |
 | SEC | SEC.57 |
-| TEST | TEST.907 |
+| TEST | TEST.918 |
 | USR | USR.33 |
 | OPS | OPS.380 |
 | DOC | DOC.123 |
@@ -4405,7 +4405,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1938 | Giant ices capped at the stored 1 bar level | none | open (physics review, PR 7666) |
 | GEN.1939 | Class T has no pressure floor | none | open (physics review) |
 | GEN.1940 | Thin-shell induction takes the derived factor 1/3 | none | open (physics review, PR 7666) |
-| GEN.1941 | (bug) Pre-placed bright stars take the galaxy's own abundance and comet tiers | none | open (Lane 16, PR 7663) |
+| GEN.1941 | (bug) Pre-placed bright stars take the galaxy's own abundance and comet tiers | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1942 | (bug) A star past the heaviest track node gets a NaN lifetime | none | open (bug hunt) |
 | GEN.1943 | (bug) A ring's cold flag was always true | none | open (physics review, PR 7666) |
 | GEN.1944 | A giant's heat refuses a missing age instead of taking 4.6 Gyr | none | open (physics review, PR 7666) |
@@ -4429,12 +4429,12 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1962 | A main light gas drags heavier gases with it | none | open (physics review) |
 | GEN.1963 | (bug) The temperature series aliases and rings the day | none | open (physics review) |
 | GEN.1964 | How deep starlight reaches in a thick air over ground | none | open (physics review) |
-| GEN.1965 | (bug) Each ring draws its own stream | none | open (Lane 07, PR 7675) |
+| GEN.1965 | (bug) Each ring draws its own stream | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1966 | (bug) A moon's climate reads its planet's year, not its month | none | open (physics review) |
 | GEN.1967 | (bug) Work days per year count standard-year hours | none | open (physics review) |
 | GEN.1968 | (bug) Airless icy rogue at 2.725 K | none | closed (duplicate of GEN.1945) |
 | GEN.1969 | (bug) The band law spreads only the starlight's share | none | open (physics review, PR 7666) |
-| GEN.1970 | (bug) Generator maths go through util.detmath | none | open (Lane 16, PR 7683) |
+| GEN.1970 | (bug) Generator maths go through util.detmath | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1971 | A star above the heaviest track node holds that node's shares | none | open (bug hunt) |
 | GEN.1972 | Moon occurrence by planet mass and orbit | none | done (report, Lane 07, 2026-12-02) |
 | GEN.1973 | Seasons of an eccentric orbit | none | open (physics review) |
@@ -4442,7 +4442,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | open (physics review) |
 | GEN.1976 | The second hard life milestone is named for the class's energy source | none | open (Lane 05) |
 | GEN.1977 | (bug) A giant's regular moons follow circumplanetary disk physics | none | open (Lane 07) |
-| GEN.1978 | Small-body binary rate | none | open (Lane 07) |
+| GEN.1978 | Small-body binary rate | none | done (report, Lane 07, 2026-12-03; found GEN.1996) |
 | GEN.1979 | (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios | none | open (physics review) |
 | GEN.1980 | (bug) A sub-Neptune's radius includes R_atm | none | open (physics review) |
 | GEN.1981 | (bug) Cassini state tilt sign | none | open (physics review) |
@@ -4454,7 +4454,25 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1987 | (bug) One white dwarf mass-radius relation | none | open (physics review) |
 | GEN.1988 | (bug) Trona's charge balance, and trona or natron below 305.65 K | none | open (physics review) |
 | GEN.1989 | Why a solver-tolerance difference flips a class | none | done (report, Lane 02, 2026-12-02) |
-| GEN.1990 | Life-stage carbon burial and the CO2 floor | none | open (Lane 02) |
+| GEN.1990 | Life-stage carbon burial and the CO2 floor | none | closed (not a bug: the cold floor is the sealed ocean carbonate capacity, 2026-12-03) |
+| GEN.1991 | Belt members keep the water ice their size, temperature and age allow | none | done (Train 72, PR 7711, 2026-12-04) |
+| GEN.1992 | The refractory-inclusion share of a zone sets every dry body's inclusions | none | done (Train 72, PR 7711, 2026-12-04) |
+| GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | open (Lane 04) |
+| GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world | none | open (Lane 02) |
+| GEN.1995 | The ice an icy body keeps at formation | none | done (Train 72, PR 7711, 2026-12-04; formation part a reported gap) |
+| GEN.1996 | (bug) Small bodies get the moons their draw gives them | none | open (Lane 07, PR 7706) |
+| GEN.1997 | The size ratio of real small-body binaries | none | done (report, Boss answered, 2026-12-03) |
+| GEN.1998 | The moon rate of large trans-Neptunian dwarf planets | none | open (Lane 07) |
+| GEN.1999 | (bug) A moon's tide rate takes the sign of its planet's spin | none | open (Lane 07, PR 7708) |
+| GEN.2000 | A formation law for the ice comet-forming pebbles lose | none | closed (no source found, search 2026-12-03; gap kept on GEN.1995) |
+| GEN.2001 | The tide on small-body moons | none | done (report, Lane 07, 2026-12-03) |
+| GEN.2002 | A small-body binary is built as one fission pair | none | open (Lane 07) |
+| GEN.2003 | (bug) A moon's eccentricity settles through its own tide history | none | open (Lane 07, PR 7708) |
+| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | open (Lane 07) |
+| GEN.2005 | (bug) Trojan regions after Train 71 | none | closed (not a bug: chance, 2026-12-04) |
+| GEN.2006 | (bug) A close moon's tide heats the Earth analog 90 K | none | closed (not a tide fault, 2026-12-04) |
+| GEN.2007 | How steep the air history is in a planet's heat flow | none | done (report, Lane 02, 2026-12-04) |
+| GEN.2008 | (bug) The air is made on the lid the body ends with | none | open (Lane 02) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5446,7 +5464,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.887 | (bug) The circumbinary light bound comes from the law | none | open (physics review, PR 7666) |
 | TEST.888 | Help texts tied to LIFE_SCORE_MAX and the rule file | none | open (bug hunt) |
 | TEST.889 | (bug) leversliders.js rounds a number with toPrecision | none | open (bug hunt) |
-| TEST.890 | (bug) The api51 page test reads AGE_KILL_THRESHOLD | none | open (bug hunt) |
+| TEST.890 | (bug) The api51 page test reads AGE_KILL_THRESHOLD | none | done (PR 7703, 2026-12-03) |
 | TEST.891 | (bug) test_web_generate's system test takes up to 98 s of 120 | none | open (Lane 14) |
 | TEST.892 | (bug) The hostile fuzz galaxy test misses its cap | none | open (Lane 14) |
 | TEST.893 | (bug) Abandoned test databases under scripts/test.py | none | closed (duplicate of TEST.875) |
@@ -5463,6 +5481,17 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.904 | (bug) test_log_records expects "30 s" | none | open (bug hunt) |
 | TEST.905 | (bug) A belt member page divided by a zero belt mass | none | done (Train 71, PR 7693, 2026-12-02) |
 | TEST.906 | (bug) EquilibriumError in test_reproducible_draws | none | closed (false alarm: a 60 s cap; the error is the caught fallback) |
+| TEST.907 | (bug) The stiff-moon tide test went vacuous after Train 71 | none | open (Lane 07, PR 7708) |
+| TEST.908 | (bug) Small bodies near B supergiants ask for 23,000 to 49,000 K | none | open (physics review) |
+| TEST.909 | (bug) test_item_pages air history chart | none | closed (duplicate of TEST.890) |
+| TEST.910 | (bug) test_db_batching counted 199 sector inserts against 80 | none | done (PR 7705, 2026-12-03) |
+| TEST.911 | (bug) test_stored_outputs found plan_core_kg with no home | none | done (PR 7704, 2026-12-03) |
+| TEST.912 | (bug) Fifteen whole-system tests over their limit alone | none | open (Lane 14) |
+| TEST.913 | (bug) The moon ring test builds 60 systems over its limit | none | open (Lane 14) |
+| TEST.914 | (bug) test_generation_mix's sample takes 6,366 s against 3,000 | none | open (Lane 14) |
+| TEST.915 | (bug) The Trojan and mean-orbit belt columns were NULL in the rich galaxy | none | done (Train 72, PR 7711, 2026-12-04) |
+| TEST.916 | (bug) The VY Canis Majoris case in test_examples is not seeded | none | open (Lane 02) |
+| TEST.917 | (bug) test_work_units galaxy-run test misses its limit | none | open (Lane 14) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
@@ -5555,8 +5584,8 @@ Each citation below resolves to one item by its date.
 | DB.133 | (bug) Stars do not store initial_mass_sol and phase_end_age_gy (bright_stars does), so a restored star has None for both | done (Train 39, PR 6909, merged 2:01 PM EST 11-16; item PR 6850, Lane 15, migration 0268) |
 | DB.134 | Extend the DB.101 stored-outputs test to belts, comets, phenomena tables and private attributes that outlive a build | done (PR 6853, Lane 15, merged 9:20 AM EST 11-16: the stored-outputs test covers belts, comets, rogue planets, interstellar comets, asteroid fields, black holes, neutron stars and private attributes; tilt_chaotic stays unstored with its reason) |
 | DB.135 | A redraw may lose effect_ledger rows | DB.75b | done (PR 7060, 11-17) |
-| DB.136 | (bug) A thrown-out rogue stores its mass class | none | open (Lane 15, PR 7676) |
-| DB.137 | (bug) The Phenomena table lists a rogue giant by body type | none | open (Lane 15, PR 7676) |
+| DB.136 | (bug) A thrown-out rogue stores its mass class | none | done (Train 72, PR 7711, 2026-12-04) |
+| DB.137 | (bug) The Phenomena table lists a rogue giant by body type | none | done (Train 72, PR 7711, 2026-12-04) |
 | DB.138 | A system's stored location text | none | open (Lane 15) |
 | items 64-69 (PR #154) | 2026-10-01 02:25Z | USR.2 to USR.7 |
 | TODO 64-73 (PR #155, commit a18bc46) | 2026-10-01 02:24Z to 02:26Z | drill-down: 64 MAP.28, 65 MAP.29, 66 MAP.16, 67 MAP.20, 68 MAP.21, 69 MAP.22, 70 MAP.23, 71 MAP.24, 72 MAP.25, 73 MAP.27 (note 6) |
