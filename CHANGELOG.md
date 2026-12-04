@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5036+db286.gen150.api14] - 2026-12-04
+
+**Headline:** The Earth analog starts from its system's planet with no moon of the system's drawing, so a moon that a changed draw order gives that planet no longer heats every Earth-water trial.
+
+### Fixed
+- The Earth analog script clears the moons of the system planet it starts from (GEN.1992), as it already clears the rings and oddities: after slice b reshuffled seed 4001's system that planet held a giant-impact moon whose tide moved every Earth-water trial by about 90 K, and the analog is the Earth with no body of the system's drawing. The baseline numbers stay main's.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5035+db286.gen150.api14] - 2026-12-04
 
 **Headline:** The primitive and ice-rich belt bodies now keep the water ice their own radius, temperature and age allow, so a small body near the snow line has lost its ice and a large or distant one has not.
