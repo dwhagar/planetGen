@@ -72,20 +72,23 @@ def test_the_enrichment_is_one_draw_inside_its_range_and_the_same_for_the_same_s
     assert len(set(first)) == 50
 
 
-def test_the_kernel_gives_the_s_share_to_e_in_a_reduced_belt_and_still_adds_to_one():
+def test_the_kernel_gives_the_dry_share_to_the_belts_dry_taxon_and_still_adds_to_one():
     ordinary = tk.kernel(250.0, AL26)
-    reduced = tk.kernel(250.0, AL26, reduced=True)
-    assert reduced["E"] == pytest.approx(ordinary["S"]) and reduced["S"] == 0.0 and ordinary["E"] == 0.0
-    assert math.fsum(reduced.values()) == pytest.approx(1.0)
-    assert {t: w for t, w in reduced.items() if t not in ("E", "S")} == {t: w for t, w in ordinary.items() if t not in ("E", "S")}
-    assert tk.kernel_at_distance(INNER_AU, SNOW_AU, AL26, reduced=True) == tk.kernel(comet_ice_budget.disk_temperature_k(INNER_AU, SNOW_AU), AL26, reduced=True)
+    for taxon in ("E", "K", "L"):
+        other = tk.kernel(250.0, AL26, dry_taxon=taxon)
+        assert other[taxon] == pytest.approx(ordinary["S"]) and other["S"] == 0.0 and ordinary[taxon] == 0.0
+        assert math.fsum(other.values()) == pytest.approx(1.0)
+        assert {t: w for t, w in other.items() if t not in (taxon, "S")} == {t: w for t, w in ordinary.items() if t not in (taxon, "S")}
+    assert tk.kernel_at_distance(INNER_AU, SNOW_AU, AL26, dry_taxon="E") == tk.kernel(comet_ice_budget.disk_temperature_k(INNER_AU, SNOW_AU), AL26, dry_taxon="E")
+    with pytest.raises(ValueError):
+        tk.kernel(250.0, AL26, dry_taxon="Q")
 
 
 def test_a_drawn_inner_belt_carries_its_dust_and_is_mostly_ordinary_with_a_few_enstatite_belts():
     belts = []
     for seed in range(120):
         with draw.bound(seed):
-            belts.append(sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7))       # no aluminium-26: the dry belt stays undifferentiated, S or E
+            belts.append(sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7, giants_au=(5.2,)))       # no aluminium-26: the dry belt stays undifferentiated, S or E (inside a Jupiter's gap, so without inclusions)
     for belt in belts:
         detail = belt.detail
         assert do.ENRICHMENT_RANGE[0] <= detail["dust_enrichment"] <= do.ENRICHMENT_RANGE[1]
@@ -169,7 +172,7 @@ def test_the_norm_accessories_are_left_out_of_a_derived_mix_and_the_rest_stay():
 def test_a_drawn_belt_s_taxon_is_made_of_its_own_grains():
     """Round a star with no aluminium-26 a belt's dry share is S (or E): its mix is the derived one (no analogue-only rows such as the S table's ferrosilite at 0.06)."""
     with draw.bound(21):
-        belt = sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7)
+        belt = sb.draw_belt(INNER_AU, condensate_shares.ice_line_au(SUN_W, "H2O"), 1e-7, giants_au=(5.2,))
     assert belt.detail["taxon_shares"]["S"] + belt.detail["taxon_shares"]["E"] > 0.3
     assert belt.components["kamacite"] > 0.03 and belt.components["troilite"] > 0.0
     assert math.fsum(belt.components.values()) == pytest.approx(1.0)
@@ -181,11 +184,12 @@ def test_the_belt_s_dry_material_can_be_made_again_from_what_its_makeup_records(
     with draw.bound(21):
         belt = sb.draw_belt(INNER_AU, snow, 1e-7)
     detail = belt.detail
-    again = do.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow, detail["al26_ratio"], None)
+    again = do.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow, detail["al26_ratio"], None, detail["cai_giants_au"])
     assert detail["dry_distance_au"] == INNER_AU
     assert again.oxidation.reduced == detail["dry_reduced"] and again.oxidation.group == detail["dry_group"]
     assert again.oxidation.fayalite_mol_percent == pytest.approx(detail["dry_fayalite_mol_percent"])
     assert again.grains is not None and math.fsum(again.grains.values()) == pytest.approx(1.0)
+    assert again.dry_taxon == detail["dry_taxon"] and again.cai_share == detail["cai_share"]
 
 
 def test_a_capture_s_own_enrichment_is_the_belt_s_law_from_one_uniform_number():

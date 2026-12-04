@@ -112,7 +112,7 @@ from planetgen.names.uniqueness import (
 from planetgen.generation.phenomena.nebula import Nebula
 from planetgen.generation.planet import Planet
 from planetgen.physics.position import MAX_UPDATE_INTERVAL_S, THRESHOLDS_M, update_interval_s
-from planetgen.physics import rings, rogue_habitability
+from planetgen.physics import rings, rogue_habitability, rogue_topup
 from planetgen.physics.rogue_surface import ROGUE_SURFACE_FIELDS
 from planetgen.generation.phenomena.rogue import InterstellarComet, RoguePlanet, interstellar_comet_designation
 from planetgen.galaxy.sector import SectorSystemEntry, SpaceSector, classify_octant, distance_between
@@ -4153,8 +4153,18 @@ def _from_context(column):
     return object_rows.Field((column,), lambda obj, context: context.get(column))
 
 
+def _rogue_mass_bin(planet, context):
+    """
+    The mass bin of a rogue planet built through the planet chain (DB.136), from its mass by the one function the top-up uses for the rogues it makes
+    (`rogue_topup.mass_bin_of`). A body lighter than the lightest bin has no bin of its own and is the lightest, `terrestrial`.
+    """
+    mass_earth = planet.mass / physical_constants.EARTH_MASS_TO_KG
+    return rogue_topup.mass_bin_of(max(mass_earth, rogue_topup.MIN_MASS_EARTH))
+
+
 ROGUE_BODY_ROW_FIELDS = (
-    object_rows.context("sector_id"), *ROGUE_BODY_FIELDS, _FREE_VECTOR_FIELD, _GALACTIC_ORBIT_FIELD, _PLACEMENT_FIELD,
+    object_rows.context("sector_id"), *ROGUE_BODY_FIELDS, object_rows.computed("mass_bin", _rogue_mass_bin),
+    _FREE_VECTOR_FIELD, _GALACTIC_ORBIT_FIELD, _PLACEMENT_FIELD,
     *(_from_context(column) for column in ROGUE_EJECTION_COLUMNS),
 )
 """tuple: The `Field`s of a `rogue_planets` row of a rogue planet built through the planet chain (GEN.1111)."""
@@ -5115,8 +5125,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             binary_galactic_orbital_phase_deg, binary_galactic_min_update_interval_years,
             binary_planetary_wobble_x_km, binary_planetary_wobble_y_km, binary_planetary_wobble_z_km,
             system_flavor_text, runaway_class, runaway_speed_kms,
-            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version, planetesimals_ejected_kg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sector_id, config_id, star_system.name,
@@ -5129,11 +5139,11 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             getattr(star_system, "runaway_class", None), getattr(star_system, "runaway_speed_kms", None),
             *velocity_kms,
             SCHEMA_VERSION,
+            float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0),    # GEN.1918, in the INSERT: an UPDATE here flushed the batch once per system (TEST.910)
         ),
     )
     star_system_id = cur.lastrowid
     confirm_system_name(conn, name_base, star_system_id, diminutive_index)
-    _update_by_id(conn, "star_systems", ("planetesimals_ejected_kg",), [(star_system_id, float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0))])     # GEN.1918
     system_epoch = getattr(star_system, "epoch_unix", None)
     if system_epoch is not None:  # a scattered hypervelocity star holds at the time it was drawn (GEN.137)
         _update_by_id(conn, "star_systems", ("epoch_unix",), [(star_system_id, system_epoch)])

@@ -44,6 +44,7 @@ HOMES = {
     "oddity_quantities": (
         "stored in part: the eccentricity a chain forces on a planet is `body_history.forced_eccentricity` (DB.132); `tilt_chaotic` (GEN.1535) is `body_history.tilt_chaotic` (GEN.1874), the gate that oddities W6 and W61 are drawn by when the "
         "tilt is made, attached on load; the oddity ids and the tilt they led to are stored (`oddities`, `axial_tilt_deg`, `obliquity_min_deg`, `obliquity_max_deg`)"),
+    "plan_core_kg": "not stored: the heavy-element core the star's plan gave the giant (`Seed.core_kg`, GEN.1925), carried only so `belt_birth.chain_of` can hold the system's ejected planetesimals to the giants' cores in the run that builds the system; its result is stored (`star_systems.planetesimals_ejected_kg`), and a giant read back is never built again",
     "belt_member": "not stored: the flag of a body drawn as a belt member; a promoted body keeps its belt in `belt_order` and `belt_rank`",
 }
 """dict: Public attribute of a generated planet or moon -> where it is kept when it is not loaded by a field of the body tables (`store.BODY_FIELDS`, `PLANET_ONLY_FIELDS`), or why it is not kept."""

@@ -177,6 +177,16 @@ def test_the_analog_carries_no_ring_and_no_oddity_of_the_system_it_was_drawn_fro
     assert all(value is None for name, value in vars(planet).items() if name.startswith("ring_")) and not planet.oddities
 
 
+def test_the_analog_keeps_no_moon_of_the_system_it_was_drawn_from(analog):
+    """GEN.1992 (Train 72): after slice b reshuffled seed 4001's system its planet held a giant-impact moon of 0.6 lunar masses at 0.47 of the Moon's distance, and its tide alone took the Earth-water trials from 278 K and 190 kPa to 372 K and 437 kPa; the analog clears the moons."""
+    import types
+    stand_in = types.SimpleNamespace(moons=[object()], fallen_moons=[], name="x")
+    analog._clear_inherited(stand_in)
+    assert stand_in.moons == [] and stand_in.fallen_moons is None and stand_in.name == "x"
+    planet, _ = analog._setup(analog.AGE_GY)
+    assert planet.moons == [] and planet.fallen_moons is None
+
+
 def test_the_analogs_tilt_range_axis_and_polar_circle_follow_its_own_tilt(analog):
     """GEN.1921: the setup overwrites the tilt to the Earth's 23.4 degrees, and the fields that follow a tilt are the generator's own on it, not the ones seed 4001's planet left (a range of 61 to 90 degrees, an axis 64 degrees from the orbit's normal,
     a polar circle at 25.6 degrees, a year of 1.51): the year of a 1 AU orbit around the Sun, the axis at 23.4 degrees to the normal, the polar circle at 90 minus the tilt (to the refraction and disk the daylight step adds) and, for a body with no sibling and no moon, no wander."""

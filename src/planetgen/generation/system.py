@@ -43,7 +43,7 @@ from planetgen.generation import trojan_region
 from planetgen.generation import trojan_planet, belt_birth, belt_planets, comet_abundance, disk_ejection, abundance_tier, habitable_request, cosmic_dust, late_accretion, pulsar_planets, remnant_orbits
 from planetgen.generation.planet import DEFER_MOONS, Planet
 from planetgen.generation.star import Star
-from planetgen.physics import activity, bulk_draw, capture_windows, clearance_ledger, cluster_unbinding, comet_control, comet_supply, dark_light, debris_dust, disk_size, disk_truncation, effect_ledger, kozai_bodies, light_ledger, moon_resonances, planet_architecture, planet_mass, planet_zones, radiation_field, resonant_chains, spin, star_pair_tides, tide_sources
+from planetgen.physics import activity, bulk_draw, cai_zone, capture_windows, clearance_ledger, cluster_unbinding, comet_control, comet_supply, dark_light, debris_dust, disk_size, disk_truncation, effect_ledger, kozai_bodies, light_ledger, moon_resonances, planet_architecture, planet_mass, planet_zones, radiation_field, resonant_chains, spin, star_pair_tides, tide_sources
 from planetgen.physics import system_tree
 from planetgen.physics.system_tree import OrbitNode, TreeMember
 from planetgen.physics.orbits import calculate_reflex_offset
@@ -1745,7 +1745,7 @@ class StarSystem:
         if upper < lower * tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MIN:
             return []
         log.choice("Asteroid belt", "requested", f"{lower:.3g} to {upper:.3g} AU: ASTEROID_BELT is True and the chain leaves no stretch for one")
-        return [AsteroidBelt(self.system_config, star, lower, lower, upper)]
+        return [AsteroidBelt(self.system_config, star, lower, lower, upper, giants_au=cai_zone.giants_of(bodies))]
 
     def _generate_member_planets(self, star):
         """
@@ -2309,7 +2309,7 @@ class StarSystem:
         if slot_type == "asteroid_belt":
             min_distance = estimated_distance
             max_distance = estimated_distance * draw.uniform(tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MIN, tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MAX)
-            return AsteroidBelt(self.system_config, star, estimated_distance, min_distance, max_distance)
+            return AsteroidBelt(self.system_config, star, estimated_distance, min_distance, max_distance, giants_au=cai_zone.giants_of(planets or ()))
 
         if slot_type == "planet":
             planet_class = slot_spec.get("planet_class")

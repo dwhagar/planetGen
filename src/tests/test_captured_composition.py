@@ -9,7 +9,7 @@ from planetgen.physics import small_body_composition as sbc
 
 SNOW_AU = 2.34
 AL26 = 5.0e-5
-DRY = dry_oxidation.belt_dry(700.0, 2.7, 2.34, 5.2e-5)       # the dry material of the zone it came from: ordinary
+DRY = dry_oxidation.belt_dry(700.0, 2.7, 2.34, 5.2e-5, None, (5.2,))       # the dry material of the zone it came from: ordinary, inside a Jupiter's gap
 SUN = constants.SOLAR_MASS_TO_KG
 JUPITER = constants.JUPITER_MASS_TO_KG
 

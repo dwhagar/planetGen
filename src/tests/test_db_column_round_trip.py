@@ -79,6 +79,9 @@ NULL_IN_THIS_GALAXY = {
     ("moons", "air_history"): CHANCE,
     ("rogue_planets", "air_history"): "a rogue planet has no star, so no age to run the history over (GEN.1745)",
     **{("rogue_planets", name): "a rogue planet has no star, so no day (GEN.1496)" for name in ("days_per_year", "night_hours", "polar_circle_deg", "solar_day_hours")},
+    # GEN.1150: a Trojan region is built only for a giant with a swept outer disk and kept only when its mass reaches the present floor (belt_birth.MIN_PRESENT_MASS_EARTH),
+    # so the lagrange point, the libration and the mean-orbit columns of asteroid_belts are written by a rare outcome; a small galaxy may hold no Trojan region (main 8.0.5031 holds none)
+    **{("asteroid_belts", name): CHANCE for name in ("lagrange_point", "libration_amplitude_deg", "libration_phase_deg", "mean_eccentricity", "mean_inclination_deg")},
     # GEN.1484: the light a circumbinary planet keeps after its stars eclipse each other; a small galaxy may hold no planet of a close pair, a moon and a rogue planet are given none
     ("planets", "light_factor"): CHANCE,
     ("moons", "light_factor"): "a moon keeps all its planet's light (GEN.1484)",

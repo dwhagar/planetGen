@@ -121,6 +121,8 @@ class HostRatios:
         c_over_o (float): Carbon atoms per oxygen atom.
         y_envelope (float): The helium share of the star's hydrogen and helium by mass.
         z (float): The star's metal mass fraction.
+        age_gy (float or None): The star's age, Gy (the age its belts' bodies have had to lose their ice, `ice_retention`); None for a disk with no star of its own (the reference disk and a compact remnant's).
+        carbon, oxygen (float): The star's C and O per atom of Mg, over the Sun's (`ice_forming_ratios`): what `disk_condensation` scales its carbon grains and water with (1 for a disk of the Sun's composition).
     """
 
     fe: float
@@ -137,6 +139,9 @@ class HostRatios:
     c_over_o: float
     y_envelope: float
     z: float
+    carbon: float = 1.0
+    oxygen: float = 1.0
+    age_gy: float | None = None
 
 
 @functools.lru_cache(maxsize=4096)
@@ -161,7 +166,9 @@ def _ratios(fe_h, age_gy, key):
                       ca=ratio(star, "Ca", "Mg"), ni=ratio(star, "Ni", "Mg"), na=ratio(star, "Na", "Mg"), k=ratio(star, "K", "Mg"),
                       ti=ratio(star, "Ti", "Mg"), cr=ratio(star, "Cr", "Mg"), mn=ratio(star, "Mn", "Mg"), p=ratio(star, "P", "Mg"),
                       c_over_o=ratio(star, "C", "O"),
-                      y_envelope=star.y / (star.x + star.y), z=star.z)
+                      y_envelope=star.y / (star.x + star.y), z=star.z,
+                      carbon=ratio(star, "C", "Mg") / ratio({}, "C", "Mg"), oxygen=ratio(star, "O", "Mg") / ratio({}, "O", "Mg"),
+                      age_gy=age_gy)
 
 
 def star_key(star):

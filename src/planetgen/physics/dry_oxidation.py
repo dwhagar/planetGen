@@ -4,7 +4,7 @@
 How oxidized the dry material of a belt formed, from the dust it condensed in, so the ordinary and the enstatite taxa are outputs and not a fixed split (GEN.475,
 slice 1; also the TK6 part of GEN.473; docs/design/composition/small-bodies-composition.md section 15).
 
-`taxon_kernel.DRY_SPLIT` gave the undifferentiated dry bodies of every belt as 85 percent S and none E, a table of analogues (stand-in TK6, tier T9, tweak L4). The
+The undifferentiated dry bodies of a belt were once 85 percent S, 10 percent K, 5 percent L and none E, a table of analogues (stand-in TK6, tier T9, tweak L4: retired, GEN.1992 slice b). The
 meteorites say the two are one family at two oxidation states: the ordinary chondrites hold their iron in the olivine (fayalite 19 to 31 mol percent) and little as metal,
 the enstatite chondrites hold almost none (0.4 mol percent) and 10 volume percent metal. What sets the state is the oxygen the grains condensed with, and Ebel and Grossman
 [R5386] worked it out for a gas of solar composition with dust added: the more the dust is enriched over solar (`E`), the higher the oxygen fugacity and the more iron the
@@ -28,14 +28,14 @@ rests on the enstatite chondrites' 0.4 mol percent. The minor oxides of the rock
 a few percent too high in FeO). Metal here is iron-nickel metal and the troilite takes the iron of the sulfur `volatile_depletion` keeps at the zone's cut, which is about twice the ordinary chondrites' (0.6 against 0.3 of the Sun's at 2.7 AU). The norm shares one iron fraction between its olivine and pyroxene; a carbon-rich star's belt keeps the analogue's grains. 
 
 The belt's dry material (`Dry`, from `belt_dry`) is what the belt's own makeup records and everything after it reads: the members (`belt_member`), the belt page and what is captured from the belt
-(`captured_composition`). A body caught from a zone that is no stored belt draws its own enrichment (`enrichment_at`, registry DO5). K and L, the hydrated and primitive taxa and the fields still keep the analogue tables.
+(`captured_composition`). A body caught from a zone that is no stored belt draws its own enrichment (`enrichment_at`, registry DO5). The hydrated, primitive and carbonaceous dry taxa are made from the same grains (`aqueous_alteration`, `cai_zone`, GEN.475 and GEN.1992); the fields still keep the analogue tables.
 """
 
 import dataclasses
 import math
 
 from planetgen import tuning
-from planetgen.physics import compaction, elements, meteorite_groups, volatile_depletion
+from planetgen.physics import cai_zone, compaction, elements, meteorite_groups, volatile_depletion
 from planetgen.util import draw
 from planetgen.util.checks import finite_domain
 
@@ -252,38 +252,53 @@ class Dry:
     Attributes:
         oxidation (Oxidation): Its oxidation: whether its bodies are the ordinary taxon S or the reduced one E (`Oxidation.reduced`).
         grains (dict or None): The grains of those bodies from the belt's own bulk (`grains`), None for a carbon-rich star (the taxon keeps its analogue).
-        altered (dict or None): The grains of the hydrated taxa C and B, `{"C": grains, "B": grains}`, made from `grains` by the water its disk gave the belt and the heat of its aluminium-26
-            (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
+        altered (dict or None): The grains of the taxa the belt's water makes from `grains`, `{"C", "B", "P", "D": grains}`: C and B altered by the water its disk gave the belt and the heat of its aluminium-26, P and D
+            with every ice the disk froze (`aqueous_alteration`, GEN.475 slice 3c); None where `grains` is None.
+        cai_share (float): The share of the belt's solids that is refractory inclusions, from the zone (`cai_zone.share`, GEN.1992): `grains` has them mixed in.
+        dry_taxon (str): The taxon of its undifferentiated dry bodies (`cai_zone.label`): E for a reduced belt, else S, K or L by the inclusion share.
+        age_gy (float or None): The age of the star the belt is round, Gy: how long its bodies have had to lose their ice (`ice_retention`); None for a disk with no star of its own (its bodies keep all of it).
     """
 
     oxidation: Oxidation
     grains: dict | None
     altered: dict | None = None
+    cai_share: float = 0.0
+    dry_taxon: str = "S"
+    age_gy: float | None = None
 
     def taxon_grains(self):
-        """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: S and E from `grains`, C and B from `altered`; empty where the star has none (the taxa keep their analogues)."""
+        """The grains of each taxon this belt's material makes, `{taxon: {row: mass fraction}}`: the undifferentiated dry taxa (S, E, K and L: one grain set, the label is `dry_taxon`) from `grains`, C, B, P and D from `altered`; empty where the star has none (the taxa keep their analogues)."""
         if self.grains is None:
             return {}
-        return {"S": self.grains, "E": self.grains, **self.altered}
+        return {taxon: self.grains for taxon in cai_zone.DRY_TAXA} | self.altered
 
 
-def belt_dry(enrichment, distance_au, snow_line_au, al26_ratio, host=None):
+def belt_dry(enrichment, distance_au, snow_line_au, al26_ratio, host=None, giants_au=()):
     """
     The `Dry` of a belt (or of one captured body's source zone) at `distance_au` from a star whose disk has its snow line at `snow_line_au`, its aluminium-26 over aluminium-27 at `al26_ratio` and the ratios `host`
     (`bulk_draw.HostRatios`; None is the reference disk), for the dust enrichment `enrichment`: the zone's cut is the one disk law's (`volatile_depletion.cut_temperature_k`, GEN.1911).
+    `giants_au` are the orbits the gap-opening giants of the system had when they opened their gaps (`cai_zone.giants_of`): they set the refractory inclusions the zone holds (`cai_zone.share`, GEN.1992).
     The one path of a belt's making (`small_body_composition.draw_belt`) and of everything that reads the belt later (its members, its page, what is captured from it).
     """
-    from planetgen.physics import aqueous_alteration, small_body_composition, taxon_kernel       # here, not at the top (see `reference_ratios`)
+    from planetgen.physics import aqueous_alteration, refractory_inclusions, small_body_composition, taxon_kernel       # here, not at the top (see `reference_ratios`)
     cut_k = volatile_depletion.cut_temperature_k(distance_au, snow_line_au)
     result = oxidation(enrichment, host, cut_k)
     dry = grains(result, host, cut_k)
     if dry is None:
-        return Dry(result, None)
+        return Dry(result, None, dry_taxon=cai_zone.label(0.0, result.reduced))
     ratios = reference_ratios() if host is None else host
+    cai_share = cai_zone.share(distance_au, snow_line_au, giants_au)
+    dry = refractory_inclusions.with_share(dry, cai_share, ratios)
     scale = ratios.c_over_o / reference_ratios().c_over_o
-    c_degree, b_degree = aqueous_alteration.degrees(al26_ratio, taxon_kernel.HYDRATED_SPLIT["B"])
+    water = aqueous_alteration.ice_to_rock(ratios.carbon, ratios.oxygen)
+    c_degree, b_degree = aqueous_alteration.degrees(al26_ratio, taxon_kernel.HYDRATED_SPLIT["B"], water)
     altered = {}
     for taxon, degree in (("C", c_degree), ("B", b_degree)):
+        if degree == 0.0:                       # the isotope never melted the ice: the body of the hydrated family keeps it, as the primitive body does
+            altered[taxon] = aqueous_alteration.ice_bearing_grains(dry, aqueous_alteration.PRIMITIVE_K, ratios.carbon, ratios.oxygen)
+            continue
         carbon = {row: small_body_composition.TAXON_DATA[taxon].fractions.get(row, 0.0) for row in aqueous_alteration.ORGANIC_ROWS}
         altered[taxon] = aqueous_alteration.altered_grains(dry, degree, carbon, scale)
-    return Dry(result, dry, altered)
+    for taxon, temperature_k in (("P", aqueous_alteration.PRIMITIVE_K), ("D", aqueous_alteration.ICE_RICH_K)):
+        altered[taxon] = aqueous_alteration.ice_bearing_grains(dry, temperature_k, ratios.carbon, ratios.oxygen)
+    return Dry(result, dry, altered, cai_share, cai_zone.label(cai_share, result.reduced), ratios.age_gy)
