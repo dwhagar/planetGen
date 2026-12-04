@@ -945,9 +945,6 @@ def generate_orbit_shape(planet, primary_mass_kg, planned_objects=None, parent_d
             birth = min(planned, e_max)       # GEN.1797: the orbit the architecture drew and held to its neighbours, cut only where the star's Roche limit asks
         else:
             birth = orbit_elements.draw_planet_eccentricity(None if planned_objects is None else planned_objects > 1, e_max, giant=planet.body_type == 'g')
-    if planet.is_moon and planet.moon_origin not in moon_composition.CAPTURE_ORBIT_ORIGINS:
-        planet.eccentricity = birth
-        return
     planet.eccentricity = orbit_elements.settled_eccentricity(planet, birth, _gyr_to_yr(planet.star.age), primary_mass_kg, planet.distance)
     planet.build.orbit_birth = birth  # not stored: `settle_orbit` takes the tides again once the star's age is final (GEN.985)
 
