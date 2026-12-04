@@ -1,6 +1,6 @@
 """The second step of life is named for what it is, the first producers (GEN.1976).
 
-Schema v286. The second hard step of a world's life schedule, the one every class passes after its first life (`tuning.LIFE_MILESTONES`), was
+Schema v288. The second hard step of a world's life schedule, the one every class passes after its first life (`tuning.LIFE_MILESTONES`), was
 named `photosynthesis` for every class, though most of the worlds that reach it are hydrogen eaters under ice that never see light. It is the first producers
 now, a name that says no energy source. `planets`, `moons`, `planet_life`, `moon_life` and `rogue_planets` rename their column `life_age_photosynthesis_gyr`
 to `life_age_first_producers_gyr`, and every `life_stage` that holds the old key holds `first_producers`. A row keeps its other values and the age in
@@ -12,8 +12,8 @@ from alembic import op
 
 from planetgen.db.migrations import helpers
 
-revision = "0286"
-down_revision = "0285"
+revision = "0288"
+down_revision = "0287"
 branch_labels = None
 depends_on = None
 

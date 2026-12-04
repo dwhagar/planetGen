@@ -1,7 +1,7 @@
 # tests/test_migration_first_producers.py
 
 """
-GEN.1976: migration 0286 renames the age column of the second step of life, `life_age_photosynthesis_gyr`, to `life_age_first_producers_gyr` on
+GEN.1976: migration 0288 renames the age column of the second step of life, `life_age_photosynthesis_gyr`, to `life_age_first_producers_gyr` on
 `planets`, `moons`, `planet_life`, `moon_life` and `rogue_planets`, and a stored `life_stage` of `photosynthesis` becomes `first_producers`.
 A row keeps its age and its other stages, and no alias of the old column is left.
 """
@@ -68,6 +68,6 @@ def test_a_database_from_before_the_rename_keeps_every_age_and_stage(mysql_confi
 
 def test_the_migration_sits_behind_0285_and_names_the_new_step(mysql_config):
     store.get_connection(mysql_config).close()
-    migration = importlib.import_module("planetgen.db.migrations.versions.0286_first_producers")
-    assert (migration.revision, migration.down_revision) == ("0286", "0285")
+    migration = importlib.import_module("planetgen.db.migrations.versions.0288_first_producers")
+    assert (migration.revision, migration.down_revision) == ("0288", "0287")
     assert migration.NEW_STAGE == "first_producers" and migration.OLD_STAGE == "photosynthesis"
