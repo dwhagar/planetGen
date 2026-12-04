@@ -7,16 +7,21 @@
 // sessionStorage across the reload. A separate file because the site's Content-Security-Policy allows no inline
 // script. Without script the box shows the log from its top, as before.
 
+// How close to the end of its text a box still counts as at the end, in pixels.
 const NEAR_END_PX = 24;
 
+// Whether the box is scrolled to its end, or within `NEAR_END_PX` of it.
 function atEnd(pre) {
   return pre.scrollHeight - pre.scrollTop - pre.clientHeight < NEAR_END_PX;
 }
 
+// The sessionStorage key of a box: the page's path, then the box's id, or its number among the page's boxes when it has none.
 function keyFor(pre, index) {
   return `logfollow:${location.pathname}:${pre.id || index}`;
 }
 
+// Keeps the place read (`value`, the box's `scrollTop`) for the next load of the page, or forgets it for `null`, which means
+// the box follows the end.
 function remember(key, value) {
   try {
     if (value === null) {
@@ -29,6 +34,7 @@ function remember(key, value) {
   }
 }
 
+// The place kept for a box, as a number; null when none is kept or the storage is blocked.
 function recall(key) {
   try {
     const text = sessionStorage.getItem(key);
@@ -38,6 +44,9 @@ function recall(key) {
   }
 }
 
+// Sets one box up: it goes to the place kept for it, or to the end when none is kept; the reader's scrolling then decides (at
+// the end is following, anywhere else is a pause, and the place is kept); and while it follows it goes to the end again whenever
+// its text changes. `data-following` on the box says which it is, "true" or "false".
 function follow(pre, index) {
   const key = keyFor(pre, index);
   const saved = recall(key);
@@ -67,4 +76,5 @@ function follow(pre, index) {
   });
 }
 
+// Every such box of the page.
 document.querySelectorAll("pre[data-follow-end]").forEach(follow);

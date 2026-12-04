@@ -5,6 +5,7 @@
 // it holds and in which revision, with no walk over the tens of thousands of stars in them. galaxymap3d.js asks
 // here before it builds anything: a view whose nodes are the ones already drawn costs a pass over the node keys.
 
+// The revision given to each node object, and the last one given out.
 const revisions = new WeakMap();
 let lastRevision = 0;
 

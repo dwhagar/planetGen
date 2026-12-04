@@ -32,12 +32,14 @@ WAIT_SECONDS = 20.0
 building it itself."""
 
 POLL_SECONDS = 0.1
+"""float: How long `wait` sleeps between two looks for the builds it waits for."""
 
 SOCKET_SECONDS = 0.5
 """float: Connect and read timeout of the Redis connection: a lock service
 that is slow is worth less than building the node."""
 
 _PREFIX = "planetgen:build:"
+"""str: A claim's Redis key is this and the name of the build."""
 
 
 def _client():

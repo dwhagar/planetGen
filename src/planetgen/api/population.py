@@ -1,6 +1,11 @@
+# planetgen/api/population.py
+
 """
 Population and politics read endpoints (POP.1 to POP.4, schema v44): species,
 polities and territories. See docs/design/habitability/population-and-politics.md.
+Also here: each species' tech (POP.9, on the species routes) and which species
+could live on which world (POP.12, the `habitable-species` and
+`habitable-worlds` routes over `planetgen.db.species_fit`).
 
 Kept in its own blueprint so the population work doesn't touch
 `routes.py`; it shares that module's request-scoped connection and
@@ -17,6 +22,7 @@ from .common import ApiError, truth
 from .routes import _paginate, _parse_sort, get_db
 
 bp = Blueprint("population", __name__, url_prefix="/api")
+"""flask.Blueprint: This module's routes, under `/api` (registered by `planetgen/web/app.py`'s `create_app`)."""
 
 TERRITORY_POINT_LIMIT = 20000
 """int: The most owned systems `/api/territories` returns in one call."""
@@ -106,6 +112,8 @@ def species_detail(species_id):
 
 
 def _habitable_species(kind, body_id):
+    """The answer of the planet and the moon `habitable-species` routes (`species_fit.species_for_body`); 404 for a
+    body that is not stored."""
     found = species_fit.species_for_body(get_db(), kind, body_id)
     if found is None:
         raise ApiError(f"no such {kind}: {body_id}", status_code=404)

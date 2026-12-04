@@ -2189,6 +2189,8 @@ CREATE TABLE IF NOT EXISTS star_systems (
     modified_at          TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
     -- v58: this object's unique ID, see the header comment's "v58" note. NULL for a row saved before v58.
     uid                   BINARY(12),
+    -- v285: the planetesimals the system's giants and outer disks threw out, kg (GEN.1918); NULL on a row made before v285.
+    planetesimals_ejected_kg DOUBLE,
 
     UNIQUE KEY uq_star_systems_uid (uid),
     CONSTRAINT fk_star_systems_sector
@@ -2611,7 +2613,7 @@ CREATE TABLE IF NOT EXISTS planets (
     bond_albedo                      DOUBLE,  -- v142 (GEN.412): the Bond albedo drawn for the temperature
     greenhouse_factor                DOUBLE,  -- v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air
     albedo_basis                     TINYINT UNSIGNED,  -- v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw
-    climate_heat_flux_w_m2           DOUBLE,  -- v285 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
+    climate_heat_flux_w_m2           DOUBLE,  -- v287 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included
     rock_mass_fraction               DOUBLE,  -- v144: the silicate (or silicon carbide and graphite) share
     ice_mass_fraction                DOUBLE,  -- v144: every ice other than water, as one share
@@ -3207,7 +3209,7 @@ CREATE TABLE IF NOT EXISTS moons (
     bond_albedo                      DOUBLE,  -- v142 (GEN.412): the Bond albedo drawn for the temperature
     greenhouse_factor                DOUBLE,  -- v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air
     albedo_basis                     TINYINT UNSIGNED,  -- v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw
-    climate_heat_flux_w_m2           DOUBLE,  -- v285 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
+    climate_heat_flux_w_m2           DOUBLE,  -- v287 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included
     rock_mass_fraction               DOUBLE,  -- v144: the silicate (or silicon carbide and graphite) share
     ice_mass_fraction                DOUBLE,  -- v144: every ice other than water, as one share
@@ -4522,7 +4524,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     shelter_column_g_cm2             DOUBLE,  -- v153
     energy_flux_w_m2                 DOUBLE,  -- v153
     -- v207 (GEN.1111): a rogue planet is a planet with no star, so it carries every column a planet does except the orbit round a host (the columns below),
-    -- and the system that ejected it, when, and how fast. The older columns named for the flat-rate rogue (planet_type, mass_bin, has_*) are NULL for these rows.
+    -- and the system that ejected it, when, and how fast. Of the older columns named for the flat-rate rogue, planet_type holds the body type word (terrestrial, transitional, gas) and mass_bin the bin of its mass (DB.136); has_* are NULL for these rows.
     body_type                        VARCHAR(4) CHECK (body_type IN ('t', 'g')),  -- v207 (GEN.1111)
     volume_km3                       DOUBLE,  -- v207 (GEN.1111)
     gravity_g                        DOUBLE,  -- v207 (GEN.1111)
@@ -4668,7 +4670,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     bond_albedo                      DOUBLE,  -- v207 (GEN.1111)
     greenhouse_factor                DOUBLE,  -- v207 (GEN.1111)
     albedo_basis                     TINYINT UNSIGNED,  -- v207 (GEN.1111)
-    climate_heat_flux_w_m2           DOUBLE,  -- v285 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
+    climate_heat_flux_w_m2           DOUBLE,  -- v287 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v207 (GEN.1111)
     rock_mass_fraction               DOUBLE,  -- v207 (GEN.1111)
     ice_mass_fraction                DOUBLE,  -- v207 (GEN.1111)
@@ -4805,7 +4807,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     CONSTRAINT chk_rogue_planets_parent_type CHECK (parent_type IN ('star', 'planet', 'system', 'node', 'rogue_planet', 'free')),
     KEY idx_rogue_planets_name (name),  -- v40: name uniqueness lookups
     KEY idx_rogue_planets_placed_name (((center_x_pc IS NOT NULL)), name),   -- v186 (PERF.211): the Phenomena table's sorts read in index order
-    KEY idx_rogue_planets_descriptor_name (((CASE WHEN mass_bin = 'brown-dwarf' THEN 'brown dwarf' WHEN planet_type = 'gas' THEN 'gas giant' ELSE 'terrestrial' END) COLLATE utf8mb4_unicode_ci), name),
+    KEY idx_rogue_planets_descriptor_name (((CASE WHEN mass_bin = 'brown-dwarf' THEN 'brown dwarf' WHEN body_type = 'g' THEN 'gas giant' ELSE 'terrestrial' END) COLLATE utf8mb4_unicode_ci), name),
     KEY idx_rogue_planets_next_update_due (next_update_due),
     -- v28: named explicitly -- see `nebulae`'s identical "v18" CHECK comment.
     CONSTRAINT chk_rogue_planets_placement CHECK (

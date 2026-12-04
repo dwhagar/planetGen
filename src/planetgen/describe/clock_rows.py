@@ -29,16 +29,19 @@ SUN_ECLIPSE_KEY_PREFIX = "sun_eclipses_"
 MAX_ECLIPSE_ROWS = 4
 """int: The most blockers a planet's sheet lists; the ones that eclipse its star most often."""
 
+
 def is_derived_key(key):
-    """Whether `key` is one of the rows this module gives (the clock, the lens, or an eclipse row)."""
+    """Whether `key` is one of the rows this module gives (the clock, the lens, or an eclipse row), or one of the rows of `heavy_rows` or `day_rows`, which it answers for as well."""
     return key in (CLOCK_KEY, LENS_KEY) or key.startswith((ECLIPSE_KEY_PREFIX, SUN_ECLIPSE_KEY_PREFIX)) or heavy_rows.is_derived_key(key) or day_rows.is_derived_key(key)
 
 
 def _star_of(conn, planet):
+    """The mass and radius of the stored star the planet row `planet` goes round (`host_star.of`), or `None`."""
     return host_star.of(conn, planet, "mass_kg, radius_km")
 
 
 def _clock_row(own, hosts):
+    """The clock row of the body `own` (a row with `mass_kg` and `radius_km`) that circles `hosts` (`(mass kg, orbit radius km)` each, `sky_clock.clock_lag_fraction`), or `None` where the lag is nil."""
     lag = sky_clock.lag_per_year_s(sky_clock.clock_lag_fraction(own["mass_kg"], own["radius_km"], hosts))
     if not lag:
         return None
@@ -46,6 +49,10 @@ def _clock_row(own, hosts):
 
 
 def _clock_rows(conn, kind, object_id):
+    """
+    The clock row as a list of one row or none: a star's from its own surface alone; a planet's from its own and its star's orbit term (none where the star or the planet's distance is not stored); a moon of a
+    planet's from its own, its planet's and, where the star and the planet's distance are stored, the star's. None for any other kind and for a moon of no planet.
+    """
     if kind == "star":
         star = conn.execute("SELECT mass_kg, radius_km FROM stars WHERE id = ?", (object_id,)).fetchone()
         row = _clock_row(star, ()) if star is not None else None
@@ -69,6 +76,7 @@ def _clock_rows(conn, kind, object_id):
 
 
 def _lens_rows(conn, kind, object_id):
+    """A star's row for the focus of its gravitational lens, as a list; empty for another kind and where the star has no weak-field focus (`sky_clock.focal_distance_m`)."""
     if kind != "star":
         return []
     star = conn.execute("SELECT mass_kg, radius_km FROM stars WHERE id = ?", (object_id,)).fetchone()
@@ -89,6 +97,10 @@ def _eclipse_value(eclipse):
 
 
 def _eclipse_rows(conn, kind, object_id):
+    """
+    A planet's sheet: the eclipses of its star by each of its moons and by each planet nearer the star (of the same star, or of the same system where the planet stores no star), the `MAX_ECLIPSE_ROWS`
+    that come most often. None where the star, its radius or the planet's orbit is not stored.
+    """
     if kind != "planet":
         return []
     planet = conn.execute("SELECT id, star_system_id, star_id, distance_km, period_years FROM planets WHERE id = ?", (object_id,)).fetchone()

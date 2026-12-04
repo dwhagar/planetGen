@@ -289,6 +289,7 @@ def _add_planetary_nebula(sector, args, nebula, galactic_center_dist_ly=None, po
     config = SystemConfig()
     config.STAR_TYPE = draw.choice(program_constants.PLANETARY_NEBULA_CENTRAL_STAR_TYPES)
     nebula_contents.planetary_central_config(config)  # GEN.320: a close companion in 20%
+    run_system.apply_tier_arguments(config, args)      # GEN.1941
     held = plan if plan.members and plan.complete else None
     system = StarSystem(system_config=config, galactic_center_dist_ly=galactic_center_dist_ly, member_tree=held)
     try:
@@ -840,11 +841,12 @@ def _flag_scattered_runaway(system, row):
 
 def bright_star_config(args, fill, row):
     """
-    The `SystemConfig` of the system built around the stored bright star `row` (GEN.1929): the run's arguments (`run_system.build_system_config`), the star's population, the terms of its place
+    The `SystemConfig` of the system built around the stored bright star `row` (GEN.1929): the run's arguments (`run_system.build_system_config`), the star's population, the galaxy's tiers (GEN.1941), the terms of its place
     (`fill.place_terms`: the passing stars' reach on the planets, the wide pair and the comet cloud) and the history of the cluster it was born in (GEN.1288: the cluster pulls planets off the stars it holds).
     """
     cfg = run_system.build_system_config(args)
     cfg.POPULATION = row["population"]
+    fill.apply_tiers(cfg)                                    # GEN.1941: the galaxy's abundance and comet tiers
     cfg.PLACE_TERMS = fill.place_terms
     cfg.CLUSTER_HISTORY = fill.cluster_history(row)
     return cfg
@@ -954,6 +956,8 @@ def generate_sector(args, galactic_center_dist_ly=None, cell=None, fill=None, cl
     line, which already accounts for this (it was previously only ever
     exercised by `--density`'s own Poisson undersampling).
     """
+    if fill is not None:
+        args = fill.args_with_tiers(args)      # GEN.1941: every system the fill builds from the arguments is made under the galaxy's tiers
     sector_name = args.sector_name or generate_sector_name()
     sector = SpaceSector(name=sector_name, cell=cell)
     fill_stages.begin(sector)       # every stage below draws from its own stream (GEN.251)

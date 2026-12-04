@@ -9,7 +9,7 @@ number, a bool is not an int), refuse fields they don't name, and report
 every problem at once: a failed body is a 400 whose `error` joins them
 and whose `errors` lists `{"field", "message"}` for each, so a form can
 mark every field in one round trip. The limits are the ones the routes
-always had (`routes.MAX_NAME_LENGTH` and the rest).
+always had (`MAX_NAME_LENGTH` below and the rest).
 """
 
 import re
@@ -49,6 +49,7 @@ class Body(BaseModel):
 
 
 def _field_name(location):
+    """A Pydantic error's `loc` as one dotted name (`regenerate.num_orbits`, `fields.0.key`)."""
     return ".".join(str(part) for part in location)
 
 
@@ -105,6 +106,8 @@ def _at_most(value, limit):
 
 
 def _name(value):
+    """`value` when it is not blank and at most `MAX_NAME_LENGTH` characters, else a `ValueError`: the check of the
+    models with a required `name`."""
     if not value.strip():
         raise ValueError("'name' must be a non-empty string")
     return _at_most(value, MAX_NAME_LENGTH)
@@ -129,6 +132,7 @@ class SectorUpdate(Body):
 
     @model_validator(mode="after")
     def _something(self):
+        """A body with no field in it changes nothing, so it is refused."""
         if not self.model_fields_set:
             raise ValueError("body must include at least one field to update")
         return self
@@ -142,6 +146,8 @@ class Rename(Body):
     @field_validator("name")
     @classmethod
     def _trim(cls, value):
+        """The name with its ends trimmed and each run of whitespace inside it made one space; a blank one is
+        refused."""
         if not value.strip():
             raise ValueError("'name' must be a non-empty string")
         return " ".join(value.split())
@@ -153,6 +159,7 @@ class SystemRename(Rename):
     @field_validator("name")
     @classmethod
     def _short(cls, value):
+        """At most `SYSTEM_NAME_MAX_LENGTH` characters."""
         return _at_most(value, SYSTEM_NAME_MAX_LENGTH)
 
 
@@ -162,6 +169,7 @@ class BodyRename(Rename):
     @field_validator("name")
     @classmethod
     def _short(cls, value):
+        """At most `MAX_NAME_LENGTH` characters."""
         return _at_most(value, MAX_NAME_LENGTH)
 
 
@@ -189,6 +197,7 @@ class SystemRecipe(Body):
     @field_validator("name")
     @classmethod
     def _recipe_name(cls, value):
+        """A name given in the recipe is at most `SYSTEM_NAME_MAX_LENGTH` characters."""
         return _at_most(value, SYSTEM_NAME_MAX_LENGTH)
 
     @model_validator(mode="after")
@@ -205,6 +214,7 @@ class SystemRecipe(Body):
     @field_validator("num_orbits")
     @classmethod
     def _orbits(cls, value):
+        """`num_orbits`, when given, is from 1 to `generation.limits.MAX_NUM_ORBITS`."""
         if value is not None and not 0 < value <= generationLimits.MAX_NUM_ORBITS:
             raise ValueError(f"'num_orbits' must be a positive integer up to {generationLimits.MAX_NUM_ORBITS}, or null")
         return value
@@ -219,12 +229,14 @@ class SystemCreate(SystemRecipe):
     @field_validator("position")
     @classmethod
     def _three(cls, value):
+        """`position`, when given, is exactly three numbers."""
         if value is not None and len(value) != 3:
             raise ValueError("'position' must be three finite numbers (light-years from the sector's center)")
         return value
 
     @model_validator(mode="after")
     def _needs_sector(self):
+        """A position is an offset from a sector's center, so it is refused without the sector."""
         if self.position is not None and self.sector_id is None:
             raise ValueError("'position' needs 'sector_id'")
         return self
@@ -235,6 +247,7 @@ class RegenerateRecipe(SystemRecipe):
 
     @model_validator(mode="after")
     def _keeps_name(self):
+        """A recipe that names the system is refused: a regeneration keeps the name."""
         if "name" in self.model_fields_set:
             raise ValueError("'regenerate' keeps the system's name; rename with 'name' instead")
         return self
@@ -250,10 +263,12 @@ class SystemPatch(Body):
     @field_validator("name")
     @classmethod
     def _system_name(cls, value):
+        """The new name by `SystemRename`'s rules: trimmed, not blank and short enough."""
         return SystemRename.model_validate({"name": value}).name
 
     @model_validator(mode="after")
     def _something(self):
+        """A body with neither `name` nor `regenerate` asks for nothing, so it is refused."""
         if "name" not in self.model_fields_set and "regenerate" not in self.model_fields_set:
             raise ValueError("send 'name', 'regenerate', or both")
         return self
@@ -308,10 +323,12 @@ class FacilityUpdate(FacilityExtras):
     @field_validator("name")
     @classmethod
     def _checked_name(cls, value):
+        """A name, when one is given, by `_name`'s rules; `null` passes this check."""
         return None if value is None else _name(value)
 
     @model_validator(mode="after")
     def _something(self):
+        """A body with no field in it changes nothing, so it is refused."""
         if not self.model_fields_set:
             raise ValueError("send at least one field to change")
         return self
@@ -335,6 +352,7 @@ class FacilityCreate(FacilityExtras):
     @field_validator("kind")
     @classmethod
     def _kind(cls, value):
+        """`kind` is one of `tuning.FACILITY_KINDS`."""
         if value not in tuning.FACILITY_KINDS:
             raise ValueError(f"'kind' must be one of: {', '.join(sorted(tuning.FACILITY_KINDS))}")
         return value
@@ -342,6 +360,7 @@ class FacilityCreate(FacilityExtras):
     @field_validator("placement")
     @classmethod
     def _placement(cls, value):
+        """`placement` is one of `population.facilities.PLACEMENTS`."""
         if value not in facility_rules.PLACEMENTS:
             raise ValueError(f"'placement' must be one of: {', '.join(facility_rules.PLACEMENTS)}")
         return value
@@ -349,6 +368,7 @@ class FacilityCreate(FacilityExtras):
     @field_validator("host_type")
     @classmethod
     def _host_type(cls, value):
+        """`host_type` is one of `population.facilities.HOST_TYPES`."""
         if value not in facility_rules.HOST_TYPES:
             raise ValueError(f"'host_type' must be one of: {', '.join(facility_rules.HOST_TYPES)}")
         return value
@@ -356,6 +376,7 @@ class FacilityCreate(FacilityExtras):
     @field_validator("offset_ly")
     @classmethod
     def _offset(cls, value):
+        """`offset_ly`, when given, is exactly three numbers."""
         if value is not None and len(value) != 3:
             raise ValueError("'offset_ly' must be three finite numbers [x, y, z] in light-years")
         return value
@@ -392,6 +413,7 @@ class FacilityFieldUpdate(Body):
 
     @model_validator(mode="after")
     def _something(self):
+        """A body with no field in it changes nothing, so it is refused."""
         if not self.model_fields_set:
             raise ValueError("send at least one field to change")
         return self
@@ -421,6 +443,7 @@ class FacilityTypeUpdate(Body):
 
     @model_validator(mode="after")
     def _something(self):
+        """A body with no field in it changes nothing, so it is refused."""
         if not self.model_fields_set:
             raise ValueError("send at least one field to change")
         return self
@@ -462,6 +485,7 @@ class Login(Lenient):
     @field_validator("username")
     @classmethod
     def _username(cls, value):
+        """The username trimmed; a blank one is refused in the words every bad sign-in body gets."""
         value = value.strip()
         if not value:
             raise ValueError("username and password are required")
@@ -470,13 +494,14 @@ class Login(Lenient):
     @field_validator("password")
     @classmethod
     def _password(cls, value):
+        """The password as it was typed, never trimmed; an empty one is refused in the same words."""
         if not value:
             raise ValueError("username and password are required")
         return value
 
 
 class LoginCode(Lenient):
-    """`POST /api/auth/login/code`: the pending token and a code."""
+    """`POST /api/auth/login/totp` (the sign-in page's `/login/code` posts it): the pending token and a code."""
 
     pending: StrictStr
     code: StrictStr
@@ -484,6 +509,7 @@ class LoginCode(Lenient):
     @field_validator("code")
     @classmethod
     def _code(cls, value):
+        """A blank code is refused in the words every bad body of this route gets."""
         if not value.strip():
             raise ValueError("pending and code are required")
         return value
@@ -498,7 +524,7 @@ class ChangeCredentials(Lenient):
 
 
 class PasswordCheck(Lenient):
-    """A two-factor change's re-check of the password."""
+    """The password typed again: `POST /api/auth/confirm-password` and `POST /api/auth/totp/setup`."""
 
     current_password: Optional[StrictStr] = None
 
@@ -526,6 +552,7 @@ class ApiKeyCreate(Lenient):
     @field_validator("label")
     @classmethod
     def _label(cls, value):
+        """The label trimmed: not blank, and at most `MAX_API_KEY_LABEL_LENGTH` characters."""
         value = value.strip()
         if not value:
             raise ValueError("'label' is required")
@@ -536,6 +563,8 @@ class ApiKeyCreate(Lenient):
     @field_validator("scopes")
     @classmethod
     def _scopes(cls, value):
+        """The scopes as `adminAuth.check_scopes` accepts and orders them (an empty list or an unknown scope is
+        refused); `None`, not sent, stays `None` and the route makes an `admin` key."""
         if value is None:
             return None
         from planetgen.admin import auth as adminAuth
@@ -547,6 +576,7 @@ class ApiKeyCreate(Lenient):
     @field_validator("expires_days")
     @classmethod
     def _expires(cls, value):
+        """`expires_days`, when given, is more than 0 and at most `MAX_API_KEY_LIFETIME_DAYS`."""
         if value is not None and not (0 < value <= MAX_API_KEY_LIFETIME_DAYS):
             raise ValueError(f"'expires_days' must be more than 0 and at most {MAX_API_KEY_LIFETIME_DAYS}")
         return value
@@ -584,7 +614,9 @@ class UpdateRequest(Body):
 
 
 class SettingsImport(Body):
-    """`POST /api/admin/settings/import`: an export's `settings` object, checked only with `check_only`."""
+    """`POST /api/admin/settings/import`: `document` is an export as `GET /api/admin/settings/export` gives it (the
+    file's own layout); with `check_only` it is checked and nothing is saved. `expect_hash` is the `file_hash` the
+    page was drawn from."""
 
     document: Dict[StrictStr, Any]
     expect_hash: Optional[StrictStr] = None
@@ -599,6 +631,8 @@ class NamingKeyChange(Body):
 
     @model_validator(mode="after")
     def _one(self):
+        """Exactly one of the two: `draw` true, or a `key`, which is replaced here by its parsed form
+        (`naming_key.parse_key`)."""
         from planetgen.names import naming_key
 
         if self.draw:
@@ -620,6 +654,8 @@ class LockoutLift(Lenient):
 
     @model_validator(mode="after")
     def _one(self):
+        """Either `all` true, or a `scope` (`ip` or `user`) with a `subject` of at most
+        `throttle.MAX_SUBJECT_LENGTH` characters."""
         if self.all is True:
             return self
         if self.scope not in throttle.SCOPES:
@@ -636,6 +672,7 @@ class RunAction(Lenient):
 
     @model_validator(mode="after")
     def _known(self):
+        """`action` is one of the three this route knows."""
         if self.action not in ("cancel", "clear", "retry-held"):
             raise ValueError("'action' must be cancel, clear or retry-held")
         return self
@@ -650,6 +687,7 @@ class TuningAction(Lenient):
 
     @model_validator(mode="after")
     def _check(self):
+        """A known `action`, a `kind` in one of the four forms and, for `pin`, a claim `mb` from 150 to 1,000,000."""
         if self.action not in ("pin", "unpin", "clear"):
             raise ValueError("'action' is 'pin', 'unpin' or 'clear'")
         if not re.match(r"^(unit|cut|api|fn):[\w.:\-]+$", self.kind):
@@ -666,12 +704,14 @@ class QueueAction(Lenient):
 
     @model_validator(mode="after")
     def _known(self):
+        """`action` is one of the four this route knows."""
         if self.action not in ("pause", "resume", "stop-all", "resume-all"):
             raise ValueError("'action' must be pause, resume, stop-all or resume-all")
         return self
 
 
 class ImageUpload(Body):
-    """`POST /api/admin/images/<kind>`: the picture as base64 text (PNG, JPEG, ICO or SVG, by `kind`)."""
+    """`POST /api/admin/images/<kind>` (a PNG, JPEG, ICO or SVG, by `kind`) and `POST /api/auth/avatar` (a PNG, JPEG,
+    ICO or GIF): the picture as base64 text."""
 
     data: StrictStr

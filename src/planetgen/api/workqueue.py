@@ -7,6 +7,13 @@ machine, the whole-queue pause), the runs with their stages, and the controls on
 answering, delete a finished one). Every route needs a logged-in admin past the forced credential change; every change
 is written to the audit and activity logs (`audit`).
 
+Beside those: what each running unit of a run is doing (OPS.138, `/<id>/units`) and the jobs that belong to no run
+(OPS.142, `/jobs`); the job ledger's history of the runs and of one run's jobs (OPS.224, `/history`, `/<id>/jobs`);
+carrying a held run on (OPS.221, the `retry-held` control); stopping everything and letting it start again (PERF.186,
+on `/queue`); the phases of the cache warm-up (PERF.141, `/warm`); the supervisor process (OPS.214, `/supervisor`); why
+jobs have not started (OPS.233, `/waiting`); and what the queue has learned about each kind of job, with the pins an
+admin sets (OPS.158, `/tuning`).
+
 Rerunning a run (Retry) starts a Generate page job, so it lives with the page (`web/queue_page.py`), not here.
 """
 
@@ -27,6 +34,8 @@ PAUSE_WAIT_SECONDS = 5.0
 """float: How long the Queue page's Pause and Resume wait for the supervisor to answer before they do it themselves."""
 
 bp = Blueprint("workqueue", __name__, url_prefix="/api/admin/work")
+"""flask.Blueprint: This module's routes, under `/api/admin/work` (registered by `planetgen/web/app.py`'s
+`create_app`)."""
 
 EVENTS_SHOWN = 300
 """int: How many of a run's last events its detail carries."""
@@ -44,6 +53,7 @@ def _connection():
 
 
 def _run_id(value):
+    """`value` when it has the shape of a run id (`runrecord.RUN_ID_RE`); otherwise the 404 an unknown run gets."""
     if not isinstance(value, str) or not runrecord.RUN_ID_RE.match(value):
         raise ApiError("No such run.", 404)
     return value
@@ -72,7 +82,8 @@ def work():
     """
     `GET /api/admin/work[?limit=&offset=]` -- the queue and one page of runs, newest first: `{"available", "status":
     {...`_status`, "load": systemLoad.load_average()}, "items": [`runview.summary`], "total", "limit", "offset"}`.
-    `available` is false (and the rest empty) when no Redis server answers.
+    `available` is false (and the rest empty) when no Redis server answers. `stopped` is the stop-all hold
+    (`stopall.state()`), given either way.
     """
     limit, offset = _paginate(request.args)
     load = systemLoad.load_average()
@@ -177,6 +188,8 @@ def _control(connection=None, run_id=None):
 
 
 def _one_of(name, allowed):
+    """The query parameter `name`, `None` when it is not given or empty; a 400 for a value that is not one of
+    `allowed`."""
     value = request.args.get(name) or None
     if value is not None and value not in allowed:
         raise ApiError(f"`{name}` is one of {', '.join(allowed)}.", 400)
@@ -188,6 +201,8 @@ _NAME_RE = re.compile(r"^[A-Za-z0-9_.:-]{1,160}$")
 
 
 def _name(name):
+    """The query parameter `name`, `None` when it is not given or empty; a 400 for a value that does not fit
+    `_NAME_RE`."""
     value = request.args.get(name) or None
     if value is not None and not _NAME_RE.match(value):
         raise ApiError(f"`{name}` is not a valid name.", 400)
@@ -384,6 +399,8 @@ def queue():
 
 
 def _redis():
+    """A Redis client that answers, or a 503 that says why none does (`_connection` is the same without the error,
+    for the routes that still have an answer without Redis)."""
     try:
         connection = redisqueue.connect()
         connection.ping()

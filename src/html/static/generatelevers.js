@@ -14,6 +14,10 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 const { fieldsReady } = await import(`./fieldsready.js${VERSION_QUERY}`);
 await fieldsReady();
 
+// Turns the Halo dials that cannot apply at the typed stellar mass off, and back on: under the mass box's
+// `data-no-dark-halo-below` the dial `halo_ratio`, under its `data-simple-below` the dial `stellar_halo_share`. A dial turned off
+// is disabled, emptied and marked `data-locked`. The reason (`data-halo-reason`) shows while either is off. A blank or unreadable
+// mass turns nothing off.
 function update(mass) {
   const form = mass.closest("form");
   const value = mass.value.trim() === "" ? null : Number(mass.value);
@@ -25,7 +29,7 @@ function update(mass) {
       input.dataset.locked = off ? "1" : "";
       input.disabled = off;
       if (off) input.value = "";
-      // The measure's slider (leversliders.js) unticks and greys with its box.
+      // The measure's slider (leversliders.js) unticks and grays with its box.
       input.dispatchEvent(new CustomEvent("lever-lock", { bubbles: true, detail: { off } }));
     }
   }
@@ -34,13 +38,17 @@ function update(mass) {
   }
 }
 
+// Every stellar mass box: follow the typing, and set the dials once for the value the page came with.
 for (const mass of document.querySelectorAll('[data-lever="mass"]')) {
   mass.addEventListener("input", () => update(mass));
   update(mass);
 }
 
+// Writes the server's answer in the report line, one line of text each: the error alone when there is one; otherwise the line of
+// numbers (with a note when the dials left on Auto were drawn from a sample seed), each warning, and the refusal as an error.
 function showReport(note, answer) {
   note.replaceChildren();
+  // Adds one line of text, with a class when one is given.
   const add = (text, className) => {
     const line = document.createElement("span");
     line.textContent = text;
@@ -53,10 +61,14 @@ function showReport(note, answer) {
   if (answer.refusal) add(`Refused: ${answer.refusal}`, "error");
 }
 
+// Each report line (`data-shape-report`) asks the address in its `data-url` about the dials of the form it sits in: when the page
+// opens, and 400 milliseconds after each change.
 for (const note of document.querySelectorAll("[data-shape-report]")) {
   const form = note.closest("form");
   let timer = null;
   let sent = 0;
+  // Sends the dials that are on and filled in, and shows the answer unless a newer ask went out meanwhile. A failed ask empties
+  // the line.
   const ask = async () => {
     const query = new URLSearchParams();
     for (const input of form.querySelectorAll("[data-lever]")) {

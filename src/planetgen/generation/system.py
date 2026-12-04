@@ -43,7 +43,7 @@ from planetgen.generation import trojan_region
 from planetgen.generation import trojan_planet, belt_birth, belt_planets, comet_abundance, disk_ejection, abundance_tier, habitable_request, cosmic_dust, late_accretion, pulsar_planets, remnant_orbits
 from planetgen.generation.planet import DEFER_MOONS, Planet
 from planetgen.generation.star import Star
-from planetgen.physics import activity, bulk_draw, capture_windows, clearance_ledger, cluster_unbinding, comet_control, comet_supply, dark_light, debris_dust, disk_size, disk_truncation, effect_ledger, kozai_bodies, light_ledger, moon_resonances, planet_architecture, planet_mass, planet_zones, radiation_field, resonant_chains, spin, star_pair_tides, tide_sources
+from planetgen.physics import activity, bulk_draw, cai_zone, capture_windows, clearance_ledger, cluster_unbinding, comet_control, comet_supply, dark_light, debris_dust, disk_size, disk_truncation, effect_ledger, kozai_bodies, light_ledger, moon_resonances, planet_architecture, planet_mass, planet_zones, radiation_field, resonant_chains, spin, star_pair_tides, tide_sources
 from planetgen.physics import system_tree
 from planetgen.physics.system_tree import OrbitNode, TreeMember
 from planetgen.physics.orbits import calculate_reflex_offset
@@ -232,6 +232,10 @@ class StarSystem:
 
     runaway_speed_kms = None
     """float or None: That speed, km/s; `None` unless `runaway_class`."""
+
+    planetesimals_ejected_kg = 0.0
+    """float: The planetesimals the system's giants and its disks threw out of it, kg (GEN.1918): what the giants' chaotic zones lost (`planetesimal_ejection`) and the share of each outer disk its giants
+    ejected (`swept_hand_on`), less the bodies of rogue mass the rogue builders take (`disk_ejection`). Stored on the star system's row, where the light fields read it (`topup_stage.field_budget_kg`)."""
 
     runaway_decided = False
     """bool: A pre-placed O or B star whose seed already decided whether it is a runaway (GEN.329): the fill's field roll
@@ -1568,6 +1572,7 @@ class StarSystem:
                     planet = self._planet_in_ecosphere(star, habitable_zone, estimated_distance, **given)
                 else:
                     planet = Planet(self.system_config, star, habitable_zone, estimated_distance, defer_climate=True, **given)   # GEN.1282: its air and moons come once the spacing has settled
+                planet.plan_core_kg = seed.core_kg       # GEN.1925: the seed's own core, the giant's heavy-element budget for the planetesimals it throws out (`planetesimal_ejection`)
                 planet.plan_slot = i       # DB.75b: the place the plan drew it in, which the trims of the planets after this leave alone
                 planets.append(planet)
 
@@ -1628,9 +1633,10 @@ class StarSystem:
                 or (remnant_orbits.is_diskless_black_hole(star) and config.PLANETS is not True)):
             return
         scatter = next((architecture.disk_scatter for planned, architecture in getattr(self, "architectures", ()) if planned is star), 1.0)     # the disk the planets grew in (GEN.1261)
-        lost = []
+        lost, ejected = [], []
         belts = belt_birth.build(config, star, bodies, self._orbit_floor_au(star), orbit_ceiling_au, self._disk_outer_edge_au(star),
-                                 instability=capture_windows.instability_level(self.capture_windows(star)), disk_scatter=scatter, lost=lost)
+                                 instability=capture_windows.instability_level(self.capture_windows(star)), disk_scatter=scatter, lost=lost, ejected=ejected)
+        self.planetesimals_ejected_kg += sum(ejected)       # GEN.1918: what the giants' chaotic zones threw out
         self.lost_reservoirs[id(star)] = lost       # GEN.1493 slice 2: what the star's belts were before the giants cleared them, for the air of the planets inside them
         if not belts and config.ASTEROID_BELT is True and not any(body.body_type == 'a' for body in bodies):
             belts = self._requested_belt(bodies, star, orbit_ceiling_au)
@@ -1642,6 +1648,7 @@ class StarSystem:
         self.validate_system(bodies)
         validation.trim_to_orbit_ceiling(bodies, orbit_ceiling_au)
         belt_birth.hand_on(bodies, star)         # GEN.1308: where the mass the outer disks lost went (the inner belt it was implanted in, the moons, the rogues)
+        self.planetesimals_ejected_kg += disk_ejection.disk_debris_kg(bodies)       # GEN.1918: and the debris of what the outer disks threw out
         self._set_debris_disk(bodies, star)
 
     def _set_debris_disk(self, bodies, star):
@@ -1738,7 +1745,7 @@ class StarSystem:
         if upper < lower * tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MIN:
             return []
         log.choice("Asteroid belt", "requested", f"{lower:.3g} to {upper:.3g} AU: ASTEROID_BELT is True and the chain leaves no stretch for one")
-        return [AsteroidBelt(self.system_config, star, lower, lower, upper)]
+        return [AsteroidBelt(self.system_config, star, lower, lower, upper, giants_au=cai_zone.giants_of(bodies))]
 
     def _generate_member_planets(self, star):
         """
@@ -2119,6 +2126,7 @@ class StarSystem:
             "binary_planetary_wobble_z": self.binary_planetary_wobble_z,
             "runaway_class": self.runaway_class,
             "runaway_speed_kms": self.runaway_speed_kms,
+            "planetesimals_ejected_kg": self.planetesimals_ejected_kg,
             "runaway_origin": self.runaway_origin,
             "runaway_direction": list(self.runaway_direction) if self.runaway_direction is not None else None,
             "orbit_nodes": [dataclasses.asdict(node) for node in self.orbit_nodes],
@@ -2251,6 +2259,7 @@ class StarSystem:
         system.system_flavor_text = data.get("system_flavor_text")
         system.runaway_class = data.get("runaway_class")
         system.runaway_speed_kms = data.get("runaway_speed_kms")
+        system.planetesimals_ejected_kg = data.get("planetesimals_ejected_kg") or 0.0
         system.runaway_origin = data.get("runaway_origin")
         direction = data.get("runaway_direction")
         system.runaway_direction = tuple(direction) if direction is not None else None
@@ -2300,7 +2309,7 @@ class StarSystem:
         if slot_type == "asteroid_belt":
             min_distance = estimated_distance
             max_distance = estimated_distance * draw.uniform(tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MIN, tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MAX)
-            return AsteroidBelt(self.system_config, star, estimated_distance, min_distance, max_distance)
+            return AsteroidBelt(self.system_config, star, estimated_distance, min_distance, max_distance, giants_au=cai_zone.giants_of(planets or ()))
 
         if slot_type == "planet":
             planet_class = slot_spec.get("planet_class")

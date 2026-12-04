@@ -3,7 +3,7 @@
 """
 The warm-up that starts by itself (PERF.141, docs/design/operations/cache-warm-up.md).
 
-Every change that moves a data version tag (`planetgen.db.dataversion.bump`: a generation run, `planetgen orbits`, an
+Every change that moves a data version tag (`planetgen.db.dataversion.bump`: a generation run, the orbital update (`planetgen.cli.orbits`), an
 edit through the API, a change the page cache found) calls `request`, which notes the change in Redis and starts
 `planetgen warm --on-change DATABASE` in the background unless one already waits or runs for that database. That
 process waits `cache.warm_settle_seconds`, so a burst of edits is one warm-up, then takes what was asked for and runs the
@@ -57,6 +57,7 @@ def lock_key(database):
 
 
 def _client():
+    """The Redis client of this module: a timeout of 0.5 s and one more try, so a data change is not held up for long by a Redis that does not answer, and answers as text."""
     return redisclient.client(timeout=0.5, retries=1, decode_responses=True)
 
 

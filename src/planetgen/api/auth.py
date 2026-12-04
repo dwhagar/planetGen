@@ -7,15 +7,26 @@ off the seeded default, "who am I", and API key management. See
 logic and `authz.py` for the `require_admin` decorator every other
 write/admin route in this API uses.
 
+Also here, all under `/api/auth`: two-factor sign-in (SEC.26: the second
+step of a login, `/login/totp`, and an admin's own setup, `/totp`,
+`/totp/setup`, `/totp/confirm` and `/totp/disable`), the password prompt
+that opens the Owner-tier settings for a while (`/confirm-password`,
+ADM.86) and the account's picture (`/avatar`, SEC.36). Every password
+check here is guarded against guessing by `loginguard.py`.
+
 The session cookie (`authz.session_cookie_name`) is `HttpOnly` (never
 readable from JS -- irrelevant to XSS exfiltration), `Secure` (never sent
 over plain HTTP -- see `config.SESSION_COOKIE_SECURE`, on by default
 since this deployment already terminates TLS via Let's Encrypt/Apache),
 and `SameSite=Strict` (never sent on a cross-site request at all, which
--- combined with every state-changing route here requiring a JSON body,
-something a cross-site HTML form cannot send without triggering a CORS
-preflight this API doesn't allow -- is this API's CSRF defense; no
-separate CSRF token scheme is layered on top of that).
+-- combined with nearly every state-changing route here requiring a JSON
+body or the `DELETE` method, neither of which a cross-site HTML form can
+send without triggering a CORS preflight this API doesn't allow -- is
+this API's CSRF defense; no separate CSRF token scheme is layered on top
+of that. The exception is `logout`, a bare `POST`: the cookie rule alone
+covers it, and all a forged one could do is end a session). The HTML
+pages, which relay this cookie to the API, carry tokens of their own
+(`planetgen/web/csrf.py`).
 """
 
 import base64
@@ -38,17 +49,22 @@ from .schemas import (
 from .loginguard import LoginGuard
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+"""flask.Blueprint: This module's routes, under `/api/auth` (registered by `planetgen/web/app.py`'s `create_app`)."""
 
 LOGIN_RATE_LIMIT = "10 per minute"
 """str: Applied to `POST /api/auth/login` on top of the app-wide default
 (`config.Config.RATELIMIT_DEFAULT`) -- the one endpoint in this API an
 attacker has any reason to hammer (password guessing against the one
 login form), so it gets its own tight per-IP limit
-regardless of how the global default is configured. Failed logins are
-also counted per address and per username in the control database
-(`loginguard.py`, `planetgen/admin/throttle.py`): 3 from one address
-lock it for 5 minutes doubling to a day, and 10 for one username lock it
-for 1 s doubling to 15 minutes."""
+regardless of how the global default is configured. The other routes
+here that check a password or a two-factor code carry it too
+(`/login/totp`, `/change-credentials`, `/confirm-password` and the three
+`/totp/...` `POST`s). Failed logins are also counted per address and per
+username (`loginguard.py`, `planetgen/admin/throttle.py`; the counts are
+kept in Redis, or in this process's memory when Redis is not the limiter's
+storage or can't be reached, SEC.30): the third from one address
+locks it for 5 minutes doubling to a day, and after 10 free ones for one
+username each further one locks it, for 1 s doubling to 15 minutes."""
 
 
 def _admin_public_dict(admin):
@@ -65,6 +81,8 @@ def _admin_public_dict(admin):
 
 
 def _set_session_cookie(resp, raw_token):
+    """Puts the session cookie on `resp`: `raw_token` under `session_cookie_name()`, kept by the browser for
+    `adminAuth.SESSION_TTL_HOURS` (the session's own lifetime), set as `_cookie_args` says."""
     resp.set_cookie(session_cookie_name(), raw_token, max_age=adminAuth.SESSION_TTL_HOURS * 3600, **_cookie_args())
 
 
@@ -114,6 +132,7 @@ def _issue_device_cookie(resp, conn, admin_user_id):
 
 
 def _clear_session_cookie(resp):
+    """Tells the browser to drop the session cookie (`logout`)."""
     # Must match _set_session_cookie's own path exactly -- a browser scopes
     # a cookie by (name, domain, path) together, so deleting with a
     # different path wouldn't clear the one actually set on login; it would
@@ -128,7 +147,10 @@ def _clear_session_cookie(resp):
 def login():
     """
     `POST /api/auth/login` `{"username": str, "password": str}` -> sets
-    the session cookie and returns `{"username", "must_change_credentials"}`.
+    the session cookie and returns `{"username", "must_change_credentials", "avatar"}`.
+    For an admin with two-factor sign-in on (SEC.26) it sets no cookie and
+    returns `{"totp_required": true, "pending": str}` instead: the sign-in
+    ends at `login_totp`, which takes that `pending` token with the code.
     A wrong username or password both get the same generic 401 (see
     `adminAuth.authenticate`) -- this endpoint never reveals whether a
     given username exists. An address or username locked by too many
@@ -163,6 +185,9 @@ def login():
 
 
 def _finish_login(conn, admin):
+    """The end of a sign-in once every check has passed (`login` without two-factor, else `login_totp`): logs `login.ok`,
+    opens a session for `admin` and answers `_admin_public_dict(admin)` with the session cookie and a fresh
+    trusted-device cookie."""
     activity_log.event("AUTH", "login.ok", user=admin["username"])
     raw_token = adminAuth.create_session(conn, admin["id"])
     resp = jsonify(_admin_public_dict(admin))
@@ -177,6 +202,9 @@ the password (SEC.26)."""
 
 
 def _pending_serializer():
+    """The signer of the `pending` token that carries a two-factor login from the password step to the code step: the
+    app's `SECRET_KEY` under a salt of its own, with the time of signing, so `login_totp` can refuse one older than
+    `PENDING_LOGIN_SECONDS`."""
     return URLSafeTimedSerializer(current_app.config["SECRET_KEY"], salt="planetgen-totp-login")
 
 
@@ -476,8 +504,8 @@ def remove_avatar():
 @require_admin(fresh=True)
 def list_api_keys():
     """`GET /api/auth/api-keys` -- the calling admin's own API keys
-    (label/timestamps only, never the key/its hash -- see
-    `adminAuth.list_api_keys`)."""
+    (label, scopes, times and `key_prefix`, the key's first characters;
+    never the key/its hash -- see `adminAuth.list_api_keys`)."""
     rows = adminAuth.list_api_keys(get_control_db(), g.admin_user["id"])
     return jsonify({"items": [
         {

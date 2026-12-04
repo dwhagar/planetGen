@@ -68,6 +68,8 @@ SOCKET_SECONDS = 0.5
 
 
 def _redis():
+    """The shared Redis client that answers in text, with the short timeout (`SOCKET_SECONDS`) and one more try after a dropped
+    connection or a timeout."""
     return redisclient.client(decode_responses=True, timeout=SOCKET_SECONDS, retries=1)
 
 
@@ -117,6 +119,8 @@ def is_full(root):
 
 
 def _claim_name(db, generation, key):
+    """The Redis key of the claim of the node `key`: `CLAIM_KEY`, the hash the cache names the database's folder by, the generation
+    and the node."""
     return f"{CLAIM_KEY}{os.path.basename(tilecache._db_dir('x', db))}:{generation}:{key}"
 
 

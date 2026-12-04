@@ -25,7 +25,7 @@ Pure functions over the ledger's draw: the random numbers (one for the taxon, on
 import math
 from dataclasses import dataclass
 
-from planetgen.physics import compaction, relations, small_body_composition as sbc, taxon_kernel
+from planetgen.physics import comet_ice_budget, compaction, constants, ice_retention, relations, small_body_composition as sbc, taxon_kernel
 from planetgen.util.checks import finite_domain
 
 
@@ -61,22 +61,45 @@ class Member:
     makeup: object
 
 
-def shares(distance_au, luminosity_w, aluminium_26_ratio, dry):
+def shares(distance_au, snow_line_au, aluminium_26_ratio, dry):
     """
-    The taxon weights of a member at `distance_au` from a star of luminosity `luminosity_w` born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`), for a belt
-    whose undifferentiated dry material is `dry` (`dry_oxidation.Dry`): a reduced belt's is the enstatite taxon E and not S.
+    The taxon weights of a member at `distance_au` from a star whose disk has its snow line at `snow_line_au`, born with this aluminium-26 over aluminium-27 ratio (`taxon_kernel.kernel_at_distance`), for a belt
+    whose undifferentiated dry material is `dry` (`dry_oxidation.Dry`): the dry taxon its own grains label (`Dry.dry_taxon`: E, S, K or L).
     """
-    return taxon_kernel.kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, reduced=dry.oxidation.reduced)
+    return taxon_kernel.kernel_at_distance(distance_au, snow_line_au, aluminium_26_ratio, dry_taxon=dry.dry_taxon)
+
+
+RETENTION_PASSES = 4
+"""int: How many times the radius and the retained ice are settled against each other (the radius depends on the density, the density on the ice the body kept): the change after the first pass is a few percent
+of the ice, so four passes agree to well under a percent. [Derived: a numeric loop count, not a physical constant.]"""
+
+
+def kept_grains(taxon, dry, mass_kg, distance_au, snow_line_au, u_porosity):
+    """
+    The grains of a member of `taxon` after the ice it was made with has sublimated (`ice_retention`, GEN.1991): the belt's grains for the taxon (`fractions_of`) with the water ice a body of its radius
+    and age holds at the disk's temperature at `distance_au`. The radius is that of the body's own density, settled `RETENTION_PASSES` times. The grains of a taxon the belt does not derive (the analogue rows are
+    already what bodies hold), a belt with no star age (`Dry.age_gy`) and a taxon with no water ice are the grains of `fractions_of`.
+    """
+    formed = fractions_of(taxon, dry)
+    if ice_retention.ICE_ROW not in formed or taxon not in dry.taxon_grains() or dry.age_gy is None:
+        return formed
+    temperature_k = comet_ice_budget.disk_temperature_k(distance_au, snow_line_au)
+    age_s = dry.age_gy * constants.SECONDS_PER_GY
+    grains = formed
+    for _ in range(RETENTION_PASSES):
+        makeup = sbc.makeup_from_components("belt", grains, 0.0)
+        _rock, filling = _filling(makeup, mass_kg, taxon, u_porosity)
+        radius_m = relations.sphere_radius(mass_kg, makeup.grain_density_kg_m3 * filling)
+        grains = ice_retention.retain(formed, ice_retention.retained_fraction(radius_m, temperature_k, age_s))
+    return grains
 
 
 def fractions_of(taxon, dry):
     """
-    The grains of a member of `taxon` in a belt whose dry material is `dry`: the belt's own (`dry_oxidation.grains`, GEN.475) for the ordinary and enstatite taxa where the star has them,
+    The grains of a member of `taxon` in a belt whose dry material is `dry`: the belt's own (`dry_oxidation.Dry.taxon_grains`, GEN.475) for the ordinary and enstatite taxa and the altered hydrated ones C and B where the star has them,
     else the taxon's table (`small_body_composition.TAXON_DATA`).
     """
-    if taxon in ("S", taxon_kernel.REDUCED_TAXON) and dry.grains is not None:
-        return dry.grains
-    return sbc.TAXON_DATA[taxon].fractions
+    return dry.taxon_grains().get(taxon, sbc.TAXON_DATA[taxon].fractions)
 
 
 def is_differentiated(taxon):
@@ -118,23 +141,25 @@ def _filling(makeup, mass_kg, taxon, u_porosity):
 
 
 @finite_domain()
-def typical_density_kg_m3(taxon, mass_kg, dry):
+def typical_density_kg_m3(taxon, mass_kg, dry, distance_au=None, snow_line_au=None):
     """
     The bulk density of a typical body of `taxon` at `mass_kg`, kg/m^3: the filling of `member` (the compaction taper's for a stored body, the middle of the family's porosity range for a light one) times the taxon's grain
-    density. For the size table of a belt, which has no single body to draw.
+    density. For the size table of a belt, which has no single body to draw. With `distance_au` (the lit distance) and `snow_line_au` the bodies have lost the ice of their radius and age (`kept_grains`); without them
+    they hold what they were made with.
 
     Raises:
         compaction.OutOfRange: The mass is over `compaction.TAPER_END_KG`.
     """
     if taxon not in sbc.TAXON_DATA or not mass_kg > 0.0:
         raise BeltMemberError("the taxon must be a known one and the mass positive")
-    makeup = sbc.makeup_from_components("belt", fractions_of(taxon, dry), 0.0)
+    grains = fractions_of(taxon, dry) if distance_au is None or snow_line_au is None else kept_grains(taxon, dry, mass_kg, distance_au, snow_line_au, 0.5)
+    makeup = sbc.makeup_from_components("belt", grains, 0.0)
     _, filling = _filling(makeup, mass_kg, taxon, 0.5)
     return makeup.grain_density_kg_m3 * filling
 
 
 @finite_domain()
-def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26_ratio, dry):
+def member(u_taxon, u_porosity, mass_kg, distance_au, snow_line_au, aluminium_26_ratio, dry):
     """
     The composition, density and radius of one belt member.
 
@@ -143,18 +168,18 @@ def member(u_taxon, u_porosity, mass_kg, distance_au, luminosity_w, aluminium_26
         u_porosity (float): A uniform number, 0 to 1, for the porosity of a body under `compaction.DRAWN_POROSITY_BELOW_KG` (not read for a heavier one).
         mass_kg (float): The member's mass (the ledger's).
         distance_au (float): Its semi-major axis.
-        luminosity_w (float): The star's luminosity.
+        snow_line_au (float): The star's snow line (its stored one): the disk's temperature at the member is the one law through it (`comet_ice_budget.disk_temperature_k`).
         aluminium_26_ratio (float): The star's aluminium-26 over aluminium-27 at the birth of its solids.
         dry (dry_oxidation.Dry): The oxidation and grains of the belt's undifferentiated dry material (`dry_oxidation.belt_dry`).
 
     Raises:
         compaction.OutOfRange: The mass is over `compaction.TAPER_END_KG`.
     """
-    if not mass_kg > 0.0 or not distance_au > 0.0 or not luminosity_w > 0.0:
-        raise BeltMemberError("the mass, distance and luminosity must be positive")
-    taxon = pick_taxon(u_taxon, shares(distance_au, luminosity_w, aluminium_26_ratio, dry))
+    if not mass_kg > 0.0 or not distance_au > 0.0 or not snow_line_au > 0.0:
+        raise BeltMemberError("the mass, distance and snow line must be positive")
+    taxon = pick_taxon(u_taxon, shares(distance_au, snow_line_au, aluminium_26_ratio, dry))
     data = sbc.TAXON_DATA[taxon]
-    makeup = sbc.makeup_from_components("belt", fractions_of(taxon, dry), 0.0)
+    makeup = sbc.makeup_from_components("belt", kept_grains(taxon, dry, mass_kg, distance_au, snow_line_au, u_porosity), 0.0)
     rock, filling = _filling(makeup, mass_kg, taxon, u_porosity)
     density = makeup.grain_density_kg_m3 * filling
     radius_km = relations.sphere_radius(mass_kg, density) / 1.0e3

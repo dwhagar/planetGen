@@ -121,6 +121,8 @@ class HostRatios:
         c_over_o (float): Carbon atoms per oxygen atom.
         y_envelope (float): The helium share of the star's hydrogen and helium by mass.
         z (float): The star's metal mass fraction.
+        age_gy (float or None): The star's age, Gy (the age its belts' bodies have had to lose their ice, `ice_retention`); None for a disk with no star of its own (the reference disk and a compact remnant's).
+        carbon, oxygen (float): The star's C and O per atom of Mg, over the Sun's (`ice_forming_ratios`): what `disk_condensation` scales its carbon grains and water with (1 for a disk of the Sun's composition).
     """
 
     fe: float
@@ -137,6 +139,9 @@ class HostRatios:
     c_over_o: float
     y_envelope: float
     z: float
+    carbon: float = 1.0
+    oxygen: float = 1.0
+    age_gy: float | None = None
 
 
 @functools.lru_cache(maxsize=4096)
@@ -161,7 +166,9 @@ def _ratios(fe_h, age_gy, key):
                       ca=ratio(star, "Ca", "Mg"), ni=ratio(star, "Ni", "Mg"), na=ratio(star, "Na", "Mg"), k=ratio(star, "K", "Mg"),
                       ti=ratio(star, "Ti", "Mg"), cr=ratio(star, "Cr", "Mg"), mn=ratio(star, "Mn", "Mg"), p=ratio(star, "P", "Mg"),
                       c_over_o=ratio(star, "C", "O"),
-                      y_envelope=star.y / (star.x + star.y), z=star.z)
+                      y_envelope=star.y / (star.x + star.y), z=star.z,
+                      carbon=ratio(star, "C", "Mg") / ratio({}, "C", "Mg"), oxygen=ratio(star, "O", "Mg") / ratio({}, "O", "Mg"),
+                      age_gy=age_gy)
 
 
 def star_key(star):
@@ -493,7 +500,7 @@ def _water_and_ice(body):
     ice, shares = 0.0, None
     if origin_of(body) == ICY and water > 0.0:
         volatiles = comet_population.draw_volatiles(RANGES["other_ice_comet_class"])
-        percent = _with_nitrogen_ice(body, volatiles.percent)
+        percent = _with_noble_ice(body, _with_nitrogen_ice(body, volatiles.percent))
         ice = water * sum(percent.values()) / 100.0
         shares = ice_species.shares_of_percent(percent)
         scale = min(1.0, 0.95 / (water + ice))
@@ -501,10 +508,27 @@ def _water_and_ice(body):
     return water, ice, shares
 
 
-def _host_n_over_c(star):
+def host_n_over_c(star):
     """The star's nitrogen per carbon over the proto-solar one (1 for a star with no composition: a compact remnant, or a test's bare star)."""
     nitrogen, carbon = disk_volatile_ratios(star), ice_forming_ratios(star)
     return 1.0 if nitrogen is None or carbon is None or not carbon[0] > 0.0 else nitrogen[0] / carbon[0]
+
+
+def host_ar_over_c(star):
+    """The star's argon per carbon over the proto-solar one, the noble gas the comets' krypton and xenon follow (`disk_volatile_ratios`; 1 for a star with no composition)."""
+    noble, carbon = disk_volatile_ratios(star), ice_forming_ratios(star)
+    return 1.0 if noble is None or carbon is None or not carbon[0] > 0.0 else noble[2] / carbon[0]
+
+
+def _with_noble_ice(body, percent):
+    """
+    The comet volatiles with the noble gases added: argon, krypton and xenon, the amounts the ice holds at the temperature the body formed at (`comet_ice_formation.noble_percent`, GEN.1915), each with
+    the spread of the comets. A warm zone holds next to none, and the amounts are added all the same; the spread is drawn after the nitrogen's.
+    """
+    if not percent.get("CO", 0.0) > 0.0:
+        return percent
+    normals = [draw.gauss(0.0, 1.0) for _ in comet_ice_formation.NOBLE_GASES]
+    return {**percent, **comet_ice_formation.noble_percent(percent["CO"] / 100.0, formation_temperature_k(body), normals, host_n_over_c(body.star), host_ar_over_c(body.star))}
 
 
 def _with_nitrogen_ice(body, percent):
@@ -515,7 +539,7 @@ def _with_nitrogen_ice(body, percent):
     """
     if not nitrogen_ice.zone_is_cold(formation_temperature_k(body)):
         return percent
-    latent = comet_ice_formation.latent_log10("N2", percent["CO"] / 100.0, n_over_c=_host_n_over_c(body.star))
+    latent = comet_ice_formation.latent_log10("N2", percent["CO"] / 100.0, n_over_c=host_n_over_c(body.star))
     return {**percent, "N2": 100.0 * 10.0 ** (latent + comet_ice_formation.residual_dex("N2") * draw.gauss(0.0, 1.0))}
 
 
@@ -642,7 +666,7 @@ def _draw_moon(body, origin, part, mass_given):
     makeup = moon_composition.draw_moon(origin, body.distance * constants.AU_TO_KM, system, ice_forming_ratios(body.star) or (1.0, 1.0))
     ice_shares = None
     if makeup.ice > 0.0:    # GEN.1603: the other ices of a moon with some are a draw of the comet volatiles, as an icy planet's, not every moon's median
-        percent = _with_nitrogen_ice(body, comet_population.draw_volatiles(RANGES["other_ice_comet_class"]).percent)
+        percent = _with_noble_ice(body, _with_nitrogen_ice(body, comet_population.draw_volatiles(RANGES["other_ice_comet_class"]).percent))
         ice_shares = ice_species.shares_of_percent(percent) or None
     bulk = bulk_composition.BulkFractions(
         metal=makeup.metal, rock=makeup.rock, water=makeup.water, ice=makeup.ice, envelope=0.0, rock_feo=part.rock_feo,

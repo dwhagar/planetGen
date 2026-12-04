@@ -29,6 +29,7 @@ def _chips(domains):
 
 
 def _species_rows(entries):
+    """The species of one list of a body (`unaided` or `equipped`) as the panel's rows: `{name, url, chips, equipment, tech}`."""
     return [{"name": e["name"], "url": page_url("species_page", species_id=e["id"]), "chips": _chips(e["domains"]),
              "equipment": e["equipment"], "tech": e.get("tech_level")} for e in entries]
 

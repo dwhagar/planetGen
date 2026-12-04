@@ -4,14 +4,21 @@
 The system and phenomenon pages (moved from the CGI `system.py`,
 `phenomena.py` and `phenomenon.py`):
 
-- `/system/<id>`: one star system -- the system map, the expandable body
-  list with each body's generated description, the Markdown code view
-  (`?code=markdown`), the Stars/Planets/Belts/Comets tables, the
-  system's facilities, and for an admin the facility form and Remove
-  buttons (`web/system_facilities.py`).
+- `/system/<id>`: one star system -- the system map, the At a glance
+  panel, the overview with the Markdown code view (`?code=markdown`),
+  the tree of its stars and bodies (`item_pages.system_tree`), the
+  orbits of the stars, the mass and barycenter panel, the system's
+  facilities with, for an admin, the facility form and Remove buttons
+  (`web/system_facilities.py`), and the species that could live there.
+  `/system/<id>/scene`, `/system/<id>/sky` and `/system/<id>/sky/band`
+  are the data of its 3D view and of the sky it sees.
 - `/phenomena`: every exotic phenomenon, paged with `?page=N`.
-- `/phenomenon/<type>/<id>`: one phenomenon's data and its AU-scale
-  diagram.
+- `/phenomenon/<type>/<id>`: one phenomenon's data and its view (a
+  render, a nebula's 3D shape or the AU-scale diagram).
+- `/uncharted-phenomenon/<number>`: a phenomenon the scatter placed whose
+  sector has not been generated (MAP.211).
+- `/object/<ref>` and `/object/<ref>/tree`: any object by its reference;
+  what they answer is `web/item_pages.py`'s.
 
 Nothing here reads a database name from the request (`db_name()`), and
 every link is a plain GET link (`page_url`).
@@ -192,6 +199,8 @@ def _phenomenon_contents(phenomenon_type, phenomenon_id):
 
 
 def _badges(system):
+    """The badges under a system's name: its octant when it has one, "Binary system" (with "(close)" or "(wide)") or "Single
+    star", and the runaway or hypervelocity note when the system is flagged fast (`fmt.runaway_text`)."""
     badges = []
     if system["quadrant"]:
         badges.append(f"Octant {system['quadrant']}")
@@ -341,7 +350,9 @@ def _course_in_system(system_id):
 @bp.route("/system/<uid:system_id>", methods=["GET", "POST"])
 def system(system_id):
     """One star system. A POST with a `facility_action` is the admin
-    facility form (`web/system_facilities.py`); any other POST is refused."""
+    facility form (`web/system_facilities.py`), one with an `edit_action`
+    an admin's Delete or Regenerate of the system (`_edit_post`); any other
+    POST is a 400."""
     facility_action = request.form.get("facility_action") if request.method == "POST" else None
     if request.method == "POST" and "edit_action" in request.form:
         return _edit_post(system_id)
@@ -456,10 +467,13 @@ TYPE_LABELS = {
     "rogue_planet": "Rogue Planet", "interstellar_comet": "Interstellar Comet",
     "quasar": "Quasar", "hypervelocity_star": "Hypervelocity Star",
 }
-"""dict: Every phenomenon type (`planetgen.db.query._PHENOMENON_TABLES`) and its label."""
+"""dict: Every phenomenon type (`planetgen.db.query._PHENOMENON_TABLES`) and its label.
+`hypervelocity_star` is no table's type: it is a type of the Phenomena list's scattered rows only (`uncharted_phenomenon`),
+and a star system once its sector is generated."""
 
 
 def _title_case(value):
+    """A stored word as a cell shows it: `_` and `-` as spaces, the first letter a capital and the rest lowercase; "" for none."""
     return (value or "").replace("_", " ").replace("-", " ").capitalize()
 
 
@@ -512,6 +526,8 @@ PHENOMENA_TABLE = tables.register(Table(
     noun=("phenomenon", "phenomena"), keyset=True,
     jump={"name": "A scattered phenomenon's number, such as 5000"},
 ))
+"""Table: The Phenomena page's table (`phenomena`): every column but Members sorts, Type and Descriptor have a filter, the
+pages are read by key (`_phenomena_load`), and the Name sort has a jump box."""
 
 
 @bp.route("/phenomena")
@@ -538,10 +554,12 @@ _SCATTER_SUBTYPE_NOTES = {
     "intermediate": "an intermediate-mass black hole",
     "stellar": "a stellar-mass black hole",
 }
+"""dict[str, str]: Each subtype of a scattered black hole as a phrase. Nothing in this module reads it."""
 
 _SCATTER_ORIGINS = {
     "hypervelocity_star": "Ejected from the central black hole, flying outward",
 }
+"""dict[str, str]: The Origin row of an uncharted phenomenon's data table, for the types that have one."""
 
 
 def _sector_link(detail):
@@ -636,20 +654,27 @@ def _quantity(unit, companions=True):
 _solar_mass = _quantity("Msun")
 _power = _quantity("W")
 _kelvin = _quantity("K", companions=False)
+"""callable: The formatters (`_quantity`) of a mass in solar masses, a power in watts and a temperature in kelvin; the
+temperature is shown without its companion units."""
 
 
 def _body_radius(value):
+    """A body's radius: km in scientific notation (`tabledisplay.format_star_radius`), as plain text with the exponent in
+    superscript digits."""
     return to_plain_text(format_star_radius(value))
 
 
 _light_days = _quantity("ld")
+"""callable: The formatter (`_quantity`) of a length in light-days."""
 
 
 def _bool_text(value):
+    """A stored flag as "Yes" or "No"."""
     return "Yes" if value else "No"
 
 
 def _progenitor_text(value):
+    """A supernova remnant's progenitor type as its row shows it (`_title_case`); "Type Ia" is shown as stored."""
     # "Type Ia" is stored correctly cased; _title_case would lowercase "Ia".
     return value if value == "Type Ia" else _title_case(value)
 
@@ -669,7 +694,7 @@ def _rogue_planet_type_text(value):
 
 def _cloud_class_text(value):
     """A nebula or remnant class letter with its name, e.g. "D: Classical
-    H II region" (`program_constants.NEBULA_CLASSES`, schema v38)."""
+    H II region" (`tuning.NEBULA_CLASSES`, schema v38)."""
     entry = NEBULA_CLASSES.get(value)
     return f"{value}: {entry['name']}" if entry else value
 
@@ -685,6 +710,7 @@ _CLOUD_CONTENTS = [
 
 
 def _rogue_mass_bin_text(value):
+    """A rogue planet's mass class by its name (`classref.ROGUE_MASS_CLASS_NAMES`); a value with no name is shown as stored."""
     return ROGUE_MASS_CLASS_NAMES.get(value, value)
 
 
@@ -706,13 +732,15 @@ def _comet_composition_text(components):
 
 _SPEED = ("galactic_orbital_speed_kms", "Galactic Orbital Speed", speed_kms_html)
 _PERIOD = ("galactic_orbital_period_gy", "Galactic Orbital Period", _quantity("Gyr"))
+"""tuple: The two rows of `FIELD_SPECS` on a phenomenon's orbit round the galactic center, each `(column, label, formatter)`:
+its speed (worked out by `_with_galactic_speed`) and its period."""
 
 _SPEED_IF_KNOWN = (_SPEED[0], _SPEED[1], _optional(_SPEED[2]))
 _PERIOD_IF_KNOWN = (_PERIOD[0], _PERIOD[1], _optional(_PERIOD[2]))
 """The same rows for a compact object, whose galactic orbit may be unknown (`None`)."""
 _EINSTEIN_RADIUS = ("einstein_radius_m", "Einstein Radius (seen from the reference radius, against the galactic center)",
                     _quantity("m"))
-"""The derived row of a compact object's page (GEN.154): see `_derived_fields`."""
+"""The derived row of a black hole's, a neutron star's and a rogue planet's page (GEN.154): see `_with_derived_fields`."""
 
 FIELD_SPECS = {
     "nebula": [
@@ -886,7 +914,7 @@ def phenomenon_fields(phenomenon_type, detail):
 
 
 BODY_REF_KINDS = ("star", "planet", "moon", "belt", "comet")
-"""tuple: The reference kinds `/object/<ref>` sends to a row on the system page (NAV.8)."""
+"""tuple: The reference kinds `object_url` opens on the body's own page (`/object/<kind>:<ID>`, UX.143)."""
 
 
 def object_url(kind, object_id):
@@ -939,8 +967,8 @@ def _phenomenon_peer(phenomenon_type, peer):
 
 @bp.route("/phenomenon/<phenomenon_type>/<uid:phenomenon_id>", methods=["GET", "POST"])
 def phenomenon(phenomenon_type, phenomenon_id):
-    """One phenomenon: its view (a render, the AU-scale diagram, or none
-    for an asteroid field; see `phenomenonrender.view_kind`) and its data
+    """One phenomenon: its view (a render, a nebula's 3D shape, or the
+    AU-scale diagram; see `phenomenonrender.view_kind`) and its data
     table. A POST is an admin Delete or Regenerate (`web/edit_actions.py`)."""
     if phenomenon_type not in TYPE_LABELS:
         abort(404)

@@ -7,20 +7,27 @@
 // FETCH_FROM_PX. A block with children hands its place over to them over HANDOVER_PX of projected size, so a node is
 // drawn for what its ancestors have left of it and a node and its children always add up to one.
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 const {
   DRILL_LEVELS, drillBlockBounds, drillChildren, drillParent, drillWedgeCount, formatDrillKey,
 } = await import(`./galaxyprisms.js${VERSION_QUERY}`);
 
 // Equal to planetgen.galaxy.nodecut's (a test holds them equal).
+// HANDOVER_PX: the projected sizes (pixels) between which a block hands its place to its children. FETCH_FROM_PX: the projected size
+// from which a block's children are fetched. CONE_HALF_ANGLE_DEG: the half-angle of the cone round the line of sight that blocks are
+// kept in. MAX_NODES: the most nodes of a cut. DEFAULT_FOCAL_PX: the focal length of a view 800 pixels tall with a field of 50 degrees.
 export const HANDOVER_PX = [70, 140];
 export const FETCH_FROM_PX = 56;
 export const CONE_HALF_ANGLE_DEG = 50;
 export const MAX_NODES = 1200;    // MAP.367 left it alone on purpose (see planetgen/galaxy/nodecut.py)
 export const DEFAULT_FOCAL_PX = 800 / (2 * Math.tan((25 * Math.PI) / 180));
+// Half the diagonal of a cube of edge 1: a block's bounding sphere is taken as this times its box's longest edge. TOP is the size of
+// the ladder's largest block.
 const SQRT3_HALF = Math.sqrt(3) / 2;
 const TOP = DRILL_LEVELS[0];
 
+// The root blocks of the ladder: every wedge of shell 0, band 0 at the largest block size.
 export function roots() {
   const count = drillWedgeCount(TOP, 0, 0);
   const found = [];
@@ -79,11 +86,13 @@ export function geometry(block, edgePc) {
   return found;
 }
 
+// The smooth step of `x`, held to 0..1: 0 at 0, 1 at 1, level at both ends.
 export function smoothstep(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
 }
 
+// The squared distance from the camera to the nearest point of a block's box; 0 with the camera inside it.
 function distanceSqTo(geo, camera) {
   let sum = 0;
   for (let a = 0; a < 3; a++) {
@@ -112,6 +121,7 @@ export function handover(sizePx, block) {
 // fetched stays whole. The hand-over of each block is worked out once.
 export function weightCalculator(camera, edgePc, focalPx, expanded) {
   const given = new Map();
+  // The share `block` gives its children: its hand-over at its projected size, or 0 when the cut did not open it. Worked out once per block.
   const giveOf = (block) => {
     const key = formatDrillKey(block);
     let share = given.get(key);
@@ -172,6 +182,7 @@ function above(p, q) {
   return p.size > q.size || (p.size === q.size && p.key < q.key);
 }
 
+// Adds an entry to the heap.
 function pushOpen(heap, entry) {
   heap.push(entry);
   let i = heap.length - 1;
@@ -183,6 +194,7 @@ function pushOpen(heap, entry) {
   }
 }
 
+// Takes the largest entry off the heap and returns it.
 function popLargest(heap) {
   const top = heap[0];
   const last = heap.pop();
@@ -247,6 +259,7 @@ export function nodeCut(camera, look, config) {
     const size = distanceSq <= 0 ? Infinity : (geo.size * focalPx) / Math.sqrt(distanceSq);
     return { block, key: geo.key, distanceSq: quantized(distanceSq), size: quantized(size) };
   };
+  // Keeps an entry, and puts it up for opening when it is no sector and is large enough for its children to be worth fetching.
   const add = (entry) => {
     found.push(entry);
     if (entry.block.m > 1 && entry.size >= fetchFrom) pushOpen(open, entry);

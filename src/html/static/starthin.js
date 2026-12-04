@@ -28,6 +28,7 @@ export const PX_CAP = 1200;
 export const KEEP_MIN = 4;
 export const SOFT_SHARE = 0.3;
 
+// `x` held inside 0 to 1, then eased: a smooth S-curve that is level at both ends.
 function ease01(x) {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);

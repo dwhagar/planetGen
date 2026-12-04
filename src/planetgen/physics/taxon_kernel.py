@@ -10,8 +10,8 @@ aluminium-26 its star was born with, and returns the measured zone mix as one re
 
 1. **Where the families change** are the ice lines of [R2726] (`condensate_shares`): water ice condenses below 182 K, so bodies formed
    colder than that accrete water and alter to the hydrated carbonaceous taxa (C, B) instead of staying dry (S, V, A, M, K, L); ammonia hydrate
-   below 131 K, where the primitive taxon P gives way to the ice-and-organic-rich D. The temperature at a distance is the blackbody one
-   (`condensate_shares.disk_temperature_k`), so a belt's position is its own star's: nothing is in units of the Solar System's 2.7 AU. The line between
+   below 131 K, where the primitive taxon P gives way to the ice-and-organic-rich D. The temperature at a distance is the one disk law of GEN.1911
+   (`comet_ice_budget.disk_temperature_k`: 182 K at the star's stored snow line, `d^-1/2` inside it, `d^-0.771` beyond), so a belt's position is its own star's: nothing is in units of the Solar System's 2.7 AU. The line between
    hydrated (C) and primitive (P) bodies has no condensation line of its own and is a fitted temperature (`PRIMITIVE_BELOW_K`).
 2. **Mixing.** Giant planets scatter bodies between zones; the share of each zone's mass exchanged with its neighbours is `IMPLANT_FRACTION`
    (fitted to the C share of the inner belt and the S share of the outer one in Table 6; a belt without a giant has none, a wiring-step choice).
@@ -21,15 +21,14 @@ aluminium-26 its star was born with, and returns the measured zone mix as one re
    share is the time a body can wait and still melt over the spread: `melted_share(ratio)`, which is 0.55 at the Solar System's 5.2e-5 and zero below
    `melting_ratio()` (about 1.1e-5), so the star's birth environment (GEN.476, `birth_radioisotopes`) decides how igneous its belt is.
 
-Limits. The families are four, and the taxa inside each are shared out by fixed fractions (`DRY_SPLIT`, `IGNEOUS_SPLIT`, `HYDRATED_SPLIT`: the E taxon is the S share of a belt whose dry
-material formed reduced, `reduced`, which `dry_oxidation` says from the belt's own dust, and zero otherwise); the hot refractory K and L taxa have no temperature of their own; the lines are Lodders's at 10^-4 bar and
-the disk is an irradiated blackbody. The Solar System's zones are test points: the families agree with Table 6 to about 0.15 (rms of the share by zone). Nothing in generation
+Limits. The families are four, and the taxa inside each are shared out by fixed fractions (`IGNEOUS_SPLIT`, `HYDRATED_SPLIT`); the undifferentiated dry share is one taxon, the label of the belt's own dry grains (`dry_taxon`: E, S, K or L, `cai_zone.label`, GEN.1992); the lines are Lodders's at 10^-4 bar and
+the disk's temperature is the one law through the star's snow line, and the light of a companion on the ring (GEN.1444) enters as a lit distance, not as a move of the snow line. The Solar System's zones are test points: the families agree with Table 6 to about 0.15 (rms of the share by zone). Nothing in generation
 calls this yet: the wiring step replaces `small_body_composition.kernel` with it, handing it the belt's temperature and the star's aluminium-26 ratio.
 """
 
 import math
 
-from planetgen.physics import condensate_shares, elements
+from planetgen.physics import comet_ice_budget, condensate_shares, elements
 from planetgen.util.checks import finite_domain
 
 WATER_LINE_K = condensate_shares.ICE_CONDENSATION_K["H2O"]
@@ -60,13 +59,6 @@ chondrites over 2 Myr (recalled); 3 Myr sits inside the 1.8 to 4 Myr of [R2677] 
 ALUMINIUM_26_MEAN_LIFE_MYR = 1.035
 """float: The mean life of aluminium-26 in Myr (`birth_radioisotopes.MEAN_LIFE_YR`)."""
 
-DRY_SPLIT = {"S": 0.85, "K": 0.10, "L": 0.05}
-"""dict: The undifferentiated dry bodies by taxon (ordinary against CO and CV chondrite analogues). The S share is the share of the belt's undifferentiated dry bodies that are of the
-oxidation of the ordinary chondrites; a reduced belt (`dry_oxidation`, GEN.475) gives it to `REDUCED_TAXON`. [Stand-in 6.41 TK6, tier T9, tweak L4.]"""
-
-REDUCED_TAXON = "E"
-"""str: The taxon the S share of `DRY_SPLIT` becomes in a belt whose dry material formed reduced (`dry_oxidation.Oxidation.reduced`): the enstatite one."""
-
 IGNEOUS_SPLIT = {"M": 0.25, "A": 0.65, "V": 0.10}
 """dict: A melted body's mass by taxon: the core (the metal share of a chondrite, 0.2 to 0.3), the mantle and the crust (a tenth by partial melting). [Stand-in 6.41 TK6, tier T9, tweak L4.]"""
 
@@ -75,6 +67,8 @@ HYDRATED_SPLIT = {"C": 0.85, "B": 0.15}
 
 FAMILIES = ("dry", "hydrated", "primitive", "ice-rich")
 TAXA = ("E", "C", "B", "S", "A", "L", "K", "V", "P", "M", "D")
+DRY_TAXA = ("S", "E", "K", "L")
+"""tuple: The taxa the undifferentiated dry share can be (`cai_zone.DRY_TAXA`)."""
 
 
 @finite_domain()
@@ -121,18 +115,19 @@ def family_shares(temperature_k, implant=IMPLANT_FRACTION):
 
 
 @finite_domain()
-def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=False):
+def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION, dry_taxon="S"):
     """
     The taxon weights of a belt formed at this disk temperature round a star born with this aluminium-26 over aluminium-27 ratio, adding to 1.
 
-    The dry family splits into undifferentiated taxa and the melted share's core, mantle and crust; the hydrated into C and B; P and D are one taxon each. `reduced` (the belt's
-    `dry_oxidation.Oxidation.reduced`) makes the undifferentiated dry share that `DRY_SPLIT` gives S the enstatite taxon `REDUCED_TAXON` instead.
+    The dry family splits into undifferentiated taxa and the melted share's core, mantle and crust; the hydrated into C and B; P and D are one taxon each. The undifferentiated dry share (what the melted share leaves of the dry family) is all of one taxon, `dry_taxon`: the label of the belt's own dry grains (`dry_oxidation.Dry.dry_taxon`: E if it formed
+    reduced, else S, K or L by the refractory inclusions of its zone, `cai_zone.label`).
     """
     families = family_shares(temperature_k, implant)
     melted = melted_share(aluminium_26_ratio)
     weights = dict.fromkeys(TAXA, 0.0)
-    for taxon, share in DRY_SPLIT.items():
-        weights[REDUCED_TAXON if reduced and taxon == "S" else taxon] += families["dry"] * (1.0 - melted) * share
+    if dry_taxon not in DRY_TAXA:
+        raise ValueError(f"the dry taxon must be one of {DRY_TAXA}")
+    weights[dry_taxon] += families["dry"] * (1.0 - melted)
     for taxon, share in IGNEOUS_SPLIT.items():
         weights[taxon] += families["dry"] * melted * share
     for taxon, share in HYDRATED_SPLIT.items():
@@ -143,6 +138,9 @@ def kernel(temperature_k, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=
 
 
 @finite_domain()
-def kernel_at_distance(distance_au, luminosity_w, aluminium_26_ratio, implant=IMPLANT_FRACTION, reduced=False):
-    """The kernel of a belt at a distance from a star of this luminosity (the blackbody disk temperature there), for a belt of the oxidation `reduced` says (`kernel`)."""
-    return kernel(condensate_shares.disk_temperature_k(distance_au, luminosity_w), aluminium_26_ratio, implant, reduced)
+def kernel_at_distance(distance_au, snow_line_au, aluminium_26_ratio, implant=IMPLANT_FRACTION, dry_taxon="S"):
+    """
+    The kernel of a belt at a distance from a star whose disk has its snow line at `snow_line_au`, at the disk temperature there (`comet_ice_budget.disk_temperature_k`, the one disk law of GEN.1911), for a
+    belt whose undifferentiated dry bodies are `dry_taxon` (`kernel`).
+    """
+    return kernel(comet_ice_budget.disk_temperature_k(distance_au, snow_line_au), aluminium_26_ratio, implant, dry_taxon)

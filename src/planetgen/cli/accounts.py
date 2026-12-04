@@ -20,6 +20,12 @@ from planetgen.cli import admin_account_command
 
 
 def main(argv=None):
+    """
+    Makes the account `--set-owner` names the Owner (`auth.set_owner`), writes the `DB owner.set` line and prints who is the Owner now, and who became an admin.
+
+    Returns:
+        int: 0, or 1 when the control database cannot be opened. A username no account has is a usage error (`parser.error`, exit status 2).
+    """
     parser = argparse.ArgumentParser(description="Recover the accounts: make an account the Owner.")
     parser.add_argument("--set-owner", metavar="USER", required=True, help="The username that becomes the Owner.")
     args, conn = admin_account_command.parse_and_connect(parser, argv)

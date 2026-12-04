@@ -29,7 +29,7 @@ time (`scatter_companions`) and built from the stored members by the fill (GEN.2
 (`key:empty`).
 """
 
-from planetgen.generation import fill_stages
+from planetgen.generation import fill_stages, run_system
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.phenomena import hosts, registry
 from planetgen.generation.system import StarSystem
@@ -99,7 +99,7 @@ def run(sector, args, entries, galactic_center_dist_ly=None):
         holds_planets = _holds_planets(key) and hosts.holds_something("remnant-satellites", key, rng)
         if not holds_planets and plan is None:
             continue
-        config = SystemConfig()
+        config = run_system.apply_tier_arguments(SystemConfig(), args)      # GEN.1941: a remnant's system is made under the galaxy's tiers too
         config.PRIMARY_HOLDS_BODIES = holds_planets      # a remnant with companion stars is a system whether or not its own roll gave it planets
         with draw.bound(rng):
             system = StarSystem(system_config=config, galactic_center_dist_ly=galactic_center_dist_ly,

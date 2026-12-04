@@ -11,6 +11,8 @@ Picks the tests a PR needs, runs them against a time limit, and re-runs only the
 The order is the order of trust, and the limit cuts from the bottom:
 
 1. the test files the PR edits or adds;
+1b. the guard tests of `scripts/data/guard_tests.txt` (TEST.895), whatever the change, because a static check that reads the tree is
+   selected by no list of changed files (the pre-gate set, which `scripts/pregate.py` runs, is left out here as before);
 2. the test files whose name holds the name of a changed module (`test_*<module>*.py`), which is what the gate used by hand;
 3. the test files that import a changed module (`import planetgen.a.b`, `from planetgen.a import b`, `from planetgen.a.b import x`),
    fewest imports of the module first, because a file that names only that module is the likelier home of its tests.
@@ -65,8 +67,9 @@ def imports_module(text, dotted):
     return len(re.findall(pattern, text, flags=re.MULTILINE))
 
 
-def pick(changed, tests_dir=TESTS, skip=()):
-    """The picked test files as `[(repo-relative path, reason)]`, in priority order, each file once, `skip` left out."""
+def pick(changed, tests_dir=TESTS, skip=(), guards=()):
+    """The picked test files as `[(repo-relative path, reason)]`, in priority order, each file once, `skip` left out. `guards` are the
+    repo-relative paths of the guard list (`pregate._lines(pregate.GUARD_FILE)`), picked whatever the change."""
     out, seen = [], set(skip)
 
     def add(name, reason):
@@ -78,6 +81,10 @@ def pick(changed, tests_dir=TESTS, skip=()):
     for name in edited:
         if (ROOT / name).exists() or tests_dir != TESTS:
             add(name, "edited by the PR")
+    pregate_set = {name[len("src/"):] for name in pregate._lines(pregate.SET_FILE)}
+    for name in guards:
+        if name[len("src/"):] not in pregate_set:
+            add(name, "guard list")
     modules = [names for names in (module_names(name) for name in changed if name.endswith(".py")) if names]
     files = sorted(tests_dir.glob("test_*.py"))
     prefix = "src/tests/" if tests_dir == TESTS else str(tests_dir) + "/"
@@ -145,7 +152,7 @@ def main(argv=None):
         return 1 if failed else 0
 
     skip = set(pregate._lines(pregate.SET_FILE))
-    picked = pick(pregate.changed_files(args.base), skip=skip)
+    picked = pick(pregate.changed_files(args.base), skip=skip, guards=pregate._lines(pregate.GUARD_FILE))
     if not args.run:
         print("picked %d test files (the order is the order they run in)" % len(picked))
         for name, reason in picked:

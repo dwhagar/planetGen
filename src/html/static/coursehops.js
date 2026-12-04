@@ -5,8 +5,11 @@
 // the glow is a row of soft red sprites laid along the hop, as many as the hop is long on the screen; it pulses only where the visitor
 // has not asked for reduced motion.
 
+// The most glow sprites one hop has. A hop is given this many and shows as many as it needs.
 const MAX_BEADS = 240;
+// The distance between two glow sprites along a hop, in screen pixels.
 const BEAD_SPACING_PX = 6;
+// The size of one glow sprite on the screen, in pixels.
 export const GLOW_PX = 22;
 
 // The runs of a course: `[{from, to, unknown}]`, `from` and `to` the indexes of its first and last point; known hops that follow each
@@ -69,6 +72,8 @@ export function createHopGlow(THREE, a, b, texture) {
     group.add(sprite);
     sprites.push(sprite);
   }
+  // Lays the sprites along the hop for the camera: as many as the hop is long on the screen (all of them when an end falls outside
+  // what the camera can place), evenly from end to end, each `GLOW_PX` pixels across and as bright as the pulse says.
   function update(camera, canvasHeight, now, reducedMotion) {
     const per = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / (canvasHeight || 1);
     ends[0].copy(a).project(camera);

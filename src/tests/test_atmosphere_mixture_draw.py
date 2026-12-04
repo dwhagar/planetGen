@@ -2,6 +2,8 @@
 
 """`draw_mixture` (GEN.479): the family each recipe draw calls for, the inputs, and that every body gets a mixture of gas-table gases."""
 
+import dataclasses
+
 import pytest
 
 from planetgen.generation.possibility_table import Subject
@@ -148,3 +150,38 @@ def test_the_design_constants_after_the_recipe_do_not_depend_on_which_rows_the_r
         if first.family == second.family:
             assert first.inventory == second.inventory, seed
     assert differed > 0        # the case the test is for did occur
+
+
+def test_the_required_inputs_are_the_ones_read_from_the_tables_and_follow_a_replaced_table(monkeypatch):
+    """PERF.301: the names are remembered per table and class; a class not seen before, a replaced table, and every class give what the tables give."""
+    for body_class in ("terrestrial", "giant", "dwarf", "no such class"):
+        assert md.required_inputs(body_class) == md.required_inputs(body_class) == md._required_inputs_of(body_class)
+    monkeypatch.setattr(md, "RECIPES", type("Replaced", (), {"in_category": lambda self, letter: []})())
+    assert md.required_inputs("terrestrial") == md._required_inputs_of("terrestrial")
+
+
+def test_a_recipe_remembered_from_a_seed_is_the_recipe_drawn_again_and_the_memory_changes_no_result(monkeypatch):
+    """PERF.301: a fixed point draws the recipe of one frozen subject from one seed at every trial. The memory returns what the draw gives (the same mixture as with the memory off), and the draws after it are the same."""
+    warm = Subject("terrestrial", EARTH)
+    frozen = Subject("terrestrial", {**EARTH, "ts_k": 220.0, "ocean_present": False})
+    for seed in range(8):
+        with draw.bound(seed):
+            md._recipes.clear()
+            first = md.draw_mixture(warm, recipe_subject=frozen)
+            after_first = draw.random()
+        with draw.bound(seed):
+            second = md.draw_mixture(warm, recipe_subject=frozen)
+            after_second = draw.random()
+        monkeypatch.setattr(md, "RECIPE_MEMORY", 0)
+        with draw.bound(seed):
+            off = md.draw_mixture(warm, recipe_subject=frozen)
+            after_off = draw.random()
+        monkeypatch.undo()
+        same = lambda mixture: (dataclasses.replace(mixture, recipe=None), {group: (each.row and each.row.id) for group, each in mixture.recipe.groups.items()})        # a recipe holds the table's rows, whose expressions compare by identity
+        assert same(first) == same(second) == same(off) and after_first == after_second == after_off, seed
+    assert md._recipes
+    monkeypatch.setattr(md, "RECIPE_MEMORY", 3)
+    for seed in range(8):
+        with draw.bound(seed):
+            md.draw_mixture(warm, recipe_subject=frozen)
+    assert len(md._recipes) <= 3

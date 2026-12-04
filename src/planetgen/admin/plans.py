@@ -56,7 +56,7 @@ from planetgen.generation import system as system_module, validation
 from planetgen.generation.belt import AsteroidBelt
 from planetgen.generation.planet import Planet
 from planetgen.names.bodies import moon_letters
-from planetgen.physics import planets as planetPhysics, unit_registry as units
+from planetgen.physics import cai_zone, planets as planetPhysics, unit_registry as units
 from planetgen.util import detmath, draw
 
 PLAN_VERSION = 1
@@ -637,7 +637,7 @@ def _add_belt(sim, op, system):
     star = system.star
     if upper > validation.orbit_ceiling_au(star) * (1 + validation.RELATIVE_TOLERANCE):
         raise PlanError(f"{upper:.4g} AU is beyond the farthest stable orbit")
-    belt = AsteroidBelt(system.system_config, star, distance, lower, upper)
+    belt = AsteroidBelt(system.system_config, star, distance, lower, upper, giants_au=cai_zone.giants_of(system.primary.orbiters))
     belt.db_id = op.new_id
     system.primary.orbiters.append(belt)
     system.primary.orbiters.sort(key=lambda item: item.distance)

@@ -11,10 +11,9 @@ import types
 
 import pytest
 
-from planetgen.generation.config import SystemConfig
-from planetgen.generation.system import StarSystem
 from planetgen.physics import ring_origin, rings
 from planetgen.util import draw
+from tests import ring_systems
 
 # name: (radius km, mass kg, material density kg/m3, outermost edge of the observed rings km, mean optical-depth case)
 GIANTS = {
@@ -108,19 +107,9 @@ def test_the_same_seed_gives_the_same_rings():
     assert first == again
 
 
-def _systems(count=40):
-    cfg = SystemConfig()
-    cfg.PLANETS = True
-    cfg.MAX_PLANETS = True
-    cfg.BINARY_SYSTEM = False
-    for seed in range(count):
-        with draw.bound(seed):
-            yield StarSystem(system_config=cfg)
-
-
 def test_a_ring_is_a_result_of_history_and_belts_have_none():
     giants = ringed = 0
-    for system in _systems(count=200):
+    for system in ring_systems.systems(200):
         if giants >= 10:      # giants are rarer since the ice boost fell to 2.17 (GEN.950): generate systems until there are enough to count
             break
         for planet in system.all_planets:
@@ -138,7 +127,7 @@ def test_a_ring_is_a_result_of_history_and_belts_have_none():
 
 
 def test_a_body_regenerated_as_another_class_loses_its_ring():
-    for system in _systems():
+    for system in ring_systems.systems(40, fresh=True):          # it changes the system it finds a ring on
         for planet in system.primary.orbiters:
             if getattr(planet, "ring_kind", None) is not None:
                 rings.clear(planet)
@@ -201,13 +190,45 @@ def test_a_planet_inside_the_inner_limit_has_no_ring_even_after_a_moon_fell():
 
 def test_a_dwarf_planet_may_have_a_narrow_resonance_ring_without_an_age():
     found = []
-    for seed in range(400):
+    for seed in range(400):      # GEN.1965: a ring draws from its body's own stream, so the bodies differ (by a hair of mass) instead of the seeds
         with draw.bound(draw.Stream(seed)):
-            rings.apply(planet := _planet(mass=1.0e21, radius=500.0, distance=40.0, body_type="d", spin_h=4.0))
+            rings.apply(planet := _planet(mass=1.0e21 * (1.0 + seed * 1.0e-4), radius=500.0, distance=40.0, body_type="d", spin_h=4.0))
         if planet.ring_kind is not None:
             found.append(planet)
     assert found and all(p.ring_kind == "narrow" and p.ring_origin == "disrupted_moon" and p.ring_age_yr is None for p in found)
     assert len(found) < 100
+
+
+def _ring_pass(fallen):
+    """The ring pass of a system of two planets (a rocky one holding `fallen` moons and a giant) under one unit stream, and the draw the stream gives after it."""
+    with draw.bound(draw.Stream(11)):
+        rocky = _planet(mass=5.97e24, distance=1.0, fallen=fallen)
+        giant = _planet(mass=1.898e27, radius=71492.0, distance=5.2, body_type="g")
+        rings.apply(rocky)
+        rings.apply(giant)
+        after = draw.random()
+    return rocky, giant, after
+
+
+def test_a_change_to_one_ring_moves_no_other_ring_and_no_draw_after_the_ring_pass():
+    """GEN.1965: each ring draws from its own body's stream, not from the unit's in sequence, so what happens to one ring leaves the others and the rest of the system as they were."""
+    moons = (ring_origin.FallenMoon(2.0e20, 4.0e9),)
+    rocky, giant, after = _ring_pass(moons)
+    bare_rocky, bare_giant, bare_after = _ring_pass(())
+    other_rocky, other_giant, other_after = _ring_pass((ring_origin.FallenMoon(9.0e20, 3.0e9),))
+    assert rocky.ring_kind is not None and bare_rocky.ring_kind is None      # the rocky planet's ring is the one that changes
+    assert rocky.ring_mass_kg != other_rocky.ring_mass_kg
+    values = lambda body: {name: getattr(body, name) for name in rings.BODY_FIELDS}
+    assert values(giant) == values(bare_giant) == values(other_giant)
+    assert after == bare_after == other_after
+
+
+def test_a_ring_is_the_same_whatever_the_unit_stream_it_is_made_under():
+    first = _ring_pass((ring_origin.FallenMoon(2.0e20, 4.0e9),))[0]
+    with draw.bound(draw.Stream(99)):
+        again = _planet(mass=5.97e24, distance=1.0, fallen=(ring_origin.FallenMoon(2.0e20, 4.0e9),))
+        rings.apply(again)
+    assert {name: getattr(first, name) for name in rings.BODY_FIELDS} == {name: getattr(again, name) for name in rings.BODY_FIELDS}
 
 
 def _ring(kind, ice, tau, age_yr, inner_km, outer_km):

@@ -32,7 +32,7 @@ more solid with its share of generated ("filled") sectors, counted from
 the stored block totals (`galaxy_block_stats`), and is fully solid once
 every sector in it is generated. At one sector per block a filled sector takes its real
 stellar density's color (`system_count / edge_ly ** 3`, relative to
-`physical_constants.LOCAL_STELLAR_DENSITY_LY3`, see
+`physics.constants.LOCAL_STELLAR_DENSITY_LY3`, see
 `render_galaxy_map3d_panel`'s `referenceDensityPerLy3`) and links to its
 sector page; an unfilled one shows its designation and address, plus, for
 a logged-in admin, the same Generate buttons the Sector Map gives a
@@ -66,17 +66,17 @@ out:
   outer edge (its stored skeleton's `outer_shell_index`, or a real
   Milky-Way-scale radius as a starting-point default when no skeleton has
   been built yet) fits inside the camera's field of view.
-- Left/right-click zoom is **logarithmic**, not a flat step: the closer
+- `CLICK_ZOOM_FACTOR_MIN`/`CLICK_ZOOM_FACTOR_MAX` were made for a
+  left/right-click zoom that is **logarithmic**, not a flat step: the closer
   the camera already is, the smaller each click's own multiplicative jump
-  gets. `static/galaxymap3d.js`'s own `clickZoomFactor` interpolates
-  between `click_zoom_factor_min` (near `min_view_radius_pc`) and
-  `click_zoom_factor_max` (near `max_view_radius_pc`) by the camera's
-  *current* distance in log space, recomputed fresh on every click -- so
-  a handful of clicks from the full-galaxy view still closes most of the
-  distance (big steps while far out), while a click near one sector
-  nudges in gently instead of blowing past it (small steps while close
-  in), rather than a fixed "2x every click" factor that's either too slow
-  to cross the galaxy or too coarse to land on one sector.
+  gets, interpolated between the first (near `min_view_radius_pc`) and the
+  second (near `max_view_radius_pc`) by the camera's *current* distance in
+  log space -- so a handful of clicks from the full-galaxy view still
+  closes most of the distance (big steps while far out), while a click
+  near one sector nudges in gently instead of blowing past it (small steps
+  while close in). The panel still sends the two numbers
+  (`clickZoomFactorMin`, `clickZoomFactorMax`), but no page script reads
+  them today.
 """
 
 
@@ -641,7 +641,7 @@ def render_galaxy_map3d_panel(db_name, galaxy_shape, edge_pc, initial_view, fetc
         "initial": {key: value for key, value in initial_view.items() if key != "cached"},
         # The real, sampled-in-the-solar-neighborhood average this
         # project's own generation already calibrates against (see
-        # physical_constants.LOCAL_STELLAR_DENSITY_LY3's own citations) --
+        # physics.constants.LOCAL_STELLAR_DENSITY_LY3's own citations) --
         # static/galaxymap3d.js colors each placed sector by its own real
         # density (system_count / edge_ly ** 3) RELATIVE to this same
         # reference, so "denser than real average" / "sparser than real

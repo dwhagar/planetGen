@@ -10,7 +10,9 @@ Every number on a page is read from the code that uses it (`physics.life_reading
 `page(topic, number, href)` returns the page as `{"title", "description", "intro": [text], "sections": [{"id", "heading", "paragraphs",
 "table", "facts"}]}`, or `None` for a topic or class that does not exist. A table is `{"head": [text], "rows": [[cell]]}`; a cell is
 text or `(text, url)`. `facts` is a list of `(label, value)`, a value being text or a list of phrases. `href(topic, number=None)` gives
-the address of a page.
+the address of a page. The page also carries its `topic`, its `number` and `topics` (each page of `TOPICS` as `{"slug", "title",
+"summary", "url"}`, for the links at its top), and a section may carry a `reference`, a `(kind, id)` pair for `reference_link` (an id of
+`None` is the References page of that kind as a whole).
 """
 
 from planetgen import tuning
@@ -39,6 +41,8 @@ SOLVENT_WORDS = {
 """dict: The liquid a class needs, by the rule file's `solvent.medium`."""
 
 HYDROSPHERE_WORDS = {"surface ocean": "an open surface ocean", "hycean": "a hycean sea"}
+"""dict: How a class's needs name each kind of hydrosphere a `hydrosphere` gate accepts; a kind that is not here is written as the
+rule file has it."""
 
 SUPPLY_WORDS = {
     "h2_supply": "a supply of hydrogen from the rock", "radiolytic_h2_supply": "a supply of hydrogen freed by radiation",
@@ -50,27 +54,33 @@ SUPPLY_WORDS = {
 
 
 _number = whole_or_general
+"""callable: How the pages write a number of the rule file (`util.format.whole_or_general`)."""
 
 
 def _pressure(pa):
+    """A pressure given in Pa as words: in kPa from 1,000 Pa up, in Pa under that."""
     return f"{_number(pa / 1000.0)} kPa" if pa >= 1000.0 else f"{_number(pa)} Pa"
 
 
 def _billion_years(value):
+    """A time given in billions of years as words: "2 billion years", "0.5 billion years"."""
     return f"{value:g} billion years"
 
 
 def _table(head, rows):
+    """A table in the shape the module docstring gives."""
     return {"head": head, "rows": rows}
 
 
 def _section(key, heading, paragraphs=(), table=None, facts=None):
+    """A section in the shape the module docstring gives; `key` is its id on the page."""
     return {"id": key, "heading": heading, "paragraphs": list(paragraphs), "table": table, "facts": facts}
 
 
 # --- the scales -----------------------------------------------------------------------------------------------
 
 def _kinds(href):
+    """The page on the four kinds of life and how each score is made, as `(title, description, intro, sections)`."""
     score_max = tuning.LIFE_SCORE_MAX
     full_years = int(tuning.LIFE_SCORE_SENTIENT_FULL_GYR * 1000)
     intro = [
@@ -102,6 +112,7 @@ def _kinds(href):
 
 
 def _abundance(href):
+    """The page on the abundance words, with the scores of each read from `ABUNDANCE_BANDS`, as `(title, description, intro, sections)`."""
     words = [word for _low, word in ABUNDANCE_BANDS]
     bands = []
     for index, (low, word) in enumerate(ABUNDANCE_BANDS):
@@ -133,6 +144,7 @@ def _abundance(href):
 
 
 def _trend(href):
+    """The page on the trend words, with the band and the spans read from `life_readings`, as `(title, description, intro, sections)`."""
     intro = ["Trend is the second of the three words for each kind of life. It says which way the life is going, as the star ages and brightens."]
     rows = [
         ["Growing", f"The conditions are getting better by more than {life_readings.TREND_BAND:.0%}, or the kind of life only just arrived."],
@@ -153,6 +165,7 @@ def _trend(href):
 
 
 def _security(href):
+    """The page on the security words, with the times and the score read from `life_readings`, as `(title, description, intro, sections)`."""
     intro = [
         "Security is the third of the three words for each kind of life. It says how long the conditions that keep the life alive will last "
         "as the star brightens.",
@@ -176,6 +189,7 @@ def _security(href):
 
 
 def _suitability(href):
+    """The page on the suitability of a life class, the score from 0 to `tuning.LIFE_SCORE_MAX`, as `(title, description, intro, sections)`."""
     score_max = tuning.LIFE_SCORE_MAX
     intro = [
         f"Suitability rates how well a world's conditions suit a life class, from 0 to {score_max}. "
@@ -199,6 +213,8 @@ def _suitability(href):
 
 
 def _stages(href):
+    """The page on the stages of life, the animal grades and the pace of evolution, in the general words of `life_class_text`, as
+    `(title, description, intro, sections)`."""
     rows = [[str(rung), life_class_text.DOCUMENT["rungs"][str(rung)]["name"],
              life_class_text.DOCUMENT["rungs"][str(rung)]["description"].replace("Class {n} life", "life of the class")] for rung in life_class_text.RUNGS]
     grades = [[key, entry["name"], entry["description"]] for key, entry in life_class_text.DOCUMENT["grades"].items()]
@@ -245,10 +261,13 @@ def family_label(number):
 
 
 def _variant_name(row):
+    """The name of a class's variant, the part of its name after the colon; the whole name when it has no colon."""
     return row.name.split(":", 1)[1].strip() if ":" in row.name else row.name
 
 
 def _gate_words(gate):
+    """One gate of the rule file as a plain phrase, with its limit where it has one; `None` for a gate with no words here (a pressure
+    gate with no minimum above 0, and a quantity that is not listed), which `needs` leaves out."""
     quantity = gate["quantity"]
     if quantity == "hydrosphere":
         return "The surface has " + join_words((HYDROSPHERE_WORDS.get(v, v) for v in gate["in"]), "or")
@@ -278,6 +297,7 @@ def _gate_words(gate):
 
 
 def _window_words(window):
+    """One window of the rule file (a band of temperature or pressure) as a plain phrase; `None` for a window of any other quantity."""
     quantity, low, high = window["quantity"], window["low"], window["high"]
     if quantity == "habitat_temperature_k":
         return f"Where the life lives (it can be underground): {_number(low)} to {_number(high)} K"
@@ -300,6 +320,7 @@ def needs(row):
 
 
 def _energy_words(row):
+    """Where a class gets its energy: starlight, with the band it eats in nm, or chemical energy."""
     if row.energy["source"] == "light":
         low, high = row.energy["band_nm"]
         return f"Starlight between {_number(low)} and {_number(high)} nm"
@@ -307,6 +328,9 @@ def _energy_words(row):
 
 
 def _class(number, href):
+    """The page of the life class `number`, as `(title, description, intro, sections)`, or `None` for a number that is no class: one
+    section of facts for each variant, each with the `reference` of its entry on the Speculative page of the References, then the stages
+    in the class's own words. `href` is not used."""
     rows = family(number)
     if not rows:
         return None
@@ -333,11 +357,14 @@ def _class(number, href):
 
 
 def _class_stage(number, rung):
+    """`(name, description)` of a stage as the class `number` words it: the class's own entry in the text document, else the general one."""
     entry = life_class_text.DOCUMENT["classes"][str(number)].get(str(rung)) or life_class_text.DOCUMENT["rungs"][str(rung)]
     return entry["name"], entry["description"].replace("Class {n} life", "life of this class")
 
 
 def _classes(href):
+    """The page that lists the life classes, each linked to its own page through `href`, as `(title, description, intro, sections)`;
+    its last section carries the `reference` of the Speculative page as a whole."""
     rows = []
     for number in sorted({row.number for row in life_classes.CLASSES}):
         members = family(number)
@@ -359,6 +386,8 @@ def _classes(href):
 
 BUILDERS = {"kinds": _kinds, "abundance": _abundance, "trend": _trend, "security": _security, "suitability": _suitability,
             "stages": _stages, "classes": _classes}
+"""dict: The slug of each topic of `TOPICS` -> the function that builds its page. Each takes `href` so that `page` calls them all
+alike; only `_classes` uses it."""
 
 
 def page(topic, number=None, href=None):

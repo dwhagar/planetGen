@@ -4,8 +4,10 @@
 // This file only names the painters that exist and the module of each; it paints nothing itself (the pictures are unchanged). The ids are
 // the server's `PAINTERS` (tests/test_sensor.py checks the two lists agree).
 
+// The newest version of the Sensor record that this script reads.
 export const SENSOR_VERSION = 1;
 
+// The painters by id: the module that holds each, and what it draws.
 export const PAINTERS = {
   sphere: { module: "bodyview.js", draws: "a star, planet or moon look record as a lit sphere" },
   phenomenon: { module: "phenomenonrender.js", draws: "a neutron star, black hole, quasar, rogue planet or interstellar comet in 3D" },

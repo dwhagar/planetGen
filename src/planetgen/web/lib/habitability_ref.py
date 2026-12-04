@@ -77,17 +77,21 @@ DOMAIN_TIERS = (
 """tuple: `(color, meaning)` of a PHI-6 domain's score, best first."""
 
 _n = whole_or_general
+"""callable: How the page writes a limit (`util.format.whole_or_general`)."""
 
 
 def _between(low, high, unit):
+    """A band as words: "0 to 30 C"; with an empty unit, the two numbers alone."""
     return f"{_n(low)} to {_n(high)} {unit}".strip()
 
 
 def _up_to(value, unit):
+    """An upper edge as words: "up to 5 kPa"."""
     return f"up to {_n(value)} {unit}"
 
 
 def _under(value, unit):
+    """An upper edge as words: "under 5 kPa"."""
     return f"under {_n(value)} {unit}"
 
 
@@ -171,6 +175,7 @@ SCORE_RULE = (
     "Suitability, the long-term domain, is the lowest of water, food, and shelter, and is never better than "
     "the color the other five allow."
 )
+"""str: The page's paragraph on how a variable, a domain and the PHI-6 score are scored, with the edge scores read from `habitability`."""
 
 EQUIPMENT_RULE = (
     "A planet's equipment line lists only what a visitor needs, never what is not needed. Each item is required "
@@ -184,12 +189,15 @@ EQUIPMENT_RULE = (
     f"Air hotter than {limit('heat_shielded_c'):g} C burns a mask-only "
     "visitor's skin at the seal, so it needs a heat-shielded suit."
 )
+"""str: The page's paragraph on what the equipment line lists and when an item is required or recommended; the heat limit is read from
+`protection_limits`."""
 
 COMPACT_HOST_RULE = (
     f"A planet of a pulsar, a neutron star or a black hole is rated as if its surface took "
     f"{LETHAL_DOSE_SV_YR:,.0f} Sv a year. That puts radiation in Red, so the planet needs a hardened habitat "
     "and its life scores are 0. Its note names the host."
 )
+"""str: The page's paragraph on a planet of a compact host, with the dose read from `habitability_world.LETHAL_DOSE_SV_YR`."""
 
 CHIPS = (
     ("Habitable", "The world's overall PHI-6 color is Blue or Green, so it needs at most a mask. It is not a promise "
@@ -210,11 +218,13 @@ SYMBOL_INTRO = (
     "Lists show a rating as a small shape drawn in its color. The shape says which domain it is, and its tooltip "
     "and its screen-reader text give the domain and the color in words, so the color is never the only sign."
 )
+"""str: The page's paragraph above the table of the seven symbols."""
 
 LIFE_INTRO = (
     "Four life scores sit beside the six symbols. Each is a whole number from 0 (none) to 9 (abundant), set by the "
     "surface conditions and the stage life has reached on that world, and is drawn as a shape with the number next to it."
 )
+"""str: The page's paragraph above the table of the four life scores."""
 
 LIFE_NEEDS = (
     ("microbial", "Any step of life at all, from abiogenesis on. How much comes from how kind the surface is to microbes."),
@@ -235,6 +245,8 @@ LIFE_FOOD = (
     f"The scale tops out at {tuning.LIFE_SCORE_MAX}; a surface too hostile to a kind of life scores it 0, whatever stage "
     "the world reached."
 )
+"""str: The page's paragraph on what a life score of 0 means and how the scores make a visitor's food; the top of the scale is read from
+`tuning`."""
 
 LIFE_ROWS = tuple((habitability_symbols.LIFE_NAMES[index], habitability_symbols.LIFE_LABELS[name],
                    habitability_symbols.LIFE_SHAPES[name])
@@ -250,6 +262,7 @@ WHERE_INTRO = (
     "The rating is shown the same way wherever a planet or moon appears: the overall symbol first, then the six "
     "domain symbols. A world with no score yet (a gas giant has no surface, and a body not yet rated) shows none."
 )
+"""str: The page's paragraph above `WHERE_ROWS`."""
 
 WHERE_ROWS = (
     ("Planets and Moons lists", "/lists/planet and /lists/moon: a Habitability column before the Sector column "
@@ -273,6 +286,7 @@ MAP_INTRO = (
     "The Galaxy Map shows where habitable worlds are, in two ways that you choose. A habitable world here means a "
     "planet or moon whose overall PHI-6 color is Blue or Green; Yellow and Red worlds are not counted."
 )
+"""str: The page's paragraph above `MAP_ROWS`."""
 
 MAP_ROWS = (
     ("Color by: Habitable worlds", "In the map's Menu, Color by paints each sector block by how many habitable worlds "
@@ -299,6 +313,7 @@ MAP_ROWS = (
 """tuple: `(control, what it does)` for the habitable-world views of the Galaxy Map (MAP.143, MAP.220)."""
 
 _NUMBER_WORDS = {3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+"""dict: The number of latitude bands as `temperature_text` writes it, a word for 3 to 8; any other count is written in digits."""
 
 
 def temperature_text():

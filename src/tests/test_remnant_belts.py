@@ -12,8 +12,15 @@ from planetgen.physics import belt_history, constants
 SOLAR_KG = constants.SOLAR_MASS_TO_KG
 
 
+class _Belt(SimpleNamespace):
+    """A belt with the one thing `remnant_orbits` asks of a real one when history changes its mass (`AsteroidBelt.settle_to_mass`, GEN.1924): it takes the mass."""
+
+    def settle_to_mass(self, mass_kg):
+        self.mass_kg = mass_kg
+
+
 def _belt(lower=2.0, upper=6.0, mass_kg=1.0e21):
-    return SimpleNamespace(body_type='a', distance=0.5 * (lower + upper), lower_limit=lower, upper_limit=upper, mass_kg=mass_kg)
+    return _Belt(body_type='a', distance=0.5 * (lower + upper), lower_limit=lower, upper_limit=upper, mass_kg=mass_kg)
 
 
 def _white_dwarf(initial_mass_sol=2.0, mass_sol=0.6):

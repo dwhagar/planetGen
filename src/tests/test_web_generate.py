@@ -1240,6 +1240,7 @@ def test_python_executable_falls_back_when_embedded(monkeypatch):
 
 # --- Real database ----------------------------------------------------------------
 
+@pytest.mark.usefixtures("ends_its_supervisor")       # TEST.881: the command runs in a process of its own and asks for a run, so a real supervisor starts; it ends with the test
 def test_reset_job_empties_a_real_database(mysql_config, jobs_root, redis_server):
     from planetgen.db import store as _db
     from planetgen.galaxy.sector import SpaceSector
@@ -1410,6 +1411,7 @@ def _env_without_a_galaxy_database():
             "PLANETGEN_MYSQL_PASSWORD": kwargs["password"], "PLANETGEN_MYSQL_DATABASE": "no_galaxy_database_exists", "PYTHONIOENCODING": "utf-8"}
 
 
+@pytest.mark.usefixtures("ends_its_supervisor")       # TEST.881: the command runs in a process of its own and asks for a run, so a real supervisor starts; it ends with the test
 def test_generate_py_system_output_writes_a_file_and_no_database(tmp_path):
     import subprocess
 
@@ -1441,6 +1443,7 @@ def test_system_request_passes_the_weirdness_dial_and_forced_oddities_on():
         system_page.system_request({"weirdness_dial": "-1"})
 
 
+@pytest.mark.usefixtures("ends_its_supervisor")       # TEST.881: the command runs in a process of its own and asks for a run, so a real supervisor starts; it ends with the test
 def test_generate_py_system_takes_the_weirdness_dial_and_forced_oddities(tmp_path):
     import subprocess
 

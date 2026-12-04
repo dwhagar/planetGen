@@ -3,10 +3,11 @@
 """
 The queue engine's choice of a job's split (OPS.161, docs/design/operations/dynamic-queue-chain.md).
 
-A stage's cut is made once, when the stage opens (the planner's moment, `wrapper._open`), and the decision is written into the stage's plan in the run record, so a restarted
-unit uses the same cut and a run can be read back from its record. The choice is a pure function, `choose`:
+A stage's cut is made once, when the stage opens (the planner's moment, `wrapper._open`), and the decision is written into the stage's plan summary (the stage's `open` row in the
+job ledger, `planrows.record_cut`), so a restarted unit uses the same cut and the cut can be read back from the plan. The choice is a pure function, `choose`:
 
-* **A job flagged `SUGGESTED`, or one that declares nothing, keeps its suggested split exactly** (`breakpoints`). That is every job today.
+* **A job flagged `SUGGESTED`, or one that declares nothing, keeps its suggested split exactly** (`breakpoints`). A command's flag is its `commands.CommandSpec.split`, which is
+  `SUGGESTED` where the command gives none.
 * **A job flagged `BYTE_IDENTICAL` gets a cut from the profile and the free resources** (`splitprofile.lookup`, `memorygate.read_host`): about the number of items that take the
   target seconds of a unit (`TARGET_SHARE` of `queue.unit_ceiling_seconds`), fewer if the unit's memory (`mb_base + mb_per_item x items`) would not fit its share of the free
   memory (`MEMORY_SHARE`, over the workers the stage may have), between the job's floor and ceiling (the typed split stays the default and the bound), cut only at legal
@@ -31,7 +32,10 @@ MEMORY_SHARE = 0.5
 """float: The share of the host's free memory the units of a stage may hold at once; the rest stays for the other lanes and the site (the gate's `STAGE_MEMORY_SHARE`)."""
 
 BY_SUGGESTED = "suggested"
+"""str: `Decision.by` of a job that keeps its suggested split."""
+
 BY_PROFILE = "profile"
+"""str: `Decision.by` of a cut the engine chose from the profile and the free resources."""
 
 
 @dataclass(frozen=True)
@@ -48,6 +52,8 @@ class Decision:
     """
     The engine's choice for one job: `cuts` (the positions the job is cut at), `by` (`BY_SUGGESTED` or `BY_PROFILE`), the `flag` the job declared and the `reason` in words.
     `old_*` are the job's suggested split, `new_*` the one chosen (equal when `by` is suggested); `samples` is how many finished units the profile stood on (0 for none).
+    `kind` is the job's kind and `items` how many items it has; `seconds_per_item` is the profile's figure (`None` without a profile), `limit` what bounded the size chosen (`time`, `memory`,
+    `floor`, `ceiling` or `workers`; `None` for a suggested split) and `resources` the free MB, the cores and the workers the choice was made with (`None` where none were given).
     """
 
     kind: str
@@ -66,7 +72,7 @@ class Decision:
     resources: tuple = field(default=None)
 
     def as_dict(self, cuts=None):
-        """The decision as plain JSON for the run record: the cuts only when they were chosen (`by` profile) or `cuts` is true; a suggested split is the job's own."""
+        """The decision as plain JSON for the stage's plan summary (`planrows.record_cut`'s `split`): the cuts only when they were chosen (`by` profile) or `cuts` is true; a suggested split is the job's own."""
         keep = (self.by == BY_PROFILE) if cuts is None else cuts
         record = {"kind": self.kind, "flag": self.flag, "by": self.by, "reason": self.reason, "items": self.items,
                   "old_units": self.old_units, "old_items": self.old_items, "new_units": self.new_units, "new_items": self.new_items,
@@ -112,6 +118,8 @@ def target_seconds():
 
 
 def _suggested(kind, decl, reason, reading=None, resources=None):
+    """The `Decision` that keeps the suggested split of `decl`, for `reason`: its old and new figures are the same (the units of the suggested split and their usual size,
+    `decl.suggested_unit_items`). `reading` and `resources`, where given, are kept on it for the log: the samples and the seconds an item, and the free memory, cores and workers."""
     sizes = decl.sizes()
     usual = decl.suggested_unit_items()
     return Decision(kind, decl.split, BY_SUGGESTED, reason, decl.items, decl.suggested, len(sizes), usual, len(sizes), usual,

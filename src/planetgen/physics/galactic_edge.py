@@ -17,7 +17,9 @@ takes the numbers it reads (no place is fixed here), returns a finite number (or
 
 import math
 
-from planetgen.physics import constants
+from planetgen.physics import constants, unit_registry
+
+_msun_to_kg = unit_registry.converter("Msun", "kg")
 
 
 def _positive(name, value):
@@ -41,7 +43,7 @@ def tidal_radius_au(star_mass_sol, tidal_stretch_per_s2, angular_speed_per_s=0.0
     Raises:
         ValueError: For a mass that is not positive and finite, or a stretch or angular speed that is not finite.
     """
-    mass_kg = _positive("star mass", star_mass_sol) * constants.SOLAR_MASS_TO_KG
+    mass_kg = _msun_to_kg(_positive("star mass", star_mass_sol))
     if not (math.isfinite(tidal_stretch_per_s2) and math.isfinite(angular_speed_per_s)):
         raise ValueError(f"the tidal stretch and the angular speed must be finite, got {tidal_stretch_per_s2!r} and {angular_speed_per_s!r}")
     effective = tidal_stretch_per_s2 + angular_speed_per_s ** 2

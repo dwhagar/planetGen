@@ -74,7 +74,7 @@ Status: the layer is built (<code>planetgen/util/logrecord.py</code>, <code>src/
 <tr>
 <td>A job's output file and its download</td>
 <td><code>web/job_runner.py</code> (<code>output.log</code>, <code>stagemark.section</code> dividers), <code>web/generate_page.py</code> (<code>generate_job_log</code>)</td>
-<td>The subprocess output as it printed, the runner's stage marks now records (<code>=== Stages 4 to 12 of 12: label ===</code>, <code>=== Stages 4 to 12 of 12 finished after 31 s ===</code>, or <code>failed after 31 s: exited with status 2</code>), and <code>records.log</code> beside <code>output.log</code>, offered by <code>/log?form=records</code></td>
+<td>The subprocess output as it printed, the runner's stage marks now records (<code>=== Stages 4 to 12 of 12: label ===</code>, <code>=== Stages 4 to 12 of 12 finished after 31s ===</code>, or <code>failed after 31s: exited with status 2</code>), and <code>records.log</code> beside <code>output.log</code>, offered by <code>/log?form=records</code></td>
 <td>UX.122 (done), UX.123 (done: the stage marks in <code>output.log</code> are display lines, so the page and the download show the same lines)</td>
 </tr>
 <tr>
@@ -192,12 +192,12 @@ Status: the layer is built (<code>planetgen/util/logrecord.py</code>, <code>src/
 <tr>
 <td><code>stage.finish</code></td>
 <td>info</td>
-<td><code>Stage 4 of 12 finished after 31 s</code></td>
+<td><code>Stage 4 of 12 finished after 31s</code></td>
 </tr>
 <tr>
 <td><code>stage.failed</code></td>
 <td>error</td>
-<td><code>Stage 4 of 12 failed after 31 s: MySQL went away</code></td>
+<td><code>Stage 4 of 12 failed after 31s: MySQL went away</code></td>
 </tr>
 <tr>
 <td><code>stage.skipped</code></td>

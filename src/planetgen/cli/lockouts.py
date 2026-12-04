@@ -40,6 +40,12 @@ def redis_store():
 
 
 def main(argv=None):
+    """
+    Prints every locked address and username with the time its lockout ends (UTC) and how long that is from now, or that nothing is locked.
+
+    Returns:
+        int: 0, or 1 when the lockouts are not kept in Redis (`redis_store` says why) or Redis could not be used.
+    """
     parser = argparse.ArgumentParser(description="List the login lockouts (per address and per username).")
     log.add_debug_arguments(parser)
     log.apply_debug_arguments(parser.parse_args(argv), parser, errors_to_stderr=True)

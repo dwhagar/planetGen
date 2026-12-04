@@ -9,13 +9,13 @@ Held items and held runs (OPS.221, L7 of `docs/design/operations/job-engine.md`)
 * **The rest goes on.** Every other unit of the stage runs as it did. Nothing else in a run depends on a stage that did not end (the next opening is queued by the unit that completes the stage), so
   the units not held are all there is to do.
 * **The run is held when nothing more can run** (`settle`, called when a unit is held and after every unit that ends while one is): every unit of the stage is done or held. The run takes the state
-  `held` (`runrecord.hold_run`): it frees the machine (it does not count as the live run, so the line moves), no worker takes a unit of it, and the starter that follows it ends with the reason. The
+  `held` (`runrecord.hold_run`): it frees the machine (it does not count as the live run, so the line moves), a unit of it that is handed out does nothing (`units.run_unit_on`), and the starter that follows it ends with the reason. The
   ledger's run row says `held` with why.
-* **Retry held** (`retry_held`, from the Queue page, `planetgen queue retry-held` and `POST /api/admin/work/<id>/control`) takes the machine back for the run, puts each held job back to `waiting`
-  and queues it again with the arguments its row holds (`units.requeue_unit`); the supervisor carries the run on from there (a run with no starter is its business already, OPS.210). Cancel ends a held run as it
+* **Retry held** (`retry_held`, from the Queue page, `planetgen queue retry-held` and `POST /api/admin/work/<id>/control`) takes the machine back for the run and sets the row of each held job back to `ready`,
+  so the launcher hands it out again with the arguments its row holds; the supervisor carries the run on from there (a run with no starter is its business already, OPS.210). Cancel ends a held run as it
   ends a live one.
 
-A unit that is only a *piece* of an opening, a conclusion or an end of a stage is not held: those still fail the run (`units.open_failed`) until OPS.218's jobs carry the same state.
+A unit that is only a *piece* of an opening, a conclusion or an end of a stage is not held: those still fail the run (`units._open_stage` for a cut that fails, `units.fail_unit` for an end that does) until OPS.218's jobs carry the same state.
 """
 
 import json
@@ -44,7 +44,7 @@ def where(tb, frames=WHERE_FRAMES):
 
 
 def is_held(conn, run_id, stage, unit):
-    """Whether the unit is held (the retry RQ queued after its failure finds it so and does nothing)."""
+    """Whether the unit is held (asked by `units.run_unit_on`: a unit that is handed out while it is held does nothing)."""
     return bool(conn.hexists(runrecord.held_key(run_id, stage), unit))
 
 

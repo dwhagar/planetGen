@@ -7,7 +7,11 @@
 // neutron star in a sector, all live in the same free-flying 3D scene).
 // Factored out here rather than duplicated in both files once sectorscene.js
 // needed the exact same star-granulation texture and fresnel glow shader
-// systemmap.js had already built for its own star spheres.
+// systemmap.js had already built for its own star spheres. Today systemview3d.js
+// (the 3D system view) and phenomenonrender.js (the pictures of the phenomena)
+// use it too, and the star-granulation texture (`makeStarSurfaceTexture`) is used
+// by phenomenonrender.js alone: the stars of the system maps are painted by
+// starpaint.js.
 //
 // Every export is a plain function/string constant -- no shared mutable
 // state, no THREE.js import of its own (the caller's own `THREE` module
@@ -49,6 +53,8 @@ export var GLOW_VERTEX_SHADER = [
   "}",
 ].join("\n");
 
+// The fragment half of the glow: the fade from the body's limb to the shell's edge that the comment above `GLOW_VERTEX_SHADER`
+// works out.
 export var GLOW_FRAGMENT_SHADER = [
   "uniform vec3 glowColor;",
   "uniform float glowPower;",
@@ -156,7 +162,7 @@ export function ringStripTexture(THREE, strip) {
   return texture;
 }
 
-// Paints `look` with `paint` (solidpaint.js's `paintSolid` or starpaint.js's `paintStar`) into a `size` ([w, h]) texture;
+// Paints `look` with `paint` (`paintSolid` of solidpaint.js, `paintGiant` of giantpaint.js or `paintStar` of starpaint.js) into a `size` ([w, h]) texture;
 // the caller's own `THREE`, as above.
 export function paintedTexture(THREE, paint, look, size) {
   var canvasEl = document.createElement("canvas");

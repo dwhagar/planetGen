@@ -29,6 +29,7 @@ class StageProgress:
     """
 
     def __init__(self, total, disable=False, kind="stages", args=None, stats=None):
+        """Makes the progress both bars are drawn on (`run_common._generation_progress`); the step bar itself is opened when the block is entered."""
         self.total = total
         self.kind = kind
         self.args = args
@@ -40,12 +41,14 @@ class StageProgress:
         self.done = 0
 
     def __enter__(self):
+        """Starts the progress and opens the step bar, which has no description until the first `stage`."""
         self.progress.start()
         self.bar = steps.Step("", self.kind, self.total, args=self.args, stats=self.stats,
                               progress=self.progress).__enter__()
         return self
 
     def __exit__(self, exc_type, exc, tb):
+        """Closes the item bar and the step bar (the step bar as a success only when the block ended without an exception) and stops the progress. The exception goes on."""
         self._clear_detail()
         self.bar.close(success=exc_type is None)
         self.progress.stop()
@@ -79,6 +82,7 @@ class StageProgress:
         self.bar.update(completed=max(self.done - 1, 0) + min(done / total, 1.0))
 
     def _clear_detail(self):
+        """Closes the item bar, if there is one: as a success when every item of it was done."""
         if self.detail_bar is not None:
             self.detail_bar.close(success=self.detail_bar.done >= (self.detail_bar.total or 0))
             self.detail_bar = None

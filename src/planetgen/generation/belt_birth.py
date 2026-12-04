@@ -31,7 +31,7 @@ mass is that of warm dust a survey could see, a stand-in. [Stand-in 6.97 BG14, t
 from planetgen import tuning
 from planetgen.generation.belt import AsteroidBelt, present_state
 from planetgen.generation import late_accretion, remnant_orbits
-from planetgen.physics import belt_origin, bulk_draw, disk_size, disk_truncation, planet_mass, scatter, swept_hand_on, trojans
+from planetgen.physics import belt_origin, bulk_draw, cai_zone, disk_size, disk_truncation, planet_mass, planetesimal_ejection, scatter, swept_hand_on, trojans
 from planetgen.physics import unit_registry as units
 from planetgen.util import draw
 
@@ -63,7 +63,7 @@ def chain_of(planets):
         formed = planet.formation_distance_au or planet.distance
         giant = planet.body_type == 'g'
         moved = giant and max(formed / planet.distance, planet.distance / formed) >= MIGRATED_RATIO
-        chain.append(belt_origin.Body(planet.distance, planet.mass, planet.eccentricity or 0.0, giant, moved, formed, planet.radius, getattr(planet, "min_orbit_distance", None) or None))
+        chain.append(belt_origin.Body(planet.distance, planet.mass, planet.eccentricity or 0.0, giant, moved, formed, planet.radius, getattr(planet, "min_orbit_distance", None) or None, getattr(planet, "plan_core_kg", None)))
     return sorted(chain, key=lambda body: body.distance_au)
 
 
@@ -101,7 +101,7 @@ def _fates(star, star_mass_kg, planets, origin, disk_edge_au, instability=0.0):
     return shares, scatter.history_line(shares, giant.distance, moved_out), giant.distance, giant
 
 
-def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_edge_au, instability=0.0, disk_scatter=1.0, lost=None):
+def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_edge_au, instability=0.0, disk_scatter=1.0, lost=None, ejected=None):
     """
     The `AsteroidBelt` list of a system: the stretches the planets in `planets` leave unfinished, each as `belt_origin` traced it, cut to the orbits between `orbit_floor_au` and
     `orbit_ceiling_au` and kept when `MIN_PRESENT_MASS_EARTH` is left after the star's age. Nearest the star first. A system asked to hold a belt (`ASTEROID_BELT` True) that has none
@@ -117,6 +117,7 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
         disk_scatter (float): The factor the planets' disk was scattered by about the median of its star's mass (`planet_architecture.Architecture.disk_scatter`): the belts are made of the same disk (GEN.1261).
         lost (list, optional): Filled with the `late_supply.Early` of each stretch the star's orbits hold that is not kept (cleared of everything, or under the least a belt keeps once the star's age has ground it): it sent its mass inward
             before it went, and the air of the planets inside it reads that (GEN.1493 slice 2, `late_accretion.early_of_origin`). A belt the system keeps is read from the belt.
+        ejected (list, optional): Filled with one number, the mass in kg of planetesimals the star's giants threw out of their chaotic zones where no belt's stretch holds them (GEN.1918, `planetesimal_ejection`).
     """
     chain = chain_of(planets)
     star_mass_kg = remnant_orbits.formation_mass_kg(star)
@@ -126,6 +127,9 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
     origins = belt_origin.build(chain, star_mass_kg, snow_line_au, snow_line_au, planet_mass.growth_limit_au(star.mass, snow_line_au, edge_au), edge_au, u=_stream(star, chain, "survival").random(),
                                 debris=_debris(star, chain), metal_ratio=bulk_draw.metal_ratio_to_solar(star), scatter=disk_scatter, instability=instability,
                                 disk_limit_au=disk_truncation.star_disk_limit_au(star), age_myr=star.age * 1.0e3)
+    if ejected is not None:        # GEN.1918: the planetesimals the giants' chaotic zones threw out, where no belt's stretch holds them
+        ejected.append(units.convert(planetesimal_ejection.ejected_earth(
+            chain, [(origin.inner_au, origin.outer_au) for origin in origins], star_mass_kg, snow_line_au, snow_line_au, bulk_draw.metal_ratio_to_solar(star), disk_scatter), "Mearth", "kg"))
     found = []
     for origin in origins:
         lower, upper = max(origin.inner_au, orbit_floor_au), min(origin.outer_au, orbit_ceiling_au)
@@ -149,7 +153,7 @@ def build(system_config, star, planets, orbit_floor_au, orbit_ceiling_au, disk_e
     belts = []
     for _mass, origin, lower, upper in kept:
         shares, sentence, giant_au, giant = _fates(star, star_mass_kg, planets, origin, origin.outer_au, instability)     # the disk's edge as a companion cut it (GEN.1451); the star's own edge when none did
-        belt = AsteroidBelt(system_config, star, lower, lower, upper, origin=origin, scatter_fates=shares, scatter_giant_au=giant_au)
+        belt = AsteroidBelt(system_config, star, lower, lower, upper, origin=origin, scatter_fates=shares, scatter_giant_au=giant_au, giants_au=cai_zone.giants_of(planets))
         if giant is not None:
             belt.scatter_giant_kg, belt.scatter_giant_radius_km = giant.mass, giant.radius
         if sentence:

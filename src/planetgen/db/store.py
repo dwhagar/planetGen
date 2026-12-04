@@ -112,7 +112,7 @@ from planetgen.names.uniqueness import (
 from planetgen.generation.phenomena.nebula import Nebula
 from planetgen.generation.planet import Planet
 from planetgen.physics.position import MAX_UPDATE_INTERVAL_S, THRESHOLDS_M, update_interval_s
-from planetgen.physics import rings, rogue_habitability
+from planetgen.physics import rings, rogue_habitability, rogue_topup
 from planetgen.physics.rogue_surface import ROGUE_SURFACE_FIELDS
 from planetgen.generation.phenomena.rogue import InterstellarComet, RoguePlanet, interstellar_comet_designation
 from planetgen.galaxy.sector import SectorSystemEntry, SpaceSector, classify_octant, distance_between
@@ -4153,8 +4153,18 @@ def _from_context(column):
     return object_rows.Field((column,), lambda obj, context: context.get(column))
 
 
+def _rogue_mass_bin(planet, context):
+    """
+    The mass bin of a rogue planet built through the planet chain (DB.136), from its mass by the one function the top-up uses for the rogues it makes
+    (`rogue_topup.mass_bin_of`). A body lighter than the lightest bin has no bin of its own and is the lightest, `terrestrial`.
+    """
+    mass_earth = planet.mass / physical_constants.EARTH_MASS_TO_KG
+    return rogue_topup.mass_bin_of(max(mass_earth, rogue_topup.MIN_MASS_EARTH))
+
+
 ROGUE_BODY_ROW_FIELDS = (
-    object_rows.context("sector_id"), *ROGUE_BODY_FIELDS, _FREE_VECTOR_FIELD, _GALACTIC_ORBIT_FIELD, _PLACEMENT_FIELD,
+    object_rows.context("sector_id"), *ROGUE_BODY_FIELDS, object_rows.computed("mass_bin", _rogue_mass_bin),
+    _FREE_VECTOR_FIELD, _GALACTIC_ORBIT_FIELD, _PLACEMENT_FIELD,
     *(_from_context(column) for column in ROGUE_EJECTION_COLUMNS),
 )
 """tuple: The `Field`s of a `rogue_planets` row of a rogue planet built through the planet chain (GEN.1111)."""
@@ -4328,27 +4338,21 @@ def save_topup_fields(conn, sector_id, made):
     return count
 
 
-def sector_ejected_disk_kg(conn, sector_id):
+def sector_planetesimals_ejected_kg(conn, sector_id):
     """
-    The mass each outer disk of the sector's stored systems threw out of its system, kg (GEN.1913): for every stored outer-disk belt, its primordial mass times the share of it that the scatter step ended `ejected`
-    (`scatter_fates`, the shares the belt page lists). A disk the step left whole (no giant reached it) holds none and a system without an outer disk has no row, so a list as long as the disks that threw mass out; the
-    small interstellar debris of it is what the top-up's light fields are made of (`generation/disk_ejection.debris_kg`).
+    The planetesimals the sector's stored systems threw out, kg (GEN.1918): the sum of `star_systems.planetesimals_ejected_kg` over the sector's systems (what each system's giants threw out of their chaotic zones and the debris
+    of what its outer disks ejected, `planetesimal_ejection` and `disk_ejection.disk_debris_kg`; NULL, a system stored before v285, counts as 0). It is what the top-up's light fields are made of
+    (`generation/topup_stage.field_budget_kg`).
 
     Args:
         conn (Connection): The database.
         sector_id (int): The sector.
 
     Returns:
-        list: One mass, kg, for each outer disk whose ejected share is positive, in belt order.
+        float: The mass, kg; 0.0 for a sector with no system or whose systems threw nothing out.
     """
-    rows = conn.execute("SELECT ab.primordial_mass_earth, ab.scatter_fates FROM asteroid_belts ab JOIN star_systems ss ON ss.id = ab.star_system_id "
-                        "WHERE ss.sector_id = ? AND ab.origin_cause = 'outer-disk' AND ab.scatter_fates IS NOT NULL ORDER BY ab.id", (sector_id,)).fetchall()
-    found = []
-    for row in rows:
-        ejected = (_json_loads(row["scatter_fates"], None) or {}).get("ejected", 0.0) * (row["primordial_mass_earth"] or 0.0)
-        if ejected > 0.0:
-            found.append(units.convert(ejected, "Mearth", "kg"))
-    return found
+    row = conn.execute("SELECT COALESCE(SUM(planetesimals_ejected_kg), 0) AS kg FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()
+    return float(row["kg"] or 0.0)
 
 
 def count_systems_in_sector(conn, sector_id):
@@ -5121,8 +5125,8 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             binary_galactic_orbital_phase_deg, binary_galactic_min_update_interval_years,
             binary_planetary_wobble_x_km, binary_planetary_wobble_y_km, binary_planetary_wobble_z_km,
             system_flavor_text, runaway_class, runaway_speed_kms,
-            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            velocity_x_kms, velocity_y_kms, velocity_z_kms, schema_version, planetesimals_ejected_kg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             sector_id, config_id, star_system.name,
@@ -5135,6 +5139,7 @@ def _insert_star_system_rows(conn, star_system: StarSystem, system_config: Syste
             getattr(star_system, "runaway_class", None), getattr(star_system, "runaway_speed_kms", None),
             *velocity_kms,
             SCHEMA_VERSION,
+            float(getattr(star_system, "planetesimals_ejected_kg", 0.0) or 0.0),    # GEN.1918, in the INSERT: an UPDATE here flushed the batch once per system (TEST.910)
         ),
     )
     star_system_id = cur.lastrowid
@@ -8872,7 +8877,7 @@ _SYSTEM_CONTENT_COLUMNS = (
     "binary_galactic_orbital_period_gy",
     "binary_galactic_orbital_phase_deg", "binary_galactic_min_update_interval_years",
     "binary_planetary_wobble_x_km", "binary_planetary_wobble_y_km", "binary_planetary_wobble_z_km",
-    "system_flavor_text", "runaway_class", "runaway_speed_kms", "schema_version",
+    "system_flavor_text", "runaway_class", "runaway_speed_kms", "planetesimals_ejected_kg", "schema_version",
 )
 """tuple: The `star_systems` columns that describe a system's generated
 content (everything `insert_star_system` writes except its name and
@@ -10849,6 +10854,7 @@ def load_star_system(conn, star_system_id) -> StarSystem:
     system.system_flavor_text = row["system_flavor_text"]
     system.runaway_class = row["runaway_class"]
     system.runaway_speed_kms = row["runaway_speed_kms"]
+    system.planetesimals_ejected_kg = row["planetesimals_ejected_kg"] or 0.0       # GEN.1918: what the giants and the outer disks threw out, as stored with the system
     system.runaway_origin = _runaway_origin(conn, star_system_id) if row["runaway_class"] == "runaway" else None
     system.planet_count, system.belt_count, system.moon_count = system.count_objects()
     system.hab_count, system.m_count = system.count_habitable()

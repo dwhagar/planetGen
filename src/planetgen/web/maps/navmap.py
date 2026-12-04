@@ -8,16 +8,16 @@ points" `docs/reference/api.md`/`docs/TODO.md` flagged as still open once
 `planetgen.db.query.nav_between` started returning course/route data as numbers and
 links only (the NAV page, `/nav`).
 
-Deliberately modeled on `galaxymap.py`'s flat 2D SVG rather than
-`starmap.py`'s rotatable 3D CSS scene: like a galaxy Quadrant, this map is
+Deliberately a flat 2D SVG rather than a rotatable 3D scene (which the
+Galaxy Map and the Sector Map are): this map is
 blind to height by design. Both NAV frames (`planetgen.galaxy.navigation`'s
 Galactic and Sector frames) keep galactic +Z as up, so a course's bearing
 lives in this X-Y plane, and the mark the NAV page's course panel reports
 covers the third axis -- a route's
 hops are typically nowhere near coplanar with the direct line in practice,
 so this map is honest about showing a galactic-plane projection rather
-than faking a 3D perspective a flat, static SVG (no drag-to-rotate script,
-unlike starmap.py) can't render usefully anyway. A small arrow marks the
+than faking a 3D perspective a flat, static SVG (no drag-to-rotate script)
+can't render usefully anyway. A small arrow marks the
 origin's bearing 000 (toward the frame's center: the galactic core or the
 sector's center) so the plotted picture and the course panel's bearing
 read as the same thing.
@@ -44,12 +44,15 @@ from planetgen.web.lib.fmt import esc, format_distance_ly
 
 _SVG_WIDTH = 600.0
 _SVG_HEIGHT = 360.0
+"""float: The drawing's own size, SVG units: its `viewBox` is 600 by 360, the 5 to 3 shape the panel keeps (`data-fit-aspect`)."""
 _CENTER_X = _SVG_WIDTH / 2
 _CENTER_Y = _SVG_HEIGHT / 2
+"""float: The middle of the drawing, where the center of the fitted points is put."""
 _MARGIN_X = 60.0  # room for labels beside the outermost points
 _MARGIN_Y = 44.0  # room for labels above and the scale bar below
 _HALF_W = _SVG_WIDTH / 2 - _MARGIN_X
 _HALF_H = _SVG_HEIGHT / 2 - _MARGIN_Y
+"""float: Half the width and half the height of the area the points are fitted in: the drawing less its margins."""
 
 # Label size, in SVG units, at the narrowest panel a label must not
 # overlap at (a phone's panel, about 320 px across): 1rem text with an average
@@ -68,6 +71,7 @@ _PADDING_FRACTION = 0.08  # extra room around the tightest bounding box
 _ORIGIN_R = 7.0
 _DEST_R = 7.0
 _HOP_R = 4.0
+"""float: The radius of the circle of the origin, of the destination and of a stop between them, SVG units."""
 
 # The bearing arrow sits in the top-left corner, under its label, out of
 # the route's way.
@@ -95,7 +99,7 @@ def _project_all(points, px_per_ly, center_x, center_y):
     projected = []
     for x, y in points:
         # +Y is "up" in this project's galactic-plane convention (matching
-        # navigation.py's frames and galaxymap.py's own projection);
+        # navigation.py's frames);
         # SVG's y axis grows downward, so the sign flips here once, at the
         # one place a light-year position becomes a screen coordinate.
         svg_x = _CENTER_X + (x - center_x) * px_per_ly
@@ -201,6 +205,7 @@ def _label_box(text, svg_x, svg_y, anchor, panel_px):
 
 
 def _overlaps(box, boxes):
+    """Whether `box` (`(x0, y0, x1, y1)`) overlaps any of `boxes`; boxes that only touch do not overlap."""
     return any(box[0] < b[2] and b[0] < box[2] and box[1] < b[3] and b[1] < box[3] for b in boxes)
 
 
@@ -245,9 +250,10 @@ def _place_labels(labels, fixed=()):
 
 
 def _point_url(link_url, waypoint):
+    """The page a point links to: the phenomenon page for an end that is a phenomenon, the system page for any other charted stop, `None` for a stop in unknown space."""
     if waypoint.get("kind") == "stone":  # NAV.47: a stop in unknown space has no page
         return None
-    # A route's own intermediate hops are always real systems (see
+    # A route's own charted intermediate hops are real systems (see
     # planetgen.db.query.nav_between's docstring), but the origin/destination
     # themselves can each be a standalone phenomenon instead -- linked to
     # its phenomenon page rather than a system page.
@@ -262,6 +268,7 @@ def _course_note(waypoint):
 
 
 def _point_html(url, waypoint, svg_x, svg_y, css_class, radius):
+    """One point of the map: a circle of `radius` whose title is the stop's name (and its course to the next stop, NAV.42), a link when `url` is given."""
     tag, link = ("a", f' href="{esc(url)}"') if url else ("g", "")
     return (
         f'<{tag} class="navmap-point {css_class}"{link}>'
@@ -281,6 +288,7 @@ def _route_lines(waypoints, projected):
     unknown = 0
 
     def flush():
+        """Adds the run of known hops gathered so far as one solid path; a run of a single point draws nothing."""
         if len(run) > 1:
             d = "M " + " L ".join(f"{x:.1f} {y:.1f}" for x, y in run)
             paths.append(f'<path class="navmap-route-line" d="{d}" fill="none"/>')
@@ -325,14 +333,19 @@ def render_nav_map_panel(link_url, waypoints, has_route, frame_center=(0.0, 0.0,
                                 nav_between`), `role` (`"origin"`,
                                 `"destination"`, or `"hop"`), and `kind`
                                 (`"system"`, the default read when the key
-                                is absent, or `"phenomenon"` -- a `"hop"`
-                                is always `"system"`, only the origin/
+                                is absent, `"phenomenon"`, or `"stone"`, a
+                                stop in unknown space, which has no page
+                                (NAV.47) -- only the origin/
                                 destination can be a phenomenon; when
                                 `kind == "phenomenon"`, `type` must also be
                                 set to its `planetgen.db.query._PHENOMENON_TYPE_TO_TABLE`
-                                key). Always at least the origin and destination; any
+                                key). Optional: `course`, the course to the
+                                next stop as text, for the point's tooltip
+                                (NAV.42), and `hop_unknown`, true when the
+                                hop that arrives at the stop crosses unknown
+                                space (NAV.36). Always at least the origin and destination; any
                                 `"hop"` entries in between are the
-                                optimal route's intermediate systems, in
+                                optimal route's intermediate stops, in
                                 path order.
         has_route (bool): Whether an optimal route (possibly with no
                           intermediate hops, i.e. adjacent) was found --

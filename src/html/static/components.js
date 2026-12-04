@@ -13,6 +13,7 @@ const VERSION_QUERY = new URL(import.meta.url).search;
 
 // The icon libraries first, so no icon is requested through the default resolver.
 await import(`./shoelaceicons.js${VERSION_QUERY}`);
+// The components the site uses, loaded together.
 await Promise.all([
   "button/button",
   "icon-button/icon-button",
@@ -28,4 +29,5 @@ await Promise.all([
   "checkbox/checkbox",
 ].map((name) => import(`./vendor/shoelace/components/${name}.js${VERSION_QUERY}`)));
 
+// What picking a menu item does, once the menus exist.
 await import(`./dialogmenus.js${VERSION_QUERY}`);

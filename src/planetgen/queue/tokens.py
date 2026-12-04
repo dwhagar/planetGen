@@ -17,8 +17,13 @@ it is the absence of every other claim of the lane) are not changed.
 """
 
 ALONE = "alone"
+"""str: The token of a claim that has the host to itself (the first kind of name in the module docstring)."""
+
 MYSQL_WRITE = "mysql_write"
+"""str: The token of the one heavy writer to MySQL at a time (the second kind)."""
+
 WARM_PREFIX = "warm:"
+"""str: What the token of a warm set begins with (`warm_set`, the third kind)."""
 
 
 def warm_set(name):

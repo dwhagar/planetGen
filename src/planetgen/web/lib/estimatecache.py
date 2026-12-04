@@ -63,6 +63,7 @@ SOCKET_SECONDS = 0.5
 """float: How long one Redis call may take before the estimate is simply run."""
 
 _PREFIX = "planetgen:estimate:"
+"""str: What the Redis key of every estimate starts with (`cache_key`)."""
 
 
 def cache_key(database, kind, argv):
@@ -72,6 +73,7 @@ def cache_key(database, kind, argv):
 
 
 def _client():
+    """The shared Redis client with the short timeout (`SOCKET_SECONDS`) and one more try after a dropped connection or a timeout."""
     return redisclient.client(timeout=SOCKET_SECONDS, retries=1)
 
 
@@ -96,6 +98,7 @@ def _read(key, versions):
 
 
 def _write(key, versions, estimate):
+    """Stores `estimate` under `key` with the versions it was made under, for `KEEP_SECONDS`; when Redis cannot take it, it is only logged."""
     try:
         _client().set(key, json.dumps({"versions": versions, "estimate": estimate}, sort_keys=True),
                       ex=KEEP_SECONDS)
