@@ -24,9 +24,13 @@ def _saved_system_with_regions(conn, config):
     cfg.MAX_PLANETS = True
     cfg.BINARY_SYSTEM = False
     cfg.CONDITIONS = condition_request.conditions_of_class("J")
-    with draw.bound(3):
-        made = StarSystem(system_config=cfg)
-    giant = next(planet for planet in made.primary.orbiters if planet.body_type == "g")
+    for seed in range(3, 40):     # GEN.688: a request for conditions raises the odds of a giant and does not force one, so the first seed that makes one
+        with draw.bound(seed):
+            made = StarSystem(system_config=cfg)
+        giant = next((planet for planet in made.primary.orbiters if planet.body_type == "g"), None)
+        if giant is not None:
+            break
+    assert giant is not None
     regions = [TrojanRegion(cfg, made.star, giant, region)
                for region in trojan_swarm.draw_regions(made.star.mass, giant.mass, 1.0e22, draw.Stream("test:trojan-page"))]
     assert len(regions) == 2
