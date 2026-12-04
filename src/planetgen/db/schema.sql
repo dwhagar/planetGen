@@ -2370,7 +2370,7 @@ CREATE TABLE IF NOT EXISTS planets (
     life_milestone_age_gyr           DOUBLE,  -- v110: the age of that milestone, Gy
     life_system_age_gyr              DOUBLE,  -- v110: the age of the system the timeline was written at, Gy
     life_age_abiogenesis_gyr         DOUBLE,  -- v156 (DB.100): the age the pace reaches abiogenesis, Gy
-    life_age_first_producers_gyr      DOUBLE,  -- v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976)
+    life_age_first_producers_gyr     DOUBLE,  -- v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976)
     life_age_complex_cells_gyr       DOUBLE,  -- v156 (DB.100): the age the pace reaches complex cells, Gy
     life_age_multicellularity_gyr    DOUBLE,  -- v156 (DB.100): the age the pace reaches multicellularity, Gy
     life_age_technological_civilization_gyr DOUBLE,  -- v156 (DB.100): the age the pace reaches technological civilization, Gy
@@ -2979,7 +2979,7 @@ CREATE TABLE IF NOT EXISTS moons (
     life_milestone_age_gyr           DOUBLE,  -- v110: the age of that milestone, Gy
     life_system_age_gyr              DOUBLE,  -- v110: the age of the system the timeline was written at, Gy
     life_age_abiogenesis_gyr         DOUBLE,  -- v156 (DB.100): the age the pace reaches abiogenesis, Gy
-    life_age_first_producers_gyr      DOUBLE,  -- v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976)
+    life_age_first_producers_gyr     DOUBLE,  -- v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976)
     life_age_complex_cells_gyr       DOUBLE,  -- v156 (DB.100): the age the pace reaches complex cells, Gy
     life_age_multicellularity_gyr    DOUBLE,  -- v156 (DB.100): the age the pace reaches multicellularity, Gy
     life_age_technological_civilization_gyr DOUBLE,  -- v156 (DB.100): the age the pace reaches technological civilization, Gy
@@ -4537,7 +4537,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     life_milestone_age_gyr           DOUBLE,  -- v207 (GEN.1111)
     life_system_age_gyr              DOUBLE,  -- v207 (GEN.1111)
     life_age_abiogenesis_gyr         DOUBLE,  -- v207 (GEN.1111)
-    life_age_first_producers_gyr      DOUBLE,  -- v207 (GEN.1111)
+    life_age_first_producers_gyr     DOUBLE,  -- v207 (GEN.1111)
     life_age_complex_cells_gyr       DOUBLE,  -- v207 (GEN.1111)
     life_age_multicellularity_gyr    DOUBLE,  -- v207 (GEN.1111)
     life_age_technological_civilization_gyr DOUBLE,  -- v207 (GEN.1111)
