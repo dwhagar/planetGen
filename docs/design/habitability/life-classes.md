@@ -133,13 +133,13 @@ Everything above is also what the planet page can say about a world's life, in p
 
 ### 5.1 The rungs
 
-The five timeline milestones stay (`tuning.LIFE_MILESTONES`: abiogenesis, photosynthesis, complex cells, multicellularity, technological civilization), because GEN.750 owns them and the database already stores their ages. The ladder gives them class-specific names and adds animal grades from the complexity index (section 7.3), which needs no new timeline step.
+The five timeline milestones stay (`tuning.LIFE_MILESTONES`: abiogenesis, first producers, complex cells, multicellularity, technological civilization), because GEN.750 owns them and the database already stores their ages. The ladder gives them class-specific names and adds animal grades from the complexity index (section 7.3), which needs no new timeline step.
 
 | Rung | Milestone behind it | Plain meaning | Class words (examples) |
 |---|---|---|---|
 | 0 No life | none | conditions are met but life has not started, or conditions are not met | "supports Class N life, none yet" |
 | 1 Origin | abiogenesis | chemotroph microbes | all classes: "microbial origin" |
-| 2 Producers | the "photosynthesis" milestone, renamed per class | the class's own food maker is running | 1: oxygenating mats; 2: anoxic mats, methane air; 3 and 4: dark chemosynthetic mats; 5: acid cloud plankton; 6, 7, 8: slow microbial communities |
+| 2 Producers | the `first_producers` milestone (named by the class's own energy source, `LifeClass.producer_step`, GEN.1976), with its words per class | the class's own food maker is running | 1: oxygenating mats; 2: anoxic mats, methane air; 3 and 4: dark chemosynthetic mats; 5: acid cloud plankton; 6, 7, 8: slow microbial communities |
 | 3 Complex cells | complex cells | cells with internal structure | protists and plankton |
 | 4 Multicellular | multicellularity | macroscopic life | Flora and sponge-grade fauna (Class 1); tube communities (Class 4); colonial mats at best for strange solvents |
 | 5 Animals, by grade | multicellularity plus the complexity index | grade A1 sessile or sponge-like; A2 small mobile; A3 large active | grade comes from the energy and oxidant budget (7.3), so a Class 4 vent world can have A1 or A2 and a Class 1 world with high O2 can reach A3 |

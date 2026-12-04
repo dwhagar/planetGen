@@ -85,7 +85,7 @@ def scores(microbial_likelihood, complex_likelihood, stage, milestone_age_gyr=No
     if microbial == 0:
         return 0, 0, 0, 0
     flora = fauna = sentient = 0
-    if light_producer and rank >= stage_index("photosynthesis"):
+    if light_producer and rank >= stage_index("first_producers"):
         flora = microbial
         if rank < stage_index("multicellularity"):
             flora = min(flora, tuning.LIFE_SCORE_SIMPLE_FLORA_MAX)

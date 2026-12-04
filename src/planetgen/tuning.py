@@ -2517,7 +2517,7 @@ EVOLUTIONARY_TIMELINES = {
     "normal": { # Changed from "norm" to "normal" for consistency
         "star_lifespan": 10.0, # Billion Years
         "abiogenesis": 0.5, # Billion Years
-        "photosynthesis": 1.5, # Billion Years
+        "first_producers": 1.5, # Billion Years
         "complex_cells": 2.5, # Billion Years
         "multicellularity": 4.0, # Billion Years
         "technological_civilization": 4.5 # Billion Years
@@ -2525,7 +2525,7 @@ EVOLUTIONARY_TIMELINES = {
     "fast": {
         "star_lifespan": 0.1, # Billion Years (100 Million Years)
         "abiogenesis": 0.005, # Billion Years (5 Million Years)
-        "photosynthesis": 0.015, # Billion Years (15 Million Years)
+        "first_producers": 0.015, # Billion Years (15 Million Years)
         "complex_cells": 0.030, # Billion Years (30 Million Years)
         "multicellularity": 0.050, # Billion Years (50 Million Years)
         "technological_civilization": 0.080 # Billion Years (80 Million Years)
@@ -2533,7 +2533,7 @@ EVOLUTIONARY_TIMELINES = {
     "slow": {
         "star_lifespan": 1000.0, # Billion Years (1 Trillion Years)
         "abiogenesis": 3.0, # Billion Years
-        "photosynthesis": 8.0, # Billion Years
+        "first_producers": 8.0, # Billion Years
         "complex_cells": 15.0, # Billion Years
         "multicellularity": 25.0, # Billion Years
         "technological_civilization": 35.0 # Billion Years
@@ -2561,7 +2561,7 @@ below this counts as none (GEN.206, and a life score of 0, GEN.649): the habitab
 index allows no life of that kind, so the description must not claim it.
 """
 
-LIFE_MILESTONES = ("abiogenesis", "photosynthesis", "complex_cells", "multicellularity", "technological_civilization")
+LIFE_MILESTONES = ("abiogenesis", "first_producers", "complex_cells", "multicellularity", "technological_civilization")
 """
 tuple[str]: The evolutionary milestones (`EVOLUTIONARY_TIMELINES` keys) in ascending order of life
 complexity. `evolution.MILESTONE_KEYS` and `physics.life_scores` read it.
@@ -2621,7 +2621,7 @@ LIFE_SCORE_MAX = 9
 """int: The top of the four life scores (Microbial, Flora, Fauna, Sentient): 0 is none, 9 is abundant (GEN.649)."""
 
 LIFE_SCORE_SIMPLE_FLORA_MAX = 3
-"""int: The most flora a world can show before multicellular life: mats and algae (stage photosynthesis or complex
+"""int: The most flora a world can show before multicellular life: mats and algae (stage first_producers or complex
 cells) never rise above this, however kind the surface (DESIGN, GEN.649)."""
 
 LIFE_SCORE_SENTIENT_FULL_GYR = 0.01
