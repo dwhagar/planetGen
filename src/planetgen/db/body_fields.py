@@ -94,7 +94,7 @@ FIELDS = (
     F('life_milestone_age_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v110: the age of that milestone, Gy', 'r': 'v207 (GEN.1111)'}),
     F('life_system_age_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v110: the age of the system the timeline was written at, Gy', 'r': 'v207 (GEN.1111)'}),
     F('life_age_abiogenesis_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v156 (DB.100): the age the pace reaches abiogenesis, Gy', 'r': 'v207 (GEN.1111)'}),
-    F('life_age_first_producers_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v156 (DB.100): the age the pace reaches the first producers, Gy; named life_age_photosynthesis_gyr until v286 (GEN.1976)', 'r': 'v207 (GEN.1111)'}),
+    F('life_age_first_producers_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v286 (GEN.1976)', 'r': 'v207 (GEN.1111)'}),
     F('life_age_complex_cells_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v156 (DB.100): the age the pace reaches complex cells, Gy', 'r': 'v207 (GEN.1111)'}),
     F('life_age_multicellularity_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v156 (DB.100): the age the pace reaches multicellularity, Gy', 'r': 'v207 (GEN.1111)'}),
     F('life_age_technological_civilization_gyr', 'DOUBLE', unit='Gyr', c={'pm': 'v156 (DB.100): the age the pace reaches technological civilization, Gy', 'r': 'v207 (GEN.1111)'}),
