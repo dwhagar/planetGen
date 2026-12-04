@@ -108,11 +108,19 @@ def test_a_belt_with_no_solids_has_no_dust_and_a_bad_belt_is_refused():
         debris_dust.belt_fractional_luminosity(100.0, 10.0, 2.0, 300.0, 2000.0, 5.0, 1.0, lambda r: 1.0)
 
 
+_BUILT = {}
+"""dict: The systems the tests of this file built, by `(overrides, seed)` (TEST.912): the test of the disk's edges (seeds 1 to 30) and the survey share (seeds 1 to 60) read the same config and the first
+thirty seeds of it, so a system is built once for the run (about 40 s each) and read again. Every test of the file only reads a system."""
+
+
 def _systems(count, **overrides):
     config = _config(**overrides)
     for seed in range(1, count + 1):
-        draw.set_run_seed(seed)
-        yield StarSystem(system_config=config)
+        key = (tuple(sorted(overrides.items())), seed)
+        if key not in _BUILT:
+            draw.set_run_seed(seed)
+            _BUILT[key] = StarSystem(system_config=config)
+        yield _BUILT[key]
 
 
 def test_a_star_with_a_disk_has_the_edges_of_its_outer_belt():
