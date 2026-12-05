@@ -44,7 +44,7 @@ import pytest
 from hypothesis import HealthCheck, assume, example, given, note, settings
 from hypothesis import strategies as st
 
-from planetgen.generation import evolution
+from planetgen.generation import condition_request, evolution
 from planetgen.physics import constants as pc, kepler as km
 from planetgen.generation import life as planetLife
 from planetgen.physics import life_complexity, life_timeline, planets as pp
@@ -105,7 +105,7 @@ SLOT_SPEC = st.one_of(
     st.fixed_dictionaries(
         {"type": st.just("planet")},
         optional={
-            "planet_class": st.sampled_from(PLANET_CLASSES),
+            "conditions": st.sampled_from(PLANET_CLASSES).map(condition_request.conditions_of_class),
             "moons": st.integers(min_value=-3, max_value=10**6),
         },
     ),
