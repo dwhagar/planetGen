@@ -373,17 +373,18 @@ def test_an_air_with_carbonyl_sulphide_makes_a_column():
 def test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step():
     """GEN.1781 (IR22): the cloud's liquid is the liquid-vapor density contrast of water against its value at the Earth's surface: whole there and under, falling with the temperature to 0 at
     water's critical temperature and staying 0; the air's share follows with no step at the water table's top."""
-    from planetgen.physics import saturation
+    from planetgen.physics import gases, saturation
 
+    WATER_CRITICAL = gases.gas("H2O").critical_temperature_k      # read from the gas table, as `liquid_contrast` does (TEST.922: no copy of the constant)
     assert rc.liquid_contrast(250.0) == 1.0 and rc.liquid_contrast(rc.CLOUD_REFERENCE_K) == 1.0
-    assert rc.liquid_contrast(rc.WATER_CRITICAL_K) == 0.0 and rc.liquid_contrast(900.0) == 0.0
-    grid = np.linspace(rc.CLOUD_REFERENCE_K, rc.WATER_CRITICAL_K, 400)
+    assert rc.liquid_contrast(WATER_CRITICAL) == 0.0 and rc.liquid_contrast(900.0) == 0.0
+    grid = np.linspace(rc.CLOUD_REFERENCE_K, WATER_CRITICAL, 400)
     values = [rc.liquid_contrast(float(t)) for t in grid]
     assert all(later <= earlier + 1.0e-12 for earlier, later in zip(values, values[1:]))
     assert 0.7 < rc.liquid_contrast(500.0) < 0.85      # the steam tables' 818 of 999 kg/m3 (0.82) at 500 K
     steam = rc.Column({"H2O": 1.0e7, "N2": 1.0e6}, 9.81)
     top = rc.WATER_TABLE_TOP_K
-    assert steam.cloud_share(rc.WATER_CRITICAL_K) == 0.0 and steam.cloud_share(700.0) == 0.0
+    assert steam.cloud_share(WATER_CRITICAL) == 0.0 and steam.cloud_share(700.0) == 0.0
     assert abs(steam.cloud_share(top + 1.0e-6) - steam.cloud_share(top - 1.0e-6)) < 1.0e-4      # no step where the table ends
     assert steam.cloud_share(600.0) < steam.cloud_share(500.0)
     air = rc.Column({"N2": 1.0e5 - 1.0e3, "H2O": 1.0e3}, 9.81)       # the Earth's air keeps its share (IR12) at its own temperature

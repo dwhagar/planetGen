@@ -2,6 +2,38 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5048+db286.gen150.api14] - 2026-12-05
+
+**Headline:** The cloud model reads water's critical temperature from the gas table again, with no copy of the constant.
+
+### Fixed
+- TEST.922: `test_saturation_single_source` was red on main because `WATER_CRITICAL_K` came back in `physics/radiative_convective.py` (PR 7580, GEN.1781: the cloud of a hot water air follows water's density contrast to the critical point). `liquid_contrast` now reads `gases.gas("H2O").critical_temperature_k` where it uses it, as `hydrosphere.water_boiling_k` does, and the module constant is gone; `test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step` reads the same value from the gas table.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5047+db286.gen150.api14] - 2026-12-05
+
+**Headline:** The run store's record upsert no longer uses the deprecated `VALUES(col)`, and the 3D system view reads the length of a year from the unit registry.
+
+### Fixed
+- TEST.921: `queue/runstore.py` (PR 7628, OPS.314 and OPS.324) wrote its `engine_run_records` upsert with `VALUES(col)` in `ON DUPLICATE KEY UPDATE`, which `test_sql_portability` refuses for a new use (deprecated since MySQL 8.0.20; the row-alias form is a syntax error on MariaDB). It passes the three values again as parameters, which is the same on every server and adds nothing to the guard's allowed list.
+- MAP.438: `systemview3d.js` (PR for MAP.433, the Trojan region arc) declared `SECONDS_PER_YEAR = 365.25 * 86400`, so `test_unit_registry_js` failed. It is now `convert(1, "yr", "s")` from `unitregistry.js`, the way `AU_KM` is read, with the same value (31,557,600 s).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5046+db286.gen150.api14] - 2026-12-05
+
+**Headline:** Three broad `except` handlers no longer swallow bugs silently, and the run store's wait line writes its time in the standard form.
+
+### Fixed
+- TEST.920: `test_every_broad_except_reraises_or_logs` was red on main for three handlers that neither re-raise nor log, brought in by PR 7627 (OPS.325 to OPS.329: `cli/clear_caches.py` `wipe`, `cli/tiles.py` `_existing_databases`) and PR 7628 (OPS.314 and OPS.324: `queue/runstore.py` `wait_line`). `wipe` now catches only what an unreachable Redis raises (`RedisError`, `OSError`) and `_existing_databases` only what a server that cannot answer raises (a MySQL error, `OSError`); any other error is a bug and now shows. `wait_line` is a diagnostic that must never raise, so it stays broad but logs the error through `log.swallowed`. Tests cover each.
+- TEST.902: `queue/runstore.py` wrote the ledger answer time by hand (`{LEDGER_ANSWER_SECONDS} s`, PR 7628); it now uses `format_duration_seconds` ("10s"), which `test_hand_formatted_units` asks for. `test_runstore.py` expects the new text.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5045+db286.gen150.api14] - 2026-12-04
 
 **Headline:** Every selection of tests (`scripts/test.py changed`, the train gate and the PR picker) now runs one named list of guard tests, whatever the change.
