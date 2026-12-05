@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5054+db288.gen150.api15] - 2026-12-05
+
+**Headline:** A regular moon's eccentricity now wears down under the tide of its orbit like any other body's, unless a resonance or a neighbour forces it, so a lone moon is no longer heated for billions of years by an orbit nothing keeps eccentric.
+
+### Fixed
+- GEN.2003 (bug): `planets.generate_orbit_shape` left a regular moon (disk, impact, ring, binary) on its drawn eccentricity for ever and settled only captured ones, so a lone moon of 8.1e22 kg on e = 0.007 round a planet of 8.6e24 kg (seed 9101, Miorutor Va) was heated 2.4e14 W (5.8 W/m2) for 4.3 Gyr: 3e31 J against 2e29 J of orbit energy. Every moon now goes through `orbit_elements.settled_eccentricity`, whose decay time is the shorter of the cold one and `2 E_orb e^2 / P`, so the heat is paid from the orbit. A moon near a first-order ratio keeps the eccentricity its neighbours force on it (`moon_resonances`, through `build.resonance_e`, which `settle_orbit` keeps as a floor), and so does one held by the evection resonance. The tide bound of `tests/test_moon_tide_against_a_retrograde_spin.py` now holds Miorutor Va too.
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5053+db288.gen150.api15] - 2026-12-05
 
 **Headline:** A planet that spins backwards (a tilt over 90 degrees) no longer reads its own corotating moon as raising a tide at twice the spin rate, so no moon heats a planet by a hundred petawatts out of a sign mismatch.
