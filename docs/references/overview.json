@@ -18,7 +18,7 @@
       "T3": 246,
       "T4": 166,
       "T5": 164,
-      "T6": 555,
+      "T6": 556,
       "T7": 168,
       "T8": 8,
       "T9": 247
@@ -27,10 +27,10 @@
       "L0": 1191,
       "L1": 443,
       "L2": 116,
-      "L3": 284,
+      "L3": 285,
       "L4": 66
     },
-    "rows": 2100
+    "rows": 2101
   },
   "tiers": [
     [
@@ -113,11 +113,11 @@
     },
     "educated_guess_from_physics": {
       "percent": 43,
-      "rows": 895
+      "rows": 896
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 466
+      "rows": 467
     },
     "read_from_a_source": {
       "percent": 26,

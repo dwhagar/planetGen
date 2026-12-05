@@ -82185,6 +82185,52 @@
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
       "title": "Stand-ins of the oxidation of a belt's dry material (GEN.475)"
+    },
+    {
+      "key": "6.344",
+      "number": "6.344",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.SMALL_BODY_MOON_MIN_MASS_RATIO 1e-3: the lightest satellite of a small body, as a share of the body's mass (a tenth of its width at one density)"
+            ],
+            [
+              "The range it moves in",
+              "1e-4 to 1e-2"
+            ],
+            [
+              "Where it holds",
+              "small bodies of 1 to 1,000 km in the hosting gate's four populations"
+            ],
+            [
+              "What would show it wrong",
+              "a measured size-ratio distribution of small-body binaries with a large share under a tenth of the primary's width (the survey limit then sets the floor lower) or none under a third"
+            ],
+            [
+              "What replaces it",
+              "the size-ratio distribution of real small-body binaries, secondary to primary (GEN.1997)"
+            ],
+            [
+              "Evidence",
+              "the surveys behind the rows see companions down to about a tenth of the primary's width by lightcurve and radar ([R2874], read second-hand; satellite mass ratios 1e-6 to 1e-2 of the large main-belt asteroids), and the fission mass ratio is mostly over 0.2 [R2131]; the number is hand-set inside that, not fitted"
+            ]
+          ],
+          "id": "SBM1",
+          "key": "6.344:SBM1",
+          "kind": "P",
+          "slug": "6-344-sbm1",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.SMALL_BODY_MOON_MIN_MASS_RATIO 1e-3: the lightest satellite of a small body, as a share of the body's mass (a tenth of its width at one density)"
+        }
+      ],
+      "slug": "6-344-stand-ins-of-the-lightest-satellite-of-a-small-body-gen-1996",
+      "title": "Stand-ins of the lightest satellite of a small body (GEN.1996)"
     }
   ]
 }
