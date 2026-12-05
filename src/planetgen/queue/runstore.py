@@ -16,6 +16,7 @@ import json
 
 from planetgen.queue import runrecord
 from planetgen.util import log
+from planetgen.util.format import format_duration_seconds
 
 KEEP_DAYS = runrecord.KEEP_SECONDS // 86400
 """int: How long a record is kept after its last change, as long as Redis keeps a finished run; older ones are dropped by `restore_lost`."""
@@ -216,8 +217,9 @@ def wait_line(conn, run_id, what, seconds):
             return f"{head}: {waiting_words(control, int(found['ledger_run']))}."
         finally:
             control.close()
-    except Exception as exc:  # noqa: BLE001 -- the line is said whatever the ledger does
-        return f"{head}: the ledger did not answer within {LEDGER_ANSWER_SECONDS} s ({type(exc).__name__}: {str(exc)[:160]}); a lock held on engine_jobs or a database that is down stops it."
+    except Exception as exc:  # noqa: BLE001 -- a wait line is a diagnostic that never raises: the wait it describes must go on whatever the ledger does
+        log.swallowed("runstore", "the ledger's answer for a wait line", exc)
+        return f"{head}: the ledger did not answer within {format_duration_seconds(LEDGER_ANSWER_SECONDS)} ({type(exc).__name__}: {str(exc)[:160]}); a lock held on engine_jobs or a database that is down stops it."
 
 
 def stuck_reason(control, ledger_run, counts, seconds):
