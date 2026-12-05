@@ -131,7 +131,6 @@ SKIN_NOTE = "skin temperature: the radiative equilibrium of a thin gray layer, (
 
 SIGMA = constants.STEFAN_BOLTZMANN_CONSTANT
 WATER_MOLAR_MASS = gases.gas("H2O").molar_mass
-WATER_CRITICAL_K = gases.gas("H2O").critical_temperature_k
 R = constants.R
 
 
@@ -141,7 +140,7 @@ def liquid_contrast(temperature_k):
     its critical temperature as `(1 - T/T_c)^CLOUD_LIQUID_EXPONENT`, against its value at the Earth's surface (`CLOUD_REFERENCE_K`), and 1 where it is larger (a colder surface).
     Continuous and falling; 0 from the critical temperature up.
     """
-    critical = WATER_CRITICAL_K
+    critical = gases.gas("H2O").critical_temperature_k
     if temperature_k >= critical:
         return 0.0
     ratio = ((1.0 - temperature_k / critical) / (1.0 - CLOUD_REFERENCE_K / critical)) ** CLOUD_LIQUID_EXPONENT

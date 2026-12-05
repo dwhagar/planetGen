@@ -250,7 +250,20 @@ def test_a_wait_line_says_when_the_ledger_does_not_answer(monkeypatch):
         raise OSError("Lock wait timeout exceeded")
     monkeypatch.setattr(planrows, "control_connection", refuse)
     line = runstore.wait_line(None, "r1", "the plan of stage 3", 3600)
-    assert line.startswith("Waiting 1h for the plan of stage 3: the ledger did not answer within 10 s (OSError: Lock wait timeout exceeded)") and "lock held on engine_jobs" in line
+    assert line.startswith("Waiting 1h for the plan of stage 3: the ledger did not answer within 10s (OSError: Lock wait timeout exceeded)") and "lock held on engine_jobs" in line
+
+
+def test_a_wait_line_that_cannot_ask_the_ledger_logs_the_error_and_still_never_raises(monkeypatch):
+    """TEST.920: the wait line is a diagnostic and never raises, but it no longer swallows silently: the error goes to `log.swallowed`."""
+    from planetgen.queue import planrows
+    from planetgen.util import log
+
+    def refuse(conn, run_id):
+        raise KeyError("a bug in the ledger code")
+    seen = []
+    monkeypatch.setattr(planrows, "control_connection", refuse)
+    monkeypatch.setattr(log, "swallowed", lambda area, what, exc: seen.append((area, type(exc).__name__)))
+    assert "the ledger did not answer" in runstore.wait_line(None, "r1", "x", 5) and seen == [("runstore", "KeyError")]
 
 
 def test_the_follower_of_a_run_says_what_it_waits_on_every_few_minutes(monkeypatch):
