@@ -25,6 +25,7 @@ PROSE_TEXT_COLUMNS = {
     ("facilities", "description"), ("facilities", "ratings_note"), ("facility_types", "description"),
     ("facility_type_fields", "choices"), ("planets", "atmosphere"),
     ("planets", "composition"), ("moons", "atmosphere"),
+    ("system_config_slots", "conditions"),      # GEN.688: the conditions a slot asks for as the words a person writes (`mass_earth>=1, mass_earth<10`), not a JSON block
     ("moons", "composition"),
     ("star_systems", "location"), ("star_systems", "system_flavor_text"),
     ("asteroid_belts", "composition_summary"), ("asteroid_fields", "composition_summary"),

@@ -3,14 +3,14 @@
   "name": "Sol",
   "num_orbits": 9,
   "slots": [
-    {"type": "planet", "planet_class": "B", "moons": 0},
-    {"type": "planet", "planet_class": "N", "moons": 0},
-    {"type": "planet", "planet_class": "M", "moons": 1},
-    {"type": "planet", "planet_class": "C", "moons": 2},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, gravity_g<0.5, temperature_k>=273.15, share_h2<0.3, share_so2<0.03", "moons": 0},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, pressure_pa>=1000000.0, temperature_k>=400.0, share_h2<0.3", "moons": 0},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, o2_partial_pa>=16000.0, o2_partial_pa<35500.0, co2_partial_pa<1000.0, reducing_share<0.05, pressure_pa>=50000.0, pressure_pa<250000.0, gravity_g>=0.75, gravity_g<2.0, share_h2<0.3, share_so2<0.03, temperature_k>=275.0, temperature_k<305.0, hottest_region_k<310.0, coldest_region_k>=250.0, night_temperature_k>=245.0, wet_bulb_c<31.0, ocean_fraction>=0.2, ocean_fraction<0.95, phase_water=1.0", "moons": 1},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa<10.0, mass_earth>=0.1, mass_earth<1.5", "moons": 2},
     {"type": "asteroid_belt"},
-    {"type": "planet", "planet_class": "J", "moons": 4},
-    {"type": "planet", "planet_class": "J", "moons": 5},
-    {"type": "planet", "planet_class": "I", "moons": 5},
-    {"type": "planet", "planet_class": "I", "moons": 1}
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=35.0", "moons": 4},
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=35.0", "moons": 5},
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=10.0, mass_earth<35.0", "moons": 5},
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=10.0, mass_earth<35.0", "moons": 1}
   ]
 }

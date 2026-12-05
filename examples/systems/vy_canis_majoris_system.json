@@ -3,6 +3,6 @@
   "name": "VY Canis Majoris",
   "num_orbits": 1,
   "slots": [
-    {"type": "planet", "planet_class": "I", "moons": 2}
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=10.0, mass_earth<35.0", "moons": 2}
   ]
 }
