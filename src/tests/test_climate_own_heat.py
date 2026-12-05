@@ -185,7 +185,7 @@ def test_the_final_air_hands_the_ice_law_the_own_heat(monkeypatch):
 
 def _knee_air(temperature_k, own_factor):
     state = types.SimpleNamespace(mean_molar_mass_kg_mol=0.044, density_kg_m3=1.5, scale_height_m=1.0e4)
-    return types.SimpleNamespace(partials_pa={"CO2": 2.0e4}, temperature_k=temperature_k, greenhouse_factor=own_factor, albedo=None, at_ceiling=False, warming=None, knee=True,
+    return types.SimpleNamespace(partials_pa={"CO2": 2.0e4}, temperature_k=temperature_k, greenhouse_factor=own_factor, albedo=None, at_ceiling=False, warming=None, knee=True, converged=False, jump=False,
                                  pressure_pa=2.0e4, state=state, retention_cap_pa=None, co2_sink=None, entry_state=None, late_state=None, late=None, degassed=None)
 
 
