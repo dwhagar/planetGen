@@ -255,15 +255,10 @@ def dry_radius_km(mass_kg, radius_km, rock):
     return radius_km * dry ** (1.0 / 3.0)
 
 
-def liquidus_k(pressure_gpa):
-    """The mantle's liquidus at `pressure_gpa`, K: `a_l (p + p_l)^c_l` ([R2857], `tuning.INTERIOR_LIQUIDUS_*`)."""
-    return tuning.INTERIOR_LIQUIDUS_COEFFICIENT_K_GPA * (pressure_gpa + tuning.INTERIOR_LIQUIDUS_OFFSET_GPA) ** tuning.INTERIOR_LIQUIDUS_EXPONENT
-
-
 def mantle_ceiling_k(gravity, thickness_m):
-    """The hottest the one-box mantle is, K: the liquidus at the pressure in the middle of the mantle (`MANTLE_DENSITY g d / 2`). 3,100 K for the
+    """The hottest the one-box mantle is, K: the liquidus (`tidal_heating.liquidus_k`, [R2857]) at the pressure in the middle of the mantle (`MANTLE_DENSITY g d / 2`). 3,100 K for the
     Earth, 1,900 K for a body the size of the Moon."""
-    return liquidus_k(MANTLE_DENSITY * gravity * thickness_m / 2.0e9)
+    return tidal_heating.liquidus_k(MANTLE_DENSITY * gravity * thickness_m / 2.0e9)
 
 
 @dataclass(frozen=True)
@@ -293,7 +288,7 @@ class Mantle:
 
     @property
     def liquidus_k(self):
-        """All melt at and above it (`tidal_heating.liquidus_k`)."""
+        """All melt at and above it (`tidal_heating.liquidus_k`): `ceiling_k`, read at the same pressure (GEN.1937)."""
         return tidal_heating.liquidus_k(self.pressure_gpa)
 
     @property

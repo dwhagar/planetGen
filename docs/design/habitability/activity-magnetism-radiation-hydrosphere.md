@@ -221,9 +221,10 @@ induced fields from their oceans, a flag for GEN.88).
 ### 3.3 Tidal locking
 
 [R1584] (the form used by `tidal_spin`, GEN.731, which gives every body its own Love number and quality factor,
-`interior_heat.tidal_response`): `t = (omega0 - omega_final) / rate`, `rate = 3 k2 G M*^2 R^3 / (alpha m a^6 Q)`, with alpha the moment-of-inertia
-factor (0.33 rock). The table below was worked with the earlier fixed Q/k2 = 3,333 for moons (Q 100, k2 0.03) and with k2 = 0.3 for a
-rocky planet (10x faster); a rigid Earth-sized planet now has k2 about 0.5.
+`interior_heat.tidal_response`): `t = (omega0 - omega_final) / rate`, `rate = (3/2) k2 G M*^2 R^3 / (alpha m a^6 Q)`, with alpha the moment-of-inertia
+factor (0.33 rock). The 3/2 is the torque of [R2606: Eq. 1] for the standard Q (GEN.1928; the rate was written with 3 until then, twice the torque,
+so the product's times are now twice those of the table). The table below was worked with that 3, with the earlier fixed Q/k2 = 3,333 for moons
+(Q 100, k2 0.03) and with k2 = 0.3 for a rocky planet (10x faster); a rigid Earth-sized planet now has k2 about 0.5.
 Earth-mass, Earth-size planet at S = 1, initial P = 24 h [C]:
 
 | Star (Msun) | a (AU) | `t_lock`, k2 = 0.3 | `t_lock`, project Q/k2 |
@@ -310,10 +311,15 @@ induces in its parent's turning field. The parent's equatorial dipole field at
 the moon's orbit, `mu0 M f_dip / (4 pi a^3)` (Jupiter at Europa: 520 nT),
 reaches the moon as 0.4 of its strength at the synodic period
 (`1 / |1/P_rot - 1/P_orb|`, 11.2 h for Europa); the ocean answers as a thin
-conducting shell with `|A| = x / sqrt(1 + x^2)`, `x = omega mu0 sigma h R / 2`
-(Europa: 0.9997, Galileo's fit about 0.97), and the moment is `2 pi R^3 A B /
-mu0`: 3.9e18 A m2 for Europa, 103 nT at its equator, and 6.5e17 A m2 (4.6 nT)
-for Callisto. `sigma` is 2.75 S/m for a neutral ocean ([R1785]'s
+conducting shell with `|A| = x / sqrt(1 + x^2)`, `x = omega mu0 sigma h R / 3`
+(Europa: 0.9993, Galileo's fit about 0.97), and the moment is `2 pi R^3 A B /
+mu0`: 3.9e18 A m2 for Europa, 103 nT at its equator, and 6.5e17 A m2 (4.7 nT)
+for Callisto. The third is the shell's own (GEN.1940; the divisor was 2): the
+field drives a current sheet `K sin(theta)`, `K = i omega sigma h R (B + B_i) / 2`
+by Faraday's law round a circle of latitude, and the sheet makes the uniform
+field `B_i = -(2/3) mu0 K` inside itself, so the answer is `i x / (1 + i x)`.
+An ocean many skin depths thick answers with 1 either way; a thin or slowly
+excited one (`x` under 1) had half again the moment it has. `sigma` is 2.75 S/m for a neutral ocean ([R1785]'s
 Europa), 0.5 ice-sealed, 5 chloride brine, 3 soda and 10 acid sulfate. No draw
 is made. A moon whose parent turns with it (tidally locked) sees no change and
 gets 0.
