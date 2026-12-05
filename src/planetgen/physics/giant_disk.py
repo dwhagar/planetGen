@@ -71,7 +71,7 @@ def thermal_ratio(planet):
     distance = planets.formation_distance_au(planet)
     if not (distance > 0.0 and luminosity > 0.0 and initial_mass_sol > 0.0):
         return math.inf      # a body with no star or no place to have formed at is not held to a disk's thermal mass
-    star_mass_kg = initial_mass_sol * constants.SOLAR_MASS_TO_KG
+    star_mass_kg = units.convert(initial_mass_sol, "Msun", "kg")
     return planet.mass / thermal_mass_kg(distance, luminosity, star_mass_kg)
 
 
