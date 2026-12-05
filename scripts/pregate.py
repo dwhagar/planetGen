@@ -134,6 +134,36 @@ def duplicate_definitions(files):
     return found
 
 
+SQL_STARTS = ("CREATE", "ALTER", "DROP", "INSERT", "UPDATE", "DELETE", "REPLACE", "SET", "RENAME")
+"""tuple: The words a statement of `schema.sql` or `control_schema.sql` may begin with; anything else is a fragment the splitter cut out of a statement."""
+
+
+def schema_problems(root=None):
+    """`['what is wrong']` with the schema files of the tree at `root` (TEST.918), found without a database: `scripts/build_body_tables.py --check`
+    (the body tables `schema.sql` holds are what `body_fields.py` writes), then `schema.sql` and `control_schema.sql` cut into statements by the
+    store's own `split_script`, each of which must begin with a DDL word and close every parenthesis. Train 73's first head passed the pre-gate with
+    a `;` inside a column comment: the splitter cut the statement in two and every database test failed in setup."""
+    root = pathlib.Path(root) if root else ROOT
+    problems = []
+    check = subprocess.run([sys.executable, str(root / "scripts" / "build_body_tables.py"), "--check"], cwd=root, capture_output=True, text=True)
+    if check.returncode != 0:
+        problems.append("build_body_tables.py --check: " + (check.stdout + check.stderr).strip()[-400:])
+    check = subprocess.run(
+        [sys.executable, "-c", "import re, sys\nfrom planetgen.db import store\nfor path in (store.SCHEMA_PATH, store.CONTROL_SCHEMA_PATH):\n"
+         "    for n, text in enumerate(store.split_script(open(path, encoding='utf-8').read()), 1):\n"
+         "        print(path.rsplit('/', 1)[-1], n, text.split(None, 1)[0].upper() if text.split() else '', (lambda t: t.count('(') - t.count(')'))(re.sub('--[^\\n]*', '', text)), text[:60].replace(chr(10), ' '))"],
+        cwd=root, env=dict(os.environ, PYTHONPATH=str(root / "src")), capture_output=True, text=True)
+    if check.returncode != 0:
+        return problems + ["the store could not read the schema files: " + check.stderr.strip()[-400:]]
+    for line in check.stdout.splitlines():
+        name, number, word, depth, text = (line.split(" ", 4) + [""])[:5]
+        if word not in SQL_STARTS:
+            problems.append(f"{name} statement {number} begins with a fragment, not a statement (a `;` inside a comment or text?): {text!r}")
+        elif depth != "0":
+            problems.append(f"{name} statement {number} does not close its parentheses: {text!r}")
+    return problems
+
+
 def step(label, ok, detail=""):
     print("%-22s %s%s" % (label, "ok" if ok else "FAIL", ("\n" + detail.rstrip()) if detail and not ok else ""))
     return ok
@@ -201,6 +231,9 @@ def main(argv=None):
         results.append(step("generated files", gen.returncode == 0, (gen.stdout + gen.stderr)[-600:]))
         ok, text = merged_generated_check(args.base)
         results.append(step("generated (merged)", ok, text + "\nrepair: merge %s, then python scripts/regenerate_generated.py, commit" % args.base))
+
+    problems = schema_problems()
+    results.append(step("schema.sql", not problems, "\n".join(problems)))
 
     if not args.no_tests and tests:
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
