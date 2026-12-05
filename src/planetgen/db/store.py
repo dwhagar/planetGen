@@ -135,6 +135,7 @@ _au_to_km = units.converter("au", "km")
 _km_to_au = units.converter("km", "au")
 _yr_to_s = units.converter("yr", "s")
 _s_to_yr = units.converter("s", "yr")
+_kg_to_earth = units.converter("kg", "Mearth")
 _au_yr_to_kms = units.converter("au_yr", "km_s")
 _SECONDS_PER_YEAR = _yr_to_s(1.0)
 
@@ -4165,7 +4166,7 @@ def _rogue_mass_bin(planet, context):
     The mass bin of a rogue planet built through the planet chain (DB.136), from its mass by the one function the top-up uses for the rogues it makes
     (`rogue_topup.mass_bin_of`). A body lighter than the lightest bin has no bin of its own and is the lightest, `terrestrial`.
     """
-    mass_earth = planet.mass / physical_constants.EARTH_MASS_TO_KG
+    mass_earth = _kg_to_earth(planet.mass)
     return rogue_topup.mass_bin_of(max(mass_earth, rogue_topup.MIN_MASS_EARTH))
 
 
