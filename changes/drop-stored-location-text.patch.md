@@ -8,4 +8,3 @@
 - UX.330: the system page's breadcrumb took the sector's name out of the stored text and fell back to "Sector"; it now shows the sector's current name, and so does the Location row.
 
 generation-affects: none
-api-version: changed
