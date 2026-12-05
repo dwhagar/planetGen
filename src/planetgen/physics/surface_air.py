@@ -998,10 +998,9 @@ def _solve(setting, start_temperature_k):
             if st['escape_bar'] is not None and family in mixture_escape.FAMILIES:
                 # GEN.1933: the light gases are tried against the air that STANDS, the one left once the rest has frozen out (a cold body's carbon monoxide that is ice does not
                 # carry its hydrogen up or slow it); what leaves is taken out of the column and the rest freezes out again, as the heavier air that is left has a higher mean mass
-                # and so higher partial pressures (`freeze_out`). The loss is worked from the fresh moles every step, so it is never taken twice.
+                # and so higher partial pressures (`freeze_out`). The loss is worked from the fresh moles every step, so it is never taken twice, and at the pressure the air settled at (`escape_bar`), not at the thinner one a step that has lost its share stands at (that would lose the air again at every step).
                 for _ in range(ESCAPE_FREEZE_PASSES):
-                    pressure_left = surface_pressure.pressure_pa(math.fsum(n * gases.gas(f).molar_mass for f, n in left.items()), setting.gravity_m_s2, setting.radius_m)
-                    kept = mixture_escape.standing_kept(subject, left, pressure_left, fed=reservoirs)
+                    kept = mixture_escape.standing_kept(subject, left, st['escape_bar'] * 1.0e5, fed=reservoirs)
                     lost = {f: n * (1.0 - kept[f]) for f, n in left.items() if kept[f] < 1.0}
                     if not lost:
                         break
