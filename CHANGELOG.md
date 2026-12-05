@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5048+db286.gen150.api14] - 2026-12-05
+
+**Headline:** The cloud model reads water's critical temperature from the gas table again, with no copy of the constant.
+
+### Fixed
+- TEST.922: `test_saturation_single_source` was red on main because `WATER_CRITICAL_K` came back in `physics/radiative_convective.py` (PR 7580, GEN.1781: the cloud of a hot water air follows water's density contrast to the critical point). `liquid_contrast` now reads `gases.gas("H2O").critical_temperature_k` where it uses it, as `hydrosphere.water_boiling_k` does, and the module constant is gone; `test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step` reads the same value from the gas table.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5047+db286.gen150.api14] - 2026-12-05
 
 **Headline:** The run store's record upsert no longer uses the deprecated `VALUES(col)`, and the 3D system view reads the length of a year from the unit registry.
