@@ -51,12 +51,13 @@ def persist(conn, run_id):
             return False
         from planetgen.queue import planrows
         record = _record(conn, run_id)
+        ledger_run, state, text = int(record["run"][planrows.ENGINE_RUN_FIELD]), record["run"].get("state", ""), json.dumps(record, separators=(",", ":"))
         control = planrows.control_connection(conn, run_id)
         try:
             control.execute(
                 "INSERT INTO engine_run_records (run_id, ledger_run, state, record, updated_at) VALUES (?, ?, ?, ?, NOW(6))"
-                " ON DUPLICATE KEY UPDATE ledger_run = VALUES(ledger_run), state = VALUES(state), record = VALUES(record), updated_at = NOW(6)",
-                (run_id, int(record["run"][planrows.ENGINE_RUN_FIELD]), record["run"].get("state", ""), json.dumps(record, separators=(",", ":"))))
+                " ON DUPLICATE KEY UPDATE ledger_run = ?, state = ?, record = ?, updated_at = NOW(6)",
+                (run_id, ledger_run, state, text, ledger_run, state, text))
             control.commit()
         finally:
             control.close()
