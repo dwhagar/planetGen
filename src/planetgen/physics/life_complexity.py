@@ -76,7 +76,7 @@ def top_stage(index, grade):
         return "multicellularity"
     if index >= thresholds["complex_cells"]:
         return "complex_cells"
-    return "photosynthesis"
+    return "first_producers"
 
 
 def assess(row, npp, o2_kpa, temperature_k, anoxic_animals=False, ocean_o2_kpa=None):

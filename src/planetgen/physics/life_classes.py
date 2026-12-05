@@ -82,6 +82,13 @@ OXIDANTS = ("o2", "nitrate", "perchlorate", "sulfate", "co2", "acid", "none")
 """tuple: What a class breathes (`life.oxidant`); `"o2"` is the oxidant whose yield follows the air's oxygen."""
 METABOLISMS = ("oxygenic", "anoxygenic", "hydrogenotroph", "chemolithotroph", "hydrogenator", "acidophile")
 """tuple: How a class makes its living (`life.metabolism`): only an `"oxygenic"` one splits water and so makes free oxygen."""
+PRODUCER_STEPS = {
+    "oxygenic": "oxygenic photosynthesis", "anoxygenic": "anoxygenic photosynthesis", "hydrogenotroph": "hydrogen chemosynthesis",
+    "chemolithotroph": "mineral chemosynthesis", "hydrogenator": "hydrocarbon chemosynthesis", "acidophile": "acid chemosynthesis",
+}
+"""dict: The words for the second hard step of a class's schedule (`tuning.LIFE_MILESTONES`, `first_producers`), by metabolism (GEN.1976): what the class's first
+producers do to make a living from its own energy source, light for the two photosynthetic metabolisms and chemistry for the rest. A page that names the step for a
+class reads `LifeClass.producer_step`, not the milestone key, which says no energy source."""
 CARBON_FIXERS = ("oxygenic", "anoxygenic", "hydrogenotroph", "chemolithotroph", "hydrogenator")
 """tuple: The metabolisms that fix their own carbon (`life.metabolism`), the ones a retinal supplement can sit beside (GEN.881): an acid eater lives on organic carbon."""
 RETINAL_SHARE = 0.05
@@ -272,6 +279,11 @@ class LifeClass:
         return self.life["metabolism"] == "oxygenic"
 
     @property
+    def producer_step(self):
+        """The class's own words for the step of its first producers (`PRODUCER_STEPS`, GEN.1976): "oxygenic photosynthesis" for light eaters that split water, "hydrogen chemosynthesis" for hydrogen eaters."""
+        return PRODUCER_STEPS[self.life["metabolism"]]
+
+    @property
     def light(self):
         """Whether the class eats starlight (a producer that needs a sunlit surface and can make Flora)."""
         return self.energy["source"] == "light"
@@ -324,6 +336,8 @@ def _check(row):
     life = row.get("life") or {}
     if life.get("metabolism") not in METABOLISMS or life.get("oxidant") not in OXIDANTS:
         raise LifeClassError(f"{owner}: life has a metabolism from {METABOLISMS} and an oxidant from {OXIDANTS}, got {life!r}")
+    if (energy.get("source") == "light") != (life["metabolism"] in ("oxygenic", "anoxygenic")):
+        raise LifeClassError(f"{owner}: only a class that eats light has a photosynthetic metabolism (oxygenic or anoxygenic), and every one of them does (its first producers are named by it)")
     if (life["oxidant"] == "o2") != (life.get("oxidant_yield") is None) or not (life.get("oxidant_yield") is None or 0.0 < life["oxidant_yield"] <= 1.0):
         raise LifeClassError(f"{owner}: an oxygen breather has no oxidant_yield (the air's oxygen sets it), any other oxidant has one over 0 and at most 1")
     if not life.get("first_step_scale", 0.0) > 0.0:

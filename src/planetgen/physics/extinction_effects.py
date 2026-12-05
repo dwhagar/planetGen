@@ -6,7 +6,7 @@ What a mass extinction does to a world's animals and civilization (GEN.1746, sli
 
 `life_ages` cuts the history of a body at its mass extinctions. This module is the first place where an extinction changes the world: the Boss's rulings of 11-20 are that an extinction **never
 kills microbial life** ("life finds a way") and that **a large kill may reset the animals and the civilization**. So the schedule of a class (`life_timeline.schedule`, one age for each of
-`tuning.LIFE_MILESTONES`) keeps its first three steps (abiogenesis, photosynthesis, complex cells) whatever happens, and the last two, the animals (`multicellularity`) and the civilization, are drawn again
+`tuning.LIFE_MILESTONES`) keeps its first three steps (abiogenesis, first producers, complex cells) whatever happens, and the last two, the animals (`multicellularity`) and the civilization, are drawn again
 when a large enough extinction falls after the animals had come:
 
 * *Which extinctions.* The kill curve (`air_events.KILL_CURVE`) gives 0.65 of the species for the events the Earth has once in 100 Myr and 0.90 for the end-Permian's once in 540 Myr, and every extinction of the Earth's animal record is of that size or less:

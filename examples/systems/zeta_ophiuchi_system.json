@@ -3,7 +3,7 @@
   "name": "Zeta Ophiuchi",
   "num_orbits": 2,
   "slots": [
-    {"type": "planet", "planet_class": "A", "moons": 0},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, share_so2>=0.03, volcanic_heat=1.0", "moons": 0},
     {"type": "asteroid_belt"}
   ]
 }

@@ -12,7 +12,7 @@ type needs has the type `absent_by_state`: a deposit that needs the life timelin
 **The settings.** Each type has a setting, a function of the state that returns `None` where the gate fails, else the opportunity (a count scale), the window in which the setting stood (Gyr
 of the body's age) and the cap the host puts on the grade:
 
-* **Banded iron formation** (`banded_iron_formation`): a neutral ocean under starlight with iron to give (the rock's FeO), from the first oxygenic photosynthesis (`life_age_photosynthesis_gyr`,
+* **Banded iron formation** (`banded_iron_formation`): a neutral ocean under starlight with iron to give (the rock's FeO), from the first oxygenic photosynthesis (`life_age_first_producers_gyr`,
   the oxygen source that oxidises dissolved Fe(II)) for `BIF_SPAN_GY` Gyr, the time the deep ocean takes to turn oxic and shut the iron off. An acid sulfate, soda, brine or sealed ocean has none.
   The abiotic route (ultraviolet oxidation of Fe(II), hydrogen escape) is not modelled: it oxidises too little iron to lay a formation (open point 1 of the design, decided here).
 * **Phosphorite** (`phosphorite`): a surface ocean with life (from `BIF`'s same first photosynthesis plus `PHOSPHORITE_LAG_GY`) and phosphate to upwell: the ocean's phosphate of
@@ -93,7 +93,7 @@ class State(NamedTuple):
     feo: float
     crust_p2o5_wt: float
     phosphate_umol_l: float
-    photosynthesis_gy: Optional[float]
+    first_producers_gy: Optional[float]
     complex_cells_gy: Optional[float]
     multicellular_gy: Optional[float]
     flora: int
@@ -132,13 +132,13 @@ def _after(start_gy, state, span_gy=None):
     return start_gy, end
 
 
-def _after_photosynthesis(state, lag_gy):
+def _after_first_producers(state, lag_gy):
     """The window from `lag_gy` after the first photosynthesis to the body's age; `None` where life never photosynthesised or the lag has not run."""
-    return None if state.photosynthesis_gy is None else _after(state.photosynthesis_gy + lag_gy, state)
+    return None if state.first_producers_gy is None else _after(state.first_producers_gy + lag_gy, state)
 
 
 def _bif(state):
-    window = _after(state.photosynthesis_gy, state, BIF_SPAN_GY)
+    window = _after(state.first_producers_gy, state, BIF_SPAN_GY)
     if window is None or state.hydrosphere not in WET_OCEAN or state.ocean_class != "neutral":
         return None
     iron = state.feo / EARTH_FEO
@@ -147,7 +147,7 @@ def _bif(state):
 
 
 def _phosphorite(state):
-    window = _after_photosynthesis(state, PHOSPHORITE_LAG_GY)
+    window = _after_first_producers(state, PHOSPHORITE_LAG_GY)
     if window is None or state.hydrosphere not in OPEN_OCEAN or state.phosphate_umol_l < PHOSPHORITE_MIN_UMOL_L:
         return None
     supply = min(5.0, state.phosphate_umol_l / phosphorus_budget.EARTH_OCEAN_UMOL_L)
@@ -183,7 +183,7 @@ def _coal(state):
 
 
 def _kerogen(state):
-    window = _after_photosynthesis(state, KEROGEN_LAG_GY)
+    window = _after_first_producers(state, KEROGEN_LAG_GY)
     if window is None or state.hydrosphere not in WET_OCEAN:
         return None
     return Setting(state.ocean_fraction / EARTH_OCEAN_FRACTION, *window, 1.0)
@@ -215,7 +215,7 @@ def state_of(body):
                  temperature_k=getattr(body, "surface_temperature", None) or 0.0, co2_pa=partials.get("CO2", 0.0),
                  feo=getattr(body, "rock_feo_fraction", None) or 0.0, crust_p2o5_wt=getattr(body, "crust_p2o5_wt", None) or 0.0,
                  phosphate_umol_l=getattr(body, "ocean_phosphate_umol_l", None) or 0.0,
-                 photosynthesis_gy=getattr(body, "life_age_photosynthesis_gyr", None), complex_cells_gy=getattr(body, "life_age_complex_cells_gyr", None),
+                 first_producers_gy=getattr(body, "life_age_first_producers_gyr", None), complex_cells_gy=getattr(body, "life_age_complex_cells_gyr", None),
                  multicellular_gy=getattr(body, "life_age_multicellularity_gyr", None), flora=getattr(body, "life_flora", None) or 0, salts=shares)
 
 

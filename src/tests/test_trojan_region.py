@@ -11,7 +11,7 @@ import types
 import pytest
 
 from planetgen.db import store
-from planetgen.generation import belt_birth, trojan_region
+from planetgen.generation import condition_request, belt_birth, trojan_region
 from planetgen.generation.belt import AsteroidBelt
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
@@ -140,9 +140,12 @@ def test_regions_are_saved_with_their_giant_as_parent_and_read_back_beside_it(my
     config.PLANETS = True
     config.MAX_PLANETS = True
     config.BINARY_SYSTEM = False
-    config.FORCE_CLASS = "J"
-    with draw.bound(3):
-        made = StarSystem(system_config=config)
+    config.CONDITIONS = condition_request.conditions_of_class("J")
+    for seed in range(3, 43):       # a request only raises the odds (GEN.688): the first seed that made a giant is the one used
+        with draw.bound(seed):
+            made = StarSystem(system_config=config)
+        if any(planet.body_type == "g" for planet in made.primary.orbiters):
+            break
     giant = next(planet for planet in made.primary.orbiters if planet.body_type == "g")
     regions = [TrojanRegion(config, made.star, giant, region)
                for region in trojan_swarm.draw_regions(made.star.mass, giant.mass, 1.0e22, draw.Stream("test:trojan-store"))]

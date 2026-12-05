@@ -101,6 +101,7 @@ def test_the_total_dose_has_the_belt_part():
 
 
 def test_a_generated_system_stores_the_belt_dose_in_its_surface_dose():
+    from planetgen.generation import condition_request
     from planetgen.generation.config import SystemConfig
     from planetgen.generation.system import StarSystem
     from planetgen.util import draw
@@ -136,7 +137,7 @@ def test_a_generated_system_stores_the_belt_dose_in_its_surface_dose():
             # The default systems of seeds 5 to 59 hold one giant in all and it has no moon; a system forced to hold a class I planet (GEN.791) is a cheap way to a giant with moons.
             def build(seed):
                 config = SystemConfig()
-                config.FORCE_CLASS = "I"
+                config.CONDITIONS = condition_request.conditions_of_class("I")
                 draw.set_run_seed(seed)
                 return StarSystem(config, galactic_center_dist_ly=26000.0)
 

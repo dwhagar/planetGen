@@ -83,19 +83,19 @@ def moon_mass_ceiling_kg(parent_mass_kg, parent_is_giant):
     return tuning.MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO * parent_mass_kg
 
 
-def draw_moon_mass_kg(parent_mass_kg, parent_is_giant, limit_kg=None, floor_kg=None):
+def draw_moon_mass_kg(parent_mass_kg, parent_is_giant, limit_kg=None, floor_kg=None, min_kg=None):
     """
-    A moon's mass (GEN.646): `dN/dlogM ~ M^-MOON_MASS_FUNCTION_SLOPE` between `MOON_MIN_MASS_KG` and the parent's ceiling
-    (`moon_mass_ceiling_kg`, or `limit_kg` where lower). `floor_kg`, where given and above `MOON_MIN_MASS_KG`, replaces the floor (the least a giant
-    impact leaves, GEN.962). One draw, from the stream bound now.
+    A moon's mass (GEN.646): `dN/dlogM ~ M^-MOON_MASS_FUNCTION_SLOPE` between the lightest moon the parent is given (`min_kg`: the hosting gate's `lightest_satellite_kg`, GEN.1996; `MOON_MIN_MASS_KG` where not given) and the parent's
+    ceiling (`moon_mass_ceiling_kg`, or `limit_kg` where lower). `floor_kg`, where given and above that lightest moon, replaces the floor (the least a giant impact leaves, GEN.962). One draw, from the stream bound now.
 
     Returns:
-        float: The mass in kg, or `None` when the ceiling is under `MOON_MIN_MASS_KG` (the parent holds no moon that light).
+        float: The mass in kg, or `None` when the ceiling is not over the lightest moon (the parent holds no moon that light).
     """
     ceiling = moon_mass_ceiling_kg(parent_mass_kg, parent_is_giant)
     if limit_kg is not None:
         ceiling = min(ceiling, limit_kg)
-    floor = tuning.MOON_MIN_MASS_KG if floor_kg is None else max(floor_kg, tuning.MOON_MIN_MASS_KG)
+    lightest = tuning.MOON_MIN_MASS_KG if min_kg is None else min_kg
+    floor = lightest if floor_kg is None else max(floor_kg, lightest)
     if ceiling <= floor:
         return None
     return sample_power_law(floor, ceiling, tuning.MOON_MASS_FUNCTION_SLOPE)

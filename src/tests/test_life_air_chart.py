@@ -13,7 +13,7 @@ HISTORY = {
         {"formula": "CO2", "name": "Carbon dioxide", "steps": [[0.0, 30.0], [0.5, 29.0], [1.0, 0.04]]},
         {"formula": "CH4", "name": "Methane", "steps": [[0.0, 0.0], [0.5, 1.0], [1.0, 0.0]]},
     ],
-    "stages": [{"key": "abiogenesis", "age_gyr": 0.2}, {"key": "photosynthesis", "age_gyr": 0.5}, {"key": "multicellularity", "age_gyr": 3.0}],
+    "stages": [{"key": "abiogenesis", "age_gyr": 0.2}, {"key": "first_producers", "age_gyr": 0.5}, {"key": "multicellularity", "age_gyr": 3.0}],
     "speculative": None,
 }
 

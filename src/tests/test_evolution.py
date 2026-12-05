@@ -43,8 +43,8 @@ def _stage(star, max_stage=None):
 
 
 @pytest.mark.parametrize("max_stage,forbidden_milestones", [
-    ("abiogenesis", ["photosynthesis", "complex_cells", "multicellularity", "technological_civilization"]),
-    ("photosynthesis", ["complex_cells", "multicellularity", "technological_civilization"]),
+    ("abiogenesis", ["first_producers", "complex_cells", "multicellularity", "technological_civilization"]),
+    ("first_producers", ["complex_cells", "multicellularity", "technological_civilization"]),
     ("multicellularity", ["technological_civilization"]),
 ])
 def test_a_capped_timeline_never_exceeds_its_ceiling_when_a_civilization_is_requested(max_stage, forbidden_milestones):
@@ -67,13 +67,13 @@ def test_intelligent_life_false_downgrades_an_uncapped_timeline():
 def test_intelligent_life_false_does_not_raise_a_capped_timeline():
     # INTELLIGENT_LIFE=False alone caps at Multicellularity; a tighter cap still wins.
     star = _star(intelligent_life=False, age=20.0)
-    assert _stage(star, "photosynthesis") in ("abiogenesis", "photosynthesis")
+    assert _stage(star, "first_producers") in ("abiogenesis", "first_producers")
 
 
 def test_a_requested_civilization_reports_the_stage_the_schedule_reached():
     star = _star(intelligent_life=True, age=20.0)
-    assert _stage(star, "photosynthesis") == "photosynthesis"
-    assert get_evolutionary_state(star, (0.1, 0.5, None, None, None))["stage"] == "photosynthesis"      # nothing is forced past it
+    assert _stage(star, "first_producers") == "first_producers"
+    assert get_evolutionary_state(star, (0.1, 0.5, None, None, None))["stage"] == "first_producers"      # nothing is forced past it
 
 
 # --- GEN.750: the state reads a schedule and draws nothing ---------------------------------------------------------
@@ -104,7 +104,7 @@ def test_the_stage_is_the_latest_one_whose_age_is_not_past_the_star():
 def test_a_schedule_that_never_reaches_a_stage_stops_before_it():
     """A world that cannot make the oxygen has no age for complex cells and the stages after (`None`)."""
     star = _star(age=20.0)
-    assert get_evolutionary_state(star, (0.1, 0.5, None, None, None))["stage"] == "photosynthesis"
+    assert get_evolutionary_state(star, (0.1, 0.5, None, None, None))["stage"] == "first_producers"
 
 
 @pytest.mark.parametrize("class_id", sorted(life_classes.BY_ID))
@@ -115,7 +115,7 @@ def test_every_life_class_has_words_for_each_milestone(class_id):
 
 def test_only_a_water_splitting_class_puts_oxygen_into_its_water():
     for class_id, row in life_classes.BY_ID.items():
-        text = evolution.stage_text("photosynthesis", class_id)
+        text = evolution.stage_text("first_producers", class_id)
         assert evolution.releases_oxygen(class_id) == row.releases_oxygen
         if row.releases_oxygen:
             assert "putting oxygen" in text

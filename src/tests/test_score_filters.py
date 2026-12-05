@@ -16,6 +16,11 @@ from tests.scored_site import scored_galaxy  # noqa: F401 -- fixture
 
 LIFE = ("microbial", "flora", "fauna", "sentient")
 
+SEARCH_LIMIT = 2000
+"""int: Rows a search of these tests asks for: more than the sample holds, so each result is the whole set the plain reading of the stored scores picks and not a cut list. The sample takes systems until each moon
+value is stored on enough moons (`scored_site.MOONS_WANTED`), so it holds 4 systems when the generator draws moons freely and 14 (410 planets) when a draw change leaves the moons without an ocean or an air, which the
+old limit of 300 (the pages' own `query.SEARCH_RESULT_LIMIT`) cut."""
+
 
 def _bodies(config, table):
     conn = store.get_connection(config)
@@ -44,7 +49,7 @@ def _found(config, panel, facet, value, sort=None):
     try:
         tags = {name: set() for name in query.SEARCH_TAG_FACETS}
         tags[facet] = {value}
-        result = query.search(conn, {}, tags, sorts={panel[:-1]: sort} if sort else None, limit=300)
+        result = query.search(conn, {}, tags, sorts={panel[:-1]: sort} if sort else None, limit=SEARCH_LIMIT)
         return result["results"][panel]["rows"] if result["results"][panel] else []
     finally:
         conn.close()
@@ -91,8 +96,8 @@ def test_a_sort_puts_the_worst_first_and_with_a_minus_the_best_first(scored_gala
     try:
         tags = {name: set() for name in query.SEARCH_TAG_FACETS}
         tags["living"] = {"alive", "lifeless"}          # every scored body, so each sort has something to order
-        worst = query.search(conn, {}, tags, sorts={"planet": key}, limit=300)["results"]["planets"]["rows"]
-        best = query.search(conn, {}, tags, sorts={"planet": f"-{key}"}, limit=300)["results"]["planets"]["rows"]
+        worst = query.search(conn, {}, tags, sorts={"planet": key}, limit=SEARCH_LIMIT)["results"]["planets"]["rows"]
+        best = query.search(conn, {}, tags, sorts={"planet": f"-{key}"}, limit=SEARCH_LIMIT)["results"]["planets"]["rows"]
     finally:
         conn.close()
     assert worst and {r["name"] for r in worst} == {r["name"] for r in best}

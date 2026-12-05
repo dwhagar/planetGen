@@ -153,7 +153,7 @@ class Living:
     """
     A life class that lives on a body (GEN.1213): the class (`life_classes.LifeClass`), its `share` of the body's food production (0 to 1; the shares of the
     classes on one body add up to 1, and a body with one class gives it 1), and the age, Gyr, its producers began (`producers_gyr`; `None` reads the body's own
-    `life_age_photosynthesis_gyr`, the headline class's second step).
+    `life_age_first_producers_gyr`, the headline class's second step).
     """
 
     life_class: object
@@ -162,7 +162,7 @@ class Living:
 
     def started(self, body):
         """The age, Gyr, this class's producers began on `body`, or `None`."""
-        return self.producers_gyr if self.producers_gyr is not None else getattr(body, "life_age_photosynthesis_gyr", None)
+        return self.producers_gyr if self.producers_gyr is not None else getattr(body, "life_age_first_producers_gyr", None)
 
 
 def number(name):
@@ -450,7 +450,7 @@ def air_history(body, living, stage_ages):
 
     Returns:
         dict or None: `age_gyr` (the star's age), `producers_gyr` (the first producers' age), `rose_gyr` (the age of the oxygen rise or `None`), `classes` (a
-            list of `{"life_class", "variant", "share", "producers_gyr"}`, one for each class), `gases` (a list of `{"formula", "name", "steps": [[age_gyr,
+            list of `{"life_class", "variant", "share", "producers_gyr", "producer_step"}`, one for each class; `producer_step` is the class's own words for what its first producers do, GEN.1976), `gases` (a list of `{"formula", "name", "steps": [[age_gyr,
             kPa], ...], "by_class": [{"life_class", "variant", "share"}, ...]}`, each value holding until the next age and `by_class` the share of what life changed in the gas that each class made, only the gases that are ever above `HISTORY_MINIMUM_KPA`), `stages` (the `stage_ages` the
             star is old enough for, sorted by age) and `speculative` (the ledger's tier and tweak level for a class with `tweak` L3 or L4, else `None`).
             `None` when the body is a giant, has no air, no producers, or the air never differs from one age to another (nothing to draw).
@@ -507,7 +507,8 @@ def air_history(body, living, stage_ages):
     for gas in gases:
         gas["by_class"] = _contributions(body, living, gas["formula"], flux_of)
     return {"age_gyr": star_age, "producers_gyr": begun[0][0], "rose_gyr": rise,
-            "classes": [{"life_class": one.life_class.number, "variant": one.life_class.variant or None, "share": round(one.share, 6), "producers_gyr": one.started(body)}
+            "classes": [{"life_class": one.life_class.number, "variant": one.life_class.variant or None, "share": round(one.share, 6), "producers_gyr": one.started(body),
+                         "producer_step": one.life_class.producer_step}
                         for one in living],
             "gases": gases,
             "stages": sorted(({"key": key, "age_gyr": age} for key, age in stage_ages.items() if age is not None and age <= star_age), key=lambda stage: stage["age_gyr"]),

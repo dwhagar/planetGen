@@ -11,7 +11,7 @@ helper is exercised on hand-placed bodies.
 """
 import pytest
 
-from planetgen.generation import system as systemData, validation
+from planetgen.generation import condition_request, system as systemData, validation
 from planetgen import tuning
 from planetgen.physics import constants, daylight, planet_classes, planets as planetPhysics
 from planetgen.physics import unit_registry as units
@@ -83,12 +83,27 @@ def test_slot_asteroid_belt_spans_from_the_estimated_distance(system):
                 <= 3.0 * tuning.ASTEROID_BELT_MAX_DISTANCE_FACTOR_MAX)
 
 
-def test_slot_planet_honours_class_and_moon_count(system):
+def test_slot_planet_honours_conditions_and_moon_count(system):
     cold = system.star.habitable_zone[1] * 4
-    obj = system.generate_slot_object(system.star, {"type": "planet", "planet_class": "I", "moons": 2}, cold)
-    assert isinstance(obj, Planet)
-    assert obj.planet_class == "I" and obj.distance == cold
-    assert len(obj.moons) <= 2
+    conditions = condition_request.conditions_of_class("I")
+    kept = 0
+    for _ in range(DRAWS):
+        obj = system.generate_slot_object(system.star, {"type": "planet", "conditions": conditions, "moons": 2}, cold)
+        assert isinstance(obj, Planet) and obj.distance == cold
+        assert len(obj.moons) <= 2
+        kept += condition_request.meets(obj, conditions)
+    assert kept > 0                      # a request raises the odds of a planet that meets the conditions and forces none (GEN.688)
+
+
+def test_a_slot_that_names_a_class_letter_is_refused_in_words(system):
+    with pytest.raises(ValueError, match='"conditions"'):
+        system.generate_slot_object(system.star, {"type": "planet", "planet_class": "I"}, 1.0)
+
+
+def test_a_slot_with_conditions_that_are_not_conditions_is_refused(system):
+    for conditions in ([], "bogus>=1", [{"quantity": "mass_earth"}], [{"quantity": "mass_earth", "min": "heavy"}]):
+        with pytest.raises(ValueError):
+            system.generate_slot_object(system.star, {"type": "planet", "conditions": conditions}, 1.0)
 
 
 def test_slot_type_defaults_to_planet(system):

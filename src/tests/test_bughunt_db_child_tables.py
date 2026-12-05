@@ -89,30 +89,30 @@ def test_standalone_sector_has_no_grid_address(mysql_config):
 def test_system_config_slots_round_trip_exact_recipe(mysql_config):
     """A --system-file-style SLOTS recipe (a mix of explicit planet/belt
     slots and null gaps) must land in system_config_slots with the exact
-    orbit_index/type/planet_class/moons given."""
+    orbit_index/type/conditions/moons given."""
     conn = store.get_connection(mysql_config)
     try:
         cfg = _make_config()
         cfg.SLOTS = [
-            {"type": "planet", "planet_class": "M", "moons": 1},
+            {"type": "planet", "conditions": "mass_earth>=0.5, mass_earth<2.0", "moons": 1},
             {"type": "asteroid_belt"},
             None,
-            {"type": "planet", "planet_class": "J", "moons": 4},
+            {"type": "planet", "conditions": [{"quantity": "mass_earth", "min": 100.0}], "moons": 4},
         ]
         config_id = store.insert_system_config(conn, cfg)
         conn.commit()
 
         rows = conn.execute(
-            "SELECT orbit_index, type, planet_class, moons FROM system_config_slots "
+            "SELECT orbit_index, type, conditions, moons FROM system_config_slots "
             "WHERE config_id = ? ORDER BY orbit_index",
             (config_id,),
         ).fetchall()
         # None entries aren't persisted (nothing to record for "generate
         # normally") -- 3 real slots at indices 0, 1, 3.
         assert [r["orbit_index"] for r in rows] == [0, 1, 3]
-        assert rows[0]["type"] == "planet" and rows[0]["planet_class"] == "M" and rows[0]["moons"] == 1
-        assert rows[1]["type"] == "asteroid_belt" and rows[1]["planet_class"] is None
-        assert rows[2]["type"] == "planet" and rows[2]["planet_class"] == "J" and rows[2]["moons"] == 4
+        assert rows[0]["type"] == "planet" and rows[0]["conditions"] == "mass_earth>=0.5, mass_earth<2.0" and rows[0]["moons"] == 1
+        assert rows[1]["type"] == "asteroid_belt" and rows[1]["conditions"] is None
+        assert rows[2]["type"] == "planet" and rows[2]["conditions"] == "mass_earth>=100.0" and rows[2]["moons"] == 4
     finally:
         conn.close()
 

@@ -59,7 +59,9 @@ def test_a_body_close_to_a_star_has_no_stable_zone():
 def test_the_stable_zone_is_the_hill_fraction_and_the_radius_plus_floor():
     host = body(20_000.0)
     inner, outer = hg.stable_zone_m(host)
-    assert inner == pytest.approx((20_000.0 + 10.0) / 2.0)
+    lightest_diameter = (6.0 * hg.lightest_satellite_kg(host) / (math.pi * hg.SATELLITE_DENSITY_KG_M3)) ** (1.0 / 3.0)      # GEN.1996: the lightest satellite of a small body is a share of its mass
+    assert inner == pytest.approx((20_000.0 + lightest_diameter) / 2.0)
+    assert hg.stable_zone_m(body(12.0))[0] == pytest.approx((12.0 + 10.0) / 2.0)      # a body too small for a satellite of its own share has the floor-sized one's
     hill = relations.hill_radius(host.orbit_radius_m, host.mass_kg, SUN)
     assert outer == pytest.approx(0.4895 * hill)
     assert hg.hill_radius_m(body(20_000.0, eccentricity=0.5)) == pytest.approx(0.5 * hill)

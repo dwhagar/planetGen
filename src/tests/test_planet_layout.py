@@ -169,7 +169,7 @@ def test_a_world_that_supports_a_class_but_has_none_still_says_what_that_class_l
 
 
 def test_a_stage_without_animals_names_no_grade_and_a_world_without_classes_has_no_lines():
-    view = planet_layout.life_class_view({**LIVING, "life_stage": "photosynthesis", "life_animal_grade": 0})
+    view = planet_layout.life_class_view({**LIVING, "life_stage": "first_producers", "life_animal_grade": 0})
     assert view["has"] == "Life here is Class 1a, at the stage of oxygenating mats."
     assert planet_layout.life_class_view({"life_class_scores": {}, "life_class_id": None}) is None
     assert planet_layout.life_class_view(None) is None

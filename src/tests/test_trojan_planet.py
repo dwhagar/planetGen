@@ -11,7 +11,7 @@ import types
 import pytest
 
 from planetgen.db import store
-from planetgen.generation import trojan_planet
+from planetgen.generation import condition_request, trojan_planet
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
 from planetgen.physics import trojan_bodies, trojans
@@ -23,9 +23,13 @@ def _system(seed=3):
     config.PLANETS = True
     config.MAX_PLANETS = True
     config.BINARY_SYSTEM = False
-    config.FORCE_CLASS = "J"
-    with draw.bound(seed):
-        return StarSystem(system_config=config), config
+    config.CONDITIONS = condition_request.conditions_of_class("J")      # a request only raises the odds (GEN.688): the first seed from `seed` that made a giant is the one used
+    for attempt in range(seed, seed + 40):
+        with draw.bound(attempt):
+            system = StarSystem(system_config=config)
+        if any(planet.body_type == "g" for planet in system.primary.orbiters):
+            return system, config
+    pytest.fail(f"no system with a giant in 40 seeds from {seed}")
 
 
 @pytest.fixture(scope="module")
@@ -137,7 +141,7 @@ def test_systems_of_every_kind_with_a_giant_save_and_load_with_the_trojan_step_i
         for seed in range(8):
             config = SystemConfig()
             config.PLANETS = True
-            config.FORCE_CLASS = "J"
+            config.CONDITIONS = condition_request.conditions_of_class("J")
             with draw.bound(100 + seed):
                 system = StarSystem(system_config=config)
             with conn:

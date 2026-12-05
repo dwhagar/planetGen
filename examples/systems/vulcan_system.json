@@ -4,10 +4,10 @@
   "intelligent_life": true,
   "num_orbits": 5,
   "slots": [
-    {"type": "planet", "planet_class": "B", "moons": 0},
-    {"type": "planet", "planet_class": "V", "moons": 1},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, gravity_g<0.5, temperature_k>=273.15, share_h2<0.3, share_so2<0.03", "moons": 0},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, gravity_g>=2.0, share_h2<0.3, share_so2<0.03", "moons": 1},
     {"type": "asteroid_belt"},
-    {"type": "planet", "planet_class": "I", "moons": 2},
-    {"type": "planet", "planet_class": "J", "moons": 4}
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=10.0, mass_earth<35.0", "moons": 2},
+    {"type": "planet", "conditions": "body_type=g, mass_earth>=35.0", "moons": 4}
   ]
 }

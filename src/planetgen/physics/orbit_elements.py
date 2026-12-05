@@ -26,8 +26,9 @@ Rayleigh law. The mutual inclination of the planets of the Kepler multiples is R
 dispersion of that law, so the planet-to-plane dispersion is the mutual dispersion over `sqrt(2)`, here the middle of the range
 (source tier T2, tweak L0: the paper was read in an earlier session, not again).
 
-**Moons.** A regular moon (disk, impact, ring or binary partner) has the small forced eccentricity of a resonance or of the neighbours
-that keep it from circularising, drawn log-uniform from `REGULAR_MOON_ECCENTRICITY_RANGE` (source tier T3, tweak L0: the regular
+**Moons.** A regular moon (disk, impact, ring or binary partner) is born on a small eccentricity, drawn log-uniform from `REGULAR_MOON_ECCENTRICITY_RANGE`, and wears it down under the
+tide of its orbit like any other body (GEN.2003: before, it kept it for ever, and a lone moon of 8e22 kg was heated 3e31 J, 150 times its orbit's energy); a resonance or a neighbour that
+forces one keeps it up (`moon_resonances`) (source tier T3, tweak L0: the regular
 satellites of the giants lie between 0.001 and 0.03, the Moon at 0.055; the range is the middle of that). A captured moon starts on
 an orbit with the thermal distribution of eccentricities, `f(e) = 2 e`, cut at the largest value that keeps its apoapsis inside the
 stable part of its parent's Hill sphere ([R1138], `clearance_ledger.moon_max_eccentricity`, tier T1, tweak L0).
@@ -128,8 +129,9 @@ def draw_moon_eccentricity(origin, e_max):
     """
     The eccentricity of a moon before the tides act, from how it came to be there (`moon_composition.ORIGINS`).
 
-    A regular moon takes a forced eccentricity (log-uniform over `REGULAR_MOON_ECCENTRICITY_RANGE`); a captured one the thermal law
-    `f(e) = 2 e` on `[0, e_max]`, `e = e_max sqrt(u)`. One draw either way.
+    A regular moon is born on a small eccentricity (log-uniform over `REGULAR_MOON_ECCENTRICITY_RANGE`); a captured one on the thermal law
+    `f(e) = 2 e` on `[0, e_max]`, `e = e_max sqrt(u)`. One draw either way. Both wear down under the tide of the orbit (`settled_eccentricity`, GEN.2003); only a real forcing, a
+    resonance or a neighbour (`moon_resonances`), keeps one up.
 
     Args:
         origin (str or None): The moon's origin; `None` is a regular moon.

@@ -294,3 +294,47 @@ def test_a_sealed_ocean_has_no_abiotic_nitrate_unless_oxygen_makes_it():
     assert oxygen_under_lid > 0.0                     # the oxygen of the air still makes nitrate (the 4a rule reads it the same way)
     score = life_classes.score_classes(world(hydrosphere="ice-covered ocean", surface_temperature_k=230.0, **airless))["4b"]
     assert score.score == 0 and "supply:nitrate_supply" in score.failed
+
+
+# GEN.1976: the second hard step of the schedule is named for what the class's first producers do, not "photosynthesis" for every class.
+PRODUCER_STEPS_OF_THE_DESIGN = {
+    "1a": "oxygenic photosynthesis", "1b": "oxygenic photosynthesis", "1c": "oxygenic photosynthesis", "2": "anoxygenic photosynthesis",
+    "3a": "hydrogen chemosynthesis", "3b": "hydrogen chemosynthesis", "4a": "mineral chemosynthesis", "4b": "mineral chemosynthesis",
+    "4c": "mineral chemosynthesis", "5a": "acid chemosynthesis", "5b": "acid chemosynthesis", "6": "hydrogen chemosynthesis",
+    "7": "hydrocarbon chemosynthesis", "8": "hydrogen chemosynthesis", "9": "acid chemosynthesis",
+}
+
+
+@pytest.mark.parametrize("class_id", life_classes.IDS)
+def test_each_class_names_its_second_step_by_its_own_energy_source(class_id):
+    from planetgen.generation import evolution
+    from planetgen.physics import life_class_text
+
+    one = life_classes.describe(class_id)
+    assert one.producer_step == PRODUCER_STEPS_OF_THE_DESIGN[class_id]
+    assert ("photosynthesis" in one.producer_step) == (one.energy["source"] == "light"), "only a class that eats light photosynthesises"
+    assert ("chemosynthesis" in one.producer_step) == (one.energy["source"] == "chemical")
+    # The words a page prints for the step are the class's own, and none of them leans on the stored key.
+    assert evolution.stage_name("first_producers", class_id) == life_class_text.stage_name(class_id, 2)
+    assert "photosynthesis" not in evolution.stage_name("first_producers", class_id).lower() or one.energy["source"] == "light"
+    if one.energy["source"] != "light":
+        assert "light" not in life_class_text.stage_description(class_id, 2).lower().replace("no light", "").replace("without light", "")
+
+
+def test_the_milestone_and_its_column_say_no_energy_source():
+    assert "first_producers" in tuning.LIFE_MILESTONES and "photosynthesis" not in tuning.LIFE_MILESTONES
+    assert "life_age_first_producers_gyr" in tuning.LIFE_SCHEDULE_FIELDS and "life_age_photosynthesis_gyr" not in tuning.LIFE_SCHEDULE_FIELDS
+    assert set(life_classes.PRODUCER_STEPS) == set(life_classes.METABOLISMS)
+
+
+@pytest.mark.parametrize("damage", [
+    lambda row: row["life"].update(metabolism="hydrogenotroph"),
+    lambda row: row.update(energy={"source": "chemical", "tier": "T9", "tweak": "L3", "basis": "a chemical class that still photosynthesises"}),
+])
+def test_a_class_that_eats_light_must_have_a_photosynthetic_metabolism_and_no_other_may(damage):
+    with open(life_classes.DATA_FILE, encoding="utf-8") as handle:
+        row = copy.deepcopy(json.load(handle)["classes"][0])
+    assert row["energy"]["source"] == "light" and row["life"]["metabolism"] == "oxygenic"
+    damage(row)
+    with pytest.raises(life_classes.LifeClassError):
+        life_classes._check(row)

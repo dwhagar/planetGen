@@ -12,6 +12,7 @@ import re
 
 import pytest
 
+from planetgen.generation import condition_request
 from planetgen import tuning
 from planetgen.generation import star_population
 from planetgen.generation.config import SystemConfig
@@ -138,7 +139,7 @@ def test_a_star_holds_no_planets_from_the_registered_host_mass_up_and_an_explici
     assert system._too_massive_for_planets(SimpleNamespace(initial_mass_sol=cut, mass=0.0))
     assert not system._too_massive_for_planets(SimpleNamespace(initial_mass_sol=cut * 0.999, mass=0.0))
     assert system._too_massive_for_planets(system.primary.star)
-    system.system_config.FORCE_CLASS = "M"
+    system.system_config.CONDITIONS = condition_request.conditions_of_class("M")
     assert not system._too_massive_for_planets(system.primary.star)
 
 

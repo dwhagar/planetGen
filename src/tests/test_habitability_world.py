@@ -345,7 +345,7 @@ def test_the_native_life_is_the_latest_milestone_the_timeline_reached():
     assert hw.native_life(None, "technological_civilization", True) == "none"
     assert hw.native_life("Chlorophyll", None, False) == "microbial"  # life with no timeline (a moon)
     assert hw.native_life("Chlorophyll", None, True) == "none"  # a timeline that has reached no milestone
-    for key, stage in (("abiogenesis", "microbial"), ("photosynthesis", "microbial"), ("complex_cells", "microbial"),
+    for key, stage in (("abiogenesis", "microbial"), ("first_producers", "microbial"), ("complex_cells", "microbial"),
                        ("multicellularity", "macroscopic"), ("technological_civilization", "biosphere")):
         assert hw.native_life("Chlorophyll", key, True) == stage, key
 
@@ -372,7 +372,7 @@ def test_suitability_follows_the_native_life_and_microbes_in_the_ocean_under_ice
 
 def test_flora_is_always_good_food_and_flora_with_fauna_is_better():
     """Boss, 2026-10-23: the food rung is made from the Flora and Fauna scores."""
-    mats = hw.compute(_earth(native_life="microbial", life_stage="photosynthesis", evolutionary_pace="Earth Norm"))
+    mats = hw.compute(_earth(native_life="microbial", life_stage="first_producers", evolutionary_pace="Earth Norm"))
     assert (mats["life_flora"] > 0, mats["life_fauna"]) == (True, 0)
     assert mats["phi4_suitability"] == pytest.approx(0.85)  # flora alone: Green
     microbes = hw.compute(_earth(native_life="microbial", life_stage="abiogenesis", evolutionary_pace="Earth Norm"))

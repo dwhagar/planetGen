@@ -66,9 +66,9 @@ def rung(body):
     if (getattr(body, "life_fauna", None) or 0) > 0:
         return "animals"
     stage = getattr(body, "life_stage", None)
-    if (getattr(body, "life_flora", None) or 0) > 0 and stage not in ("abiogenesis", "photosynthesis", "complex_cells"):
+    if (getattr(body, "life_flora", None) or 0) > 0 and stage not in ("abiogenesis", "first_producers", "complex_cells"):
         return "multicellular"
-    return {"photosynthesis": "producers", "complex_cells": "complex", "multicellularity": "multicellular",
+    return {"first_producers": "producers", "complex_cells": "complex", "multicellularity": "multicellular",
             "technological_civilization": "multicellular"}.get(stage, "origin")
 
 

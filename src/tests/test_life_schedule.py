@@ -236,7 +236,7 @@ def test_a_class_that_breathes_oxygen_but_makes_none_stops_at_photosynthesis_in_
     planet_life._date(body, [cand])
     assert all(age is not None for age in cand.ages[:2]) and cand.ages[2:] == (None, None, None), cand.ages
     stage = evolution.get_evolutionary_state(body.star, cand.ages)["stage"]
-    assert stage in (None, "abiogenesis", "photosynthesis"), stage
+    assert stage in (None, "abiogenesis", "first_producers"), stage
 
 
 def test_the_first_light_comes_earlier_for_a_simpler_way_of_harvesting_it():

@@ -1,6 +1,6 @@
 # The planet mass law without a class (GEN.650)
 
-Status: built as a pure law (`physics/planet_mass.py`, tests in `tests/test_planet_mass.py`) and wired into generation by the planet architecture (GEN.728, wired on merge train 4): `planet_architecture` builds a whole chain of these cores (`oligarch_core_kg`) and thins it, and a planet asked for alone (HABITABLE_WORLD, FORCE_CLASS, SLOTS) draws one. Written by the condition-based classes lane with Habitability lane I (the bulk contract), reworked by the Planets 1 lane. Times EDT.
+Status: built as a pure law (`physics/planet_mass.py`, tests in `tests/test_planet_mass.py`) and wired into generation by the planet architecture (GEN.728, wired on merge train 4): `planet_architecture` builds a whole chain of these cores (`oligarch_core_kg`) and thins it, and a planet asked for alone (HABITABLE_WORLD, CONDITIONS, SLOTS) draws one. Written by the condition-based classes lane with Habitability lane I (the bulk contract), reworked by the Planets 1 lane. Times EDT.
 
 ## Decided
 

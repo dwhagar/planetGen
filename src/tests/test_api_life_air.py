@@ -31,9 +31,9 @@ def _living_planet_system(mysql_config, monkeypatch, client):
             if planet.body_type == "t" and (planet.atmospheric_pressure or 0) > 20000.0 and planet.greenhouse_factor is not None:
                 bo.store_air(planet, {"N2": 70000.0, "CO2": 30000.0})
                 system.star.age = 3.0
-                planet.life_class, planet.life_class_variant, planet.life_stage = 1, "a", "photosynthesis"
+                planet.life_class, planet.life_class_variant, planet.life_stage = 1, "a", "first_producers"
                 planet.life_living = None                   # the draw may have given the planet other classes; this one has only the forced class
-                planet.life_age_photosynthesis_gyr, planet.life_age_abiogenesis_gyr = 0.5, 0.2
+                planet.life_age_first_producers_gyr, planet.life_age_abiogenesis_gyr = 0.5, 0.2
                 if not bo.apply(planet, 2.0e19):      # Train 30 (GEN.1623 and the star table) redrew these systems: a draw whose air holds the oxygen already or cannot take it is the next planet's turn, not a failure
                     continue
                 system_id = store.save_system(system, config, config=mysql_config)
@@ -66,7 +66,7 @@ def test_a_living_planets_air_history_has_the_steps_and_stages(client, mysql_con
     assert set(gases) == {"O2", "CO2", "CH4"}
     assert gases["O2"][0][1] == 0.0 and gases["O2"][-1][1] > 0.0 and gases["CH4"][1][1] > 0.0 and gases["CH4"][-1][1] == pytest.approx(0.0, abs=1e-6)
     keys = [stage["key"] for stage in history["stages"]]
-    assert keys[:2] == ["abiogenesis", "photosynthesis"] and all(stage["age_gyr"] <= 3.0 for stage in history["stages"])
+    assert keys[:2] == ["abiogenesis", "first_producers"] and all(stage["age_gyr"] <= 3.0 for stage in history["stages"])
     assert history["speculative"] is None
 
 
@@ -108,7 +108,7 @@ def test_the_history_sums_every_class_stored_for_the_body_and_says_what_each_mad
     ages = [0.2, 0.5, 0.9, 1.5, 2.5]
 
     def entry(class_id, share):
-        return {"life_class": class_id, "share": share, "stage": "photosynthesis", "milestone_age_gyr": 0.5, "system_age_gyr": 3.0, "animal_grade": 0,
+        return {"life_class": class_id, "share": share, "stage": "first_producers", "milestone_age_gyr": 0.5, "system_age_gyr": 3.0, "animal_grade": 0,
                 "complexity": 1.0, "ages": ages, "kinds": [3, 0, 0, 0]}
 
     monkeypatch.setattr(store, "body_living", lambda conn, ids, is_moon: {planet_id: [entry("1a", 0.6), entry("2", 0.4)]})

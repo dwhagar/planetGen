@@ -16,7 +16,7 @@ from planetgen import tuning
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
-from planetgen.physics import constants, hosting_gate, planets as planet_physics
+from planetgen.physics import constants, giant_disk, hosting_gate, planets as planet_physics
 from planetgen.util import draw
 
 
@@ -101,10 +101,11 @@ def test_a_small_body_has_the_share_of_the_table_and_a_planet_has_none(sun_like)
     assert planet_physics.satellite_share(big) is None
 
 
-@pytest.mark.parametrize("share,body_type,expected", [(0.2, "t", 0.2), (None, "g", 0.5), (None, "t", 1.0 / 12.0)])
-def test_the_chance_of_moons_is_the_tables_share_else_an_even_chance_for_a_giant_and_the_impact_rate_for_a_rocky_planet(monkeypatch, share, body_type, expected):
-    """GEN.962: a rocky planet with no row in the table has the chance of a massive moon from a giant impact [R5127]."""
+@pytest.mark.parametrize("share,body_type,expected", [(0.2, "t", 0.2), (None, "g", 0.3), (None, "t", 1.0 / 12.0)])
+def test_the_chance_of_moons_is_the_tables_share_else_the_disk_chance_for_a_giant_and_the_impact_rate_for_a_rocky_planet(monkeypatch, share, body_type, expected):
+    """GEN.962: a rocky planet with no row in the table has the chance of a massive moon from a giant impact [R5127]. GEN.1977: a giant has the chance that it formed a disk (`giant_disk`, here set to 0.3), no longer an even chance."""
     monkeypatch.setattr(planet_physics, "satellite_share", lambda planet: share)
+    monkeypatch.setattr(giant_disk, "regular_system_chance", lambda planet: 0.3)
     body = types.SimpleNamespace(system_config=SystemConfig(), body_type=body_type)
     runs = 6000
     with draw.bound(11):

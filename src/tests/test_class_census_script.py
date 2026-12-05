@@ -28,7 +28,7 @@ def _body(klass, **found):
                   "coldest_region_k": 260.0, "night_temperature_k": 270.0, "wet_bulb_c": 20.0, **found}
     return {"planet_class": klass, "is_moon": False, "host": 0, "zone": "h", "name": klass, "distance": 1.0, "planet_type": "terrestrial", "found": quantities,
             "family_conditions": {"M": [["pressure_pa", "min", 5.0e4, 1.0], ["temperature_k", "lt", 305.0, 1.0 if quantities["temperature_k"] < 305 else 0.0]]},
-            "fit": [klass, "T", 0.9, 0.5, 1], "life_stage": "photosynthesis"}
+            "fit": [klass, "T", 0.9, 0.5, 1], "life_stage": "first_producers"}
 
 
 def _write(directory, records):

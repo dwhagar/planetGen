@@ -256115,6 +256115,38 @@
    "volume": "853",
    "year": 2018
   },
+  "10.3847/1538-4357/aaa0db": {
+   "arxiv": "1712.06500",
+   "authors": [
+    [
+     "Hong",
+     "Y.-C."
+    ],
+    [
+     "Raymond",
+     "S. N."
+    ],
+    [
+     "Nicholson",
+     "P. D."
+    ],
+    [
+     "Lunine",
+     "J. I."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-4357/aaa0db",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "85",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Innocent Bystanders: Orbital Dynamics of Exomoons During Planet-Planet Scattering",
+   "type": "journal-article",
+   "volume": "852",
+   "year": 2018
+  },
   "10.3847/1538-4357/aaa42a": {
    "arxiv": "1801.03945",
    "authors": [
@@ -262456,6 +262488,46 @@
    "title": "The Impact of Extended CO2 Cross Sections on Temperate Anoxic Planet Atmospheres",
    "type": "journal-article",
    "volume": "980",
+   "year": 2025
+  },
+  "10.3847/1538-4357/add934": {
+   "arxiv": "2410.14896",
+   "authors": [
+    [
+     "Sagynbayeva",
+     "S."
+    ],
+    [
+     "Li",
+     "R."
+    ],
+    [
+     "Kuznetsova",
+     "A."
+    ],
+    [
+     "Zhu",
+     "Z."
+    ],
+    [
+     "Jiang",
+     "Y.-F."
+    ],
+    [
+     "Armitage",
+     "P. J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-4357/add934",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "216",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Circumplanetary Disks are Rare Around Planets at Large Orbital Radii: A Parameter Survey of Flow Morphology Around Giant Planets",
+   "type": "journal-article",
+   "volume": "987",
    "year": 2025
   },
   "10.3847/1538-4357/addfd6": {
@@ -289387,7 +289459,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5397,
+ "id_next": 5398,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -294088,6 +294160,7 @@
   "10.3847/1538-4357/aa890a": "R3391",
   "10.3847/1538-4357/aa8a63": "R0454",
   "10.3847/1538-4357/aaa0c5": "R2290",
+  "10.3847/1538-4357/aaa0db": "R5397",
   "10.3847/1538-4357/aaa42a": "R2946",
   "10.3847/1538-4357/aaa70f": "R0008",
   "10.3847/1538-4357/aaa765": "R0223",
@@ -294233,6 +294306,7 @@
   "10.3847/1538-4357/ad863b": "R0426",
   "10.3847/1538-4357/ad8644": "R1099",
   "10.3847/1538-4357/adaaf0": "R0547",
+  "10.3847/1538-4357/add934": "R5392",
   "10.3847/1538-4357/addfd6": "R2156",
   "10.3847/1538-4357/adfe69": "R2162",
   "10.3847/1538-4357/ae0cbf": "R0710",
@@ -295186,6 +295260,7 @@
   "arxiv:1712.04750": "R4385",
   "arxiv:1712.04855": "R2157",
   "arxiv:1712.04944": "R1942",
+  "arxiv:1712.06500": "R5397",
   "arxiv:1712.06636": "R0028",
   "arxiv:1712.06987": "R1727",
   "arxiv:1712.08234": "R1207",
@@ -295771,6 +295846,7 @@
   "arxiv:2410.05761": "R3928",
   "arxiv:2410.06248": "R4240",
   "arxiv:2410.11138": "R2732",
+  "arxiv:2410.14896": "R5392",
   "arxiv:2410.17499": "R5199",
   "arxiv:2410.23557": "R5195",
   "arxiv:2411.02484": "R4512",

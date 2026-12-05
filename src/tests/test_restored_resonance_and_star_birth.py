@@ -84,6 +84,8 @@ def test_a_saved_planet_and_moon_keep_the_eccentricity_a_resonance_holds_them_on
     held_planet, free_planet, held_moon = planets[0], planets[1], moons[0]
     held_planet.build.resonance_e, held_planet.oddity_quantities = 0.0625, {"forced_eccentricity": 0.071}
     held_moon.build.resonance_e = 0.0123
+    free_planet.build.resonance_e = None    # GEN.2003: a real neighbour or resonance forcing may hold a generated planet's eccentricity (a tiny forced one on the found seed), and this test needs one that is free
+    free_planet.oddity_quantities = {key: value for key, value in (getattr(free_planet, "oddity_quantities", None) or {}).items() if key != "forced_eccentricity"}
     _system_id, loaded = _round_trip(mysql_config, system, cfg)
     by_name = {b.name: b for b in _bodies(loaded)}
     restored_planet, restored_moon, restored_free = by_name[held_planet.name], by_name[held_moon.name], by_name[free_planet.name]

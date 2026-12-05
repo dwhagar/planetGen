@@ -3,7 +3,7 @@
   "name": "Van Maanen's Star",
   "num_orbits": 2,
   "slots": [
-    {"type": "planet", "planet_class": "D", "moons": 0},
-    {"type": "planet", "planet_class": "C", "moons": 1}
+    {"type": "planet", "conditions": "body_type=t, pressure_pa<10.0, mass_earth<0.1", "moons": 0},
+    {"type": "planet", "conditions": "body_type=t, pressure_pa<10.0, mass_earth>=0.1, mass_earth<1.5", "moons": 1}
   ]
 }

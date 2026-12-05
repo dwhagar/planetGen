@@ -304,7 +304,7 @@ _BODY_GROUPS = (
            ("life_class_best", "Best-supported life class", TEXT), ("life_class_best_score", "Best-supported class score"),
            ("life_animal_grade", "Animal grade"), ("life_complexity", "Complexity index"), ("life_traits", "Adapted to", TEXT), ("evolutionary_pace", "Evolutionary pace", TEXT), ("life_stage", "Life stage", TEXT),
            ("life_milestone_age_gyr", "Age of that stage"), ("life_system_age_gyr", "Age of the system when it was written"),
-           ("life_age_abiogenesis_gyr", "Age of abiogenesis"), ("life_age_photosynthesis_gyr", "Age of photosynthesis"),
+           ("life_age_abiogenesis_gyr", "Age of abiogenesis"), ("life_age_first_producers_gyr", "Age of first producers"),
            ("life_age_complex_cells_gyr", "Age of complex cells"), ("life_age_multicellularity_gyr", "Age of multicellularity"),
            ("life_age_technological_civilization_gyr", "Age of technological civilization"),
            ("life_microbial", "Microbial life score"), ("life_flora", "Flora score"), ("life_fauna", "Fauna score"),
@@ -970,7 +970,7 @@ _SURFACE = (
     "mantle_activation_kj_mol", *_MEAN_SWING, *_COVERAGE_ROWS,
     "life_class", "life_class_variant", "life_class_best", "life_class_best_score", "life_animal_grade", "life_complexity", "life_traits",
     "evolutionary_pace", "life_stage", "life_milestone_age_gyr", "life_system_age_gyr",
-    "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr",
+    "life_age_abiogenesis_gyr", "life_age_first_producers_gyr", "life_age_complex_cells_gyr",
     "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr", *phosphorus_budget.COLUMN_FIELDS, "magnetopause_rp",
 )
 """tuple: The columns a rule of `_BODY_RULES` gives to a body with a surface alone: its water and ground, the chemistry of its rock and core, the ozone and the doses, the hours outside, the habitability and
@@ -983,7 +983,7 @@ OCEAN_STATES = ("surface ocean", "brine seep", "ice-covered ocean", "hycean")
 """tuple: The hydrospheres that hold a liquid ocean, the ones the ocean columns describe."""
 _LIFE_DETAIL = ("life_class", "life_class_variant", "life_class_best", "life_class_best_score", "life_animal_grade", "life_complexity",
                 "evolutionary_pace", "life_stage", "life_milestone_age_gyr", "life_system_age_gyr",
-                "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr",
+                "life_age_abiogenesis_gyr", "life_age_first_producers_gyr", "life_age_complex_cells_gyr",
                 "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr")
 """tuple: The columns that describe the life of a living world (its class, pace, stage and ages); a body has them when one of its `LIFE_SCORES` is above 0."""
 _CLASSES_WITH_VARIANTS = frozenset(row.number for row in life_classes.CLASSES if row.variant)

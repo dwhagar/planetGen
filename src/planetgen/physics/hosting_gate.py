@@ -8,7 +8,8 @@ Every body other than the central object can be the central object of a system o
 satellites. The recursion ends because this gate says no, not because of a depth counter. `can_host(host)` runs the three
 parts of the design in order and names the first that fails:
 
-1. **A satellite must fit.** The smallest satellite is `FLOOR_DIAMETER_M` (10 m) across and may not outweigh its host by more
+1. **A satellite must fit.** The lightest satellite the generator gives the host (`lightest_satellite_kg`, GEN.1996: a small body's own share of its mass, `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO`, never under a `FLOOR_DIAMETER_M` (10 m)
+   ball; any other host's the fixed `tuning.MOON_MIN_MASS_KG`) may not outweigh its host by more
    than `MASS_RATIO_LIMIT` (a tenth, the limit `physics.planets.moon_size_limits` already uses; equal-mass pairs are binary
    nodes, not satellites).
 2. **A stable orbit must exist.** Outside the host's radius plus the smallest satellite's (and outside the fluid Roche limit
@@ -34,6 +35,7 @@ partly verified or stand-ins. A change to a row changes draws, so it needs a gen
 import math
 from dataclasses import dataclass
 
+from planetgen import tuning
 from planetgen.generation import possibility_table as pt
 from planetgen.physics import clearance_ledger, constants, relations, stability, unit_registry as units
 
@@ -150,6 +152,16 @@ def smallest_satellite_mass_kg():
     return SATELLITE_DENSITY_KG_M3 * math.pi / 6.0 * FLOOR_DIAMETER_M ** 3
 
 
+def lightest_satellite_kg(host):
+    """
+    The lightest satellite the generator gives `host`, kg (GEN.1996): the one rule `can_host` and `planets.generate_moons` both read. A small body (a population of `satellite-share`) gets `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` of its
+    own mass, which cannot go under the floor-sized satellite; every other host gets `tuning.MOON_MIN_MASS_KG`, a fixed mass (the lightest moon of a planet), or the floor-sized satellite where that is lighter.
+    """
+    if host.population in SATELLITE_SHARE_CLASSES:
+        return max(smallest_satellite_mass_kg(), tuning.SMALL_BODY_MOON_MIN_MASS_RATIO * host.mass_kg)
+    return max(smallest_satellite_mass_kg(), tuning.MOON_MIN_MASS_KG)
+
+
 def hill_radius_m(host):
     """The host's Hill radius at its pericenter, or `None` for a free body."""
     if host.parent_mass_kg is None:
@@ -160,10 +172,11 @@ def hill_radius_m(host):
 def stable_zone_m(host):
     """
     The orbits a satellite can hold about `host`: `(inner_m, outer_m)` from the body's center, `outer_m` `None` for a free
-    body. The inner edge is the host's radius plus the smallest satellite's, or the fluid Roche limit when that is farther;
+    body. The inner edge is the host's radius plus the lightest satellite's (`lightest_satellite_kg`), or the fluid Roche limit when that is farther;
     the outer edge is the Domingos fraction of the Hill radius (`clearance_ledger.moon_hill_fraction`, 0.4895 for a circular orbit).
     """
-    inner = (host.diameter_m + FLOOR_DIAMETER_M) / 2.0
+    satellite_diameter_m = (6.0 * lightest_satellite_kg(host) / (math.pi * SATELLITE_DENSITY_KG_M3)) ** (1.0 / 3.0)
+    inner = (host.diameter_m + satellite_diameter_m) / 2.0
     if host.fluid:
         inner = max(inner, relations.roche_limit(host.diameter_m / 2.0, host.density_kg_m3, SATELLITE_DENSITY_KG_M3))
     hill = hill_radius_m(host)
@@ -171,9 +184,8 @@ def stable_zone_m(host):
 
 
 def satellite_fits(host):
-    """Part 1: a floor-sized satellite does not outweigh the host past `MASS_RATIO_LIMIT`, and the host is bigger than it."""
-    mass = smallest_satellite_mass_kg()
-    return mass <= MASS_RATIO_LIMIT * host.mass_kg and FLOOR_DIAMETER_M < host.diameter_m
+    """Part 1: the lightest satellite the host is given (`lightest_satellite_kg`) does not outweigh it past `MASS_RATIO_LIMIT`, and the host is bigger than a floor-sized satellite."""
+    return lightest_satellite_kg(host) <= MASS_RATIO_LIMIT * host.mass_kg and FLOOR_DIAMETER_M < host.diameter_m
 
 
 def stable_orbit_exists(host):
@@ -181,7 +193,7 @@ def stable_orbit_exists(host):
     inner, outer = stable_zone_m(host)
     if outer is not None and not inner < outer:
         return False
-    sat_mass = smallest_satellite_mass_kg()
+    sat_mass = lightest_satellite_kg(host)
     if host.parent_mass_kg is not None and sat_mass / host.mass_kg >= COMPARABLE_MASS_RATIO:
         return stability.is_triple_stable(host.mass_kg, sat_mass, host.parent_mass_kg, inner, host.orbit_radius_m,
                                           0.0, host.eccentricity, 0.0)

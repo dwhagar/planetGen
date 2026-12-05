@@ -61,10 +61,12 @@
       </label>
     </details>
     <div class="search-fields">
-      {{ field("force_class", "Ask for a class", placeholder="none, e.g. O",
-               hint="A planet class letter the system should hold (it is drawn again a few times if needed); the result says which body holds it and how well it fits, or that none came out.") }}
+      {{ field("planet_class", "Ask for a class", placeholder="none, e.g. O",
+               hint="A planet class letter, typed as the conditions of that class, that a planet of the system should meet (a request only raises the odds, and it is drawn again a few times); the result says which body meets them, or that none does.") }}
+      {{ field("condition", "Ask for conditions", placeholder="none, e.g. mass_earth>=1, mass_earth<10",
+               hint="A quantity of the class table, then >=, < or = and a value; separate several with commas. With a class letter, a planet that meets both.") }}
       {{ field("force_life_class", "Ask for a life class", placeholder="none, e.g. 6 or 4c",
-               hint="A number, or a number and variant, of the life class a planet or moon should live under. A class letter cannot be combined with a system file's slots.") }}
+               hint="A number, or a number and variant, of the life class a planet or moon should live under. A class letter or conditions cannot be combined with a system file's slots.") }}
     </div>
     <div class="search-fields">
       {{ field("weirdness_dial", "Weirdness dial", kind="number", min=0, placeholder="default",

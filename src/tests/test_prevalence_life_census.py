@@ -47,7 +47,7 @@ def _expectations(**changes):
 
 def test_a_life_world_is_put_on_its_highest_rung():
     assert life.rung(_body()) == "origin"
-    assert life.rung(_body(life_stage="photosynthesis", life_flora=2)) == "producers"
+    assert life.rung(_body(life_stage="first_producers", life_flora=2)) == "producers"
     assert life.rung(_body(life_stage="complex_cells")) == "complex"
     assert life.rung(_body(life_stage="multicellularity", life_flora=3)) == "multicellular"
     assert life.rung(_body(life_stage="multicellularity", life_flora=3, life_fauna=2)) == "animals"

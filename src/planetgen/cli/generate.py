@@ -201,18 +201,18 @@ def _validate_star_type(args, parser):
 
 
 def _validate_class_request(args, parser):
-    """--force-class and --force-life-class must name a class, and --force-class cannot meet a system file's slots."""
-    problem = run_system.class_request_problem(args.force_class, args.force_life_class)
+    """--class, --condition and --force-life-class must read as a request, and --class and --condition cannot meet a system file's slots."""
+    problem = run_system.class_request_problem(args.class_letter, args.force_life_class, args.condition)
     if problem:
-        parser.error(f"--force-class/--force-life-class: {problem}.")
-    if args.force_class and args.system_file:
+        parser.error(f"--class/--condition/--force-life-class: {problem}.")
+    if (args.class_letter or args.condition) and args.system_file:
         try:
             slots = run_system.load_system_file(args.system_file).get("slots")
         except Exception as exc:        # the system file's own checks say what is wrong with it
             log.swallowed("cli/generate", "_validate_class_request", exc)
             slots = None
         if slots:
-            parser.error("--force-class cannot be combined with a system file's slots: a slot already names its class.")
+            parser.error("--class and --condition cannot be combined with a system file's slots: a slot already names its conditions.")
 
 
 def _validate_oddities(args, parser):
@@ -378,11 +378,17 @@ def add_system_arguments(parser):
     parser.add_argument('--star-type', type=str,
                         help="Force the generation of a specific star type (e.g., G2V).")
 
-    # A class letter or a life class to hold (GEN.1620)
-    parser.add_argument('--force-class', type=str, default=None, metavar='LETTER',
-                        help="Ask for a planet of this class letter (e.g. O): the system is drawn again until one is "
-                             "there, and the result says how well it fits (the nearest class the conditions allow) or "
-                             "that none came out. Cannot be combined with a system file's slots.")
+    # Conditions or a life class to hold (GEN.688, GEN.1620)
+    parser.add_argument('--class', dest='class_letter', type=str, default=None, metavar='LETTER',
+                        help="Ask for a planet with the conditions of this class (e.g. O), typed as a letter for the conditions "
+                             "of its row of the class table. A request only raises the odds: the system is drawn again "
+                             "a few times, and the result says which body meets them or that none does. Cannot be "
+                             "combined with a system file's slots.")
+    parser.add_argument('--condition', action='append', default=None, metavar='TEXT',
+                        help="Ask for a planet that meets conditions, such as 'mass_earth>=1, mass_earth<10' "
+                             "(a quantity of the class table, then >=, < or = and a value; repeat the option or separate "
+                             "with commas). With --class, a planet that meets both. Cannot be combined with a system "
+                             "file's slots.")
     parser.add_argument('--force-life-class', type=str, default=None, metavar='ID',
                         help="Ask for a planet or moon living under this life class: a number (6) or a number and "
                              "variant (4c). Drawn again until one is there, else the result says none came out.")

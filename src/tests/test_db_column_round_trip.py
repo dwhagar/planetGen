@@ -104,7 +104,7 @@ NULL_IN_THIS_GALAXY = {
         ("rogue_planet_reflection_spectrum", ("id", "position", "rogue_planet_id", "spectrum_type", "value")),
         ("rogue_planets", ("aquifer_depth_km", "aquifer_thickness_km", "evolutionary_pace", "flux_variation", "ice_shell_thickness_km",
                            "induced_moment_a_m2", "life_age_abiogenesis_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
-                           "life_age_photosynthesis_gyr", "life_age_technological_civilization_gyr", "life_animal_grade", "life_class",
+                           "life_age_first_producers_gyr", "life_age_technological_civilization_gyr", "life_animal_grade", "life_class",
                            "life_class_best", "life_class_best_score", "life_class_variant", "life_complexity", "life_milestone_age_gyr",
                            "life_stage", "life_system_age_gyr", "life_traits", "moon_origin", "outside_hours", "parent_shadow_share", "porosity",
                            "surface_liquid_acid_layer", "surface_liquid_acid_wt", "surface_liquid_ammonia_wt", "surface_liquid_salt_wt", "uv_surface_index"))) for column in columns},
@@ -188,7 +188,7 @@ NULL_IN_THIS_GALAXY = {
     # The same for the life rows of a moon (GEN.1209): whether any moon of this small galaxy bears life is chance.
     **{("moon_life", column): CHANCE for column in
        ("id", "moon_id", "life_class", "share", "life_stage", "life_milestone_age_gyr", "life_system_age_gyr", "life_animal_grade", "life_complexity",
-        "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
+        "life_age_abiogenesis_gyr", "life_age_first_producers_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
         "life_age_technological_civilization_gyr", "life_microbial", "life_flora", "life_fauna", "life_sentient")},
     **{("moon_reflection_spectrum", column): CHANCE for column in
        ("id", "moon_id", "spectrum_type", "position", "value")},
@@ -347,7 +347,7 @@ NEVER_READ = {
     # (a generation change moves it), so a galaxy without one leaves every column unread.
     **{("moon_life", column): CHANCE for column in (
         "moon_id", "life_class", "share", "life_stage", "life_milestone_age_gyr", "life_system_age_gyr", "life_animal_grade", "life_complexity",
-        "life_age_abiogenesis_gyr", "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
+        "life_age_abiogenesis_gyr", "life_age_first_producers_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
         "life_age_technological_civilization_gyr", "life_microbial", "life_flora", "life_fauna", "life_sentient")},
     ("irregular_sets", "id"): "child row id",
     **{("sectors", column): "read by DB.9's storage protection (DB.44 adds the columns only)"

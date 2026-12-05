@@ -15,6 +15,7 @@ import sys
 from planetgen.db import store
 from planetgen import tuning as program_constants
 from planetgen.util import log
+from planetgen.generation import condition_request
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
 from planetgen import describe
@@ -65,18 +66,19 @@ def load_system_file(path):
 
     `slots`, if present, is a list whose entries are either `null` or an
     object with a required `"type"` ("planet" or "asteroid_belt") and, for
-    planets, optional `"planet_class"` (e.g. "M") and `"moons"` (an exact
-    moon count) keys, e.g.:
+    planets, optional `"conditions"` (a list of `{"quantity", "min" | "lt" |
+    "equals"}` entries, or the text `condition_request.parse` reads; GEN.688)
+    and `"moons"` (an exact moon count) keys, e.g.:
 
         {
           "star_type": "G2V",
           "num_orbits": 5,
           "habitable_world": true,
           "slots": [
-            {"type": "planet", "planet_class": "M", "moons": 1},
+            {"type": "planet", "conditions": "mass_earth>=0.5, mass_earth<2", "moons": 1},
             {"type": "asteroid_belt"},
             null,
-            {"type": "planet", "planet_class": "J", "moons": 4},
+            {"type": "planet", "conditions": "mass_earth>=100", "moons": 4},
             null
           ]
         }
@@ -178,8 +180,9 @@ def build_system_config(args):
     if args.num_orbits is not None:
         system_config.NUM_ORBITS = args.num_orbits
     apply_tier_arguments(system_config, args)
-    if getattr(args, "force_class", None):
-        system_config.FORCE_CLASS = args.force_class.upper()
+    conditions = request_conditions(getattr(args, "class_letter", None), getattr(args, "condition", None))
+    if conditions:
+        system_config.CONDITIONS = conditions
     if getattr(args, "force_life_class", None):
         system_config.FORCE_LIFE_CLASS = args.force_life_class.lower()
 
@@ -391,12 +394,26 @@ def run_system(args):
                f"{mysql_config.database}@{mysql_config.host}:{mysql_config.port}).")
 
 
-def class_request_problem(letter, life_class):
-    """What is wrong with a request for a class letter and a life class (GEN.1620), or `None`: the letter must be a planet class, the life
-    class an id of `physics/life_classes.py` or a bare number of one."""
-    from planetgen.physics import life_classes, planet_classes
-    if letter and letter.upper() not in planet_classes.LETTERS:
-        return f"{letter!r} is not a planet class; the classes are {', '.join(planet_classes.LETTERS)}"
+def request_conditions(letter, texts):
+    """
+    The conditions a request on the command line or a form names, as the tuple `SystemConfig.CONDITIONS` takes (empty when it names none): the class letter `letter` typed as
+    the conditions of its row of the class table (`condition_request.conditions_of_class`) and every text of `texts` read by `condition_request.parse`, all of them together.
+    `condition_request.ConditionError` (a `ValueError`) says what could not be read.
+    """
+    conditions = list(condition_request.conditions_of_class(letter)) if letter else []
+    for text in texts or ():
+        conditions.extend(condition_request.parse(text))
+    return condition_request.checked(conditions) if conditions else ()
+
+
+def class_request_problem(letter, life_class, texts=None):
+    """What is wrong with a request for a class letter, conditions and a life class (GEN.688, GEN.1620), or `None`: the letter must be a planet class, each of the `texts` must read
+    as conditions (`condition_request.parse`), the life class an id of `physics/life_classes.py` or a bare number of one."""
+    from planetgen.physics import life_classes
+    try:
+        request_conditions(letter, texts)
+    except condition_request.ConditionError as error:
+        return str(error)
     numbers = {one.rstrip("abc") for one in life_classes.IDS}
     if life_class and life_class.lower() not in life_classes.IDS and life_class not in numbers:
         return f"{life_class!r} is not a life class; the classes are {', '.join(life_classes.IDS)} (or just the number)"
@@ -405,23 +422,19 @@ def class_request_problem(letter, life_class):
 
 def class_request_report(system, system_config):
     """
-    What a request for a class letter or a life class (`--force-class`, `--force-life-class`, GEN.1620) came to, in plain words, or `None`
-    with no request. A class is read off the finished body, so the report gives how well each body that holds it fits (`class_match`, 100 is a
-    full fit; less means the class was the nearest the conditions allowed, with the runner-up beside it) or says that no body does.
+    What a request for conditions (`--class`, `--condition`, GEN.688) or a life class (`--force-life-class`, GEN.1620) came to, in plain words, or `None`
+    with no request. The conditions are judged on the finished bodies, so the report names each planet or moon that meets them, or says that no body does.
     """
     lines = []
-    letter = system_config.FORCE_CLASS
-    if letter:
+    conditions = system_config.CONDITIONS
+    if conditions:
+        asked = f"Conditions asked for ({condition_request.words(conditions)})"
         held = [body for planet in system.all_planets for body in (planet, *getattr(planet, "moons", ()))
-                if getattr(body, "planet_class", None) == letter]
+                if getattr(body, "body_type", None) != "a" and condition_request.meets(body, conditions)]
         if not held:
-            lines.append(f"Class {letter} asked for: no body of this system came out as class {letter}.")
+            lines.append(f"{asked}: no body of this system meets them.")
         for body in held:
-            match = getattr(body, "class_match", None)
-            fit = ("" if match is None else ", a full fit" if match >= 100 else
-                   ", though no class fits its conditions; this is the nearest" if match <= 0 else
-                   f", matching {match:.0f}% (the nearest class the conditions allow)")
-            lines.append(f"Class {letter} asked for: {body.name} holds it{fit}.")
+            lines.append(f"{asked}: {body.name} meets them.")
     life = system_config.FORCE_LIFE_CLASS
     if life:
         held = system.bodies_with_life_class(life)
