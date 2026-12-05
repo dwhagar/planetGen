@@ -507,6 +507,21 @@ def _shot_when_still(page, selector, tries=40):
     return last
 
 
+def _same_picture(first, second, tolerance=24):
+    """True when two screenshots of one canvas show the same picture (TEST.927): no pixel's colour differs by more than `tolerance` of 255
+    in any channel. The map's controls over the canvas settle their anti-aliased edges a level or two apart between two shots a moment
+    apart (14 pixels of 600,000, none by more than 10 levels), so byte equality asks for more than "the view did not move"; a view that
+    moved changes thousands of pixels by far more."""
+    if first == second:
+        return True
+    a = Image.open(io.BytesIO(first)).convert("RGB")
+    b = Image.open(io.BytesIO(second)).convert("RGB")
+    if a.size != b.size:
+        return False
+    from PIL import ImageChops
+    return max(high for _low, high in ImageChops.difference(a, b).getextrema()) <= tolerance
+
+
 NODES_DRAWN = "() => { const c = document.querySelector('#galaxymap3d-canvas'); return !!c && !!c.galaxyNodeStars && c.galaxyNodeStars().length > 0; }"
 """True once the map has drawn the stars of at least one node (they arrive after the stage is ready)."""
 
@@ -525,7 +540,7 @@ def test_sector_page_map_keeps_to_its_sector(page, map_site):
     for key in ("Escape", "Backspace", "Home"):
         page.keyboard.press(key)
     assert _raw_query(page) == url
-    assert _shot_when_still(page, SECTOR_CANVAS) == first, "no key leaves the sector"
+    assert _same_picture(_shot_when_still(page, SECTOR_CANVAS), first), "no key leaves the sector"
     _x, _y, name = _click_a_star(page)
     assert name in SYSTEM_NAMES and _raw_query(page) == url, "picking a star adds no history entry"
 
@@ -766,6 +781,28 @@ def _screen_of(page, point):
         page.wait_for_timeout(100)
     spot = page.evaluate("(p) => document.querySelector('#galaxymap3d-canvas').galaxyScreenOf(...p)", list(point))
     return (spot["x"], spot["y"]) if spot else None
+
+
+def _screen_of_pickable(page, point, center=STAR_FIELD_CENTER_PC):
+    """Where a point of the scene falls on the page, with the star field brought in until the point is clear of the mini map (TEST.927).
+    The mini map (MAP.75) takes a click on its square in the map's bottom right corner for a recenter and goes no further, so a star that
+    stands under the square cannot be picked: the map is flown half way to the point (the field's `center` is where the last flight ended)
+    until it stands clear, as a reader would pan to it. Returns None when the point is off the map."""
+    for _ in range(6):
+        spot = _screen_of(page, point)
+        if spot is None:
+            return None
+        under = page.evaluate("""([x, y]) => {
+            const canvas = document.querySelector('#galaxymap3d-canvas');
+            const box = canvas.getBoundingClientRect();
+            return !!canvas.galaxyMiniMapPoint(x - box.left, y - box.top);
+        }""", list(spot))
+        if not under:
+            return spot
+        center = [(c + p) / 2.0 for c, p in zip(center, point)]
+        page.evaluate("([c, r]) => document.querySelector('#galaxymap3d-canvas').galaxyGoTo({center: c, radius: r})", [center, 7])
+        _settle(page)
+    return None
 
 
 def _hover_choice(page, wanted=None, steps=32, retries=HOVER_RETRIES):
@@ -3828,7 +3865,7 @@ def test_galaxy_map_life_filters_show_only_the_systems_with_life_sentient_life_o
     page.wait_for_timeout(300)
     page.evaluate("document.querySelector('#galaxymap3d-canvas').scrollIntoView({block: 'center'})")
     rest = next(s for s in LIFE_FIELD if s["name"] == "Fixture Rest")
-    spot = _screen_of(page, (rest["x"], rest["y"], rest["z"]))
+    spot = _screen_of_pickable(page, (rest["x"], rest["y"], rest["z"]))
     assert spot
     page.mouse.move(*spot)
     page.mouse.move(spot[0] + 1, spot[1])
@@ -3892,7 +3929,7 @@ def test_the_default_map_marks_a_green_and_a_yellow_world_with_the_reason_listed
     page.evaluate("document.querySelector('#galaxymap3d-canvas').scrollIntoView({block: 'center'})")
     for name, wanted in (("Fixture Eden", "2 habitable worlds, best Green"), ("Fixture Rest", "1 habitable world, best Yellow")):
         mark = next(e for e in found if e["name"] == name)
-        spot = _screen_of(page, (mark["x"], mark["y"], mark["z"]))
+        spot = _screen_of_pickable(page, (mark["x"], mark["y"], mark["z"]))
         assert spot
         page.mouse.move(*spot)
         page.mouse.move(spot[0] + 1, spot[1])
