@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2104 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2108 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2077 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2081 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 234 | 23 | 12 | 1 | 0 | 270 |
 | T2 | 197 | 76 | 5 | 0 | 0 | 278 |
-| T3 | 144 | 78 | 13 | 10 | 0 | 245 |
+| T3 | 144 | 79 | 13 | 10 | 0 | 246 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 123 | 31 | 8 | 1 | 2 | 165 |
 | T6 | 266 | 149 | 47 | 89 | 8 | 559 |
-| T7 | 76 | 48 | 11 | 33 | 0 | 168 |
+| T7 | 77 | 48 | 12 | 34 | 0 | 171 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 116 | 42 | 245 |
-| All | 1196 | 444 | 115 | 283 | 66 | 2104 |
+| All | 1197 | 445 | 116 | 284 | 66 | 2108 |
 
 ## How the labels were given
 
@@ -3738,4 +3738,13 @@ The tier says how good the source of a number is; the **evidence status** says w
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| SBM1 | P | T6 | L3 | `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` 1e-3: the lightest satellite of a small body, as a share of the body's mass (a tenth of its width at one density) | 1e-4 to 1e-2 | small bodies of 1 to 1,000 km in the hosting gate's four populations | a measured size-ratio distribution of small-body binaries with a large share under a tenth of the primary's width (the survey limit then sets the floor lower) or none under a third | the size-ratio distribution of real small-body binaries, secondary to primary (GEN.1997) | the surveys behind the rows see companions down to about a tenth of the primary's width by lightcurve and radar ([R2874], read second-hand; satellite mass ratios 1e-6 to 1e-2 of the large main-belt asteroids), and the fission mass ratio is mostly over 0.2 [R2131]; the number is hand-set inside that, not fitted | predicted only | - | no data |
+| SBM1 | P | T6 | L3 | `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` 1e-3: the lightest satellite of a small body, as a share of the body's mass (a tenth of its width at one density) | 1e-4 to 1e-2 | small bodies of 1 to 1,000 km in the hosting gate's four populations | a measured size-ratio distribution of small-body binaries with a large share under a tenth of the primary's width (the survey limit then sets the floor lower) or none under a third | the size-ratio distribution of real small-body binaries, secondary to primary (GEN.2004, the pair node) | the surveys behind the rows see companions down to about a tenth of the primary's width by lightcurve and radar ([R2874], read second-hand; satellite mass ratios 1e-6 to 1e-2 of the large main-belt asteroids), and the fission mass ratio is mostly over 0.2 [R2131]; the number is hand-set inside that, not fitted | predicted only | - | no data |
+
+## 6.345 Stand-ins of the pair of near-equal small bodies (GEN.2004)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| PR1 | P | T3 | L1 | `small_body_pairs.PAIR_POPULATIONS` (the cold trans-neptunian population only) and `small_body_pairs.COLD_DIAMETER_RATIO_RANGE` (0.575, 1.0): the binary of a cold classical body is a pair whose lighter member has 0.575 to 1 of the heavier one's diameter, drawn uniformly | 0.5 to 0.65 for the low end; the shape from uniform to a draw that puts 83 percent over 0.7 | cold classical binaries of 100 km and more | a debiased survey of the size ratio of cold classical binaries that is not near-equal (a large share under 0.5 in diameter), or a distribution with 83 percent or more over 0.7 | a debiased size-ratio distribution of cold classical binaries | the brightness difference of the 24 cold classical binaries of the survey runs from 0 to 1.2 magnitudes (a diameter ratio of 1 to 0.575 at one albedo) and 20 of the 24 are over 0.7 ([R4207] via [R3304], read in part); the uniform draw puts 71 percent over 0.7, inside the error of 24 binaries; the heavier populations and the fission pairs are not in this row | predicted only | GEN.2004 | - |
+| PR2 | P | T7 | L2 | `small_body_pairs.SEPARATION_HILL_RANGE` (0.001, 0.1): the distance between the two members is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, held outside contact and inside the stable limit | 0.0005 to 0.002 for the low end, 0.05 to 0.2 for the high end | pairs of 100 km and more at 40 to 50 AU | a debiased distribution of the mutual orbits of cold classical binaries in Hill radii that puts a large share outside 0.1 or under 0.001 | a debiased distribution of the mutual orbits of cold classical binaries | close binaries are under 0.1 Hill radii, the widest over about 0.05, and the satellites of the large systems at 0.0023 to 0.0047 [R5398]; the survey separations at discovery are not an intrinsic distribution; the log-uniform shape is the plain choice inside that range, not fitted | predicted only | GEN.2004 | - |
+| PR3 | P | T7 | L3 | `small_body_pairs.ECCENTRICITY` 0: the eccentricity of the mutual orbit when the pair is made (the tide settles a tight pair after) | 0 to 0.3 | pairs of 100 km and more | measured mutual eccentricities of wide cold classical binaries that are mostly over 0.1 | measured mutual eccentricities of cold classical binaries | the large systems are near circular (0.0009 to 0.021) and the circular orbits are mostly among the tightly bound binaries; the wide ones have no read distribution [R5398] | predicted only | GEN.2004 | no data |
+| PR4 | P | T7 | L0 | `small_body_pairs.DENSITY_RATIO` 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after) | 0.7 to 1.3 | cold classical pairs | measured densities of the two members of cold classical binaries that differ by more than 30 percent | none (the member's own makeup replaces it when the planet generator runs) | the members of a cold classical binary are the same colour, so alike in makeup [R5398]; the value is the plain no-difference choice and has no fit | predicted only | GEN.2004 | - |
