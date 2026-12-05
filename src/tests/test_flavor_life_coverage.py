@@ -12,7 +12,7 @@ from planetgen.physics import flavor_tree, life_classes
 # The highest rung each solvent medium and energy source reaches, from the `reaches` column of `life_classes.json`: water and light, and water and chemicals,
 # reach animals; the acid, carbon dioxide and hydrocarbon classes reach mats at most; ammonia and water reaches microbes (a world past that is still offered the mat lines).
 REACH = {("water", "light"): 5, ("water", "chemical"): 5, ("sulfuric", "chemical"): 4, ("co2", "chemical"): 4, ("hydrocarbon", "chemical"): 4, ("ammonia_water", "chemical"): 4}
-STAGE_OF_RUNG = {2: "photosynthesis", 3: "complex_cells", 4: "multicellularity", 5: "multicellularity", 6: "technological_civilization"}
+STAGE_OF_RUNG = {2: "first_producers", 3: "complex_cells", 4: "multicellularity", 5: "multicellularity", 6: "technological_civilization"}
 OXIDIZED_ID = {"water": {"light": "1a", "chemical": "3a"}}
 
 

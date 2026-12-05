@@ -54,7 +54,7 @@ _BODY = {
     **{f"ground_{name}_fraction": _GROUND for name in _GROUND_TYPES},
     "life_stage": "The latest stage whose age is not past the age of the star.",
     "life_age_abiogenesis_gyr": _AGES,
-    "life_age_photosynthesis_gyr": _AGES,
+    "life_age_first_producers_gyr": _AGES,
     "life_age_complex_cells_gyr": _STEPS + "; the wait for complex cells starts only when the air holds free oxygen.",
     "life_age_multicellularity_gyr": _AGES,
     "life_age_technological_civilization_gyr": _AGES,

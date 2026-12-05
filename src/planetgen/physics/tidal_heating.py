@@ -96,7 +96,7 @@ class Forcing:
         host_mass_kg (float): The mass of what it orbits (its star for a planet, its planet for a moon).
         semi_major_axis_m (float): Its semi-major axis.
         eccentricity (float): Its eccentricity.
-        moons (tuple): A planet's moons, `(mass_kg, distance_m, retrograde, orbital_rate_rad_s)` each (the rate signed, negative for a retrograde moon, from the planet's whole mass):
+        moons (tuple): A planet's moons, `(mass_kg, distance_m, retrograde, orbital_rate_rad_s)` each (the rate signed in the frame of the spin's sign: negative for a moon that goes round against the way the planet goes round its star, from the planet's whole mass; GEN.1999):
             their tides, at the planet's spin, flex it too (GEN.959). Empty for a moon.
         spin_rate_rad_s (float): The planet's spin, rad/s, negative for a retrograde one (what the moons' tides are raised against).
     """
@@ -120,7 +120,9 @@ def moon_tides_of(body):
         for moon in getattr(body, "moons", None) or ():
             distance_m = moon.distance * constants.AU_TO_M
             retrograde = (getattr(moon, "orbital_inclination_deg", 0.0) or 0.0) > 90.0
-            rate = tide_sources.orbital_rate_rad_s(body.mass, moon.mass, distance_m) * (-1.0 if retrograde else 1.0)
+            # GEN.1999: a moon's orbit is laid against its planet's spin (`retrograde` is "the other way from the spin"), while the spin is signed against the planet's orbit round its star (negative for a tilt
+            # over 90 degrees): the rate is the moon's in the frame of the spin's sign, so a moon at corotation turns at the spin's rate, not at its opposite
+            rate = tide_sources.orbital_rate_rad_s(body.mass, moon.mass, distance_m) * (-1.0 if retrograde else 1.0) * (-1.0 if spin < 0.0 else 1.0)
             tides.append((moon.mass, distance_m, retrograde, rate))
     tides.extend((raiser.mass_kg, raiser.distance_m, False, raiser.orbital_rate) for raiser in tide_sources.spin_raisers(body))
     if not tides:

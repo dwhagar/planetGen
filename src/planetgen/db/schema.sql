@@ -2084,7 +2084,7 @@ CREATE TABLE IF NOT EXISTS system_config_slots (
     config_id     BIGINT UNSIGNED NOT NULL,
     orbit_index   INT NOT NULL,
     type          VARCHAR(16) CHECK (type IN ('planet', 'asteroid_belt')),
-    planet_class  VARCHAR(16),
+    conditions    TEXT,
     moons         INT,
 
     CONSTRAINT fk_system_config_slots_config
@@ -2370,7 +2370,7 @@ CREATE TABLE IF NOT EXISTS planets (
     life_milestone_age_gyr           DOUBLE,  -- v110: the age of that milestone, Gy
     life_system_age_gyr              DOUBLE,  -- v110: the age of the system the timeline was written at, Gy
     life_age_abiogenesis_gyr         DOUBLE,  -- v156 (DB.100): the age the pace reaches abiogenesis, Gy
-    life_age_photosynthesis_gyr      DOUBLE,  -- v156 (DB.100): the age the pace reaches photosynthesis, Gy
+    life_age_first_producers_gyr     DOUBLE,  -- v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976)
     life_age_complex_cells_gyr       DOUBLE,  -- v156 (DB.100): the age the pace reaches complex cells, Gy
     life_age_multicellularity_gyr    DOUBLE,  -- v156 (DB.100): the age the pace reaches multicellularity, Gy
     life_age_technological_civilization_gyr DOUBLE,  -- v156 (DB.100): the age the pace reaches technological civilization, Gy
@@ -2613,7 +2613,7 @@ CREATE TABLE IF NOT EXISTS planets (
     bond_albedo                      DOUBLE,  -- v142 (GEN.412): the Bond albedo drawn for the temperature
     greenhouse_factor                DOUBLE,  -- v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air
     albedo_basis                     TINYINT UNSIGNED,  -- v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw
-    climate_heat_flux_w_m2           DOUBLE,  -- v287 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
+    climate_heat_flux_w_m2           DOUBLE,  -- v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included
     rock_mass_fraction               DOUBLE,  -- v144: the silicate (or silicon carbide and graphite) share
     ice_mass_fraction                DOUBLE,  -- v144: every ice other than water, as one share
@@ -2864,7 +2864,7 @@ CREATE TABLE IF NOT EXISTS planet_life (
     life_animal_grade                       TINYINT UNSIGNED NULL,
     life_complexity                         DOUBLE NULL,
     life_age_abiogenesis_gyr                DOUBLE NULL,
-    life_age_photosynthesis_gyr             DOUBLE NULL,
+    life_age_first_producers_gyr             DOUBLE NULL,
     life_age_complex_cells_gyr              DOUBLE NULL,
     life_age_multicellularity_gyr           DOUBLE NULL,
     life_age_technological_civilization_gyr DOUBLE NULL,
@@ -2980,7 +2980,7 @@ CREATE TABLE IF NOT EXISTS moons (
     life_milestone_age_gyr           DOUBLE,  -- v110: the age of that milestone, Gy
     life_system_age_gyr              DOUBLE,  -- v110: the age of the system the timeline was written at, Gy
     life_age_abiogenesis_gyr         DOUBLE,  -- v156 (DB.100): the age the pace reaches abiogenesis, Gy
-    life_age_photosynthesis_gyr      DOUBLE,  -- v156 (DB.100): the age the pace reaches photosynthesis, Gy
+    life_age_first_producers_gyr     DOUBLE,  -- v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976)
     life_age_complex_cells_gyr       DOUBLE,  -- v156 (DB.100): the age the pace reaches complex cells, Gy
     life_age_multicellularity_gyr    DOUBLE,  -- v156 (DB.100): the age the pace reaches multicellularity, Gy
     life_age_technological_civilization_gyr DOUBLE,  -- v156 (DB.100): the age the pace reaches technological civilization, Gy
@@ -3209,7 +3209,7 @@ CREATE TABLE IF NOT EXISTS moons (
     bond_albedo                      DOUBLE,  -- v142 (GEN.412): the Bond albedo drawn for the temperature
     greenhouse_factor                DOUBLE,  -- v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air
     albedo_basis                     TINYINT UNSIGNED,  -- v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw
-    climate_heat_flux_w_m2           DOUBLE,  -- v287 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
+    climate_heat_flux_w_m2           DOUBLE,  -- v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included
     rock_mass_fraction               DOUBLE,  -- v144: the silicate (or silicon carbide and graphite) share
     ice_mass_fraction                DOUBLE,  -- v144: every ice other than water, as one share
@@ -3463,7 +3463,7 @@ CREATE TABLE IF NOT EXISTS moon_life (
     life_animal_grade                       TINYINT UNSIGNED NULL,
     life_complexity                         DOUBLE NULL,
     life_age_abiogenesis_gyr                DOUBLE NULL,
-    life_age_photosynthesis_gyr             DOUBLE NULL,
+    life_age_first_producers_gyr             DOUBLE NULL,
     life_age_complex_cells_gyr              DOUBLE NULL,
     life_age_multicellularity_gyr           DOUBLE NULL,
     life_age_technological_civilization_gyr DOUBLE NULL,
@@ -4539,7 +4539,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     life_milestone_age_gyr           DOUBLE,  -- v207 (GEN.1111)
     life_system_age_gyr              DOUBLE,  -- v207 (GEN.1111)
     life_age_abiogenesis_gyr         DOUBLE,  -- v207 (GEN.1111)
-    life_age_photosynthesis_gyr      DOUBLE,  -- v207 (GEN.1111)
+    life_age_first_producers_gyr     DOUBLE,  -- v207 (GEN.1111)
     life_age_complex_cells_gyr       DOUBLE,  -- v207 (GEN.1111)
     life_age_multicellularity_gyr    DOUBLE,  -- v207 (GEN.1111)
     life_age_technological_civilization_gyr DOUBLE,  -- v207 (GEN.1111)
@@ -4670,7 +4670,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     bond_albedo                      DOUBLE,  -- v207 (GEN.1111)
     greenhouse_factor                DOUBLE,  -- v207 (GEN.1111)
     albedo_basis                     TINYINT UNSIGNED,  -- v207 (GEN.1111)
-    climate_heat_flux_w_m2           DOUBLE,  -- v287 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
+    climate_heat_flux_w_m2           DOUBLE,  -- v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v207 (GEN.1111)
     rock_mass_fraction               DOUBLE,  -- v207 (GEN.1111)
     ice_mass_fraction                DOUBLE,  -- v207 (GEN.1111)

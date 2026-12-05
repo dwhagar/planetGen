@@ -71,7 +71,7 @@ def test_a_planet_with_moons_has_a_forcing_even_on_a_circle():
                                           types.SimpleNamespace(mass=MOON, distance=0.005, orbital_inclination_deg=150.0)])
     forcing = tidal_heating.forcing_of(planet)
     assert forcing.eccentricity == 0.0 and [m[2] for m in forcing.moons] == [False, True]
-    assert forcing.moons[0][3] > 0.0 > forcing.moons[1][3]
+    assert forcing.moons[1][3] > 0.0 > forcing.moons[0][3]      # GEN.1999: the spin is negative (a tilt of 170), a prograde moon turns with it (negative), a retrograde one against it
     assert forcing.moons[0][:2] == (MOON, 0.00257 * pc.AU_TO_M)
     assert forcing.spin_rate_rad_s == pytest.approx(-2.0 * math.pi / 86400.0)
     planet.moons = []

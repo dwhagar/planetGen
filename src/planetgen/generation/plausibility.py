@@ -65,6 +65,7 @@ import statistics
 from collections import defaultdict
 
 from planetgen.physics import bulk_draw
+from planetgen.physics import hosting_gate
 from planetgen.physics import constants as pc
 from planetgen.physics import mass_boundaries
 from planetgen.physics import relations
@@ -134,7 +135,7 @@ def theoretical_gravity_bounds_g(body_type):
     """
     Analytically-derived (min, max) surface gravity in Earth g's for a body of `body_type` (`'t'` or `'g'`).
 
-    Derivation: `g = G * mass / radius^2`. A terrestrial body's least is the lightest planet or moon (`tuning.MOON_MIN_MASS_KG`, the lower) at the
+    Derivation: `g = G * mass / radius^2`. A terrestrial body's least is the lightest planet or moon (`tuning.MOON_MIN_MASS_KG`, or a small body's lightest satellite, GEN.1996: the hosting gate's floor-sized one; the lowest) at the
     lowest density (`bulk_draw.DENSITY_BOUNDS_G_CM3`); its greatest `g = (4/3) * pi * G * density * radius`, linear in radius and
     density, is the largest radius at the highest density. A giant's radius comes from its mass, heavy elements, starlight and
     age, so the bounds are the ones no radius law passes: least for the lightest mass at the largest radius, greatest for the
@@ -149,7 +150,7 @@ def theoretical_gravity_bounds_g(body_type):
         return (relations.surface_gravity(_mearth_to_kg(low_earth), high_r) / pc.EARTH_GRAVITY,
                 relations.surface_gravity(_mearth_to_kg(high_earth), low_r) / pc.EARTH_GRAVITY)
     min_d, max_d = bulk_draw.DENSITY_BOUNDS_G_CM3
-    mass = min(prog_c.PLANET_MIN_MASS_KG, prog_c.MOON_MIN_MASS_KG)
+    mass = min(prog_c.PLANET_MIN_MASS_KG, prog_c.MOON_MIN_MASS_KG, hosting_gate.smallest_satellite_mass_kg())      # GEN.1996: the lightest moon is a small body's share of its mass, which cannot go under the hosting gate's floor-sized satellite
     radius = (3 * mass / (4 * math.pi * min_d * 1000)) ** (1 / 3)
     least = relations.surface_gravity(mass, radius) / pc.EARTH_GRAVITY
     greatest = (4 / 3) * math.pi * pc.G * max_d * 1000 * _km_to_m(TERRESTRIAL_MAX_RADIUS_KM) / pc.EARTH_GRAVITY

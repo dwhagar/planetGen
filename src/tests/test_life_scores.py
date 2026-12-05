@@ -23,7 +23,7 @@ def test_no_milestone_is_no_life():
 
 def test_a_kind_of_life_needs_its_stage():
     assert life_scores.scores(0.9, 0.9, "abiogenesis") == (9, 0, 0, 0)
-    microbial, flora, fauna, sentient = life_scores.scores(0.9, 0.9, "photosynthesis")
+    microbial, flora, fauna, sentient = life_scores.scores(0.9, 0.9, "first_producers")
     assert (microbial, 0 < flora <= tuning.LIFE_SCORE_SIMPLE_FLORA_MAX, fauna, sentient) == (9, True, 0, 0)
     assert life_scores.scores(0.9, 0.9, "complex_cells")[2:] == (0, 0)
     assert life_scores.scores(0.9, 0.9, "multicellularity") == (9, 9, 0, 0)  # no animal grade, no Fauna
@@ -47,7 +47,7 @@ def test_a_chemical_class_has_no_flora_but_can_have_fauna():
     """GEN.871: only a class that eats light has Flora; a vent world's animals feed on its microbes."""
     microbial, flora, fauna, sentient = life_scores.scores(0.9, 0.9, "multicellularity", light_producer=False, grade=2)
     assert (microbial, flora, sentient) == (9, 0, 0) and 0 < fauna <= tuning.LIFE_COMPLEXITY["fauna_cap"][2]
-    assert life_scores.scores(0.9, 0.9, "photosynthesis", light_producer=False)[1] == 0
+    assert life_scores.scores(0.9, 0.9, "first_producers", light_producer=False)[1] == 0
 
 
 def test_a_likelihood_under_the_line_is_none():
@@ -72,7 +72,7 @@ def test_a_young_civilization_scores_in_proportion_and_never_below_one():
 def test_life_with_no_timeline_is_microbial_only():
     assert life_scores.stage_of("microbial", None, False) == "abiogenesis"
     assert life_scores.stage_of("none", None, False) is None
-    assert life_scores.stage_of("microbial", "photosynthesis", True) == "photosynthesis"
+    assert life_scores.stage_of("microbial", "first_producers", True) == "first_producers"
     assert life_scores.scores(0.7, 0.7, life_scores.stage_of("microbial", None, False)) == (7, 0, 0, 0)
 
 

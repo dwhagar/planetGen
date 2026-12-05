@@ -108,7 +108,7 @@ All draws go through `util.draw` with one **sub-stream per oddity id** keyed on 
 
 ### 4.5 What is stored and shown
 
-A text column `oddities` (comma list of ids) on planets and moons, new numeric columns in `db/column_units.py`, and a line in the object page: "Odd: retrograde rotation (Venus type)", with the cause sentence. Admin and API can force an oddity for a body (like `FORCE_CLASS`) for tests and for Boss's own checks.
+A text column `oddities` (comma list of ids) on planets and moons, new numeric columns in `db/column_units.py`, and a line in the object page: "Odd: retrograde rotation (Venus type)", with the cause sentence. Admin and API can force an oddity for a body (like `CONDITIONS`) for tests and for Boss's own checks.
 
 ### 4.6 Sources and stand-ins
 

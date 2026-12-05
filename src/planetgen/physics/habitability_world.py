@@ -229,7 +229,7 @@ def values_from_body(body):
 
 _STAGE_OF_MILESTONE = {
     "technological_civilization": "biosphere", "multicellularity": "macroscopic", "complex_cells": "microbial",
-    "photosynthesis": "microbial", "abiogenesis": "microbial",
+    "first_producers": "microbial", "abiogenesis": "microbial",
 }
 """dict: `{evolutionary milestone: life stage}`."""
 

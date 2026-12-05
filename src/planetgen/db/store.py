@@ -85,7 +85,7 @@ from planetgen.physics import aerosols, body_colour, belt_history, body_strength
 from planetgen.generation import generator_battery as generatorBattery, irregular_moons
 from planetgen.util import fingerprint_encoding as fingerprintEncoding, generator_epoch as generatorEpoch, log, ticker
 from planetgen.util.settings import env_name, get_settings
-from planetgen.generation import abundance_tier, cloud as cloudContext, multistar, rogue_landing, rogue_yield, steps, stored_trees
+from planetgen.generation import abundance_tier, cloud as cloudContext, condition_request, multistar, rogue_landing, rogue_yield, steps, stored_trees
 from planetgen.generation.belt import AsteroidBelt
 from planetgen.generation.trojan_region import TrojanRegion
 from planetgen.generation.phenomena import asteroid_field
@@ -2033,6 +2033,12 @@ def _lifespan_gy(value):
     return None if value == float("inf") else value
 
 
+def _slot_conditions_text(slot):
+    """The conditions a slot asks for as the text `condition_request.parse` reads (GEN.688), or `None` for a slot that asks for none (a belt, an open planet slot)."""
+    conditions = condition_request.slot_conditions(slot)
+    return condition_request.request_text(conditions) if conditions else None
+
+
 def insert_system_config(conn, config: SystemConfig) -> int:
     """
     Inserts a `SystemConfig` "recipe" row (plus its `SLOTS` child rows, if
@@ -2085,10 +2091,10 @@ def insert_system_config(conn, config: SystemConfig) -> int:
             continue
         conn.execute(
             """
-            INSERT INTO system_config_slots (config_id, orbit_index, type, planet_class, moons)
+            INSERT INTO system_config_slots (config_id, orbit_index, type, conditions, moons)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (config_id, orbit_index, slot.get("type"), slot.get("planet_class"), slot.get("moons")),
+            (config_id, orbit_index, slot.get("type"), _slot_conditions_text(slot), slot.get("moons")),
         )
 
     return config_id
@@ -10323,7 +10329,7 @@ def load_system_config(conn, config_id) -> SystemConfig:
 
     slot_rows = conn.execute(
         """
-        SELECT orbit_index, type, planet_class, moons
+        SELECT orbit_index, type, conditions, moons
         FROM system_config_slots WHERE config_id = ? ORDER BY orbit_index
         """,
         (config_id,),
@@ -10334,7 +10340,7 @@ def load_system_config(conn, config_id) -> SystemConfig:
         slots = [None] * (max(r["orbit_index"] for r in slot_rows) + 1)
         for r in slot_rows:
             slots[r["orbit_index"]] = {
-                "type": r["type"], "planet_class": r["planet_class"], "moons": r["moons"],
+                "type": r["type"], "conditions": r["conditions"], "moons": r["moons"],
             }
 
     return SystemConfig.from_dict({

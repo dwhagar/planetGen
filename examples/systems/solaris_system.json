@@ -5,6 +5,6 @@
   "wide_binary": false,
   "num_orbits": 1,
   "slots": [
-    {"type": "planet", "planet_class": "O", "moons": 0}
+    {"type": "planet", "conditions": "body_type=t, pressure_pa>=10.0, o2_partial_pa>=16000.0, o2_partial_pa<35500.0, co2_partial_pa<1000.0, reducing_share<0.05, pressure_pa>=50000.0, pressure_pa<250000.0, gravity_g>=0.75, gravity_g<2.0, share_h2<0.3, share_so2<0.03, temperature_k>=275.0, temperature_k<312.0, hottest_region_k<315.0, coldest_region_k>=250.0, wet_bulb_c<31.0, ocean_fraction>=0.95, phase_water=1.0", "moons": 0}
   ]
 }
