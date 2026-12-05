@@ -173,8 +173,7 @@
     },
     {
       "version": 15,
-      "first_release": null,
-      "pending": true,
+      "first_release": "8.0.5050",
       "items": [
         "GEN.1976"
       ],
