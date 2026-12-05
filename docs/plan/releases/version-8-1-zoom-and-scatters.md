@@ -621,6 +621,21 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | TODO, 2026-12-04 |
+| GEN.1996 | (bug) Small bodies get the moons their draw gives them | none | TODO, 2026-12-04 |
+| GEN.1998 | The moon rate of large trans-Neptunian dwarf planets | none | TODO, 2026-12-04 |
+| GEN.1999 | (bug) A moon's tide rate takes the sign of its planet's spin | none | TODO, 2026-12-04 |
+| GEN.2002 | A small-body binary is built as one fission pair | none | TODO, 2026-12-04 |
+| GEN.2003 | (bug) A moon's eccentricity settles through its own tide history | none | TODO, 2026-12-04 |
+| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | TODO, 2026-12-04 |
+| GEN.2008 | (bug) The air is made on the lid the body ends with | none | TODO, 2026-12-04 |
+| TEST.907 | (bug) The stiff-moon tide test went vacuous after Train 71 | none | TODO, 2026-12-04 |
+| TEST.908 | (bug) Small bodies near B supergiants ask for 23,000 to 49,000 K | none | TODO, 2026-12-04 |
+| TEST.912 | (bug) Fifteen whole-system tests over their limit alone | none | TODO, 2026-12-04 |
+| TEST.913 | (bug) The moon ring test builds 60 systems over its limit | none | TODO, 2026-12-04 |
+| TEST.914 | (bug) test_generation_mix's sample takes 6,366 s against 3,000 | none | TODO, 2026-12-04 |
+| TEST.916 | (bug) The VY Canis Majoris case in test_examples is not seeded | none | TODO, 2026-12-04 |
+| TEST.917 | (bug) test_work_units galaxy-run test misses its limit | none | TODO, 2026-12-04 |
 | GEN.1931 | (bug) The seasonal temperature map closes its energy | none | TODO, 2026-12-02 |
 | GEN.1932 | (bug) A lit body keeps its own heat in its balance | none | TODO, 2026-12-02 |
 | GEN.1933 | (bug) Light gases escape before the rest freeze out | none | TODO, 2026-12-02 |

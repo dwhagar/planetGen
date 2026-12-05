@@ -277,6 +277,20 @@ def importers_of(changed):
     return found
 
 
+GUARD_PATH = os.path.join(ROOT, "scripts", "data", "guard_tests.txt")
+
+
+def guard_files(path=GUARD_PATH):
+    """The test files of the one named guard list (TEST.895), as `src/tests/test_x.py`: static checks that read the tree as text, which no
+    list of changed files selects. `--changed` runs them whatever changed and keeps them under a time limit."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            names = [line.split("#", 1)[0].strip() for line in f]
+    except OSError:
+        return set()
+    return {"src/" + name for name in names if name}
+
+
 def select(data, changed, all_nodeids):
     """The node ids to run, as (selected_set, reason), given the stored map and the changed names."""
     if data is None:
@@ -387,10 +401,14 @@ def pytest_collection_modifyitems(config, items):
     also_path = config.getoption("--also-run") if changed_option is not None else None
     if also_path:
         chosen = chosen | (read_also_run(also_path) & set(nodeids))
+    guards = guard_files()
+    guard_ids = {nodeid for nodeid in nodeids if nodeid.split("::", 1)[0] in guards}
+    if changed_option is not None:
+        chosen = chosen | guard_ids      # TEST.895: a guard test is never left out, by the selection or by the time limit
     left_out = set()
     time_limit = config.getoption("--time-limit") if changed_option is not None else None
     if time_limit is not None and changed is not None:
-        chosen, left_out = limit_selection(data, nodeids, chosen, read_also_run(also_path) if also_path else set(), time_limit)
+        chosen, left_out = limit_selection(data, nodeids, chosen, (read_also_run(also_path) if also_path else set()) | guard_ids, time_limit)
     if check_option is not None:
         state.would_select = chosen
         state.note = f"depmap: --changed would run {len(chosen)} of {len(items)} tests ({reason})"

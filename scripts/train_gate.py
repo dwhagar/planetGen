@@ -13,8 +13,7 @@ The merge train's gate: the test files a train must pass, run one file at a time
     python scripts/train_gate.py known --add tests/test_x.py "red on main since 6.2, TEST.123"
 
 * `files` lists the test files a train's changes reach: the tests the branch changed, those that name a module the branch changed
-  (modules that nearly every test reaches are left to the fixed list below), a fixed list of guard tests (golden, migrations,
-  registry, references, wiring) and the two pre-gate set files (`scripts/data/pregate_set.txt`, `train_fast_set.txt`), so a guard the
+  (modules that nearly every test reaches are left to the fixed list below), the one named list of guard tests (`scripts/data/guard_tests.txt`, TEST.895: every static check that reads the tree, run whatever the change) and the two pre-gate set files (`scripts/data/pregate_set.txt`, `train_fast_set.txt`), so a guard the
   lanes' pre-gate runs is in every train's gate too (TEST.826: Trains 58 and 59 merged with two guards red that no gate ran). It replaces the per-train script that used to live in a scratchpad.
 * `shard` splits a file list over `--of N` machines so that each has about the same total time (longest first onto the lightest
   shard), from `scripts/data/gate_durations.json`; a file it has no time for counts as the median.
@@ -61,14 +60,6 @@ BIG_MODULES = frozenset((
     "constants", "fetch", "settings", "edits", "generate", "catalogue", "components", "equipment", "mathcheck"))
 """frozenset: Modules that almost every test reaches: a change to one does not pull in every file that mentions it."""
 
-GUARD_TESTS = (
-    "test_wiring_guard", "test_burn_down_register", "test_references", "test_references_stand_ins", "test_stand_in_values",
-    "test_citations_outside_the_registry", "test_american_spelling", "test_db_old_schemas", "test_db_schema_current",
-    "test_db_migration_rerun", "test_db_columns_and_indexes", "test_db_column_round_trip", "test_db_check_constraints",
-    "test_property_sheet", "test_object_uids", "test_galaxy_dials", "test_galaxy_gen", "test_gen_stored_trees",
-    "test_golden_seed", "test_golden_update", "test_kind_tables", "test_fingerprint", "test_storage_checksum",
-    "test_plain_words", "test_precision", "test_column_units", "test_api_link_ids", "test_no_own_log_formatting")
-"""tuple: Tests that guard what every train changes: golden files, migrations, registries, references, units, wording."""
 
 SAMPLE_TESTS = (
     "test_sheet_fill", "test_bring_to_epoch", "test_field_bring_to_epoch", "test_starless_host", "test_web_fresh_after_cli",
@@ -131,12 +122,13 @@ def gate_files(base="origin/main"):
             text = handle.read()
         if any(pattern.search(text) for pattern in patterns):
             chosen.add("tests/" + name)
-    chosen.update(f"tests/{name}.py" for name in GUARD_TESTS)
+    guards = {path[len("src/"):] for path in pregate._lines(pregate.GUARD_FILE)}
+    chosen.update(guards)
     chosen.update(path[len("src/"):] for path in pregate._lines(pregate.SET_FILE) + pregate._lines(pregate.TRAIN_SET_FILE))
     if any(n.startswith(("src/planetgen/generation/", "src/planetgen/physics/")) and n.endswith(".py") for n in names):
         chosen.update(f"tests/{name}.py" for name in SAMPLE_TESTS)
     chosen = {path for path in chosen if os.path.exists(os.path.join(SRC, path))}
-    return sorted(path for path in chosen if not any(part in path for part in SLOW_CENSUS))
+    return sorted(path for path in chosen if path in guards or not any(part in path for part in SLOW_CENSUS))   # a guard is never left to the census (TEST.895)
 
 
 def shards(files, count, durations=None):

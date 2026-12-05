@@ -3757,6 +3757,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   TODO, 2026-11-29: slice 1 merged in Train 67 (PR 7579, Lane 04, stand-ins DO1 to DO3 in section 6.342). Slices 2 (dry and igneous grains through rock_assemblage) and 3 (hydrated bodies from the disk's water and carbon, read through GEN.1911's one disk temperature law) remain; the taxon letter becomes an output label.
   TODO, 2026-11-30: slice 2 done (Train 69); slices 3a (7623, Train 70), 3b (7625) and 3c-i (7626, Train 71) in trains; 3c-ii scoped next.
   TODO, 2026-12-02: slices 3b and 3c-i done in Train 71 (PR 7693); 3c-ii is PR 7659 (Train 72).
+  TODO, 2026-12-04: slices 3c-ii and 3c-iii-a done in Train 72 (PR 7711); 3c-iii-b collapsed (no water in the dry zone; gap reported).
 
 - [ ] **GEN.483 Source the cosmic-shoreline constants and the pressure caps by retention regime (AR4)**
   Atmosphere research lane, update of about 2:00 AM EDT as the lane
@@ -6042,15 +6043,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Decide after GEN.1932 and GEN.1933 land (Boss). Count with GEN.1961 and GEN.1933: class T 248 to 190. Card to Boss: by their ground (recommended), a 1 bar floor, or keep GEN.1616.
   Version 8.1. Owner (TODO, 2026-12-02): physics review, card with Boss.
   Filed by the TODO thread.
+  Boss, 6:43 PM EST 12-02: option 1, name them by their ground. The physics review thread is stopped by its usage limit; it acts on this when it returns.
 
 - [ ] **GEN.1940 Thin-shell induction takes the derived factor 1/3**
   Boss, 4:08 PM EST 12-01: derived factor 1/3.
   Version 8.1. Owner (TODO, 2026-12-02): physics review, lock, PR 7666.
-  Filed by the TODO thread.
-
-- [ ] **GEN.1941 (bug) Pre-placed bright stars take the galaxy's own abundance and comet tiers**
-  Pre-placed stars, group members, hypervelocity stars, planetary nebula and remnant systems got the Science tiers in other galaxies.
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 16, lock, PR 7663.
   Filed by the TODO thread.
 
 - [ ] **GEN.1942 (bug) A star past the heaviest track node gets a NaN lifetime**
@@ -6163,11 +6160,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-02): physics review, lock, Lane 02 reviews.
   Filed by the TODO thread.
 
-- [ ] **GEN.1965 (bug) Each ring draws its own stream**
-  One ring's change moved the later draws of its system.
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 07, lock, PR 7675.
-  Filed by the TODO thread.
-
 - [ ] **GEN.1966 (bug) A moon's climate reads its planet's year, not its month**
   latitude_bands, outside_hours and the sheet's _locked read period_years of the moon.
   Version 8.1. Owner (TODO, 2026-12-02): physics review, lock, second PR.
@@ -6181,11 +6173,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **GEN.1969 (bug) The band law spreads only the starlight's share**
   Since GEN.1932 the stored temperature holds the own heat; T^4 = f mean^4 + (1 - f) b^4.
   Version 8.1. Owner (TODO, 2026-12-02): physics review, lock, PR 7666.
-  Filed by the TODO thread.
-
-- [ ] **GEN.1970 (bug) Generator maths go through util.detmath**
-  math.hypot and math.dist in galactic_tide, bright_stars and db/query (test_reproducible_draws red on main).
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 16, lock, PR 7683.
   Filed by the TODO thread.
 
 - [ ] **GEN.1971 A star above the heaviest track node holds that node's shares**
@@ -6212,16 +6199,13 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   "photosynthesis" for every class, though most at that stage are hydrogen eaters.
   Version 8.1. Owner (TODO, 2026-12-02): Lane 05.
   Filed by the TODO thread.
+  TODO, 2026-12-03: per-class step word in every reader, and the key and column become first_producers (migration, API 15, no shim). PR 7709, Train 73.
 
 - [ ] **GEN.1977 (bug) A giant's regular moons follow circumplanetary disk physics**
   An even chance was a game rate; thermal mass law [R5392], Solar System as checks.
   Version 8.1. Owner (TODO, 2026-12-02): Lane 07, lock.
   Filed by the TODO thread.
-
-- [ ] **GEN.1978 Small-body binary rate**
-  4 percent against 5 to 22 percent observed.
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 07, report first.
-  Filed by the TODO thread.
+  TODO, 2026-12-03: PR 7699, Train 73 (stand-ins GCD1 to GCD4, section 6.343).
 
 - [ ] **GEN.1979 (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios**
   Both copies (stability.py and clearance.py), design 5.1 and the test.
@@ -6273,9 +6257,49 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-02): physics review, lock, later.
   Filed by the TODO thread.
 
-- [ ] **GEN.1990 Life-stage carbon burial and the CO2 floor**
-  Burial above the supply is rare (3 of 121 so far); the floor is mostly the sink law and cold bodies. Count of 800 trials first; any change to CB2 goes to Boss as a card.
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 02, report first.
+- [ ] **GEN.1993 A carbon-grain retention law for the dry zone (S, E, K, L)**
+  Option C (TODO, 2026-12-03): the chondrite C/Si anchors are Solar System measurements, so checks only; the law waits for a disk model that carries the oxidation yield. Scope: reports/gen1995-gen1993-scope-2026-12-03/.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 04, report first, gap kept.
+  Filed by the TODO thread.
+
+- [ ] **GEN.1994 Ice cover limits the air-ocean CO2 exchange of a sealed world**
+  From GEN.1990: the cold floor bodies are the sealed ocean's carbonate capacity (waterworld_carbon.ocean_pco2); real ice limits that exchange. Related: GEN.1916.
+  Version 8.2. Owner (TODO, 2026-12-04): Lane 02, report first.
+  Filed by the TODO thread.
+
+- [ ] **GEN.1996 (bug) Small bodies get the moons their draw gives them**
+  One rule, hosting_gate.lightest_satellite_kg, for can_host and generate_moons; stand-in SBM1 (section 6.344, T6, L3) until GEN.1997's law. Census: 19 against 18.4 expected.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, PR 7706.
+  Filed by the TODO thread.
+
+- [ ] **GEN.1998 The moon rate of large trans-Neptunian dwarf planets**
+  Replaces the 1 in 12; no fraction found yet in the pages read.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, report first, after GEN.2001.
+  Filed by the TODO thread.
+
+- [ ] **GEN.1999 (bug) A moon's tide rate takes the sign of its planet's spin**
+  A tilt over 90 degrees made them opposite (TEST.907 planet: 9.85e16 W). Energy-supply bound as a test.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, PR 7708.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2002 A small-body binary is built as one fission pair**
+  Primary spun by the pair's angular momentum, moon at or outside corotation; reads [R2131]. Plan reports/gen2004-pair-plan-2026-12-03/plan.md.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, after Boss's storage card.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2003 (bug) A moon's eccentricity settles through its own tide history**
+  A lone moon was heated 3e31 J against 2e29 J of orbit energy; no cap, no exclusion.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, PR 7708.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2004 Near-equal cold classical pairs are built as a pair node**
+  Boss, 12:19 PM EST 12-03. Storage card (equal peers on a shared centre, recommended, or a flagged companion) open in Lane 07's thread. Stand-ins section 6.345.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, card with Boss.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2008 (bug) The air is made on the lid the body ends with**
+  The air and its history are made on a stagnant lid (planets.py:782), then the body draws a mobile one; one consistent order, no remake pass. Census and the Earth analog paired against main.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 02, lock.
   Filed by the TODO thread.
 
 ## PERF: Speed, caching, bulk generation and parallel work
@@ -6838,15 +6862,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Lossless memos in PR 7691 (8 percent). Anchors 12 to 6 on Boss's card.
   Version 8.1. Owner (TODO, 2026-12-02): Lane 02, lock.
   Filed by the TODO thread.
-
-- [ ] **DB.136 (bug) A thrown-out rogue stores its mass class**
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 15, lock, PR 7676.
-  Filed by the TODO thread.
-
-- [ ] **DB.137 (bug) The Phenomena table lists a rogue giant by body type**
-  Migration 0287.
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 15, PR 7676.
-  Filed by the TODO thread.
+  TODO, 2026-12-03: the slow tests TEST.880, 891, 892, 912, 913, 914 and 917 wait on it; alone on main whole-system tests take 1,367 to 3,206 s against 900 s. Lane 02: the 12-anchor chain is 62 percent of a build's solves; the six-anchor card waits on Boss. The Abundant tier is about 8 times slower per system (TEST.879).
 
 - [ ] **DB.138 A system's stored location text**
   Report who reads it; derive on read if none needs it.
@@ -9207,6 +9223,7 @@ clears each one.
   5,000 default systems plus 1,000 Sun-like each for Plentiful and Abundant; report only (Boss yes).
   Version 8.1. Owner (TODO, 2026-12-02): Lane 05, report.
   Filed by the TODO thread.
+  Lane 05, 2026-12-03: Science tier, 5,000 default systems, Class M 4 (0.8 per 1,000, all on red dwarfs); the Abundant draw runs about 8 times slower per system (158 s against 19 s) and is reported at about 1,000 systems.
 
 - [ ] **TEST.880 (bug) test_finish_run_generation cases miss 900 s alone**
   About 38 min a case; the air history solve (PERF.301).
@@ -9241,11 +9258,6 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-02): bug hunt, pages PR.
   Filed by the TODO thread.
 
-- [ ] **TEST.890 (bug) The api51 page test reads AGE_KILL_THRESHOLD**
-  Red on main (30 against 60 percent).
-  Version 8.1. Owner (TODO, 2026-12-02): bug hunt, pages PR.
-  Filed by the TODO thread.
-
 - [ ] **TEST.891 (bug) test_web_generate's system test takes up to 98 s of 120**
   The air history solve.
   Version 8.1. Owner (TODO, 2026-12-02): Lane 14, waits on PERF.301.
@@ -9276,6 +9288,41 @@ clears each one.
 
 - [ ] **TEST.904 (bug) test_log_records expects "30 s"**
   Version 8.1. Owner (TODO, 2026-12-02): bug hunt, first job engine PR.
+  Filed by the TODO thread.
+
+- [ ] **TEST.907 (bug) The stiff-moon tide test went vacuous after Train 71**
+  Rebuilt from the planet's stored numbers in PR 7708 (GEN.1999).
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, PR 7708.
+  Filed by the TODO thread.
+
+- [ ] **TEST.908 (bug) Small bodies near B supergiants ask for 23,000 to 49,000 K**
+  Hidden on main by Train 71's draws; three fuzz star-type cases on 10529bd83. A check case for GEN.1957, GEN.1933 and GEN.1961, built from stored numbers. Harness reports/test908/.
+  Version 8.1. Owner (TODO, 2026-12-04): physics review, second PR.
+  Filed by the TODO thread.
+
+- [ ] **TEST.912 (bug) Fifteen whole-system tests over their limit alone**
+  1,367 to 3,206 s against 900 s alone on main; repeats shared in PR 7710. The rest is the air history solve.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 14, waits on PERF.301.
+  Filed by the TODO thread.
+
+- [ ] **TEST.913 (bug) The moon ring test builds 60 systems over its limit**
+  Builder shared in PR 7710; still over 500 s.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 14, waits on PERF.301.
+  Filed by the TODO thread.
+
+- [ ] **TEST.914 (bug) test_generation_mix's sample takes 6,366 s against 3,000**
+  250 systems in one stream, left as the sample.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 14, waits on PERF.301.
+  Filed by the TODO thread.
+
+- [ ] **TEST.916 (bug) The VY Canis Majoris case in test_examples is not seeded**
+  Failed once in the Train 72 gate; seed the stream and pin the case.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 02.
+  Filed by the TODO thread.
+
+- [ ] **TEST.917 (bug) test_work_units galaxy-run test misses its limit**
+  Red on main; the air history solve.
+  Version 8.1. Owner (TODO, 2026-12-04): Lane 14, waits on PERF.301.
   Filed by the TODO thread.
 
 ## USR: User accounts

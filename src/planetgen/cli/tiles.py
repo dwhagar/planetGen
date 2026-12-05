@@ -21,6 +21,8 @@ Exit codes: 0 done, 1 failed, 75 an update is running (nothing was built; the ti
 import argparse
 import sys
 
+import pymysql
+
 from planetgen._version import VersionAction, version_banner
 from planetgen.admin import updateguard
 from planetgen.db.store import add_mysql_connection_args, mysql_config_from_args
@@ -62,7 +64,7 @@ def _existing_databases(config):
     from planetgen.db import store
     try:
         return [entry["name"] for entry in store.list_databases(config)]
-    except Exception:  # noqa: BLE001 -- not knowing only means no database's folder is swept this time
+    except (pymysql.MySQLError, OSError):   # a server that cannot answer: not knowing only means no database's folder is swept this time; any other error is a bug
         return None
 
 

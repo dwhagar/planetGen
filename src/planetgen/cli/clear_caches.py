@@ -24,6 +24,8 @@ import argparse
 import os
 import sys
 
+import redis
+
 from planetgen._version import VersionAction, version_banner
 from planetgen.util import log
 from planetgen.util.format import format_bytes
@@ -125,7 +127,7 @@ def wipe(dry_run=False, say=print, connection=None):
             connection = redisqueue.connect()
         keys = clear_redis(connection, dry_run)
         say(f"redis: {verb} {keys:,} cached key(s) ({', '.join(REDIS_PATTERNS)})")
-    except Exception as exc:  # noqa: BLE001 -- a Redis that is down only means its cache is already empty
+    except (redis.exceptions.RedisError, OSError) as exc:   # a Redis that is down or unreachable only means its cache is already empty; any other error is a bug
         say(f"redis: left alone ({exc})")
     return status
 

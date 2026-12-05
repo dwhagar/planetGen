@@ -39,6 +39,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SET_FILE = ROOT / "scripts" / "data" / "pregate_set.txt"
 TRAIN_SET_FILE = ROOT / "scripts" / "data" / "train_fast_set.txt"
+GUARD_FILE = ROOT / "scripts" / "data" / "guard_tests.txt"
+"""pathlib.Path: The one named list of guard tests (TEST.895) that every selection runs whatever the change."""
 GENERATED = ("docs/generated/", "docs/REFERENCES.", "docs/reference/references-data.json", "docs/references/",
              "docs/design/research/stand-in-values.md")
 """tuple: Path prefixes of files a script rebuilds, so a conflict in them is repaired by regenerating, not by hand."""

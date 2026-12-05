@@ -316,7 +316,7 @@ export function buildSystemScene(scene, layout, options) {
 
   // Where a region's center lies from its giant at `years` after the epoch, degrees: the point's 60 plus the libration A sin(2 pi t / P + phase),
   // `t` counted from Unix time zero as the stored phase is (physics/trojan_overlay.py).
-  const SECONDS_PER_YEAR = 365.25 * 86400;
+  const SECONDS_PER_YEAR = convert(1, "yr", "s");
   function regionOffsetDeg(region, years) {
     const base = region.point === "L4" ? 60 : -60;
     if (!region.libration_period_years || !(region.amplitude_deg > 0)) return base;

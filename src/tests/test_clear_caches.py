@@ -70,6 +70,25 @@ def test_the_wipe_names_the_folders_it_cleared_and_the_ones_it_left(tmp_path, mo
     assert lines[0].startswith("map cache: removed 8 file(s)") and "is not there" in lines[1] and "is left alone" in lines[2] and lines[3].startswith("redis: left alone")
 
 
+def test_only_a_redis_that_cannot_be_reached_is_left_alone_not_any_error(monkeypatch):
+    """TEST.920: the Redis step catches the errors a down server gives (`RedisError`, `OSError`); a bug in it is not swallowed."""
+    import redis
+    monkeypatch.setattr(clear_caches, "cache_folders", lambda: [])
+
+    class Down:
+        def scan_iter(self, **_kw):
+            raise redis.exceptions.ConnectionError("down")
+
+    class Broken:
+        def scan_iter(self, **_kw):
+            raise KeyError("a bug")
+
+    lines = []
+    assert clear_caches.wipe(say=lines.append, connection=Down()) == 0 and lines[-1].startswith("redis: left alone")
+    with pytest.raises(KeyError):
+        clear_caches.wipe(say=lines.append, connection=Broken())
+
+
 def test_the_redis_wipe_removes_derived_keys_and_leaves_the_queue_and_the_locks(redis_server):
     connection = redisqueue.connect(redis_server)
     job = api_jobs.submit(math.pow, 2, 10)

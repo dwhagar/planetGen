@@ -117,3 +117,21 @@ def test_a_log_that_cannot_be_written_is_said_and_the_run_goes_on(tmp_path, monk
         log.normal("still running")
     out = capsys.readouterr().out
     assert "Cannot write the whole-map build log" in out and "still running" in out
+
+
+def test_a_server_that_cannot_list_its_databases_gives_none_and_any_other_error_is_not_swallowed(monkeypatch):
+    """TEST.920: `_existing_databases` catches what a server that cannot answer raises (a MySQL error, an `OSError`), not every error."""
+    import pymysql
+    from planetgen.cli import tiles
+    from planetgen.db import store
+
+    def down(config):
+        raise pymysql.err.OperationalError(2003, "can't connect")
+
+    def broken(config):
+        raise KeyError("a bug")
+    monkeypatch.setattr(store, "list_databases", down)
+    assert tiles._existing_databases(None) is None
+    monkeypatch.setattr(store, "list_databases", broken)
+    with pytest.raises(KeyError):
+        tiles._existing_databases(None)
