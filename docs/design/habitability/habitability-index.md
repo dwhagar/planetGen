@@ -345,7 +345,7 @@ rather than the star's letter alone.
   claim no life (GEN.221 took "bacterial life", "simple life" and "with vegetation"
   out of F, G and L), so nothing in them needs replacing.
 - `phi_cpx` below the same line with microbial life allowed: the timeline stops at
-  "photosynthesis" (`get_evolutionary_timeline(..., max_stage=)`, the lower of this
+  "first_producers" (`get_evolutionary_timeline(..., max_stage=)`, the lower of this
   and the class ceiling `PLANET_CLASS_MAX_LIFE_STAGE`).
 - A body with no scores (a gas giant, or one saved without them) keeps the old class
   rules. Of 31 bodies of a habitable class in 120 generated systems, 14 score no
@@ -636,7 +636,7 @@ every scored planet and moon (`life_microbial`, `life_flora`, `life_fauna`, `lif
 or a body with no score) and replace the stored `phi_bio`, `phi_cpx` and `phi_tech`. The two likelihoods remain as in-memory
 values (they decide, in `life.life_ceiling`, what the life draw may claim); they are not stored.
 
-**The path** is the latest milestone the body's timeline reached (`life_stage`: abiogenesis, photosynthesis, complex cells,
+**The path** is the latest milestone the body's timeline reached (`life_stage`: abiogenesis, first producers, complex cells,
 multicellularity, technological civilization). Life with a chemistry but no timeline (a moon, or a world outside the habitable
 zone) is microbial and nothing more, as `habitability_world.native_life` already said. A body with no life chemistry, or a
 timeline that has reached no milestone, scores 0 on all four.
@@ -647,13 +647,13 @@ once the likelihood clears `tuning.HABITABILITY_LIFE_SCORE_MIN` (0.005), 0 under
 | Score | Needs | Value |
 |---|---|---|
 | Microbial | any milestone | from PHI_bio |
-| Flora | photosynthesis | from PHI_bio but at most 3 until multicellularity (mats and algae); from multicellularity the larger of that and PHI_cpx's step |
+| Flora | first producers | from PHI_bio but at most 3 until multicellularity (mats and algae); from multicellularity the larger of that and PHI_cpx's step |
 | Fauna | multicellularity | from PHI_cpx, never more than Flora (animals eat plants) |
 | Sentient | technological civilization | Fauna's step times the share of 10 Myr (`LIFE_SCORE_SENTIENT_FULL_GYR`) the civilization has had since its milestone, at least 1 |
 
 The thresholds (3 for simple flora, 10 Myr, the ceil step) are DESIGN values, in `tuning.py`, to be changed by a sweep or by Boss.
 What the sweep of 150 systems (2,556 scored bodies) showed on 2026-10-23: 44 bodies carry a life chemistry, 38 of those have a
-timeline (21 reached a technological civilization, 15 photosynthesis, 2 abiogenesis), 41 score above 0 Microbial; Sentient
+timeline (21 reached a technological civilization, 15 first producers, 2 abiogenesis), 41 score above 0 Microbial; Sentient
 equals Fauna on nearly every civilization world because the generator places a civilization's milestone more than 10 Myr before
 "now" on almost all of them.
 

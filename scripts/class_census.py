@@ -689,7 +689,7 @@ def table_g(census):
 def table_h(census):
     heading("H. Oxygen chain on temperate rocky air bodies (258 to 343 K, air 10 Pa or more)")
     warm = [b for b in air_bodies(census) if 258 <= (number(b.get("q_temperature_k")) or -1) < 343]
-    photosynthetic = ("photosynthesis", "complex_cells", "multicellularity")
+    photosynthetic = ("first_producers", "complex_cells", "multicellularity")
     sea = [b for b in warm if b.get("q_phase_water") == 1 and b.get("life_stage") in photosynthetic]
     print(len(warm), "bodies;", "with liquid sea", sum(b.get("q_phase_water") == 1 for b in warm), "; life stage:", dict(value_counts(warm, lambda b: b.get("life_stage") or "none")))
     print("o2 >= 16 kPa:", sum((number(b.get("q_o2_partial_pa")) or 0) >= 16000 for b in warm), "; o2 > 0:", sum((number(b.get("q_o2_partial_pa")) or 0) > 0 for b in warm),
