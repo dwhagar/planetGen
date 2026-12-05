@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5057+db288.gen150.api15] - 2026-12-05
+
+**Headline:** The two last hand-written mass multiplies go through the unit registry, with no generated number moved.
+
+### Fixed
+- TEST.924: `test_mass_conversions` was red on main for two hand multiplies by a mass constant: the gap-opening giant's mass floor in the refractory-inclusion zone law (`physics/cai_zone.py`, GEN.1992) and the rogue planet's mass bin in the store (`db/store.py`, DB.136). Both now use `unit_registry.converter`, which is bit for bit the hand multiply and divide, so nothing generated changes.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5056+db288.gen150.api15] - 2026-12-05
 
 **Headline:** The pre-gate now fails a branch whose schema.sql is not what the body-table declaration writes, or whose schema files the store cannot cut into whole statements.
