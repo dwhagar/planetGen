@@ -264,18 +264,9 @@ GIVEN_RADIUS_KM_BOUNDS = (0.5, 200000.0)
 # How well a body must match the class it was given for the class to count as an outcome (GEN.1315): a requested class is met, and a Class M world is counted, only by a body whose stored
 # `class_match` (1 for a full fit, `1 - total / (values * largest cap)` for a fudged one, `class_fit.match_of`) is at least this. Below it the class is shown with its match but is not an outcome.
 CLASS_MATCH_THRESHOLD = 0.5
-# How many planets a request that names a class (a slot's `planet_class`, `FORCE_CLASS`) draws at its distance before it keeps the last
-# (`StarSystem.build_planet`), and how many a habitable request draws for one place before it keeps the last (`habitable_request`).
+# How many planets a request for conditions draws at one place before it keeps the last: a slot's `conditions` (`StarSystem.build_planet`, GEN.688) and a request for a habitable
+# world (`StarSystem._planet_in_ecosphere`, `habitable_request`). A draw that meets the conditions stands, any other one time in `REQUEST_ODDS`.
 REQUEST_MAX_PLANET_ATTEMPTS = 40
-CLASS_REQUEST_FREE_ATTEMPTS = 8
-CLASS_REQUEST_LATE_CORE_EVERY = 2
-"""int: After the free attempts of a class request, every this-many-th draw is a core that finished growing after the gas disk went and captured no envelope
-(GEN.1323, `Planet(late_core=True)`): a class that needs a bare dense core (V, 2 g or more) is out of reach of the envelope draw at most places. A planetGen
-stand-in (tier T9, tweak L3; registry row EC7)."""
-CLASS_REQUEST_MASS_EARTH = (0.05, 1000.0)
-"""int, tuple: A request for a planet class (a slot's `planet_class`, `FORCE_CLASS`) is first left to chance for this many draws; the draws
-after it take a mass log-uniform over this range in Earth masses, so a class the disk rarely makes at that slot (an ice giant at a cold
-one) is still reached inside `REQUEST_MAX_PLANET_ATTEMPTS`. A planetGen stand-in (tier T9, tweak L3; registry row PA14)."""
 # What a request for a habitable world asks of a finished planet or moon (GEN.916, `generation/habitable_request.py`): conditions, not a
 # class letter. The surface temperature range is the liquid-water range, the water a surface ocean, and (GEN.1702, Boss's card "Yes, add land and
 # pressure", 11:18 PM EST 2026-11-13) the ocean covers 20 to 95 percent of the surface, so there is land and there is sea, under an air of 50 to 250 kPa.
@@ -345,6 +336,10 @@ MOON_MASS_FUNCTION_SLOPE = 0.5
 # The lightest moon generated (about an Enceladus, 250 km across): the generator leaves the swarm of smaller captured rocks to the belts and
 # rings. A planetGen stand-in (tier L3): the old class draw built moons of 500 km and more, 1.1 per planet.
 MOON_MIN_MASS_KG = 1.0e20
+SMALL_BODY_MOON_MIN_MASS_RATIO = 1.0e-3
+"""float: The lightest satellite a small body (a population of the hosting gate's `satellite-share` table) is given, as a share of its own mass (GEN.1996): a tenth of its width, about the least a lightcurve or radar
+survey sees round a small body. The fixed `MOON_MIN_MASS_KG` is over a tenth of the mass of every body under about 1e21 kg, so the table's draw ended in no moon (0 of 322 bodies). [Stand-in 6.344 SBM1, tier T6, tweak L3,
+until GEN.1997 gives the size ratio of real small-body binaries.]"""
 MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 
 # GEN.962: a rocky planet's moons come from giant impacts (its regular moons) and capture (the small irregular ones of `captured_moons`), and a planet with no
@@ -2526,7 +2521,7 @@ EVOLUTIONARY_TIMELINES = {
     "normal": { # Changed from "norm" to "normal" for consistency
         "star_lifespan": 10.0, # Billion Years
         "abiogenesis": 0.5, # Billion Years
-        "photosynthesis": 1.5, # Billion Years
+        "first_producers": 1.5, # Billion Years
         "complex_cells": 2.5, # Billion Years
         "multicellularity": 4.0, # Billion Years
         "technological_civilization": 4.5 # Billion Years
@@ -2534,7 +2529,7 @@ EVOLUTIONARY_TIMELINES = {
     "fast": {
         "star_lifespan": 0.1, # Billion Years (100 Million Years)
         "abiogenesis": 0.005, # Billion Years (5 Million Years)
-        "photosynthesis": 0.015, # Billion Years (15 Million Years)
+        "first_producers": 0.015, # Billion Years (15 Million Years)
         "complex_cells": 0.030, # Billion Years (30 Million Years)
         "multicellularity": 0.050, # Billion Years (50 Million Years)
         "technological_civilization": 0.080 # Billion Years (80 Million Years)
@@ -2542,7 +2537,7 @@ EVOLUTIONARY_TIMELINES = {
     "slow": {
         "star_lifespan": 1000.0, # Billion Years (1 Trillion Years)
         "abiogenesis": 3.0, # Billion Years
-        "photosynthesis": 8.0, # Billion Years
+        "first_producers": 8.0, # Billion Years
         "complex_cells": 15.0, # Billion Years
         "multicellularity": 25.0, # Billion Years
         "technological_civilization": 35.0 # Billion Years
@@ -2570,7 +2565,7 @@ below this counts as none (GEN.206, and a life score of 0, GEN.649): the habitab
 index allows no life of that kind, so the description must not claim it.
 """
 
-LIFE_MILESTONES = ("abiogenesis", "photosynthesis", "complex_cells", "multicellularity", "technological_civilization")
+LIFE_MILESTONES = ("abiogenesis", "first_producers", "complex_cells", "multicellularity", "technological_civilization")
 """
 tuple[str]: The evolutionary milestones (`EVOLUTIONARY_TIMELINES` keys) in ascending order of life
 complexity. `evolution.MILESTONE_KEYS` and `physics.life_scores` read it.
@@ -2630,7 +2625,7 @@ LIFE_SCORE_MAX = 9
 """int: The top of the four life scores (Microbial, Flora, Fauna, Sentient): 0 is none, 9 is abundant (GEN.649)."""
 
 LIFE_SCORE_SIMPLE_FLORA_MAX = 3
-"""int: The most flora a world can show before multicellular life: mats and algae (stage photosynthesis or complex
+"""int: The most flora a world can show before multicellular life: mats and algae (stage first_producers or complex
 cells) never rise above this, however kind the surface (DESIGN, GEN.649)."""
 
 LIFE_SCORE_SENTIENT_FULL_GYR = 0.01

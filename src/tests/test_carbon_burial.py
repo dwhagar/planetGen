@@ -76,7 +76,7 @@ def test_a_class_with_no_row_or_a_supply_of_nothing_fixes_no_carbon():
 
 
 def test_classes_on_one_fuel_are_counted_once_and_a_class_that_has_not_begun_buries_nothing(monkeypatch):
-    body = SimpleNamespace(radius=6371.0, star=SimpleNamespace(age=4.0), life_age_photosynthesis_gyr=None)
+    body = SimpleNamespace(radius=6371.0, star=SimpleNamespace(age=4.0), life_age_first_producers_gyr=None)
     monkeypatch.setattr(life_supply, "supplies", lambda values: {"donor_supply": 1.0, "h2_supply": 0.0})
     monkeypatch.setattr(carbon_burial.habitability_world, "values_from_body", lambda body: {})
 

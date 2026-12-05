@@ -32,7 +32,7 @@ EARTH_MASS_KG = 5.9722e24
 EARTH_RADIUS_KM = 6371.0
 SOLAR_MASS_KG = 1.98847e30
 
-MILESTONES = ("abiogenesis", "photosynthesis", "complex_cells", "multicellularity", "technological_civilization")
+MILESTONES = ("abiogenesis", "first_producers", "complex_cells", "multicellularity", "technological_civilization")
 
 SHARE_MEASURES = ("zero_planets", "binary", "comets", "belts", "habitable_class", "blue_green", "life_abiogenesis",
                   "life_photosynthesis", "life_complex_cells", "life_multicellularity", "life_technological_civilization")
