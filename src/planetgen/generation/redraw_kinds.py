@@ -43,8 +43,8 @@ KINDS = {
     "companions.pair_kind": Kind("system", False, "the companions drawn again because the pair is not the close or wide kind the directives ask for"),
     "companions.circumbinary_floor": Kind("system", False, "the companions drawn again because a close pair leaves no habitable zone outside its stability limit and a habitable world was asked for (kept one time in the request odds otherwise)"),
     # --- the planets of a system -------------------------------------------------------------------------------------------------------
-    "system.planets_regenerated": Kind("system", False, "every planet drawn again because the requested habitable world (kept one time in the request odds without one), the forced belt or the forced class is not there"),
-    "planet.request_missed": Kind("planet", False, "a planet drawn again because it is not the class a slot asked for, or has no surface ocean in the ecosphere of a request for a habitable world (kept one time in the request odds without)"),
+    "system.planets_regenerated": Kind("system", False, "every planet drawn again because the requested habitable world (kept one time in the request odds without one), the forced belt or the forced conditions are not met"),
+    "planet.request_missed": Kind("planet", False, "a planet drawn again because it does not meet the conditions a slot asked for, or has no surface ocean in the ecosphere of a request for a habitable world (kept one time in the request odds without)"),
     "planet.hill_spacing_push": Kind("planet", False, "a planet moved outward to clear the mutual Hill radius of the one inside it"),
     "planet.belt_spacing_push": Kind("planet", False, "a planet moved outward to clear the belt inside it"),
     "belt.spacing_push": Kind("belt", False, "a belt moved outward to clear the planet or belt inside it"),

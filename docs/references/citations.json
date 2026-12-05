@@ -9988,7 +9988,7 @@
     },
     "R1998": {
       "kind": "paper",
-      "label": "Hong et al. 2018",
+      "label": "Hong et al. 2018a",
       "title": "Effects of the Recess and Propellants Mass Flow on the Flammability Limit and Structure of Methane-Oxygen Diffusion Flame"
     },
     "R1999": {
@@ -26871,6 +26871,11 @@
       "label": "Mousis et al. 2020",
       "title": "Irradiated Ocean Planets Bridge Super-Earth and Sub-Neptune Populations"
     },
+    "R5392": {
+      "kind": "paper",
+      "label": "Sagynbayeva et al. 2025",
+      "title": "Circumplanetary Disks are Rare Around Planets at Large Orbital Radii: A Parameter Survey of Flow Morphology Around Giant Planets"
+    },
     "R5393": {
       "kind": "paper",
       "label": "Desch et al. 2018",
@@ -26890,6 +26895,11 @@
       "kind": "paper",
       "label": "Fulle et al. 2017",
       "title": "The dust-to-ices ratio in comets and Kuiper belt objects"
+    },
+    "R5397": {
+      "kind": "paper",
+      "label": "Hong et al. 2018b",
+      "title": "Innocent Bystanders: Orbital Dynamics of Exomoons During Planet-Planet Scattering"
     }
   }
 }

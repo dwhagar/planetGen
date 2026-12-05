@@ -25,7 +25,7 @@ AUDIT_ROWS = {
     "planet": ("eccentricity", "orbital_inclination_deg", "flux_variation", "tidal_flux_w_m2", "internal_heat_flux_w_m2",
                "urey_ratio", "lid_regime", "c_th0_ppm", "c_u0_ppm", "rotation_period_hours", "axial_tilt_deg",
                "magnetic_moment_a_m2", "ring_outer_km", "ring_optical_depth", "life_stage", "life_age_abiogenesis_gyr",
-               "life_age_photosynthesis_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
+               "life_age_first_producers_gyr", "life_age_complex_cells_gyr", "life_age_multicellularity_gyr",
                "life_age_technological_civilization_gyr"),
     "moon": ("eccentricity", "flux_variation", "tidal_flux_w_m2", "internal_heat_flux_w_m2", "urey_ratio", "lid_regime",
              "rotation_period_hours", "axial_tilt_deg", "magnetic_moment_a_m2", "life_stage"),

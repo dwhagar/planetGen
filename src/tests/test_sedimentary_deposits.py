@@ -11,7 +11,7 @@ from planetgen.util import draw
 def _state(**over):
     """An Earth-like finished body at 4.5 Gyr: a neutral surface ocean over 71 percent, life from 1.5 Gyr, complex cells at 3.0, animals at 3.9, flora scoring 5."""
     base = dict(age_gy=4.5, hydrosphere="surface ocean", ocean_class="neutral", ocean_fraction=0.71, land_fraction=0.29, temperature_k=288.0, co2_pa=40.0, feo=0.081,
-                crust_p2o5_wt=0.14, phosphate_umol_l=2.3, photosynthesis_gy=1.5, complex_cells_gy=3.0, multicellular_gy=3.9, flora=5, salts={"halite": 0.7, "gypsum": 0.3})
+                crust_p2o5_wt=0.14, phosphate_umol_l=2.3, first_producers_gy=1.5, complex_cells_gy=3.0, multicellular_gy=3.9, flora=5, salts={"halite": 0.7, "gypsum": 0.3})
     base.update(over)
     return sd.State(**base)
 
@@ -31,19 +31,19 @@ def test_an_earth_like_body_admits_all_seven_types():
 
 
 def test_a_lifeless_body_has_only_the_deposits_that_need_no_life():
-    state = _state(photosynthesis_gy=None, complex_cells_gy=None, multicellular_gy=None, flora=0)
+    state = _state(first_producers_gy=None, complex_cells_gy=None, multicellular_gy=None, flora=0)
     for kind in (sd.BIF, sd.PHOSPHORITE, sd.CHERT, sd.COAL, sd.KEROGEN):
         assert sd.TYPE_BY_ID[kind].setting(state) is None, kind
     assert sd.TYPE_BY_ID[sd.EVAPORITE].setting(state) is not None and sd.TYPE_BY_ID[sd.LIMESTONE].setting(state) is not None
 
 
 def test_no_iron_formation_before_the_oxygen_rise_or_in_the_wrong_ocean():
-    assert sd._bif(_state(photosynthesis_gy=4.6)) is None                          # the first photosynthesis comes after the body's age
+    assert sd._bif(_state(first_producers_gy=4.6)) is None                          # the first photosynthesis comes after the body's age
     for bad in ("acid sulfate", "soda", "chloride brine", "ice-sealed"):
         assert sd._bif(_state(ocean_class=bad)) is None, bad
     window = sd._bif(_state())
     assert window.start_gy == 1.5 and window.end_gy == pytest.approx(1.5 + sd.BIF_SPAN_GY)
-    assert sd._bif(_state(photosynthesis_gy=4.0)).end_gy == 4.5                      # the span is cut at the body's age
+    assert sd._bif(_state(first_producers_gy=4.0)).end_gy == 4.5                      # the span is cut at the body's age
 
 
 def test_an_iron_poor_rock_makes_a_lean_formation_that_is_not_stored():
@@ -54,7 +54,7 @@ def test_an_iron_poor_rock_makes_a_lean_formation_that_is_not_stored():
 def test_phosphorite_needs_life_an_open_ocean_and_phosphate():
     assert sd._phosphorite(_state(phosphate_umol_l=0.5)) is None
     assert sd._phosphorite(_state(hydrosphere="ice-covered ocean")) is None
-    assert sd._phosphorite(_state(photosynthesis_gy=None)) is None
+    assert sd._phosphorite(_state(first_producers_gy=None)) is None
     assert sd._phosphorite(_state()).start_gy == pytest.approx(1.5 + sd.PHOSPHORITE_LAG_GY)
     richer = sd._phosphorite(_state(phosphate_umol_l=9.2)).opportunity
     assert richer == pytest.approx(4 * sd._phosphorite(_state()).opportunity)

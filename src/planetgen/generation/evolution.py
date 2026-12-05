@@ -20,7 +20,7 @@ tuple[str]: The milestone keys, in ascending order of life complexity -- shared 
 milestone against a cap (`physics.life_complexity.top_stage`).
 """
 
-RUNG_OF_MILESTONE = {"abiogenesis": 1, "photosynthesis": 2, "complex_cells": 3, "multicellularity": 4, "technological_civilization": 6}
+RUNG_OF_MILESTONE = {"abiogenesis": 1, "first_producers": 2, "complex_cells": 3, "multicellularity": 4, "technological_civilization": 6}
 """dict: The rung of the stage ladder (`physics.life_class_text`, life-classes.md 5.1) each milestone stands for; a world whose multicellular life has
 animals (an animal grade of 1 to 3) is at rung 5."""
 

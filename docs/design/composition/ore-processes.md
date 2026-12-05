@@ -165,7 +165,7 @@ Built: rows 9, 16 and 17 (banded iron formation, phosphorite, evaporite) and fou
 
 | # | Type | Gate on the generator state | Window | Slice |
 |---|---|---|---|---|
-| 9 | Banded iron formation | neutral ocean (liquid, lit), `life_age_photosynthesis_gyr` set, the rock's FeO high enough to cap the Fe grade over 25 percent | from the first photosynthesis for 1.2 Gyr, cut at the body's age | GEN.1378 |
+| 9 | Banded iron formation | neutral ocean (liquid, lit), `life_age_first_producers_gyr` set, the rock's FeO high enough to cap the Fe grade over 25 percent | from the first photosynthesis for 1.2 Gyr, cut at the body's age | GEN.1378 |
 | 16 | Phosphorite | open surface ocean, life from the first photosynthesis plus 0.5 Gyr, ocean phosphate of 1 umol/L or more (GEN.1367), the crust's P2O5 times 200 over 18 percent | from the lag to the body's age | GEN.1378 |
 | 17 | Evaporite | open surface ocean, land, mean temperature at or above 270 K, a non-empty salt sequence (GEN.1366) | 0.2 to 1.0 of the body's age | GEN.1378 |
 | 20 | Limestone | neutral wet ocean, 1 Pa or more of carbon dioxide; doubled once complex cells exist | 0.1 of the age to the age | GEN.1378 |

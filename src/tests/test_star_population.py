@@ -15,6 +15,7 @@ import random
 
 import pytest
 
+from planetgen.generation import condition_request
 from planetgen.physics import constants as phys_c, imf, main_sequence
 from planetgen import tuning as prog_c
 from planetgen.physics import alpha_tracks, stellar_abundances, stellar_evolution as se
@@ -205,7 +206,7 @@ def test_a_star_that_holds_its_disk_holds_no_planet_and_no_belt_until_the_disk_i
     system._apply_star_history(bodies, star)
     assert bodies == standing                                    # `standing` already passed the engulfment rule
     star.disk_kind = "class-ii"
-    system.system_config.FORCE_CLASS = "M"                       # asked for: the request overrides the disk
+    system.system_config.CONDITIONS = condition_request.conditions_of_class("M")                       # asked for: the request overrides the disk
     bodies = list(standing)
     system._apply_star_history(bodies, star)
     assert bodies == standing

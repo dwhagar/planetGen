@@ -54,11 +54,11 @@ def test_the_new_rules_read_the_physics_they_state():
 def test_the_ages_after_oxygen_apply_only_to_a_world_that_reached_them():
     """A world whose life waits for oxygen that never comes stores no age for the stages from complex cells on (TEST.449)."""
     for key in ("life_age_complex_cells_gyr", "life_age_multicellularity_gyr", "life_age_technological_civilization_gyr"):
-        assert not sheet.applies("planet", "M", key, {"life_microbial": 2, "life_stage": "photosynthesis"})
+        assert not sheet.applies("planet", "M", key, {"life_microbial": 2, "life_stage": "first_producers"})
         assert not sheet.applies("moon", "C", key, {"life_microbial": 2, "life_stage": None})
         assert sheet.applies("planet", "M", key, {"life_microbial": 2, "life_stage": "complex_cells"})
         assert sheet.applies("planet", "M", key)
-    assert sheet.applies("planet", "M", "life_age_photosynthesis_gyr", {"life_microbial": 2, "life_stage": "photosynthesis"})
+    assert sheet.applies("planet", "M", "life_age_first_producers_gyr", {"life_microbial": 2, "life_stage": "first_producers"})
 
 
 def test_the_tide_heat_applies_to_a_rocky_or_icy_body_on_an_orbit_with_an_eccentricity():

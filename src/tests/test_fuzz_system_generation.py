@@ -44,7 +44,7 @@ import pytest
 from hypothesis import HealthCheck, assume, example, given, note, settings
 from hypothesis import strategies as st
 
-from planetgen.generation import evolution
+from planetgen.generation import condition_request, evolution
 from planetgen.physics import constants as pc, kepler as km
 from planetgen.generation import life as planetLife
 from planetgen.physics import life_complexity, life_timeline, planets as pp
@@ -105,7 +105,7 @@ SLOT_SPEC = st.one_of(
     st.fixed_dictionaries(
         {"type": st.just("planet")},
         optional={
-            "planet_class": st.sampled_from(PLANET_CLASSES),
+            "conditions": st.sampled_from(PLANET_CLASSES).map(condition_request.conditions_of_class),
             "moons": st.integers(min_value=-3, max_value=10**6),
         },
     ),
@@ -506,9 +506,9 @@ def test_explicit_slot_lists(seed, slots, star_type):
                 assert obj.moons == []
 
 
-def test_invalid_slot_type_and_unknown_planet_class_raise_value_error():
-    for bad in ({"type": "comet"}, {"type": "planet", "planet_class": "1"},
-                {"type": "planet", "planet_class": "m"}):
+def test_invalid_slot_type_and_conditions_that_are_not_conditions_raise_value_error():
+    for bad in ({"type": "comet"}, {"type": "planet", "planet_class": "M"},
+                {"type": "planet", "conditions": "mass_earth ~ 1"}, {"type": "planet", "conditions": [{"quantity": "nothing", "min": 1}]}):
         cfg = SystemConfig()
         cfg.STAR_TYPE = "G2V"
         cfg.BINARY_SYSTEM = False

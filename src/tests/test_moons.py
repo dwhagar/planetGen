@@ -16,7 +16,7 @@ from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
 from planetgen import tuning as prog_c
-from planetgen.physics import constants, planet_kind, planet_moons
+from planetgen.physics import constants, giant_disk, hosting_gate, planet_kind, planet_moons, planets
 
 EARTH = constants.EARTH_MASS_TO_KG
 
@@ -65,7 +65,8 @@ def assert_moons_are_valid(host):
         ceiling = planet_kind.moon_mass_ceiling_kg(host.mass, host.body_type == "g")
         if moon.moon_origin == "exchange":     # GEN.1157: a giant's captured moon of planet size has its own ceiling
             ceiling = host.mass      # GEN.1700: the bound of the encounter never passes its partner, which is lighter than the parent (and the one-tenth limit below still holds)
-        assert prog_c.MOON_MIN_MASS_KG * 0.999 <= moon.mass <= ceiling * 1.001
+        lightest = hosting_gate.lightest_satellite_kg(planets.hosting_host(host))      # GEN.1996: a small body's lightest moon is a share of its own mass, the gate's one rule
+        assert lightest * 0.999 <= moon.mass <= ceiling * 1.001
         assert moon.mass <= host.mass / 10 * 1.001
         assert moon.radius <= host.radius / (10 ** (1 / 3)) * 1.001
         if i > 0:
@@ -85,13 +86,12 @@ def test_moon_generation_never_errors_and_respects_requested_count(host_star, ma
         assert_moons_are_valid(host)
 
 
-@pytest.mark.parametrize("moons_flag", [True, False, None])
+@pytest.mark.parametrize("moons_flag", [True, False])
 def test_system_config_moons_flag(host_star, moons_flag):
     cfg = SystemConfig()
     cfg.MOONS = moons_flag
     distance = distance_for_zone(host_star, "c")
     saw_moons = False
-    saw_none = False
     for _ in range(20):
         planet = Planet(
             cfg, host_star, host_star.habitable_zone, distance,
@@ -101,13 +101,32 @@ def test_system_config_moons_flag(host_star, moons_flag):
             assert planet.moons == []
         elif planet.moons:
             saw_moons = True
-        else:
-            saw_none = True
         assert_moons_are_valid(planet)
 
-    if moons_flag is None:
-        # Should see both outcomes over enough trials (50/50 chance per planet).
-        assert saw_moons and saw_none
+    if moons_flag is True:
+        assert saw_moons
+
+
+def test_a_giant_left_to_chance_has_moons_as_often_as_its_disk_allows(host_star):
+    """
+    GEN.1977: with `MOONS` unset a giant has a regular system when it formed a disk of its own (`giant_disk.regular_system_chance`), not by a fixed half. A cold giant of 100 Earth masses
+    has a middling chance (about 0.37 at three times the outer edge of the habitable zone), so the planets of a run show both outcomes; a cold giant of 300 Earth masses has a disk
+    surely (chance 1), so no planet of it is left without a regular system.
+    """
+    cfg = SystemConfig()
+    inner, outer = host_star.habitable_zone
+    middling = Planet(cfg, host_star, host_star.habitable_zone, outer * 3.0, mass=100 * EARTH, moon_count=0)
+    chance = giant_disk.regular_system_chance(middling)
+    assert 0.1 < chance < 0.9
+    outcomes = {bool(Planet(cfg, host_star, host_star.habitable_zone, outer * 3.0, mass=100 * EARTH).moons) for _ in range(40)}
+    assert outcomes == {True, False}
+
+    heavy = Planet(cfg, host_star, host_star.habitable_zone, outer * 2.0, mass=300 * EARTH, moon_count=0)
+    assert giant_disk.regular_system_chance(heavy) == pytest.approx(1.0)
+    for _ in range(20):
+        planet = Planet(cfg, host_star, host_star.habitable_zone, outer * 2.0, mass=300 * EARTH)
+        assert planet.moons
+        assert_moons_are_valid(planet)
 
 
 def test_tiny_host_planet_gets_no_room_for_moons_without_error(host_star):
