@@ -1,0 +1,1 @@
+The two hand multiplies by a mass constant that the mass-conversion guard found (TEST.924) go through the unit registry: the gap-opening giant's mass floor in the refractory-inclusion zone law (GEN.1992) and the rogue planet's mass bin in the store (DB.136). The converters are bit for bit the hand multiply and divide, so no generated number moves.
