@@ -178,7 +178,7 @@ def test_the_pace_is_worded_once_and_the_timeline_follows_it(scale, class_id):
 
 
 def test_a_world_with_no_pace_says_none_and_the_timeline_does_not_refer_to_one():
-    facts = _facts(None, "3b", "photosynthesis")
+    facts = _facts(None, "3b", "first_producers")
     life = _life_paragraph(facts)
     timeline = _timeline_paragraph(facts)
     assert "pace" not in life and "at that pace" not in timeline
@@ -189,7 +189,7 @@ def test_no_life_is_no_sentence():
 
 
 def test_an_anoxygenic_world_is_not_told_it_puts_oxygen_in_its_water():
-    facts = _facts("normal", "2", "photosynthesis")
+    facts = _facts("normal", "2", "first_producers")
     timeline = _timeline_paragraph(facts)
     assert "make no oxygen" in timeline and "putting oxygen" not in timeline and "releasing oxygen" not in timeline
 

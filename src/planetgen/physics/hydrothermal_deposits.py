@@ -175,7 +175,7 @@ def state_of(body):
     return State(age_gy=ore.age_gy, lid=ore.lid, redox=ore.redox, wet=ore.wet, ocean=hydrosphere in sd.WET_OCEAN, ocean_fraction=getattr(body, "ocean_fraction", None) or 0.0,
                  land_fraction=getattr(body, "land_fraction", None) or 0.0, radius_km=body.radius, heat_flux_w_m2=body.internal_heat_flux_w_m2, crust_km=body.crust_thickness_km or 0.0,
                  sulfur_index=body.crust_sulfur_index or 0.0, felsic_share=ore.felsic_share, magma_ratio=ore.magma_ratio, o2_pa=mixture.partial_pressures_pa(body).get("O2", 0.0),
-                 reductant=(body.crust_sulfur_index or 0.0) >= SEDEX_MIN_SULFUR or getattr(body, "life_age_photosynthesis_gyr", None) is not None, crust_ppm=crust_ppm,
+                 reductant=(body.crust_sulfur_index or 0.0) >= SEDEX_MIN_SULFUR or getattr(body, "life_age_first_producers_gyr", None) is not None, crust_ppm=crust_ppm,
                  u_ppm=getattr(body, "c_u0_ppm", None) or 0.0)
 
 

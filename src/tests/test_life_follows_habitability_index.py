@@ -114,11 +114,11 @@ def test_a_world_no_class_supports_makes_no_claim_of_life(host_star, seed, monke
 @pytest.mark.parametrize("seed", ECOSPHERE_SEEDS)
 def test_a_world_whose_class_stays_microbial_stops_its_timeline_before_complex_life(host_star, seed, monkeypatch):
     # the complexity index is set by hand: a class that never passes the complex-cell threshold
-    monkeypatch.setattr(planetLife.life_complexity, "assess", lambda *args, **kwargs: life_complexity.Complexity(1e-6, 1.0, 1.0, 0, "photosynthesis"))
+    monkeypatch.setattr(planetLife.life_complexity, "assess", lambda *args, **kwargs: life_complexity.Complexity(1e-6, 1.0, 1.0, 0, "first_producers"))
     for attempt in range(4):  # the pace and age draws differ; the cap holds on every one
         planet = _planet(host_star, 10 * seed + attempt)
         planetLife.apply_life_data(planet)
-        assert planet.life_stage in (None, "abiogenesis", "photosynthesis")
+        assert planet.life_stage in (None, "abiogenesis", "first_producers")
         assert not COMPLEX_WORDS.search(_class_words(planet)), _class_words(planet)
         life = life_facts.resolve(planet)
         timeline_text = " ".join(inline_text(sentence) for sentence in describe_build._timeline_sentences(life)) if life and life.timeline else ""
@@ -161,6 +161,6 @@ def test_no_generated_description_contradicts_its_own_habitability_index():
                     assert not LIFE_WORDS.search(_class_words(body)), (body.name, _class_words(body))
                 elif body.life_complexity < tuning.LIFE_COMPLEXITY["thresholds"]["multicellularity"]:
                     microbial_only += 1
-                    assert body.life_stage in (None, "abiogenesis", "photosynthesis", "complex_cells")
+                    assert body.life_stage in (None, "abiogenesis", "first_producers", "complex_cells")
                     assert not COMPLEX_WORDS.search(_class_words(body)), (body.name, _class_words(body))
     assert lifeless > 0 and microbial_only >= 0
