@@ -82,6 +82,29 @@ def kept_in_column(subject, fractions, pressure_pa=None):
                                     companions=subject.get("xuv_companions") or ())
 
 
+def standing_kept(subject, moles, column_pa, fed=()):
+    """
+    `{formula: share that stays}` for the gases of the air that STANDS: `moles` (formula -> moles in the column) is what is left of the column after its gases have
+    frozen out (GEN.1933), `column_pa` its surface pressure. The loss is worked on that air (a cold body's carbon monoxide that has frozen does not slow the hydrogen above
+    it), through the same `kept_in_column`; a species of which less than `LOST_BELOW` stays is gone (0), as `apply` has it, and a gas in contact with a reservoir (`fed`: the
+    water over an ocean, GEN.1914, or the gases of a surface ice) is resupplied and keeps 1. A body whose gas keeps less than `LOST_TOTAL` of its moles keeps none.
+    """
+    total = sum(moles.values())
+    if total <= 0.0 or column_pa <= 0.0:
+        return {formula: 1.0 for formula in moles}
+    fractions = {formula: n / total for formula, n in moles.items() if n > 0.0}
+    kept, _exobase = kept_in_column(subject, fractions, column_pa)
+    for formula in fed:
+        if formula in kept:
+            kept[formula] = 1.0
+    if subject.get("ocean_present") and "H2O" in kept:
+        kept["H2O"] = 1.0
+    kept = {formula: (share if share >= LOST_BELOW else 0.0) for formula, share in kept.items()}
+    if sum(fractions[formula] * kept[formula] for formula in fractions) < LOST_TOTAL:
+        return {formula: 0.0 for formula in moles}
+    return {formula: kept.get(formula, 1.0) for formula in moles}
+
+
 def survivors(fractions, kept):
     """
     `(left, total)`: the mole `fractions` times the share each species `kept`, without the species of which less than `LOST_BELOW` stays or that falls under

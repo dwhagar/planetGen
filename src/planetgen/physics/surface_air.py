@@ -15,9 +15,9 @@ GEN.422 fixes, repeating until the pressure and the temperature stop moving:
    (`sulfur_balance`, which the ocean then dissolves some of, `mixture_sinks`), and the carbonate cycle takes the carbon that weathering locks up at the
    temperature (`continental_weathering.pco2_bar`), the carbon of the impacts as well as the degassed.
 2. *Pressure.* The moles of gas are an air mass, `P = g M_air / (4 pi R^2)`, and the gas that stays is what the light-gas escape
-   (`mixture_escape`) leaves. The escape stays out until the fixed point has settled without it; it then compares its loss to
-   that settled pressure and the fixed point goes on with the loss in it (a loss compared to the pressure of the step before is
-   compared to what stays already and takes its share again at every step).
+   (`mixture_escape`) leaves. The escape stays out until the fixed point has settled without it; it then takes its loss from the air that stands, the
+   one left once the rest has frozen out (GEN.1933), and the fixed point goes on with the loss in it: the loss is worked from the fresh moles of every step, so it
+   is never taken twice, and what leaves makes the heavier gases that are left freeze out again (`ESCAPE_FREEZE_PASSES`).
 3. *Freeze-out.* What a gas holds above its saturation pressure at the surface temperature is condensate (an ocean, a cap): the
    column loses it, exactly, with the mean molar mass it leaves (`freeze_out`); the retention regime of the recipe (`d`) caps the
    total.
@@ -61,6 +61,10 @@ _kg_to_mearth = unit_registry.converter("kg", "Mearth")
 
 MAX_STEPS = 60
 """int: The most steps of the fixed point. A body that has not settled by then keeps its last step and says so (`Air.converged`)."""
+
+ESCAPE_FREEZE_PASSES = 3
+"""int: The most times the light gases of the standing air are tried again after what leaves has made the rest freeze out again (GEN.1933: a numerical limit; the second pass moves
+what leaves by a part in a thousand for the air this was measured on)."""
 
 ESCAPE_MIN_STEPS = 12
 """int: The fewest steps the light-gas escape pass gets after the air has settled without it (GEN.1594: `MAX_STEPS` ended a loop that settled on its last step with the escape never in the air, and the air was called converged)."""
@@ -534,6 +538,17 @@ one the whole of its column, with no step between them for the temperature solve
 gases (GEN.757) keep the whole column at every temperature."""
 
 
+def _stand(moles, setting, temperature_k, reservoirs, ocean):
+    """`(left, condensed, remaining)`: the gases of a column that stand once they have frozen out (`freeze_out`) and, over an ocean, once it has dissolved its share (`_dissolve`);
+    `condensed` holds what froze or dissolved, `remaining` the moles left in the reservoirs."""
+    left, condensed, remaining = freeze_out(moles, setting.gravity_m_s2, setting.area_m2, temperature_k, reservoirs or None)
+    if ocean:
+        left, dissolved = _dissolve(left, temperature_k, setting)
+        for formula, moles_ in dissolved.items():
+            condensed[formula] = condensed.get(formula, 0.0) + moles_
+    return left, condensed, remaining
+
+
 def _dissolve(moles, temperature_k, setting):
     """`moles` (formula -> moles in the column) less the gases an ocean of all the surface water dissolves (Henry's law,
     `mixture_sinks.remaining_fraction`: the sulfur gases, GEN.757, and the nitrogen, GEN.1834), and the moles each lost. The nitrogen is taken by the open water only
@@ -950,8 +965,7 @@ def _solve(setting, start_temperature_k):
                          water_world, late, sink_record)
         try:
             with _draw_stream(seed):
-                mixture = mixture_draw.draw_mixture(subject, recipe_subject=st['recipe_subject'], supply=shares, escape=st['escape_bar'] is not None,
-                                                    escape_column_bar=st['escape_bar'])
+                mixture = mixture_draw.draw_mixture(subject, recipe_subject=st['recipe_subject'], supply=shares, escape=False)
         except gas_equilibrium.EquilibriumError:
             if last is None:
                 raise
@@ -980,12 +994,20 @@ def _solve(setting, start_temperature_k):
             moles = _column_moles(mixture, setting.mantle_kg)
             reservoirs = {"H2O": (RELATIVE_HUMIDITY, water_moles)} if water_moles > 0.0 else {}
             reservoirs.update({formula: (ICE_HUMIDITY, count) for formula, count in ices.items()})
-            left, condensed, remaining = freeze_out(moles, setting.gravity_m_s2, setting.area_m2, temperature, reservoirs or None)
+            left, condensed, remaining = _stand(moles, setting, temperature, reservoirs, ocean)
+            if st['escape_bar'] is not None and family in mixture_escape.FAMILIES:
+                # GEN.1933: the light gases are tried against the air that STANDS, the one left once the rest has frozen out (a cold body's carbon monoxide that is ice does not
+                # carry its hydrogen up or slow it); what leaves is taken out of the column and the rest freezes out again, as the heavier air that is left has a higher mean mass
+                # and so higher partial pressures (`freeze_out`). The loss is worked from the fresh moles every step, so it is never taken twice.
+                for _ in range(ESCAPE_FREEZE_PASSES):
+                    pressure_left = surface_pressure.pressure_pa(math.fsum(n * gases.gas(f).molar_mass for f, n in left.items()), setting.gravity_m_s2, setting.radius_m)
+                    kept = mixture_escape.standing_kept(subject, left, pressure_left, fed=reservoirs)
+                    lost = {f: n * (1.0 - kept[f]) for f, n in left.items() if kept[f] < 1.0}
+                    if not lost:
+                        break
+                    moles = {f: max(0.0, n - lost.get(f, 0.0)) for f, n in moles.items()}
+                    left, condensed, remaining = _stand(moles, setting, temperature, reservoirs, ocean)
             st['reservoir_left'] = remaining.get("H2O", 0.0)
-            if ocean:
-                left, dissolved = _dissolve(left, temperature, setting)
-                for formula, moles_ in dissolved.items():
-                    condensed[formula] = condensed.get(formula, 0.0) + moles_
             condensed_kg = {f: n * gases.gas(f).molar_mass for f, n in condensed.items() if n > 0.0}
             weight = math.fsum(n * gases.gas(f).molar_mass for f, n in left.items())
             total = math.fsum(left.values())

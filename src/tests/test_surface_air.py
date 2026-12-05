@@ -773,47 +773,59 @@ def test_an_airless_wet_body_settles_on_the_albedo_its_temperature_keeps():
     assert albedo_warm == 0.3 and warm == pytest.approx(climate_draws.equilibrium_temperature_k(0.3, hot_light), rel=1e-12)
 
 
-def test_the_escape_is_compared_to_the_pressure_the_air_settled_at_without_it(monkeypatch):
-    """The loss acts on the air that stands. Compared to the pressure of the step before it (already what stays) it took its share again at every step,
-    and the reducing mixtures of the first steps, which a settled air does not keep, took the whole air: an Earth-mass world in the habitable zone of a Sun-like
-    star fell to a vacuum in most seeds."""
-    real = sa.mixture_escape.apply
+def test_the_escape_takes_its_loss_from_the_air_that_stands_and_never_from_the_fresh_mixture(monkeypatch):
+    """The loss acts on the air that stands (GEN.1933: the one left once the rest has frozen out). The mixture draw is never asked for it: a loss taken from the fresh mixture,
+    compared to the pressure of the step before (already what stays), took its share again at every step, and the reducing mixtures of the first steps, which a settled
+    air does not keep, took the whole air (an Earth-mass world in the habitable zone of a Sun-like star fell to a vacuum in most seeds)."""
+    real = sa.mixture_escape.standing_kept
+    real_draw = sa.mixture_draw.draw_mixture
     real_solve = sa._solve
-    columns = []          # GEN.1921: one list per fixed point (the air of a body is solved at each step of its history as well as at its end)
+    solves, asked = [], []          # GEN.1921: one list per fixed point (the air of a body is solved at each step of its history as well as at its end)
 
-    def recording(subject, result, column_bar=None):
-        columns[-1].append(column_bar)
-        return real(subject, result, column_bar)
+    def recording(subject, moles, column_pa, fed=()):
+        solves[-1].append(column_pa)
+        return real(subject, moles, column_pa, fed)
+
+    def drawing(subject, **kwargs):
+        asked.append(kwargs.get("escape", True))
+        return real_draw(subject, **kwargs)
 
     def one_fixed_point(*args):
-        columns.append([])
+        solves.append([])
         return real_solve(*args)
 
-    monkeypatch.setattr(sa.mixture_escape, "apply", recording)
+    monkeypatch.setattr(sa.mixture_escape, "standing_kept", recording)
+    monkeypatch.setattr(sa.mixture_draw, "draw_mixture", drawing)
     monkeypatch.setattr(sa, "_solve", one_fixed_point)
     for seed in (3, 4, 5):                                           # (a seed whose air needs no escape step, or that leaves no air at all, is no sample of the order; 6 was one until GEN.1323, 2 until GEN.1836)
-        columns.clear()
+        solves.clear()
+        asked.clear()
         planet = _earth_like_planet(seed)
         assert planet.atmospheric_pressure > 0.0, seed
-        steps = [column for column in columns if column]
-        assert steps and all(None not in column for column in steps), seed                 # no step before the air settled lost anything
-        assert all(len(set(column)) == 1 for column in steps), seed                        # and every step after it compares to the one settled pressure
+        assert asked and not any(asked), seed                        # the draw takes no loss of its own
+        assert any(solves), seed                                     # and the air that stands is asked for it
 
 
 def _escape_flags(monkeypatch, seed, max_steps=None):
-    """The `escape` flag of every mixture draw of one solve (a seed's Earth-like planet), in step order."""
-    flags = []
+    """For every mixture draw of one solve (a seed's Earth-like planet), in step order, whether the escape of the standing air was worked on the step."""
+    events = []
     real = sa.mixture_draw.draw_mixture
+    real_kept = sa.mixture_escape.standing_kept
 
-    def recording(subject, **kwargs):
-        flags.append(bool(kwargs.get("escape")))
+    def drawing(subject, **kwargs):
+        events.append(False)
         return real(subject, **kwargs)
 
-    monkeypatch.setattr(sa.mixture_draw, "draw_mixture", recording)
+    def asking(subject, moles, column_pa, fed=()):
+        events[-1] = True
+        return real_kept(subject, moles, column_pa, fed)
+
+    monkeypatch.setattr(sa.mixture_draw, "draw_mixture", drawing)
+    monkeypatch.setattr(sa.mixture_escape, "standing_kept", asking)
     if max_steps is not None:
         monkeypatch.setattr(sa, "MAX_STEPS", max_steps)
     _earth_like_planet(seed)
-    return flags
+    return events
 
 
 def test_an_air_that_settles_without_the_escape_on_its_last_allowed_step_still_gets_the_pass_that_has_it_in(monkeypatch):
