@@ -507,21 +507,6 @@ def _shot_when_still(page, selector, tries=40):
     return last
 
 
-def _same_picture(first, second, tolerance=24):
-    """True when two screenshots of one canvas show the same picture (TEST.927): no pixel's colour differs by more than `tolerance` of 255
-    in any channel. The map's controls over the canvas settle their anti-aliased edges a level or two apart between two shots a moment
-    apart (14 pixels of 600,000, none by more than 10 levels), so byte equality asks for more than "the view did not move"; a view that
-    moved changes thousands of pixels by far more."""
-    if first == second:
-        return True
-    a = Image.open(io.BytesIO(first)).convert("RGB")
-    b = Image.open(io.BytesIO(second)).convert("RGB")
-    if a.size != b.size:
-        return False
-    from PIL import ImageChops
-    return max(high for _low, high in ImageChops.difference(a, b).getextrema()) <= tolerance
-
-
 NODES_DRAWN = "() => { const c = document.querySelector('#galaxymap3d-canvas'); return !!c && !!c.galaxyNodeStars && c.galaxyNodeStars().length > 0; }"
 """True once the map has drawn the stars of at least one node (they arrive after the stage is ready)."""
 
@@ -535,12 +520,14 @@ def test_sector_page_map_keeps_to_its_sector(page, map_site):
                  '[data-action="back"]', '[data-action="reset"]'):
         assert page.locator(gone).count() == 0, gone
     url = _raw_query(page)
-    first = _shot_when_still(page, SECTOR_CANVAS)
+    # TEST.927: the canvas is focused first, so both pictures carry its focus ring (a ring drawn by focusing it puts 14 faint pixels of its
+    # rounded corners on the picture, which are not the view moving); the keys then change nothing, and the pictures are compared exactly.
     page.locator(SECTOR_CANVAS).focus()
+    first = _shot_when_still(page, SECTOR_CANVAS)
     for key in ("Escape", "Backspace", "Home"):
         page.keyboard.press(key)
     assert _raw_query(page) == url
-    assert _same_picture(_shot_when_still(page, SECTOR_CANVAS), first), "no key leaves the sector"
+    assert _shot_when_still(page, SECTOR_CANVAS) == first, "no key leaves the sector"
     _x, _y, name = _click_a_star(page)
     assert name in SYSTEM_NAMES and _raw_query(page) == url, "picking a star adds no history entry"
 
