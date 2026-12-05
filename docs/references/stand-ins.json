@@ -82291,7 +82291,7 @@
             ],
             [
               "What replaces it",
-              "the size-ratio distribution of real small-body binaries, secondary to primary (GEN.1997)"
+              "the size-ratio distribution of real small-body binaries, secondary to primary (GEN.2004, the pair node)"
             ],
             [
               "Evidence",
@@ -82311,6 +82311,170 @@
       ],
       "slug": "6-344-stand-ins-of-the-lightest-satellite-of-a-small-body-gen-1996",
       "title": "Stand-ins of the lightest satellite of a small body (GEN.1996)"
+    },
+    {
+      "key": "6.345",
+      "number": "6.345",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_pairs.PAIR_POPULATIONS (the cold trans-neptunian population only) and small_body_pairs.COLD_DIAMETER_RATIO_RANGE (0.575, 1.0): the binary of a cold classical body is a pair whose lighter member has 0.575 to 1 of the heavier one's diameter, drawn uniformly"
+            ],
+            [
+              "The range it moves in",
+              "0.5 to 0.65 for the low end; the shape from uniform to a draw that puts 83 percent over 0.7"
+            ],
+            [
+              "Where it holds",
+              "cold classical binaries of 100 km and more"
+            ],
+            [
+              "What would show it wrong",
+              "a debiased survey of the size ratio of cold classical binaries that is not near-equal (a large share under 0.5 in diameter), or a distribution with 83 percent or more over 0.7"
+            ],
+            [
+              "What replaces it",
+              "a debiased size-ratio distribution of cold classical binaries"
+            ],
+            [
+              "Evidence",
+              "the brightness difference of the 24 cold classical binaries of the survey runs from 0 to 1.2 magnitudes (a diameter ratio of 1 to 0.575 at one albedo) and 20 of the 24 are over 0.7 ([R4207] via [R3304], read in part); the uniform draw puts 71 percent over 0.7, inside the error of 24 binaries; the heavier populations and the fission pairs are not in this row"
+            ]
+          ],
+          "id": "PR1",
+          "key": "6.345:PR1",
+          "kind": "P",
+          "slug": "6-345-pr1",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": "GEN.2004",
+          "what": "small_body_pairs.PAIR_POPULATIONS (the cold trans-neptunian population only) and small_body_pairs.COLD_DIAMETER_RATIO_RANGE (0.575, 1.0): the binary of a cold classical body is a pair whose lighter member has 0.575 to 1 of the heavier one's diameter, drawn uniformly"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_pairs.SEPARATION_HILL_RANGE (0.001, 0.1): the distance between the two members is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, held outside contact and inside the stable limit"
+            ],
+            [
+              "The range it moves in",
+              "0.0005 to 0.002 for the low end, 0.05 to 0.2 for the high end"
+            ],
+            [
+              "Where it holds",
+              "pairs of 100 km and more at 40 to 50 AU"
+            ],
+            [
+              "What would show it wrong",
+              "a debiased distribution of the mutual orbits of cold classical binaries in Hill radii that puts a large share outside 0.1 or under 0.001"
+            ],
+            [
+              "What replaces it",
+              "a debiased distribution of the mutual orbits of cold classical binaries"
+            ],
+            [
+              "Evidence",
+              "close binaries are under 0.1 Hill radii, the widest over about 0.05, and the satellites of the large systems at 0.0023 to 0.0047 [R5398]; the survey separations at discovery are not an intrinsic distribution; the log-uniform shape is the plain choice inside that range, not fitted"
+            ]
+          ],
+          "id": "PR2",
+          "key": "6.345:PR2",
+          "kind": "P",
+          "slug": "6-345-pr2",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L2",
+          "unread": "GEN.2004",
+          "what": "small_body_pairs.SEPARATION_HILL_RANGE (0.001, 0.1): the distance between the two members is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, held outside contact and inside the stable limit"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2004: no survey prints the mutual eccentricities of the wide cold classical binaries (the large systems are near circular at 0.0009 to 0.021 and the circular orbits are mostly among the tight ones), so a pair is made circular and the tide settles it; measured mutual eccentricities of cold classical binaries replace it"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "small_body_pairs.ECCENTRICITY 0: the eccentricity of the mutual orbit when the pair is made (the tide settles a tight pair after)"
+            ],
+            [
+              "The range it moves in",
+              "0 to 0.3"
+            ],
+            [
+              "Where it holds",
+              "pairs of 100 km and more"
+            ],
+            [
+              "What would show it wrong",
+              "measured mutual eccentricities of wide cold classical binaries that are mostly over 0.1"
+            ],
+            [
+              "What replaces it",
+              "measured mutual eccentricities of cold classical binaries"
+            ],
+            [
+              "Evidence",
+              "the large systems are near circular (0.0009 to 0.021) and the circular orbits are mostly among the tightly bound binaries; the wide ones have no read distribution [R5398]"
+            ]
+          ],
+          "id": "PR3",
+          "key": "6.345:PR3",
+          "kind": "P",
+          "slug": "6-345-pr3",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": "GEN.2004",
+          "what": "small_body_pairs.ECCENTRICITY 0: the eccentricity of the mutual orbit when the pair is made (the tide settles a tight pair after)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "small_body_pairs.DENSITY_RATIO 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after)"
+            ],
+            [
+              "The range it moves in",
+              "0.7 to 1.3"
+            ],
+            [
+              "Where it holds",
+              "cold classical pairs"
+            ],
+            [
+              "What would show it wrong",
+              "measured densities of the two members of cold classical binaries that differ by more than 30 percent"
+            ],
+            [
+              "What replaces it",
+              "none (the member's own makeup replaces it when the planet generator runs)"
+            ],
+            [
+              "Evidence",
+              "the members of a cold classical binary are the same colour, so alike in makeup [R5398]; the value is the plain no-difference choice and has no fit"
+            ]
+          ],
+          "id": "PR4",
+          "key": "6.345:PR4",
+          "kind": "P",
+          "slug": "6-345-pr4",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": "GEN.2004",
+          "what": "small_body_pairs.DENSITY_RATIO 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after)"
+        }
+      ],
+      "slug": "6-345-stand-ins-of-the-pair-of-near-equal-small-bodies-gen-2004",
+      "title": "Stand-ins of the pair of near-equal small bodies (GEN.2004)"
     }
   ]
 }
