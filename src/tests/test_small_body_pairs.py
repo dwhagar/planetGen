@@ -1,7 +1,7 @@
 # tests/test_small_body_pairs.py
 
 """GEN.2004 slice a: the laws of a cold classical pair of near-equal small bodies (`physics/small_body_pairs.py`): the ratio law against the survey's brightness differences, the separation law inside contact and
-the Hill limit, Kepler's law and the centre the two go round, and the whole pair for a typical member."""
+the Hill limit, Kepler's law and the center the two go round, and the whole pair for a typical member."""
 
 import math
 
@@ -89,13 +89,13 @@ def test_the_period_is_keplers_third_law_with_both_masses():
         sbp.period_s(0.0, HEAVIER, HEAVIER)
 
 
-def test_the_two_go_round_one_centre_the_lighter_one_the_farther_and_the_momenta_balance():
+def test_the_two_go_round_one_center_the_lighter_one_the_farther_and_the_momenta_balance():
     a = 2.0e7
-    heavier_offset, lighter_offset = sbp.barycentre_offsets_m(a, HEAVIER, 0.4 * HEAVIER)
+    heavier_offset, lighter_offset = sbp.barycenter_offsets_m(a, HEAVIER, 0.4 * HEAVIER)
     assert heavier_offset + lighter_offset == pytest.approx(a, rel=1e-12)
     assert heavier_offset < lighter_offset
     assert HEAVIER * heavier_offset == pytest.approx(0.4 * HEAVIER * lighter_offset, rel=1e-12)
-    equal = sbp.barycentre_offsets_m(a, HEAVIER, HEAVIER)
+    equal = sbp.barycenter_offsets_m(a, HEAVIER, HEAVIER)
     assert equal[0] == equal[1] == pytest.approx(0.5 * a)
 
 

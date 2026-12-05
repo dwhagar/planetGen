@@ -6,7 +6,7 @@ Pairs of small bodies of near-equal size: the laws of a cold classical pair (GEN
 
 About a fifth of the cold classical bodies of the Kuiper belt are binaries (22 percent, [R4207] via [R3304]; "about 20 percent" for the bodies of absolute magnitude over 6.15, [R5398]), and the two members of
 those binaries are alike in size: the brightness difference of the members of the cold classical binaries of the survey runs from 0 to 1.2 magnitudes, which at one albedo is a ratio of diameters of 1 down to 0.575, and 20
-of 24 binaries are over 0.7. They are not a body with a small moon. Boss's answers (12:19 PM EST on 12-03, then 4:46 PM EST on 12-04) build them as a pair, two equal bodies on a shared centre,
+of 24 binaries are over 0.7. They are not a body with a small moon. Boss's answers (12:19 PM EST on 12-03, then 4:46 PM EST on 12-04) build them as a pair, two equal bodies on a shared center,
 neither the other's satellite.
 
 **What this module gives.** The laws of such a pair, as pure functions of the draws a caller makes (the caller owns the random streams, as `rogue_pairs` leaves them to its caller), and no wiring:
@@ -16,7 +16,7 @@ neither the other's satellite.
 * `diameter_ratio` and `mass_ratio`: the lighter member over the heavier, by diameter and by mass at one density.
 * `separation_m`: the distance between the two members, log-uniform between `SEPARATION_HILL_RANGE` of the pair's Hill radius about the star, held outside contact and inside the stable zone (the Domingos limit,
   `clearance_ledger.moon_hill_fraction`).
-* `period_s` (Kepler's third law with both masses, `relations.orbital_period`) and `barycentre_offsets_m` (each member's distance from the centre they go round).
+* `period_s` (Kepler's third law with both masses, `relations.orbital_period`) and `barycenter_offsets_m` (each member's distance from the center they go round).
 * `draw_pair`: all of it for one heavier member, as a `Pair`.
 
 **The companion's mass.** The heavier member is the body the caller already has (a belt member of the ledger, or a promoted planet); the lighter one is made from it by `mass_ratio`, at the heavier one's density: the cold
@@ -62,7 +62,7 @@ class Pair:
         heavier_radius_m, lighter_radius_m (float): The radii, m (the lighter at the heavier one's density times `DENSITY_RATIO`).
         separation_m (float): The distance between the two, m (the semi-major axis of the mutual orbit).
         period_s (float): The period of the mutual orbit, s.
-        heavier_offset_m, lighter_offset_m (float): Each member's distance from the centre they go round, m.
+        heavier_offset_m, lighter_offset_m (float): Each member's distance from the center they go round, m.
         hill_fraction (float): The separation over the pair's Hill radius about the star.
         eccentricity (float): The mutual orbit's eccentricity when made.
     """
@@ -140,15 +140,15 @@ def separation_m(draw, heavier_radius_m, lighter_radius_m, total_mass_kg, star_m
 
 @finite_domain()
 def period_s(separation_m_, heavier_kg, lighter_kg):
-    """The period of the two members round their centre, s: Kepler's third law with both masses (`relations.orbital_period`)."""
+    """The period of the two members round their center, s: Kepler's third law with both masses (`relations.orbital_period`)."""
     if not (separation_m_ > 0.0 and heavier_kg > 0.0 and lighter_kg > 0.0):
         raise PairError("the separation and the masses must be positive")
     return relations.orbital_period(separation_m_, heavier_kg + lighter_kg)
 
 
 @finite_domain()
-def barycentre_offsets_m(separation_m_, heavier_kg, lighter_kg):
-    """Each member's distance from the centre the two go round, m: `(heavier, lighter)`, the heavier one nearer by the lighter one's share of the pair's mass."""
+def barycenter_offsets_m(separation_m_, heavier_kg, lighter_kg):
+    """Each member's distance from the center the two go round, m: `(heavier, lighter)`, the heavier one nearer by the lighter one's share of the pair's mass."""
     if not (separation_m_ > 0.0 and heavier_kg > 0.0 and lighter_kg > 0.0):
         raise PairError("the separation and the masses must be positive")
     total = heavier_kg + lighter_kg
@@ -175,7 +175,7 @@ def draw_pair(heavier_kg, heavier_radius_m, star_mass_kg, orbit_radius_m, draw_r
     separation = separation_m(draw_separation, heavier_radius_m, lighter_radius_m, total, star_mass_kg, orbit_radius_m, orbit_eccentricity)
     if separation is None:
         return None
-    heavier_offset, lighter_offset = barycentre_offsets_m(separation, heavier_kg, lighter_kg)
+    heavier_offset, lighter_offset = barycenter_offsets_m(separation, heavier_kg, lighter_kg)
     hill = relations.hill_radius(orbit_radius_m * (1.0 - orbit_eccentricity), total, star_mass_kg)
     return Pair(heavier_kg, lighter_kg, ratio, q, heavier_radius_m, lighter_radius_m, separation, period_s(separation, heavier_kg, lighter_kg),
                 heavier_offset, lighter_offset, separation / hill, ECCENTRICITY)
