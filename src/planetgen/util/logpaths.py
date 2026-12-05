@@ -28,11 +28,13 @@ import sys
 # root.
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-CONFIG_PATH = os.path.join(PROJECT_ROOT, "config.json")
+CONFIG_PATH = os.environ.get("PLANETGEN_CONFIG_FILE") or os.path.join(PROJECT_ROOT, "config.json")
 """str: Absolute path to the real config file, at the repo root -- a
 sibling of `html/`, `db/`, and `src/`, deliberately outside `html/`'s
 Apache `DocumentRoot`. See `docs/reference/config.md` for why the location
-matters."""
+matters. `PLANETGEN_CONFIG_FILE` names another file (TEST.919: the test
+suite points it at an empty one, so a program a test starts reads no site's
+settings either); an install does not set it."""
 
 DEFAULT_LOG_FILE = "/var/log/planetgen.log"
 """str: The debug log when `log_file` and `PLANETGEN_LOG_FILE` are unset."""
