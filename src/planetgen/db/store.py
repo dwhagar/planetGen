@@ -925,6 +925,18 @@ def _row_literal(escape, pieces, row):
     return "".join(out)
 
 
+
+def split_script(script):
+    """
+    The statements of a `;`-separated DDL script, in order. Comment lines (`--`, matching this project's own SQL style throughout
+    `schema.sql`) are stripped before splitting; safe specifically for this project's own DDL, which never embeds a `;` inside a string
+    literal. `scripts/pregate.py` runs this on `schema.sql` and `control_schema.sql` before any gate (TEST.918), so a script this cannot cut
+    into whole statements is found before a database is touched.
+    """
+    lines = [line for line in script.splitlines() if not line.strip().startswith("--")]
+    return [statement.strip() for statement in "\n".join(lines).split(";") if statement.strip()]
+
+
 class Connection:
     """
     Thin wrapper around a pooled `pymysql` connection that keeps this
@@ -1227,26 +1239,15 @@ class Connection:
         """
         Runs a `;`-separated sequence of DDL statements -- `pymysql` has
         no `sqlite3.Connection.executescript` equivalent (no
-        multi-statement single `execute` call). Comment lines (`--`,
-        matching this project's own SQL style throughout `schema.sql`)
-        are stripped before splitting; safe specifically for this
-        project's own DDL, which never embeds a `;` inside a string
-        literal.
+        multi-statement single `execute` call). The text is cut into
+        statements by `split_script`.
         """
         self.flush()
-        statements = []
-        for line in script.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("--"):
-                continue
-            statements.append(line)
-        for statement in "\n".join(statements).split(";"):
-            statement = statement.strip()
-            if statement:
-                if log.debug_log_active():
-                    log.trace(f"SQL script statement: {statement[:200]}", area="sql")
-                with statementmark.statement(statement):
-                    self._conn.cursor().execute(statement)
+        for statement in split_script(script):
+            if log.debug_log_active():
+                log.trace(f"SQL script statement: {statement[:200]}", area="sql")
+            with statementmark.statement(statement):
+                self._conn.cursor().execute(statement)
         self._conn.commit()
 
     def lock_until_commit(self, name, timeout_s=NAMED_LOCK_TIMEOUT_S):
