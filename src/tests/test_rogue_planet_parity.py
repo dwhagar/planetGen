@@ -111,8 +111,9 @@ no star has none, and its day share and daylight hours are 0."""
 
 LIQUID_SURFACE_FIELDS = frozenset({
     "ocean_depth_km", "ocean_class", "ocean_ph", "water_activity", "phosphorus", "ocean_phosphate_umol_l", "surface_liquid_ammonia_wt", "tide_range_spring_m", "tide_range_neap_m",
-    "ocean_liquid", "surface_liquid", "surface_liquid_fraction", "surface_liquid_depth_km"})
-"""The stored quantities of a liquid surface: they are filled where the surface holds liquid, which the body's own heat decides when it has no star or is far from one. The two of a pair are separate draws of heat and air,
+    "ocean_liquid", "surface_liquid", "surface_liquid_fraction", "surface_liquid_depth_km", "surface_liquid_acid_wt", "surface_liquid_acid_layer", "surface_liquid_methane_mol",
+    "surface_liquid_ethane_mol", "surface_liquid_nitrogen_mol", "surface_liquid_salt_wt", "surface_liquid_2", "surface_liquid_2_fraction"})
+"""The stored quantities of a liquid surface, the makeup of a sea and the second liquid beside it included: they are filled where the surface holds liquid, which the body's own heat decides when it has no star or is far from one. The two of a pair are separate draws of heat and air,
 so one can hold a sea the other does not (until GEN.1932 the bound planet was stored at 3 K under its far star, an airless class C beside a rogue world of class T with a sea
 of carbon monoxide at 76 K; its own heat now warms it as it warms the rogue)."""
 
