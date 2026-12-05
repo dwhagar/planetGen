@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2100 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2104 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2073 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2077 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,15 +50,15 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 196 | 76 | 5 | 0 | 0 | 277 |
-| T3 | 144 | 78 | 14 | 10 | 0 | 246 |
+| T2 | 197 | 76 | 5 | 0 | 0 | 278 |
+| T3 | 145 | 78 | 14 | 10 | 0 | 247 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
-| T5 | 122 | 31 | 8 | 1 | 2 | 164 |
-| T6 | 264 | 148 | 47 | 88 | 8 | 555 |
+| T5 | 123 | 31 | 8 | 1 | 2 | 165 |
+| T6 | 264 | 149 | 47 | 88 | 8 | 556 |
 | T7 | 76 | 48 | 11 | 33 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 118 | 42 | 247 |
-| All | 1191 | 443 | 116 | 284 | 66 | 2100 |
+| All | 1194 | 444 | 116 | 284 | 66 | 2104 |
 
 ## How the labels were given
 
@@ -3725,3 +3725,12 @@ The tier says how good the source of a number is; the **evidence status** says w
 | DO12 | P | T3 | L1 | ice_retention.MEAN_FREE_PATH_M 1 cm: the vapor's mean free path in the regolith of the outer belt's bodies, the paper's assumed value [R5394]; the retention time goes as it, so a pore size of 1 mm gives a tenth of the time | 1 mm to 1 cm (the paper: up to 1 cm) | bodies with a dry regolith over the ice | a measured regolith pore size of belt bodies, or an ice table seen in a body (comets and the Trojans' radar sounding) far from the law | a regolith model from the body's size and the collisional history (grain sizes of the cascade) | test_ice_retention::test_desiccation_time_goes_as_the_radius_squared_and_falls_steeply_with_temperature | predicted only | - | - |
 | DO13 | D | T2 | L0 | cai_zone.GAPLESS_POINTS, DEPLETED_SHARE, BUMP_SHARE_AT_3_AU and BUMP_DECADES_PER_AU: the mean mass fraction of refractory inclusions in the solids of a zone: 7.1, 1.9, 0.2 percent and under 1e-4 at 1.5, 3, 4 and 5 AU of the Sun's disk before a giant opens a gap (log-log between the points, the ends held), 0.02 percent inside a giant's gap, 3.4 percent in the pressure maximum of a giant at 3 AU (0.4 percent at 4 AU, 0.01 percent at 5.2 AU: a decade lower for each AU farther out) ([R5393: section 4.1, 4.3]); the distances are read in units of the star's snow line over the Sun's | the bump 3.0 to 4.7 percent at 3 Myr (the paper's two values), 1.7 to 4.8 percent for a gap opened at 0.9 to 0.4 Myr | the dry zone of a disk with a snow line | a derived belt whose inclusion share is far from the 1 to 3 percent of the carbonaceous chondrites in a bump or from the under 0.1 percent of the ordinary and enstatite chondrites inside a gap ([R5393: Table 1], checks) | a disk model of the star's own (its opacity and temperature, not the Sun's of the paper) | test_cai_zone::test_the_gapless_profile_passes_through_the_papers_points, test_the_bump_follows_the_papers_giants_at_3_4_and_5_2_au | predicted only | - | - |
 | DO14 | P | T3 | L1 | cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU) | bump 1.1 to 1.3 times the orbit; the mass 30 to 100 Earth masses | systems with a giant planet | a belt just outside a giant of 10 to 30 Earth masses that carries inclusions, or an inner system that does inside a giant's orbit | the paper's gap in the Hill radius (a Gaussian of x = (r - r_J) / R_H, Eq. 12) from a model of the star's own disk | test_cai_zone::test_a_belt_in_the_bump_has_inclusions_and_one_inside_the_gap_has_none | predicted only | - | - |
+
+## 6.343 Stand-ins of the giant's circumplanetary disk (GEN.1977)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| GCD1 | P | T5 | L0 | `giant_disk.DISK_TEMPERATURE_K` 280 K: the passive disk's temperature at 1 AU of a star of one solar luminosity, `T = 280 K (a/AU)^(-1/2) L^(1/4)`, with the luminosity the star's disk saw (`formation_snow_line.formation_luminosity_sol`) | 200 to 300 K (a flared irradiated disk is colder at 5 AU, a viscously heated one hotter inside 1 AU) | disks of stars of 0.1 to 3 solar masses between 0.05 and 100 AU, round the star's formation luminosity | a measured aspect ratio of the disks of T Tauri stars at 5 to 100 AU that is more than 40 percent off `H/R` of this law | a disk model of the star's accretion and irradiation heating, with the opacity and the accretion rate (the `viscous_snow_line_au` inputs) | [R1854] (the blackbody nebula), read second-hand; the survey [R5392] takes `H/R` 0.05 at 5.2 AU, which this law gives to 2 percent | predicted only | - | - |
+| GCD2 | D | T2 | L0 | `giant_disk.MEAN_MOLECULAR_WEIGHT` 2.34: the mean molecular weight of a solar gas of molecular hydrogen and helium, in atomic mass units | 2.3 to 2.4 | the molecular gas of a protoplanetary disk | none: the constant of a gas | none | the usual value for a solar H2 and He gas (recalled; not opened here) | predicted only | - | - |
+| GCD3 | B | T3 | L0 | `giant_disk.NO_DISK_THERMAL_RATIO` 2.1: a planet of this many thermal masses or fewer makes no distinct circumplanetary disk | 1 to 3 | giants of 0.3 to 3 Jupiter masses in a disk of `H/R` 0.05 to 0.1 | a survey run that makes a rotationally supported disk at a planet of 2 thermal masses with a low viscosity and fast cooling | a measured curve of disk mass or circularization radius against `M / M_th` for varied viscosity and cooling | [R5392]: Table 2 gives `M / M_th` of 2.1 for the 0.3 Jupiter mass planet at `H/R` 0.05, "a distinct CPD does not form" for the lower-mass planets; the survey does not vary viscosity or cooling. Read through a model-extracted summary of the paper, the table row not opened | predicted only | - | - |
+| GCD4 | B | T6 | L1 | `giant_disk.FULL_DISK_THERMAL_RATIO` 7.2: a planet of this many thermal masses or more makes a disk; between it and GCD3 the chance rises with the logarithm of the ratio (a stand-in for a curve the survey did not map) | 4 to 10 | the same | a survey run at 5 thermal masses that makes no disk, or at 3 that always does | as GCD3 | [R5392]: Table 2 gives 7.2 for the 1 Jupiter mass planet at `H/R` 0.05, which makes a disk (read as GCD3) | predicted only | - | - |

@@ -82185,6 +82185,166 @@
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",
       "title": "Stand-ins of the oxidation of a belt's dry material (GEN.475)"
+    },
+    {
+      "key": "6.343",
+      "number": "6.343",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "giant_disk.DISK_TEMPERATURE_K 280 K: the passive disk's temperature at 1 AU of a star of one solar luminosity, T = 280 K (a/AU)^(-1/2) L^(1/4), with the luminosity the star's disk saw (formation_snow_line.formation_luminosity_sol)"
+            ],
+            [
+              "The range it moves in",
+              "200 to 300 K (a flared irradiated disk is colder at 5 AU, a viscously heated one hotter inside 1 AU)"
+            ],
+            [
+              "Where it holds",
+              "disks of stars of 0.1 to 3 solar masses between 0.05 and 100 AU, round the star's formation luminosity"
+            ],
+            [
+              "What would show it wrong",
+              "a measured aspect ratio of the disks of T Tauri stars at 5 to 100 AU that is more than 40 percent off H/R of this law"
+            ],
+            [
+              "What replaces it",
+              "a disk model of the star's accretion and irradiation heating, with the opacity and the accretion rate (the viscous_snow_line_au inputs)"
+            ],
+            [
+              "Evidence",
+              "[R1854] (the blackbody nebula), read second-hand; the survey [R5392] takes H/R 0.05 at 5.2 AU, which this law gives to 2 percent"
+            ]
+          ],
+          "id": "GCD1",
+          "key": "6.343:GCD1",
+          "kind": "P",
+          "slug": "6-343-gcd1",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "giant_disk.DISK_TEMPERATURE_K 280 K: the passive disk's temperature at 1 AU of a star of one solar luminosity, T = 280 K (a/AU)^(-1/2) L^(1/4), with the luminosity the star's disk saw (formation_snow_line.formation_luminosity_sol)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "giant_disk.MEAN_MOLECULAR_WEIGHT 2.34: the mean molecular weight of a solar gas of molecular hydrogen and helium, in atomic mass units"
+            ],
+            [
+              "The range it moves in",
+              "2.3 to 2.4"
+            ],
+            [
+              "Where it holds",
+              "the molecular gas of a protoplanetary disk"
+            ],
+            [
+              "What would show it wrong",
+              "none: the constant of a gas"
+            ],
+            [
+              "What replaces it",
+              "none"
+            ],
+            [
+              "Evidence",
+              "the usual value for a solar H2 and He gas (recalled; not opened here)"
+            ]
+          ],
+          "id": "GCD2",
+          "key": "6.343:GCD2",
+          "kind": "D",
+          "slug": "6-343-gcd2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "giant_disk.MEAN_MOLECULAR_WEIGHT 2.34: the mean molecular weight of a solar gas of molecular hydrogen and helium, in atomic mass units"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "giant_disk.NO_DISK_THERMAL_RATIO 2.1: a planet of this many thermal masses or fewer makes no distinct circumplanetary disk"
+            ],
+            [
+              "The range it moves in",
+              "1 to 3"
+            ],
+            [
+              "Where it holds",
+              "giants of 0.3 to 3 Jupiter masses in a disk of H/R 0.05 to 0.1"
+            ],
+            [
+              "What would show it wrong",
+              "a survey run that makes a rotationally supported disk at a planet of 2 thermal masses with a low viscosity and fast cooling"
+            ],
+            [
+              "What replaces it",
+              "a measured curve of disk mass or circularization radius against M / M_th for varied viscosity and cooling"
+            ],
+            [
+              "Evidence",
+              "[R5392]: Table 2 gives M / M_th of 2.1 for the 0.3 Jupiter mass planet at H/R 0.05, \"a distinct CPD does not form\" for the lower-mass planets; the survey does not vary viscosity or cooling. Read through a model-extracted summary of the paper, the table row not opened"
+            ]
+          ],
+          "id": "GCD3",
+          "key": "6.343:GCD3",
+          "kind": "B",
+          "slug": "6-343-gcd3",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "giant_disk.NO_DISK_THERMAL_RATIO 2.1: a planet of this many thermal masses or fewer makes no distinct circumplanetary disk"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "giant_disk.FULL_DISK_THERMAL_RATIO 7.2: a planet of this many thermal masses or more makes a disk; between it and GCD3 the chance rises with the logarithm of the ratio (a stand-in for a curve the survey did not map)"
+            ],
+            [
+              "The range it moves in",
+              "4 to 10"
+            ],
+            [
+              "Where it holds",
+              "the same"
+            ],
+            [
+              "What would show it wrong",
+              "a survey run at 5 thermal masses that makes no disk, or at 3 that always does"
+            ],
+            [
+              "What replaces it",
+              "as GCD3"
+            ],
+            [
+              "Evidence",
+              "[R5392]: Table 2 gives 7.2 for the 1 Jupiter mass planet at H/R 0.05, which makes a disk (read as GCD3)"
+            ]
+          ],
+          "id": "GCD4",
+          "key": "6.343:GCD4",
+          "kind": "B",
+          "slug": "6-343-gcd4",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": null,
+          "what": "giant_disk.FULL_DISK_THERMAL_RATIO 7.2: a planet of this many thermal masses or more makes a disk; between it and GCD3 the chance rises with the logarithm of the ratio (a stand-in for a curve the survey did not map)"
+        }
+      ],
+      "slug": "6-343-stand-ins-of-the-giant-s-circumplanetary-disk-gen-1977",
+      "title": "Stand-ins of the giant's circumplanetary disk (GEN.1977)"
     }
   ]
 }
