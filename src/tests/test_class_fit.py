@@ -118,8 +118,8 @@ def test_a_cold_hydrogen_air_over_ground_is_named_by_its_ground_and_not_called_a
                 water_mass_fraction=0.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.0)
     for values in (cold, wisp):
         assert pc.classify(values) == "E" and cf.best_class(values)[0] == "E"
-    assert {row["kind"] for row in cf.CLASSES if row["letter"] == "T"} == {"g"}
-    assert not any(c["quantity"] == "share_h2" and c.get("lt") == 0.3 for row in cf.CLASSES for c in row["when"])
+    assert {row.kind for row in cf.CLASSES if row.letter == "T"} == {"g"}
+    assert not any(c["quantity"] == "share_h2" and c.get("lt") == 0.3 for row in cf.CLASSES for c in row.when)
 
 
 def test_one_condition_missed_outright_zeroes_the_match_and_a_soft_miss_only_lowers_it():
