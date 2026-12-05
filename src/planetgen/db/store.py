@@ -135,6 +135,7 @@ _au_to_km = units.converter("au", "km")
 _km_to_au = units.converter("km", "au")
 _yr_to_s = units.converter("yr", "s")
 _s_to_yr = units.converter("s", "yr")
+_kg_to_earth = units.converter("kg", "Mearth")
 _au_yr_to_kms = units.converter("au_yr", "km_s")
 _SECONDS_PER_YEAR = _yr_to_s(1.0)
 
@@ -925,6 +926,18 @@ def _row_literal(escape, pieces, row):
     return "".join(out)
 
 
+
+def split_script(script):
+    """
+    The statements of a `;`-separated DDL script, in order. Comment lines (`--`, matching this project's own SQL style throughout
+    `schema.sql`) are stripped before splitting; safe specifically for this project's own DDL, which never embeds a `;` inside a string
+    literal. `scripts/pregate.py` runs this on `schema.sql` and `control_schema.sql` before any gate (TEST.918), so a script this cannot cut
+    into whole statements is found before a database is touched.
+    """
+    lines = [line for line in script.splitlines() if not line.strip().startswith("--")]
+    return [statement.strip() for statement in "\n".join(lines).split(";") if statement.strip()]
+
+
 class Connection:
     """
     Thin wrapper around a pooled `pymysql` connection that keeps this
@@ -1227,26 +1240,15 @@ class Connection:
         """
         Runs a `;`-separated sequence of DDL statements -- `pymysql` has
         no `sqlite3.Connection.executescript` equivalent (no
-        multi-statement single `execute` call). Comment lines (`--`,
-        matching this project's own SQL style throughout `schema.sql`)
-        are stripped before splitting; safe specifically for this
-        project's own DDL, which never embeds a `;` inside a string
-        literal.
+        multi-statement single `execute` call). The text is cut into
+        statements by `split_script`.
         """
         self.flush()
-        statements = []
-        for line in script.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("--"):
-                continue
-            statements.append(line)
-        for statement in "\n".join(statements).split(";"):
-            statement = statement.strip()
-            if statement:
-                if log.debug_log_active():
-                    log.trace(f"SQL script statement: {statement[:200]}", area="sql")
-                with statementmark.statement(statement):
-                    self._conn.cursor().execute(statement)
+        for statement in split_script(script):
+            if log.debug_log_active():
+                log.trace(f"SQL script statement: {statement[:200]}", area="sql")
+            with statementmark.statement(statement):
+                self._conn.cursor().execute(statement)
         self._conn.commit()
 
     def lock_until_commit(self, name, timeout_s=NAMED_LOCK_TIMEOUT_S):
@@ -4164,7 +4166,7 @@ def _rogue_mass_bin(planet, context):
     The mass bin of a rogue planet built through the planet chain (DB.136), from its mass by the one function the top-up uses for the rogues it makes
     (`rogue_topup.mass_bin_of`). A body lighter than the lightest bin has no bin of its own and is the lightest, `terrestrial`.
     """
-    mass_earth = planet.mass / physical_constants.EARTH_MASS_TO_KG
+    mass_earth = _kg_to_earth(planet.mass)
     return rogue_topup.mass_bin_of(max(mass_earth, rogue_topup.MIN_MASS_EARTH))
 
 

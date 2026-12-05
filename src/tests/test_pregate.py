@@ -94,3 +94,24 @@ def test_the_set_files_name_real_test_files_and_the_prs_own_tests_are_added():
     added = pregate.test_files(["src/tests/test_pregate.py", "src/planetgen/util/log.py", "src/tests/test_does_not_exist.py"])
     assert "src/tests/test_pregate.py" in added and "src/tests/test_does_not_exist.py" not in added
     assert len(added) == len(set(added))
+
+
+def test_the_schema_files_of_this_tree_pass_the_schema_step():
+    """TEST.918: the body tables are what the declaration writes and every statement of both schema files is whole."""
+    assert pregate.schema_problems() == []
+
+
+def test_a_semicolon_in_a_trailing_comment_leaves_a_fragment_the_step_names():
+    """TEST.918: Train 73's first head had a `;` in a column comment: the splitter cut the statement there and the rest began with comment words."""
+    from planetgen.db import store
+    statements = store.split_script("CREATE TABLE t (\n  a INT, -- one; and more\n  b INT\n);\nSET x = 1;\n")
+    assert [text.split(None, 1)[0] for text in statements] == ["CREATE", "and", "SET"]
+    assert statements[1].split(None, 1)[0].upper() not in pregate.SQL_STARTS
+
+
+def test_a_body_table_that_differs_from_the_declaration_is_named(tmp_path):
+    """TEST.918: `build_body_tables.py --check` failing is reported by the step, with its own words."""
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "build_body_tables.py").write_text("import sys\nprint('schema.sql differs from the declaration')\nsys.exit(1)\n")
+    found = pregate.schema_problems(tmp_path)
+    assert found and found[0].startswith("build_body_tables.py --check: schema.sql differs")

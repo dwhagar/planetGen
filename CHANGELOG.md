@@ -2,6 +2,108 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5058+db288.gen150.api15] - 2026-12-05
+
+**Headline:** The test suite no longer reads the machine's own `config.json`, so a dial or limit a site named in it cannot change a test's answer from one box to another.
+
+### Fixed
+- TEST.919: `test_a_run_with_its_own_dial_uses_it_and_a_run_without_takes_the_tunings` failed on any box whose `config.json` named `generation.weirdness_dial`, even at its default 1.0: the file's dial rules over the tuning a test sets (`oddities.site_dial`, by design). `tests/conftest.py` now points `logpaths.CONFIG_PATH` at a throwaway folder before anything reads the settings, so the tests read no settings file unless they point it at their own (the settings tests already do). `tests/test_suite_reads_no_site_settings.py` pins it. The six settings-sensitive files (oddities wiring, settings, settings writer, cell cap, fuzz utils and config, the new test) give the same result with and without a `config.json` that names `weirdness_dial` and `cell_cap`: 227 passed, 1 skipped in both. One new variable, `PLANETGEN_CONFIG_FILE` (`util/logpaths.py`: the settings file's path when it is not `config.json` at the repo root; an install does not set it), carries the same empty file to a program a test starts as its own command (the generate CLI, a worker).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5057+db288.gen150.api15] - 2026-12-05
+
+**Headline:** The two last hand-written mass multiplies go through the unit registry, with no generated number moved.
+
+### Fixed
+- TEST.924: `test_mass_conversions` was red on main for two hand multiplies by a mass constant: the gap-opening giant's mass floor in the refractory-inclusion zone law (`physics/cai_zone.py`, GEN.1992) and the rogue planet's mass bin in the store (`db/store.py`, DB.136). Both now use `unit_registry.converter`, which is bit for bit the hand multiply and divide, so nothing generated changes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5056+db288.gen150.api15] - 2026-12-05
+
+**Headline:** The pre-gate now fails a branch whose schema.sql is not what the body-table declaration writes, or whose schema files the store cannot cut into whole statements.
+
+### Fixed
+- TEST.918: the pre-gate passed Train 73's first head with a broken `schema.sql` (the body tables were not regenerated after a column was renamed, and a `;` inside a column comment made the store's script splitter cut a statement in two), so every database test failed in setup and every lane lost time. `scripts/pregate.py` now has a `schema.sql` step: `scripts/build_body_tables.py --check` against the branch's own file, then `schema.sql` and `control_schema.sql` cut by the store's own `split_script` (the splitting that `executescript` did inline, now one function the DB.139 fix will change in one place), each statement beginning with a DDL word and closing its parentheses. No database is needed. `tests/test_pregate.py` covers the clean tree, the fragment and the declaration that differs.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5055+db288.gen150.api15] - 2026-12-05
+
+**Headline:** A request for a planet names conditions, never a class letter: slots of a system file, the command line, the form and the test sample all take conditions, and the request only raises the odds
+
+### Changed
+
+- GEN.688 slice 1: a request is a list of conditions (`quantity` with `min`, `lt` or `equals`, the shape of the class table), judged on the finished planet and kept by the same odds method as a request for a habitable world: a draw that meets them stands and any other one time in ten, up to forty draws for the place. `generation/condition_request.py` holds the one parser (`parse`), the check (`meets`) and `conditions_of_class(letter)`, which types a class letter as the conditions of its row of the class table.
+- A slot of a system file takes `conditions` (a list, or text such as `mass_earth>=1, mass_earth<10`) in place of `planet_class`; a slot that still names `planet_class` is refused in words that name `conditions`. The example system files are written in conditions. `system_config_slots` loses `planet_class` and gains `conditions` (migration 0287).
+- The command line has `--class LETTER` and `--condition TEXT` (both can be given; a planet that meets all of them) in place of `--force-class`, and the system form has "Ask for a class" and "Ask for conditions". The report says which body meets the conditions, or that none does.
+- `SystemConfig.FORCE_CLASS` is now `SystemConfig.CONDITIONS`; `class_sample.fill` asks for the conditions of each class.
+
+### Removed
+
+- The class redraw loop of `StarSystem.build_planet`, the log-uniform mass after eight free draws and the every-other-draw late core of a class request (`tuning.CLASS_REQUEST_FREE_ATTEMPTS`, `CLASS_REQUEST_MASS_EARTH`, `CLASS_REQUEST_LATE_CORE_EVERY`, stand-ins PA14 and EC7 and their burn-down lines). A class the disk rarely makes at a place may come out unmet and the system says so.
+- Slice 2 (the admin page and the web forms take conditions) follows in its own change.
+
+generation-affects: none
+
+## [8.0.5054+db288.gen150.api15] - 2026-12-05
+
+**Headline:** A regular moon's eccentricity now wears down under the tide of its orbit like any other body's, unless a resonance or a neighbour forces it, so a lone moon is no longer heated for billions of years by an orbit nothing keeps eccentric.
+
+### Fixed
+- GEN.2003 (bug): `planets.generate_orbit_shape` left a regular moon (disk, impact, ring, binary) on its drawn eccentricity for ever and settled only captured ones, so a lone moon of 8.1e22 kg on e = 0.007 round a planet of 8.6e24 kg (seed 9101, Miorutor Va) was heated 2.4e14 W (5.8 W/m2) for 4.3 Gyr: 3e31 J against 2e29 J of orbit energy. Every moon now goes through `orbit_elements.settled_eccentricity`, whose decay time is the shorter of the cold one and `2 E_orb e^2 / P`, so the heat is paid from the orbit. A moon near a first-order ratio keeps the eccentricity its neighbours force on it (`moon_resonances`, through `build.resonance_e`, which `settle_orbit` keeps as a floor), and so does one held by the evection resonance. The tide bound of `tests/test_moon_tide_against_a_retrograde_spin.py` now holds Miorutor Va too.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5053+db288.gen150.api15] - 2026-12-05
+
+**Headline:** A planet that spins backwards (a tilt over 90 degrees) no longer reads its own corotating moon as raising a tide at twice the spin rate, so no moon heats a planet by a hundred petawatts out of a sign mismatch.
+
+### Fixed
+- GEN.1999 (bug): `tidal_heating.moon_tides_of` signed the planet's spin against its orbit round the star (a tilt over 90 degrees makes it negative) but the moon's rate against the planet's spin (the `retrograde` flag), so a prograde moon of a backward-spinning planet had the opposite sign to the spin: a moon at corotation was read as out of step by twice the spin rate. The stored planet of TEST.907 (7.27e24 kg, 92 hour backward spin, a moon of 1.12e23 kg at 111,000 km, at corotation) was heated by 9.85e16 W from that one moon, against a spin energy of 2e28 J. The moon's rate now takes the sign of the spin it is measured against, so the tide of a moon at corotation is zero at every tilt and a moon that goes round against the spin is still out of step by twice the rate. No clamp: the rate was wrong, not its size. Tests: `tests/test_moon_tide_against_a_retrograde_spin.py`, which builds the stored planet from its numbers so no draw change can empty it (TEST.907). The same file bounds the heat of the planets of three built systems, and the moons of two, by the energy of their spin and orbits over the star's age, so a later error in a tide term shows as a red test.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5052+db288.gen150.api15] - 2026-12-05
+
+**Headline:** A small body that the satellite-share table says is a binary now gets its satellite, from one lightest-moon rule that the hosting gate and the moon generator share.
+
+### Fixed
+- GEN.1996 (bug): `planets.generate_moons` held every parent to a fixed lightest moon of `tuning.MOON_MIN_MASS_KG` (1e20 kg), so a body under about 1e21 kg that the hosting gate's `satellite-share` table drew as a binary (5.5 to 22 percent) was given no moon: 0 of 322 small bodies in a census of 120 systems against 18 expected, while the gate itself held bodies to a 10 m satellite (two rules for one question). `hosting_gate.lightest_satellite_kg` is now the one rule: a small body's lightest satellite is `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` (1e-3) of its own mass, never under the floor-sized satellite; any other host keeps `MOON_MIN_MASS_KG`. `can_host` (the fit, the stable zone's inner edge) and `generate_moons` (through `planet_kind.draw_moon_mass_kg(min_kg=)`) both read it, and a small body takes one satellite. Stand-in row SBM1 (6.344). Named gaps: the size ratio of real small-body binaries (GEN.1997), triples, the moon rate of large trans-neptunian bodies (GEN.1998). Tests: `tests/test_small_body_moons.py`.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5051+db288.gen150.api15] - 2026-12-05
+
+**Headline:** A giant has a regular moon system when it formed a circumplanetary disk, which its mass against the protoplanetary disk's thermal mass allows, instead of by an even chance.
+
+### Fixed
+- GEN.1977 (bug): `Planet._draw_moons` gave every giant an even chance of a regular satellite system whatever its mass and place, a game rate. The chance is now the one that the giant formed a circumplanetary disk (`physics/giant_disk.py`): the planet's mass over the thermal mass of the disk where it formed (`(H/R)^3` of the star's mass, with the passive-nebula temperature of the luminosity the star's disk saw), none at or below 2.1 thermal masses, certain at 7.2 and above, a rise with the logarithm of the ratio between. A giant that formed no disk builds no regular moon and no disk system (`generate_moons(regular=False)`), and still draws its captured moon of planet size (GEN.1157), which needs no disk. The moons a disk makes keep the history the generator had (the room in the Hill sphere, the tide, the evection resonance). Registry rows GCD1 to GCD4 (6.343) and sources R5392 (the survey of circumplanetary disks) and R5397 (moons in planet scattering); named gaps: migration, scattering, an ice giant's impact disk. Tests: `tests/test_giant_disk.py`.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5050+db288.gen150.api15] - 2026-12-05
+
+**Headline:** The second step of a world's life schedule is named for what the class's first producers do, not "photosynthesis" for every class: 246 of the 269 census bodies at that step are ice-covered hydrogen eaters with no light.
+
+### Changed
+- **GEN.1976.** `tuning.LIFE_MILESTONES`' second hard step is `first_producers`, not `photosynthesis`. The column `life_age_photosynthesis_gyr` is `life_age_first_producers_gyr` on `planets`, `moons`, `planet_life`, `moon_life` and `rogue_planets` (migration 0288, an in-place rename), the stored `life_stage` value `photosynthesis` is `first_producers`, and the key follows through the generator (`evolution`, `life_scores`, `life_complexity`, `life_air`, `sedimentary_deposits`, `hydrothermal_deposits`), the ledger's `stage` values, the sheet column ("Age of first producers"), the census script and every test. No old name is kept: nothing translates it.
+- Each life class says its own step. `life_classes.LifeClass.producer_step` reads the class's metabolism (`life_classes.PRODUCER_STEPS`): "oxygenic photosynthesis" (1a, 1b, 1c), "anoxygenic photosynthesis" (2), "hydrogen chemosynthesis" (3a, 3b, 6, 8), "mineral chemosynthesis" (4a, 4b, 4c), "hydrocarbon chemosynthesis" (7), "acid chemosynthesis" (5a, 5b, 9). The class file check refuses a class that eats light with a chemical metabolism or the other way round. The words the pages already print for the step (`life_class_text`, "Oxygenating mats", "Hydrogen-eating communities") are the class's own; `GET /api/planets/<id>/life-air` gives each entry of `classes` a `producer_step`.
+- API version 15: the stored column, `life_stage` and the `stages` keys changed name, the route snapshot, `docs/reference/api-versions.json` and `api.md` carry it.
+- Reuse: `LifeClass.metabolism` (`life.metabolism`) already named what each class eats; the step word is read from it and no table of classes is added. The migration reuses the rename pattern of 0211 and its `batched_update`; the per-class page words are `life_class_text` as they were.
+
+api-version: changed
+generation-output: changed
+generation-affects: derived
+
 ## [8.0.5049+db286.gen150.api14] - 2026-12-05
 
 **Headline:** Map browser tests: the star picks stay clear of the mini map and the sector shot is taken with its focus ring already drawn
