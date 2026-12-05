@@ -246,6 +246,8 @@ NON_OPTION_VARIABLES = {
                                       "which update.sh makes; set but empty, none is kept)",
     "PLANETGEN_ESA_USER": "optional registered ESA archive account for the Gaia nearby-star download (OPS.183, datasets/gaia_nearby.py); "
                           "a credential read at setup only, never stored in the settings file",
+    "PLANETGEN_CONFIG_FILE": "the settings file's path when it is not `config.json` at the repo root (TEST.919, util/logpaths.py; the test suite sets it to an empty file in a "
+                             "throwaway folder so no site's settings reach a test or a program a test starts; an install does not set it)",
     "PLANETGEN_ESA_PASSWORD": "the password of that ESA account (OPS.183); a credential, masked in every log (SEC.48), never stored in the settings file",
 }
 

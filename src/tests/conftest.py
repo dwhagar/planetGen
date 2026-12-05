@@ -58,6 +58,16 @@ os.environ.setdefault("PLANETGEN_LOG_DIR", tempfile.mkdtemp(prefix="planetgen-te
 # Maintenance mode's state file (UX.112) stays out of the real /var/lib/planetGen, and the autouse fixture
 # `_site_open` below removes it before every test, since a test that migrates an old database turns it on.
 os.environ["PLANETGEN_STATE_DIR"] = tempfile.mkdtemp(prefix="planetgen-test-state-")
+
+# TEST.919: the settings file (`config.json` in the install folder) belongs to the machine, not to the tests: a dial or a limit a site named in it
+# (`generation.weirdness_dial`, even at its default) rules over the tuning a test sets and changed a test's answer from one box to another. The tests
+# read an empty one instead, in a throwaway folder (a missing file reads as no settings); a test that needs a file points `logpaths.CONFIG_PATH` at its own
+# (`monkeypatch.setattr(logpaths, "CONFIG_PATH", str(path))`, as the settings tests do).
+# `PLANETGEN_CONFIG_FILE` carries the same path to a program a test starts as its own command (the generate CLI, a worker).
+from planetgen.util import logpaths as _logpaths  # noqa: E402
+
+os.environ["PLANETGEN_CONFIG_FILE"] = os.path.join(tempfile.mkdtemp(prefix="planetgen-test-config-"), "config.json")
+_logpaths.CONFIG_PATH = os.environ["PLANETGEN_CONFIG_FILE"]
 os.environ["PLANETGEN_MAINTENANCE_FILE"] = os.path.join(tempfile.mkdtemp(prefix="planetgen-test-maintenance-"),
                                                         "maintenance.json")
 
