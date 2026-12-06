@@ -322,7 +322,7 @@ which the database lacks, registry GEN.725 row BD5)."""
 
 
 CLAUSIUS_STEP_K = 100.0
-"""float: The span under the top of the fit, K, over which the slope of `ln p` against `1 / T` is read for the extension above the fit (`nasa_saturation_pa`)."""
+"""float: The span under the top of the fit, K, over which the slope of `ln p` against `1 / T` is read for the extension above the fit (`nasa_saturation_pa`). A stand-in numerical step, registry GEN.725 row BD5 (tier T5, level L0: no physical value, the fit is smooth there): 25 K and 400 K move the pressure at 8000 K by under 1 percent either way of the 100 K value."""
 
 
 def _fit_saturation_pa(crystal, liquid, gas, temperature_k):
