@@ -13,9 +13,9 @@
   },
   "stand_ins": {
     "by_tier": {
-      "T1": 270,
+      "T1": 269,
       "T2": 278,
-      "T3": 246,
+      "T3": 247,
       "T4": 166,
       "T5": 165,
       "T6": 558,
@@ -121,11 +121,11 @@
     },
     "read_from_a_source": {
       "percent": 26,
-      "rows": 548
+      "rows": 547
     },
     "unverified": {
       "percent": 20,
-      "rows": 412
+      "rows": 413
     }
   }
 }

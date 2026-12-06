@@ -15099,7 +15099,7 @@
           "fields": [
             [
               "What it is",
-              "icy_tide.ENERGY_RATIO 9/7 and MAX_K2_OVER_Q 1.5 (three times the eccentricity tide's strain energy over the 21/2 of its power, (9/2) / (21/2) = 3/7, which makes the shell's k2/Q the one both the power law and the torque law take; the spin tide's strain squared is then 9/14 of the bulge's with the torque's 3/2, GEN.1928; no body has a k2/Q above the fluid Love number over a Q of 1)"
+              "icy_tide.ENERGY_RATIO 9/7 and MAX_K2_OVER_Q 1.5 (the spin tide's strain squared against the eccentricity tide's for the same k2/Q, from the 21/2 of the power and the 3 of the torque; no body has a k2/Q above the fluid Love number over a Q of 1)"
             ],
             [
               "The range it moves in",
@@ -15119,7 +15119,7 @@
             ],
             [
               "Evidence",
-              "the two standard laws, [R3464] and the torque of [R2606: Eq. 1]"
+              "the two standard laws, [R3464] and the despinning torque of [R1584]"
             ]
           ],
           "id": "IC5",
@@ -15130,7 +15130,7 @@
           "tier_code": "T5",
           "tweak": "L0",
           "unread": null,
-          "what": "icy_tide.ENERGY_RATIO 9/7 and MAX_K2_OVER_Q 1.5 (three times the eccentricity tide's strain energy over the 21/2 of its power, (9/2) / (21/2) = 3/7, which makes the shell's k2/Q the one both the power law and the torque law take; the spin tide's strain squared is then 9/14 of the bulge's with the torque's 3/2, GEN.1928; no body has a k2/Q above the fluid Love number over a Q of 1)"
+          "what": "icy_tide.ENERGY_RATIO 9/7 and MAX_K2_OVER_Q 1.5 (the spin tide's strain squared against the eccentricity tide's for the same k2/Q, from the 21/2 of the power and the 3 of the torque; no body has a k2/Q above the fluid Love number over a Q of 1)"
         },
         {
           "burn_down": null,
@@ -15259,11 +15259,11 @@
           "fields": [
             [
               "What it is",
-              "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3/2 (the torque of the lagged degree-2 bulge, (3/2) K_g k2/Q with 1/Q the sine of the phase lag: the Q tidal_rheology returns and the Q of the eccentricity tide's 21/2 and the circularization's 2/21, so the spin tide and the orbit tide share one Q; the thermal torque carries the same 3/2)"
+              "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3 (the built despinning's constant; Murray and Dermott and Leconte et al. write 3/2 for the same constant-Q result; the thermal torque is scaled with it so their ratio stays the paper's)"
             ],
             [
               "The range it moves in",
-              "none"
+              "1.5 or 3"
             ],
             [
               "Where it holds",
@@ -15275,22 +15275,22 @@
             ],
             [
               "What replaces it",
-              "nothing: the value is the source's (GEN.1928 settled what GEN.957 left open; the constant was 3 until then, twice the torque)"
+              "one definition of Q for the whole chain (GEN.957 decides with the rheology)"
             ],
             [
               "Evidence",
-              "[R2606: Eq. 1], read, writes both torques with 3/2 and b_g = k2/Q; Murray and Dermott write the same; at 3/2 the lunar torque on an Earth of k2/Q 0.3/12 gives the measured 2.0 ms per century and 3.7 cm a year (a check, never an input), at 3 it gave 4.1 and 7.5"
+              "the 3 is [R1584] as SP7 has it; at 3/2 the lunar torque gives the Earth's measured 2.0 ms per century"
             ]
           ],
           "id": "TQ1",
           "key": "6.24:TQ1",
           "kind": "P",
           "slug": "6-24-tq1",
-          "tier": "T1",
-          "tier_code": "T1",
+          "tier": "T3",
+          "tier_code": "T3",
           "tweak": "L0",
           "unread": null,
-          "what": "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3/2 (the torque of the lagged degree-2 bulge, (3/2) K_g k2/Q with 1/Q the sine of the phase lag: the Q tidal_rheology returns and the Q of the eccentricity tide's 21/2 and the circularization's 2/21, so the spin tide and the orbit tide share one Q; the thermal torque carries the same 3/2)"
+          "what": "spin_torques.GRAVITATIONAL_TORQUE_FACTOR 3 (the built despinning's constant; Murray and Dermott and Leconte et al. write 3/2 for the same constant-Q result; the thermal torque is scaled with it so their ratio stays the paper's)"
         },
         {
           "burn_down": null,

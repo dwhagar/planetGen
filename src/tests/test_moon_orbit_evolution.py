@@ -150,11 +150,7 @@ def test_several_moons_are_followed_together():
 
 def test_a_planet_held_near_a_balance_of_the_tides_integrates_in_seconds():
     """A planet of 0.2 Earth masses with a thermal tide and three moons, one inside its Roche limit, whose spin hovers at a balance of the thermal and rheology
-    tides: at a relative tolerance of 1e-7 LSODA took minutes; at the module's tolerance it takes about a second, and the answer (the spin it ends at) agrees.
-
-    GEN.1928: the numbers are those of the 3/2 torque. With half the old gravitational torque the thermal tide holds the spin at 2.62e-5 rad/s (it was 8.25e-6) and the
-    middle moon, which the faster tide had pulled in, stays. The spin checked against is the one a tolerance of 1e-8 gives (BDF 2.62240e-5 and Radau 2.62242e-5 agree to a
-    part in 10^5); the module's tolerance ends at 2.6179e-5, 0.17 percent from it."""
+    tides: at a relative tolerance of 1e-7 LSODA took minutes; at the module's tolerance it takes about a second, and the answer (the spin it ends at) agrees."""
     import time
     from planetgen.physics import tidal_rheology
     planet = spin_torques.Planet(1.1944335735582758e+24, 3931635.019609854, 0.33)
@@ -169,9 +165,8 @@ def test_a_planet_held_near_a_balance_of_the_tides_integrates_in_seconds():
     start = time.time()
     result = moon_orbits.evolve(planet, star, dissipation, moons, 1.1462362329176932e-05, 3.3536155063031206e+17, thermal, 4691.9546812192075, 403252317.70733774)
     assert time.time() - start < 30.0
-    assert result.spin_rate == pytest.approx(2.6224e-5, rel=3.0e-3)
-    assert [f.fate for f in result.moons] == ["fell", "stays", "fell"]
-    assert result.ring_mass_kg == pytest.approx(moons[0].mass_kg + moons[2].mass_kg)
+    assert result.spin_rate == pytest.approx(8.2504e-6, rel=1.0e-3)
+    assert all(f.fate == "fell" for f in result.moons) and result.ring_mass_kg == pytest.approx(sum(m.mass_kg for m in moons))
 
 
 def test_a_planet_with_a_heavy_moon_and_a_thermal_tide_integrates_in_seconds(monkeypatch):
