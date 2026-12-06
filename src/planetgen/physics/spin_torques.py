@@ -16,9 +16,8 @@ semi-diurnal frequency `sigma = 2 (omega - n)`:
 
     N_g = - F K_g b_g(sigma),      K_g = G M^2 R^5 / a^6,      b_g(sigma) = sign(sigma) k2/Q (|sigma|)
 
-`F` is `GRAVITATIONAL_TORQUE_FACTOR`, 3/2: the torque of the lagged degree-2 bulge is `(3/2) K_g k2 sin(lag)`, and `1/Q` is the sine of that phase lag for
-the Q `tidal_rheology` returns (`|k2| / -Im k2`), which is also the Q of the eccentricity tide's 21/2 ([R2606] equation 1, Murray and Dermott; GEN.1928: the
-factor was 3 from GEN.731 until then, twice the torque). `k2/Q` comes from a callable, so it can be constant
+`F` is `GRAVITATIONAL_TORQUE_FACTOR`: 3 as the despinning has had it since GEN.731 (af[R1584]; SP7) and 3/2 in Murray and Dermott and in
+[R2606] (the same constant-Q result written for a different definition of Q). `k2/Q` comes from a callable, so it can be constant
 (`constant_dissipation`, today's behaviour: a torque that does not depend on the spin, flipping sign at synchronous rotation) or the
 frequency-dependent rheology of the body (`rheology_dissipation`, which has no discontinuity at synchronism and, at low frequency, a torque
 proportional to it, so that asynchronous states can exist).
@@ -31,7 +30,7 @@ with `q0` the amplitude of the degree-2 surface pressure field of the tide at ze
 atmosphere and surface take to come to thermal equilibrium: a Debye (Maxwell-like) response, positive for a prograde spin, opposite to the
 gravitational torque. The paper has no scaling law for either, only its Table 1 of 3D climate runs (Venus 92 bar, 2610 W/m2: 201 Pa and 3.77e-7 /s;
 Earth-like air at 1366 W/m2: 1,180 Pa and 2.30e-6 /s at 1 bar, 4,050 Pa and 1.46e-6 /s at 10 bar; at 450 W/m2: 890 and 2,960 Pa, 1.18e-6 and
-7.17e-7 /s): `thermal_pressure_amplitude_pa` and `thermal_relaxation_rate` interpolate that table (stand-ins, registry rows TQ2 to TQ4). [R0199] ([R0199], read in full) give the same Debye shape, `sigma/(sigma^2 + sigma0^2)` for a convective atmosphere, and
+7.17e-7 /s): `thermal_pressure_amplitude_pa` and `thermal_relaxation_rate` interpolate that table (stand-ins, registry rows TQ1 to TQ3). [R0199] ([R0199], read in full) give the same Debye shape, `sigma/(sigma^2 + sigma0^2)` for a convective atmosphere, and
 find that a stably stratified one flattens the torque to nothing: the sum here is the convective (maximum) case, and a stratified air is the
 caller's to switch off.
 
@@ -56,13 +55,10 @@ from scipy import integrate, optimize
 
 from planetgen.physics import constants, tidal_rheology, tidal_spin
 
-GRAVITATIONAL_TORQUE_FACTOR = 1.5
-"""float: `F` of the gravitational torque, 3/2 ([R2606: Eq. 1], read; Murray and Dermott write the same). The raiser pulls on the degree-2 bulge it raises, whose
-potential at the raiser is `k2 G M R^5 / a^6` turned by the lag, so `N = (3/2) K_g k2 sin(lag)`; `sin(lag)` is `1/Q` for the quality factor of the energy lost in a
-cycle, the one `tidal_rheology.response` returns (`Q = |k2| / -Im k2`) and the one the eccentricity tide's 21/2 (`tidal_heating.peale_power_w`) and the
-circularization's 2/21 (`orbit_elements.circularisation_time_yr`) are written for, so the spin tide and the orbit tide of a body share one Q. The thermal torque
-carries the same 3/2 (the paper's equation 3). Check, never an input: the Moon's tide on an Earth of `k2/Q` 0.3/12 lengthens the day by 2.0 ms a century and moves
-the Moon out by 3.7 cm a year, the measured values (GEN.1928: the factor was 3 until then, which gave twice both). Source tier T1, tweak level L0."""
+GRAVITATIONAL_TORQUE_FACTOR = 3.0
+"""float: `F` of the gravitational torque as the despinning has had it since GEN.731 [R1584, R2606] and Murray and
+Dermott write 3/2 for the same constant-Q result. The thermal torque is scaled with it, so the ratio of the two stays the paper's. Source tier T3,
+tweak level L0."""
 THERMAL_TABLE = (
     # (surface pressure bar, q0 Pa at 1366 W/m2, 1 / omega0 s at 1366 W/m2)
     (1.0, 1180.0, 1.0 / 2.30e-6),

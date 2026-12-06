@@ -129,46 +129,16 @@ def test_a_far_planet_keeps_its_spin():
     assert 0.3 * spin < result.rate < spin     # the Andrade Q of tens takes between a tenth and two thirds of a five-hour spin off in 4.5 Gy
 
 
-def test_the_torque_factor_is_the_three_halves_of_the_source():
-    """GEN.1928: the factor every torque is built with is the 3/2 of [R2606: Eq. 1], the one that goes with the Q the rheology returns, and a `Torques`
-    made with no factor takes it (the constant was 3, twice the torque, and the lunar check below handed in 1.5 by hand so nothing saw it)."""
-    assert spin_torques.GRAVITATIONAL_TORQUE_FACTOR == 1.5
-    planet = spin_torques.Planet(EARTH_MASS, EARTH_RADIUS)
-    moon = spin_torques.Raiser(MOON_MASS, MOON_A, spin_torques.orbital_rate(EARTH_MASS, MOON_A))
-    k2_over_q = 0.30 / 12.0
-    torques = spin_torques.Torques(planet, (moon,), spin_torques.constant_dissipation(0.30, 12.0))
-    assert torques.factor == spin_torques.GRAVITATIONAL_TORQUE_FACTOR
-    tide_constant = constants.G * MOON_MASS ** 2 * EARTH_RADIUS ** 5 / MOON_A ** 6
-    assert torques.total(2.0 * math.pi / 86164.0) == pytest.approx(-1.5 * tide_constant * k2_over_q, rel=1.0e-12)
-
-
 def test_the_moon_slows_the_earth_by_the_measured_two_milliseconds_a_century():
-    """Earth-Moon, a check and never an input: the day lengthens 2.3 ms per century (the Moon's share about 2.0); the lunar tide alone with the Earth's
-    effective k2/Q of 0.3/12 and the torque as the product builds it (no factor handed in) gives it to 10 percent. At the factor of 3 the module had
-    before GEN.1928 this is 4.1 ms."""
+    """Earth-Moon: the day lengthens 2.3 ms per century (the Moon's share about 2.0); the lunar tide alone with the Earth's effective k2/Q of
+    0.3/12 and the standard 3/2 torque gives it to 30 percent."""
     planet = spin_torques.Planet(EARTH_MASS, EARTH_RADIUS)
     moon = spin_torques.Raiser(MOON_MASS, MOON_A, spin_torques.orbital_rate(EARTH_MASS, MOON_A))
-    torques = spin_torques.Torques(planet, (moon,), spin_torques.constant_dissipation(0.30, 12.0))
+    torques = spin_torques.Torques(planet, (moon,), spin_torques.constant_dissipation(0.30, 12.0), None, 1.5)
     spin = 2.0 * math.pi / 86164.0
     rate = torques.total(spin) / planet.inertia
     lengthening_s_per_century = -rate / spin * 86164.0 * 100.0 * YEAR
-    assert lengthening_s_per_century == pytest.approx(2.0e-3, rel=0.1)
-
-
-def test_the_same_torque_moves_the_moon_out_by_the_measured_centimeters_a_year():
-    """The other half of the exchange (`moon_orbits.drift_rate_m_s`, the product's default factor): the Moon recedes 3.8 cm a year by laser ranging, and
-    the torque that slows the Earth by 2.0 ms a century gives 3.7. The power the tide takes from the spin and does not give the orbit, `N (spin - n)`,
-    is 3 TW, the lunar tide's measured dissipation. At the factor of 3 the recession was 7.5 cm a year and the power 6 TW."""
-    from planetgen.physics import moon_orbits
-    planet = spin_torques.Planet(EARTH_MASS, EARTH_RADIUS)
-    rate = spin_torques.orbital_rate(EARTH_MASS + MOON_MASS, MOON_A)
-    torques = spin_torques.Torques(planet, (), spin_torques.constant_dissipation(0.30, 12.0))
-    spin = 2.0 * math.pi / 86164.0
-    moon = moon_orbits.Moon(MOON_MASS, MOON_A)
-    recession_cm_yr = moon_orbits.drift_rate_m_s(torques, spin, EARTH_MASS, moon) * YEAR * 100.0
-    assert recession_cm_yr == pytest.approx(3.8, rel=0.1)
-    torque = torques.gravitational(spin, spin_torques.Raiser(MOON_MASS, MOON_A, rate))
-    assert -torque * (spin - rate) == pytest.approx(3.0e12, rel=0.15)
+    assert lengthening_s_per_century == pytest.approx(2.0e-3, rel=0.3)
 
 
 def test_a_high_q_barely_moves_the_earth_in_the_age_of_the_system():

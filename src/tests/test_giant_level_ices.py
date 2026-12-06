@@ -45,6 +45,28 @@ def test_nothing_caps_a_gas_over_its_critical_point_or_a_gas_with_no_curve():
     assert mg.cap_bar("LiCl", 1200.0) == mg.nasa_saturation_pa("LiCl", 1200.0) / saturation.BAR_TO_PA      # the one gas whose curve is the NASA database's
 
 
+def test_a_gas_over_the_top_of_its_fit_goes_on_by_clausius_clapeyron_and_a_hot_level_is_not_refused():
+    """Train 74: the cap of lithium chloride was read from the database at every temperature the solver asked for, and a hot step of the air solver (6480.5 K, over the 6000 K the
+    fits cover) raised "no thermodynamic fit" and stopped the build of a hot giant. Above the top of the fits the curve goes on by Clausius-Clapeyron from the top edge (registry
+    BD5), with the heat of the fit's own last 100 K; no value of the database is made up and no temperature is clamped."""
+    top = 6000.0
+    edge = mg.nasa_saturation_pa("LiCl", top)
+    step = mg.CLAUSIUS_STEP_K
+    below = mg.nasa_saturation_pa("LiCl", top - step)
+    heat_over_r = -(math.log(edge) - math.log(below)) / (1.0 / top - 1.0 / (top - step))        # L / R, K
+    assert 5.0e3 < heat_over_r < 3.0e4                                                           # 70 kJ/mol at 6000 K from the fit: under the 150 kJ/mol near the boiling point, as the heat of vaporization falls with temperature
+    for temperature in (6000.5, 6480.5, 8000.0, 20000.0):
+        expected = edge * math.exp(-heat_over_r * (1.0 / temperature - 1.0 / top))
+        assert mg.nasa_saturation_pa("LiCl", temperature) == pytest.approx(expected, rel=1e-12)
+        assert mg.cap_bar("LiCl", temperature) == pytest.approx(expected / saturation.BAR_TO_PA, rel=1e-12)
+    ladder = [mg.nasa_saturation_pa("LiCl", t) for t in (5900.0, 6000.0, 6000.5, 6480.5, 8000.0)]
+    assert ladder == sorted(ladder) and len(set(ladder)) == len(ladder)                          # hotter liquid, thicker vapor, with no step at the edge
+    assert mg.nasa_saturation_pa("LiCl", 6000.5) == pytest.approx(edge, rel=1e-3)
+    assert mg.nasa_saturation_pa("LiCl", 1655.0) / saturation.BAR_TO_PA == pytest.approx(1.0, rel=0.6)     # the normal boiling point of lithium chloride, 1,655 K, measured
+    hot = {"H2": 0.9, "He": 0.09, "LiCl": 0.01}
+    assert mg.held_at_level(hot, 6480.5, 1.0) is hot                  # a level that hot carries all of its lithium chloride: its cap is tens of bar over a bar
+
+
 def test_an_air_with_no_gas_over_its_cap_is_given_back_as_it_is():
     shares = {"H2": 0.86, "He": 0.139, "CH4": 0.001}
     assert mg.held_at_level(shares, 160.0, 1.0) is shares          # the same object: a warm giant's stored numbers do not move by a rounding

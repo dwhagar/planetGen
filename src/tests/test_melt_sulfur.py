@@ -46,7 +46,7 @@ def test_a_surface_under_the_melting_point_has_no_melt():
 def test_the_melt_reaches_where_the_solidus_meets_the_surface_temperature_and_no_deeper_than_the_ocean():
     mass = 1.0 * constants.EARTH_MASS_TO_KG
     shallow = ms.melt_base_gpa(tidal_heating.solidus_k(3.0), mass)
-    assert shallow == pytest.approx(3.0)            # the solidus is 1,526 K at 3 GPa: a surface at that temperature melts to 3 GPa
+    assert shallow == pytest.approx(3.0)            # the solidus is 1,750 K at 3 GPa: a surface at that temperature melts to 3 GPa
     ocean = magma_ocean_redox.base_pressure_gpa(1.0)
     assert ms.melt_base_gpa(6000.0, mass) == pytest.approx(ocean)
 

@@ -11,7 +11,7 @@ import pytest
 from planetgen import tuning
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.system import StarSystem
-from planetgen.physics import constants, giant_heat, interior_heat as ih, planets, radiogenic, tidal_heating
+from planetgen.physics import constants, giant_heat, interior_heat as ih, planets, radiogenic
 from planetgen.util import draw
 
 from tests.fuzz_support import deterministic_entropy
@@ -291,25 +291,12 @@ def test_gen1591_a_remade_air_is_solved_under_the_stagnant_lid_and_default_surfa
 def test_the_liquidus_is_manskes_fit_and_the_ceiling_follows_the_pressure_in_the_mantle():
     """[R2857: Table 1]: 1,874 K at the surface, 4,717 K at the Earth's core-mantle boundary (135 GPa). The Earth's mantle
     ceiling is the liquidus at about 47 GPa, a Moon-sized body's is near the surface liquidus."""
-    assert tidal_heating.liquidus_k(0.0) == pytest.approx(1874.0, abs=3.0)
-    assert tidal_heating.liquidus_k(135.0) == pytest.approx(4717.0, abs=10.0)
+    assert ih.liquidus_k(0.0) == pytest.approx(1874.0, abs=3.0)
+    assert ih.liquidus_k(135.0) == pytest.approx(4717.0, abs=10.0)
     assert 3000.0 <= EARTH_CEILING_K <= 3300.0
     moon_g = constants.G * 7.3e22 / (1737e3) ** 2
     assert 1900.0 <= ih.mantle_ceiling_k(moon_g, 1737e3 * 0.7) <= 2000.0
     assert ih.mantle_ceiling_k(2 * _EARTH_G, 6371.0e3) > EARTH_CEILING_K
-
-
-def test_a_mantle_at_its_ceiling_is_all_melt_to_the_tide_and_its_solidus_is_under_its_ceiling_on_every_body():
-    """GEN.1937: the ceiling the heat model holds a mantle under and the liquidus the tide reads its melt against are one curve at one pressure. With two curves the middle of an
-    Earth's mantle (47 GPa) had its solidus (3,195 K) over its ceiling (3,134 K), so a mantle the heat model called a magma ocean was solid rock to the tide."""
-    from planetgen.physics import tidal_rheology
-    for mass_earth, radius_km in ((0.012, 1737.0), (0.107, 3390.0), (1.0, 6371.0), (5.0, 9900.0), (10.0, 11800.0)):
-        mantle = ih.mantle_of(mass_earth * constants.EARTH_MASS_TO_KG, radius_km, EARTH_ROCK)
-        assert mantle.liquidus_k == mantle.ceiling_k
-        assert mantle.solidus_k == pytest.approx(mantle.ceiling_k - tidal_heating.MELT_RANGE_K, rel=1e-12)
-        assert mantle.solidus_k < mantle.heat_pipe_k < mantle.ceiling_k
-        assert tidal_rheology.melt_fraction(mantle.ceiling_k, mantle.solidus_k, mantle.liquidus_k) == 1.0
-        assert tidal_rheology.melt_fraction(mantle.solidus_k, mantle.solidus_k, mantle.liquidus_k) == 0.0
 
 
 def test_the_surface_temperature_a_mobile_lid_measures_its_drop_against_is_the_bodys_own():

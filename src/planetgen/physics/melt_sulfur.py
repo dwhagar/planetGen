@@ -13,11 +13,10 @@ with temperature and falls with pressure. [R5340] fit 42 values from the literat
 
 This module turns it into a capacity in mol of sulfur per square metre of the surface, like the crust capacities of `sulfur_balance`:
 
-* **The melt column.** The molten layer reaches down to the pressure at which the solidus has risen to the surface temperature: the one solidus of the rock
-  (`tidal_heating.solidus_k`, GEN.1937: the liquidus of [R2857] less the melting range, 1,425 K at the surface, 1,750 K at 10 GPa and 4,270 K at 135 GPa, registry TH13), inverted
-  (`tidal_heating.solidus_pressure_gpa`), so with the surface temperature `T` the melt reaches `((T + 450 K) / a_l)^(1 / c_l) - p_l` GPa (2.2 GPa at 1,500 K, 19 GPa at 2,000 K), at most
-  the pressure at the base of the body's magma ocean (`magma_ocean_redox.base_pressure_gpa`: a layer cannot be deeper than the ocean). The mass of the column is that pressure over the
-  gravity. A surface under `MELT_MIN_K` has no melt and no capacity.
+* **The melt column.** The molten layer reaches down to the pressure at which the solidus has risen to the surface temperature: the solidus the tidal heating already uses
+  (`tidal_heating.solidus_k`, the Simon-Glatzel curve through 1,393 K at the surface, 2,200 K at 10 GPa and 4,180 K at 135 GPa, [R1375], registry TH13), inverted, so with the surface
+  temperature `T` the melt reaches `a ((T / T0)^(1 / b) - 1)` GPa, at most the pressure at the base of the body's magma ocean (`magma_ocean_redox.base_pressure_gpa`: a layer cannot be
+  deeper than the ocean). The mass of the column is that pressure over the gravity. A surface under `MELT_MIN_K` has no melt and no capacity.
 * **The temperature.** The melt is taken at the surface temperature all the way down (a lower bound: the melt gets hotter with depth, and SCSS rises with temperature), held at the fit's top
   `FIT_MAX_K` for a body hotter than that. The pressure term runs on through the column to its base, past the fit's 40 GPa on a deep ocean.
 * **The capacity** is the column's mean SCSS (the integral of the law over the pressure, `scss_mean_ppm`) times its mass, over the molar mass of sulfur.
@@ -66,15 +65,22 @@ def scss_mean_ppm(temperature_k, base_gpa):
     return math.exp(SCSS_A + SCSS_B_K / t) * (1.0 - math.exp(-k * base_gpa)) / (k * base_gpa)
 
 
+def solidus_depth_gpa(temperature_k):
+    """The pressure, GPa, at which the solidus of `tidal_heating.solidus_k` has risen to `temperature_k`: `a ((T / T0)^(1 / b) - 1)`; 0 at or under the surface solidus."""
+    if temperature_k <= tidal_heating.SOLIDUS_SURFACE_K:
+        return 0.0
+    return tidal_heating.SOLIDUS_PRESSURE_SCALE_GPA * ((temperature_k / tidal_heating.SOLIDUS_SURFACE_K) ** (1.0 / tidal_heating.SOLIDUS_EXPONENT) - 1.0)
+
+
 def melt_base_gpa(temperature_k, mass_kg):
     """
-    The pressure at the base of a body's molten layer, GPa: where the solidus has risen to the surface temperature (`tidal_heating.solidus_pressure_gpa`), at most the pressure at the base of the
+    The pressure at the base of a body's molten layer, GPa: where the solidus (`solidus_depth_gpa`) has risen to the surface temperature, at most the pressure at the base of the
     body's magma ocean (`magma_ocean_redox.base_pressure_gpa` of its mass). 0 for a surface under `MELT_MIN_K`.
     """
     if temperature_k is None or temperature_k <= mixture_lava.MELT_MIN_K or mass_kg <= 0.0:
         return 0.0
     ocean = magma_ocean_redox.base_pressure_gpa(_kg_to_mearth(mass_kg))
-    return min(tidal_heating.solidus_pressure_gpa(temperature_k), ocean)
+    return min(solidus_depth_gpa(temperature_k), ocean)
 
 
 def capacity_mol_m2(temperature_k, gravity_m_s2, radius_m):
