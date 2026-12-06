@@ -44719,7 +44719,7 @@
             ],
             [
               "Where it holds",
-              "300 to 883 K crystal, above it liquid; below 300 K read at 300 K"
+              "300 to 883 K crystal, above it liquid to 6000 K; below 300 K read at 300 K; above 6000 K (the top of the fits) Clausius-Clapeyron from the top edge with the fit's own heat of vaporization over its last 100 K (Train 74: a hot step of the air solver asked for 6480.5 K and the database refused), no critical temperature on record for LiCl in the gas table"
             ],
             [
               "What would show it wrong",
