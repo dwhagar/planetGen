@@ -19,7 +19,7 @@ works it out from what a body stores, in one place and without drawing from the 
   integral `a (1 - exp(-lambda t_c)) / lambda`) stays, and the tides' mean power over the same time (`tidal_w`) with it. A body 10 km across keeps the heat of its first 80 kyr and no more, one 100
   km across that of its first 8 Myr (most of its 26Al). The heat conducting away at the same time is not subtracted: a steady-state balance, `h R^2 / (6 kappa)`, comes out at 1.6 times the
   heat of `t_c`, so the heat of the window is the smaller and stands.
-* **The ceiling** (`T_ceiling`): the rock's liquidus at the pressure in the middle of the body (`tidal_heating.liquidus_k`): above it the body is a magma ocean, whose temperature the
+* **The ceiling** (`T_ceiling`): the rock's liquidus at the pressure in the middle of the body (`interior_heat.liquidus_k`): above it the body is a magma ocean, whose temperature the
   radiating surface holds there (the same ceiling `interior_heat` puts on the mantle).
 
 The strength engine caps what it reads: ice creeps no warmer than its melting point (273.15 K) and rock changes its strength only above about 1,000 K, so the number matters for an icy body
@@ -36,7 +36,7 @@ Use:
 
 import math
 
-from planetgen.physics import constants, interior_heat, radiogenic, tidal_heating
+from planetgen.physics import constants, interior_heat, radiogenic
 from planetgen.util.checks import finite_domain
 
 ICE_SPECIFIC_HEAT = 1700.0
@@ -77,7 +77,7 @@ def ceiling_k(mass_kg, radius_m):
     """The hottest a solid body's shape can have been set at, K: the rock's liquidus at the pressure in the middle of the body (`rho g R / 2`, uniform density)."""
     density = mass_kg / (4.0 / 3.0 * math.pi * radius_m ** 3)
     gravity = constants.G * mass_kg / radius_m ** 2
-    return tidal_heating.liquidus_k(density * gravity * radius_m / 2.0e9)
+    return interior_heat.liquidus_k(density * gravity * radius_m / 2.0e9)
 
 
 @finite_domain()
