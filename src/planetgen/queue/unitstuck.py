@@ -163,7 +163,7 @@ class Stuck:
         stack = self._dump(raw) if verdict.state != "dead" or alive(raw.get("pid"), raw.get("host")) else "(no stack: the process is gone)"
         self._stop_in_ledger(unit, reason, stack)
         if attempts >= 1:
-            self._fail(unit, reason, record.get("dump", ""), stack, now)
+            self._fail(unit, reason, record.get("dump", ""), stack, now, twice=True)
             return
         found = self._ledger_row(unit)
         self.conn.hset(self.key, unit, json.dumps({"attempts": 1, "phase": "stopping", "at": now, "reason": reason, "dump": stack,
@@ -189,16 +189,18 @@ class Stuck:
             runrecord.log_said(self.conn, self.run_id, f"unit {unit} was stopped and is handed out again", "warning", "unit-requeued", stage=self.stage, unit=unit)
         elif row is None or now - float(record.get("at", now)) > STOP_WAIT_SECONDS:
             reason = f"unit {unit} could not be stopped (job {'missing' if row is None else row['state']}) within {format_duration_seconds(STOP_WAIT_SECONDS)} of being found stuck: {record.get('reason', '')}"
-            self._fail(unit, reason, record.get("dump", ""), "", now)
+            self._fail(unit, reason, record.get("dump", ""), "", now, twice=False)
 
-    def _fail(self, unit, reason, first, second, now):
+    def _fail(self, unit, reason, first, second, now, twice=True):
+        """Ends the run as failed. `twice` is whether the unit was found stuck a second time; a unit that was found stuck once and could not be stopped is said so (OPS.360)."""
         from planetgen.queue import wrapper         # the wrapper queues units, so it imports this file
         name = wrapper.stage_name(self.conn, self.run_id, self.stage)
         runrecord.mark_killed(self.conn, self.run_id, reason)
+        times = "twice" if twice else "once and could not be stopped"
         shown = (f"\nfirst time:\n{first[:MESSAGE_STACK_CHARS]}" if first else "") + (f"\nthis time:\n{second[:MESSAGE_STACK_CHARS]}" if second else "")
-        runrecord.finish_run(self.conn, self.run_id, "failed", error=f"unit {unit} of stage {name} was stuck twice and the run stops: {reason}{shown}", now=now,
+        runrecord.finish_run(self.conn, self.run_id, "failed", error=f"unit {unit} of stage {name} was stuck {times} and the run stops: {reason}{shown}", now=now,
                              killed=True)
-        self._to_error_log(f"run {self.run_id}: unit {unit} of stage {name} was stuck twice; {reason}{shown}", unit)
+        self._to_error_log(f"run {self.run_id}: unit {unit} of stage {name} was stuck {times}; {reason}{shown}", unit)
 
     def _waiting_to_run(self, unit):
         """Whether the unit's row in the ledger is waiting for the launcher (`ready` or `waiting`), as the retry of a failed attempt is, so the old attempt's silent beat is not a unit that died."""

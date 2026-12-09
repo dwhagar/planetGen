@@ -1,5 +1,9 @@
 {#- The stored members of an unbuilt scatter row (UX.114, web/scatter_members_view.py): a table of its stars and
-    compact objects and one of the orbits that bind them. `view` is `members_view(tree)`. -#}
+    compact objects and one of the orbits that bind them. `view` is `members_view(tree)`.
+    Its rows are lists of ready texts: members (number, kind, mass), orbits (number, what it joins, separation, period,
+    eccentricity) and pairs (the X-ray binaries and spider pulsars, UX.186: orbit, kind, compact object, companion,
+    microquasar, X-ray luminosity). A single object has no members, and then nothing is drawn at all. Included, with
+    their context, by uncharted_star.html and uncharted_phenomenon.html. -#}
 {%- if view.members %}
 <section class="panel" aria-labelledby="members-heading">
   <h2 id="members-heading">Members</h2>

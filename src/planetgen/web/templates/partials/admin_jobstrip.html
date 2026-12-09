@@ -1,7 +1,11 @@
 {#- planetgen/web/templates/partials/admin_jobstrip.html -- the thin strip on every admin page (ADM.119, ADM.123): the
     running job, how far it is, a link to it and Cancel; under it the waiting list in order, a waiting job with Discard
     (and Start now once the job before it failed), a waiting run with its place (PERF.154). static/adminjobstrip.js keeps it current; without script it shows the
-    jobs as of the page load. Hidden when nothing runs or waits. -#}
+    jobs as of the page load. Hidden when nothing runs or waits.
+    `admin_jobstrip(strip, status_url, action_url)`: `strip` is `generate_page.strip_view()` (`{job, line}`, or none),
+    `status_url` what the script polls and `action_url` where the forms post (both of the Generate page). The whole
+    strip and both of its rows are drawn even when empty, hidden, so that the script can fill and show them; the CSRF
+    field's name and token are on the strip for the forms the script builds. -#}
 {%- macro admin_jobstrip(strip, status_url, action_url) -%}
 {%- set job = strip.job if strip else None -%}
 {%- set line = strip.line if strip else [] -%}

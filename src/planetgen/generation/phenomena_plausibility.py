@@ -3,16 +3,16 @@
 """
 Exotic-phenomena plausibility anomaly finder.
 
-The seven-phenomenon counterpart to `plausibility.py`'s planet-focused
+The eight-phenomenon counterpart to `plausibility.py`'s planet-focused
 engine (see that module's docstring for the full two-tier design
 rationale, which this module follows exactly rather than inventing a new
 pattern): `src/tests/test_phenomena_plausibility.py` gates the hard-
-invariant half in CI, and `src/tests/phenomena_plausibility_cli.py` is the
+invariant half in the test suite, and `src/tests/phenomena_plausibility_cli.py` is the
 CLI wrapper for a large, human-reviewed statistical batch.
 
 Two-tier "sane range" design (mirrors `plausibility.py` exactly):
 1. Hard physical invariants -- always true, analytically derived directly
-   from each phenomenon's own declared `program_constants` ranges/formulas
+   from each phenomenon's own declared `tuning` ranges/formulas
    (e.g. a black hole's event horizon radius must match the Schwarzschild
    formula for its own generated mass; a neutron star's luminosity must
    match the Stefan-Boltzmann law for its own radius/temperature; a
@@ -23,10 +23,10 @@ Two-tier "sane range" design (mirrors `plausibility.py` exactly):
    directly rather than reimplemented) outlier detection on continuous
    metrics, plus category-frequency comparisons against each phenomenon's
    own configured chance (e.g. black hole accretion-disk proportion vs.
-   `program_constants.BLACK_HOLE_ACCRETION_DISK_CHANCE`) -- reported for
+   `tuning.BLACK_HOLE_ACCRETION_DISK_CHANCE`) -- reported for
    human review via `format_report`, never asserted to be exactly the
    configured value: this project has no chi-square/KS-test machinery
-   anywhere, and a fixed-size sample's own real sampling noise means a
+   anywhere, and a fixed-size sample's own real sampling noise means an
    observed proportion should land NEAR its configured chance, not
    exactly on it. Tolerance bands are simple, documented margins (the same
    empirically-calibrated-threshold convention
@@ -59,7 +59,7 @@ _km_to_m = units.converter("km", "m")
 
 PHENOMENON_TYPES = prog_c.PHENOMENON_TYPE_CHOICES
 """tuple: The eight phenomenon types this module can generate/check --
-identical to `phenomenonGen.py`'s own `--type` choices."""
+identical to `planetgen phenomenon`'s own `--type` choices."""
 
 STATISTICAL_METRICS_BY_TYPE = {
     "black-hole": ("mass_solar", "spin", "event_horizon_radius_km"),
@@ -74,12 +74,14 @@ STATISTICAL_METRICS_BY_TYPE = {
 """dict: `phenomenon_type -> (metric_name, ...)` -- the continuous metrics
 `analyze` runs IQR outlier detection on for that type, mirroring
 `plausibility.STATISTICAL_METRICS`'s role but per-type rather than one
-shared list, since these seven types share almost no metric names."""
+shared list, since these eight types share almost no metric names."""
 
 _AU_PER_LY = _ly_to_au(1.0)
 """float: Astronomical units per light-year, exact from `physics/constants.py` (GEN.572), for asteroid field size digits."""
 
 def _freely_drawn(data):
+    """Whether a row of `tuning.NEBULA_CLASSES` is a class a nebula made alone can be given: not a supernova remnant's
+    class, and not one that only its host star lights (`host_only`, the Wolf-Rayet ring)."""
     return data["family"] != "supernova-remnant" and not data.get("host_only")
 
 
@@ -342,7 +344,7 @@ def check_hard_invariants(record):
     """
     Checks the always-true physical invariants for one record, both the
     universal galactic-orbit fields every phenomenon type shares (see
-    `nebulaData.Nebula`'s `galactic_orbital_*` docstring) and the
+    `nebula.Nebula`'s `galactic_orbital_*` docstring) and the
     type-specific ones.
 
     Returns:

@@ -38,14 +38,19 @@ def _streams(prefix):
 
 
 def _follows_young_stars(kind, subtype):
+    """Whether a class lies where the young stars do (the registry's gate `young stars`: the magnetars, GEN.278)."""
     return registry.scatter_class_gate(kind, subtype) == "young stars"
 
 
 def _remnant_kind(kind, subtype):
+    """Whether a class takes the remnants' own factors on top of the stars' density (`remnant_distribution`: the thicker
+    layer, the black holes' excess at the core): a kind of `tuning.REMNANT_SCALE_HEIGHT_RATIO` that does not follow the
+    young stars."""
     return not _follows_young_stars(kind, subtype) and kind in tuning.REMNANT_SCALE_HEIGHT_RATIO
 
 
 def _follows_metals(kind, subtype):
+    """Whether a class's rate follows the metallicity of the place (`remnant_density.follows_metals`, GEN.563)."""
     return remnant_density.follows_metals(kind, subtype)
 
 
@@ -141,6 +146,9 @@ def _group_rows(shape, groups, high_band, edge_pc, expected_at_density_1, stream
         for start in range(0, candidates, CHUNK):
             size = min(CHUNK, candidates - start)
             rows_drawn = 7 if tiered else 6
+            # The uniform draws of a candidate, one row each: 0 its group, 1 the radius, 2 the cosine of the colatitude,
+            # 3 the longitude, 4 whether it is kept (true weight over bound), 5 the mass, and with cuts that differ by
+            # place 6 whether its band's tier keeps it.
             uniform = rng.random_array(rows_drawn * size).reshape(rows_drawn, size)
             pick = np.minimum(np.searchsorted(cumulative, uniform[0] * total, side="right"), len(bound) - 1)
             radius = np.cbrt(cube_low[pick] + uniform[1] * (cube_high[pick] - cube_low[pick]))

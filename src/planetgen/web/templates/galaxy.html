@@ -1,6 +1,11 @@
 {#- The Galaxy Map (web/galaxy_views.py's `galaxy`). Context: map_html
     (Markup from planetgen/web/maps/galaxymap3d.py), placed_count, glance, and the charted regions
-    (region_rows, region_count, region_cap). -#}
+    (region_rows, region_count, region_cap).
+    In detail: placed_count is how many sectors the map has, glance the rows of the At a glance table (`[{label,
+    html}]`, web/glance.py `galaxy_rows`), region_rows the regions with charted sectors (`[{name, parent, sector_count,
+    share}]`, the most charted first and at most region_cap of them) and region_count how many there are in all.
+    While a run is changing the galaxy the view answers with galaxy_generating.html instead, and while maintenance is
+    on with a redirect to /maintenance. -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% from "partials/poi_key.html" import poi_key with context %}

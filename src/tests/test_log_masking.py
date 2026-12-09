@@ -189,3 +189,12 @@ def test_no_secret_shows_more_than_it_hides():
         shown = sum(1 for c in masked if c != secrets_mask.FILL)
         assert shown <= length - shown
         assert secrets_mask.mask_value(masked) == masked        # masking is idempotent
+
+
+def test_mysqls_using_password_yes_or_no_is_not_masked():
+    """OPS.342: "(using password: NO)" says whether a password was given, not what it was; it came out as "XX"."""
+    line = "Access denied for user 'planet'@'localhost' (using password: NO)"
+    assert secrets_mask.mask_text(line) == line
+    assert secrets_mask.mask_text(line.replace("NO", "YES")) == line.replace("NO", "YES")
+    assert secrets_mask.mask_text("login failed (Using Password: no)") == "login failed (Using Password: no)"
+    assert secrets_mask.mask_text("password: NO") == "XX".join(["password: ", ""])       # outside that phrase a short value is still hidden

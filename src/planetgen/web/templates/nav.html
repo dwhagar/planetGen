@@ -1,4 +1,24 @@
-{#- The NAV page (web/nav_page.py). -#}
+{#- The NAV page (/nav, web/nav_page.py `nav`): pick a start and a destination, then read the course between them. The one view
+    draws it in every state, and what it passes tells the states apart:
+    - no start yet: pickers (the starting sector, then the starting system), map_picks with map_picks_heading (the links
+      that pick on a map), bookmark_pick (the Bookmarks select) and landing (true until a starting sector is chosen: the
+      first page, UX.71);
+    - a start and no destination: origin, with pickers, map_picks and bookmark_pick for the destination;
+    - a start NAV cannot use, or two ends the API will not join: origin and error (for the second also start_over, the
+      link back to choosing a destination);
+    - the course: what is named below.
+    Every state has course_db, the database's name, which keys the lists this browser keeps.
+
+    Context of a course: origin and destination (`nav_page._resolve`; the page reads name and url), direct (the direct
+    course of the API's answer; that it is there is what draws the course), scope_label, distance_text, course and
+    frame_label (the Direct Course panel), reverse_url, start_over, galaxy_map_url and system_view_links (the buttons
+    under it), course_json (what Save course keeps), adjusted_view (`nav_page._adjusted_view`, or none), bookmark_changes
+    (two Bookmarks selects, one for each end), legs, in_system and note (the Legs table), map_html and diagram_html (the
+    course on a map and as a diagram; each is empty where it does not apply), route (the API's route, or none), stops
+    and short_stops (every stop, and the short list of a long route or none), route_distance_text, longest_hop_text,
+    unknown_jumps and chart_url (the line over the route; the chart link is an admin's), stay_text, stay_error and
+    stay_minutes (the stay at each stop), from_param and to_param (the two ends as the stay form sends them back), and
+    warp_times and fold_times (the Travel times tables). -#}
 {% extends "base.html" %}
 {#- The Bookmarks select for one endpoint (`bp`, nav_page._bookmark_pick):
     filled from this browser's bookmarks by static/bookmarks.js; hidden
@@ -18,6 +38,8 @@
   </form>
 {%- endmacro %}
 {% block head %}
+{#- boxfit.js keeps the course map inside the window and savedcourses.js works Save course and the Saved Courses list.
+    bookmarks.js fills the Bookmarks selects, and navtimes.js is the Warp and Fold switch of a course's Travel times. #}
 <script type="module" src="{{ static_url('boxfit.js') }}"></script>
 <script type="module" src="{{ static_url('savedcourses.js') }}"></script>
 {%- if bookmark_pick or bookmark_changes %}
@@ -82,6 +104,7 @@
 </section>
 {%- endif %}
 
+{#- After the first page the links that pick on a map and the Bookmarks select have a card of their own. -#}
 {%- if map_picks and not landing %}
 <section class="panel" aria-labelledby="map-picks-heading">
   <h2 id="map-picks-heading">{{ map_picks_heading }}</h2>
@@ -96,6 +119,9 @@
 </section>
 {%- endif %}
 
+{#- One card for each picker (`nav_page._picker`: a GET form with one select, its hidden fields carrying what is already
+    chosen). On the first page the one picker is drawn inside Plan a course above, so the loop is skipped there. A picker
+    with nothing to offer says why (`empty`). -#}
 {%- for picker in (pickers or []) if not landing %}
 <section class="panel" aria-labelledby="picker-{{ loop.index }}">
   <h2 id="picker-{{ loop.index }}">{{ picker.heading }}</h2>
@@ -126,6 +152,8 @@
 </section>
 {%- endfor %}
 
+{#- The course itself, down to the `endif` before the Saved Courses panel: drawn once both ends are known and the API has
+    answered. -#}
 {%- if direct %}
 <section class="panel" aria-labelledby="course-heading">
   <h2 id="course-heading">Direct Course</h2>
@@ -154,7 +182,11 @@
   <p class="hint" data-course-status hidden></p>
   <ul data-course-changes hidden></ul>
 </section>
-{#- NAV.28: the course bent round what the straight line would pass too close to. -#}
+{#- NAV.28: the course bent round what the straight line would pass too close to. `bent` says the straight line is not the
+    course: then come the objects gone round (`around`), the rows of the two lengths and the times by both. A course that
+    is not bent says so, unless a warning says more. `aimed` is a course inside a system, aimed at where the destination
+    will be on arrival (NAV.27): its rows are shown even when nothing bent it. Last come the warnings, what the course
+    passes through (`through`) and the two lengths of the route (`route_text`). -#}
 {%- if adjusted_view %}
 <section class="panel" aria-labelledby="adjusted-heading">
   <h2 id="adjusted-heading">Adjusted Course</h2>
@@ -220,6 +252,8 @@
   {%- endfor %}
 </section>
 {%- endif %}
+{#- The Legs table, for a course of more than one leg (one to or from a body has legs inside its system) and for any course
+    inside one system. `note` is the note the API sent with the course. -#}
 {%- if legs|length > 1 or in_system %}
 <section class="panel" aria-labelledby="legs-heading">
   <h2 id="legs-heading">Legs</h2>
@@ -236,6 +270,9 @@
   {%- endif %}
 </section>
 {%- endif %}
+{#- The course on a flat map of the galactic plane (web/maps/navmap.py) and the route as a diagram of its hops
+    (web/maps/navdiagram.py). Neither is drawn for a course inside one system, and the diagram needs a route of three
+    stops or more. #}
 {{ map_html }}
 {{ diagram_html }}
 {#- UX.70: the route only when it has stops beyond the two ends; a direct hop is the course above. -#}
@@ -251,6 +288,9 @@
   <p>{{ stops|length }} stop{{ "" if stops|length == 1 else "s" }}, {{ route_distance_text }} total. Longest hop {{ longest_hop_text }}.
   {%- if unknown_jumps %} {{ unknown_jumps }} jump{{ "" if unknown_jumps == 1 else "s" }} cross{{ "es" if unknown_jumps == 1 else "" }} unknown space (uncharted sectors).{% endif %}
   {%- if chart_url %} <a href="{{ chart_url }}">Chart those sectors&hellip;</a>{% endif %}</p>
+  {#- The stops as a list (`nav_page._route_stops`): each a link, or plain text in unknown space, then the hop to the next
+      stop with its course, length and times. In the short list of a long route a stop with `gap_before` follows stops
+      that were left out: it is marked with an ellipsis, and the stop ahead of the gap shows no hop. -#}
   {%- macro route_list(items, label) %}
   <ol class="nav-route" role="list" aria-label="{{ label }}">
     {%- for stop in items %}
@@ -264,6 +304,8 @@
     {%- endfor %}
   </ol>
   {%- endmacro %}
+  {#- NAV.11: the times by the route, with the stay at each stop the reader asks for. The form is a plain GET of this page
+      with the two ends kept and `stay` added. #}
   <details class="nav-route-times">
     <summary>Travel time by this route, stopping at every system</summary>
     <form method="get" action="{{ url_for('web.nav') }}" class="search-form">
@@ -295,6 +337,7 @@
       </tbody>
     </table></div>
   </details>
+  {#- UX.35: a long route shows its main stops, with the whole list folded under them; a short one shows every stop. -#}
   {%- if short_stops %}
   {{ route_list(short_stops, "Main stops of the route") }}
   <details class="nav-all-stops">
@@ -306,6 +349,8 @@
   {%- endif %}
 </section>
 {%- endif %}
+{#- The times of the direct course. Both tables are in the page; navtimes.js shows the switch, which starts hidden, and one
+    table at a time. With no script both stay visible, one under the other. #}
 <section class="panel" aria-labelledby="times-heading" data-travel-times>
   <details>
     <summary id="times-heading">Travel times</summary>

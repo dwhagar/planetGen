@@ -6,7 +6,7 @@ Star-Bound Comet Generation
 
 This module contains the `Comet` class: a comet gravitationally bound to
 a star, propagated via real two-body Kepler/Barker orbital mechanics (see
-`kepler.py`) -- contrast `roguePlanetData.InterstellarComet`, an
+`physics/kepler.py`) -- contrast `phenomena.rogue.InterstellarComet`, an
 unbound object passing through on a fixed hyperbolic trajectory,
 encountered independently of any star system.
 
@@ -28,8 +28,12 @@ the two that were missing (`InterstellarComet` already covers the third,
   own outer reaches (its Oort-Cloud analog).
 
 This is a straightforward two-body model: `Comet` is generated given its
-primary's mass (in solar masses) and rolls its own orbital elements
-independently -- it does not (yet) model gravitational capture or a
+primary's mass (in solar masses) and rolls its own orbital elements. What
+the rest of its system gives it comes in as arguments (see `Comet.__init__`):
+the reach its star's orbits allow (GEN.182), the star whose disk it formed
+in (GEN.595), the giant that controls a Jupiter-family comet (GEN.1457), and
+the family weights and the largest nucleus of a scattered outer disk
+(GEN.1765). It does not (yet) model gravitational capture or a
 planetary slingshot, both of which require a genuine three-body close
 encounter (see docs/design/systems/comet-orbital-realism.md's Context section for
 why that's out of scope for this pass).
@@ -50,6 +54,7 @@ from planetgen.generation.small_body import SmallBody
 from planetgen.physics.orbits import minimum_update_interval_years
 from planetgen.physics import unit_registry as units
 
+# The unit converters the comet needs, looked up once when the module loads.
 _au_yr_to_kms = units.converter("au_yr", "km_s")
 _msun_to_kg = units.converter("Msun", "kg")
 
@@ -59,7 +64,8 @@ PERIOD_CLASS_LABELS = {
     "long_period": "long-period",
 }
 """dict: Human-readable label per `tuning.COMET_PERIOD_CLASSES`
-key, for `Comet.to_paragraph_list`'s descriptive text -- presentation
+key, for a comet's description (`describe/build.py`) and the class
+reference page (`web/lib/classref.py`) -- presentation
 only, not consulted by generation or propagation."""
 
 
@@ -129,7 +135,7 @@ def rename_comet_designation(name, old_host, new_host):
 def _activity_chance(perihelion_distance_au):
     """
     Linearly interpolates the chance a comet currently shows a coma/tail,
-    from `program_constants.COMET_ACTIVITY_MAX_CHANCE` at
+    from `tuning.COMET_ACTIVITY_MAX_CHANCE` at
     `perihelion_distance_au == 0` down to `COMET_ACTIVITY_MIN_CHANCE` at
     or beyond `COMET_ACTIVITY_PERIHELION_THRESHOLD_AU` -- real cometary
     activity is driven by solar heating at the comet's *closest* approach,
@@ -137,7 +143,10 @@ def _activity_chance(perihelion_distance_au):
     constants' own docstrings and docs/design/systems/comet-orbital-realism.md).
 
     Args:
-        perihelion_distance_au (float): Perihelion distance `q`, in AU.
+        perihelion_distance_au (float): Perihelion distance `q`, in AU. The
+            constructor gives the distance round the Sun that is lit as the
+            comet's own perihelion is (`comet_activity.solar_equivalent_au`,
+            GEN.1491), so the threshold means the same for every star.
 
     Returns:
         float: Activity chance, in `[COMET_ACTIVITY_MIN_CHANCE,
@@ -222,9 +231,9 @@ class Comet(SmallBody):
     }
     SERIALIZABLE_FIELDS = list(FIELD_UNITS)
     """Every attribute set by `__init__`, with its native unit (GEN.570), excluding `system_config` (a
-    shared back-reference) and `composition` (handled separately in
-    `to_dict`/`from_dict`, mirroring `InterstellarComet.SERIALIZABLE_FIELDS`'s
-    identical exclusion)."""
+    shared back-reference) and `composition` (handled separately, by
+    `SmallBody._encode` and `_decode` with the makeup and the coma's species,
+    mirroring `InterstellarComet.SERIALIZABLE_FIELDS`'s identical exclusion)."""
 
     position_x_au = axis_property(0)
     position_y_au = axis_property(1)
@@ -232,8 +241,9 @@ class Comet(SmallBody):
     velocity_x_kms = velocity_axis_property(0)
     velocity_y_kms = velocity_axis_property(1)
     velocity_z_kms = velocity_axis_property(2)
-    """float: This comet's offset from its star, AU: the "system" frame of
-    `spatial`, its `SpatialPosition3D` (GEN.74), which `set_position_au` moves."""
+    """float: This comet's offset from its star, AU (`position_*_au`), and its velocity
+    relative to the star, km/s (`velocity_*_kms`): the "system" frame of `spatial`, its
+    `SpatialPosition3D` (GEN.74), which `set_position_au` and `set_velocity_kms` set."""
 
     flavor_key = None
     """str or None: The id of the flavor line `life.decide_flavor_text_alone` drew from the tree (GEN.1433), `None` for none."""
@@ -456,8 +466,8 @@ class Comet(SmallBody):
 
     def update_orbital_state(self):
         """
-        Recomputes `distance_au`, `position_x/y/z_au`, and
-        `orbital_speed_kms` from this comet's current orbital elements and
+        Recomputes `distance_au`, `position_x/y/z_au`,
+        `orbital_speed_kms` and `velocity_x/y/z_kms` from this comet's current orbital elements and
         anomaly (`mean_anomaly_deg` or `parabolic_mean_anomaly`, whichever
         applies to `orbit_type`), via `kepler.comet_orbital_state`.
 

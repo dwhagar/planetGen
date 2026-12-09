@@ -13,8 +13,8 @@ A galaxy may be told to have more, with one word, the same shape as the Class M 
 | Tier | A star with no scattered outer disk holds comets in |
 |---|---|
 | `science` (the default) | none: only the stars the laws give them |
-| `sparse` | 1 in 12 (0.25 of the hand-set chance) |
-| `scattered` | 1 in 6 (0.5) |
+| `sparse` | 3 in 40 (0.25 of the hand-set chance) |
+| `scattered` | 3 in 20 (0.5) |
 | `plentiful` | 3 in 10 (1, the chance the generator used before the tier existed, `tuning.SYSTEM_COMET_CHANCE`) |
 | `abundant` | 6 in 10 (2) |
 

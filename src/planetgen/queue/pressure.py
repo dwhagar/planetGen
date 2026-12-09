@@ -123,14 +123,15 @@ class Controller:
     `holding()` is what the launcher and the light jobs' duty ask before they admit: the reason the host is held, or `None`.
     """
 
-    def __init__(self, launcher=None, look=read, clock=time.time, why="the host is short of memory", recorder=None):
+    def __init__(self, launcher=None, look=read, clock=time.time, why="the host is short of memory", recorder=None, subject="the host"):
         """
-        `why` is the reason a hold gives and `recorder` a `pressurelearn.Recorder` (OPS.249), or `None`. The `..._since` fields are the clock times at which the hold began and at which the level last became
+        `why` is the reason a hold gives, `subject` what was pressed (`the host` for memory, `the database`, `the disk`: the word of the act that says it is calm again, OPS.355) and `recorder` a `pressurelearn.Recorder` (OPS.249), or `None`. The `..._since` fields are the clock times at which the hold began and at which the level last became
         pressed, starved or calm (`None` while it is not), `asked_at` when a job was last asked to stop and `last` the last `Reading`.
         """
         self.launcher, self.look, self.clock = launcher or (lambda: None), look, clock
         self.recorder = recorder        # OPS.249: `pressurelearn.Recorder`: it keeps the minutes and gives the learned edges to the default look
         self.edges = None               # the edges the last look was judged by
+        self.subject = subject
         self.why = why    # the reason the hold gives: the database's signal (`dbsignal`, OPS.248) is this same machine with its own look
         self.supervisor = None
         self.held_since = None      # when the hold began
@@ -192,7 +193,7 @@ class Controller:
                 self._act("stopped admitting bulk and upkeep jobs", f"{reading.words()} for {format_duration_seconds(now - self.pressed_since)}")
             return None
         if self.calm_since is not None and now - self.calm_since >= RELEASE_AFTER_SECONDS:
-            self._act("admitting again", f"the host has been calm for {format_duration_seconds(now - self.calm_since)}; held for {format_duration_seconds(now - self.held_since)}")
+            self._act("admitting again", f"{self.subject} has been calm for {format_duration_seconds(now - self.calm_since)}; held for {format_duration_seconds(now - self.held_since)}")
             self.held_since = self.asked_at = None
             return None
         if self.starved_since is None or now - self.starved_since < YIELD_AFTER_SECONDS or self.launcher() is None:
@@ -209,5 +210,7 @@ class Controller:
         return None if asked is None else asked[0]
 
     def clear(self):
-        """The supervisor ends: nothing to let go of."""
+        """The supervisor ends: nothing to let go of, and the open minute of the record is written (OPS.365)."""
+        if self.recorder is not None:
+            self.recorder.flush()
         self.held_since = None
