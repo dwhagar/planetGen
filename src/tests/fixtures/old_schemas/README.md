@@ -28,6 +28,8 @@ Commit each file came from:
 - v213: train 12 after GEN.1254's migration 0213 (scatter Object IDs), before GEN.1276 nebula composition (0214)
 - v214: train 12 after GEN.1276's migration 0214 (nebula composition), before GEN.1277 nebula field composition (0215)
 - v220: train 12 after TEST.602's migration 0220 (sector content leaf), before GEN.1256 Object ID names (0221)
+- v238: after migration 0238 (system_summary), before migration 0239 (block_light_parts) (kept because test_block_light_parts loads it by number)
+- v239: after migration 0239 (block_light_parts), before migration 0240 (effect_ledger) (kept because test_effect_ledger loads it by number)
 - v242: after GEN.1484's migration 0242 (light_factor column), before GEN.1497 body history table (0243)
 - v243: after GEN.1497's migration 0243 (body history table), before GEN.1314 class fudge columns (0244)
 - v245: after GEN.1425's migration 0245 (cloud_chemistry column), before GEN.1498 system_summary ledger_stamp column (0246)
