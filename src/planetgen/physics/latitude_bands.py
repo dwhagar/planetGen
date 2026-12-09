@@ -36,9 +36,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from planetgen.physics import constants, daylight, regional_temperature as rt, ring_darkening, sky_suns, surface_cycle, unit_registry as units
-
-_yr_to_h = units.converter("yr", "h")
+from planetgen.physics import constants, daylight, regional_temperature as rt, ring_darkening, sky_suns, surface_cycle
 
 BAND_COUNT = constants.BAND_COUNT
 BAND_WIDTH_DEG = 90.0 / 3.5
@@ -326,9 +324,10 @@ def alpha_deg_of(values):
 def compute(values, alpha_deg=0.0):
     """
     The seven `Band`s from north to south (rings from the day side to the night side for a world that turns once an orbit) for a rocky body from its column-named `values`:
-    `surface_temperature_k`, `atmospheric_pressure_pa`, `gravity_g`, `rotation_period_hours`, `axial_tilt_deg` and `period_years`, and the angular radius of the star as it sees
-    it, `alpha_deg` (0 for a point star); `greenhouse_factor` and `climate_heat_flux_w_m2` give the share of its temperature that is its own heat's work, which no band or hour
-    takes more of than another (GEN.1969). `[]` for a body without a temperature or a rotation period.
+    `surface_temperature_k`, `atmospheric_pressure_pa`, `gravity_g`, `rotation_period_hours`, `axial_tilt_deg` and the year of its star (`regional_temperature.star_year_hours`:
+    `period_years`, or for a moon its planet's year from `solar_day_hours` and `days_per_year`), and the angular radius of the star as it sees it, `alpha_deg` (0 for a point
+    star); `greenhouse_factor` and `climate_heat_flux_w_m2` give the share of its temperature that is its own heat's work, which no band or hour takes more of than another
+    (GEN.1969). `[]` for a body without a temperature or a rotation period.
     """
     mean = values.get("surface_temperature_k")
     rotation = values.get("rotation_period_hours")
@@ -338,11 +337,11 @@ def compute(values, alpha_deg=0.0):
         return []           # GEN.1496: no star is ever up (a rogue planet, or the moon of one), so there is no sun for a band to follow
     pressure = values.get("atmospheric_pressure_pa") or 0.0
     gravity = (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY
-    period_years = values.get("period_years")
+    orbital_hours = rt.star_year_hours(values)             # GEN.1966: the year of the star, which for a moon is its planet's and not its own orbit of the planet
     tilt = values.get("axial_tilt_deg") or 0.0
     alpha = math.radians(alpha_deg or 0.0)
     column = rt.column_in_earths(pressure, gravity)
-    locked = rt.is_locked(rotation, period_years)
+    locked = rt.star_stands_still(values)
     share = rt.transport_share(column, locked)
     own = rt.own_heat_share(values)             # GEN.1969: the body's own heat is in its stored temperature (GEN.1932) and has no pattern; only the rest follows the star
     areas = [_area_share(high, low) for high, low in _bounds()]
@@ -354,7 +353,6 @@ def compute(values, alpha_deg=0.0):
         for i, (high, low) in enumerate(_bounds()):
             bands.append(Band(RING_NAMES[i], i * BAND_WIDTH_DEG, (i + 1) * BAND_WIDTH_DEG, areas[i], temperatures[i], None, None, 0.0, None, None, None, None, _ring_state(i)))
         return bands
-    orbital_hours = _yr_to_h(period_years) if period_years else None
     solar_day = daylight.solar_day_hours(rotation, orbital_hours, tilt <= 90.0) if orbital_hours else None
     insolation = _band_insolation(tilt, sky_suns.decode(values.get("sky_suns")))
     shade = ring_shade(values, tilt)

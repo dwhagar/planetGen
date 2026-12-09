@@ -218,14 +218,15 @@ def for_body(world, levels, values):
     Args:
         world (habitability.World): The body as `habitability_world.world_from` builds it.
         levels (dict): The equipment levels `equipment.compute(world)` lists for it.
-        values (dict): Its column-named values: `rotation_period_hours`, `period_years`, `daylight_hours`, `band4_swing_k`,
-            `band4_mean_k`.
+        values (dict): Its column-named values: `rotation_period_hours`, the year of its star (`regional_temperature.star_year_hours`: `period_years`, or for a moon
+            `solar_day_hours` and `days_per_year`), `daylight_hours`, `band4_swing_k`, `band4_mean_k`.
     """
-    rotation, period = values.get("rotation_period_hours"), values.get("period_years")
-    if not rotation or not period:
+    rotation, year_hours = values.get("rotation_period_hours"), regional_temperature.star_year_hours(values)
+    if not rotation or not year_hours:
         return None, None
+    period = year_hours / HOURS_PER_YEAR         # GEN.1966: the year of the star; a moon's own orbit is of its planet, and a moon locked to its planet has days and nights
     read = habitability.temperature_coverage(world)
-    if regional_temperature.is_locked(rotation, period):
+    if regional_temperature.star_stands_still(values):
         belt = read.sectors[temperature_coverage.SECTORS[1]] if read.sectors else None       # GEN.1266: the terminator belt's real range
         if belt is not None:
             temperatures = Temperatures(belt[1], belt[2])

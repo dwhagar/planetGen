@@ -212,6 +212,15 @@ def test_a_vacuum_world_from_its_columns_is_limited_by_the_gas_in_the_suit():
     assert _body(_world(pressure_kpa=0.0, temperature_c=0.0, gases={}), band4_swing_k=40.0) == (supply_hours(2), "air")
 
 
+def test_a_moon_locked_to_its_planet_has_the_daylight_of_its_own_long_day():
+    """GEN.1966: a moon that turns once a month is locked to its planet, and its star rises and sets every 29.5 days. It was taken for a world whose star stands still (the
+    lock was tested against its own orbit, which is of its planet) and given the terminator belt's shift, or nothing where its row has no ring to read. It takes the daylight
+    its row stores, as every body with a day does; a planet that turns once in its own year still works the belt."""
+    moon = {"rotation_period_hours": 655.72, "period_years": 655.72 / 8766.0, "solar_day_hours": 708.73, "days_per_year": 8766.0 / 708.73, "daylight_hours": 354.0}
+    assert _body(_world(), **moon) == (354.0, "daylight")
+    assert _body(_world(), rotation_period_hours=655.72, period_years=655.72 / 8766.0, band4_mean_k=288.0) == (outside_hours.LOCKED_BELT_LIGHT_HOURS, "daylight")
+
+
 def test_a_locked_world_works_the_terminator_belt_for_a_whole_shift_at_the_belts_temperature():
     """A world that turns once an orbit has no stored daylight and no day of its own: the belt's 24 hours of light, and the belt's temperature."""
     belt = 288.15

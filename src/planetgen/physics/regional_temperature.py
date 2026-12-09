@@ -148,6 +148,29 @@ def is_locked(rotation_period_hours, period_years):
     return abs(rotation_period_hours - orbital_hours) <= LOCK_TOLERANCE * orbital_hours
 
 
+def star_year_hours(values):
+    """
+    The year the body's star is seen through, hours, from its column-named `values`: its solar day times its days in a year where both are stored (`solar_day_hours`,
+    `days_per_year`), else its own orbit (`period_years`); `None` with neither. A planet's is its own orbit. A moon's own orbit is of its planet: its star rises and sets
+    and makes its seasons by the planet's year, which is what its solar day and its days in a year were counted in (`daylight`).
+    """
+    solar_day, days = values.get("solar_day_hours"), values.get("days_per_year")
+    if solar_day and days:
+        return solar_day * days
+    period = values.get("period_years")
+    return period * constants.HOURS_PER_YEAR if period else None
+
+
+def star_stands_still(values):
+    """
+    Whether the body's star stands still in its sky: the body turns once in the year its star is seen through (`star_year_hours`). A planet locked to its star does; a moon
+    locked to its planet does not (GEN.1966: the lock was tested against the body's own orbit, which gave such a moon the rings of a permanent day side and night side, though
+    its star rises and sets once a month).
+    """
+    year_hours = star_year_hours(values)
+    return is_locked(values.get("rotation_period_hours"), year_hours / constants.HOURS_PER_YEAR if year_hours else None)
+
+
 def surface_balance_w_m2(values):
     """
     `(taken, own)`, W/m2, of a stored body: what its surface balance holds, `sigma T_s^4 / (1 + G)` (the starlight it absorbs and its own heat together, from
