@@ -585,3 +585,16 @@ def test_kept_files_are_listed_by_download_url_not_one_line_each():
     lines = cli._result_lines([done("kept", "https://a/x.zip"), done("kept", "https://a/x.zip"), done("kept", "https://b/y.csv"),
                                done("fetched", "https://c/z.dat")])
     assert lines == ["    fetched  https://c/z.dat", "    kept     https://a/x.zip (2 files)", "    kept     https://b/y.csv"]
+
+
+def test_a_command_that_could_not_run_exits_2_and_a_missing_dataset_exits_1(monkeypatch, capsys):
+    """OPS.341: exit 1 means only "missing"; an unknown key or an error in the command is `EXIT_UNCHECKED`."""
+    monkeypatch.setattr(catalogue, "ALL", (_dataset(b"a"),))
+    assert datasets_cli.entry(["status", "nope"]) == datasets_cli.EXIT_UNCHECKED == 2
+    assert "unknown dataset nope" in capsys.readouterr().err
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("the control database does not answer")
+
+    monkeypatch.setattr(datasets_cli, "run_status", broken)
+    assert datasets_cli.entry(["status"]) == 2

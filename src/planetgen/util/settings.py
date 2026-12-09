@@ -530,7 +530,7 @@ def _absolute_http(value, example):
     if parts.scheme not in ("http", "https") or not parts.netloc or parts.query or parts.fragment \
             or parts.username or parts.password:
         raise ValueError(f"must be {example} (no query, fragment or password)")
-_ASSET_NAME = re.compile(r"^([0-9a-f]{16}\.(png|ico|jpg|svg))?$")
+_ASSET_NAME = re.compile(r"^([0-9a-f]{16}\.(png|ico|jpg|svg))?\Z")
 _TWITTER_HANDLE = re.compile(r"^(@[A-Za-z0-9_]{1,15})?$")
 _LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2,4})?$")
 
