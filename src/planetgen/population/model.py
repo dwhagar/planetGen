@@ -702,6 +702,21 @@ def capital_positions(conn):
     return [(row["id"], None if row["x"] is None else _position_pc(row), row["reach_ly"]) for row in rows]
 
 
+def hold_capitals(owners, capitals):
+    """
+    Gives every capital its own system, placed or not. A capital system that no polity holds at distance 0 goes to the lowest
+    polity id whose capital it is, the same tie rule as `add_claims` (the claim already there stays, callers go in ascending id).
+
+    Args:
+        owners (dict): `system_id -> (polity_id, distance_ly)`, updated in place.
+        capitals (iterable): `(polity_id, capital_system_id)` pairs, in any order.
+    """
+    for polity_id, system_id in sorted(capitals):
+        held = owners.get(system_id)
+        if held is None or held[1] > 0:
+            owners[system_id] = (polity_id, 0.0)
+
+
 def refresh_territories(conn, progress=None):
     """
     Recomputes `system_owners` from scratch. A polity whose capital was
@@ -731,14 +746,10 @@ def refresh_territories(conn, progress=None):
         if progress is not None:
             progress.advance()
     owners = {system_id: (polity_id, distance) for system_id, (_s, polity_id, distance) in best.items()}
-    # Every capital holds its own system, placed or not: a capital system that no polity holds at distance 0 yet goes to the
-    # first polity read whose capital it is, and the polities are read highest id first.
-    for row in conn.execute(
-        "SELECT p.id, p.capital_system_id FROM polities p ORDER BY p.id DESC"
-    ).fetchall():
-        held = owners.get(row["capital_system_id"])
-        if held is None or held[1] > 0:
-            owners[row["capital_system_id"]] = (row["id"], 0.0)
+    hold_capitals(owners, [
+        (row["id"], row["capital_system_id"])
+        for row in conn.execute("SELECT p.id, p.capital_system_id FROM polities p ORDER BY p.id").fetchall()
+    ])
     conn.execute("DELETE FROM system_owners")
     rows = [(system_id, polity_id, distance) for system_id, (polity_id, distance) in owners.items()]
     if progress is not None:

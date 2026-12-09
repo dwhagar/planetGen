@@ -15461,7 +15461,7 @@
             ],
             [
               "What would show it wrong",
-              "test_spin_torques::test_one_star_with_constant_q_is_the_built_despinning"
+              "test_spin_torques::test_one_star_with_constant_q_is_the_closed_form_despinning"
             ],
             [
               "What replaces it",
