@@ -9,14 +9,20 @@ partial state and no stored boundary, and the uncharted remainder of a region is
 generator epoch that charted the cell, when, and when the rogue top-up of its region run filled it (`topped_up_at`, NULL until it does; a cell
 keeps one top-up, GEN.1120). The row is keyed by the cell's address, not by `sectors.id`, so it survives a sector row that is replaced.
 
-Written by the save of a sector (`store.save_sector` calls `record`) and cleared when a sector is deleted (`store.forget_sector_fill` calls
-`forget`); read by `store.filled_sector_addresses` (which cells a run leaves alone) and by `galaxy/epoch_record.py` through `state`.
+Written by the save of a sector (`store.insert_sector`, under `store.save_sector`, calls `record`) and cleared when a sector is deleted
+(`store.forget_sector_fill` calls `forget`); read wherever a cell's state matters, among them `store.filled_sector_addresses` (which cells a
+run leaves alone), the sector pages and lists of `query.py`, the rogue top-up, the sky charting and `galaxy/bring_to_epoch.py`.
+`galaxy/epoch_record.py` joins the table in SQL of its own.
 
     record(conn, (shell, band, wedge), run_id, epoch)     # the save of a sector
     forget(conn, address)                                 # a sector was deleted
     state(conn, address, current_epoch)                   # "charted", "stale" (charted under an older epoch) or "uncharted"
     charted_addresses(conn)                               # {(shell, band, wedge)}
     mark_topped_up(conn, address)                         # the top-up filled the cell; True when this call did it
+    row(conn, address)                                    # the cell's row as a dict, or None when it is uncharted
+    charted_among(conn, addresses)                        # the charted cells among some
+    count(conn)                                           # how many cells are charted
+    diagnosis(conn), repair(conn)                         # whether the ledger agrees with the sectors; the rows it lacks, written (OPS.180)
 """
 
 UNCHARTED = "uncharted"
@@ -101,6 +107,8 @@ def mark_topped_up(conn, address):
 
 
 _NO_ROW = ("NOT EXISTS (SELECT 1 FROM chart_ledger c WHERE c.shell_index = s.shell_index AND c.band_index = s.band_index AND c.wedge_index = s.wedge_index)")
+"""str: The SQL test that the ledger holds no row for the cell of the sector row `s`."""
+
 FILLED_SELECTS = (
     "SELECT DISTINCT s.shell_index, s.band_index, s.wedge_index, s.run_id, s.generator_epoch FROM star_systems ss JOIN sectors s ON s.id = ss.sector_id "
     f"WHERE s.shell_index IS NOT NULL AND {_NO_ROW}",
