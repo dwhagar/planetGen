@@ -254,6 +254,26 @@ HALOGEN_FAMILIES = (
 )
 """tuple: GEN.1796 round 13: the families of `cold --halogen`, cold airs (0.03 to 0.6 MPa, 0.5 to 60 W/m2 absorbed) in which hydrogen chloride is a tenth to a half of the air, where the table put a 22 kPa
 hydrogen chloride and nitrogen air 9 K above the solver and cooled it under twice the infrared-active gases."""
+HOT_CO_FAMILIES = (
+    ("hot-carbon-monoxide-carbon-dioxide", {"CO2": (0.1, 0.9), "CO": (0.05, 0.8), "N2": (0.0, 0.2), "H2O": (0.0, 0.05), "SO2": (0.0, 0.01), "OCS": (0.0, 0.01), "Ar": (0.0, 0.005)},
+     (3.0e5, 5.0e7), (300.0, 6000.0), 0.0, (3.0, 15.0)),
+    ("hot-carbon-monoxide-steam", {"CO2": (0.05, 0.6), "CO": (0.05, 0.5), "H2O": (0.05, 0.5), "N2": (0.0, 0.1), "H2": (0.0, 0.002), "SO2": (0.0, 0.01), "Ar": (0.0, 0.005)},
+     (3.0e5, 5.0e7), (300.0, 6000.0), 0.0, (3.0, 15.0)),
+)
+"""tuple: TEST.867: the families of `cold --hotco`, the hot dense airs of carbon dioxide and carbon monoxide (3 to 500 bar, 300 to 6000 W/m2 absorbed, 5 to 80 percent carbon monoxide, and with 5 to 50 percent steam in the second family) that the validation set `coxv` holds
+(a 7.6 MPa air at 2,550 W/m2 the table read 48 percent hot after the first fit of TEST.867 and 16 before), where the dense hot families of `cold --dense` have under 2 percent of carbon monoxide."""
+
+
+HOT_CO_RADICAL_FAMILIES = (
+    ("hot-carbon-monoxide-steam-radicals", {"CO2": (0.05, 0.6), "CO": (0.05, 0.5), "H2O": (0.05, 0.5), "N2": (0.0, 0.1), "H2": (0.0, 0.002), "Ar": (0.0, 0.005), "H": (0.0, 1.0e-4), "OH": (0.0, 1.0e-4), "O": (0.0, 1.0e-5),
+                                         "O2": (0.0, 1.0e-4), "NO": (0.0, 1.0e-4), "HF": (0.0, 1.0e-4), "HCl": (0.0, 1.0e-4), "Cl": (0.0, 1.0e-5)},
+     (3.0e5, 5.0e7), (300.0, 6000.0), 0.0, (3.0, 15.0)),
+)
+"""tuple: TEST.867: the families of `cold --hotcor`, the hot steam, carbon dioxide and carbon monoxide airs with the dissociation products the generator's hot airs carry (hydrogen and hydroxyl radicals, oxygen, nitric oxide, hydrogen fluoride and
+chloride, 0 to 100 parts in a million each): the first fit of TEST.867 read a 7.6 MPa air of this kind (2,550 W/m2, 36 percent carbon monoxide) 63 percent hot, 1,100 K more than the same air without its traces, because the traces had no model answer
+to hold their weight."""
+
+
 COLD_CO_FAMILIES = (
     ("cold-carbon-monoxide-nitrogen", {"CO": (0.05, 0.9), "N2": (0.1, 0.9), "Ar": (0.0, 0.01), "HCl": (0.0, 0.003), "CH4": (0.0, 0.005), "H2": (0.0, 0.002), "CO2": (0.0, 0.005), "N2O": (0.0, 1.0e-5),
                                       "NH3": (0.0, 1.0e-5), "HF": (0.0, 1.0e-7)}, (3.0e4, 1.0e6), (3.0, 40.0), 0.0, (0.5, 4.0)),
@@ -578,7 +598,7 @@ def cold(args):
     if os.path.exists(path):
         with open(path, "rb") as handle:
             samples = pickle.load(handle)
-    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), DENSE_HOT_FAMILIES if args.dense else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
+    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), DENSE_HOT_FAMILIES if args.dense else HOT_CO_FAMILIES if args.hotco else HOT_CO_RADICAL_FAMILIES if args.hotcor else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
     with open(path, "wb") as handle:
         pickle.dump(samples, handle)
     print(f"{args.count} cold dense airs added, {len(samples)} samples in {path}")
@@ -1292,6 +1312,8 @@ def main():
     parser.add_argument("--out", default=OUT)
     parser.add_argument("--deep", action="store_true", help="cold: the deep families (`COLD_DEEP_FAMILIES`)")
     parser.add_argument("--census", nargs="+", default=[], help="nullgas: the `.jsonl.gz` files of the class census whose airs are taken (GEN.1629)")
+    parser.add_argument("--hotcor", action="store_true", help="cold: the hot steam, carbon dioxide and carbon monoxide airs with dissociation products (TEST.867)")
+    parser.add_argument("--hotco", action="store_true", help="cold: the hot dense carbon dioxide and carbon monoxide airs (TEST.867)")
     parser.add_argument("--co", action="store_true", help="cold: the cold carbon monoxide and nitrogen families (`COLD_CO_FAMILIES`, GEN.1796)")
     parser.add_argument("--dense", action="store_true", help="cold: the very dense hot carbon dioxide families (`DENSE_HOT_FAMILIES`, GEN.1796 round 13)")
     parser.add_argument("--halogen", action="store_true", help="cold: the cold hydrogen chloride families (`HALOGEN_FAMILIES`, GEN.1796 round 13)")
