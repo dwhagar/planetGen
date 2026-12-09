@@ -22,3 +22,9 @@ def test_every_class_of_the_rule_file_has_a_section_and_a_row():
     text = builder.render(document)
     for row in document["classes"]:
         assert f"### Class {row['id']}: " in text and f"| {row['id']} |" in text
+
+
+def test_the_built_page_is_in_american_spelling():
+    """DOC.125: the header "Colour in visible light" was in the builder's output for as long as the page existed. `test_american_spelling` reads the strings of the package and the sweep (`scripts/american_spelling_sweep.py`) skips `docs/design/` and has no rule for `colour`, so a page a builder writes was read by neither."""
+    from planetgen.util import plainwords
+    assert plainwords.british_spellings(builder.render(builder.load())) == []

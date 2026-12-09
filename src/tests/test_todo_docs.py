@@ -80,6 +80,34 @@ def test_a_finished_item_without_a_ledger_row_fails_the_build():
     assert [t["done"] for t in done["versions"] if t["key"] == "8.1"] == [1]
 
 
+@pytest.mark.parametrize("status, bucket", [
+    ("open", "open"), ("done, PR #7", "done"), ("dropped (not reproduced)", "dropped"), ("merged into GEN.1", "dropped"),
+    ("replaced by GEN.2", "dropped"), ("folded into GEN.3", "dropped"), ("something else", "other"), ("", "other")])
+def test_an_items_status_is_one_of_open_done_dropped_or_other(status, bucket):
+    """DOC.123: the map's dropped, merged, replaced and folded were bucketed as `closed`, a name no page counted, so no page said `dropped`."""
+    assert build_todo_docs.status_bucket(status) == bucket
+
+
+def test_a_dropped_item_is_listed_and_counted_as_dropped_in_every_builder():
+    items = {"GEN.1": {"status": "done", "title": "a", "statusText": "done, PR #5", "phase": "", "version": ""},
+             "GEN.2": {"status": "dropped", "title": "b", "statusText": "dropped", "phase": "", "version": ""},
+             "GEN.3": {"status": "other", "title": "c", "statusText": "??", "phase": "", "version": ""}}
+    rows = [("GEN.1", "8.1", "T"), ("GEN.2", "8.1", "T"), ("GEN.3", "8.1", "T")]
+    phases = [{"key": "p", "version": "8.1", "groups": [{"name": "T", "ids": []}]}]
+    listed, _retired = build_todo_docs.build_finished(items, rows, phases)
+    assert [(d["id"], d["dropped"]) for d in listed[0]["groups"][0]["done"]] == [("GEN.1", False), ("GEN.2", True)]
+    counts = build_todo_docs.build_progress(items, {"GEN.1": "8.1", "GEN.2": "8.1", "GEN.3": "8.1"}, 1000, [{"key": "8.1", "title": "A", "phases": []}], [])
+    version = next(t for t in counts["versions"] if t["key"] == "8.1")
+    assert (version["done"], version["dropped"]) == (1, 1)
+
+
+def test_the_finished_lists_and_the_progress_counts_of_the_real_map_agree_on_the_dropped():
+    data = build_todo_docs.build_data(build_todo_docs.ROOT)["plan"]
+    listed = [d for phase in data["phases"] for group in phase["groups"] for d in group["done"]]
+    listed += [d for threads in data["retired"].values() for thread in threads for d in thread["items"]]
+    assert sum(1 for d in listed if d["dropped"]) == sum(t["dropped"] for t in data["progress"]["versions"]) > 0
+
+
 def test_the_release_roadmap_is_in_build_order_with_a_headline_per_release():
     data = build_todo_docs.build_data(build_todo_docs.ROOT)
     road = data["roadmap"]
