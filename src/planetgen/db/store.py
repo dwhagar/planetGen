@@ -9069,6 +9069,12 @@ def replace_star_system_content(conn, star_system_id, star_system, system_config
     _rename_bodies_with_prefix(conn, star_system_id, temp_name, row["name"], reason=None)  # new rows: the placeholder was never a name
     _carry_body_numbers(conn, star_system_id)  # a body keeps the number its slot has had (DB.75)
     assign_uids(conn, system_ids=[star_system_id])  # the others take the system's next body numbers
+    # DB.144: what every edit of a system's content ends with (`edits.save_system_edits`): the sums of the system that was written for the stand-in row
+    # are written again for the kept one (the stand-in's went with it), the cloud doses follow the container the kept system is inside, and its
+    # sector's figures and the blocks above them follow the new bodies.
+    system_summary.refresh(conn, [star_system_id])
+    refresh_system_dose(conn, star_system_id)
+    refresh_edited_sectors(conn, [kept["sector_id"]])
     return True
 
 
