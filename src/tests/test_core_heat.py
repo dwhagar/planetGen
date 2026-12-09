@@ -97,7 +97,7 @@ def test_the_freezing_iron_slows_the_cooling(monkeypatch):
 
 
 MARS_CORE = core_composition.Mix(ni=0.05, s=0.2, si=0.0, o=0.0, c=0.0, h=0.0)
-"""core_composition.Mix: A sulfur-rich core of Mars's size (the InSight reading of its liquid core: about a fifth of its mass light elements); a check only, not a target."""
+"""core_composition.Mix: A sulfur-rich core of Mars's size (the InSight reading of its liquid core, [R5401]: about a fifth of its mass light elements); a check only, not a target."""
 
 
 def _mars(age):
