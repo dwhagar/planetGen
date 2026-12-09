@@ -458,7 +458,7 @@ def test_the_swing_of_a_fixed_point_is_told_from_a_creep_and_from_a_settling():
     assert not sa._swings([5.0, -4.0, 6.0])                                          # too few steps to say
 
 
-SWING_KEYS = (75, 77, 169, 198, 62, 202)
+SWING_KEYS = (57, 114, 206, 172, 14, 63)     # TEST.867: (75, 77, 169, 198, 62, 202) before the refit of the greenhouse table (75 and 77 now end at another temperature from a 150 K start, 169, 62 and 202 settle in under 30 steps)
 """tuple: Seeded keys of `_first_air_of` whose first air takes many steps to settle (30 or more) and has a steady state, on the star table and the thermosphere of the day. Key 20 (a K2V planet of 0.62 Earth masses, on a carbon switch where the step map falls 375 K to 240 K over 1.1 K of iterate, GEN.1718) is the first; it lost its air to the exobase of GEN.1784, which sits where the profile puts it and not 6 percent low, so the test takes the first of the list that still has the air and fails if none does (a scan of keys 0 to 500 lists them by `steps`; after GEN.1796's round 14 table, 126, 201, 223, 329, 371 and 468 are over 60 steps, `CREEP_KEYS` take two of them, and 62, 202, 45, 77, 107 settle in 30 or more steps from every start to the same temperature; with the table of GEN.1854 and Train 62's draws a scan of keys 0 to 200 lists 75, 77, 169 and 198, which do, and 45, 186 and 196, which reach a hot and a cool steady state by the start, as key 45 did on the file before: the list is of the first kind)."""
 
 
@@ -494,7 +494,7 @@ def test_an_air_with_no_steady_state_is_stored_by_a_stated_rule_and_says_so(monk
         assert 250.0 < air.temperature_k < 335.0, (key, air.temperature_k)
 
 
-STEAM_FALL_KEYS = (45, 169)     # GEN.1894: (152, 213) before the refit of the greenhouse table; 152 and 213 no longer fall to a cool air from both starts
+STEAM_FALL_KEYS = (45, 142, 355)     # TEST.867: (45, 169) before the refit of the table (169 now sits at 717 K); a scan of keys 0 to 500 with `STEAM_FALL_STARTS_K` emptied leaves 45, 142 and 355 with no cool air with an ocean from the steam start or 1,000 K (647 K, no ocean) and a cool one with it (398, 355 and 307 K); GEN.1894: (152, 213) before
 """tuple: Seeded keys of `_first_air_of` for steam-start bodies (past the runaway limit with water, `air_final.past_runaway_with_water`) whose hot branch has no steady state, so that the air that settles is the cool one with its ocean (GEN.1864):
 on the table of GEN.1868 a scan of keys 0 to 200 lists them with the answers 399, 403, 337 and 381 K from the steam start, where the iterate crossed the critical point of water, set the ocean on (4 flips made it permanent)
 and kept hot airs of 990 K and 551 K that carried an ocean's albedo, or left the air unsettled at 1,235 K. On the Train 65 head (the EUV law of GEN.1890 and the sulfur UV-C of GEN.1872 change the star and the air of the draws) the keys were 152 (337 K from 300 K, 1,235 K without an ocean from 1,000 K and the steam start) and 213 (301 K from 300 K and 1,000 K, 647 K without an ocean from the steam start). On the table of GEN.1894 a scan of keys 0 to 400 with `STEAM_FALL_STARTS_K` emptied finds 45 (406 K from the steam start and 1,000 K with its ocean, 647 K without an ocean from every start once the fall is off) and 169 (486 K from 1,000 K and the steam start, 525 K without an ocean from 300 K); 152 now has no cool answer from 1,000 K, and 213 and 349 depended on the start with the fall on (302 K and 608 K from 1,000 K against 586 K and 391 K from the steam start) until every hot start became the steam start (GEN.1908, `BISTABLE_STEAM_KEYS`)."""
@@ -559,7 +559,7 @@ def test_no_ocean_flag_stands_over_the_critical_temperature_of_water(monkeypatch
             assert not (air.ocean_present and air.temperature_k >= 647.0), (key, start, air.temperature_k)
 
 
-CREEP_KEYS = (314, 468)     # Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
+CREEP_KEYS = (26, 468)     # TEST.867: (314, 468) before the refit of the greenhouse table (314 settles in 20 steps now; 26 creeps in 64, 468 in 66); Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
 """tuple: Seeded keys of `_first_air_of` whose first air creeps at the end of its 60 steps on the star table of the day and settles in the steps `CREEP_EXTENSION` gives (GEN.1718 part 2). The star draws and the greenhouse table move which keys
 these are (key 175 before GEN.1623's star table, key 274 before Train 36's nebular water of rocky bodies, GEN.1754, key 387 before the photochemical loss of the air, GEN.1732, keys 156 and 63 before the dissolved nitrogen of the ocean, GEN.1834, key 270 before the greenhouse table's slope in the minor infrared gases, GEN.1854; a scan of keys 0 to 400 lists keys 299, 314, 345 and 349 on Train 62's draws and the table of GEN.1854; the test takes 299 and 314); a scan of keys 0 to 500 lists the airs that settle after `MAX_STEPS` steps."""
 
