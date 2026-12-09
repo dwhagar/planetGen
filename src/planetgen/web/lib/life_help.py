@@ -2,7 +2,7 @@
 
 """
 The help pages about life (`/help/life`, DOC.84): the four kinds of life, one page for each scale a planet page uses (abundance,
-trend, security, suitability), the stages of life and the animal grade, and one page for each of the nine life classes.
+trend, security, suitability), the stages of life and the animal grade, and one page for each life class.
 
 Every number on a page is read from the code that uses it (`physics.life_readings`, `physics.life_classes`, `physics.life_scores`,
 `tuning`, the rule file `physics/data/life_classes.json`), so a page cannot disagree with the score it explains. Imports no Flask.
@@ -23,14 +23,28 @@ from planetgen.web.lib.help_registry import Child, Term
 from planetgen.util.format import format_duration_seconds, whole_or_general
 from planetgen.util.wordlist import join_words
 
+_COUNT_WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+"""tuple: The words for a small count, so a page names how many life classes the rule file holds in words (TEST.888)."""
+
+
+def class_count():
+    """How many life classes the rule file holds (the distinct class numbers of `life_classes.CLASSES`)."""
+    return len({row.number for row in life_classes.CLASSES})
+
+
+def class_count_word():
+    """`class_count()` in words (digits past twelve)."""
+    count = class_count()
+    return _COUNT_WORDS[count] if count < len(_COUNT_WORDS) else str(count)
+
 TOPICS = (
     ("kinds", "Kinds of life", "Microbes, flora, fauna, and sentient life: what each word means and what its score is judged from."),
     ("abundance", "How much", "Absent, rare, occasional, frequent, abundant, dominant: how much of a kind of life a world holds."),
     ("trend", "Trend", "Growing, stable or declining: which way a kind of life is going."),
     ("security", "Security", "Secure, marginal, precarious or dying out: how long the conditions that keep the life alive will last."),
-    ("suitability", "Suitability", "How well a world's conditions suit each life class, from 0 to 9."),
+    ("suitability", "Suitability", f"How well a world's conditions suit each life class, from 0 to {tuning.LIFE_SCORE_MAX}."),
     ("stages", "Stages and animal grades", "The steps life takes on a world, from the first cells to a civilization."),
-    ("classes", "Life classes", "The nine life classes: what each drinks, eats, breathes and gives off, and where it can live."),
+    ("classes", "Life classes", f"The {class_count_word()} life classes: what each drinks, eats, breathes and gives off, and where it can live."),
 )
 """tuple: `(slug, title, summary)` of each life help page, in the order the pages list each other."""
 
@@ -207,9 +221,9 @@ def _suitability(href):
             "so it is not always the best-suited one.",
             "A world can suit a class and have no life of it yet: the star may be too young for it to have started.",
         ]),
-        _section("classes", "The classes", ["Each of the nine life classes has its own page, listed on the page of life classes."]),
+        _section("classes", "The classes", [f"Each of the {class_count_word()} life classes has its own page, listed on the page of life classes."]),
     ]
-    return "Suitability", "How the 0 to 9 suitability of a life class is judged.", intro, sections
+    return "Suitability", f"How the 0 to {score_max} suitability of a life class is judged.", intro, sections
 
 
 def _stages(href):
@@ -376,12 +390,12 @@ def _classes(href):
         "A letter after the number is a variant of the same way, such as a different pigment or a different home.",
     ]
     sections = [
-        _section("classes", "The nine life classes", table=_table(["Class", "Name", "Drinks", "Eats", "How far it can go"], rows)),
+        _section("classes", f"The {class_count_word()} life classes", table=_table(["Class", "Name", "Drinks", "Eats", "How far it can go"], rows)),
     ]
     source = _section("reference", "More information", ["How sure each class is, and which air numbers are only estimated, is in the References section."])
     source["reference"] = ("speculative", None)
     sections.append(source)
-    return "Life classes", "The nine life classes and what sets them apart.", intro, sections
+    return "Life classes", f"The {class_count_word()} life classes and what sets them apart.", intro, sections
 
 
 BUILDERS = {"kinds": _kinds, "abundance": _abundance, "trend": _trend, "security": _security, "suitability": _suitability,

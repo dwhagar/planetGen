@@ -89,6 +89,11 @@ ID_PATHS = {
         "route.graph.more{}": "navkey",
         "legs[].from": "ref",
         "legs[].to": "ref",
+        # The adjusted course (course-avoidance.md section 7) names the objects it goes round and through by reference: whole, per hop and per leg (API.58).
+        **{f"{where}.{path}": kind
+           for where in ("adjusted", "route.hops[].adjusted", "legs[].adjusted")
+           for path, kind in (("avoided[]", "ref"), ("ignored_below_resolution[]", "ref"), ("names{}", "ref"), ("waypoints[].ref", "ref"),
+                              ("passed_through[].ref", "ref"), ("passed_through[].id", "by-kind"))},
     },
     "api.nav_chart": {},
     "api.near": {"rows[].id": "by-kind"},
