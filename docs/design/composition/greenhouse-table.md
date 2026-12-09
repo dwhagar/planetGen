@@ -27,6 +27,9 @@ absorbed sunlight a haze takes aloft with the logarithm of the pressure it takes
 held at its edge, as the k-tables hold their edge beyond 100 K and 100 bar; the table is fitted up to a surface pressure of 1e8 Pa (1000 bar), above which the model
 does not converge. The model's surface stops at 4000 K, so the fit ends there; since GEN.1580 the table no longer clamps its output at 4000 K: above it the warming is the same
 log ratio of the air and the flux, an extrapolation (registry IR18), and the surface of an air stops where its main gas is half ionized (`ionization.ceiling_k`, CC7).
+Under a star the starlight's part of a surface's heat also stops at the temperature of the hottest star that lights the body (`surface_air.star_limit_k`, GEN.1957, CC19): the table lays all the
+absorbed light at the ground, and above its top pressure the deep-air rise (IR16) would carry a thick air's ground past the star that warms it, which no starlight can do. A body's own heat keeps
+the whole blanket. How deep the light reaches in a thick air, and so where that rise starts, is GEN.1964.
 
 ## The fit
 

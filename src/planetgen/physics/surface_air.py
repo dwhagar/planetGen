@@ -46,7 +46,7 @@ from scipy.optimize import brentq
 from planetgen.physics import (
     ice_species, aerosols, albedo_color, atmosphere, atmosphere_state, clathrate_brine, climate_branches, cloud_albedo, climate_draws, constants, carbonate_buffer, continental_weathering, gas_equilibrium, gases, giant_draw, greenhouse, hydrosphere, impact_history, interior_heat, ionization, mixture_draw, orbits,
     mixture_escape, mixture_giant, mixture_rocky, moist_limit, photochemical_loss,
-    melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
+    melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiation_field, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
 )
 from planetgen import tuning
 from planetgen.generation import abundance_tier
@@ -243,6 +243,8 @@ class Setting:
         haze_draws (HazeDraws or None): The body's haze draws (`aerosols.draw_haze_draws` of `aerosols.haze_stream_of`), `None` for a setting
             whose air makes no haze (the haze takes sunlight aloft, GEN.851).
         star_temperature_k (float or None): The star's effective temperature, whose blackbody the haze's share of the sunlight is weighted by.
+        hottest_star_k (float or None): The effective temperature of the hottest star that lights the body (`hottest_star_k`), which the starlight's part of the surface's heat cannot pass
+            (`star_limit_k`, GEN.1957); `None` for a body no star lights and a setting built by hand, which have no such limit.
         far_uv (FarUv or None): The far-ultraviolet light the body is under (`aerosols.far_uv_of`), which limits the methane the haze is made of (GEN.982).
         starlight_w_m2 (float): The starlight at the body's orbit (`greenhouse.absorbed_flux_w_m2` takes the albedo off it); used only with `albedo_law`.
         cloud_law (CloudLaw or None): The cloud terms of the albedo of a body with surface water (GEN.974, `cloud_albedo`): added to the ice law's albedo at each step that has a
@@ -279,6 +281,7 @@ class Setting:
     internal_flux_w_m2: float = 0.0
     haze_draws: object = None
     star_temperature_k: object = None
+    hottest_star_k: object = None
     far_uv: object = None
     starlight_w_m2: float = 0.0
     albedo_law: object = None
@@ -1046,6 +1049,8 @@ def _solve(setting, start_temperature_k):
         # GEN.1580: the surface stops where the air's main gas is half ionized at its pressure (`ionization.ceiling_k`), a limit no generated body should reach
         ceiling_of_step = ionization.ceiling_k(partials, new_pressure)
         new_temperature = min(max(constants.COSMIC_BACKGROUND_TEMPERATURE_K, warming.surface_temperature_k), ceiling_of_step)
+        # GEN.1957: the part of a surface's heat that starlight gives cannot pass the temperature of the star that sends it (`star_limit_k`); the warming kept is the one the air asked for
+        new_temperature = min(new_temperature, star_limit_k(setting.hottest_star_k, absorbed_w_m2, setting.internal_flux_w_m2, warming.surface_temperature_k))
         if held_cool:       # GEN.1579: the hottest surface a moist state of this air can have, not one number for every air
             new_temperature = min(new_temperature, moist_limit.limit_k(partials, setting.gravity_m_s2))
         return "stepped", (mixture, partials, new_pressure, new_temperature, warming, condensed_kg, ocean, haze, albedo_of_step, ceiling_of_step, subject)
@@ -1221,6 +1226,39 @@ def _solve(setting, start_temperature_k):
                retention_cap_pa=None if setting.giant else _retention_cap_pa(mixture, subject), knee=knee, jump=jumped, co2_sink=st['sink_record'].get("sink"), late=late, degassed=st['sink_record'].get("degassed", {}), late_state=late_state, ceiling_k=ceiling_k, entry_state=entry_state)
 
 
+def star_limit_k(star_k, absorbed_w_m2, own_w_m2, asked_k):
+    """
+    The hottest a surface that asks for `asked_k` can be under the starlight it absorbs and its own heat, K (GEN.1957, registry row CC19); infinity for a body no star lights.
+
+    The air's warming closes `sigma T^4 = (A + F)(1 + G)`: one blanket `G` over two sources, the starlight absorbed `A` (`absorbed_w_m2`) and the body's own heat `F` (`own_w_m2`), so the heat
+    of the surface is a part the starlight gives, `A (1 + G)`, and a part its own heat gives, `F (1 + G)`. Starlight is the radiation of a surface at the star's effective temperature `star_k`,
+    thinned by distance, and nothing it lights through a passive air is raised over the temperature of its source (the second law: a surface that hot gives the star's light back as fast as it
+    takes it, whatever the air above it does), so the starlight's part is at most `sigma star_k^4`. The own heat comes from inside and has no such bound. With `(1 + G)` the one the air asked
+    for, `sigma asked^4 / (A + F)`:
+
+        T^4 = star_k^4 + F / (A + F) * asked^4
+
+    which is the star's temperature for a body with no heat of its own, and above `asked_k` (no limit) for a body with no light. The greenhouse table is a fit of a model that puts the
+    starlight at the ground and follows the adiabat under any depth of air (`greenhouse_table._deep_air_rise`, row IR16), so under thousands of bar it can ask for more; where the light
+    is really laid down in such an air is GEN.1964.
+    """
+    if not star_k or absorbed_w_m2 <= 0.0:
+        return math.inf
+    return (star_k ** 4 + own_w_m2 / (absorbed_w_m2 + own_w_m2) * asked_k ** 4) ** 0.25
+
+
+def hottest_star_k(star, distance_au):
+    """
+    The effective temperature of the hottest star that lights a body `distance_au` from its host `star`, K (GEN.1957): the host's own, each star's of a close pair the host stands for and
+    each companion's, the sources `radiation_field.sources_of` sums its starlight over. `None` for a body no star lights (a host with no luminosity, a body with no host).
+    """
+    if star is None or not distance_au or distance_au <= 0.0:
+        return None
+    found = [leaf.temperature for _member, source, _g in radiation_field.sources_of(star, distance_au) for leaf in (getattr(source, "leaf_stars", None) or (source,))
+             if getattr(leaf, "luminosity", None) and getattr(leaf, "temperature", None)]
+    return max(found, default=None)
+
+
 def _retention_cap_pa(mixture, subject):
     """The most pressure the retention regime of the recipe (`d6`) lets the air keep, Pa; `None` for no cap."""
     recipe = mixture.recipe
@@ -1385,7 +1423,7 @@ def setting_of(body, *, albedo, starlight_w_m2, star_distance_au, heat, surface_
         bulk_water_fraction=0.0 if giant else (body.water_mass_fraction or 0.0), giant=giant,
         internal_flux_w_m2=giant_draw.own_flux_w_m2(body) if giant else own_heat_w_m2(body),      # GEN.1932: the own heat of every body with a surface, not only of one with no star
         haze_draws=aerosols.draw_haze_draws(aerosols.haze_stream_of(body)),
-        star_temperature_k=getattr(star, "temperature", None), orbital_speed_ms=orbital_speed,
+        star_temperature_k=getattr(star, "temperature", None), hottest_star_k=hottest_star_k(star, star_distance_au), orbital_speed_ms=orbital_speed,
         far_uv=aerosols.far_uv_of(star, star_distance_au),
         starlight_w_m2=starlight_w_m2, albedo_law=ice_law,
         cloud_law=None if ice_law is None else cloud_law_of(body, starlight_w_m2, star_distance_au),

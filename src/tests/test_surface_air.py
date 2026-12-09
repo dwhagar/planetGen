@@ -667,6 +667,76 @@ def test_a_runaway_greenhouse_stops_at_the_ionization_ceiling_and_the_body_is_na
     assert len(lines) == 1 and "asked for 1000000 K" in lines[0] and "main gas" in lines[0]
 
 
+# --- the star's limit (GEN.1957; stand-in CC19) ----------------------------------------------------------------------------------------
+
+def test_the_part_of_a_surfaces_heat_that_starlight_gives_cannot_pass_the_stars_temperature():
+    """`sigma T^4 = (A + F)(1 + G)` is a part the starlight gives and a part the own heat gives; the first is at most `sigma T_star^4` (the second law), the second has no bound."""
+    # no heat of its own: the star's temperature, whatever the air asks for
+    for asked in (4000.0, 9000.0, 1.0e6):
+        assert sa.star_limit_k(3600.0, 5569.0, 0.0, asked) == pytest.approx(3600.0, rel=1e-12)
+    # the closed form with both sources, and its two ends
+    star, light, heat, asked = 3600.0, 5569.0, 0.105, 3865.6
+    assert sa.star_limit_k(star, light, heat, asked) == pytest.approx((star ** 4 + heat / (light + heat) * asked ** 4) ** 0.25, rel=1e-12)
+    assert 3600.0 < sa.star_limit_k(star, light, heat, asked) < 3600.1                      # the body of the census: a hundred thousandth of its heat is its own
+    assert sa.star_limit_k(1000.0, 1.0e-6, 90.0, 1500.0) == pytest.approx((1000.0 ** 4 + 1500.0 ** 4) ** 0.25, rel=1e-6)     # all but none of the heat is its own: the limit lies over what it asked for
+    assert sa.star_limit_k(1000.0, 1.0e-6, 90.0, 1500.0) > 1500.0
+    # the limit binds exactly when the starlight's part of what was asked is over the star's
+    for star, light, heat, asked in ((5772.0, 240.0, 0.087, 288.0), (3000.0, 50.0, 50.0, 3400.0), (3000.0, 50.0, 50.0, 3700.0), (2500.0, 900.0, 1.0, 2400.0), (2500.0, 900.0, 1.0, 2600.0)):
+        binds = light / (light + heat) * asked ** 4 > star ** 4
+        assert (sa.star_limit_k(star, light, heat, asked) < asked) is binds, (star, light, heat, asked)
+    # a hotter star and a hotter asking both raise it; a body no star lights has none
+    assert sa.star_limit_k(4000.0, 100.0, 10.0, 5000.0) > sa.star_limit_k(3600.0, 100.0, 10.0, 5000.0)
+    assert sa.star_limit_k(3600.0, 100.0, 10.0, 6000.0) > sa.star_limit_k(3600.0, 100.0, 10.0, 5000.0)
+    assert sa.star_limit_k(None, 100.0, 10.0, 5000.0) == math.inf
+    assert sa.star_limit_k(3600.0, 0.0, 10.0, 5000.0) == math.inf
+
+
+def test_the_hottest_star_of_a_sky_is_the_hottest_of_the_host_its_pair_and_its_companions():
+    cool = types.SimpleNamespace(luminosity=1.0e25, temperature=3100.0)
+    warm = types.SimpleNamespace(luminosity=3.0e26, temperature=5700.0)
+    hot = types.SimpleNamespace(luminosity=2.0e27, temperature=8500.0)
+    dark = types.SimpleNamespace(luminosity=0.0, temperature=9000.0)             # a member that gives no light sets no limit
+    assert sa.hottest_star_k(cool, 1.0) == 3100.0
+    pair = types.SimpleNamespace(luminosity=cool.luminosity + warm.luminosity, temperature=4400.0, leaf_stars=[cool, warm])
+    assert sa.hottest_star_k(pair, 1.0) == 5700.0                              # each star of a close pair, not the mean the pair goes by
+    radiation_field.attach(cool, [radiation_field.Companion(star=hot, member_no=2, axis_au=40.0, eccentricity=0.1),
+                                  radiation_field.Companion(star=dark, member_no=3, axis_au=90.0, eccentricity=0.0)])
+    assert sa.hottest_star_k(cool, 1.0) == 8500.0
+    starless = types.SimpleNamespace(luminosity=0.0, temperature=None)
+    assert sa.hottest_star_k(starless, 1.0) is None
+    assert sa.hottest_star_k(None, 1.0) is None and sa.hottest_star_k(warm, None) is None and sa.hottest_star_k(warm, 0.0) is None
+
+
+def test_an_air_that_asks_for_more_than_its_star_can_give_is_held_at_the_stars_limit_and_the_body_is_named(monkeypatch, caplog):
+    """GEN.1957: the fitted table puts all the starlight at the ground and follows the adiabat under any depth of air, so under thousands of bar it can ask for a ground hotter than the
+    star. The fixed point holds the surface at `star_limit_k`, the stored greenhouse quantity is the one of the stored temperature, and a run says so in one normal-log line. It is not
+    an error (the suite's ceiling switch stays set): the body is kept at the limit until the light is laid where such an air takes it (GEN.1964)."""
+    import logging
+
+    real = sa.atmosphere_state.greenhouse_warming
+    asked = 7000.0
+    monkeypatch.setattr(sa.atmosphere_state, "greenhouse_warming", lambda *args: dataclasses.replace(real(*args), surface_temperature_k=asked))
+    monkeypatch.setattr(sa, "_steam_possible", lambda *args: True)
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="planetgen"):
+        planet = _earth_like_planet()
+    star_k = planet.star.temperature
+    assert asked > star_k, "the fixture asks for more than its star's temperature"
+    assert planet.atmospheric_pressure > 0.0
+    own = planet.climate_heat_flux_w_m2             # the own heat the temperature was made with (GEN.1932)
+    flux = radiation_field.starlight_w_m2(planet.star, orbit_elements.flux_distance_au(float(planet.distance), planet.eccentricity)) * (planet.light_factor or 1.0)
+    absorbed = climate_draws.balance_flux_w_m2(planet.bond_albedo, flux, 0.0)
+    assert own > 0.0 and absorbed > 100.0 * own
+    # an Earth's own heat is a few parts in ten thousand of its light, so the limit is the star's temperature and a part in a thousand of it
+    assert star_k < planet.surface_temperature < star_k * (1.0 + 1e-3)
+    assert planet.surface_temperature == pytest.approx(sa.star_limit_k(star_k, absorbed, own, asked), rel=1e-6)
+    # the stored albedo, greenhouse quantity and own heat give the stored temperature back: the greenhouse quantity is taken from the held temperature, not from what the air asked for
+    assert planet.surface_temperature == pytest.approx(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux, planet.climate_heat_flux_w_m2), rel=1e-6)
+    lines = [record.getMessage() for record in caplog.records if "Star's limit" in record.getMessage()]
+    assert len(lines) == 1 and f"asked for {asked:.0f} K" in lines[0] and f"a star of {star_k:.0f} K" in lines[0]
+    assert not [record for record in caplog.records if "Ionization ceiling" in record.getMessage()]
+
+
 def test_a_pressure_that_falls_to_a_vacuum_is_airless(monkeypatch):
     real = sa.mixture_draw.draw_mixture
     calls = []
