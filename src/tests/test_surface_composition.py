@@ -92,12 +92,13 @@ def test_ice_rich_frozen_body_is_all_ice():
 
 def test_other_ices_stand_only_where_cold_enough():
     shares = {"n2_ice": 0.6, "ch4_ice": 0.4}
+    air = {"N2": 0.6, "CH4": 0.4}          # the 1 Pa of air is these two gases, so each ice's vapor has the air's own pressure over it
     cold = sc.draw_surface(earth(surface_temperature_k=30.0, pressure_pa=1.0, water_mass_fraction=0.3,
-                                 ice_mass_fraction=0.2, rock_mass_fraction=0.5, volatile_shares=shares, hydrosphere="ice",
+                                 ice_mass_fraction=0.2, rock_mass_fraction=0.5, volatile_shares=shares, partial_pressures_pa=air, hydrosphere="ice",
                                  ice_cover_fraction=0.1))
     assert {"water_ice", "n2_ice", "ch4_ice"} <= set(cold.components)
     warm = sc.draw_surface(earth(surface_temperature_k=120.0, pressure_pa=1.0, water_mass_fraction=0.3,
-                                 ice_mass_fraction=0.2, rock_mass_fraction=0.5, volatile_shares=shares, hydrosphere="ice",
+                                 ice_mass_fraction=0.2, rock_mass_fraction=0.5, volatile_shares=shares, partial_pressures_pa=air, hydrosphere="ice",
                                  ice_cover_fraction=0.1))
     assert "n2_ice" not in warm.components and "ch4_ice" not in warm.components
     assert "water_ice" in warm.components
