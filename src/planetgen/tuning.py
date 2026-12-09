@@ -4168,8 +4168,10 @@ galaxy`'s no-argument random start, and `POST
 Generate page's neighborhood) when no radius is given, fill every
 not-yet-generated sector this close to their center. Boss (GEN.23,
 2026-10-01): "about 10 pc, rounded up" -- to the next whole 4 pc sector,
-12 pc. It was 100 ly (about 30.7 pc) before; that sphere now gets only
-its bright stars (`BRIGHT_STAR_BACKFILL_RING_MASSES_SOL`).
+12 pc. It was 100 ly (about 30.7 pc) before; beyond the sphere, the
+sectors out from every sector the fill made get their bright stars
+(`BRIGHT_STAR_BACKFILL_RING_MASSES_SOL`, `backfill_targets`; GEN.2022: the
+same from `planetgen galaxy`, the neighborhood route and the block route).
 """
 
 PROGRESS_BAR_SECONDS = 5.0

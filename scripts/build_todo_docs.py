@@ -232,13 +232,15 @@ def parse_number_map(text: str) -> dict:
 
 
 def status_bucket(status: str) -> str:
+    """The one status an item has in every page this script builds (DOC.123): `open`, `done`, `dropped` (the map's dropped, merged, replaced and folded: closed without shipping) or `other`.
+    The finished list of a thread, the progress counts, the goal chips and the reference page all read it, so a dropped item is dropped in each of them."""
     s = status.lower()
     if s.startswith("open"):
         return "open"
     if s.startswith("done"):
         return "done"
     if s.startswith(("dropped", "merged", "replaced", "folded")):
-        return "closed"
+        return "dropped"
     return "other"
 
 
@@ -320,8 +322,8 @@ def build_progress(items: dict, ledger: dict[str, str], baseline: int, versions:
         if it["status"] == "open":
             if it["version"] in out:
                 out[it["version"]]["open"] += 1
-        elif item_id in ledger:
-            out[ledger[item_id]]["done" if it["status"] == "done" else "dropped"] += 1
+        elif item_id in ledger and it["status"] in ("done", "dropped"):
+            out[ledger[item_id]][it["status"]] += 1
         elif it["status"] == "done":
             before += 1
     for t in out.values():

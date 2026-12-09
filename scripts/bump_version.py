@@ -90,6 +90,13 @@ API_VERSION_FILE = os.path.join("src", "planetgen", "api", "version.py")
 API_VERSIONS_FILE = os.path.join("docs", "reference", "api-versions.json")
 API_COMPATIBILITY_FILE = os.path.join("docs", "reference", "api-compatibility.md")
 """str: The page `scripts/build_api_compatibility.py` builds from `api-versions.json`; the stamp rebuilds it when it fills a `first_release` (OPS.383)."""
+VERSION_PAGE_BUILDERS = (
+    ("scripts/build_architecture_map.py", ("docs/generated/architecture-map.html",)),
+    ("scripts/build_docs_site.py", ("docs/site",)),
+)
+"""tuple: `(builder, outputs)` of every committed page that prints the version a release stamps (OPS.391): the architecture map shows `_version.py`, and the site shows
+`README.md` (its badge, and the navigation file). The stamp runs each builder in `root` after it writes the release, so the release commit holds them current and no page goes
+stale on main after a stamp. `test_every_committed_page_that_prints_the_version_is_rebuilt_by_the_stamp` reads the tree for a page that names the version and is not listed."""
 API_VERSION_NOTE_RE = re.compile(r"^api-version: changed[ \t]*$", re.M)
 API_NUMBER_RE = re.compile(r"^API_VERSION\s*=\s*(?P<number>\d+)", re.M)
 
@@ -459,6 +466,21 @@ def rebuild_api_compatibility(root):
     _write(root, API_COMPATIBILITY_FILE, module.render(module.load(os.path.join(root, API_VERSIONS_FILE))))
 
 
+def rebuild_version_pages(root):
+    """Runs each builder of `VERSION_PAGE_BUILDERS` that `root` holds, in `root`, so the pages that print the stamped version are current (OPS.391: the release commit changed
+    the README badge and `_version.py`, and `build_docs_site.py --check`, `test_the_site_is_up_to_date` and the architecture map's own check went red on main after every release).
+    Returns the outputs written, relative to `root`, for the release commit to add."""
+    outputs = []
+    for script, written in VERSION_PAGE_BUILDERS:
+        if not os.path.exists(os.path.join(root, script)):
+            continue
+        result = subprocess.run([sys.executable, script], cwd=root, capture_output=True, text=True)
+        if result.returncode != 0:
+            raise BumpError(f"{script} failed after stamping the version ({result.returncode}): {(result.stdout + result.stderr).strip()[-400:]}")
+        outputs += [path for path in written if os.path.exists(os.path.join(root, path))]
+    return outputs
+
+
 def _epochs_text(data):
     """The text of `epochs.json` for `data`, formatted as `planetgen.util.generator_epoch.format_epochs` does for
     every writer of the file (loaded from the checkout the script belongs to, so it needs no installed package)."""
@@ -531,11 +553,12 @@ def stamp(root, date=None, dry_run=False, commit=False, out=sys.stdout):
             continue
         apply_release(root, version, date, fragment.body)
         os.remove(os.path.join(root, CHANGES_DIR, fragment.filename))
+        pages = rebuild_version_pages(root)
         if commit:
             epochs = [EPOCHS_FILE] if os.path.exists(os.path.join(root, EPOCHS_FILE)) else []
             epochs += [API_VERSIONS_FILE] if os.path.exists(os.path.join(root, API_VERSIONS_FILE)) else []
             epochs += [API_COMPATIBILITY_FILE] if os.path.exists(os.path.join(root, API_COMPATIBILITY_FILE)) else []
-            _git(root, "add", "-A", "--", VERSION_FILE, README_FILE, CHANGELOG_FILE, *epochs,
+            _git(root, "add", "-A", "--", VERSION_FILE, README_FILE, CHANGELOG_FILE, *epochs, *pages,
                  f"{CHANGES_DIR}/{fragment.filename}")
             slug = FRAGMENT_RE.match(fragment.filename).group("slug")
             _git(root, "commit", "-q", "-m", f"Release {version} ({slug})")

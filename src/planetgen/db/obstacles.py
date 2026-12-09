@@ -29,7 +29,10 @@ from planetgen.physics.units import ly_to_pc, pc_to_ly
 from planetgen.util import detmath
 
 KM_PER_PC = constants.PARSEC_M / 1000.0
+"""float: Kilometers in a parsec."""
+
 PC_CM = constants.PARSEC_M * 100.0
+"""float: Centimeters in a parsec (a column density is per cm^2)."""
 
 CONTAIN_MARGIN = avoid.CONTAIN_MARGIN
 """float: A sphere contains a point when the center is no farther than `radius * (1 + CONTAIN_MARGIN)` (the closed test of the design,
@@ -39,9 +42,11 @@ OBSTACLE_KINDS = ("system", "black_hole", "neutron_star", "rogue_planet", "quasa
 """tuple: The kinds that have a keep-out sphere between systems."""
 
 _CHUNK = 500
+"""int: Ids per `IN (...)` list."""
 
 
 def _scalar(conn, sql):
+    """The one value `v` that `sql` reads, as a float: 0.0 when there is no row or it is NULL."""
     row = conn.execute(sql).fetchone()
     return float(row["v"]) if row is not None and row["v"] is not None else 0.0
 
@@ -55,6 +60,8 @@ def widest_reach_pc(conn, kind):
     from planetgen.db import query  # not at the top: query imports this module's neighbor, corridor
 
     def hill_pc(mass_kg, radius_pc, size_km):
+        """The keep-out radius, parsecs, of a mass at a galactic radius: its galactic Hill radius, never less than its own size
+        `size_km` (the size alone for no mass or no radius)."""
         if mass_kg <= 0.0 or radius_pc <= 0.0:
             return size_km / KM_PER_PC
         hill = keepout.galactic_hill_radius_km(mass_kg, radius_pc, query._enclosed_mass_kg(conn, radius_pc))
@@ -168,6 +175,7 @@ PASS_THROUGH_KINDS = ("nebula", "supernova_remnant")
 """tuple: The kinds a course passes through with a note and no keep-out (NAV.54, course-avoidance.md section 3.4)."""
 
 _PASS_THROUGH_TABLES = {"nebula": "nebulae", "supernova_remnant": "supernova_remnants"}
+"""dict: The table of each kind of `PASS_THROUGH_KINDS`."""
 
 
 def passed_through_along_segment(conn, start_pc, end_pc):
@@ -240,6 +248,7 @@ def adjusted_course(conn, start_pc, end_pc, kinds=None):
 _UNRESOLVED_FIELDS = {}
 """dict: The `UnresolvedField` of each galaxy this process has been asked about (a few, newest last): its cells are worked out once."""
 _UNRESOLVED_FIELDS_KEPT = 4
+"""int: The most galaxies `_UNRESOLVED_FIELDS` keeps; the oldest goes first."""
 
 
 def unresolved_field(conn):
