@@ -64,7 +64,7 @@ def test_the_hydrostatic_figure_needs_a_body():
         cs.hydrostatic_figure(0.0, MERCURY_RADIUS_M, 0.346, MERCURY_N, MERCURY_N, 0.0)
 
 
-JUPITER = SimpleNamespace(mass=1.898e27, radius=71492.0, period=11.86, rotation_period_hours=9.925)
+JUPITER = SimpleNamespace(mass=1.898e27, radius=71492.0, period=11.86, rotation_period_hours=9.925, body_type="g")
 EARTH = SimpleNamespace(mass=5.972e24, radius=6371.0, period=1.0, rotation_period_hours=23.934)
 
 
@@ -84,17 +84,33 @@ def test_the_fluid_figure_of_jupiter_is_an_upper_bound_of_its_j2_and_the_moons_n
 
 @pytest.mark.parametrize("name, planet, mass, radius, a_km, period_d, inclination, formation_au, flux, low, high", [
     ("Io", JUPITER, 8.93e22, 1821.6, 421800, 1.769, 0.04, 5.2, 2.5, 0.0, 0.04),
-    ("Europa", JUPITER, 4.8e22, 1560.8, 671100, 3.551, 0.47, 5.2, 0.1, 0.25, 0.4),
+    ("Europa", JUPITER, 4.8e22, 1560.8, 671100, 3.551, 0.47, 5.2, 0.1, 0.05, 0.25),
     ("Ganymede", JUPITER, 1.48e23, 2634.1, 1070400, 7.155, 0.2, 5.2, 0.05, 0.0, 0.35),
-    ("Callisto", JUPITER, 1.08e23, 2410.3, 1882700, 16.69, 0.19, 5.2, 0.01, 0.7, 1.0),
-    ("Moon", EARTH, 7.346e22, 1737.4, 384400, 27.32, 5.145, 1.0, 0.02, 5.1, 8.5)])
+    ("Callisto", JUPITER, 1.08e23, 2410.3, 1882700, 16.69, 0.19, 5.2, 0.01, 0.0, 0.4),
+    ])
 def test_the_galilean_moons_and_the_moon_come_out_at_the_tilts_they_have(name, planet, mass, radius, a_km, period_d, inclination, formation_au, flux, low, high):
-    """GEN.1556, GEN.1981: the measured tilts are Io under 0.04 degrees, Europa 0.1, Ganymede and Callisto a few tenths at most, the Moon 6.7 (its Cassini state 2). With the sign of the denominator
-    corrected the Moon's state 2 is in the bracket the fossil figure spans (5.1 to 8.5 degrees, 6.7 inside it), and the icy moons, whose `V` is only 1.2 to 3 times their `|s|`, come out larger than
-    before: Europa 0.32 degrees against the 0.1 measured, Callisto 0.87 (their ranges here are the model's own, and the gap to the measured Europa is on the TODO's list)."""
+    """GEN.1556: the measured tilts are Io under 0.04 degrees, Europa 0.1, Ganymede and Callisto a few tenths at most (the bounds are the old ones, unchanged by GEN.1981 and GEN.2032: with the
+    corrected sign of the denominator they hold because a giant's figure is `k2 q / 3` of an n = 1 polytrope, 0.0155 for Jupiter against the 0.0147 measured, not the Darwin-Radau 0.0228)."""
     moon = _moon(planet, mass, radius, a_km, inclination, formation_au)
     for u in (0.0, 0.5, 1.0):
         assert low <= cs.locked_moon_tilt_deg(moon, planet, flux, period_d / 365.25, u) <= high
+
+
+def test_the_moon_is_in_its_state_two_at_its_own_fossil_figure_and_a_faster_fossil_figure_tilts_it_farther():
+    """GEN.1981: the measured tilt of the Moon is 6.7 degrees (state 2). The Moon's own fossil figure is the low end of the bracket (`FOSSIL_FACTOR_RANGE`, 22.7 times the hydrostatic `J2`, `u` 0): 5.7
+    degrees, under the measured 6.7 and over the 4.2 the old sign gave. A more strongly frozen figure (the bracket's Mercury end, `u` 1) is a different body on the Moon's orbit: 8.4 degrees, no
+    measurement to hold it to."""
+    moon = _moon(EARTH, 7.346e22, 1737.4, 384400, 5.145, 1.0)
+    own = cs.locked_moon_tilt_deg(moon, EARTH, 0.02, 27.32 / 365.25, 0.0)
+    assert 5.0 <= own <= 6.7
+    assert cs.locked_moon_tilt_deg(moon, EARTH, 0.02, 27.32 / 365.25, 1.0) > own
+
+
+def test_a_giants_figure_is_the_polytropes_and_jupiters_comes_out_near_the_measured_j2():
+    """GEN.2032: `k2 = 15 / pi^2 - 1` of an n = 1 polytrope; Jupiter's `J2 = k2 q / 3` is 0.0155 against the 0.0147 measured."""
+    assert cs.GIANT_LOVE_NUMBER == pytest.approx(0.5198, abs=1e-4)
+    q = (2.0 * math.pi / (9.925 * 3600.0)) ** 2 * (71492e3) ** 3 / (constants.G * 1.898e27)
+    assert cs.GIANT_LOVE_NUMBER * q / 3.0 == pytest.approx(0.0147, rel=0.07)
 
 
 def test_a_moon_without_a_regression_or_an_inclination_has_no_tilt():

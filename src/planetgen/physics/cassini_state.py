@@ -61,6 +61,9 @@ FOSSIL_FACTOR_RANGE = (22.7, 94.2)
 between, 86). Source tier T3 (three bodies), tweak level L1 (the bracket is the data; the log-uniform spread inside it is the stand-in)."""
 FOSSIL_C22_OVER_J2 = 0.133
 """float: `C22 / J2` of a fossil figure: the geometric mean of Mercury's 0.161 and the Moon's 0.110 [R5243: Table 2], against the hydrostatic 3/10. Source tier T2, tweak level L0."""
+GIANT_LOVE_NUMBER = 15.0 / math.pi ** 2 - 1.0
+"""float: The Love number `k2` of a giant planet taken as an n = 1 polytrope, `15 / pi^2 - 1` = 0.5198 (Jupiter's 0.59 and Saturn's 0.39 are about it): its figure is `J2 = k2 q / 3` with `q` the spin's centrifugal share. The
+Darwin-Radau relation that serves the free spinners gave Jupiter 0.0228 against the 0.0147 measured (a 55 percent overstatement of its regression on a moon); this gives 0.0155. Source tier T1 (derived), tweak level L0 (GEN.2032)."""
 HYDROSTATIC_C22_OVER_J2 = 0.3
 """float: `C22 / J2` of a synchronously turning hydrostatic body, 3/10 [R5243]. Source tier T1, tweak level L0."""
 RELAXED_HEAT_FLUX_W_M2 = 0.5
@@ -200,6 +203,8 @@ def locked_moon_tilt_deg(moon, planet, heat_flux_w_m2, moon_period_yr, u):
     precession = precession_rad_yr(j2, c22, moment_factor, n, eccentricity, False)
     planet_spin = 2.0 * math.pi / (abs(planet.rotation_period_hours) * 3600.0)
     planet_j2, _ = hydrostatic_figure(planet.mass, planet.radius * 1000.0, tidal_spin.moment_factor(planet), planet_spin, 0.0, 0.0)
+    if getattr(planet, "body_type", None) == "g":
+        planet_j2 = GIANT_LOVE_NUMBER * planet_spin ** 2 * (planet.radius * 1000.0) ** 3 / (constants.G * planet.mass) / 3.0      # `k2 q / 3` of an n = 1 polytrope (GEN.2032)
     regression = moon_regression_rad_yr(n, moon.distance * constants.AU_TO_M, planet_j2, planet.radius * 1000.0, n_planet)
     inclination = abs(getattr(moon, "orbital_inclination_deg", 0.0) or 0.0)
     inclination = min(inclination, 180.0 - inclination)
