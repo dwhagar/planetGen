@@ -82,42 +82,46 @@ class StellarObject(LazySaladName, MassObject):
     the end of every star's and compact remnant's `__init__`; None only before that."""
 
     disk_kind = None
+    """str or None: The kind of the disk of a protostar or a young pre-main-sequence star (GEN.242,
+    `pre_main_sequence.draw_disk`): "class-0", "class-i" or "class-ii"; None for every other star. The disk is a
+    descriptor only: no body is placed in it. This field and the three after it are class-level defaults for the same
+    reason as `a_crit_au`."""
     disk_mass_solar = None
+    """float or None: The disk's mass, solar masses."""
     disk_inner_au = None
+    """float or None: The disk's inner edge, AU."""
     disk_outer_au = None
-    """The disk descriptor of a protostar or a young pre-main-sequence star (GEN.242, `pre_main_sequence.draw_disk`):
-    `disk_kind` ("class-0", "class-i" or "class-ii"), its mass in solar masses and its inner and outer edge in AU;
-    None for every other star. A descriptor only: no body is placed in it. Class-level defaults for the same reason as
-    `a_crit_au`."""
+    """float or None: The disk's outer edge, AU."""
 
     a_crit_au = None
     """
-    float or None: Class-level default (rather than only an `__init__`
-    instance assignment) so a `Star` reconstructed via `from_dict`'s
-    `object.__new__`+`fields_from_dict` path -- which leaves a field
-    untouched when its key is absent from the loaded data (see
-    `serialization.fields_from_dict`) -- still reads back `None` for any
-    system saved before this field existed, rather than raising
-    `AttributeError`. Populated only for a star that is one constituent of
-    an S-type (wide) binary: this star's own [R1990]
-    critical semi-major axis (see
-    `orbits.holman_wiegert_critical_semimajor_axis`), the maximum orbit
-    distance that stays long-term stable against its companion's
-    perturbation. `None` for a single star or either star of a P-type
-    (close) binary, where no such companion-driven limit applies (a P-type
-    pair's planets orbit the merged `PairHost`, which never sets
-    this at all). Set directly by `StarSystem.__init__` after both stars
-    of a wide pair exist -- a `Star` never computes this on its own, since
-    it depends on the companion star's mass/separation/eccentricity, none
-    of which a lone `Star` instance knows about.
+    float or None: The distance, AU, past which no orbit of this star is
+    stable against the other stars of its system (GEN.332, GEN.1014): the
+    tightest S-type limit above it, the [R1990] critical axis against the
+    stars beside it at every level of the tree, or its Hill radius in the
+    pair (`clearance_ledger.Ledger.stability_limit_au`). A close pair's host
+    (the merged `PairHost`) and the proxy of each inner pair node have the
+    pair's own limit against the stars beside it, the edge of their P-type
+    window. `StarSystem.build_ledger` sets it, the one place it is worked
+    out, and `validation.orbit_ceiling_au` reads it; a star never works it
+    out on its own, since it depends on its companions. `None` for a lone
+    star (or pair) that nothing hangs beside, and for each star of a close
+    pair (their planets orbit the pair's host). A class-level default (not only
+    an instance assignment) so a star read back through `from_dict`
+    (`object.__new__` and `serialization.fields_from_dict`, which leaves a
+    field untouched when its key is missing from the data) still reads
+    `None` for a system saved before the field existed, instead of raising
+    `AttributeError`.
     """
 
     initial_mass_sol = None
     """float or None: The initial (zero-age) mass in Msun of a star drawn
-    from the population model (`_generate_from_population_model`); None for
-    a specified-type or reloaded star. A binary secondary's mass is a
-    fraction of the primary's initial mass, since the primary may have lost
-    mass since (a white dwarf)."""
+    from the population model (`Star._apply_params`; a forced type is drawn
+    from the model too, GEN.941), and of a star read back from a row that
+    stores it (DB.133). None for an object no model star stands behind (a
+    remnant made on its own, a pair's proxy) or a row that stores none. A
+    binary secondary's mass is a fraction of the primary's initial mass,
+    since the primary may have lost mass since (a white dwarf)."""
 
     phase_end_age_gy = None
     """float or None: The age (Gy) at which a population-model star leaves
@@ -131,8 +135,14 @@ class StellarObject(LazySaladName, MassObject):
     every other star."""
 
     _model_age_lifespan = None
+    """tuple or None: The `(age, lifespan)` in Gy the star's parameters give (`Star._apply_params`), which
+    `Star._finish_init` makes the star's own."""
     _model_fe_h = None
+    """float or None: The [Fe/H] the star's parameters carry (a horizontal-branch star's is drawn with its color,
+    GEN.286); `Star._finish_init` takes it when the caller gives none."""
     _model_rotation_hours = None
+    """float or None: The rotation period, hours, the star's parameters carry (a stored star keeps its row's, GEN.846);
+    `Star._finish_init` draws one when there is none."""
 
     reflex_offset_x = reflex_offset_y = reflex_offset_z = 0.0
     """
@@ -143,10 +153,13 @@ class StellarObject(LazySaladName, MassObject):
     orbiting it directly -- the "wobble" half of a proper two-body
     treatment, alongside the planets' own unchanged `position_x/y/z` (see
     `orbits.calculate_reflex_offset`'s docstring). Zero for a star with no
-    planets. Set directly by `StarSystem.__init__` once the primary host's orbiters
-    exists -- a `Star` never computes this on its own construction, the
-    same reasoning `a_crit_au` documents above. Applies identically to a
-    `BlackHole`/`NeutronStar` (both subclass `Star`), consistent with
+    planets, and for both stars of a close pair, whose planets pull the
+    pair as one (the system's `binary_planetary_wobble_x`, `_y` and `_z`).
+    `StarSystem._refresh_wobble` sets it once the orbits are final (and
+    again when a body is dropped, GEN.1275), as `validation.refresh_star_reflex`
+    does after a stabilization: a star never works it out on its own, since
+    it depends on the planets. A remnant (`BlackHole`, `NeutronStar`, both
+    `CompactRemnant`s of this family) carries it the same way, consistent with
     `store.advance_orbital_phases`' class-blind bulk `UPDATE`s.
     """
 
@@ -159,6 +172,9 @@ class StellarObject(LazySaladName, MassObject):
         data["lifespan"] = None if self.lifespan == float('inf') else self.lifespan
 
     def _decode(self, data):
+        """Reads back what `_encode` wrote (the habitable zone as a tuple, an infinite lifespan from `None`), and the
+        stored columns that are not serialized fields: the state word and the age since a white dwarf stopped burning
+        (GEN.786), the birth mass and the end of the drawn phase (DB.133)."""
         self.habitable_zone = tuple(data["habitable_zone"])
         self.lifespan = float('inf') if data["lifespan"] is None else data["lifespan"]
         # GEN.786: the state word and the age since a white dwarf stopped burning are stored columns (`stars.state`, `stars.decay_age_yr`), not serialized fields; a star read
@@ -193,8 +209,8 @@ class StellarObject(LazySaladName, MassObject):
                 `docs/design/galaxy/galaxy-coordinate-system.md` section 5). `None`
                 (the default) falls back to the radius that holds half of the galaxy's disk stars (`galaxy.scales`) --
                 the correct behavior for a system generated outside any
-                galaxy context (e.g. `generation/run_sector.py`'s own standalone CLI,
-                whose sectors are never placed in a galaxy).
+                galaxy context (a stand-alone system or a test, never placed
+                in a galaxy).
 
         Returns:
             float: The radius of the Hill sphere in Astronomical Units (AU).
