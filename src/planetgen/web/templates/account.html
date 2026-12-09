@@ -1,3 +1,14 @@
+{#- The Account page (/account, web/admin_pages.py `_account_page`): the signed-in admin's username and password, picture
+    and two-factor sign-in, and what the site keeps. Each of the three has its own POST route (`account`,
+    `account_avatar`, `account_two_factor`). The picture and two-factor routes answer with this page again; a saved
+    change of credentials goes on to `next_url`, and a refused one shows the page again with `error`.
+    Context: admin (the signed-in account: username, avatar), forced (true while the installer's first credentials are
+    in use: only the credentials form is drawn), error (of the credentials form), new_username (what its box holds: the
+    current name, or what was typed before a refusal), next_url (where a saved change goes on to; every form carries
+    it), avatar (`{error, message}` of the picture forms), max_avatar_text (the size limit, as text), totp (the
+    two-factor section: `status` from the API, none where the site cannot give one and absent while `forced`; `setup`
+    and `qr` while a setup is under way; `recovery_codes` right after it; `error`, `message`). `privacy_note` is a
+    global: the site's own note about what it keeps. -#}
 {% extends "base.html" %}
 {% block content %}
 <p class="hint">Your <a href="{{ page_url('preferences') }}">Preferences</a> (the Galaxy Map's settings) are kept in this browser.</p>
@@ -30,6 +41,7 @@
     </div>
   </form>
 </section>
+{#- The picture: upload a new one, or remove the one in use. Not offered before the first credentials are changed. -#}
 {%- if not forced %}
 <section class="panel" id="picture" aria-labelledby="picture-heading">
   <h2 id="picture-heading">Your picture</h2>
@@ -60,6 +72,10 @@
   {%- endif %}
 </section>
 {%- endif %}
+{#- Two-factor sign-in, left out where there is no status to show. One of four states, in this order: the recovery
+    codes of a setup just confirmed (shown this once), a setup under way (the QR code, the key as text, and the box for
+    the first code), on (turn it off with the password and a code), off (start a setup with the password). `totp.qr` is
+    the API's SVG, which the view marked as trusted HTML. -#}
 {%- if totp and totp.status is not none and totp.status is defined %}
 <section class="panel" id="two-factor">
   <h2>Two-factor sign-in</h2>

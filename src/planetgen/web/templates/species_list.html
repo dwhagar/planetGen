@@ -1,4 +1,7 @@
-{#- Every species (/species, web/population_pages.py). -#}
+{#- Every species (/species, web/population_pages.py `species`).
+    Context: table (the view model of the data table, or none while there is no species), total (how many species), empty_note (the
+    line shown in place of the table: the population pass has not run, or it ran and made no species; none when there are species)
+    and polities_url (the Polities page, once a polity exists). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% block head %}

@@ -1,6 +1,10 @@
 {#- An uncharted star (/systems/uncharted/<id>, web/views.py): a star the bright-star scatter placed in a sector nothing
     has generated yet, with its members when it has company (UX.114). Once a system is built around it the page
-    redirects to that system. -#}
+    redirects to that system.
+
+    Context (view `uncharted_star`): designation and sector_url (the designation of the star's sector cell, and the Galaxy
+    Map opened on that cell), fields (label and text of each row of the Star Data table) and members
+    (`scatter_members_view.members_view`). -#}
 {% extends "base.html" %}
 {% block subhead %}
 <div class="page-subhead">
@@ -12,6 +16,7 @@
 </div>
 {% endblock %}
 {% block content %}
+{#- partials/scatter_members.html, included at the end, reads its tables from `view`. -#}
 {%- set view = members %}
 <section class="panel" aria-labelledby="star-data-heading">
   <h2 id="star-data-heading">Star Data</h2>

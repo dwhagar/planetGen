@@ -1,4 +1,8 @@
-{#- One class (/classes/<type_slug>/<code>, web/class_pages.py). -#}
+{#- One class (/classes/<type_slug>/<code>, web/class_pages.py `class_page`).
+    Context: class_type (the catalog entry of the class's type; this page reads its name), type_url (that type's page)
+    and item (the class: name, summary, and facts as (label, text) pairs). The view makes the title from the type's
+    label and the code ("Planet class M") for a code of up to three characters, and from the class's name for a word
+    code, so the second badge shows the name only where the title does not already say it. -#}
 {% extends "base.html" %}
 {% block subhead %}
 <p class="badges">

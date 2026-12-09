@@ -1,6 +1,8 @@
 {#- The Galaxy Map while a run is changing the galaxy (web/galaxy_views.py's `galaxy`, PERF.149): nothing is drawn from a
-    half-built galaxy. Context: status (`lib/galaxystatus.status`: stage, percent, text), admin (the viewer is a signed-in
-    admin and may open the Queue page), refresh (seconds until the page asks again). -#}
+    half-built galaxy. Context: status_info (`lib/galaxystatus.status`: stage, percent, text) and status_text (its
+    text, the sentence the banner shows), admin (the viewer is a signed-in
+    admin and may open the Queue page), refresh (seconds until the page asks again). Drawn by `_generating_page`, with
+    status 503. The status goes by the name `status_info` because `render_page` takes `status` for the answer's code. -#}
 {% extends "base.html" %}
 {% block head %}<meta http-equiv="refresh" content="{{ refresh }}">{% endblock %}
 {% block content %}
