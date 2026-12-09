@@ -5,6 +5,8 @@
 import argparse
 import os
 
+import pytest
+
 from planetgen.generation import run_galaxy, run_sector
 
 ADDRESS = (211, -53, 1022)
@@ -55,5 +57,28 @@ def test_a_result_without_planets_or_memory_still_says_its_line():
 
 def test_the_planets_of_a_sector_do_not_count_its_belts():
     belt, planet = argparse.Namespace(body_type="a"), argparse.Namespace(body_type="p")
-    entry = argparse.Namespace(star_system=argparse.Namespace(primary=argparse.Namespace(orbiters=[planet, belt, planet])))
+    entry = argparse.Namespace(star_system=argparse.Namespace(all_planets=[planet, belt, planet]))
     assert run_sector.sector_planet_count(argparse.Namespace(entries=[entry, entry])) == 4
+
+
+def test_the_planets_of_every_host_of_a_system_are_counted_and_the_two_sector_lines_agree():
+    """OPS.390: the cost line counted the primary host's planets only and the summary's totals every host's planets and belts; they now give one count."""
+    from planetgen.generation.config import SystemConfig
+    from planetgen.generation.system import StarSystem
+    from planetgen.util import draw
+    for attempt in range(60):
+        config = SystemConfig()
+        config.BINARY_SYSTEM, config.PLANETS, config.ASTEROID_BELT = True, True, True
+        with draw.bound(f"ops390-{attempt}"):
+            system = StarSystem(config)
+        beyond = [body for host in system.hosts[1:] for body in host.orbiters if body.body_type != "a"]
+        belts = [body for body in system.all_planets if body.body_type == "a"]
+        if beyond and belts:
+            break
+    else:
+        pytest.fail("none of 60 fixed streams drew a system with planets round a second host and a belt")
+    sector = argparse.Namespace(entries=[argparse.Namespace(star_system=system)])
+    every = [body for body in system.all_planets if body.body_type != "a"]
+    primary = [body for body in system.primary.orbiters if body.body_type != "a"]
+    assert run_sector.sector_planet_count(sector) == len(every) > len(primary)
+    assert len(every) < len(system.all_planets)         # the belts are apart
