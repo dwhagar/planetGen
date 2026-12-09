@@ -15,7 +15,7 @@ a restart), and while it runs that way InnoDB refuses `INSERT`, `UPDATE` and `DE
    key checks off, and the count is checked. Then `repair-db` runs as usual: a sector that lost rows with the page no longer hashes to
    its checksum, and the parity file rebuilds it, lost rows included (`repair.apply_export` inserts them).
 
-`reload` of `sectors` itself (`restore_sectors=True`, `--restore-sectors`) also puts back the sector rows the parity file holds and the
+`restore_sectors` (`--reload sectors --restore-sectors`, run after the reload) also puts back the sector rows the parity file holds and the
 table no longer has: the one loss `check-db` cannot see, since a sector with no row is not in any list. It is opt-in because a
 sector deleted while `parity.enabled` was off is still a member of the file and would come back.
 
@@ -31,9 +31,16 @@ from planetgen.db import repair, sector_export, storage_checksum, store
 from planetgen.util import log
 
 CHUNK = 5000
+"""int: Rows one read of the salvage scan takes (`_scan`); a progress line comes every 20 of them."""
+
 BATCH = 500
+"""int: Rows one insert of the reload sends; a progress line comes every 100 of them."""
+
 SUFFIX = ".salvage.jsonl"
+"""str: What a dump file's name adds to the table's (`<table>.salvage.jsonl`)."""
+
 LOADED = ".loaded"
+"""str: What a dump's name gains once a reload has put every row back (`<table>.salvage.jsonl.loaded`)."""
 
 
 class RebuildRefused(Exception):
@@ -41,6 +48,7 @@ class RebuildRefused(Exception):
 
 
 def dump_path(directory, table):
+    """Where the dump of `table` is kept in `directory`."""
     return os.path.join(directory, table + SUFFIX)
 
 
@@ -65,6 +73,8 @@ def _table_columns(conn, table):
 
 
 def _check_table_name(table):
+    """Refuses (`RebuildRefused`) a table the parity file cannot bring rows back for: one not in
+    `storage_checksum.CONTENT_TABLES`."""
     if table not in storage_checksum.CONTENT_TABLES:
         raise RebuildRefused(f"{table} is not a table the parity file can bring rows back for; the tables are "
                              + ", ".join(storage_checksum.CONTENT_TABLES))
@@ -100,6 +110,8 @@ def _scan(conn, table, columns, key, last=None):
 
 
 def _line(row, columns):
+    """One row as a line of the dump: a JSON list of its `columns` values, each in `storage_checksum.encode_value`'s
+    tagged form."""
     return json.dumps([storage_checksum.encode_value(row[column]).decode("utf-8") for column in columns])
 
 
@@ -177,6 +189,7 @@ def salvage(conn, table, directory, say=log.normal):
 
 
 def _read_dump(path):
+    """Yields the dump's header (the dict `salvage` wrote first), then each row's line as text, not yet parsed."""
     with open(path, "r", encoding="utf-8") as handle:
         header = json.loads(handle.readline())
         yield header
