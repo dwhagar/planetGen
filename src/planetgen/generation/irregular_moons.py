@@ -13,12 +13,17 @@ For one planet:
 
 1. The zone: Hill radius, stable limits and the inner edge from the outermost regular moon (`irregular_zone`). No room, no irregulars.
 2. The pool: what the encounter window and the gas window caught of the outer disk's primordial mass (`irregular_population.make_pool`), ground down for the age of the star
-   (`irregular_population.draw_irregulars`), and the one massive body binary exchange may have brought (`draw_exchange`).
+   (`irregular_population.draw_irregulars`), the one massive body binary exchange may have brought (`draw_exchange`), and what the encounter window caught of
+   each inner belt whose nearest edge lies within `ENCOUNTER_REACH_AU` of the planet's orbit, scaled by its Hill radius (GEN.1085).
 3. For each stored body, from a stream of its own (so a rank is the same body whatever the others are): where it came from and what it is made of (`captured_composition`), and its orbit
-   (`irregular_orbits.draw_orbit`) drawn again until it is one that stays (`irregular_zone.verdict`), up to `ORBIT_TRIES`.
+   (`irregular_orbits.draw_orbit`) drawn again until it is one that stays (`irregular_zone.verdict`), up to `ORBIT_TRIES`. A body of an inner belt at least as heavy as the
+   belt's lightest stored member is, while one is left, the stored member nearest it in mass, as it stands, and keeps its rank (`_from_belt`).
+
+Then the mass the planets caught leaves the outer disks and inner belts it came from (`take_from_disks`, `take_from_belts`), and `keep_stable` drops a moon whose orbit
+stops staying when its planet changes.
 
 Nothing about a planet is drawn from the global stream: every number comes from `draw.Stream` keys made of the star's mass and the planet's orbit and mass, so the same planet gets the same
-irregulars. Stand-ins are IW1 to IW4 of `docs/design/research/gap-filling-plan.md` section 6.191.
+irregulars. Stand-ins are IW1 to IW4 of `docs/design/research/gap-filling-plan.md` section 6.191, and CD2 of its section 6.194 (`ENCOUNTER_REACH_AU`).
 """
 
 import dataclasses
@@ -63,6 +68,8 @@ class IrregularMoon:
         belt_order (int or None): For a body caught from an inner belt, the belt's number among the belts of the planet's star, nearest first (`belts_of`); None for one from the outer disk or the planet's own zone.
         belt_rank (int or None): For a body that was a stored member of that belt, its rank there: it keeps the designation `<belt ID>.<rank hex>` and the belt keeps the row, marked as a moon. None for a body of
             the belt below its stored members.
+        roundness_ratio, yield_strength_pa, binding_energy_j (float or None): Its roundness ratio, yield strength and binding
+            energy (`body_strength.MEMBER_FIELDS`, GEN.1159); None when the dict it was read from has none (`from_dict`).
     """
     rank: int
     window: str
@@ -85,6 +92,7 @@ class IrregularMoon:
 
     @property
     def retrograde(self):
+        """bool: Whether its orbit goes round the other way (`irregular_zone.is_retrograde` of its inclination)."""
         return self.orbit.retrograde
 
     def to_dict(self):
@@ -98,6 +106,8 @@ class IrregularMoon:
 
     @classmethod
     def from_dict(cls, data):
+        """The moon a `to_dict` made, its orbit's six elements gathered back into an `irregular_orbits.Orbit`; a strength
+        field the dict lacks is None."""
         orbit = irregular_orbits.Orbit(data["semi_major_axis_au"], data["eccentricity"], data["inclination_deg"], data["ascending_node_deg"], data["arg_periapsis_deg"],
                                        data["mean_anomaly_deg"])
         return cls(data["rank"], data["window"], data["mass_kg"], data["radius_km"], data["density_kg_m3"], data["taxon"], data["source_distance_au"], data["ice_loss"],
@@ -126,6 +136,8 @@ class IrregularSet:
     belt_remainders: tuple = ()
 
     def to_dict(self):
+        """The set as a dict: the moons' `to_dict`s and the counts. `belt_remainders` is left out (the belts' masses are
+        stored instead), so a set read back has none."""
         return {"moons": [moon.to_dict() for moon in self.moons], "remainder_kg": self.remainder_kg, "above_floor": self.above_floor, "lost": self.lost, "temporary": self.temporary}
 
     @classmethod
@@ -137,6 +149,7 @@ class IrregularSet:
 
 
 NO_IRREGULARS = IrregularSet()
+"""IrregularSet: The set of a planet with no irregular moons: none stored, no mass left over, no temporary captures."""
 
 
 def take_from_disks(disks, sets):
@@ -212,8 +225,9 @@ class Source:
         reservoir_mass_earth (float): The primordial mass of the outer disks of the system, Earth masses (0 for none).
         inner_au, outer_au (float): The extent of those disks (0 and 0 for none).
         encounters (float): The giant-giant close encounters of the system (`capture_windows.Windows.encounters`).
-        aluminium_26_ratio (float): The star's, for the composition of what was caught.
-        snow_line_au (float): The star's snow line (the disk's temperature is the one law through it, GEN.1911), and `host` the ratios of its elements (`bulk_draw.HostRatios`): the disk and the rock of the dry bodies caught (`dry_oxidation.belt_dry`, GEN.475).
+        aluminium_26_ratio (float): The star's aluminum-26 ratio, for the composition of what was caught.
+        snow_line_au (float): The star's snow line (the disk's temperature is the one law through it, GEN.1911).
+        host (bulk_draw.HostRatios): The ratios of the star's elements: the disk and the rock of the dry bodies caught (`dry_oxidation.belt_dry`, GEN.475).
         star_mass_kg, age_gy (float): The star's.
         belts (tuple): `(order, belt)` for each belt that is not an outer disk (`belts_of` gives the order): the inner belts a planet near enough can catch from (GEN.1085).
         giants_au (tuple): The orbits of the gap-opening giants of the system (`cai_zone.giants_of`): the inclusion share of the zone a caught body came from (GEN.1992).
@@ -293,7 +307,9 @@ def for_planet(planet, source):
     """
     The `IrregularSet` of `planet`, a planet that orbits a star (not a moon, not a rogue), caught from `source`.
 
-    The regular moons of the planet (`planet.moons`) set the inner edge of the zone. A planet with no outer disk to catch from and no gas window gets none.
+    The regular moons of the planet (`planet.moons`) set the inner edge of the zone. A planet gets none when its star has neither an outer disk nor an inner belt to
+    catch from, or when its zone has no room. With no window open it catches nothing of the outer disk but what binary exchange may bring, and it catches from an
+    inner belt only in the encounter window. The set is `NO_IRREGULARS` when nothing is stored, no mass is left over and no temporary capture is possible.
     """
     if source.reservoir_mass_earth <= 0.0 and not source.belts:
         return NO_IRREGULARS
