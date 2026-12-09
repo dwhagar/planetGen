@@ -221,7 +221,7 @@ export function createMiniMap(THREE, renderer, options) {
     signature = "";
   }
 
-  const panel = new THREE.Color(options.panel || 0x05070d);
+  const panel = new THREE.Color(options.panel || 0x000000);
   const saved = new THREE.Color();
   const sizeHolder = new THREE.Vector2();
   let signature = "";

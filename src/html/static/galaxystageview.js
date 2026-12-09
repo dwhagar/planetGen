@@ -2172,9 +2172,9 @@ export function createStageView(host) {
     sectorStage.open(candidate.record.id, candidate.block.bounds, null, true).then(function (geo) {
       if (!active || token !== ambientToken || ambient !== mine) return;
       if (geo === undefined) {
-        // TEST.450: another open took the scene stage's place meanwhile (a cell the wheel tried): not a failure of this sector, which is
-        // asked for again.
-        ambient = null;
+        // UX.335: another open took the system stage's place meanwhile (a click, a step, the system an address named): not a failure of this
+        // system, which is asked for again. It is this system's own load that is forgotten (`ambient` is the sector scene, still up).
+        systemAmbient = null;
         return;
       }
       if (!geo) {
