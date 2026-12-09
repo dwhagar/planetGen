@@ -77,7 +77,7 @@ def take_lock(path=None):
 
 def alive_key():
     """The hash the supervisor publishes its sign of life in: `pid`, `since` (Unix seconds), `turn_at`, `turns`; it expires `ALIVE_SECONDS` after a turn."""
-    return runrecord._k("supervisor", "alive")
+    return runrecord.supervisor_alive_key()
 
 
 def recent_key():
@@ -97,7 +97,7 @@ def pages_key():
 
 def starting_key():
     """The string a caller sets to say it is starting the supervisor, so the callers that follow do not."""
-    return runrecord._k("supervisor", "starting")
+    return runrecord.supervisor_starting_key()
 
 
 class RedisStore:
@@ -272,7 +272,7 @@ class Reconciler:
     OPS.210: each turn, and first thing when the supervisor starts, compares what the run records say with what is so and corrects it, and says so in the supervisor's acts (OPS.214).
 
     * Every live run is marked as watched (`runrecord.supervised_key`), so a new run does not take over a run whose starting process is gone (`runrecord.holder_is_dead`): the run
-      goes on without it, its stages advancing from the units, and ends by itself.
+      goes on without it, its stages advancing from the units, and ends by itself; one that only its starter uses (`starter_only`) is ended instead (TEST.930, `_end_a_starters_run`).
     * A stage that finished (its last unit counted it) and whose end never queued the next opening (that unit's process was killed, or Redis failed it), found after `REPAIR_GRACE_SECONDS`, is ended
       by `units.repair_unended_stages` (OPS.186): the conclusion not yet done is done, the opening not yet queued is queued, each once.
 
@@ -310,6 +310,24 @@ class Reconciler:
         runrecord.log(self.connection, run_id, line[0].upper() + line[1:] + ".", level="warning", kind="run.starter_stopped", now=now)
         self._act(f"carries run {run_id} on", line)
 
+    def _end_a_starters_run(self, run_id):
+        """
+        TEST.930: a run only its starter uses (`start_run(starter_only=True)`: a command that prints a system to its output) is ended when the starter is gone, found at once when it ran on this host
+        (its process id is not running) and else when its sign of life has run out: nothing would read what it makes, and it would hold the machine for the minutes it takes. Says so in the run's own log and
+        in the supervisor's acts.
+
+        Returns:
+            bool: Whether the run was one of these and was ended.
+        """
+        if runrecord._s(self.connection.hget(runrecord.run_key(run_id), "starter_only")) != "1" or not runrecord.starter_is_gone(self.connection, run_id):
+            return False
+        from planetgen.queue import runcontrol
+        line = "the run's starter stopped and nothing else uses what the run makes; the supervisor ends the run"
+        runrecord.log(self.connection, run_id, line[0].upper() + line[1:] + ".", level="warning", kind="run.starter_stopped", now=self.clock())
+        runcontrol.cancel_run(self.connection, run_id, who="the supervisor", now=self.clock())
+        self._act(f"ended run {run_id}", line)
+        return True
+
     def turn(self):
         """
         Marks the live runs watched and ends the stages that stand finished without their end.
@@ -321,6 +339,8 @@ class Reconciler:
         repair = self.repair or units.repair_unended_stages
         repaired = []
         for run_id in live_runs(self.connection):
+            if self._end_a_starters_run(run_id):
+                continue
             self._note_a_starter_that_stopped(run_id)
             self.connection.set(runrecord.supervised_key(run_id), "1", ex=SUPERVISED_SECONDS)
             for stage in units.unended_stages(self.connection, run_id):
