@@ -281,3 +281,10 @@ def test_no_module_reads_the_file_directly_or_the_old_loader():
                 if re.search(r"appconfig|load_config|DEFAULT_CONFIG|CONFIG_PATH", text):
                     offenders.append(name)
     assert not offenders, offenders
+
+
+def test_an_asset_setting_may_not_end_in_a_newline():
+    """SEC.56: the same `\\Z` as `assets.valid_name`: `$` let the name and a final newline through."""
+    from planetgen.util import settings
+    assert settings._ASSET_NAME.match("0123456789abcdef.png") and settings._ASSET_NAME.match("")
+    assert not settings._ASSET_NAME.match("0123456789abcdef.png\n") and not settings._ASSET_NAME.match("\n")

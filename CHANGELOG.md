@@ -2,6 +2,82 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5064+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The memory record keeps the minute a supervisor stopped in, and the queue's messages say what happened.
+
+### Fixed
+- OPS.355: the memory controller's act that lets admission go again named "the host" for the database's and the disk's controllers as well; it now says what was pressed ("the database has been calm for ...", "the disk has been calm for ...").
+- OPS.360: a unit found stuck once that could not be stopped failed its run with "was stuck twice"; the run's error and the error log now say "stuck once and could not be stopped" for it, and "stuck twice" only for a unit stuck a second time.
+- OPS.365: the memory record (`pressure_minutes`) now writes the open minute when the supervisor ends (a stopped host, a stop-all lost it), and the purge of old minutes runs on the first write of each day, not only on the minute 00:00 UTC (a supervisor that was down then skipped the day).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5063+db288.gen150.api15] - 2026-12-09
+
+**Headline:** A data check that could not run is no longer read as a missing dataset, and three small finds of the bug hunt are closed.
+
+### Fixed
+- OPS.341: `planetgen.cli.datasets` exits 1 only for a dataset that is missing and 2 (`EXIT_UNCHECKED`) when its check or fetch could not run (an unknown key, Redis or the control database not answering, any error). The test preflight no longer fetches and says "could not be downloaded" for a check that did not run (on a machine whose control database did not answer it said so for all seven data sets); it says the line the command printed.
+- OPS.342: the log mask leaves MySQL's "(using password: NO)" and "(using password: YES)" as they are (they came out as "XX").
+- SEC.56: the stored-file name pattern of the Images page (`assets._NAME`) and of the icon settings (`settings._ASSET_NAME`) ends in `\Z`, so a name with a final newline is no longer one.
+- TEST.876: `finite_domain` looks into the values of a dict result and refuses a complex one (a root of a negative number), as it does a non-finite number in a tuple or list.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5062+db288.gen150.api15] - 2026-12-09
+
+**Headline:** A generate command that is killed no longer leaves its run recorded as running, a stage cut into no units no longer asks the database for nothing, and units carried over from an earlier run no longer pass for work done here.
+
+### Fixed
+- TEST.930, first part: a command that prints a system to its output (`generate.py system --output`) is the only user of the run it records. When that command is killed (a test's time limit, a closed terminal), the supervisor now ends the run at once instead of carrying it on for the minutes it would take, so the next command is not refused as busy. The run says so in its own log (`run.starter_stopped`). A run other processes may use is carried on as before. A run counts as watched by the supervisor only while the supervisor itself shows signs of life.
+- TEST.930, second part: the 120 s test of the output command builds its system with one orbit (0.2 to 8 s) instead of a full system (20 to 554 s, 96% in the air history solve). The limit is not raised.
+- OPS.386: a stage cut into no units reads no earlier rows and asks the database for nothing (no `IN ()`).
+- OPS.387: units carried over from an earlier run count in a stage's done and cost only. The stage's rate, its recorded times and the estimate of time left come from the work done here, and the history row of a stage that carried units is stored as skipped, with the number carried as its reason.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5061+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The release stamp now rebuilds the API compatibility page when it names the release of a new API version, so the page no longer says "next release" after the stamp.
+
+### Fixed
+- OPS.383: `scripts/bump_version.py` filled `first_release` in `docs/reference/api-versions.json` at the stamp (8.0.5050 for API 15) but left `docs/reference/api-compatibility.md` as it was, so the page kept saying "next release" until a later PR rebuilt it, and pregate's generated-files check and `test_the_compatibility_page_is_built_from_the_history` stood red on main in between. The stamp now rebuilds the page with `render` of `scripts/build_api_compatibility.py`, the builder that test holds the page to, and the release commit carries the page. New tests in `src/tests/test_bump_version.py` keep the page current after a stamp, leave it alone when no API note is stamped, and check the page is in the release commit.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5060+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The two largest scripts of the Galaxy Map, the map itself and the view that moves it between its stages, now say what each function and constant is for: 237 comments are new.
+
+### Changed
+- DOC.121 slice 6g, comments only: no statement of either script is changed. `galaxymap3d.js` (6,077 lines) has 131 new comments (222 lines): the cards the map shows for a cell, a region, a cloud, a point and a star, and inside `initGalaxyMap3d` the renderer and the camera, the deep frame, the mini map, the cells' material and the caches of nodes, the clouds and the nebula groups, the regions and their points, the star buffer and the magnitude limit, the fetching of nodes ahead of the camera, the territories, the course, the kinds and the star filters, what the map hands the stage view (`fetchStage`, `fetchWindow`, `locate`, `fetchBytes`), the markers and the waypoint flags, the hover preview, the picking, the names and the side strip. `galaxystageview.js` (4,376 lines) has 106 new comments (198 lines): the state of the view and how a stage is resolved, loaded and drawn (`resolve`, `loadData`, `rebuildDisplay`), a move between stages (`flyTo`, `afterArrival`, `finishAnimation`), the address and the history (`joinQuery`, `displayQuery`, `writeCameraAddress`, `onPopState`), the kinds and the star filters, the hover and the click (`setHover`, `act`, `hoverAt`, `clickAt`, `thingAlong`), the sector and the system the camera is coming up to (`askNear`, `loadAmbient`, `systemCandidates`, `loadSystemAmbient`), the zoom goal and the zoom slider, the breadcrumb trail, and the functions the browser tests read.
+- Statements of existing comments that no longer matched the code are corrected, completed or moved to the function they describe (27 in `galaxymap3d.js`, 21 in `galaxystageview.js`). The ones that would have misled a reader of `galaxymap3d.js`: its header and three comments further down said that a star cannot be clicked (a star that is drawn takes a click from any distance since MAP.304); the comment on the order in which a click is tried now lists the layers as the code has them, with their priorities; the note on "Charted only" described a fixed share of a star's opacity (the share is worked out per star since MAP.252: `starKeep`); the list of what the Menu's buttons may call was missing five actions; the note on the right mouse button said that the browser's menu is left alone (the stage view holds it back where the view is free); and a cell's card was said to list the ranges its edges span (those are behind More since MAP.325). In `galaxystageview.js`: the header's list of what the map hands the view was missing 25 entries and named the camera's fields incompletely; the zoom slider's comment gave the range of MAP.200 (one scale for the whole map since MAP.333); the comment of the frame step said that it runs the move, where it also writes the address, brings up the scenes the camera is coming up to, follows a body and chases a zoom goal.
+- Most of the other corrections put a comment back above the function or constant it describes: a later declaration had been written between the two, so that the comment stood above the wrong one (about ten such comments in each script).
+- TEST.900, fourth part: British spelling inside the existing comments of the two scripts is now American (14 words). Names of the code (`neighbourBlock`, `nebulaFamilyColour`, `stepToNeighbour`) are not changed here: a name is a code change and gets its own.
+- Also here, because the pre-gate asks every pull request for it: `docs/reference/api-compatibility.md` is rebuilt from the API version history (`docs/reference/api-versions.json`, `scripts/build_api_compatibility.py`). The stamp of release 8.0.5050 named that release as the first of API version 15 in the history and left the page saying "next release", so the page on the main branch was out of date. Three cells of its two tables change. Nothing the program runs reads the page; the test that compares it with the history (`test_api_compatibility.py`) failed on the main branch and passes with the rebuilt page.
+- How it was checked: each of the two scripts is parsed before and after (TypeScript's parser, as JavaScript) and the two syntax trees are compared node by node, with the exact text of every name, literal, operator and keyword; comments and blank space are not part of the tree. Both compare equal, so nothing a browser runs has moved and no text a page shows has changed. The tests that run these scripts under node or read their text were run: none fails because of this change (four failed, and the pull request names each with its reason: two fail on the main branch too, and two command-line tests ran out of their time limit under the load of the long run and pass when run alone).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5059+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The remnant of a collision that makes an asteroid field now holds the ice the field left, so the ice of the field, the remnant and the debris adds up to the ice of the pair.
+
+### Fixed
+- **The remnant kept the pair's mass-weighted ice although the field had taken the ice shell first** (GEN.2010, bug, latent). `field_composition.collision_field` gave the largest remnant the plain mass-weighted `ice_fraction` of the two parents, and the field took the outermost pieces, the ice first. Two Earth-mass rogues with 5 percent ice shells left a field with the ice and a remnant with the pair's mean share on top of it, 114 to 132 percent of the pair's ice. With 30 percent shells the sum fell the other way, to 49 to 59 percent.
+- The remnant's ice share is now the ice of the pair that the field did not take, over the mass the field did not take (`_bound_ice_fraction`), the same share for the remnant and for the bound debris round it. The ice of the field, the remnant and the debris adds up to the ice of the pair at every speed and shell. A collision with no field gives what it gave (the pair's mass-weighted share).
+- Nothing reads `outcome.remnant` today (`generation/collision_field.py` reads the field, its layers and `largest_fraction`), so no stored value changes.
+
+Reuse: `layer_masses`, `field_layers` and `Parent` are used as they were; the new helper is the only addition.
+
+generation-affects: none
+
 ## [8.0.5058+db288.gen150.api15] - 2026-12-05
 
 **Headline:** The test suite no longer reads the machine's own `config.json`, so a dial or limit a site named in it cannot change a test's answer from one box to another.

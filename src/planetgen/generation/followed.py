@@ -146,7 +146,7 @@ def _enter(follower):
         stages.enter(key, queued=True)
 
 
-def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, workers=None, galaxy=True, settings=None):
+def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, workers=None, galaxy=True, settings=None, starter_only=False):
     """
     Runs the stages of `followers` as one run in the queue and follows it to its end: the steps are the followers'
     (`wrapper.plan_steps`, each with its parameters), the stage rows are handed to the queue up front
@@ -162,6 +162,7 @@ def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, w
         galaxy (bool): Whether to record the stored galaxy's seed and build with the run, so `planetgen finish-run` can
             carry it on (false for a run that belongs to no galaxy: one sector or one system).
         settings (dict, optional): `{key: settings}` of the stages of a run of several commands (`wrapper.plan_steps`).
+        starter_only (bool): Whether only this process uses what the run makes (a system printed to the command's output): the supervisor ends the run if this process is killed (TEST.930).
 
     Raises:
         redisqueue.Unavailable: No Redis server answers.
@@ -206,7 +207,8 @@ def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, w
                         who=getattr(args, "who", None), database=mysql_config.database,
                         argv=getattr(args, "argv", None), seed=seed, listing=listing, rows=rows or None, kind=kind,
                         on_stage_done=on_stage_done, galaxy_seed=galaxy_seed, build=build, on_step=on_step,
-                        galaxy_of=(lambda: finish_run.current_galaxy(args)[0]) if galaxy and not galaxy_seed else None)
+                        galaxy_of=(lambda: finish_run.current_galaxy(args)[0]) if galaxy and not galaxy_seed else None,
+                        starter_only=starter_only)
         except BaseException as exc:
             for follower in open_ones:
                 follower.abort(type(exc), exc, exc.__traceback__)

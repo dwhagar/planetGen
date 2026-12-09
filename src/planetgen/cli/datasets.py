@@ -13,7 +13,9 @@ User-Agent, checked against the catalogue's sha256 and kept in the cache folder 
 and what happened to it (`fetched`, `kept` when it was already there and not requested again, or `failed` with the
 reason), and exits 1 when any dataset is still missing, which the scripts report as a warning, never as a failure: a host
 that is down cannot stop an update. `status` fetches nothing and exits 1 the same way: it is the data check in front of
-every Generate job (GEN.590), and it prints the URL of every file that is missing. Nothing in the generator or the site
+every Generate job (GEN.590), and it prints the URL of every file that is missing. Exit 1 means only "missing"; a check that
+could not run at all (Redis or the control database does not answer, an unknown key, any error) exits 2 (`EXIT_UNCHECKED`,
+OPS.341), so a caller can tell a dataset that is not there from a check that did not happen. Nothing in the generator or the site
 downloads at run time.
 """
 
@@ -29,6 +31,8 @@ from planetgen.queue import commands, redisqueue, runrecord, units, wrapper
 from planetgen.util import log, process
 
 
+EXIT_UNCHECKED = 2
+"""int: The exit status of a command that could not run its check or its fetch (the exit 1 is for a dataset that is missing: OPS.341)."""
 _CONSEQUENCE = " -- generation will not start until it is fetched (it replaces: {})"
 """str: What follows the line of a missing dataset: generation does not start without it, and what the data replaced (`Dataset.replaces`)."""
 _DISREGARDED = " -- the run takes a labeled fallback: {}"
@@ -169,7 +173,7 @@ def run_status(keys, disregard_missing_data):
     `datasets status`: runs the `check-datasets` command through the wrapper as a check run and prints its lines.
 
     Returns:
-        int: 1 when a dataset is missing for good, else 0.
+        int: 1 when a dataset is missing for good, `EXIT_UNCHECKED` when the check could not run, else 0.
     """
     _chosen(keys)       # an unknown key is refused here, with the list of the known ones
     step = commands.Step("datasets", "check-datasets", "Check the data sets",
@@ -185,7 +189,7 @@ def run_status(keys, disregard_missing_data):
         found.append({"lines": lines, "absent": absent})
     except (redisqueue.Unavailable, units.RunStopped) as exc:
         log.error(f"The data check could not run: {exc}")
-        return 1
+        return EXIT_UNCHECKED
     finally:
         signal.signal(signal.SIGTERM, previous_term)
     for result in found:
@@ -233,5 +237,19 @@ def main(argv=None):
     return 1 if absent else 0
 
 
+def entry(argv=None):
+    """`main` for the command line: an unknown key (a `SystemExit` with a message) or an error that stopped the command is `EXIT_UNCHECKED`, never the 1 of a missing dataset."""
+    try:
+        return main(argv)
+    except SystemExit as exc:
+        if isinstance(exc.code, str):
+            log.error(exc.code)
+            return EXIT_UNCHECKED
+        raise
+    except Exception as exc:  # noqa: BLE001 -- any failure of the command itself is "could not run", not "missing"
+        log.error(f"The data command could not run: {type(exc).__name__}: {exc}")
+        return EXIT_UNCHECKED
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(entry())
