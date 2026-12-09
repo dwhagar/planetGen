@@ -2,6 +2,24 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5088+db288.gen150.api15] - 2026-12-09
+
+**Headline:** Four more modules of the generation package (the host of a pair's circumbinary planets, the shared base of the small bodies, the satellite galaxies and the irregular moons) now describe what they do today: 13 descriptions are new and 13 are corrected or extended, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 7g, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It is the five files of the generation package (`src/planetgen/generation`) that were held for another lane's open work when the earlier parts were read, line by line, and these 4 modules change: `irregular_moons.py`, `pair_host.py`, `satellites.py` and `small_body.py`. `pair_orbit.py` was read and needs nothing.
+- 13 new docstrings on what had none: in `satellites.py` (5) the points of the radius table and the four helpers that make a link's stream, a truncated normal scatter, an isotropic direction and a satellite's seed; in `irregular_moons.py` (4) `IrregularMoon.retrograde`, `IrregularMoon.from_dict`, `IrregularSet.to_dict` and `NO_IRREGULARS`; in `pair_host.py` (2) `FIELD_UNITS` and `_summed`; in `small_body.py` (2) `_encode` and `_decode`.
+- `irregular_moons.py`: the module text names what a planet catches of each inner belt whose nearest edge lies within `ENCOUNTER_REACH_AU` of its orbit (GEN.1085), says that a body of an inner belt at least as heavy as the belt's lightest stored member is, while one is left, the stored member nearest it in mass and keeps its rank, says that the caught mass leaves the disks and belts it came from (`take_from_disks`, `take_from_belts`) and that `keep_stable` drops a moon whose orbit stops staying, and names CD2 of section 6.194 beside IW1 to IW4; `IrregularMoon` lists its three strength fields; `IrregularSet.to_dict` says `belt_remainders` is not saved; `Source` gives `host` a line of its own; and `for_planet` says when a planet gets none (it said a planet with no outer disk and no gas window gets none, which left out the inner belts).
+- `pair_host.py`: the class lists the fields it sets (type, temperature and radius, age and lifespan, metallicity, snow line, habitable zone, perimeter and heliosphere) and says the metallicity is not stored; `SERIALIZABLE_FIELDS` says a star's later fields (its spin, activity, metallicity, snow line and disk) are not among them; the references to `Star.calculate_system_perimeter` and `Star.calculate_galactic_orbit` name `StellarObject`, where both are defined; and the path comment at the top names this file (it named `binary.py`).
+- `small_body.py`: the module text says the shared save and load covers the makeup the composition was taken from and the gases of a coma as well as the composition, and that a field keeps its composition as pairs and saves it its own way; `__init__` says what the shared preamble does. `satellites.py`: link 7 says a stripped satellite's mean age is raised to just past the oldest at which it still forms stars (it said to the oldest at which it forms no stars), as `age_with_gas_by_distance` says and does.
+- Units and spellings in the touched text are American ("watts", "color" and "aluminum-26 ratio"), a docstring in `small_body.py` reads "does not hold it", and two blank lines stand before `PairHost` and before the `object_timing` import. The field `aluminium_26_ratio` keeps its name, since renaming it would change code.
+- Two first lines of existing docstrings changed: `SmallBody.__init__` (it began with "Args:"), which the architecture map shows (the release stamp rebuilds the map after the merge), and `PairHost.SERIALIZABLE_FIELDS`, an attribute's, which no generated page reads.
+- What the reading found that is not a comment went to the bug hunt: a pair host read back from a store has no [Fe/H] (`PairHost.from_dict` and `store._binary_proxy_row_to_dict` do not set it), where the host the run made has its primary's. `PairHost.from_dict` is left as it is for the bug hunt's fix.
+- How it was checked: for each of the 4 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; the constants census puts every constant in the class it had; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5087+db288.gen150.api15] - 2026-12-09
 
 **Headline:** The test of the log line for a job whose row is gone checks what the line says, not a TODO code.
