@@ -33,6 +33,9 @@ fsum = math.fsum
 
 _sqrt = math.sqrt
 
+_FLOAT = np.dtype(float)
+"""numpy.dtype: The type `matmul` takes as it is."""
+
 
 def float_or(value, empty=math.nan):
     """`value` as a float, or `empty` for `None` (a NULL column read into an array)."""
@@ -137,10 +140,11 @@ def matmul(a, b):
     adds them with `numpy.add.accumulate`, which adds in order and never pairwise (`numpy.add.reduce` does), so the bits
     are those of the loop (`tests/test_detmath.py` compares them on random shapes).
     """
-    a, b = np.asarray(a), np.asarray(b)
-    if np.iscomplexobj(a) or np.iscomplexobj(b):
-        return _complex_matmul(a.astype(complex, copy=False), b.astype(complex, copy=False))
-    a, b = a.astype(float, copy=False), b.astype(float, copy=False)
+    if not (type(a) is np.ndarray and a.dtype == _FLOAT and type(b) is np.ndarray and b.dtype == _FLOAT):       # PERF.303: two arrays of floats (nearly every call) need none of the conversions below
+        a, b = np.asarray(a), np.asarray(b)
+        if np.iscomplexobj(a) or np.iscomplexobj(b):
+            return _complex_matmul(a.astype(complex, copy=False), b.astype(complex, copy=False))
+        a, b = a.astype(float, copy=False), b.astype(float, copy=False)
     inner = b.shape[0]
     if inner and a.size * b.shape[1] >= _KERNEL_FROM:
         kernel = _kernel()

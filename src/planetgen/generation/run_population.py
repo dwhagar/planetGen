@@ -6,8 +6,9 @@ Run Population
 
 The `population` and `territories` commands (PERF.125): the population pass (species, civilizations and polities) and
 the territories pass (which polity owns which system), each from what is already stored (`planetgen.population.model`)
-and each registered commands of one unit: the population pass is four (`scan-species`, `date-civilizations`, `refresh-technology`, `count-population`, OPS.239) and the territories pass is `run-territories`. A `galaxy` run asks for
-the two as consecutive stages (`run_population_stage`, `run_territories_stage`); neither knows the other.
+and each registered commands of one unit: the population pass is four (`scan-species`, `date-civilizations`, `refresh-technology`, `count-population`, OPS.239) and the territories pass is `run-territories`. A `galaxy` run takes
+the two as consecutive stages of its one run (`population_followers`, `territories_follower`, PERF.172); `planetgen population` and
+`planetgen territories` run each as a run of its own (`run_population_stage`, `run_territories_stage`). Neither pass knows the other.
 """
 
 from planetgen.generation import followed, stages, steps
@@ -17,6 +18,7 @@ from planetgen.util import log
 
 
 def _territories_summary(counts):
+    """The territories pass's counts in words: the polities and the systems they hold."""
     return f"{counts['polities']:,} polities holding {counts['owned_systems']:,} systems."
 
 
@@ -25,6 +27,7 @@ def expand_population(params):
     return commands.Expansion([(params, 1.0)], {})
 
 
+# `run-territories` cuts its stage the same way, one unit: its registry row (`queue/commands.py`) names the function by this name.
 expand_territories = expand_population
 
 
@@ -128,16 +131,27 @@ class PassFollower(followed.Follower):
     """One pass as a stage of a run on the queue: followed from here with a bar, each line the unit returns logged."""
 
     def __init__(self, args, key, label, step_kind, extra):
+        """
+        Args:
+            args (argparse.Namespace): The run's arguments.
+            key (str): The stage's key.
+            label (str): The stage's label, and the description of its bar.
+            step_kind (str): The kind the bar's speed is predicted from and recorded under (`steps.STEP_KINDS`).
+            extra (dict): The step's parameters besides `database` and `workers` (`params`).
+        """
         super().__init__(args)
         self.key, self.label, self.step_kind, self.extra = key, label, step_kind, extra
 
     def params(self):
+        """A copy of the parameters the follower was made with."""
         return dict(self.extra)
 
     def on_plan(self, plan):
+        """Opens the stage's bar, held until the stage ends: a bar of one unit, which the end of the stage completes."""
         self.hold(steps.Step(self.label, self.step_kind, 1, args=self.args, progress=self.progress))
 
     def on_result(self, unit, result):
+        """Logs each line the unit returned (`lines`): the unit may have run in a worker, and what a run says is said by the process that started it."""
         for line in result.get("lines", ()):
             log.normal(line)
 
