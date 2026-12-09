@@ -137,9 +137,13 @@ def mardling_aarseth_axis_ratio(q_out, e_out, inclination):
 
 
 def eggleton_kiseleva_axis_ratio(q_out, q_in, e_in, e_out):
-    """[R1221]: the smallest stable `a_out / a_in`; `q_in = m2 / m1` of the inner pair."""
-    q13 = q_out ** (1.0 / 3.0)
-    y_crit = 1.0 + 3.7 / q13 - 2.2 / (1.0 + q13) + 1.4 / q_in ** (1.0 / 3.0) * (q13 - 1.0) / (q13 + 1.0)
+    """
+    [R1221] as its source writes it (GEN.1979), not as the generator does: the smallest stable `a_out / a_in` for `Q = (m1 + m2) / m3` and `q = m1 / m2` of the inner pair (at least 1), with the
+    2.2 term's sign minus ([R4574] equation 1: exponents of -1/3 on its own ratios). The arguments are the module's ratios, `q_out = m3 / (m1 + m2)` and `q_in = m2 / m1`, so the two are
+    turned into the source's before the form is used.
+    """
+    big_q, q = 1.0 / q_out, 1.0 / q_in
+    y_crit = 1.0 + 3.7 / big_q ** (1.0 / 3.0) - 2.2 / (1.0 + big_q ** (1.0 / 3.0)) + 1.4 / q ** (1.0 / 3.0) * (big_q ** (1.0 / 3.0) - 1.0) / (big_q ** (1.0 / 3.0) + 1.0)
     return y_crit * (1.0 + e_in) / (1.0 - e_out)
 
 

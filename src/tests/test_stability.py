@@ -65,7 +65,7 @@ def test_mardling_aarseth_is_not_used_past_the_outer_mass_ratio_it_is_given_for(
 
 def test_the_moon_of_a_planet_about_a_star_is_not_failed_by_a_criterion_outside_its_range():
     """The Earth and the Moon (q_in 0.0123, q_out 3e5): Equation 4 stops at q_out 100, and Mardling and Aarseth at 5 would have asked
-    for an axis ratio of 430, more than the real 390; Eggleton and Kiseleva's 7 holds."""
+    for an axis ratio of 430, more than the real 390; Eggleton and Kiseleva's 272 (GEN.1979: 7 with the ratios the other way up) holds, the Moon at 390 axis ratios clear of it."""
     earth, moon, sun = 3.0e-6, 3.7e-8, 1.0
     assert stability.criterion(earth, moon, sun) == "ek95"
     assert stability.is_triple_stable(earth, moon, sun, 0.00257, 1.0, 0.055, 0.017, 0.09)
@@ -135,3 +135,21 @@ def test_the_double_pulsar_merges_in_85_million_years_and_fails_an_old_system():
 ])
 def test_the_hubble_time_axes_of_the_note_merge_in_a_hubble_time(m1, m2, a_au, e, expected_gyr):
     assert stability.peters_merger_time_yr(m1, m2, a_au, e) / 1.0e9 == pytest.approx(expected_gyr, rel=0.05)
+
+
+def test_eggleton_and_kiseleva_is_pinned_to_the_law_in_the_modules_ratios():
+    """GEN.1979: [R1221] in the ratios of the module (`q_out = m3 / (m1 + m2)`, `q_in = m2 / m1`): an outer test particle about an equal pair is 2.4 (Holman and Wiegert 2.39), a heavy outer body is
+    the Hill scaling `3.7 q_out^(1/3)`, and the Earth, the Moon and the Sun need a ratio of 272 (the form with the ratios inverted gave 7)."""
+    assert stability.eggleton_kiseleva_ycrit(1e-12, 1.0) == pytest.approx(2.4, abs=0.01)
+    assert stability.eggleton_kiseleva_ycrit(1e9, 1.0) == pytest.approx(3.7 * 1e3, rel=0.01)
+    earth, moon, sun = 3.0e-6, 3.7e-8, 1.0
+    needed = stability.required_axis_ratio(earth, moon, sun, 0.055, 0.017, 0.0, method="ek95")
+    assert needed == pytest.approx(272.6, rel=0.005)
+    assert stability.eggleton_kiseleva_ycrit(1000.0, 1.0) == pytest.approx(34.85, rel=0.005)       # a pair of equal bodies about one a thousand times their total mass
+
+
+def test_a_larger_outer_body_needs_a_wider_orbit_and_the_inner_pairs_ratio_works_both_ways():
+    """The `q_in` term is positive for an outer body lighter than the inner pair and negative for a heavier one (`1 - q_out^(1/3)` changes sign at `q_out` 1)."""
+    assert stability.eggleton_kiseleva_ycrit(100.0, 0.5) > stability.eggleton_kiseleva_ycrit(1.0, 0.5)
+    assert stability.eggleton_kiseleva_ycrit(0.1, 1.0) > stability.eggleton_kiseleva_ycrit(0.1, 0.01)
+    assert stability.eggleton_kiseleva_ycrit(10.0, 1.0) < stability.eggleton_kiseleva_ycrit(10.0, 0.01)
