@@ -82097,6 +82097,44 @@
           "tweak": "L1",
           "unread": null,
           "what": "cai_zone.BUMP_FROM_GIANT 1.17, BUMP_TO_GIANT 1.25, GAP_INNER_EDGE 0.8, MIN_GIANT_MASS_EARTH 30 and NEAREST_GIANT_AU 3: the bump lies from 1.17 to 1.25 times the giant's orbit (3.5 to 3.75 AU for a giant at 3 AU, the figure 8 caption of [R5393]), the zone from 0.8 to 1.17 times the orbit and everything inside it is the gap's depleted one, a planet from 30 Earth masses (the paper's Jupiter at the opening of its gap) opens a gap that holds the inclusions, and a giant nearer than 3 AU of the Sun's units has the bump of one at 3 AU (the law was run for 3 to 5.2 AU)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "ice_retention.exposed_loss_rate_kg_m2_s: the evaporation coefficient of an ice at the surface of a body with no air is 1, the Hertz-Knudsen flux at its limit (p_s - p) sqrt(m / (2 pi k T)) (GEN.2029; the ices of hydrosphere and surface_composition.ice_stable stand while this loss over the body's age is under their mass per area, replacing the fixed 220 K vacuum limit)"
+            ],
+            [
+              "The range it moves in",
+              "0.1 to 1 (measured water ice about 0.1 to 1 depending on the surface's state; a coefficient of 0.1 moves the limit up by about 10 K at 160 K)"
+            ],
+            [
+              "Where it holds",
+              "ice that lies bare on an airless body"
+            ],
+            [
+              "What would show it wrong",
+              "a measured sublimation rate of an ice at the surface of a body held for a gigayear (the water ice of the Moon's cold traps, or a comet's) far from the law"
+            ],
+            [
+              "What replaces it",
+              "the coefficient of each ice from laboratory sublimation, or a regolith lid on a body's ice that the loss goes through"
+            ],
+            [
+              "Evidence",
+              "test_ice_retention::test_exposed_ice_loses_what_the_hertz_knudsen_flux_says"
+            ]
+          ],
+          "id": "DO15",
+          "key": "6.342:DO15",
+          "kind": "P",
+          "slug": "6-342-do15",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L0",
+          "unread": null,
+          "what": "ice_retention.exposed_loss_rate_kg_m2_s: the evaporation coefficient of an ice at the surface of a body with no air is 1, the Hertz-Knudsen flux at its limit (p_s - p) sqrt(m / (2 pi k T)) (GEN.2029; the ices of hydrosphere and surface_composition.ice_stable stand while this loss over the body's age is under their mass per area, replacing the fixed 220 K vacuum limit)"
         }
       ],
       "slug": "6-342-stand-ins-of-the-oxidation-of-a-belt-s-dry-material-gen-475",

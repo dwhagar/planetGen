@@ -6,7 +6,7 @@ import types
 import pytest
 
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import planet_type, rock_assemblage, rock_types, surface_composition as sc
+from planetgen.physics import constants, ice_retention, planet_type, rock_assemblage, rock_types, surface_composition as sc
 from planetgen.util import draw
 
 
@@ -104,12 +104,18 @@ def test_other_ices_stand_only_where_cold_enough():
 
 
 def test_water_ice_vacuum_and_air_limits():
-    assert sc.ice_stable("water_ice", 200.0, 0.0)
-    assert not sc.ice_stable("water_ice", 230.0, 0.0)
-    assert sc.ice_stable("water_ice", 260.0, 101325.0)
-    assert not sc.ice_stable("water_ice", 280.0, 101325.0)
-    assert sc.ice_stable("co2_ice", 140.0, 600.0, partial_pa=570.0)
-    assert not sc.ice_stable("co2_ice", 170.0, 600.0, partial_pa=570.0)
+    """GEN.2029: in a vacuum water ice stands while its Hertz-Knudsen loss over the age is under its column, so the limit follows the body, not one temperature."""
+    age_s = 4.5e9 * constants.SECONDS_PER_YEAR
+    small = ice_retention.surface_column_kg_m2(0.2, 0.22)          # a body of 500 km that is a fifth water
+    assert sc.ice_stable("water_ice", 120.0, 0.0, small, age_s)
+    assert not sc.ice_stable("water_ice", 160.0, 0.0, small, age_s), "4 mm a year at 160 K takes a layer of 50,000 tonnes a square metre in 4.5 Gyr"
+    assert not sc.ice_stable("water_ice", 205.0, 0.0, small, age_s)
+    assert sc.ice_stable("water_ice", 160.0, 0.0, small, 1.0e6 * constants.SECONDS_PER_YEAR), "a young body keeps it"
+    assert sc.ice_stable("water_ice", 260.0, 101325.0, small, age_s)
+    assert not sc.ice_stable("water_ice", 280.0, 101325.0, small, age_s)
+    assert not sc.ice_stable("water_ice", 0.0, 0.0, small, age_s)
+    assert sc.ice_stable("co2_ice", 140.0, 600.0, small, age_s, partial_pa=570.0)
+    assert not sc.ice_stable("co2_ice", 170.0, 600.0, small, age_s, partial_pa=570.0)
 
 
 def test_modifiers_follow_the_air_and_the_water():

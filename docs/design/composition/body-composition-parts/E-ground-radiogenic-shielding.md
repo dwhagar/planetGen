@@ -39,7 +39,7 @@ This part covers four things.
 | `a_rad` | One log-uniform draw in (0.5, 2.0) per body in `generate_dose`, independent of the heat calculation | repo `radiation.py` (docstring of `generate_dose`), `tuning.py` `ROGUE_RADIOGENIC_ABUNDANCE_RANGE` | READ |
 | Radiogenic heat flux | Four isotopes at [R4449] mantle values (U 31 ppb, Th 124 ppb, K 310 ppm), scaled back in time by `exp(lambda (4.5 - t))`, mantle fraction 0.67, abundance 1.0 | repo `rogue_surface.py` (the former `radiogenic_flux_w_m2` is gone: `radiogenic` and `interior_heat` give the heat); `tuning.py` `ROGUE_RADIOGENIC_ISOTOPES` | READ |
 | Internal heat flux | Radiogenic flux at the star's age divided by Urey ratio 0.67 | repo `planets.py` `internal_heat_flux_w_m2`; `tuning.py` `ROGUE_UREY_RATIO` | READ |
-| Ice | density 917 kg/m3, vacuum ice stable below 220 K, conductivity 567/T | repo `hydrosphere.py` | READ |
+| Ice | density 917 kg/m3, conductivity 567/T (the vacuum limit of 220 K it first listed was replaced in GEN.2029 by the Hertz-Knudsen loss of `ice_retention`) | repo `hydrosphere.py` | READ |
 | Mobile lid | chance 0.6 (mass up to 5 Earth masses) or 0.3, only with a surface ocean and mass of 0.5 Earth masses or more | repo `magnetism.py` `mobile_lid_chance` | READ |
 
 Problems found in the existing code (all COMPUTED from the tables below unless noted):
