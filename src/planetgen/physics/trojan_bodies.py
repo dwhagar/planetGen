@@ -32,7 +32,7 @@ Use:
 
 import math
 
-from planetgen.physics import constants, trojans
+from planetgen.physics import constants, trojans, unit_registry
 
 FORMATION_EFFICIENCY = 0.1
 """float: The share of the solids in the secondary's co-orbital zone that grow into the trojan; the zone must hold `trojan mass / this`. [Stand-in 6.125 TB3, tier T4, tweak L4, kept at 0.1 (GEN.1151): the measure counted the zone's
@@ -54,8 +54,8 @@ MAX_MIGRATION_SHARE = 0.25
 AU_CM = constants.AU_M * 100.0
 """float: Centimetres in an astronomical unit (the IAU value of the constants module, metres times 100)."""
 
-EARTH_MASS_G = constants.EARTH_MASS_TO_KG * 1000.0
-"""float: The Earth's mass in grams (derived: the constants module's `EARTH_MASS_TO_KG` times 1000)."""
+EARTH_MASS_G = unit_registry.convert(1.0, "Mearth", "g")
+"""float: The Earth's mass in grams (derived: the unit registry's conversion of one Earth mass, the constants module's `EARTH_MASS_TO_KG`, to grams)."""
 
 CASES = ("star_giant", "star_substellar", "star_star", "planet_moon", "moon_moon")
 
