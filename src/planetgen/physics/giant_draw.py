@@ -98,13 +98,25 @@ def starlight_w_m2(planet):
     return climate_draws.starlight_w_m2(planet.star.luminosity, planet.distance * constants.AU_TO_KM) * eclipses.kept_share(eclipses.light_factor_of(planet))       # GEN.1484
 
 
-def own_flux_w_m2(planet):
-    """A giant's own heat flux at its 1 bar level, W/m2, at its star's age: the cooling law through Jupiter and Neptune of
-    `rogue_surface.giant_internal_flux_w_m2` (L ~ M^1.65 below a Jupiter mass, t^-1.3 in age; GEN.816). It stands in for the heat a
-    body of this mass and age has left until the cooling tracks of the radius tables give it, and it has no helium-rain share yet
-    (GEN.810), which is why a Saturn-like giant comes out cooler than Saturn."""
+def heavy_fraction_of(planet):
+    """The heavy elements' share of a giant's mass from its stored bulk composition (the metal, rock, water and ice and the envelope's
+    own heavy elements), or `None` where none is stored yet."""
+    bulk = bulk_composition.bulk_fractions(planet)
+    if bulk is None:
+        return None
+    return bulk.metal + bulk.rock + bulk.water + bulk.ice + bulk.envelope * (bulk.envelope_z or 0.0)
+
+
+def own_flux_w_m2(planet, heavy_fraction=None):
+    """A giant's own heat flux at its 1 bar level, W/m2, at its star's age: the cooling law of `rogue_surface.giant_internal_flux_w_m2`,
+    the evolution models of [R0252] at its mass, heavy-element share and age (`giant_cooling`, GEN.1982). `heavy_fraction` is the
+    share of its mass in heavy elements: given by the draw while the interior is being made, else read from the stored composition
+    (`heavy_fraction_of`), else the heavy-element law's median. It has no helium-rain share yet (GEN.810), which is why a Saturn-like
+    giant comes out cooler than Saturn."""
     age_gy = getattr(getattr(planet, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
-    return rogue_surface.giant_internal_flux_w_m2(planet.mass, planet.radius, age_gy)
+    if heavy_fraction is None:
+        heavy_fraction = heavy_fraction_of(planet)
+    return rogue_surface.giant_internal_flux_w_m2(planet.mass, planet.radius, age_gy, heavy_fraction)
 
 
 TABLE_FLUX_FLOOR_EARTH = 1.0e-6
@@ -168,10 +180,10 @@ class DrawnGiant:
 
 ICE_RADIUS_PASSES = 4
 """int: How many times an ice giant's radius and one-bar temperature are taken in turn (its own heat per area depends on the radius, the
-radius on the temperature). The change per pass is a few hundredths of a percent after the second. [Iteration count, not a tuned value.]"""
+radius on the temperature). The change per pass is a few hundredths of a percent after the second. [Iteration count, GEN.1974; not a tuned value.]"""
 
 ICE_RADIUS_START_EARTH = 4.0
-"""float: The radius, in Earth radii, an ice giant's own heat is first read at before its structure gives one. [Start of an iteration,
+"""float: The radius, in Earth radii, an ice giant's own heat is first read at before its structure gives one. [Start of an iteration, GEN.1974;
 not a tuned value.]"""
 
 
@@ -188,7 +200,7 @@ def ice_giant_radius_km(planet, mass_earth, ratios, heavy_earth, envelope_z, flu
     for _ in range(ICE_RADIUS_PASSES):
         planet.radius = radius_km
         temperature_k = (MOON_ONE_BAR_K if flux_w_m2 is None
-                         else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet)))
+                         else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet, heavy_earth / mass_earth)))
         subject = giant_interior.GiantSubject(
             mass_earth=mass_earth, radius_km=radius_km, heavy_mass_earth=heavy_earth, envelope_z=envelope_z,
             helium_share=ratios.y_envelope, temperature_1bar_k=temperature_k, iron_share_of_refractory=part.metal,
@@ -246,7 +258,7 @@ def _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flu
 
     part = bulk_draw.dry_partition(ratios, *REFERENCE_FRACTIONS, False)
     temperature_k = (MOON_ONE_BAR_K if flux_w_m2 is None
-                     else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet)))
+                     else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet, heavy_earth / mass_earth)))
     subject = giant_interior.GiantSubject(
         mass_earth=mass_earth, radius_km=planet.radius, heavy_mass_earth=heavy_earth, envelope_z=envelope_z,
         helium_share=ratios.y_envelope, temperature_1bar_k=temperature_k, iron_share_of_refractory=part.metal,

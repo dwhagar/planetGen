@@ -4,8 +4,8 @@
 The spread of ice-giant internal heat (GEN.1033, registry 6.166)
 ================================================================
 
-The cooling law of `rogue_surface.giant_internal_flux_w_m2` (GEN.816) runs through Jupiter and Neptune, so it gives a Uranus-mass giant
-Neptune's heat, 0.32 W/m2, where Uranus radiates 0.042 (+0.047, -0.042) W/m2 against Neptune's 0.433 +/- 0.046 ([R5115: Table 2], from
+The cooling law of `rogue_surface.giant_internal_flux_w_m2` (GEN.1982, the evolution models of [R0252]) gives a Uranus-mass giant
+as much heat as Neptune's, near 0.4 W/m2, where Uranus radiates 0.042 (+0.047, -0.042) W/m2 against Neptune's 0.433 +/- 0.046 ([R5115: Table 2], from
 [R3466, R5116]). The two planets are alike in mass, radius and composition, so a spread of ten in their heat needs a physical reason.
 
 **The reason.** An ice giant cools adiabatically (its whole interior convects) or it does not. A steep compositional gradient between its
