@@ -54,8 +54,8 @@ MAX_MIGRATION_SHARE = 0.25
 AU_CM = constants.AU_M * 100.0
 """float: Centimetres in an astronomical unit (the IAU value of the constants module, metres times 100)."""
 
-EARTH_MASS_G = 5.972e27
-"""float: The Earth's mass in grams, the constants module's `EARTH_MASS_TO_KG` rounded to four digits (derived; kept at the rounded value so a trojan zone's mass, and so the generated output, is the number it was built and censused with)."""
+EARTH_MASS_G = constants.EARTH_MASS_TO_KG * 1000.0
+"""float: The Earth's mass in grams (derived: the constants module's `EARTH_MASS_TO_KG` times 1000)."""
 
 CASES = ("star_giant", "star_substellar", "star_star", "planet_moon", "moon_moon")
 

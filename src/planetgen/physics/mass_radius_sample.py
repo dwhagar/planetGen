@@ -53,7 +53,8 @@ MODEL_ID = "mass-radius-sample"
 R_EARTH_KM = physical_constants.EARTH_RADIUS_KM
 R_SUN_KM = physical_constants.SOLAR_RADIUS_M / 1000
 R_EARTH_CM = physical_constants.EARTH_RADIUS_M * 100.0
-M_EARTH_G = 5.972e27
+M_EARTH_G = physical_constants.EARTH_MASS_TO_KG * 1000.0
+"""float: The Earth's mass in grams (derived: the constants module's `EARTH_MASS_TO_KG` times 1000)."""
 
 _PHI_INV = statistics.NormalDist().inv_cdf
 
