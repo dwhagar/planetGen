@@ -369,8 +369,8 @@ def test_europas_ocean_gives_the_induced_dipole_galileo_saw():
 def test_a_thin_ocean_answers_with_a_third_of_omega_mu_sigma_h_r():
     """GEN.1940: the thin-shell induction number is `omega mu0 sigma h r / 3`. From first principles, with no formula of the module: a field `B` turning at `omega`
     drives the sheet `K sin(theta)`, `K = omega sigma h r B / 2` while the sheet's own field is small (Faraday's law round a circle of latitude), and a sheet
-    `K sin(theta)` on a sphere of radius `r` is a dipole of `(4 pi / 3) r^3 K`. The module's moment is that with the body's radius cubed, so on a moon with no ice lid
-    the two agree: `(2 pi / 3) omega sigma h r^4 B`. The divisor was 2 before, half again as much."""
+    `K sin(theta)` on a sphere of radius `r` is a dipole of `(4 pi / 3) r^3 K`: `(2 pi / 3) omega sigma h r^4 B`, here on a moon with no ice lid, whose shell is its
+    surface (GEN.1955 for a shell under a lid). The divisor was 2 before, half again as much."""
     parent = _jupiter()
     radius_m, ocean_m, sigma = 1.5608e6, 0.1, magnetism.OCEAN_CONDUCTIVITY_S_M["neutral"]
     moon = _icy_moon(6.711e8, 85.228 / 24.0, radius_m / 1000.0, ocean_m / 1000.0, 0.0)          # 10 cm of sea water with no lid: far thinner than a skin depth
@@ -389,8 +389,32 @@ def test_an_ocean_many_skin_depths_thick_answers_with_one_whatever_the_shell_num
     europa = _icy_moon(6.711e8, 85.228 / 24.0, 1560.8, 100.0, 20.0)
     magnetism.generate_induced_field(europa, _jupiter())
     field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * 1.56e27 / (4.0 * math.pi * 6.711e8 ** 3)
-    perfect = 2.0 * math.pi * 1.5608e6 ** 3 * field_t / magnetism.VACUUM_PERMEABILITY
+    perfect = 2.0 * math.pi * 1.5408e6 ** 3 * field_t / magnetism.VACUUM_PERMEABILITY        # GEN.1955: a perfect conductor of the ocean's own radius, 20 km under the surface
     assert 0.998 * perfect < europa.induced_moment_a_m2 < perfect
+
+
+def test_the_induced_dipole_is_that_of_the_shell_under_the_ice_not_of_the_whole_body():
+    """GEN.1955: the current runs in the ocean, at the radius `r` of its top under the lid, and the dipole of a sheet `K sin(theta)` there is `(4 pi / 3) r^3 K`. The body's radius
+    was cubed, `(R / r)^3` too much. From first principles: the dipole's field at the pole of the conducting shell is `mu0 m / (2 pi r^3)`, the answer times the field that drives
+    it, so it never passes that field; with the body's radius it was 1.05, 1.19 and 2.4 times the driving field under these three lids."""
+    parent = _jupiter()
+    for radius_km, ocean_km, ice_km, was in ((1560.8, 100.0, 25.0, 1.05), (2634.0, 100.0, 150.0, 1.19), (1200.0, 100.0, 300.0, 2.37)):
+        moon = _icy_moon(6.711e8, 85.228 / 24.0, radius_km, ocean_km, ice_km)
+        magnetism.generate_induced_field(moon, parent)
+        orbit_m = moon.distance * constants.AU_TO_M
+        field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * parent.magnetic_moment_a_m2 / (4.0 * math.pi * orbit_m ** 3)
+        shell_m = (radius_km - ice_km) * 1000.0
+        at_pole_t = magnetism.VACUUM_PERMEABILITY * moon.induced_moment_a_m2 / (2.0 * math.pi * shell_m ** 3)
+        assert 0.99 * field_t < at_pole_t <= field_t * (1.0 + 1e-12)            # a thick ocean answers with nearly the whole field at its own pole, and never with more
+        assert (radius_km / (radius_km - ice_km)) ** 3 == pytest.approx(was, rel=0.01)       # what the body's radius made of it
+        # the same ocean with no lid on a body of the shell's size has the same dipole: only the shell counts
+        bare = _icy_moon(6.711e8, 85.228 / 24.0, radius_km - ice_km, ocean_km, 0.0)
+        magnetism.generate_induced_field(bare, parent)
+        assert moon.induced_moment_a_m2 == pytest.approx(bare.induced_moment_a_m2, rel=1e-12)
+    # a lid as thick as the body leaves no shell and no dipole (it was the whole body's)
+    solid = _icy_moon(6.711e8, 85.228 / 24.0, 500.0, 10.0, 500.0)
+    magnetism.generate_induced_field(solid, parent)
+    assert solid.induced_moment_a_m2 == 0.0
 
 
 def test_induction_needs_an_ocean_a_field_and_a_changing_field():
