@@ -87,6 +87,29 @@ def test_a_collision_accounts_for_all_the_mass():
         assert o.field.core == 0.0                                                          # the cores stay out of the pieces that fly free
 
 
+def test_the_ice_the_field_took_is_not_kept_by_the_remnant_as_well():
+    """The field takes the ice shell first, so the remnant and the bound debris share only the pair's ice that is left (GEN.2010)."""
+    for shell in (0.05, 0.1, 0.3):
+        pair = fc.Parent(EARTH, 1.0 / 3.0, shell)
+        for speed in (23e3, 25e3, 28e3, 35e3, 60e3):
+            o = fc.collision_field(pair, pair, speed)
+            if o.field is None:
+                continue
+            pair_ice = 2 * EARTH * shell
+            remnant_ice = o.remnant.mass_kg * o.remnant.ice_fraction
+            debris_ice = pair_ice - o.field.ice - remnant_ice
+            assert debris_ice >= -1e-9 * pair_ice, "the field and the remnant together hold no more ice than the pair had"
+            assert o.field.ice + remnant_ice <= pair_ice * (1.0 + 1e-12)
+            assert o.remnant.ice_fraction == pytest.approx(debris_ice / o.bound_debris_kg, rel=1e-9), "the remnant and the debris round it share the ice that is left alike"
+            assert o.remnant.ice_fraction + o.remnant.core_fraction < 1.0, "the remnant is a parent that can meet another"
+
+
+def test_a_collision_with_no_field_keeps_the_ice_of_the_pair_by_mass():
+    o = fc.collision_field(WET, DRY, 10e3)
+    assert o.field is None
+    assert o.remnant.ice_fraction == pytest.approx(0.05 * EARTH / (2 * EARTH))
+
+
 def test_a_graze_breaks_less_than_a_head_on_impact():
     head_on = fc.collision_field(DRY, DRY, 28e3, impact_parameter=0.0)
     graze = fc.collision_field(DRY, DRY, 28e3, impact_parameter=0.6)
