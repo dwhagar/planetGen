@@ -150,11 +150,15 @@ def test_the_supply_hours_follow_the_shift_and_ambient_air_has_none():
     assert 0 < supply_hours(2) < supply_hours(3) < supply_hours(4)
 
 
-def test_the_work_days_of_a_year_are_the_solar_days():
-    assert outside_hours.work_days_per_year(23.9345, 1.0) == pytest.approx(365.2572, abs=0.01)
-    assert outside_hours.work_days_per_year(24.0, 1.0, locked=True) == pytest.approx(365.25)
-    assert outside_hours.work_days_per_year(None, 2.0) == pytest.approx(730.5)
-    assert outside_hours.work_days_per_year(10.0, 0.0001) == pytest.approx(0.0001 * 8766.0 / 24.0)
+def test_the_work_days_of_a_year_are_the_solar_days_of_a_standard_year():
+    """GEN.1967: the hours outside a year are counted over a standard year of 8,766 hours (`equipment._outside_hours`), so the work days they are shared among are the local
+    solar days of that year, whatever the body's own year is. (They were counted over the body's own orbit: a year of 30 days gave 30 work days, one of 100 years 36,525.)"""
+    assert outside_hours.work_days_per_year(24.0) == pytest.approx(365.25)
+    assert outside_hours.work_days_per_year(10.0) == pytest.approx(876.6)
+    assert outside_hours.work_days_per_year(708.73) == pytest.approx(12.369, abs=0.001)          # a moon whose star rises every 29.5 days
+    assert outside_hours.work_days_per_year(8766.0 * 3.0) == pytest.approx(1.0 / 3.0)              # a day of three years: a third of a work day in a year
+    # no day of its own (the star stands still, or the row stores no solar day): 24-hour shifts, the length a person's day is everywhere
+    assert outside_hours.work_days_per_year() == outside_hours.work_days_per_year(None) == outside_hours.work_days_per_year(0.0) == pytest.approx(365.25)
 
 
 def test_the_new_limit_rows_have_a_value_a_unit_and_a_meaning():
@@ -169,7 +173,7 @@ def test_the_new_limit_rows_have_a_value_a_unit_and_a_meaning():
 
 def _body(world, **columns):
     """`for_body` of `world` with the columns of a body that turns in 24 h over a year, and `columns` over them."""
-    values = {"rotation_period_hours": 24.0, "period_years": 1.0, "daylight_hours": 12.0, "band4_swing_k": 0.0}
+    values = {"rotation_period_hours": 24.0, "period_years": 1.0, "solar_day_hours": 24.0, "daylight_hours": 12.0, "band4_swing_k": 0.0}
     values.update(columns)
     return outside_hours.for_body(world, equipment.compute(world), values)
 
@@ -188,7 +192,7 @@ def test_a_hot_desert_from_its_columns_is_worked_from_the_extremes_of_its_best_s
     cold_c, hot_c = habitability.site_extremes_c(world)
     assert hot_c > 100.0 and cold_c < hot_c
     assert outside_hours.for_body(world, equipment.compute(world), values) == outside_hours.outside_hours_day(
-        world, equipment.compute(world), 12.0, outside_hours.work_days_per_year(24.0, 1.0), Temperatures(cold_c + C, hot_c + C))
+        world, equipment.compute(world), 12.0, outside_hours.work_days_per_year(values.get("solar_day_hours")), Temperatures(cold_c + C, hot_c + C))
 
 
 def test_a_hot_day_is_cut_by_the_heat():
@@ -205,7 +209,17 @@ def test_a_high_dose_world_from_its_columns_has_the_yearly_hours_over_its_solar_
     world = _world(surface_dose_sv_yr=5.0, dose_gcr_sv_yr=4.0, dose_sep_sv_yr=0.0, dose_ground_sv_yr=1.0)
     yearly = equipment.compute(world)["outside_hours"]
     hours, binding = _body(world)
-    assert binding == "dose" and hours == pytest.approx(yearly / outside_hours.work_days_per_year(24.0, 1.0))
+    assert binding == "dose" and hours == pytest.approx(yearly / outside_hours.work_days_per_year(24.0))
+
+
+def test_the_dose_hours_of_a_day_do_not_follow_the_length_of_the_bodys_year():
+    """GEN.1967: the yearly hours are those of a standard year, so a day's share of them is the same on a world whose own year is 30 days, one year or a century (it was 12
+    times the allowance on the first and a hundredth of it on the last). A longer day takes a longer share: ten days of 24 hours of allowance for a day of 240 hours."""
+    world = _world(surface_dose_sv_yr=5.0, dose_gcr_sv_yr=4.0, dose_sep_sv_yr=0.0, dose_ground_sv_yr=1.0)
+    yearly = equipment.compute(world)["outside_hours"]
+    for years in (30.0 / 365.25, 1.0, 100.0):
+        assert _body(world, period_years=years) == (pytest.approx(yearly / 365.25), "dose")
+    assert _body(world, solar_day_hours=240.0, daylight_hours=120.0) == (pytest.approx(yearly / 36.525), "dose")
 
 
 def test_a_vacuum_world_from_its_columns_is_limited_by_the_gas_in_the_suit():

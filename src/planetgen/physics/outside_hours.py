@@ -6,8 +6,8 @@ a world (`equipment.compute`) says what is worn, and this says for how long it c
 smallest of five limits, and the one that binds is named beside it:
 
 * **daylight**: the hours of daylight of the day (`daylight_hours`, GEN.767);
-* **dose**: the day's share of the radiation allowance: the hours a year the listed suit allows (`equipment` `outside_hours`)
-  over the work days of the year, or no limit when the stored hours are `None`;
+* **dose**: the day's share of the radiation allowance: the hours a standard year the listed suit allows (`equipment` `outside_hours`)
+  over the work days of that year (`work_days_per_year`, the local solar days in 8,766 hours), or no limit when the stored hours are `None`;
 * **heat** and **cold**: the time a worn garment keeps the core temperature inside its limits, a one-node heat balance of
   the body under the garment's insulation, its cooling or heating power, the ambient temperature at the day's hottest and
   coldest (`exposure_hours`);
@@ -158,19 +158,18 @@ def uv_edge(level):
     return limit("uv_cover_index")
 
 
-def work_days_per_year(rotation_period_hours, period_years, locked=False):
+def work_days_per_year(solar_day_hours=None):
     """
-    The work days of a year, the local solar days: the year over the solar day `1 / (1 / rotation - 1 / orbit)` of a world that
-    turns forward on its own. A tidally locked world (or one with no rotation period) has no day of its own and counts 24-hour
-    shifts, the same length a person's day is everywhere.
+    The work days of a standard year, the local solar days: `HOURS_PER_YEAR` (8,766 hours, the year the dose and the hours outside a year are counted in,
+    `equipment._outside_hours`) over the solar day (`daylight.solar_day_hours`, the stored `solar_day_hours`). A world whose star stands still (or a row with no solar day)
+    has no day of its own and counts 24-hour shifts, the same length a person's day is everywhere: 365.25 of them.
+
+    GEN.1967: the days were counted over the body's own orbit before, against hours outside that are counted over a standard year. A world with a year of 30 days and a day
+    of 24 hours shared its yearly hours among 30 days, twelve times the hours a day the dose allows; one with a year of 100 years shared them among 36,525 days.
     """
-    year_h = period_years * HOURS_PER_YEAR
-    if locked or not rotation_period_hours or rotation_period_hours <= 0:
-        return year_h / HOURS_PER_DAY
-    turn = 1.0 / rotation_period_hours - 1.0 / year_h
-    if turn <= 0:
-        return year_h / HOURS_PER_DAY
-    return year_h * turn
+    if not solar_day_hours or solar_day_hours <= 0:
+        return HOURS_PER_YEAR / HOURS_PER_DAY
+    return HOURS_PER_YEAR / solar_day_hours
 
 
 def outside_hours_day(world, levels, daylight_hours, days_per_year, temperatures):
@@ -219,14 +218,12 @@ def for_body(world, levels, values):
         world (habitability.World): The body as `habitability_world.world_from` builds it.
         levels (dict): The equipment levels `equipment.compute(world)` lists for it.
         values (dict): Its column-named values: `rotation_period_hours`, the year of its star (`regional_temperature.star_year_hours`: `period_years`, or for a moon
-            `solar_day_hours` and `days_per_year`), `daylight_hours`, `band4_swing_k`, `band4_mean_k`.
+            `solar_day_hours` and `days_per_year`), `daylight_hours` and the `solar_day_hours` it was counted in (the work day, GEN.1967), `band4_swing_k`, `band4_mean_k`.
     """
-    rotation, year_hours = values.get("rotation_period_hours"), regional_temperature.star_year_hours(values)
-    if not rotation or not year_hours:
+    if not values.get("rotation_period_hours") or not regional_temperature.star_year_hours(values):
         return None, None
-    period = year_hours / HOURS_PER_YEAR         # GEN.1966: the year of the star; a moon's own orbit is of its planet, and a moon locked to its planet has days and nights
     read = habitability.temperature_coverage(world)
-    if regional_temperature.star_stands_still(values):
+    if regional_temperature.star_stands_still(values):       # GEN.1966: by the year of the star; a moon's own orbit is of its planet, and a moon locked to its planet has days and nights
         belt = read.sectors[temperature_coverage.SECTORS[1]] if read.sectors else None       # GEN.1266: the terminator belt's real range
         if belt is not None:
             temperatures = Temperatures(belt[1], belt[2])
@@ -235,14 +232,13 @@ def for_body(world, levels, values):
             if not mean:
                 return None, None
             temperatures = Temperatures(mean, mean)
-        days = work_days_per_year(rotation, period, locked=True)
-        return outside_hours_day(world, levels, LOCKED_BELT_LIGHT_HOURS, days, temperatures)
+        return outside_hours_day(world, levels, LOCKED_BELT_LIGHT_HOURS, work_days_per_year(), temperatures)
     daylight = values.get("daylight_hours")
     if daylight is None:
         return None, None
     cold_c, hot_c = habitability.site_extremes_c(world)         # GEN.1266: the best site's own coldest and hottest hour through the year
     temperatures = Temperatures(cold_c + constants.CELSIUS_ZERO_K, hot_c + constants.CELSIUS_ZERO_K)
-    return outside_hours_day(world, levels, daylight, work_days_per_year(rotation, period), temperatures)
+    return outside_hours_day(world, levels, daylight, work_days_per_year(values.get("solar_day_hours")), temperatures)
 
 
 def fields(world, levels, values):

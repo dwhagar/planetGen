@@ -474,7 +474,7 @@ cold, air, uv, and vehicle for a body that needs one, which has 0 hours):
 | Limit | What it is |
 |---|---|
 | daylight | the daylight hours of the local day (GEN.767; a locked world's terminator belt, or none) |
-| dose | the yearly hours the listed suit allows (`outside_hours`) over the work days of the year (`work_days_per_year`: the local solar days, 24-hour shifts for a locked world); no limit when the yearly hours are `None` |
+| dose | the hours of a standard year the listed suit allows (`outside_hours`, counted over 8,766 hours) over the work days of that year (`work_days_per_year`: the local solar days in 8,766 hours, from the stored `solar_day_hours`; 24-hour shifts, 365.25 of them, for a world whose star stands still). The body's own year does not enter (GEN.1967: the days were counted over the body's own orbit before, so a world with a year of 30 days had twelve times its allowance a day). No limit when the yearly hours are `None` |
 | heat, cold | the time before the core temperature leaves 35 to 38.5 C (`exposure_hours`) |
 | air | the gas of the listed Air Supply against a shift (`protection_limits.supply_hours`): a charge lasts a share of the 8-hour shift (mask 1, own gas 0.5, mixed gas 0.75, isolated air 1); ambient air has none |
 | uv | the day's ultraviolet against what the worn garment is rated for: the band edge it stands for (bare 3, sun-cover clothing 30, full-cover suit 300 times Earth's, a sealed suit any), the dose linear in the index, so past the edge the hours are the daylight times edge over index |
