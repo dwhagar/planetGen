@@ -751,7 +751,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | SB1 | P | T1 | L0 | substellar_ceiling.LIMIT_MASS_SOLAR 0.07 (the hydrogen-burning limit of the solar-metallicity models; the table also holds 0.072) | none | solar metallicity | a model whose limit lies more than 0.005 solar masses from 0.07 (the limit rises at low [Fe/H], GEN.936) | the limit as a function of [Fe/H] from the Baraffe table (GEN.936) | test_substellar_ceiling::test_the_limit_mass_is_hottest_at_ten_million_years_as_the_paper_says | predicted only | - | - |
 | SB2 | P | T1 | L0 | substellar_ceiling.HOTTEST_K 2950 (the highest temperature the limit mass reaches; the table has 2946 K at 10 Myr) | none | any age from 0.5 Myr to 10 Gyr | an isochrone set whose limit mass peaks more than 100 K from 2950 K | a later set of models | test_substellar_ceiling::test_the_limit_mass_is_hottest_at_ten_million_years_as_the_paper_says | predicted only | - | - |
 
-## 6.38 Stand-ins of the aluminum-26 and iron-60 at birth
+## 6.38 Stand-ins of the aluminium-26 and iron-60 at birth
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1490,7 +1490,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | TJ11 | P | T2 | L1 | trojan_swarm.INCLINATION_SIGMA_DEG 12: the Rayleigh scale of the mean inclination of a region to the secondary's plane, cut at INCLINATION_MAX_DEG (GEN.1150) | 9 to 16 | every swarm | a swarm whose mean inclination is over 25 degrees | the Trojan catalogues' proper elements refitted as they grow | GEN.1643 (same fit): the Rayleigh scale with the mean of the debiased Jupiter law of the proper sine of inclination A (inclination is its arcsine, [R5245: Table 3]) is 11.7 degrees (L4 10.7, L5 13.2; by the median 11.3); the Neptune Trojans give 14 (12 to 16) for the whole population, 6 cold and 18 hot [R5244]. 12 is nudged inside both. The papers describe bodies; a region's mean is tighter | predicted only | - | - |
 | TJ12 | P | T6 | L0 | trojan_region.TrojanRegion limits `a (1 -/+ e)`: the orbit radii a trojan region spans are the giant's distance less and more than the region's mean eccentricity (GEN.1150); how often a giant holds a swarm is not set, it is what the outer disk it swept leaves (about 1 percent of G2V systems in 160) | none (geometry) | every region | a region whose bodies lie outside its limits | the radial width of a tadpole from its libration, when the orbit updater's overlay (slice 2) draws the bodies | the swarm's mass is `swept_hand_on.trojan_part` (GEN.1455 survival, the scatter SX5 split); measured 2 of 160 G2V systems with a swept outer disk, one of 1.1e22 kg and one of 3e7 kg (reports/gen1150) | predicted only | - | - |
 
-## 6.122 Stand-ins of the albedo color of the star
+## 6.122 Stand-ins of the albedo colour of the star
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1675,7 +1675,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | SKL8 | P | T9 | L3 | system_sky.MAX_CHARTED_NAMES 5000: the most charted stars the sky route names in `meta.charted` | 1,000 to 50,000 | a sky of 25,000 stars, of which the charted ones are a few hundred in a young galaxy | a sky with more charted stars than this, whose fainter ones are not named or linked | a name carried in the packed list itself, or looked up on a pick | needed output: bounds the size of `meta`; the brightest are kept | predicted only | - | no data |
 | SKL9 | P | T9 | L3 | systemsky.POLL_MS 30000, MAX_POLLS 20 and PHONE_MAX_WIDTH_PX 700: a sky still filling in is asked for every 30 seconds up to 20 times, and a window this narrow is a phone | poll 10 to 120 s, polls 5 to 60, width 500 to 900 | a sky whose tiers are being built by charting | a build that takes longer than 10 minutes, or a phone wider than 700 pixels | the build's own notice of completion | needed output: a poll must not hammer the route and must end | predicted only | - | no data |
 
-## 6.175 Stand-ins of the sky catalog of a system
+## 6.175 Stand-ins of the sky catalogue of a system
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -2385,7 +2385,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | BHS5 | P | T2 | L0 | belt_history.MIN_POLLUTION_RATE_G_S 1e5: the lowest accretion rate seen on a polluted white dwarf | none (measured) | DA white dwarfs of 17 000 to 27 000 K | a white dwarf polluted at a rate well below | a larger survey with a lower detection limit | [R2415] ([R2415], READ): a few 1e5 to a few 1e8 g/s | predicted only | - | - |
 | BHS6 | P | T2 | L0 | belt_history.TYPICAL_POLLUTION_RATE_G_S 1e8: the accretion rate of a polluted white dwarf when no belt of its system gives one (GEN.1231) | none (recalled typical) | polluted white dwarfs | a survey whose typical rate is far from 1e8 g/s | a rate drawn from the measured range once the belts of white dwarf systems give one | [R2415] (recalled typical rate; the survey's few 1e5 to few 1e8 g/s is READ) | predicted only | - | - |
 
-## 6.124 Stand-ins of the wiring of aluminum-26 at birth
+## 6.124 Stand-ins of the wiring of aluminium-26 at birth
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -2720,7 +2720,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | PRV2 | P | T6 | L0 | disk_condensation.envelope_enrichments(solids_edge_k=...) and mixture_giant: every planetesimal formed between the giant's place and the edge is equally accessible to the giant (no fall-off with distance, no accretion efficiency by distance); the envelope takes the planetesimals' ices, the gas keeps the ices of its own place and the drift weights | fall-off exponent 0 to -1 of the weight with distance | giants with a disk; the edge is the generator's (18 snow lines, DE3, GEN.1520) | a giant's heavy-element pattern that needs a nearer or a farther source | a model of the planetesimals scattered into a giant's feeding zone by its own growth | the Galileo probe's noble gases (Ar 2.5, Kr 2.7, Xe 2.6 times solar) need cold solids [R5163]; where those solids formed is mine | predicted only | - | - |
 | PRV3 | P | T6 | L0 | disk_condensation.envelope_enrichments(solids_edge_k=...): the ices colder than the edge (CO, N2) are solid nowhere in the disk, so they come to a giant only as gas (the edge temperature is 42.9 K at 18 snow lines) | edge 30 to 60 K | all giants of the generator | a giant whose CO or N2 enrichment needs solids | the disk edge from observed sizes (GEN.1520) | follows from DE3 and the generator's edge; no source for the edge itself | predicted only | - | - |
 
-## 6.243 Stand-ins of the spacing of orbits against every neighbor
+## 6.243 Stand-ins of the spacing of orbits against every neighbour
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
