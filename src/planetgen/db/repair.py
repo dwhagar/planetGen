@@ -8,7 +8,8 @@ Repair of damaged sectors from the parity file (DB.47; docs/design/operations/db
 for it (`storage_checksum.check_sector`, the check DB.8's `storage` check makes). A sector that is merely marked or never sealed
 is not damage and is left to `refresh-parity`.
 
-**What is done about it**, by the decision table of design 5.6 (`parity.classify`):
+**What is done about it**, by the decision table of design 5.6 (`parity.classify` writes the table as code; `repair` works
+through its cases itself):
 
 - the rows hash to what the parity record holds for the sector, but not to the stored checksum: the checksum column is the
   damaged part, two independent copies agree on the rows, and the checksum is sealed again (`RESEALED`);
@@ -37,7 +38,8 @@ under another generator epoch than this code's (the seed then draws another sect
 grid address, or when the directive its record names cannot be made again. The redraw is not a restore: admin edits of the sector
 (`edit_journal`, the admin audit log) are not replayed, and the dry run and the result line say so. A sector the redraw cannot
 check against parity (its record is the stale one) is reported as drawn again, not as verified. A sector whose tables the server will
-not read (`UNREADABLE`) is rebuilt as a table first (`--salvage`, `--reload`).
+not read (`UNREADABLE`) is not drawn again: its table is rebuilt first (`db/table_rebuild.py`: `repair-db --salvage TABLE` with the
+server in force recovery, a normal restart, then `repair-db --reload TABLE`, which ends with this repair).
 
 **The parity file itself.** A record that fails its CRC, or a file damaged behind its last record, is made again from the
 database: the file is compacted (the unreadable records are dropped) and `parity.refresh` protects every sector the file no
@@ -58,13 +60,21 @@ READ_ERRORS = (store.pymysql.err.MySQLError, sqlalchemy.exc.SQLAlchemyError)
 """tuple: What reading a damaged table raises."""
 
 REPAIRED = "repaired"
+"""str: The outcome of a sector rebuilt from parity and written back."""
 RESEALED = "resealed"
+"""str: The outcome of a sector whose rows were whole and only its stored checksum was wrong: it is sealed again."""
 WOULD_REPAIR = "would repair"
+"""str: A dry run's outcome of a sector that would be rebuilt, or sealed again."""
 UNREPAIRABLE = "unrepairable"
+"""str: The outcome of a sector parity cannot rebuild; the reason says why."""
 UNREADABLE = "unreadable"
+"""str: The outcome of a sector whose tables the server refuses to read (DB.48): its table is rebuilt first."""
 REDRAWN = "drawn again"
+"""str: The outcome of a sector drawn again from the galaxy's seed (`regenerate`, DB.17)."""
 WOULD_REDRAW = "would be drawn again"
+"""str: A dry run's outcome of a sector that would be drawn again."""
 PROGRESS_EVERY = 1000
+"""int: Sectors `find_damaged` checks between two lines of progress."""
 
 
 class RepairFailed(Exception):
@@ -73,20 +83,36 @@ class RepairFailed(Exception):
 
 @dataclasses.dataclass
 class Result:
-    """What became of one damaged sector: `outcome` is one of the constants above, `reason` says why not for the last two."""
+    """What became of one damaged sector.
+
+    Attributes:
+        sector_id (int): The sector's `sectors.id`.
+        outcome (str): One of the seven outcomes above, `REPAIRED` to `WOULD_REDRAW`.
+        reason (str): Why not, for `UNREPAIRABLE` and `UNREADABLE`; what was done or found, for an outcome that has
+            more to say (the rows a repair wrote, a redraw's notes); empty otherwise.
+    """
     sector_id: int
     outcome: str
     reason: str = ""
 
     def line(self):
+        """The line the run prints: `sector id <id>: <outcome>`, and the reason in parentheses when there is one."""
         return f"sector id {self.sector_id}: {self.outcome}" + (f" ({self.reason})" if self.reason else "")
 
 
 @dataclasses.dataclass
 class Report:
     """The whole run: a `Result` for each damaged sector, the number of sectors that were only unprotected, and what was done
-    about the parity file (`records_damaged` records that failed their CRC, `file_damaged_at` the byte the file stops
-    parsing at, `file_remade` whether it was compacted and filled again)."""
+    about the parity file.
+
+    Attributes:
+        results (list): A `Result` for each damaged sector.
+        unprotected (int): The sectors that were only unprotected (marked, or never sealed): not damage.
+        records_damaged (int): The groups whose latest record fails its CRC.
+        file_damaged_at (int or None): The byte the file stops parsing at (`ParityFile.damaged_at`), `None` when it
+            parses to its last whole record.
+        file_remade (bool): Whether the file was compacted and filled again.
+    """
     results: list = dataclasses.field(default_factory=list)
     unprotected: int = 0
     records_damaged: int = 0
@@ -94,6 +120,7 @@ class Report:
     file_remade: bool = False
 
     def count(self, outcome):
+        """How many sectors came out as `outcome`."""
         return sum(1 for result in self.results if result.outcome == outcome)
 
     @property
@@ -107,7 +134,8 @@ def find_damaged(conn, scope=None, say=log.normal):
     The sectors in `scope` that are damaged, as `storage_checksum.check_sector` tells them.
 
     Returns:
-        tuple: `(damaged ids, unreadable ids, unprotected count)`; an unreadable sector is one whose tables the server refuses to read.
+        tuple: `(damaged ids, unreadable, unprotected count)`; `unreadable` is `[(id, why)]`, each a sector whose tables the
+            server refuses to read and the error it gave.
     """
     scope_sql, params = (scope or Scope()).where("s.id")
     rows = conn.execute("SELECT s.id AS id, s.parity_dirty AS dirty, s.storage_checksum AS sum FROM sectors s"
@@ -136,7 +164,9 @@ def find_damaged(conn, scope=None, say=log.normal):
 # ---------------------------------------------------------------------
 
 _NUMERIC = ("tinyint", "smallint", "mediumint", "int", "bigint", "decimal", "numeric", "float", "double", "bit", "year")
+"""tuple: The column types (`information_schema.columns.data_type`) `_zero` fills with 0."""
 _BLOB = ("tinyblob", "blob", "mediumblob", "longblob", "binary", "varbinary")
+"""tuple: The column types `_zero` fills with empty bytes."""
 
 
 def _zero(data_type):
@@ -179,10 +209,13 @@ def _filler(conn, table, covered, sector_id, cache):
 
 
 def _key_of(row, key):
+    """The primary key `key` of `row`, each value as `storage_checksum.encode_value` writes it, so a stored row and
+    an exported one compare."""
     return tuple(storage_checksum.encode_value(row[column]) for column in key)
 
 
 def _values_of(row, columns):
+    """The values of `columns` of `row`, encoded as `_key_of` encodes them."""
     return tuple(storage_checksum.encode_value(row[column]) for column in columns)
 
 
@@ -281,6 +314,7 @@ def _repair_group(conn, parity_store, group_id, sector_ids, dry_run):
     results = []
 
     def refuse(ids, reason):
+        """Adds an `UNREPAIRABLE` result with `reason` for each of `ids`, and returns the results so far."""
         results.extend(Result(sector_id, UNREPAIRABLE, reason) for sector_id in ids)
         return results
 
