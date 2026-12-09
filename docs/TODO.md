@@ -6104,7 +6104,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1942 (bug) A star past the heaviest track node gets a NaN lifetime**
   Lifetime above the track grid is NaN. With GEN.1971.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, PR 7749.
   Filed by the TODO thread.
 
 - [ ] **GEN.1943 (bug) A ring's cold flag was always true**
@@ -6134,7 +6134,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1949 (bug) A rogue planet draws a star's cosmic-ray modulation**
   It takes the unmodulated level, a registered stand-in at or above 1.64.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7745.
   Filed by the TODO thread.
 
 - [ ] **GEN.1950 (bug) The 20 K night floor becomes the body's own heat, then 2.725 K**
@@ -6179,7 +6179,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1958 (bug) A lava-family body ends under the melting point**
   1 Earth mass at 0.05 AU of a G2V: lava, 1,117 K.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock, PR 7751.
   Filed by the TODO thread.
 
 - [ ] **GEN.1959 (bug) Sulfur fills the crust's sinks while the surface is molten**
@@ -6229,7 +6229,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1971 A star above the heaviest track node holds that node's shares**
   Registered stand-in, no extrapolation; output moves above about 70 solar masses.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, PR 7749.
   Filed by the TODO thread.
 
 - [ ] **GEN.1973 Seasons of an eccentric orbit**
@@ -6244,7 +6244,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1975 (bug) Belt dose follows the field at the belt's peak**
   Stand-in 6.15 scales with the moment wherever the peak sits; a cited law replaces it.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, lock, PR 7755.
   Filed by the TODO thread.
 
 - [ ] **GEN.1979 (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios**
@@ -6289,12 +6289,12 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1987 (bug) One white dwarf mass-radius relation**
   The 5,800 km M^-1/3 power law goes; the Chandrasekhar table stays.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7745.
   Filed by the TODO thread.
 
 - [ ] **GEN.1988 (bug) Trona's charge balance, and trona or natron below 305.65 K**
   evaporite_sequence.allocate; EV6.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock, PR 7746.
   Filed by the TODO thread.
 
 - [ ] **GEN.1993 A carbon-grain retention law for the dry zone (S, E, K, L)**
@@ -6319,7 +6319,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2004 Near-equal cold classical pairs are built as a pair node**
   Boss, 12:19 PM EST 12-03. Storage card (equal peers on a shared centre, recommended, or a flagged companion) open in Lane 07's thread. Stand-ins section 6.345.
-  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, card with Boss.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, slice b PR 7754.
   Filed by the TODO thread.
   Boss, 3:16 PM EST 12-09 (card): yes, belt members too. Storage (Boss, 4:46 PM EST 12-04): two equal peers on a shared centre, a free pair node. Slice a rides Train 74 (PR 7722); slice b follows.
 
@@ -6347,6 +6347,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   hydrosphere.draw_surface_water: runaway worlds keep 139 to 813 bar of steam. First physics thread find 5.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 02.
   Filed by the TODO thread.
+  Lane 02, 5:10 PM EST 12-09: the runaway limit asks the world's rotation and its star: a fast rotator is past it beyond about 1.1 times the one-dimensional limit of [R2447]; a slow or locked world of a Sun-like star beyond about 2.0; a locked world of an M dwarf beyond about 1.35. Two 3D climate model papers set these; Lane 02 registers them with its PR. One law for GEN.2013, 2014 and 2015; the census's 8 ocean worlds at 1.09 to 1.32 keep their oceans if locked or slow.
 
 - [ ] **GEN.2014 (bug) The air history holds the whole bulk water at the surface**
   air_history._with_water_of_age uses the uncapped potential (seed 8095, 2,681 K youth); runaway worlds near the limit are kept temperate. First physics thread find 6.
@@ -6365,32 +6366,32 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2017 (bug) The one-off rogue planet is always a brown dwarf**
   W50, cleanup slice 7a find.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7745.
   Filed by the TODO thread.
 
 - [ ] **GEN.2018 (bug) A supernova remnant's black hole core has no age or mass class**
   W51, cleanup slice 7a find.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7745.
   Filed by the TODO thread.
 
 - [ ] **GEN.2019 (bug) cloud.py holds its own parsec in centimetres**
   W52: read the unit registry. Cleanup slice 7a find.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7745.
   Filed by the TODO thread.
 
 - [ ] **GEN.2020 (bug) clusters.py holds unregistered literals**
   W53: source or register each. Cleanup slice 7a find.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7745.
   Filed by the TODO thread.
 
 - [ ] **GEN.2021 (bug) Three modules hold their own Earth mass**
   late_accretion.py, mass_radius_sample.py and trojan_bodies.py read constants.EARTH_MASS_TO_KG. Cleanup W54.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, PR 7738.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock, PR 7738.
   Filed by the TODO thread.
 
 - [ ] **GEN.2022 (bug) The API neighborhood fill backfills bright stars from the center sector only**
   The command line and generate_block fill from every new sector: one rule. Cleanup W56.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7760.
   Filed by the TODO thread.
 
 - [ ] **GEN.2023 (bug) Carbon dioxide never condenses in the air column**
@@ -6400,12 +6401,37 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2024 (bug) A world that fits no class is named Carbon dioxide world**
   class_fit._nearest picks the class with the fewest values moved, then the smallest move in widths; class G's 20 percent edge is 0.084 wide, so a world with no carbon dioxide is never over 2.37 widths from G and G takes every mild misfit. The three worlds with Earth's air in 300 default systems (seeds 8095, 8198, 8240; 0.7 to 15 Pa of CO2) are stored as class G at a 0 percent match, and so is seed 8139's inner world. The class text then states an air the body does not have. First physics thread find 10 (reports/physics-review-2026-12-01/class-m-diagnosis-2026-12-09.md).
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 05, lock, PR 7748.
   Filed by the TODO thread.
 
 - [ ] **GEN.2025 (bug) A close pair read back from the database has no [Fe/H]**
   PairHost.from_dict never sets metallicity_fe_h (__init__ copies the primary's), and load_star_system reads every close pair through it. A G2V close pair: Z/Z0 fresh 0.678, reloaded 1.0; 26Al/27Al fresh 3.8e-9, reloaded 1.1e-5. Top-up rogues of close pairs, on-demand belt bodies round close pairs and editor rebuilds take the no-value branch. Fix: host.metallicity_fe_h = primary.metallicity_fe_h in from_dict, with a round-trip test in test_serialization.py. Bug hunt find 37 (cleanup lead); probe bug-hunt-2026-12-01/probes/test_probe_pair_host_fe_h.py.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, lock, own PR for Train 75.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2026 (bug) HCl and HF stay in the air over frozen seas, ice and brines**
+  mixture_rocky.cap_halogens outgasses up to 0.1 Cl and F atoms per hydrogen atom (AM92); a liquid sea takes both (surface_air._shares, GEN.524 part 2), but over a frozen sea, ice or brine nothing does, though they end as salt. Default sample: all 53 acid airs at 1 percent or more were solved at 259 K or colder; seed 8097 holds 0.64 bar HCl and 0.19 bar HF over an ice-covered ocean with life. First physics thread find 11.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, air train (Train 76).
+  Filed by the TODO thread.
+
+- [ ] **GEN.2027 (bug) The air's argon is right only at the Solar System's age**
+  mixture_rocky.rocky_inventory takes K40_ABUNDANCE (present day) times expm1(lambda age); the right form is the formation mix times (1 - e^(-lambda age)), as radiogenic.formation_mix already gives. Off by e^(lambda (age - 4.568 Gyr)): 20 times at 10 Gyr; seed 30015 stores 99.9 kPa of argon for 8.7 kPa. First physics thread find 12.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock, PR 7747.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2028 (bug) Four rules freeze wet worlds at 255 to 262 K**
+  hydrosphere._generate_surface lids the whole sea under a 273.15 K mean, IceAlbedoLaw ices ((305-T)/65)^3 of it, the weathering rain runs to 254.7 K and biogenic_oxygen.OCEAN_SPAN_K starts at 258 K, so the carbon balance is met frozen, where the design says CO2 builds until the world thaws. 13 of the first 43 Sun-like candidates; seed 30034 (31 kPa O2, 6 Pa CO2) misses Class M only by the freeze. Published work says such worlds cycle or are true snowballs. Lane 02 scopes it with GEN.2023, report first; a Boss card if a real choice is left. First physics thread find 13.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, report first.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2029 (bug) Ice in a vacuum is kept up to an unregistered 220 K**
+  hydrosphere's VACUUM_ICE_MAX_K; ice in a vacuum lasts only under about 130 to 145 K (115 m a year at 220 K). 14 airless small bodies in 40 Sun-like systems hold ice at 145 to 205 K. Fix: Hertz-Knudsen loss at ice_retention.saturation_pressure_pa for ice at the surface; the regolith law stays for buried ice. First physics thread find 14.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 06, lock.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2030 (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K**
+  On main, steam airs of 5 to 120 bar under 1,300 to 2,100 W/m2 read 12,000 to 18,000 K where the radiative model gives 900 to 1,200 K; the refit moved the hole onto test_oddity_plausibility's 1,000 bar steam body. Lane 02 refits with 360 solved hot steam airs and the 300 to 500 K band airs; the ionization ceiling is not touched. Found in Train 74's round 2.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, PR 7737 (Train 74).
   Filed by the TODO thread.
 
 ## PERF: Speed, caching, bulk generation and parallel work
@@ -6985,6 +7011,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   surface_air.solve to air_history.follow to gas_equilibrium._solve_fresh and detmath.matmul; bit-for-bit faster path.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 13, PR 7728.
   Filed by the TODO thread.
+  TODO, 2026-12-09: part one merged on its own (PR 7728, output bit for bit the same); part two follows.
 
 - [ ] **PERF.304 (bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core**
   With TEST.941.
@@ -7027,11 +7054,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **DB.147 (bug) Renames keep no former designation**
   store.update_facility, the sector PATCH, a regenerated sector's kept row and the editor's moon letters rename with a plain UPDATE (GEN.1138 rule); an uncharted cell's code reads as charted. Bug hunt find 35, widened.
-  Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
-  Filed by the TODO thread.
-
-- [ ] **DB.148 (bug) update_sector skips _require_unique_name**
-  Bug hunt find 36.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
   Filed by the TODO thread.
 
@@ -8193,7 +8215,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **ADM.158 (bug) The editor's belt save writes 8 of about 31 columns and no members**
   db/edits._save_belt: Regenerate mixes two belts; change_star leaves members outside the belt. Bug hunt find.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7750.
   Filed by the TODO thread.
 
 ## SEC: Security
@@ -9520,11 +9542,6 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 13.
   Filed by the TODO thread.
 
-- [ ] **TEST.939 (bug) test_map_black.py is missing from guard_tests.txt**
-  test_guard_list red on main 1ddd83f5c.
-  Version 8.1. Owner (TODO, 2026-12-09): bug hunt, PR 1.
-  Filed by the TODO thread.
-
 - [ ] **TEST.941 (bug) test_work_units' galaxy run went past 3,840 s; its own 3,600 s limit did not stop it**
   With PERF.304.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 13.
@@ -10340,11 +10357,6 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, job engine PR 3.
   Filed by the TODO thread.
 
-- [ ] **OPS.390 (bug) run_sector's planet counts disagree**
-  The cost line counts primary hosts only; the summary includes belts. Cleanup W55.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16.
-  Filed by the TODO thread.
-
 ## DOC: Documentation
 
 - [ ] **DOC.7 The Galaxy Map help page: layers, zoom, fly-through, Color by, select modes, bookmarks and the locate box**
@@ -11001,6 +11013,21 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
 - [ ] **VIEW.49 (bug) stars_in_sphere misses the built black holes, neutron stars and quasars of generated sectors**
   sky_sphere.py. Bug hunt find.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
+  Filed by the TODO thread.
+
+- [ ] **DOC.123 (bug) No item ever gets the status dropped in the TODO pages**
+  build_todo_docs.status_bucket filed dropped, merged, replaced and folded items as closed, so build_finished never listed a dropped item while build_progress counted 77 (and 77 others) as dropped.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7761.
+  Filed by the TODO thread.
+
+- [ ] **DOC.124 (bug) The compaction table's text says the taper starts at 1e19 kg**
+  TAPER_START_KG is 1e20 since GEN.1637; the builder writes the text from the constant.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7761.
+  Filed by the TODO thread.
+
+- [ ] **DOC.125 (bug) The life class page writes Colour**
+  build_life_class_rules writes the header in British spelling; the spelling guard reads only the package.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7761.
   Filed by the TODO thread.
 
 ## POP: Population and politics

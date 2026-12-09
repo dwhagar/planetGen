@@ -621,6 +621,14 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | TODO, 2026-12-09 |
+| GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | TODO, 2026-12-09 |
+| GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | TODO, 2026-12-09 |
+| GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | TODO, 2026-12-09 |
+| GEN.2030 | (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K | none | TODO, 2026-12-09 |
+| DOC.123 | (bug) No item ever gets the status dropped in the TODO pages | none | TODO, 2026-12-09 |
+| DOC.124 | (bug) The compaction table's text says the taper starts at 1e19 kg | none | TODO, 2026-12-09 |
+| DOC.125 | (bug) The life class page writes Colour | none | TODO, 2026-12-09 |
 | TEST.923 | (bug) The habitability browser test's fixture has one rated moon | none | TODO, 2026-12-09 |
 | TEST.925 | (bug) test_melt_sulfur's hot body reads 0 against 1000 | none | TODO, 2026-12-09 |
 | TEST.926 | (bug) test_redraw_rates' harness depends on the machine's load | none | TODO, 2026-12-09 |
