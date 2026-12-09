@@ -141,9 +141,10 @@ def sector_star_count(sector):
 
 
 def sector_planet_count(sector):
-    """How many planets orbit the primary host of each of `sector`'s systems (a belt is not a planet). The planets of a wide secondary, a member star or an
-    inner pair's node are not counted here (`StarSystem.all_planets` lists every host's bodies)."""
-    return sum(1 for entry in sector.entries for body in entry.star_system.primary.orbiters if getattr(body, "body_type", None) != "a")
+    """How many planets orbit any host of each of `sector`'s systems: the primary's, a wide secondary's, each member star's and each inner pair node's
+    (`StarSystem.all_planets` lists every host's bodies, the belts among them, and a belt is not a planet). The one count of a sector's planets:
+    the per-sector cost line (`run_galaxy.timing_line`) and the generation summary's totals (`sector_generation_summary_lines`) both read it (OPS.390)."""
+    return sum(1 for entry in sector.entries for body in entry.star_system.all_planets if getattr(body, "body_type", None) != "a")
 
 
 def generate_sector_phenomena(sector, args, galactic_center_dist_ly=None, cloud_field=None, scattered=False,
@@ -1140,7 +1141,7 @@ def sector_generation_summary_lines(sector, args_used):
         lines.append(f"    Phenomena: {phenomena_str}")
 
     stars = sector_star_count(sector)
-    planets = sum(len(entry.star_system.all_planets) for entry in sector.entries)
+    planets = sector_planet_count(sector)
     lines.append(f"    Totals: {len(sector.entries):,} star systems, {stars:,} stars, {planets:,} planets, "
                  f"{len(sector.phenomena):,} phenomena")
     lines.append(
