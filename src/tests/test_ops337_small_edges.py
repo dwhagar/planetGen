@@ -7,7 +7,7 @@ OPS.337: five small edges the bug hunt found by reading, each with the value tha
 * `util/format.py` and `static/unitladder.js`: a duration from half a second under a day read "24h".
 * `util/star_count.py`: a digit `int` refuses ("²"), or a count of thousands of digits, raised `int`'s words in place of the filter's.
 * `util/detmath.py`: `matmul` over an empty inner index raised IndexError, and an array wider than the matrix is tall gave the product of its first columns.
-* `cli/datasets.py`: `datasets status` with a database that does not answer printed a traceback.
+* `cli/datasets.py`: `datasets status` with a database that does not answer printed a traceback (fixed on main by OPS.341's `entry`; the test stays).
 """
 
 import math
@@ -191,8 +191,12 @@ def test_a_value_that_is_no_number_goes_through_the_product_as_numpy_carries_it(
                                    pymysql.err.OperationalError(1049, "Unknown database 'planetgen_control'"),
                                    pymysql.err.ProgrammingError(1146, "Table 'planetgen_control.engine_runs' doesn't exist"),
                                    pymysql.err.InterfaceError(0, "")])
-def test_the_data_check_says_in_one_line_that_it_could_not_run_when_the_database_does_not_answer(monkeypatch, caplog, error):
-    """The run's rows are the ledger's, so the check needs the database as it needs Redis; it ended in a traceback (seen on a machine with no control database, where the test preflight then read every data set as missing)."""
+def test_the_data_check_says_in_one_line_that_it_could_not_run_when_the_database_does_not_answer(monkeypatch, capsys, error):
+    """
+    The run's rows are the ledger's, so the check needs the database as it needs Redis; it ended in a traceback (OPS.337, seen on a machine with no
+    control database, where the test preflight then read every data set as missing). OPS.341's `entry` (PR 7730) turns any error of the command into one
+    line and `EXIT_UNCHECKED`; this holds each of the database's own errors to that, by the path every caller takes (`python -m planetgen.cli.datasets`).
+    """
     from planetgen.cli import datasets as datasets_cli
     from planetgen.queue import wrapper
 
@@ -200,20 +204,9 @@ def test_the_data_check_says_in_one_line_that_it_could_not_run_when_the_database
         raise error
 
     monkeypatch.setattr(wrapper, "run", down)
-    monkeypatch.setattr(datasets_cli, "_chosen", lambda keys: [])
-    assert datasets_cli.run_status([], False) == 1
-    said = [record.getMessage() for record in caplog.records]
-    assert len(said) == 1 and said[0].startswith(f"The data check could not run: ({error.args[0]}, "), "one line with the database's own error number (the log masks the word after `password:`)"
-
-
-def test_an_error_that_is_not_the_database_or_redis_is_not_swallowed_by_the_data_check(monkeypatch):
-    from planetgen.cli import datasets as datasets_cli
-    from planetgen.queue import wrapper
-
-    def broken(*args, **kwargs):
-        raise KeyError("a bug, not a server that is down")
-
-    monkeypatch.setattr(wrapper, "run", broken)
-    monkeypatch.setattr(datasets_cli, "_chosen", lambda keys: [])
-    with pytest.raises(KeyError):
-        datasets_cli.run_status([], False)
+    monkeypatch.setattr(datasets_cli, "_chosen", lambda keys: ["one dataset"])
+    assert datasets_cli.entry(["status"]) == datasets_cli.EXIT_UNCHECKED
+    captured = capsys.readouterr()
+    said = [line for line in (captured.out + captured.err).splitlines() if line.strip()]
+    assert len(said) == 1 and f"The data command could not run: {type(error).__name__}: ({error.args[0]}, " in said[0], (
+        "one line with the error's kind and the database's own error number (the log masks the word after `password:`)")
