@@ -7,10 +7,13 @@ The tilt of a locked or resonant planet from its real precession constant (GEN.1
 A planet that turns once an orbit (locked) or in a resonance such as Mercury's 3:2 has its spin axis in the first **Cassini state**: the axis precesses about the orbit's normal at the
 precession constant `V`, the normal precesses about the Laplace plane at `s` (negative: nodal regression), and the axis settles in the plane of the two with an obliquity
 
-    eps = i |s| / (V + |s|)          (small `i`, the inclination of the orbit to the Laplace plane)
+    V cos(eps) sin(eps) = |s| sin(eps - i)          (the Cassini relation; `i` is the inclination of the orbit to the Laplace plane)
 
-which is 0 where the planet's shape holds the axis to the orbit (`V >> |s|`) and `i` where it does not. The planet's orbit carries several nodal modes (`obliquity_variation`), each of
-them drives the axis on its own in this linear theory, and the tilt is the quadrature sum over the modes `k`: `eps^2 = sum_k (i_k |s_k| / (V + |s_k|))^2`.
+which for small `i` and `V` over `|s|` is `eps = i |s| / (V - |s|)` (GEN.1981: the axis lies beyond the normal, away from the Laplace pole, so the denominator is the difference; the form of before
+this fix had the sum, which is too small by `(V + |s|) / (V - |s|)`). It is 0 where the planet's shape holds the axis to the orbit (`V >> |s|`), grows as `V` falls toward `|s|`, and where `V` is too
+small for state 1 to exist (the relation then has no such root, for small `i` below `V = |s|` and by `(sin^(2/3) i + cos^(2/3) i)^(3/2)` for larger ones) the axis is in state 2 on the pole's side,
+`eps = i |s| / (|s| - V)`, which is `i` at `V = 0` (`mode_tilt_rad` solves the exact relation). The planet's orbit carries several nodal modes (`obliquity_variation`), each of them drives the axis on its own in this
+linear theory, and the tilt is the quadrature sum over the modes `k` of each mode's own, at most a right angle.
 
 **The spin side, `V`.** Peale's form for a body in the p:2 resonance with its orbit (as [R5242] write it: `eps = -c Omega' sin(i) / (c Omega' cos(i) + 2 n C22 (7/2 e - 123/16 e^3) / ... )`), divided
 by the body's moment `C`, gives
@@ -42,10 +45,10 @@ in at an earlier, faster spin: `FOSSIL_FACTOR_RANGE` times the hydrostatic `J2` 
     |s| = (3/2) n J2p (Rp / a)^2 + (3/4) n_p^2 / n
 
 for the moon's mean motion `n` and semi-major axis `a`, the planet's `J2p` (the fluid figure its spin gives it: Jupiter's comes out at 0.0228 against the 0.0147 measured, since the Darwin-Radau relation overstates a giant's figure; the regression is 55 percent high there, which moves a Galilean moon's tilt by under a tenth of a degree), radius `Rp` and mean motion `n_p`. The moon's tilt is the
-same `eps = i |s| / (V + |s|)` with `i` its orbit's inclination to the planet's equator (the Laplace plane of a moon inside the Laplace radius; a moon outside it is taken with the same inclination, a
-simplification) and `V` from the moon's own figure (hydrostatic for the icy moons, a tidally hot Io; fossil for a cold rocky moon). Europa comes out at 0.1 degrees, the Moon at 4 degrees of the 6.7 of its state 2.
+same relation with `i` its orbit's inclination to the planet's equator (the Laplace plane of a moon inside the Laplace radius; a moon outside it is taken with the same inclination, a
+simplification) and `V` from the moon's own figure (hydrostatic for the icy moons, a tidally hot Io; fossil for a cold rocky moon). Europa comes out at 0.1 degrees and the Moon, whose `V / |s|` of 0.23 has no state 1, at its state 2 of 6.7 degrees (GEN.1981).
 
-**What it does not do.** A Cassini state 2 (the Moon's own, reached through a different tidal path); the exact, not small-angle, state; a body in a resonance above 3:2 uses the 3:2 coefficient; the
+**What it does not do.** How a body gets into state 2 (the Moon's own, reached through a different tidal path: it is put there when state 1 does not exist, not tracked); a body in a resonance above 3:2 uses the 3:2 coefficient; the
 Laplace plane of a moon outside the Laplace radius.
 """
 
@@ -94,18 +97,65 @@ def precession_rad_yr(j2, c22, moment_factor, mean_motion_rad_s, eccentricity, r
     return max(0.0, mean_motion_rad_s / moment_factor * figure * constants.SECONDS_PER_YEAR)
 
 
+def mode_tilt_rad(precession, speed, amplitude):
+    """
+    The obliquity, radians, of a body whose axis is in a Cassini state of one nodal mode (GEN.1981): the root of the Cassini relation `V cos(eps) sin(eps) = |s| sin(eps - i)` for the precession
+    constant `V` (`precession`, radians per year), the regression `|s|` of the node (`speed`) and the orbit's inclination `i` (`amplitude`, radians) to the Laplace plane.
+
+    State 1, where the axis stays beside the orbit's normal and `V` holds it (`V` over about `|s|`), is the root nearest 0 on the side of the normal away from the Laplace pole; for small `i` it is
+    `eps = |s| i / (V - |s|)`, which grows without a bound as `V` falls to `|s|` and is more than `i` below `V = 2 |s|`. Where `V` is too small for that state (the relation has no such root: the Moon's
+    `V / |s|` of 0.23) the body is in state 2, the root between `i` and a right angle, `|s| i / (|s| - V)` for small `i`: 6.7 degrees for the Moon against the 5.14 degrees of its orbit. `V` of 0 gives
+    `i` (the axis in the Laplace pole); no regression or no inclination gives 0.
+    """
+    if not (speed > 0.0 and amplitude > 0.0):
+        return 0.0
+    if amplitude >= 0.5 * math.pi or precession <= 0.0:
+        return amplitude
+
+    def relation(eps):
+        return precession * math.cos(eps) * math.sin(eps) - speed * math.sin(eps - amplitude)
+
+    low, high = -0.5 * math.pi, 0.0       # the relation is positive at both ends; state 1 exists when it dips under 0 between them
+    for _ in range(_SEARCH_STEPS):
+        left, right = low + (high - low) / 3.0, high - (high - low) / 3.0
+        if relation(left) < relation(right):
+            high = right
+        else:
+            low = left
+    bottom = 0.5 * (low + high)
+    if relation(bottom) <= 0.0:
+        return -_bisect(relation, bottom, 0.0)
+    return _bisect(relation, amplitude, 0.5 * math.pi)
+
+
+_SEARCH_STEPS = 100
+"""int: The steps of the search for the dip of the Cassini relation and of the bisection that finds its root (numerical: the interval falls to under a trillionth of a radian). Source tier T9, tweak level L0."""
+
+
+def _bisect(relation, start, end):
+    """The root of `relation` between `start` and `end`, where it changes sign (the root of state 1 lies between the dip and 0, that of state 2 between `i` and a right angle)."""
+    positive = relation(start) > 0.0
+    for _ in range(_SEARCH_STEPS):
+        middle = 0.5 * (start + end)
+        if (relation(middle) > 0.0) == positive:
+            start = middle
+        else:
+            end = middle
+    return 0.5 * (start + end)
+
+
 def tilt_deg(modes, precession):
     """
-    The obliquity of a body in the first Cassini state, degrees: the quadrature sum over the nodal modes of `i_k |s_k| / (V + |s_k|)`, each mode with its frequency `s_k` (radians per year) and amplitude
-    `i_k` (radians) as `obliquity_variation.Mode` has them. 0 for a body with no mode (an orbit in the plane).
+    The obliquity of a body in the first Cassini state, degrees: the quadrature sum over the nodal modes of `mode_tilt_rad` of each mode with its frequency `s_k` (radians per year) and amplitude
+    `i_k` (radians) as `obliquity_variation.Mode` has them, at most a right angle. 0 for a body with no mode (an orbit in the plane).
     """
     total = 0.0
     for mode in modes:
         speed = abs(mode.frequency_rad_yr)
         if speed <= obliquity_variation.MODE_FLOOR_RAD_YR:
             continue
-        total += (mode.amplitude_rad * speed / (precession + speed)) ** 2
-    return math.degrees(math.sqrt(total))
+        total += mode_tilt_rad(precession, speed, mode.amplitude_rad) ** 2
+    return min(math.degrees(math.sqrt(total)), 90.0)
 
 
 def moon_regression_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, planet_radius_m, planet_mean_motion_rad_s):
@@ -133,9 +183,7 @@ def locked_tilt_deg(body, heat_flux_w_m2, modes, mean_motion_rad_s, turns_per_or
     j2_hydro, _ = hydrostatic_figure(body.mass, body.radius * 1000.0, moment_factor, spin_rate, mean_motion_rad_s, eccentricity)
     j2, c22 = frozen_figure(j2_hydro, is_relaxed(body, heat_flux_w_m2), u)
     precession = precession_rad_yr(j2, c22, moment_factor, mean_motion_rad_s, eccentricity, turns_per_orbit > 1.0)
-    inclination = abs(getattr(body, "orbital_inclination_deg", 0.0) or 0.0)
-    ceiling = min(inclination, 180.0 - inclination)      # `x` is at most 1 (GEN.1165): the quadrature sum of the modes' amplitudes can pass the orbit's inclination of this moment, the tilt does not
-    return min(tilt_deg(modes, precession), ceiling)
+    return tilt_deg(modes, precession)       # at most a right angle; no cap at the orbit's inclination, since a state 1 axis lies beyond the normal and a state 2 axis beyond the pole (GEN.1981)
 
 
 def locked_moon_tilt_deg(moon, planet, heat_flux_w_m2, moon_period_yr, u):
@@ -155,4 +203,4 @@ def locked_moon_tilt_deg(moon, planet, heat_flux_w_m2, moon_period_yr, u):
     regression = moon_regression_rad_yr(n, moon.distance * constants.AU_TO_M, planet_j2, planet.radius * 1000.0, n_planet)
     inclination = abs(getattr(moon, "orbital_inclination_deg", 0.0) or 0.0)
     inclination = min(inclination, 180.0 - inclination)
-    return min(tilt_deg([obliquity_variation.Mode(-regression, math.radians(inclination))], precession), inclination)
+    return tilt_deg([obliquity_variation.Mode(-regression, math.radians(inclination))], precession)
