@@ -73,6 +73,42 @@ def test_the_templates_and_pages_are_in_american_spelling():
     assert not found, "British spelling in a template or page (DOC.102):\n  " + "\n  ".join(sorted(found))
 
 
+SCRIPTS = os.path.join(os.path.dirname(PACKAGE), "..", "scripts")
+
+BUILDER_NAMES = ("Centre de ", "VizieR catalogue access tool", "the page is filed as sulphur", "ammonium sulphate", "ammonium hydrosulphide",
+                 "sulphuric acid", "catalogue.py")
+"""tuple: What a page builder writes in a source's own spelling: a French institute's name, the title of a tool, the name a source files a
+page under, the British synonyms a material is searched by, and the name of a module."""
+
+
+def _builder_files():
+    for name in sorted(os.listdir(SCRIPTS)):
+        if name.startswith("build_") and name.endswith(".py"):
+            yield os.path.join(SCRIPTS, name)
+    templates = os.path.join(SCRIPTS, "todo_docs")
+    for name in sorted(os.listdir(templates)):
+        if name.endswith((".html", ".js", ".css")):
+            yield os.path.join(templates, name)
+
+
+def test_what_the_page_builders_write_is_in_american_spelling():
+    """DOC.125: a builder writes words of its own (a title, a header, a count line) that no scan of the package reads; the page that came
+    out of one said "Colour" for a week. Read every sentence the builders and the templates of the TODO pages hold."""
+    found = []
+    for path in _builder_files():
+        if path.endswith(".py"):
+            pieces = _shown_strings(path)
+        else:
+            with open(path, encoding="utf-8", errors="ignore") as handle:
+                pieces = list(enumerate(handle.read().split("\n"), 1))
+        for line, text in pieces:
+            for name in BUILDER_NAMES:
+                text = text.replace(name, " ")
+            for _rule, detail in plainwords.british_spellings(MARKUP_NAME.sub(" ", text)):
+                found.append(f"{os.path.basename(path)}:{line}: {detail}")
+    assert not found, "British spelling in what a page builder writes (DOC.125):\n  " + "\n  ".join(sorted(found))
+
+
 def test_the_word_list_knows_the_spellings_the_sweep_found():
     for british in ("the cancelled run", "a disc of gas", "the catalogue", "moves towards", "a modelled value", "a labelling pass"):
         assert plainwords.british_spellings(british), british
