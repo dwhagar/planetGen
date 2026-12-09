@@ -2,6 +2,42 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5085+db288.gen150.api15] - 2026-12-09
+
+**Headline:** A release no longer leaves the site and the architecture map out of date on main.
+
+### Fixed
+- OPS.391: the release commit changes `README.md`'s version badge and `src/planetgen/_version.py`, and `docs/site/repo/README.html`, `docs/site/nav.json` and `docs/generated/architecture-map.html` print them, so `build_docs_site.py --check`, `test_the_site_is_up_to_date` and the architecture map's own check went red on main after every release, and every PR that rebuilt the pages collided on those three files. `scripts/bump_version.py` now runs the builders of `VERSION_PAGE_BUILDERS` (the architecture map and the site) in the checkout after it writes a release, and the release commit adds their outputs. The stamp workflow installs `markdown-it-py` (the version of `requirements.lock`) for the site builder. A builder that fails stops the stamp and names itself. A trial stamp of a note on the tree moved exactly those three pages and left both checks green.
+- Tests: `test_bump_version.py` (a stamp rebuilds the pages, a committed stamp carries them, a failing builder stops it, and every tracked page under `docs/generated`, `docs/site` and `docs/reference` that prints the current version is an output of a listed builder, so a new page that prints it must be listed).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5084+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The neighborhood fill of the Sector page and the Generate page now gives the sky around the whole filled sphere its bright stars, as `planetgen galaxy --center-sector` and the block fill already did.
+
+### Fixed
+- GEN.2022: the bright-star backfill after `run_galaxy.generate_sector_neighborhood` (`POST /api/sectors/<id>/generate-neighborhood`) went out from the one sector the request named (`_api_fill`, `_generate_batch_as_runs(..., center_pc=center)`), so with the default 12 pc sphere only the 30 or so cells just past its edge got stars and the rest of the sphere's edge got no 1 solar mass ring. `planetgen galaxy --center-sector ID --radius-pc 12` and `generate_block` backfill out from every new sector. All three doors now do: `_api_fill` and `_generate_batch_as_runs` no longer take a center, so the backfill stage takes the centers of every sector created since the fill began. Sector contents are unchanged (GEN.633 takes a sector to the deepest floor before its fill); only the unfilled sky around the fill is.
+- `docs/design/generation/mass-backfill.md` and the docstrings of `tuning.DEFAULT_GENERATE_RADIUS_PC` and `generate_sector_neighborhood` now say it one way.
+- Tests in `src/tests/test_api_fill_backfill.py`: the one path of an API fill asks the backfill stage with no center and then settles; a fill that made no sector runs neither stage.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5083+db288.gen150.api15] - 2026-12-09
+
+**Headline:** Three page builders now write what is true: the TODO pages list the dropped items as dropped, the compaction table names the taper's real start, and the life class page spells color in American.
+
+### Fixed
+- DOC.123: `scripts/build_todo_docs.py status_bucket` filed the number map's dropped, merged, replaced and folded items as `closed`, a name no page counted, so `build_finished` never listed a thread's dropped items (the version plan had none of 3,655 finished rows marked dropped) and the execution plan's goal chips never showed one, while `build_progress` counted every non-open, non-done item with a ledger row as dropped (154, with the 77 whose status is `other`). One rule now: `status_bucket` says `open`, `done`, `dropped` or `other`, the reference page's filter and counts use `dropped`, and the progress counts only done and dropped items (77 dropped). The finished lists carry the same 77. The generated pages under `docs/generated/` are rebuilt in this change.
+- DOC.124: `scripts/build_compaction_table.py` wrote "porosity tapered to zero between 1e19 and 1e21 kg" in the table's `method` and `sources.taper` after GEN.1637 moved the taper's start to 1e20 kg. `taper_texts()` writes both from `TAPER_START_KG` and `TAPER_END_KG`; the committed `compaction_table.json` holds the two texts the builder writes (its numbers are unchanged).
+- DOC.125: `scripts/build_life_class_rules.py` wrote the header "Colour in visible light"; it is "Color" and `docs/design/habitability/life-class-rules.md` is rebuilt. The guard missed it because `test_american_spelling` reads the strings of the `planetgen` package only, and the whole-tree sweep (`scripts/american_spelling_sweep.py`) has no rule for `colour` and skips `docs/design/`. A test now reads the built page.
+- Tests: `test_todo_docs.py` (the buckets, a dropped item listed and counted as dropped, the real map's finished lists agree with the progress counts), `test_compaction.py` (the table's texts name the endpoints the taper has), `test_life_class_rules_doc.py` (the built page is in American spelling).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5082+db288.gen150.api15] - 2026-12-09
 
 **Headline:** Five more modules of the database package (the stored point columns, the fingerprint tree, the region sums, the nebula block sums and the members of scattered multi-star systems) now describe what they do today: 32 descriptions are new and 6 are corrected or extended, and nothing that runs is changed.
