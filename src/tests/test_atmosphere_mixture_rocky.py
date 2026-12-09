@@ -124,6 +124,20 @@ def test_argon_grows_with_the_age_of_the_body():
     assert old[0] > young[0] > 0
 
 
+def test_argon_is_the_decay_of_the_formation_mix_and_saturates_when_the_potassium_is_spent():
+    """GEN.2027: the 40Ar of an age is the 40K of the formation mix that has decayed (`1 - e^(-lambda age)`), not the 40K of today grown by `e^(lambda age) - 1`, which is 20 times too much at 10 Gyr."""
+    with draw.bound(3):
+        recipe = RECIPES.draw_all(subject(), categories=md.ROCKY_CATEGORIES)
+
+    def argon(age):
+        with draw.bound(9):
+            return md.rocky_inventory(subject(age_gy=age), recipe, {})["Ar"]
+    earth, double, ten = argon(4.568), argon(9.136), argon(10.0)
+    assert double / earth == pytest.approx(-math.expm1(-md.K40_DECAY_PER_GY * 9.136) / -math.expm1(-md.K40_DECAY_PER_GY * 4.568))
+    assert 1.0 < double / earth < 1.1 and ten < 1.15 * earth                       # the potassium is spent: Earth's age holds 92 percent of what the rock will ever make
+    assert md.K40_FORMATION_ABUNDANCE == pytest.approx(1.17e-4 * math.exp(md.K40_DECAY_PER_GY * 4.568), rel=0.01)       # today's 1.17e-4 decayed back to the Solar System's birth
+
+
 def test_the_equilibrium_temperature_is_the_surface_one_above_the_quench_and_the_quench_below_it():
     hot = mixture(2, ts_k=1100.0, long_lived_geology=False)
     assert hot.temperature_k == pytest.approx(1100.0)
