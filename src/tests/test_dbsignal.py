@@ -141,6 +141,7 @@ def test_a_database_that_stops_answering_holds_admission_and_lets_go_when_it_ans
         wall.now += 1.0
         controller.turn()
     assert controller.holding() is None and said[-1][0] == "admitting again"
+    assert said[-1][1].startswith("the database has been calm for")        # OPS.355: not "the host"
 
 
 def test_the_memory_controllers_own_reason_is_unchanged():

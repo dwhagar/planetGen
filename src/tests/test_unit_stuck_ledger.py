@@ -138,6 +138,7 @@ def test_a_stuck_unit_whose_stop_never_takes_effect_fails_the_run(conn, control,
     follower.step([], {})
     state = runrecord.read_run(conn, run)
     assert state["state"] == "failed" and "could not be stopped" in state["error"]
+    assert "stuck once" in state["error"] and "stuck twice" not in state["error"]       # OPS.360: the unit was found stuck once
 
 
 def test_a_dead_beat_of_a_ledgered_unit_that_is_ready_again_is_not_acted_on(conn, control, ledgered):

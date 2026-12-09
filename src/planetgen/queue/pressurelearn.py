@@ -213,6 +213,7 @@ class Recorder:
         self.retry_after = 0.0
         self.cached = typed()
         self.cached_at = None
+        self.purged_day = None      # the day (UTC, counted from 1970) on which the old minutes were last purged by this process
 
     def note(self, reading, held, asked=False):
         """One look at `reading`: `held` says whether the controller held admission, `asked` whether it asked a job to stop on this look."""
@@ -232,6 +233,12 @@ class Recorder:
             row[6] = min(_MINUTE, row[6] + max(0.0, now - row[8]))
         row[7] += 1 if asked else 0
         row[8] = now
+
+    def flush(self):
+        """Writes the open minute and closes it: called as the supervisor ends, so the minute in which it stopped is in the record (OPS.365)."""
+        row, self.current = self.current, None
+        if row is not None and enabled():
+            self._write(row)
 
     def note_database(self, latency_ms, baseline_ms):
         """One probe of the database (`dbsignal.Look`): the slowest of the open minute is kept, with the calm figure it was judged against. A look before the minute is open (the memory controller looks first each turn) is left out."""
@@ -256,9 +263,11 @@ class Recorder:
                              " db_probe_max_ms = IF(pressure_minutes.db_probe_max_ms IS NULL, written.db_probe_max_ms, GREATEST(pressure_minutes.db_probe_max_ms, COALESCE(written.db_probe_max_ms, 0)))",
                              (row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], 1 if row[9] else 0, row[10], row[11]))
                 conn.commit()
-                if int(row[0] // _MINUTE) % 1440 == 0:
+                day = int(row[0] // 86400)
+                if self.purged_day != day:      # the first minute written on a day, not only the minute 00:00 (a supervisor down then skipped the day: OPS.365)
                     conn.execute("DELETE FROM pressure_minutes WHERE minute_start < NOW() - INTERVAL ? DAY", (2 * WINDOW_DAYS,))
                     conn.commit()
+                    self.purged_day = day
             finally:
                 conn.close()
         except Exception as exc:  # noqa: BLE001 -- a record is never worth the supervisor's turn
