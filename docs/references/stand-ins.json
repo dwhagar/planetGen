@@ -58915,11 +58915,11 @@
           "fields": [
             [
               "What it is",
-              "belt_origin.PEBBLE_DRIFT_FACTOR 1.1, the pebbles of a drift-limited disk fall in over 1 / (1.1 Z Omega): the drift-limited Stokes number is 0.55 Z / eta and the drift speed 2 St eta v_K, so eta drops out"
+              "belt_origin.PEBBLE_DRIFT_FACTOR 0.55, the pebbles of a drift-limited disk fall in over 1 / (0.55 Z Omega): the drift-limited Stokes number is 0.55 Z / (2 eta) and the drift speed 2 St eta v_K, so eta drops out (GEN.1983: was 1.1, which counted the 2 twice)"
             ],
             [
               "The range it moves in",
-              "0.5 to 2"
+              "0.3 to 1.1"
             ],
             [
               "Where it holds",
@@ -58946,7 +58946,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "belt_origin.PEBBLE_DRIFT_FACTOR 1.1, the pebbles of a drift-limited disk fall in over 1 / (1.1 Z Omega): the drift-limited Stokes number is 0.55 Z / eta and the drift speed 2 St eta v_K, so eta drops out"
+          "what": "belt_origin.PEBBLE_DRIFT_FACTOR 0.55, the pebbles of a drift-limited disk fall in over 1 / (0.55 Z Omega): the drift-limited Stokes number is 0.55 Z / (2 eta) and the drift speed 2 St eta v_K, so eta drops out (GEN.1983: was 1.1, which counted the 2 twice)"
         },
         {
           "burn_down": null,
