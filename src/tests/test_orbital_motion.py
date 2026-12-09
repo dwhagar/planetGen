@@ -248,7 +248,8 @@ def test_a_close_in_planet_locks_to_its_star():
 
 def test_period_uses_the_actual_primary_not_always_the_star(bodies):
     """
-    Kepler's third law: T(years) = sqrt(a(AU)^3 / M_primary(Msun)). A
+    Kepler's third law for two bodies: T(years) = sqrt(a(AU)^3 / (M_primary + m_body)(Msun)) (GEN.1934: the
+    orbit turns at the rate of both masses). A
     planet's primary is its host star; a moon's primary is its parent
     planet -- NOT the star, even though `moon.star` is set to the same
     (grand-owning) star object for other purposes (life chemistry, zone
@@ -259,13 +260,13 @@ def test_period_uses_the_actual_primary_not_always_the_star(bodies):
     planets, moons = bodies
     for planet in planets:
         primary_mass_sol = planet.star.mass / pc.SOLAR_MASS_TO_KG
-        expected_period = math.sqrt(planet.distance ** 3 / primary_mass_sol)
+        expected_period = math.sqrt(planet.distance ** 3 / (primary_mass_sol + planet.mass / pc.SOLAR_MASS_TO_KG))
         assert planet.period == pytest.approx(expected_period, rel=1e-9)
 
     for planet in planets:
         for moon in planet.moons:
             primary_mass_sol = planet.mass / pc.SOLAR_MASS_TO_KG
-            expected_period = math.sqrt(moon.distance ** 3 / primary_mass_sol)
+            expected_period = math.sqrt(moon.distance ** 3 / (primary_mass_sol + moon.mass / pc.SOLAR_MASS_TO_KG))
             assert moon.period == pytest.approx(expected_period, rel=1e-9)
             # The (wrong) star-mass-based formula would give a wildly
             # different answer -- confirms this isn't accidentally passing
