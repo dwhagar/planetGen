@@ -621,6 +621,74 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| TEST.923 | (bug) The habitability browser test's fixture has one rated moon | none | TODO, 2026-12-09 |
+| TEST.925 | (bug) test_melt_sulfur's hot body reads 0 against 1000 | none | TODO, 2026-12-09 |
+| TEST.926 | (bug) test_redraw_rates' harness depends on the machine's load | none | TODO, 2026-12-09 |
+| TEST.928 | (bug) circumbinary_light's close-pair factor falls below one | none | TODO, 2026-12-09 |
+| TEST.929 | Every load_old_schema(N) in the tests has its fixture file | none | TODO, 2026-12-09 |
+| TEST.932 | Function tests of the job engine's small functions | none | TODO, 2026-12-09 |
+| TEST.933 | Function tests of the job engine's judges | none | TODO, 2026-12-09 |
+| TEST.935 | (bug) 16 of 310 test names cited in stand-in-values.md do not exist | none | TODO, 2026-12-09 |
+| TEST.936 | (bug) rich_galaxy_cache.key_of hashes comments and templates | none | TODO, 2026-12-09 |
+| TEST.937 | (bug) The site_db build takes 1,140 s against 900 s on a 4-core box | none | TODO, 2026-12-09 |
+| TEST.938 | (bug) test_near builds its galaxy per test from random sectors | none | TODO, 2026-12-09 |
+| TEST.939 | (bug) test_map_black.py is missing from guard_tests.txt | none | TODO, 2026-12-09 |
+| TEST.941 | (bug) test_work_units' galaxy run went past 3,840 s; its own 3,600 s limit did not stop it | none | TODO, 2026-12-09 |
+| TEST.942 | (bug) The deploy health wait checks its deadline before it prints | none | TODO, 2026-12-09 |
+| GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | TODO, 2026-12-09 |
+| GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | TODO, 2026-12-09 |
+| GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | TODO, 2026-12-09 |
+| GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | TODO, 2026-12-09 |
+| GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | TODO, 2026-12-09 |
+| GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | TODO, 2026-12-09 |
+| GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | TODO, 2026-12-09 |
+| GEN.2017 | (bug) The one-off rogue planet is always a brown dwarf | none | TODO, 2026-12-09 |
+| GEN.2018 | (bug) A supernova remnant's black hole core has no age or mass class | none | TODO, 2026-12-09 |
+| GEN.2019 | (bug) cloud.py holds its own parsec in centimetres | none | TODO, 2026-12-09 |
+| GEN.2020 | (bug) clusters.py holds unregistered literals | none | TODO, 2026-12-09 |
+| GEN.2021 | (bug) Three modules hold their own Earth mass | none | TODO, 2026-12-09 |
+| GEN.2022 | (bug) The API neighborhood fill backfills bright stars from the center sector only | none | TODO, 2026-12-09 |
+| OPS.380 | (bug) pagerun.read counts STARTING_LIMIT from job creation | none | TODO, 2026-12-09 |
+| OPS.381 | (bug) One failed Cancel look on a dead control connection stops a step | none | TODO, 2026-12-09 |
+| OPS.382 | (bug) A non-object step-times.json fails every job | none | TODO, 2026-12-09 |
+| OPS.384 | (bug) The disk gate holds a run only once per supervisor life | none | TODO, 2026-12-09 |
+| OPS.385 | (bug) A memory kill no longer writes its killed_memory job_profiles row | none | TODO, 2026-12-09 |
+| OPS.388 | (bug) beatjudge measures its wait from the last count change | none | TODO, 2026-12-09 |
+| OPS.389 | (bug) Two messages read 'the run None before' | none | TODO, 2026-12-09 |
+| OPS.390 | (bug) run_sector's planet counts disagree | none | TODO, 2026-12-09 |
+| SEC.57 | (bug) The job argument encoder stores the MySQL password in the Redis job hash | none | TODO, 2026-12-09 |
+| PERF.302 | (bug) breakpoints.Declaration.legal_cuts is rebuilt per read | none | TODO, 2026-12-09 |
+| PERF.303 | A full random system takes 20 to 554 s, 96 percent in the air solver | none | TODO, 2026-12-09 |
+| PERF.304 | (bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core | none | TODO, 2026-12-09 |
+| UX.337 | (bug) The star mix fields total 99.98 | none | TODO, 2026-12-09 |
+| UX.338 | (bug) Typed commands drop values silently | none | TODO, 2026-12-09 |
+| UX.339 | (bug) Template find W38 | none | TODO, 2026-12-09 |
+| UX.340 | (bug) Template find W39a | none | TODO, 2026-12-09 |
+| UX.341 | (bug) Template find W39b | none | TODO, 2026-12-09 |
+| UX.342 | (bug) Template find W40 | none | TODO, 2026-12-09 |
+| UX.343 | (bug) Template find W41, the queue page's #history anchor | none | TODO, 2026-12-09 |
+| UX.344 | (bug) Template find W42 | none | TODO, 2026-12-09 |
+| UX.345 | (bug) Template find W45 | none | TODO, 2026-12-09 |
+| UX.346 | (bug) Template find W48 | none | TODO, 2026-12-09 |
+| UX.347 | (bug) Template find W49 | none | TODO, 2026-12-09 |
+| UX.348 | (bug) search_values.value_text prints raw 4g numbers | none | TODO, 2026-12-09 |
+| UX.349 | (bug) admin/stats flashes its success off-screen | none | TODO, 2026-12-09 |
+| DB.140 | (bug) countcache serves a too-old answer and ignores Redis after local memory | none | TODO, 2026-12-09 |
+| DB.141 | (bug) stats.bright_star_counts overcounts after deletes | none | TODO, 2026-12-09 |
+| DB.142 | (bug) A sector delete or regenerate leaves drifted sectors stale | none | TODO, 2026-12-09 |
+| DB.143 | (bug) An orbit refile does not refresh the edited sectors | none | TODO, 2026-12-09 |
+| DB.144 | (bug) replace_star_system_content does not refresh the system summary or sector figures | none | TODO, 2026-12-09 |
+| DB.145 | (bug) parity.reconcile counts a CRC-failing group record as recomputed | none | TODO, 2026-12-09 |
+| DB.146 | (bug) check-db's 'and N more' counts fetched rows | none | TODO, 2026-12-09 |
+| DB.147 | (bug) Renames keep no former designation | none | TODO, 2026-12-09 |
+| DB.148 | (bug) update_sector skips _require_unique_name | none | TODO, 2026-12-09 |
+| NAV.84 | (bug) The children tree omits node-parented planets and belts and planet-parented trojan regions | none | TODO, 2026-12-09 |
+| API.60 | (bug) The nearest dense-core refusal message is circular and drops smaller-rung rows | none | TODO, 2026-12-09 |
+| ADM.158 | (bug) The editor's belt save writes 8 of about 31 columns and no members | none | TODO, 2026-12-09 |
+| VIEW.49 | (bug) stars_in_sphere misses the built black holes, neutron stars and quasars of generated sectors | none | TODO, 2026-12-09 |
+| GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | TODO, 2026-12-09 |
+| GEN.2024 | (bug) A world that fits no class is named Carbon dioxide world | none | TODO, 2026-12-09 |
+| GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | TODO, 2026-12-09 |
 | GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | TODO, 2026-12-04 |
 | GEN.1996 | (bug) Small bodies get the moons their draw gives them | none | TODO, 2026-12-04 |
 | GEN.1998 | The moon rate of large trans-Neptunian dwarf planets | none | TODO, 2026-12-04 |
