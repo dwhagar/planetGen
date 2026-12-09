@@ -70,7 +70,7 @@ nebula is generated around its own new hot white dwarf system
 ordinary systems (`flag_fast_stars`), and emission and reflection nebulae
 grow around a sector's own hot stars (`add_star_hosted_nebulae`). In a
 galaxy-placed sector the "molecular-cloud" roll gives way to the galaxy's
-cloud field (`nebulaField`, GEN.47). Diffuse gas (classes A-B) fills about
+cloud field (`galaxy.nebula_field`, GEN.47). Diffuse gas (classes A-B) fills about
 half the disk, so it is the background, not generated."""
 
 POPULATION_AGED_KINDS = registry.kinds(aged_by_population=True)
@@ -79,6 +79,7 @@ POPULATION_AGED_KINDS = registry.kinds(aged_by_population=True)
 population's window and age law."""
 
 _SECTOR_ROLL = {row.kind: row for row in registry.rows(sector_roll=True)}
+"""dict: Each kind `generate_sector_phenomena` rolls with its row of the phenomena table, by kind (`_rolled`)."""
 
 
 def _rolled(kind):
@@ -140,7 +141,8 @@ def sector_star_count(sector):
 
 
 def sector_planet_count(sector):
-    """How many planets `sector`'s systems hold (a belt is not a planet)."""
+    """How many planets orbit the primary host of each of `sector`'s systems (a belt is not a planet). The planets of a wide secondary, a member star or an
+    inner pair's node are not counted here (`StarSystem.all_planets` lists every host's bodies)."""
     return sum(1 for entry in sector.entries for body in entry.star_system.primary.orbiters if getattr(body, "body_type", None) != "a")
 
 
@@ -150,13 +152,21 @@ def generate_sector_phenomena(sector, args, galactic_center_dist_ly=None, cloud_
     """
     Populates an already-built `sector` with its exotic phenomena, each
     kind in `SECTOR_PHENOMENON_KINDS` sampled independently by a Poisson
-    draw (`spaceSector._sample_poisson_count`, the same mechanism
+    draw (`galaxy.sector._sample_poisson_count`, the same mechanism
     `--density`'s own system count uses) whose mean is the kind's rate
     per star (`program_constants.phenomenon_rate_per_star`, from Boss's
-    research density at the solar neighborhood) times the sector's star
+    research density at the solar neighborhood; the black holes and
+    neutron stars take `remnant_density.rate_per_star`) times the sector's star
     count. A star count already tracks the local stellar density, so a
     denser sector gets proportionally more. A local-density sector gets
-    about 58 rogue planets and 2 brown dwarfs; rarer kinds mostly none.
+    about 2 brown dwarfs; rarer kinds mostly none. No rogue planet is
+    rolled: rogue planets are the bodies systems throw out (GEN.1111)
+    and the top-up's (`topup_stage`).
+
+    After the rolled kinds come the nebulae grown around the sector's hot
+    stars (`add_star_hosted_nebulae`) and, in a galaxy-placed sector, the
+    protostars of its clouds and the members of its emission regions
+    (`add_cloud_protostars`, `add_emission_members`).
 
     Black holes and neutron stars are real, stellar-mass gravitating
     bodies, so they're added via `SpaceSector.add_phenomenon`'s
@@ -171,7 +181,8 @@ def generate_sector_phenomena(sector, args, galactic_center_dist_ly=None, cloud_
             system already added via `add_system`, so their Hill spheres
             are in place for a black hole's/neutron star's own placement
             check) to add phenomena to, in place.
-        args (argparse.Namespace): Parsed arguments (none is read here).
+        args (argparse.Namespace): Parsed arguments, passed on to the builders this calls (the systems of
+            a planetary nebula, a protostar or an emission member are made from them).
         galactic_center_dist_ly (float, optional): As in `generate_sector`
             -- threaded into a standalone black hole's/neutron star's own
             Hill-sphere/galactic-orbit calculation, exactly like every star
@@ -197,7 +208,7 @@ def generate_sector_phenomena(sector, args, galactic_center_dist_ly=None, cloud_
             scaled by the `"nebula"` factor. A kind without one, and a
             sector with none given (a standalone sector), keeps factor 1.
 
-        neighbour_hosts (iterable): The emission regions (D and E) lit by pre-placed hot stars in the neighbouring sectors,
+        neighbour_hosts (iterable): The emission regions (D and E) lit by pre-placed hot stars in the neighboring sectors,
             `(nebula, host_name, host_position_pc)` each (`FillContext.emission_hosts`, GEN.321): this sector builds the
             ionizing members of each whose points fall inside it.
         fill (brightStars.FillContext, optional): For a galaxy-placed sector, its fill: a brown dwarf takes a
@@ -485,7 +496,7 @@ def add_emission_members(sector, args, cloud_field, own_hosts, neighbour_hosts=(
     """
     Builds the ionizing members of the emission regions (D and E) that reach `sector` (GEN.321): those lit by a star in
     this sector (`own_hosts`, `add_star_hosted_nebulae`'s `hosts_out`, the star's point sector-local) and those lit by a
-    pre-placed star in a neighbouring one (`neighbour_hosts`, galaxy-frame points). Each region's members are
+    pre-placed star in a neighboring one (`neighbour_hosts`, galaxy-frame points). Each region's members are
     `nebula_contents.emission_members` of its seed star's point, the same in every sector that reaches it, and the sector
     builds the ones whose points fall inside it. The seed star itself is the host and already real.
 
@@ -574,7 +585,7 @@ def add_galactic_nucleus(sector, args, galactic_center_dist_ly, mass_solar=None)
     supermassive `BlackHole` (like Sagittarius A*), so every galaxy has one.
 
     There is only ever one nucleus, and only at the origin.
-    `generate_and_save_sector_at` calls this for exactly one sector per
+    `run_galaxy.generate_and_save_sector_at` calls this for exactly one sector per
     galaxy, `NUCLEUS_ADDRESS` (shell 0, the one core cell, which is
     centered on the origin, so picking it keeps it to a single roll).
 
@@ -918,7 +929,9 @@ def generate_sector(args, galactic_center_dist_ly=None, cell=None, fill=None, cl
             first, and every other system takes its age from the stellar
             population mix there and stays below the bright-star
             threshold; a `--density` count shrinks by the bright stars'
-            share so the expected total is unchanged.
+            share so the expected total is unchanged, and by the share of
+            the sector's mass that came to rest here from elsewhere
+            (`fill.resident_share`, GEN.1124).
         cloud_field (tuple, optional): See `generate_sector_phenomena`.
 
     Returns:
@@ -932,8 +945,10 @@ def generate_sector(args, galactic_center_dist_ly=None, cell=None, fill=None, cl
               `generate_sector_phenomena`). When `args.density` drove the
               system count (see below) and both that Poisson draw and
               `generate_sector_phenomena`'s own independent draws came
-              back completely empty, one system is force-added anyway --
-              see the "guaranteed non-empty" note below.
+              back completely empty, one system is force-added anyway,
+              except in a cell the fill builds from its pre-placed stars
+              alone (`fill.capped`) -- see the "Guaranteed non-empty"
+              comment in the body.
 
     Capacity
     --------
@@ -1074,8 +1089,8 @@ def _log_summary(text, say=None):
 def sector_generation_summary_lines(sector, args_used):
     """
     Builds the per-sector status lines every sector-generating command
-    (`sector`, `galaxy`'s three modes) prints right after a sector is
-    saved: how many star systems of each spectral class and phenomena of
+    (`sector`, `sectors`, `galaxy`) logs right after a sector is
+    saved (a run of many sectors logs them at debug, OPS.172): how many star systems of each spectral class and phenomena of
     each type were actually generated, plus how the sector's actual star
     count compares to what its own local density predicted -- so a run's
     output is enough on its own to sanity-check what came out of it,
@@ -1092,9 +1107,10 @@ def sector_generation_summary_lines(sector, args_used):
             per-sector result, not necessarily the top-level parsed args).
 
     Returns:
-        str: Two or three newline-joined, already-indented lines: systems
+        str: Three or four newline-joined, already-indented lines: systems
             by spectral class, phenomena by type (omitted when the sector
-            has none), and actual vs. expected star density (`1.0` =
+            has none), the totals (star systems, stars, every host's planets
+            and belts, phenomena), and actual vs. expected star density (`1.0` =
             real local stellar density, matching `--density`'s own
             convention).
     """
@@ -1141,17 +1157,21 @@ class UnplacedSectorsFollower(followed.Follower):
     """
 
     key = "unplaced"
+    """str: The key of the run's one stage."""
 
     def __init__(self, args):
+        """Takes the stage's label from the run's own step (`commands.build_steps`) and starts the ticker that says how many sectors are saved."""
         super().__init__(args)
         self.label = commands.build_steps("sector", args)[0].label
         self._ticker = Ticker("Sectors saved", total=getattr(args, "num_sectors", None) or None)
         self._saved = 0
 
     def params(self):
+        """The parameters of the run's one step, as `commands.build_steps` gives them for a `sector` run."""
         return commands.build_steps("sector", self.args)[0].params
 
     def on_result(self, unit, result):
+        """A unit is done: each sector it saved is counted for the run (`run_common._count_reported`) and logged with its summary at debug (OPS.172), and the ticker moves."""
         args = self.args
         mysql_config = store.mysql_config_from_args(args)
         elsewhere = result["pid"] != os.getpid()
@@ -1168,6 +1188,7 @@ class UnplacedSectorsFollower(followed.Follower):
             self._ticker.tick(self._saved)
 
     def on_done(self, conclusion):
+        """The stage has ended: the ticker says its last line, when a sector was saved."""
         if self._saved:
             self._ticker.finish(self._saved)
 
@@ -1189,8 +1210,9 @@ def run_sector(args):
     a stream of its own, seeded from the run's and the sector's number, so the sectors are the same at any worker
     count.
 
-    Each sector is saved to the database; only a short status line and
-    summary per saved sector is printed, so a large `--num-sectors` run
+    Each sector is saved to the database. Its status line and summary go
+    to the debug log (OPS.172) and a ticker says how many sectors are
+    saved, so a large `--num-sectors` run
     doesn't flood the console with rendered text nobody asked to see.
 
     Args:
@@ -1224,7 +1246,7 @@ worker count."""
 
 def expand_unplaced_sectors(params):
     """
-    The cut of a `sector` run (PERF.119; `generate-unplaced-sector`): `params["count"]` sectors numbered from 0, in about
+    The cut of a `sector` run (PERF.119; `generate-unplaced-sector`): `params["count"]` sectors numbered from 0, in at most
     `UNPLACED_UNITS_MAX` static chunks of consecutive numbers. A unit's cost is its sectors.
     """
     count = params["count"]
@@ -1313,12 +1335,13 @@ def generate_directed_sector(args, galaxy_seed=None, address=None, **kwargs):
 
 
 def _unplaced_sector_task(args, also=None):
-    """One `sector` subcommand sector, generated and saved -- a work queue
-    task (see `_fill_sector_task`). `also(conn, saved)`, when given, is called inside the save's transaction with what the task reports (`store.save_sector`'s `also`)."""
+    """One `sector` subcommand sector, generated (`generate_directed_sector`) and saved: the work of one piece of a
+    `generate-unplaced-sector` unit (`unplaced_sectors_do`). `also(conn, saved)`, when given, is called inside the save's transaction with what the task reports (`store.save_sector`'s `also`)."""
     _sector_name, sector = generate_directed_sector(args)
     reported = {}
 
     def report(conn, sector_id):
+        """Called inside the save's transaction with the sector's new id: fills in what the task reports, then calls `also`."""
         reported.update({
             "sector_id": sector_id, "name": sector.name, "systems": len(sector.entries),
             "stars": sector_star_count(sector), "density": run_common._sector_density(args),
