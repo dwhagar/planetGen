@@ -202,6 +202,39 @@ class TestSqlTap:
         reads, writes, locks = sqltap.tables_of("LOCK TABLES stars WRITE, planets READ")
         assert (reads, writes, locks) == (("planets",), ("stars",), ("lock:planets", "lock:stars"))
 
+    @pytest.mark.parametrize("sql, reads, writes", [
+        ("DELETE c FROM scatter_members c JOIN bright_stars t ON c.source = %s AND c.source_id = t.id WHERE t.sector_id = %s", ("bright_stars",), ("scatter_members",)),
+        ("DELETE i FROM system_interests i JOIN star_systems ss ON ss.id = i.star_system_id WHERE ss.sector_id = %s", ("star_systems",), ("system_interests",)),
+        ("DELETE oi FROM object_index oi LEFT JOIN (SELECT uid FROM stars) live ON live.uid = oi.uid WHERE oi.kind = %s AND live.uid IS NULL", ("stars",), ("object_index",)),
+        ("DELETE a FROM engine_attempts a JOIN engine_jobs j ON j.id = a.job_id WHERE j.run_id = ?", ("engine_jobs",), ("engine_attempts",)),
+        ("DELETE r FROM generate_recipes r JOIN admin_users a ON a.id = r.admin_id WHERE a.username = ? AND r.id = ?", ("admin_users",), ("generate_recipes",)),
+        ("DELETE p FROM polities p JOIN species s ON s.id = p.species_id WHERE s.spacefaring = 0", ("species",), ("polities",)),
+    ])
+    def test_a_multi_table_delete_writes_the_table_its_alias_stands_for(self, sql, reads, writes):
+        """TEST.931: the six `DELETE alias FROM table alias JOIN ...` of the code were read as reads of the table they delete from."""
+        assert sqltap.tables_of(sql) == (reads, writes, ())
+
+    def test_a_multi_table_delete_names_every_target_and_the_using_form_is_read(self):
+        assert sqltap.tables_of("DELETE a, b FROM t1 a JOIN t2 b ON a.id = b.id JOIN t3 ON t3.id = a.id") == (("t3",), ("t1", "t2"), ())
+        assert sqltap.tables_of("DELETE QUICK x FROM moons x") == ((), ("moons",), ())
+        assert sqltap.tables_of("DELETE FROM a USING a JOIN b ON a.id = b.id") == (("b",), ("a",), ())
+
+    def test_a_named_lock_given_as_a_parameter_is_recorded(self):
+        assert sqltap.tables_of("SELECT GET_LOCK(%s, %s) AS got", ("link_neighbors", 5))[2] == ("lock:link_neighbors",)
+        assert sqltap.tables_of("SELECT x FROM t WHERE y = %s AND GET_LOCK(%s, 0)", (3, "sky"))[2] == ("lock:sky",)
+        assert sqltap.tables_of("SELECT GET_LOCK(%(name)s, 1)", {"name": "named"})[2] == ("lock:named",)
+        tap = sqltap.Tap()
+        tap.record("SELECT GET_LOCK(%s, %s)", ("sky", 5))
+        assert tap.touched[None]["locks"] == {"lock:sky"}
+
+    def test_a_list_of_tables_is_read_whole_and_straight_join_is_a_join(self):
+        assert sqltap.tables_of("SELECT * FROM a x, b y WHERE x.id = y.id") == (("a", "b"), (), ())
+        assert sqltap.tables_of("SELECT * FROM a STRAIGHT_JOIN b ON 1") == (("a", "b"), (), ())
+        assert sqltap.tables_of("SELECT a, b FROM t WHERE c IN (1, 2)") == (("t",), (), ())
+        assert sqltap.tables_of("DROP TABLE IF EXISTS a, b") == ((), ("a", "b"), ())
+        assert sqltap.tables_of("ANALYZE TABLE a, b") == ((), ("a", "b"), ())
+        assert sqltap.tables_of("RENAME TABLE new_t TO live_t, live_t TO old_t") == ((), ("live_t", "new_t", "old_t"), ())
+
     def test_the_running_command_gets_the_statement(self):
         tap = sqltap.Tap()
         with tap.running("a"):
