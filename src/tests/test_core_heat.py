@@ -5,7 +5,7 @@ heat across the core-mantle boundary, the inner core and the dynamo of the Earth
 
 import pytest
 
-from planetgen.physics import constants, core_heat, interior_heat as ih, radiogenic
+from planetgen.physics import constants, core_composition, core_heat, interior_heat as ih, radiogenic
 
 EARTH = constants.EARTH_MASS_TO_KG
 EARTH_AGE_GY = 4.568
@@ -96,12 +96,39 @@ def test_the_freezing_iron_slows_the_cooling(monkeypatch):
     assert abs(earth._cooling(temperature_k, 1500.0)[0]) > with_latent
 
 
+MARS_CORE = core_composition.Mix(ni=0.05, s=0.2, si=0.0, o=0.0, c=0.0, h=0.0)
+"""core_composition.Mix: A sulfur-rich core of Mars's size (the InSight reading of its liquid core: about a fifth of its mass light elements); a check only, not a target."""
+
+
+def _mars(age):
+    rock = radiogenic.Rock(0.78, 0.22, 0.0, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION, MARS_CORE)
+    return ih.heat_flow(_content(), MID, 0.107 * EARTH, 3390.0, age, rock, None, ih.STAGNANT).core
+
+
 def test_a_mars_sized_core_has_stopped_its_dynamo_and_had_one_when_young():
-    old = _heat(mass_earth=0.107, radius_km=3390.0, metal=0.22).core
+    """GEN.1948: with the Earth's alloy (an inner core that grows at Mars's pressures) its dynamo goes on; with a sulfur-rich one (no inner core) it stops."""
+    old = _mars(EARTH_AGE_GY)
     assert not old.running and old.dipole_scale == 0.0
     assert old.dynamo_ended_gy is not None and 0.0 < old.dynamo_ended_gy < EARTH_AGE_GY
-    young = _heat(mass_earth=0.107, radius_km=3390.0, metal=0.22, age=0.3).core
+    young = _mars(0.3)
     assert young.running and young.dynamo_ended_gy is None
+
+
+def test_the_cores_adiabat_follows_the_density_of_the_iron_with_the_gruneisen_parameter():
+    """GEN.1948: `T = T_top (rho / rho_top)^gamma`: Earth's 4,100 K at the boundary is about 5,400 K at the inner core boundary, and the adiabat is steeper at low pressure than at high."""
+    earth = _stepper()
+    assert earth.adiabat_k(4100.0, earth.cmb_gpa) == pytest.approx(4100.0)
+    assert earth.adiabat_k(4100.0, 329.0) == pytest.approx(5400.0, rel=0.01)
+    slopes = [(earth.adiabat_k(4100.0, p + 1.0) - earth.adiabat_k(4100.0, p)) for p in (earth.cmb_gpa + 1.0, 250.0, 340.0)]
+    assert slopes[0] > slopes[1] > slopes[2] > 0.0
+    assert earth.adiabatic_w_at(4000.0) > earth.adiabatic_w_at(3000.0) > 0.0           # the heat conducted down the adiabat falls as the core cools
+
+
+def test_the_inner_core_shrinks_smoothly_with_the_mass_of_the_planet_and_does_not_vanish_at_once():
+    """GEN.1948: the straight adiabat gave the planets over about 1.2 Earth masses no inner core, the planets under it an inner core of 0.36 or more."""
+    fractions = [_heat(mass_earth=m, radius_km=6371.0 * m ** 0.27).core.inner_fraction for m in (0.8, 1.0, 1.2, 1.4, 1.6)]
+    assert all(a > b for a, b in zip(fractions, fractions[1:])) and fractions[-1] > 0.1
+    assert max(a - b for a, b in zip(fractions, fractions[1:])) < 0.15
 
 
 def test_a_thin_liquid_shell_stops_the_dynamo(monkeypatch):

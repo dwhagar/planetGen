@@ -16,9 +16,10 @@ what they were, a body with no core keeps no core state).
 3. **Cooling.** `C dT_c/dt = -Q`, `C` the core's heat capacity plus, once there is an inner core, the latent heat and gravitational energy of the iron
    that freezes onto it per kelvin of cooling (`LATENT_HEAT_J_KG`, and the compositional energy of the light elements it leaves behind, `GRAVITATIONAL_ENERGY_J_KG`
    at Earth's mix, scaled by the core's own: GEN.1364, `core_composition`).
-4. **Inner core.** The core's adiabat (`CORE_ADIABAT_K_GPA` per GPa below `T_c`) meets the iron liquidus (`T_0 sqrt(1 + P / A)`, anchored on Earth's inner
+4. **Inner core.** The core's adiabat (`T = T_c (rho / rho_cmb)^gamma` with the Gruneisen parameter `CORE_GRUNEISEN` and the density of the iron Vinet fit of `bulk_structure`, GEN.1948: a line
+   in pressure, the earlier form, runs steeper than the liquidus past about 400 GPa and gives a heavy planet no inner core and then all of it at once) meets the iron liquidus (`T_0 sqrt(1 + P / A)`, anchored on Earth's inner
    core boundary, 5,400 K at 329 GPa, `T_0` moved by the light elements the core's liquid keeps over Earth's: `core_composition.liquidus_factor`) where the inner core stops: the center freezes first, and the inner core's radius follows `T_c`.
-5. **Dynamo.** The core conducts down its own adiabat, `Q_ad = k_c A (dT/dP)_ad rho g`; the convecting power left over, `(1 - T_b / T_c)(Q - Q_ad)`,
+5. **Dynamo.** The core conducts down its own adiabat, `Q_ad = k_c A (dT/dP)_ad rho g` (`(dT/dP)_ad = gamma T (d ln rho / dP)` at the top of the core, so it falls as the core cools); the convecting power left over, `(1 - T_b / T_c)(Q - Q_ad)`,
    plus the gravitational energy of the freezing iron, drives the dynamo (`Core.dynamo_w`). The dynamo runs while that power is above zero and the
    core still has a liquid shell. `Core.dynamo_ended_gy` is the age it last stopped (`None` while it runs).
 
@@ -28,7 +29,7 @@ Every number that is not a published value is a stand-in in the gap registry (do
 import math
 from dataclasses import dataclass
 
-from planetgen.physics import constants, core_composition
+from planetgen.physics import bulk_structure, constants, core_composition
 
 GAS_CONSTANT = constants.GAS_CONSTANT
 """float: J/(mol K)."""
@@ -41,8 +42,11 @@ PRESSURE_FACTOR = 1.16
 """float: STAND-IN CC1: the compression a uniform shell leaves out, as one factor on the shells' pressures."""
 MANTLE_ADIABAT_K_GPA = 8.0
 """float: STAND-IN CC2: K per GPa the mantle's adiabat gains from the box's temperature to the core-mantle boundary."""
-CORE_ADIABAT_K_GPA = 6.74
-"""float: STAND-IN CC3: K per GPa the core's adiabat gains below the top of the core (4,100 K at 136 GPa to 5,400 K at 329 GPa)."""
+CORE_GRUNEISEN = 1.51
+"""float: The Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure: 1.51 to 1.52 from 280 to 340 GPa (Alfe, Price and Gillan 2002, Physical Review B 65: 165118, Section V; registry row CC3). The core's
+adiabat is `T = T_top (rho / rho_top)^gamma`, which takes Earth's 4,100 K at 136 GPa to 5,404 K at 329 GPa, the 5,400 K of the liquidus's anchor."""
+ADIABAT_NODES = 256
+"""int: The pressure nodes between the core-mantle boundary and the center at which the density ratio of the adiabat is tabulated once per core (a numerical grid)."""
 LIQUIDUS_ZERO_K = 1811.0
 """float: The melting temperature of iron at 1 bar, K."""
 LIQUIDUS_ANCHOR = (329.0, 5400.0)
@@ -64,9 +68,9 @@ MIN_LIQUID_SHELL = 0.25
 """float: STAND-IN CC9: the liquid shell's thickness over the core's radius under which no dynamo runs (a thin shell cannot sustain the flow: Mars)."""
 EARTH_CORE_RADIUS_M = 3.632e6
 EARTH_CORE_DENSITY_KG_M3 = 9671.0
-EARTH_DYNAMO_W = 2.4e12
+EARTH_DYNAMO_W = 1.84e12
 """float: STAND-IN CC10: Earth's core as this model makes it (the radius and density of its uniform core, and the dynamo power it ends with at
-4.568 Gy, 2.4 TW): the unit of `Core.dipole_scale`."""
+4.568 Gy, 1.84 TW since GEN.1948 gave the core its adiabat from the iron's density, 2.4 TW before): the unit of `Core.dipole_scale`."""
 
 BOUNDARY_RAYLEIGH = 450.0
 """float: The critical Rayleigh number of the lower boundary layer: the mantle box's ([R4339], second-hand)."""
@@ -151,7 +155,13 @@ class Stepper:
         self.gravitational_j_kg = GRAVITATIONAL_ENERGY_J_KG * core_composition.composition_energy_factor(mix)
         self.capacity = metal_kg * CORE_SPECIFIC_HEAT
         self.pressure_enthalpy_j_mol = ACTIVATION_VOLUME_M3_MOL * PRESSURE_SCALE_GPA * 1.0e9 * math.log(1.0 + self.cmb_gpa / PRESSURE_SCALE_GPA)
-        self.adiabatic_w = CORE_CONDUCTIVITY * self.area * CORE_ADIABAT_K_GPA / 1.0e9 * self.density * self.gravity
+        # GEN.1948: the density ratio `(rho / rho_cmb)^gamma` of the adiabat at nodes between the boundary and the center (the iron Vinet fit; the light elements' density factor cancels in the ratio)
+        step = (self.center_gpa - self.cmb_gpa) / (ADIABAT_NODES - 1)
+        self._adiabat_gpa = [self.cmb_gpa + step * i for i in range(ADIABAT_NODES)]
+        rho_cmb = bulk_structure.core_density(self.cmb_gpa * 1.0e9)
+        self._adiabat_ratio = [(bulk_structure.core_density(p * 1.0e9) / rho_cmb) ** CORE_GRUNEISEN for p in self._adiabat_gpa]
+        low, high = max(self.cmb_gpa - 1.0, 0.0), self.cmb_gpa + 1.0
+        self._dln_rho_dp_per_pa = math.log(bulk_structure.core_density(high * 1.0e9) / bulk_structure.core_density(low * 1.0e9)) / ((high - low) * 1.0e9)
         self.temperature_k = 0.0
         self.ended_gy = None
         self._running = True
@@ -164,26 +174,40 @@ class Stepper:
         """The iron liquidus at `pressure_gpa`, K."""
         return self.liquidus_zero_k * math.sqrt(1.0 + pressure_gpa / self.liquidus_scale_gpa)
 
+    def _ratio(self, pressure_gpa):
+        """`(rho / rho_cmb)^gamma` of the adiabat at `pressure_gpa` (between the boundary and the center), and its slope per GPa: the table's, linear between nodes."""
+        gpa = self._adiabat_gpa
+        step = gpa[1] - gpa[0]
+        i = min(max(int((pressure_gpa - gpa[0]) / step), 0), ADIABAT_NODES - 2)
+        slope = (self._adiabat_ratio[i + 1] - self._adiabat_ratio[i]) / step
+        return self._adiabat_ratio[i] + slope * (pressure_gpa - gpa[i]), slope
+
+    def adiabat_k(self, temperature_k, pressure_gpa):
+        """The core's adiabat at `pressure_gpa` when the top of the core is at `temperature_k`, K (GEN.1948)."""
+        return temperature_k * self._ratio(pressure_gpa)[0]
+
+    def adiabatic_w_at(self, temperature_k):
+        """The heat the core conducts down its own adiabat at the top of the core, W: `k A (dT/dP) rho g`, with `dT/dP = gamma T d ln rho / dP`."""
+        return CORE_CONDUCTIVITY * self.area * temperature_k * CORE_GRUNEISEN * self._dln_rho_dp_per_pa * self.density * self.gravity
+
     def _inner(self, temperature_k):
         """`(radius, crossing)` of the inner core when the top of the core is at `temperature_k`: the radius is 0 while the whole core is above its
         liquidus and the core's radius when none of it is; the crossing is the pressure (GPa) where the adiabat meets the liquidus, `None` in those two cases."""
-        k = CORE_ADIABAT_K_GPA
-
         def gap(pressure_gpa):
-            return self.liquidus_k(pressure_gpa) - (temperature_k + k * (pressure_gpa - self.cmb_gpa))
+            return self.liquidus_k(pressure_gpa) - self.adiabat_k(temperature_k, pressure_gpa)
         if gap(self.center_gpa) < 0.0:
             return 0.0, None
         if gap(self.cmb_gpa) >= 0.0:
             return self.core_m, None
-        # The liquidus `T0 sqrt(1 + P / s)` meets the adiabat `u + k P` (u = T - k P_cmb) where `(u + k P)^2 = T0^2 (1 + P / s)`: a quadratic in P. The gap
-        # is concave, closed at one end of the core and open at the other, so exactly one root lies between them.
-        u = temperature_k - k * self.cmb_gpa
-        b = 2.0 * u * k - self.liquidus_zero_k ** 2 / self.liquidus_scale_gpa
-        c = u * u - self.liquidus_zero_k ** 2
-        root = math.sqrt(max(b * b - 4.0 * k * k * c, 0.0))
-        crossing = min(((-b + sign * root) / (2.0 * k * k) for sign in (1.0, -1.0)),
-                       key=lambda pressure: abs(min(max(pressure, self.cmb_gpa), self.center_gpa) - pressure))
-        crossing = min(max(crossing, self.cmb_gpa), self.center_gpa)
+        # the gap is negative at the boundary and not negative at the center: the crossing is where it changes sign (a bisection on the tabulated adiabat)
+        low, high = self.cmb_gpa, self.center_gpa
+        for _ in range(60):
+            middle = 0.5 * (low + high)
+            if gap(middle) < 0.0:
+                low = middle
+            else:
+                high = middle
+        crossing = 0.5 * (low + high)
         return math.sqrt(max(self.core_m ** 2 - (crossing - self.cmb_gpa) / self.core_slope_gpa_m2, 0.0)), crossing
 
     def inner_radius_m(self, temperature_k):
@@ -193,14 +217,15 @@ class Stepper:
 
     def _growth_per_k(self, temperature_k):
         """Inner core mass gained per kelvin of cooling, kg/K: the derivative of the inner core's mass `4/3 pi rho r^3` along the crossing, where the
-        gap `liquidus - adiabat` is nil (`dP/dT = 1 / (liquidus' - adiabat')`) and the radius follows the pressure through the core's own gravity."""
+        gap `liquidus - adiabat` is nil (`dP/dT = (rho / rho_cmb)^gamma / (liquidus' - adiabat')`, the adiabat being `T` times the ratio) and the radius follows the pressure through the core's own gravity."""
         radius, crossing = self._inner(temperature_k)
         if crossing is None:
             return 0.0
-        slope = (self.liquidus_k(crossing) / (2.0 * (self.liquidus_scale_gpa + crossing))) - CORE_ADIABAT_K_GPA
+        ratio, ratio_slope = self._ratio(crossing)
+        slope = (self.liquidus_k(crossing) / (2.0 * (self.liquidus_scale_gpa + crossing))) - temperature_k * ratio_slope
         if slope <= 0.0:
             return 0.0
-        return 2.0 * math.pi * self.density * radius / (self.core_slope_gpa_m2 * slope)
+        return 2.0 * math.pi * self.density * radius * ratio / (self.core_slope_gpa_m2 * slope)
 
     def _flux(self, temperature_k, mantle_k):
         """The heat across the boundary, W (negative while the mantle is the hotter)."""
@@ -249,12 +274,12 @@ class Stepper:
         _, heat_w, growth_kg_s = self._cooling(temperature_k, mantle_k)
         boundary_k = self.boundary_k(mantle_k)
         efficiency = 1.0 - boundary_k / temperature_k if temperature_k > boundary_k else 0.0
-        return efficiency * (heat_w - self.adiabatic_w) + self.gravitational_j_kg * growth_kg_s
+        return efficiency * (heat_w - self.adiabatic_w_at(temperature_k)) + self.gravitational_j_kg * growth_kg_s
 
     def state(self, mantle_k):
         """The `Core` now, under a box at `mantle_k`."""
         power = self._power(self.temperature_k, mantle_k)
         _, heat_w, _ = self._cooling(self.temperature_k, mantle_k)
-        return Core(self.temperature_k, self.boundary_k(mantle_k), heat_w, self.adiabatic_w,
+        return Core(self.temperature_k, self.boundary_k(mantle_k), heat_w, self.adiabatic_w_at(self.temperature_k),
                     self.inner_radius_m(self.temperature_k) / self.core_m, max(power, 0.0), None if power > 0.0 else self.ended_gy,
                     self.core_m, self.density)

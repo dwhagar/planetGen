@@ -95,7 +95,7 @@ MOBILE_LID_HEAVY_CHANCE = 0.3
 that a planet with a liquid surface ocean has plate tectonics, by mass (planetGen defaults)."""
 MERCURY_MOMENT_A_M2 = 3e19
 CORE_POWER_SCALE = dynamo.EARTH_DYNAMO_POWER_W / core_heat.EARTH_DYNAMO_W
-"""float: The core model's power as the dynamo scaling takes it: the model's Earth drives its dynamo with 2.4 TW (`core_heat.EARTH_DYNAMO_W`) and the scaling's Earth
+"""float: The core model's power as the dynamo scaling takes it: the model's Earth drives its dynamo with 1.84 TW (`core_heat.EARTH_DYNAMO_W`) and the scaling's Earth
 with 1.15 TW (`dynamo.EARTH_DYNAMO_POWER_W`), so the ratio puts the model's Earth on the scaling's. Registry row DY6."""
 MERCURY_SCATTER_DEX = 0.5
 """float: The log-normal scatter of the stand-in moment of a small, iron-rich body (GEN.86's, dex)."""

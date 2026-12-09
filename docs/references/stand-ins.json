@@ -16481,7 +16481,7 @@
           "fields": [
             [
               "What it is",
-              "magnetism.CORE_POWER_SCALE 0.479: the core model's Earth drives its dynamo with 2.4 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (moment 0.84 of Earth's, dipole share 0.65)"
+              "magnetism.CORE_POWER_SCALE 0.626 (0.479 before GEN.1948): the core model's Earth drives its dynamo with 1.84 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (the moment and dipole share of the model's Earth were 0.84 and 0.65 of Earth's at 0.479 and are not measured again)"
             ],
             [
               "The range it moves in",
@@ -16512,7 +16512,7 @@
           "tier_code": "T9",
           "tweak": "L2",
           "unread": null,
-          "what": "magnetism.CORE_POWER_SCALE 0.479: the core model's Earth drives its dynamo with 2.4 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (moment 0.84 of Earth's, dipole share 0.65)"
+          "what": "magnetism.CORE_POWER_SCALE 0.626 (0.479 before GEN.1948): the core model's Earth drives its dynamo with 1.84 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (the moment and dipole share of the model's Earth were 0.84 and 0.65 of Earth's at 0.479 and are not measured again)"
         },
         {
           "burn_down": [
@@ -37531,11 +37531,11 @@
           "fields": [
             [
               "What it is",
-              "core_heat.CORE_ADIABAT_K_GPA 6.74 K per GPa below the top of the core"
+              "core_heat.CORE_GRUNEISEN 1.51 (GEN.1948): the Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure; the core's adiabat is T = T_top (rho / rho_top)^gamma with the density of the iron Vinet fit (bulk_structure.CORE)"
             ],
             [
               "The range it moves in",
-              "5 to 8"
+              "1.4 to 1.6"
             ],
             [
               "Where it holds",
@@ -37543,26 +37543,26 @@
             ],
             [
               "What would show it wrong",
-              "a core adiabat from a Gruneisen parameter at a super-Earth's pressures"
+              "a measured Gruneisen parameter of iron alloy at a super-Earth core's pressures outside 1.3 to 1.8"
             ],
             [
               "What replaces it",
-              "a Gruneisen adiabat"
+              "a Gruneisen parameter from a thermodynamic model of the alloy"
             ],
             [
               "Evidence",
-              "tuned to the Earth's 4,100 K at 136 GPa and 5,400 K at 329 GPa"
+              "Alfe, Price and Gillan (2002, Physical Review B 65: 165118), Section V: 1.51 to 1.52 from 280 to 340 GPa on the liquid Hugoniot, 1.5 for the solid; read in the arXiv text (cond-mat/0107307); the form reproduces Earth's 4,100 K at 136 GPa to 5,404 K at 329 GPa with no fit"
             ]
           ],
           "id": "CC3",
           "key": "6.136:CC3",
           "kind": "P",
           "slug": "6-136-cc3",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
           "unread": null,
-          "what": "core_heat.CORE_ADIABAT_K_GPA 6.74 K per GPa below the top of the core"
+          "what": "core_heat.CORE_GRUNEISEN 1.51 (GEN.1948): the Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure; the core's adiabat is T = T_top (rho / rho_top)^gamma with the density of the iron Vinet fit (bulk_structure.CORE)"
         },
         {
           "burn_down": null,
@@ -37805,7 +37805,7 @@
           "fields": [
             [
               "What it is",
-              "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W: the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
+              "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W (1.84 TW since GEN.1948, 2.4 TW before): the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
             ],
             [
               "The range it moves in",
@@ -37836,7 +37836,7 @@
           "tier_code": "T7",
           "tweak": "L2",
           "unread": null,
-          "what": "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W: the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
+          "what": "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W (1.84 TW since GEN.1948, 2.4 TW before): the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
         },
         {
           "burn_down": null,
