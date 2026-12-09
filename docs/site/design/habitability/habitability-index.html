@@ -579,7 +579,7 @@ the world carries no life chemistry, speed, spectrum or timeline. The class text
 claim no life (GEN.221 took &quot;bacterial life&quot;, &quot;simple life&quot; and &quot;with vegetation&quot;
 out of F, G and L), so nothing in them needs replacing.</li>
 <li><code>phi_cpx</code> below the same line with microbial life allowed: the timeline stops at
-&quot;photosynthesis&quot; (<code>get_evolutionary_timeline(..., max_stage=)</code>, the lower of this
+&quot;first_producers&quot; (<code>get_evolutionary_timeline(..., max_stage=)</code>, the lower of this
 and the class ceiling <code>PLANET_CLASS_MAX_LIFE_STAGE</code>).</li>
 <li>A body with no scores (a gas giant, or one saved without them) keeps the old class
 rules. Of 31 bodies of a habitable class in 120 generated systems, 14 score no
@@ -1035,7 +1035,7 @@ page shows them as small icons with a number beside the PHI-6 symbols. <code>phy
 every scored planet and moon (<code>life_microbial</code>, <code>life_flora</code>, <code>life_fauna</code>, <code>life_sentient</code>, schema v150, NULL for a gas giant
 or a body with no score) and replace the stored <code>phi_bio</code>, <code>phi_cpx</code> and <code>phi_tech</code>. The two likelihoods remain as in-memory
 values (they decide, in <code>life.life_ceiling</code>, what the life draw may claim); they are not stored.</p>
-<p><strong>The path</strong> is the latest milestone the body's timeline reached (<code>life_stage</code>: abiogenesis, photosynthesis, complex cells,
+<p><strong>The path</strong> is the latest milestone the body's timeline reached (<code>life_stage</code>: abiogenesis, first producers, complex cells,
 multicellularity, technological civilization). Life with a chemistry but no timeline (a moon, or a world outside the habitable
 zone) is microbial and nothing more, as <code>habitability_world.native_life</code> already said. A body with no life chemistry, or a
 timeline that has reached no milestone, scores 0 on all four.</p>
@@ -1057,7 +1057,7 @@ once the likelihood clears <code>tuning.HABITABILITY_LIFE_SCORE_MIN</code> (0.00
 </tr>
 <tr>
 <td>Flora</td>
-<td>photosynthesis</td>
+<td>first producers</td>
 <td>from PHI_bio but at most 3 until multicellularity (mats and algae); from multicellularity the larger of that and PHI_cpx's step</td>
 </tr>
 <tr>
@@ -1074,7 +1074,7 @@ once the likelihood clears <code>tuning.HABITABILITY_LIFE_SCORE_MIN</code> (0.00
 </table></div>
 <p>The thresholds (3 for simple flora, 10 Myr, the ceil step) are DESIGN values, in <code>tuning.py</code>, to be changed by a sweep or by Boss.
 What the sweep of 150 systems (2,556 scored bodies) showed on 2026-10-23: 44 bodies carry a life chemistry, 38 of those have a
-timeline (21 reached a technological civilization, 15 photosynthesis, 2 abiogenesis), 41 score above 0 Microbial; Sentient
+timeline (21 reached a technological civilization, 15 first producers, 2 abiogenesis), 41 score above 0 Microbial; Sentient
 equals Fauna on nearly every civilization world because the generator places a civilization's milestone more than 10 Myr before
 &quot;now&quot; on almost all of them.</p>
 <p><strong>Who has a path (Boss, 2026-10-23).</strong> Every planet and moon, in any zone, that has a life chemistry gets an evolutionary

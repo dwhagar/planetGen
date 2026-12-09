@@ -42,8 +42,14 @@ from planetgen.util.poisson import poisson_count
 
 
 _ARM_ROUNDS = 24
+"""int: How many rounds of rejection `_place` gives a cluster's azimuth; one still refused after the last keeps the
+azimuth it drew last."""
 _MAX_AGE_GY = tuning.OPEN_CLUSTER_AGE_RANGE_MYR[1] / 1000.0
+"""float: The oldest open cluster drawn, Gy (the upper end of `tuning.OPEN_CLUSTER_AGE_RANGE_MYR`): the steps of the
+disk's history up to this age form the clusters."""
 _MIN_AGE_GY = tuning.OPEN_CLUSTER_AGE_RANGE_MYR[0] / 1000.0
+"""float: The youngest open cluster kept, Gy (the lower end of the same range): a younger one is still inside its
+cloud and is not a component."""
 
 
 def _stream(galaxy_seed):
@@ -84,6 +90,7 @@ def _disk_maximum_masses(found, radii, efficiency, pot):
     kappa = np.array([_kappa_per_myr(pot, float(r)) for r in radii])
     gas = np.asarray(found.gas_now, dtype=float)
 
+    # One cell of the table: the heaviest cluster ring `ring` forms at the bound share `bound`, none where it has no gas.
     def cap(ring, bound):
         if gas[ring] <= 0.0:
             return 0.0
@@ -115,6 +122,8 @@ def _formation_table(shape, pot):
 
 
 def _arm_phase(radius_pc, shape):
+    """The azimuth, radians, of an arm's ridge at `radius_pc`: the logarithmic spiral of the shape's pitch angle through
+    its reference angle at its reference radius."""
     return (shape.spiral_reference_angle_rad
             + np.log(radius_pc / shape.spiral_reference_radius_pc) / math.tan(shape.pitch_angle_rad))
 
@@ -157,6 +166,8 @@ def _place(stream, radius_pc, age_gy, shape):
         r, zz, yy = radius_pc[pending], z[pending], young[pending]
         here = _disk_density(r * np.cos(phi[pending]), r * np.sin(phi[pending]), zz, yy, shape)
         best = np.zeros(len(pending))
+        # The ceiling a candidate is tested against: the largest density of three probes at its radius and height, on
+        # the arm's ridge and a half and a quarter of the arms' spacing from it.
         for offset in (0.0, math.pi / arms, math.pi / (2.0 * arms)):
             angle = phase[pending] + offset
             best = np.maximum(best, _disk_density(r * np.cos(angle), r * np.sin(angle), zz, yy, shape))
@@ -206,7 +217,8 @@ def _ring_maximum_mass_sol(pot, core):
     """
     The most massive cluster the central ring forms, solar masses (`physics.cluster_maximum_mass`, GEN.1195): from the
     ring's gas surface density (`_ring_gas_surface_density`) and the epicyclic frequency of the nucleus's circular speed at the ring's radius, and the
-    share of the new stars that are bound. No ring forms none (0); a ring of no gas data is held to the mass function's top.
+    share of the new stars that are bound. A galaxy with no ring (no rate) and a ring with no gas supplied are held to the mass function's
+    top; with no rate `_core_ring` draws no cluster anyway.
     """
     if core.rate_msun_yr <= 0.0 or core.gas_supplied_msun <= 0.0:
         return tuning.OPEN_CLUSTER_MASS_RANGE_SOL[1]
@@ -284,10 +296,13 @@ def generate_open_clusters(galaxy_seed, shape, edge_pc, expected_at_density_1, e
     Returns:
         list[Component]: The clusters alive today, named "Open cluster 00001" and on, oldest draw first.
     """
+    # Every draw below comes from the one stream, in this order: a draw moved or added changes every cluster after it.
     stream = _stream(galaxy_seed)
     c_env_myr = stream.uniform(*tuning.OPEN_CLUSTER_DISRUPTION_CENV_MYR)
     seed_bytes = potential.seed_bytes(galaxy_seed)
     pot = potential.for_galaxy(shape, seed_bytes)
+    # Formed and placed (steps 1 and 2 of the module docstring): the disk's clusters first, the central ring's after
+    # them in every array, so `in_ring` below tells the two apart by index.
     disk = _disk_formed(stream, shape, pot)
     core = core_gas.core_gas(shape)
     ring_cap = _ring_maximum_mass_sol(pot, core)
@@ -302,6 +317,7 @@ def generate_open_clusters(galaxy_seed, shape, edge_pc, expected_at_density_1, e
     count = len(age)
     if count == 0:
         return []
+    # Lost (step 3): the mass left today, and for the ring's clusters the mass the passing clouds took besides.
     rho = ambient_density_msun_pc3(x, y, z, shape, expected_at_density_1, edge_pc)
     t0 = evolution.disruption_t0_yr(rho, c_env_myr)
     metals = tuning.OPEN_CLUSTER_SOLAR_Z * 10.0 ** fe_h
@@ -312,10 +328,12 @@ def generate_open_clusters(galaxy_seed, shape, edge_pc, expected_at_density_1, e
     mass = np.where(in_ring, np.maximum(mass - evolution.cloud_shock_mass_lost_sol(
         evolution.birth_half_mass_radii_pc(initial, density_z), evolution.expansion_factors(expansion), age,
         tuning.CORE_RING_CLOUD_SURFACE_DENSITY_MSUN_PC2, tuning.CORE_RING_CLOUD_DENSITY_MSUN_PC3), 0.0), mass)
+    # Sized (step 4), then kept: heavy enough, with a size, and old enough to have left its cloud.
     galactocentric = np.sqrt(x * x + y * y + z * z)
     size = evolution.half_mass_radii_pc(initial, age, density_z, expansion)
     size = np.minimum(size, evolution.jacobi_radii_pc(mass, galactocentric, enclosed_mass.enclosed_mass_solar(shape, seed_bytes, np.maximum(galactocentric, 1.0))) / tuning.SATELLITE_TIDAL_OVER_HALF_MASS)
     kept = np.nonzero((mass >= tuning.OPEN_CLUSTER_MASS_RANGE_SOL[0]) & (size > 0.0) & (age >= _MIN_AGE_GY))[0]
+    # The velocity: the circular speed along the direction of rotation, plus a random part of the population's dispersion.
     kicks = np.stack([_normal(stream, count), _normal(stream, count), _normal(stream, count)]) * dispersion
     cylindrical = np.maximum(np.hypot(x, y), 1.0)
     velocity = (-speed * y / cylindrical + kicks[0], speed * x / cylindrical + kicks[1], kicks[2])

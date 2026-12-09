@@ -1,4 +1,4 @@
-# generation/ejection_events.py
+# planetgen/generation/ejection_events.py
 
 """
 The ejection events of a donor system (GEN.1111, part 2, docs/design/systems/region-object-store.md section 8.1).
@@ -38,7 +38,9 @@ def events(donor_uid, donor, losses, rng=draw, first_index=0):
     Args:
         donor_uid: The donor system's uid (any value that is the same each time the donor is built).
         donor: The star the bodies were thrown from (`StarSystem.star`, or the star `StarSystem.ejected_losses` names).
-        losses (iterable): `planet_architecture.Loss` records of kind `thrown` or `stripped` (`StarSystem.ejected_losses()` gives them with their star).
+        losses (iterable): `planet_architecture.Loss` records with an ejected share (`StarSystem.ejected_losses()` gives them with their star): the kind `stripped` is
+            a body the birth cluster pulled off (the cause `cluster`); every other kind (`thrown`, `sub_minimum`, and `disk`, the bodies of an outer disk,
+            `disk_ejection.disk_losses`) is one a scatterer threw out (the cause `thrown`).
         rng: Anything with `random`; `draw` by default.
         first_index (int): The index of the first body, so a donor with more than one star keeps its events' indexes apart (the second star's start
             where the first star's end).
@@ -53,6 +55,7 @@ def events(donor_uid, donor, losses, rng=draw, first_index=0):
         for _body in range(loss.count):
             mass_kg = loss.mass_kg / loss.count
             core_kg = loss.core_kg / loss.count
+            # Seven uniforms for every body, taken before its fate is known, so a body's draws never depend on another's fate.
             u_fate, u_speed, u_cos, u_phi, u_orbit_cos, u_orbit_phi, u_moons = (rng.random() for _ in range(7))
             event_index, index = index, index + 1
             if u_fate >= loss.ejected:
