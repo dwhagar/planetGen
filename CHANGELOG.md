@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5087+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The test of the log line for a job whose row is gone checks what the line says, not a TODO code.
+
+### Fixed
+- TEST.943: `test_a_missing_job_row_is_logged_once_per_step_with_where_and_that_the_cause_is_unknown` still asserted `"OPS.296"` in the job runner's line, which PR 7415 (no TODO codes in shown strings) removed, so it was red on main. It now asserts what the line says: the row id, where, that the row is gone, that the step runs on, and that what removed it is not known.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5086+db288.gen150.api15] - 2026-12-09
 
 **Headline:** Seven more modules of the database package (the parity file, the Galaxy Map's block nodes, the object index, the saved sector paths, the parity repair, the block light sums and the column unit list) now describe what they do today: 92 descriptions are new and 28 are corrected, extended or respelled, and nothing that runs is changed.
