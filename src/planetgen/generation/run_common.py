@@ -6,7 +6,7 @@ Run Common
 
 What every generation command shares: the console progress bar, the
 `--strict` refuse-or-warn rule, the run's sector/system/phenomenon
-counts, the work queue a run hands its sectors to, and the generation
+counts, the number of workers a run uses, and the generation
 statistics and estimate a bulk run checks before it starts.
 """
 
@@ -67,12 +67,15 @@ class _ReportingProgress(Progress):
     """The event that ends the overall bar's updates (`stages.attach_overall`), once the display stops."""
 
     def start(self):
+        """Starts the display, makes it the open one (`active_progress`) and attaches the bar of the whole job to it."""
         super().start()
         _ACTIVE_PROGRESS.append(self)
         from planetgen.generation import stages
         stages.attach_overall(self)     # PERF.55: the command line's one bar for the whole job
 
     def stop(self):
+        """Ends the overall bar's updates, takes the display off the open ones, writes the last state to the progress
+        file and stops the display."""
         if self.overall_stop is not None:
             self.overall_stop.set()
         if self in _ACTIVE_PROGRESS:
@@ -96,6 +99,7 @@ class _ReportingProgress(Progress):
         return task_id
 
     def remove_task(self, task_id):
+        """Removes a bar; a run with a main bar writes that one to the progress file again, now without the bar that went."""
         super().remove_task(task_id)
         if self.main_task is not None:
             self._report(self.main_task, force=True)
@@ -134,6 +138,7 @@ class _ReportingProgress(Progress):
             self.update(task, **changes)
 
     def _detail(self):
+        """The second bar as the progress file's `detail` (`description`, `completed`, `total`, `eta_s`, `unit`), or `None` without one."""
         task = self._tasks.get(self.detail_task) if self.detail_task is not None else None
         if task is None:
             return None
@@ -141,10 +146,13 @@ class _ReportingProgress(Progress):
                 "eta_s": _eta_s(task), "unit": task.fields.get("unit")}
 
     def _rate(self, task_id):
+        """The `DecayingRate` of a task, or `None` for a task that is gone."""
         task = self._tasks.get(task_id)
         return task.fields.get("rate") if task is not None else None
 
     def _report(self, task_id, force=False):
+        """Writes a task to the progress file (`progress_file.report`): the main bar when the run has one, whichever task
+        changed, with any second bar as its `detail`. `force` writes at once, past the file's own throttle."""
         if self.main_task is not None:
             # A run with a main bar always writes that one, with any
             # second bar as its `detail`.
@@ -159,22 +167,27 @@ class _ReportingProgress(Progress):
                             percent=bool(task.fields.get("percent")), unit=task.fields.get("unit"))
 
     def update(self, task_id, **kwargs):
+        """`Progress.update`, with what the task did added to its rate and the task written to the progress file (at once
+        when the call gives a total)."""
         before = self._completed(task_id)
         super().update(task_id, **kwargs)
         self._record(task_id, before)
         self._report(task_id, force=kwargs.get("total") is not None)
 
     def advance(self, task_id, advance=1):
+        """`Progress.advance`, with the amount added to the task's rate and the task written to the progress file."""
         before = self._completed(task_id)
         super().advance(task_id, advance)
         self._record(task_id, before)
         self._report(task_id)
 
     def _completed(self, task_id):
+        """What a task has done so far, 0 for a task that is gone."""
         task = self._tasks.get(task_id)
         return task.completed if task is not None else 0
 
     def _record(self, task_id, before):
+        """Adds what the task did since it stood at `before` to its rate."""
         rate = self._rate(task_id)
         if rate is not None:
             rate.add(self._completed(task_id) - before)
@@ -190,8 +203,10 @@ class _DecayingRemainingColumn(ProgressColumn):
     """
 
     max_refresh = 0.5
+    """float: The column is drawn again at most this often, seconds (`rich`'s `ProgressColumn.max_refresh`)."""
 
     def render(self, task):
+        """The time left as `h:mm:ss`: `-:--:--` while the task has no rate, `0:00:00` once it is finished."""
         seconds = _eta_s(task)
         if task.finished:
             seconds = 0
@@ -208,6 +223,8 @@ class _CountColumn(MofNCompleteColumn):
     work rather than anything worth counting)."""
 
     def render(self, task):
+        """The share done, in percent, for a `percent` task; else `rich`'s own count of done and total, followed by the
+        bar's unit when the task names one and has a total."""
         if task.fields.get("percent"):
             share = min(task.completed / task.total, 1.0) if task.total else 0.0
             return Text(f"{100 * share:.0f}%", style="progress.download")
@@ -220,25 +237,19 @@ class _CountColumn(MofNCompleteColumn):
 
 def _generation_progress(disable=False):
     """
-    Builds the shared `rich.progress.Progress` used by `run_galaxy`'s three
-    modes -- one "Sectors" task per run tracking how many sectors have been
-    generated so far. Deliberately not used by `run_sector`'s own
-    `--num-sectors` loop: that command's own run is normally short enough
-    (and its sector count small enough) that a bar added more visual noise
-    than it was worth, whereas a `galaxy` run (a whole shell, a
-    neighborhood, or a random start's default 12 pc one) can mean
-    thousands of sectors and legitimately benefit from a progress display.
-    There also used to be a second, nested bar for "systems in the current
-    sector," added/removed once per sector; that one is gone for good --
-    most sectors hold anywhere from zero to a handful of systems, and
-    system generation itself is fast, so a bar that flashed on and off
-    again within a single frame for nearly every sector was pure noise,
-    not something worth reviving alongside this one.
+    Builds the display a run draws its bars on: a main bar for the stage or step at work (sectors, runs of shells
+    of bright stars, units) and, while something inside it runs long, a second bar under it (`detail_task`: a
+    `steps.Step` shown while another is, or the count the units keep inside their own, `show_step`). It is opened by
+    `followed.run_followed` for every followed run (a galaxy, a plan, a scatter, the sectors of `planetgen sector`),
+    by `finish_run.run_finish` for a run carried on, by `run_galaxy._plan_sectors` while a run's sectors are planned
+    and estimated, by `run_plan` for work outside a followed run (`add_bright_star_band`'s top-up,
+    `refresh_block_lights`), by `cli/stage_progress.py` for the two bars of a maintenance command, and by a
+    `steps.Step` made with `own=True` where no display is open.
 
     Every task shows both elapsed time and an estimated time remaining,
     for as long as it runs (`TimeElapsedColumn`/`_DecayingRemainingColumn`)
     -- the estimate comes from a decaying average of units finished per
-    second (`progress_rate.DecayingRate`, a 60 s time constant), counted
+    second (`progress_rate.DecayingRate`, a 60 s time constant unless the bar is given its own, `tau`), counted
     in the bar's own unit (sectors, or runs of shells of bright stars), so it
     stays steady while several workers report at once.
 
@@ -249,11 +260,11 @@ def _generation_progress(disable=False):
     stdout fights with the `Live` region's own redraws (each plain `print`
     call forces the bar to erase itself, scroll up with the new text, and
     get redrawn at the bottom again), which is exactly what caused the
-    flicker/scrolling a real terminal used to show once before. `run_galaxy`
-    calls `log.set_console(progress.console)` right after opening this
+    flicker/scrolling a real terminal used to show once before. Whoever opens
+    the display calls `log.set_console(progress.console)` right after opening this
     context manager (and `log.reset_console()` once it's closed), so every
-    `log.normal(...)`/`log.debug(...)` call made anywhere during a galaxy
-    run -- including deep inside `planetgen` modules -- is
+    `log.normal(...)`/`log.debug(...)` call made anywhere while it is
+    open -- including deep inside `planetgen` modules -- is
     automatically routed through `progress.console.print(...)` instead of a
     raw stdout write for as long as the bar is live. Routed that way, rich
     prints each line safely *above* the live region and leaves the bar
@@ -268,7 +279,8 @@ def _generation_progress(disable=False):
     can show a run it started in the background.
 
     Args:
-        disable (bool): No bars at all (`--estimate-only`).
+        disable (bool): No bars at all (`--estimate-only`, a document written to stdout, a step's own display off a
+            terminal).
 
     Returns:
         Progress: Not yet started.
@@ -325,6 +337,7 @@ the activity log's `generate.finish` line."""
 
 
 def _count_sector(sector):
+    """Adds a saved sector, its systems and its phenomena to the run's counts (`RUN_COUNTS`)."""
     RUN_COUNTS["sectors"] += 1
     RUN_COUNTS["systems"] += len(sector.entries)
     RUN_COUNTS["phenomena"] += len(sector.phenomena)
@@ -361,6 +374,7 @@ class _EstimateOnly(Exception):
     print the estimate."""
 
     def __init__(self, what, result):
+        """`what` names what was estimated, in the words of the estimate's line; `result` is the `generationStats.Estimate`."""
         super().__init__(what)
         self.what = what
         self.result = result
@@ -398,6 +412,8 @@ def _sector_density(sector_args):
 
 
 def _expected_systems(sector_args):
+    """The systems a sector is expected to hold: `--num-systems` when given, else its density times the systems of a
+    standard sector at density 1 (`_e_value`)."""
     if sector_args.num_systems is not None:
         return float(sector_args.num_systems)
     return float(sector_args.density or 0.0) * _e_value()
@@ -447,6 +463,7 @@ def _finish_stats(args):
 
 
 def _interactive():
+    """Whether a person is at the terminal: stdin and stdout are both one."""
     return sys.stdin.isatty() and sys.stdout.isatty()
 
 
@@ -465,7 +482,7 @@ def _ask(progress, question):
 
 WEB_ENUMERATION_LIMIT = 2_000_000
 """int: The most cells a web request may enumerate (PERF.36): the Generate page's radial estimate and the
-neighbourhood action of the sector page refuse a ball of more. The command line has no such limit; it streams."""
+neighborhood action of the sector page refuse a ball of more. The command line has no such limit; it streams."""
 
 
 def _estimate_sectors(args, sector_args_list, total=None):
@@ -494,8 +511,9 @@ def _estimate_sectors(args, sector_args_list, total=None):
 def _check_estimate(args, sector_args_list, what, progress=None, total=None):
     """
     PERF.3: before a bulk run writes anything, estimates its size (+10%)
-    and time and shows them; refuses it when it would take more than a
-    quarter of the database disk or leave less than 5 GB free; and, on a
+    and time and shows them; when it would take more than a quarter of the
+    database disk or leave less than 5 GB free it warns and goes ahead, or
+    refuses under `--strict` (`_refuse_or_warn`, GEN.81); and, on a
     terminal, asks before filling more than one sector (`--yes` skips the
     question, never the refusal). Off a terminal (the Generate page's
     jobs, scripts) it shows the estimate and goes on: the page asked
@@ -504,7 +522,7 @@ def _check_estimate(args, sector_args_list, what, progress=None, total=None):
 
     Raises:
         _EstimateOnly: Under `--estimate-only`.
-        SystemExit: Refused (1), or the answer was no (0).
+        SystemExit: Refused under `--strict` (1), or the answer was no (0).
     """
     if getattr(args, "_estimate_checked", False):
         return
@@ -535,7 +553,7 @@ def _sector_prior(result):
 def sector_bar(progress, args, description, total):
     """The step that counts the sectors of a run (PERF.51), predicted and started from the rate this
     server recorded for such sectors (`_check_estimate` worked it out): drawn at once when the run is
-    expected to take over 15 seconds or has no history, `record=False` because each sector is recorded
+    expected to take over `tuning.PROGRESS_BAR_SECONDS` (5 s) or has no history, `record=False` because each sector is recorded
     as it is saved. Use as a context manager."""
     from planetgen.generation import steps
 
@@ -548,6 +566,8 @@ def sector_bar(progress, args, description, total):
 
 
 def _stats_or_none(args):
+    """`_generation_stats(args)`, or `None` when it cannot be had (arguments that name no database, as a test may
+    pass); the failure is logged as swallowed."""
     try:
         return _generation_stats(args)
     except Exception as exc:  # noqa: BLE001 -- args without a database (a test's stand-in)
