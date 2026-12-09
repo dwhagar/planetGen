@@ -22,8 +22,11 @@ from planetgen.db import login
 import sqlalchemy as sa
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The checkout."""
 OUTPUT = os.path.join(ROOT, "src", "planetgen", "db", "models.py")
+"""str: The file this writes."""
 SKIP_TABLES = {"alembic_version"}
+"""set: Tables the reflected database holds that `models.py` leaves out (Alembic's own bookkeeping)."""
 
 HEADER = '''# planetgen/db/models.py
 #
@@ -43,6 +46,7 @@ from sqlalchemy.dialects import mysql
 
 metadata = sa.MetaData()
 '''
+"""str: The text `models.py` starts with, written as it stands: its path comment, the do-not-edit note, its module text and imports."""
 
 
 def render_type(type_):
@@ -65,6 +69,8 @@ def render_type(type_):
 
 
 def render_column(col):
+    """One `sa.Column(...)` line of the source: the name and type, the computed expression (with whether it is stored)
+    or else the server default, then primary_key and autoincrement when set, and nullable."""
     parts = [repr(col.name), render_type(col.type)]
     if col.computed is not None:
         parts.append(f"sa.Computed({str(col.computed.sqltext)!r}, persisted={bool(col.computed.persisted)})")
@@ -79,6 +85,8 @@ def render_column(col):
 
 
 def render_table(table):
+    """The source of one `sa.Table(...)` on `metadata`: its columns in order, its indexes sorted by name (unique and the
+    MySQL prefix when set), its foreign keys and check constraints sorted by name, and the InnoDB engine."""
     lines = [f"{table.name} = sa.Table(", f"    {table.name!r},", "    metadata,"]
     lines += [render_column(col) for col in table.columns]
     for index in sorted(table.indexes, key=lambda i: i.name):
@@ -108,6 +116,8 @@ def render_table(table):
 
 
 def render_models(metadata):
+    """The whole text of `models.py`: HEADER, then every reflected table but SKIP_TABLES, sorted by name, two blank lines
+    apart."""
     tables = sorted((t for t in metadata.tables.values() if t.name not in SKIP_TABLES), key=lambda t: t.name)
     return HEADER + "\n\n" + "\n\n\n".join(render_table(t) for t in tables) + "\n"
 
@@ -133,6 +143,8 @@ def reflect_schema(config):
 
 
 def main():
+    """Makes a scratch database under a random name, has `store` build it from `schema.sql`, reflects it, drops it
+    (also when the reflection fails), and writes `models.py` from what it found."""
     sys.path.insert(0, os.path.join(ROOT, "src"))
     from planetgen.db import store
     base = store.DEFAULT_MYSQL_CONFIG

@@ -45,8 +45,11 @@ library at them. Add a name here when a component you start using shows one
 (its icon request 404s under assets/system/)."""
 
 DEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "html", "static", "vendor", "shoelace")
+"""str: The vendored folder, `src/html/static/vendor/shoelace/`, which `main` empties and fills again."""
 
 _IMPORT = re.compile(r'(?:from|import)\s*"(\.[^"]+)"|import\("(\.[^"]+)"\)')
+"""re.Pattern: A relative import of an ES module, `from "./x.js"`, `import "./x.js"` (group 1) or `import("./x.js")`
+(group 2); imports of a bare package name are not followed."""
 
 
 def closure(cdn, entries):
@@ -83,12 +86,17 @@ def write_system_icons(cdn, dest):
 
 
 def main(package):
+    """Vendors Shoelace again from `package`, the folder an unpacked npm tarball holds: empties the destination, copies
+    every module the COMPONENTS and UTILITIES reach with the light theme and the ICONS, writes the SYSTEM_ICONS and the
+    license, then rewrites `vendor/VENDORED.json` through `vendor_lock.refresh`."""
     cdn = os.path.join(package, "cdn")
     dest = os.path.normpath(DEST)
     shutil.rmtree(dest, ignore_errors=True)
+    # One entry module per component and utility; `closure` adds every module they import, directly or not.
     entries = [f"components/{name}/{name}.js" for name in COMPONENTS]
     entries += [f"utilities/{name}.js" for name in UTILITIES]
     files = closure(cdn, entries)
+    # The theme and the icons are not imported by any module, so they are added by name.
     files.add("themes/light.css")
     for icon in ICONS:
         files.add(f"assets/icons/{icon}.svg")
