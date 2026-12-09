@@ -765,9 +765,7 @@ planetgen.physics.mixture_giant:QUENCH_DEEPEST_BAR
 planetgen.physics.mixture_lava:CARBON_GAS_PRESSURE_STEPS
 planetgen.physics.mixture_lava:SUPERCOOLED_BELOW_K
 planetgen.physics.mixture_lava:VOLATILE_BEARING_PER_CARBON
-planetgen.physics.mixture_rocky:K40_ABUNDANCE
 planetgen.physics.mixture_rocky:K40_ARGON_BRANCH
-planetgen.physics.mixture_rocky:K40_DECAY_PER_GY
 planetgen.physics.mixture_rocky:MAX_EQUILIBRIUM_K
 planetgen.physics.mixture_rocky:MIN_EQUILIBRIUM_K
 planetgen.physics.moon_composition:DISK_LIFETIME_MYR
