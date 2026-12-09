@@ -49245,6 +49245,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "surface_composition.weathered_oxides puts back the sodium of waterworld_carbon.CRUST_SODIUM_WT and the potassium of the basaltic reservoir, because the stored rock carries no alkalis"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "evaporite_sequence.TRONA_MIN_PCO2_PA 1 Pa (GEN.1988): below it trona is not stable against the sodium carbonate hydrates, so the sodium that is left with carbonate dries as natron, thermonatrite or natrite by temperature (EV6) and not as trona; at or above it, trona up to the nahcolite boundary (EV7)"
+            ],
+            [
+              "The range it moves in",
+              "0.07 to 2 Pa"
+            ],
+            [
+              "Where it holds",
+              "the alkaline path"
+            ],
+            [
+              "What would show it wrong",
+              "a trona deposit in an air of under 0.07 Pa of carbon dioxide, or thermonatrite or natron in a brine of an air above 2 Pa"
+            ],
+            [
+              "What replaces it",
+              "the sodium carbonate and bicarbonate phase diagram as a function of temperature and carbon dioxide (the boundary at one temperature only is read here)"
+            ],
+            [
+              "Evidence",
+              "Eugster (1966): trona and thermonatrite boundary at under 20 ppm of 1 bar, Monnin and Schott (1984) under 10 ppm, both as quoted in Liu and Fleet (2009, Journal of Mineralogical and Petrological Sciences 104: 25-36), whose own calculation gives 0.7 ppm at 298.15 K and the literature 10 to 20 ppm at about 313 K (1 ppm of 1 bar is 0.1 Pa); not opened in the originals"
+            ]
+          ],
+          "id": "EV12",
+          "key": "6.226:EV12",
+          "kind": "P",
+          "slug": "6-226-ev12",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "evaporite_sequence.TRONA_MIN_PCO2_PA 1 Pa (GEN.1988): below it trona is not stable against the sodium carbonate hydrates, so the sodium that is left with carbonate dries as natron, thermonatrite or natrite by temperature (EV6) and not as trona; at or above it, trona up to the nahcolite boundary (EV7)"
         }
       ],
       "slug": "6-226-stand-ins-of-the-evaporite-sequence",

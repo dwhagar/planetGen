@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2103 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2104 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2076 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2077 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,7 +50,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 197 | 76 | 5 | 0 | 0 | 278 |
+| T2 | 198 | 76 | 5 | 0 | 0 | 279 |
 | T3 | 145 | 78 | 14 | 10 | 0 | 247 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 123 | 31 | 8 | 1 | 2 | 165 |
@@ -58,7 +58,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T7 | 76 | 48 | 11 | 33 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 116 | 42 | 245 |
-| All | 1194 | 444 | 116 | 283 | 66 | 2103 |
+| All | 1195 | 444 | 116 | 283 | 66 | 2104 |
 
 ## How the labels were given
 
@@ -2080,6 +2080,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | EV9 | P | T4 | L0 | evaporite_sequence.PERCHLORATE_SHARE 0.01 and PERCHLORATE_MIN_PA 1: the share of the chloride charge oxidised to perchlorate where the air supplies oxidants and holds no ozone shield | 0.001 to 0.05 | bodies with air and chloride and under 100 Pa of free oxygen | a measured perchlorate share of an arid chloride crust above 10 percent or below 0.1 percent | a photochemical and atmospheric oxidation rate of chloride | no source opened: perchlorate in arid surface salts is observed in the recalled literature; the share is chosen | predicted only | - | - |
 | EV10 | P | T4 | L0 | evaporite_sequence.JAROSITE_SHARE 0.5: the share of an acid water's potassium that jarosite takes, alunite the rest | 0.2 to 0.8 | acid sulfate waters | a measured jarosite to alunite ratio of an acid deposit outside 0.2 to 4 | a speciation of the acid water with its iron and aluminium | no source: the share is chosen | predicted only | - | - |
 | EV11 | P | T2 | L0 | surface_composition.weathered_oxides puts back the sodium of `waterworld_carbon.CRUST_SODIUM_WT` and the potassium of the basaltic reservoir, because the stored rock carries no alkalis | sodium within 50 percent | silicate crusts | a crust whose measured alkali content differs from them by a factor of 3 | a stored alkali content of the rock (a later bulk-composition item) | [R1494] through [R2381] for sodium (read, tier 1, GEN.1319) and N-MORB [R1494] for the potassium | predicted only | - | - |
+| EV12 | P | T2 | L0 | evaporite_sequence.TRONA_MIN_PCO2_PA 1 Pa (GEN.1988): below it trona is not stable against the sodium carbonate hydrates, so the sodium that is left with carbonate dries as natron, thermonatrite or natrite by temperature (EV6) and not as trona; at or above it, trona up to the nahcolite boundary (EV7) | 0.07 to 2 Pa | the alkaline path | a trona deposit in an air of under 0.07 Pa of carbon dioxide, or thermonatrite or natron in a brine of an air above 2 Pa | the sodium carbonate and bicarbonate phase diagram as a function of temperature and carbon dioxide (the boundary at one temperature only is read here) | Eugster (1966): trona and thermonatrite boundary at under 20 ppm of 1 bar, Monnin and Schott (1984) under 10 ppm, both as quoted in Liu and Fleet (2009, Journal of Mineralogical and Petrological Sciences 104: 25-36), whose own calculation gives 0.7 ppm at 298.15 K and the literature 10 to 20 ppm at about 313 K (1 ppm of 1 bar is 0.1 Pa); not opened in the originals | predicted only | - | - |
 
 ## 6.210 Stand-ins of where the mass an outer disk lost goes
 
