@@ -9303,7 +9303,7 @@
           "fields": [
             [
               "Evidence",
-              "the intensity of each belt at its peak is Earth's 3000 Gy per year behind 100 mil of aluminium (about 300 krad; recalled from the orders of AP-8 and AE-8 in the shielded orbit literature) times the dipole moment to the 0.8, which puts Jupiter's belt some 2700 times Earth's, inside the 1e2 to 1e5 the Galileo and Juno dose records span; the exponent was fitted to that range, not derived"
+              "the intensity of each belt at its peak is Earth's 3000 Gy per year behind 100 mil of aluminium (about 300 krad; recalled from the orders of AP-8 and AE-8 in the shielded orbit literature) times the field at the belt's own peak (the dipole field at that distance, relative to Earth's at its peak) to the 3.4 (GEN.1975: it was the dipole moment to the 0.8, which gave a giant whose belts the wind limits 7,560 times Earth's where the field at its peak is Earth's order), which puts Jupiter's belt some 2450 times Earth's, inside the 1e2 to 1e5 the Galileo and Juno dose records span; the exponent was fitted to Earth and Jupiter, not derived"
             ],
             [
               "What it is",
@@ -9311,7 +9311,7 @@
             ],
             [
               "The range it moves in",
-              "2000 to 6000 Gy; 0.5 to 1.2"
+              "2000 to 6000 Gy; 2.5 to 4.5"
             ],
             [
               "Where it holds",
