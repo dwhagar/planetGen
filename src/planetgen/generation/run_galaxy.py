@@ -9,10 +9,26 @@ shell/band/wedge address in the spherical grid, with its systems inside
 the sector's own cell. Modes: `--shell` (a shell, or with `--band` one band
 of it, or with `--wedge` too one sector), `--shells/--bands/--wedges` (a
 span), `--block` (a block of the Galaxy Map's ladder), `--center-sector`/`--radius-pc` (local neighborhood), `--course`,
-or none (random start).
+`--around` (the region of `--radius-pc` around a point, GEN.1128) or none (random start). `--region` moves a single-address or
+local-neighborhood run to the anchor sector of the region that holds it (GEN.826).
 The sector logic is for runs only: no page or API route generates a sector while it answers (PERF.149), so a visit to an
 uncharted cell shows its profile and generates nothing. `regenerate_sector_cell` makes one sector as a run, and an admin's
 visit queuing a one-sector run is PERF.204.
+
+What else is here:
+
+- the job queue's commands that the sectors of a run are made of, each with the follower that shows it in the process
+  that started the run: the sector stages (`expand_generate_sectors`, `generate_sectors_do`, `SectorsFollower`), the link
+  of the new sectors to their neighbors (`link-neighbors`, `LinkFollower`), the bright-star backfill around them and the
+  sky tiers it charts (`scatter-backfill`, `BackfillFollower`), the settle of their bodies' paths
+  (`settle-sector-paths`, `SettleFollower`) and the block totals brought up to them (`refresh-run-blocks`,
+  `RunBlocksFollower`);
+- `planetgen sectors`, `link`, `backfill` and `settle` (`run_sectors`, `run_link`, `run_backfill`, `run_settle`): the
+  sector stages alone, and the stages after them run on their own for the sectors saved since a start time;
+- the fills an API job runs (`generate_sector_neighborhood`, `generate_block`, `regenerate_sector_cell`,
+  `settle_named_sectors`) and the estimate of one cell (`estimate_cell`);
+- the deferred plan (PERF.214, `_plan_sectors(deferred=True)`): stages that work their sectors out when they open, for a
+  run that is built before the galaxy it reads is.
 """
 
 import argparse
@@ -91,11 +107,17 @@ class _BatchDensity:
     """
 
     def __init__(self, config):
+        """Nothing is read yet: the skeleton and outline of the database `config` names are read on first use."""
         self._config = config
         self._skeleton = None
         self._bounds = None
 
     def _load(self):
+        """Reads the stored skeleton and outline, once.
+
+        Raises:
+            RuntimeError: The galaxy's skeleton has never been built.
+        """
         if self._skeleton is None:
             conn = store.get_connection(self._config)
             try:
@@ -128,6 +150,8 @@ class _BatchDensity:
 
     def resolve(self, args, address, position_pc):
         """
+        The arguments one sector generates with: the run's own, or a copy at the sector's profile density.
+
         Args:
             args (argparse.Namespace): The `galaxy` subcommand's own parsed
                 (and validated) arguments.
@@ -287,7 +311,7 @@ def _emission_hosts(conn, skeleton, address, profile):
     `bright_stars` row, built or not, within the reach of a region's members of the sector's cube, rolled as its own
     sector rolled it (`nebula_contents.row_host`, with that sector's `"nebula"` factor), as `(nebula, host_name,
     host_position_pc)`. The sector's own stars are left out: its fill makes their regions itself. A hot star the
-    scatter did not place is no row, so its region reaches no neighbour.
+    scatter did not place is no row, so its region reaches no neighbor.
     """
     reach = profile.edge_pc * math.sqrt(3) / 2 + nebulaContents.emission_reach_pc()
     rows = region.region_rows(
@@ -317,7 +341,14 @@ def _fill_context(args, address):
     mass (`store.bright_star_fill_level`, `store.bright_star_fill_mass_limit`:
     its backfill's, GEN.44, GEN.187, else the galaxy scatter's), and its unbuilt scattered phenomena when the galaxy's
     phenomenon scatter ran (GEN.100). `None` without a stored skeleton
-    (nothing to take the mix from)."""
+    (nothing to take the mix from).
+
+    It also holds the cell's resolution (`galaxy.resolution.cell_resolution`), the remnants the phenomenon scatter left
+    below its cut (GEN.168), the hot stars of the sectors around that light emission regions here (`_emission_hosts`,
+    GEN.321), what the sector already holds from elsewhere (`store.arrived_residents`, GEN.1124), the stored member trees
+    of its rows (GEN.315, GEN.1893) and the orbit epoch. Before it reads the sector's stars it draws more of them: a cell
+    above the star ceiling is drawn down to its cap (GEN.281), and any other cell down to the deepest backfill floor
+    (`_take_to_the_deepest_floor`, GEN.633)."""
     config = store.mysql_config_from_args(args)
     conn = store.get_connection(config)
     try:
@@ -461,6 +492,10 @@ def backfill_bright_stars_around(config, centers_pc, progress=None):
     is the same whichever sector reached it first, and whatever steps took
     it there.
 
+    No run calls this: a run draws the same backfill as units of the `scatter-backfill` stage
+    (`expand_backfill_bright_stars`, `backfill_do`). This one call is what the tests and
+    `tests/sector_support` backfill with (the wiring register lists it as kept by design).
+
     Args:
         config (MySQLConfig): Connection parameters.
         centers_pc (list): Generated sectors' `(x, y, z)` centers,
@@ -492,6 +527,7 @@ def backfill_bright_stars_around(config, centers_pc, progress=None):
             bar.update(description="Bright-star backfill (sectors)", total=len(todo))
 
             def on_sector():
+                """Advances the bar by the sector just drawn."""
                 bar.update(advance=1)
         drawn = run_plan._draw_sector_masses(conn, skeleton, todo, limits, seed,
                                              on_sector=on_sector, shells=shells)
@@ -682,6 +718,7 @@ def _progress_into(ctx, name, whole_unit=False):
     last = [None]
 
     def progress(done, total):
+        """Counts `done` of `total` into the unit's second level (and the unit's own count, with `whole_unit`)."""
         if last[0] is None:
             ctx.step(name, total)
             last[0] = 0
@@ -779,6 +816,7 @@ def _sky_cell(unit_args, ctx):
             ticked = opened
 
             def tick(batches, cells, stars):
+                """Notes when the last batch was committed, which a lost connection's explanation reports."""
                 nonlocal ticked
                 ticked = time.monotonic()
 
@@ -803,9 +841,11 @@ class BackfillFollower(followed.Follower):
     The bright-star backfill of a run on the queue (PERF.108): the wrapper selects the `scatter-backfill` command from
     this run's steps, finds the sectors to draw once and cuts them into units (`expand_backfill_bright_stars`), this
     process follows the units with a bar of the sectors they visit (PERF.28) and says how many stars each shell was
-    given, and the unit that completes the stage stores the stage's row.
+    given, and the unit that completes the stage stores the stage's row. The sky tiers' units run beside the sectors' (their
+    predicted cost counted on the same bar), and the log gets a line of the stage's real counts every `STATUS_SECONDS`.
 
     Args:
+        args (argparse.Namespace): The run's arguments.
         started_at (datetime): The database's clock when the run started (or the deferred clock of the sectors stage,
             `wrapper.opened_by`): the backfill goes out from the sectors created since.
         center_pc (tuple, optional): Backfill around this one point instead (an API job's requested sector, GEN.30).
@@ -818,6 +858,7 @@ class BackfillFollower(followed.Follower):
     label = "Bright-star backfill"
 
     def __init__(self, args, started_at, center_pc=None):
+        """Nothing is counted yet: the bar, the sky parts and the units' credit are set when the plan comes (`on_plan`)."""
         super().__init__(args)
         self.started_at, self.center_pc = started_at, center_pc
         self.summary = {"sectors": 0, "stars": 0}
@@ -836,6 +877,8 @@ class BackfillFollower(followed.Follower):
         self.sectors_planned = 0
 
     def params(self):
+        """The stage's parameters: `since`, and `center_pc` and `sky_limit` (the level the sky tiers are charted under,
+        `sky_charting.limit_of`) when there are any."""
         from planetgen.generation import sky_charting
         sky_limit = sky_charting.limit_of(self.args)
         return {"since": since_param(self.started_at),
@@ -843,6 +886,8 @@ class BackfillFollower(followed.Follower):
                 **({} if sky_limit is None else {"sky_limit": sky_limit})}
 
     def on_plan(self, plan):
+        """Says what the stage draws (or why it draws nothing) and opens its bar: the sectors to draw plus what the sky
+        parts are predicted to cost, in sectors."""
         if plan["detail"].get("skip"):
             log.normal(f"Nothing to backfill: {plan['detail']['skip']}.")
             return
@@ -930,6 +975,7 @@ class BackfillFollower(followed.Follower):
             log.normal(line)
 
     def on_result(self, unit, result):
+        """Adds a finished unit's sectors, stars, sky and stars per shell, and moves the bar to the whole unit."""
         self.finished.add(unit)
         self.summary["sectors"] += result["sectors"]
         self.summary["stars"] += result["stars"]
@@ -944,6 +990,8 @@ class BackfillFollower(followed.Follower):
             self._credit(unit, float(result["visited"]) if sky_at < 0 or sky_at >= len(self.sky_costs) else self.sky_costs[sky_at])
 
     def on_done(self, conclusion):
+        """Closes the bar and says what the backfill drew: the stars per shell, the totals, and the sky tiers and the sky's
+        floor when it drew any."""
         if self.bar is None:
             return
         self._held.close()
@@ -1011,13 +1059,13 @@ LINK_UNITS_MAX = 1000
 def expand_link_neighbors(params):
     """
     The `link-neighbors` command's stage (PERF.107, PERF.113): the sectors saved since `params["since"]` (or named in
-    `params["sector_ids"]`) are found once, here, put in neighbourhood order (`store.link_order`) and cut into chunks
+    `params["sector_ids"]`) are found once, here, put in neighborhood order (`store.link_order`) and cut into chunks
     by the queue engine (`splitter.cut`, OPS.243: the stage is flagged byte identical, so the cut comes from the profile and the free resources; `LINK_UNIT_SECTORS` is the suggested size it
     keeps when the profile has nothing usable, in at most `LINK_UNITS_MAX` chunks), written to the stage's plan so a restarted unit has the same one. Each unit links its
     chunk and leaves the run's other sectors alone, as the batches of one call do: a sector's lists are computed whole from
     the placed systems, and a system merged into the lists of the sectors around is the same whichever batch merges it, so
     the stored links do not depend on the order the units run in. A stage with nothing to link is one empty unit.
-    The units take the neighbour lock one batch at a time (`store.link_sector_neighbors`), so they queue for it rather than
+    The units take the neighbor lock one batch at a time (`store.link_sector_neighbors`), so they queue for it rather than
     run side by side; the cut bounds a unit's length, it does not speed the stage up.
     """
     created = _sectors_since(params)
@@ -1032,7 +1080,7 @@ def expand_link_neighbors(params):
 def link_neighbors_pieces(params, cursor):
     """
     The `link-neighbors` command's pieces (OPS.202; PERF.45, PERF.107, PERF.113): the unit's chunk of the sectors a `galaxy` run created, in the order
-    `store.link_order` gives (consecutive sectors sit near each other), cut into batches of `store.LINK_BATCH_SECTORS`, each a transaction under the neighbour lock
+    `store.link_order` gives (consecutive sectors sit near each other), cut into batches of `store.LINK_BATCH_SECTORS`, each a transaction under the neighbor lock
     (the batch size is the unit's own, so the unit's count moves every batch). An empty chunk has no piece.
     """
     ordered = store.link_order(_mysql_config_of(params), params["chunk"])
@@ -1042,7 +1090,7 @@ def link_neighbors_pieces(params, cursor):
 
 def link_neighbors_do(params, piece, ctx):
     """
-    One batch of the `link-neighbors` command (`store.link_sector_neighbors`, which saves the batch in one transaction of its own under the neighbour lock and retries it
+    One batch of the `link-neighbors` command (`store.link_sector_neighbors`, which saves the batch in one transaction of its own under the neighbor lock and retries it
     on a deadlock): containment, nearest systems and quadrants, and the new systems merged into the lists of the sectors around. The run's other sectors (found again
     from `params["since"]` or `params["sector_ids"]`, once for the unit) are left to their own units.
 
@@ -1078,15 +1126,19 @@ class LinkFollower(followed.Follower):
     label = "Neighbors"
 
     def __init__(self, args, started_at):
+        """`started_at` is the database's clock when the run started (or the deferred clock of the sectors stage): the
+        sectors saved since are the ones linked."""
         super().__init__(args)
         self.started_at = started_at
         self.linked = 0
         self.bar = None
 
     def params(self):
+        """The stage's parameters: `since`, the start as `since_param` gives it."""
         return {"since": since_param(self.started_at)}
 
     def on_plan(self, plan):
+        """Says what the stage links (or why it links nothing) and opens the bar of the sectors to link."""
         if plan["detail"].get("skip"):
             log.normal(f"Nothing to link: {plan['detail']['skip']}.")
             return
@@ -1097,11 +1149,13 @@ class LinkFollower(followed.Follower):
         self.bar.update(total=max(plan["detail"]["sectors"], 1))
 
     def on_result(self, unit, result):
+        """Adds a unit's linked sectors to the count and the bar."""
         self.linked += result["linked"]
         if self.bar is not None:
             self.bar.update(advance=result["linked"])
 
     def on_done(self, conclusion):
+        """Says how many sectors were linked, when there was anything to link."""
         if self.bar is not None:
             log.normal(f"Linked {self.linked:,} sectors to their neighbors.")
 
@@ -1173,13 +1227,16 @@ class RunBlocksFollower(followed.Follower):
     label = "Update the map's block totals"
 
     def __init__(self, args, started_at):
+        """`started_at`: the sectors saved since are the run's, the ones the totals are brought up to."""
         super().__init__(args)
         self.started_at = started_at
 
     def params(self):
+        """The stage's parameters: `since`, the start as `since_param` gives it."""
         return {"since": since_param(self.started_at)}
 
     def on_result(self, unit, result):
+        """Says the nebulae the unit added to the totals, and each failure as a warning."""
         if result["nebulae"]:
             log.normal(f"Added {result['nebulae']:,} nebulae to the block totals.")
         for warning in result["warnings"]:
@@ -1210,7 +1267,7 @@ def expand_save_sector_paths(params):
         try:
             if params.get("expand", True):
                 sectors = sector_paths.sectors_to_settle(conn, created)
-            # In cell-key order a chunk is a block of sectors that sit together and reads its neighbourhoods once (GEN.1477).
+            # In cell-key order a chunk is a block of sectors that sit together and reads its neighborhoods once (GEN.1477).
             sectors = sector_paths.sectors_in_cell_order(conn, sectors)
         finally:
             conn.close()
@@ -1225,7 +1282,7 @@ def expand_save_sector_paths(params):
 def save_sector_paths_pieces(params, cursor):
     """
     The `settle-sector-paths` command's pieces (OPS.202): the unit's chunk of sectors (those that still exist; the stage's expansion already added the sectors around
-    the run's) in batches of `sector_paths.SETTLE_BATCH` that sit together, the neighbourhoods around a batch read once.
+    the run's) in batches of `sector_paths.SETTLE_BATCH` that sit together, the neighborhoods around a batch read once.
     """
     reader = engine.Context("settle-sector-paths", params, None)
     try:
@@ -1239,7 +1296,7 @@ def save_sector_paths_pieces(params, cursor):
 def save_sector_paths_do(params, batch, ctx):
     """
     One batch of the `settle-sector-paths` command (GEN.126, PERF.107, PERF.115): saves the path of every body in the batch (`sector_paths.settle_batch`), each sector
-    committed through `ctx.commit()` as it finishes, so each path sees the final set of neighbours whatever order the workers filled sectors in. A crowded sector's
+    committed through `ctx.commit()` as it finishes, so each path sees the final set of neighbors whatever order the workers filled sectors in. A crowded sector's
     bodies are integrated in `params["workers"]` processes, a pool the first batch opens and the unit's end shuts down (`ctx.on_close`).
 
     Returns:
@@ -1281,15 +1338,18 @@ class SettleFollower(followed.Follower):
     label = "Sector paths"
 
     def __init__(self, args, started_at, extra=None):
+        """Nothing is counted yet; `extra` goes into the stage's parameters."""
         super().__init__(args)
         self.started_at, self.extra = started_at, extra or {}
         self.saved = 0
         self.bar = None
 
     def params(self):
+        """The stage's parameters: `since`, and what `extra` holds (`sector_ids`, `expand`)."""
         return {"since": since_param(self.started_at), **self.extra}
 
     def on_plan(self, plan):
+        """Says what the stage settles (or why it settles nothing) and opens the bar of the sectors to settle."""
         if plan["detail"].get("skip"):
             log.normal(f"Nothing to settle: {plan['detail']['skip']}.")
             return
@@ -1300,11 +1360,13 @@ class SettleFollower(followed.Follower):
         self.bar.update(total=max(plan["detail"]["sectors"], 1))
 
     def on_result(self, unit, result):
+        """Adds a unit's saved paths to the count, and its sectors to the bar."""
         self.saved += result["saved"]
         if self.bar is not None:
             self.bar.update(advance=result["visited"])
 
     def on_done(self, conclusion):
+        """Says how many paths were saved, when there was anything to settle."""
         if self.bar is not None:
             log.normal(f"Saved {self.saved:,} sector paths.")
 
@@ -1333,7 +1395,9 @@ def generate_and_save_sector_at(args, address, position_pc, edge_pc, channel=Non
         position_pc (tuple): Its `(x, y, z)` center, parsecs.
         edge_pc (float): The sector edge length, parsecs.
         channel (optional): Where a worker reports the save's progress
-            (`steps.worker_step`, PERF.50); `None` reports nowhere.
+            (`steps.worker_step`, PERF.50); with `None` (what the sector
+            stages pass) the save counts on the unit's own second-level
+            count instead (`bodybeat.SaveStep`).
 
     Returns:
         tuple: `(sector_id, sector_name, sector)` of the newly saved sector
@@ -1371,7 +1435,7 @@ def generate_and_save_sector_at(args, address, position_pc, edge_pc, channel=Non
                 sector, args, pc_to_ly(radius_pc),
                 mass_solar=None if fill is None else density.central_black_hole_mass_solar(fill.shape))
         sector.place_in_galaxy(tuple(pc_to_ly(c) for c in position_pc))
-        # PERF.45: a run links its sectors to their neighbours once, at its end
+        # PERF.45: a run links its sectors to their neighbors once, at its end
         # (the `link` stage), instead of one at a time under a lock.
         units = len(sector.entries) + len(sector.phenomena)
         with steps.worker_step(channel, "save:" + address_key,
@@ -1496,7 +1560,7 @@ def _sectors_made_since(args):
 
 def run_link(args):
     """
-    `planetgen link --since TIME` (PERF.123): links the sectors saved since `TIME` to their neighbours (the
+    `planetgen link --since TIME` (PERF.123): links the sectors saved since `TIME` to their neighbors (the
     `link-neighbors` command, one unit): containment, nearest systems and quadrants, and the new systems merged into the
     lists of the sectors around them. Nothing else; a failure ends the run.
     """
@@ -1539,7 +1603,7 @@ def run_backfill(args):
 def run_settle(args):
     """
     `planetgen settle --since TIME` (PERF.123, GEN.126): saves the path of every body in the sectors saved since `TIME` and
-    in the sectors around them (`settle-sector-paths`), so each path sees the final set of neighbours. Nothing else.
+    in the sectors around them (`settle-sector-paths`), so each path sees the final set of neighbors. Nothing else.
     """
     if args.sector_id:
         _settle_named(args)
@@ -1583,6 +1647,11 @@ def settle_named_sectors(sector_ids, config, expand=True):
     Saves the sector paths of `sector_ids` (and, with `expand`, of the sectors around them) as a run of
     `settle-sector-paths` (GEN.126; PERF.119: the settle of a regenerate or a filled sector, and of `planetgen settle`).
 
+    Args:
+        sector_ids (iterable): The sectors to settle; none settles nothing.
+        config (MySQLConfig): The database.
+        expand (bool): Settle the sectors around them too (the default).
+
     Returns:
         int: How many paths were saved.
     """
@@ -1598,6 +1667,13 @@ def _cell_to_generate(address, config, link=True, directive=None):
     """
     What generating the sector of grid cell `address` takes (`regenerate_sector_cell`): the
     answer already when there is nothing to generate, else the arguments, the center and the sector edge to generate with.
+
+    Args:
+        address (tuple): The cell's `(shell, band, wedge)`.
+        config (MySQLConfig): The database.
+        link (bool): Whether the sector is linked to its neighbors as it is saved (the default); `False` leaves the
+            link to a stage after it (`args.link_later`).
+        directive (list, optional): The `--directive` texts the sector is drawn under.
 
     Returns:
         tuple: `(early, args, position_pc, qualifies, edge_pc)`. `early` is the answer
@@ -1695,6 +1771,7 @@ def _sector_args_json(args):
     or the connection (`database` carries it) or a value a stage worked out for itself (names that start with `_`).
     """
     def plain(value):
+        """Whether `value` goes into JSON as it is: a number, a string, a boolean, `None`, or a list of those."""
         if isinstance(value, (list, tuple)):
             return all(plain(item) for item in value)
         return value is None or isinstance(value, (str, int, float, bool))
@@ -2013,6 +2090,7 @@ class SectorsFollower(followed.Follower):
     that completes the stage stores the stage's row.
 
     Args:
+        args (argparse.Namespace): The run's arguments.
         key (str): The stage: `start`, `neighborhood` or `sectors`.
         label (str): What the stage is called.
         edge_pc (float): The sector edge, parsecs.
@@ -2025,8 +2103,10 @@ class SectorsFollower(followed.Follower):
         collect (bool): Whether to keep what each sector reported (`reported`) instead of logging it, for a stage of few
             sectors whose caller says it in its own words (`announce`).
         planned (str): The way the stage's cut works the sectors out from the run's arguments (`planned_items`:
-            "addresses" or "neighborhood") instead of taking them from `batch`; empty when `batch` holds them.
-        extra (dict, optional): More for the stage's parameters (what the "neighborhood" cut needs: `centers`).
+            "addresses" or "neighborhood", and in a deferred plan also "single" or "random-start") instead of taking
+            them from `batch`; empty when `batch` holds them.
+        extra (dict, optional): More for the stage's parameters (what the cut needs: `centers` for a "neighborhood"
+            around the sectors of the stage before, `address` for "single", `run_seed` for "random-start").
         announce (callable, optional): `announce(saved, address, suffix)` says one sector as it is saved (default
             `_log_saved`); not called for a stage that `collect`s.
         finish (callable, optional): `finish(follower)` when the stage is done, for the lines that sum it up.
@@ -2037,6 +2117,8 @@ class SectorsFollower(followed.Follower):
 
     def __init__(self, args, key, label, edge_pc, batch=(), count=None, bar_description=None, base_args=None,
                  collect=False, planned="", extra=None, announce=None, finish=None):
+        """Takes the stage's settings (the class's Args) and lists the sectors of `batch` as flat triples, with the
+        words after each that has any."""
         super().__init__(args)
         self.key, self.label, self.edge_pc = key, label, edge_pc
         self.batch = batch
@@ -2057,10 +2139,14 @@ class SectorsFollower(followed.Follower):
                 self.suffixes[tuple(address)] = suffix
 
     def params(self):
+        """The stage's parameters: the arguments its units generate with, as plain JSON (`_sector_args_json`), the
+        sector edge, the sectors it was given (flat triples), how its cut plans the rest, and `extra`."""
         return {"args": _sector_args_json(self.base_args or self.args), "edge_pc": self.edge_pc, "items": self.items,
                 "planned": self.planned, **self.extra}
 
     def on_plan(self, plan):
+        """Says how many sectors the stage generates and where their times go (`SECTOR_TIMING_LINES_MAX`), gives the
+        ticker its total, and opens the bar of sectors when the stage has one."""
         sectors = plan["detail"]["sectors"]
         if plan["detail"].get("warning"):
             log.warning(plan["detail"]["warning"])
@@ -2074,6 +2160,9 @@ class SectorsFollower(followed.Follower):
             self.bar = self.hold(run_common.sector_bar(self.progress, self.args, self.bar_description, sectors))
 
     def on_result(self, unit, result):
+        """Counts each sector a unit saved (`run_common._count_reported`; `elsewhere` when another process generated it, so
+        its numbers are added here), advances the bar, and keeps what the sector reported or says it (and its time, when
+        `timed`)."""
         elsewhere = result["pid"] != os.getpid()
         sector_args = self.base_args or self.args
         for saved in result["sectors"]:
@@ -2091,6 +2180,7 @@ class SectorsFollower(followed.Follower):
                 self._ticker.tick(self.generated)
 
     def on_done(self, conclusion):
+        """Ends the ticker's lines for a stage that said its sectors as debug lines, then calls `finish`."""
         if self.generated and not self.collect and self.announce is _log_saved:
             self._ticker.finish(self.generated)
         if self.finish is not None:
@@ -2136,6 +2226,7 @@ class _ReachOnly:
     """Stands for a `GalaxyBounds` where only the grid's reach limits a request (`Region` asks `qualifies`)."""
 
     def __init__(self, bounds):
+        """`qualifies` asks the grid's reach (`bounds.contains`) instead of the outline."""
         self.qualifies = bounds.contains
 
 
@@ -2152,7 +2243,7 @@ def _is_far(center, edge_pc, bounds):
 
 def _report_far_neighborhood(args, center, radius_pc, edge_pc, bounds, skeleton):
     """
-    A neighbourhood request centered outside the outline says, before anything is
+    A neighborhood request centered outside the outline says, before anything is
     enumerated, how many sectors it holds and how many systems they expect at
     the center's profile (a cubic kiloparsec of empty halo is 1.6e7 cells), and
     warns (`--strict` stops) over `LARGE_RUN_WARNING_THRESHOLD`.
@@ -2174,9 +2265,9 @@ class EnumerationTooLarge(Exception):
 def _neighborhood_candidates(center, radius_pc, edge_pc, config, bounds, args=None, skeleton=None, ordered=True,
                              limit=None):
     """
-    Every address within `radius_pc` of `center` that the neighbourhood
-    takes (`_neighborhood_filter`: inside the galaxy's outline for a center
-    inside it, anywhere in the reach for one outside), the set of those
+    Every address within `radius_pc` of `center` that the neighborhood
+    takes (inside the galaxy's outline, `bounds.qualifies`, for a center
+    inside it; anywhere in the reach, `bounds.contains`, for one outside), the set of those
     already occupied, and how many addresses in the sphere were left out --
     the sphere is trimmed to the galaxy before anything is generated.
     A center outside the outline reports the size of the request first
@@ -2186,8 +2277,24 @@ def _neighborhood_candidates(center, radius_pc, edge_pc, config, bounds, args=No
     `fill_order.fill_order`): the center's sector first, then outward in blocks of
     four sectors a side along a Hilbert curve; a caller that only wants the set
     passes `ordered=False` and gets the enumeration's order. With `args` given, the
-    steps that are not between neighbours are counted in a line of the log, once
+    steps that are not between neighbors are counted in a line of the log, once
     per run.
+
+    Args:
+        center (tuple): The `(x, y, z)` center, parsecs.
+        radius_pc (float): The radius, parsecs (trimmed to the farthest shell that can hold a sector).
+        edge_pc (float): The sector edge, parsecs.
+        config (MySQLConfig): The database that says which addresses are generated.
+        bounds (GalaxyBounds): The stored outline and the grid's reach.
+        args (argparse.Namespace, optional): The run's arguments, which also remember that a line was said.
+        skeleton (GalaxySkeletonInfo, optional): With `args`, what a far request's size is worked out from.
+        ordered (bool): Put the candidates in fill order (the default).
+        limit (int, optional): The most sectors the ball may hold.
+
+    Returns:
+        tuple: `(candidates, occupied, outside)`: each candidate as `enumerate_sectors_within_radius` gives it (its
+            address, its center in parsecs and its distance from `center`), the generated addresses of the
+            candidates' shells (`store.get_occupied_addresses`), and how many addresses of the sphere were left out.
 
     Raises:
         EnumerationTooLarge: The ball holds more than `limit` sectors (PERF.36: a web request is not to enumerate more than
@@ -2318,6 +2425,7 @@ def _plan_neighborhood(args, edge_pc, progress):
                     f"the sectors {region} of sector {args.center_sector}", progress, total=total)
 
     def finished(_follower):
+        """Says what the neighborhood generated, once its stage is done."""
         skip_note = f", {skipped} skipped (beyond the grid's reach)" if skipped else ""
         outside_note = f", {outside} beyond the galaxy's edge left out" if outside else ""
         log.normal(
@@ -2354,6 +2462,7 @@ def _neighborhood_follower(args, edge_pc, centers, count, existed, skipped):
     """The "neighborhood" stage that follows the stage that makes the sectors at `centers`: their `args.radius_pc`
     neighborhoods, cut when the stage opens (`_planned_around_centers`)."""
     def finished(_follower):
+        """Says what the neighborhoods generated, once their stage is done."""
         skip_note = f", {skipped} skipped (beyond the grid's reach)" if skipped else ""
         log.normal(f"Generated {count} new sector(s) within {args.radius_pc:g} pc of "
                    f"{'the starting sector' if len(centers) == 1 else f'{len(centers)} starting sectors'} "
@@ -2381,7 +2490,7 @@ def require_datasets(disregard=None):
     downloaded here (setup does that); the files are looked at and hashed once per process.
 
     A run told to disregard missing data (GEN.599) is not refused: the datasets that are missing are returned, so the run
-    can say that it takes each one's labelled fallback.
+    can say that it takes each one's labeled fallback.
 
     Args:
         disregard (bool, optional): Whether the run was told to disregard missing data. Default: what this process was told
@@ -2442,9 +2551,17 @@ def _generate_batch_as_runs(args, batch, title, edge_pc, config, center_pc):
     """
     The runs of an API job that generates sectors (PERF.119): the sectors of `batch` as one run of `generate-sectors`,
     then, when any were made, the bright-star backfill around `center_pc` (GEN.30, once, around the requested sector) as a
-    run of `scatter-backfill` and the paths of the new sectors and their neighbours as a run of `settle-sector-paths`
+    run of `scatter-backfill` and the paths of the new sectors and their neighbors as a run of `settle-sector-paths`
     (GEN.126), each through the wrapper like the stages of `planetgen galaxy`. A run that finds the machine taken waits in
     line for it (PERF.153).
+
+    Args:
+        args (argparse.Namespace): What the sectors generate with (`_api_fill_args`).
+        batch (list): The sectors, `(address, position_pc, sector_args, suffix)` each.
+        title (str): What the run of the sectors is called.
+        edge_pc (float): The sector edge, parsecs.
+        config (MySQLConfig): The database.
+        center_pc (tuple or None): The point the backfill goes out from; `None` backfills out from every sector made.
 
     Returns:
         tuple: `(created_ids, generated)`: the ids of the sectors made, in the order they were saved, and how many.
@@ -2468,8 +2585,10 @@ def generate_sector_neighborhood(center_sector_id, radius_ly=None, config=None, 
 
     The default radius is `program_constants.DEFAULT_GENERATE_RADIUS_PC`
     (12 pc, about 100 candidate addresses; GEN.23). Once they are all
-    generated, the 100 ly around the center sector gets its bright stars
-    (the `scatter-backfill` stage, GEN.30).
+    generated, the sectors around the center sector get their bright stars
+    (the `scatter-backfill` stage, GEN.30): the four steps of
+    `BRIGHT_STAR_BACKFILL_RING_MASSES_SOL` out from the center's sector, a
+    face apart each (`backfill_targets`), less the sectors filled.
     A larger `radius_ly` (100 ly holds roughly 1,500-2,000 addresses) can
     take minutes to hours.
 
@@ -2570,6 +2689,7 @@ def _api_fill(args, pending, candidates, outside, title, edge_pc, config, center
 def _block_addresses_inside(block, bounds):
     """A callable giving, each time, the addresses of `block` (`drill.block_addresses`) that the outline `bounds` holds."""
     def addresses():
+        """A fresh generator of the block's addresses inside the outline."""
         return ((shell, band, wedge) for shell, band, wedge in drill.block_addresses(block) if bounds.qualifies(shell, band))
     return addresses
 
@@ -2747,6 +2867,7 @@ def _start_announcer(radius_pc):
     """`announce` for the stage of a random start: says the sector as it is saved and, in a line of its own, the arguments that
     name the same start again (`pinned_start_arguments`, OPS.292)."""
     def log_start(saved, address, _suffix):
+        """Says the saved starting sector, the arguments that start a run there again, and the sector's summary."""
         designation = provisional_sector_designation(*address)
         log.normal(
             f"Saved random starting sector '{saved['name']}' [{designation}] at {_format_address(address)} "
@@ -2856,6 +2977,7 @@ def _single_saved_line(address, existing_id=None):
     """The `finish` of a single sector's stage: says the sector saved (`_log_saved`), or that it already existed (with its id when the
     starter read it)."""
     def saved_line(follower):
+        """Says the sector the stage saved, or that it already existed."""
         if not follower.reported:
             known = "" if existing_id is None else f" (sector_id={existing_id})"
             log.normal(f"Sector [{provisional_sector_designation(*address)}] at {_format_address(address)} already existed{known}.")
@@ -2917,7 +3039,7 @@ def _plan_single_sector(args, edge_pc, progress):
 
 
 AddressPlan = collections.namedtuple("AddressPlan", "what total shells addresses")
-"""The sectors of a shell, band, span or course run: `what` (the words for them), `total` (how many addresses),
+"""The sectors of a shell, band, span, block, region or course run: `what` (the words for them), `total` (how many addresses),
 `shells` (the shells they lie in, to look up what is generated there) and `addresses` (a callable giving a fresh
 iterable of `(shell, band, wedge)` each time, in order)."""
 
@@ -2939,12 +3061,15 @@ def _span_of(args):
 
 def _address_plan(args, edge_pc, batch_density, say=log.normal):
     """
-    The sectors of the shell, band, span or course mode the arguments ask for (GEN.81, ADM.29, NAV.48), checked as the run
-    checks them (`_require_in_reach`, the size and confirmation rules) and described: the part of `run_addresses`
-    that decides where the sectors are, which the run's cut (`expand_generate_sectors`)
-    shares with the starter.
+    The sectors of the shell, band, span, block (GEN.310), region (GEN.1128) or course mode the arguments ask for (GEN.81,
+    ADM.29, NAV.48), checked as the run checks them (`_require_in_reach`, the size and confirmation rules) and described:
+    the part of `_plan_addresses` that decides where the sectors are, which the run's cut (`expand_generate_sectors`)
+    shares with the starter (a region run's cut is `_expand_region`).
 
     Args:
+        args (argparse.Namespace): The run's arguments.
+        edge_pc (float): The sector edge, parsecs.
+        batch_density (_BatchDensity): The stored outline.
         say (callable): Where the notes go (`log.normal`, or `_quiet` for a cut whose starter has said them).
 
     Returns:
@@ -3040,6 +3165,7 @@ def _region_plan(args, edge_pc, bounds, say):
         return None
     _refuse_if_very_large(args, what, plan.sectors, "(--yes goes ahead).")
     def addresses():
+        """The region's addresses, unit by unit, nearest unit first."""
         for unit in plan.units:
             items = region_run.unit_items(unit, spherical.wedge_count)
             for place in range(0, len(items), 3):
@@ -3108,13 +3234,15 @@ def _pending_of_plan(args, plan, edge_pc, batch_density):
 
 def _plan_addresses(args, edge_pc, progress):
     """
-    The shell, band, span and course modes (GEN.81, ADM.29, NAV.48): every not-yet-generated sector of the addresses
-    `_address_plan` names -- a shell of the galaxy's outline, one band (named outright, so generated even outside the
-    outline), a range of shells, bands and wedges, or the uncharted cells of a NAV course, up to `args.limit` when set; see
+    The shell, band, span, block, region and course modes (GEN.81, ADM.29, GEN.310, GEN.1128, NAV.48): every
+    not-yet-generated sector of the addresses `_address_plan` names -- a shell of the galaxy's outline, one band (named
+    outright, so generated even outside the outline), a range of shells, bands and wedges, a block of the Galaxy Map's
+    ladder, the region of `--radius-pc` around `--around`, or the uncharted cells of a NAV course, up to `args.limit` when set; see
     `_BatchDensity.resolve` for how each sector's density is set. A run of more than `generationStats.SAMPLE_ABOVE`
     sectors is estimated from a sample (`_Pending`, PERF.36). A run of more than `LARGE_RUN_WARNING_THRESHOLD` sectors needs
     `--limit` or `--yes` (a course, `NAV_CHART_CONFIRM_SECTORS` and `--yes`). The stage's cut enumerates the same sectors
     again (`expand_generate_sectors`) when it opens, so they are handed on as the arguments that name them, not as a list.
+    A region run tops up its charted sectors with rogue planets once its stage is done (`_topup_region`, GEN.1120).
 
     Returns:
         list[SectorsFollower]: The stage.
@@ -3137,6 +3265,7 @@ def _plan_addresses(args, edge_pc, progress):
     run_common._check_estimate(args, estimate_args, what, progress, total=sampled_total)
 
     def finished(_follower):
+        """Says what the stage generated, and runs a region's rogue top-up after it."""
         skip_note = f", {skipped} skipped (beyond the grid's reach)" if skipped else ""
         already = f"{total - pending.count - skipped} already existed" if limit is None else f"{existed} already existed"
         log.normal(f"Generated {pending.count} new sector(s) in {what} ({total} total, {already}{skip_note}).")
@@ -3253,7 +3382,9 @@ def _deferred_sectors(args, edge_pc):
         SystemExit: A wedge out of range for its band (said).
     """
     def generated_in(what):
+        """The `finish` of a stage: says how many sectors it generated in `what`."""
         def finished(follower):
+            """Says how many sectors the stage generated."""
             log.normal(f"Generated {follower.generated} new sector(s) in {what}.")
         return finished
 
@@ -3287,6 +3418,7 @@ def _deferred_neighborhood(args, edge_pc, centers):
     """The "neighborhood" stage after the stage that makes the sectors at `centers` (a list of addresses, or the deferred parameter that
     reads them from the plan of the stage before it): their `args.radius_pc` neighborhoods, cut when the stage opens."""
     def finished(follower):
+        """Says how many sectors the neighborhoods generated."""
         log.normal(f"Generated {follower.generated} new sector(s) within {args.radius_pc:g} pc of the starting sector(s).")
 
     return SectorsFollower(args, "neighborhood", "Neighborhood", edge_pc, count=0, bar_description="Sectors (local neighborhood)",
@@ -3295,11 +3427,13 @@ def _deferred_neighborhood(args, edge_pc, centers):
 
 def _plan_sectors(args, edge_pc, deferred=False):
     """
-    The sector stages of a `galaxy` or `sectors` run, in the mode the arguments ask for (span, course, block, single
-    address, shell, local neighborhood or random start), as followers: the plan is made, counted, estimated and asked about
-    here, under a short display of its own, and nothing is generated.
+    The sector stages of a `galaxy` or `sectors` run, in the mode the arguments ask for (span, course, block, region,
+    single address, shell, local neighborhood or random start), as followers: the plan is made, counted, estimated and
+    asked about here, under a short display of its own, and nothing is generated.
 
     Args:
+        args (argparse.Namespace): The run's arguments.
+        edge_pc (float): The sector edge, parsecs.
         deferred (bool): Plan nothing here (PERF.214): the stages work their sectors out when they open (`_deferred_sectors`), for a run
             that is built before the galaxy it reads is, or that has its own estimate. It cannot be only estimated.
 
@@ -3308,6 +3442,9 @@ def _plan_sectors(args, edge_pc, deferred=False):
 
     Raises:
         run_common._EstimateOnly: The run was asked only for its estimate (`--estimate-only`).
+        ValueError: A deferred plan was asked only for its estimate.
+        SystemExit: The plan was refused (an address beyond the grid's reach, a wedge out of range, a run too large
+            that was not confirmed; said).
     """
     if deferred:
         if getattr(args, "estimate_only", False):
@@ -3416,7 +3553,7 @@ def _skip_block_lights(args, sectors):
 
 def run_sectors(args):
     """
-    `planetgen sectors` (PERF.123): generates sectors in the mode the arguments ask for (span, course, single address,
+    `planetgen sectors` (PERF.123): generates sectors in the mode the arguments ask for (span, course, block, region, single address,
     shell, local neighborhood or random start) and the Galaxy Map's block totals brought up to the sectors it saved (OPS.304: a stage after them that makes block lights needs them). The sectors are
     saved unlinked: `planetgen link`, `backfill` and `settle` do the stages after them, for the sectors saved since the start time the run says.
 
@@ -3431,12 +3568,14 @@ def run_sectors(args):
 
 def run_galaxy(args):
     """
-    `planetgen galaxy`: the sectors in the mode the arguments ask for (span, course, single-address, shell,
-    local-neighborhood, or random-start), then the link, the clearing of the earlier bright stars (which stores the scatter's
-    limits), the backfill out from the filled sectors (before the scatters, so the scatters draw everything past it),
+    `planetgen galaxy`: the sectors in the mode the arguments ask for (span, course, block, region, single-address, shell,
+    local-neighborhood, or random-start), then the link, the clearing of the earlier bright stars and the stage that stores
+    the scatter's limits (OPS.257), the backfill out from the filled sectors (before the scatters, so the scatters draw everything past it),
     the scatters of the bright stars and phenomena (GEN.30: they come after the sectors, so neither the scatter nor the
-    backfill draws stars for a sector the run filled), the population and territories, the sector paths (GEN.126) and the block totals -- every one a stage of the one run
-    (PERF.172), so one estimate covers it and it is one entry in the queue. First checks the galaxy has been planned at the
+    backfill draws stars for a sector the run filled), the population and territories, the sector paths (GEN.126), the block totals
+    and last the block lights (PERF.251) -- every one a stage of the one run
+    (PERF.172), so one estimate covers it and it is one entry in the queue. A stage whose work is stored and current, or a
+    clear with nothing to clear, is not planned (PERF.256, OPS.257: `args.stage_skips`). First checks the galaxy has been planned at the
     standard sector edge, since every mode validates its addresses against that plan's stored outline before generating
     anything.
 
@@ -3447,12 +3586,14 @@ def run_galaxy(args):
     args.stage_skips = {**run_plan.empty_clear_skips(args, ("mass", "phenomena")), **run_plan.stored_scatter_skips(args)}
 
     def tail(since):
+        """The stages after the sectors, in their order, less the ones that are not planned (`args.stage_skips`); `since`
+        is the deferred clock of the sectors stage."""
         stars, _book = run_plan.bright_star_followers(args, prepare=True)
         phenomena, _book = run_plan.phenomena_followers(args)
         before = (stages.BRIGHT_CLEAR_STAGE["mass"].key, stages.LIMITS_STAGE.key)
         clear, passes = [f for f in stars if f.key in before], [f for f in stars if f.key not in before]
-        # the backfill goes out from the filled sectors before the scatters, so the scatters draw everything past it: the clear (which also
-        # stores the scatter's limits, so the backfill draws only what the passes leave out) is the first thing after the link
+        # the backfill goes out from the filled sectors before the scatters, so the scatters draw everything past it: the clear and the stage
+        # that stores the scatter's limits (so the backfill draws only what the passes leave out) are the first things after the link
         planned = [LinkFollower(args, since), *clear, BackfillFollower(args, since), *passes, *phenomena,
                    *run_population.population_followers(args),
                    run_population.territories_follower(args), SettleFollower(args, since),
