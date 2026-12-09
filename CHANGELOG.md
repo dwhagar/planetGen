@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5061+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The release stamp now rebuilds the API compatibility page when it names the release of a new API version, so the page no longer says "next release" after the stamp.
+
+### Fixed
+- OPS.383: `scripts/bump_version.py` filled `first_release` in `docs/reference/api-versions.json` at the stamp (8.0.5050 for API 15) but left `docs/reference/api-compatibility.md` as it was, so the page kept saying "next release" until a later PR rebuilt it, and pregate's generated-files check and `test_the_compatibility_page_is_built_from_the_history` stood red on main in between. The stamp now rebuilds the page with `render` of `scripts/build_api_compatibility.py`, the builder that test holds the page to, and the release commit carries the page. New tests in `src/tests/test_bump_version.py` keep the page current after a stamp, leave it alone when no API note is stamped, and check the page is in the release commit.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5060+db288.gen150.api15] - 2026-12-09
 
 **Headline:** The two largest scripts of the Galaxy Map, the map itself and the view that moves it between its stages, now say what each function and constant is for: 237 comments are new.
