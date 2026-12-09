@@ -2,6 +2,22 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5082+db288.gen150.api15] - 2026-12-09
+
+**Headline:** Five more modules of the database package (the stored point columns, the fingerprint tree, the region sums, the nebula block sums and the members of scattered multi-star systems) now describe what they do today: 32 descriptions are new and 6 are corrected or extended, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 8c, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It is the third part of the database package (`src/planetgen/db`), read line by line, and these 5 modules change: `fingerprint_tree.py`, `nebula_blocks.py`, `point_columns.py`, `region_stats.py` and `scatter_systems.py`.
+- 32 new docstrings on what had none: in `nebula_blocks.py` (9) the levels, the class columns, the three statements, the write batch, the state row's id, the joining of the read parts and the mark of how far the sums have read; in `scatter_systems.py` (9) the member and node columns, the read batch, the node fields, the table check, the node rows, the two inserts and the batch writer's flush; in `point_columns.py` (7) the three shared point layouts, the position spellings, the mass columns and the layout's two checks; in `region_stats.py` (4) the insert, the row, the rebuild's flush and the stored region; in `fingerprint_tree.py` (3) the marking of dirty nodes, a resident's row and the leaves of a band.
+- `fingerprint_tree.py`: only `galaxy_root` calls `refresh` (it said the roots and `planetgen fingerprint --stored` do), and `planetgen fingerprint --stored` prints the tree worked out in memory (`lines`), not the stored nodes. `nebula_blocks.py`: the levels are `drill.STAGE_LEVELS[:-1]`, five of them (it named `drill.DRILL_LEVELS[:-1]`, which holds eleven), and the catch-up runs once at the end of a `galaxy` or `sectors` run, in its `run-blocks` stage (the `refresh-run-blocks` command; it said a `sector` run). `region_stats.py` names every reader of the table and the two wire forms, and `scatter_systems.py` names its writers of many trees, its bulk removals, `point_masses_solar` and `groups_past_decay`.
+- British spellings in the touched text are American ("neighbor" in `fingerprint_tree.py`; "meters" and "kilometers" in `point_columns.py`), and two blank lines stand before `region_stats.generated_sectors`.
+- One first line of an existing docstring changed, only in spelling, for the rebuild of the generated pages by the TODO thread: `point_columns.spatial_from_row`.
+- What the reading found that is not a comment is for the last cleanup change: nothing in the product calls `fingerprint_tree.refresh` or `galaxy_root` (only the tests do), so the nodes of `sector_tree_nodes` are marked dirty at every save and never hashed again outside the tests.
+- How it was checked: for each of the 5 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; the constants census puts every constant in the class it had; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this. Five more modules of the first ten asked about (`countcache.py`, `children.py`, `sky_sphere.py`, `designation_rows.py`, `stats.py`) wait for the bug hunt's database change.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5081+db288.gen150.api15] - 2026-12-09
 
 **Headline:** The TODO list files the afternoon's physics finds and rebuilds the generated pages after the cleanup slices
