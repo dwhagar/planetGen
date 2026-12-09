@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5069+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The warm-up tests no longer fail with 404 pages after a test that changed its database's schema.
+
+### Fixed
+- The test harness drops the warm-up app a process keeps (`warmup._KEPT`) when it forgets the database that app was built for, so the next test's warm-up reads its own database. The two warm-up tests that failed after a schema-changing test on the same worker pass in any order. No product code changed.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5068+db288.gen150.api15] - 2026-12-09
 
 **Headline:** Seven words a visitor reads are now spelled the American way, among them the tooltip of the theme switch ("Color theme"), the "Color" row of the System Map's info panel and the "Neighborhood" stop of the Galaxy Map's zoom ruler.
