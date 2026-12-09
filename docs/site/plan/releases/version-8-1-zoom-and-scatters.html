@@ -2155,6 +2155,414 @@ This file gives the version's goal, its phases and each phase's build threads wi
 <td>TODO, 2026-11-29</td>
 </tr>
 <tr>
+<td>TEST.923</td>
+<td>(bug) The habitability browser test's fixture has one rated moon</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.925</td>
+<td>(bug) test_melt_sulfur's hot body reads 0 against 1000</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.926</td>
+<td>(bug) test_redraw_rates' harness depends on the machine's load</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.928</td>
+<td>(bug) circumbinary_light's close-pair factor falls below one</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.929</td>
+<td>Every load_old_schema(N) in the tests has its fixture file</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.932</td>
+<td>Function tests of the job engine's small functions</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.933</td>
+<td>Function tests of the job engine's judges</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.935</td>
+<td>(bug) 16 of 310 test names cited in stand-in-values.md do not exist</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.936</td>
+<td>(bug) rich_galaxy_cache.key_of hashes comments and templates</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.937</td>
+<td>(bug) The site_db build takes 1,140 s against 900 s on a 4-core box</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.938</td>
+<td>(bug) test_near builds its galaxy per test from random sectors</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.939</td>
+<td>(bug) test_map_black.py is missing from guard_tests.txt</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.941</td>
+<td>(bug) test_work_units' galaxy run went past 3,840 s; its own 3,600 s limit did not stop it</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>TEST.942</td>
+<td>(bug) The deploy health wait checks its deadline before it prints</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2009</td>
+<td>(bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2011</td>
+<td>(bug) Carbon-rock planets get drawn FeO</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2012</td>
+<td>(bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2013</td>
+<td>(bug) Volcanic water return is not set against the remaining escape potential</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2014</td>
+<td>(bug) The air history holds the whole bulk water at the surface</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2015</td>
+<td>(bug) The W19 nightside collapse is asked at any pressure and drops the whole air</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2016</td>
+<td>(bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2017</td>
+<td>(bug) The one-off rogue planet is always a brown dwarf</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2018</td>
+<td>(bug) A supernova remnant's black hole core has no age or mass class</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2019</td>
+<td>(bug) cloud.py holds its own parsec in centimetres</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2020</td>
+<td>(bug) clusters.py holds unregistered literals</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2021</td>
+<td>(bug) Three modules hold their own Earth mass</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2022</td>
+<td>(bug) The API neighborhood fill backfills bright stars from the center sector only</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.380</td>
+<td>(bug) pagerun.read counts STARTING_LIMIT from job creation</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.381</td>
+<td>(bug) One failed Cancel look on a dead control connection stops a step</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.382</td>
+<td>(bug) A non-object step-times.json fails every job</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.384</td>
+<td>(bug) The disk gate holds a run only once per supervisor life</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.385</td>
+<td>(bug) A memory kill no longer writes its killed_memory job_profiles row</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.388</td>
+<td>(bug) beatjudge measures its wait from the last count change</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.389</td>
+<td>(bug) Two messages read 'the run None before'</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>OPS.390</td>
+<td>(bug) run_sector's planet counts disagree</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>SEC.57</td>
+<td>(bug) The job argument encoder stores the MySQL password in the Redis job hash</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>PERF.302</td>
+<td>(bug) breakpoints.Declaration.legal_cuts is rebuilt per read</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>PERF.303</td>
+<td>A full random system takes 20 to 554 s, 96 percent in the air solver</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>PERF.304</td>
+<td>(bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.337</td>
+<td>(bug) The star mix fields total 99.98</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.338</td>
+<td>(bug) Typed commands drop values silently</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.339</td>
+<td>(bug) Template find W38</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.340</td>
+<td>(bug) Template find W39a</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.341</td>
+<td>(bug) Template find W39b</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.342</td>
+<td>(bug) Template find W40</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.343</td>
+<td>(bug) Template find W41, the queue page's #history anchor</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.344</td>
+<td>(bug) Template find W42</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.345</td>
+<td>(bug) Template find W45</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.346</td>
+<td>(bug) Template find W48</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.347</td>
+<td>(bug) Template find W49</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.348</td>
+<td>(bug) search_values.value_text prints raw 4g numbers</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>UX.349</td>
+<td>(bug) admin/stats flashes its success off-screen</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.140</td>
+<td>(bug) countcache serves a too-old answer and ignores Redis after local memory</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.141</td>
+<td>(bug) stats.bright_star_counts overcounts after deletes</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.142</td>
+<td>(bug) A sector delete or regenerate leaves drifted sectors stale</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.143</td>
+<td>(bug) An orbit refile does not refresh the edited sectors</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.144</td>
+<td>(bug) replace_star_system_content does not refresh the system summary or sector figures</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.145</td>
+<td>(bug) parity.reconcile counts a CRC-failing group record as recomputed</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.146</td>
+<td>(bug) check-db's 'and N more' counts fetched rows</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.147</td>
+<td>(bug) Renames keep no former designation</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>DB.148</td>
+<td>(bug) update_sector skips _require_unique_name</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>NAV.84</td>
+<td>(bug) The children tree omits node-parented planets and belts and planet-parented trojan regions</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>API.60</td>
+<td>(bug) The nearest dense-core refusal message is circular and drops smaller-rung rows</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>ADM.158</td>
+<td>(bug) The editor's belt save writes 8 of about 31 columns and no members</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>VIEW.49</td>
+<td>(bug) stars_in_sphere misses the built black holes, neutron stars and quasars of generated sectors</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2023</td>
+<td>(bug) Carbon dioxide never condenses in the air column</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2024</td>
+<td>(bug) A world that fits no class is named Carbon dioxide world</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
+<td>GEN.2025</td>
+<td>(bug) A close pair read back from the database has no [Fe/H]</td>
+<td>none</td>
+<td>TODO, 2026-12-09</td>
+</tr>
+<tr>
 <td>GEN.1993</td>
 <td>A carbon-grain retention law for the dry zone (S, E, K, L)</td>
 <td>none</td>

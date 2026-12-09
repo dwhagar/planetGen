@@ -7,7 +7,9 @@ the same words, so a log reads the same whichever step wrote it.
 """
 
 GIANT_YERKES = ("III", "II")
+"""tuple: The Yerkes classes a summary calls a giant: the giants and the bright giants."""
 SUPERGIANT_YERKES = ("IB", "IAB", "IA", "IA+", "0")
+"""tuple: The Yerkes classes a summary calls a supergiant: the supergiants of every brightness and the hypergiants (`IA+` and `0`)."""
 
 
 MEMBER_KIND_LABELS = {
@@ -15,7 +17,7 @@ MEMBER_KIND_LABELS = {
     "thorne-zytkow": ("Thorne-Zytkow object", "Thorne-Zytkow objects"),
     "wolf-rayet": ("Wolf-Rayet star", "Wolf-Rayet stars"),
 }
-"""dict: The member kinds of the multi-star catalogue that have no Yerkes class of their own, named the same way."""
+"""dict: The member kinds of the multi-star catalog that have no Yerkes class of their own, named the same way."""
 
 NAMED_CLASS_LABELS = {
     **MEMBER_KIND_LABELS,

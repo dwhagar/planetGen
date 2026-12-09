@@ -47,8 +47,8 @@ UNTAPPED = {
 """dict: Commands the tap run does not exercise, with the reason; their declaration is read from their code and made wide where in doubt. Anything not here that the run does not exercise fails the test."""
 
 SCENARIOS = [
-    ("galaxy", ["--shell", "1", "--band", "0", "--limit", "1", "--num-systems", "1"]),
-    ("galaxy", ["--radius-pc", "4", "--num-systems", "1"]),
+    ("galaxy", ["--shell", "1", "--band", "1", "--limit", "1", "--num-systems", "1"]),
+    ("galaxy", ["--radius-pc", "1", "--num-systems", "1"]),
     ("clear-scatter", ["--luminosity"]),
     ("clear-scatter", ["--mass"]),
     ("clear-scatter", ["--phenomena"]),
