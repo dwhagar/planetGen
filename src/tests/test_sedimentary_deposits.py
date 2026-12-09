@@ -46,6 +46,12 @@ def test_no_iron_formation_before_the_oxygen_rise_or_in_the_wrong_ocean():
     assert sd._bif(_state(first_producers_gy=4.0)).end_gy == 4.5                      # the span is cut at the body's age
 
 
+def test_a_rock_with_no_feo_has_no_iron_formation():
+    """GEN.2011: a carbon rock stores FeO 0, and iron with no FeO to bank is no banded iron formation, not a zero-weight one."""
+    assert sd._bif(_state(feo=0.0)) is None
+    assert sd.assess(sd.TYPE_BY_ID[sd.BIF], _state(feo=0.0), draw.Stream("none"))["status"] == od.ABSENT_BY_STATE
+
+
 def test_an_iron_poor_rock_makes_a_lean_formation_that_is_not_stored():
     assert sd.assess(sd.TYPE_BY_ID[sd.BIF], _state(feo=0.02), draw.Stream("lean"))["status"] == od.ABSENT_BY_STATE
     assert all(0.25 <= row["grade"] <= 0.35 for row in _present_somewhere(_state(), sd.BIF))
