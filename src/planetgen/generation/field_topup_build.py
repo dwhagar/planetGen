@@ -1,4 +1,4 @@
-# generation/field_topup_build.py
+# planetgen/generation/field_topup_build.py
 
 """
 The light asteroid fields of a sector's top-up, built (GEN.1120, GEN.1126; docs/design/systems/region-object-store.md section 8.5).

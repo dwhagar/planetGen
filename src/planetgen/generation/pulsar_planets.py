@@ -16,8 +16,8 @@ known systems (`tuning.PULSAR_PLANET_ORIGIN_WEIGHTS`, low confidence):
   (`habitability_world.compact_host_name`) always puts them in the lowest tier.
 * **captured-giant** (25%): a giant taken in a globular cluster (PSR B1620-26 b), one planet of 1 to 4 Jupiter masses at 20 to
   50 AU (`tuning.PULSAR_GIANT_MASS_JUPITER_RANGE`, `PULSAR_GIANT_DISTANCE_AU_RANGE`), built through the ordinary planet classes (a giant that formed round another star, so it is
-  not a disk body and keeps what the planet classes give a giant of that mass at that distance). Built only for a pulsar of a cluster (GEN.163: `star.cluster_id`, the cluster the scatter drew it in,
-  `phenomenon_scatter.cluster_id`): a field pulsar that draws it stays bare, as the design rule says ("restricted to millisecond pulsars whose position lies inside a cluster").
+  not a disk body and keeps what the planet classes give a giant of that mass at that distance). Built only for a pulsar of a cluster (GEN.163: the pulsar's `NeutronStar.cluster_id`, the cluster the scatter drew it in,
+  the `cluster_id` column of its row in the `phenomenon_scatter` table): a field pulsar that draws it stays bare, as the design rule says ("restricted to millisecond pulsars whose position lies inside a cluster").
 * **ablated-companion** (50%): the stripped core of a companion of 0.001 to 0.05 solar masses in an orbit of hours to
   a day (PSR J1719-1438 b, J2322-2650 b). Not built: the planet classes hold no sub-stellar carbon body, and the
   companion is a pair member the pair builder makes (GEN.555, `tuning.PULSAR_PLANET_PREREQUISITES`).
@@ -46,7 +46,8 @@ def applies(star):
 
 def draw_origin(system_config):
     """The origin of a pulsar's planets (`tuning.PULSAR_PLANET_ORIGIN_WEIGHTS`); a run that asks for planets
-    (`PLANETS` true) gets the disk, the one origin that is built."""
+    (`PLANETS` true) gets the disk, the one origin that gives any pulsar planets (the captured giant is built too, but
+    only for a pulsar of a cluster)."""
     if system_config.PLANETS is True:
         return "disk"
     origins = list(tuning.PULSAR_PLANET_ORIGIN_WEIGHTS)

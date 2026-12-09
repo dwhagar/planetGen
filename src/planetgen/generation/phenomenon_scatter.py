@@ -2,8 +2,11 @@
 Phenomenon pre-placement (GEN.100): the black holes, neutron stars,
 planetary nebulae and supernova remnants of the whole galaxy, its
 hypervelocity stars and the nucleus at its center are drawn and placed
-right after `planetgen plan`, just before the bright-star scatter, into
-`phenomenon_scatter`, while every sector stays unfilled. A sector's fill
+by a scatter of their own, into `phenomenon_scatter`: `planetgen scatter
+--phenomena`, and the phenomena stages of a `planetgen galaxy` run, which
+come after its two bright-star scatters (`stages.galaxy_stages`). The
+scatter fills no sector, and a cell its caller names as filled already
+takes no row (`skip_addresses`, `filled`). A sector's fill
 later builds each of its rows into the object it stands for (from the
 row's own `seed`) at the stored point, and no longer rolls those kinds
 itself: what was placed stays where it was put, whichever sectors are
@@ -105,7 +108,9 @@ PHENOMENON_SCATTER_COLUMNS = (
 every row below carries them."""
 
 HYPERVELOCITY_STREAM = "hypervelocity"
+"""str: The stream name of the hypervelocity stars' draw (`hypervelocity_rows`), one per scatter."""
 NUCLEUS_STREAM = "nucleus"
+"""str: The stream name of the nucleus's draw (`nucleus_row`), one per scatter."""
 
 
 def class_stream(prefix, kind, subtype):
@@ -512,6 +517,8 @@ def _band_rows(shape, shell_index, high_band, edge_pc, expected_at_density_1, st
         if not total:
             continue
         band_row = np.repeat(row_of_band, counts)
+        # Six uniform draws per object, one row each: 0 the longitude bin, 1 the wedge under the bin, 2 the longitude
+        # in the wedge, 3 the radius, 4 the cosine of the colatitude, 5 the mass.
         uniform = rng.random_array(6 * total).reshape(6, total)
         angle_bin = np.minimum(np.searchsorted(shares, 2.0 * band_row + uniform[0], side="right")
                                - band_row * bins, bins - 1)
