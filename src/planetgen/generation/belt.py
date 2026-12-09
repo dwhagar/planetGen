@@ -374,15 +374,34 @@ class AsteroidBelt:
         """
         Moves the belt outward by `amount` AU, its middle and both edges (the spacing push, `validation.shift_belt`), and settles it again where it now lies (GEN.1924): the mass the disk's solids
         leave after the star's age, the largest body, the density word and the members all depend on where the belt is, so a pushed belt keeps the ones of its old place only if they are settled
-        again here. A belt that was not made in this run (no star known) only moves.
+        again here. A belt that was not made in this run (no star known) moves with its stored members.
         """
         self.distance += amount
         self.upper_limit += amount
         self.lower_limit += amount
+        self._moved(lambda distance_au: distance_au + amount)
+
+    def scale_by(self, factor):
+        """
+        Moves the belt to `factor` times its distance, its middle and both edges, so its width scales with it (an admin's change of star, ADM.7), and settles it again as `shift_by` does.
+        """
+        self.distance *= factor
+        self.upper_limit *= factor
+        self.lower_limit *= factor
+        self._moved(lambda distance_au: distance_au * factor)
+
+    def _moved(self, place):
+        """
+        What a move of the belt leaves to do (`shift_by`, `scale_by`). A belt made in this run settles again where it now lies and draws its members again on next use. A belt read back from a store
+        has no star to draw for, so its stored members are moved with it (`place` gives a member's new distance in AU from the old; ADM.158): the belt's page lists them, so they must stay inside the belt.
+        """
         star = _STARS.get(self)
         if star is not None:
             self._members = None          # drawn again for the belt where it now is, on next use
             self._resettle(star)
+        elif self._members:
+            for member in self._members:
+                member["distance_au"] = place(member["distance_au"])
 
     def shorten_to(self, upper_limit):
         """
