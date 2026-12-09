@@ -46,7 +46,7 @@ CORE_GRUNEISEN = 1.51
 """float: The Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure: 1.51 to 1.52 from 280 to 340 GPa (Alfe, Price and Gillan 2002, Physical Review B 65: 165118, Section V; registry row CC3). The core's
 adiabat is `T = T_top (rho / rho_top)^gamma`, which takes Earth's 4,100 K at 136 GPa to 5,404 K at 329 GPa, the 5,400 K of the liquidus's anchor."""
 ADIABAT_NODES = 256
-"""int: The pressure nodes between the core-mantle boundary and the center at which the density ratio of the adiabat is tabulated once per core (a numerical grid)."""
+"""int: The pressure nodes between the core-mantle boundary and the center at which the density ratio of the adiabat is tabulated once per core (GEN.1948; a numerical grid, not a physical number)."""
 LIQUIDUS_ZERO_K = 1811.0
 """float: The melting temperature of iron at 1 bar, K."""
 LIQUIDUS_ANCHOR = (329.0, 5400.0)
