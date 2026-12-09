@@ -17,7 +17,7 @@ module is imported or run. The page is one self-contained file with no network a
 The levels, each reached by clicking down from the one above (every view has a stable `#/...` anchor):
 
 1. **The project map** (`#/`): the areas (web, api, queue, generation, galaxy, population, physics, describe, db,
-   admin, backup, cli, names, util, tuning and the tests) as boxes, with the imports between them and the
+   admin, backup, cli, datasets, names, util, tuning, the package's root files and the tests) as boxes, with the imports between them and the
    purpose line of each package (the first line of its `__init__.py` docstring, which `architecture.md` repeats).
 2. **An area** (`#/area/<area>`): its modules, what each imports and what imports it.
 3. **A module** (`#/mod/<module>`): its classes and functions with the first line of each docstring, and for each
@@ -66,9 +66,13 @@ import sys
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The checkout."""
 SRC = os.path.join(ROOT, "src")
+"""str: The folder of the package and of the tests."""
 PACKAGE = "planetgen"
+"""str: The package the page maps."""
 PAGE = os.path.join(ROOT, "docs", "generated", "architecture-map.html")
+"""str: The page this writes."""
 
 AREA_ORDER = ("web", "api", "queue", "generation", "galaxy", "population", "physics", "describe", "db", "admin",
               "backup", "cli", "datasets", "names", "util", "tuning", "package", "tests")
@@ -127,11 +131,13 @@ COMMON_METHODS = frozenset("""
 unknown value is never resolved by name."""
 
 BUILTIN_NAMES = frozenset(dir(builtins))
+"""frozenset[str]: The names of the builtins: a call to one is left off the page."""
 
 
 # -- reading the code ----------------------------------------------------------------------------------------------
 
 def _first_line(doc):
+    """The first line of the docstring `doc` that is not blank, trimmed; empty when there is none."""
     if not doc:
         return ""
     for line in doc.strip().splitlines():
@@ -160,6 +166,8 @@ def _module_files():
 
 
 def area_of(module):
+    """The area of the module `module`: its first folder under the package, `tuning` and `package` for the package's
+    own root files, and `tests` for a test module."""
     parts = module.split(".")
     if parts[0] == "tests":
         return "tests"
@@ -173,7 +181,19 @@ def area_of(module):
 
 
 class _Module:
-    """One parsed module: its docstring, imports, classes and functions."""
+    """
+    One parsed module: its docstring, imports, classes and functions.
+
+    Attributes:
+        name (str): Its dotted name.
+        path (str): Its file.
+        source (str): Its text.
+        is_package (bool): Whether it is the `__init__.py` of a package.
+        tree (ast.Module): Its syntax tree.
+        doc (str): The first line of its docstring.
+
+    The rest are noted where `__init__` sets them; `_parse_module` fills them.
+    """
 
     def __init__(self, name, path, source, is_package):
         self.name, self.path, self.source, self.is_package = name, path, source, is_package
@@ -187,10 +207,14 @@ class _Module:
         self.functions = []             # (qualname, kind, node, class name or None)
 
     def package_of(self):
+        """The dotted name of the package the module is in (itself, for a package): what a relative import starts
+        from."""
         return self.name if self.is_package else self.name.rpartition(".")[0]
 
 
 def _parse_module(name, path, index_names):
+    """The `_Module` of the file `path`, named `name`: its top-level functions and classes with their methods, and every
+    import in it (a `from` import of a module of `index_names` counts as importing that module)."""
     with open(path, encoding="utf-8") as handle:
         source = handle.read()
     module = _Module(name, path, source, os.path.basename(path) == "__init__.py")
@@ -251,6 +275,15 @@ def _dotted(node):
 # -- resolving calls -----------------------------------------------------------------------------------------------
 
 class _Resolver:
+    """
+    Resolves a call of a parsed module to the function it reaches (the module text's "How a call is resolved").
+
+    Attributes:
+        modules (dict): The parsed modules, by dotted name.
+        by_method_name (dict): Each name of a function or method of the package (not of the tests) to the node ids
+            that carry it.
+    """
+
     def __init__(self, modules):
         self.modules = modules
         self.by_method_name = {}
@@ -275,6 +308,8 @@ class _Resolver:
         return None
 
     def _node(self, module, name):
+        """The node id of the top-level name `name` of `module`: a function, or a class's constructor (the class itself
+        when it defines none)."""
         kind, qual = module.defs[name]
         if kind == "class":
             methods = module.classes[name]["methods"]
@@ -361,6 +396,8 @@ class _Resolver:
         return self._by_name(pieces[-1], parts)
 
     def _by_name(self, attr, text):
+        """A call resolved by its name alone: `("probable", node id)` when exactly one function or method of the package
+        is named `attr` and the name is neither common nor a dunder, else `("unresolved", text)`."""
         if attr not in COMMON_METHODS and not attr.startswith("__"):
             found = self.by_method_name.get(attr, [])
             if len(found) == 1:
@@ -369,6 +406,7 @@ class _Resolver:
 
 
 def _calls_in(node):
+    """Every call inside `node`."""
     for child in ast.walk(node):
         if isinstance(child, ast.Call):
             yield child
@@ -477,6 +515,7 @@ def build_data(collected=None):
 # -- the page ------------------------------------------------------------------------------------------------------
 
 TEMPLATE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "architecture_map", "template.html")
+"""str: The page's template, with `/*LIGHT*/` and `/*HEAVY*/` for `render` to fill."""
 
 
 def render(light, heavy):
@@ -489,6 +528,7 @@ def render(light, heavy):
 
 
 STAMP_RE = re.compile(r'<div class="updated-banner"[^>]*>Last updated: (.*?)</div>\n')
+"""re.Pattern: The "Last updated" banner of a page; group 1 is its time."""
 
 
 def with_stamp(page, stamp):
@@ -518,6 +558,7 @@ def build(stamp=None):
 
 
 LIGHT_RE = re.compile(r'<script type="application/json" id="light">(.*?)</script>', re.S)
+"""re.Pattern: The module list a page carries as plain JSON."""
 
 
 def page_light(text):
@@ -540,6 +581,9 @@ def module_problems(text, collected=None):
 
 
 def main(argv=None):
+    """Writes the page (with a new time on its banner only when the rest of it changed), or with `--check` writes
+    nothing and gives 1 when its module list is out of date (with `--full`, when anything on it differs). Returns the
+    exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if the page's module list is out of date")
     parser.add_argument("--full", action="store_true", help="with --check: fail if anything on the page differs")

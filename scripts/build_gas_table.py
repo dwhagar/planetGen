@@ -21,19 +21,26 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARTS = os.path.join(HERE, "..", "docs", "design", "composition", "atmosphere-composition-parts")
+"""str: The folder of the research parts the tables are read from."""
 OUT = os.path.join(HERE, "..", "src", "planetgen", "physics", "data", "gases.json")
+"""str: The file this writes."""
 
 PART_01 = "01-gas-table-thermodynamics.md"
+"""str: Part 01: identity, phase points, heat capacity, Henry constants and viscosity."""
 PART_02 = "02-gas-optics-uv-visible.md"
+"""str: Part 02: Rayleigh scattering and the ultraviolet and visible bins."""
 PART_03 = "03-infrared-greenhouse-thermal.md"
+"""str: Part 03: the infrared bands."""
 
 RETRIEVED = "2026-10-17"
 """str: The day the research parts were merged (the tables' own date)."""
 
 # A tag letter after a number in part 01 says where the value came from (section 0 of part 01).
 PHASE_TAGS = {"h": "heos_constants", "e": "NIST EOS table", "n": "NIST WebBook median", "y": "Yaws", "c": "CRC"}
+"""dict: The source of a phase point or a latent heat, by its tag letter."""
 CP_TAGS = {"J": "JANAF 1998", "N": "NASA-7", "S": "Shomate", "f": "NIST fluid at 1e-4 MPa",
            "x": "NASA-7 extrapolated below 200 K (unreliable)", "C": "computed 5R/2", "P": "Poling polynomial"}
+"""dict: The source of a heat capacity, by its tag letter."""
 
 # Names of the species (typed in; part 01 gives formulas only), spelled as the code spells them (the gas table's names are the one source of every gas name in the text, GEN.415: American, "water vapor"). The key is the formula as part 01 writes it.
 NAMES = {
@@ -108,6 +115,7 @@ RAYLEIGH_ROWS = {
 WATER_SIGMA_550_REPORT = 3.11e-27
 """float: n-based sigma of water vapor at 550 nm from n - 1 = 2.362e-4, if the reference temperature is 288.15 K (part 02)."""
 WATER_SIGMA_550_REPORT_273 = 2.80e-27
+"""float: The same if the reference temperature is 273.15 K."""
 
 
 def read_table(filename, header_start):
@@ -178,6 +186,8 @@ def dh(cell):
 
 
 def build_identity(rows):
+    """`{formula: identity}` from the rows of part 01 table T1: the CAS number, molar mass, infrared activity,
+    volatility, photolysis threshold and channel, whether it absorbs in the near ultraviolet, and the status."""
     out = {}
     for species, cas, mass, ir, vol, threshold, nuv, status in rows:
         match = re.fullmatch(r"(\d+) \((.+)\)", threshold)
@@ -195,6 +205,8 @@ def build_identity(rows):
 
 
 def build_phase(rows):
+    """`{formula: phase points}` from table T2: the triple point, the boiling point (or sublimation point), the
+    critical temperature and pressure (MPa in the table, Pa here) with their ranges, and the acentric factor."""
     out = {}
     for species, tt, pt, tb, tc, pc, omega, status in rows:
         tt_v, tt_tag, _ = tagged(tt, PHASE_TAGS)
@@ -219,6 +231,8 @@ def build_phase(rows):
 
 
 def build_thermal(rows):
+    """`{formula: heat block}` from table T3: the heat capacity at 100, 300 and 1000 K with its sources, gamma at
+    300 K, and the latent heats of vaporization and sublimation."""
     out = {}
     for species, cp100, cp300, cp1000, gamma, spread, dhvap, dhsub, status in rows:
         cps = [tagged(cell, CP_TAGS) for cell in (cp100, cp300, cp1000)]
@@ -236,6 +250,8 @@ def build_thermal(rows):
 
 
 def build_extras(rows):
+    """`{formula: added species}` from the table of the species part 01 section 5 adds: the molar mass, the heat
+    capacity and the note."""
     out = {}
     for species, mass, cp100, cp300, cp1000, other, status in rows:
         out[species] = {
@@ -266,6 +282,8 @@ def sigma_row(cells, kind):
 
 
 def build_rayleigh(rows_a, rows_b):
+    """`{formula: Rayleigh entry}`: the row of `RAYLEIGH_ROWS` adopted for each gas, with its reference temperature and
+    note (water vapor takes the polarizability route and keeps the n-based values beside it)."""
     by_label = {"a": {r[0]: r for r in rows_a}, "b": {r[0]: r for r in rows_b}}
     out = {}
     for species, (kind, label, ref_k, note) in RAYLEIGH_ROWS.items():
@@ -296,6 +314,9 @@ VISCOSITY_CHECK_PERCENT = 5.0
 
 
 def build_henry(rows):
+    """`{formula: Henry entry}` from part 01 section 8: the NIST median with its range and count, the temperature
+    factor, the independent thermo fit, and the source state (partly verified for one value, a wide range or a
+    disagreement)."""
     out = {}
     for species, nist, d_k, thermo_kh, thermo_d, status in rows:
         match = re.fullmatch(rf"({NUMBER}) \[({NUMBER})-({NUMBER}), n=(\d+)\]", nist)
@@ -322,6 +343,8 @@ def build_henry(rows):
 
 
 def build_viscosity(rows):
+    """`{formula: viscosity entry}` from part 01 section 9: the Lennard-Jones sigma and epsilon/k, the Chapman-Enskog
+    viscosity at 300 K against the NIST fluid value, and the source state."""
     out = {}
     for species, sigma, epsilon, mu_300, nist_300, diff, status in rows:
         nist = None if nist_300 == "-" else float(nist_300)
@@ -419,6 +442,7 @@ UV_SPECIES = {"H2CO": "CH2O"}
 """dict: The research's name of a species and the formula of its row where they differ."""
 
 UV_TABLE_HEADERS = ("| bin nm | O2 |", "| bin nm | NH3 |", "| bin nm | H2CO |")
+"""tuple: How the headers of the three bin tables of part 02 section 2.3 start."""
 
 UV_LIMITS = {
     "O2": ("band means understate the transmission of thick columns of the structured Schumann-Runge bands (175 to 200 nm): "
@@ -514,6 +538,8 @@ def rayleigh_state(entry):
 
 
 def build():
+    """The file as a dict: a row for each species of part 01 (those of T1, then the added ones), with every block the
+    research gives it and the row's source state. Stops when a table names a species that is not a row."""
     identity = build_identity(read_table(PART_01, "| Species | CAS |"))
     phase = build_phase(read_table(PART_01, "| Species | Tt K |"))
     thermal = build_thermal(read_table(PART_01, "| Species | Cp 100 | Cp 300 | Cp 1000 | gamma 300"))
@@ -602,6 +628,8 @@ def build():
 
 
 def main():
+    """Writes the file, or with `--check` writes nothing and gives 1 when the committed file differs. Returns the exit
+    status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed file differs from a fresh build")
     args = parser.parse_args()
