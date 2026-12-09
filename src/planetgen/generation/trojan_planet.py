@@ -8,7 +8,7 @@ A giant that grew where it orbits may hold a body of planet mass 60 degrees ahea
 gate of `physics/trojan_bodies.py` for each giant: the solids the disk held in the two tadpole zones (the nebula's solid surface density where the giant formed, the architecture's disk factor and the star's metals, the
 same disk the planets and the belts were made from), the share of them that grows (TB3) over the share of the growth time the star's gas disk allowed (TB4), held to the room the mass rule leaves. A ceiling under the lightest
 planet (`tuning.PLANET_MIN_MASS_EARTH`) gives no body; a higher one draws a mass log-uniform between the two. No rate is set, and none is read from the searches: they only bound it (a planet-mass trojan among 2244 Kepler
-candidates: none). The body then has to stay: the giant's neighbours and the companion stars leave a share of such a zone stable (`trojans.surviving_share`, the share GEN.1150 gives the swarm), taken here as the chance it stays. A giant that moved from where it formed
+candidates: none). The body then has to stay: the giant's neighbors and the companion stars leave a share of such a zone stable (`trojans.surviving_share`, the share GEN.1150 gives the swarm), taken here as the chance it stays. A giant that moved from where it formed
 loses the zone and holds none.
 
 The planet is made by the planet generator from a stream of its own with the giant's orbit (`Planet(trojan_of=(giant, point))`: the plane, node, periapsis and eccentricity of the giant, 60 degrees ahead or behind in mean
@@ -24,6 +24,7 @@ from planetgen.physics import unit_registry as units
 from planetgen.util import draw, log
 
 ORIGIN_SENTENCE = "Grown from the solids of the {point} zone of {host}, which it shares an orbit with."
+"""str: A sentence of a trojan planet's origin, with places for its point and its host. Nothing reads it."""
 
 def _disk_scatter(system, star):
     """The factor the star's planets' disk was scattered by (`planet_architecture.Architecture.disk_scatter`, GEN.1261); 1.0 for a star the architecture did not plan."""
@@ -32,7 +33,7 @@ def _disk_scatter(system, star):
 
 def zone_ceiling(system, star, giant, giants):
     """
-    `(ceiling in Earth masses, solids in the zone in Earth masses)` of what the zone of `giant` grew, or `(0.0, 0.0)` for a giant that moved from where it formed. `giants` are the star's giants, nearest first.
+    `(ceiling in Earth masses, solids in the zone in Earth masses)` of what the zone of `giant` grew, or `(0.0, 0.0)` for a giant that moved from where it formed. `giants` are the star's giants, nearest first; nothing here reads them (`survival_of` does).
     """
     formed_au = giant.formation_distance_au or giant.distance
     if not trojan_bodies.zone_kept(giant.distance, formed_au):
@@ -45,7 +46,7 @@ def zone_ceiling(system, star, giant, giants):
 
 
 def survival_of(star, giant, giants):
-    """The share of such a zone the giant's neighbours and the companion stars leave stable (`trojans.surviving_share`); the chance the body stays."""
+    """The share of such a zone the giant's neighbors and the companion stars leave stable (`trojans.surviving_share`); the chance the body stays."""
     neighbours = [(other.mass, other.distance) for other in giants if other is not giant]
     return trojans.surviving_share(star.mass, giant.mass, giant.distance, neighbours, getattr(star, "a_crit_au", None))
 

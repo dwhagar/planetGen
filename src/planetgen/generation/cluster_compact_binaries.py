@@ -88,6 +88,7 @@ def encounter_rate(mass_solar, half_mass_radius_pc, king_w0=None):
     for the same mass and half-mass radius. Only ratios of it are used (`CLUSTER_ENCOUNTER_RATE_REFERENCE`).
     """
     if king_w0 is None:
+        # A Plummer sphere: the half-mass radius is 1.305 scale radii, the central density 3 M / (4 pi a^3).
         r0 = half_mass_radius_pc / 1.305
         rho0 = 3.0 * mass_solar / (4.0 * math.pi * r0 ** 3)
     else:
@@ -99,6 +100,7 @@ def encounter_rate(mass_solar, half_mass_radius_pc, king_w0=None):
 
 @functools.lru_cache(maxsize=4096)
 def _millisecond_pulsar_excess_of(mass_solar, half_mass_radius_pc, king_w0):
+    """`millisecond_pulsar_excess` for a cluster's mass, half-mass radius and King concentration (the cache key)."""
     ratio = encounter_rate(mass_solar, half_mass_radius_pc, king_w0) / tuning.CLUSTER_ENCOUNTER_RATE_REFERENCE
     return 1.0 + (tuning.CLUSTER_MILLISECOND_PULSAR_EXCESS - 1.0) * ratio ** tuning.CLUSTER_MILLISECOND_PULSAR_ENCOUNTER_EXPONENT
 

@@ -6,9 +6,12 @@ Run Phenomenon
 
 The `phenomenon` command: one exotic stellar phenomenon (a black hole,
 neutron star, nebula, supernova remnant, rogue planet, interstellar comet
-or asteroid field), on demand. The sector command reuses
-`generate_phenomenon` to seed every sector with its own population of
-them.
+or asteroid field, and a quasar when `--type quasar` asks for one), on
+demand. `generate_phenomenon` is also what rolls a stored phenomenon again
+for the web's admin (`api/edits.regenerate_phenomenon_job`). A sector's own
+phenomena are not made here: its fill builds them (`run_sector`, the
+builders the phenomena registry names) and takes only `TYPE_LABELS` from
+this module, for its summary line.
 """
 
 
