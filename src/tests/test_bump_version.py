@@ -596,6 +596,59 @@ def test_stamping_an_api_note_names_the_release_of_the_pending_row(tmp_path):
     assert rows[1]["first_release"] == "1.0.2"
 
 
+def _compatibility_builder():
+    """`scripts/build_api_compatibility.py`, the builder `test_api_compatibility.py` holds the committed page to."""
+    spec = importlib.util.spec_from_file_location("build_api_compatibility_for_the_stamp", os.path.join(REPO_ROOT, "scripts", "build_api_compatibility.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _compatibility_page(root, page=None):
+    """Writes the page `root`'s history gives (or `page`) where the stamp keeps it, and returns the builder."""
+    builder = _compatibility_builder()
+    with open(os.path.join(root, bump_version.API_COMPATIBILITY_FILE), "w", encoding="utf-8") as handle:
+        handle.write(page if page is not None else builder.render(builder.load(os.path.join(root, bump_version.API_VERSIONS_FILE))))
+    return builder
+
+
+def test_a_stamp_that_names_the_release_of_an_api_row_leaves_the_compatibility_page_current(tmp_path):
+    """OPS.383: the page names each row's first release, so naming one without rebuilding it left the page saying `next release`."""
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _api(root, 3, 3, pending=True)
+    builder = _compatibility_page(root)
+    page = os.path.join(root, bump_version.API_COMPATIBILITY_FILE)
+    assert "next release" in open(page, encoding="utf-8").read()
+    _note(root, "b-api.patch.md", API_NOTE)
+    bump_version.stamp(root, date="2026-02-02", out=io.StringIO())
+    text = open(page, encoding="utf-8").read()
+    assert text == builder.render(builder.load(os.path.join(root, bump_version.API_VERSIONS_FILE)))
+    assert "next release" not in text and "| **3** | 1.3.4 |" in text
+
+
+def test_a_stamp_with_no_api_note_leaves_the_compatibility_page_alone(tmp_path):
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _api(root, 3, 3, pending=True)
+    _compatibility_page(root, page="kept as it was\n")
+    _note(root, "a-fix.patch.md", FIXED_NOTE)
+    bump_version.stamp(root, date="2026-02-02", out=io.StringIO())
+    assert open(os.path.join(root, bump_version.API_COMPATIBILITY_FILE), encoding="utf-8").read() == "kept as it was\n"
+
+
+@needs_git
+def test_a_committed_stamp_carries_the_rebuilt_compatibility_page(tmp_path):
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _api(root, 3, 3, pending=True)
+    builder = _compatibility_page(root)
+    _note(root, "b-api.patch.md", API_NOTE)
+    _init_git(root)
+    bump_version.stamp(root, date="2026-02-02", commit=True, out=io.StringIO())
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=root, check=True, capture_output=True, text=True).stdout
+    assert status == ""          # the page is in the release commit, not left behind in the work tree
+    committed = subprocess.run(["git", "show", f"HEAD:{bump_version.API_COMPATIBILITY_FILE}"], cwd=root, check=True, capture_output=True, text=True).stdout
+    assert committed == builder.render(builder.load(os.path.join(root, bump_version.API_VERSIONS_FILE)))
+
+
 def test_the_suffix_is_read_from_the_schema_epoch_and_api_sources(tmp_path):
     """OPS.64: the three numbers come from their own sources at stamp time, never typed."""
     root = _make_repo(str(tmp_path))
