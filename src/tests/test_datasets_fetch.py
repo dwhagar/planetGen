@@ -591,7 +591,8 @@ def test_a_command_that_could_not_run_exits_2_and_a_missing_dataset_exits_1(monk
     """OPS.341: exit 1 means only "missing"; an unknown key or an error in the command is `EXIT_UNCHECKED`."""
     monkeypatch.setattr(catalogue, "ALL", (_dataset(b"a"),))
     assert datasets_cli.entry(["status", "nope"]) == datasets_cli.EXIT_UNCHECKED == 2
-    assert "unknown dataset nope" in capsys.readouterr().err
+    captured = capsys.readouterr()
+    assert "unknown dataset nope" in captured.out + captured.err
 
     def broken(*args, **kwargs):
         raise RuntimeError("the control database does not answer")

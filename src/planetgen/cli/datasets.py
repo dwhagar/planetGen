@@ -243,7 +243,7 @@ def entry(argv=None):
         return main(argv)
     except SystemExit as exc:
         if isinstance(exc.code, str):
-            print(exc.code, file=sys.stderr)
+            log.error(exc.code)
             return EXIT_UNCHECKED
         raise
     except Exception as exc:  # noqa: BLE001 -- any failure of the command itself is "could not run", not "missing"
