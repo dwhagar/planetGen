@@ -201,3 +201,19 @@ def test_a_stop_that_nobody_asked_for_is_settled_as_before(control):
     one.ended()
     row = control.execute("SELECT state FROM engine_jobs WHERE item_key <> '' LIMIT 1").fetchone()
     assert row["state"] == "ready", "the old rule: a row left running goes once more"
+
+
+def test_the_act_that_says_calm_names_what_was_pressed():
+    """OPS.355: the act said "the host has been calm" for the database's and the disk's controllers as well."""
+    one, clock, readings, done = _controller(pressure.PRESSED)
+    one.subject = "the database"
+    one.turn()
+    clock.now += pressure.HOLD_AFTER_SECONDS
+    one.turn()
+    readings[0] = pressure.CALM
+    clock.now += 1
+    one.turn()
+    clock.now += pressure.RELEASE_AFTER_SECONDS + 1
+    one.turn()
+    what, reason = done[-1]
+    assert what == "admitting again" and reason.startswith("the database has been calm for") and "the host" not in reason

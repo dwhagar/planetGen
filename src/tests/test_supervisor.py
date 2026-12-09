@@ -292,9 +292,46 @@ def test_a_run_the_supervisor_watches_is_not_taken_over_when_its_starting_proces
     conn.delete(runrecord.alive_key(run_id))
     assert runrecord.holder_is_dead(conn, run_id), "without the supervisor the run is taken for a dead one, as before"
     conn.set(runrecord.supervised_key(run_id), "1", ex=15)
+    conn.hset(supervisor.alive_key(), mapping={"pid": 1, "since": 1, "turn_at": 1, "turns": 1})
     assert not runrecord.holder_is_dead(conn, run_id), "OPS.210: with it, the run carries on"
+    conn.delete(supervisor.alive_key())
+    assert runrecord.holder_is_dead(conn, run_id), "TEST.930: the mark says the run is watched only while a supervisor is alive, so a run no supervisor carries on is freed at once, not when the mark runs out"
+    conn.set(supervisor.starting_key(), "token", ex=15)
+    assert not runrecord.holder_is_dead(conn, run_id), "a supervisor being started will carry the run on"
     runrecord.finish_run(conn, run_id, "done")
     assert runrecord.holder_is_dead(conn, run_id), "a run that is over is never held"
+
+
+def _a_run_whose_starter_is_gone(conn, starter_only):
+    """A live run started by a process of this host that is not running."""
+    run_id = runrecord.start_run(conn, "T", [runrecord.Stage("a", "A", units=1)], starter_only=starter_only,
+                                 owner=f"{socket.gethostname()}:999999999")           # a process id that is not running
+    return run_id
+
+
+def test_the_reconciler_ends_a_run_only_its_starter_uses_when_the_starter_is_gone_and_says_so(conn):
+    run_id = _a_run_whose_starter_is_gone(conn, starter_only=True)
+    acts = []
+    reconciler = supervisor.Reconciler(conn)
+    supervisor.Supervisor(FakeClock(), supervisor.RedisStore(conn), supervisor.ProcessTable(), pid=77, lines=acts.append, duties=(reconciler,))
+    assert conn.exists(runrecord.alive_key(run_id)), "the run's own sign of life has not run out: the process id is what shows the starter is gone"
+    reconciler.turn()
+    run = runrecord.read_run(conn, run_id)
+    assert run["state"] == "canceled" and run["starter_only"] and runrecord.active_run(conn) is None, "the machine is free"
+    assert any(f"ended run {run_id}" in line and "starter stopped" in line for line in acts)
+    kinds = [fields.get("kind") for _id, fields in runrecord.read_events(conn, run_id)]
+    assert "run.starter_stopped" in kinds
+
+
+def test_the_reconciler_carries_on_a_run_other_processes_may_use_and_leaves_a_starter_that_is_there(conn):
+    carried = _a_run_whose_starter_is_gone(conn, starter_only=False)
+    supervisor.Reconciler(conn).turn()
+    assert runrecord.read_run(conn, carried)["state"] == "running", "OPS.253: a run that saves into the galaxy goes on without its starter"
+    runrecord.finish_run(conn, carried, "done")
+    here = runrecord.start_run(conn, "T", [runrecord.Stage("a", "A", units=1)], starter_only=True)          # this process follows it
+    supervisor.Reconciler(conn).turn()
+    assert runrecord.read_run(conn, here)["state"] == "running", "a starter that is there keeps its run"
+    runrecord.finish_run(conn, here, "done")
 
 
 def _ask_for_a_run(title="A run", **extra):

@@ -120,6 +120,8 @@ def _assigned(match):
         return match.group(0)
     if inner in ("<withheld>", "(set)"):
         return match.group(0)
+    if inner.upper() in ("YES", "NO") and match.string[:match.start()].lower().endswith("using "):
+        return match.group(0)            # MySQL's "Access denied for user 'a'@'b' (using password: NO)" says whether one was given, not what it was (OPS.342)
     if match.group("sep").isspace() and not match.group("name").startswith("--") and (not _looks_secret(inner) or "." in match.group("name")):
         return match.group(0)            # "token ended" is a sentence; "token 9f8e7d6c5b4a" is a secret
     if inner.lower() in ("bearer", "basic"):

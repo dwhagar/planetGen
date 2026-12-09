@@ -88,6 +88,8 @@ GENERATION_STAGES = ("plan", "scatter", "fill", "population", "derived")
 """tuple: The stages of generation a change can alter, the `stages` list of `epochs.json` (a test keeps the two equal)."""
 API_VERSION_FILE = os.path.join("src", "planetgen", "api", "version.py")
 API_VERSIONS_FILE = os.path.join("docs", "reference", "api-versions.json")
+API_COMPATIBILITY_FILE = os.path.join("docs", "reference", "api-compatibility.md")
+"""str: The page `scripts/build_api_compatibility.py` builds from `api-versions.json`; the stamp rebuilds it when it fills a `first_release` (OPS.383)."""
 API_VERSION_NOTE_RE = re.compile(r"^api-version: changed[ \t]*$", re.M)
 API_NUMBER_RE = re.compile(r"^API_VERSION\s*=\s*(?P<number>\d+)", re.M)
 
@@ -440,7 +442,21 @@ def fill_pending_api_version(root, version):
             changed = True
     if changed:
         _write(root, API_VERSIONS_FILE, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        rebuild_api_compatibility(root)
     return changed
+
+
+def rebuild_api_compatibility(root):
+    """Rebuilds `docs/reference/api-compatibility.md` from `api-versions.json` under `root` with the builder the page's own test uses
+    (`render` of `scripts/build_api_compatibility.py`, loaded from the checkout the script belongs to, so it needs no installed package).
+    The page names each row's first release (`next release` while the row is `pending`), so a stamp that fills one leaves the page
+    stale until it is rebuilt (OPS.383: pregate's generated-files check and `test_the_compatibility_page_is_built_from_the_history`
+    went red on main after the release of API 15)."""
+    path = os.path.join(REPO_ROOT, "scripts", "build_api_compatibility.py")
+    spec = importlib.util.spec_from_file_location("_build_api_compatibility", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    _write(root, API_COMPATIBILITY_FILE, module.render(module.load(os.path.join(root, API_VERSIONS_FILE))))
 
 
 def _epochs_text(data):
@@ -518,6 +534,7 @@ def stamp(root, date=None, dry_run=False, commit=False, out=sys.stdout):
         if commit:
             epochs = [EPOCHS_FILE] if os.path.exists(os.path.join(root, EPOCHS_FILE)) else []
             epochs += [API_VERSIONS_FILE] if os.path.exists(os.path.join(root, API_VERSIONS_FILE)) else []
+            epochs += [API_COMPATIBILITY_FILE] if os.path.exists(os.path.join(root, API_COMPATIBILITY_FILE)) else []
             _git(root, "add", "-A", "--", VERSION_FILE, README_FILE, CHANGELOG_FILE, *epochs,
                  f"{CHANGES_DIR}/{fragment.filename}")
             slug = FRAGMENT_RE.match(fragment.filename).group("slug")
