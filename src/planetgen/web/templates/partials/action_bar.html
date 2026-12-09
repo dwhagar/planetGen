@@ -13,6 +13,10 @@
 {% from "partials/waypoint.html" import waypoint_item %}
 {%- macro action_bar(bookmark, nav_links=none, pick=none, galaxy_url=none, admin=none, nearby=none) -%}
 <div class="page-actions nav-row">
+  {#- While a NAV start or destination is being picked the bar offers one button, which goes back to the NAV page with
+      this object (`nav_links` is then `{pick, pickLabel}`, web/system_pages.py `pick_nav`); the menu and Show on Galaxy
+      Map are left out until the pick is over. A menu item carries its address in `data-href`, which
+      static/dialogmenus.js follows when the item is chosen. -#}
   {%- if pick %}
   <a class="btn btn-small starmap-pick" href="{{ nav_links.pick }}">{{ nav_links.pickLabel }}</a>
   {%- else %}

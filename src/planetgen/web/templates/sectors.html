@@ -1,15 +1,22 @@
+{#- The Sectors list (/sectors, web/views.py `sectors`): every charted sector, and on request the uncharted ones
+    (MAP.403).
+    Context: sectors (the view model of the data table, drawn by partials/sectors_panel.html), charted_total,
+    uncharted_total and empty_total (the counts of the badges), coverage and show_empty (what the list shows now),
+    coverage_options (the choices of the Show menu), sectors_url. -#}
 {% extends "base.html" %}
 {% from "partials/ui_fields.html" import ui_select, ui_checkbox with context %}
 {% block head %}
 <script type="module" src="{{ static_url('datatable.js') }}"></script>
 {% endblock %}
 {% block subhead %}
+{#- `detected`: the uncharted sectors a scan found something in. The empty ones have a badge of their own. -#}
 {%- set detected = uncharted_total - empty_total %}
 <p class="badges"><span class="badge">{{ num(charted_total) }} sector{{ "" if charted_total == 1 else "s" }}</span>
 {%- if detected > 0 %}<span class="badge"><a href="{{ page_url('sectors', coverage='uncharted', _anchor='sectors') }}">{{ num(detected) }} uncharted</a></span>{% endif %}
 {%- if empty_total %}<span class="badge"><a href="{{ page_url('sectors', coverage='uncharted', empty='1', _anchor='sectors') }}">{{ num(empty_total) }} empty</a></span>{% endif %}</p>
 {% endblock %}
 {% block content %}
+{#- Which sectors to list: a plain GET, so the choice is in the address and the table's own links keep it. #}
 <form method="get" action="{{ sectors_url }}#sectors" class="search-form sectors-coverage" id="sectors-coverage-form" aria-label="Which sectors to list">
   {{ ui_select("coverage", "Show", coverage_options, coverage) }}
   {{ ui_checkbox("empty", "Include empty uncharted sectors", checked=show_empty, hint="Uncharted sectors that no scan has detected anything in.") }}

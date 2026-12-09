@@ -1,3 +1,6 @@
+{#- The Log out page (GET /logout, web/admin_pages.py `logout`): it asks first, because a GET changes nothing. The
+    form posts to the same address, which ends the session and goes home.
+    Context: admin (the signed-in account, or none for a visitor who is not signed in). -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel">

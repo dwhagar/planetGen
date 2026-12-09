@@ -1,3 +1,10 @@
+{#- The Systems list (/systems, web/views.py `systems`) and, with ?uncharted=1, the list of the scattered stars no
+    system was built around yet (UX.87). The standalone systems are a filter on the first list (UX.55).
+    Context: all_systems (the view model of the data table, of whichever list is shown), show_uncharted, value_groups
+    and value_chips (the filter by physical values and the ranges in force, from web/searchpage.py; both empty for the
+    uncharted list), the badges' counts and links (standalone_total, standalone_url, uncharted_total, uncharted_url,
+    systems_url), can_generate (the viewer is a signed-in admin), messages (what a Generate press on an uncharted star
+    flashed). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% from "partials/value_group.html" import value_group with context %}
@@ -29,6 +36,8 @@
     sector uncharted; generating the whole sector from the Galaxy Map is recommended.{% else %}An admin can chart one
     by itself, though charting its whole sector is recommended.{% endif %}</p>
   {%- endif %}
+  {#- The filter by what a system holds (UX.227): a range box per physical value of each kind, sent as a plain GET. It
+      opens by itself while a range is in force; each range in force is also a chip whose x is a link without it. -#}
   {%- if not show_uncharted %}
   <form method="get" action="{{ request.path }}#all-systems" class="search-form systems-values" id="systems-values-form">
     <details class="search-more search-values"{% if value_chips %} open{% endif %}>

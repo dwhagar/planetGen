@@ -1,4 +1,13 @@
-{#- The page of a cell nothing was generated in (web/sector_page.py, UX.113). -#}
+{#- The page of a cell nothing was generated in (web/sector_page.py `_uncharted_page`, UX.113), at
+    /sector/at/<shell>/<band>/<wedge>, and at /sector/<id> for the placeholder row a drifting rogue planet made in such
+    a cell.
+
+    Context: name and designation (the cell's name, or "Uncharted sector" with its designation), region (the region it
+    lies in: the page reads name; or none), address (shell, band, wedge), edge_text (the length of the cell's edge),
+    star_count and scattered_count (the stars and the phenomena the scatters left waiting in it), placed
+    (`sector_page.placed_in_uncharted`: name, url, kind and details of each object placed in the cell), map_html (the
+    Sector Map of the cell), profile (`sector_page._profile_panel`, drawn by partials/profile.html, or none when the API
+    has no profile to give) and can_generate (an admin is signed in, so the page says where to generate it). -#}
 {% extends "base.html" %}
 {% from "partials/profile.html" import profile_panel with context %}
 {% block subhead %}

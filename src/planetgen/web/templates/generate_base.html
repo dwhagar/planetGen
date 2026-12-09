@@ -1,6 +1,13 @@
 {#- planetgen/web/templates/generate_base.html -- the frame of every Generate screen (ADM.107): the status strip, the
     tabs (Start, History, Work queue), and the pinned current-job panel, with the screen's own part in `generate_body`.
-    The forms stay usable while a job runs; only a screen's Run button says what will happen. -#}
+    The forms stay usable while a job runs; only a screen's Run button says what will happen.
+    Every Generate screen is drawn by `generate_flow.render_screen`, which adds the shared context of
+    `generate_page.page_context` to the screen's own. Of the shared context this frame reads: database, summary
+    (`_galaxy_summary`: shape, pins_text, sectors, bright, version_warning, and error when the database did not
+    answer), active (the running job as `_job_view` makes it, or none) with active_log (the end of its output),
+    last_job (the first job of the recent list, only while none runs), jobs_error (why jobs cannot run on this server),
+    error (the screen's own refusal) and tab ("start" or "history": which tab is current).
+    Blocks a screen may fill: generate_body (its own part) and generate_head (more tags for the <head>). -#}
 {% extends "base.html" %}
 {% from "partials/job_status.html" import job_status with context %}
 {% block main_class %} aligned-fields{% endblock %}
@@ -9,6 +16,8 @@
 {% block generate_head %}{% endblock %}
 {% endblock %}
 {% block subhead %}
+{#- The status strip: the database, whether a job runs, and what the galaxy holds (its plan, the pinned dials, the
+    sectors, the bright-star scatter). #}
 <p class="badges">
   <span class="badge">Database {{ database }}</span>
   {%- if not active %}
@@ -45,6 +54,10 @@
 {%- if jobs_error %}
 <p class="error" role="alert">Jobs can't run on this server: {{ jobs_error }}</p>
 {%- endif %}
+{#- The pinned panel of the running job. static/generatejobs.js keeps it live from the job's event stream (the address
+    made from `data-job-url-template` and `data-job`; `data-status-url` is what it polls where there is no stream) and
+    reloads the screen when the job ends (after a failed one, only once Continue is pressed). With none running, one
+    line names the last job instead. -#}
 {%- if active %}
 <section class="panel" id="current-job" aria-labelledby="current-job-heading"
   data-status-url="{{ url_for('web.generate_status') }}"

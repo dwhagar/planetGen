@@ -2,7 +2,11 @@
 
 A complete page of its own, not an extension of base.html: base.html's menus ask the galaxy database
 what to show, and this page has to work while that database is being rebuilt. Context: state
-(`admin/maintenance.read()`), message, refresh (seconds), admin (an admin is looking). -#}
+(`admin/maintenance.read()`), message, refresh (seconds), admin (an admin is looking).
+Drawn by `page_response` of web/maintenance_gate.py for /maintenance (web/maintenance_page.py), where the gate sends
+every visitor while the site is closed: with status 503 for a visitor, and 200 for an admin, who sees what the
+visitors see. `message` is the reason the admin gave, or the gate's own sentence. The page reloads itself every
+`refresh` seconds, and /maintenance sends the browser home once maintenance is off. -#}
 <!doctype html>
 <html lang="en">
 <head>

@@ -1,3 +1,8 @@
+{#- The front door (/, web/views.py `index`, UX.55): how much the galaxy holds and where to start.
+    Context: counts (`[{total, capped, url, noun}]`: the sectors, systems, phenomena and standalone systems, each a
+    link to its list; a count the API stopped at its cap is shown with a "+", UX.110) and tools (`[{label, hint, url}]`:
+    the Galaxy Map, Navigate and Search). The `heading` block puts the site's name, and its tagline when the settings
+    have one, in place of the page title ("Home"). -#}
 {% extends "base.html" %}
 {% block heading %}<h1 class="page-title">{{ site_name }}</h1>
 {%- if site_tagline %}<p class="tagline">{{ site_tagline }}</p>{% endif %}{% endblock %}

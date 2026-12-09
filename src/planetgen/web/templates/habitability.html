@@ -1,5 +1,14 @@
-{#- What the habitability ratings mean (/help/habitability, web/class_pages.py, UX.90, UX.180); the ids are what the
-    symbols, life scores, and chips link to (UX.181). -#}
+{#- What the habitability ratings mean (/help/habitability, web/class_pages.py `habitability_levels`, UX.90, UX.180);
+    the ids are what the symbols, life scores, and chips link to (UX.181).
+    Context: everything `page` of web/lib/habitability_ref.py returns, by section: the equipment table (equipment as
+    (label, meaning) pairs, equipment_ids, equipment_rule); the symbols (symbol_intro, symbol_rows as (name, words,
+    shape), tier_numbers: 0 Blue to 3 Red); where the symbols appear (where_intro, where_rows) and the Galaxy Map
+    (map_intro, map_rows); the texts temperature_text, radiation_text, zone_text and compact_host_rule; the life
+    scores (life_intro, life_rows as (name, words, shape), life_scores: the three scores each symbol is drawn at,
+    life_needs: name -> what the score takes, life_food, life_ids); the six domains (domain_tiers as (color, meaning),
+    domains as (domain, rows of variable, blue, green, yellow), domain_ids, and score_rule under the id overall_id);
+    the other chips (chips as (chip, meaning), chip_ids). Every threshold in those texts is read from the code that
+    scores a world, so the page cannot disagree with it. -#}
 {% extends "base.html" %}
 {% from "partials/poi_key.html" import poi_key with context %}
 {% block content %}

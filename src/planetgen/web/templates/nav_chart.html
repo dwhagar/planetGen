@@ -1,4 +1,12 @@
-{#- Chart the uncharted sectors on a course (web/nav_page.py `nav_chart`, NAV.48). -#}
+{#- Chart the uncharted sectors on a course (/nav/chart, web/nav_page.py `nav_chart`, NAV.48): for an admin, what charting them
+    would take, and the form that hands the job to the Generate page.
+
+    Context: origin and destination (`nav_page._resolve`; the page reads their ref), course_url (back to the course), and
+    either error (the API would not plan between the two ends) or these: plan (the answer of `GET /api/nav/chart`; the
+    page reads unknown_hops, count, outside_galaxy and confirm_over), border (whether a border of one cell is counted
+    in), bypass_text (what the search for a route through charted space found, in a sentence, or nothing),
+    needs_confirm (the count is over the number that asks for a tick), generate_url, and from_param and to_param (the
+    two ends, for the Update form). -#}
 {% extends "base.html" %}
 {% from "partials/ui_fields.html" import ui_checkbox with context %}
 {% block content %}
@@ -28,6 +36,8 @@
 {%- if plan.count %}
 <section class="panel" aria-labelledby="chart-form-heading">
   <h2 id="chart-form-heading">Chart these sectors</h2>
+  {#- Two forms. The first is a GET of this page that only switches the border on or off. The second posts to the Generate
+      page (`action=galaxy`, `mode=course`), which shows the size and the time and asks to confirm before a job starts. #}
   <form method="get" action="{{ url_for('web.nav_chart') }}" class="search-form">
     <input type="hidden" name="from" value="{{ from_param }}">
     <input type="hidden" name="to" value="{{ to_param }}">
