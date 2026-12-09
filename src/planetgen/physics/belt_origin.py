@@ -95,20 +95,20 @@ PEBBLE_CONVERSION_PER_ORBIT = 0.01
 PEBBLE_TO_GAS_SOLAR = 0.01
 """float: The solids-to-gas ratio of a disk of solar metal content, the interstellar value; it scales with the star's `metal_ratio`. [Stand-in 6.97 BG18, tier T2, tweak L0.]"""
 
-PEBBLE_DRIFT_FACTOR = 1.1
-"""float: The pebbles of a drift-limited disk fall in over `1 / (PEBBLE_DRIFT_FACTOR Z Omega)`: their Stokes number is the drift limit `0.55 Z / (eta)` of the drift-limited dust models
-and the drift speed `2 St eta v_K`, so the pressure gradient `eta` drops out and the time is 1.1 inverse growth rates, whatever the radius. [Stand-in 6.97 BG19, tier T6, tweak L0.]"""
+PEBBLE_DRIFT_FACTOR = 0.55
+"""float: The pebbles of a drift-limited disk fall in over `1 / (PEBBLE_DRIFT_FACTOR Z Omega)`: their Stokes number is the drift limit `0.55 Z / (2 eta)` of the drift-limited dust models (`eta = (c_s / v_K)^2 / 2` times the pressure slope, so
+`St = 0.55 Z (v_K / c_s)^2 / slope`) and the drift speed `2 St eta v_K`, so the pressure gradient drops out and the speed is `0.55 Z v_K`, whatever the radius (GEN.1983; the 2 was counted twice before). [Stand-in 6.97 BG19, tier T6, tweak L0.]"""
 
 
 def planetesimal_share(metal_ratio=1.0):
     """
     The share of the solids of the cold disk that grew into planetesimals before the pebbles drifted in (GEN.1261). Pebbles turn into planetesimals at
-    `PEBBLE_CONVERSION_PER_ORBIT` of their mass an orbit and fall in over `1 / (PEBBLE_DRIFT_FACTOR Z Omega)` (Z the solids-to-gas ratio, `PEBBLE_TO_GAS_SOLAR` times
-    `metal_ratio`); the two compete, so the share that becomes planetesimals is `zeta / (zeta + PEBBLE_DRIFT_FACTOR Z)`, the same at every radius because both rates scale with
-    the orbital frequency. The rest is the drift loss ("the majority of the dust reservoir is lost through drift", a pebble-drift disk model, read second-hand).
+    `PEBBLE_CONVERSION_PER_ORBIT` of their mass an orbit, which is `zeta Omega / (2 pi)` a unit of time (an orbit is `2 pi / Omega`), and fall in at `PEBBLE_DRIFT_FACTOR Z Omega`
+    (Z the solids-to-gas ratio, `PEBBLE_TO_GAS_SOLAR` times `metal_ratio`); the two compete, so the share that becomes planetesimals is `zeta / (zeta + 2 pi PEBBLE_DRIFT_FACTOR Z)`,
+    the same at every radius because both rates scale with the orbital frequency (GEN.1983: the rates were compared per orbit against per radian). The rest is the drift loss ("the majority of the dust reservoir is lost through drift", a pebble-drift disk model, read second-hand).
     """
     zeta = PEBBLE_CONVERSION_PER_ORBIT
-    return zeta / (zeta + PEBBLE_DRIFT_FACTOR * PEBBLE_TO_GAS_SOLAR * max(metal_ratio, 0.0))
+    return zeta / (zeta + math.tau * PEBBLE_DRIFT_FACTOR * PEBBLE_TO_GAS_SOLAR * max(metal_ratio, 0.0))
 
 
 def isolation_cap_earth(lower, upper, star_mass_kg, snow_line_au, metal_ratio=1.0, scatter=1.0, separation=None):
