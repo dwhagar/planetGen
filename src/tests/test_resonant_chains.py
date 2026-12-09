@@ -150,3 +150,11 @@ def test_inputs_the_model_cannot_use_are_refused():
         rc.forced_eccentricities([1.0, 1.5, 2.25], [EARTH_MASS, 0.0, EARTH_MASS], SUN)
     with pytest.raises(rc.ResonantChainError):
         rc.forced_eccentricities([1.0, 1.5, 2.25], [EARTH_MASS] * 3, 0.0)
+
+
+@pytest.mark.parametrize("delta, exact", [(-0.05, 0.621), (-0.02, 0.503), (0.0, 0.4284), (0.02, 0.356), (0.05, 0.251)])
+def test_the_outer_coefficient_near_two_to_one_is_the_exact_disturbing_functions_projection(delta, exact):
+    """GEN.1984: the outer body's indirect term is `1 / (2 alpha^2)`, not the inner body's `2 alpha`; the values are the Fourier projection of the exact disturbing function at the offsets
+    `delta` from exact resonance (period ratio `2 (1 + delta)`), where the old coefficient read 0.494, 0.453, 0.4284, 0.406 and 0.376."""
+    alpha = (1.0 / (2.0 * (1.0 + delta))) ** (2.0 / 3.0)
+    assert rc.outer_coefficient(2, alpha) == pytest.approx(exact, abs=1e-3)
