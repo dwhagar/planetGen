@@ -124,7 +124,7 @@ def test_the_key_changes_with_a_file_of_the_package_or_the_data_and_not_otherwis
     config = _server()
 
     def key():
-        return cache.key_of(config, str(package), str(tests), str(data))
+        return cache.key_of(config, str(package), str(tests), str(data), value_laws_changed=False)
     first = key()
     (package / "__pycache__" / "a.cpython-313.pyc").write_bytes(b"compiled")           # compiled files and caches are not the code
     assert key() == first
@@ -143,6 +143,17 @@ def test_the_key_changes_with_a_file_of_the_package_or_the_data_and_not_otherwis
     (package / "templates" / "page.html").write_text("<p>one</p>")                                    # a page template makes no row of the galaxy
     (package / "README.md").write_text("a note")
     assert key() == first
+    (package / "physics").mkdir(exist_ok=True)
+    (package / "physics" / "table.py").write_text("RATE = 1.0\n")                                  # TEST.936: a table of the value laws is not in the default key ...
+    assert key() == first
+    full = {cache.FULL_KEY_VARIABLE: "1"}
+    with_law = cache.key_of(config, str(package), str(tests), str(data), environ=full, value_laws_changed=False)
+    (package / "physics" / "table.py").write_text("RATE = 1.5\n")
+    assert key() == first and cache.key_of(config, str(package), str(tests), str(data), environ=full, value_laws_changed=False) != with_law       # ... and is in the full one a train gate asks for
+    (package / "db").mkdir(exist_ok=True)
+    (package / "db" / "store.py").write_text("COLUMNS = 3\n")                                       # a writer is in the key
+    assert key() != first
+    (package / "db" / "store.py").unlink()
     (package / "a.py").write_text("x = 2\n")
     changed = key()
     assert changed != first
@@ -184,3 +195,40 @@ def test_prune_removes_old_dumps_and_dead_locks_and_keeps_new_ones_and_other_fil
     cache.prune(str(tmp_path), now=lambda: now)
     assert not old.exists() and not lock.exists()
     assert fresh.exists() and other.exists()
+
+
+def test_a_code_state_that_differs_from_main_in_a_value_law_or_the_tuning_gets_the_full_key(tmp_path):
+    """TEST.936: the dump follows the physics folder and `tuning.py` whenever the checkout differs from main in them, committed or not; with no main to compare with it is the full key."""
+    import subprocess
+    repo = tmp_path / "repo"
+    package = repo / "planetgen"
+    (package / "physics").mkdir(parents=True)
+    (package / "db").mkdir()
+    for name in ("physics/table.py", "db/store.py", "tuning.py"):
+        (package / name).write_text("X = 1\n")
+
+    def git(*argv):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *argv], cwd=repo, check=True, capture_output=True)
+    git("init", "-q", "-b", "main")
+    assert cache.touches_value_laws(str(package)) is True                    # nothing committed: no main to compare with
+    git("add", "-A")
+    git("commit", "-q", "-m", "base")
+    git("checkout", "-q", "-b", "work")
+    assert cache.touches_value_laws(str(package)) is False
+    (package / "db" / "store.py").write_text("X = 2\n")                       # a writer changed in the work tree: not a value law
+    assert cache.touches_value_laws(str(package)) is False
+    (package / "physics" / "table.py").write_text("X = 2\n")
+    assert cache.touches_value_laws(str(package)) is True
+    git("checkout", "-q", "--", "planetgen/physics/table.py")
+    (package / "tuning.py").write_text("X = 3\n")
+    assert cache.touches_value_laws(str(package)) is True
+    git("checkout", "-q", "--", "planetgen/tuning.py")
+    (package / "physics" / "new_law.py").write_text("Y = 1\n")                # a new file not added yet
+    assert cache.touches_value_laws(str(package)) is True
+    (package / "physics" / "new_law.py").unlink()
+    git("add", "-A")
+    git("commit", "-q", "-m", "writer only")
+    assert cache.touches_value_laws(str(package)) is False
+    (package / "physics" / "table.py").write_text("X = 4\n")
+    git("commit", "-qam", "table")                                           # committed on the branch
+    assert cache.touches_value_laws(str(package)) is True

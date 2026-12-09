@@ -10,7 +10,7 @@ same commit. With `PLANETGEN_RICH_GALAXY_CACHE` set to a folder every machine ca
 and leaves a dump of its database there; the others load the dump (seconds) and read the same rows. The galaxy is the same galaxy, with the same systems:
 nothing is made smaller, and a process without the variable builds as before.
 
-The dump is named by a key over everything that decides what the build makes: the code of every file of the package (what the parser reads of it: a comment, a docstring, a blank line or the place
+The dump is named by a key over everything that decides what the build makes: the code of the files of the package outside its value laws (`VALUE_LAW_FOLDERS`; what the parser reads of it: a comment, a docstring, a blank line or the place
 of a line does not move the key, TEST.936), its data files, the support modules the build runs through, the list of the datasets it reads, the versions of the database server, Python, numpy and numba.
 A page template, a note or a licence of the package makes no row of the galaxy and is not in it. A different commit that changes the code, or a file changed for a test, is another key and builds its own;
 a stale dump can only be found by a key that is the same.
@@ -84,6 +84,44 @@ PLACE_ENDINGS = ("_DIR", "_FILE", "_DATABASE")
 ever had the same key and the cache could not hit (TEST.807)."""
 
 
+VALUE_LAW_FOLDERS = ("physics",)
+"""tuple: The folders of the package (under its root) that hold the laws and tables that decide the values of what is generated and not which rows and columns there are. A galaxy dump is read by tests of the schema, the columns, the
+constraints and the pages, so a change to one of these files, a number of a table, does not make another dump (TEST.936); a train gate that wants the dump to follow them as well sets `FULL_KEY_VARIABLE`."""
+
+FULL_KEY_VARIABLE = "PLANETGEN_RICH_GALAXY_FULL_KEY"
+"""str: Set to `1`, the key follows the files of `VALUE_LAW_FOLDERS` too (the final gate of a train, whose `test_db_column_round_trip` must see a dump of the code it gates). It follows them without it whenever the code state
+differs from main in one of them or in `tuning.py` (`touches_value_laws`): a dump that a physics change could alter is never reused, and `test_every_column_is_written` keeps its strength."""
+
+MAIN_REFERENCES = ("origin/main", "main")
+"""tuple: The branches the code state is compared with to tell whether it changes a value law (`touches_value_laws`), the first that exists."""
+
+
+def touches_value_laws(package_root):
+    """
+    Whether this code state differs from main in a file of `VALUE_LAW_FOLDERS` or in `tuning.py`, committed or not (TEST.936): then the key follows those files too, so a dump that such a change could alter is never reused.
+    Where git, the checkout or the branch to compare with is not there the answer is yes (the full key is the safe one).
+    """
+    root = os.path.abspath(package_root)
+    names = [f"{os.path.basename(root)}/{folder}/" for folder in VALUE_LAW_FOLDERS] + [f"{os.path.basename(root)}/tuning.py"]
+    try:
+        for reference in MAIN_REFERENCES:
+            base = subprocess.run(["git", "merge-base", "HEAD", reference], cwd=root, capture_output=True, text=True, timeout=60)
+            if base.returncode == 0 and base.stdout.strip():
+                break
+        else:
+            return True
+        changed = subprocess.run(["git", "diff", "--name-only", base.stdout.strip(), "--", "."], cwd=root, capture_output=True, text=True, timeout=60)
+        untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "."], cwd=root, capture_output=True, text=True, timeout=60)
+        if changed.returncode != 0 or untracked.returncode != 0:
+            return True
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=root, capture_output=True, text=True, timeout=60).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return True
+    paths = [os.path.relpath(os.path.join(top, line), os.path.dirname(root)).replace(os.sep, "/") for line in changed.stdout.split()]
+    paths += [os.path.relpath(os.path.join(root, line), os.path.dirname(root)).replace(os.sep, "/") for line in untracked.stdout.split()]
+    return any(path.startswith(tuple(names)) for path in paths)
+
+
 NOT_CODE_OR_DATA = (".html", ".md", ".mako")
 """tuple: The endings of the files of the package that make no row of the galaxy (the page templates of `web/templates`, a note, a migration's template): a change to one leaves the key where it was (TEST.936)."""
 
@@ -114,11 +152,11 @@ def _file_digest(path):
     return hashlib.sha256(code_bytes(content) if path.endswith(".py") else content).digest()
 
 
-def key_of(config, package_root, tests_root, data_root=None, extra_files=(), environ=None, salt=""):
+def key_of(config, package_root, tests_root, data_root=None, extra_files=(), environ=None, salt="", value_laws_changed=None):
     """
     The key of the galaxy a build of this code state makes: a hash of every file under `package_root` (name and bytes, `__pycache__` left out), the files of `SUPPORT_FILES` under
     `tests_root`, the `extra_files` the build reads (a system file, the site's `config.json`) where they exist, the names and sizes of the files under `data_root` (the datasets the generator reads),
-    the `PLANETGEN_*` variables that are settings, and the versions of the server of `config`, Python, numpy and numba. `salt` names the build where a test file keeps a galaxy of its own
+    the `PLANETGEN_*` variables that are settings, and the versions of the server of `config`, Python, numpy and numba. `value_laws_changed` is `touches_value_laws(package_root)` unless the caller knows (a test); `salt` names the build where a test file keeps a galaxy of its own
     (`rich_galaxy_support.cached_build`), so that its dump is not the rich galaxy's.
     """
     import numba
@@ -127,9 +165,11 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
 
     digest = hashlib.sha256(salt.encode())
 
-    def add_tree(root, names_only=False):
+    full = ((os.environ if environ is None else environ).get(FULL_KEY_VARIABLE) or "").strip() == "1" or (touches_value_laws(package_root) if value_laws_changed is None else value_laws_changed)
+
+    def add_tree(root, names_only=False, left_out=()):
         for folder, folders, files in os.walk(root):
-            folders[:] = sorted(name for name in folders if name != "__pycache__")
+            folders[:] = sorted(name for name in folders if name != "__pycache__" and not (folder == root and name in left_out))
             for name in sorted(files):
                 if name.endswith((".pyc", ".pyo")) or (not names_only and name.endswith(NOT_CODE_OR_DATA)):
                     continue
@@ -140,7 +180,7 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
                 else:
                     digest.update(_file_digest(path))
 
-    add_tree(package_root)
+    add_tree(package_root, left_out=() if full else VALUE_LAW_FOLDERS)
     for name in SUPPORT_FILES:
         digest.update(name.encode() + _file_digest(os.path.join(tests_root, name)))
     for path in extra_files:
@@ -150,7 +190,7 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
     if data_root and os.path.isdir(data_root):
         add_tree(data_root, names_only=True)
     for name, value in sorted((os.environ if environ is None else environ).items()):
-        if name.startswith("PLANETGEN_") and not name.endswith(PLACE_ENDINGS) and not any(part in name for part in MACHINE_VARIABLES):
+        if name.startswith("PLANETGEN_") and name != FULL_KEY_VARIABLE and not name.endswith(PLACE_ENDINGS) and not any(part in name for part in MACHINE_VARIABLES):
             digest.update(f"{name}={value}".encode())
     connection = pymysql.connect(host=config.host, port=config.port, user=config.user, password=config.password)
     try:
