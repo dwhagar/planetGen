@@ -2,7 +2,10 @@
 
     `day_counter_panel(counter)`: `counter` is web.lib.day_counter.counter (None leaves the panel out). A body whose day is counted gets the clock
     (static/daycounter.js fills the three lines below the heading and keeps them moving); a tidally locked one gets its sentence instead. The
-    bands table lays the day and night hours of each latitude band beside its temperature (GEN.1108). -#}
+    bands table lays the day and night hours of each latitude band beside its temperature (GEN.1108).
+    Of `counter` the panel reads: ticks (the day is counted, so the clock is drawn), day_hours, night_hours and epoch_ms (what the script
+    counts from, handed over in the `data-*` attributes of the section), state and text (the sentence under the heading), days_per_year,
+    note, and bands with band_headings (a band: label, cells, state). item.html is the page that calls it. -#}
 {%- macro day_counter_panel(counter) -%}
 {%- if counter %}
 <section class="panel day-counter" id="item-day-night" aria-labelledby="item-day-night-heading"

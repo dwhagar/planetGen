@@ -1,4 +1,8 @@
-{#- planetgen/web/templates/admin_images.html -- /admin/settings/images (ADM.44). -#}
+{#- planetgen/web/templates/admin_images.html -- /admin/settings/images (ADM.44): the site icon, the home-screen icon
+    and the link-preview picture in use, each with a form that uploads another and one that goes back to the built-in
+    (web/images_page.py `admin_images`; both forms post here with the picture's `kind`).
+    Context: data (the API's answer, none when it could not be read: images, each with kind, title, help, formats and,
+    when one is set, url, name, mime, width and height; built_in_preview; max_bytes), message and error (flashed). -#}
 {% extends "base.html" %}
 {% block content %}
 {%- if message %}<p class="hint" role="status">{{ message }}</p>{% endif %}
@@ -9,6 +13,7 @@
 <section class="panel" aria-labelledby="image-{{ image.kind }}">
   <h2 id="image-{{ image.kind }}">{{ image.title }}</h2>
   <p>{{ image.help }}</p>
+  {#- What is in use: the uploaded picture, or the built-in one for the two kinds that have one, or nothing. -#}
   {%- if image.url %}
   <p>In use: <a href="{{ image.url }}">{{ image.name }}</a> ({{ image.mime }}{% if image.width %}, {{ image.width }} by {{ image.height }}{% endif %}).</p>
   <p><img class="settings-image" src="{{ image.url }}" alt="The {{ image.title | lower }} in use"{% if image.width %} width="{{ [image.width, 240] | min }}"{% endif %}></p>

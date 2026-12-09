@@ -1,3 +1,10 @@
+{#- The Admin overview (/admin, web/admin_pages.py `admin`): links to the other admin pages, maintenance mode, the math
+    check and the API keys. Every form posts to /admin with an `action` (`_admin_action`); the answer is a redirect back
+    to the section the action belongs to, and what it did arrives flashed.
+    Context: maintenance (`admin/maintenance.read()`: enabled, since, by, eta), maintenance_problem (why this process
+    cannot write the switch, or none), math_check (`{failed, text}`, right after Check the math), new_key (`{label,
+    key}`, right after a key was made: the one time its text is shown), keys_table (the view model of the API keys data
+    table), message and error (flashed). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% from "partials/ui_fields.html" import ui_input, ui_select, ui_checkbox with context %}
@@ -70,6 +77,7 @@
   <p class="hint">Used as an <code>Authorization: Bearer &lt;key&gt;</code>
   header against the write endpoints documented in the API reference
   (sector/system create, update, delete).</p>
+  {#- The flashed refusal of any of the page's forms is drawn here, whichever section the form was in. -#}
   {%- if error %}
   <p class="error" role="alert">{{ error }}</p>
   {%- endif %}

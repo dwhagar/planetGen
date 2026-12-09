@@ -1,6 +1,7 @@
-{#- planetgen/web/templates/partials/log_lines.html -- the lines of a log, each in its level's colour (UX.284). `lines` is
-[(severity or None, text)]. The level word stays in the text, so colour is never the only cue. No whitespace is added between
-lines but the newline the <pre> needs. -#}
+{#- planetgen/web/templates/partials/log_lines.html -- the lines of a log, each in its level's color (UX.284). `lines` is
+[(severity or None, text)]. The level word stays in the text, so color is never the only cue. No whitespace is added between
+lines but the newline the <pre> needs. Used by the run's page (admin_queue_run.html) and the Update page
+(admin_update.html): `colored_log(lines)` inside a <pre>. -#}
 {%- macro colored_log(lines) -%}
 {%- for severity, text in lines -%}
 {%- if severity %}<span class="log-{{ severity }}">{{ text }}</span>{% else %}{{ text }}{% endif %}

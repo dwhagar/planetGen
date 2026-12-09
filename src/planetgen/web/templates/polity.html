@@ -1,4 +1,7 @@
-{#- One polity and its systems (/polities/<id>, web/population_pages.py). -#}
+{#- One polity and its systems (/polities/<id>, web/population_pages.py `polity_page`).
+    Context: polity (`_polity_row`: name, color (the one its territory has on the map), government, species and species_url, capital
+    and capital_url, era, systems (how many it holds) and reach (as text)), table (the view model of the data table of its systems,
+    nearest the capital first) and territories (the galaxy has territories, so the badge links to them on the Galaxy Map). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% block head %}

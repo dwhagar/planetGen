@@ -1,5 +1,6 @@
 {#- planetgen/web/templates/partials/formerly.html -- the "Formerly" line of an object page (GEN.1140): the names and Object IDs the
-object used to have, newest first, with why each changed and when. `lines` is web.formerly.view(...); nothing is shown for an object that
+object used to have, newest first, with why each changed and when. `lines` is web.formerly.view(...), `[{designation, what, reason,
+date}]` (`what` is "Name" or "Object ID"; a line with no date leaves it out); nothing is shown for an object that
 never changed. -#}
 {%- macro formerly(lines) -%}
 {%- if lines %}

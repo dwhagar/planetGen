@@ -1,4 +1,7 @@
-{#- Every list on the site (/lists, web/object_lists.py). -#}
+{#- Every list on the site (/lists, web/object_lists.py `lists`).
+    Context: entries (`[{label, url, total, capped}]`): Systems, Sectors and Phenomena first, which carry no count
+    (`total` is none), then one entry per kind of `KIND_LABELS` with how many objects its list holds, shown with a "+"
+    when the API stopped counting at its cap. -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" id="lists" aria-labelledby="lists-heading">
