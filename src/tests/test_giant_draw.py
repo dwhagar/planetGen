@@ -46,13 +46,47 @@ def test_a_hot_giant_is_inflated_and_a_cold_one_is_not():
     assert hot.radius > 1.1 * cold.radius
 
 
-def test_an_ice_giant_is_outside_the_tables_and_uses_the_fallback_relation():
+def test_an_ice_giant_is_outside_the_tables_and_takes_its_radius_from_its_structure():
+    draw.set_run_seed(3)
+    body = _giant(17.0 * constants.EARTH_MASS_TO_KG, distance=19.0)
+    giant_draw.draw_giant(body, False, _fallback)
+    assert body.radius != 70000.0
+    assert 2.5 < body.radius / constants.EARTH_RADIUS_KM < 5.0
+    bulk = bc.bulk_fractions(body)
+    assert bulk.envelope < 0.3 and bulk.water + bulk.ice > 0.0
+
+
+def test_ice_giants_of_neptunes_mass_and_distance_come_out_near_neptunes_size_without_it_being_an_input():
+    """GEN.1974: Neptune (3.88 Earth radii at one bar) is a check on the structure, not a point the radius is drawn through."""
+    radii = []
+    for seed in range(20):
+        draw.set_run_seed(seed)
+        body = _giant(17.1 * constants.EARTH_MASS_TO_KG, distance=30.0)
+        giant_draw.draw_giant(body, False, _fallback)
+        radii.append(body.radius / constants.EARTH_RADIUS_KM)
+    median = sorted(radii)[len(radii) // 2]
+    assert 3.4 < median < 4.2
+    assert max(radii) - min(radii) > 0.2          # the spread is the compositions' (heavy share, envelope Z, ices), not a coded scatter
+
+
+def test_a_warmer_ice_giant_of_the_same_draws_is_larger():
+    """The same seed gives the same composition draws, so the one-bar temperature is the only difference."""
+    for seed in (5, 6, 7):
+        draw.set_run_seed(seed)
+        cold = _giant(17.1 * constants.EARTH_MASS_TO_KG, distance=40.0)
+        giant_draw.draw_giant(cold, False, _fallback)
+        draw.set_run_seed(seed)
+        warm = _giant(17.1 * constants.EARTH_MASS_TO_KG, distance=3.0)
+        giant_draw.draw_giant(warm, False, _fallback)
+        assert warm.radius > cold.radius
+
+
+def test_an_ice_giant_keeps_the_relation_where_the_structure_cannot_be_read(monkeypatch):
+    monkeypatch.setattr(giant_draw.giant_interior, "radius_at_one_bar_km", lambda subject: None)
     draw.set_run_seed(3)
     body = _giant(17.0 * constants.EARTH_MASS_TO_KG, distance=19.0)
     giant_draw.draw_giant(body, False, _fallback)
     assert body.radius == 70000.0
-    bulk = bc.bulk_fractions(body)
-    assert bulk.envelope < 0.3 and bulk.water + bulk.ice > 0.0
 
 
 def test_a_given_radius_is_kept():

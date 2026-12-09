@@ -621,16 +621,11 @@ STAND_IN_POLYTROPE = "giant layer pressures from the polytrope"
 """str: What the run records when the hydrogen-helium tables were not downloaded and the profile is the polytrope's (GEN.599)."""
 
 
-def _structure(subject, polytrope_index):
-    """
-    The hydrostatic profile layer pressures are read from (GEN.733): the structure of `giant_structure` from the downloaded
-    hydrogen-helium tables, closed on the subject's radius, or, where the tables are missing and the run disregards that, the
-    polytrope of `polytrope_index` (the profile before GEN.733).
-    """
+def _structure_subject(subject):
+    """The `giant_structure.StructureSubject` of `subject`: its heavy elements in a core and a uniformly mixed envelope, the ices
+    shared between them."""
     mass_kg = _mearth_to_kg(subject.mass_earth)
     radius_m = subject.radius_km * 1e3
-    if fetch.locate(hhe_eos.DATASET).use_stand_in(STAND_IN_POLYTROPE):
-        return Polytrope(polytrope_index, mass_kg, radius_m)
     heavy_kg = _mearth_to_kg(subject.heavy_mass_earth)
     if subject.is_brown_dwarf:
         z, core, env_ice, core_ice = subject.heavy_mass_earth / subject.mass_earth, 0.0, 0.0, 0.0
@@ -641,9 +636,31 @@ def _structure(subject, polytrope_index):
         ice_kg = sum(subject.ice_shares.values()) * heavy_kg
         env_ice = min(1.0, ice_kg / env_heavy) if env_heavy > 0.0 else 0.0
         core_ice = min(max((ice_kg - env_ice * env_heavy) / core, 0.0), 1.0) if core > 0.0 else 0.0
-    return giant_structure.fit_adiabat(giant_structure.StructureSubject(
+    return giant_structure.StructureSubject(
         mass_kg, radius_m, subject.helium_share, envelope_z=z, heavy_mass_kg=heavy_kg, envelope_ice_fraction=env_ice,
-        core_ice_fraction=core_ice, iron_share=subject.iron_share_of_refractory, temperature_1bar_k=subject.temperature_1bar_k))
+        core_ice_fraction=core_ice, iron_share=subject.iron_share_of_refractory, temperature_1bar_k=subject.temperature_1bar_k)
+
+
+def _structure(subject, polytrope_index):
+    """
+    The hydrostatic profile layer pressures are read from (GEN.733): the structure of `giant_structure` from the downloaded
+    hydrogen-helium tables, closed on the subject's radius, or, where the tables are missing and the run disregards that, the
+    polytrope of `polytrope_index` (the profile before GEN.733).
+    """
+    if fetch.locate(hhe_eos.DATASET).use_stand_in(STAND_IN_POLYTROPE):
+        return Polytrope(polytrope_index, _mearth_to_kg(subject.mass_earth), subject.radius_km * 1e3)
+    return giant_structure.fit_adiabat(_structure_subject(subject))
+
+
+def radius_at_one_bar_km(subject):
+    """
+    The radius (km) of a giant at the one-bar level when its adiabat is the one that is at `subject.temperature_1bar_k` there, from the
+    structure of `giant_structure` (GEN.1974); `subject.radius_km` is only where the search starts. `None` where the hydrogen-helium
+    tables are missing and the run disregards that (the caller keeps its own radius).
+    """
+    if fetch.locate(hhe_eos.DATASET).use_stand_in(STAND_IN_POLYTROPE):
+        return None
+    return giant_structure.radius_at_temperature_m(_structure_subject(subject), subject.temperature_1bar_k) / 1e3
 
 
 def draw_interior(subject):
