@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5081+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The TODO list files the afternoon's physics finds and rebuilds the generated pages after the cleanup slices
+
+### Changed
+
+- The TODO list files GEN.2026 to GEN.2030 and DOC.123 to DOC.125, retires OPS.390 and TEST.939 (test_map_black.py joins the guard list), closes DB.148 as a duplicate of API.55, records Lane 02's runaway-limit verdict on GEN.2013 and the owners of the open physics pull requests, and rebuilds the architecture map and docs site for the first lines the cleanup slices changed.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5080+db288.gen150.api15] - 2026-12-09
 
 **Headline:** Fifteen more modules of the database package (the route corridor, its stepping stones and obstacles, the object lists and the uncharted objects, the galaxy's running counts, the map's interest reasons, the page cache's data versions, the sky tier ledger, the precision table, the orbit trees, the orbital events, the containers, species fit and the table rebuild) now describe what they do today: 81 descriptions are new and 29 are corrected or extended, and nothing that runs is changed.
