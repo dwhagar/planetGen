@@ -63,6 +63,21 @@ def silicate_porosity(pressure_pa):
     return min(0.6 * (max(pressure_pa, 1.0) / 1e6) ** -0.11, 0.6)
 
 
+def _power_of_ten(mass_kg):
+    """A mass that is a power of ten as the text writes it: `1e20` for 1e20 kg (not typed in a text, so a moved endpoint cannot leave the texts behind, DOC.124)."""
+    return f"1e{round(math.log10(mass_kg))}"
+
+
+def taper_texts():
+    """The two texts of the table that name the taper's endpoints, `(method, taper)`, written from `TAPER_START_KG` and `TAPER_END_KG`."""
+    span = f"{_power_of_ten(TAPER_START_KG)} and {_power_of_ten(TAPER_END_KG)} kg"
+    method = ("uniform sphere in hydrostatic balance, third-order Birch-Murnaghan grains, brittle porosity laws mixed by "
+              f"volume, porosity tapered to zero between {span}")
+    taper = (f"the taper between {span} is Boss's decision S9 (8:13 PM EDT on 2026-10-21: 1e19 to 1e21 kg; the start moved to 1e20 in GEN.1637); "
+             "its endpoints are two numbers read off [R0666]'s statements and are a stand-in until viscous compaction replaces them")
+    return method, taper
+
+
 def taper(mass_kg):
     span = math.log10(TAPER_END_KG) - math.log10(TAPER_START_KG)
     return float(min(max((math.log10(TAPER_END_KG) - math.log10(mass_kg)) / span, 0.0), 1.0))
@@ -126,16 +141,14 @@ def build():
         print(f"rock {rock}: R {radii[0]:.3f} to {radii[-1]:.1f} km, rho {densities[0]:.0f} to {densities[-1]:.0f}")
     return {
         "title": "Radius and bulk density of an ice-and-rock body by mass and rock fraction (GEN.442)",
-        "method": "uniform sphere in hydrostatic balance, third-order Birch-Murnaghan grains, brittle porosity laws mixed by "
-                  "volume, porosity tapered to zero between 1e19 and 1e21 kg",
+        "method": taper_texts()[0],
         "sources": {
             "bierson-nimmo-2019": "[R0390] (accepted manuscript Table 1 and Eqs. 1 and 2): ice "
                                   "grains 920 and silicate grains 3500 kg/m3, ice phi = max(0.60 exp(-0.1 P), 0.20), silicate "
                                   "phi = min(0.6 P^-0.11, 0.6), P in MPa",
             "stand-in-eos": "the third-order Birch-Murnaghan constants (ice K0 9.2 GPa K' 5.5, silicate K0 110 GPa K' 4.0) are "
                             "the design note's stand-ins for the structure solver's equation of state (GEN.429)",
-            "taper": "the 1e19 to 1e21 kg taper is Boss's decision S9 (8:13 PM EDT on 2026-10-21); its endpoints are two numbers "
-                     "read off [R0666]'s statements and are a stand-in until viscous compaction replaces them",
+            "taper": taper_texts()[1],
         },
         "taper_start_kg": TAPER_START_KG,
         "taper_end_kg": TAPER_END_KG,
