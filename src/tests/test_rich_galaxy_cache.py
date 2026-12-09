@@ -128,6 +128,21 @@ def test_the_key_changes_with_a_file_of_the_package_or_the_data_and_not_otherwis
     first = key()
     (package / "__pycache__" / "a.cpython-313.pyc").write_bytes(b"compiled")           # compiled files and caches are not the code
     assert key() == first
+    (package / "a.py").write_text("# a note about x\n\n\nx = 1   # and another\n")         # TEST.936: a comment, blank lines and the place of a line are not what the galaxy is made of
+    assert key() == first
+    (package / "a.py").write_text('"""What a is."""\n\n\ndef f(y):\n    """Doubles y."""\n    return y * 2\n')
+    documented = key()
+    assert documented != first
+    (package / "a.py").write_text('"""What a is, said better."""\n\n# the doubling\ndef f(y):\n    """Doubles y, as a float."""\n    return y * 2\n')
+    assert key() == documented                                                                       # nor is a docstring
+    (package / "a.py").write_text('"""What a is."""\n\n\ndef f(y):\n    """Doubles y."""\n    return y * 3\n')
+    assert key() != documented                                                                       # a number of the code is
+    (package / "templates").mkdir(exist_ok=True)
+    (package / "a.py").write_text("x = 1\n")
+    assert key() == first
+    (package / "templates" / "page.html").write_text("<p>one</p>")                                    # a page template makes no row of the galaxy
+    (package / "README.md").write_text("a note")
+    assert key() == first
     (package / "a.py").write_text("x = 2\n")
     changed = key()
     assert changed != first

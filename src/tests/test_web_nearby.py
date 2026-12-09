@@ -5,6 +5,7 @@ The What's nearby page (`/nearby`, `web/nearby_page.py`, NAV.44) against a
 small generated galaxy through the in-process API transport.
 """
 
+import hashlib
 import math
 import re
 
@@ -18,7 +19,7 @@ from planetgen.db import store
 from planetgen.galaxy.spherical import sector_position_pc
 from planetgen.generation import run_galaxy, run_plan
 from planetgen.physics.units import ly_to_pc
-from tests import first_fill
+from tests import first_fill, rich_galaxy_support
 from planetgen.web.app import create_app
 from tests.toy_shape import toy_shape
 from tests.publicids import pid
@@ -31,10 +32,13 @@ SHAPE = toy_shape(
 ADDRESSES = [(2, 0, 0), (2, 0, 1)]
 
 
-@pytest.fixture
-def client(mysql_config, monkeypatch):
-    first_fill.without_the_deepest_floor(monkeypatch)   # the four systems asked for, not the deep floor's thousands per sector (GEN.633; TEST.475)
-    monkeypatch.setattr(run_plan, "_draw_sector_bands", lambda *_args, **_kwargs: (0, 0))   # nor the bright-star bands of a capped cell (minutes of band tables; TEST.475)
+with open(__file__, "rb") as _own_source:
+    _BUILD_NAME = "web-nearby-" + hashlib.sha256(_own_source.read()).hexdigest()[:16]
+"""str: Names the dump of this file's galaxy: it follows the text of the file, so that a change to the build is another dump (`rich_galaxy_support.cached_build`)."""
+
+
+def _build_the_galaxy(mysql_config):
+    """The shape, the shells and the two sectors of four systems each that every test of the page reads."""
     store.save_galaxy_shape(SHAPE, edge_pc=EDGE_PC, outer_shell_index=8,
                             expected_system_count_at_density_1=2000.0, config=mysql_config)
     store.replace_galaxy_shells([(shell, min(1, spherical.band_range(shell)[1])) for shell in range(9)],
@@ -43,6 +47,13 @@ def client(mysql_config, monkeypatch):
     args.num_systems = 4
     for address in ADDRESSES:
         run_galaxy.generate_and_save_sector_at(args, address, sector_position_pc(*address, EDGE_PC), EDGE_PC)
+
+
+@pytest.fixture
+def client(mysql_config, monkeypatch):
+    first_fill.without_the_deepest_floor(monkeypatch)   # the four systems asked for, not the deep floor's thousands per sector (GEN.633; TEST.475)
+    monkeypatch.setattr(run_plan, "_draw_sector_bands", lambda *_args, **_kwargs: (0, 0))   # nor the bright-star bands of a capped cell (minutes of band tables; TEST.475)
+    rich_galaxy_support.cached_build(mysql_config, _BUILD_NAME, lambda: _build_the_galaxy(mysql_config))     # TEST.937: eleven tests here and ten of `test_web_ui_fields.py` ask for the same eight systems; the first builds them, the others load the dump
 
     class RealConfig(Config):
         MYSQL_CONFIG = mysql_config

@@ -60,6 +60,24 @@ def scratch_rich_galaxy():
         yield config
 
 
+def cached_build(config, name, build):
+    """
+    TEST.937: runs `build()`, which fills the empty database of `config` with a galaxy of this test file's own, once for every test of the file and every process of a code state: the first takes the build and leaves a dump
+    of the database, the others load it (`rich_galaxy_cache.build_or_load`, the dump of the rich galaxy's way). `name` tells the build from the others'; the key is the rich galaxy's (the code, the data and the servers) with it.
+    A machine whose cache is switched off builds every time, as before. Returns what `build_or_load` returns.
+    """
+    folder = rich_galaxy_cache.cache_folder()
+    if folder is None:
+        build()
+        return "built"
+    here = os.path.dirname(os.path.abspath(__file__))
+    key = rich_galaxy_cache.key_of(config, os.path.join(here, "..", "planetgen"), here, os.environ.get("PLANETGEN_DATA_DIR"), salt=name)
+    outcome = rich_galaxy_cache.build_or_load(config, build, folder, key)
+    if outcome == "loaded":
+        _make_the_cluster_field(config)
+    return outcome
+
+
 def _make_the_cluster_field(config):
     """
     TEST.807: the galaxy a process built has the galaxy's cluster field in its memory (and a file of its state folder), which the dump does not carry; a visitor's request for a

@@ -10,11 +10,13 @@ same commit. With `PLANETGEN_RICH_GALAXY_CACHE` set to a folder every machine ca
 and leaves a dump of its database there; the others load the dump (seconds) and read the same rows. The galaxy is the same galaxy, with the same systems:
 nothing is made smaller, and a process without the variable builds as before.
 
-The dump is named by a key over everything that decides what the build makes: every file of the package, the support modules the build runs through, the
-list of the datasets it reads, the versions of the database server, Python, numpy and numba. A different commit, or a file changed for a test, is another key and builds its own;
+The dump is named by a key over everything that decides what the build makes: the code of every file of the package (what the parser reads of it: a comment, a docstring, a blank line or the place
+of a line does not move the key, TEST.936), its data files, the support modules the build runs through, the list of the datasets it reads, the versions of the database server, Python, numpy and numba.
+A page template, a note or a licence of the package makes no row of the galaxy and is not in it. A different commit that changes the code, or a file changed for a test, is another key and builds its own;
 a stale dump can only be found by a key that is the same.
 """
 
+import ast
 import contextlib
 import gzip
 import hashlib
@@ -82,36 +84,65 @@ PLACE_ENDINGS = ("_DIR", "_FILE", "_DATABASE")
 ever had the same key and the cache could not hit (TEST.807)."""
 
 
-def key_of(config, package_root, tests_root, data_root=None, extra_files=(), environ=None):
+NOT_CODE_OR_DATA = (".html", ".md", ".mako")
+"""tuple: The endings of the files of the package that make no row of the galaxy (the page templates of `web/templates`, a note, a migration's template): a change to one leaves the key where it was (TEST.936)."""
+
+
+def code_bytes(source):
+    """
+    What of the text of a Python module the parser reads: its syntax tree without the places of its lines and without the docstrings of the module, its classes and its functions, as bytes. A comment, a docstring, blank space
+    and a line that moved make the same bytes; a name, a number, a string or a statement that changed make others. A text that does not parse (a file that is not Python) is its own bytes.
+    """
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return source
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                node.body[0] = ast.Pass() if len(node.body) == 1 else None
+        if hasattr(node, "body") and isinstance(node.body, list):
+            node.body = [child for child in node.body if child is not None]
+    return ast.dump(tree, include_attributes=False).encode()
+
+
+def _file_digest(path):
+    """The digest of a file for the key: of its code for a Python file (`code_bytes`), of its bytes for any other."""
+    with open(path, "rb") as handle:
+        content = handle.read()
+    return hashlib.sha256(code_bytes(content) if path.endswith(".py") else content).digest()
+
+
+def key_of(config, package_root, tests_root, data_root=None, extra_files=(), environ=None, salt=""):
     """
     The key of the galaxy a build of this code state makes: a hash of every file under `package_root` (name and bytes, `__pycache__` left out), the files of `SUPPORT_FILES` under
     `tests_root`, the `extra_files` the build reads (a system file, the site's `config.json`) where they exist, the names and sizes of the files under `data_root` (the datasets the generator reads),
-    the `PLANETGEN_*` variables that are settings, and the versions of the server of `config`, Python, numpy and numba.
+    the `PLANETGEN_*` variables that are settings, and the versions of the server of `config`, Python, numpy and numba. `salt` names the build where a test file keeps a galaxy of its own
+    (`rich_galaxy_support.cached_build`), so that its dump is not the rich galaxy's.
     """
     import numba
     import numpy
     import pymysql
 
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(salt.encode())
 
     def add_tree(root, names_only=False):
         for folder, folders, files in os.walk(root):
             folders[:] = sorted(name for name in folders if name != "__pycache__")
             for name in sorted(files):
-                if name.endswith((".pyc", ".pyo")):
+                if name.endswith((".pyc", ".pyo")) or (not names_only and name.endswith(NOT_CODE_OR_DATA)):
                     continue
                 path = os.path.join(folder, name)
                 digest.update(os.path.relpath(path, root).encode() + b"\0")
                 if names_only:
                     digest.update(str(os.path.getsize(path)).encode())
                 else:
-                    with open(path, "rb") as handle:
-                        digest.update(hashlib.sha256(handle.read()).digest())
+                    digest.update(_file_digest(path))
 
     add_tree(package_root)
     for name in SUPPORT_FILES:
-        with open(os.path.join(tests_root, name), "rb") as handle:
-            digest.update(name.encode() + hashlib.sha256(handle.read()).digest())
+        digest.update(name.encode() + _file_digest(os.path.join(tests_root, name)))
     for path in extra_files:
         if os.path.isfile(path):
             with open(path, "rb") as handle:
