@@ -27,7 +27,7 @@ import math
 
 from planetgen import tuning
 from planetgen.generation.possibility_table import Subject
-from planetgen.physics import (activity, bulk_composition, bulk_draw, bulk_structure, climate_draws, comet_ice_budget, constants, delivered_water, disk_size, eclipses, formation_snow_line, giant_draw,
+from planetgen.physics import (activity, bulk_composition, bulk_draw, bulk_structure, climate_draws, cloud_albedo, comet_ice_budget, constants, delivered_water, disk_size, eclipses, formation_snow_line, giant_draw,
                                giant_interior, ice_species, mixture_draw, orbit_elements, orbits, planet_type, radiation_field, unit_registry as units)
 from planetgen.physics.mixture_base import MixtureError
 
@@ -144,6 +144,11 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
         return quantities
     insolation = quantities["luminosity_solar"] / distance_au ** 2 + radiation_field.companion_insolation_sol(star, distance_au)     # GEN.1441: the other stars' light too
     quantities["insolation"] = insolation
+    # GEN.1958: a planet the star's tide has stopped (`cloud_albedo.tidally_locked`) keeps one side under the star, which is molten where the body is in the lava family; a moon turns its sides to the
+    # star by its planet's day and a planet not locked turns them by its own, so neither has a lasting day side
+    if not quantities["is_moon"] and cloud_albedo.tidally_locked(body.mass, body.radius * constants.KM_TO_M_FACTOR, star.mass, distance_au * constants.AU_M,
+                                                                 quantities["age_gy"] * constants.SECONDS_PER_GY):
+        quantities["tidally_locked"] = 1.0
     # GEN.1442: the host's distance (the light is the total, so the host's XUV cannot take its distance from it) and the other stars' XUV sources; a lone star
     # keeps `None` and an empty tuple, which give the loss laws their old expressions
     companions = radiation_field.companions_of(star)
@@ -190,7 +195,7 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
     return quantities
 
 
-OPTIONAL_INPUTS = ("pinned_row_b", "disk_edge_au", "envelope_helium_y", "log_lx_lbol", "host_mass_solar", "host_distance_au", "xuv_companions", "nh3_mass_fraction", "water_mass_fraction", "rock_mass_fraction", "metal_mass_fraction", "metallicity_fe_h", "formation_temperature_k", "disk_snow_line_au", "disk_carbon", "disk_oxygen", "disk_nitrogen", "disk_sulfur", "disk_noble", "carbon_rock")
+OPTIONAL_INPUTS = ("pinned_row_b", "disk_edge_au", "envelope_helium_y", "log_lx_lbol", "host_mass_solar", "host_distance_au", "xuv_companions", "nh3_mass_fraction", "water_mass_fraction", "rock_mass_fraction", "metal_mass_fraction", "metallicity_fe_h", "formation_temperature_k", "disk_snow_line_au", "disk_carbon", "disk_oxygen", "disk_nitrogen", "disk_sulfur", "disk_noble", "carbon_rock", "tidally_locked")
 """tuple: The quantities the escape filter reads when the body has them (GEN.804): the star's own activity at its age, which the XUV history follows
 (the table's nominal decay without it). The magnetopause (`mixture_escape` reads `magnetopause_rp` when a subject carries it, 0 for no field) is not built here: the
 field is drawn after the air until GEN.967 orders it first, and a pass that ran after it would close the air to the wind for some bodies and not others.
