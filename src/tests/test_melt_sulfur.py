@@ -67,26 +67,27 @@ def test_the_capacity_is_the_column_times_its_mean_content_over_the_molar_mass()
     assert expected == pytest.approx(1.18e9, rel=0.02)         # measured 2026-11-20 (reports/gen1698-h2s-so2-sinks-2026-11-19) for the 2,860 K body of seed 137
 
 
-def test_the_melt_takes_what_the_crust_could_not_and_the_four_reservoirs_sum_to_the_sulfur():
+def test_a_molten_surface_gives_the_melt_the_sulfur_first_and_the_four_reservoirs_sum_to_the_sulfur():
+    """GEN.1959: a body with a melt has no solid crust to take a sulfate or a sulfide, so its crust sinks hold nothing and the melt dissolves the sulfur up to its capacity."""
     crust = sb.crust_column_kg_m2(3.49e6 * sb.EARTH_MANTLE_KG, 6.371e6)
     degassed = 1.0e9
     plain = sb.balance(degassed, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES)
     melted = sb.balance(degassed, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=3.0e8)
-    assert plain.melt_mol_m2 == 0.0
+    assert plain.melt_mol_m2 == 0.0 and plain.sulfate_mol_m2 + plain.sulfide_mol_m2 > 0.0
     assert melted.melt_mol_m2 == pytest.approx(3.0e8)
-    assert melted.air_mol_m2 == pytest.approx(plain.air_mol_m2 - 3.0e8)
-    assert melted.sulfate_mol_m2 == plain.sulfate_mol_m2 and melted.sulfide_mol_m2 == plain.sulfide_mol_m2       # the crust sinks come first
+    assert melted.sulfate_mol_m2 == 0.0 and melted.sulfide_mol_m2 == 0.0
+    assert melted.air_mol_m2 == pytest.approx(degassed - 3.0e8)
     assert melted.air_mol_m2 + melted.sulfate_mol_m2 + melted.sulfide_mol_m2 + melted.melt_mol_m2 == pytest.approx(degassed)
 
 
-def test_the_melt_takes_all_the_excess_when_its_capacity_is_larger_and_nothing_when_there_is_none():
+def test_the_melt_takes_all_the_sulfur_when_its_capacity_is_larger_and_none_is_lost_to_rounding():
     crust = sb.crust_column_kg_m2(3.49e6 * sb.EARTH_MANTLE_KG, 6.371e6)
     degassed = 1.0e9
     big = sb.balance(degassed, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=1.0e12)
-    assert big.air_mol_m2 < 1.0e-3 * degassed         # what is left is the crust sinks' burden, not the excess
-    assert big.melt_mol_m2 < degassed
-    none = sb.balance(1.0e3, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=1.0e12)
-    assert none.melt_mol_m2 == 0.0       # the crust holds all of it: the melt is for the excess only
+    assert big.melt_mol_m2 == pytest.approx(degassed) and big.air_mol_m2 == 0.0
+    small = sb.balance(1.0e3, age_s=AGE_S, ocean_present=False, oxidized_share=0.5, crust_kg_m2=crust, lifetimes=LIFETIMES, melt_capacity_mol_m2=1.0e12)
+    assert small.melt_mol_m2 == pytest.approx(1.0e3) and small.air_mol_m2 == 0.0
+    assert min(big.melt_mol_m2, big.air_mol_m2, small.melt_mol_m2, small.air_mol_m2) >= 0.0
 
 
 def test_a_hot_body_in_the_solver_keeps_less_sulfur_gas_with_the_melt_than_without(monkeypatch):

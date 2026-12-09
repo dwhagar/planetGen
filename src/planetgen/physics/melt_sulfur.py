@@ -4,8 +4,8 @@
 The sulfur a lava world's melt holds (GEN.1814; stand-ins section 6.319)
 =======================================================================
 
-`sulfur_balance` gives the sulfur two solid sinks in the crust, one calcium or iron per sulfur. A body whose surface is molten has a third
-and larger one: the melt itself. Silicate melt dissolves sulfur as sulfide up to the sulfur content at sulfide saturation (SCSS), which rises
+`sulfur_balance` gives the sulfur two solid sinks in the crust, one calcium or iron per sulfur. A body whose surface is molten has no solid crust at its surface to hold them (GEN.1959): its sink
+is the melt itself, which is the larger. Silicate melt dissolves sulfur as sulfide up to the sulfur content at sulfide saturation (SCSS), which rises
 with temperature and falls with pressure. [R5340] fit 42 values from the literature and their own diamond-anvil runs (1 atm to 40 GPa, 1,573 to
 4,605 K, melts normalised to 8.1 wt percent FeO; no FeO term is needed over 2 to 8.1 percent):
 

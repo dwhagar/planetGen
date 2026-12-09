@@ -78055,7 +78055,7 @@
           "fields": [
             [
               "What it is",
-              "the melt takes what the crust sinks could not, up to its capacity, as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
+              "the melt takes the sulfur first, up to its capacity, and a surface with a melt has no solid crust sinks (GEN.1959), as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
             ],
             [
               "The range it moves in",
@@ -78086,7 +78086,7 @@
           "tier_code": "T7",
           "tweak": "L1",
           "unread": null,
-          "what": "the melt takes what the crust sinks could not, up to its capacity, as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
+          "what": "the melt takes the sulfur first, up to its capacity, and a surface with a melt has no solid crust sinks (GEN.1959), as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
         }
       ],
       "slug": "6-319-stand-ins-of-the-sulfur-a-lava-world-s-melt-holds-gen-1814",

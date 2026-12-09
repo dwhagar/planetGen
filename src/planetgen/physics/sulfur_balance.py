@@ -28,7 +28,8 @@ air is the capacity excess plus that burden:
 
     air = (S - bound) + bound * min(1, tau / age)        with  bound = min(f S, C_sulfate) + min((1 - f) S, C_sulfide)
 
-A molten surface has a third sink, the melt (`melt_sulfur`, GEN.1814): after the crust has taken its capacity the melt dissolves the rest up to its own, and keeps it (it is molten: no lifetime).
+A molten surface has no solid crust to hold a sulfate or a sulfide, and its own sink, the melt (`melt_sulfur`, GEN.1814): the melt dissolves the sulfur up to its capacity and keeps it (it is
+molten: no lifetime), and the rest stays in the air (GEN.1959: the crust sinks do not fill first while the surface is molten).
 The balance conserves sulfur: air, sulfate, sulfide and melt sum to `S`.
 
 What this does not do: the speciation of the sulfur that stays in the air is the equilibrium chemistry's (the caller puts the sulfur
@@ -224,14 +225,16 @@ def balance(degassed_mol_m2, *, age_s, ocean_present, oxidized_share, crust_kg_m
         water_layer_m (float or None): The depth, m, of the global layer the body's surface water would make (GEN.1562 N6). Without an ocean, water under `WATER_LAYER_FULL_M` removes at most one mole of
             oxidized sulfur per mole of water over the wet lifetime and the rest meets the dry lifetime; at or over it the wet lifetime holds for all of it. `None` keeps the old rule (the ocean
             alone picks the lifetime).
-        melt_capacity_mol_m2 (float): What the body's molten surface can dissolve (`melt_sulfur.capacity_mol_m2`, GEN.1814), mol per square metre; 0 for a body with no melt.
+        melt_capacity_mol_m2 (float): What the body's molten surface can dissolve (`melt_sulfur.capacity_mol_m2`, GEN.1814), mol per square metre; 0 for a body with no melt. A body with a melt has no
+            solid crust at its surface, so its crust sinks hold nothing (GEN.1959) and the melt takes the sulfur first.
 
     Returns:
         SulfurBalance: The four reservoirs; they sum to `degassed_mol_m2`.
     """
     total = max(degassed_mol_m2, 0.0)
     share = min(max(oxidized_share, 0.0), 1.0)
-    capacity_sulfate, capacity_sulfide = sink_capacities_mol_m2(max(crust_kg_m2, 0.0))
+    molten = melt_capacity_mol_m2 > 0.0
+    capacity_sulfate, capacity_sulfide = (0.0, 0.0) if molten else sink_capacities_mol_m2(max(crust_kg_m2, 0.0))
     sulfate = min(share * total, capacity_sulfate)
     sulfide = min((1.0 - share) * total, capacity_sulfide)
     dry = sulfation_lifetime_s(lifetimes.dry_s, temperature_k)
@@ -247,7 +250,7 @@ def balance(degassed_mol_m2, *, age_s, ocean_present, oxidized_share, crust_kg_m
     burden_sulfate = sulfate * (wet_share * wet_kept + (1.0 - wet_share) * dry_kept)
     burden_sulfide = sulfide * (wet_kept if wet_full else dry_kept)
     lifetime = lifetimes.wet_s if wet_share >= 0.5 else dry
-    excess = total - sulfate - sulfide
+    excess = max(total - sulfate - sulfide, 0.0)
     melt = min(excess, max(melt_capacity_mol_m2, 0.0))
     return SulfurBalance(air_mol_m2=excess - melt + burden_sulfate + burden_sulfide, sulfate_mol_m2=sulfate - burden_sulfate,
                          sulfide_mol_m2=sulfide - burden_sulfide, lifetime_s=lifetime, melt_mol_m2=melt)
