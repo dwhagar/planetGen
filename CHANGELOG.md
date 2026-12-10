@@ -2,6 +2,26 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5105+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The `legacy/` folder, the one way to bring a database from before 8.0 up to v130, now describes what it does: 248 descriptions are new and 18 are corrected or extended in the 70 old revisions, the bump script and its Alembic setup, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 9e, comments and docstrings only: no statement that runs is changed. It covers all of `legacy/`: `README.md`, `bump_database_to_8_0.py`, the Alembic environment `db_revisions/env.py`, the template `db_revisions/script.py.mako` and the 70 revisions 0061 to 0130 in `db_revisions/versions/`. Nothing in the program, the installer or an update reads `legacy/`; the bump script's `--help` is the same byte for byte, the first paragraph of every revision's docstring (Alembic's message for the revision) is kept byte for byte, and the template writes the same revision file. The rest of a revision's docstring is kept as the history it is, apart from the two statements below that were wrong when they were written.
+- 248 new docstrings on what had none: every `upgrade()`, helper, constant and table statement of the revisions, among them the spherical-sector conversion 0091 (37), the object IDs 0078 (17), the 96-bit object IDs 0093 (15) and the point columns 0102 (14), and the bump script's `_stored_version`, `main` and paths. A Mako comment in the template says that nothing reads it, and the README names what `db_revisions/` holds.
+- Statements that were not true are corrected:
+  - 0065's docstring said Schema v64 (it is v65), and 0103's said revision 0101 (DB.55) gave every free object its movement vector (0102 did).
+  - 0125's `COLUMNS` said the columns go after `parity_dirty` (they go at the end of `sectors`, after `run_id`); 0091's `_id_ranges` said its ranges hold `_CHUNK` rows (they are `_CHUNK` ids wide).
+  - `env.py` named itself `planetgen/db/migrations/env.py` and said `alembic_runner` hands it the connection (in `legacy/` the bump script does).
+  - The bump script's `bump` said it returns an int (it returns None for a database with no version), and its module text did not say that a database older than v61 is left alone too.
+- Notes where the code does what a reader would not expect: run today, 0064's facility speeds come from the fallback galaxy's potential, and 0091 places objects on today's spherical grid and builds the outline with today's skeleton, with no nuclear structures (GEN.280 changed that line); in 0091 each `TRUNCATE` commits the transaction, so the conversion is not one transaction as its docstring says; the revisions' progress reports show nothing when the bump script runs them; 0086's `BATCH` and `_fill` are read by nothing.
+- Text added is American; the history text of the revisions keeps its spelling (`legacy/db_revisions/` is outside the spelling sweep), except three 0091 docstrings that were extended and now say "center".
+- What the reading found that is not a comment went to the TODO thread: 0091's conversion commits at each `TRUNCATE`, so a failure after the first leaves the old sectors without addresses and a second run converts nothing, and its error text "nothing was changed" is then wrong; `env.py`'s error text still names `alembic_runner`; and for the last cleanup change, 0086's `BATCH` and `_fill`.
+- How it was checked: for each of the 72 Python files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out; each revision's first docstring paragraph is the same byte for byte; all 70 revisions import against today's package; the bump script's `--help` is the same byte for byte; the template renders the same revision file for two sets of values; no file's set of source IDs changed, and the citation guard's rewrite changes nothing. No generated page reads `legacy/` (neither the architecture map nor the documentation site walks it).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5104+db288.gen150.api15] - 2026-12-10
 
 **Headline:** A command run as root no longer writes its logs into a file or folder the web server's user named in config.json, unless root's own scripts would use that place.
