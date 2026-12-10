@@ -80,3 +80,35 @@ def test_a_generated_moon_of_a_large_small_body_has_the_measured_ratio_and_a_cir
             orbit_radii = moon.distance * constants.AU_TO_KM / body.radius
             assert 2.99 <= orbit_radii <= 14.01, orbit_radii
     assert seen >= 5, seen
+
+
+def test_the_primary_of_an_impact_satellite_is_born_turning_in_four_to_seven_hours():
+    low, high = tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS
+    assert (low, high) == (4.0, 7.0)                                             # [R2874] Sec 5
+    assert 2.0 * math.pi / impact_satellites.primary_spin_rad_s(0.0) / 3600.0 == pytest.approx(low)
+    assert 2.0 * math.pi / impact_satellites.primary_spin_rad_s(0.999999) / 3600.0 == pytest.approx(high, rel=1e-5)
+    cfg = SystemConfig()
+    cfg.STAR_TYPE = "G2V"
+    star = Star(cfg)
+    body = Planet(SystemConfig(), star, star.habitable_zone, star.habitable_zone[1] * 0.9, mass=3.0e20, moon_count=0)
+    planets.generate_moons(body, moon_count=1)
+    if body.moons:
+        hours = 2.0 * math.pi / body.build.birth_spin[0] / 3600.0
+        assert low - 1e-9 <= hours <= high + 1e-9, hours
+
+
+def test_a_generated_satellite_forms_outside_the_roche_limit_of_its_debris():
+    from planetgen.physics import rings
+    cfg = SystemConfig()
+    cfg.STAR_TYPE = "G2V"
+    star = Star(cfg)
+    seen = 0
+    for index in range(20):
+        body = Planet(SystemConfig(), star, star.habitable_zone, star.habitable_zone[1] * 0.9, mass=(3.0 + index * 0.1) * 1e20, moon_count=0)
+        planets.generate_moons(body, moon_count=1)
+        density = body.mass / (4.0 / 3.0 * math.pi * (body.radius * 1000.0) ** 3)
+        roche_km = rings.roche_limit_km(body.radius, density, hosting_gate.SATELLITE_DENSITY_KG_M3)
+        for moon in body.moons:
+            seen += 1
+            assert moon.distance * constants.AU_TO_KM >= roche_km * 0.9999
+    assert seen >= 3, seen

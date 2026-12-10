@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2108 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2109 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2081 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2082 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,7 +50,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 197 | 78 | 5 | 0 | 0 | 280 |
+| T2 | 197 | 79 | 5 | 0 | 0 | 281 |
 | T3 | 145 | 79 | 14 | 10 | 0 | 248 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 123 | 31 | 8 | 1 | 2 | 165 |
@@ -58,7 +58,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T7 | 76 | 48 | 11 | 34 | 0 | 169 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 116 | 42 | 245 |
-| All | 1194 | 448 | 116 | 284 | 66 | 2108 |
+| All | 1194 | 449 | 116 | 284 | 66 | 2109 |
 
 ## How the labels were given
 
@@ -3753,3 +3753,4 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | IM1 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE` 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform | 1e-7 to 1e-1 | inner and belt small bodies of 13 km across and over | a measured, debiased mass-ratio distribution of the satellites of the large asteroids that is not flat in the logarithm, or satellites over 1e-2 (Antiope aside) | the debiased ratio distribution from a survey of the large asteroids | [R2874] Sec 2.5 and 5 ("mass ratios between 1e-6 and 1e-2" with the exception of Antiope); impact simulations give size ratios of 10 to 25 [R5414]; the low end is what is detected, the shape inside the range is a guess | predicted only | - | - |
 | IM2 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE` 3 to 14 primary radii: the satellite's orbit, drawn log-uniform | 2 to 20 | the same bodies | a distribution of the satellites' semi-major axes that is not flat in the logarithm over 3 to 14 radii | the debiased distribution of the satellites' orbits | observed satellites at about 3 to 14 primary radii and debris disks' circular orbits at 4 to 6 [R5415] Sec 1 and 3; bound clumps outside 2 to 3 radii [R5414] | predicted only | - | - |
+| IM3 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite | 3 to 10 hours | the same bodies | a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones | the spin the impact leaves, from its angular momentum | [R2874] Sec 5 ("the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3 | predicted only | - | - |

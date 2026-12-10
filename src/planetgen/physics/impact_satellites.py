@@ -13,12 +13,13 @@ What this module gives, as pure functions of the draws a caller makes (the calle
 
 * `applies(population, diameter_m)`: which bodies take this law: the "large small body" row of the hosting gate, an inner or belt small body at or over `hosting_gate.PHOTOMETRIC_BINARY_MAX_DIAMETER_M`.
 * `mass_ratio(draw)`: the satellite's mass over its primary's, log-uniform over `MASS_RATIO_RANGE`. This replaces `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` (the stand-in SBM1, a floor of 1e-3 and a power law up to a tenth of the primary), which drew the heavy end almost only.
-* `orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m)`: the orbit's semi-major axis, log-uniform over `ORBIT_RADII_RANGE` primary radii, held between the generator's lowest and highest stable orbit; the old span ran from about the body's radius to the stable limit, so a quarter to a half of the orbits lay inside the primary's corotation radius and the moon fell into a ring (9 of 19 moons).
+* `orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m)`: the orbit's semi-major axis, log-uniform over `ORBIT_RADII_RANGE` primary radii, held between the generator's lowest orbit (the Roche limit of the debris at `hosting_gate.SATELLITE_DENSITY_KG_M3`, which a ring and not a satellite forms inside, and the lowest stable orbit) and its stable limit; the old span ran from about the body's radius to the stable limit, so a quarter to a half of the orbits lay inside the primary's corotation radius and the moon fell into a ring (9 of 19 moons).
+* `primary_spin_rad_s(draw)`: the primary's spin, a period uniform over `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` (4 to 7 hours [R2874]): the impact that leaves the debris leaves the body turning fast (satellites form at post-impact spins of 10 hours or less [R5415]). The generator's own birth spin for such a body is the accretion spin (`spin.accretion_spin`: days), so a satellite 3 to 14 radii out would start inside that slow primary's synchronous orbit and fall in; at 4 to 7 hours the synchronous orbit is at 1.4 to 2.5 radii, under the orbit's floor.
 * `lightest_ratio`: the least a satellite is, for `hosting_gate.lightest_satellite_kg`.
 
-The primary's spin stays the small-body law's (`spin.small_body_period_hours`, median 8 hours), next to the measured 4 to 7 hours. The orbit's eccentricity is the existing draw's (the tide settles it).
+The orbit's eccentricity is the existing draw's (the tide settles it). Rows IM1 to IM3.
 
-Stand-ins: rows IM1 to IM2 of `docs/design/research/gap-filling-plan.md` section 6.347.
+Stand-ins: rows IM1 to IM3 of `docs/design/research/gap-filling-plan.md` section 6.347.
 """
 
 import math
@@ -52,6 +53,15 @@ def mass_ratio(draw):
         raise ImpactSatelliteError("the draw must be in [0, 1)")
     low, high = tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE
     return low * (high / low) ** draw
+
+
+@finite_domain()
+def primary_spin_rad_s(draw):
+    """The spin rate, rad/s, of the primary of such a satellite at the uniform `draw` in [0, 1): the period uniform over `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` hours."""
+    if not 0.0 <= draw < 1.0:
+        raise ImpactSatelliteError("the draw must be in [0, 1)")
+    low, high = tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS
+    return 2.0 * math.pi / ((low + (high - low) * draw) * 3600.0)
 
 
 @finite_domain()

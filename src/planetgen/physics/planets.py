@@ -1961,6 +1961,9 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
 
         if impact_born:      # GEN.2002: the debris of a large collision, a mass ratio from the measured range
             moon_mass = planet.mass * impact_satellites.mass_ratio(draw.random())
+            if planet.build.birth_spin is not None and not planet.moons:      # the impact spun the primary up: the first satellite sets its birth spin (the moons' history and the day run from it)
+                _rate, tilt, capture_units = planet.build.birth_spin
+                planet.build.birth_spin = (impact_satellites.primary_spin_rad_s(draw.random()), tilt, capture_units)
         else:
             moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg, lightest_moon_kg)
         if moon_mass is None:
@@ -1995,7 +1998,9 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
                     break
                 continue
         if impact_born:      # GEN.2002: 3 to 14 primary radii, held to the lowest and the stable orbit
-            moon_distance_km = impact_satellites.orbit_radius_m(draw.random(), _km_to_m(planet.radius), _km_to_m(span_low), _km_to_m(span_high))
+            planet_density = planet.mass / (4.0 / 3.0 * math.pi * _km_to_m(planet.radius) ** 3)
+            roche_km = rings.roche_limit_km(planet.radius, planet_density, hosting_gate.SATELLITE_DENSITY_KG_M3)      # debris inside the Roche limit makes a ring, not a satellite
+            moon_distance_km = impact_satellites.orbit_radius_m(draw.random(), _km_to_m(planet.radius), _km_to_m(max(span_low, roche_km)), _km_to_m(span_high))
             if moon_distance_km is None:
                 break
             moon_distance_km /= 1000.0

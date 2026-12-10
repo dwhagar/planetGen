@@ -346,6 +346,9 @@ asteroids, Antiope excepted, run from 1e-6 to 1e-2 [R2874]; the impact simulatio
 IMPACT_SATELLITE_ORBIT_RADII_RANGE = (3.0, 14.0)
 """tuple: The range of the orbit of such a satellite, in primary radii, drawn log-uniform: the observed satellites orbit at about 3 to 14 radii, the debris disks' circular orbits at 4 to 6 [R5415], bound clumps outside 2 to 3 radii [R5414].
 [Stand-in 6.347 IM2, tier T2, tweak L1.]"""
+IMPACT_SATELLITE_SPIN_PERIOD_HOURS = (4.0, 7.0)
+"""tuple: The spin period of the primary of such a satellite, in hours, drawn uniform: "the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h" [R2874] Sec 5; satellites form
+in impacts that leave a post-impact spin of 10 hours or less [R5415]. Replaces the body's accretion spin (days) at birth when it draws a satellite. [Stand-in 6.347 IM3, tier T2, tweak L1.]"""
 MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 
 # GEN.962: a rocky planet's moons come from giant impacts (its regular moons) and capture (the small irregular ones of `captured_moons`), and a planet with no

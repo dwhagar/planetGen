@@ -82513,6 +82513,44 @@
           "tweak": "L1",
           "unread": null,
           "what": "tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE 3 to 14 primary radii: the satellite's orbit, drawn log-uniform"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite"
+            ],
+            [
+              "The range it moves in",
+              "3 to 10 hours"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones"
+            ],
+            [
+              "What replaces it",
+              "the spin the impact leaves, from its angular momentum"
+            ],
+            [
+              "Evidence",
+              "[R2874] Sec 5 (\"the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h\"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3"
+            ]
+          ],
+          "id": "IM3",
+          "key": "6.347:IM3",
+          "kind": "P",
+          "slug": "6-347-im3",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite"
         }
       ],
       "slug": "6-347-stand-ins-of-the-satellite-of-a-large-small-body-gen-2002",
