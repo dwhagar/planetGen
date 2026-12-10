@@ -172,8 +172,10 @@ export const formatDistancePc = (pc) => formatIn("pc", pc);
 export const formatSpeedMs = (ms) => formatIn("m_s", ms);
 export const formatSpeedKms = (kms) => formatIn("km_s", kms);
 
-// A time as the clock reads it (UX.319), the mirror of planetgen/util/format.py `format_duration_seconds`: "45s", "12m 34s", "1h 23m 45s", "2d 3h 4m"
-// (no seconds past a day), a zero part at the end left off; under a second the ladder's "850 ms", from a Julian year the ladder's "1.88 years".
+// A time as the clock reads it (UX.319), the mirror of planetgen/util/format.py `format_duration_seconds` (tests/test_speed_period_format.py checks the two): "45s", "12m 34s",
+// "1h 23m 45s", "2d 3h 4m" (no seconds past a day), a zero part at either end left off; under a second the ladder's "850 ms", from a Julian year the ladder's "1.88 years". A missing or
+// endless value goes to the ladder too. Under a day the seconds round to the nearest whole one; from half a second under a day it is the minutes that round (OPS.337).
+// The four constants are the unit registry's own factors, so the clock and the ladder agree on where a day and a Julian year begin.
 const YEAR_SECONDS = unit("yr").factor;
 const DAY_SECONDS = unit("d").factor;
 const HOUR_SECONDS = unit("h").factor;

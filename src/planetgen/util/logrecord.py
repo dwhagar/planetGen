@@ -501,9 +501,11 @@ def shell_vocabulary():
     """
     The vocabulary `scripts/logrecord.sh` is generated with (OPS.104): the severities, the ones that go to standard error, the word of a
     stage and the divider, as shell variable assignments between `SHELL_BEGIN` and `SHELL_END`, so the shell's side cannot name a word the
-    module does not (`tests/test_log_shell.py` also runs both against the same records).
+    module does not (`tests/test_log_shell.py` also runs both against the same records); and the mask's words and form
+    (`secrets_mask.shell_patterns`, SEC.74), single-quoted since they are patterns.
     """
     stage = stagemark.run(1).split(" ")[0]
     return "\n".join((SHELL_BEGIN, f'LOG_SEVERITIES="{" ".join(SEVERITIES)}"', f'LOG_STDERR_SEVERITIES="{" ".join(STDERR_SEVERITIES)}"',
                       f'LOG_STAGE_WORD="{stage}"', f'LOG_DIVIDER="{DIVIDER}"', f'LOG_COUNTING_WORDS="{" ".join(COUNTING_WORDS)}"',
-                      f'LOG_COMPONENTS="{" ".join(COMPONENTS)}"', SHELL_END))
+                      f'LOG_COMPONENTS="{" ".join(COMPONENTS)}"', *(f"{name}='{value}'" for name, value in secrets_mask.shell_patterns()),
+                      SHELL_END))

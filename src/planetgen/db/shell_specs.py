@@ -17,6 +17,10 @@ def galaxy_shell_specs(conn, edge_pc):
     """
     The galaxy's shells as the Generate page shows them.
 
+    Args:
+        conn (Connection): An open connection.
+        edge_pc (float): The sector edge, pc, which is also one shell's depth (the galaxy skeleton's `edge_pc`).
+
     Returns:
         dict | None: `None` before any shell is stored; else `count` (shells
             with content, the core included), `outermost` (the highest shell
@@ -28,13 +32,17 @@ def galaxy_shell_specs(conn, edge_pc):
             `inner_pc`, `outer_pc`, `bands` (how many bands the outline
             reaches in it, the caps included), `cells` and `charted`.
     """
+    # The shells with content, outermost first (the core, shell 0, is the last row).
     shells = conn.execute(
         "SELECT shell_index, high_band_index, cell_count FROM galaxy_shell ORDER BY shell_index DESC").fetchall()
     if not shells:
         return None
+    # How many sectors of each shell were charted and have a place in the galaxy (an uncharted cell's placeholder
+    # row is not one: `charted_sectors_sql`).
     charted = {row["shell_index"]: row["n"] for row in conn.execute(
         f"SELECT shell_index, COUNT(*) AS n FROM {charted_sectors_sql('center_x_pc IS NOT NULL')} s GROUP BY shell_index"
     ).fetchall()}
+    # More shells than rows: an even sample over them, which always holds the outermost shell and the core.
     keep = shells
     if len(shells) > SHELL_SPEC_ROWS:
         picks = {round(i * (len(shells) - 1) / (SHELL_SPEC_ROWS - 1)) for i in range(SHELL_SPEC_ROWS)}
@@ -43,6 +51,8 @@ def galaxy_shell_specs(conn, edge_pc):
     rows = []
     for row in keep:
         inner, outer = spherical.shell_bounds_pc(row["shell_index"], edge_pc)
+        # The outline's bands in a shell run from -high_band_index to high_band_index (the polar caps among them when
+        # the run reaches them).
         rows.append({"shell": row["shell_index"], "inner_pc": inner, "outer_pc": outer,
                      "bands": 2 * row["high_band_index"] + 1, "cells": row["cell_count"],
                      "charted": charted.get(row["shell_index"], 0)})
