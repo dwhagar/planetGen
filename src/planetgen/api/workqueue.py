@@ -139,7 +139,7 @@ def run_detail(run_id):
     run = runrecord.read_run(connection, run_id) if connection is not None else None
     if run is None:
         raise ApiError("No such run.", 404)
-    events = runrecord.read_events(connection, run_id, count=100_000)[-EVENTS_SHOWN:]
+    events = runrecord.last_events(connection, run_id, EVENTS_SHOWN)
     now = time.time()
     return jsonify({"run": runview.detail(run, now, runview.cause_of_stalled(connection, run, now)), "log": True,
                     "events": [{"id": entry_id, "t": float(fields.get("t", 0)), "level": fields.get("level", "info"),
