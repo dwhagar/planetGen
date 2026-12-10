@@ -342,8 +342,8 @@ def stage_start(first, total, label, count=1):
 
 
 def stage_finish(first, total, seconds, count=1, peak_mb=0.0):
-    """The message of a stage's finish record: `"Stage 4 of 12 finished after 31 s"`, and, when a unit reported its memory (PERF.226),
-    `"Stage 4 of 12 finished after 31 s (largest worker 640 MB)"` (the duration and the memory on the units code's ladders, UX.318)."""
+    """The message of a stage's finish record: `"Stage 4 of 12 finished after 31s"`, and, when a unit reported its memory (PERF.226),
+    `"Stage 4 of 12 finished after 31s (largest worker 640 MB)"` (the duration and the memory on the units code's ladders, UX.318)."""
     memory = f" (largest worker {format_megabytes(peak_mb)})" if peak_mb else ""
     return f"{stagemark.marker(first, total, count)} finished after {duration_text(seconds)}{memory}"
 
