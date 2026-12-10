@@ -74,6 +74,10 @@ SUBMOON_AGE_YR = 4.6e9
 SUBMOON_DEFAULT_RADIUS_M = 10_000.0
 """float: The submoon size their figure 1 draws as the default."""
 
+LARGE_TRANS_NEPTUNIAN = "trans-neptunian-large"
+"""str: What `planets.hosting_population` calls a body of `tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM` up to `tuning.LARGE_TNO_MAX_RADIUS_KM` radius in the cold zone past `tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES` snow lines: a dwarf
+planet of the belt. It has no row in `satellite-share` (its chance of a moon is `impact_moon_chances`, GEN.2049) and its moons' mass law is `large_tno_moons` (GEN.2050)."""
+
 SATELLITE_SHARE_CLASSES = ("inner-small-body", "belt-small-body", "trans-neptunian-cold", "trans-neptunian-hot")
 """tuple: The populations the `satellite-share` table has rows for."""
 
@@ -147,20 +151,13 @@ class Verdict:
     reason: str
 
 
-def impact_moon_chances(radius_km, distance_au, snow_line_au):
+def impact_moon_chances(population):
     """
-    The chance that a rocky body with no row in `satellite-share` (population `planet`) holds a massive moon, and the chance of each further one, `(first, further)` (GEN.962, GEN.2049): a giant-impact chance of
-    `tuning.ROCKY_IMPACT_MOON_CHANCE` for both, but for a large trans-Neptunian body (radius from `tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM` up to `tuning.LARGE_TNO_MAX_RADIUS_KM`, past
-    `tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES` snow lines) the measured rate of the large trans-Neptunian objects, `tuning.LARGE_TNO_MOON_CHANCE` for the first and
+    The chance that a rocky body of the gate's `population` with no row in `satellite-share` holds a massive moon, and the chance of each further one, `(first, further)` (GEN.962, GEN.2049): a giant-impact chance of
+    `tuning.ROCKY_IMPACT_MOON_CHANCE` for both, but for a large trans-Neptunian body (`LARGE_TRANS_NEPTUNIAN`) the measured rate of the large trans-Neptunian objects, `tuning.LARGE_TNO_MOON_CHANCE` for the first and
     `tuning.LARGE_TNO_FURTHER_MOON_CHANCE` for each next.
-
-    Args:
-        radius_km (float): The body's radius, km.
-        distance_au (float): Its distance from its star, AU.
-        snow_line_au (float or None): The star's snow line, AU (`None` for a body with no star: a rogue planet).
     """
-    if (snow_line_au and tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM <= radius_km < tuning.LARGE_TNO_MAX_RADIUS_KM
-            and distance_au >= tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * snow_line_au):
+    if population == LARGE_TRANS_NEPTUNIAN:
         return tuning.LARGE_TNO_MOON_CHANCE, tuning.LARGE_TNO_FURTHER_MOON_CHANCE
     return tuning.ROCKY_IMPACT_MOON_CHANCE, tuning.ROCKY_IMPACT_MOON_CHANCE
 
@@ -175,6 +172,8 @@ def lightest_satellite_kg(host):
     The lightest satellite the generator gives `host`, kg (GEN.1996): the one rule `can_host` and `planets.generate_moons` both read. A small body (a population of `satellite-share`) gets `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` of its
     own mass, which cannot go under the floor-sized satellite; every other host gets `tuning.MOON_MIN_MASS_KG`, a fixed mass (the lightest moon of a planet), or the floor-sized satellite where that is lighter.
     """
+    if host.population == LARGE_TRANS_NEPTUNIAN:      # GEN.2050: the moons of a dwarf planet of the belt run from 1e-4 of its mass
+        return max(smallest_satellite_mass_kg(), tuning.LARGE_TNO_MOON_MIN_MASS_RATIO * host.mass_kg)
     if host.population in SATELLITE_SHARE_CLASSES:
         from planetgen.physics import impact_satellites      # imported here: `impact_satellites` reads this module's size cut
         if impact_satellites.applies(host.population, host.diameter_m):      # GEN.2002: the satellite of a large small body is an impact's debris
