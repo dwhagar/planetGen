@@ -168,15 +168,14 @@ def _write_lock(pid, by, kept):
     Writes the lock for process `pid`: a temporary file renamed into place, so a reader never finds half a lock.
     `by` says who started the update. `kept` says the site was already closed by an admin when the update began, so
     `end` leaves that closing alone.
+
+    The state folder is the web user's and update.sh runs this as root, so the lock is written through
+    `backup.core.atomic_write` (a new temporary name, mode and owner set through its descriptor), never through a
+    temporary name a link planted in the folder could sit under (SEC.62).
     """
-    path = lock_path()
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    temp = f"{path}.{os.getpid()}.tmp"
-    with open(temp, "w", encoding="utf-8") as handle:
-        json.dump({"pid": pid, "since": _now(), "by": by, "kept": kept}, handle)
-        handle.write("\n")
-    os.chmod(temp, 0o644)
-    os.replace(temp, path)
+    from planetgen.backup import core as backup_core       # here, not at import time (the module docstring)
+    text = json.dumps({"pid": pid, "since": _now(), "by": by, "kept": kept}) + "\n"
+    backup_core.atomic_write(lock_path(), text.encode("utf-8"), mode=0o644, hint=maintenance.FIX_HINT)
 
 
 def _remove_lock():
