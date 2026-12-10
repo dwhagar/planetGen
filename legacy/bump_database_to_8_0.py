@@ -11,7 +11,8 @@ It does that and nothing else. It does not generate, delete or change any galaxy
 
     python3 legacy/bump_database_to_8_0.py --database planetgen --host 127.0.0.1 --user planetgen
 
-(the password is asked for, or `PLANETGEN_MYSQL_PASSWORD`). `--yes` skips the question. A database already at v130 or newer, or one with no version recorded, is left alone.
+(the password is asked for, or `PLANETGEN_MYSQL_PASSWORD`). `--yes` skips the question. A database already at v130 or newer, one older than v61, or one with no version recorded,
+is left alone.
 """
 
 import argparse
@@ -20,7 +21,10 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+"""str: This folder, `legacy/`."""
 ROOT = os.path.dirname(HERE)
+"""str: The root of the checkout. Its `src` goes first on the import path, so the planetgen imported is this
+checkout's."""
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 FIRST_VERSION = 61
@@ -31,6 +35,7 @@ LAST_VERSION = 130
 
 
 def _stored_version(connection):
+    """The highest version in `schema_migrations`, or None when the table is missing or empty."""
     import sqlalchemy as sa
     tables = {row[0] for row in connection.execute(sa.text("SHOW TABLES"))}
     if "schema_migrations" not in tables:
@@ -42,8 +47,20 @@ def bump(config, assume_yes=False, say=print):
     """
     Runs the old revisions on `config`'s database up to v130.
 
+    Where Alembic's version table does not name the version `schema_migrations` holds, it is stamped with it (the
+    revision it named is replaced). Then each revision runs in turn; after each the work is committed, the new
+    version is written to `schema_migrations` and committed too, so a run that stops is started again from the last
+    version written (the revisions skip what they have done). Nothing is done to a database with no version
+    recorded, one at v130 or newer or one older than v61, or when the question is not answered `bump`.
+
+    Args:
+        config (store.MySQLConfig): The database to bump.
+        assume_yes (bool): Do not ask first.
+        say (callable): Takes each line for the person running it.
+
     Returns:
-        int: The version the database is at after the run (unchanged when nothing was done).
+        int or None: The version the database is at after the run (unchanged when nothing was done); None when it
+            has no version recorded.
     """
     import sqlalchemy as sa
     from alembic import command
@@ -72,6 +89,7 @@ def bump(config, assume_yes=False, say=print):
             cfg = Config()
             cfg.set_main_option("script_location", os.path.join(HERE, "db_revisions"))
             cfg.attributes["connection"] = connection
+            # Alembic upgrades from the revision its own version table names, so that must be the stored version.
             current = MigrationContext.configure(connection).get_current_revision()
             if current != alembic_runner.revision_id(version):
                 command.stamp(cfg, alembic_runner.revision_id(version), purge=current is not None)
@@ -90,6 +108,9 @@ def bump(config, assume_yes=False, say=print):
 
 
 def main(argv=None):
+    """The command line: the connection options (their defaults from `store.DEFAULT_MYSQL_CONFIG`, that is the
+    `PLANETGEN_MYSQL_*` variables) and `--yes`, then `bump`. The password is `PLANETGEN_MYSQL_PASSWORD`, else the
+    default config's, else asked for. The help's description is the module docstring's first paragraph."""
     from planetgen.db import store
     defaults = store.DEFAULT_MYSQL_CONFIG
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])

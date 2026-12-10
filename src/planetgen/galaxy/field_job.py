@@ -31,6 +31,7 @@ import json
 import math
 import os
 import pickle
+import tempfile
 import time
 
 from planetgen.galaxy import component_field
@@ -115,13 +116,15 @@ def part_path(sig, index):
 
 
 def _write_atomic(path, data):
-    """Writes `data` (bytes) to `path` so a reader sees all of it or none: a temporary file in the same folder, then a rename."""
+    """Writes `data` (bytes) to `path` so a reader sees all of it or none: a temporary file in the same folder, then a rename.
+    The folder is the web user's state folder and root may write it too (a warm-up run as root), so the temporary file has a
+    new name nobody could have put a link under (`mkstemp`) and gets its mode through its descriptor (SEC.62)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    temporary = f"{path}.{os.getpid()}.tmp"
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.", suffix=".tmp", dir=os.path.dirname(path))
     try:
-        with open(temporary, "wb") as handle:
+        with os.fdopen(descriptor, "wb") as handle:
             handle.write(data)
-        os.chmod(temporary, 0o644)
+            os.fchmod(handle.fileno(), 0o644)
         os.replace(temporary, path)
     finally:
         if os.path.exists(temporary):

@@ -21,9 +21,12 @@ branch_labels = None
 depends_on = None
 
 STEPS = 4
+"""int: The steps the progress line counts: the table, the planets, the moons, then the gas giants."""
 
 
 def upgrade():
+    """Makes `system_interests` when it is missing, fills it again with the `habitable` and `gas-giant` reasons, then drops
+    `habitable_systems`."""
     connection = op.get_bind()
     if not helpers.exists_table(connection, "system_interests"):
         op.execute("""
@@ -42,7 +45,7 @@ def upgrade():
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci""")
     alembic_runner.report_progress("System interests", 1, STEPS)
     connection.execute(sa.text("DELETE FROM system_interests"))
-    floor = habitability.YELLOW_FLOOR
+    floor = habitability.YELLOW_FLOOR    # the floor of the code that runs the migration
     # habitable: a planet or moon rated Yellow or better overall
     for step, table in enumerate(("planets", "moons"), start=2):
         connection.execute(sa.text(
@@ -51,6 +54,7 @@ def upgrade():
             f" (SELECT star_system_id, COUNT(*) AS n, MAX(phi4) AS best FROM {table} WHERE phi4 >= :floor GROUP BY star_system_id) c"
             " JOIN star_systems ss ON ss.id = c.star_system_id WHERE ss.galaxy_x_pc IS NOT NULL"
             " AND ss.galaxy_y_pc IS NOT NULL AND ss.galaxy_z_pc IS NOT NULL"
+            # A system already counted from its planets: its moons add to the count and may raise the best score.
             " ON DUPLICATE KEY UPDATE n = LEAST(65535, system_interests.n + VALUES(n)),"
             " best_score = GREATEST(system_interests.best_score, VALUES(best_score))"),
             {"floor": floor})

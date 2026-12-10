@@ -5,10 +5,12 @@ Shares the kept sampling tables between lane machines (PERF.232)
 ================================================================
 
 A first sector fill builds 357 bright-star sampling tables, about 100 s of the cold run of the slow tests (`generation/band_table_cache.py`). The
-kept copy is keyed by the name, size and modification time of every file, so a fresh checkout on another machine never reads another machine's
-tables, though the tables are the same. This script keeps a copy in a shared folder under a key of the file *contents* (the code of the
-`planetgen` package, the Python and numpy versions and the names and sizes of the downloaded datasets), so a copy made by other code is never
-read. It is a convenience for the lane machines only; production reads and writes its own folder and never runs this.
+kept copy was keyed by the name, size and modification time of every file when this was written, so a fresh checkout on another machine never read
+another machine's tables, though the tables were the same; since PERF.281 the local key is one of contents as well (`band_table_cache._code_key`:
+the files a table is made from), so the tables of one machine fit another with the same code, libraries and datasets. This script keeps a copy in
+a shared folder under a key of the file *contents* (the code of the whole `planetgen` package, the Python and numpy versions and the names and
+sizes of the downloaded datasets), so a copy made by other code is never read; that key is stricter than the local one, so a change anywhere in the
+package starts a new shared copy. It is a convenience for the lane machines only; production reads and writes its own folder and never runs this.
 
     python scripts/band_table_share.py restore    # before a test run: copy the shared tables for this code in
     python scripts/band_table_share.py save       # after a run that built them: copy the folder in for this code
@@ -38,6 +40,7 @@ DEFAULT_SHARE = "/mnt/project-files/cache/band-tables"
 
 STALE_DAYS = 7
 """int: A shared copy for other code not touched for this many days is removed by `save`."""
+
 
 def share_root():
     """The shared folder."""
@@ -73,6 +76,8 @@ def content_key(package=None, datasets=None):
 
 
 def _local_folder():
+    """The local folder of this code's tables: the folder `band_table_cache` keeps them in for its current code key,
+    under its root (made when missing). Stops with a message when no root is set."""
     base = band_table_cache.root()
     if not base:
         raise SystemExit("No local table folder: set PLANETGEN_BAND_TABLE_CACHE to one.")
@@ -81,6 +86,8 @@ def _local_folder():
 
 
 def _copy_new(source, target):
+    """Copies each table (a `.json` file) of `source` that `target` does not hold yet, through a temporary name so a reader
+    never sees half a file, and returns how many it copied. `target` is made when missing."""
     os.makedirs(target, exist_ok=True)
     count = 0
     for name in os.listdir(source):
@@ -104,6 +111,7 @@ def save(share=None):
     share = share or share_root()
     key = content_key()
     count = _copy_new(_local_folder(), os.path.join(share, key))
+    # Touched, so this code's copy is the newest; other codes' copies older than the cutoff are removed below.
     os.utime(os.path.join(share, key))
     cutoff = time.time() - STALE_DAYS * 86400
     for name in os.listdir(share):
@@ -114,6 +122,7 @@ def save(share=None):
 
 
 def main(argv=None):
+    """Runs `restore` or `save`, as the command line says, and prints how many tables were new."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("action", choices=("restore", "save"))
     arguments = parser.parse_args(argv)

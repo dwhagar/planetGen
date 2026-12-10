@@ -17,9 +17,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = (("tide_range_spring_m", "DOUBLE"), ("tide_range_neap_m", "DOUBLE"), ("ocean_liquid", "VARCHAR(40)"))
+"""tuple: `(column, type)` added to `planets` and `moons` (each NULL), in table order."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column, kind in COLUMNS:

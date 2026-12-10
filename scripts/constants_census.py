@@ -2,7 +2,9 @@
 `src/planetgen`, in one class: registered (the stand-in registry or gap-filling plan names it), tagged (its own docstring or comment says stand-in, tier, [R....],
 derived or read), physical (a constants or units module) or unregistered (none of these).
 
-`python scripts/constants_census.py --write` rewrites the baseline of unregistered names (only ever shorter: the test refuses a longer one).
+`python scripts/constants_census.py --write` rewrites the baseline of unregistered names. The list may only shrink, but the test sees only one side of
+that rule: it fails on an unregistered name the committed list does not hold and warns about a listed name that has since been covered, while `--write`
+writes whatever the census finds, so it is run to drop names, never to add one.
 """
 import ast
 import os
@@ -11,15 +13,24 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+"""pathlib.Path: The checkout."""
 SOURCE = ROOT / "src" / "planetgen"
+"""pathlib.Path: The package whose modules the census reads."""
 BASELINE = ROOT / "src" / "tests" / "baselines" / "unregistered_constants.txt"
+"""pathlib.Path: The committed list of the unregistered names (`module:name`, one a line, after the `HEADER` comment lines)."""
 GENERATOR_AREAS = ("physics", "galaxy", "generation", "population")
 """tuple: The areas the gate covers (TEST.715): the generator's own, not the engineering knobs of the web, database and queue modules. `tuning.py` is added by name."""
 TAG = re.compile(r"stand-in|tier\s+T\d|\bT[1-9]\b|\[R\d{4}|\bL[0-4]\b|registry|GEN\.\d+|derived|read from|measured|published|defined|by definition|SI |IAU|CODATA", re.I)
+"""re.Pattern: What makes a constant tagged when it stands in its lines, the docstring right after them or the comment line right
+above them (any case): stand-in, a tier, a tweak level (L0 to L4), a source ID, a GEN item, the registry, derived, read from,
+measured, published, defined, SI, IAU or CODATA."""
 PHYSICAL_MODULES = ("constants", "units", "unit_registry", "astropy_constants")
+"""tuple: The last parts of the module names whose constants are physical (a module whose name ends in one of them)."""
 
 
 def _numeric(node):
+    """Whether an expression is a number written out: a number that is not a bool, a sign before one, arithmetic of
+    such numbers, or a non-empty tuple or list of them. A name, a call or a string is not."""
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
         return True
     if isinstance(node, (ast.Tuple, ast.List)):
@@ -32,14 +43,18 @@ def _numeric(node):
 
 
 def registry_text():
-    """The registry text a name is looked up in."""
+    """The registry text a name is looked up in: the gap-filling plan and the stand-in values list of
+    docs/design/research/, one after the other."""
     research = ROOT / "docs" / "design" / "research"
     return (research / "gap-filling-plan.md").read_text(encoding="utf-8") + (research / "stand-in-values.md").read_text(encoding="utf-8")
 
 
 def census(registry=None):
-    """`[{module, name, line, class}]` for every module-level numeric constant under `src/planetgen`."""
+    """`[{module, name, line, class}]` for every module-level numeric constant under `src/planetgen`: a name in capitals
+    (a leading underscore allowed) given a number written out (`_numeric`) at the top level of a module. A module that
+    does not parse is skipped. `registry` is the registry text (read from the two files when `None`)."""
     registry = registry_text() if registry is None else registry
+    # A name is registered when the registry holds it as a word, or as `module.NAME` with the module's last part.
     words = set(re.findall(r"\w+", registry))
     dotted = set(re.findall(r"\w+\.\w+", registry))
     rows = []
@@ -64,6 +79,8 @@ def census(registry=None):
                     continue
                 if not re.fullmatch(r"_?[A-Z][A-Z0-9_]*", name):
                     continue
+                # The text a tag is looked for in: the assignment's own lines, the docstring that starts on the next line,
+                # and the line above when it is a comment.
                 end = getattr(node, "end_lineno", node.lineno)
                 own = "\n".join(lines[node.lineno - 1:end])
                 doc = ""
@@ -91,18 +108,21 @@ def covered(module):
 
 
 def unregistered(registry=None):
-    """The sorted `module:name` of every uncovered-by-registry constant in the covered areas."""
+    """The sorted `module:name` of every constant of the covered areas in the class unregistered: no registry row, tag
+    or constants module covers it."""
     return sorted({f"{r['module']}:{r['name']}" for r in census(registry) if r["class"] == "unregistered" and covered(r["module"])})
 
 
 def read_baseline():
-    """The committed names, one per line."""
+    """The committed names, one per line (the blank lines and the `#` lines of the header left out)."""
     return [line.strip() for line in BASELINE.read_text(encoding="utf-8").splitlines() if line.strip() and not line.startswith("#")]
 
 
 HEADER = ("# TEST.715: constants of the generator's own areas (physics, galaxy, generation, population, tuning.py) that no registry row, tag or constants module covers.\n"
           "# This list may only shrink: register a name (docs/design/research/stand-in-values.md), tag it in its docstring, or move it to the constants module, and delete its line.\n")
+"""str: The comment lines `--write` puts above the names."""
 
+# Prints how many unregistered names there are; with `--write` also rewrites the baseline with them.
 if __name__ == "__main__":
     names = unregistered()
     if "--write" in sys.argv:

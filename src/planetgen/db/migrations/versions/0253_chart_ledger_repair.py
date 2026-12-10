@@ -14,6 +14,7 @@ depends_on = None
 
 
 def upgrade():
+    """Writes the ledger row of every charted sector that has none (`db.chart_ledger.repair`) and logs what it found."""
     from alembic import op
     from planetgen.db import chart_ledger
     from planetgen.util import log

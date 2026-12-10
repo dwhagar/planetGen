@@ -20,9 +20,11 @@ branch_labels = None
 depends_on = None
 
 STEPS = 3
+"""int: The steps the progress line counts: the table, then the planets, then the moons."""
 
 
 def upgrade():
+    """Makes `habitable_systems` when it is missing and fills it again from the planets and the moons that score Blue or Green."""
     connection = op.get_bind()
     if not helpers.exists_table(connection, "habitable_systems"):
         op.execute("""
@@ -46,6 +48,7 @@ def upgrade():
             f" (SELECT star_system_id, COUNT(*) AS n FROM {table} WHERE phi4 >= :floor GROUP BY star_system_id) c"
             " JOIN star_systems ss ON ss.id = c.star_system_id WHERE ss.galaxy_x_pc IS NOT NULL"
             " AND ss.galaxy_y_pc IS NOT NULL AND ss.galaxy_z_pc IS NOT NULL"
+            # A system already counted from its planets: its moons add to the count (at most 65,535, the SMALLINT's top).
             " ON DUPLICATE KEY UPDATE habitable_worlds = LEAST(65535, habitable_systems.habitable_worlds + VALUES(habitable_worlds))"),
             {"floor": floor})
         alembic_runner.report_progress("Habitable systems", step, STEPS)

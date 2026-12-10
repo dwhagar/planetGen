@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from planetgen.db import body_fields  # noqa: E402
 
 SCHEMA = os.path.join(ROOT, "src", "planetgen", "db", "schema.sql")
+"""str: The schema file whose three body tables this writes."""
 
 
 def rewritten(text):
@@ -38,6 +39,8 @@ def rewritten(text):
 
 
 def main(argv):
+    """Rewrites the three statements in schema.sql, or with `--check` in `argv` writes nothing and gives 1 when the file
+    differs from what `body_fields` declares. Returns the exit status."""
     with open(SCHEMA, encoding="utf-8") as handle:
         current = handle.read()
     wanted = rewritten(current)

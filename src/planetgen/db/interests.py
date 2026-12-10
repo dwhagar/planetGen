@@ -2,9 +2,9 @@
 The reasons a star system is worth a mark on the Galaxy Map (MAP.305, MAP.303): a registry of small SQL tests over a system's
 planets, moons and belts, and the rows they leave in `system_interests`.
 
-A reason is an entry of `REASONS`: an id (what the table, the wire format and the map's Menu call it), a test on `planets` (as `p`) and one
-on `moons` (as `m`) that picks the bodies the reason counts, and optionally the column whose largest value over those bodies is kept as
-the reason's score. A system has a row for each reason it has at least one body for. Adding a reason is one entry here (and one in
+A reason is an entry of `REASONS`: an id (what the table, the wire format and the map's Menu call it), tests on `planets` (as `p`), `moons`
+(as `m`) and `asteroid_belts` (as `b`), any of them left out, that pick the bodies the reason counts, and optionally the column (or a
+function of the alias, `_tech_of`) whose largest value over those bodies is kept as the reason's score. A system has a row for each reason it has at least one body for. Adding a reason is one entry here (and one in
 `static/galaxymarkers.js`'s `INTEREST_REASONS`); the table, the writers, the query and the node need no change.
 """
 
@@ -12,13 +12,29 @@ from planetgen import tuning
 from planetgen.physics import habitability, life_classes
 
 INHABITED = "inhabited"
+"""str: The reason of a system with an inhabited world: a technological civilization or a colony stands on it."""
+
 CIVILIZATION = "civilization"
+"""str: The reason of a system with a world whose timeline reached a technological civilization; its score is a technology
+level (`TECH_REASONS`)."""
+
 SENTIENT = "sentient"
+"""str: The reason of a system with a world whose sentient life score is 1 or more."""
+
 LIFE = "life"
+"""str: The reason of a system with a world that has native life (any of `_LIFE_COLUMNS` at 1 or more)."""
+
 HABITABLE = "habitable"
+"""str: The reason of a system with a world scored at `HABITABLE_MIN_SCORE` or above."""
+
 UNINHABITABLE = "uninhabitable"
+"""str: The reason of a system with a world scored below `HABITABLE_MIN_SCORE` (a planet counts only when it is terrestrial)."""
+
 GAS_GIANT = "gas-giant"
+"""str: The reason of a system with a gas giant planet."""
+
 ASTEROID_FIELD = "asteroid-field"
+"""str: The reason of a system with any belt."""
 
 HABITABLE_MIN_SCORE = habitability.YELLOW_FLOOR
 """float: The lowest overall PHI-6 score of a world the map marks (Boss, 7:31 PM EDT 2026-10-24: "Yellow and above"). The habitable rule
@@ -27,13 +43,10 @@ below it is an `UNINHABITABLE` one."""
 
 TECH_REASONS = (CIVILIZATION,)
 """tuple: The reasons whose `best_score` is a technology level (0 to 7, `tuning.TECH_BANDS`) and not a habitability score: the map reads it as
-the band of the system's most advanced species, not as a tier colour."""
+the band of the system's most advanced species, not as a tier color."""
 
 BODY_TABLES = {"planets": ("planets", "p"), "moons": ("moons", "m"), "belts": ("asteroid_belts", "b")}
 """dict: The tables a reason's tests read, by the key a test is given under in `REASONS`: (table, alias)."""
-
-# id -> {"planets"/"moons"/"belts": SQL test on `p`/`m`/`b` or None, "score": column of planets and moons or None, "params": values for
-# the tests' `?`}. The reason's source, in one place each: a reason that reads a stored class instead (GEN.646) changes its entry here.
 
 
 def _inhabited_test(alias, host_column):
@@ -58,13 +71,17 @@ def _life_test(alias, columns):
 
 
 _LIFE_COLUMNS = ("life_microbial", "life_flora", "life_fauna", "life_sentient")
+"""tuple: The life scores of a planet or moon (0 none to 9 abundant) that the `LIFE` reason reads."""
 
+# id -> {"planets"/"moons"/"belts": SQL test on `p`/`m`/`b` or None, "score": column of planets and moons, a function of the alias
+# that gives the expression, or None, "params": values for the tests' `?`}. The reason's source, in one place each: a reason that reads
+# a stored class instead (GEN.646) changes its entry here.
 REASONS = {
     INHABITED: {
         "planets": _inhabited_test("p", "planet_id"), "moons": _inhabited_test("m", "moon_id"), "score": "phi4", "params": (),
     },
     # Life (MAP.311): read from the stored life scores and the timeline's stage as they are, no expectation of how many worlds qualify. A
-    # reason with no score keeps `best_score` NULL: the map's tier colour is the habitability score's, not a life score's. The civilization
+    # reason with no score keeps `best_score` NULL: the map's tier color is the habitability score's, not a life score's. The civilization
     # reason's score is the technology level of its most advanced species (MAP.344, in `TECH_REASONS`), NULL for a world with none yet.
     CIVILIZATION: {
         "planets": "p.life_stage = 'technological_civilization'",
@@ -189,8 +206,8 @@ keeps one statement to a few seconds, not a physical value."""
 def refresh_technology(conn, progress=None):
     """
     Puts the `best_score` of the `TECH_REASONS` rows right (MAP.344): the technology level of the most advanced species on a world the reason
-    counts. The species are drawn by the population pass after the planets are stored, and a species' level can change, so the pass and the
-    migration that added the score call this; the rows themselves (which systems, how many worlds) do not depend on a species.
+    counts. The species are drawn by the population pass after the planets are stored, and a species' level can change, so the pass calls
+    this (the migration that added the score, 0174, filled it with a statement of its own); the rows themselves (which systems, how many worlds) do not depend on a species.
 
     Args:
         conn: The connection to write on; the caller commits.

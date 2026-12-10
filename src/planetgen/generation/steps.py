@@ -23,7 +23,9 @@ as it draws (`own=True`).
 
 A step can also run inside a worker: `worker_step` there sends its progress
 down a channel (any object with `put`), and a `Relay` in the parent turns those reports into steps drawn
-in the parent's display (PERF.50 is the first application).
+in the parent's display (PERF.50 is the first application). No run gives a worker a channel today: the sector save,
+the one caller of `worker_step` (`run_galaxy.generate_and_save_sector_at`), reports through its unit's own count
+(`bodybeat.SaveStep`), so only the tests make a `Relay`.
 
 ```
 with steps.step("Neighbors", "link", total, args=args) as bar:
@@ -61,6 +63,8 @@ def predict(stats, kind, total, workers=1):
 
 
 def _stats_for(args):
+    """The stored speeds of the run with these arguments (`run_common._generation_stats`), `None` without arguments.
+    `run_common` is imported inside the function: the two modules use each other."""
     if args is None:
         return None
     from planetgen.generation import run_common
@@ -69,6 +73,7 @@ def _stats_for(args):
 
 
 def _active_progress():
+    """The open display, if any (`run_common.active_progress`)."""
     from planetgen.generation import run_common
 
     return run_common.active_progress()
@@ -165,6 +170,7 @@ class Step:
     def __init__(self, name, kind=None, total=None, *, args=None, stats=None, workers=1, progress=UNSET,
                  predicted=UNSET, prior=UNSET, tau=None, percent=False, record=True, force=False,
                  threshold=None, own=False):
+        """The arguments are the class's. Nothing is drawn or timed before the step is entered."""
         self.name = name
         self.kind = kind
         self.total = total
@@ -195,6 +201,8 @@ class Step:
         return self.task is not None
 
     def __enter__(self):
+        """Starts the clock. The bar is drawn at once when the step is forced, has no prediction or is predicted to
+        run past the threshold; otherwise a timer draws it if the step is still running when the threshold passes."""
         self.started = time.monotonic()
         if self.force or self.predicted is None or self.predicted > self.threshold:
             self._show()
@@ -206,6 +214,7 @@ class Step:
         return self
 
     def __exit__(self, exc_type, exc, tb):
+        """Closes the step, as a success unless an exception is passing through (it is not swallowed)."""
         self.close(success=exc_type is None)
         return False
 
@@ -223,6 +232,8 @@ class Step:
             self._record(seconds)
 
     def _record(self, seconds):
+        """Records the step's speed under its kind: its total (what it counted, where it had no total) over `seconds`,
+        written at once. A failure is logged at debug and never raised."""
         units = self.total if self.total else self.done
         if not units or seconds <= 0:
             return
@@ -235,6 +246,9 @@ class Step:
     # -- the bar ---------------------------------------------------------
 
     def _show(self):
+        """Draws the bar, unless the step is closed or already shown: on the display it was given, else the open one,
+        else (with `own`) one of its own. The first step shown on a display is its main bar, one shown while another
+        is its detail bar."""
         with self._lock:
             if self._closed or self.task is not None:
                 return
@@ -273,6 +287,9 @@ class Step:
                 report(self.task, force=True)
 
     def _hide(self, success):
+        """Takes the bar down. A step that succeeded and has a total is completed first. A main bar stays on the
+        display (it is removed only when it never had a total); a detail bar is removed. A display of the step's own
+        is stopped."""
         progress = self._display
         if self.task is None or progress is None or progress is UNSET:
             self._stop_own()
@@ -290,6 +307,7 @@ class Step:
         self.task = None
 
     def _stop_own(self):
+        """Stops the display the step opened for itself (`own=True`) and gives the log its console back."""
         if self._own is not None:
             self._own.stop()
             log.reset_console()
@@ -322,6 +340,7 @@ class Step:
                 self._display.update(self.task, **kwargs)
 
     def advance(self, amount=1):
+        """`update(advance=amount)`."""
         self.update(advance=amount)
 
 
@@ -342,6 +361,7 @@ def hooked(on_progress, name, kind, total=None, **kwargs):
         return
     with Step(name, kind, total, **kwargs) as bar:
         def report(_label, done, size):
+            """The callback the function is given: moves the bar to `done` of `size` (the label is not shown)."""
             bar.update(completed=done, total=size)
 
         yield report
@@ -360,15 +380,19 @@ class _NullStep:
     """What `worker_step` gives a task run without a channel."""
 
     def __enter__(self):
+        """Gives itself: there is nothing to start."""
         return self
 
     def __exit__(self, *_exc):
+        """Ends nothing; an exception passes through."""
         return False
 
     def update(self, **_kwargs):
+        """Does nothing."""
         pass
 
     def advance(self, _amount=1):
+        """Does nothing."""
         pass
 
 
@@ -376,26 +400,33 @@ class _WorkerStep(_NullStep):
     """A step in a worker: reports to the parent down `channel`, which draws it."""
 
     def __init__(self, channel, key, name, kind, total, workers):
+        """`key` names the step among the parent's (`Relay.steps`); `name`, `kind`, `total` and `workers` are what the
+        parent makes its `Step` with."""
         self.channel, self.key = channel, key
         self.start = (name, kind, total, workers)
         self.done = 0.0
         self._last = 0.0
 
     def _send(self, item):
+        """Puts one report on the channel; a failure is logged at debug and never raised."""
         try:
             self.channel.put(item)
         except Exception as exc:  # noqa: BLE001 -- progress never fails the work
             log.debug(f"Steps: could not report {self.key}: {exc}")
 
     def __enter__(self):
+        """Tells the parent to start the step."""
         self._send(("start", self.key) + self.start)
         return self
 
     def __exit__(self, exc_type, _exc, _tb):
+        """Tells the parent the step has ended, and whether without an exception (which passes through)."""
         self._send(("end", self.key, exc_type is None))
         return False
 
     def update(self, advance=None, completed=None, total=None, description=None):
+        """Counts like `Step.update` and reports to the parent, no more often than every `REPORT_INTERVAL_SECONDS`
+        unless the call gives a total or a description, which is sent at once."""
         if completed is not None:
             self.done = float(completed)
         if advance:
@@ -406,6 +437,7 @@ class _WorkerStep(_NullStep):
             self._send(("progress", self.key, self.done, total, description))
 
     def advance(self, amount=1):
+        """`update(advance=amount)`."""
         self.update(advance=amount)
 
 
@@ -433,11 +465,15 @@ class Relay:
     """
 
     def __init__(self, args=None, progress=UNSET):
+        """The arguments are the class's. `steps` holds the open steps by the key their worker gave."""
         self.args, self.progress = args, progress
         self.steps = {}
         self._lock = threading.Lock()
 
     def put(self, item):
+        """Takes one report of a worker's step: `("start", key, name, kind, total, workers)` opens a step (once for a
+        key), `("progress", key, done, total, description)` moves it and `("end", key, success)` closes it. A report
+        for a key that is not open is dropped."""
         kind = item[0]
         with self._lock:
             if kind == "start":

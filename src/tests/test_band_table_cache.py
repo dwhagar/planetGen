@@ -6,9 +6,12 @@ next run do not build it again, a table read back is the table that was made, an
 """
 
 import os
+import shutil
 import sys
 import threading
 import time
+
+import pytest
 
 from planetgen import tuning
 from planetgen.generation import band_table_cache as cache
@@ -200,3 +203,90 @@ def test_two_processes_that_ask_for_one_table_build_it_once(monkeypatch, tmp_pat
     for thread in threads:
         thread.join()
     assert len(calls) == 1 and len(found) == 3 and all(table["cells"] == [(1.0, 2.0, 2.3, 0.5)] for table in found)
+
+
+def test_a_link_planted_where_a_tables_lock_goes_is_not_followed(monkeypatch, tmp_path):
+    """SEC.71: the folder of the tables is the web user's, and root builds tables too (the update's version key step, generation run by hand). A link planted under a table's lock is
+    refused, never followed (SEC.62's `backup.open_lock_file`): the file it names is not made, and the table is still built and kept."""
+    monkeypatch.setenv(cache.ENV, str(tmp_path / "kept"))
+    compute = Counter()
+    _kept(compute)
+    [lock] = [os.path.join(where, name) for where, _names, files in os.walk(tmp_path / "kept") for name in files if name.endswith(".lock")]
+    os.unlink(lock)
+    os.unlink(lock[:-len(".lock")])
+    target = tmp_path / "outside" / "nologin"
+    target.parent.mkdir()
+    os.symlink(target, lock)
+    _kept(compute)
+    assert compute.calls == 2 and not target.exists() and os.path.islink(lock)
+    assert _kept(compute)["cells"] == [(1.0, 2.0, 2.3, 0.5)] and compute.calls == 2
+
+
+def test_a_key_folder_swapped_for_a_link_is_not_followed(monkeypatch, tmp_path):
+    """SEC.71: the web user can also put a link at a key folder's own name in its tables folder. Each key folder is opened once without following a link
+    (`log.opened_folder`) and every name in it is used through that descriptor, so nothing is read, locked or written where the link points; the table
+    is still built."""
+    monkeypatch.setenv(cache.ENV, str(tmp_path / "kept"))
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    compute = Counter()
+
+    def by_code():
+        return cache.kept_by_code("test", ("a", 1.5), compute, lambda table: table["cells"], lambda form: {"cells": [tuple(c) for c in form], "n": 0})
+
+    _kept(compute)
+    by_code()
+    folders = sorted((tmp_path / "kept").iterdir())
+    assert len(folders) == 2 and compute.calls == 2, "a star table's key folder and a galaxy table's"
+    for folder in folders:
+        shutil.rmtree(folder)
+        os.symlink(outside, folder)
+    assert _kept(compute)["cells"] == [(1.0, 2.0, 2.3, 0.5)] and by_code()["cells"] == [(1.0, 2.0, 2.3, 0.5)]
+    assert compute.calls == 4 and not list(outside.iterdir()) and all(os.path.islink(folder) for folder in folders)
+
+
+@pytest.mark.skipif(os.geteuid() != 0, reason="needs root, to build tables in a folder of another user")
+def test_what_root_keeps_in_the_web_users_folder_is_the_web_users(monkeypatch, tmp_path):
+    """PERF.305: the update's version key step (root) builds tables in the web user's folder right after the update's cache wipe emptied it, so it makes the
+    key's folder. What root makes there (a key's folder, a table, its lock) is given the tables folder's owner through its descriptor (SEC.62's
+    `backup.match_owner`): it was root's, so the site's workers could neither read root's tables nor keep their own, and built every table every time."""
+    root = tmp_path / "kept"
+    root.mkdir()
+    os.chown(root, 65534, 65534)                                 # the web user's folder (create-cache-dir.sh)
+    monkeypatch.setenv(cache.ENV, str(root))
+    compute = Counter()
+    _kept(compute)
+    cache.kept_by_code("test", ("a", 1.5), compute, lambda table: table["cells"], lambda form: {"cells": [tuple(c) for c in form], "n": 0})
+    made = [os.path.join(where, name) for where, names, files in os.walk(root) for name in names + files]
+    assert len(made) == 6, "two key folders, each with a table and its lock"
+    assert {(os.stat(path).st_uid, os.stat(path).st_gid) for path in made} == {(65534, 65534)}
+
+
+def test_a_fifo_planted_where_a_table_or_its_lock_goes_is_never_waited_on(monkeypatch, tmp_path):
+    """SEC.73: a FIFO the web user makes in its folder under a table's name, or its lock's, is refused at once (`O_NONBLOCK`, a regular file only): root's run
+    (the update's version key step) waited on it for good. The table is still built, and kept over the FIFO's name."""
+    monkeypatch.setenv(cache.ENV, str(tmp_path / "kept"))
+    compute = Counter()
+    _kept(compute)
+    [table] = [os.path.join(where, name) for where, _names, files in os.walk(tmp_path / "kept") for name in files if name.endswith(".json")]
+    for fifo in (table, table + ".lock"):
+        os.unlink(fifo)
+        os.mkfifo(fifo)
+    found = []
+    worker = threading.Thread(target=lambda: found.append(_kept(compute)), daemon=True)
+    worker.start()
+    worker.join(10)
+    waited = worker.is_alive()
+    for _ in range(100):                     # a call that waits is let go: each FIFO is opened from both ends, without waiting, until it ends
+        if not worker.is_alive():
+            break
+        for fifo in (table, table + ".lock"):
+            for flags in (os.O_RDONLY | os.O_NONBLOCK, os.O_WRONLY | os.O_NONBLOCK):
+                try:
+                    os.close(os.open(fifo, flags))
+                except OSError:
+                    pass
+        worker.join(0.2)
+    assert not waited, "root waited on a FIFO planted under a table's name or its lock's"
+    assert found[0]["cells"] == [(1.0, 2.0, 2.3, 0.5)] and compute.calls == 2
+    assert _kept(compute)["n"] == 0 and compute.calls == 2, "the table was kept over the FIFO's name"

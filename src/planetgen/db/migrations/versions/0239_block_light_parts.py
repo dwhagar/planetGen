@@ -32,7 +32,9 @@ PARTS = """
         point_lpz             DOUBLE NOT NULL,
         PRIMARY KEY (shell_index, band_index, wedge_index)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `galaxy_block_light_parts` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `galaxy_block_light_parts` when it is missing."""
     op.get_bind().execute(sa.text(PARTS))

@@ -30,9 +30,11 @@ CREATE TABLE IF NOT EXISTS species_limit_values (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """,
 }
+"""dict: The `CREATE TABLE` statement of the new table, by name."""
 
 
 def upgrade():
+    """Creates each table of `TABLES` that is missing, empty."""
     connection = op.get_bind()
     for name, create in TABLES.items():
         if not connection.execute(sa.text(
