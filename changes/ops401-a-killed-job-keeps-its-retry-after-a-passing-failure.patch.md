@@ -1,0 +1,7 @@
+**Headline:** A unit that met a passing failure and was then killed for memory goes out once more, alone on a larger claim, instead of failing its run.
+
+### Fixed
+- OPS.401 (bug): the launcher gives a unit whose process died one more hand-out (`launcher.RETRIES`; after a kernel kill it runs alone on a claim 1.5 times as large, OPS.236), and it counted the unit's attempts as its hand-outs, less those that stopped to give memory back. But a passing failure (a deadlock, a lock wait timeout, a lost MySQL or Redis connection) is run again inside the unit's own process under an attempt of its own (OPS.220), so a unit that lost its connection once and was then killed by the kernel had used its hand-out already: its row was failed, nothing handed it out again, and the stuck-run rule ended the whole run failed ten minutes later. Both come from the same memory pressure (the kernel kills the database server, every unit in flight loses its connection, then it kills a unit). `ledger.uncounted_attempts` (reusing the ledger's attempt rows and their process ids) leaves out the attempts that stopped to give memory back (OPS.231) and each attempt followed by another of the same process; `Launcher.ended`, `Launcher.recover` (a unit lost with the supervisor that started it, which also counted a stop as a try) and the retries a job is handed out with all count by it. New tests in `tests/test_launcher.py`.
+
+generation-affects: none
+generation-output: unchanged
