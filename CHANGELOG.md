@@ -2,6 +2,18 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5096+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Tests that call the test runner no longer end the queue workers of the tests beside them, and the runner's times read in hours, minutes and seconds.
+
+### Fixed
+
+- TEST.948: `scripts/test.py main()` ends every queue worker and supervisor on test Redis databases 1 to 15 before and after a run. Four test files (`test_progress_log.py`, `test_lane_services.py`, `test_redis_cleanup.py`, `test_resume_across_builds.py`) call `main()` without patching that, so under xdist they ended their neighbors' queue processes ("HostError: the template ended before it answered"). The conftest now switches the sweep off for every test (`PLANETGEN_TEST_RUNNER_NO_REAP`); `test_stray_workers.py` tests the sweep itself.
+- OPS.396: `scripts/test.py` printed `120.0 min 0.0 s` in the HUNG RUN line. Every time it prints is now in the standard form (`2h 0m 0s`, `55m 12s`).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5095+db288.gen150.api15] - 2026-12-10
 
 **Headline:** `--help` of the vendor, models and lock scripts prints the usage and no longer rewrites or empties files.
