@@ -495,16 +495,17 @@ def rewrite_string_literal(piece, reg, stats):
     return rewrite_text(piece, reg, stats)
 
 
-JS_COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
-"""re.Pattern: A JavaScript `//` line comment or `/* */` block comment. It does not skip strings, so a `//` inside one (an address)
-begins a match too."""
+JS_TOKEN = re.compile(r"""'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`|(?P<comment>//[^\n]*|/\*.*?\*/)""", re.S)
+"""re.Pattern: A JavaScript string (`'...'`, `"..."`, or a template literal) or a `//` line comment or `/* */` block comment; the `comment` group is set only for a comment. A string is matched
+so that a `//` inside it (an address) does not begin a comment (OPS.397). A regular expression literal is not told from a division, so a quote inside one can pair with a later quote of its line;
+the match then covers some code, which is left as it is."""
 
 
 def rewrite_js(text, reg, stats, strings=False):
     """`text`, a JavaScript file, with the citations of its comments replaced, or with `strings` those of the whole file."""
     if strings:
         return rewrite_text(text, reg, stats)
-    return JS_COMMENT.sub(lambda m: rewrite_text(m.group(0), reg, stats), text)
+    return JS_TOKEN.sub(lambda m: rewrite_text(m.group(0), reg, stats) if m.group("comment") else m.group(0), text)
 
 
 def rewrite_file(path, text, reg, stats, strings=False):
