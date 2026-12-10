@@ -50,7 +50,7 @@ def test_a_planet_at_a_point_shares_its_giants_orbit_and_stands_60_degrees_from_
     system, _config = made
     giant = _giant(system)
     _force(monkeypatch)
-    found = trojan_planet.build(system, system.star, system.primary.orbiters)
+    found = trojan_planet.build(system, system.star, [giant])      # the one giant: a sample with several giants holds a planet at each
     assert len(found) == 1
     planet = found[0]
     assert planet.lagrange_host is giant and planet.lagrange_point in ("L4", "L5") and planet.body_type != "a"
@@ -103,7 +103,7 @@ def test_a_planet_at_a_point_is_saved_with_its_giants_row_and_read_back_beside_i
     system, config = _system(4)
     giant = _giant(system)
     _force(monkeypatch)
-    found = trojan_planet.build(system, system.star, system.primary.orbiters)
+    found = trojan_planet.build(system, system.star, [giant])      # the one giant: the sample's other giants would hold planets of their own
     assert found
     system.primary.orbiters[:] = sorted([*system.primary.orbiters, *found], key=lambda body: body.distance)
     conn = store.get_connection(mysql_config)
