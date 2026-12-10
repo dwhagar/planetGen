@@ -6,9 +6,8 @@
 # behind an Apache2 server with mod_wsgi (docs/deployment/apache.md), and
 # on macOS under gunicorn and launchd with Homebrew's nginx in front
 # (docs/deployment/macos.md).  `setup.py` stays scoped to the Python side only (the
-# `planetgen` package plus the `sectorgen`/`systemgen` console
-# scripts, installable on any OS); everything Linux/Apache-specific lives
-# here instead:
+# `planetgen` package and its `planetgen` command, installable on any OS);
+# everything Linux/Apache-specific lives here instead:
 #
 #   1. Runs `scripts/install-python-deps.sh` to install the Python package
 #      and its libraries into planetGen's own virtual environment
@@ -26,13 +25,13 @@
 #      since it imports `planetgen`.
 #   3. Pre-fetches (unless it's already there) the NLTK `words` corpus into a shared, world-readable
 #      location (not a per-user home directory) so it works under any
-#      user that later imports `planetgen` -- a login shell running
-#      `sectorgen`/`systemgen`, or Apache's own locked-down `www-data`
+#      user that later imports `planetgen`: a login shell running the
+#      `planetgen` command, or Apache's own locked-down `www-data`
 #      running the `src/html/` web app. `planetgen/names/wordlists.py` checks
 #      `nltk.data.find()` before ever calling `download()`, so once this
 #      step has populated a directory nltk's default search path already
 #      covers, nothing later attempts a download of its own. See
-#      `docs/TODO.md`'s "Deployment bugs found in production" section for the
+#      CHANGELOG.md, version 5.2.1 (2026-09-06), for the
 #      incident (`PermissionError: [Errno 13] ... '/var/www/nltk_data'`)
 #      this fixes. The same step downloads the static data sets
 #      (`planetgen.cli.datasets fetch`, GEN.548) into /var/cache/planetgen/datasets;
@@ -43,10 +42,10 @@
 #      population pass, `planetgen population`; POPULATION=1 runs it
 #      without asking (offer_population_pass in scripts/deploy-common.sh).
 #   4. Makes the repo's shell scripts (and `src/html/`'s Python files) executable, independent of whatever
-#      executable bit git happened to preserve on checkout (also see
-#      `docs/TODO.md` -- a `core.fileMode=false` git config on the authoring
-#      machine silently dropped this once already, and nothing about a
-#      git checkout should be trusted to carry it reliably).
+#      executable bit git happened to preserve on checkout (CHANGELOG.md,
+#      versions 5.2.1 and 5.2.3: a `core.fileMode=false` git config on the
+#      authoring machine silently dropped this once already, and nothing about
+#      a git checkout should be trusted to carry it reliably).
 #   5. Enables Apache's headers, deflate and wsgi modules, installing
 #      mod_wsgi (libapache2-mod-wsgi-py3) first if apt can and it's
 #      missing. On macOS, installs and starts the gunicorn launchd daemon
@@ -67,7 +66,11 @@
 #      mode 0660 for Apache's user and group (CLI users must be in that
 #      group to append), checks Apache's user can write both, and
 #      installs their rotation. A log it can't set up only warns, with the
-#      commands that fix it; it never stops the install (OPS.5).
+#      commands that fix it; it never stops the install (OPS.5). Then, as in
+#      update.sh, it imports the web app as Apache's user (anything still
+#      unusable fails here instead of as a 500), checks the Redis server and
+#      its settings, and puts the maintenance timers and the admin Update
+#      button's units in place (OPS.110, SEC.43).
 #   9. Prints the one remaining manual step: copying and enabling the
 #      example virtual host config. This script never touches Apache's
 #      site configuration itself -- ServerName, TLS, and logging are
@@ -88,7 +91,9 @@
 
 set -euo pipefail
 
+# The checkout this script is in: every path below is taken from it.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The install's own lines are log records (scripts/logrecord.sh) under the component "install".
 export LOG_COMPONENT=install
 # shellcheck source=scripts/logrecord.sh
 source "$SCRIPT_DIR/scripts/logrecord.sh"
@@ -96,6 +101,8 @@ log_summary_begin
 log_error_file_begin console        # every error of the run is also written to error.log (OPS.116)
 log_track_failures                  # ... and a command that stops the script is named in the error it ends with
 
+# The EXIT trap: a failed install says which step and command it stopped at, the warnings kept for the closing summary
+# are removed, and error.log gets every record before the install ends.
 finish_install() {
     local status=$?
     log_exit_failure "The install" "$status"
@@ -104,6 +111,7 @@ finish_install() {
 }
 trap finish_install EXIT
 
+# The one option (see Usage above): --skip-database leaves out step 2.
 SKIP_DATABASE=0
 case "${1:-}" in
     "") ;;
@@ -113,35 +121,45 @@ case "${1:-}" in
         exit 1 ;;
 esac
 
+# The web app's folder (its Python files are made executable in step 4), and the shared folder the NLTK 'words' corpus
+# is kept in (step 3).
 HTML_DIR="$SCRIPT_DIR/src/html"
 NLTK_DATA_DIR="${PLANETGEN_NLTK_DATA_DIR:-/usr/local/share/nltk_data}"
 
+# The install changes what only root may: the virtual environment, Apache's modules, the folders it gives to Apache's
+# user and the systemd units.
 if [[ $EUID -ne 0 ]]; then
     log_error "must be run as root, e.g.:"
     log_error "  sudo $0"
     exit 1
 fi
 
+# The steps update.sh shares (scripts/deploy-common.sh), so the two cannot disagree about what a working server needs.
 # shellcheck source=scripts/deploy-common.sh
 source "$SCRIPT_DIR/scripts/deploy-common.sh"
 
+# The Python the virtual environment is made from: PYTHON when given, else Homebrew's python3 on macOS, else python3
+# (or python) on the PATH. From step 1 on, every step runs the environment's own python instead.
 PYTHON="${PYTHON:-$(default_python)}"
 if [[ -z "$PYTHON" ]]; then
     log_error "no python3/python found on PATH."
     exit 1
 fi
 
+# Warnings only: a host with no swap, or one where a memory guard may end a work unit (scripts/deploy-common.sh).
 warn_if_no_swap
 warn_if_memory_guard
 
 log_stage 1 8 "Installing the Python package and its libraries"
 # planetGen's own virtual environment (OPS.45); see that script for the
-# details. PYTHON is the interpreter it is made from.
+# details. PYTHON is the interpreter it is made from. Then every step runs
+# the environment's python, and error.log is opened in the log folder.
 PYTHON="$PYTHON" bash "$SCRIPT_DIR/scripts/install-python-deps.sh"
 use_site_python
 start_error_log
 
 log_stage 2 8 "Migrating the configured MySQL database to the current schema"
+# INSTALL_NOTE is repeated in the closing summary.
 if (( SKIP_DATABASE )); then
     log_info "Skipped (--skip-database). Run sudo ./update.sh once the database is set up."
     INSTALL_NOTE="database not migrated (--skip-database)"
@@ -175,13 +193,15 @@ find "$HTML_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.py' -e
 # examples/apache/set-permissions.sh, and any future one), not a hardcoded list --
 # git checkouts made from a `core.fileMode=false` machine silently drop
 # the executable bit on ANY file type, not just src/html/'s .py scripts (see
-# docs/TODO.md's "Deployment bugs found in production"), so a script added
+# CHANGELOG.md, versions 5.2.1 and 5.2.3), so a script added
 # later doesn't need this list updated to be covered.
 find "$SCRIPT_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.sh' -exec chmod +x {} +
 
 log_stage 5 8 "Enabling Apache's wsgi, headers and deflate modules (macOS: the gunicorn daemon)"
 # Installs mod_wsgi (libapache2-mod-wsgi-py3) if it's missing, and
 # enables whichever of the three aren't already (scripts/deploy-common.sh).
+# That step sets APACHE_NEEDS_RESTART to 1 when it installs or enables mod_wsgi; the install itself never reloads or
+# restarts Apache (the closing note below leaves that to the admin).
 APACHE_NEEDS_RESTART=0
 if is_macos; then
     ensure_gunicorn_daemon
@@ -197,6 +217,8 @@ log_stage 6 8 "Setting ownership/permissions: the code belongs to root, read-onl
 PYTHON="$PYTHON" "$SCRIPT_DIR/examples/apache/set-permissions.sh" "$SCRIPT_DIR"
 
 log_stage 7 8 "Creating the Galaxy Map tile cache directory"
+# The folders the web app writes (the tile cache, the Generate jobs, the state, the kept star tables and numba's
+# compiled code), each made when missing and given to Apache's user.
 PYTHON="$PYTHON" "$SCRIPT_DIR/examples/apache/create-cache-dir.sh"
 
 log_stage 8 8 "Setting up the debug log and its rotation"
@@ -215,6 +237,8 @@ check_redis_settings
 # OPS.110: the maintenance timers and (SEC.43) the admin Update button's units, rendered for this checkout and venv (Linux, systemd).
 install_maintenance_units || log_warning "the maintenance units were not all set up (see above); the deploy carries on."
 
+# The one manual step left (step 9 above): on macOS the web server in front of gunicorn; on Linux the Apache site made
+# from the example. A site that already exists is left alone, with a note when it still has the old CGI rules.
 if is_macos; then
     log_lines notice <<EOF
 
