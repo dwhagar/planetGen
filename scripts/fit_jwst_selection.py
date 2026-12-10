@@ -90,10 +90,10 @@ def esm(radius, teq, host_teff, host_radius, k_mag):
 
 def number(row, key):
     """The row's `key` as a float when it is a finite number above zero; None when the column is absent or the field is
-    blank, not a number, or not above zero."""
+    missing (a short row, which csv.DictReader fills with None), blank, not a number, or not above zero."""
     try:
         value = float(row[key])
-    except (KeyError, ValueError):
+    except (KeyError, TypeError, ValueError):
         return None
     return value if math.isfinite(value) and value > 0 else None
 
@@ -102,8 +102,9 @@ def sample(planets_text, spectra_text):
     """`[(label, log10 TSM, log10 ESM, log10 R, J, K, Teff, R, in class 2, in class 3, in class 4)]` over the usable transiting
     planets: the label is whether the planet has a JWST transmission or eclipse spectrum, R is the radius in Earth radii and a
     class flag is 1.0 or 0.0. A planet is usable when all seven of its numbers are finite and above zero."""
+    # A short row (a cut-off download) has None for the fields it lacks: no facility is not James Webb (OPS.400).
     observed = {row["pl_name"] for row in csv.DictReader(io.StringIO(spectra_text))
-                if "James Webb" in row["facility"] and row["spec_type"] in ("Transmission", "Eclipse")}
+                if "James Webb" in (row.get("facility") or "") and row["spec_type"] in ("Transmission", "Eclipse")}
     out = []
     for row in csv.DictReader(io.StringIO(planets_text)):
         if row.get("tran_flag") != "1":  # only transiting planets
