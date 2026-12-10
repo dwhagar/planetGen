@@ -2,6 +2,29 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5137+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Eleven more modules of the database package (the storage checksum, the parity groups, the galaxy fingerprint, the system sums and seven small ones) now describe what they do today: 34 descriptions are new, 12 are corrected or extended, 72 comment lines explain the steps, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 8f, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It is the sixth part of the database package (`src/planetgen/db`), read line by line, and these 11 modules change: `__init__.py`, `cloudcontents.py`, `compact_pairs.py`, `connection_loss.py`, `contention.py`, `fingerprint.py`, `parity.py`, `population_slot.py`, `shell_specs.py`, `storage_checksum.py` and `system_summary.py`.
+- 34 new docstrings on what had none: in `parity.py` (15) the file name, the size classes, the id ranges of the group index and three methods of that index, the codes and the stores kept per process, the path of the file, a member reader, a group joined, a sector released and the four results of `protect_sector`; in `fingerprint.py` (10) the section of each table, the column types and the batch size it skips and uses, the region digest, and the reader's column, key and digest helpers; in `storage_checksum.py` (9) the four groups of columns the orbit update moves, the batch size, the reader's helpers and the marking of a sector.
+- 72 new comment lines say why a step is there: how `fingerprint.py` turns a foreign key, a row id no key declares and a body's parent into the key of the row it names, and how it sorts and labels the cells of a region; which field entry of the checksum's volatile columns wins and why a table's rows are kept once; how a lost MySQL connection is told apart (a restart, an idle timeout, an aborted client, something else); how the X-ray pairs of a member tree get their kind; and the batches, sorts and samples of the rest.
+- Statements that were not true are corrected:
+  - `ParityStore.release` said that with neither `before` nor `read_member` the sector is only forgotten, and that it may return `"released"`; it raises `NeedBefore` then and writes nothing, and it never returns `"released"` (`protect_sector` does).
+  - `storage_checksum.mark_star` said a star with no system is marked through its own `sector_id`; every star row has a system, and the system is the only way it marks.
+  - `storage_checksum.py` and its `sector_rows` said each table's rows come in primary key order; they are sorted by the key compared as text (`repr`), the same order at every read.
+  - `contention.py`'s docstring began with the file's path, so the architecture map showed the path as the module's description.
+  - `cloudcontents.cloud_contents` says the order of what it lists and that `total` counts the objects past `limit` too; `system_summary.py` says a system's row goes with it through the foreign key and that migration 0241 keeps its own copy of the sums.
+- The package's docstring now names the rest of its modules by what they serve (the shared declarations, the stored sums, the guards against damage and the statement helpers), and says that `models.py` is written by `scripts/generate_db_models.py`. British spellings in the touched text are American ("localize" twice in `fingerprint.py`, "neighboring" in `parity.py`).
+- Left for later parts: `body_fields.py` (an open pull request edits it), `models.py` (generated, never edited by hand), `statementmark.py` (its bytes key the kept star tables, so it waits for that batch) and the eleven modules an unmerged database change of the bug hunt holds.
+- Five first lines of existing docstrings changed, for the generated pages: the module `contention.py`, `fingerprint.sector_sections` (spelling only), `parity.ParityStore.release`, `storage_checksum.sector_rows` and `storage_checksum.mark_star`.
+- What the reading found that is not a comment went to the TODO and bug hunt threads.
+- How it was checked: for each of the 11 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; no added line writes an SQL write word before a table name, which the storage checksum test reads in every function's text; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5136+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The test of a run's log file expects the time the units code writes ("30s"), and passes again.
