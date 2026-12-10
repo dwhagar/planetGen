@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5138+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The test that every standalone command takes the debug flag checks the commands that exist, all of them.
+
+### Fixed
+- TEST.945: `test_every_standalone_command_takes_debug` still listed `worker`, whose command went with OPS.235 slice 2 (#7180), so its `worker` case failed on main with ModuleNotFoundError. The list drops it and adds the six commands it never named (`accounts`, `clear_caches`, `pressure`, `smoke`, `supervisor`, `tiles`), so each is now checked for `--debug-areas`. `generate` (covered by the planetgen command test) and `queue` (standard library and Redis only, by design) stay out, and a comment says why.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5137+db288.gen150.api15] - 2026-12-10
 
 **Headline:** Eleven more modules of the database package (the storage checksum, the parity groups, the galaxy fingerprint, the system sums and seven small ones) now describe what they do today: 34 descriptions are new, 12 are corrected or extended, 72 comment lines explain the steps, and nothing that runs is changed.
