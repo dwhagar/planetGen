@@ -443,17 +443,20 @@ def _tuning_view(body):
 def _supervisor_view(body, now=None):
     """
     The panel of the supervisor process (OPS.214): whether it is alive, since when, how long since its last turn and its latest acts with their reasons. `None` when the API gave nothing,
-    so the page loads without it.
+    so the page loads without it. `failing` (OPS.357) is the duties whose turns are failing, each with what it is called, for how long and how many turns, and its last error: a supervisor that
+    takes its turns while one of its duties does nothing is alive and not well, and the panel says so.
     """
     if not body:
         return None
     now = time.time() if now is None else now
     acts = [{"at": act["at"], "what": act["what"], "reason": act.get("reason") or ""} for act in body.get("recent", [])]
     if not body.get("alive"):
-        return {"alive": False, "state": "Not running. It starts again by itself when work arrives or this page is polled.", "acts": acts}
+        return {"alive": False, "state": "Not running. It starts again by itself when work arrives or this page is polled.", "acts": acts, "failing": []}
     since, turn_at = body["since"], body["turn_at"]
+    failing = [{"duty": item.get("duty") or "a duty", "turns": f"{int(item.get('turns') or 0):,}", "for": format_duration_seconds(max(now - float(item.get("since") or now), 0.0)),
+                "cause": item.get("cause") or ""} for item in body.get("failing") or []]
     return {"alive": True, "pid": body["pid"], "since": since, "up": format_duration_seconds(max(now - since, 0.0)), "turn": format_duration_seconds(max(now - turn_at, 0.0)),
-            "turns": f"{body['turns']:,}", "acts": acts,
+            "turns": f"{body['turns']:,}", "acts": acts, "failing": failing,
             "state": ""}
 
 

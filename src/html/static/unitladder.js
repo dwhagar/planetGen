@@ -184,7 +184,7 @@ export function formatDurationSeconds(seconds) {
   if (size === 0) return "0s";
   if (size < 1 || size >= YEAR_SECONDS - 0.5) return formatIn("s", seconds);
   let parts;
-  if (size >= DAY_SECONDS) {
+  if (size >= DAY_SECONDS - 0.5) {  // from half a second under a day the seconds round to the day ("1d", not "24h")
     const minutes = Math.floor(size / 60 + 0.5);
     parts = [[Math.floor(minutes / MINUTES_PER_DAY), "d"], [Math.floor((minutes % MINUTES_PER_DAY) / 60), "h"], [minutes % 60, "m"]];
   } else {

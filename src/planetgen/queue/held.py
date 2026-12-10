@@ -3,7 +3,8 @@
 """
 Held items and held runs (OPS.221, L7 of `docs/design/operations/job-engine.md`): a unit that fails for good no longer ends the run.
 
-* **The unit is held.** A unit that fails for good (the error reached `units.unit_failed`: nothing in the engine retries it, a kill with no retry left comes here too) is written to the run's held hash
+* **The unit is held.** A unit that fails for good (the error reached `units.unit_failed`: nothing in the engine retries it; a job whose process died with no retry left comes here from the launcher
+  that saw it die, `Launcher._hold`, OPS.349) is written to the run's held hash
   of its stage (`runrecord.held_key`: unit to ledger row), its job row is `failed` (`engine_jobs`; its attempt rows carry the error, the traceback and the stack file, OPS.223), and the run's log
   says so. Its queued retry finds it held and does nothing (`is_held`).
 * **The rest goes on.** Every other unit of the stage runs as it did. Nothing else in a run depends on a stage that did not end (the next opening is queued by the unit that completes the stage), so
@@ -122,9 +123,14 @@ def drain_run(conn, run_id, reason=DRAIN_REASON, now=None, held_for="update"):
     Returns:
         bool: Whether this call held the run (`False` for a run that is not live).
     """
-    if not runrecord.hold_run(conn, run_id, reason, now):
+    if runrecord.run_state(conn, run_id) not in runrecord.LIVE_STATES:
         return False
+    # OPS.346: what the run is held for goes on the record before the hold, not after it. The hold writes the run's durable copy, and the copy had neither field: a run whose record Redis lost during
+    # the update came back held for nothing, and the end of the update did not carry it on. `is_drained` is also true from the moment the run is held, with no gap for the update's stop of its job.
     conn.hset(runrecord.run_key(run_id), mapping={HELD_FOR: held_for, HELD_EPOCH: _epoch()})
+    if not runrecord.hold_run(conn, run_id, reason, now):
+        conn.hdel(runrecord.run_key(run_id), HELD_FOR, HELD_EPOCH)          # it ended between the two lines: not held, so held for nothing
+        return False
     mark_run(conn, run_id, "held", reason)
     return True
 
@@ -158,6 +164,7 @@ def resume_after_update(conn, now=None):
     """
     lines = []
     here = _epoch()
+    _bring_back_lost(conn)
     for run_id in runrecord.recent_runs(conn, limit=100_000):
         if runrecord.run_state(conn, run_id) != runrecord.HELD or runrecord._s(conn.hget(runrecord.run_key(run_id), HELD_FOR)) != "update":
             continue
@@ -176,6 +183,19 @@ def resume_after_update(conn, now=None):
     return lines
 
 
+def _bring_back_lost(conn):
+    """
+    OPS.346: puts the runs Redis lost back from their durable copies before the held ones are listed (`runstore.settle_lost`, as `finish-run` does first). A machine that restarted in the middle of an
+    update took the drained run's record with it, and the supervisor that would have put it back may not have turned yet (or is not running): the end of the update then saw no run to carry on, and the
+    run stood held "stopped for update" until a person retried it. Best effort: when the control database cannot be read, the runs Redis still has are carried on as before.
+    """
+    try:
+        from planetgen.queue import runstore
+        runstore.settle_lost(conn)
+    except Exception as exc:  # noqa: BLE001 -- see above
+        log.swallowed("queue/held", "resume_after_update", exc)
+
+
 def retry_held(conn, run_id, who=None, now=None):
     """
     Carries a held run on (OPS.221, and the end of an update's drain, OPS.222): takes the machine back for it, puts each unit that is not done (the held ones, and the ones a drain stopped) back to
@@ -191,7 +211,9 @@ def retry_held(conn, run_id, who=None, now=None):
     from planetgen.queue import supervisor, units
     if runrecord.run_state(conn, run_id) != runrecord.HELD:
         return None
-    runrecord.take_held_back(conn, run_id, now)             # Busy leaves the run held and everything as it was
+    # Busy leaves the run held and everything as it was. OPS.346: a run that goes on is held for nothing, whoever carries it on; a person's retry of a drained run left `held_for` on the record, and
+    # when a unit of it failed for good later, the end of the next update took that hold for its own and retried the run by itself.
+    runrecord.take_held_back(conn, run_id, now, forget=(HELD_FOR, HELD_EPOCH))
     control = planrows.control_connection(conn, run_id)
     try:
         engine = conn.hget(runrecord.run_key(run_id), planrows.ENGINE_RUN_FIELD)
@@ -204,11 +226,11 @@ def retry_held(conn, run_id, who=None, now=None):
             control.execute("UPDATE engine_jobs SET state = 'waiting', waited = NULL, updated_at = NOW(6) WHERE run_id = ? AND command = ? AND item_key = '' AND state = 'failed'",
                             (int(runrecord._s(engine)), planrows.SPAWN))        # the spawner of a stage that could not write its next window (OPS.240) tries again
             ledger.set_run_state(control, int(runrecord._s(engine)), "running")
+        for stage, unit, _row, _command, _planned in items:
+            conn.hdel(runrecord.held_key(run_id, stage), unit)          # OPS.348: before the commit that shows the rows `ready` (and the run no longer held) to the launcher. After it, a unit handed out at once still found itself held, did nothing, and was not run again
         control.commit()
     finally:
         control.close()
-    for stage, unit, _row, _command, _planned in items:
-        conn.hdel(runrecord.held_key(run_id, stage), unit)
     reopened = units.reopen_pending(conn, run_id)
     runrecord.log(conn, run_id, f"{requeued} unfinished {'unit' if requeued == 1 else 'units'} queued again" + (f" and the opening of stage {reopened + 1}" if reopened is not None else "")
                   + (f" by {who}" if who else ""), kind="run.retry_held")
