@@ -547,6 +547,8 @@ class Planet(PlanetaryObject):
         """The body itself and the shape of its orbit, before any climate (what `__init__` does ahead of the air)."""
         planetPhysics.generate_planet_properties(self, zone_override)  # sets self.volume (km^3) and self.mass
         self.period = planetPhysics.calculate_orbital_period_years(self.distance, primary_mass_kg, self.mass)      # GEN.1934: the two masses together
+        if self.build.trojan_of is not None:
+            self.period = self.build.trojan_of[0].period      # a planet at L4 or L5 turns at its giant's own rate (the 1:1 lock that holds it 60 degrees away); the two-body period at the same distance (GEN.1934) would drift it off the point
         planetPhysics.calculate_surface_gravity(self)
         # Class M tiers, envelope dial: under a tier a share of the ecosphere's rocky planets is a late core (GEN.1323), one draw, made here once. `build.late_core` is a stored
         # plain attribute, so the settle at the final age (`refresh_at_final_age`) reads the decision and neither draws again nor brings the envelope back. Science: no draw.
