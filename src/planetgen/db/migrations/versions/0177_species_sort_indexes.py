@@ -20,10 +20,13 @@ NEW = (
     ("idx_species_tech_level_name", ("tech_level", "name")),
     ("idx_species_era_name", ("era", "name")),
 )
+"""tuple: `(index, columns)` of each index added to `species`."""
 OLD = ("idx_species_spacefaring", "idx_species_tech_level")
+"""tuple: The indexes the new ones cover (each is the leading column of one), dropped after them."""
 
 
 def upgrade():
+    """Adds the indexes of `NEW`, then drops those of `OLD` (`helpers` skips an index already added or dropped)."""
     connection = op.get_bind()
     for name, columns in NEW:
         helpers.add_index_online(connection, "species", name, columns)

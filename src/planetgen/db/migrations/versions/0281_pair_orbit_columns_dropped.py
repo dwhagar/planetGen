@@ -21,6 +21,7 @@ branch_labels = None
 depends_on = None
 
 INDEX = "idx_star_systems_binary_next_update_due"
+"""str: The index on `binary_next_update_due`, dropped first."""
 COLUMNS = (
     "binary_eccentricity", "binary_periapsis_km", "binary_apoapsis_km",
     "binary_mutual_orbital_period_years", "binary_mutual_orbital_speed_kms", "binary_mutual_orbital_inclination_deg",
@@ -34,12 +35,14 @@ COLUMNS = (
 
 
 def upgrade():
+    """Drops the index, then the pair's orbit columns that `star_systems` still has, in one statement (a plain drop when the
+    instant one is refused)."""
     connection = op.get_bind()
     if helpers.exists_index(connection, "star_systems", INDEX):
         helpers.drop_index_online(connection, "star_systems", INDEX)
     present = [column for column in COLUMNS if helpers.exists_column(connection, "star_systems", column)]
     if not present:
-        return
+        return    # gone already
     drops = ", ".join(f"DROP COLUMN {column}" for column in present)      # one statement: the columns together take one row version of the instant form
     try:
         helpers._with_retries(connection, f"ALTER TABLE star_systems {drops}, ALGORITHM=INSTANT")
@@ -48,6 +51,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: adds each column back as an empty DOUBLE (the values are gone), then the index."""
     connection = op.get_bind()
     for column in COLUMNS:
         if not helpers.exists_column(connection, "star_systems", column):

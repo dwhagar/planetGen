@@ -22,10 +22,12 @@ COLUMNS = (("surface_liquid_acid_wt", "DOUBLE"), ("surface_liquid_acid_layer", "
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `planets` or `moons` lacks, each after the one before it (the first after
+    `surface_liquid_depth_km`)."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         after = "surface_liquid_depth_km"
         for column, kind in COLUMNS:
             if not helpers.exists_column(connection, table, column):
                 op.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind} NULL AFTER {after}")
-            after = column
+            after = column    # the next column goes after this one

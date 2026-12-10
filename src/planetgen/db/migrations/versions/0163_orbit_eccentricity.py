@@ -20,6 +20,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `eccentricity` to `planets` and to `moons` where it is not there yet (0 on the rows already stored)."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         if not helpers.exists_column(connection, table, "eccentricity"):
