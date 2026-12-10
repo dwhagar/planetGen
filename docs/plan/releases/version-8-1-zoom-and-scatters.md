@@ -617,6 +617,46 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | TODO, 2026-12-10 |
+| GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | TODO, 2026-12-10 |
+| GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | TODO, 2026-12-10 |
+| GEN.2039 | The land-life weathering factor (fringe F1) | none | TODO, 2026-12-10 |
+| GEN.2040 | Early photosystem II shortens the steps from first life to oxygen (fringe F29) | none | TODO, 2026-12-10 |
+| GEN.2041 | Pebble flux gives two modes of planet mass (fringe F14) | none | TODO, 2026-12-10 |
+| GEN.2043 | (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10 | none | TODO, 2026-12-10 |
+| GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | TODO, 2026-12-10 |
+| GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | TODO, 2026-12-10 |
+| GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | TODO, 2026-12-10 |
+| GEN.2047 | The column's stratosphere absorbs no sunlight | none | TODO, 2026-12-10 |
+| GEN.2048 | (bug) The air table read a silicate-vapor air far too hot | none | TODO, 2026-12-10 |
+| GEN.2049 | (bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate | none | TODO, 2026-12-10 |
+| GEN.2050 | The moons of large trans-Neptunian bodies are too heavy | none | TODO, 2026-12-10 |
+| TEST.945 | (bug) test_debug_mode's standalone list names the removed worker module | none | TODO, 2026-12-10 |
+| TEST.946 | (bug) The gate's MySQL watchdog calls a slow-greeting server down at once | none | TODO, 2026-12-10 |
+| TEST.947 | (bug) An in-process CLI run with --quiet leaves the planetgen logger at ERROR | none | TODO, 2026-12-10 |
+| TEST.949 | The pinned galaxy test runs past its cap alone | none | TODO, 2026-12-10 |
+| TEST.950 | Two forced-system tests run past 900 s | none | TODO, 2026-12-10 |
+| TEST.952 | pick_tests matches env inside envelope | none | TODO, 2026-12-10 |
+| TEST.953 | Failure reruns drop the run's pytest options | none | TODO, 2026-12-10 |
+| TEST.954 | test_search_values' helper cuts planets at 300 rows | none | TODO, 2026-12-10 |
+| TEST.956 | The thin-air locked planet seed search runs past the 900 s cap | none | TODO, 2026-12-10 |
+| TEST.957 | (bug) With no test Redis a test that runs a real plan writes to the product's Redis | none | TODO, 2026-12-10 |
+| OPS.393 | (bug) Warm-up paging spins forever when the listing total overcounts | none | TODO, 2026-12-10 |
+| OPS.399 | (bug) 17 scripts read sys.argv without argparse | none | TODO, 2026-12-10 |
+| OPS.402 | (bug) Queue pressure reads the host's memory pressure inside a container | none | TODO, 2026-12-10 |
+| OPS.403 | (bug) The cloud setup script imports rq | none | TODO, 2026-12-10 |
+| OPS.404 | datasets.sh logs a component the log record does not know | none | TODO, 2026-12-10 |
+| ADM.160 | (bug) The backup download reads the whole archive into memory and may be cached | none | TODO, 2026-12-10 |
+| ADM.162 | (bug) planetgen config dies at import on a refused config.json | none | TODO, 2026-12-10 |
+| SEC.59 | (bug) The log mask ends a URL password at the first @ | none | TODO, 2026-12-10 |
+| SEC.60 | (bug) The Settings page and config get show the Redis URL password whole | none | TODO, 2026-12-10 |
+| DB.149 | (bug) The count cache serves an old count after the last change | none | TODO, 2026-12-10 |
+| DB.150 | (bug) A count started in a job process leaves a 10-minute claim | none | TODO, 2026-12-10 |
+| DB.151 | Migration 0132 cannot be rerun after stopping mid-fill | none | TODO, 2026-12-10 |
+| DB.152 | (bug) Renaming a rogue planet's moon leaves its sector unmarked | none | TODO, 2026-12-10 |
+| UX.350 | (bug) The preview card is written non-atomically | none | TODO, 2026-12-10 |
+| UX.351 | (bug) The list jump box misses rows | none | TODO, 2026-12-10 |
+| DOC.127 | The Object ID example shows 10 sector digits | none | TODO, 2026-12-10 |
 | GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | TODO, 2026-12-09 |
 | GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | TODO, 2026-12-09 |
 | GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | TODO, 2026-12-09 |
