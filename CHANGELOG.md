@@ -2,6 +2,73 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5125+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The TODO list and number map file every item handed out since 2026-12-09's evening docs pass and retire the ones merged since.
+
+### Fixed
+
+- Docs: GEN.2036 to GEN.2050, TEST.945 to TEST.958, OPS.393 to OPS.406, ADM.160 to ADM.162, SEC.59 to SEC.73, DB.149 to DB.152, UX.350, UX.351, DOC.127 and PERF.305 are filed (the merged ones straight into the number map as done). TEST.942, TEST.923, DB.142 to DB.145, TEST.879 and GEN.1998 are retired as done, GEN.1980 and GEN.2042 are closed on Boss's cards, and GEN.2002, GEN.2028, OPS.338 and TEST.912 carry new notes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5124+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The band table cache names its temporary file from the process and thread ids, so the generation packages again draw nothing outside the draw module.
+
+### Fixed
+
+- TEST.958: `test_reproducible_draws.py::test_generation_draws_only_through_the_draw_module` was red on main since PR 7810 (SEC.71), because `generation/band_table_cache.py` imported `secrets` to name its temporary file. The name is now `tmp<pid>-<thread id>.tmp`, opened with `O_EXCL | O_NOFOLLOW` at mode 0600 inside the cache folder's descriptor; a stale file of that name left by a dead process is removed and the open is tried once more. SEC.71's protection (no symlink follow, no shared name between writers) is kept. This file is an input of the band tables' own key, so the tables rebuild once after this update.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5123+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The interrupted-galaxy-run test now passes in 4m 37s instead of failing after 25m, because its first sector is one system, not four.
+
+### Fixed
+
+- TEST.955: `test_interrupted_galaxy_run.py` failed all three signal cases with "no sector was saved" inside its own 480 s wait, on main as well as on the train. The cause is not the band tables (a measurement with the tables folder emptied built and kept all 581 in 88 s) but the first sector itself: four systems, each costing 4 to 9 minutes under a gate's load (the air history, PERF.300 and PERF.301), saved together in one transaction (985 s, then 2,187 s beside other runs). `NUM_SYSTEMS` is now 1. The 480 s wait is unchanged and all three cases still run. A sector and its systems are written in one transaction, and that all-or-nothing is proved by `test_db_sector_save_failure.py::test_a_save_failing_after_the_systems_leaves_nothing_behind`; this test keeps "no charted sector without its systems".
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5122+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The install, update and deploy shell scripts now describe what they do: 13 scripts get 331 comment lines, 114 of them in place of old ones that had gone stale, and bash reads every script as the same commands as before.
+
+### Changed
+- DOC.121 slice 9d, comment lines only: no command that runs is changed. It covers `update.sh`, `install.sh`, `datasets.sh`, `scripts/deploy-common.sh`, `scripts/logrecord.sh`, `scripts/install-python-deps.sh`, `scripts/enable-swap.sh`, `scripts/lock-requirements.sh`, `scripts/lane_up.sh`, `examples/apache/create-cache-dir.sh`, `examples/apache/set-permissions.sh`, `examples/apache/setup-debug-log.sh` and `examples/maintenance/install-maintenance-timer.sh`. Every line the scripts print, every heredoc and the vocabulary block that `scripts/build_log_vocabulary.py` writes into `scripts/logrecord.sh` stay byte for byte. No comment was added to the end of a line of code.
+- The headers say what each script does now. `update.sh`'s steps name the cache wipe (OPS.329), the settings a release retired (OPS.235), the mean system mass of each cluster age, the secret key, the Redis server and its settings (OPS.21, OPS.48), the maintenance timers and the Update button's units (OPS.110, SEC.43), and the note on a changed Apache or Redis example. `install.sh` names the `planetgen` command and its closing steps. `create-cache-dir.sh` lists all five folders it makes. `set-permissions.sh` says it covers the whole checkout. `install-maintenance-timer.sh` lists every unit it switches on.
+- New comments on what had none: each variable a script sets up, each root check, each call of a helper script, the functions of `scripts/deploy-common.sh` that had no description (`update_guard`, `finish_update_guard`, `reexec_when_script_changed`, `run_warm_stage`, `check_app_imports` and others), the four record wrappers and `log_summary` of `scripts/logrecord.sh`, and what each mode in `set-permissions.sh` lets Apache's user do.
+- Statements that were not true are corrected:
+  - `create-cache-dir.sh` and `setup-debug-log.sh` said `update.sh` runs them only when there is nothing new to install; it runs them every time (step 7).
+  - The list of functions in `scripts/logrecord.sh` named `log_tail` and `log_summary_note`, which do not exist, and left out `log_count`, `log_mask`, `log_file_begin` and `log_summary_begin`; its example stage line said "Stage 4 of 9" for a check that is gone.
+  - `install.sh` named the `sectorgen` and `systemgen` commands, which are gone.
+  - Pointers to the "Deployment bugs found in production" section of `docs/TODO.md`, which is gone, now name `CHANGELOG.md` 5.2.1 and 5.2.3.
+  - The comment above `set_secret_key` described `check_app_imports`; a comment about `use_site_python` sat above another function.
+  - `deploy-paths.py` prints three folders, not two; the Python in `setup-debug-log.sh` prints two lines, not one; running `setup-debug-log.sh` with no Python is an error too.
+  - `--skip-update-timer` leaves out only the update timer, not every unit but the orbit timers; `PLANETGEN_MYSQL_DATABASE_PREFIX` is described in `docs/reference/config.md`.
+- One thing happens on the first `./update.sh` after this merges: the pull changes `update.sh`, so the script starts once more from the top with the new copy (OPS.301), as after any change to it. Nothing else changes at a deploy: the rotation files, units and folders it writes are the same.
+- Left as they are: `examples/cloud-environment/setup-planetgen-env.sh` prints its own line numbers when a step fails, so a new comment line would change what it prints; `examples/apache/apache-identity.sh` is fully described already.
+- What the reading found that is not a comment went to the TODO thread.
+- How it was checked: bash read each script, before and after, as the body of a function and printed it back (`declare -f`), which drops the comments and keeps every command, string and heredoc; the two printouts are the same for all 13. Each file keeps its mode and first line, and no line of code was added, removed or changed. Every string a test looks for in these scripts was checked against the change, the tests that read or run them pass, no file's set of source IDs changed, the citation guard's rewrite changes nothing, and every repository path a script names exists.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5121+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A number setting refuses infinity, which could stop the site from starting or from reading its galaxy.
+
+### Fixed
+- ADM.161 (bug): the settings model left Pydantic's `allow_inf_nan` on, so eleven number options (among them `mysql.statement_timeout_seconds`, `cache.max_mb`, `page_cache.max_mb` and `queue.wait_minutes`) took infinity, typed as "inf" or "1e999" on the settings page, given to `planetgen config set`, sent to the settings API, set in an environment variable or edited in by hand; their lower bounds only stopped NaN. The save then wrote `Infinity` into config.json, and no reader takes it for "no limit": the page cache raised an error when the web app started, so no page loaded after the restart (the settings page included), the read-only database connection's statement limit turned every galaxy read into an error page, and the tile cache, the share-card cache and the automatic warm-up raised the same error. Every number option now refuses infinity and NaN with "Input should be a finite number" and nothing is written; a config.json that already holds one names each such option when the site starts and in `planetgen config check`. New tests in `tests/test_settings.py` and `tests/test_settings_writer.py`.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5120+db288.gen150.api15] - 2026-12-10
 
 **Headline:** A unit that met a passing failure and was then killed for memory goes out once more, alone on a larger claim, instead of failing its run.
