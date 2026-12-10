@@ -1,7 +1,7 @@
 # planetgen/physics/giant_cooling_tables.py
 
 """
-The intrinsic luminosity of a giant planet from the evolution models of [R0252] (Baraffe, Chabrier and Barman 2008, A&A 482:315),
+The intrinsic luminosity of a giant planet from the evolution models of [R0252],
 the non-irradiated grid `PLANET08_iso.noirrad` of the authors' page (https://perso.ens-lyon.fr/isabelle.baraffe/PLANET08/), in
 log10 of the luminosity in solar luminosities (GEN.1982). Read from the file as published; the code that interpolates it is
 `giant_cooling`.

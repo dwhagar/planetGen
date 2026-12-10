@@ -4,8 +4,7 @@
 How much heat a giant planet of a given mass, heavy-element share and age still radiates of its own (GEN.1982)
 =============================================================================================================
 
-The intrinsic luminosity of a giant that has cooled since it formed, from the evolution models of [R0252] (Baraffe, Chabrier and
-Barman 2008, A&A 482:315): their non-irradiated grid of 10 Earth masses to 10 Jupiter masses, four heavy-element mass fractions
+The intrinsic luminosity of a giant that has cooled since it formed, from the evolution models of [R0252]: its non-irradiated grid of 10 Earth masses to 10 Jupiter masses, four heavy-element mass fractions
 `Z` of the whole planet (0.02, 0.10, 0.50, 0.90) and ages 0.01 to 7 Gy (`giant_cooling_tables`). It replaces a power law through
 Jupiter's and Neptune's measured heat, which used the Solar System's two planets as a law; here they are checks only (the models'
 luminosity of Neptune's mass at 4.5 Gy and Z 0.9 is log L = -11.13, the measured -11.07 for 0.43 W/m2; Jupiter's 318 Earth masses at
