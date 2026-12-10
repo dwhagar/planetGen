@@ -2,6 +2,54 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5145+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The galaxy's cluster field file is made again whenever any code its numbers come from changes.
+
+### Fixed
+- GEN.2053: The cluster field is kept as a file named by the stored clusters and a hash of the code that works out its numbers (`galaxy/field_job.py`, PERF.225). That hash read 8 of the 34 modules the numbers run through: the mean system mass goes on through the white dwarf, lifetime, companion and mass function code and the isochrone datasets, and the field through the King profiles. A change to any of the other 26 kept the file's name, so the site and every generation run (which read the field through the galaxy's shape) went on reading a field worked out by the old code until the cluster rows changed. The hash now reads all 34, and a test traces every module a fresh process runs while it works out the means and a field of each kind of component, and fails on one the hash does not read, so a module that joins the chain later is caught too.
+- Every field file a server keeps is made again once, at the next warm-up (its cluster field stage, 20 to 60 seconds of small parts on a galaxy of tens of thousands of clusters), or by the next generation run, which makes it before its workers start. Until then a visitor's page that needs the field of a big galaxy is refused for a moment, as on a new galaxy.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5144+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The comments and docstrings of 38 more modules use American spelling (color, neighbor, catalog, license, labeled, normalized, kilometer, honor, stabilize): 102 words in 70 docstrings and 3 comments, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 10c, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. The British spellings of the project's own word list (`util/plainwords.british_spellings`, which the guard of DOC.102 holds the pages to) are written the American way in the comments and docstrings of the modules that no kept table keys and no open work holds: `admin/plans.py`; `api/ids.py`, `routes.py` and `schemas.py`; eight dataset modules (the list of datasets itself, `gaia_nearby`, `harris_clusters`, `hyg_stars`, `ir_ktables`, `methane_visible`, `ozone_uv`, `stellar_spectra`); `names/naming_key.py`; `population/facility_attrs.py`, `facility_icons.py`, `facility_ratings.py`, `facility_suggest.py`, `facility_types.py` and `model.py`; `queue/engine.py` and `roughtime.py`; and 17 web modules (`class_pages`, `job_steps`, `seo`, `system_species` and `update_page`; `bodyview`, `facility_display`, `habitability_cells`, `habitability_chips`, `habitability_symbols`, `pagetags` and `poi_icons` in `web/lib/`; `galaxymap3d`, `moonorbits`, `navribbon`, `ringlook` and `systemscene` in `web/maps/`).
+- What stays as it is: a name or path that holds one of these words (a function of `gaia_nearby`, the path of the list of datasets, the path of the design note on the phenomena list), the field of `db/precision.py` named for the unit, the proper name "Gaia Catalogue of Nearby Stars", and the line of `web/lib/references_site.py` that names the British spelling of "license" on purpose, since it is the line that rewrites it. In the search route's text in `api/routes.py` a colon takes the place of a double hyphen on the line that changed.
+- The modules a kept table keys (`physics/`, `galaxy/`, `util/`, `tuning.py` and the files `band_table_cache.INPUT_FILES` names) keep their spellings until the table-keyed batch, and the files of work still open keep theirs until it lands.
+- 32 first lines of existing docstrings changed, which the generated pages show; the pull request lists them. The list of routes (`docs/generated/api-routes.md`), which quotes the first sentence of each route's docstring, is rebuilt for the one route whose first sentence changed (`system_scene`), and its page of the docs site with it.
+- How it was checked: for the 38 files the parsed code (Python's `ast`) is the same before and after once the docstrings are taken out, so nothing that executes moved; every changed line differs from the old one only in these words (and the one double hyphen); the word list finds none of them left in the 38 files except the two kept spots; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5143+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A password inside the Redis address, the credential of an Authorization header and every secret in the update and install scripts' log lines are now masked, whole and in Boss's form.
+
+### Security
+- SEC.59 (bug): the log mask ended the password of an address such as `redis://:password@host:6379/0` at its first `@` or quote, but the password runs to the last `@` before the host, so the rest of a password holding an `@` reached the log (`redis://:XXXXXXX@longsecret99@host...`), and a password holding a quote was not masked at all. It is now masked whole in Boss's form: the first 4 and last 2 characters with X's between, and all X's under 12 characters. The update and install scripts' own mask, used when Python is not there, ends it at the same place.
+- SEC.60 (bug): `redis.url` and `ratelimit.storage_uri` are not secret settings, so the Settings page and `python3 -m planetgen.cli.config get` showed a password inside them whole, while the database password was hidden. They now show it masked the same way, and so do the review of a save, its audit row and what `config set` prints. Such a setting is changed on the server (`python3 -m planetgen.cli.config set`, `config.json` or its environment variable) while it holds a password, because the page's box would hold the masked text and a save would write that over the password; the file still gets the address as it was typed.
+- SEC.75 (bug): in a log line holding an `Authorization` header with a scheme other than Bearer or Basic, such as GitHub's `Authorization: token ...` or `Digest ...`, the mask hid the scheme word and logged the credential after it whole. It now masks the credential after the scheme word, whatever the scheme. Outside a header, the word after `basic` or `bearer` was masked whatever it was ("basic checks passed" was logged as "basic XXXXXX passed"); now only a word that looks like a credential is.
+- SEC.74 (bug): the update, install and deploy scripts asked Python to mask a log line only when their own quick check, written by hand, thought it held a secret, and that check knew fewer words than the mask and only a first capital, so lines such as `MYSQL_PASSWORD=...`, `API_KEY=...`, `TOKEN: ...` or a `Bearer` token were logged whole even with Python there. The check is now made from the mask's own words, so it cannot know fewer. Without Python, the scripts' own mask now follows the same rules and writes Boss's form too (it wrote six X's whatever the length and knew only an address and `name=value`); the one thing it cannot know without Python is the settings' secret values.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5142+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A sign-in lock now counts every spelling of a name that signs in to the same account; a guesser used to get ten free tries per spelling.
+
+### Security
+- SEC.58 (bug): the accounts table compares names blind to case, accents, width and the characters it ignores, so `ädmîñ`, `ＡＤＭＩＮ` and `ad` + a zero-width space + `min` all sign in to `admin`, but the per-name sign-in lock only lowered case and trimmed spaces, so it counted each spelling apart. Someone guessing passwords from many addresses got ten free tries per spelling instead of ten in all. A failed sign-in is now counted under the name of the account the database finds for what was typed, and a name that finds no account is folded the way the table compares names (case, accents, width and the characters it ignores), so every spelling adds to one count and locks the account itself. The Lockouts page and `python3 -m planetgen.cli.lift_lockout --user` lift a lock by any spelling that reaches the account. A browser that holds the account's device cookie still passes its lock when it types the account's own name.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5141+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The check that every broad error handler logs or re-raises passes on main again.

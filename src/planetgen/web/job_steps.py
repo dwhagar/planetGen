@@ -75,8 +75,8 @@ def merged_stages(steps):
 
 def collapse(steps, title):
     """
-    `steps` as they run: every group of two or more neighbouring steps that are generation commands a run can hold is one step
-    `planetgen run-job SPEC` (labelled `title`, or "Rest of the job" when the job has other generating steps outside the group),
+    `steps` as they run: every group of two or more neighboring steps that are generation commands a run can hold is one step
+    `planetgen run-job SPEC` (labeled `title`, or "Rest of the job" when the job has other generating steps outside the group),
     its stages the group's. Any other step, and a group of one (already the one run of its own command), is left as it is.
     """
     entries = [entry_of(step) for step in steps]
