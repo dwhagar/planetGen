@@ -3718,8 +3718,18 @@ def insert_asteroid_belt(conn, belt: AsteroidBelt, star_system_id, orbital_index
         "star_system_id": star_system_id, "star_id": star_id, "orbital_index": orbital_index, "host_node_id": host_node_id, "host_planet_id": host_planet_id})
 
     _insert_composition(conn, "asteroid_belt_composition", "belt_id", belt_id, belt.composition)
+    insert_belt_members(conn, belt_id, belt.members)
 
-    for member in belt.members:
+    return belt_id
+
+
+def insert_belt_members(conn, belt_id, members):
+    """
+    Inserts the `belt_members` rows of the belt `belt_id`: one for each of `members` (`AsteroidBelt.members`, the dicts of `belt.make_member`), its distance in km.
+    The one place the rows are written: `insert_asteroid_belt` calls it for a new belt, and the admin edit (`db.edits._save_belt`, ADM.158) for a belt it saves
+    again, after deleting the rows the belt had.
+    """
+    for member in members:
         conn.execute(
             "INSERT INTO belt_members (belt_id, member_rank, mass_kg, radius_km, distance_km, eccentricity, inclination_deg, ascending_node_deg, arg_periapsis_deg,"
             " mean_anomaly_deg, taxon, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status, soter_mu, scatter_tag,"
@@ -3730,8 +3740,6 @@ def insert_asteroid_belt(conn, belt: AsteroidBelt, star_system_id, orbital_index
              member["metal_fraction"], member["water_fraction"], member["ice_fraction"], member["status"], member["soter_mu"], member["scatter_tag"],
              member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"]),
         )
-
-    return belt_id
 
 
 COMET_FIELDS = (
