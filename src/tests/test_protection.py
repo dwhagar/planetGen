@@ -384,4 +384,4 @@ def test_the_pressure_row_names_the_gravity_from_the_frames_recommended_limit():
     earth = World(101.3, 15, {"N2": 0.78, "O2": 0.21}, gravity_ms2=constants.EARTH_GRAVITY)
     heavy = World(101.3, 15, {"N2": 0.78, "O2": 0.21}, gravity_ms2=1.6 * constants.EARTH_GRAVITY)
     assert "gravity" not in protection.pressure_need(earth)[2]
-    assert "the gravity is 1.60 g" in protection.pressure_need(heavy)[2]
+    assert "the gravity is 1.6 g" in protection.pressure_need(heavy)[2]
