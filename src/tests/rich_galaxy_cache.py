@@ -28,6 +28,8 @@ import sys
 import tempfile
 import time
 
+from tests.buildid import IGNORED_ENV
+
 ENVIRONMENT_VARIABLE = "PLANETGEN_RICH_GALAXY_CACHE"
 """str: The folder that holds the dumps. Set to a folder every machine can reach, the dumps are shared by them; set but empty, no cache (TEST.807); unset, the folder of this machine (`default_folder`)."""
 
@@ -190,7 +192,7 @@ def key_of(config, package_root, tests_root, data_root=None, extra_files=(), env
     if data_root and os.path.isdir(data_root):
         add_tree(data_root, names_only=True)
     for name, value in sorted((os.environ if environ is None else environ).items()):
-        if name.startswith("PLANETGEN_") and name != FULL_KEY_VARIABLE and not name.endswith(PLACE_ENDINGS) and not any(part in name for part in MACHINE_VARIABLES):
+        if name.startswith("PLANETGEN_") and name != FULL_KEY_VARIABLE and name not in IGNORED_ENV and not name.endswith(PLACE_ENDINGS) and not any(part in name for part in MACHINE_VARIABLES):
             digest.update(f"{name}={value}".encode())
     connection = pymysql.connect(host=config.host, port=config.port, user=config.user, password=config.password)
     try:

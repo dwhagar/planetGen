@@ -146,6 +146,10 @@ def test_the_key_changes_with_a_file_of_the_package_or_the_data_and_not_otherwis
     (package / "physics").mkdir(exist_ok=True)
     (package / "physics" / "table.py").write_text("RATE = 1.0\n")                                  # TEST.936: a table of the value laws is not in the default key ...
     assert key() == first
+    logging = {"PLANETGEN_PROGRESS_LOG": "/tmp/a.jsonl", "PLANETGEN_FAILURE_LOG": "/tmp/b.txt"}   # TEST.936: where a run logs is not what the galaxy is made of (buildid.IGNORED_ENV)
+    bare = cache.key_of(config, str(package), str(tests), str(data), environ={}, value_laws_changed=False)
+    assert cache.key_of(config, str(package), str(tests), str(data), environ=logging, value_laws_changed=False) == bare
+    assert cache.key_of(config, str(package), str(tests), str(data), environ={"PLANETGEN_SOME_DIAL": "2"}, value_laws_changed=False) != bare
     full = {cache.FULL_KEY_VARIABLE: "1"}
     with_law = cache.key_of(config, str(package), str(tests), str(data), environ=full, value_laws_changed=False)
     (package / "physics" / "table.py").write_text("RATE = 1.5\n")
