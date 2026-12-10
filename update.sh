@@ -232,9 +232,12 @@ else
 fi
 reexec_when_script_changed "$SCRIPT_DIR/update.sh" "$script_before" "$@"      # OPS.301: right after the commits are listed
 ensure_update_guard
-# The scripts below are run directly, so this comes before any of them.
-find "$SCRIPT_DIR" -name '*.sh' -exec chmod +x {} +
-find "$HTML_DIR" -name '*.py' -exec chmod +x {} +
+# The scripts below are run directly, so this comes before any of them. Only regular files, and no folder of another
+# owner is walked: the checkout holds the web user's own folders (state/, jobs/), and chmod follows a link it is handed,
+# so a link planted there under a .sh name had root add execute bits to whatever it named (SEC.72).
+code_owner="$(ls -ld "$SCRIPT_DIR" | awk '{print $3}')"
+find "$SCRIPT_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.sh' -exec chmod +x {} +
+find "$HTML_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.py' -exec chmod +x {} +
 
 # Again, now that the pull may have changed it.
 # shellcheck source=scripts/deploy-common.sh

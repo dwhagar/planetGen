@@ -166,14 +166,18 @@ log_stage 4 8 "Making the web app's Python files and the shell scripts executabl
 # non-executable/unreadable-as-intended after every install. examples/apache/set-permissions.sh (below) re-does this same walk
 # anyway with the correct final ownership, but doing it correctly here
 # too means a plain `sudo ./install.sh` is never the reason this is wrong.
-find "$HTML_DIR" -name '*.py' -exec chmod +x {} +
+# Only regular files, and no folder of another owner is walked: a reinstall finds the web user's own folders (state/,
+# jobs/) in the checkout, and chmod follows a link it is handed, so a link planted there under a .sh name had root add
+# execute bits to whatever it named (SEC.72).
+code_owner="$(ls -ld "$SCRIPT_DIR" | awk '{print $3}')"
+find "$HTML_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.py' -exec chmod +x {} +
 # Every *.sh anywhere in the repo (this script, update.sh,
 # examples/apache/set-permissions.sh, and any future one), not a hardcoded list --
 # git checkouts made from a `core.fileMode=false` machine silently drop
 # the executable bit on ANY file type, not just src/html/'s .py scripts (see
 # docs/TODO.md's "Deployment bugs found in production"), so a script added
 # later doesn't need this list updated to be covered.
-find "$SCRIPT_DIR" -name '*.sh' -exec chmod +x {} +
+find "$SCRIPT_DIR" -type d ! -user "$code_owner" -prune -o -type f -name '*.sh' -exec chmod +x {} +
 
 log_stage 5 8 "Enabling Apache's wsgi, headers and deflate modules (macOS: the gunicorn daemon)"
 # Installs mod_wsgi (libapache2-mod-wsgi-py3) if it's missing, and
