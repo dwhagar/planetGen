@@ -601,6 +601,7 @@ class Launches:
             return False                    # it answers: the connection that was lost was another one, and its user's to replace
         except Exception as exc:  # noqa: BLE001 -- anything but a lost connection is a connection that answers, with an error of its own
             if not store.is_lost_connection(exc):
+                log.swallowed("queue/supervisor", "Launches._reconnect", exc)
                 return False
         try:
             made = self._connect()
