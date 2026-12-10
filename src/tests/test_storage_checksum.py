@@ -271,7 +271,7 @@ WRITERS = {
     ("db/edits.py", "_save_belt"): PARENT,
     ("db/edits.py", "save_star"): MARKS,
     ("db/edits.py", "_save_comet_orbit"): PARENT,
-    ("db/edits.py", "delete_sector_birth_contents"): GONE,
+    ("db/edits.py", "delete_sector_birth_contents"): MARKS + " through store.touch_sector, for each other sector that held something born here (DB.142)",
     ("db/edits.py", "empty_sector"): MARKS + " when the row stays, else the sector goes",
     ("db/fingerprint_tree.py", "store_leaf"): DERIVED,
     ("db/fingerprint_tree.py", "store_residents"): DERIVED,

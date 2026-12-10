@@ -22,8 +22,11 @@ branch_labels = None
 depends_on = None
 
 PC_COLUMNS = ("center_x_pc", "center_y_pc", "center_z_pc")
+"""tuple: The point columns, in parsecs, of a table that stores its object's center."""
 MPC_COLUMNS = ("position_x_mpc", "position_y_mpc", "position_z_mpc")
+"""tuple: The point columns, in milliparsecs, of the two scatters."""
 GALAXY_COLUMNS = ("galaxy_x_pc", "galaxy_y_pc", "galaxy_z_pc")
+"""tuple: A star system's point in the galaxy frame, in parsecs."""
 
 CELL_TABLES = (
     # table, the SQL for its x, y, z in parsecs
@@ -46,12 +49,18 @@ CELL_TABLES = (
 
 
 def _expression(connection, table):
+    """The generation expression of `table.cell_key` as `information_schema` gives it, or None when there is no
+    such column."""
     return connection.execute(sa.text(
         "SELECT GENERATION_EXPRESSION FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = 'cell_key'"), {"table_name": table}).scalar()
 
 
 def upgrade():
+    """Gives each table of `CELL_TABLES` today's `cellkey.sql_cell_key` as its `cell_key` expression, unless the
+    expression already holds the cube number down (it has a `LEAST(`). It reports a step per table, which shows
+    nothing when `legacy/bump_database_to_8_0.py` runs it.
+    """
     connection = op.get_bind()
     for done, (table, expressions) in enumerate(CELL_TABLES):
         current = _expression(connection, table)

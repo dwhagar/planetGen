@@ -20,6 +20,7 @@ _GASES = (
     ("o2", "O2"), ("co2", "CO2"), ("co", "CO"), ("n2", "N2"), ("ar", "Ar"), ("h2", "H2"), ("h2o", "H2O"), ("ch4", "CH4"), ("h2s", "H2S"),
     ("so2", "SO2"),
 )
+"""tuple: `(key, formula)` of each gas: `p_<key>_kpa` was its column, and `formula` is its `gas` in the new rows."""
 
 _CREATE = """
 CREATE TABLE IF NOT EXISTS {kind}_gases (
@@ -33,9 +34,11 @@ CREATE TABLE IF NOT EXISTS {kind}_gases (
     UNIQUE KEY uq_{kind}_gases ({owner}, gas)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The gas table of planets or of moons (`{kind}` and `{owner}` are filled per table)."""
 
 
 def upgrade():
+    """Makes the two gas tables, copies every partial pressure above zero into them, then drops the old columns."""
     connection = op.get_bind()
     for kind in ("planet", "moon"):
         owner = f"{kind}_id"
@@ -43,6 +46,7 @@ def upgrade():
         for key, formula in _GASES:
             column = f"p_{key}_kpa"
             if helpers.exists_column(connection, f"{kind}s", column):
+                # Each pressure above zero, kPa to Pa; IGNORE keeps a row that a stopped run copied already.
                 connection.execute(sa.text(
                     f"INSERT IGNORE INTO {kind}_gases ({owner}, gas, partial_pa)"
                     f" SELECT id, :formula, {column} * 1000 FROM {kind}s WHERE {column} > 0"), {"formula": formula})

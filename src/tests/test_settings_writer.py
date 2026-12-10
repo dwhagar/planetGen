@@ -146,6 +146,8 @@ def test_reset_removes_the_key_and_the_empty_section(config):
     ({"site_name": ""}, "site_name", "at least 1"),
     ({"cache.max_mb": -1}, "cache.max_mb", "greater than or equal"),
     ({"page_cache.max_mb": 0}, "page_cache.max_mb", "greater than"),
+    ({"mysql.statement_timeout_seconds": "inf"}, "mysql.statement_timeout_seconds", "finite number"),    # ADM.161
+    ({"page_cache.max_mb": float("inf")}, "page_cache.max_mb", "finite number"),
 ])
 def test_each_kind_of_refusal_names_its_option(config, changes, option, text):
     before = config.read_bytes()
@@ -451,6 +453,16 @@ def test_cli_set_get_unset_and_restore(config, cli, capsys):
     assert config_cli.main(["restore", name]) == 0
     assert settings.get_settings().jobs.keep == 7
     assert config_cli.main(["restore", "nope.tar.bz2"]) == 1
+
+
+def test_cli_refuses_an_infinite_number_and_writes_nothing(config, cli, capsys):
+    """ADM.161: `set OPTION=inf` handed the text to the model, which took it, and the writer put `Infinity` in
+    config.json; `1e999` parses as infinity."""
+    before = config.read_bytes()
+    for text in ("inf", "1e999", "-Infinity"):
+        assert config_cli.main(["set", f"page_cache.max_mb={text}"]) == 1
+        assert "The setting page_cache.max_mb was refused: Input should be a finite number" in capsys.readouterr().err
+    assert config.read_bytes() == before and cli.rows == [] and backup.list_archives() == []
 
 
 def test_cli_can_set_the_database_options(config, cli, capsys):

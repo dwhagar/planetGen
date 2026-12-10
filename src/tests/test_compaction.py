@@ -162,6 +162,18 @@ def test_the_data_file_states_its_sources_and_is_refused_without_them(monkeypatc
         cp._load()
 
 
+def test_the_texts_of_the_table_name_the_endpoints_the_taper_has():
+    """DOC.124: the method and the taper source said 1e19 to 1e21 kg after GEN.1637 moved the start to 1e20. The texts are written from the constants now, and the committed table holds what the builder writes."""
+    build = _builder()
+    method, taper = build.taper_texts()
+    assert "between 1e20 and 1e21 kg" in method and "between 1e20 and 1e21 kg" in taper
+    assert build.TAPER_START_KG == cp.TAPER_START_KG and build.TAPER_END_KG == cp.TAPER_END_KG
+    with open(cp.DATA_FILE, encoding="utf-8") as handle:
+        data = json.load(handle)
+    assert data["method"] == method and data["sources"]["taper"] == taper
+    assert data["taper_start_kg"] == build.TAPER_START_KG and data["taper_end_kg"] == build.TAPER_END_KG
+
+
 def test_the_drawn_porosity_cut_is_the_belt_ledgers_cut():
     """`compaction.DRAWN_POROSITY_BELOW_KG` repeats `belt_ledger.L1_MASS_KG` (the ledger cannot be imported by compaction without a cycle), so the two are held equal here."""
     from planetgen.physics import belt_ledger, compaction

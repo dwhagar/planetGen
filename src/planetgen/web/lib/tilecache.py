@@ -592,9 +592,9 @@ def _write_atomically(path, suffix, write, ahead=False):
     try:
         os.makedirs(directory, mode=0o750, exist_ok=True)
         fd, tmp_path = tempfile.mkstemp(dir=directory, prefix=".tmp-", suffix=suffix)
-        write(fd)
         if ahead:
-            os.chmod(tmp_path, AHEAD_MODE)
+            os.fchmod(fd, AHEAD_MODE)       # SEC.62: on the open file (`write` closes it), never by its name, which a link could take while root writes
+        write(fd)
         os.replace(tmp_path, path)
         return True
     except OSError:

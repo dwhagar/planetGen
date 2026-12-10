@@ -26,6 +26,8 @@ OLD_COLUMNS = ('temp_polar_k', 'temp_north_k', 'temp_equator_k', 'temp_south_k',
 
 
 def upgrade():
+    """Adds the band columns that `planets` or `moons` lacks and drops the old temperature columns it still has, in one
+    statement a table."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} {definition}" for column, definition in NEW_COLUMNS
@@ -36,4 +38,5 @@ def upgrade():
 
 
 def downgrade():
+    """Refuses: the migrations of this database only go forward."""
     raise NotImplementedError("the migrations of this database only go forward")

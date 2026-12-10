@@ -8,7 +8,9 @@ update.sh).
 
 Reads the running server's settings with CONFIG GET and prints one warning
 per setting that is off, each with the exact line to add to the Redis
-config (examples/redis/planetgen.conf has them all). Never changes a
+config (examples/redis/planetgen.conf has them all). It also warns when
+the connection is the server's default user with no password (SEC.39;
+examples/redis/planetgen-acl.conf has the user to add instead). Never changes a
 setting or a file, and always exits 0: this only warns. Needs the `redis`
 package from planetGen's virtual environment.
 """
@@ -20,13 +22,17 @@ WANTED = {
     "maxmemory-policy": ("noeviction", "Redis may throw away queue entries or lockouts when memory fills",
                          "maxmemory-policy noeviction"),
 }
+"""dict: setting to `(the value wanted, what goes wrong with another, the lines to add)`; `problems` warns about each
+setting whose value differs."""
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+"""set: the addresses that reach only this machine; any other `127.` address counts as well."""
 
 
 def listens_beyond_loopback(bind):
     """Whether a `bind` value (space-separated addresses, `-` marking optional ones) reaches past this machine."""
     addresses = [a.lstrip("-") for a in bind.split()]
     return not addresses or any(a not in LOOPBACK and not a.startswith("127.") for a in addresses)
+
 
 ACL_LINES = ("user default off\n"
              "user planetgen on >A-LONG-RANDOM-PASSWORD ~* &* +@all -@dangerous +config|get +info +client|list\n"
@@ -73,6 +79,9 @@ def problems(config):
 
 
 def main(argv):
+    """Reads the settings of the Redis server at `argv[1]` and prints, on standard error, each one planetGen does not want
+    with the lines to add, or one line on standard output when all is well. Always gives 0: a server whose settings
+    cannot be read is skipped with a warning."""
     import redis
     from planetgen.util import secrets_mask
 
@@ -86,6 +95,7 @@ def main(argv):
               "(CONFIG may be disabled).", file=sys.stderr)
         return 0
     found = problems(config)
+    # SEC.39: who this connection logged in as, and whether the default user is on with no password.
     try:
         opened = open_access_problem(client.execute_command("ACL", "WHOAMI"), client.acl_getuser("default").get("flags"))
     except Exception:  # noqa: BLE001 -- Redis before 6, or a user not allowed ACL: nothing to say

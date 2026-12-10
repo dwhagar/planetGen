@@ -16,6 +16,7 @@ depends_on = None
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -23,6 +24,9 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds `galaxy_shape.pinned_stellar_mass_solar` where it is missing and creates the empty `galaxy_shape_pins`
+    unless it is there.
+    """
     connection = op.get_bind()
     if not _has_column(connection, "galaxy_shape", "pinned_stellar_mass_solar"):
         op.execute("ALTER TABLE galaxy_shape ADD COLUMN pinned_stellar_mass_solar DOUBLE NULL AFTER halo_min_luminosity_sol")

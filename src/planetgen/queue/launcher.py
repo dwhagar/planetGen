@@ -36,7 +36,8 @@ from planetgen.util.settings import get_settings
 KILLED = "killed"
 """str: The error kind of an attempt whose process ended on a signal (`Launcher._outcome`)."""
 RETRIES = 1
-"""int: How many times a unit whose process died without ending its attempt is handed out again (what RQ's `Retry(max=1)` did)."""
+"""int: How many times a unit whose process died without ending its attempt is handed out again (what RQ's `Retry(max=1)` did). Hand-outs are counted, not attempts: an attempt that gave its memory back
+or that the unit's own process ran again after a passing failure is not one (`ledger.uncounted_attempts`, OPS.401)."""
 
 RUNNER = "planetgen.queue.forkedjob.run"
 """str: What a handed-out job runs in its process."""
@@ -234,7 +235,7 @@ class Launcher:
             outcome, kind, text = self._outcome(started, exit_)
             ledger.end_running(self.control, found, outcome, error_kind=kind, error_text=text)
             page = started.row["command"] == pagerun.STEP
-            again = not page and row["attempt"] - ledger.stopped_attempts(self.control, found) <= RETRIES
+            again = not page and row["attempt"] - ledger.uncounted_attempts(self.control, found) <= RETRIES
             ledger.set_job_state(self.control, found, "ready" if again else "failed", waited=None if again else text[:ledger.WAITED_CHARS])
             if again and kind == KILLED:
                 self._grow(found, started)
@@ -321,7 +322,7 @@ class Launcher:
             text = "the supervisor that handed the job out ended and its process is gone"
             ledger.end_running(self.control, row["id"], "lost", error_kind="lost", error_text=text)
             page = row["command"] == pagerun.STEP
-            again = not page and row["attempt"] - ledger.stopped_attempts(self.control, row["id"]) <= RETRIES      # OPS.349: the budget `ended` counts by; an attempt that gave its memory back is not one of the unit's tries here either
+            again = not page and row["attempt"] - ledger.uncounted_attempts(self.control, row["id"]) <= RETRIES      # OPS.349, OPS.401: the budget `_settle` counts by; an attempt it does not count is not one of the unit's tries here either
             ledger.set_job_state(self.control, row["id"], "ready" if again else "failed", waited=None if again else text)
             if page:
                 pagerun.fail_rest(self.control, row["run_id"], text)
@@ -469,14 +470,14 @@ class Launcher:
             return {"page_step": True, "run": row["run_id"], "row": row["id"], "kind": row["command"], "retries_left": 0}
         if row["command"] == planrows.OPENING:         # the cut of a stage (`planrows.queue_opening`)
             named = _arguments(row)
-            return {"opening": True, "run_id": named["run_id"], "stage": named["index"], "kind": row["command"], "row": row["id"], "retries_left": max(0, RETRIES - row["attempt"] + ledger.stopped_attempts(self.control, row["id"]))}
+            return {"opening": True, "run_id": named["run_id"], "stage": named["index"], "kind": row["command"], "row": row["id"], "retries_left": max(0, RETRIES - row["attempt"] + ledger.uncounted_attempts(self.control, row["id"]))}
         opened = self.control.execute("SELECT arguments FROM engine_jobs WHERE run_id = ? AND stage = ? AND command = 'open' AND item_key = ''", (row["run_id"], row["stage"])).fetchone()
         plan = json.loads(opened["arguments"]) if opened and opened["arguments"] else {}
         if "run_id" not in plan or "index" not in plan:
             raise LookupError(f"the stage {row['stage']!r} of ledger run {row['run_id']} has no open row that names its run and index")
         unit = _arguments(row)
         return {"run_id": plan["run_id"], "stage": plan["index"], "unit": int(row["item_key"]), "kind": row["command"], "args": unit.get("args", {}), "cost": unit.get("cost"), "row": row["id"],
-                "retries_left": max(0, RETRIES - row["attempt"] + ledger.stopped_attempts(self.control, row["id"]))}
+                "retries_left": max(0, RETRIES - row["attempt"] + ledger.uncounted_attempts(self.control, row["id"]))}
 
     def start(self, row):
         """Hands the job out: marked `running`, then one fork. Returns the `Started`, or `None` for a row another turn took."""
