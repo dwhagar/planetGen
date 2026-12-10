@@ -40,8 +40,11 @@ if swapon --show=NAME --noheadings | grep -q .; then
     log_info "Swap is already on:"
     swapon --show | log_lines info
     if ! grep -qE '^[^#]*[[:space:]]swap[[:space:]]' /etc/fstab; then
-        log_warning "no swap line in /etc/fstab, so it will not come back after a reboot."
+        # Swap is on now but will not survive a reboot, and keeping it across reboots is half of what this script is for (OPS.405):
+        # that is an error, and the status says so, as it does when the fstab line cannot be added below.
+        log_error "There is no swap line in /etc/fstab, so the swap shown above will not come back after a reboot."
         log_error "Add one for the file or partition shown above, or turn it off (swapoff -a) and run this again."
+        exit 1
     fi
     exit 0
 fi
@@ -75,8 +78,14 @@ fi
 swapon "$FILE"
 
 if ! grep -qF "$FILE" /etc/fstab; then
-    printf '%s none swap sw 0 0\n' "$FILE" >> /etc/fstab
-    log_info "Added $FILE to /etc/fstab, so it stays on after a reboot."
+    if printf '%s none swap sw 0 0\n' "$FILE" >> /etc/fstab 2>/dev/null; then
+        log_info "Added $FILE to /etc/fstab, so it stays on after a reboot."
+    else
+        # Swap is on now, but without its line it will not come back after a reboot (OPS.405): an error, with the line to add.
+        log_error "Could not add $FILE to /etc/fstab, so the swap is on now but will not come back after a reboot."
+        log_error "Add this line to /etc/fstab: $FILE none swap sw 0 0"
+        exit 1
+    fi
 fi
 
 printf 'vm.swappiness=10\n' > "$SYSCTL_FILE"

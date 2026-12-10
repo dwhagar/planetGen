@@ -17,8 +17,9 @@
 #   install-dir defaults to /var/lib/planetGen (the checkout: src/, db/,
 #               scripts/, config.json, .git, ... -- install.sh and
 #               update.sh pass the checkout they run from)
-#   state-dir   defaults to <install-dir>/state, the files the web app
-#               writes at run time (the maintenance-mode flag, ...)
+#   state-dir   defaults to PLANETGEN_STATE_DIR, else /var/lib/planetGen/state (OPS.406: the folder the app, the maintenance
+#               switch, the backups and create-cache-dir.sh use), the files the web app writes at run time
+#               (the maintenance-mode flag, ...)
 #
 # What it does (SEC.37: no file the web user can write is ever run as root; install.sh and update.sh run git, python and the
 # scripts in this tree as root):
@@ -51,7 +52,7 @@ export LOG_COMPONENT
 source "$(dirname "${BASH_SOURCE[0]}")/../../scripts/logrecord.sh"
 
 INSTALL_DIR="${1:-/var/lib/planetGen}"
-STATE_DIR="${2:-$INSTALL_DIR/state}"
+STATE_DIR="${2:-}"
 
 if [[ $EUID -ne 0 ]]; then
     log_error "must be run as root (needs chown/chgrp), e.g.:"
@@ -71,6 +72,16 @@ if [[ ! -d "$INSTALL_DIR/src/html" ]]; then
         log_error "  running when it pulled this change still passes src/html: run ./update.sh again."
     fi
     exit 1
+fi
+
+# The state folder is the one everything else reads (OPS.406): `PLANETGEN_STATE_DIR`, else /var/lib/planetGen/state, which
+# deploy-paths.py says (read under -I, as create-cache-dir.sh reads it, because this runs as root); a second argument names another.
+if [[ -z "$STATE_DIR" ]]; then
+    STATE_DIR="$(cd / && "${PYTHON:-python3}" -I "$(dirname "${BASH_SOURCE[0]}")/deploy-paths.py" "$INSTALL_DIR" 2>/dev/null | sed -n 3p)" || true
+    if [[ -z "$STATE_DIR" ]]; then
+        log_error "could not read the state directory from deploy-paths.py; nothing was changed."
+        exit 1
+    fi
 fi
 
 # shellcheck source=examples/apache/apache-identity.sh
