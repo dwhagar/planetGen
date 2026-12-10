@@ -118,9 +118,13 @@ def inner_coefficient(p, alpha):
 
 
 def outer_coefficient(p, alpha):
-    """`f_31`, the same for the outer planet: `1/2 ((2p - 1) + alpha D) b_{1/2}^{(p-1)}`, less the indirect term `2 alpha` for 2:1."""
+    """
+    `f_31`, the same for the outer planet: `1/2 ((2p - 1) + alpha D) b_{1/2}^{(p-1)}`, less for 2:1 the indirect term of the OUTER body's own disturbing function, `1 / (2 alpha^2)` (GEN.1984; in
+    units `G m / a'`, the indirect part is `-(1/2) (a' / a)^2`). The term `2 alpha` that stood here is the indirect part of the INNER body's function; the two are equal only at exact resonance, where
+    `alpha^3 = 1/4`, so the table value of 0.4284 there is unchanged and off resonance the old coefficient was 20 percent low at 5 percent inside and 50 percent high at 5 percent wide.
+    """
     value = 0.5 * ((2.0 * p - 1.0) * _laplace(p - 1, alpha) + alpha * _laplace(p - 1, alpha, True))
-    return value - 2.0 * alpha if p == 2 else value
+    return value - 0.5 / alpha ** 2 if p == 2 else value
 
 
 def classify_pair(period_inner, period_outer):
