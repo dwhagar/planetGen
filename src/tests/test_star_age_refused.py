@@ -56,4 +56,7 @@ def test_no_law_takes_the_rogue_reference_age_for_a_missing_one():
     """The constant is the age scale of the rogue giant's cooling law (`rogue_surface`) and its definition; nowhere else may a missing age become it."""
     holders = sorted(path.name for path in PHYSICS.glob("*.py") if re.search(r"\bROGUE_EARTH_REFERENCE_AGE_GY\b", path.read_text(encoding="utf-8")))
     assert holders == ["rogue_surface.py", "star_age.py"] or holders == ["rogue_surface.py"], holders
+    everywhere = sorted(str(path.relative_to(PHYSICS.parent)) for path in PHYSICS.parent.rglob("*.py")
+                        if path.name != "tuning.py" and re.search(r"\bROGUE_EARTH_REFERENCE_AGE_GY\b", path.read_text(encoding="utf-8")))
+    assert [name for name in everywhere if not name.startswith("physics/")] == [], everywhere      # GEN.2046: the sheet no longer takes it for an interstellar body
     assert tuning.ROGUE_EARTH_REFERENCE_AGE_GY == 4.5

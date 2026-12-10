@@ -1400,7 +1400,9 @@ def _small_body_rows(conn, kind, object_id, row):
     if kind in ("interstellar_comet", "asteroid_field"):
         if row["galactic_radius_pc"] is None:
             return []
-        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), tuning.ROGUE_EARTH_REFERENCE_AGE_GY, row["ice_mass_fraction"], seed=object_id))   # GEN.1956: a body of no star has no age to read, so its gas ratios are worked at the reference age, named here and not taken in the law
+        if row["age_gy"] is None:
+            return []
+        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), row["age_gy"], row["ice_mass_fraction"], seed=object_id))   # GEN.2046: the age of its own material, drawn when it was made; a row made before v289 has none, and no age is taken for it
     star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE id = ?", (row["star_id"],)).fetchone() if row["star_id"] else None
     if star is None:
         star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE star_system_id = ? ORDER BY id LIMIT 1", (row["star_system_id"],)).fetchone()
@@ -1486,8 +1488,8 @@ EXTRA_COLUMNS = {
     "moons": (*regional_temperature.BAND_COLUMNS, "temp_mean_swing_k"),
     "asteroid_belts": ("star_system_id", "star_id", "ice_mass_fraction", "distance_km", "formation_snow_line_au"),      # GEN.1420, GEN.1487: the isotope lines of the ices
     "comets": ("star_system_id", "star_id", "ice_mass_fraction", "perihelion_distance_km"),
-    "interstellar_comets": ("ice_mass_fraction", "galactic_radius_pc"),      # GEN.1487: no host star, so the gas of the galaxy at its radius
-    "asteroid_fields": ("ice_mass_fraction", "galactic_radius_pc"),
+    "interstellar_comets": ("ice_mass_fraction", "galactic_radius_pc", "age_gy"),      # GEN.1487: no host star, so the gas of the galaxy at its radius; GEN.2046: and the age of its material
+    "asteroid_fields": ("ice_mass_fraction", "galactic_radius_pc", "age_gy"),
     "stars": ("lifespan_gy", "metallicity_fe_h", "age_gy", "star_system_id", "star_type"),    # GEN.1026: the carbon or S star row, UX.254: the chemistry rows
 }
 """dict: The columns `sheet` reads of each table beyond the stored columns of its specs."""
