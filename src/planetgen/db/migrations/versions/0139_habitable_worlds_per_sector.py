@@ -20,9 +20,11 @@ branch_labels = None
 depends_on = None
 
 BATCH = 1000
+"""int: Block rows written by one `executemany`."""
 
 
 def upgrade():
+    """Adds the two `habitable_worlds` columns, counts the habitable worlds of every filled sector, then makes the block totals again."""
     connection = op.get_bind()
     helpers.add_column_instant(connection, "sector_stats", "habitable_worlds", "INT NULL", after="total_luminosity_sol")
     helpers.add_column_instant(connection, "galaxy_block_stats", "habitable_worlds", "BIGINT UNSIGNED NOT NULL DEFAULT 0",
@@ -33,7 +35,8 @@ def upgrade():
 
 def _count_sectors(connection):
     """Counts the habitable planets and moons of every filled sector, a shell at a time."""
-    floor = habitability.POTENTIALLY_HABITABLE_MIN_SCORE
+    floor = habitability.POTENTIALLY_HABITABLE_MIN_SCORE    # the floor of the code that runs the migration
+    # `bright_level_sol` 0: a generated sector (see `sector_stats` in `schema.sql`).
     shells = [row[0] for row in connection.execute(sa.text(
         "SELECT DISTINCT shell_index FROM sector_stats WHERE bright_level_sol = 0 ORDER BY shell_index")).fetchall()]
     for done, shell in enumerate(shells, start=1):
@@ -65,7 +68,7 @@ def _rebuild_blocks(connection):
             block_stats.accumulate(cells, (r[0], r[1], r[2]), *r[3:])
         alembic_runner.report_progress("Block totals", done, len(shells))
     connection.execute(sa.text("DELETE FROM galaxy_block_stats"))
-    columns = [column for column in block_stats.COLUMNS if column != "mass_sum_kg"]    # the column is added by 0162
+    columns = [column for column in block_stats.COLUMNS if column != "mass_sum_kg"]    # the column is added by 0168
     insert = sa.text(
         "INSERT INTO galaxy_block_stats (" + ", ".join(columns) + ") VALUES ("
         + ", ".join(":" + column for column in columns) + ")")

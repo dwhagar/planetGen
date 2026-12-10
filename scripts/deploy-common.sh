@@ -18,11 +18,14 @@
 # shellcheck source=scripts/logrecord.sh
 declare -F log_record >/dev/null || source "$(dirname "${BASH_SOURCE[0]}")/logrecord.sh"
 
+# planetGen's own virtual environment, which every step runs from once it exists (OPS.45; PLANETGEN_VENV moves it).
 VENV="${PLANETGEN_VENV:-/usr/local/planetgen/venv}"
+# macOS: gunicorn's log folder, and the label and installed file of its launchd daemon.
 MACOS_LOG_DIR=/usr/local/planetgen/log
 GUNICORN_LABEL=org.planetgen.gunicorn
 GUNICORN_PLIST="/Library/LaunchDaemons/$GUNICORN_LABEL.plist"
 
+# Whether this host is macOS: there gunicorn runs under launchd instead of Apache, and there is no systemd or apt.
 is_macos() {
     [[ "$(uname -s)" == Darwin ]]
 }
@@ -90,8 +93,6 @@ default_python() {
     command -v python3 || command -v python || true
 }
 
-# After install-python-deps.sh: the site runs from the venv it made
-# (OPS.45), so every later step uses that Python.
 # From here on `update.sh` appends every line it prints to `update.log` in the log folder (OPS.101), after the lines it printed before the
 # folder was known (`log_file_begin`). The folder is the code's to say (`config.json`'s `log_dir`), so the new checkout is asked; with no
 # virtual environment yet, or no folder to write, the lines stay on the screen only.
@@ -118,6 +119,8 @@ start_error_log() {
     log_error_file_to "$path" "$VENV/bin/python"
 }
 
+# After install-python-deps.sh: the site runs from the venv it made
+# (OPS.45), so every later step uses that Python.
 use_site_python() {
     PYTHON="$VENV/bin/python"
 }
@@ -191,8 +194,9 @@ render_systemd_unit() {
 
 # OPS.110, with SEC.43's Update button: installs every maintenance unit of planetGen (examples/maintenance) into /etc/systemd/system
 # (SYSTEMD_UNIT_DIR overrides it, for tests), each rendered for this checkout, its virtual environment and its state folder, and
-# enables the timers except the unattended update's, which a deploy only installs and says how to turn on. install.sh and update.sh call it with no arguments on every deploy; examples/maintenance/install-maintenance-
-# timer.sh is a thin caller of this same function. The gunicorn unit (examples/systemd) is not part of it: it stays a manual copy.
+# enables the timers except the unattended update's, which a deploy only installs and says how to turn on. install.sh and
+# update.sh call it with no arguments on every deploy; examples/maintenance/install-maintenance-timer.sh is a thin caller of
+# this same function. The gunicorn unit (examples/systemd) is not part of it: it stays a manual copy.
 #
 #   the monthly orbit update       planetgen-orbits@.service/.timer (one timer instance per database)
 #   the unattended update          planetgen-update.timer (and the service it and the Update button start)
@@ -211,6 +215,7 @@ render_systemd_unit() {
 # the replacement is logged. A checkout, environment or state path that is empty or has a space or a special character is refused
 # (nothing is written). UNIT_STATE_DIR overrides the state folder deploy-paths.py gives. Linux with systemd only. Returns 1 when
 # something was refused or could not be done (it has said what); a deploy only warns.
+# The empty file the admin pages' Update button makes in the state folder; planetgen-update.path watches for it.
 UPDATE_REQUEST_NAME=update.request
 install_maintenance_units() {
     is_macos && return 0
@@ -264,9 +269,13 @@ install_maintenance_units() {
         return 0
     }
 
+    # The units in turn. The orbit and tile timers are templates, enabled once per database further down; orbits_new
+    # and tiles_new remember that a template was installed just now, which a deploy enables (and nothing else).
     place_unit planetgen-orbits@.service 1
     place_unit planetgen-orbits@.timer 1
     [[ "$UNIT_ACTION" == installed ]] && orbits_new=1
+    # The update service is what both the timer and the Update button start, so it is wanted when either is; the timer
+    # itself is switched on only with --enable-all (the installer script, run by a person).
     place_unit planetgen-update.service $(( update_timer || update_button ))
     place_unit planetgen-update.timer "$update_timer"
     (( update_timer )) && (( enable_all )) && to_enable+=(planetgen-update.timer)
@@ -332,8 +341,8 @@ ensure_gunicorn_daemon() {
 # www-data running the web app. planetgen/names/wordlists.py checks
 # nltk.data.find() before ever calling download(), so once this
 # directory (on nltk's default search path) has it, nothing downloads
-# again. See docs/TODO.md's "Deployment bugs found in production" for
-# the PermissionError on /var/www/nltk_data this avoids.
+# again. See CHANGELOG.md, version 5.2.1 (2026-09-06), for the
+# PermissionError on /var/www/nltk_data this avoids.
 ensure_nltk_words() {
     local dir="$1"
     mkdir -p "$dir"
@@ -435,8 +444,9 @@ redis_answers() {
 # block) and wsgi (runs the Flask app: every page and the API). mod_wsgi
 # comes from libapache2-mod-wsgi-py3, installed here when apt can.
 # Warns rather than fails when Apache itself isn't installed yet. Sets
-# APACHE_NEEDS_RESTART=1 when it installed or enabled mod_wsgi, so the caller can say
-# a restart (only mod_wsgi does; the other modules load on a reload).
+# APACHE_NEEDS_RESTART=1 when it installed or enabled mod_wsgi, so the
+# reload restarts Apache instead (only mod_wsgi needs a restart to load;
+# the other modules load on a reload).
 ensure_apache_modules() {
     if ! command -v a2enmod >/dev/null 2>&1; then
         log_warning "a2enmod not found -- is apache2 installed?"
@@ -830,11 +840,11 @@ check_apache_venv_rules() {
 }
 
 # mod_wsgi embeds the Python it was built against, not whatever `python3`
-# is. The libraries (which live in that Python's own
-# site-packages) are set up for $PYTHON, so the two must be the same
-# version or Apache won't see them (with the venv, $PYTHON is the venv's
-# python, which is made from the system's). Warns rather than fails: the fix
-# is a package choice for the admin.
+# is, and runs the site from the virtual environment (python-home): the
+# environment's libraries are built for its own Python ($PYTHON by now,
+# made from the system's), so the two must be the same version or Apache
+# can't use them. Warns rather than fails: the fix is a package choice for
+# the admin.
 check_mod_wsgi_python() {
     local so="" candidate built ours
     for candidate in /usr/lib/apache2/modules/mod_wsgi.so /usr/lib64/httpd/modules/mod_wsgi*.so; do
@@ -874,6 +884,7 @@ script_sum() {      # git is required here and is the tool the pull uses; sha256
     git hash-object "$1"
 }
 
+# The run again described above: `reexec_when_script_changed SCRIPT CHECKSUM_BEFORE ARGS...`.
 reexec_when_script_changed() {
     local script="$1" before="$2"
     shift 2
@@ -886,13 +897,14 @@ reexec_when_script_changed() {
     exec bash "$script" "$@"
 }
 
+# Runs the guard's command (`planetgen.cli.update_guard begin|end ...`) from the checkout's code with the venv's python.
 update_guard() {
     (cd / && PYTHONPATH="$SCRIPT_DIR/src${PYTHONPATH:+:$PYTHONPATH}" \
         "$VENV/bin/python" -m planetgen.cli.update_guard "$@")
 }
 
-# `update.sh --reset-jobs`: stops everything the update guard lists, kills the
-# queue workers and empties the jobs table, the work lease and the Redis queues
+# `update.sh --reset-jobs`: stops everything the update guard lists, then
+# empties the jobs table, the work lease and the Redis queues
 # (`planetgen.cli.reset_jobs`), once, before the guard is taken. Like the guard
 # it waits for a checkout and a virtual environment that have it.
 reset_jobs_once() {
@@ -958,6 +970,9 @@ ensure_update_guard() {
     fi
 }
 
+# update.sh's EXIT trap: a failed update says which step and command it stopped at, the guard is ended (the site opens
+# again after a good update, and stays closed, saying why, after a failed one), and update.log and error.log get every
+# record before the update ends.
 finish_update_guard() {
     local status=$?
     log_exit_failure "The update" "$status"
@@ -978,7 +993,8 @@ finish_update_guard() {
 # of each list), is just what the Apache reload and the /api/health check need and runs BEFORE the reload, so the reload
 # cannot interrupt it; it starts no other phase. Stage 2, the full warm-up (the opening phase is already stored), runs
 # AFTER the reload and the health check, and update.sh stays up showing its bar until it ends. Args: the stage's
-# name, then what `planetgen warm` is asked to build (nothing: every phase). Each stage has a time limit,
+# number and the number of stages (said as "part 1 of 2"), the stage's name, then what `planetgen warm` is asked to
+# build (nothing: every phase). Each stage has a time limit,
 # WARM_STAGE_SECONDS (default 4 hours, OPS.95: a first warm-up after a new epoch takes far longer than the 30 minutes it
 # once had; 0 means none), told in the stage's first line. The run writes its own record to warmup.log in the log folder (OPS.96: `planetgen warm` appends it
 # itself, in local time with its zone, so nothing here pipes the output through tee and the bars draw on a terminal). A stage that fails or
@@ -1015,6 +1031,8 @@ duration_words() {
     fi
 }
 
+# One stage of the warm-up, as described above: `run_warm_stage PART PARTS NAME [WHAT...]`. Sets WARM_RESULT for the
+# closing summary and always returns 0.
 run_warm_stage() {
     local name user="" runner=() limit=() status=0 seconds="${WARM_STAGE_SECONDS:-$WARM_STAGE_DEFAULT_SECONDS}" limit_words warm_started=$SECONDS
     name="$(log_lower "$(log_count Part "$1" "$2")"), $3"
@@ -1124,10 +1142,10 @@ retire_config_options() {
         || log_warning "config.json was not cleaned of retired settings (see above); run 'planetgen config check' to see what is left. The update carries on."
 }
 
-# Imports the web app and the generator package with the interpreter the
-# site runs under, as Apache's own user when that user exists, so a
-# library that's installed but unreadable to www-data (or the checkout's
-# own code failing to import) shows up here rather than as a 500.
+# Sets the web app's secret key when none is set (`planetgen.util.secret_key`;
+# it is never printed), as Apache's own user when that user exists, so the
+# web app can read what it writes. A failure only warns: the web app then
+# makes a random key in each process.
 set_secret_key() {
     local user="" runner=()
     if [[ -r "$SCRIPT_DIR/examples/apache/apache-identity.sh" ]]; then
@@ -1144,6 +1162,10 @@ set_secret_key() {
         || log_warning "the secret key could not be set (see above); the web app falls back to a random key per process."
 }
 
+# Imports the web app and the generator package with the interpreter the
+# site runs under, as Apache's own user when that user exists, so a
+# library that's installed but unreadable to www-data (or the checkout's
+# own code failing to import) shows up here rather than as a 500.
 check_app_imports() {
     local user="" runner=()
     if [[ -r "$SCRIPT_DIR/examples/apache/apache-identity.sh" ]]; then

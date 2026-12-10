@@ -18,6 +18,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `scatter_members.radius_au` when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "scatter_members", "radius_au"):
         connection.execute(sa.text("ALTER TABLE scatter_members ADD COLUMN radius_au DOUBLE NULL"))

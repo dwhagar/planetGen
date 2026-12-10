@@ -141,7 +141,9 @@ def main():
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=1)
         handle.write("\n")
-    print(f"written to {args.out}: {len(weights)} gases weighed ({min(w['weight'] for w in weights.values()):.3g} to {max(w['weight'] for w in weights.values()):.3g}), {len(unmeasured)} left at 1")
+    measured = [entry["weight"] for entry in weights.values()]
+    span = f" ({min(measured):.3g} to {max(measured):.3g})" if measured else ""  # OPS.400: a run may weigh no gas at all
+    print(f"written to {args.out}: {len(weights)} gases weighed{span}, {len(unmeasured)} left at 1")
 
 
 if __name__ == "__main__":

@@ -18,6 +18,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `asteroid_belts.host_node_id` when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "asteroid_belts", "host_node_id"):
         connection.execute(sa.text("ALTER TABLE asteroid_belts ADD COLUMN host_node_id SMALLINT NULL"))

@@ -1002,6 +1002,16 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, pages PR.
   Filed by the TODO thread.
 
+- [ ] **UX.350 (bug) The preview card is written non-atomically**
+  `web/seo_pages.py` `og_card` can serve an empty read while it writes.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, pages PR.
+  Filed by the TODO thread.
+
+- [ ] **UX.351 (bug) The list jump box misses rows**
+  A past-end jump drops the range filter; Z-A skips names that start with the jump text; a systems Z-A jump ending in z, Z or 9 shows nothing (collation bound).
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
@@ -6252,11 +6262,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, PR 7770.
   Filed by the TODO thread.
 
-- [ ] **GEN.1980 (bug) A sub-Neptune's radius includes R_atm**
-  envelope_radius_earth leaves out the 9 scale heights above 100 bar; keep Boss's GEN.1862 choice and re-measure the valley.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock.
-  Filed by the TODO thread.
-
 - [ ] **GEN.1981 (bug) Cassini state tilt sign**
   cassini_state.tilt_deg denominator sign; the Moon's 6.7 degrees as a check.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, PR 7758.
@@ -6307,15 +6312,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.2. Owner (TODO, 2026-12-04): Lane 02, report first.
   Filed by the TODO thread.
 
-- [ ] **GEN.1998 The moon rate of large trans-Neptunian dwarf planets**
-  Replaces the 1 in 12; no fraction found yet in the pages read.
-  Version 8.1. Owner (TODO, 2026-12-04): Lane 07, report first, after GEN.2001.
-  Filed by the TODO thread.
-
 - [ ] **GEN.2002 A small-body binary is built as one fission pair**
   Primary spun by the pair's angular momentum, moon at or outside corotation; reads [R2131]. Plan reports/gen2004-pair-plan-2026-12-03/plan.md.
   Version 8.1. Owner (TODO, 2026-12-04): Lane 07, lock, after Boss's storage card.
   Filed by the TODO thread.
+  TODO, 2026-12-10: rescoped under physics wins. No stored body is under 13 km, so the fission law [R2131] is out of range; GEN.2002 is now the impact-satellite law [R2874] for large small bodies, replacing stand-in SBM1 in place (mass ratio log-uniform 1e-6 to 1e-2, orbit 3 to 14 primary radii). Report `reports/gen2002-scope-2026-12-10/REPORT-impact-satellites.md`.
 
 - [ ] **GEN.2004 Near-equal cold classical pairs are built as a pair node**
   Boss, 12:19 PM EST 12-03. Storage card (equal peers on a shared centre, recommended, or a flagged companion) open in Lane 07's thread. Stand-ins section 6.345.
@@ -6418,6 +6419,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   hydrosphere._generate_surface lids the whole sea under a 273.15 K mean, IceAlbedoLaw ices ((305-T)/65)^3 of it, the weathering rain runs to 254.7 K and biogenic_oxygen.OCEAN_SPAN_K starts at 258 K, so the carbon balance is met frozen, where the design says CO2 builds until the world thaws. 13 of the first 43 Sun-like candidates; seed 30034 (31 kPa O2, 6 Pa CO2) misses Class M only by the freeze. Published work says such worlds cycle or are true snowballs. Lane 02 scopes it with GEN.2023, report first; a Boss card if a real choice is left. First physics thread find 13.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, report first.
   Filed by the TODO thread.
+  TODO, 2026-12-10: ruled under physics wins, option 1: a world is frozen over at 90 percent ice (about 242 K).
 
 - [ ] **GEN.2029 (bug) Ice in a vacuum is kept up to an unregistered 220 K**
   hydrosphere's VACUUM_ICE_MAX_K; ice in a vacuum lasts only under about 130 to 145 K (115 m a year at 220 K). 14 airless small bodies in 40 Sun-like systems hold ice at 145 to 205 K. Fix: Hertz-Knudsen loss at ice_retention.saturation_pressure_pa for ice at the surface; the regolith law stays for buried ice. First physics thread find 14.
@@ -6452,6 +6454,76 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **GEN.2035 (bug) A moon's stable range can end at 0 km, and a dropped moon comes back**
   Seed 3, moon Eximaprous IIIa at 2.844e4 km against a stable range printed 5378-0 km; test_moon_stable_range_after_pumps and both tests of test_dropped_moon_stays_dropped fail on main (already at release 8.0.5060).
   Version 8.1. Owner (TODO, 2026-12-09): Lane 07.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2036 (bug) A world rated blue or green lists survival gear for its gravity**
+  Boss observation, 2026-12-09: no habitability score read gravity, only `equipment.py` did (powered frame advised past 1.25 g, required past 1.5 g, vehicle past 3.0 g), so seed 30019's 2.41 g world rated Green. Boss card, 10:20 PM EST: the gear limits set the colors. The Pressure domain becomes the lower of the pressure score and a gravity score with its edges at the gear limits (Blue up to 1.25 g, Green up to 1.5 g, Yellow up to 3 g, none at 30 g), registry LF76. About 58 percent of Blue and Green worlds drop a color, so Class M counts fall.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, lock, PR 7792.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2037 Mantle carbon from the soot line scales the outgassing constant (fringe F8)**
+  Boss card, 10:40 PM EST 2026-12-09 (fringe top five): sweep the outgassing constant by the mantle carbon a world inherits from inside or outside the soot line (T7 L2). Report `reports/fringe-earthlike-formation-2026-12-10.md`; papers get [R] ids when built.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2038 (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27)**
+  Boss card, 11:06 PM EST 2026-12-09: keep the tidal locking law and fix locked climates here. Replace the fixed factor with heat redistribution by the air and ocean transport [R2434]. Report `reports/fringe-earthlike-formation-2026-12-10.md`.
+  Version 8.1. Owner (TODO, 2026-12-10): physics review, map PR after GEN.1954.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2039 The land-life weathering factor (fringe F1)**
+  Boss card, 10:40 PM EST 2026-12-09: sweep the factor land life adds to weathering at 1, 3 and 10 and report its effect on Class M. Report `reports/fringe-earthlike-formation-2026-12-10.md`.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2040 Early photosystem II shortens the steps from first life to oxygen (fringe F29)**
+  Boss card, 10:40 PM EST 2026-12-09: sweep an earlier photosystem II (T3 L1). Report `reports/fringe-earthlike-formation-2026-12-10.md`.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2041 Pebble flux gives two modes of planet mass (fringe F14)**
+  Boss card, 10:40 PM EST 2026-12-09: sweep a two-mode pebble-flux planet mass (T7 L1). Report `reports/fringe-earthlike-formation-2026-12-10.md`.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2043 (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10**
+  TEST.879's census (`reports/class-m-census-test879-2026-12-02/REPORT.md`): Sun-like Abundant 30 per 1,000 (21.1 to 42.5). Water is lost along the way: water cover 538 to 267, surface ocean 267 to 122. Measured after each physics train; closes through the physics fixes and then GEN.1706 last.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2044 (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column**
+  The column uses a Manabe-Wetherald humidity profile, while the runaway limits it is held to are worked for a saturated column; a Venus twin keeps a 407 K ocean where a saturated column gives 517 K. Ruled under physics wins: effective relative humidity 0.45 [R2605]. `test_surface_air_runaway_start` is red on Train 74 until this lands (Boss card, 7:21 AM EST 2026-12-10). Scope `reports/train76/lane02-gen2044-scope.md`.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 02, lock, Train 76.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2045 (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules**
+  Where the star's pull beats the planet's bulge the reference plane is the Laplace plane (33 of 54 locked moons, 8 of 9 over 10 degrees). Regular moons past the Laplace radius are turned onto their Laplace plane in `orient_moons`; inside it the equator stays; irregular moons are untouched. Ruled under physics wins [R5224].
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 07, lock, PR 7805.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2046 Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr**
+  `tuning.ROGUE_EARTH_REFERENCE_AGE_GY` (Earth's age) gave every interstellar comet and asteroid field 4.5 Gyr, fixed Solar System content. They draw an age from the galaxy's age law (`rogue_age.draw_age`); fields read their section's age first. Migration 0291 (`age_gy` on both tables).
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 14, lock, migration 0291.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2047 The column's stratosphere absorbs no sunlight**
+  The clear-sky stratosphere sits at 150 K because it takes no shortwave heating, which forced stand-in IR27 (no CO2 condensation under 0.1 bar). Give it shortwave heating so IR27 goes. Scope `reports/train76/lane02-gen2047-scope.md` (2 to 4 days).
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 02, after Train 76.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2048 (bug) The air table read a silicate-vapor air far too hot**
+  On Train 74's table a 44 bar SiO air (effective temperature 3,528 K) read 25,825 K against main's 6,869 K, inside the fit's range, and `test_examples` arrakis reached the ionization ceiling. The table was refit with silicate-vapor airs (table 7cba46eae8); all checks pass.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 02, Train 74.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2049 (bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate**
+  GEN.1998's report (`reports/gen1998-large-tno-moon-rate-2026-12-10/REPORT.md`): a hosting row for trans-Neptunian bodies of 500 to 1,500 km past 10 snow lines, moon chance 0.85 (0.65 to 1.0, T3 L1); its papers are registered with the PR. Moon hosts 36 to 363 of 542.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 07, lock, PR 7817.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2050 The moons of large trans-Neptunian bodies are too heavy**
+  Generated moons weigh 6e-3 to 1e-1 of their host; measured ones 1e-4 to 0.12, all but one under 1e-2.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 07.
   Filed by the TODO thread.
 
 ## PERF: Speed, caching, bulk generation and parallel work
@@ -7048,25 +7120,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
   Filed by the TODO thread.
 
-- [ ] **DB.142 (bug) A sector delete or regenerate leaves drifted sectors stale**
-  Sectors holding drifted contents get no touch, parity or refresh; repair-db restores a deleted system. One PR with DB.143.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
-  Filed by the TODO thread.
-
-- [ ] **DB.143 (bug) An orbit refile does not refresh the edited sectors**
-  galaxy_counts double or drop. One PR with DB.142.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
-  Filed by the TODO thread.
-
-- [ ] **DB.144 (bug) replace_star_system_content does not refresh the system summary or sector figures**
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
-  Filed by the TODO thread.
-
-- [ ] **DB.145 (bug) parity.reconcile counts a CRC-failing group record as recomputed**
-  Nothing is rewritten; the remake has no caller.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
-  Filed by the TODO thread.
-
 - [ ] **DB.146 (bug) check-db's 'and N more' counts fetched rows**
   Bug hunt find.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
@@ -7075,6 +7128,26 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **DB.147 (bug) Renames keep no former designation**
   store.update_facility, the sector PATCH, a regenerated sector's kept row and the editor's moon letters rename with a plain UPDATE (GEN.1138 rule); an uncharted cell's code reads as charted. Bug hunt find 35, widened.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
+  Filed by the TODO thread.
+
+- [ ] **DB.149 (bug) The count cache serves an old count after the last change**
+  Nothing bumps the page-cache tags when the background count lands, so Home and list totals stay stale up to 6 hours.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, database PR.
+  Filed by the TODO thread.
+
+- [ ] **DB.150 (bug) A count started in a job process leaves a 10-minute claim**
+  The job process ends with `os._exit` and its 600 s Redis claim blocks every count until it expires.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, database PR.
+  Filed by the TODO thread.
+
+- [ ] **DB.151 Migration 0132 cannot be rerun after stopping mid-fill**
+  Stopped between ADD COLUMN and the fill's commit, a rerun skips the fill and MODIFY NOT NULL fails.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt.
+  Filed by the TODO thread.
+
+- [ ] **DB.152 (bug) Renaming a rogue planet's moon leaves its sector unmarked**
+  `storage_checksum.mark_rows` reaches a moon's sector only through `star_systems`; `designation_rows.renumber` the same.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 15, PR 7813.
   Filed by the TODO thread.
 
 ## API: The JSON API
@@ -8243,6 +8316,16 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
   Filed by the TODO thread.
 
+- [ ] **ADM.160 (bug) The backup download reads the whole archive into memory and may be cached**
+  Stream it with `send_file` and `Cache-Control: no-store` (the archive holds secrets).
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, database PR.
+  Filed by the TODO thread.
+
+- [ ] **ADM.162 (bug) planetgen config dies at import on a refused config.json**
+  `db.store` builds `MySQLConfig()` at import, so check and restore cannot run; and `_restore_plan` refuses a restore when today's file is not JSON.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
 ## SEC: Security
 
 The login protection of 2026-10-01 (SEC.1, SEC.20 to
@@ -8330,6 +8413,16 @@ Design: [docs/design/operations/login-brute-force-protection.md](design/operatio
 - [ ] **SEC.58 (bug) The per-username sign-in lock counts each spelling of a name apart**
   The account lookup ignores case, accents and width, but the lock key is only trimmed and casefolded, so every spelling of a name starts its own count. Count under the account the database finds, fold an unknown name like the collation, and resolve the lift command and page the same way.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, own PR.
+  Filed by the TODO thread.
+
+- [ ] **SEC.59 (bug) The log mask ends a URL password at the first @**
+  A password runs to the last @ before the host.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, SEC PR after SEC.58.
+  Filed by the TODO thread.
+
+- [ ] **SEC.60 (bug) The Settings page and config get show the Redis URL password whole**
+  `redis.url` and `ratelimit.storage_uri` are not marked secret.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, SEC PR after SEC.58.
   Filed by the TODO thread.
 
 ## TEST: The test suite
@@ -9436,13 +9529,6 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-02): bug hunt.
   Filed by the TODO thread.
 
-- [ ] **TEST.879 Class M census by tier on the Train 71 head**
-  5,000 default systems plus 1,000 Sun-like each for Plentiful and Abundant; report only (Boss yes).
-  Version 8.1. Owner (TODO, 2026-12-02): Lane 05, report.
-  Filed by the TODO thread.
-  Lane 05, 2026-12-03: Science tier, 5,000 default systems, Class M 4 (0.8 per 1,000, all on red dwarfs); the Abundant draw runs about 8 times slower per system (158 s against 19 s) and is reported at about 1,000 systems.
-  Lane 05, 2026-12-09: Abundant default 7 Class M per 1,000 (life on 84.4 percent) against 1 in 10; Science Sun-like 3.0 per 1,000; Science default 4 of 5,000 against 1 in 2,800. The 1,000-system Abundant Sun-like run follows.
-
 - [ ] **TEST.880 (bug) test_finish_run_generation cases miss 900 s alone**
   About 38 min a case; the air history solve (PERF.301).
   Version 8.1. Owner (TODO, 2026-12-02): Lane 14, waits on PERF.301.
@@ -9495,6 +9581,7 @@ clears each one.
   1,367 to 3,206 s against 900 s alone on main; repeats shared in PR 7710. The rest is the air history solve.
   Version 8.1. Owner (TODO, 2026-12-04): Lane 14, waits on PERF.301.
   Filed by the TODO thread.
+  TODO, 2026-12-10: `test_nebula_field_composition`'s sector test also runs past 900 s on main (PERF.301).
 
 - [ ] **TEST.913 (bug) The moon ring test builds 60 systems over its limit**
   Builder shared in PR 7710; still over 500 s.
@@ -9514,11 +9601,6 @@ clears each one.
 - [ ] **TEST.917 (bug) test_work_units galaxy-run test misses its limit**
   Red on main; the air history solve.
   Version 8.1. Owner (TODO, 2026-12-04): Lane 14, waits on PERF.301.
-  Filed by the TODO thread.
-
-- [ ] **TEST.923 (bug) The habitability browser test's fixture has one rated moon**
-  Red on main 94eb78e3b: the moons case depends on which moon the fixture draws. Make the fixture deterministic; the test's check stays as it is.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
   Filed by the TODO thread.
 
 - [ ] **TEST.925 (bug) test_melt_sulfur's hot body reads 0 against 1000**
@@ -9576,14 +9658,59 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 13.
   Filed by the TODO thread.
 
-- [ ] **TEST.942 (bug) The deploy health wait checks its deadline before it prints**
-  test_deploy_scripts' refused-connection case (curl exit 7) ends with no message because the wait loop tests the deadline before writing its line. Print, then check.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
-  Filed by the TODO thread.
-
 - [ ] **TEST.944 (bug) The SQL tap misses parameter locks sent through a cursor**
   queue/sqltap.py Tap.__enter__ makes its cursor wrapper in a loop and reads the method late, so execute never passes its parameters to tables_of and GET_LOCK(%s) through a real cursor records no lock. Bind the method like the original, and test a parameter lock through a cursor. Latent: no check reads locks yet.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, PR 4.
+  Filed by the TODO thread.
+
+- [ ] **TEST.945 (bug) test_debug_mode's standalone list names the removed worker module**
+  `_STANDALONE` lists `worker` (gone, ModuleNotFoundError on main) and misses accounts, clear_caches, pressure, smoke, supervisor and tiles.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
+- [ ] **TEST.946 (bug) The gate's MySQL watchdog calls a slow-greeting server down at once**
+  `tests/lane_services.py` treats error 2013 as down and stops the phase at once instead of after `HUNG_AFTER`.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
+- [ ] **TEST.947 (bug) An in-process CLI run with --quiet leaves the planetgen logger at ERROR**
+  Later tests in the same worker (the `test_cache_warmup` phase-line tests) fail after it, on main too. Restore the level in the helper that runs `main()`, as it restores `sys.argv`.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
+- [ ] **TEST.949 The pinned galaxy test runs past its cap alone**
+  `test_golden_seed::test_the_pinned_galaxy_is_the_pinned_one` takes 1h 15m alone; the cost is the air history. No cap lift and no smaller galaxy: it waits on PERF.301.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 14, after PERF.301.
+  Filed by the TODO thread.
+
+- [ ] **TEST.950 Two forced-system tests run past 900 s**
+  `test_systems.py`'s belt and habitable-world tests (G2V and K3V, 15 systems each) run past the cap. No cap lift: it waits on PERF.301.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 14, after PERF.301.
+  Filed by the TODO thread.
+
+- [ ] **TEST.952 pick_tests matches env inside envelope**
+  `pick_tests` takes `env` (from `env.py`) as a substring, so a migration diff picks the slow envelope tests.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 13.
+  Filed by the TODO thread.
+
+- [ ] **TEST.953 Failure reruns drop the run's pytest options**
+  `scripts/test.py` reruns lose the run's pytest options (the 900 s cap from `pytest.ini`), rerun each test of a TEST.190 dead-fixture module in its own process, and set two log variables that `key_of` hashes, so the dump is never reused.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 13, with TEST.936.
+  Filed by the TODO thread.
+
+- [ ] **TEST.954 test_search_values' helper cuts planets at 300 rows**
+  The `_search` helper asks 300 rows, which cut planets once Train 74 gave more planets an air; it now asks 100,000 and the range test checks nothing was cut.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 13, Train 74.
+  Filed by the TODO thread.
+
+- [ ] **TEST.956 The thin-air locked planet seed search runs past the 900 s cap**
+  `test_oddities_wiring`'s seed search (TEST.714, up to 40 seeds, two M3V planets) takes 867 to 1,723 s. Pin keys with GEN.2016's key-range work; never raise the cap.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 02, with GEN.2016.
+  Filed by the TODO thread.
+
+- [ ] **TEST.957 (bug) With no test Redis a test that runs a real plan writes to the product's Redis**
+  With `PLANETGEN_TEST_REDIS_URL` unset such a test reaches `redis://127.0.0.1:6379/0`, a live queue, and fails at the control database login. It must skip with no Redis server like the others; fix in conftest, in one place.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
   Filed by the TODO thread.
 
 ## USR: User accounts
@@ -10242,6 +10369,7 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Boss, 3:18 PM EST 12-01: yes, after the cleanup and the bug hunt. Step 1: a one-page command list for Boss as a card. Notes: reset's wipe counts after a resume, the benchmark plural, reset exiting 1 with no content table; ADM.157 makes sectors --center-sector take a printed id.
   Version 8.1. Owner (TODO, 2026-12-02): Lane 15, after DOC.121 and the bug hunt.
   Filed by the TODO thread.
+  TODO, 2026-12-10: the cleanup's slices 9c, 9d, 9e and 8e found texts for the redo: `measure_sky_backfill` (help range and its stored-output line), `measure_infrared_strength` (MIN_WEIGHT text), `giant_scatter_census` and `measure_tile_cache` (decimal hours, against the HMS rule), four fits that run in full on --help, migration 0091's and legacy `env.py`'s texts, `create-cache-dir.sh`'s cache-off line, and the Object ID page text (DOC.127).
 
 - [ ] **OPS.340 (bug) settle_lost ends a restored run failed**
   Version 8.1. Owner (TODO, 2026-12-02): bug hunt, first job engine PR.
@@ -10390,6 +10518,31 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
 - [ ] **OPS.392 Run the determinism files nightly on main**
   Boss, 7:23 PM EST on 2026-12-09: the order tests, finish_run, fingerprint, every_object, deferred sectors and fuzz files run each night on the newest main instead of in each physics train. A red is rerun alone, and the merge that caused it gets a revert item. The Train Manager dispatches the run across the lanes with no gate that night, from the first night after Train 74 merges.
   Version 8.1. Owner (TODO, 2026-12-09): Train Manager.
+  Filed by the TODO thread.
+
+- [ ] **OPS.393 (bug) Warm-up paging spins forever when the listing total overcounts**
+  `web/warmup.py` `_objects` pages by the listing's total and never ends when fewer rows exist.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, pages PR.
+  Filed by the TODO thread.
+
+- [ ] **OPS.399 (bug) 17 scripts read sys.argv without argparse**
+  A mistyped flag runs the script in full. Move them to argparse.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 16, after DOC.126.
+  Filed by the TODO thread.
+
+- [ ] **OPS.402 (bug) Queue pressure reads the host's memory pressure inside a container**
+  `queue/pressure.read` trusts `/proc/pressure/memory`; read the cgroup's `memory.pressure`, or the worse of it and available memory.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
+- [ ] **OPS.403 (bug) The cloud setup script imports rq**
+  `examples/cloud-environment/setup-planetgen-env.sh` imports rq (gone since OPS.235) under `set -e`.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
+  Filed by the TODO thread.
+
+- [ ] **OPS.404 datasets.sh logs a component the log record does not know**
+  `datasets` is not in `logrecord.COMPONENTS`; the shell log-format guard must read every tracked shell script.
+  Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
   Filed by the TODO thread.
 
 ## DOC: Documentation
@@ -11053,6 +11206,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
 - [ ] **DOC.126 (bug) The page builders hold 22 British spellings and no guard reads them**
   Fix the words and add a spelling test over scripts/build_*.py.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 16, after Train 74.
+  Filed by the TODO thread.
+
+- [ ] **DOC.127 The Object ID example shows 10 sector digits**
+  `format_id` writes 14; the example `FE81000A2B-0000005-000` appears in `object_uid.py` (twice), `objectref.py`, `item_pages.py`, `nav_page.py`, `asteroid_field.py` and migration 0221. Page text goes to OPS.338.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 16.
   Filed by the TODO thread.
 
 ## POP: Population and politics

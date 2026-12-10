@@ -18,6 +18,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `bright_stars.rotation_period_hours` when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "bright_stars", "rotation_period_hours"):
         connection.execute(sa.text("ALTER TABLE bright_stars ADD COLUMN rotation_period_hours DOUBLE NULL"))

@@ -17,9 +17,14 @@ depends_on = None
 
 POPULATIONS = ("young", "intermediate", "old", "bulge", "halo", "cluster", "satellite", "nuclear_cluster", "nuclear_disc",
                "satellite_young", "satellite_intermediate")
+"""tuple: Every population `bright_stars.population` may hold once this runs (the satellites' young and
+intermediate ones added)."""
 
 
 def upgrade():
+    """Widens `bright_stars.population` to VARCHAR(24) and replaces its CHECK by one listing `POPULATIONS`, unless
+    the CHECK already allows `satellite_young`.
+    """
     connection = op.get_bind()
     clause = connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"

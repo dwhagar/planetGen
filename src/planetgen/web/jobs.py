@@ -42,6 +42,7 @@ import re
 import secrets
 import shutil
 import signal
+import stat
 import sys
 import tempfile
 import time
@@ -689,14 +690,23 @@ def cancel_runs(job_id, who=None):
 
 
 def _end_step_group(path):
-    """Ends the process group of the step `step.pid` names (SIGTERM, then SIGKILL): a step whose runner is gone was started apart from it and runs on (PERF.186). Returns whether there was one to end."""
+    """
+    Ends the process group of the step `step.pid` names (SIGTERM, then SIGKILL): a step whose runner is gone was started apart from it and runs on (PERF.186). Returns whether there was
+    one to end.
+
+    The jobs folder is the web user's and root cancels too (the update guard, stop-all), so the pid is believed only the way the guard believes a run marker (SEC.69, SEC.38's rule in
+    `updateguard.marker_is_genuine`): read from a plain file, never through a link, and signaled only when the group's leader runs as the user who owns that file
+    (`updateguard.runs_as`, by `updateguard.process_owner`). As root, a group whose leader is gone is left to stop-all's sweep of the planetgen processes.
+    """
     try:
-        with open(os.path.join(path, job_runner.STEP_PID_NAME), "r", encoding="utf-8") as handle:
-            step_pid = int(handle.read().strip() or 0)
+        descriptor = os.open(os.path.join(path, job_runner.STEP_PID_NAME), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "r", encoding="utf-8") as handle:
+            status = os.fstat(descriptor)
+            step_pid = int(handle.read(64).strip() or 0) if stat.S_ISREG(status.st_mode) else 0
     except (OSError, ValueError):
         return False
     did = False
-    if step_pid > 1:
+    if step_pid > 1 and updateguard.runs_as(step_pid, status.st_uid):
         for number, wait in ((signal.SIGTERM, 5.0), (signal.SIGKILL, 2.0)):
             try:
                 os.killpg(step_pid, number)

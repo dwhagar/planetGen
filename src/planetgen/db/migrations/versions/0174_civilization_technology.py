@@ -18,6 +18,8 @@ depends_on = None
 
 
 def upgrade():
+    """Gives each `civilization` row the highest technology level of the species whose home planet is in the system and
+    passes the reason's test (NULL when there is none)."""
     connection = op.get_bind()
     alembic_runner.report_progress("Civilization technology", 0, 1)
     connection.execute(sa.text(
