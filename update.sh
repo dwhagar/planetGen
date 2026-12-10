@@ -109,7 +109,7 @@
 #
 # A job that is stuck and will not stop (the guard waits for it and refuses)
 # is cleared with --reset-jobs: before the guard it stops everything it lists,
-# kills the queue workers and empties the jobs table, the work lease and the
+# then empties the jobs table, the work lease and the
 # Redis queues (`planetgen.cli.reset_jobs`, which can also be run alone). It
 # asks nothing and cancels what is running, so it is the word to use when you
 # know nothing needs to finish.
