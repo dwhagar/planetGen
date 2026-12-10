@@ -672,9 +672,33 @@ class _ErrorLogHandler(logging.Handler):
         super().close()
 
 
+_refusals_said = set()
+"""set: The log settings (`"log_file"`, `"log_dir"`) whose refusal `log_path_refused` has said already: once a process is enough."""
+
+
+def log_path_refused(label, config=None):
+    """
+    `logpaths.refused` (SEC.64): why this process writes none of the logs that `config.json`'s `label` (`"log_file"`, `"log_dir"`)
+    places, or `None` when it may; `config` is the read of the file the caller's path comes from. The first refusal of each
+    setting is said once, as a warning on stderr; the lines of those logs still go wherever else they go (the screen, the
+    other logs).
+    """
+    try:
+        why = logpaths.refused(label, config)
+    except Exception as exc:  # noqa: BLE001 -- a path that cannot be judged is not used, and logging never stops the program
+        swallowed("util/log", "log_path_refused", exc)
+        why = f"{label}: the path config.json gives could not be checked ({type(exc).__name__}: {exc})"
+    if why and label not in _refusals_said:
+        _refusals_said.add(label)
+        warning(f"No log is written where config.json's {label} says, since a user other than this process's may change "
+                f"config.json: {why}.", stderr=True)
+    return why
+
+
 def _attach_error_log():
     """Attaches `error.log`'s handler to the program's logger and the root logger (and, once, the hooks for what no logger sees: an uncaught
-    exception, a fatal signal). Never raises: with a folder `config.json` does not give, nothing is attached."""
+    exception, a fatal signal). Never raises: with a folder `config.json` does not give, or one this process may not use (SEC.64), nothing is
+    attached."""
     global _error_handler
     try:
         config = logpaths.read_config_file()
@@ -682,6 +706,8 @@ def _attach_error_log():
         rotate = (ERROR_ROTATE_BYTES, ERROR_ROTATE_COPIES) if logpaths.log_rotation_mode(config) == "app" else None
     except Exception:  # noqa: BLE001 -- logging must never stop the program
         path = rotate = None
+    if path is not None and log_path_refused("log_dir", config):
+        path = None
     handler = _error_handler
     if handler is not None and (path is None or handler.path != path or handler.rotate != rotate):
         _detach_error_log()
@@ -1043,6 +1069,8 @@ def _configure_debug_log():
     except Exception as exc:  # noqa: BLE001 -- logging must never stop the program
         print(f"planetgen: debug log disabled, could not read config.json: {exc}", file=sys.stderr)
         enabled, path = False, None
+    if enabled and log_path_refused("log_file", config):      # SEC.64: never a file another user's config.json picks
+        enabled = False
 
     handler = _debug_log_handler
     if handler is not None and (not enabled or handler.baseFilename != os.path.abspath(path)):
