@@ -12,7 +12,8 @@ the constants a row draws within a bracket, and the corrections the later resear
 
 Expressions are Python arithmetic over the stored quantities of the subject (the names of `INPUTS` in
 `planetgen.physics.atmosphere_recipes`), the row's constants and these functions: `phi` (normal CDF), `window` (a soft
-window, lo and hi may be None), `exp log log10 sqrt min max abs clamp loglog`, `ch4_co_edge_k` and `water_loss_edge_k` (the hot-giant regime edges at a pressure, from `equilibrium_edges`, GEN.994), `w('id')` (the gated weight of a sibling
+window, lo and hi may be None), `exp log log10 sqrt min max abs clamp loglog`, `ch4_co_edge_k` and `water_loss_edge_k` (the hot-giant regime edges at a pressure, from `equilibrium_edges`, GEN.994), the models
+the loader names in its `FUNCTIONS` (`magma_ocean_diw`, `envelope_lost_fraction`, `comet_latent_log10` and others), `w('id')` (the gated weight of a sibling
 row), `p('id')` (the probability of a row in its own table at this subject) and `pdist('id', lo, hi)` (the probability a
 continuous row's value lies in [lo, hi]).
 """
@@ -22,17 +23,22 @@ import os
 
 ROCKY = ["terrestrial"]   # a rocky or icy body that is not a giant: the kind (`body_type` "t") the cut-over's classifier reads (GEN.840)
 GIANT = ["giant"]
+"""list: The classes of a row about giant planets."""
 BD = ["brown-dwarf"]
+"""list: The classes of a row about brown dwarfs."""
 AIR = ROCKY               # a row about a body's air also lists the surface-pressure condition `AIR_WHEN`
 AIR_MIN_BAR = 1e-4        # 10 Pa: below it a body is airless (the classifier's D, S and C rows use the same line)
 AIR_WHEN = [{"quantity": "pressure_bar", "minimum": AIR_MIN_BAR}]
+"""list: The gate condition of a row about a body's air: a surface pressure of at least `AIR_MIN_BAR`."""
 ICE_GIANT_MAX_EARTH = 35  # the classifier's ice-giant row (`planet_classes.json`, class I) ends here
 BELOW_ICE_GIANT = [{"quantity": "mass_earth", "maximum": ICE_GIANT_MAX_EARTH}]   # a giant of this mass or less has a rock and water core (table b)
 ANY = ["*"]
+"""list: The classes of a row about every kind of body."""
 
 
 def c(quantity, minimum=None, maximum=None, equals=None, one_of=None):
-    """A condition of a gate."""
+    """A condition of a gate on the quantity `quantity` of the subject: at least `minimum`, at most `maximum`, equal to
+    `equals` or one of `one_of`, each only when it is given."""
     out = {"quantity": quantity}
     if minimum is not None:
         out["minimum"] = minimum
@@ -51,6 +57,7 @@ def drawn(group, *ids):
 
 
 _WATER_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "planetgen", "physics", "data", "ngpps_formation_water.json")
+"""str: The formation-water law the lets of rows b1 to b4 are written from."""
 with open(_WATER_FILE, encoding="utf-8") as _handle:
     _WATER = json.load(_handle)
 
@@ -61,6 +68,7 @@ def _water_logit(k):
     return f"{a} + {b}*lx + {c}*lm + {h}*hinge"
 
 
+# the ranges the law holds its distance ratio and its mass to
 _WATER_X, _WATER_M = _WATER["model"]["x_range"], _WATER["model"]["mass_range_earth"]
 WATER_LETS = {
     "lx": f"log(clamp(snow_ratio, {_WATER_X[0]}, {_WATER_X[1]}))",
@@ -77,9 +85,11 @@ WATER_LIMIT = ("a MODEL label: the shares are the Bern population synthesis agai
                "standing for it because the generator does not migrate planets) and its mass, not an observation; the class thresholds mapping to Ortenzi's "
                "cases are an assumption; the plateau c_b4 (1 is the law as fitted; the water-rich planets it removes become 'high') is bracketed 0 to 1 because "
                "published water-rich shares run from at most 3 percent [R3801] to 87 percent; the law is not tuned to the Luque and Palle densities (GEN.510)")
+"""str: The limit of rows b1 to b4."""
 WATER_CORRECTION = ("Replaced 2026-10-25 (GEN.802): the weights (1-s)^2, 2s(1-s), s^2 with s = 1/(1 + exp(-ln x/0.4)) and the water-rich mass logistic of GEN.510 "
                     "(center 6.1 Earth masses) with the gate x >= 1 are one law now: the planets of the population that formed inside the snow line are 26 to 60 percent "
                     "water-rich at x = 0.55 to 0.75, and the mass dependence at fixed x is weak (the mass law was a migration effect, counted once here).")
+"""str: The correction row b1 carries."""
 
 
 # The tables that compete for 100 percent: a group is drawn once, from the rows of it that pass the subject.
@@ -105,14 +115,18 @@ GROUPS = {
     "p": {"rows": ["p1", "p2", "p3", "p4", "p5"], "fallback": None},
 }
 
-# The [R0364] shoreline [R0364], posteriors of the main sample, read in
+# The shoreline of [R0364], the posteriors of its main sample, read in
 # docs/design/composition/tunable-gaps-sources/group2-delivery-retention.md: log10 f0 2.62, p 5.9, q 1.17, w 0.247 dex.
 # GEN.1111 part 5: a body with no star (an ejected planet) has no light for the shoreline to be measured against: the star cannot strip its air, so it sits far inside the shoreline, whatever its gravity
 # (delta -6 dex: p_atm 1, the thickest-retention row d5). The air it keeps is then limited by its own gravity and temperature in the rows after the table.
 NO_LIGHT_DELTA = -6.0
 _DELTA = f"{NO_LIGHT_DELTA:g} if luminosity_solar <= 0 else log10(insolation) - (2.62 + 5.9*log10(v_esc_kms/11.186) + 1.17*log10(luminosity_solar))"
+"""str: How far a body is from the shoreline, dex: the log of its insolation less the shoreline's at its escape speed (in
+Earth's, 11.186 km/s) and its star's luminosity; `NO_LIGHT_DELTA` with no star."""
 _P_ATM = "1/(1 + 10**(delta/0.247))"
+"""str: The probability that a body `delta` from the shoreline keeps an atmosphere."""
 _SHORE = {"delta": _DELTA, "p_atm": _P_ATM}
+"""dict: The lets of rows d1 to d5."""
 
 RETIRED = frozenset({"m1", "m2", "m5", "m6"})
 """frozenset: The rows of the part-09 table that the generator no longer has: m5 and m6 (GEN.524 part 2: HCl and HF come from the halogen budget of the
@@ -455,10 +469,15 @@ MACHINE = {
                       "observed distribution, so the percentile is uniform; at one solar mass the curves agree with Tu et al. 2015 "
                       "([R4443], READ: 5.7, 23 and 226 Myr at the 10th, 50th and 90th percentiles)"),
 }
+"""dict: The machine columns of each row of the part, by its id: its `kind`, the `classes` and conditions (`when`) of its
+gate, its `weight` or distribution (`dist`), its `group` when it is an option, and whatever else the loader reads for it;
+`state` (with `limit` or `replacement`) sets the row's state, `source` stands in place of the part's cell and
+`correction` is added to its notes."""
 
-# The group a row belongs to carries its fallback; these rows sit in no group (independent draws).
+# A row of kind option belongs to one of GROUPS, which carries its fallback; a row of any other kind is drawn on its own.
 
-# The constants that are not row constants but part of the physics the expressions use.
+# The constants that are not row constants but part of the physics the expressions use, in meters, kilograms, seconds
+# and kelvin.
 CONSTANTS = {
     "pi": 3.141592653589793,
     "G": 6.6743e-11,

@@ -960,6 +960,17 @@ def read_events(conn, run_id, after="0", count=500):
     return [(_s(entry_id), text_hash(fields)) for entry_id, fields in rows]
 
 
+def last_events(conn, run_id, count):
+    """
+    The run's newest `count` events, oldest first, as `read_events` gives them: read from the stream's end (`XREVRANGE`),
+    so a long run's page shows its last lines. `log` trims the stream only roughly to `EVENTS_MAXLEN` (whole stream
+    nodes), so a run past it holds a few dozen events more, and reading `EVENTS_MAXLEN` from the start stopped short of
+    the newest ones (OPS.394).
+    """
+    rows = conn.xrevrange(events_key(run_id), max="+", min="-", count=count)
+    return [(_s(entry_id), text_hash(fields)) for entry_id, fields in reversed(rows)]
+
+
 EVENT_FIELD_NAMES = ("stage", "stages", "unit", "seconds")
 """tuple: The fields of an event, beside its time, level, kind and message, that `event_record` carries into the record."""
 
@@ -1121,5 +1132,5 @@ def recent_runs(conn, limit=20):
 
 
 __all__ = ["CHECK", "GENERATION", "KINDS", "MAINTENANCE", "Busy", "Stage", "UnitDone", "active_run", "begin_stage", "finish_run", "is_canceling", "is_stale",
-           "event_handler", "job_runs", "log", "new_run_id", "read_events", "read_run", "read_steps", "recent_runs", "request_cancel",
+           "event_handler", "job_runs", "last_events", "log", "new_run_id", "read_events", "read_run", "read_steps", "recent_runs", "request_cancel",
            "set_stage_size", "start_run", "stored_conclusion", "unit_done", "write_log_file", "log_text", "log_records", "event_record"]

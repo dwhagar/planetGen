@@ -100,6 +100,7 @@ finish_install() {
     local status=$?
     log_exit_failure "The install" "$status"
     log_summary_forget
+    log_close_files        # last (SEC.63): error.log gets every record before the install ends
 }
 trap finish_install EXIT
 

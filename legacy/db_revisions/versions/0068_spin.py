@@ -26,11 +26,15 @@ _SPIN = (
     ("rogue_planets", "next_update_due", True),
     ("interstellar_comets", "next_update_due", True),
 )
+"""tuple: Each table that gains a spin, the column its spin columns go after, and whether it also gains
+`rotation_period_hours` (planets and moons have one already)."""
 
 _SPIN_COLUMNS = ("spin_axis_x", "spin_axis_y", "spin_axis_z", "axial_tilt_deg")
+"""tuple: The spin columns every table of `_SPIN` gains, in table order."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -38,6 +42,9 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds the spin columns (and `rotation_period_hours` where `_SPIN` says so) one after another to each table that
+    has no `axial_tilt_deg` yet, all NULL.
+    """
     connection = op.get_bind()
     for table, after, with_period in _SPIN:
         if _has_column(connection, table, "axial_tilt_deg"):

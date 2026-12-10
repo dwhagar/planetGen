@@ -56,6 +56,7 @@ tests/test_item_pages.py
 tests/test_js_unit.py
 tests/test_kind_tables.py
 tests/test_life_standin_registry.py
+tests/test_map_black.py
 tests/test_mass_boundaries.py
 tests/test_mass_conversions.py
 tests/test_mass_literals.py

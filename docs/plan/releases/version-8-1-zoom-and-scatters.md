@@ -386,8 +386,6 @@ Moved into 8.1 from 9.0 phase 3 by Boss, 5:48 PM EDT 2026-10-23: build the entir
 | GEN.1227 | Store the coma class and the dominant volatiles of an interstellar comet, so the map can colour its coma | GEN.1021 |  |
 | GEN.475 | Meteorite groups become outputs and not inputs: regions of composition space reachable from the drawn bulk, with the measured groups kept as calibration | GEN.473, GEN.474 | Boss 1:43 AM EDT, Stand-in only: R3, meteorite groups as outputs of the drawn chemistry. |
 | GEN.1373 | Ice giant materials: rock-heavy mixed interiors, diamond precipitation, MgO and SiO2 and water miscibility, ammonia in the superionic phase |  | |
-| GEN.1466 | Galactic tide and passing stars on the outer edge of a system: the local galactic field sets the Oort-type cloud, the outer limit and the stability of very wide companions |  | Boss, 2026-11-08, approved for Train 21. |
-| GEN.1493 | The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed |  | Lane 06 finding in GEN.1453, 2026-11-09. |
 | GEN.1500 | Mutual inclination of the orbits of the stars in a binary or triple | none | Split from GEN.1492 at Lane 06's request, 2026-11-09. |
 | GEN.1552 | Bodies appear only once the star's own disk is gone: the fixed 10 Myr planet cut becomes the star's own dispersal time, with belts as the debris that follows | GEN.1551, GEN.1546 | Boss, 2026-11-11, young-stars research. |
 | GEN.1554 | K and M dwarf zone edges against the greenhouse spectrum: K5V worlds are cold in the inner third of the zone | none | Boss, 2026-11-11, Class M fixes. |
@@ -395,8 +393,6 @@ Moved into 8.1 from 9.0 phase 3 by Boss, 5:48 PM EDT 2026-10-23: build the entir
 | UX.305 | (bug) Search facet tooltips for planet classes are empty: db/query.py (about lines 7177 and 7317) reads PLANET_CLASSES[letter]["description"], removed in GEN.1212 | none | Lane 13, 2026-11-12. |
 | GEN.1622 | (bug) The climate model gives Venus 586 K (real 735 K) and Titan 114 K (real 94 K): no cloud greenhouse and no haze cooling in thick airs | none | Lane 02, 2026-11-12, deferred. |
 | OPS.247 | Job engine stage 6: full-galaxy trial on the lane machine under the new engine, with its report (PERF.254's 16 GB check answered from Boss's next full-run log, nothing asked of him); absorbs the trial half of OPS.143 | none | Lane 07, 2026-11-14 |
-| GEN.1434 | Derived sky and clock fields from physics: gravitational time dilation, the host's sky size, the eclipse calendar and the solar-lens focus distance |  | Boss, 2026-11-08. |
-| GEN.1438 | Flavor tree tests: classless gates, quantities exist, every line reachable, coverage per life class and scope, order independence, plain words, settings pruning | GEN.1430 | Boss, 2026-11-08. |
 | GEN.1382 | Ore processes build, weathering and pegmatite deposits (bauxite and laterite, REE and Li pegmatites) | GEN.1371 | |
 | GEN.1383 | Ore processes build, carbonatite, kimberlite and unconformity uranium deposits | GEN.1382 | |
 | TEST.686 | Real-material closing gate: a composition census over a generated sample (each new element and mineral appears where physics says and nowhere it should not) and a check that every stand-in the set added has its GEN.725 row | GEN.1383, GEN.1370, GEN.1369 | |
@@ -621,6 +617,24 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | TODO, 2026-12-09 |
+| GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | TODO, 2026-12-09 |
+| GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | TODO, 2026-12-09 |
+| GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | TODO, 2026-12-09 |
+| GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | TODO, 2026-12-09 |
+| DOC.126 | (bug) The page builders hold 22 British spellings and no guard reads them | none | TODO, 2026-12-09 |
+| TEST.944 | (bug) The SQL tap misses parameter locks sent through a cursor | none | TODO, 2026-12-09 |
+| OPS.392 | Run the determinism files nightly on main | none | TODO, 2026-12-09 |
+| ADM.159 | (bug) Restoring the oldest backup of a full folder deletes it and answers 500 | none | TODO, 2026-12-09 |
+| SEC.58 | (bug) The per-username sign-in lock counts each spelling of a name apart | none | TODO, 2026-12-09 |
+| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | TODO, 2026-12-09 |
+| GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | TODO, 2026-12-09 |
+| GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | TODO, 2026-12-09 |
+| GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | TODO, 2026-12-09 |
+| GEN.2030 | (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K | none | TODO, 2026-12-09 |
+| DOC.123 | (bug) No item ever gets the status dropped in the TODO pages | none | TODO, 2026-12-09 |
+| DOC.124 | (bug) The compaction table's text says the taper starts at 1e19 kg | none | TODO, 2026-12-09 |
+| DOC.125 | (bug) The life class page writes Colour | none | TODO, 2026-12-09 |
 | TEST.923 | (bug) The habitability browser test's fixture has one rated moon | none | TODO, 2026-12-09 |
 | TEST.925 | (bug) test_melt_sulfur's hot body reads 0 against 1000 | none | TODO, 2026-12-09 |
 | TEST.926 | (bug) test_redraw_rates' harness depends on the machine's load | none | TODO, 2026-12-09 |

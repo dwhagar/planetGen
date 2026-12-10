@@ -25,18 +25,25 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))
 from planetgen.physics import line_opacity, mie  # noqa: E402
 
 RADII_UM = (0.3, 0.5, 0.7, 1.0, 1.4, 2.0, 3.0, 3.85)
+"""tuple: The effective radii of the droplet distributions, micrometers."""
 VARIANCE = 0.2
+"""float: The effective variance of the gamma size distribution of the droplets."""
 SAMPLES_PER_BAND = 4
+"""int: The wavenumbers, spaced evenly inside a band, its efficiencies are averaged over."""
 STRENGTHS = {76: ("rnw76t298", 3), 81: ("rnw81t298", 0)}
 """dict: Weight percent to the label and the column of the 298 K set in `myhreh2so4set1.dat`."""
 VISIBLE_CM1 = 18000.0
+"""float: The wavenumber, cm-1, of the visible reference the extinction is divided by (555.6 nm; the generator states
+the cloud depth at 550 nm)."""
 OUTPUT = os.path.join(HERE, "..", "src", "planetgen", "physics", "data", "acid_cloud_optics.json")
+"""str: The table this writes."""
 
 
 def _read_myhre(folder):
     """`(wavenumber, {percent: complex index})` from set 1, ascending wavenumber."""
     with open(os.path.join(folder, "ascii", "myhre_h2so4", "myhreh2so4set1.dat"), encoding="utf-8") as handle:
         lines = handle.read().splitlines()
+    # the file holds 4,733 wavenumbers twice: the real parts after a header of 15 lines, the imaginary parts from line 4,750
     real = [line.split() for line in lines[15:15 + 4733]]
     imaginary = [line.split() for line in lines[4750:4750 + 4733]]
     nu = np.array([float(r[0]) for r in real])
@@ -60,6 +67,11 @@ def _visible_index(folder):
 
 
 def build(folder):
+    """
+    The table as a dict, from the index files in `folder`: for each acid strength and each radius of `RADII_UM`, the
+    extinction efficiency at the visible reference and, for each band, the extinction efficiency over it, the
+    single-scattering albedo and the asymmetry factor, each averaged over `SAMPLES_PER_BAND` wavenumbers of the band.
+    """
     nu_data, indices = _read_myhre(folder)
     visible_n = _visible_index(folder)
     edges = line_opacity.EDGES_CM1
@@ -92,6 +104,7 @@ def build(folder):
 
 
 def main(argv=None):
+    """Writes the table from the index files the command line names."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--indices", required=True, help="the folder of hitran_ri.tar (it holds ascii/)")
     args = parser.parse_args(argv)

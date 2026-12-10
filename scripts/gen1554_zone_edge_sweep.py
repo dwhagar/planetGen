@@ -8,14 +8,15 @@ while the greenhouse model does not. The follow-up probe it asked for splits the
 script is that probe, as a scaffold for the owner (Lane 15): it only READS the generator (nothing in physics/habitability_world.py
 or the habitable-zone code of generation/star.py is imported for writing) and draws the same seeded systems for every star type.
 
-    python scripts/gen1554_zone_edge_sweep.py draw --out sweep.json [--stars M5V M2V K5V G2V] [--systems 150] [--workers 4]
+    python scripts/gen1554_zone_edge_sweep.py draw --out sweep.json [--stars M5V M2V K5V K0V G2V] [--systems 150] [--workers 4]
     python scripts/gen1554_zone_edge_sweep.py report sweep.json [--out reports/gen1554-flux-split.md]
 
-`draw` keeps every terrestrial body (planet or moon) of 0.3 to 4 Earth masses and 0.15 to 3 Earth fluxes (MAX_PLANETS is on, as in GEN.909's probe) with the star's own numbers beside it: effective
-temperature, luminosity, the zone edges in AU and in Earth fluxes (the Kopparapu runaway and maximum greenhouse limits the code
-uses, so the table shows how far each star's edge flux sits from the Sun's 1.06 and 0.35), the body's incident flux, its position
-in the zone (0 at the inner edge, 1 at the outer), and what the air solve made of it (temperature, pressure, carbon dioxide, water,
-nitrogen, Bond albedo, greenhouse factor, ocean cover, class).
+`draw` keeps every terrestrial body (planet or moon) of the primary star of 0.3 to 4 Earth masses and 0.15 to 3 Earth fluxes
+(MAX_PLANETS is on, as in GEN.909's probe; comets and a second star are off; a moon takes its planet's distance) with the
+star's own numbers beside it: effective temperature, luminosity, the zone edges in AU and in Earth fluxes (the Kopparapu
+runaway and maximum greenhouse limits the code uses, so the table shows how far each star's edge flux sits from the Sun's 1.06
+and 0.35), the body's incident flux, its position in the zone (0 at the inner edge, 1 at the outer), and what the air solve made
+of it (temperature, pressure, carbon dioxide, water, nitrogen, Bond albedo, greenhouse factor, ocean cover, class).
 
 `report` prints, per star type, the flux-split table: bodies with at least 10 kPa of air grouped by incident flux (Earth units) and,
 beside it, by position in the zone, with the median temperature, the temperate share (273 to 330 K), the median carbon dioxide
@@ -24,7 +25,8 @@ at the same position or the same flux is the symptom GEN.909 left open; the tabl
 (flux column) or the greenhouse term (the carbon dioxide and greenhouse columns).
 
 Every system is seeded from `crc32("gen1554:STAR:INDEX")`, so the same call draws the same systems on any build, and a before and
-after run of a change compares the same worlds.
+after run of a change compares the same worlds. Every 10 systems `draw` prints a `PROGRESS` line and writes the rows so far to
+`OUT.partial`; `report --out` writes the tables to a file instead of printing them.
 """
 
 import argparse
@@ -36,18 +38,24 @@ import sys
 import zlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+"""pathlib.Path: The repository root; its `src` goes first on the import path."""
 sys.path.insert(0, str(ROOT / "src"))
 
 STAR_TYPES = ("M5V", "M2V", "K5V", "K0V", "G2V")
 """tuple: The sweep stars, coolest first; G2V is the control the Sun's edges and the Earth calibrate."""
 
 EARTH_MASS_KG = 5.972e24
+"""float: One Earth mass, kg."""
 SOLAR_LUMINOSITY_W = 3.828e26
+"""float: The Sun's luminosity, W; a flux in Earth units is the luminosity in these over the distance in AU squared."""
 MASS_RANGE_EARTH = (0.3, 4.0)
+"""tuple: The masses, Earth masses, of the bodies kept (both ends included)."""
 FLUX_KEEP = (0.15, 3.0)
 """tuple: Incident flux (Earth units) a body must sit in to be kept: the zone and its neighborhood, so the file holds worlds that matter."""
 AIR_PA = 1.0e4
+"""float: The surface pressure, Pa, from which a body counts as one with air in the report (10 kPa)."""
 TEMPERATE_K = (273.0, 330.0)
+"""tuple: The temperatures, K, of the report's temperate column (both ends included)."""
 FLUX_BINS = (0.0, 0.25, 0.4, 0.6, 0.8, 1.0, 1.3, 1.7, 100.0)
 """tuple: Bin edges of the incident flux in Earth units (the Sun's zone is about 0.35 to 1.06)."""
 POSITION_BINS = (-100.0, 0.0, 0.33, 0.67, 1.0, 100.0)
@@ -55,6 +63,7 @@ POSITION_BINS = (-100.0, 0.0, 0.33, 0.67, 1.0, 100.0)
 
 
 def _config(star_type):
+    """The settings of a sweep system: the star `star_type`, planets on and as many as can be, no comets, no second star."""
     from planetgen.generation.config import SystemConfig
 
     cfg = SystemConfig()
@@ -67,10 +76,13 @@ def _config(star_type):
 
 
 def _seed(star_type, index):
+    """The seed of system `index` of `star_type`: the CRC-32 of `gen1554:STAR:INDEX`."""
     return zlib.crc32(f"gen1554:{star_type}:{index}".encode())
 
 
 def _bodies_of(system, star_type, index):
+    """The rows of the kept bodies of one system: each with the star's numbers, the zone edges (AU and flux), the body's flux
+    and position in the zone, and what its air came to (`None` where a value is missing)."""
     star = system.primary_star
     inner_au, outer_au = star.habitable_zone
     luminosity = star.luminosity / SOLAR_LUMINOSITY_W
@@ -104,6 +116,7 @@ def _bodies_of(system, star_type, index):
 
 
 def _one(job):
+    """Draws the system `job` (`(star type, index)`) under its seed and returns its rows."""
     star_type, index = job
     from planetgen.generation.system import StarSystem
     from planetgen.util import draw
@@ -114,6 +127,7 @@ def _one(job):
 
 
 def command_draw(args):
+    """`draw`: every system of every star type of `--stars` on `--workers` processes, the rows written to `--out` as JSON."""
     jobs = [(star, i) for star in args.stars for i in range(args.systems)]
     with multiprocessing.Pool(args.workers) as pool:
         parts = []
@@ -128,15 +142,20 @@ def command_draw(args):
 
 
 def _median(values):
+    """The median of the values that are not `None`, or `None` when none is left."""
     values = [v for v in values if v is not None]
     return statistics.median(values) if values else None
 
 
 def _fmt(value, spec):
+    """`value` formatted by `spec`, or `-` for `None`."""
     return "-" if value is None else format(value, spec)
 
 
 def _bin_table(rows, key, edges, label):
+    """The Markdown lines of one table: `rows` binned by `key` between `edges` (an outer edge of 99 or more prints as "under" or
+    "over"), with the bodies, those with air and, of those, the median temperature, the temperate count, and the medians of the
+    carbon dioxide (bar), the albedo and the greenhouse factor."""
     lines = [f"| {label} | bodies | with air | median T (K) | temperate | median CO2 (bar) | median albedo | median greenhouse |",
              "|---|---|---|---|---|---|---|---|"]
     for low, high in zip(edges, edges[1:]):
@@ -153,6 +172,8 @@ def _bin_table(rows, key, edges, label):
 
 
 def report_text(rows):
+    """The report as Markdown: the zone edges of every star type (the sweep's own first, coolest first), then each star's
+    tables by incident flux and by position in the zone."""
     out = ["# GEN.1554 flux split of the zone worlds", "",
            "Bodies of 0.3 to 4 Earth masses; \"with air\" is at least 10 kPa; temperate is 273 to 330 K. Fluxes are in Earth units. "
            "CO2 is the partial pressure in bar.", ""]
@@ -173,6 +194,7 @@ def report_text(rows):
 
 
 def command_report(args):
+    """`report`: reads the sweep file and prints the report, or writes it to `--out`."""
     rows = json.loads(pathlib.Path(args.sweep).read_text())
     text = report_text(rows)
     if args.out:
@@ -183,6 +205,7 @@ def command_report(args):
 
 
 def main():
+    """Parses the command line and runs `draw` or `report`."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     d = sub.add_parser("draw", help="draw the seeded systems and keep every terrestrial body")

@@ -20,13 +20,16 @@ _COLUMNS = (
     ("python_version", "VARCHAR(32)"),
     ("platform", "VARCHAR(64)"),
 )
+"""tuple: `(column, definition)` of the four columns `sectors` gains."""
 
 
 def _count(connection, query, **params):
+    """The number the `COUNT(*)` query `query`, given `params`, returns."""
     return connection.execute(sa.text(query), params).scalar()
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` and the `version_key` index that `sectors` lacks; the rows keep NULL."""
     connection = op.get_bind()
     for name, definition in _COLUMNS:
         if not _count(connection,

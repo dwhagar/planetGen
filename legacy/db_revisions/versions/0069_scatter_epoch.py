@@ -18,6 +18,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `phenomenon_scatter.epoch_unix` when it is missing; the rows keep NULL."""
     connection = op.get_bind()
     present = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()"
