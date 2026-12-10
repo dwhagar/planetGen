@@ -14507,6 +14507,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "hydrosphere.ICE_CAPPED_MIN_COVER 0.25 (the share of its surface that ice, sea and land together, covers from which the sheet and pages call a body ice-capped, GEN.1572; a design edge that changes no class letter and is derived, not stored; on the ramp of CC16 it falls at a mean surface temperature of about 264 K)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "surface_air.star_limit_k and surface_air.hottest_star_k (GEN.1957): the part of a surface's heat that starlight gives cannot pass the effective temperature of the hottest star that lights the body. In the solver's balance sigma T^4 = (A + F)(1 + G) (A the starlight absorbed, F the body's own heat, G the greenhouse factor) the starlight's part A (1 + G) is held at sigma T_star^4 and the own heat's part keeps the whole blanket, so a surface that asks for T_asked is stored at most at T^4 = T_star^4 + F / (A + F) * T_asked^4. The hottest star is the hottest of the host, of each star of a close pair the host stands for and of each companion that lights the body (the sources radiation_field.sources_of sums the starlight over)"
+            ],
+            [
+              "The range it moves in",
+              "none (the star's effective temperature stands for the brightness temperature of its light)"
+            ],
+            [
+              "Where it holds",
+              "every body a star lights, of any kind; no limit for a rogue body or a setting with no star. It binds on 1 of the 1,892 bodies of the 120-system census: a world of 3.7 Earth masses at 0.036 au of a 3,600 K red dwarf, under 18,400 bar of the oxygen its lost water left, which had stored 3,866 K"
+            ],
+            [
+              "What would show it wrong",
+              "test_surface_air::test_the_part_of_a_surfaces_heat_that_starlight_gives_cannot_pass_the_stars_temperature, ::test_the_hottest_star_of_a_sky_is_the_hottest_of_the_host_its_pair_and_its_companions and ::test_an_air_that_asks_for_more_than_its_star_can_give_is_held_at_the_stars_limit_and_the_body_is_named; a published radiative-convective model of a thick air whose starlit ground stands hotter than its star"
+            ],
+            [
+              "What replaces it",
+              "GEN.1964: how deep starlight reaches in a thick air, so the light is laid in the air by depth and the deep-air rise (IR16) starts from where the light stops"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics: nothing that only absorbs and emits can make starlight heat a surface past the temperature of the star that sends it (the second law of thermodynamics), and the greenhouse table lays all the absorbed light at the ground while the deep-air rise (IR16) carries a thick air's ground up its adiabat without that bound; the split between the light and the own heat is the superposition of a gray air, whose balance is linear in sigma T^4. Boss's choice on the card of 8:33 PM EST 2026-12-01 (\"Star's limit now, light depth next\")"
+            ]
+          ],
+          "id": "CC19",
+          "key": "6.22:CC19",
+          "kind": "T",
+          "slug": "6-22-cc19",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "surface_air.star_limit_k and surface_air.hottest_star_k (GEN.1957): the part of a surface's heat that starlight gives cannot pass the effective temperature of the hottest star that lights the body. In the solver's balance sigma T^4 = (A + F)(1 + G) (A the starlight absorbed, F the body's own heat, G the greenhouse factor) the starlight's part A (1 + G) is held at sigma T_star^4 and the own heat's part keeps the whole blanket, so a surface that asks for T_asked is stored at most at T^4 = T_star^4 + F / (A + F) * T_asked^4. The hottest star is the hottest of the host, of each star of a close pair the host stands for and of each companion that lights the body (the sources radiation_field.sources_of sums the starlight over)"
         }
       ],
       "slug": "6-22-stand-ins-of-the-class-cut-over",
@@ -53533,7 +53571,7 @@
           "fields": [
             [
               "What it is",
-              "planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
+              "RETIRED (GEN.1939, Boss 12-02 \"Name them by their ground\": a gas dwarf is a body with a real envelope, the giant row; a terrestrial-kind body with a wisp of hydrogen is named by its ground and temperature, and no terrestrial row asks for under 30 percent hydrogen any more): planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
             ],
             [
               "The range it moves in",
@@ -53564,7 +53602,7 @@
           "tier_code": "T9",
           "tweak": "L1",
           "unread": null,
-          "what": "planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
+          "what": "RETIRED (GEN.1939, Boss 12-02 \"Name them by their ground\": a gas dwarf is a body with a real envelope, the giant row; a terrestrial-kind body with a wisp of hydrogen is named by its ground and temperature, and no terrestrial row asks for under 30 percent hydrogen any more): planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
         },
         {
           "burn_down": null,
