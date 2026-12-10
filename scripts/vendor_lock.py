@@ -16,6 +16,7 @@ already in the lock at the same version keeps its recorded string, so a rewrite 
 package. `scripts/vendor_shoelace.py` calls this when it has copied Shoelace.
 """
 
+import argparse
 import hashlib
 import json
 import os
@@ -150,9 +151,16 @@ def differences():
     return problems
 
 
+def command_line(argv=None):
+    """The options of the script (OPS.398: any argument, `--help` among them, rewrote the lock): `--check`; an unknown option is an error and `--help` prints the usage and exits."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 and say what differs, change nothing")
+    return parser.parse_args(argv)
+
+
 # `--check` prints what differs (or that the lock matches) and exits 1 when anything does; without it the lock is rewritten.
 if __name__ == "__main__":
-    if "--check" in sys.argv[1:]:
+    if command_line().check:
         found = differences()
         print("\n".join(found) if found else "the lock matches")
         sys.exit(1 if found else 0)

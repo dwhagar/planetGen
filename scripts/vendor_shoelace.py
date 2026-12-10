@@ -18,6 +18,7 @@ add icons to ICONS the same way. It rewrites the whole destination folder, then 
 `scripts/vendor_lock.py`: set the new version there first).
 """
 
+import argparse
 import json
 import os
 import re
@@ -113,5 +114,12 @@ def main(package):
     print("rewrote vendor/VENDORED.json")
 
 
+def command_line(argv=None):
+    """The one argument of the script (OPS.398: `--help` was taken as the package folder, and the destination was emptied before the copy failed): `package`, the unpacked npm tarball's folder."""
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog="Usage and the steps: the module text of scripts/vendor_shoelace.py.")
+    parser.add_argument("package", help="the folder an unpacked npm tarball of @shoelace-style/shoelace holds (it has cdn/ and LICENSE.md)")
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(command_line().package)

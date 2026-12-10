@@ -14,6 +14,7 @@ honest. Needs a MySQL/MariaDB account that can create databases (the
 `PLANETGEN_MYSQL_*` variables, as everywhere else).
 """
 
+import argparse
 import os
 import sys
 import uuid
@@ -165,5 +166,11 @@ def main():
     print(f"wrote {os.path.relpath(OUTPUT, ROOT)}")
 
 
+def command_line(argv=None):
+    """The script takes no argument (OPS.398: `--help` was ignored and `models.py` was rewritten); `--help` prints what it does and exits."""
+    return argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0]).parse_args(argv)
+
+
 if __name__ == "__main__":
+    command_line()
     main()
