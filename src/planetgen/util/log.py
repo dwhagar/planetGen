@@ -425,10 +425,12 @@ class _ConsoleHandler(logging.Handler):
 _console_handler = _ConsoleHandler()
 
 
-def open_log_file(path, create_mode=0o666, create=True):
+def open_log_file(path, create_mode=0o666, create=True, dir_fd=None):
     """
     The descriptor of the log file `path`, opened for appending (SEC.63): made with `create_mode` (less the umask) when it is
     missing and `create` is set, never through a link (`O_NOFOLLOW`), and only when it is a regular file with no other name.
+    With `dir_fd`, `path` is a name in the folder opened as that descriptor (SEC.65), so a folder swapped for a link after it
+    was opened is not followed either.
 
     The log folder is the web server's group's (2770: `examples/apache/log-locations.py`), so a name in it may be a link, or a
     second name of another file (a hard link), that whoever runs as the web server put there. Root's commands (update.sh's) and
@@ -439,7 +441,7 @@ def open_log_file(path, create_mode=0o666, create=True):
         OSError: The file cannot be opened, or is not one a log may be written to.
     """
     flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK | (os.O_CREAT if create else 0)
-    fd = os.open(path, flags, create_mode)
+    fd = os.open(path, flags, create_mode, dir_fd=dir_fd)
     try:
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode):
@@ -453,16 +455,42 @@ def open_log_file(path, create_mode=0o666, create=True):
     return fd
 
 
+@contextmanager
+def opened_folder(path, mode=0o770, make=True):
+    """
+    The folder `path`, opened once while the block runs: yields its descriptor, for the names in it to be made, read, listed
+    and removed through (`dir_fd=`). Made with `mode` (less the umask) when it is missing and `make` is set. Never through a
+    link: a folder swapped for one, or for anything but a folder, is refused, so a name used through the descriptor is in
+    this folder and no other, whatever is put under the folder's name later.
+
+    The unit debug folder in the log folder (SEC.65) and the world-open folders in the state folder (`admin/stop_reason.py`,
+    SEC.67) are opened this way: whoever runs as the web server can put a link at their names, and root writes in them.
+
+    Raises:
+        OSError: The folder cannot be made or opened, or is not a folder of its own.
+    """
+    if make:
+        os.makedirs(path, mode=mode, exist_ok=True)
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0))
+    try:
+        yield fd
+    finally:
+        os.close(fd)
+
+
 class _CreateModeMixin:
     """Opens the log file with `create_mode` when it has to be created, rather than the process umask's usual world-readable 0644; never
-    through a link (`open_log_file`, SEC.63), also when the file is opened again after a rotation."""
+    through a link (`open_log_file`, SEC.63), also when the file is opened again after a rotation. With `dir_fd` the file is the last name of
+    its path in the folder opened as that descriptor (SEC.65)."""
 
-    def __init__(self, *args, create_mode=None, **kwargs):
+    def __init__(self, *args, create_mode=None, dir_fd=None, **kwargs):
         self.create_mode = create_mode      # before the base class opens the file
+        self.dir_fd = dir_fd
         super().__init__(*args, **kwargs)
 
     def _open(self):
-        fd = open_log_file(self.baseFilename, 0o666 if self.create_mode is None else self.create_mode)
+        name = self.baseFilename if self.dir_fd is None else os.path.basename(self.baseFilename)
+        fd = open_log_file(name, 0o666 if self.create_mode is None else self.create_mode, dir_fd=self.dir_fd)
         return os.fdopen(fd, "a", encoding=self.encoding or "utf-8")
 
 
@@ -471,23 +499,39 @@ class _WatchedHandler(_CreateModeMixin, logging.handlers.WatchedFileHandler):
 
 
 class _RotatingHandler(_CreateModeMixin, logging.handlers.RotatingFileHandler):
-    pass
+    def doRollover(self):
+        """With a folder descriptor (SEC.65), the older copies move by name inside that folder (a rename replaces a link at the new
+        name and never follows one); without, as the standard handler does."""
+        if self.dir_fd is None:
+            super().doRollover()
+            return
+        if self.stream:
+            self.stream.close()
+            self.stream = None
+        name = os.path.basename(self.baseFilename)
+        for number in range(self.backupCount, 0, -1):
+            older = name if number == 1 else f"{name}.{number - 1}"
+            try:
+                os.rename(older, f"{name}.{number}", src_dir_fd=self.dir_fd, dst_dir_fd=self.dir_fd)
+            except FileNotFoundError:
+                pass
+        self.stream = self._open()
 
 
-def file_handler(path, form="display", component=None, level=logging.INFO, create_mode=None, rotate=None):
+def file_handler(path, form="display", component=None, level=logging.INFO, create_mode=None, rotate=None, dir_fd=None):
     """
     A handler that appends to `path` in `form` (`FORMS`; with `component` every line carries that one), reopening the file if a system rotation
     moves it (OPS.104: a job's own log, such as the warm-up log, is made here and not with a handler of its own). `create_mode` is the mode of a
-    file this has to create; `rotate`, `(bytes, copies)`, makes the program rotate the file itself instead. Add it with `attach` and take it off
-    with `detach`.
+    file this has to create; `rotate`, `(bytes, copies)`, makes the program rotate the file itself instead; `dir_fd` is the folder of `path`,
+    opened already, that its file is reached through (SEC.65). Add it with `attach` and take it off with `detach`.
 
     Raises:
         OSError: The file cannot be opened.
     """
     if rotate:
-        handler = _RotatingHandler(path, maxBytes=rotate[0], backupCount=rotate[1], encoding="utf-8", create_mode=create_mode)
+        handler = _RotatingHandler(path, maxBytes=rotate[0], backupCount=rotate[1], encoding="utf-8", create_mode=create_mode, dir_fd=dir_fd)
     else:
-        handler = _WatchedHandler(path, encoding="utf-8", create_mode=create_mode)
+        handler = _WatchedHandler(path, encoding="utf-8", create_mode=create_mode, dir_fd=dir_fd)
     handler.setFormatter(LineFormatter(form, component=component))
     handler.setLevel(level)
     return handler
@@ -672,9 +716,33 @@ class _ErrorLogHandler(logging.Handler):
         super().close()
 
 
+_refusals_said = set()
+"""set: The log settings (`"log_file"`, `"log_dir"`) whose refusal `log_path_refused` has said already: once a process is enough."""
+
+
+def log_path_refused(label, config=None):
+    """
+    `logpaths.refused` (SEC.64): why this process writes none of the logs that `config.json`'s `label` (`"log_file"`, `"log_dir"`)
+    places, or `None` when it may; `config` is the read of the file the caller's path comes from. The first refusal of each
+    setting is said once, as a warning on stderr; the lines of those logs still go wherever else they go (the screen, the
+    other logs).
+    """
+    try:
+        why = logpaths.refused(label, config)
+    except Exception as exc:  # noqa: BLE001 -- a path that cannot be judged is not used, and logging never stops the program
+        swallowed("util/log", "log_path_refused", exc)
+        why = f"{label}: the path config.json gives could not be checked ({type(exc).__name__}: {exc})"
+    if why and label not in _refusals_said:
+        _refusals_said.add(label)
+        warning(f"No log is written where config.json's {label} says, since a user other than this process's may change "
+                f"config.json: {why}.", stderr=True)
+    return why
+
+
 def _attach_error_log():
     """Attaches `error.log`'s handler to the program's logger and the root logger (and, once, the hooks for what no logger sees: an uncaught
-    exception, a fatal signal). Never raises: with a folder `config.json` does not give, nothing is attached."""
+    exception, a fatal signal). Never raises: with a folder `config.json` does not give, or one this process may not use (SEC.64), nothing is
+    attached."""
     global _error_handler
     try:
         config = logpaths.read_config_file()
@@ -682,6 +750,8 @@ def _attach_error_log():
         rotate = (ERROR_ROTATE_BYTES, ERROR_ROTATE_COPIES) if logpaths.log_rotation_mode(config) == "app" else None
     except Exception:  # noqa: BLE001 -- logging must never stop the program
         path = rotate = None
+    if path is not None and log_path_refused("log_dir", config):
+        path = None
     handler = _error_handler
     if handler is not None and (path is None or handler.path != path or handler.rotate != rotate):
         _detach_error_log()
@@ -1043,6 +1113,8 @@ def _configure_debug_log():
     except Exception as exc:  # noqa: BLE001 -- logging must never stop the program
         print(f"planetgen: debug log disabled, could not read config.json: {exc}", file=sys.stderr)
         enabled, path = False, None
+    if enabled and log_path_refused("log_file", config):      # SEC.64: never a file another user's config.json picks
+        enabled = False
 
     handler = _debug_log_handler
     if handler is not None and (not enabled or handler.baseFilename != os.path.abspath(path)):
@@ -1519,14 +1591,15 @@ _capture_filter = _CaptureFilter()
 
 
 @contextmanager
-def captured(path, rotate=None, header=None):
+def captured(path, rotate=None, header=None, dir_fd=None):
     """
     Everything this process logs at DEBUG, in every area but `branch`, goes to the file `path` while the block runs, whatever the process's own debug settings are (OPS.223, the
-    debug log of a restarted unit): in the debug form (`_DEBUG_LOG_FORMAT`), with `header` (a text, any number of lines) first. `rotate`, `(bytes, copies)`, bounds the file. A file that
-    cannot be opened is said in a warning and the block runs without it. Yields the path, or `None` when there is no file.
+    debug log of a restarted unit): in the debug form (`_DEBUG_LOG_FORMAT`), with `header` (a text, any number of lines) first. `rotate`, `(bytes, copies)`, bounds the file;
+    `dir_fd` is `path`'s folder, opened already (SEC.65: `file_handler`). A file that cannot be opened is said in a warning and the block runs without it. Yields the path, or
+    `None` when there is no file.
     """
     try:
-        handler = file_handler(path, "debug", level=logging.DEBUG, create_mode=0o660, rotate=rotate)
+        handler = file_handler(path, "debug", level=logging.DEBUG, create_mode=0o660, rotate=rotate, dir_fd=dir_fd)
     except (OSError, TypeError, ValueError) as exc:
         warning(f"Cannot write the debug file {path} ({exc}); the work goes on without it.")
         yield None

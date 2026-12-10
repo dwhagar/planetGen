@@ -5,7 +5,7 @@
 # command line's debug log:
 #
 #     2026-10-24 14:40:00 EDT INFO     update: Already up to date (abc123).
-#     2026-10-24 14:40:00 EDT INFO     update: === Stage 4 of 9: Checking the generator's math ===
+#     2026-10-24 14:40:00 EDT INFO     update: === Stage 4 of 8: Migrating the configured MySQL database to the current schema ===
 #
 # local time with its zone, the severity upper case and padded to eight, the component and the message. Severities are
 # the RFC 5424 names the standard uses (debug, info, notice, warning, error, critical); warning and above go to
@@ -14,18 +14,21 @@
 #
 #     log_record SEVERITY MESSAGE     one record
 #     log_info, log_notice, log_warning, log_error MESSAGE
-#     log_stage FIRST TOTAL LABEL     the divider of a stage
+#     log_stage NUMBER TOTAL LABEL    the divider of a stage
+#     log_count WORD NUMBER TOTAL     a count in one of the counting words, the only place a script words one (OPS.103)
 #     log_lines [SEVERITY]            every non-empty line read from stdin, as a record (a heredoc of instructions)
-#     log_tail PREFIX                 the lines a command wrote to stdout, as records (OPS.98)
+#     log_mask TEXT                   TEXT with every key, token, password and credentialed address masked (SEC.48)
+#     log_file_begin                  keep every record for the script's own log file (OPS.101); log_file_to PATH writes it
 #     log_error_file_begin ORIGIN     every error is also written to error.log (OPS.116): ORIGIN is the log it also went to
 #     log_error_file_to PATH          ... once the log folder is known; log_error_only MSG writes to it alone
 #     log_close_files                 the end of the script's log and error log (SEC.63): the EXIT trap calls it last
 #     log_track_failures              remember the command that stops a `set -e` script; log_exit_failure TITLE STATUS names it
-#     log_summary_note SEVERITY MSG   a line for the closing summary, and what log_summary repeats (OPS.100)
-#     log_summary HEADLINE            the closing block of a script
+#     log_summary_begin               start the clock and keep every warning for the closing summary (OPS.100)
+#     log_summary TITLE [DETAILS]     the closing block of a script: the time it took, DETAILS and every warning again
 #
-# The severities, the stage word and the divider are generated from the module (the block below, scripts/build_log_vocabulary.py), and
-# tests/test_log_shell.py runs these against `logrecord.display_line`, so the two cannot drift apart.
+# The severities, the stage and counting words, the divider and the component names are generated from the module (the
+# block below, scripts/build_log_vocabulary.py), and src/tests/test_log_shell.py runs these against
+# `logrecord.display_line`, so the two cannot drift apart.
 
 # BEGIN generated vocabulary (scripts/build_log_vocabulary.py from planetgen/util/logrecord.py; do not edit)
 LOG_SEVERITIES="debug info notice warning error critical"
@@ -69,6 +72,9 @@ log_tee_write() {
     esac
 }
 
+# One record for each line of MESSAGE at SEVERITY (an unknown severity is info): its secrets masked, warning and above on
+# stderr and the rest on stdout. A warning, an error or a critical is also kept for the closing summary, every record
+# goes to the script's log file when it has one, and an error or a critical to the error log too.
 log_record() {
     local severity="$1" message="$2" stamp upper line record
     [[ " $LOG_SEVERITIES " == *" $severity "* ]] || severity=info
@@ -108,12 +114,15 @@ log_error_only() {
     log_tee_write "$LOG_ERROR_TEE" "$record"      # as in log_record (SEC.63)
 }
 
+# One record at each of the severities the scripts use.
 log_info() { log_record info "$1"; }
 log_notice() { log_record notice "$1"; }
 log_warning() { log_record warning "$1"; }
 log_error() { log_record error "$1"; }
 
-# The divider of one stage, as `logrecord.stage_start` writes it: "=== Stage 4 of 9: label ===", an info record.
+# The divider of one stage, as `logrecord.stage_start` writes it: "=== Stage 4 of 8: label ===", an info record. It also
+# sets UPDATE_STEP, the step a failed script names (log_exit_failure): "stage 4 of 8, label", the label's first letter
+# in lower case.
 log_stage() {
     log_record info "$LOG_DIVIDER $LOG_STAGE_WORD $1 of $2: $3 $LOG_DIVIDER"
     UPDATE_STEP="$(log_lower "$LOG_STAGE_WORD") $1 of $2, $(log_lower "${3:0:1}")${3:1}"
@@ -171,6 +180,7 @@ log_duration() {
     fi
 }
 
+# The closing block itself (see log_summary_begin above): `log_summary TITLE [DETAILS]`.
 log_summary() {
     local title="$1" details="${2:-}" warnings="" count=0 line
     if [[ -n "${LOG_WARNING_FILE:-}" && -r "$LOG_WARNING_FILE" ]]; then
@@ -202,6 +212,8 @@ log_summary() {
 # link, and the records reach it through a pipe on file descriptor 7: LOG_TEE is /dev/fd/7. A file it refuses (a link, not a regular file,
 # a second name) is said in one warning and the records stay on the screen only; the script's exit status does not change.
 # `log_close_files` ends the pipe when the script ends.
+# The folder of this file, where log_append.py is too, and the mark files of the appenders started, which
+# log_close_files waits for.
 LOG_LIBRARY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_APPENDER_MARKS=()
 

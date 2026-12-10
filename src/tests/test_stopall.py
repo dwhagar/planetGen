@@ -265,3 +265,67 @@ def test_a_step_that_ignores_the_request_to_stop_is_killed(tmp_path, monkeypatch
     runner.join(timeout=60)
     assert not runner.is_alive() and time.time() - started < 60
     assert jobs.get_job(job_id)["status"] == "canceled"
+
+
+# --- SEC.69: `step.pid` is the web user's to write, and root cancels too ----------------------------------------------
+# The update guard (on y or --yes) and stop-all (--kill-all) cancel the Generate job as root, and the jobs folder is the
+# web user's, so `step.pid` is believed as a run marker is (SEC.38): a plain file, naming a group whose leader runs as
+# the user who owns the file.
+
+@pytest.fixture
+def group():
+    """A process alone in its own group, playing whatever group `step.pid` names."""
+    process = subprocess.Popen([PYTHON, "-c", "import time; time.sleep(60)"], start_new_session=True)
+    yield process
+    if process.poll() is None:
+        process.kill()
+    process.wait()
+
+
+def _step_pid(folder, pid):
+    with open(os.path.join(folder, job_runner.STEP_PID_NAME), "w", encoding="utf-8") as handle:
+        handle.write(str(pid))
+
+
+def test_the_group_of_the_user_who_wrote_step_pid_is_still_ended(tmp_path, group):
+    _step_pid(tmp_path, group.pid)
+    assert jobs._end_step_group(str(tmp_path)) is True
+    assert group.wait(timeout=10) is not None
+
+
+def test_a_step_pid_naming_a_group_of_another_user_is_not_signaled(tmp_path, group, monkeypatch):
+    _step_pid(tmp_path, group.pid)
+    monkeypatch.setattr(updateguard, "process_owner", lambda pid: os.getuid() + 1)     # the group runs as somebody else
+    assert jobs._end_step_group(str(tmp_path)) is False
+    time.sleep(0.3)
+    assert group.poll() is None
+
+
+def test_a_step_pid_is_not_read_through_a_link(tmp_path, group):
+    real = tmp_path / "elsewhere"
+    _step_pid(tmp_path, group.pid)
+    os.rename(os.path.join(tmp_path, job_runner.STEP_PID_NAME), real)
+    os.symlink(real, os.path.join(tmp_path, job_runner.STEP_PID_NAME))
+    assert jobs._end_step_group(str(tmp_path)) is False
+    time.sleep(0.3)
+    assert group.poll() is None
+
+
+def test_root_signals_no_group_whose_owner_it_cannot_tell(tmp_path, group, monkeypatch):
+    _step_pid(tmp_path, group.pid)
+    monkeypatch.setattr(updateguard, "process_owner", lambda pid: None)
+    monkeypatch.setattr(updateguard.os, "geteuid", lambda: 0)
+    assert jobs._end_step_group(str(tmp_path)) is False
+    time.sleep(0.3)
+    assert group.poll() is None
+
+
+def test_a_cancel_leaves_a_group_of_another_user_that_step_pid_names_running(tmp_path, monkeypatch, group):
+    job_id, path = _job(tmp_path, monkeypatch, "pass")
+    page_jobs.running(job_id, pid=page_jobs.DEAD_PID)           # the runner is gone: Cancel looks at step.pid
+    _step_pid(path, group.pid)
+    monkeypatch.setattr(updateguard, "process_owner", lambda pid: os.getuid() + 1)
+    jobs.cancel_job(job_id, who="update.sh")
+    time.sleep(0.3)
+    assert group.poll() is None
+    assert jobs.get_job(job_id)["status"] == "canceled" and jobs.active_job() is None     # the job itself is still canceled

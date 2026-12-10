@@ -269,7 +269,11 @@ class ParityStore:
     def remake(self, group_id, read_member):
         """Makes a group's parity again from the current rows of its members (a stale record)."""
         with self.file.locked():
-            record = self.file.read(group_id)
+            try:
+                record = self.file.read(group_id)
+            except pfile.RecordDamaged:     # DB.145: a record that fails its CRC is the reason it is made again; its members are the index entry's
+                entry = self.file.entries[group_id]
+                record = pfile.Record(group_id, entry.seq, entry.k, entry.m, entry.members, [b""] * entry.m)
             code = _code(record.k, record.m)
             blocks = []
             for index, other in enumerate(record.members):
@@ -459,7 +463,17 @@ def protect_sector(conn, sector_id, parity_store=None, before=None):
             return UNPROTECTABLE
         with parity_store.file.locked():
             held = parity_store.member(sector_id)
-            if held is not None and held[2].checksum == checksum and held[2].length == len(data):
+            if held is not None and not _record_readable(parity_store, held[0]):
+                # DB.145: the group's record fails its CRC. The index entry still names the members and says what each held, so the parity is made
+                # again from their rows (a member whose rows do not verify stops it: that is damage for `repair-db`), not answered "current".
+                try:
+                    parity_store.remake(held[0], _read_member(conn))
+                except (MemberUnreadable, pfile.RecordDamaged) as exc:
+                    conn.rollback()
+                    log.error(f"Parity: the record of sector {sector_id}'s group is damaged and could not be made again: {exc}")
+                    return UNPROTECTABLE
+                result = PROTECTED
+            elif held is not None and held[2].checksum == checksum and held[2].length == len(data):
                 result = CURRENT
             else:
                 try:
@@ -475,6 +489,15 @@ def protect_sector(conn, sector_id, parity_store=None, before=None):
     except Exception:
         conn.rollback()
         raise
+
+
+def _record_readable(parity_store, group_id):
+    """Whether the latest record of a group passes its CRC (call inside `file.locked()`)."""
+    try:
+        parity_store.file.read(group_id)
+    except pfile.RecordDamaged:
+        return False
+    return True
 
 
 def _release(conn, sector_id, parity_store, before=None):
@@ -565,7 +588,8 @@ def reconcile(conn, parity_store=None, say=log.normal):
     Checks a parity file, one that was just put back from a backup for one, against the database, sector by sector, and settles what the
     stale-record rule (design 5.6, `classify`) settles: a record behind the database is made again from the rows (it is not damage), a record
     that fails its CRC is made again when the sector verifies, a member whose sector is gone is let go. Damage is only reported, and a
-    sector in no group is only counted.
+    sector in no group is only counted. A record that fails its CRC is written again from the members' rows (`protect_sector`, DB.145); one
+    that cannot be (a member whose rows do not verify) is reported as damaged, never counted as made again.
 
     Returns:
         Reconciled: The counts.

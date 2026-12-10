@@ -17,9 +17,11 @@ branch_labels = None
 depends_on = None
 
 _COLUMNS = ("tree_age_yr", "tree_fe_h")
+"""tuple: The DOUBLE columns added to `scatter_members`."""
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that `scatter_members` lacks, one statement a column."""
     connection = op.get_bind()
     for column in _COLUMNS:
         if not helpers.exists_column(connection, "scatter_members", column):
@@ -27,6 +29,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops each column of `_COLUMNS` that is there."""
     connection = op.get_bind()
     for column in _COLUMNS:
         if helpers.exists_column(connection, "scatter_members", column):

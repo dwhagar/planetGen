@@ -17,12 +17,15 @@ branch_labels = None
 depends_on = None
 
 FIELDS = ('core_ni_fraction', 'core_light_fraction', 'core_s_fraction', 'core_si_fraction', 'core_o_fraction', 'core_c_fraction', 'core_h_fraction')
+"""tuple: The columns of a core's make-up: its nickel, its light elements together, then each light element."""
 TABLES = ("planets", "moons", "rogue_planets")
+"""tuple: The tables that gain the columns."""
 COLUMNS = tuple((table, field, "DOUBLE NULL") for table in TABLES for field in FIELDS)
 """tuple: `(table, column, definition)` of every column the migration adds."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that its table lacks, one statement a column."""
     connection = op.get_bind()
     for table, column, definition in COLUMNS:
         if not helpers.exists_column(connection, table, column):

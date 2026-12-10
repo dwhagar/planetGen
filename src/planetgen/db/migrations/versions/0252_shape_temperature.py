@@ -19,9 +19,11 @@ TABLES = ("planets", "moons", "rogue_planets")
 """tuple: The tables that gain the column."""
 
 COLUMN = "shape_temperature_k"
+"""str: The DOUBLE column added."""
 
 
 def upgrade():
+    """Adds `COLUMN` to each table of `TABLES` where it is not there yet."""
     connection = op.get_bind()
     for table in TABLES:
         if not helpers.exists_column(connection, table, COLUMN):
