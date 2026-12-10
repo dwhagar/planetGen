@@ -34,6 +34,7 @@ from planetgen.db import gravity_sources
 from planetgen.db.gravity_stamp import OWN_SOFTENING_PC, REACH_EDGES, SUBDIVISION, ZONES, sector_row, sectors_in_reach, source_stamp, zone_points
 from planetgen.galaxy import gravity_cache, gravity_kernel, gravity_tree, potential, spherical
 
+
 @dataclasses.dataclass(frozen=True)
 class GridResult:
     """A sector's grid: `values` `(zones^3, 10)` float32, `hit` whether the file was there, `stamp` the key of its file."""

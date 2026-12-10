@@ -28,7 +28,7 @@ standalone phenomenon, and the groups it is in. The groups:
 A standalone black hole or neutron star is `star_filed` with `star_id` NULL: `tables("star_filed")` is the pair the
 queries that keep a star's remnant out of the standalone phenomena test against.
 
-The list holds data only and imports nothing, so the store, the readers and the object references can all read it. The
+The list holds data only and imports nothing from `planetgen`, so the store, the readers and the object references can all read it. The
 order of a group is the order of `KIND_TABLES` unless the reader asks for a named order from `ORDERS`: the sites that
 listed the tables by hand each had an order of their own (a progress counter counts the placed phenomena in one, the
 ids list puts the facility among the system kinds), and a reader keeps the order it had. `tests/test_kind_tables.py`
@@ -59,12 +59,18 @@ class KindTable:
 
 
 def _row(table, kind=None, generator_type=None, *groups):
+    """The `KindTable` of `table`, in `groups`."""
     return KindTable(table, kind, generator_type, frozenset(groups))
 
 
 _PHENOMENON = ("phenomenon", "id_block", "timestamped", "sector_filed")
+"""tuple: The groups of every standalone phenomenon."""
+
 _NAMED_PHENOMENON = (*_PHENOMENON, "unique_name", "named_phenomenon")
+"""tuple: The groups of a phenomenon with a name of its own, unique across the galaxy."""
+
 _BODY = ("body", "parent_link")
+"""tuple: The groups of every body born in a system."""
 
 SCATTER_UID_TABLES = ("bright_stars", "phenomenon_scatter")
 """tuple: The scatter tables whose rows carry a `uid` (GEN.1254) that is not an object of their own: the Object ID a scatter row hands to the system or the
@@ -118,6 +124,7 @@ that order; every table of the group must be in it (`tests/test_kind_tables.py` 
 
 
 def _in_order(rows, order):
+    """`rows` as a list, in registry order, or in the order `ORDERS[order]` when a name is given."""
     if order is None:
         return list(rows)
     ranked = ORDERS[order]

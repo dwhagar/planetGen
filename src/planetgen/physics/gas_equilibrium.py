@@ -85,6 +85,14 @@ def _times_vector(matrix, vector):
     return detmath.matmul(matrix, np.asarray(vector)[:, None])[:, 0]
 
 
+def _row_sums_of_products(matrix, vector):
+    """
+    `_times_vector(matrix, vector)` for float arrays, the products added left to right in one pass of `numpy.add.accumulate` (PERF.303): the bits of `detmath.matmul`, which forms the
+    same products and adds them in the same order, without its checks of the types of its arguments (the solve calls this about 6 times in each of about 45 iterations).
+    """
+    return np.add.accumulate(matrix * vector, axis=1)[:, -1]
+
+
 class EquilibriumError(RuntimeError):
     """The solver did not converge, or the elements cannot make a gas (an element no species holds)."""
 
@@ -282,6 +290,7 @@ def _solve_fresh(abundances, temperature_k, pressure_bar, *, fixed_o2_log_fugaci
         chemical_constant = chemical_constant - oxygen_atoms * potential_of_oxygen
 
     count = len(chosen)
+    matrix_t = matrix.T
     for anchored in (False, True):
         moles = np.full(count, 0.1 / count)
         total = 0.1
@@ -292,13 +301,13 @@ def _solve_fresh(abundances, temperature_k, pressure_bar, *, fixed_o2_log_fugaci
             weighted = matrix * moles
             row_sums = weighted.sum(axis=1)
             lhs = np.empty((len(free) + 1, len(free) + 1))
-            lhs[:-1, :-1] = detmath.matmul(weighted, matrix.T)
+            lhs[:-1, :-1] = np.add.accumulate(weighted[:, :, None] * matrix_t, axis=1)[:, -1, :]      # `detmath.matmul(weighted, matrix.T)`, the same products added in the same order (PERF.303)
             lhs[:-1, -1] = row_sums
             lhs[-1, :-1] = row_sums
             lhs[-1, -1] = moles.sum() - total
             rhs = np.empty(len(free) + 1)
-            rhs[:-1] = totals - row_sums + _times_vector(weighted, potentials)
-            rhs[-1] = total - moles.sum() + float(_times_vector(moles[None, :], potentials)[0])
+            rhs[:-1] = totals - row_sums + _row_sums_of_products(weighted, potentials)
+            rhs[-1] = total - moles.sum() + float(_row_sums_of_products(moles[None, :], potentials)[0])
             # The rows of a trace element weigh 1e-9 or less against the main ones: scale the symmetric system by its diagonal so that
             # the solve keeps its digits (the unscaled Newton step jitters at 1e-8 and never meets `CONVERGED_LOG_STEP`).
             diagonal = np.abs(np.diag(lhs))
@@ -314,7 +323,7 @@ def _solve_fresh(abundances, temperature_k, pressure_bar, *, fixed_o2_log_fugaci
             except np.linalg.LinAlgError:
                 solution = np.linalg.lstsq(scaled, rhs * scale_of, rcond=None)[0] * scale_of
             element_potentials, d_ln_total = solution[:-1], solution[-1]
-            d_ln_moles = _times_vector(matrix.T, element_potentials) - potentials + d_ln_total
+            d_ln_moles = _row_sums_of_products(matrix_t, element_potentials) - potentials + d_ln_total
             significant = log_fraction > NEGLIGIBLE_LOG_FRACTION
             biggest = max(5.0 * abs(d_ln_total), float(np.max(np.abs(d_ln_moles[significant]))) if significant.any() else 0.0)
             factor = 1.0 if biggest <= 2.0 else 2.0 / biggest

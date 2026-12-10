@@ -89,7 +89,7 @@ def render(document):
         solvent = f"{row['solvent']['medium']} (factor {row['solvent']['factor']:g})"
         lines.append(f"| {row['id']} | {_cell(solvent)} | {_cell(energy_text(row['energy']))} | {_cell(gates)} | {_cell(windows)} | "
                      f"{_cell(supply_text(supplies_of(row)))} |")
-    lines += ["", "## What each class lives on", "", "| Class | Metabolism, oxidant and first step | Colour in visible light | Outside visible light |", "|---|---|---|---|"]
+    lines += ["", "## What each class lives on", "", "| Class | Metabolism, oxidant and first step | Color in visible light | Outside visible light |", "|---|---|---|---|"]
     for row in document["classes"]:
         life = row["life"]
         lines.append(f"| {row['id']} | {_cell(life_text(life, row))} | {_cell(', '.join(life['reflection_spectrum_visible']) or 'none')} | "

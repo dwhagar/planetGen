@@ -1,4 +1,4 @@
-# generation/topup_stage.py
+# planetgen/generation/topup_stage.py
 
 """
 Stage 3 of a sector's generation, run on the stored sector (GEN.1120; docs/design/systems/region-object-store.md section 8.5): the rogue top-up.
@@ -75,7 +75,8 @@ def topup_sector(conn, address, profile, level, system_config, edge_pc, stream_k
         stream_key (str, optional): The key the draws are seeded from; the sector's address by default, so the same state gives the same rogues.
 
     Returns:
-        TopUpResult: Nothing is written (and `skipped` says why) for a cell that is not charted, one already topped up, or a level of none.
+        TopUpResult: Nothing is written (and `skipped` says why) for a cell that is not charted, one already topped up, or one that holds a body with no stored mass.
+            A level of none is no skip: it makes no rogue (its ceiling is 0, `tuning.ROGUE_LEVEL_CEILINGS`), but the light fields are still made and the cell is marked topped up (GEN.1913).
     """
     word = level_word(level)
     ledger = chart_ledger.row(conn, address)
@@ -112,7 +113,7 @@ def topup_sector(conn, address, profile, level, system_config, edge_pc, stream_k
 def topup_region(config, addresses, edge_pc, level=None, system_config=None, report=None):
     """
     Stage 3 over the charted sectors of a region run, one sector after the next (the barrier of `region_run.next_units`: every sector has finished stages 0
-    to 2 before the first top-up reads the stored state).
+    to 2 before the first top-up reads the stored state). Nothing is done, and every count is 0, in a database with no stored galaxy.
 
     Args:
         config (MySQLConfig): The database.
