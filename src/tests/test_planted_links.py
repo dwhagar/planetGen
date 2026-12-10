@@ -14,6 +14,7 @@ import os
 import pathlib
 import sys
 import tempfile
+import threading
 import types
 
 import pytest
@@ -99,6 +100,44 @@ def test_root_taking_the_backup_lock_never_makes_what_a_planted_link_names(state
     with pytest.raises(backup.BackupError, match="can't be used"):
         backup.take(["settings"], who="update.sh", reason="probe")
     assert not os.path.lexists(made)
+
+
+def _raised_at_once(call, fifo):
+    """What `call` (root taking a lock whose name holds a FIFO) raised, when it ended at once: the FIFO is never waited on
+    (SEC.73). A call that waits is let go by opening the FIFO to read, so the test ends either way."""
+    outcome = []
+
+    def run():
+        try:
+            call()
+        except Exception as exc:  # noqa: BLE001 -- what was raised is the test's to look at
+            outcome.append(exc)
+        else:
+            outcome.append(None)
+
+    worker = threading.Thread(target=run, daemon=True)
+    worker.start()
+    worker.join(10)
+    waited = worker.is_alive()
+    if waited:
+        reader = os.open(fifo, os.O_RDONLY | os.O_NONBLOCK)         # the waiting open goes on
+        worker.join(10)
+        os.close(reader)
+    assert not waited, "root waited on the FIFO planted under the lock's name"
+    return outcome[0]
+
+
+def test_root_taking_the_settings_lock_never_waits_on_a_planted_fifo(state):
+    os.mkfifo(state / "config.json.lock")
+    raised = _raised_at_once(lambda: settings_writer.retire("update.sh", retired=()), state / "config.json.lock")
+    assert isinstance(raised, settings_writer.SettingsWriteError) and "can't be used" in str(raised)
+
+
+def test_root_taking_the_backup_lock_never_waits_on_a_planted_fifo(state):
+    (state / "backups").mkdir(mode=0o700)
+    os.mkfifo(state / "backups" / ".lock")
+    raised = _raised_at_once(lambda: backup.take(["settings"], who="update.sh", reason="probe"), state / "backups" / ".lock")
+    assert isinstance(raised, backup.BackupError) and "can't be used" in str(raised)
 
 
 def test_the_fudge_table_record_is_not_written_through_a_link_under_its_old_temporary_name(state, tmp_path):
