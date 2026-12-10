@@ -25,6 +25,9 @@ FILL = "X"
 MIN_PARTIAL = 2 * (KEEP_FIRST + KEEP_LAST)
 """int: The shortest value that shows its first and last characters (OPS.320): from here the X's between are as many as the characters shown (`abcdXXXXXXyz` is 12 characters, 6 shown and 6 hidden), so no secret shows more than it hides.
 A shorter one is all X's (a 7 character secret showed 6 of its 7 characters)."""
+KEY_LENGTH = 12
+"""int: The shortest word that looks like a key after a name and a space, or after `Bearer` or `Basic` (`_looks_secret`): shorter, "token ended"
+is a sentence."""
 MIN_KNOWN = 4
 """int: A known value shorter than this is not searched for (it would mask ordinary words); it is still masked by name."""
 
@@ -122,7 +125,7 @@ def known_values():
 
 def _looks_secret(text):
     """Whether a word that only a space follows a secret name with looks like a key: 12 characters or more with a letter and a digit."""
-    return len(text) >= 12 and "=" not in text and any(c.isdigit() for c in text) and any(c.isalpha() for c in text)
+    return len(text) >= KEY_LENGTH and "=" not in text and any(c.isdigit() for c in text) and any(c.isalpha() for c in text)
 
 
 def _auth_header(match):
@@ -195,5 +198,21 @@ def mask_fields(fields):
     return shown
 
 
-__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_addresses", "mask_fields",
-           "mask_text", "mask_value", "register"]
+def shell_patterns():
+    """
+    What `scripts/logrecord.sh`'s mask is generated with (SEC.74), as (variable, value) pairs that `logrecord.shell_vocabulary` writes into
+    its block: the shell cannot import this module before the virtual environment exists, and the check it had, written there by hand, knew
+    fewer words than `SECRET_WORDS` and only a first capital, so `MYSQL_PASSWORD=...` was logged whole with Python there. The two patterns
+    are POSIX extended, matched in any case: `LOG_SECRET_NAME` says whether a name is a secret's (`_NAME`: one of the words but Bearer, a
+    `key` word, a reset code, key or link), and `LOG_SECRET_HINT` whether a line may hold a secret by name at all (one of those, or Bearer
+    or Basic), which sends it to `mask_text`. The rest is `mask_value`'s form and `_looks_secret`'s length.
+    """
+    words = "|".join(dict.fromkeys(word.replace("_", "[_-]?") for word in SECRET_WORDS if word != "bearer"))
+    name = f"{words}|(^|[^a-z])key([^a-z]|$)|reset[_-]?(code|key|link)"
+    return (("LOG_MASK_KEEP_FIRST", str(KEEP_FIRST)), ("LOG_MASK_KEEP_LAST", str(KEEP_LAST)), ("LOG_MASK_MIN_PARTIAL", str(MIN_PARTIAL)),
+            ("LOG_MASK_FILL", FILL), ("LOG_MASK_KEY_LENGTH", str(KEY_LENGTH)), ("LOG_SECRET_NAME", name),
+            ("LOG_SECRET_HINT", f"{name}|bearer|basic"))
+
+
+__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "KEY_LENGTH", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_addresses",
+           "mask_fields", "mask_text", "mask_value", "register", "shell_patterns"]
