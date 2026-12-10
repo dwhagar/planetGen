@@ -260,3 +260,33 @@ def test_what_root_keeps_in_the_web_users_folder_is_the_web_users(monkeypatch, t
     made = [os.path.join(where, name) for where, names, files in os.walk(root) for name in names + files]
     assert len(made) == 6, "two key folders, each with a table and its lock"
     assert {(os.stat(path).st_uid, os.stat(path).st_gid) for path in made} == {(65534, 65534)}
+
+
+def test_a_fifo_planted_where_a_table_or_its_lock_goes_is_never_waited_on(monkeypatch, tmp_path):
+    """SEC.73: a FIFO the web user makes in its folder under a table's name, or its lock's, is refused at once (`O_NONBLOCK`, a regular file only): root's run
+    (the update's version key step) waited on it for good. The table is still built, and kept over the FIFO's name."""
+    monkeypatch.setenv(cache.ENV, str(tmp_path / "kept"))
+    compute = Counter()
+    _kept(compute)
+    [table] = [os.path.join(where, name) for where, _names, files in os.walk(tmp_path / "kept") for name in files if name.endswith(".json")]
+    for fifo in (table, table + ".lock"):
+        os.unlink(fifo)
+        os.mkfifo(fifo)
+    found = []
+    worker = threading.Thread(target=lambda: found.append(_kept(compute)), daemon=True)
+    worker.start()
+    worker.join(10)
+    waited = worker.is_alive()
+    for _ in range(100):                     # a call that waits is let go: each FIFO is opened from both ends, without waiting, until it ends
+        if not worker.is_alive():
+            break
+        for fifo in (table, table + ".lock"):
+            for flags in (os.O_RDONLY | os.O_NONBLOCK, os.O_WRONLY | os.O_NONBLOCK):
+                try:
+                    os.close(os.open(fifo, flags))
+                except OSError:
+                    pass
+        worker.join(0.2)
+    assert not waited, "root waited on a FIFO planted under a table's name or its lock's"
+    assert found[0]["cells"] == [(1.0, 2.0, 2.3, 0.5)] and compute.calls == 2
+    assert _kept(compute)["n"] == 0 and compute.calls == 2, "the table was kept over the FIFO's name"

@@ -231,14 +231,16 @@ def open_lock_file(path, folder, dir_fd=None):
     The folder may be the web user's while root runs this (update.sh's `config retire`, a backup), so the file is made
     only under a name that does not exist yet (`O_EXCL`), a link under the name is refused (`O_NOFOLLOW`), never
     followed, and the owner goes to the open file: a link the web user planted cannot make root create a file elsewhere
-    and hand it over (SEC.62). Raises `OSError` when it can't be opened.
+    and hand it over (SEC.62). One already there is opened the way a log file is (SEC.63's `log.open_log_file`): never
+    through a link, and only a regular file of one name, so a FIFO the web user made under the name is refused at once
+    (`O_NONBLOCK`), never waited on (SEC.73: root's step waited there for good). Raises `OSError` when it can't be opened.
     """
     flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW
     try:
         descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o666, dir_fd=dir_fd)
         made = True
     except FileExistsError:
-        descriptor = os.open(path, flags, dir_fd=dir_fd)
+        descriptor = log.open_log_file(path, create=False, dir_fd=dir_fd)
         made = False
     handle = os.fdopen(descriptor, "a")
     if made:

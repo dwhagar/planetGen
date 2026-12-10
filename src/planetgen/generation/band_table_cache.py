@@ -34,6 +34,7 @@ import json
 import os
 import secrets
 import shutil
+import stat
 import sys
 import time
 
@@ -204,10 +205,13 @@ def _folder(base):
 
 
 def _read(name, decode, where):
-    """The table kept as `name` in the folder opened as `where`, or `None` when none is kept or it does not read; never read through a link (SEC.71)."""
+    """The table kept as `name` in the folder opened as `where`, or `None` when none is kept or it does not read; never read through a link (SEC.71), and only from a
+    regular file: a FIFO the web user made under the name is refused at once (`O_NONBLOCK`), never waited on (SEC.73)."""
     try:
-        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0), dir_fd=where)
+        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0), dir_fd=where)
         with os.fdopen(descriptor, encoding="utf-8") as handle:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                return None
             return decode(json.load(handle))
     except (OSError, ValueError, KeyError, TypeError):
         return None
