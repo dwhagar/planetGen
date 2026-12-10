@@ -85,11 +85,11 @@ def test_the_stored_earth_water_rows_are_the_baselines_and_redraw_the_same(analo
 
 def test_the_earth_water_row_is_held_at_what_main_gives_and_the_gap_to_the_earth_is_an_open_finding(analog):
     """TEST.820: the row is held at today's 140-trial medians, not at the Earth's 288 K and 101 kPa. The gap (4.5 K cold and 12.9 kPa low after the greenhouse table of GEN.1894, 4.0 K and 16.8 kPa after the EUV law of GEN.1890, 4.3 K and 16.8 kPa after the greenhouse table of GEN.1868, 4.3 K and 9.9 kPa at the Train 62 head; the oxygen and the CO2 are low too) is an open finding, GEN.1835 (Lane 05): when it is closed
-    the baseline is renewed on purpose, the numbers below move with it (Train 74: the refit of the greenhouse table, TEST.867 and GEN.2030, moved the class M count from 37 to 48 of 140 and the medians to 284.9 K and 92.7 kPa; Train 67: GEN.878 reads the pigment bands of the model-atmosphere spectrum and moved the class M count from 38 to 53 of 140, the temperature and pressure medians not at all; Train 69: the baseline renewed on its head moved it back from 53 to 38 of 140, 15 trials leaving M for G or L on the temperature-extremes check, the medians again not at all) and the targets stay the Earth's. The mantle's law is the middle of the generator's draw range (no sourced Earth viscosity law is in the registry)."""
+    the baseline is renewed on purpose, the numbers below move with it (Train 74: the refit of the greenhouse table, TEST.867 and GEN.2030, moved the class M count from 37 to 48 of 140 and the medians to 284.9 K and 92.7 kPa, and the refit of GEN.2048 (a rock-vapour air read 4 times too hot) to 49 of 140, 284.4 K and 92.5 kPa; Train 67: GEN.878 reads the pigment bands of the model-atmosphere spectrum and moved the class M count from 38 to 53 of 140, the temperature and pressure medians not at all; Train 69: the baseline renewed on its head moved it back from 53 to 38 of 140, 15 trials leaving M for G or L on the temperature-extremes check, the medians again not at all) and the targets stay the Earth's. The mantle's law is the middle of the generator's draw range (no sourced Earth viscosity law is in the registry)."""
     summary = analog.summarize_earth(analog.load_baseline()["earth_rows"])
     assert summary["trials"] == analog.EARTH_WATER_TRIALS and summary["errors"] == 0
-    assert (summary["median_temperature_k"], summary["median_pressure_kpa"], summary["class_m"]) == (284.9, 92.7, 48)
-    assert summary["temperature_gap_k"] == -3.1 and summary["pressure_gap_kpa"] == -8.6
+    assert (summary["median_temperature_k"], summary["median_pressure_kpa"], summary["class_m"]) == (284.4, 92.5, 49)
+    assert summary["temperature_gap_k"] == -3.6 and summary["pressure_gap_kpa"] == -8.8
     assert analog.EARTH_TARGET == {"temperature_k": 288.0, "pressure_kpa": 101.3}
 
 
