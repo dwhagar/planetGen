@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from planetgen.util import ladders  # noqa: E402
 
 OUTPUT = os.path.join(ROOT, "src", "html", "static", "unitladders.js")
+"""str: The browser's copy of the ladders, which this writes."""
 
 
 def _rung(rung):
@@ -63,6 +64,8 @@ def render():
 
 
 def main(argv):
+    """Writes the file, or with `--check` in `argv` writes nothing and gives 1 when it is out of date. Returns the exit
+    status."""
     text = render()
     if "--check" in argv:
         with open(OUTPUT, encoding="utf-8") as handle:

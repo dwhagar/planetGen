@@ -4,7 +4,7 @@ The neutron stars and black holes below the phenomenon scatter's mass cut that t
 The mass backfill (GEN.187, `docs/design/generation/mass-backfill.md`) takes the sectors around a run's own to the stars born at 1, 2, 5 and 8 solar masses and up, but the phenomenon scatter places only the neutron
 stars and black holes at or above its cut (`tuning.PHENOMENON_MIN_MASS_SOLAR`, 14 solar masses), and the share below the cut is drawn when a sector is filled (`phenomenon_scatter.below_cut_draws`, GEN.168). A ring
 sector was therefore full of stars and held none of its neutron stars and 60 percent of its black holes until somebody filled it. `rows_for` draws them, with the fill's own function on the sector's own stream
-(`phenomenon_scatter.ring_remnant_rows`), as scatter rows in the sector's cell: the fill builds them like any scattered row, and does not draw them again (`run_galaxy.fill_context` reads
+(`phenomenon_scatter.ring_remnant_rows`), as scatter rows in the sector's cell: the fill builds them like any scattered row, and does not draw them again (`run_galaxy._fill_context` reads
 `store.sector_holds_below_cut_remnants`). It runs where the scatter's rows are written and nothing clears them afterwards: the `write-special-phenomena` unit of a galaxy run (the clear of the scatter comes before), and the
 backfill's own chunk when the galaxy already has its scatter (an on-demand visit or a run that adds sectors).
 """
