@@ -100,7 +100,7 @@ def standing_kept(subject, moles, column_pa, fed=()):
     if subject.get("ocean_present") and "H2O" in kept:
         kept["H2O"] = 1.0
     kept = {formula: (share if share >= LOST_BELOW else 0.0) for formula, share in kept.items()}
-    if sum(fractions[formula] * kept[formula] for formula in fractions) < LOST_TOTAL:
+    if sum(fractions[formula] * kept.get(formula, 1.0) for formula in fractions) < LOST_TOTAL:       # a gas `kept_shares` does not know (S2) is kept, as in the return below
         return {formula: 0.0 for formula in moles}
     return {formula: kept.get(formula, 1.0) for formula in moles}
 
