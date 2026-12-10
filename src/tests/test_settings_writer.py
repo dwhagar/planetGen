@@ -493,3 +493,16 @@ def test_cli_secret_values_come_from_standard_input_and_get_hides_them(config, c
     assert config_cli.main(["get", "mysql.password"]) == 0
     assert "s3cret" not in capsys.readouterr().out
     assert all("s3cret" not in json.dumps(row) for row in cli.rows)
+
+
+def test_cli_shows_the_password_of_an_address_masked_and_saves_it_whole(config, cli, capsys):
+    """SEC.60: `get` printed `ratelimit.storage_uri` whole, password included. It is masked (first 4 and last 2), and so is the change
+    `set` prints and audits; config.json gets the address as it was typed."""
+    url, masked = "redis://:hunter2@longsecret99@127.0.0.1:6379/2", "redis://:huntXXXXXXXXXXXXXX99@127.0.0.1:6379/2"
+    assert config_cli.main(["set", f"ratelimit.storage_uri={url}"]) == 0
+    assert settings.get_settings().ratelimit.storage_uri == url
+    assert config_cli.main(["get", "ratelimit.storage_uri"]) == 0
+    shown = capsys.readouterr().out
+    assert masked in shown and "longsecret99" not in shown
+    assert cli.rows and all("longsecret99" not in json.dumps(row) for row in cli.rows)
+    assert settings_writer.Change("redis.url", "", url).shown("new") == masked

@@ -59,7 +59,7 @@ except ImportError:  # pragma: no cover
 
 from planetgen import backup
 from planetgen.admin import activity_log
-from planetgen.util import logpaths, settings
+from planetgen.util import logpaths, secrets_mask, settings
 from planetgen.util import log
 
 RESET = object()
@@ -115,9 +115,10 @@ class Change:
     reset: bool = False
 
     def shown(self, which):
-        """`old` or `new` as a page, a log or an audit row may show it."""
+        """`old` or `new` as a page, a log or an audit row may show it: a secret as `SECRET_MARK`, the password of an address in any
+        other value masked (SEC.60)."""
         value = getattr(self, which)
-        return SECRET_MARK if self.secret else value
+        return SECRET_MARK if self.secret else secrets_mask.mask_addresses(value)
 
 
 @dataclass

@@ -14,7 +14,7 @@ Jenouvrier group [R0543, R1000, R2832] and five of [R0599]:
   temperature by up to a third at its blue edge, and these five tables give the change as a ratio to the 298 K one.
 
 The archive is a transient piece: setup downloads it once, checks its sha256, writes `ozone_uv.npz` with the nine tables and
-removes the archive. The gas table's 35 coarse bins (`physics/gases.py`) are the labelled fallback: a 20 nm band mean is
+removes the archive. The gas table's 35 coarse bins (`physics/gases.py`) are the labeled fallback: a 20 nm band mean is
 wrong where the Huggins band falls by three decades across the UV-B (300 to 320 nm), so the UV index it gives is off by a
 large factor, and a run that disregards missing data says so.
 
