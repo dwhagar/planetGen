@@ -85,9 +85,17 @@ def mardling_aarseth_axis_ratio(q_out, e_out, i):
 
 
 def eggleton_kiseleva_ycrit(q_out, q_in):
-    """[R1221]: the critical `Y = a_out (1 - e_out) / (a_in (1 + e_in))`, with `q = q_out`."""
+    """
+    [R1221]: the critical `Y = a_out (1 - e_out) / (a_in (1 + e_in))`, with `q_out = m3 / (m1 + m2)` and `q_in = m2 / m1` (at most 1), the module's ratios. The source writes the form in the inverse
+    ratios (`Q = (m1 + m2) / m3`, `m1 / m2`, [R4574]'s equation 1 with exponents of -1/3), and with the sign of its 2.2 term minus (the original prints it plus); in these ratios it is
+
+        Y = 1 + 3.7 q_out^(1/3) - 2.2 q_out^(1/3) / (1 + q_out^(1/3)) + 1.4 q_in^(1/3) (1 - q_out^(1/3)) / (1 + q_out^(1/3))
+
+    A test particle about an equal pair (`q_out` 0, `q_in` 1) gives 2.4 (Holman and Wiegert's fit gives 2.39), and a heavy outer body gives `3.7 q_out^(1/3)`, the Hill scaling (GEN.1979: the
+    ratios were the inverses of these before).
+    """
     q13 = q_out ** (1.0 / 3.0)
-    return 1.0 + 3.7 / q13 - 2.2 / (1.0 + q13) + 1.4 / q_in ** (1.0 / 3.0) * (q13 - 1.0) / (q13 + 1.0)
+    return 1.0 + 3.7 * q13 - 2.2 * q13 / (1.0 + q13) + 1.4 * q_in ** (1.0 / 3.0) * (1.0 - q13) / (1.0 + q13)
 
 
 def effective_inner_eccentricity(e_in, i):
