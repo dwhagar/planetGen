@@ -15,6 +15,7 @@ What this module gives, as pure functions of the draws a caller makes (the calle
 * `mass_ratio(draw)`: the satellite's mass over its primary's, log-uniform over `MASS_RATIO_RANGE`. This replaces `tuning.SMALL_BODY_MOON_MIN_MASS_RATIO` (the stand-in SBM1, a floor of 1e-3 and a power law up to a tenth of the primary), which drew the heavy end almost only.
 * `orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m)`: the orbit's semi-major axis, log-uniform over `ORBIT_RADII_RANGE` primary radii, held between the generator's lowest orbit (the Roche limit of the debris at `hosting_gate.SATELLITE_DENSITY_KG_M3`, which a ring and not a satellite forms inside, and the lowest stable orbit) and its stable limit; the old span ran from about the body's radius to the stable limit, so a quarter to a half of the orbits lay inside the primary's corotation radius and the moon fell into a ring (9 of 19 moons).
 * `primary_spin_rad_s(draw)`: the primary's spin, a period uniform over `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` (4 to 7 hours [R2874]): the impact that leaves the debris leaves the body turning fast (satellites form at post-impact spins of 10 hours or less [R5415]). The generator's own birth spin for such a body is the accretion spin (`spin.accretion_spin`: days), so a satellite 3 to 14 radii out would start inside that slow primary's synchronous orbit and fall in; at 4 to 7 hours the synchronous orbit is at 1.4 to 2.5 radii, under the orbit's floor.
+* `own_roche_orbit_km(...)`: an orbit held outside the Roche limit of the satellite's own density (the one rule for every impact-born satellite, GEN.2002 and the large trans-Neptunian bodies of GEN.2050).
 * `lightest_ratio`: the least a satellite is, for `hosting_gate.lightest_satellite_kg`.
 
 The orbit's eccentricity is the existing draw's (the tide settles it). Rows IM1 to IM3.
@@ -25,7 +26,7 @@ Stand-ins: rows IM1 to IM3 of `docs/design/research/gap-filling-plan.md` section
 import math
 
 from planetgen import tuning
-from planetgen.physics import hosting_gate
+from planetgen.physics import hosting_gate, rings
 from planetgen.util.checks import finite_domain
 
 POPULATIONS = ("inner-small-body", "belt-small-body")
@@ -81,3 +82,28 @@ def orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m):
     if not floor < ceiling:
         return None
     return math.exp(math.log(floor) + (math.log(ceiling) - math.log(floor)) * draw)
+
+
+ROCHE_MARGIN = 1.05
+"""float: How far outside its own Roche limit an impact-born satellite is held, so the first step of the tide does not take it in; the rounding of an orbit, not physics (no stand-in)."""
+
+
+@finite_domain()
+def own_roche_orbit_km(orbit_km, primary_radius_km, primary_mass_kg, moon_mass_kg, moon_radius_km, highest_km):
+    """
+    The satellite's orbit radius, km, held outside the fluid Roche limit of its own density (`rings.roche_limit_km`, `ROCHE_MARGIN` outside it): debris forms beyond that limit, and the orbit drawn from the primary's
+    radii used the density `hosting_gate.SATELLITE_DENSITY_KG_M3`, which a satellite of ice or a loose mixture does not have (a lighter satellite has the larger limit, and fell at the first step of the tide).
+
+    Args:
+        orbit_km (float): The orbit drawn.
+        primary_radius_km, primary_mass_kg (float): The primary's.
+        moon_mass_kg, moon_radius_km (float): The satellite's, as built.
+        highest_km (float): The orbit's upper limit (the stable limit); an orbit that would be held past it is left as it is.
+
+    Returns:
+        float: `orbit_km`, or the held orbit when the satellite's own Roche limit is outside `orbit_km` and inside `highest_km`.
+    """
+    primary_density = primary_mass_kg / (4.0 / 3.0 * math.pi * (primary_radius_km * 1000.0) ** 3)
+    moon_density = moon_mass_kg / (4.0 / 3.0 * math.pi * (moon_radius_km * 1000.0) ** 3)
+    limit_km = ROCHE_MARGIN * rings.roche_limit_km(primary_radius_km, primary_density, moon_density)
+    return limit_km if orbit_km < limit_km < highest_km else orbit_km

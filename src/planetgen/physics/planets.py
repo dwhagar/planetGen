@@ -2011,6 +2011,10 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
                           mass=moon_mass, zone_override=planet.zone,
                           distance_override=planet.distance, is_moon=True, primary_mass_kg=planet.mass,
                           moon_origin=origin, moon_disk_system=disk_system, host_eccentricity=planet.eccentricity, defer_climate=bare)
+        if impact_born:      # GEN.2002: debris forms outside the Roche limit of its own density, which the satellite's drawn composition can put past the orbit drawn
+            held_km = impact_satellites.own_roche_orbit_km(moon_distance_km, planet.radius, planet.mass, new_moon.mass, new_moon.radius, span_high)
+            if held_km != moon_distance_km:
+                move_orbit(new_moon, _km_to_au(held_km), planet.mass)
         if new_moon.radius > limit_radius_km:    # denser or lighter than the parent could hold; its slot stays open
             draw.redrawn("moon.too_large")
             rejected += 1
