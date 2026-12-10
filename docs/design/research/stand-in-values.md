@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2103 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2104 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2076 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2077 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,7 +50,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 197 | 76 | 5 | 0 | 0 | 278 |
+| T2 | 197 | 77 | 5 | 0 | 0 | 279 |
 | T3 | 145 | 78 | 14 | 10 | 0 | 247 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 123 | 31 | 8 | 1 | 2 | 165 |
@@ -58,7 +58,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T7 | 76 | 48 | 11 | 33 | 0 | 168 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 116 | 42 | 245 |
-| All | 1194 | 444 | 116 | 283 | 66 | 2103 |
+| All | 1194 | 445 | 116 | 283 | 66 | 2104 |
 
 ## How the labels were given
 
@@ -2430,6 +2430,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | HY4 | P | T3 | L0 | hydrosphere.BRINE_MAX_WATER_FRACTION 2e-5 (surface water under this fraction of the planet's mass holds Earth's salt, 8.2e-6 of the planet's mass, at or over the saturation of rock salt, 26.4 percent by mass: 8.2e-6 x 0.736 / 0.264 = 2.3e-5; the sea is then a halite-saturated sea, GEN.1730) | 1e-5 to 3e-5 (Earth's salt per mass from 0.4 to 1.3 times) | a liquid surface ocean of little water | a sea of 5e-6 whose salt (Earth's per planet mass, 8.2e-6) is not over its saturation | a salt balance of weathering supply against the water that holds it (GEN.1721 follow-up) | Earth's ocean salt 4.9e19 kg on 6e24 kg (the ocean of 1.4e21 kg holds 3.5 percent), rock salt saturated at 26.4 percent by mass (the standard solubility of halite in water) | predicted only | - | - |
 | HY5 | D | T1 | L0 | hydrosphere.NACL_SATURATION_ACTIVITY 0.753 and NACL_EUTECTIC_K 251.85 (the water activity of a sodium chloride solution saturated at 25 C, and the sodium chloride eutectic, minus 21.3 C) | none (standard values) | a halite-saturated sea (GEN.1730) | none: a measured fixed point | the temperature curve of the saturated solution's activity (small, 0.75 to 0.76 between 0 and 100 C) | the saturated NaCl solution of the Toner, Catling and Light eutectic table ([R4397]: NaCl, minus 21.3 C); the standard humidity fixed point 75.3 percent; [R5164] gives about 0.75 for the brine saturated with halite | predicted only | - | - |
 | HY6 | P | T9 | L3 | hydrosphere.SEA_MIN_DEPTH_KM 0.01 (the least liquid depth of a halite-saturated sea that is a `surface ocean`, km, ten metres; a shallower one is a `brine seep`, a puddle the sea laws leave out) | 1 m to 100 m | a halite-saturated sea | a measured lake of 5 m whose life and weathering the sea laws should count, or a 50 m one they should not | a depth from the sea laws' own need (the lit and mixed layer of the oxygen law, the surface-area law of a lake) | needed output: a shallow lake is not a puddle; no source gives the line | predicted only | - | - |
+| HY7 | P | T2 | L1 | hydrosphere.MANTLE_WATER_EARTH 5.8e-4 (the water Earth's mantle holds now, a mass fraction of the mantle), MANTLE_WATER_EARTH_FACTOR (0.3, 3.0) (log-uniform, times that) and MANTLE_PRESSURE_EXPONENT (1.0, 3.0) (uniform): the mantle's water is `x = x_Earth (P_sea / P_Earth)^phi` of the mantle for a sea floor pressed by the surface water's weight, capped by the mineral capacity of GEN.1365, and the surface keeps the rest (GEN.1574; the log-uniform 1 to 8 buffer MANTLE_BUFFER_RANGE it replaces had no row) | x_Earth factor 0.1 to 10; phi 1 to 3 | rocky bodies with water | Earth's total water 6.2e-4 of its mass not splitting 2.34e-4 and 3.9e-4 between the sea and the mantle, or a measured mantle water of a super-Earth far from the law | a mantle-temperature model of the regassing (the hybrid of Komacek and Abbot, which needs a thermal history not available at generation) | [R0914: Eq. 18] (steady state of degassing falling and hydration rising with sea floor pressure, phi = 2, x_Earth the dominant uncertainty, 1 to 3 for phi moving the boundary under a factor of 2); the range of x_Earth from Dai and Karato's one to two oceans bounding the factor-10 extreme out (reports/water-land-split-h-m-o-2026-11-12.md section 9, Lane 14) | predicted only | - | - |
 
 ## 6.146 Stand-ins of the thick disk's ages
 

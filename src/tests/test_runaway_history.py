@@ -162,18 +162,18 @@ def test_the_loss_comes_off_the_surface_first_and_the_mantle_gives_part_back(mon
         surface_temperature = 288.0
         atmospheric_pressure = 101325.0
         water_mass_fraction = 1e-3
-        rock_mass_fraction = 0.67      # GEN.1365: the most water the mantle stores comes from its mass, radius and rock; an Earth's holds the whole 1e-3, so the buffer decides
+        rock_mass_fraction = 0.67      # GEN.1365: the most water the mantle stores comes from its mass, radius and rock; an Earth's holds the whole 1e-3, so the partition decides
         star = None
         build = BuildRecord()
 
-    monkeypatch.setattr(hydrosphere, "log_uniform", lambda *args, **kwargs: 2.0)  # the mantle buffer
+    monkeypatch.setattr(hydrosphere, "surface_water_fraction", lambda water, *args, **kwargs: water / 2.0)  # the partition fixed at half (GEN.1574 made it a pressure law; this test is of the loss)
     monkeypatch.setattr(hydrosphere.runaway_history, "loss_kg", lambda *args, **kwargs: 2e-4 * Body.mass)
     layers = []
     real = hydrosphere.water_layer_depth_km
     monkeypatch.setattr(hydrosphere, "water_layer_depth_km", lambda mass, radius, fraction: layers.append(fraction) or real(mass, radius, fraction))
     body = Body()
     _generate_hydrosphere(body, 0.08)
-    # 1e-3 in all, half of it at the surface (buffer 2): the loss of 2e-4 is the surface's, and the mantle's 5e-4 gives back
+    # 1e-3 in all, half of it at the surface: the loss of 2e-4 is the surface's, and the mantle's 5e-4 gives back
     # its share (0.3, at most the loss), so 5e-4 - 2e-4 + 1.5e-4 = 4.5e-4 lies at the surface; the bulk water is the composition's and stays
     assert layers[0] == pytest.approx(5e-4 - 2e-4 + min(2e-4, tuning.MANTLE_OUTGAS_SHARE * 5e-4))
     assert body.water_mass_fraction == 1e-3
