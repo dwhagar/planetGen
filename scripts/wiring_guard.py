@@ -10,8 +10,9 @@ Six kinds of thing can be built and left unread, and the guard finds each from t
 runs without the datasets or a database):
 
 - a `module`: a module of `physics`, `generation`, `galaxy`, `datasets` or `tuning` that no module outside those packages
-  reaches through imports (the app is the CLI, API, web, admin, queue, population, backup and describe packages; lazy imports
-  inside functions count);
+  reaches through imports (the app is every other module of the package: the CLI, API, web, admin, queue, population, backup,
+  describe and database code among them; lazy imports inside functions count, and so does a string that names a module,
+  `"planetgen.x"` or `"planetgen.x:function"`);
 - a `dataset`: a dataset of the setup catalogue (`planetgen.datasets.catalogue.ALL`) whose module nothing reachable outside
   `datasets` imports, or a `reader`, a function of such a module that opens the downloaded files and that no reachable module
   calls;
@@ -42,18 +43,27 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+"""str: The scripts folder (`build_stand_in_values` is loaded from it)."""
 ROOT = os.path.join(HERE, "..")
+"""str: The checkout."""
 SRC = os.path.join(ROOT, "src")
+"""str: The folder that holds the package; module names are paths from it."""
 PACKAGE = os.path.join(SRC, "planetgen")
+"""str: The package whose source the guard reads."""
 REGISTER = os.path.join(ROOT, "docs", "design", "research", "wiring-register.md")
+"""str: The register of the unread things."""
 TODO = os.path.join(ROOT, "docs", "TODO.md")
+"""str: The item list a register line's item must be open in."""
 PLAN = os.path.join(ROOT, "docs", "design", "research", "gap-filling-plan.md")
+"""str: The gap-filling plan, whose registry tables give the `row` kind."""
 DATA_FOLDER = os.path.join(PACKAGE, "physics", "data")
+"""str: The folder of the `data` kind's JSON files."""
 
 LIBRARY = ("planetgen.physics", "planetgen.generation", "planetgen.galaxy", "planetgen.datasets", "planetgen.tuning")
 """tuple: The packages and modules whose pieces must be reached from the rest of the app."""
 
 KINDS = ("module", "dataset", "reader", "data", "row", "column", "function")
+"""tuple: The kinds a register line may name (its first cell)."""
 PLUMBING = (
     "planetgen.db.models", "planetgen.db.body_fields", "planetgen.db.column_units", "planetgen.db.store", "planetgen.db.storage_checksum", "planetgen.db.check",
     "planetgen.db.object_rows", "planetgen.db.fingerprint", "planetgen.db.fingerprint_tree", "planetgen.db.parity",
@@ -76,13 +86,19 @@ BY_DESIGN = "by design"
 """str: The item cell of a thing that is read by name or only by the tuning harness: the reason says which."""
 
 _CONSTANT = re.compile(r"\b([a-z_][a-z_0-9]*)\.([A-Z][A-Z0-9_]{2,})\b")
+"""re.Pattern: A `module.CONSTANT` name in a registry row's constant cell (the module by its last part)."""
 _WORD = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
+"""re.Pattern: A string that is one identifier, which reads the name it holds (a dictionary key, `getattr`)."""
 _WORDS = re.compile(r"[a-z_][a-z_0-9]*")
+"""re.Pattern: The lower-case words of a SQL string, each of which reads a column of that name."""
 _REFERENCE = re.compile(r"[A-Za-z_][A-Za-z_0-9.]*:[A-Za-z_][A-Za-z_0-9]*|[A-Za-z_][A-Za-z_0-9]*(?:\.[A-Za-z_][A-Za-z_0-9]*)+")
+"""re.Pattern: A string that names something by a dotted or colon path (`"module:function"`); its last word could be called."""
 _SQL = re.compile(r"\b(?:SELECT|FROM|WHERE|INSERT|UPDATE|ORDER BY|JOIN|SET|COALESCE|GREATEST|LEAST)\b|\b[a-z]{1,3}\.[a-z_]+\b")
+"""re.Pattern: What makes a string SQL: a statement or function word, or a short table alias before a column (`o.mass_kg`)."""
 
 
 def _tree(path):
+    """The parsed source of the file at `path`."""
     with open(path, encoding="utf-8") as handle:
         return ast.parse(handle.read(), filename=path)
 
@@ -126,6 +142,8 @@ class Code:
     """The parsed package: modules, who imports whom, what is reachable from the app, and the names it uses."""
 
     def __init__(self):
+        """Parses every module and works out, once, the imports, the reachable set and the names the reachable modules
+        load, the strings they hold and the names they read and could call."""
         self.paths = modules()
         self.trees = {name: _tree(path) for name, path in self.paths.items()}
         self.imports = {name: _imports(name, self.paths[name], self.paths, tree) for name, tree in self.trees.items()}
@@ -199,6 +217,8 @@ class Code:
         return found
 
     def _reachable(self):
+        """The modules reached from the app: every module outside `LIBRARY`, and every module one of them imports or
+        names by a string, followed to the end."""
         roots = [name for name in self.paths if not name.startswith(LIBRARY)]
         seen, stack = set(roots), list(roots)
         while stack:
@@ -210,9 +230,11 @@ class Code:
         return seen
 
     def unread_modules(self):
+        """The modules of `LIBRARY` the app does not reach, sorted."""
         return sorted(name for name in self.paths if name.startswith(LIBRARY) and name not in self.reachable)
 
     def _outside_importers(self, module):
+        """The reachable modules outside `planetgen.datasets` that import `module`, sorted."""
         return sorted(name for name in self.reachable if module in self.imports[name] and not name.startswith("planetgen.datasets"))
 
     def unread_datasets(self):
@@ -244,9 +266,11 @@ class Code:
 
     @staticmethod
     def _opens_files(function):
+        """Whether a dataset module's function reads the download: it names `fetch` or `DATASET`."""
         return any(isinstance(node, ast.Name) and node.id in ("fetch", "DATASET") for node in ast.walk(function))
 
     def unread_data_files(self):
+        """The JSON files of `DATA_FOLDER` whose name no string of a reachable module holds (or is, without `.json`), sorted."""
         found = []
         for name in sorted(os.listdir(DATA_FOLDER)):
             if name.endswith(".json") and not any(name in text or text == name[:-5] for text in self.strings):
@@ -386,6 +410,7 @@ def parse_register(text):
 
 
 def load_register():
+    """The register's lines (`parse_register` of the committed file)."""
     with open(REGISTER, encoding="utf-8") as handle:
         return parse_register(handle.read())
 
@@ -423,6 +448,8 @@ def release_problems(found, entries):
 
 
 def main(argv=None):
+    """Prints every unread thing with the item the register gives it, and the problems on standard error. Gives 1 with
+    `--check` when the register and the code disagree, and with `--release` while the release gate lists anything."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--check", action="store_true", help="exit 1 when the register and the code disagree")
     parser.add_argument("--release", action="store_true", help="exit 1 while anything is unread and not marked by design (the release gate, TEST.718)")
