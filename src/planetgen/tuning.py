@@ -370,7 +370,7 @@ LARGE_TNO_MOON_RATIO_SIGMA_DEX = 0.8
 LARGE_TNO_MOON_MIN_MASS_RATIO = 1.0e-4
 LARGE_TNO_MOON_BIRTH_RADII_RANGE = (3.0, 4.0)
 LARGE_TNO_MOON_OUTER_RADII = 65.0
-# GEN.2051: no moon of these bodies is measured past 61 host radii (Pluto's outermost at 54.5, Haumea's at about 61, Eris's 32, Quaoar's 24), under 0.8 percent of the Hill sphere; the generator's stable limit is 0.4895 of it. The orbits of these bodies' moons are held to this many host radii. Stand-in row LT7 of 6.346.
+# GEN.2051: no moon of these bodies is measured past about 61 host radii (Haumea's Hi'iaka at 49,880 km [R5419] over the 816 km radius of [R5416]; Pluto's Hydra at 65,186 km [R5418] over 1,187 km: 55 radii), while the generator's stable limit [R1138] is 0.4895 of the Hill sphere, hundreds to thousands of radii. The orbits of these bodies' moons are held to this many host radii. Stand-in row LT7 of 6.346.
 # GEN.2050: the moons of these bodies are as massive as measured, not the terrestrial law's. The mass ratios of the six (Pluto 0.12, Eris 0.005, Haumea 4.5e-3, Gonggong 1e-2, Makemake 2e-3, Quaoar 4e-4;
 # [R5416, R5417]) have a median of 5e-3 and a spread of 0.8 dex; the ratio is drawn log-normal with them (clipped to LARGE_TNO_MOON_MIN_MASS_RATIO and `MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO`, the tenth a
 # host can hold). Giant impacts onto large trans-Neptunian bodies leave moons at 3 to 4 host radii, which the tide then carries out [R5416]; the measured orbits are 16 to 61 radii. Stand-ins of registry section 6.346 (LT4 to LT6).

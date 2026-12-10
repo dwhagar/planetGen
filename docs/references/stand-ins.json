@@ -82549,7 +82549,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit still applies)"
+              "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies)"
             ],
             [
               "The range it moves in",
@@ -82569,7 +82569,7 @@
             ],
             [
               "Evidence",
-              "the outermost measured moons are at 24 to 61 radii (Pluto's Hydra 54.5, Haumea's Hi'iaka about 61, Eris's Dysnomia about 32, Quaoar's Weywot about 24; Pluto's from the PDS table of its satellites), all under 0.8 percent of the Hill sphere; the sample is five hosts and the radii span 535 to 1,188 km"
+              "the outermost moons of the two multi-moon hosts: Hi'iaka at 49,880 km [R5419] is 61 radii of the 816 km of [R5416] (the older photometric radius of [R5419], 652 km, is not used), Hydra at 65,186 km [R5418] is 55 radii of 1,187 km; the sample is two hosts, and the radius of [R5416] is not stated there to be a volume-equivalent mean"
             ]
           ],
           "id": "LT7",
@@ -82580,7 +82580,7 @@
           "tier_code": "T3",
           "tweak": "L1",
           "unread": null,
-          "what": "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit still applies)"
+          "what": "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies)"
         }
       ],
       "slug": "6-346-stand-ins-of-the-moons-of-the-large-trans-neptunian-bodies-gen-2049-gen-2050-gen-2051",

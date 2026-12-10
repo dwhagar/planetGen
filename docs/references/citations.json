@@ -26935,6 +26935,16 @@
       "kind": "paper",
       "label": "Brown and Butler 2023",
       "title": "Masses and densities of dwarf planet satellites measured with ALMA"
+    },
+    "R5418": {
+      "kind": "paper",
+      "label": "Porter and Canup 2023",
+      "title": "Orbits and Masses of the Small Satellites of Pluto"
+    },
+    "R5419": {
+      "kind": "paper",
+      "label": "Ragozzine and Brown 2009",
+      "title": "ORBITS AND MASSES OF THE SATELLITES OF THE DWARF PLANET HAUMEA (2003 EL61)"
     }
   }
 }

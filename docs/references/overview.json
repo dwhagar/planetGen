@@ -6,10 +6,10 @@
   "papers": {
     "books": 32,
     "datasets": 26,
-    "entries": 5292,
-    "with_arxiv": 1579,
-    "with_doi": 5045,
-    "without_doi": 247
+    "entries": 5294,
+    "with_arxiv": 1581,
+    "with_doi": 5046,
+    "without_doi": 248
   },
   "stand_ins": {
     "by_tier": {
