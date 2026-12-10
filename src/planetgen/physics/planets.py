@@ -25,7 +25,7 @@ import math
 
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
 from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
-from planetgen.physics import vec3, hill_perturbers, planet_moons, trojan_bodies, trojans
+from planetgen.physics import cassini_state, vec3, hill_perturbers, planet_moons, trojan_bodies, trojans
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
 from planetgen import tuning
 from planetgen.util import draw
@@ -1260,8 +1260,6 @@ def settle_moon_tilts(planets, host_mass_kg, only=None):
     inclination is measured) and back; its day and night shares follow. One draw per moon from a stream of its own. Called after `settle_obliquity` has set the planets' tilts (which turned the
     moons with them). Returns how many moons changed tilt. `only` (GEN.1668): the planets whose moons to judge (the belt members promoted to planets).
     """
-    from planetgen.physics import cassini_state
-
     changed = 0
     for planet in planets:
         if only is not None and not any(planet is chosen for chosen in only):
@@ -1650,22 +1648,33 @@ def release_moons(planet):
 
 def orient_moons(planet):
     """
-    GEN.1352: sets the moons of `planet` in the system's frame. A moon's inclination and node are drawn and kept against the equator of its planet
-    (`generate_orbital_motion_properties`, `moon_history.retrograde`), so its position, velocity and spin axis are turned from that frame onto the planet's
-    spin axis: a moon of a planet tipped by 98 degrees goes round in its tipped equator, and one of a planet with no tilt goes round in the plane of its
-    planet's orbit. A turn only, no draws; the planet's wobble from its moons (`reflex_offset_*`) follows the new positions. The irregular moons keep
-    their own frame (`generation/irregular_moons.py`).
+    GEN.1352, GEN.2045: sets the moons of `planet` in the system's frame. A moon's inclination and node are drawn and kept against the plane its orbit is held to (`generate_orbital_motion_properties`,
+    `moon_history.retrograde`), so its position, velocity and spin axis are turned from that frame onto the pole of the plane: a regular moon (one that formed where it is: a disk, impact, ring or binary moon)
+    lies in its local Laplace plane, the surface a moon's orbit pole circles where its planet's bulge and the star balance [R5224] (`cassini_state.moon_laplace_pole`; the Kozai screen reads its stored
+    inclination as its free one on the same reading, KZ5). That is the planet's equator close in, so a moon of a planet tipped by 98 degrees inside its Laplace radius goes round in its tipped equator, and the
+    planet's orbit plane far out, where our Moon lies near the ecliptic. A captured moon was not made there and keeps the equator (its free inclination is the angle to the Laplace plane,
+    `kozai_bodies.moon_free_inclination`). A turn only, no draws; the planet's wobble from its moons (`reflex_offset_*`) follows the new positions. The irregular moons keep their own frame
+    (`generation/irregular_moons.py`).
     """
     axis = spin.spin_axis_of(planet)
     if axis is None:
         return
     release_moons(planet)
+    orbit = vec3.unit(spin.orbit_normal_of(planet))
     for moon in planet.moons:
-        _turn_moon(moon, axis, spin.turn_to_axis)
-        moon.build.frame_axis = axis
+        pole = _moon_frame_axis(moon, planet, axis, orbit)
+        _turn_moon(moon, pole, spin.turn_to_axis)
+        moon.build.frame_axis = pole
     if planet.moons:
         planet.reflex_offset_x, planet.reflex_offset_y, planet.reflex_offset_z = calculate_reflex_offset(
             planet.mass, [(m.mass, m.position_x, m.position_y, m.position_z) for m in planet.moons])
+
+
+def _moon_frame_axis(moon, planet, equator_axis, orbit_normal):
+    """GEN.2045: the pole of the plane a moon's elements are measured in: the Laplace plane of a regular moon, the equator of a captured one (or of one whose planet has no spin or orbit to balance)."""
+    if getattr(moon, "moon_origin", None) == "captured" or not (planet.rotation_period_hours and planet.period and planet.mass and planet.radius and moon.period and moon.distance):
+        return equator_axis
+    return cassini_state.moon_laplace_pole(moon, planet, vec3.unit(equator_axis), orbit_normal)
 
 
 def move_orbit(body, distance_au, primary_mass_kg):

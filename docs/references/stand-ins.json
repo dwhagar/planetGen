@@ -68281,7 +68281,7 @@
           "fields": [
             [
               "What it is",
-              "cassini_state.moon_regression_rad_yr: abs(s) = (3/2) n J2p (Rp/a)^2 + (3/4) n_p^2 / n, the regression of a moon's node from its planet's bulge and the star (GEN.1556), the planet's J2p the fluid figure of its spin"
+              "cassini_state.moon_pull_rates_rad_yr and cassini_state.laplace_pole: w_J = (3/2) n J2p (Rp/a)^2 and w_s = (3/4) n_p^2 / n, the rates at which a moon's orbit pole circles its planet's spin axis and its planet's orbit normal, and the regression sqrt((w_J cos^2 theta + w_s cos^2 (eps - theta)) (w_J cos 2 theta + w_s cos 2 (eps - theta))) of its node about the Laplace plane the two balance on (GEN.1556, GEN.2045; the plane is kozai_bodies.laplace_tilt_rad [R5224]), the planet's J2p the fluid figure of its spin"
             ],
             [
               "The range it moves in",
@@ -68312,7 +68312,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "cassini_state.moon_regression_rad_yr: abs(s) = (3/2) n J2p (Rp/a)^2 + (3/4) n_p^2 / n, the regression of a moon's node from its planet's bulge and the star (GEN.1556), the planet's J2p the fluid figure of its spin"
+          "what": "cassini_state.moon_pull_rates_rad_yr and cassini_state.laplace_pole: w_J = (3/2) n J2p (Rp/a)^2 and w_s = (3/4) n_p^2 / n, the rates at which a moon's orbit pole circles its planet's spin axis and its planet's orbit normal, and the regression sqrt((w_J cos^2 theta + w_s cos^2 (eps - theta)) (w_J cos 2 theta + w_s cos 2 (eps - theta))) of its node about the Laplace plane the two balance on (GEN.1556, GEN.2045; the plane is kozai_bodies.laplace_tilt_rad [R5224]), the planet's J2p the fluid figure of its spin"
         },
         {
           "burn_down": null,

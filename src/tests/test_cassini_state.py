@@ -78,7 +78,7 @@ def test_the_fluid_figure_of_jupiter_is_an_upper_bound_of_its_j2_and_the_moons_n
     assert 0.0147 < j2 < 1.6 * 0.0147        # the Darwin-Radau figure of a giant is high (0.0228), the measured one is 0.0147
     n = 2.0 * math.pi / (27.32 * 86400.0)
     n_earth = 2.0 * math.pi / (365.25 * 86400.0)
-    s = cs.moon_regression_rad_yr(n, 384400e3, 1.08e-3, 6371e3, n_earth)
+    s = sum(cs.moon_pull_rates_rad_yr(n, 384400e3, 1.08e-3, 6371e3, n_earth))
     assert 2.0 * math.pi / s == pytest.approx(18.6, rel=0.06)        # the period of the node of the Moon's orbit, years: the lowest-order solar term gives 17.8
 
 
@@ -115,7 +115,7 @@ def test_a_giants_figure_is_the_polytropes_and_jupiters_comes_out_near_the_measu
 
 def test_a_moon_without_a_regression_or_an_inclination_has_no_tilt():
     with pytest.raises(ValueError):
-        cs.moon_regression_rad_yr(0.0, 1e8, 1e-3, 6e6, 1e-7)
+        cs.moon_pull_rates_rad_yr(0.0, 1e8, 1e-3, 6e6, 1e-7)
     assert cs.locked_moon_tilt_deg(_moon(EARTH, 7.346e22, 1737.4, 384400, 0.0, 1.0), EARTH, 0.02, 27.32 / 365.25, 0.5) == 0.0
 
 
@@ -175,7 +175,10 @@ def test_the_laplace_pole_is_the_planets_equator_where_the_bulge_wins_and_its_or
     assert _angle_deg(pole, spin_axis) == pytest.approx(20.0, abs=1e-6)        # equal pulls: halfway
     assert 1.0 * math.sin(2 * math.radians(_angle_deg(pole, spin_axis))) == pytest.approx(1.0 * math.sin(2 * math.radians(_angle_deg(pole, orbit))))
     flipped, flipped_rate = cs.laplace_pole(tuple(-c for c in spin_axis), orbit, 1.0, 1.0)
-    assert _angle_deg(flipped, pole) < 1e-3 and flipped_rate == pytest.approx(rate)
+    assert _angle_deg(flipped, tuple(-c for c in pole)) < 1e-3 and flipped_rate == pytest.approx(rate)        # the pole stays on the spin axis's side: a moon in it goes round the way its planet turns
+    tipped = _unit_tilted(98.0)
+    assert sum(a * b for a, b in zip(cs.laplace_pole(tipped, orbit, 1.0, 1e-6)[0], tipped)) > 0.999        # a planet on its side, the bulge winning: the tipped equator, not its reverse
+    assert sum(a * b for a, b in zip(cs.laplace_pole(tipped, orbit, 1e-6, 1.0)[0], tipped)) > 0.0
     assert cs.laplace_pole(orbit, orbit, 0.25, 1.0) == (orbit, 1.25)        # no obliquity: the sum of the two rates
 
 

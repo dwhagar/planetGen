@@ -59,7 +59,7 @@ the planet's other moons and of the planet's own obliquity wobble on the Laplace
 
 import math
 
-from planetgen.physics import bulk_draw, constants, obliquity_variation, tidal_spin
+from planetgen.physics import bulk_draw, constants, kozai_bodies, obliquity_variation, tidal_spin
 
 FOSSIL_FACTOR_RANGE = (22.7, 94.2)
 """tuple: The observed `J2` over the hydrostatic one of a cold rocky body that has despun, drawn log-uniform: the Moon's 203.8e-6 over 8.968e-6 and Mercury's 50.3e-6 over 0.534e-6 (Table 2 of [R5243]; Venus
@@ -166,12 +166,6 @@ def tilt_deg(modes, precession):
     return min(math.degrees(math.sqrt(total)), 90.0)
 
 
-def moon_regression_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, planet_radius_m, planet_mean_motion_rad_s):
-    """`|s| = (3/2) n J2p (Rp / a)^2 + (3/4) n_p^2 / n`, radians per year: the regression of a moon's node from its planet's bulge and the star, for a planet with no obliquity (`laplace_pole` has the general one)."""
-    bulge, star = moon_pull_rates_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, planet_radius_m, planet_mean_motion_rad_s)
-    return bulge + star
-
-
 def moon_pull_rates_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, planet_radius_m, planet_mean_motion_rad_s):
     """`(w_J, w_s)`, radians per year: the rates at which the planet's bulge, `(3/2) n J2p (Rp / a)^2`, and the star, `(3/4) n_p^2 / n`, each turn a moon's orbit pole about its own axis."""
     if not (moon_mean_motion_rad_s > 0.0 and moon_distance_m > 0.0):
@@ -183,24 +177,39 @@ def moon_pull_rates_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, p
 
 def laplace_pole(spin_axis, orbit_normal, bulge_rate, star_rate):
     """
-    `(pole, regression)`: the unit pole of the Laplace plane of a moon, in the frame of the two unit vectors given, `spin_axis` of its planet and `orbit_normal` of its planet's orbit, and the rate (radians per year) at which a
-    moon's orbit pole near it circles it, from `bulge_rate` (`w_J`) and `star_rate` (`w_s`). The pole lies in the plane of the two vectors at `theta` from the spin axis, `tan(2 theta) = w_s sin(2 eps) / (w_J + w_s cos(2 eps))`
-    for the angle `eps` between them: the spin axis where the bulge wins, the orbit normal where the star does (the torques are even in the axis, so a spin axis turned over gives the same plane).
+    `(pole, regression)`: the unit pole of the Laplace surface of a moon [R5224], in the frame of the two unit vectors given, `spin_axis` of its planet and `orbit_normal` of its planet's orbit, and the rate (radians per year)
+    at which a moon's orbit pole near it circles it, from `bulge_rate` (`w_J`) and `star_rate` (`w_s`). The pole lies in the plane of the two vectors at `theta` from the spin axis, where the two torques balance (the
+    solver is `kozai_bodies.laplace_tilt_rad` [R5224], one Laplace plane for the Kozai screen and the tilt): the spin axis where the bulge wins, the orbit normal (the one on the spin axis's side) where the star does.
     """
     cos_eps = max(-1.0, min(1.0, sum(a * b for a, b in zip(spin_axis, orbit_normal))))
     if cos_eps < 0.0:
-        spin_axis = tuple(-c for c in spin_axis)
+        orbit_normal = tuple(-c for c in orbit_normal)        # the pole stays on the side of the spin axis, so a moon in it goes round the way its planet turns
         cos_eps = -cos_eps
     eps = math.acos(cos_eps)
-    theta = 0.5 * math.atan2(star_rate * math.sin(2.0 * eps), bulge_rate + star_rate * math.cos(2.0 * eps))
-    across = tuple(o - cos_eps * s for s, o in zip(spin_axis, orbit_normal))
-    length = math.sqrt(sum(c * c for c in across))
-    if length < 1.0e-12:
+    theta = kozai_bodies.laplace_tilt_rad(star_rate / bulge_rate if bulge_rate > 0.0 else 1.0e6, eps)
+    if eps < 1.0e-9:
         return tuple(spin_axis), bulge_rate + star_rate
-    pole = tuple(math.cos(theta) * s + math.sin(theta) * c / length for s, c in zip(spin_axis, across))
+    pole = tuple((math.sin(eps - theta) * s + math.sin(theta) * o) / math.sin(eps) for s, o in zip(spin_axis, orbit_normal))
     a = bulge_rate * math.cos(theta) ** 2 + star_rate * math.cos(eps - theta) ** 2
     b = bulge_rate * math.cos(2.0 * theta) + star_rate * math.cos(2.0 * (eps - theta))
     return pole, math.sqrt(max(a * b, 0.0))
+
+
+def moon_pull_rates_of(moon, planet, moon_period_yr=None):
+    """`(w_J, w_s)` of `moon` about `planet` (`moon_pull_rates_rad_yr`), for its `period` unless `moon_period_yr` is given: the planet's figure is the fluid one of its spin, `k2 q / 3` for a giant (GEN.2032)."""
+    n = 2.0 * math.pi / ((moon_period_yr or moon.period) * constants.SECONDS_PER_YEAR)
+    n_planet = 2.0 * math.pi / (planet.period * constants.SECONDS_PER_YEAR)
+    planet_spin = 2.0 * math.pi / (abs(planet.rotation_period_hours) * 3600.0)
+    planet_j2, _ = hydrostatic_figure(planet.mass, planet.radius * 1000.0, tidal_spin.moment_factor(planet), planet_spin, 0.0, 0.0)
+    if getattr(planet, "body_type", None) == "g":
+        planet_j2 = GIANT_LOVE_NUMBER * planet_spin ** 2 * (planet.radius * 1000.0) ** 3 / (constants.G * planet.mass) / 3.0      # `k2 q / 3` of an n = 1 polytrope (GEN.2032)
+    return moon_pull_rates_rad_yr(n, moon.distance * constants.AU_TO_M, planet_j2, planet.radius * 1000.0, n_planet)
+
+
+def moon_laplace_pole(moon, planet, spin_axis, orbit_normal):
+    """GEN.2045: the unit pole of the Laplace plane at the distance of `moon` from its `planet` (`laplace_pole`), for the planet's unit `spin_axis` and `orbit_normal` in one frame."""
+    bulge, star = moon_pull_rates_of(moon, planet)
+    return laplace_pole(spin_axis, orbit_normal, bulge, star)[0]
 
 
 def is_relaxed(body, heat_flux_w_m2):
@@ -232,15 +241,10 @@ def locked_moon_tilt_deg(moon, planet, heat_flux_w_m2, moon_period_yr, u, planes
     moment_factor = tidal_spin.moment_factor(moon)
     eccentricity = getattr(moon, "eccentricity", 0.0) or 0.0
     n = 2.0 * math.pi / (moon_period_yr * constants.SECONDS_PER_YEAR)
-    n_planet = 2.0 * math.pi / (planet.period * constants.SECONDS_PER_YEAR)
     j2_hydro, _ = hydrostatic_figure(moon.mass, moon.radius * 1000.0, moment_factor, n, n, eccentricity)
     j2, c22 = frozen_figure(j2_hydro, is_relaxed(moon, heat_flux_w_m2), u)
     precession = precession_rad_yr(j2, c22, moment_factor, n, eccentricity, False)
-    planet_spin = 2.0 * math.pi / (abs(planet.rotation_period_hours) * 3600.0)
-    planet_j2, _ = hydrostatic_figure(planet.mass, planet.radius * 1000.0, tidal_spin.moment_factor(planet), planet_spin, 0.0, 0.0)
-    if getattr(planet, "body_type", None) == "g":
-        planet_j2 = GIANT_LOVE_NUMBER * planet_spin ** 2 * (planet.radius * 1000.0) ** 3 / (constants.G * planet.mass) / 3.0      # `k2 q / 3` of an n = 1 polytrope (GEN.2032)
-    bulge, star = moon_pull_rates_rad_yr(n, moon.distance * constants.AU_TO_M, planet_j2, planet.radius * 1000.0, n_planet)
+    bulge, star = moon_pull_rates_of(moon, planet, moon_period_yr)
     if planes is None:
         inclination = math.radians(abs(getattr(moon, "orbital_inclination_deg", 0.0) or 0.0))
         regression = bulge + star
