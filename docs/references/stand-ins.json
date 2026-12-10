@@ -12380,6 +12380,48 @@
           "burn_down": [
             "no data",
             "-",
+            "GEN.2036: the gravity edges of the Pressure domain are the equipment's frame limits, Boss's choice; no rated catalogue of worlds exists to fit them"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "protection_limits frame_gravity_rec_g 1.25, frame_gravity_g 1.5, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036): the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs"
+            ],
+            [
+              "The range it moves in",
+              "Blue edge 1.1 to 1.5 g"
+            ],
+            [
+              "Where it holds",
+              "Boss's choice of 10:20 PM EST 12-09: the gear's limits set the colours; the frame limits are the earlier equipment stand-ins (GEN.655), the outer edge is a decade past the vehicle limit as the other bands' outer edges are"
+            ],
+            [
+              "What would show it wrong",
+              "a census in which Earth is not Blue for pressure, or a Blue world that lists a powered frame"
+            ],
+            [
+              "What replaces it",
+              "1.5 g (only a required frame ends Blue and Green; Boss's other card option)"
+            ],
+            [
+              "Evidence",
+              "Boss 10:20 PM EST 12-09 (option 1). Census: 23 of 39 Blue and 64 of 111 Green worlds of the 12-09 meter sample list a frame"
+            ]
+          ],
+          "id": "LF76",
+          "key": "6.19:LF76",
+          "kind": "P",
+          "slug": "6-19-lf76",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "protection_limits frame_gravity_rec_g 1.25, frame_gravity_g 1.5, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036): the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
             "the gates and the liquid window of the acid cloud are chosen limits and the acid strength line is fitted through two Venus cloud levels; no second acid world exists to calibrate against, and the [R4877] curve is not in the reachable papers"
           ],
           "fields": [

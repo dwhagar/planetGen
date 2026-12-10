@@ -159,7 +159,8 @@ def explain(world, overrides, failing):
     bands = habitability.bands(overrides)
     cold, hot = habitability.temperature_extremes_c(world)
     reasons = {
-        "Pressure": "the air is too thin to hold" if world.pressure_kpa < bands.pressure[4] else "the air is crushingly dense",
+        "Pressure": ("the pull is too heavy to stand under" if habitability.gravity_score(world, bands) < habitability.pressure_band_score(world, bands) else
+                     "the air is too thin to hold" if world.pressure_kpa < bands.pressure[4] else "the air is crushingly dense"),
         "Temperature": ("it is too cold" if cold < bands.temperature[3] and hot <= bands.temperature[4] else
                         "it is too hot" if hot > bands.temperature[4] and cold >= bands.temperature[3] else
                         "it swings too far between hot and cold"),
