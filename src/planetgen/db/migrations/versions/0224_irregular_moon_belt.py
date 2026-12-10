@@ -16,9 +16,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = (("belt_order", "INT NULL"), ("belt_rank", "INT NULL"))
+"""tuple: `(column, definition)` added to `irregular_moons`, in table order."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `irregular_moons` lacks, one instant statement a column."""
     connection = op.get_bind()
     for name, definition in COLUMNS:
         if not helpers.exists_column(connection, "irregular_moons", name):

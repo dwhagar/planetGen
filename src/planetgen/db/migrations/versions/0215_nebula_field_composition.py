@@ -19,11 +19,13 @@ branch_labels = None
 depends_on = None
 
 BATCH = 2000
+"""int: Rows worked out and written before a commit."""
 CENTRE_MATCH_PC = 1e-6
 """float: How near a drawn cloud's centre must lie to the row's for the draw to be the row's cloud."""
 
 
 def upgrade():
+    """Adds the composition columns of `nebula_field`, then fills every row that has none (`_fill`)."""
     from planetgen.physics import nebula_columns
     connection = op.get_bind()
     for column in nebula_columns.FIELD_COLUMNS:
@@ -48,7 +50,7 @@ def _fill(connection, nebula_columns):
                         + " WHERE cell_i = :cell_i AND cell_j = :cell_j AND cell_k = :cell_k AND n = :n")
     read = sa.text("SELECT cell_i, cell_j, cell_k, n, nebula_class, radius_ly, center_x_pc, center_y_pc, center_z_pc FROM nebula_field"
                    " WHERE mass_fraction_h IS NULL AND (cell_i, cell_j, cell_k, n) > (:i, :j, :k, :n) ORDER BY cell_i, cell_j, cell_k, n LIMIT :limit")
-    last = (-2 ** 31, -2 ** 31, -2 ** 31, -1)
+    last = (-2 ** 31, -2 ** 31, -2 ** 31, -1)    # below every key: the first page starts at the first row
     done = 0
     while True:
         rows = connection.execute(read, {"i": last[0], "j": last[1], "k": last[2], "n": last[3], "limit": BATCH}).mappings().all()
@@ -64,9 +66,10 @@ def _fill(connection, nebula_columns):
                 if index not in drawn:
                     drawn[index] = {n: (nebula, where) for n, nebula, where in nebula_field.cell_draw(seed, shape, index)}
                 found = drawn[index].get(row["n"])
+                # The cloud drawn under the row's number is the row's own when its class and its center match.
                 if found is not None and found[0].nebula_class == row["nebula_class"] and all(abs(a - b) < CENTRE_MATCH_PC for a, b in zip(found[1], center)):
                     density = found[0].density_cm3
-            if density is None:
+            if density is None:    # no drawn cloud to match: the density of the class at that place
                 density = nebula_composition.field_cloud_density_cm3(row["nebula_class"], nebula_columns.field_key(center))
             with nebula_columns.in_galaxy(seed, shape):
                 values = nebula_columns.field_values(row["nebula_class"], density, row["radius_ly"], center)

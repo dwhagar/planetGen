@@ -1,3 +1,5 @@
+# planetgen/db/belt_names.py
+
 """
 GEN.1508: the number a belt is shown with. A belt has no stored name; it is numbered among the belts of its own star by its place out from the star, closest first, from 1
 (only the belts that exist count, so there are no gaps, and a lone belt is `Asteroid belt 1`). `orbital_index` is the belt's slot among all the star's bodies (planets and belts), so it is
@@ -7,11 +9,14 @@ used only to put the belts of a star in order, never as the number. A wide pair'
 from planetgen.names import bodies
 
 label = bodies.belt_label
+"""The name a belt of a number is shown with (`names.bodies.belt_label`: `Asteroid belt 2`)."""
+
 number_of = bodies.belt_number
+"""The number of one belt among the rows of its system (`names.bodies.belt_number`), for a reader that holds those rows already."""
 
 
 def numbers_for_belts(conn, belt_ids):
-    """`{belt id: number}` for the belts `belt_ids`, counted among all the belts of each one's system."""
+    """`{belt id: number}` for the belts `belt_ids`, each counted as `numbers_for_systems` counts it; a trojan region is left out."""
     belt_ids = list(belt_ids)
     if not belt_ids:
         return {}
@@ -22,7 +27,11 @@ def numbers_for_belts(conn, belt_ids):
 
 
 def numbers_for_systems(conn, system_ids):
-    """`{belt id: number}` for every belt of the systems `system_ids`."""
+    """
+    `{belt id: number}` for every belt of the systems `system_ids`, counted among the belts of its own star (the module docstring).
+
+    A trojan region takes no number (GEN.1150) and is left out.
+    """
     system_ids = list(system_ids)
     if not system_ids:
         return {}

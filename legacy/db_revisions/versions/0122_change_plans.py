@@ -85,9 +85,12 @@ CREATE TABLE IF NOT EXISTS edit_journal (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """,
 }
+"""dict: Each new table's `CREATE TABLE` statement, by name, in the order they are made (the operations and
+the journal refer to the plans)."""
 
 
 def upgrade():
+    """Creates each table of `TABLES` that is missing, empty."""
     connection = op.get_bind()
     for name, create in TABLES.items():
         if not connection.execute(sa.text(

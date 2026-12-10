@@ -14,8 +14,9 @@ statement `REFRESH_SQL` from the rows themselves:
 * `brightest_star_luminosity_w`, `total_luminosity_w`: the brightest star's and all the stars' luminosity, W;
 * `star_count`, `planet_count`, `moon_count`, `belt_count`, `comet_count`.
 
-Whatever writes a system's bodies writes the row after: the save of a new system (`store.insert_star_system`) and the editor
-(`edits.save_system_edits`); no other code changes a body's mass, luminosity or whether it exists. A system's row goes with it. A galaxy saved
+Whatever writes a system's bodies writes the row after: the save of a new system (`store.insert_star_system`), the editor
+(`edits.save_system_edits`) and a system regenerated in place (`store.replace_star_system_content`, which the regenerate route and
+`galaxy/wide_binary_reroll.py` reach, DB.144); no other code changes a body's mass, luminosity or whether it exists. A system's row goes with it. A galaxy saved
 before the columns existed is filled by migration 0241, in the same statement.
 """
 

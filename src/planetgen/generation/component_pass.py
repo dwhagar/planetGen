@@ -1,3 +1,5 @@
+# planetgen/generation/component_pass.py
+
 """
 The components' own pass (GEN.324): the bright and massive stars and the phenomena of the globular clusters and the
 satellite galaxies (`galaxy.components`), placed where the shell walk and the object-first sampler cannot reach them.
@@ -152,6 +154,7 @@ def _candidates(component, mean, rng):
 
 
 def _address(point, edge_pc):
+    """The `(shell, band, wedge)` of the sector that holds `point` (galactocentric, in milliparsecs) at the sector edge `edge_pc`."""
     return sector_address_at(tuple(float(value) / MPC_PER_PC for value in point), edge_pc)
 
 

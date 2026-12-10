@@ -16,9 +16,14 @@ depends_on = None
 
 POPULATIONS = ("young", "intermediate", "old", "bulge", "halo", "cluster", "satellite", "nuclear_cluster", "nuclear_disc",
                "satellite_young", "satellite_intermediate", *(f"open_cluster_{k:02d}" for k in range(12)))
+"""tuple: Every population `bright_stars.population` may hold once this runs (the twelve open-cluster age bins
+added)."""
 
 
 def upgrade():
+    """Replaces the CHECK on `bright_stars.population` by one listing `POPULATIONS` (adding it where there was
+    none), unless the CHECK already allows `open_cluster_00`.
+    """
     connection = op.get_bind()
     clause = connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"

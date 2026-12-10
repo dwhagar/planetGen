@@ -23,14 +23,21 @@ NEW_INDEXES = (
     ("planets", "idx_planets_radius_km", "radius_km"),
     ("moons", "idx_moons_radius_km", "radius_km"),
 )
+"""tuple: `(table, index, column)` of each index the search filters read."""
 ARGUMENT_LENGTH = 1024
+"""int: The longest argument value kept, in characters (the width of `generation_run_arguments.value`)."""
 
 
 def _exists(connection, sql, **params):
+    """Whether the `COUNT(*)` query `sql`, given `params`, counts anything."""
     return connection.execute(sa.text(sql), params).scalar() > 0
 
 
 def upgrade():
+    """Creates `generation_run_arguments`. While `generation_runs.arguments` is still there, copies each run's JSON list into it,
+    one row a value (a run whose arguments are empty or do not parse gives none, and a value is cut at `ARGUMENT_LENGTH`), and
+    drops the column. Then adds each index of `NEW_INDEXES` that is missing.
+    """
     connection = op.get_bind()
     connection.execute(sa.text(
         "CREATE TABLE IF NOT EXISTS generation_run_arguments ("

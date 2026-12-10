@@ -1,11 +1,18 @@
+# planetgen/generation/bright_stars.py
+
 """
 Bright-star pre-placement: every star at least
 `tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL` bright is drawn and
-placed galaxy-wide right after `planetgen plan`, into `bright_stars`,
-while every sector stays unfilled. A sector's fill later builds a full
-system around each of its pre-placed stars (`fill_context`, used by
-`generate.generate_sector`) and draws the rest of its systems from dimmer
-stars only, so its expected total is unchanged.
+placed galaxy-wide into `bright_stars`, and with it every star born at or
+above the stellar mass limit, whatever its luminosity (the passes of
+`run_plan.bright_star_followers`, GEN.185). Only the sectors still unfilled
+take them: `planetgen scatter --mass` and `--luminosity` draw them on a
+planned galaxy, and `planetgen galaxy` draws them after its own sectors
+(GEN.30: the scatter never adds stars to a generated sector). A sector's
+fill later builds a full
+system around each of its pre-placed stars (`FillContext`, which
+`run_sector.generate_sector` takes as `fill`) and draws the rest of its
+systems from dimmer and lighter stars only, so its expected total is unchanged.
 
 The scatter is object first, never sector by sector (a full galaxy has
 billions of cells): a shell draws one Poisson count of candidates from a
@@ -108,6 +115,8 @@ SLOT_REDRAWS = 8
 whole milliparsecs keeps carrying it over its cell's edge."""
 
 MPC_PER_PC = 1000
+"""int: Milliparsecs in a parsec: a scattered star's stored point is in whole milliparsecs (`_mpc`, `_pc`), and so is a scattered phenomenon's
+(`phenomenon_scatter`, which takes the number from here)."""
 
 BANDS_PER_DECADE = 8
 """int: How many fixed luminosity bands (`canonical_bands`) a decade of
@@ -203,7 +212,7 @@ def _ring_points(plane, count):
 
 def _band_bins(shell_index, band_index, high_band, shape, edge_pc, bins=ANGLE_BINS):
     """
-    Per band `-high_band .. high_band` of a shell, the population densities at the band's centreline
+    Per band `-high_band .. high_band` of a shell, the population densities at the band's centerline
     in `bins` longitude bins (fewer where the band has fewer wedges): `[(wedges, [densities per bin])]`.
     No bin is zeroed for being sparse (GEN.78): every cell in the outline keeps its chance of a bright star.
     """
@@ -279,6 +288,7 @@ def spot_fe_h(population, spots, rng, fe_h_peaks=None):
     (`component_field.fe_h_peaks_of`, GEN.662)."""
     if population in POPULATIONS_IN_THE_GATE:
         def component_source(index):
+            """The birth [Fe/H] of star `index`: a draw from the component's distribution (its kind's generic one without `fe_h_peaks`), wherever the star's spot is."""
             return birth_fe_h(rng, population, fe_h_peaks)
         peaks = fe_h_peaks or metallicity.generic_peaks(population)
         if peaks:
@@ -286,6 +296,7 @@ def spot_fe_h(population, spots, rng, fe_h_peaks=None):
         return component_source
 
     def source(index):
+        """The birth [Fe/H] of star `index`: a draw from the population at the distance of its spot from the galactic center."""
         distance_ly = pc_to_ly(math.sqrt(sum((value / MPC_PER_PC) ** 2 for value in spots[index][-1])))
         return birth_fe_h(rng, population, None, distance_ly)
     return source
@@ -495,12 +506,15 @@ def shell_expected_stars(shape, shell_index, high_band, edge_pc, expected_at_den
                          band_samples=WEIGHT_BAND_SAMPLES, angle_bins=WEIGHT_ANGLE_BINS):
     """
     About how many bright stars `scatter_shell` will place in one shell:
-    the same per-band expected counts it draws its Poisson counts from,
+    the stars its bands expect (`sampled_band_expectations`), added up
     on `band_samples` evenly spaced bands with `angle_bins` bins each, so the
     whole galaxy takes a second or two rather than as long as a scatter (PERF.9).
+    The scatter itself draws one count a shell from a density bound and thins
+    it (`_spots`, PERF.58): this estimates the mean of what the thinning keeps,
+    before the sectors the scatter skips and a sector's capacity take any off.
 
     Args:
-        fractions (dict): `band_fractions`.
+        fractions (dict or list): `band_fractions`, or the three of a `TieredPass` (`tier_fractions_of`).
     """
     return sum(item[3] for item in sampled_band_expectations(
         shape, shell_index, high_band, edge_pc, expected_at_density_1, fractions, band_samples, angle_bins))
@@ -859,6 +873,7 @@ def _candidate_progress(on_progress, base=0.0):
     """The `on_candidates` callback that reports the placing half of a draw's progress to `on_progress` (PERF.4), from `base` on:
     the stars kept so far count half each, and the estimate is the kept stars scaled up by the share of candidates tried."""
     def candidates_done(done, total, taken):
+        """Reports the `taken` stars kept after `done` of `total` candidates; says nothing without `on_progress` or for a draw of no candidate."""
         if on_progress is not None and total:
             estimate = taken * total / done if done else float(total)
             on_progress(base + taken / 2, base + max(estimate, float(taken)))
@@ -994,8 +1009,8 @@ def backfill_cells(shape, addresses, edge_pc, expected_at_density_1, min_luminos
 
     A row of a band that expects few stars draws them row first instead (GEN.309, the
     candidate path, `row_candidates`): one count for the row, each candidate on a stream of its own. Which path a
-    block and luminosity band takes depends on the block's bound alone (`candidate_path`), so a cell gets the same
-    stars whichever cells of its block the run reaches, in whatever order or split.
+    row and luminosity band takes depends on the row's bound alone (`candidate_path`), so a cell gets the same
+    stars whichever cells of its row the run reaches, in whatever order or split.
 
     Args:
         shape (GalaxyShape): The galaxy's shape.
@@ -1009,9 +1024,9 @@ def backfill_cells(shape, addresses, edge_pc, expected_at_density_1, min_luminos
         mass_range (tuple, optional): As in `scatter`: a galaxy whose mass
             pass placed every heavy star draws the lighter ones only,
             `(None, mass limit)`.
-        memo (dict, optional): The blocks' bounds and candidates this galaxy's calls have worked out already (the
-            keys name the block, the band and `mass_range`); a caller that draws many cells passes one dict for the
-            run's chunk so each block is drawn once. Left out, the call keeps its own.
+        memo (dict, optional): The rows' bounds and candidates this galaxy's calls have worked out already (the
+            keys name the row, the band and `mass_range`); a caller that draws many cells passes one dict for the
+            run's chunk so each row is drawn once. Left out, the call keeps its own.
 
     Yields:
         tuple: One row per star, in `store.BRIGHT_STAR_COLUMNS` order.
@@ -1022,7 +1037,7 @@ def backfill_cells(shape, addresses, edge_pc, expected_at_density_1, min_luminos
 
 DrawBand = collections.namedtuple("DrawBand", "key low high tag shares_key share sample keep")
 """One band of a backfill draw (GEN.1662), what `backfill_cells` (a luminosity band) and `backfill_mass_cells` (a mass band)
-differ in: `key` names the band in its streams (`k`, or `m<low>`), `low`/`high` are its edges, `tag` is what its block path
+differ in: `key` names the band in its streams (`k`, or `m<low>`), `low`/`high` are its edges, `tag` is what its row's path
 depends on besides the band (`candidate_path`), `shares_key` is what its population shares depend on besides the band
 (the memo's key for them, `_band_shares`), `share(population)` is the population's share of the band,
 `sample(count, population, rng, fe_h_source)` draws its stars, and `keep(row)` says whether a drawn row is kept."""
@@ -1057,7 +1072,7 @@ def _mass_bands(shape, target_mass_sol, held_mass_sol, max_luminosity_sol, edges
 
 def _backfill_bands(shape, addresses, edge_pc, expected_at_density_1, seed, bands, memo):
     """
-    The one backfill draw (GEN.1662): per cell of `addresses` and `DrawBand` of `bands`, either the block's candidates
+    The one backfill draw (GEN.1662): per cell of `addresses` and `DrawBand` of `bands`, either the row's candidates
     (GEN.309, `candidate_path`) or a Poisson count per population from the cell's own stream (`seed:address:key`), each
     star uniform in the cell.
 
@@ -1072,7 +1087,7 @@ def _backfill_bands(shape, addresses, edge_pc, expected_at_density_1, seed, band
             shares = of_band[band.key]
             candidates = candidate_path(memo, shape, address, edge_pc, expected_at_density_1, seed, band.key, shares, band.tag)
             if candidates is not None and not candidates:
-                continue          # a sparse block that put no star in this cell: its densities are never read
+                continue          # a sparse row that put no star in this cell: its densities are never read
             densities, volume = _cell_densities(memo, shape, address, edge_pc)
             means = _band_means(expected_at_density_1, volume, densities, shares)
             if not any(mean > 0.0 for mean in means.values()):
@@ -1341,8 +1356,8 @@ def _cell_densities(memo, shape, address, edge_pc):
 def _candidate_rows(candidates, address, means, seed, key, edge_pc, star_of, shape=None):
     """
     The stars of a cell's candidates: each picks its population in proportion to the cell's per-population means and
-    draws its parameters and place from the stream of its own (`candidate_stream`), so it depends on the seed, the block,
-    the band and its place in the block's draw alone.
+    draws its parameters and place from the stream of its own (`candidate_stream`), so it depends on the seed, the row,
+    the band and its place in the row's draw alone.
 
     Args:
         candidates (list): The cell's `BlockCandidate`s.
@@ -1426,11 +1441,12 @@ def backfill_mass_cells(shape, addresses, edge_pc, expected_at_density_1, target
 
     Per cell, fixed mass band (`canonical_mass_bands`) and population, a
     Poisson count with mean `expected_at_density_1 * density * band share`
-    at the cell's center (`mass_band_fraction`: the living stars born in the
+    at the cell's center, times the cell's volume in edge cubes (the share is
+    `mass_band_fraction`: the living stars born in the
     band that are dimmer than `max_luminosity_sol`, the luminosity pass's
     floor, since the brighter ones were placed already), each star uniform
     in the cell. A band draws from its own stream (the seed, the address and
-    the band's lower mass); a block that expects few stars draws them block first, as `backfill_cells` does (GEN.309).
+    the band's lower mass); a row that expects few stars draws them row first, as `backfill_cells` does (GEN.309).
 
     Args:
         shape (GalaxyShape): The galaxy's shape.
@@ -1455,11 +1471,11 @@ def backfill_mass_cells(shape, addresses, edge_pc, expected_at_density_1, target
 
 
 SPHERE_BATCH_CELLS = 500
-"""int: The cells a sphere draw (`luminosity_sphere_batches`, `mass_sphere_batches`) gathers before it draws them, so the blocks it worked out for them are held
+"""int: The cells a sphere draw (`luminosity_sphere_batches`, `mass_sphere_batches`) gathers before it draws them, so the rows it worked out for them are held
 for a few hundred cells and then let go."""
 
 SPHERE_BATCH_ROWS = 200
-"""int: The rows a sphere draw looks at before it lets go of the blocks it worked out, whether or not they held a cell."""
+"""int: The rows a sphere draw looks at before it lets go of what it worked out for them, whether or not they held a cell."""
 
 
 def in_part(shell_index, band_index, part):
@@ -1471,7 +1487,7 @@ def in_part(shell_index, band_index, part):
 
 
 PART_SHELL_STEP = 7
-"""int: How far apart `in_part` puts the neighbouring shells in the dealing, so a part is not one diagonal of the (shell, band) rows. (a setting of how the work is dealt, defined by the dealing, not by physics)"""
+"""int: How far apart `in_part` puts the neighboring shells in the dealing, so a part is not one diagonal of the (shell, band) rows. (a setting of how the work is dealt, defined by the dealing, not by physics)"""
 
 
 ROW_BOUND_ROWS = 2048
@@ -1551,7 +1567,7 @@ def luminosity_sphere_batches(shape, center_pc, radius_pc, edge_pc, expected_at_
                               mass_range=None, memo=None, part=None):
     """
     The cells of a sphere that the luminosity band `[min_luminosity_sol, max_luminosity_sol)` has anything to draw in (the walk of a sphere draw), a few hundred at a time with
-    the memo that holds their blocks, for a caller that draws them itself (VIEW.25 gives each cell its own ceiling and mass cap). `mass_range` is the widest the caller will
+    the memo that holds their rows, for a caller that draws them itself (VIEW.25 gives each cell its own ceiling and mass cap). `mass_range` is the widest the caller will
     draw with: a cell drawn with a narrower one holds no more candidates than the walk found. `part` is `(index, count)`: the walk of that share of the sphere's rows (`in_part`).
 
     Yields:
@@ -1606,7 +1622,7 @@ def mass_sphere_walk_visits(shape, center_pc, radius_pc, edge_pc, expected_at_de
 
 
 def star_params(row):
-    """A `bright_stars` row back as the `stellarEvolution.star_params`
+    """A `bright_stars` row back as the `stellar_evolution.star_params`
     dict `Star.from_params` takes. A white dwarf (a mass backfill places
     them, GEN.187) stores its infinite lifespan and phase end as `NULL`."""
     white_dwarf = row["yerkes_class"] == "VII"
@@ -1672,7 +1688,7 @@ class FillContext:
             lighter stars. `None` when nothing was placed by mass.
         resolution (CellResolution or None): What the cell resolves (GEN.281), `None` when no ceiling applies. A
             capped cell (`capped`) holds its pre-placed stars down to the fill luminosity cap and no others.
-        emission_hosts (tuple): The emission regions (D and E) that pre-placed hot stars in the neighbouring sectors
+        emission_hosts (tuple): The emission regions (D and E) that pre-placed hot stars in the neighboring sectors
             light (GEN.321), `(nebula, host_name, host_position_pc)` each: the sector builds the ionizing members whose
             points fall inside it.
         member_trees (dict): The stored trees of the `bright_rows` that have members, `{row id: StoredTree}`
@@ -1688,6 +1704,8 @@ class FillContext:
     def __init__(self, profile, bright_rows=(), min_luminosity_sol=None, phenomenon_rows=None,
                  below_cut=None, star_mass_limit_sol=None, resolution=None, emission_hosts=(), member_trees=None,
                  orbit_epoch_unix=None, residents=(), clusters=None, phenomenon_trees=None):
+        """Keeps what the class lists. The center, the shape and the population mix are the `profile`'s own; `phenomenon_rows` of `None` says no
+        phenomenon scatter ran (`phenomena_scattered`), which an empty list does not."""
         self.residents = tuple(residents)
         self.phenomenon_trees = dict(phenomenon_trees or {})
         self.clusters = dict(clusters or {})
@@ -1782,8 +1800,9 @@ class FillContext:
         return tiered
 
     def apply_population(self, system_config, rng=draw):
-        """Gives a body made in this sector its population (drawn from the sector's mix), the age law and [Fe/H] peaks
-        of that population, and the place's terms."""
+        """Gives a body made in this sector its population (drawn from the sector's mix), that population's age law, the
+        galaxy's shape and tiers (`apply_tiers`), the place's terms and, for a population that components put in the cell
+        (`POPULATIONS_IN_THE_GATE`), the [Fe/H] peaks the profile holds for it."""
         system_config.POPULATION = pick_population(self.densities, rng)
         system_config.AGE_LAW = age_laws_of(self.shape).get(system_config.POPULATION)
         system_config.GALAXY_SHAPE = self.shape
@@ -1794,8 +1813,10 @@ class FillContext:
         return system_config
 
     def apply(self, system_config, rng=draw):
-        """Gives one of the sector's own (dim) systems its population and,
-        after a scatter, the luminosity cap."""
+        """Gives one of the sector's own (dim) systems its population
+        (`apply_population`) and, after a scatter, its caps: the luminosity the scatter
+        placed everything above (the population's own floor, `star_population.population_floor`)
+        and, where stars were placed by mass, the mass they were placed from."""
         self.apply_population(system_config, rng)
         if self.min_luminosity_sol is not None:
             system_config.MAX_STAR_LUMINOSITY_SOL = star_population.population_floor(system_config.POPULATION, self.min_luminosity_sol)

@@ -222,10 +222,9 @@ class _Lock:
         try:
             if fcntl is not None:
                 try:
-                    fresh = not os.path.exists(self.path)
-                    self.handle = open(self.path, "a")
-                    if fresh:
-                        backup.match_owner(self.path, _folder(self.path))
+                    # SEC.62: root takes this lock too (update.sh's `config retire`) in the web user's folder, so a link
+                    # planted under its name is refused, never followed (`backup.open_lock_file`).
+                    self.handle = backup.open_lock_file(self.path, _folder(self.path))
                     fcntl.flock(self.handle, fcntl.LOCK_EX)
                 except OSError as exc:
                     self._close()

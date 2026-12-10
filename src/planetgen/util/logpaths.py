@@ -20,8 +20,10 @@ Precedence: the matching `PLANETGEN_*` environment variable, then
 `config.json`, then the default.
 """
 
+import importlib.util
 import json
 import os
+import stat
 import sys
 
 # This file is src/planetgen/util/logpaths.py: four levels up is the repo
@@ -179,6 +181,86 @@ def log_dir_path(config=None):
     if value and not isinstance(value, str):
         raise TypeError(f'"log_dir" must be a string, not {type(value).__name__}')
     return value or default_log_dir()
+
+
+ROOTPATHS = os.path.join(PROJECT_ROOT, "examples", "apache", "rootpaths.py")
+"""str: The rule for which paths from config.json root's scripts may use (SEC.44); `refused` holds the program's own logs to it."""
+
+_LOG_PATH_ENV = {"log_file": "PLANETGEN_LOG_FILE", "log_dir": "PLANETGEN_LOG_DIR"}
+"""dict: The environment variable that, when set, places what each log setting places (the operator's choice, never checked)."""
+
+_rootpaths = None
+
+
+def _load_rootpaths():
+    """`rootpaths.py`, loaded by its path the way `deploy-paths.py` and `log-locations.py` load it (it is not in the package)."""
+    global _rootpaths
+    if _rootpaths is None:
+        spec = importlib.util.spec_from_file_location("planetgen_rootpaths", ROOTPATHS)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        _rootpaths = module
+    return _rootpaths
+
+
+def _config_as_it_is():
+    """`(stat, config)` of `config.json` read through one descriptor, so who owns the file and what it says come from the same
+    file; `(None, {})` when there is none. Never waits on a pipe left where the file should be."""
+    try:
+        fd = os.open(CONFIG_PATH, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0))
+    except FileNotFoundError:
+        return None, {}
+    with os.fdopen(fd, "r", encoding="utf-8") as handle:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise ValueError(f"{CONFIG_PATH} is not a regular file")
+        config = json.load(handle)
+    return info, config if isinstance(config, dict) else {}
+
+
+def refused(label, config=None):
+    """
+    Why this process must not write the logs that `label` places where `config.json` puts them (`"log_file"`: the debug log;
+    `"log_dir"`: the folder of the activity log, the job logs, `error.log` and `unit-debug`), or `None` when it may (SEC.64).
+
+    `config.json` is the web server's user's file (the Settings page rewrites it, SEC.44), so a log path in it is that user's
+    choice. A process may write where it says when the file is its own user's (and not everyone's to change), or root's and
+    no one else's to change. Any other process, above all root's commands (update.sh runs several), writes there only where
+    root's own scripts would: the path must pass `rootpaths.check` (`examples/apache/rootpaths.py`), judged against the
+    file's owner and group, so it is never `/root/.bashrc` or another file of root's or someone else's, whatever the web
+    user wrote. A path from the environment, or the default, is not asked about.
+
+    `config` is the caller's own read of the file, the one its path comes from: the file is read again here through one
+    descriptor, and a value that changed between the two reads is refused, so the path judged is the path used. A path
+    that cannot be judged is refused too. Saying so is the caller's (`planetgen.util.log.log_path_refused`).
+    """
+    if os.environ.get(_LOG_PATH_ENV[label]):
+        return None
+    try:
+        info, fresh = _config_as_it_is()
+    except (OSError, ValueError, RecursionError) as exc:
+        if config is not None and not config.get(label):
+            return None
+        return f"{label}: config.json could not be read to see whose file it is ({exc})"
+    value = fresh.get(label) if config is None else config.get(label)
+    if not value:
+        return None
+    if fresh.get(label) != value:
+        return f"{label}: config.json changed while it was read, so its {value!r} is not used"
+    mine = info.st_uid == os.geteuid() != 0 and not info.st_mode & 0o002
+    roots = info.st_uid == 0 and not info.st_mode & 0o022
+    if mine or roots:
+        return None
+    try:
+        rootpaths = _load_rootpaths()
+        try:
+            rootpaths.check(os.path.abspath(value) if isinstance(value, str) else value, label, info.st_uid or None,
+                            info.st_gid, extra_parents=(os.path.realpath(PROJECT_ROOT), PROJECT_ROOT))
+        except rootpaths.UnsafePath as exc:
+            return str(exc)
+    except (OSError, ImportError, SyntaxError, ValueError, TypeError) as exc:     # no rule to judge it by: not used either
+        return f"{label}: {value!r} could not be checked ({type(exc).__name__}: {exc})"
+    return None
 
 
 def activity_log_path(config=None):

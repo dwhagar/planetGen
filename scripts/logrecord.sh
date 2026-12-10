@@ -5,7 +5,7 @@
 # command line's debug log:
 #
 #     2026-10-24 14:40:00 EDT INFO     update: Already up to date (abc123).
-#     2026-10-24 14:40:00 EDT INFO     update: === Stage 4 of 9: Checking the generator's math ===
+#     2026-10-24 14:40:00 EDT INFO     update: === Stage 4 of 8: Migrating the configured MySQL database to the current schema ===
 #
 # local time with its zone, the severity upper case and padded to eight, the component and the message. Severities are
 # the RFC 5424 names the standard uses (debug, info, notice, warning, error, critical); warning and above go to
@@ -14,17 +14,21 @@
 #
 #     log_record SEVERITY MESSAGE     one record
 #     log_info, log_notice, log_warning, log_error MESSAGE
-#     log_stage FIRST TOTAL LABEL     the divider of a stage
+#     log_stage NUMBER TOTAL LABEL    the divider of a stage
+#     log_count WORD NUMBER TOTAL     a count in one of the counting words, the only place a script words one (OPS.103)
 #     log_lines [SEVERITY]            every non-empty line read from stdin, as a record (a heredoc of instructions)
-#     log_tail PREFIX                 the lines a command wrote to stdout, as records (OPS.98)
+#     log_mask TEXT                   TEXT with every key, token, password and credentialed address masked (SEC.48)
+#     log_file_begin                  keep every record for the script's own log file (OPS.101); log_file_to PATH writes it
 #     log_error_file_begin ORIGIN     every error is also written to error.log (OPS.116): ORIGIN is the log it also went to
 #     log_error_file_to PATH          ... once the log folder is known; log_error_only MSG writes to it alone
+#     log_close_files                 the end of the script's log and error log (SEC.63): the EXIT trap calls it last
 #     log_track_failures              remember the command that stops a `set -e` script; log_exit_failure TITLE STATUS names it
-#     log_summary_note SEVERITY MSG   a line for the closing summary, and what log_summary repeats (OPS.100)
-#     log_summary HEADLINE            the closing block of a script
+#     log_summary_begin               start the clock and keep every warning for the closing summary (OPS.100)
+#     log_summary TITLE [DETAILS]     the closing block of a script: the time it took, DETAILS and every warning again
 #
-# The severities, the stage word and the divider are generated from the module (the block below, scripts/build_log_vocabulary.py), and
-# tests/test_log_shell.py runs these against `logrecord.display_line`, so the two cannot drift apart.
+# The severities, the stage and counting words, the divider and the component names are generated from the module (the
+# block below, scripts/build_log_vocabulary.py), and src/tests/test_log_shell.py runs these against
+# `logrecord.display_line`, so the two cannot drift apart.
 
 # BEGIN generated vocabulary (scripts/build_log_vocabulary.py from planetgen/util/logrecord.py; do not edit)
 LOG_SEVERITIES="debug info notice warning error critical"
@@ -55,6 +59,22 @@ log_mask() {
     fi
 }
 
+# Adds one line to a log file the records also go to (SEC.63): `log_tee_write TARGET LINE`, TARGET being LOG_TEE or LOG_ERROR_TEE. Until
+# the log folder is known that is a temporary file, appended by name; after `log_file_to` or `log_error_file_to` it is /dev/fd/7 or
+# /dev/fd/8, written through the descriptor itself. Opening /dev/fd/8 by name would open the pipe again, which needs /proc on Linux and is
+# refused to a command started as the web server's user (the pipe is root's, mode 0600). Each line is written in a subshell: a write to a
+# pipe nobody reads any more ends the process that writes (SIGPIPE), which must be that subshell, never the script.
+log_tee_write() {
+    case "$1" in
+        /dev/fd/7) ( printf '%s\n' "$2" >&7 ) 2>/dev/null || true ;;
+        /dev/fd/8) ( printf '%s\n' "$2" >&8 ) 2>/dev/null || true ;;
+        *) ( printf '%s\n' "$2" >> "$1" ) 2>/dev/null || true ;;
+    esac
+}
+
+# One record for each line of MESSAGE at SEVERITY (an unknown severity is info): its secrets masked, warning and above on
+# stderr and the rest on stdout. A warning, an error or a critical is also kept for the closing summary, every record
+# goes to the script's log file when it has one, and an error or a critical to the error log too.
 log_record() {
     local severity="$1" message="$2" stamp upper line record
     [[ " $LOG_SEVERITIES " == *" $severity "* ]] || severity=info
@@ -72,13 +92,13 @@ log_record() {
         else
             printf '%s\n' "$record"
         fi
-        # The same record goes to the script's log file when it has one (OPS.101).
+        # The same record goes to the script's log file when it has one (OPS.101), through `log_tee_write` (SEC.63).
         if [[ -n "${LOG_TEE:-}" ]]; then
-            printf '%s\n' "$record" >> "$LOG_TEE" 2>/dev/null || true
+            log_tee_write "$LOG_TEE" "$record"
         fi
         # An error or a critical goes to the error log too (OPS.116), with the log it also went to.
         if [[ -n "${LOG_ERROR_TEE:-}" && " error critical " == *" $severity "* ]]; then
-            printf '%s (log=%s pid=%s)\n' "$record" "${LOG_ERROR_ORIGIN:-console}" "$$" >> "$LOG_ERROR_TEE" 2>/dev/null || true
+            log_tee_write "$LOG_ERROR_TEE" "$record (log=${LOG_ERROR_ORIGIN:-console} pid=$$)"
         fi
     done <<< "$message"
 }
@@ -86,19 +106,23 @@ log_record() {
 # One record for the error log alone (OPS.116), for a failure the script only warns about on the screen (a warm-up stage that did not finish):
 # `log_error_only MESSAGE [SEVERITY]`, severity error by default.
 log_error_only() {
-    local severity="${2:-error}" upper
+    local severity="${2:-error}" upper record
     [[ -n "${LOG_ERROR_TEE:-}" ]] || return 0
     upper="$(printf '%s' "$severity" | tr '[:lower:]' '[:upper:]')"
-    printf '%s %-8s %s: %s (log=%s pid=%s)\n' "$(date '+%Y-%m-%d %H:%M:%S %Z')" "$upper" "${LOG_COMPONENT:-update}" "$1" \
-        "${LOG_ERROR_ORIGIN:-console}" "$$" >> "$LOG_ERROR_TEE" 2>/dev/null || true
+    printf -v record '%s %-8s %s: %s (log=%s pid=%s)' "$(date '+%Y-%m-%d %H:%M:%S %Z')" "$upper" "${LOG_COMPONENT:-update}" "$1" \
+        "${LOG_ERROR_ORIGIN:-console}" "$$"
+    log_tee_write "$LOG_ERROR_TEE" "$record"      # as in log_record (SEC.63)
 }
 
+# One record at each of the severities the scripts use.
 log_info() { log_record info "$1"; }
 log_notice() { log_record notice "$1"; }
 log_warning() { log_record warning "$1"; }
 log_error() { log_record error "$1"; }
 
-# The divider of one stage, as `logrecord.stage_start` writes it: "=== Stage 4 of 9: label ===", an info record.
+# The divider of one stage, as `logrecord.stage_start` writes it: "=== Stage 4 of 8: label ===", an info record. It also
+# sets UPDATE_STEP, the step a failed script names (log_exit_failure): "stage 4 of 8, label", the label's first letter
+# in lower case.
 log_stage() {
     log_record info "$LOG_DIVIDER $LOG_STAGE_WORD $1 of $2: $3 $LOG_DIVIDER"
     UPDATE_STEP="$(log_lower "$LOG_STAGE_WORD") $1 of $2, $(log_lower "${3:0:1}")${3:1}"
@@ -156,6 +180,7 @@ log_duration() {
     fi
 }
 
+# The closing block itself (see log_summary_begin above): `log_summary TITLE [DETAILS]`.
 log_summary() {
     local title="$1" details="${2:-}" warnings="" count=0 line
     if [[ -n "${LOG_WARNING_FILE:-}" && -r "$LOG_WARNING_FILE" ]]; then
@@ -178,28 +203,61 @@ log_summary() {
 }
 
 # The script's own log file (OPS.101): `log_file_begin` starts keeping every record in a temporary file, because the log folder is not known
-# until the Python environment is (the script may have just pulled the code that says where it is); `log_file_to PATH` appends what was kept
-# to PATH and from then on records are appended there directly. A path that cannot be written leaves the screen as it was.
+# until the Python environment is (the script may have just pulled the code that says where it is); `log_file_to PATH [PYTHON]` appends what
+# was kept to PATH and from then on records are appended there too. A path that cannot be written leaves the screen as it was.
+#
+# SEC.63: the log folder is the web server's group's (root, that group, 2770), and update.sh and install.sh run as root, so a name there
+# that root opened with `>>` could be a link, or a second name of another file, that the web server's user put there, and root would write
+# into, or create, whatever it points at. So the file is opened by scripts/log_append.py (PYTHON, default python3), once and never through a
+# link, and the records reach it through a pipe on file descriptor 7: LOG_TEE is /dev/fd/7. A file it refuses (a link, not a regular file,
+# a second name) is said in one warning and the records stay on the screen only; the script's exit status does not change.
+# `log_close_files` ends the pipe when the script ends.
+# The folder of this file, where log_append.py is too, and the mark files of the appenders started, which
+# log_close_files waits for.
+LOG_LIBRARY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_APPENDER_MARKS=()
+
 log_file_begin() {
     LOG_TEE_BUFFER="$(mktemp "${TMPDIR:-/tmp}/planetgen-log.XXXXXX")"
     LOG_TEE="$LOG_TEE_BUFFER"
 }
 
+# Whether scripts/log_append.py takes PATH (missing, or a regular file with one name, not a link), asked with PYTHON; a file it does not
+# take is said in a warning. Sets LOG_APPENDER_MARK, the file the appender removes once it has written everything (`log_close_files`).
+log_appender_ready() {
+    local path="$1" python="$2" why
+    LOG_APPENDER_MARK=""
+    if ! why="$(cd / && "$python" -I "$LOG_LIBRARY_DIR/log_append.py" --check "$path" 2>&1)"; then
+        log_warning "${why:-$path cannot be used}; its lines stay on the screen only."
+        return 1
+    fi
+    LOG_APPENDER_MARK="$(mktemp "${TMPDIR:-/tmp}/planetgen-appender.XXXXXX")" || return 1
+    LOG_APPENDER_MARKS+=("$LOG_APPENDER_MARK")
+}
+
+# The appender itself, in the process substitution that feeds it: PYTHON PATH MARK [BUFFER].
+log_appender() {
+    local python="$1"
+    shift
+    cd / && exec "$python" -I "$LOG_LIBRARY_DIR/log_append.py" "$@"
+}
+
 log_file_to() {
-    local path="$1"
+    local path="$1" python="${2:-python3}"
     [[ -n "${LOG_TEE_BUFFER:-}" && -n "$path" ]] || return 0
     mkdir -p "$(dirname "$path")" 2>/dev/null || return 0
-    if cat "$LOG_TEE_BUFFER" >> "$path" 2>/dev/null; then
-        LOG_TEE="$path"
-        rm -f "$LOG_TEE_BUFFER"
-        LOG_TEE_BUFFER=""
-    fi
+    log_appender_ready "$path" "$python" || return 0
+    exec 7> >(log_appender "$python" "$path" "$LOG_APPENDER_MARK" "$LOG_TEE_BUFFER")
+    LOG_TEE=/dev/fd/7
+    LOG_TEE_BUFFER=""            # the appender writes it first and removes it
 }
 
 # The error log (OPS.116), the one file every error of every program is also written to. Like the script's own log it cannot be opened
 # until the log folder is known: `log_error_file_begin ORIGIN` keeps the error records of the script in a temporary file (ORIGIN is the
-# log the script also writes, `update.log`, or `console`); `log_error_file_to PATH` appends what was kept to PATH and from then on records
-# go there directly. The variables are exported, so the scripts this one starts add to the same file.
+# log the script also writes, `update.log`, or `console`); `log_error_file_to PATH [PYTHON]` appends what was kept to PATH and from then on
+# records go there too, through an appender on file descriptor 8 as `log_file_to` does (SEC.63): LOG_ERROR_TEE is /dev/fd/8. The variables
+# are exported and the descriptor is inherited, so the scripts this one starts add to the same file, through runuser too; sudo (where there
+# is no runuser, as on macOS) passes on neither, since it resets the environment and closes descriptors above 2.
 log_error_file_begin() {
     LOG_ERROR_ORIGIN="${1:-console}"
     LOG_ERROR_BUFFER="$(mktemp "${TMPDIR:-/tmp}/planetgen-errors.XXXXXX")"
@@ -208,15 +266,39 @@ log_error_file_begin() {
 }
 
 log_error_file_to() {
-    local path="$1"
+    local path="$1" python="${2:-python3}"
     [[ -n "${LOG_ERROR_BUFFER:-}" && -n "$path" ]] || return 0
     mkdir -p "$(dirname "$path")" 2>/dev/null || return 0
-    if cat "$LOG_ERROR_BUFFER" >> "$path" 2>/dev/null; then
-        LOG_ERROR_TEE="$path"
-        export LOG_ERROR_TEE
-        rm -f "$LOG_ERROR_BUFFER"
-        LOG_ERROR_BUFFER=""
+    log_appender_ready "$path" "$python" || return 0
+    exec 8> >(log_appender "$python" "$path" "$LOG_APPENDER_MARK" "$LOG_ERROR_BUFFER")
+    LOG_ERROR_TEE=/dev/fd/8
+    export LOG_ERROR_TEE
+    LOG_ERROR_BUFFER=""          # the appender writes it first and removes it
+}
+
+# Ends the appenders of `log_file_to` and `log_error_file_to` (SEC.63): closes descriptors 7 and 8, so each appender reads the end of its
+# input, and waits up to 5 seconds for each to write its last records and say so. A process the script started that is still running
+# keeps its copy of a descriptor, and that appender ends when it does. The script's EXIT trap calls this last, and update.sh calls it
+# before it runs its new copy after a pull.
+log_close_files() {
+    local mark tries
+    exec 7>&- 8>&-
+    if [[ "${LOG_TEE:-}" == /dev/fd/7 ]]; then
+        LOG_TEE=""
     fi
+    if [[ "${LOG_ERROR_TEE:-}" == /dev/fd/8 ]]; then
+        LOG_ERROR_TEE=""
+        export LOG_ERROR_TEE
+    fi
+    for mark in ${LOG_APPENDER_MARKS[@]+"${LOG_APPENDER_MARKS[@]}"}; do
+        tries=0
+        while [[ -e "$mark" ]] && (( tries < 50 )); do
+            sleep 0.1
+            tries=$(( tries + 1 ))
+        done
+        rm -f "$mark"
+    done
+    LOG_APPENDER_MARKS=()
 }
 
 # Remembers the command that made a script with `set -e` stop and its exit status, for `log_exit_failure`: call it right after `set -euo pipefail`.

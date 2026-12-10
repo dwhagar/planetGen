@@ -18,9 +18,10 @@ depends_on = None
 
 
 def upgrade():
+    """Makes `dark_members` when it is missing."""
     connection = op.get_bind()
     if helpers.exists_table(connection, "dark_members"):
-        return
+        return    # there already: `schema.sql`, applied first, or an earlier run made it
     op.execute("""
         CREATE TABLE dark_members (
             star_system_id  BIGINT UNSIGNED NOT NULL,

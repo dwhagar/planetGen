@@ -16,9 +16,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = (("lagrange_point", "VARCHAR(2)"), ("libration_amplitude_deg", "DOUBLE"), ("libration_phase_deg", "DOUBLE"), ("mean_eccentricity", "DOUBLE"), ("mean_inclination_deg", "DOUBLE"))
+"""tuple: `(column, type)` added to `asteroid_belts` (each NULL), in table order."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `asteroid_belts` lacks, one statement a column."""
     connection = op.get_bind()
     for name, kind in COLUMNS:
         if not helpers.exists_column(connection, "asteroid_belts", name):

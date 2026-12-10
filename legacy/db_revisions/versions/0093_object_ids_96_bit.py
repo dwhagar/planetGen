@@ -40,6 +40,7 @@ branch_labels = None
 depends_on = None
 
 CHUNK = 20000
+"""int: How many ids one ranged `UPDATE` spans."""
 
 UID_TABLES = (
     # table, the name of its index on uid, whether that index is UNIQUE
@@ -60,14 +61,19 @@ UID_TABLES = (
     ("facilities", "uq_facilities_uid", True),
     ("nebula_field", "idx_nebula_field_uid", False),
 )
+"""tuple: The sixteen tables whose `uid` becomes 12 bytes, each with its index on `uid` and whether that index is
+unique."""
 
 SHELL_SHIFT = 37
 """int: The shell sits above the 18-bit band and 19-bit wedge fields."""
 BAND_SHIFT = 19
+"""int: The band sits above the 19-bit wedge field."""
 BAND_REBIAS = (1 << 17) - (1 << 11)
 """int: The new band bias (2 ** 17) less the old one (2 ** 11), added to an old biased band."""
 UNPLACED_OLD = 1 << 40
+"""int: The first designation of a sector with no grid address in the old form, above every 40-bit address."""
 UNPLACED_NEW = 1 << 56
+"""int: The same in the new form, above every 56-bit address."""
 
 
 def _sector_sql(hex_digits):
@@ -79,6 +85,7 @@ def _sector_sql(hex_digits):
 
 
 def _hex14(sector_sql):
+    """SQL for the 56-bit sector field `sector_sql` as 14 hex digits, zero-padded."""
     return f"LPAD(HEX({sector_sql}), 14, '0')"
 
 
@@ -89,18 +96,22 @@ def _new_uid_sql(column):
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND COLUMN_NAME = :c"), {"t": table, "c": column}).scalar()
 
 
 def _column_type(connection, table, column):
+    """The type of `table.column` as `information_schema` writes it (lowercase, such as `binary(12)`), or None when
+    there is no such column."""
     return connection.execute(sa.text(
         "SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND COLUMN_NAME = :c"), {"t": table, "c": column}).scalar()
 
 
 def _has_index(connection, table, index):
+    """Whether `table` has an index named `index` (a count from `information_schema`, 0 when it has none)."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND INDEX_NAME = :i"), {"t": table, "i": index}).scalar()
@@ -117,6 +128,10 @@ def _renumber_column(connection, table, index, unique, column_type, expression, 
     into a `uid_new` column in pieces, then the old column and its index are swapped for it in one rebuild of the
     table. Nothing is lost when this stops half way: `uid_new` is filled only where it is empty, and the swap is
     one statement.
+
+    It does nothing where `uid` has `column_type` already. `index` is the index on `uid`, made again (UNIQUE when
+    `unique`); `label` names the progress report, which shows nothing when `legacy/bump_database_to_8_0.py` runs
+    it; `where` picks the rows to fill. A table without `id` is filled in one statement.
     """
     if _column_type(connection, table, "uid") == column_type.lower():
         return
@@ -180,6 +195,8 @@ def _renumber_counters(connection):
 
 
 def _reach(connection):
+    """Adds `galaxy_shape.reach_shell_index` (65,535) when it is missing: the last step, which marks the revision
+    done."""
     if not _has_column(connection, "galaxy_shape", "reach_shell_index"):
         connection.execute(sa.text(
             "ALTER TABLE galaxy_shape ADD COLUMN reach_shell_index INT NOT NULL DEFAULT 65535 AFTER outer_shell_index"))
@@ -240,7 +257,12 @@ MEMBER_TABLES = (
 
 
 def _scatter(connection):
-    """The point in space of the two scatters: DOUBLE positions, a velocity vector, an epoch and a due time."""
+    """The point in space of the two scatters: DOUBLE positions, a velocity vector, an epoch and a due time.
+
+    It also creates `MEMBER_TABLES` and gives both scatters `member_count` and `system_mass_solar`. Only
+    `bright_stars` gains the velocity and `epoch_unix`: `phenomenon_scatter` has had its velocity since it was made
+    and its epoch since v69. Each scatter is changed only when it lacks `next_update_due`.
+    """
     for ddl in MEMBER_TABLES:
         connection.execute(sa.text(ddl))
     if not _has_column(connection, "bright_stars", "next_update_due"):
@@ -260,9 +282,13 @@ def _scatter(connection):
             " ADD COLUMN system_mass_solar DOUBLE NULL,"
             " ADD KEY idx_phenomenon_scatter_next_update_due (next_update_due)"))
 
+
 PC_COLUMNS = ("center_x_pc", "center_y_pc", "center_z_pc")
+"""tuple: The point columns, in parsecs, of a table that stores its object's center."""
 MPC_COLUMNS = ("position_x_mpc", "position_y_mpc", "position_z_mpc")
+"""tuple: The point columns, in milliparsecs, of the two scatters."""
 GALAXY_COLUMNS = ("galaxy_x_pc", "galaxy_y_pc", "galaxy_z_pc")
+"""tuple: A star system's point in the galaxy frame, in parsecs, which this revision adds."""
 CELL_TABLES = (
     # table, the columns of its point and the SQL for them in parsecs (the cell key is computed from those)
     ("black_holes", PC_COLUMNS, PC_COLUMNS),
@@ -279,10 +305,15 @@ CELL_TABLES = (
     ("phenomenon_scatter", MPC_COLUMNS, tuple(f"{c} / 1000.0" for c in MPC_COLUMNS)),
     ("star_systems", GALAXY_COLUMNS, GALAXY_COLUMNS),
 )
+"""tuple: The thirteen tables that hold a point in the galaxy frame, each of which gets a cell key."""
 
 
 def _galaxy_points(connection):
-    """`star_systems.galaxy_*_pc`: the sector's center plus the system's offset, turned to the galaxy's axes."""
+    """`star_systems.galaxy_*_pc`: the sector's center plus the system's offset, turned to the galaxy's axes.
+
+    The three columns are added where missing and filled, `CHUNK` ids at a time, for every system that has an
+    offset and whose sector has a center (a sector on the axis keeps the galaxy's axes).
+    """
     for column in GALAXY_COLUMNS:
         if not _has_column(connection, "star_systems", column):
             connection.execute(sa.text(f"ALTER TABLE star_systems ADD COLUMN {column} DOUBLE NULL"))
@@ -306,7 +337,11 @@ def _galaxy_points(connection):
 
 
 def _cell_keys(connection):
-    """The cell key (region queries): a generated column and a covering index on every table that holds a point."""
+    """The cell key (region queries): a generated column and a covering index on every table that holds a point.
+
+    A table that has `cell_key` is skipped; `star_systems` gets its galaxy point first. The key's SQL is today's
+    `galaxy.cellkey.sql_cell_key`.
+    """
     for table, columns, expressions in CELL_TABLES:
         if _has_column(connection, table, "cell_key"):
             continue
@@ -319,6 +354,10 @@ def _cell_keys(connection):
 
 
 def upgrade():
+    """Widens the object IDs (each table's `uid`, then the counters), adds the scatters' columns and member tables,
+    widens the sector designations, adds the cell keys and last the reach column. Once the reach column is there
+    everything is done, and it returns at once.
+    """
     connection = op.get_bind()
     if _has_column(connection, "galaxy_shape", "reach_shell_index"):
         return  # the last step below: everything else is done

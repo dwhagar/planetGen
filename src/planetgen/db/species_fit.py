@@ -8,10 +8,10 @@ columns that store them, it generates them from each species' homeworld (`specie
 columns exist, a stored value replaces the generated one there and nowhere else. Everything below reads the
 limits through it.
 
-`species_for_body` lists the species that could live on a planet or moon, and `bodies_for_species` the worlds of a
-system or sector that one species could live on. Both score the body against the species' limits with
-`species_limits.assess`, the same six domains as the human index, and keep two lists: able to live there unaided
-(no Red domain) and able to live there with the equipment its tech level can make.
+`species_for_body` lists the species that could live on a planet or moon, `species_for_system` does the same for each
+world of a system, and `bodies_for_species` lists the worlds of a system or sector that one species could live on. Each
+scores a body against the species' limits with `species_limits.assess`, the same six domains as the human index, and
+keeps two lists: able to live there unaided (no Red domain) and able to live there with the equipment its tech level can make.
 """
 
 from planetgen.db import store
@@ -77,6 +77,7 @@ class PlacementError(ValueError):
     domains that are Red, lower case."""
 
     def __init__(self, message, failing=()):
+        """Keeps `message` as the error's text and the Red domains (`failing`, lower case) as a list."""
         super().__init__(message)
         self.failing = list(failing)
 
@@ -116,6 +117,8 @@ def check_placement(conn, species_id, kind, body_id, habitat=False, overrides=No
 
 
 def _refusal(who, body_name, world, overrides, assessment):
+    """The `PlacementError` of `who` on `body_name`: the reasons `species_limits.explain` gives, or no drinkable water when it
+    gives none."""
     reasons = species_limits.explain(world, overrides, assessment["failing"]) or ["it has no drinkable water"]
     return PlacementError(f"{who} could not live on {body_name}: " + "; ".join(reasons) + ".",
                           [name.lower() for name in assessment["failing"]])
@@ -170,6 +173,8 @@ def _verdict(assessment):
 
 
 def _body_row(conn, kind, body_id):
+    """`(table, row)` of the planet or moon `body_id` (`kind` "moon" reads `moons`, any other `planets`); the row is `None`
+    when there is none."""
     table = "moons" if kind == "moon" else "planets"
     return table, conn.execute(f"SELECT * FROM {table} WHERE id = ?", (body_id,)).fetchone()
 
