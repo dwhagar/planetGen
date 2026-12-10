@@ -26905,6 +26905,11 @@
       "kind": "paper",
       "label": "Stähler et al. 2021",
       "title": "Seismic detection of the martian core"
+    },
+    "R5402": {
+      "kind": "paper",
+      "label": "Alfè et al. 2002",
+      "title": "Iron under Earth’s core conditions: Liquid-state thermodynamics and high-pressure melting curve from ab initio calculations"
     }
   }
 }

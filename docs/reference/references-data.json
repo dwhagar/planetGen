@@ -209437,6 +209437,33 @@
    "volume": "65",
    "year": 2002
   },
+  "10.1103/physrevb.65.165118": {
+   "authors": [
+    [
+     "Alfè",
+     "D."
+    ],
+    [
+     "Price",
+     "G. D."
+    ],
+    [
+     "Gillan",
+     "M. J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1103/physrevb.65.165118",
+   "editors": [],
+   "journal": "PhRvB",
+   "page": "165118",
+   "publisher": "American Physical Society (APS)",
+   "src": "crossref",
+   "title": "Iron under Earth’s core conditions: Liquid-state thermodynamics and high-pressure melting curve from ab initio calculations",
+   "type": "journal-article",
+   "volume": "65",
+   "year": 2002
+  },
   "10.1103/physrevb.66.233402": {
    "authors": [
     [
@@ -289638,7 +289665,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5399,
+ "id_next": 5400,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -293269,6 +293296,7 @@
   "10.1103/physrevb.64.125209": "R1922",
   "10.1103/physrevb.64.134406": "R0839",
   "10.1103/physrevb.65.085106": "R0911",
+  "10.1103/physrevb.65.165118": "R5402",
   "10.1103/physrevb.66.233402": "R4830",
   "10.1103/physrevb.70.054425": "R2480",
   "10.1103/physrevb.70.174446": "R0358",

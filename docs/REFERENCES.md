@@ -8,7 +8,7 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5260 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5261 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
@@ -95,6 +95,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 - <a id="paper-r0065"></a>**R0065** Alexander, M. J. & McSwain, M. V. 2015, An updated gamma-ray analysis of the Be–BH binary HD 215227, MNRAS, 449, 1686, doi:10.1093/mnras/stv400. [paper](https://doi.org/10.1093/mnras/stv400) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnras/stv400/abstract)
 - <a id="paper-r0066"></a>**R0066** Alexander, P. E. R. & Gieles, M. 2013, Constraining the initial conditions of globular clusters using their radius distribution, MNRAS, 432, L1, doi:10.1093/mnrasl/slt022. [paper](https://doi.org/10.1093/mnrasl/slt022) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnrasl/slt022/abstract)
 - <a id="paper-r0067"></a>**R0067** Alexander, R. 2012, THE DISPERSAL OF PROTOPLANETARY DISKS AROUND BINARY STARS, ApJ, 757, L29, doi:10.1088/2041-8205/757/2/l29, arXiv:1209.0779. [paper](https://doi.org/10.1088/2041-8205/757/2/l29) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1088/2041-8205/757/2/l29/abstract)
+- <a id="paper-r5402"></a>**R5402** Alfè, D., Price, G. D., & Gillan, M. J. 2002, Iron under Earth’s core conditions: Liquid-state thermodynamics and high-pressure melting curve from ab initio calculations, PhRvB, 65, 165118, doi:10.1103/physrevb.65.165118. [paper](https://doi.org/10.1103/physrevb.65.165118) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1103/physrevb.65.165118/abstract)
 - <a id="paper-r0068"></a>**R0068** Alibes, A., Labay, J., & Canal, R. 2001, Chemical evolution and abundance gradients in the Milky Way, arXiv:astro-ph/0107016. [paper](https://arxiv.org/abs/astro-ph/0107016) · [ADS](https://ui.adsabs.harvard.edu/abs/arXiv:astro-ph/0107016/abstract)
 - <a id="paper-r0069"></a>**R0069** Allard, F. & Barman, T. S. 2004, Atmospheres of Extra-solar Planets and Brown Dwarfs, Symp. - Int. Astron. Union, 213, 119, doi:10.1017/s0074180900193118. [paper](https://doi.org/10.1017/s0074180900193118) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1017/s0074180900193118/abstract)
 - <a id="paper-r0070"></a>**R0070** Allard, N. F., Allard, F., Hauschildt, P. H., Kielkopf, J. F., & Machin, L. 2003, A new model for brown dwarf spectra including accurate unified line shape theory for the Na I and K I resonance line profiles, A&A, 411, L473, doi:10.1051/0004-6361:20031299. [paper](https://doi.org/10.1051/0004-6361%3A20031299) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1051/0004-6361%3A20031299/abstract)
