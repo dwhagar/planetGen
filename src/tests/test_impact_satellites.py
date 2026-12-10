@@ -11,7 +11,7 @@ from planetgen import tuning
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
-from planetgen.physics import constants, hosting_gate, impact_satellites, planets
+from planetgen.physics import constants, hosting_gate, impact_satellites, planets, rings
 from planetgen.util import draw
 
 LARGE_M = hosting_gate.PHOTOMETRIC_BINARY_MAX_DIAMETER_M
@@ -98,7 +98,6 @@ def test_the_primary_of_an_impact_satellite_is_born_turning_in_four_to_seven_hou
 
 
 def test_a_generated_satellite_forms_outside_the_roche_limit_of_its_debris():
-    from planetgen.physics import rings
     cfg = SystemConfig()
     cfg.STAR_TYPE = "G2V"
     star = Star(cfg)
@@ -112,3 +111,16 @@ def test_a_generated_satellite_forms_outside_the_roche_limit_of_its_debris():
             seen += 1
             assert moon.distance * constants.AU_TO_KM >= roche_km * 0.9999
     assert seen >= 3, seen
+
+
+def test_an_orbit_is_held_outside_the_roche_limit_of_the_satellites_own_density():
+    radius_km, mass = 300.0, 4.0e20
+    primary_density = mass / (4.0 / 3.0 * math.pi * (radius_km * 1000.0) ** 3)
+    moon_mass = 1.0e17      # a satellite of 1,000 kg/m3 (ice and a loose mixture), lighter than the 2,000 the orbit was drawn with
+    moon_radius_km = (3.0 * moon_mass / (4.0 * math.pi * 1000.0)) ** (1.0 / 3.0) / 1000.0
+    from planetgen.physics import rings
+    limit_km = impact_satellites.ROCHE_MARGIN * rings.roche_limit_km(radius_km, primary_density, 1000.0)
+    inside = impact_satellites.own_roche_orbit_km(0.9 * limit_km, radius_km, mass, moon_mass, moon_radius_km, 100.0 * limit_km)
+    assert inside == pytest.approx(limit_km, rel=1e-9)
+    assert impact_satellites.own_roche_orbit_km(1.5 * limit_km, radius_km, mass, moon_mass, moon_radius_km, 100.0 * limit_km) == 1.5 * limit_km      # outside already: untouched
+    assert impact_satellites.own_roche_orbit_km(0.9 * limit_km, radius_km, mass, moon_mass, moon_radius_km, 0.95 * limit_km) == 0.9 * limit_km      # no room under the stable limit: untouched

@@ -1895,9 +1895,6 @@ def moon_size_limits(parent):
     return parent.radius / (10 ** (1 / 3)), parent.mass / 10
 
 
-ROCHE_MARGIN = 1.05
-"""float: How far outside its own Roche limit a large trans-Neptunian body's first moon is born (GEN.2050), so the first step of the tide does not take it in; STAND-IN of the orbit's rounding, no physics."""
-
 MOON_REJECTION_LIMIT = 5
 """int: How many moons in a row `generate_moons` may discard for being larger than their parent can hold before it stops."""
 
@@ -2032,11 +2029,10 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
                           mass=moon_mass, zone_override=planet.zone,
                           distance_override=planet.distance, is_moon=True, primary_mass_kg=planet.mass,
                           moon_origin=origin, moon_disk_system=disk_system, host_eccentricity=planet.eccentricity, defer_climate=bare)
-        if large_tno and not planet.moons:      # GEN.2050: debris forms outside the Roche limit of its own density, which the moon's drawn composition (often ice) can put past the 3 to 4 radii of the birth range
-            moon_density = new_moon.mass / (4.0 / 3.0 * math.pi * _km_to_m(new_moon.radius) ** 3)
-            own_roche_km = ROCHE_MARGIN * rings.roche_limit_km(planet.radius, planet.mass / (4.0 / 3.0 * math.pi * _km_to_m(planet.radius) ** 3), moon_density)
-            if moon_distance_km < own_roche_km < high_orbit:
-                move_orbit(new_moon, _km_to_au(own_roche_km), planet.mass)
+        if impact_born or (large_tno and not planet.moons):      # GEN.2002, GEN.2050: debris forms outside the Roche limit of its own density, which the satellite's drawn composition (often ice) can put past the orbit drawn
+            held_km = impact_satellites.own_roche_orbit_km(moon_distance_km, planet.radius, planet.mass, new_moon.mass, new_moon.radius, span_high)
+            if held_km != moon_distance_km:
+                move_orbit(new_moon, _km_to_au(held_km), planet.mass)
         if new_moon.radius > limit_radius_km:    # denser or lighter than the parent could hold; its slot stays open
             draw.redrawn("moon.too_large")
             rejected += 1
