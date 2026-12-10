@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5111+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The test of a supervisor start claim whose process id is reused no longer fails one run in ten.
+
+### Fixed
+- TEST.951: `test_a_claim_whose_process_id_another_process_now_has_is_taken_at_once` (OPS.319) made the claim of "the same id, started at another time" by setting the last digit of the test process's start time to 7, which is the same start time whenever it already ends in 7, so about one run in ten said the claim was the caller's own and failed. The claim's start time is now one tick later, which always differs.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5110+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The update's cache wipe no longer removes files outside the caches when the web server's user swaps a folder for a link.
