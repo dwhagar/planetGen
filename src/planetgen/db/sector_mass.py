@@ -48,9 +48,14 @@ CHUNK = 200
 """int: Sector addresses per statement."""
 
 _TOTAL = "CAST(COALESCE({mass}, 0) AS DECIMAL(65, 0))"
+"""str: The SQL of one body's mass (`{mass}`) as a whole number of kilograms in an exact decimal, 0 for a body with none, so a `SUM` of them is exact."""
 
 
 def _sums_sql(table, via, mass, where):
+    """
+    The statement that sums the bodies of `table` for each sector matching `where`: the sector's address, its `total` (`_TOTAL`) and `unknown`,
+    how many of its bodies have no stored mass. `via` and `mass` are the table's entry in `SOURCES`.
+    """
     join = ("JOIN star_systems ss ON ss.sector_id = s.id JOIN {table} b ON b.star_system_id = ss.id" if via == "system"
             else "JOIN {table} b ON b.sector_id = s.id").format(table=table)
     return (f"SELECT s.shell_index AS shell, s.band_index AS band, s.wedge_index AS wedge,"

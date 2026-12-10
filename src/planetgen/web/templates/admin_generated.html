@@ -1,4 +1,8 @@
-{#- planetgen/web/templates/admin_generated.html -- /admin/generated (ADM.151). -#}
+{#- planetgen/web/templates/admin_generated.html -- /admin/generated (ADM.151): what a generation run has made since a
+    start time, newest first, one kind to a tab and 50 rows to a page (web/admin_pages.py `admin_generated`).
+    Context: since (Unix seconds; 0 lists everything), everything_url, tabs (`[{kind, label, url, current}]`), kind (the
+    tab shown, also the noun of the count), total, heads (the column headings of this kind), rows (a list of cells per
+    row: `text`, and `href` for a link), page and last (page numbers), previous_url and next_url (none at either end). -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" id="generated" aria-labelledby="generated-heading">

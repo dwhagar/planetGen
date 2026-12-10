@@ -21,6 +21,12 @@ def _unit(step):
 
 
 def _build():
+    """
+    The presets, lowest first: from `tuning.BRIGHT_STAR_FLOOR_MIN_SOL` to `tuning.BRIGHT_STAR_FLOOR_MAX_SOL` in steps that grow
+    geometrically with the place on the log scale (`BRIGHT_STAR_FLOOR_MIN_STEP_SOL` at the bottom, `BRIGHT_STAR_FLOOR_MAX_STEP_SOL`
+    at the top). Each value is the last one plus its step, rounded to the step's unit (`_unit`) and at least one unit above the
+    last, and never past the top. The default, `tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL`, is added so it is always a preset.
+    """
     low, high = tuning.BRIGHT_STAR_FLOOR_MIN_SOL, tuning.BRIGHT_STAR_FLOOR_MAX_SOL
     first, last = tuning.BRIGHT_STAR_FLOOR_MIN_STEP_SOL, tuning.BRIGHT_STAR_FLOOR_MAX_STEP_SOL
     span = math.log(high / low)

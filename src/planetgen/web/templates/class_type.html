@@ -1,4 +1,7 @@
-{#- One class type's classes (/classes/<type_slug>, web/class_pages.py). -#}
+{#- One class type's classes (/classes/<type_slug>, web/class_pages.py `class_type_page`).
+    Context: class_type (the type's entry of the class catalog, web/lib/classref.py; this page reads its name and its
+    notes, the paragraphs above the table) and rows (`[{code, url, name, summary}]`, one per class, in the catalog's
+    order). -#}
 {% extends "base.html" %}
 {% block subhead %}
 <p class="badges"><span class="badge">{{ rows|length }} class{{ "" if rows|length == 1 else "es" }}</span></p>

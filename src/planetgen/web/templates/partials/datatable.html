@@ -4,6 +4,11 @@
     pager pages through. With scripts on, datatable.js takes the same markup
     over (it hides the pager and fetches rows as they scroll into view). -#}
 {% from "partials/ui_fields.html" import ui_input, ui_checkbox with context %}
+{#- One cell of a row (a dict). After a color swatch, if it has one, the cell is the first of these that it carries: a form with
+    one button (`form`), the habitability symbols with the life scores (`symbols`, `life`), the equipment chips (`chips`), a run
+    of texts and links (`parts`), one link (`href`), or its text (in italics for `muted`). Then come a quiet note (`note`) and a
+    Show on map button (`map_target`), which starts hidden: the Galaxy Map's script shows it for a row the map can go to.
+    static/datatable.js builds the rows it fetches in the same shapes. #}
 {% macro cell(c) -%}
 {%- if c.swatch %}<svg class="polity-swatch" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><rect width="10" height="10" fill="{{ c.swatch }}"/></svg> {% endif -%}
 {%- if c.form %}<form method="post" action="{{ c.form.action }}" class="table-form">{% for name, value in c.form.fields %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<button type="submit" class="btn" aria-label="{{ c.form.label }}">{{ c.form.button }}</button></form>
@@ -14,6 +19,11 @@
 {%- if c.note %} <span class="cell-note">{{ c.note }}</span>{% endif -%}
 {%- if c.map_target %} <button type="button" class="icon-btn" data-map-target="{{ c.map_target }}" title="Show on map" aria-label="Show {{ c.text }} on the map" hidden>{{ icon("show-on-map") }}</button>{% endif -%}
 {%- endmacro %}
+{#- The table itself. The `data-*` attributes of the outer element are what datatable.js starts from: where the rows come from
+    (`data-source`), the page size, the total and whether it is capped, the sort in force and the table's parameter prefix.
+    Inside it: the filter form (one menu per facet, a plain GET), the "Starting at" form of a table that can jump to a value,
+    the count line, the two notices the script shows when the database is busy or the rows are being built by a job, the
+    table, and the pager. #}
 {% macro datatable(t) %}
 <div class="datatable" id="{{ t.id }}-table" data-datatable data-source="{{ t.source }}"
      data-icons="{{ static_url('icons.svg') }}" data-help-url="{{ page_url('habitability_levels') }}" data-page-size="{{ t.page_size }}" data-total="{{ t.total }}" data-capped="{{ 'true' if t.capped else 'false' }}" data-sort="{{ t.sort or '' }}" data-default-sort="{{ t.default_sort or '' }}" data-prefix="{{ t.prefix }}"

@@ -134,6 +134,55 @@ def duplicate_definitions(files):
     return found
 
 
+SCHEMA_LOAD = r"""
+import os, sys, uuid
+import pymysql
+from planetgen.db import store
+
+def setting(name, default):
+    return os.environ.get("PLANETGEN_TEST_MYSQL_" + name, os.environ.get("PLANETGEN_MYSQL_" + name, default))
+
+server = dict(host=setting("HOST", "127.0.0.1"), port=int(setting("PORT", 3306)), user=setting("USER", "planetgen"), password=setting("PASSWORD", ""))
+name = "planetgen_pregate_" + uuid.uuid4().hex[:12]
+try:
+    admin = pymysql.connect(**server)
+except pymysql.err.OperationalError as error:
+    print("NO-DATABASE " + str(error))
+    sys.exit(3)
+try:
+    admin.cursor().execute("CREATE DATABASE `%s`" % name)
+    config = store.MySQLConfig(database=name, **server)
+    try:
+        store.get_connection(config).close()
+        store.get_control_connection(config, ensure_schema=True).close()
+    finally:
+        store.close_pool(config)
+finally:
+    admin.cursor().execute("DROP DATABASE IF EXISTS `%s`" % name)
+    admin.close()
+"""
+"""str: What loads both schema files the way the store does (`Connection.executescript`, which the server splits, DB.139) into a database of its own and drops it."""
+
+
+def schema_problems(root=None):
+    """`['what is wrong']` with the schema files of the tree at `root` (TEST.918), found before any gate: `scripts/build_body_tables.py --check`
+    (the body tables `schema.sql` holds are what `body_fields.py` writes), then `schema.sql` and `control_schema.sql` loaded into a scratch
+    database by the store's own code, the code that loads them on every real database (DB.139: the server cuts the script, so a check that cut it
+    here would test a splitter nothing uses). Train 73's first head passed the pre-gate with a `;` inside a column comment and every database
+    test failed in setup. When no database answers, the load is skipped and the step says so; the body-table check still runs."""
+    root = pathlib.Path(root) if root else ROOT
+    problems = []
+    check = subprocess.run([sys.executable, str(root / "scripts" / "build_body_tables.py"), "--check"], cwd=root, capture_output=True, text=True)
+    if check.returncode != 0:
+        problems.append("build_body_tables.py --check: " + (check.stdout + check.stderr).strip()[-400:])
+    load = subprocess.run([sys.executable, "-c", SCHEMA_LOAD], cwd=root, env=dict(os.environ, PYTHONPATH=str(root / "src")), capture_output=True, text=True)
+    if load.returncode == 3:
+        print("schema.sql: no database answered, so the schema files were not loaded (%s)" % load.stdout.strip()[:200])
+    elif load.returncode != 0:
+        problems.append("the schema files did not load into a scratch database: " + (load.stderr.strip() or load.stdout.strip())[-500:])
+    return problems
+
+
 def step(label, ok, detail=""):
     print("%-22s %s%s" % (label, "ok" if ok else "FAIL", ("\n" + detail.rstrip()) if detail and not ok else ""))
     return ok
@@ -201,6 +250,9 @@ def main(argv=None):
         results.append(step("generated files", gen.returncode == 0, (gen.stdout + gen.stderr)[-600:]))
         ok, text = merged_generated_check(args.base)
         results.append(step("generated (merged)", ok, text + "\nrepair: merge %s, then python scripts/regenerate_generated.py, commit" % args.base))
+
+    problems = schema_problems()
+    results.append(step("schema.sql", not problems, "\n".join(problems)))
 
     if not args.no_tests and tests:
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))

@@ -170,6 +170,19 @@
       "changes": [
         "GET /api/admin/work/workers and POST /api/admin/work/workers are gone (the bulk worker count, Ludicrous Speed and the host worker cap)"
       ]
+    },
+    {
+      "version": 15,
+      "first_release": "8.0.5050",
+      "items": [
+        "GEN.1976"
+      ],
+      "summary": "The second hard step of a world's life schedule is named first_producers, not photosynthesis: its age column is life_age_first_producers_gyr and its stage name first_producers, and the life-air chart's classes say what each class's producers do.",
+      "changes": [
+        "life_age_photosynthesis_gyr is gone from planet and moon bodies: it is life_age_first_producers_gyr",
+        "life_stage and the stage keys of GET /api/planets/<id>/life-air read first_producers where they read photosynthesis",
+        "GET /api/planets/<id>/life-air: each entry of classes has producer_step, the class's own words for the step"
+      ]
     }
   ]
 }

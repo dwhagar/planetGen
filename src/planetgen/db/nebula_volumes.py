@@ -86,7 +86,7 @@ def group_volume(conn, key, model=None):
 def gas_lanes_volume(conn, model=None):
     """
     The packed points (`nebula_volume.pack`) of the far-zoom gas lanes (MAP.430): the model's gas of the whole galaxy plane, sampled on a coarse lattice
-    (`nebula_volume.sample_lanes`) from the density every nebula contour reads (`nebula_density.lane_density`), in the dark family's colour. The map holds it
+    (`nebula_volume.sample_lanes`) from the density every nebula contour reads (`nebula_density.lane_density`), in the dark family's color. The map holds it
     at galaxy scale and fades it as the camera comes in and the nodes' volumes (`group_volume`) take over. Nothing is stored.
 
     Args:

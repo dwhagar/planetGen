@@ -1,4 +1,10 @@
-{#- The page of one stand-in (web/references_pages.py, web/lib/references_site.py, DOC.90). -#}
+{#- The page of one stand-in (web/references_pages.py, web/lib/references_site.py, DOC.90).
+    At /references/stand-ins/<slug>, drawn by `references_stand_in` from what `references_site.standin` returns.
+    Context: page: title, head (what the stand-in is), section (`{slug, number, title}`: its section of the registry), all (the
+    registry page's address, to which the section's anchor is added), paragraphs (its tier, its tweak level and what is to become of
+    it, in sentences), fields (`[[label, html]]`: the registry row's own fields), before and after (`{id, url}`: its neighbors in the
+    section, none at either end); banner and banner_text as on every References page. `head` and the fields arrive as HTML, their
+    citations already made links (`references_site.cite`), which is why they are marked safe here. -#}
 {% extends "base.html" %}
 {% block body_class %} references-mode{% endblock %}
 {% block content %}

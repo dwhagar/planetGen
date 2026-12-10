@@ -1344,7 +1344,7 @@ def test_system_request_rejects_what_generate_py_rejects(form, message):
 
 def test_system_page_generates_the_page_without_a_database(site, client):
     resp = _post_system(client, name="Webtest Vesta", habitable_world="yes", num_orbits="3", debug="1",
-                        system_file='{"slots": [{"type": "planet", "planet_class": "M"}, null, null]}')
+                        system_file='{"slots": [{"type": "planet", "conditions": "mass_earth>=0.5, mass_earth<2"}, null, null]}')
     html = resp.get_data(as_text=True)
     assert resp.status_code == 200, html
     assert '<h2 id="system-result-heading">Webtest Vesta</h2>' in html
@@ -1360,8 +1360,8 @@ def test_the_light_job_makes_the_system_in_its_own_process_from_the_generators_o
     """OPS.244: `generate_in_process` reads the options with the generator's parser and draws the system with the piece the generator draws it with: no run, no database, no process of its own."""
     done = system_page.generate_in_process("system", ["--name=Direct Test", "+habitable_world", "--format=document"], False, None)
     assert done["ok"] and json.loads(done["text"])["title"] == "Direct Test" and done["output"] == "" and done["debug_log"] == ""
-    asked = system_page.generate_in_process("system", ["--force-class=M"], False, None)
-    assert asked["ok"] and asked["asked"] and asked["asked"][0].startswith("Class M asked for: ") and asked["output"].endswith(asked["asked"][0])
+    asked = system_page.generate_in_process("system", ["--class=M"], False, None)
+    assert asked["ok"] and asked["asked"] and asked["asked"][0].startswith("Conditions asked for (") and asked["output"].endswith(asked["asked"][0])
     refused = system_page.generate_in_process("system", ["--num-orbits=-1"], False, None)
     assert not refused["ok"] and "zero or a positive integer" in refused["output"]
     rogue = system_page.generate_in_process("phenomenon", ["--type", "rogue-planet", "--format=document"], False, None)
@@ -1418,17 +1418,19 @@ def test_generate_py_system_output_writes_a_file_and_no_database(tmp_path):
     out = tmp_path / "system.md"
     # A galaxy database that does not exist: --output must never try to open it.
     env = _env_without_a_galaxy_database()
+    # TEST.930: one orbit. The file, the title and the message are the test; a whole random system took 20 to 550 s against the 120 s limit (the air history's solve of every body)
     proc = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--format", "markdown", "--output", str(out),
-                           "--name=Output Test", "+habitable_world"],
+                           "--name=Output Test", "+habitable_world", "--num-orbits", "1"],
                           cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120, env=env)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert out.read_text(encoding="utf-8").startswith("# Output Test\n")
     assert "not saved to the database" in proc.stdout
-    plain = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--output", "-", "--quiet", "--name=Plain Out"],
+    plain = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--output", "-", "--quiet", "--name=Plain Out",
+                            "--num-orbits", "1"],
                            cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120, env=env)
     assert plain.returncode == 0 and plain.stdout.startswith("Plain Out\n========")
     document = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--format", "document", "--output", "-", "--quiet",
-                               "--name=Doc Out"], cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120,
+                               "--name=Doc Out", "--num-orbits", "1"], cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120,
                               env=env)
     assert document.returncode == 0 and json.loads(document.stdout)["title"] == "Doc Out"
 
@@ -1495,23 +1497,23 @@ def test_generate_py_phenomenon_output_writes_a_file_and_no_database(tmp_path):
 
 
 def test_system_request_passes_a_class_request_on_and_refuses_a_bad_one():
-    spec = system_page.system_request({"force_class": "o", "force_life_class": "4C"})
-    assert "--force-class=O" in spec["argv"] and "--force-life-class=4c" in spec["argv"] and spec["asks"] is True
+    spec = system_page.system_request({"planet_class": "o", "condition": "mass_earth>=1", "force_life_class": "4C"})
+    assert "--class=O" in spec["argv"] and "--condition=mass_earth>=1" in spec["argv"] and "--force-life-class=4c" in spec["argv"] and spec["asks"] is True
     assert system_page.system_request({})["asks"] is False
-    for form, word in (({"force_class": "AB"}, "not a planet class"), ({"force_life_class": "12"}, "not a life class"),
-                       ({"force_class": "O", "system_file": '{"slots": [{"type": "planet", "planet_class": "M"}]}'}, "slots")):
+    for form, word in (({"planet_class": "AB"}, "not a planet class"), ({"force_life_class": "12"}, "not a life class"), ({"condition": "bogus>=1"}, "not a quantity"),
+                       ({"planet_class": "O", "system_file": '{"slots": [{"type": "planet", "conditions": "mass_earth>=1"}]}'}, "slots")):
         with pytest.raises(generate_page.FormError, match=word):
             system_page.system_request(form)
-    with pytest.raises(generate_page.FormError, match="force class"):
-        system_page.system_request({"result_kind": "comet", "force_class": "O"})
+    with pytest.raises(generate_page.FormError, match="planet class"):
+        system_page.system_request({"result_kind": "comet", "planet_class": "O"})
 
 
 def test_system_page_shows_what_came_of_a_class_request(site, client):
-    resp = _post_system(client, name="Askd", force_class="O", star_type="G2V", stars="1", num_orbits="1")
+    resp = _post_system(client, name="Askd", planet_class="O", star_type="G2V", stars="1", num_orbits="1")
     html = resp.get_data(as_text=True)
     assert resp.status_code == 200, html
-    assert 'name="force_class"' in html and 'name="force_life_class"' in html
-    assert "Class O asked for:" in html
+    assert 'name="planet_class"' in html and 'name="condition"' in html and 'name="force_life_class"' in html
+    assert "Conditions asked for (" in html
 
 
 # --- Upper bounds (SEC.18) ----------------------------------

@@ -26,7 +26,7 @@ percent in section 4.1, 3.4 percent in section 4.3: the second, at the peak's po
 
 import math
 
-from planetgen.physics import constants, volatile_depletion
+from planetgen.physics import unit_registry as units, volatile_depletion
 from planetgen.util.checks import finite_domain
 
 GAPLESS_POINTS = ((1.5, 0.071), (3.0, 0.019), (4.0, 0.002), (5.0, 1.0e-4))
@@ -55,6 +55,8 @@ GAP_INNER_EDGE = 0.8
 
 MIN_GIANT_MASS_EARTH = 30.0
 """float: The mass from which a giant opens a gap that holds the inclusions: the 30 Earth masses the paper's Jupiter starts at when its gap opens ([R5393: section 3.1]); a lighter planet is no gap. [Stand-in 6.342 DO14, tier T3, tweak L1.]"""
+
+_earth_to_kg = units.converter("Mearth", "kg")
 
 NEAREST_GIANT_AU = 3.0
 """float: The nearest giant orbit, in the Sun's AU, the bump law was run for (3 to 5.2 AU, [R5393: section 4.3]): a nearer one has the bump of one at this orbit. [Stand-in 6.342 DO14, tier T3, tweak L1.]"""
@@ -96,7 +98,7 @@ def giants_of(bodies):
     """
     found = []
     for body in bodies:
-        if getattr(body, "body_type", None) != 'g' or not getattr(body, "mass", 0.0) >= MIN_GIANT_MASS_EARTH * constants.EARTH_MASS_TO_KG:
+        if getattr(body, "body_type", None) != 'g' or not getattr(body, "mass", 0.0) >= _earth_to_kg(MIN_GIANT_MASS_EARTH):
             continue
         found.append(getattr(body, "formation_distance_au", None) or body.distance)
     return tuple(sorted(found))

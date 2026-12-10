@@ -86,7 +86,7 @@ from planetgen.physics import aerosols, body_colour, belt_history, body_strength
 from planetgen.generation import generator_battery as generatorBattery, irregular_moons
 from planetgen.util import fingerprint_encoding as fingerprintEncoding, generator_epoch as generatorEpoch, log, ticker
 from planetgen.util.settings import env_name, get_settings
-from planetgen.generation import abundance_tier, cloud as cloudContext, multistar, rogue_landing, rogue_yield, steps, stored_trees
+from planetgen.generation import abundance_tier, cloud as cloudContext, condition_request, multistar, rogue_landing, rogue_yield, steps, stored_trees
 from planetgen.generation.belt import AsteroidBelt
 from planetgen.generation.trojan_region import TrojanRegion
 from planetgen.generation.phenomena import asteroid_field
@@ -136,6 +136,7 @@ _au_to_km = units.converter("au", "km")
 _km_to_au = units.converter("km", "au")
 _yr_to_s = units.converter("yr", "s")
 _s_to_yr = units.converter("s", "yr")
+_kg_to_earth = units.converter("kg", "Mearth")
 _au_yr_to_kms = units.converter("au_yr", "km_s")
 _SECONDS_PER_YEAR = _yr_to_s(1.0)
 
@@ -945,6 +946,7 @@ def _row_literal(escape, pieces, row):
         out.append(part)
         out.append(piece)
     return "".join(out)
+
 
 
 class Connection:
@@ -2054,6 +2056,12 @@ def _lifespan_gy(value):
     return None if value == float("inf") else value
 
 
+def _slot_conditions_text(slot):
+    """The conditions a slot asks for as the text `condition_request.parse` reads (GEN.688), or `None` for a slot that asks for none (a belt, an open planet slot)."""
+    conditions = condition_request.slot_conditions(slot)
+    return condition_request.request_text(conditions) if conditions else None
+
+
 def insert_system_config(conn, config: SystemConfig) -> int:
     """
     Inserts a `SystemConfig` "recipe" row (plus its `SLOTS` child rows, if
@@ -2106,10 +2114,10 @@ def insert_system_config(conn, config: SystemConfig) -> int:
             continue
         conn.execute(
             """
-            INSERT INTO system_config_slots (config_id, orbit_index, type, planet_class, moons)
+            INSERT INTO system_config_slots (config_id, orbit_index, type, conditions, moons)
             VALUES (?, ?, ?, ?, ?)
             """,
-            (config_id, orbit_index, slot.get("type"), slot.get("planet_class"), slot.get("moons")),
+            (config_id, orbit_index, slot.get("type"), _slot_conditions_text(slot), slot.get("moons")),
         )
 
     return config_id
@@ -4179,7 +4187,7 @@ def _rogue_mass_bin(planet, context):
     The mass bin of a rogue planet built through the planet chain (DB.136), from its mass by the one function the top-up uses for the rogues it makes
     (`rogue_topup.mass_bin_of`). A body lighter than the lightest bin has no bin of its own and is the lightest, `terrestrial`.
     """
-    mass_earth = planet.mass / physical_constants.EARTH_MASS_TO_KG
+    mass_earth = _kg_to_earth(planet.mass)
     return rogue_topup.mass_bin_of(max(mass_earth, rogue_topup.MIN_MASS_EARTH))
 
 
@@ -10344,7 +10352,7 @@ def load_system_config(conn, config_id) -> SystemConfig:
 
     slot_rows = conn.execute(
         """
-        SELECT orbit_index, type, planet_class, moons
+        SELECT orbit_index, type, conditions, moons
         FROM system_config_slots WHERE config_id = ? ORDER BY orbit_index
         """,
         (config_id,),
@@ -10355,7 +10363,7 @@ def load_system_config(conn, config_id) -> SystemConfig:
         slots = [None] * (max(r["orbit_index"] for r in slot_rows) + 1)
         for r in slot_rows:
             slots[r["orbit_index"]] = {
-                "type": r["type"], "planet_class": r["planet_class"], "moons": r["moons"],
+                "type": r["type"], "conditions": r["conditions"], "moons": r["moons"],
             }
 
     return SystemConfig.from_dict({

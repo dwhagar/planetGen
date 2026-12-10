@@ -49,3 +49,10 @@ def test_the_lines_of_a_map_use_the_map_line_token_and_the_body_view_is_on_black
     for selector in (".galaxymap-ring", ".galaxymap-axis", ".navmap-compass-ring", ".sysmap-orbit"):
         assert _rule(selector, "stroke: var(--map-line);"), selector
     assert _rule(".body-view-canvas", "background: var(--map-bg);")
+
+
+def test_no_script_of_the_site_paints_the_navy_in_any_spelling():
+    """MAP.442: the guard read three files and the `#05070d` spelling; the mini map cleared its square with `0x05070d` and the height strip filled with `rgba(8,12,28,...)`."""
+    navy = re.compile(r"#05070[cd]|0x05070[cd]|rgba\(\s*8\s*,\s*12\s*,\s*28\b", re.I)
+    found = {path.name: navy.findall(path.read_text(encoding="utf-8")) for path in sorted(Path(STATIC_DIR).glob("*.js"))}
+    assert {name: hits for name, hits in found.items() if hits} == {}

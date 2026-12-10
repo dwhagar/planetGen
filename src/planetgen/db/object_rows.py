@@ -10,12 +10,15 @@ placeholders and the value tuple of a function of its own. The constructors buil
 
 * `attr(column, name)`: `getattr(obj, name)`, the column's own name by default.
 * `optional(column, name)`: the same, `None` when the object lacks it (an object restored from older data).
+* `each(names)`: one column for each attribute of the same name, `None` for one the object lacks.
+* `scaled(column, name, factor)`: the attribute times `factor` (AU stored as kilometers).
 * `context(column, key)`: the value the caller passed (`star_system_id`, `sector_id`).
 * `computed(columns, function)`: `function(obj, context)`, one value for one column or a tuple for several.
 
 The same lists drive the load: `load_dict(fields, row)` turns a stored row back into the dict an object's `from_dict`
-takes, each field naming the keys it fills and inverting its own conversion (`scaled` divides the kilometres back to
-AU). In the 8.4 revision the lists also name which columns go to the shared core table and which to a profile table.
+takes, each field naming the keys it fills and inverting its own conversion (`scaled` divides the kilometers back to
+AU). In the planned 8.4 revision (`docs/design/architecture/mass-object-class.md`) the lists also name which columns go to
+the shared core table and which to a profile table.
 """
 
 import contextlib
@@ -134,6 +137,7 @@ def load_dict(fields, row, only=None):
 
 
 _ROW_LOG = contextvars.ContextVar("object_rows_row_log", default=None)
+"""contextvars.ContextVar: The log of the `logged_rows` block in force (`id(object)` to `(table, row id)`), `None` outside one; `insert_row` writes to it."""
 
 
 _COLUMN_CANNOT_BE_NULL = 1048

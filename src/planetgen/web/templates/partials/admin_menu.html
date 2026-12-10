@@ -15,7 +15,12 @@
     edit_action/edit_target pair), `form` (markup that is the dialog's whole
     body, with its own buttons), and `open` (show the dialog on load). Picking
     an item opens its dialog on top of the page (static/dialogmenus.js);
-    the page's own POST handler does the rest. -#}
+    the page's own POST handler does the rest.
+
+    The pages call the two halves apart: `admin_menu_button`, the button with
+    its menu, goes into the action bar (partials/action_bar.html), and
+    `admin_dialogs` is drawn once outside the bar. `admin_menu` draws both in
+    one place; no page calls it today. -#}
 
 {% from "partials/ui_fields.html" import ui_checkbox with context %}
 {%- macro admin_menu_button(groups, label='this page') -%}
@@ -82,6 +87,7 @@
 {%- endfor %}
 {%- endmacro -%}
 
+{#- The button and the dialogs in one place. `url` is where the dialogs' forms post (the page's own address). -#}
 {%- macro admin_menu(groups, label='this page', url='') -%}
 {{ admin_menu_button(groups, label) }}
 {{ admin_dialogs(groups, url) }}
@@ -90,7 +96,10 @@
 {#- The Regenerate and Delete actions every editable object has
     (web/edit_actions.py): `add_edit_actions(out, label, regenerate_note,
     delete_note, ...)` appends them to the list `out`, with an object's own
-    `extra` actions between the two. -#}
+    `extra` actions between the two. `facilities` gives the Delete dialog its
+    "Also delete its facilities" checkbox (on unless told otherwise), and
+    `regenerate_facilities` gives the Regenerate dialog its own. A macro
+    cannot return a list, which is why the caller hands in `out`. -#}
 {%- macro add_edit_actions(out, label, regenerate_note, delete_note, facilities=True, regenerate_facilities=False,
                           extra=()) -%}
 {%- set _ = out.append({'key': 'regenerate', 'label': 'Regenerate', 'title': 'Regenerate ' ~ label,

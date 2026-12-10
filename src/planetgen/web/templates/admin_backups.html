@@ -1,4 +1,8 @@
-{#- planetgen/web/templates/admin_backups.html -- /admin/settings/backups (ADM.85). -#}
+{#- planetgen/web/templates/admin_backups.html -- /admin/settings/backups (ADM.85): the archives, Back up now, and the
+    export and import of the settings (web/backups_page.py `_backups_page`).
+    Context: data (the API's list, none when it could not be read: archives, parts, kept, problem, can_download),
+    message and error (flashed, or of a refused import), import_errors (`[(title, text)]`: what is wrong with an
+    imported file, an option by its title). -#}
 {% extends "base.html" %}
 {% block content %}
 {%- if message %}<p class="hint" role="status">{{ message }}</p>{% endif %}
@@ -51,6 +55,8 @@
   <p class="hint inline-links">An archive holds every secret in config.json, so only the Owner can download one (from version 8.2). On the server they are in the state folder's backups folder, readable by the web server's user only.</p>
   {%- endif %}
 </section>
+{#- Export is a download (`admin_settings_export`). Import only checks the file (`admin_settings_import`): a clean one
+    answers with the review page of a settings save, and nothing is written before that is confirmed. #}
 <section class="panel" aria-labelledby="exchange-heading">
   <h2 id="exchange-heading">Export and import settings</h2>
   <p>The export is the options set in config.json that an admin may change, as a JSON file. It never holds a secret or an option that can only be changed on the server. Importing a file sets the options it names, checked the way an edit is (a value that does not fit changes nothing), and shows the differences before it saves.</p>

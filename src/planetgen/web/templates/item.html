@@ -1,5 +1,28 @@
 {#- One star, planet, moon, belt, comet or facility (/object/<ref>, web/item_pages.py, UX.143, UX.170): where it is, its property
-    sheet, what the description says about it and the tree of what belongs to it. -#}
+    sheet, what the description says about it and the tree of what belongs to it. A globular cluster and a superbubble have
+    this page too (UX.184).
+
+    Four views of web/item_pages.py draw it: `render_item` (a body of a system), `_free_moon_page` (a moon of a free planet,
+    DB.94), `_facility_page` (UX.183) and `_container_page` (UX.184). None passes every name: one that a view leaves out is
+    undefined here, which an `if` reads as false.
+
+    Context from all four: title (the object's name), kind and kind_label (the kind and the word for it), object_id (the
+    printed Object ID), object_ref ("kind:id", for this page's own address: the Admin dialogs post to it and the
+    habitability symbols link into it), former (the earlier designations, partials/formerly.html), location
+    (`item_pages.location`: chain, inside, cluster), bookmark, nav_links and nearby_url (the action bar; a facility and a
+    container have no Nav menu, so their last two are none), facts (the About text as HTML; a planet or moon does not read
+    it, its text comes in `planet`), tree (the "Belonging to it" panel as HTML, or nothing), and the four of
+    `item_pages.sheet_context`: sheet (the property groups), glance (the rows of At a glance), hidden_rows (how many rows
+    hold nothing and are not listed) and absences (a sentence for each section left out because it holds only zeros).
+    For a planet or moon also: planet (`item_pages.planet_sections`, the sections in the order UX.215 to UX.222 set) and
+    habitability (what the symbols are drawn from).
+    From `render_item` alone: chips (the habitability flags and the equipment chips, as HTML), facilities (the list of the
+    facilities on the body, as HTML), species (the dominant species: name, url), example (the Sensor view,
+    `web.lib.bodyview.view`: look, note, estimate), day_counter (`web.lib.day_counter.counter`), life_air (the Life and air
+    chart, `item_pages.life_air_view`), tree_marks (whether the tree carries a point-of-interest symbol, so the key to them is
+    shown), previous and following (the neighbors at the body's own level: name, url), moon_system_url, belt_info_url,
+    irregular_moons_url, and edit (`target` for an admin who may edit, else none). system_url and system_name come from it
+    and from `_facility_page`; owner_url and owner_name (the free planet) from `_free_moon_page`. -#}
 {% extends "base.html" %}
 {% from "partials/admin_menu.html" import admin_menu_button, admin_dialogs, add_edit_actions with context %}
 {% from "partials/action_bar.html" import action_bar %}
@@ -16,8 +39,13 @@
      facilities=kind != 'star' and kind != 'comet', regenerate_facilities=(kind == 'planet')) %}
 {%- set _ = groups.append({'id': 'body', 'target': edit.target, 'actions': body_actions}) %}
 {%- endif %}
+{#- The menu's button as HTML, for the action bar of the subhead; the dialogs it opens are drawn at the top of the content
+    block. Empty for a visitor, and on the pages of the three views that pass no `edit`. -#}
 {%- set admin_button %}{% if groups %}{{ admin_menu_button(groups, title) }}{% endif %}{% endset %}
 {% block head %}
+{#- bookmarks.js and waypoints.js work the action bar's Bookmark button and Add waypoint item, objecttree.js opens the levels
+    of the tree, bodyview.js paints the Sensor view and daycounter.js runs the day counter's clock. The last two load only on
+    a page that has their part. #}
 <script type="module" src="{{ static_url('bookmarks.js') }}"></script>
 <script type="module" src="{{ static_url('waypoints.js') }}"></script>
 <script type="module" src="{{ static_url('objecttree.js') }}"></script>
@@ -48,7 +76,14 @@
 <p class="sheet-help"><a class="help-link" href="{{ irregular_moons_url }}">The irregular moons this planet caught, their sizes, makeup and orbits</a></p>
 {%- endif %}
 {#- UX.215 to UX.222: a planet or moon is laid out About (the facts, Summary, Life, Civilization), Habitability (PHI-6),
-    Atmosphere, Composition, then the rest of its properties; every section is a heading the contents menu lists. -#}
+    Atmosphere, Composition, then the rest of its properties; every section is a heading the contents menu lists. The
+    Climate by latitude table (GEN.1108) stands between Atmosphere and Composition. Every other kind is laid out At a
+    glance, About, Properties (the `else` branch far below).
+
+    The four macros that follow are this page's own. `rows_table(rows)` draws the rows of one sheet group, label and value.
+    A row that names a source gets the quiet link `value_source` writes to its row of the References (nothing when the
+    References has none). The `sheet-missing` class is for a value that is not stored; `item_pages.sheet_view` lists no
+    such row (UX.199), so today no row gets it. -#}
 {%- macro rows_table(rows) %}
     <div class="table-scroll" tabindex="0"><table class="doc-facts sheet-table">
       <tbody>
@@ -58,6 +93,9 @@
       </tbody>
     </table></div>
 {%- endmacro %}
+{#- The Location row of the At a glance table (UX.144), from the context's `location`: the places above the object, outermost
+    first and each a link, then the cloud it lies inside and the globular cluster a star belongs to (MAP.224). No row for an
+    object with none of the three. -#}
 {%- macro location_row() %}
       {%- if location.chain or location.inside or location.cluster %}
       <tr class="glance-location" id="location"><th scope="row">Location</th><td>
@@ -69,6 +107,9 @@
       </td></tr>
       {%- endif %}
 {%- endmacro %}
+{#- The At a glance table (UX.188): the Location row, the habitability symbols of a planet or moon (`symbols`, the HTML set
+    further down), then the context's `glance` rows, which end with what is odd about the object (GEN.1047) and the region
+    it lies in (UX.231). -#}
 {%- macro glance_table(symbols) %}
   <div class="table-scroll" tabindex="0"><table class="doc-facts sheet-table">
     <tbody>
@@ -82,6 +123,10 @@
     </tbody>
   </table></div>
 {%- endmacro %}
+{#- One property group, folded shut until the reader opens it. The Life group keeps its bare key as its id, because the
+    life scores among the habitability symbols link to `#life`; every other group is `sheet-<key>`. The habitability case
+    (the bare id and the link under the rows) is not reached today: `planet_sections` takes that group out for the PHI-6
+    section, which has the id and the link, and no other kind's sheet has such a group. -#}
 {%- macro group_details(group) %}
   <details class="sheet-group" id="{{ group.key if group.key in ('habitability', 'life') else 'sheet-' ~ group.key }}">
     <summary><h3>{{ group.label }}</h3></summary>
@@ -91,12 +136,17 @@
     {%- endif %}
   </details>
 {%- endmacro %}
+{#- The body before and the body after this one at its own level: a star's planets in their order out, a planet's moons, the
+    system's stars, a star's belts or its comets (`item_pages.neighbours`). -#}
 {%- if previous or following %}
 <nav class="item-neighbours" aria-label="Neighboring {{ kind_label|lower }}s">
   {%- if previous %}<a class="item-previous" rel="prev" href="{{ previous.url }}"><span aria-hidden="true">&larr;</span> {{ previous.name }}</a>{% endif %}
   {%- if following %}<a class="item-next" rel="next" href="{{ following.url }}">{{ following.name }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
 </nav>
 {%- endif %}
+{#- The Sensor view. The figure and its Spin button start hidden: bodyview.js paints the look record of `data-look` into the
+    canvas and then shows them, so a page with no script has no empty frame. Under the picture come the description's
+    "Sensors show ..." line and the sentence that names what the picture had to estimate (UX.276). -#}
 {%- if example %}
 <section class="panel" id="item-example" aria-labelledby="item-example-heading">
   <div class="panel-header"><h2 id="item-example-heading">Sensor view</h2></div>
@@ -110,7 +160,12 @@
 </section>
 {%- endif %}
 {{ day_counter_panel(day_counter) if day_counter else "" }}
+{#- The habitability symbols of a planet or moon. With `page=` each links to this page's own Habitability section or Life
+    group, not to the help page. -#}
 {%- set symbols = habitability_symbol_row(habitability, page=page_url('object_page', ref=object_ref)) if habitability else "" %}
+{#- A planet or moon: About (At a glance, Summary, Life, Life and air through the ages, Civilization and politics, what else the
+    description says, Facilities), then Habitability, Atmosphere, Climate by latitude, Composition and Properties. A part
+    with nothing to show is left out; About and Properties are always drawn. -#}
 {%- if planet %}
 <section class="panel" id="item-facts" aria-labelledby="item-facts-heading">
   <div class="panel-header"><h2 id="item-facts-heading">About {{ title }}</h2></div>
@@ -124,6 +179,10 @@
   <p class="summary inline-links">{% for sentence in planet.summary %}{{ sentence }}{{ " " if not loop.last }}{% endfor %}</p>
   {%- endif %}
   {%- if absences %}<p class="absences">{{ absences|join(" ") }}</p>{% endif %}
+  {#- Life (UX.221). `planet.life_class` is `planet_layout.life_class_view` with its class names linked to their help pages:
+      the paragraph, the readings (one row for each kind of life; the last column only when some reading has it), the
+      facts, and `words`, what the class eats, drinks, breathes and gives off. `planet.life` is the description's own text
+      on the life. -#}
   {%- if planet.life or planet.life_class %}
   <h3 id="life-paragraph-heading">Life</h3>
   {%- if planet.life_class %}
@@ -157,6 +216,9 @@
   </details>
   {%- endif %}
   {%- endif %}
+  {#- Life and air through the ages (UX.237): the chart of `web.lib.life_air_chart.chart` as inline SVG with its legend, the
+      stages, the mass extinctions and the ages of life between them, and the same figures as a table. `stored` says
+      whether the history was stored with the world or is worked out from the air it has today. -#}
   {%- if life_air %}
   <details class="sheet-group" id="life-and-air">
     <summary><h4>Life and air through the ages</h4></summary>
@@ -262,6 +324,9 @@
   <p class="sheet-help">{{ reference_link("method", "stars" if kind == "star" else "bodies", "Where these values come from") }}</p>
 </section>
 {%- else %}
+{#- Every other kind: At a glance (when it has a row), About and Properties. The Dominant species line is not reached
+    today: only a planet has a dominant species (`item_pages.dominant_species`), and a planet takes the branch above, where
+    `planet.civilization` names it. -#}
 {%- if glance or symbols or location.chain or location.inside or location.cluster %}
 <section class="panel" id="item-glance" aria-labelledby="item-glance-heading">
   <div class="panel-header"><h2 id="item-glance-heading">At a glance</h2></div>
@@ -292,6 +357,8 @@
   {%- endif %}
 </section>
 {%- endif %}
+{#- The tree of what belongs to the object, drawn by `web.lib.objecttree` (objecttree.js loads the deeper levels), and under it
+    the key to the map symbols when a row of the tree carries one (UX.233). -#}
 {%- if tree %}
 <section class="panel" id="item-members" aria-labelledby="item-members-heading">
   <div class="panel-header"><h2 id="item-members-heading">Belonging to it</h2></div>

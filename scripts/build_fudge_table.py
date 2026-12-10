@@ -11,14 +11,16 @@ section 3):
 1. **The matrix** (`fudge_matrix.json`, made by `scripts/stand_in_sensitivity.py screen --frozen` and `combine`, kept in the repo so this script is quick and exact): per registry row and per quantity the root mean
    square movement of the quantity over the paired bodies when the row's constant goes to either end of its range (the end that moves it more), pooled over the passes.
 2. **Combine.** Each cell is first clipped: a body that moves farther than half the gap between two class edges of the quantity has changed class whatever the distance (a runaway greenhouse, a
-   tectonic switch), so no movement counts for more than that half-gap (`clip`; a quantity with one edge clips at `UNCAPPED_CLIP_SHOULDERS` hand shoulders). `sigma` of a quantity is the root sum of squares of its column, each cell multiplied by the factor of the row's tier (`TIER_FACTORS`: a range of tier T1 to T3 is used as printed, T4 to T8 widened by
+   tectonic switch), so no movement counts for more than that half-gap (`clip`; a quantity with one edge clips at a factor of ten when it is a
+   log quantity, `UNCAPPED_CLIP_LN`, at the median half-gap of the other temperatures when it is one of `THERMAL`, and not at all otherwise). `sigma` of a quantity is the root sum of squares of its column, each cell multiplied by the factor of the row's tier (`TIER_FACTORS`: a range of tier T1 to T3 is used as printed, T4 to T8 widened by
    1.5, T9 by 2). The shoulder width is `SIGMA_MULTIPLE` (2) sigma: a value one sigma past a class edge keeps half its membership.
 3. **Cap.** No width may exceed half the gap between a class edge and the nearest other edge of the same quantity in the class table, or the limit the quantity cannot pass (0, and 1 for a share); where the cap binds the table says so,
    because that is a place a class is missing, not a place for a fudge.
 4. **Quantities with no measurement.** The frozen sample makes the end stages of rocky planets and moons again (air, water, surface, class, spin), so a quantity fixed before those stages (the mass and
-   the gravity) has no column, and a quantity no registered constant moves has none either. Such a quantity takes the shoulder it has today (the hand-chosen CF/DM row of `planet_class_fit.json`) scaled by
+   the gravity) has no column, and a quantity no registered constant moves has none either. Such a quantity takes the hand shoulder the class fit had before the table (`FALLBACK_BASE`) scaled by
    `1 + score / 12`, where `score` is the mean registry unreliability score (tier points plus tweak points, 0 best, 12 worst) of the area that makes it (`FALLBACK_SCORES`, from reports/stand-in-reliability-ranking-2026-11-06.md).
-   This is the stand-in of registry row FT1; the table marks the quantity `fallback` so the next measured run replaces it.
+   This is the stand-in of registry row FT1; the table marks the quantity `fallback` so the next measured run replaces it. A quantity
+   with neither a column nor a hand shoulder stops the build.
 5. **Rows not in the table.** A row whose perturbation changed which bodies exist in the old regenerate-the-system run but moved nothing when the bodies were held (`population_rows`) acts on the draw of the
    population, not on the quantity of a given body; it is listed, not summed (GEN.1318).
 
@@ -41,8 +43,11 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))
 sys.path.insert(0, HERE)
 
 DATA = os.path.join(HERE, "..", "src", "planetgen", "physics", "data")
+"""str: The folder of the matrix, the class table and the table."""
 MATRIX = os.path.join(DATA, "fudge_matrix.json")
+"""str: The matrix the table is built from."""
 OUT = os.path.join(DATA, "fudge_table.json")
+"""str: The table this writes."""
 
 TIER_FACTORS = ((3, 1.0), (8, 1.5), (9, 2.0))
 """tuple: `(highest tier number, factor)`: the factor a row's range is widened by (registry row FT2)."""
@@ -65,16 +70,19 @@ FALLBACK_BASE = {"mass_earth": 0.510826, "gravity_g": 0.105361}
 sample cannot move the mass or the gravity (both are fixed before the end stages it makes again), so they keep these, scaled by `1 + score / 12` (registry row FT1); a measured run that moves the
 mass law and the radius law with the population held (GEN.1318) replaces them."""
 TIER = "T6"
+"""str: The tier of the widths themselves (see `TWEAK`)."""
 TWEAK = "L0"
 """str: The tier and tweak of the widths themselves: propagated registry ranges with a stated factor, the physics argued (registry row FT3)."""
 LOG_QUANTITIES = ("gravity_g", "pressure_pa", "mass_earth", "o2_partial_pa", "co2_partial_pa", "flux_variation")
 """tuple: The quantities that move by orders of magnitude: their movement and width are natural logs of a ratio (the same list as `stand_in_sensitivity.LOG_QUANTITIES`)."""
 EPSILON = 1.0e-9
+"""float: A movement no larger than this is no movement."""
 SHARES = ("ocean_fraction", "water_mass_fraction", "ammonia_water_mass_fraction", "share_co2", "share_h2", "share_so2", "share_ch4", "reducing_share", "relative_humidity")
 """tuple: The quantities that are shares or fractions: they stop at 0 and at 1, and the nearer stop acts as an edge when a cap is worked out (registry row FT4)."""
 
 
 def tier_factor(tier):
+    """The factor of `TIER_FACTORS` for the tier `tier` (a row with no tier counts as T9)."""
     number = int(re.search(r"\d+", tier or "T9").group())
     for highest, factor in TIER_FACTORS:
         if number <= highest:
@@ -83,10 +91,12 @@ def tier_factor(tier):
 
 
 def tier_number(tier):
+    """The number of the tier `tier` (9 when it has none)."""
     return int(re.search(r"\d+", tier or "T9").group())
 
 
 def tuned(tweak):
+    """Whether the tweak level `tweak` is one of the tuned ones, L3 and L4."""
     return (tweak or "") in ("L3", "L4")
 
 
@@ -149,11 +159,14 @@ def class_conditions(path=None):
 
 
 CLASS_TABLE = os.path.join(DATA, "planet_class_fit.json")
+"""str: The class table, whose text the stamp hashes."""
 
 CONSTANT_NAME = re.compile(r"`([A-Za-z_][\w.]*\.[A-Z][A-Z0-9_]*)`")
+"""re.Pattern: A constant a registry row names, `module.NAME` in backquotes."""
 
 
 def _sha(text):
+    """The SHA-256 of `text`, in hex."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -269,10 +282,12 @@ def assemble(passes, regenerated=None):
 
 
 def render(table):
+    """`table` as the text of the file."""
     return json.dumps(table, indent=1, sort_keys=False) + "\n"
 
 
 def make():
+    """The text of the table from the committed matrix, the registry and the class table."""
     import stand_in_sensitivity
 
     with open(MATRIX, encoding="utf-8") as handle:
@@ -342,6 +357,8 @@ def record_inputs(ok, lines, now=None):
 
 
 def main(argv=None):
+    """Runs what the command line asks: assembles the matrix (and then builds the table), checks the stamp of the table
+    (and records what it found), or writes or checks the table. Returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed table differs from the matrix")
     parser.add_argument("--check-inputs", action="store_true", help="what update.sh runs: compare the stamp in the table with the files and say how old the matrix is; exit 1 when they differ")

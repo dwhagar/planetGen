@@ -1,4 +1,4 @@
-# generation/phenomena/starless_host.py
+# planetgen/generation/phenomena/starless_host.py
 
 """
 The host a rogue planet is built against (GEN.1111, TEST.498): a rogue planet is the same `Planet` as a bound one, with no star.

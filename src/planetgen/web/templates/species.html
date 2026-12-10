@@ -1,4 +1,8 @@
-{#- One species (/species/<id>, web/population_pages.py). -#}
+{#- One species (/species/<id>, web/population_pages.py `species_page`).
+    Context: species (`_species_row`; this page reads era, spacefaring, polity and polity_url, system_url), facts (`[(label, text)]`,
+    the rows that have a value; the row labeled "Star system" is drawn as a link to the system) and limits (POP.12: the edges of the
+    species' habitability bands beside the human visitor's, `[{label, value, human, differs, meaning}]`; empty for a species that has
+    none stored, and then the section is left out). -#}
 {% extends "base.html" %}
 {% block subhead %}
 <p class="badges">

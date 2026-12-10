@@ -20,7 +20,7 @@ reads the bodies themselves (MAP.169) and does not come through here.
 Rogue planets, interstellar comets and asteroid fields are left out: the heaviest is a thousandth of a solar mass, below the folded field's tolerance
 beside any star within the sector grid's reach (a stand-in; they enter when the grid has a reason to show them).
 
-Positions are the galaxy frame in parsecs, masses in solar masses, `keys` the `(table, id)` of the row; rows come in key order, so the same catalogue
+Positions are the galaxy frame in parsecs, masses in solar masses, `keys` the `(table, id)` of the row; rows come in key order, so the same catalog
 gives the same arrays. Nothing is stored or cached here.
 """
 

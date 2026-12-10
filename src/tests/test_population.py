@@ -43,7 +43,7 @@ def test_timeline_of_reads_stage_and_ages():
     assert multicellular.milestone_age_years == pytest.approx(9e8)
 
 
-@pytest.mark.parametrize("milestone", ["abiogenesis", "photosynthesis", "complex_cells", None])
+@pytest.mark.parametrize("milestone", ["abiogenesis", "first_producers", "complex_cells", None])
 def test_simple_life_is_not_a_life_world(milestone):
     assert population.timeline_of(milestone, 2.0, 1.0) is None
 

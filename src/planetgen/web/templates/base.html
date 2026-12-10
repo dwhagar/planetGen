@@ -1,12 +1,18 @@
-{#- planetgen/web/templates/base.html -- the shell every Flask-served page extends.
+{#- planetgen/web/templates/base.html -- the shell every Flask-served page extends (maintenance.html alone is a
+    complete page of its own).
 
-Context (from web.helpers.render_page and the context processor in
-web/__init__.py): title, section, breadcrumbs, description, site_name,
-site_version, sections, static_url(), page_url(), current_admin(), admin_shell(section), admin_job(),
-csrf_field().
+Context. From web.helpers.render_page: title (the <h1> and the <title>), section (the page's name in the header's
+menus and for the admin shell, or none), breadcrumbs (the `crumb(...)` items after Home; with none no trail is
+drawn), description (the meta description, or none). From the context processor in web/__init__.py
+(`_template_globals`): site_name, site_version, api_version, api_version_header, sections(), nav_menu, help_menu,
+help_sections, seo_head(title, description), static_url(), page_url(), current_admin(), admin_shell(section),
+admin_job(), math_check_failures(), maintenance_state(), stop_state(), pending_restart_options(), slow_notice(),
+galaxy_status(), edit_flashes(). From Flask: request, url_for(). A page can use every other name of
+`_template_globals` too (csrf_field(), num(), utc_time() and the rest).
 
 Blocks a page may fill: content (required), head (extra <link>/<script>
-tags, e.g. a map module), heading (to replace the default <h1>),
+tags, e.g. a map module), body_class and main_class (more class names for <body> and <main>, each written with a
+leading space), heading (to replace the default <h1>),
 subhead (badges or actions under the <h1>). -#}
 {#- The section links. Nav (UX.146) is a group: a menu button in the bar
     (`menu` true), which opens Plot Course then Nearby Search, or, inside the
@@ -52,8 +58,10 @@ subhead (badges or actions under the <h1>). -#}
 <sl-icon-button class="site-search-link" name="search" label="Search" title="Search" href="{{ url_for('web.search') }}"></sl-icon-button>
 {%- endif -%}
 {%- endmacro -%}
-{#- The Help menu (UX.180), beside the search button: the reference pages, Classes, and Habitability. It is current on
-    both, and on every class page. -#}
+{#- The Help menu (UX.180), beside the search button: All help, then every page the help registry lists
+    (`helpers.help_menu`), with a divider before References, the last one (DOC.88). The button is current on every
+    page whose section is one of `help_sections` (the class, help and References pages); an item is current on its
+    own page, Classes on every class page too, and the life help on its topic and class pages. -#}
 {%- macro help_dropdown() -%}
 <sl-dropdown class="site-help-menu" placement="bottom-end" distance="6">
   <button slot="trigger" type="button" class="site-help-trigger" aria-haspopup="menu"{% if section in help_sections %} aria-current="page"{% endif %}><span class="site-help-text">Help</span><sl-icon class="site-help-icon" name="book" aria-hidden="true"></sl-icon></button>
@@ -65,13 +73,17 @@ subhead (badges or actions under the <h1>). -#}
   </sl-menu>
 </sl-dropdown>
 {%- endmacro -%}
+{#- The job strip of the admin shell, drawn under the rail below. -#}
 {% from "partials/admin_jobstrip.html" import admin_jobstrip with context %}
+{#- One link of the gear's list: `text` to the page of endpoint `name` (or to `href` when given), marked current when the
+    page's section is `current` (none for a link that is never the current page, as Logout). -#}
 {%- macro gear_link(name, text, current, href=None) -%}
 <li><a href="{{ href or page_url(name) }}"{% if section == current %} aria-current="page"{% endif %}>{{ text }}</a></li>
 {%- endmacro -%}
-{#- The settings gear (UX.72): Lists (UX.146), Preferences (UX.236), the theme switch, and either
+{#- The settings gear (UX.72): Lists (UX.146), Preferences (UX.236), the theme switch, the units switch, and either
     Account, Admin, and Logout or Login. The admin's other pages are one level
-    down, behind Admin and its tab row. -#}
+    down, behind Admin and the admin shell's rail. The two switches are drawn hidden: theme.js and units.js (UX.78)
+    show them and write their text, so that a page without script offers no button that does nothing. -#}
 {%- macro gear_menu() -%}
 {%- set admin = current_admin() -%}
 <sl-dropdown class="site-gear" placement="bottom-end" distance="6">
@@ -96,6 +108,10 @@ subhead (badges or actions under the <h1>). -#}
 </sl-dropdown>
 {%- endmacro -%}
 <!doctype html>
+{#- What the <head> says about the page (web/seo.py `head`): the title with the site's name, the language, and, each
+    left out when it is none, the description, keywords, robots, canonical address, icons, manifest, link-preview tags
+    and JSON-LD. `json_ld` is a script body written with `fmt.json_script`, which escapes `<`, `>` and `&` itself, so it
+    is not escaped again here. -#}
 {%- set head_info = seo_head(title, description) -%}
 <html lang="{{ head_info.lang }}">
 <head>
@@ -132,6 +148,14 @@ subhead (badges or actions under the <h1>). -#}
 {%- if head_info.json_ld %}
 <script type="application/ld+json">{{ head_info.json_ld | safe }}</script>
 {%- endif %}
+{#- What every page loads. apiversion.js reads this meta tag and adds the API version header to the page's own calls of
+    /api/ (API.31). theme.js is a plain blocking script before style.css: it sets the saved theme before the first
+    paint. The deferred ones wait for the page: localtime.js (times in the reader's zone), opensection.js (a link into a
+    collapsed section opens it, UX.204), pagetoc.js (the "On this page" list, UX.196), galaxybanner.js (keeps the
+    galaxy banner below current, UX.3). The modules: components.js (the Shoelace elements, UX.40), units.js (measurements
+    in the reader's units, UX.78), menuplace.js (button menus that open where they can be seen, UX.85), and, on a page
+    with a trail, pagecrumbs.js (folds the breadcrumb onto one line, NAV.14). The site's Content-Security-Policy allows
+    no inline script, hence a file for each. #}
 <meta name="planetgen-api-version" content="{{ api_version }}" data-header="{{ api_version_header }}">
 <script type="module" src="{{ static_url('apiversion.js') }}"></script>
 <script src="{{ static_url('theme.js') }}"></script>
@@ -173,6 +197,8 @@ subhead (badges or actions under the <h1>). -#}
   </div>
 </header>
 <main id="main" class="app-main{% block main_class %}{% endblock %}" tabindex="-1">
+  {#- The trail: Home, then the page's crumbs. The last crumb, and any crumb without a url, is text and marked as the
+      current page; the others are links. -#}
   {%- if breadcrumbs %}
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <ol>
@@ -190,8 +216,10 @@ subhead (badges or actions under the <h1>). -#}
   {%- block heading %}
   <h1 class="page-title">{{ title }}</h1>
   {%- endblock %}
-  {#- The admin shell (ADM.92): the rail of six destinations, the search box (Ctrl+K opens the palette) and the
-      density switch, on every page under /admin. -#}
+  {#- The admin shell (ADM.92): the rail of six destinations and the search box (Ctrl+K opens the palette,
+      adminpalette.js), then the job strip, on every page whose section belongs to a destination
+      (`adminregistry.shell`). It answers none, and nothing is drawn, for any other page, for a visitor who is not
+      signed in, and for an admin who must first change the installer's credentials. -#}
   {%- set shell = admin_shell(section) %}
   {%- if shell %}
   <div class="admin-shell" data-admin-shell data-search-url="{{ shell.search_url }}" data-palette-url="{{ shell.palette_url }}" data-command-url="{{ shell.command_url }}">
@@ -214,30 +242,40 @@ subhead (badges or actions under the <h1>). -#}
   <script type="module" src="{{ static_url('adminjobstrip.js') }}"></script>
   {%- endif %}
   {%- block subhead %}{% endblock %}
+  {#- The banners, each drawn only while its state holds. The first four are for a signed-in admin only. -#}
+  {#- The math check that runs when the site starts failed: the names of the checks that did. -#}
   {%- set math_failed = math_check_failures() %}{% if math_failed and current_admin() %}
   <p class="error math-check-warning" role="alert">The math check failed when the site started: {{ math_failed | join(", ") }}. Charted data may be wrong until it's fixed; run <code>python -m planetgen.physics.mathcheck -v</code> on the server for details.</p>
   {%- endif %}
+  {#- Maintenance mode is on (UX.112): the admin is reminded of what visitors see (maintenance.html). -#}
   {%- if maintenance_state().enabled and current_admin() %}
   <p class="error maintenance-banner" role="status">Maintenance mode is on: visitors see a "being updated" page and only admins can use the site. <a href="{{ url_for('web.admin') }}#maintenance">Switch</a></p>
   {%- endif %}
+  {#- The hold on everything is on (queue/stopall.py `state`). -#}
   {%- if current_admin() and stop_state().stopped %}
   <p class="error stopall-banner" role="alert">Everything is stopped: no run, job, worker, or background work starts until you resume. <a href="{{ page_url('admin_queue') }}">Resume on the Queue page</a></p>
   {%- endif %}
+  {#- Saved settings that only take effect when the web server restarts: `waiting` holds a pair per option, the
+      second its title. -#}
   {%- set waiting = pending_restart_options() if current_admin() else [] %}
   {%- if waiting %}
   <p class="error restart-banner inline-links" role="status">Saved settings are waiting for a restart of the web server: {{ waiting | map(attribute=1) | join(', ') }}. <a href="{{ page_url('admin_settings') }}">Settings</a></p>
   {%- endif %}
+  {#- For every visitor: the sentence saying that this page's slow answer was built in the request, because the queue
+      could not take it (web/lib/slowpages.py `take_notice`; it is said once). -#}
   {%- set slow_note = slow_notice() %}{% if slow_note %}
   <p class="hint slow-notice" role="status">{{ slow_note }}</p>
   {%- endif %}
   {#- UX.3: shown to every visitor while a background run changes the galaxy; `galaxybanner.js` keeps it current. -#}
   {%- set changing = galaxy_status() %}
   <p class="galaxy-banner" role="status" data-status-url="{{ url_for('web.galaxy_status') }}" data-poll-seconds="30"{% if not changing.active %} hidden{% endif %}>{{ changing.text if changing.active }}</p>
+  {#- What the admin's last Delete or Regenerate answered (web/edit_actions.py `messages`), an error as an alert. -#}
   {%- for is_error, text in edit_flashes() %}
   <p class="{{ 'error' if is_error else 'hint' }} edit-message" role="{{ 'alert' if is_error else 'status' }}">{{ text }}</p>
   {%- endfor %}
   {%- block content %}{% endblock %}
 </main>
+{#- The footer: the program's name and version, after the site's own name when the site has one. #}
 <footer class="site-footer">
   <p>{% if site_name != "planetGen" %}{{ site_name }} &middot; {% endif %}planetGen {{ site_version }}</p>
 </footer>

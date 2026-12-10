@@ -37,7 +37,10 @@ class Follower:
     """
 
     key = None
+    """str: The stage's key (a key of `commands.KIND_OF_STAGE`, which names the command that does the stage's work)."""
     label = ""
+    """str: The label of the stage's step where the request's own list of stages does not hold the stage
+    (`wrapper.plan_steps`)."""
     own_row = True
     """bool: Whether the unit that completes the stage stores its `generation_stage_runs` row (false for a stage the
     process that started the run keeps open past its units, and stores for all of it)."""
@@ -46,6 +49,7 @@ class Follower:
     redoes a total that each of them changed (`dedupe`)."""
 
     def __init__(self, args):
+        """Keeps the run's arguments. `progress` and `workers` are set by `run_followed` before the run starts."""
         self.args = args
         self.progress = None
         self.workers = 1
@@ -109,6 +113,7 @@ class Planned:
     __slots__ = ("followers", "title", "options", "result")
 
     def __init__(self, followers, title, result=None, **options):
+        """`options` are the keyword arguments `run_followed` takes besides the followers and the title."""
         self.followers, self.title, self.options, self.result = list(followers), title, options, result
 
 
@@ -146,7 +151,7 @@ def _enter(follower):
         stages.enter(key, queued=True)
 
 
-def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, workers=None, galaxy=True, settings=None):
+def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, workers=None, galaxy=True, settings=None, starter_only=False):
     """
     Runs the stages of `followers` as one run in the queue and follows it to its end: the steps are the followers'
     (`wrapper.plan_steps`, each with its parameters), the stage rows are handed to the queue up front
@@ -162,6 +167,7 @@ def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, w
         galaxy (bool): Whether to record the stored galaxy's seed and build with the run, so `planetgen finish-run` can
             carry it on (false for a run that belongs to no galaxy: one sector or one system).
         settings (dict, optional): `{key: settings}` of the stages of a run of several commands (`wrapper.plan_steps`).
+        starter_only (bool): Whether only this process uses what the run makes (a system printed to the command's output): the supervisor ends the run if this process is killed (TEST.930).
 
     Raises:
         redisqueue.Unavailable: No Redis server answers.
@@ -178,21 +184,27 @@ def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, w
     rows = {f.key: row for f in followers if f.own_row and (row := stages.row_for(f.key)) is not None}
     open_ones = []
 
+    # The wrapper's callbacks name a stage by its place in `followers`; each one is passed on to that stage's follower.
     def on_plan(index, plan):
+        """Stage `index` has been cut: it is entered for the run's numbering and kept as open, then its follower is told."""
         _enter(followers[index])
         open_ones.append(followers[index])
         followers[index].on_plan(plan)
 
     def on_result(index, unit, result):
+        """A unit of stage `index` is done."""
         followers[index].on_result(unit, result)
 
     def on_progress(index, unit, done, estimate):
+        """A unit of stage `index`, still working, reports its count."""
         followers[index].on_progress(unit, done, estimate)
 
     def on_step(index, step):
+        """The units of stage `index` report the count they share (`Follower.on_step`)."""
         followers[index].on_step(step)
 
     def on_stage_done(index, conclusion):
+        """Stage `index` has ended: its follower ends it, and it is open no longer."""
         followers[index].end(conclusion)
         open_ones.remove(followers[index])
 
@@ -206,7 +218,8 @@ def run_followed(args, followers, title, seed=None, kind=runrecord.GENERATION, w
                         who=getattr(args, "who", None), database=mysql_config.database,
                         argv=getattr(args, "argv", None), seed=seed, listing=listing, rows=rows or None, kind=kind,
                         on_stage_done=on_stage_done, galaxy_seed=galaxy_seed, build=build, on_step=on_step,
-                        galaxy_of=(lambda: finish_run.current_galaxy(args)[0]) if galaxy and not galaxy_seed else None)
+                        galaxy_of=(lambda: finish_run.current_galaxy(args)[0]) if galaxy and not galaxy_seed else None,
+                        starter_only=starter_only)
         except BaseException as exc:
             for follower in open_ones:
                 follower.abort(type(exc), exc, exc.__traceback__)

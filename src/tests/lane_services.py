@@ -122,9 +122,17 @@ def redis_state(environ):
         return "down"
 
 
-def _run(command, **options):
+def _run(command, capture=False, **options):
+    """Runs `command` and waits; its output is dropped, or with `capture` kept (stderr joined to stdout, as text) in the result's `stdout`."""
+    if capture:
+        return subprocess.run(command, shell=isinstance(command, str), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, check=False, **options)
     return subprocess.run(command, shell=isinstance(command, str), stdout=subprocess.DEVNULL,
                           stderr=subprocess.DEVNULL, check=False, **options)
+
+
+def _checked(command):
+    return _run(command, capture=True)
 
 
 def _detached(command):
@@ -258,25 +266,47 @@ def package_problems(browser):
     return problems
 
 
+def _last_line(done):
+    """The last line the finished command printed (`""` when it kept none)."""
+    lines = [line.strip() for line in (getattr(done, "stdout", "") or "").splitlines() if line.strip()]
+    return lines[-1] if lines else ""
+
+
 def dataset_problems(say=print, run=None):
     """
-    Fetches the `TEST_DATASETS` a machine lacks (`planetgen.cli.datasets status` exits 1 for a missing one, `fetch` downloads it).
+    Fetches the `TEST_DATASETS` a machine lacks. `planetgen.cli.datasets status` exits 1 for a dataset that is missing (`fetch` downloads it) and
+    `datasets.EXIT_UNCHECKED` (2) when it could not check at all (the control database or Redis does not answer, an unknown key): that is a
+    problem of its own, said with the line the command printed, and nothing is fetched for it (OPS.341).
 
     Returns:
-        list: One sentence per dataset that is still missing after the fetch.
+        list: One sentence per dataset that is still missing after the fetch, or whose check could not run.
     """
-    run = run or _run
+    run = run or _checked
     problems = []
     for key in TEST_DATASETS:
         command = [sys.executable, "-m", "planetgen.cli.datasets"]
-        if run([*command, "status", key]).returncode == 0:
+        done = run([*command, "status", key])
+        if done.returncode == 0:
+            continue
+        if done.returncode != 1:
+            problems.append(_unchecked(key, done))
             continue
         say(f"preflight: the {key} data is not downloaded; fetching it")
         run([*command, "fetch", key])
-        if run([*command, "status", key]).returncode != 0:
+        done = run([*command, "status", key])
+        if done.returncode == 1:
             problems.append(f"the {key} data could not be downloaded (python3 -m planetgen.cli.datasets fetch {key}); "
                             "the tests that read it would give other stars")
+        elif done.returncode != 0:
+            problems.append(_unchecked(key, done))
     return problems
+
+
+def _unchecked(key, done):
+    """The sentence for a data check that failed to run (exit other than 0 and 1)."""
+    line = _last_line(done)
+    return (f"the {key} data check could not run (exit {done.returncode}{': ' + line if line else ''}); "
+            f"see python3 -m planetgen.cli.datasets status {key}")
 
 
 def preflight(environ, browser=True, say=print):
