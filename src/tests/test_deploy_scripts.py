@@ -914,6 +914,15 @@ def test_every_retry_line_says_what_curl_saw(tmp_path, curl, words):
     assert f"(no HTTP answer at all: {words})" in proc.stderr
 
 
+def test_a_wait_that_runs_out_on_its_first_probe_still_says_what_that_probe_saw(tmp_path):
+    """TEST.942: with no time left at the first probe (a wait of 0 seconds, or a clock second that ticks over just then) the deadline was
+    looked at before the retry line was printed, so a refused connection (curl exit 7) ended with the final warning and no line of its own."""
+    proc, _calls = _run_reload(tmp_path, curl=REFUSED, wait="0")
+    assert proc.returncode == 3
+    assert "no good answer yet (HTTP 000: the connection was refused: nothing listens on that address and port); asking again, 0 s left" in proc.stdout
+    assert "(no HTTP answer at all: the connection was refused: nothing listens on that address and port)" in proc.stderr
+
+
 def test_an_http_error_is_a_retry_line_with_its_code(tmp_path):
     proc, _calls = _run_reload(tmp_path, health=False)
     assert "no good answer yet (HTTP 503)" in proc.stdout

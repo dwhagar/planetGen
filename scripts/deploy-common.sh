@@ -648,6 +648,12 @@ wait_for_health() {
             noted=1
             health_slow_note
         fi
+        # One line for the first miss, then one every 5 seconds or whenever the reason changes. It comes before the deadline is
+        # looked at, so a wait that runs out on its first probe still says what that probe saw (TEST.942).
+        if (( SECONDS - last_said >= 5 )) || [[ "$why" != "$last_why" ]]; then
+            log_info "  no good answer yet ($why); asking again, $(( end > SECONDS ? end - SECONDS : 0 )) s left"
+            last_said=$SECONDS last_why="$why"
+        fi
         if (( SECONDS >= end )); then
             (( noted )) || health_slow_note
             local bare_note=""
@@ -655,11 +661,6 @@ wait_for_health() {
             log_warning "the health check of $2 failed: $1 (${3:-its setting}) answered HTTP ${code:-000}${bare_note} for ${HEALTH_WAIT_SECONDS:-90} seconds after the reload.$(health_maintenance_note "$body" brief)"
             log_warning "  Only that address was asked; check ${3:-the setting} if it is not where the site is served."
             return 1
-        fi
-        # One line for the first miss, then one every 5 seconds or whenever the reason changes.
-        if (( SECONDS - last_said >= 5 )) || [[ "$why" != "$last_why" ]]; then
-            log_info "  no good answer yet ($why); asking again, $(( end - SECONDS )) s left"
-            last_said=$SECONDS last_why="$why"
         fi
         sleep 1
     done

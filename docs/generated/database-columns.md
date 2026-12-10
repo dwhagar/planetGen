@@ -286,7 +286,7 @@ Child table for the variable-length SLOTS recipe list (config.py:135-151).
 | `config_id` | BIGINT UNSIGNED | NOT NULL |  |
 | `orbit_index` | INT | NOT NULL |  |
 | `type` | VARCHAR(16) | NULL |  |
-| `planet_class` | VARCHAR(16) | NULL |  |
+| `conditions` | TEXT | NULL |  |
 | `moons` | INT | NULL |  |
 
 ## `star_systems`
@@ -456,7 +456,7 @@ planets -- top-level planets only as of schema v2 (see the header comment's "v2"
 | `life_milestone_age_gyr` | DOUBLE | NULL | v110: the age of that milestone, Gy |
 | `life_system_age_gyr` | DOUBLE | NULL | v110: the age of the system the timeline was written at, Gy |
 | `life_age_abiogenesis_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches abiogenesis, Gy |
-| `life_age_photosynthesis_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches photosynthesis, Gy |
+| `life_age_first_producers_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976) |
 | `life_age_complex_cells_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches complex cells, Gy |
 | `life_age_multicellularity_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches multicellularity, Gy |
 | `life_age_technological_civilization_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches technological civilization, Gy |
@@ -899,7 +899,7 @@ The life classes that live on a planet (v203, GEN.1209): one row for each class 
 | `life_animal_grade` | TINYINT UNSIGNED | NULL |  |
 | `life_complexity` | DOUBLE | NULL |  |
 | `life_age_abiogenesis_gyr` | DOUBLE | NULL |  |
-| `life_age_photosynthesis_gyr` | DOUBLE | NULL |  |
+| `life_age_first_producers_gyr` | DOUBLE | NULL |  |
 | `life_age_complex_cells_gyr` | DOUBLE | NULL |  |
 | `life_age_multicellularity_gyr` | DOUBLE | NULL |  |
 | `life_age_technological_civilization_gyr` | DOUBLE | NULL |  |
@@ -991,7 +991,7 @@ moons -- one row per moon, as of schema v2 (see the header comment's "v2" note).
 | `life_milestone_age_gyr` | DOUBLE | NULL | v110: the age of that milestone, Gy |
 | `life_system_age_gyr` | DOUBLE | NULL | v110: the age of the system the timeline was written at, Gy |
 | `life_age_abiogenesis_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches abiogenesis, Gy |
-| `life_age_photosynthesis_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches photosynthesis, Gy |
+| `life_age_first_producers_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches the first producers, Gy, named life_age_photosynthesis_gyr until v288 (GEN.1976) |
 | `life_age_complex_cells_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches complex cells, Gy |
 | `life_age_multicellularity_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches multicellularity, Gy |
 | `life_age_technological_civilization_gyr` | DOUBLE | NULL | v156 (DB.100): the age the pace reaches technological civilization, Gy |
@@ -1426,7 +1426,7 @@ The life classes that live on a moon (v203, GEN.1209): one row for each class (t
 | `life_animal_grade` | TINYINT UNSIGNED | NULL |  |
 | `life_complexity` | DOUBLE | NULL |  |
 | `life_age_abiogenesis_gyr` | DOUBLE | NULL |  |
-| `life_age_photosynthesis_gyr` | DOUBLE | NULL |  |
+| `life_age_first_producers_gyr` | DOUBLE | NULL |  |
 | `life_age_complex_cells_gyr` | DOUBLE | NULL |  |
 | `life_age_multicellularity_gyr` | DOUBLE | NULL |  |
 | `life_age_technological_civilization_gyr` | DOUBLE | NULL |  |
@@ -2119,7 +2119,7 @@ rogue_planets -- v16 exotic phenomenon, always standalone (a rogue planet is by 
 | `life_milestone_age_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
 | `life_system_age_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
 | `life_age_abiogenesis_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
-| `life_age_photosynthesis_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
+| `life_age_first_producers_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
 | `life_age_complex_cells_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
 | `life_age_multicellularity_gyr` | DOUBLE | NULL | v207 (GEN.1111) |
 | `life_age_technological_civilization_gyr` | DOUBLE | NULL | v207 (GEN.1111) |

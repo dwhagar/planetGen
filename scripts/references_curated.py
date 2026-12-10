@@ -101,7 +101,7 @@ NOISE = {
     "TOTBI": "a model option name before a year, not a citation", "COMEX": "a test option name before a year, not a citation",
 }
 
-# Organisations, standards, web pages, software and data products: not a paper. (what it is, link)
+# Organizations, standards, web pages, software and data products: not a paper. (what it is, link)
 NOT_PAPERS = {
     "Chandrasekhar": ("textbooks and monographs by S. Chandrasekhar (Radiative Transfer, 1960 Dover reprint; Ellipsoidal Figures of Equilibrium, 1969)", "https://archive.org/search?query=chandrasekhar+radiative+transfer"),
     "JANAF": ("NIST-JANAF Thermochemical Tables (a data table set, listed under archives)", "https://janaf.nist.gov/"),

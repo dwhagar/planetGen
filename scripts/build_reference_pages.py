@@ -27,15 +27,16 @@ Output, in `docs/references/`:
   (`web/lib/references_usage.py`).
 * `data.json`: the data sets fetched at setup, the archives and catalogs, the standards and web sources, and the data sets that have their own
   DOI (DOC.89).
-
 * `stand-ins.json` (DOC.90): every row of the stand-in registry, section by section, with the legend text of each field, the item that will
   wire it (`wiring-register.md`) and what a hand-tuned row needs (`burn-down-register.md`). One page of `/references/stand-ins/<slug>`
   is built from each row.
 * `fitted.json` (DOC.90): the tuning targets (`src/planetgen/physics/data/tuning_targets.json`) that the rows tuned to a published
   statistic point at, for `/references/fitted`.
+* `speculative.json` (DOC.92): for each life class, how sure its air chemistry is and whether that is speculative, and
+  how sure it is that the class can exist at all, for `/references/speculative`.
 
-Later items add their files here (the method and speculative pages: DOC.91 and DOC.92); each build function is added
-to `BUILDERS`, and `--check` covers it at once.
+Later items add their files here (the method page, DOC.91); each build function is added to `BUILDERS`, and `--check`
+covers it at once.
 """
 
 import argparse
@@ -54,11 +55,17 @@ import build_references as refs  # noqa: E402
 import build_stand_in_values as stand_ins  # noqa: E402
 
 DATA = os.path.join(ROOT, "docs", "reference", "references-data.json")
+"""str: The data of the reference list."""
 PLAN = os.path.join(ROOT, "docs", "design", "research", "gap-filling-plan.md")
+"""str: The stand-in registry."""
 WIRING = os.path.join(ROOT, "docs", "design", "research", "wiring-register.md")
+"""str: The wiring register: the item that will wire each row nothing reads yet."""
 BURN_DOWN = os.path.join(ROOT, "docs", "design", "research", "burn-down-register.md")
+"""str: The burn-down register: what each hand-tuned row needs."""
 TARGETS = os.path.join(ROOT, "src", "planetgen", "physics", "data", "tuning_targets.json")
+"""str: The tuning targets."""
 OUT = os.path.join(ROOT, "docs", "references")
+"""str: The folder this writes."""
 
 READ_FROM_A_SOURCE = ("T1", "T2")
 """tuple: The tiers whose value is read from a source (verified, or from a source we trust)."""
@@ -212,7 +219,9 @@ FIELDS = (
 """tuple: `(field, pattern)` in the order tried: the first pattern that matches the journal (or the title of the book) of a paper gives its field."""
 
 NO_JOURNAL = "Not stated"
+"""str: The field, and the decade, of a source that states none."""
 OTHER_FIELD = "Other"
+"""str: The field of a source whose journal or book matches no pattern of `FIELDS`."""
 
 TYPE_NAMES = {
     "journal-article": "Journal article", "article": "Journal article", "preprint": "Preprint", "posted-content": "Preprint",
@@ -222,6 +231,7 @@ TYPE_NAMES = {
 """dict: The words for the type a source has in the reference list; a type not listed is `Other`."""
 
 BOOK_TYPES = ("Book",)
+"""tuple: The type words of `TYPE_NAMES` that count as books."""
 
 
 def field_of(entry):
@@ -498,6 +508,7 @@ def stale(built, folder=None):
 
 
 def _same(path, text):
+    """Whether the file at `path` holds exactly `text`."""
     if not os.path.isfile(path):
         return False
     with open(path, encoding="utf-8") as handle:
@@ -505,6 +516,8 @@ def _same(path, text):
 
 
 def main(argv=None):
+    """Writes every file, or with `--check` writes nothing and gives 1 when one is missing or differs, or a file there
+    is built by nothing. Returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="build in memory and fail if the committed files differ")
     args = parser.parse_args(argv)

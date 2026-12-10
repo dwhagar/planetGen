@@ -10,9 +10,10 @@ changed is the same bytes every time and `storage_checksum.checksum_of(parse(exp
 export is also re-importable: it names its tables and columns and keeps every id, so a repair (DB.47) can read a rebuilt
 block back into rows and insert them with their original ids.
 
-Layout, little endian: `PGSX`, a format byte, then per table: its name, its column names, its row count and each row's
-values; a name is a u16 length and its ASCII bytes, a count a u32, a value a u32 length and `storage_checksum.encode_value`'s
-bytes (a tag letter, then the value exactly: an integer's digits, a float's 64 bits as hex, a string's UTF-8).
+Layout, little endian: `PGSX`, a format byte, then per table: its name, its column count and names, its row count and each
+row's values; a name is a u16 length and its ASCII bytes, the column count a u16, the row count a u32, a value a u32 length
+and `storage_checksum.encode_value`'s bytes (a tag letter, then the value exactly: an integer's digits, a float's 64 bits as
+hex, a string's UTF-8).
 """
 
 import datetime
@@ -22,7 +23,10 @@ from decimal import Decimal
 from planetgen.db import storage_checksum
 
 MAGIC = b"PGSX"
+"""bytes: The four bytes an export starts with."""
+
 FORMAT = 1
+"""int: The format byte after `MAGIC`; `parse` refuses an export of any other."""
 
 
 class ExportError(ValueError):
@@ -30,6 +34,7 @@ class ExportError(ValueError):
 
 
 def _name(text):
+    """A name as the export writes it: its length as a u16, then its ASCII bytes."""
     raw = text.encode("ascii")
     return struct.pack("<H", len(raw)) + raw
 
@@ -92,11 +97,17 @@ def decode_value(raw):
 
 
 class _Cursor:
+    """
+    The reader of an export: `data` the bytes and `at` the offset of the next one. Each method reads the next item and moves past it, and raises
+    `ExportError` where the bytes end first.
+    """
+
     def __init__(self, data):
         self.data = memoryview(data)
         self.at = 0
 
     def take(self, count):
+        """The next `count` bytes."""
         if self.at + count > len(self.data):
             raise ExportError("the export ends inside a value")
         chunk = bytes(self.data[self.at:self.at + count])
@@ -104,9 +115,11 @@ class _Cursor:
         return chunk
 
     def number(self, fmt):
+        """The next number, of the `struct` format `fmt` (`"<H"` a u16, `"<I"` a u32)."""
         return struct.unpack(fmt, self.take(struct.calcsize(fmt)))[0]
 
     def name(self):
+        """The next name, in the form `_name` writes."""
         return self.take(self.number("<H")).decode("ascii")
 
 
