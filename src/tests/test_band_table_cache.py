@@ -6,6 +6,7 @@ next run do not build it again, a table read back is the table that was made, an
 """
 
 import os
+import shutil
 import sys
 import threading
 import time
@@ -200,3 +201,43 @@ def test_two_processes_that_ask_for_one_table_build_it_once(monkeypatch, tmp_pat
     for thread in threads:
         thread.join()
     assert len(calls) == 1 and len(found) == 3 and all(table["cells"] == [(1.0, 2.0, 2.3, 0.5)] for table in found)
+
+
+def test_a_link_planted_where_a_tables_lock_goes_is_not_followed(monkeypatch, tmp_path):
+    """SEC.71: the folder of the tables is the web user's, and root builds tables too (the update's version key step, generation run by hand). A link planted under a table's lock is
+    refused, never followed (SEC.62's `backup.open_lock_file`): the file it names is not made, and the table is still built and kept."""
+    monkeypatch.setenv(cache.ENV, str(tmp_path / "kept"))
+    compute = Counter()
+    _kept(compute)
+    [lock] = [os.path.join(where, name) for where, _names, files in os.walk(tmp_path / "kept") for name in files if name.endswith(".lock")]
+    os.unlink(lock)
+    os.unlink(lock[:-len(".lock")])
+    target = tmp_path / "outside" / "nologin"
+    target.parent.mkdir()
+    os.symlink(target, lock)
+    _kept(compute)
+    assert compute.calls == 2 and not target.exists() and os.path.islink(lock)
+    assert _kept(compute)["cells"] == [(1.0, 2.0, 2.3, 0.5)] and compute.calls == 2
+
+
+def test_a_key_folder_swapped_for_a_link_is_not_followed(monkeypatch, tmp_path):
+    """SEC.71: the web user can also put a link at a key folder's own name in its tables folder. Each key folder is opened once without following a link
+    (`log.opened_folder`) and every name in it is used through that descriptor, so nothing is read, locked or written where the link points; the table
+    is still built."""
+    monkeypatch.setenv(cache.ENV, str(tmp_path / "kept"))
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    compute = Counter()
+
+    def by_code():
+        return cache.kept_by_code("test", ("a", 1.5), compute, lambda table: table["cells"], lambda form: {"cells": [tuple(c) for c in form], "n": 0})
+
+    _kept(compute)
+    by_code()
+    folders = sorted((tmp_path / "kept").iterdir())
+    assert len(folders) == 2 and compute.calls == 2, "a star table's key folder and a galaxy table's"
+    for folder in folders:
+        shutil.rmtree(folder)
+        os.symlink(outside, folder)
+    assert _kept(compute)["cells"] == [(1.0, 2.0, 2.3, 0.5)] and by_code()["cells"] == [(1.0, 2.0, 2.3, 0.5)]
+    assert compute.calls == 4 and not list(outside.iterdir()) and all(os.path.islink(folder) for folder in folders)

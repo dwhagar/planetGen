@@ -220,10 +220,12 @@ def atomic_write(path, data, mode=None, hint=None):
     fsync_folder(folder)
 
 
-def open_lock_file(path, folder):
+def open_lock_file(path, folder, dir_fd=None):
     """
     Opens the lock file `path` to append (the caller takes `fcntl.flock` on it). A file this call makes is given
-    `folder`'s owner when root (`match_owner`); one already there is only opened.
+    `folder`'s owner when root (`match_owner`); one already there is only opened. With `dir_fd`, `path` is a name in the
+    folder opened as that descriptor, and `folder` may be the descriptor too, so a folder swapped for a link after it was
+    opened is not followed either (SEC.71: the band tables' locks).
 
     The folder may be the web user's while root runs this (update.sh's `config retire`, a backup), so the file is made
     only under a name that does not exist yet (`O_EXCL`), a link under the name is refused (`O_NOFOLLOW`), never
@@ -232,10 +234,10 @@ def open_lock_file(path, folder):
     """
     flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW
     try:
-        descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o666)
+        descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o666, dir_fd=dir_fd)
         made = True
     except FileExistsError:
-        descriptor = os.open(path, flags)
+        descriptor = os.open(path, flags, dir_fd=dir_fd)
         made = False
     handle = os.fdopen(descriptor, "a")
     if made:
