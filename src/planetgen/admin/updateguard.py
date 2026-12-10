@@ -238,10 +238,20 @@ def marker_is_genuine(name, status, data):
         return False
     if not stat.S_ISREG(status.st_mode):
         return False
+    return runs_as(pid, status.st_uid)
+
+
+def runs_as(pid, uid):
+    """
+    Whether the process `pid` runs as the user `uid` (`process_owner`), the test a pid read from a file anybody of that
+    user could have written passes before it is signaled (SEC.38: the run markers, `marker_is_genuine`; SEC.69: the step
+    of a Generate job, `web/jobs._end_step_group`). Where the owner of the process cannot be told, a caller running as
+    root believes nothing; any other user can only signal their own processes anyway.
+    """
     owner = process_owner(pid)
     if owner is None:
         return os.geteuid() != 0
-    return status.st_uid == owner
+    return owner == uid
 
 
 class MarkerSource:
