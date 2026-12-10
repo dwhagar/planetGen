@@ -20,9 +20,10 @@ depends_on = None
 
 
 def upgrade():
+    """Makes `designations` when it is missing."""
     connection = op.get_bind()
     if helpers.exists_table(connection, "designations"):
-        return
+        return    # there already: `schema.sql`, applied first, or an earlier run made it
     op.execute("""
         CREATE TABLE designations (
             id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

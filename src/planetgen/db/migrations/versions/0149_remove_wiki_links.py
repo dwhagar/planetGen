@@ -19,6 +19,7 @@ COLUMNS = (("sectors", "wiki_url"), ("star_systems", "wikijs_url"), ("star_syste
 
 
 def upgrade():
+    """Drops each wiki link column of `COLUMNS` that is still there."""
     connection = op.get_bind()
     for table, column in COLUMNS:
         if helpers.exists_column(connection, table, column):

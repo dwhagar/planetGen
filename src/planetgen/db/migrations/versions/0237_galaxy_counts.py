@@ -41,9 +41,11 @@ _TABLES = (
         updated_at         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci""",
 )
+"""tuple: The two new tables, `sector_facets` and `galaxy_totals`, each made only when it is missing."""
 
 
 def upgrade():
+    """Makes the two tables when they are missing, then fills them from the stored bodies (`db.galaxy_counts.rebuild`)."""
     import sqlalchemy as sa
 
     connection = op.get_bind()
