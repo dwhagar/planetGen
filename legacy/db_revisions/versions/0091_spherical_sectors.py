@@ -42,16 +42,27 @@ depends_on = None
 
 _PHENOMENA = ("black_holes", "neutron_stars", "nebulae", "supernova_remnants", "quasars", "rogue_planets",
               "interstellar_comets", "asteroid_fields")
+"""tuple: The eight phenomenon tables: placed by the center they store, and given IDs after the systems in
+this order."""
 _BODIES = ("stars", "planets", "moons", "asteroid_belts", "comets")
+"""tuple: The tables of a system's bodies, whose IDs keep their body number under their system's new ID."""
 _CHUNK = 20000
+"""int: How many rows one read or one batch of inserts takes, and how many ids one ranged update spans."""
 _READDRESS_CHUNK = 100000
+"""int: How many rows of `bright_stars` or `phenomenon_scatter` `readdress` reads at a time."""
 _SOLAR_LUMINOSITY_W = 3.828e26
+"""float: The Sun's luminosity in watts (the IAU nominal value), which turns the stars' watts into the solar
+units of `sector_stats`."""
 
 # The object ID layout of galaxy/object_uid.py: 12/12/16 bits of sector, 28 of serial (2 of kind), 12 of body.
 _BAND_BIAS = 1 << 11
+"""int: What a band index is stored plus, so that a negative band fits its 12 bits."""
 _SERIAL_COUNT_BITS = 26
+"""int: The bits of the serial, below the 2 bits of the kind."""
 _GENERATED, _RUNTIME = 0, 1
+"""int: The two kinds of an ID: placed by a sector's generation, or born at run time."""
 _NO_SECTOR = (0, 0, 0)
+"""tuple: The address in the ID of an object that has no sector."""
 
 
 def _designation(shell, band, wedge):
@@ -64,6 +75,8 @@ def _designation(shell, band, wedge):
 # The old cylindrical grid (galaxy/geometry.py as of v90), only what the conversion asks of it.
 
 def _old_master_count(ring):
+    """The master count of `ring` on the old grid: 3, doubled while the circumference of the ring's middle in sector
+    edges (`2 pi (ring + 0.5)`) is at least 16 times it."""
     c = 2 * math.pi * (ring + 0.5)
     master = 3
     while c >= 2 * master * 8:
@@ -72,11 +85,15 @@ def _old_master_count(ring):
 
 
 def _old_slot_count(ring):
+    """The slots of `ring` on the old grid: the multiple of its master count nearest the circumference of its middle
+    in sector edges, and at least the master count."""
     master = _old_master_count(ring)
     return max(master, master * round(2 * math.pi * (ring + 0.5) / master))
 
 
 def _old_settle(value, guess, bounds):
+    """`guess` moved by one where rounding put `value` outside it: `bounds(guess)` is the index's `(low, high)`, and
+    `value` below `low` gives `guess - 1`, at or above `high` gives `guess + 1`."""
     low, high = bounds(guess)
     if value < low:
         return guess - 1
@@ -86,6 +103,9 @@ def _old_settle(value, guess, bounds):
 
 
 def _old_address_at(point, edge):
+    """The old address `(ring, layer, slot)` of galactic `point` (x, y, z in parsecs) on the grid of edge `edge`
+    parsecs: the ring by distance from the axis, the layer by height (layer 0 is centered on the plane), the slot by
+    longitude from +x among the ring's `_old_slot_count` equal slots."""
     x, y, z = point
     radius = math.sqrt(x * x + y * y)
     ring = _old_settle(radius, int(math.floor(radius / edge)), lambda i: (i * edge, (i + 1) * edge))
@@ -104,6 +124,8 @@ def _old_address_at(point, edge):
 # The local axes of a sector (galaxy/frame.py): +X radially outward, +Y toward increasing longitude, +Z galactic north.
 
 def _axes(center):
+    """The three unit axes of the sector centered at galactic `center`, as the comment above gives them; a center on
+    the axis takes the galactic x, y and z."""
     r = math.hypot(center[0], center[1])
     if r < 1e-12:
         return (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
@@ -112,11 +134,13 @@ def _axes(center):
 
 
 def _to_galaxy(center, offset):
+    """The galactic point at `offset` along the axes of the sector centered at `center`, in the units of both."""
     ax, ay, az = _axes(center)
     return tuple(center[i] + offset[0] * ax[i] + offset[1] * ay[i] + offset[2] * az[i] for i in range(3))
 
 
 def _to_local(center, point):
+    """The offset of galactic `point` from `center` along the axes of the sector centered there, in their units."""
     delta = tuple(point[i] - center[i] for i in range(3))
     return tuple(sum(delta[i] * axis[i] for i in range(3)) for axis in _axes(center))
 
@@ -125,12 +149,14 @@ def _to_local(center, point):
 # Small helpers
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND COLUMN_NAME = :c"), {"t": table, "c": column}).scalar()
 
 
 def _has_table(connection, table):
+    """The count of tables named `table` in the database (0 or 1)."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t"),
         {"t": table}).scalar()
@@ -142,12 +168,14 @@ def _touch(connection, table):
 
 
 def _has_index(connection, table, index):
+    """Whether `table` has an index named `index` (a count from `information_schema`, 0 when it has none)."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND INDEX_NAME = :i"), {"t": table, "i": index}).scalar()
 
 
 _ADDRESS_INDEXED = ("bright_stars", "phenomenon_scatter")
+"""tuple: The two big tables whose address index is dropped for the conversion and built again after it."""
 
 
 def _drop_address_indexes(connection):
@@ -159,6 +187,8 @@ def _drop_address_indexes(connection):
 
 
 def _add_address_indexes(connection):
+    """Builds the address index `(shell_index, band_index, wedge_index)` of each table of `_ADDRESS_INDEXED` that
+    lacks it."""
     for table in _ADDRESS_INDEXED:
         if not _has_index(connection, table, f"idx_{table}_address"):
             connection.execute(sa.text(
@@ -166,7 +196,9 @@ def _add_address_indexes(connection):
 
 
 def _id_ranges(connection, table, where=""):
-    """`(first, last)` id ranges of `_CHUNK` rows of `table`, for updates in pieces."""
+    """`(first, last)` id ranges of `table`, `_CHUNK` ids wide (so at most `_CHUNK` rows each), from its lowest id to
+    its highest, for updates in pieces; `where` (a `WHERE` clause) narrows the rows they span. An empty table yields
+    none."""
     low, high = connection.execute(sa.text(f"SELECT MIN(id), MAX(id) FROM {table} {where}")).fetchone()
     if low is None:
         return
@@ -178,6 +210,9 @@ def _id_ranges(connection, table, where=""):
 # Table changes
 
 def _change_tables(connection):
+    """The table changes, safe to run again: renames the ring, layer and slot columns of the four address tables to
+    shell, band and wedge (NULL-able INTs in `sectors`; elsewhere NOT NULL, the band a SMALLINT), renames
+    `galaxy_shape.outer_ring_index`, and creates the empty `galaxy_shell`."""
     for table, kind, band_type in (("sectors", "NULL", "INT"), ("bright_stars", "NOT NULL", "SMALLINT"),
                                    ("sector_stats", "NOT NULL", "SMALLINT"),
                                    ("phenomenon_scatter", "NOT NULL", "SMALLINT")):
@@ -201,6 +236,9 @@ class _Conversion:
     """One run of the conversion on `connection`; see the module docstring."""
 
     def __init__(self, connection, edge_pc):
+        """`connection` runs every statement and `edge_pc` is the sector edge in parsecs. The new grid is today's
+        `planetgen.galaxy.spherical` (imported when a conversion runs), not a copy as the old grid is; `done` counts
+        the steps reported."""
         from planetgen.galaxy import spherical
 
         self.c = connection
@@ -209,15 +247,23 @@ class _Conversion:
         self.done = 0
 
     def sql(self, text, params=None):
+        """Runs the statement `text` with `params` (a dict, or a list of dicts, one a row) and returns the result."""
         return self.c.execute(sa.text(text), params or {})
 
     def step(self, label):
+        """Reports "Converting to shells: `label`" as `done` of 12 steps and counts it (`run` reports 13 times, the
+        last, "done", at 12). `alembic_runner.report_progress` shows nothing when `legacy/bump_database_to_8_0.py`
+        runs it: that script sets no progress display."""
         alembic_runner.report_progress(f"Converting to shells: {label}", self.done, 12)
         self.done += 1
 
     # -- the old sectors --------------------------------------------------------------------------------------------
 
     def read_old_sectors(self):
+        """Copies each old sector that has a center and an address into the temporary `old_sector` (its address as
+        ring, layer and slot), notes the first id past every row of `sectors` (each new row's id is at least this),
+        clears the old rows' addresses and IDs, and creates the empty temporary tables `new_cell` (each cell a sector
+        is to be made for, with the old sector that names it) and `target` (each object's new address and offset)."""
         self.sql("CREATE TEMPORARY TABLE old_sector ("
                  " id BIGINT UNSIGNED NOT NULL PRIMARY KEY, name VARCHAR(255) NOT NULL,"
                  " x DOUBLE NOT NULL, y DOUBLE NOT NULL, z DOUBLE NOT NULL, ring INT NOT NULL, layer INT NOT NULL,"
@@ -241,8 +287,14 @@ class _Conversion:
     # -- where every object goes ------------------------------------------------------------------------------------
 
     def _place(self, table, rows):
-        """`rows` are `(id, old sector id, point or None, offset or None, old centre)`; writes the targets and
-        the cells they need."""
+        """`rows` are `(id, old sector id, point or None, offset or None, old center)`; writes the targets and
+        the cells they need.
+
+        Only whether the fourth item is None is read: a row that stored an offset (a system that had one) gets a new
+        offset from its point, in milliparsecs, and a row without keeps none. A row with no point goes where its old
+        sector's center is. A new cell takes as its container the old sector of the first object placed in it
+        (`cover_old_sectors` may change that).
+        """
         targets, cells = [], {}
         for row_id, sector_id, point, offset, center in rows:
             address = self.spherical.sector_address_at(point if point is not None else center, self.edge)
@@ -260,6 +312,9 @@ class _Conversion:
                      [{"a": a[0], "b": a[1], "w": a[2], "c": s} for a, s in cells.items()])
 
     def place_systems(self):
+        """Places every star system of an old sector, `_CHUNK` at a time in id order: one with a stored offset at its
+        old sector's center plus that offset along the old axes (milliparsecs turned to parsecs), one without at its
+        old sector's center."""
         last = 0
         while True:
             rows = self.sql(
@@ -280,7 +335,11 @@ class _Conversion:
             last = rows[-1][0]
 
     def place_centered(self, table, where=""):
-        """Phenomena, and facilities that are not in a system: placed by the centre they store."""
+        """Phenomena, and facilities that are not in a system: placed by the center they store.
+
+        `where` adds to the `WHERE` clause (it starts with AND). A row with no stored center goes where its old
+        sector's center is. `_CHUNK` rows at a time in id order.
+        """
         last = 0
         while True:
             rows = self.sql(
@@ -297,7 +356,12 @@ class _Conversion:
             last = rows[-1][0]
 
     def cover_old_sectors(self):
-        """Every cell whose centre lies in an old sector is a sector too, with that old sector as its container."""
+        """Every cell whose center lies in an old sector is a sector too, with that old sector as its container.
+
+        The cells looked at are those whose centers `spherical.enumerate_sectors_within_radius` finds within 1.05
+        edges of the old center, 2,000 old sectors at a time; a cell an object already made takes the covering old
+        sector as its container instead of its object's.
+        """
         self.sql("CREATE TEMPORARY TABLE IF NOT EXISTS cover_cell ("
                  " shell INT NOT NULL, band INT NOT NULL, wedge INT NOT NULL, container BIGINT UNSIGNED NULL,"
                  " PRIMARY KEY (shell, band, wedge)) ENGINE=InnoDB")
@@ -314,6 +378,8 @@ class _Conversion:
                     if _old_address_at((cx, cy, cz), self.edge) == (ring, layer, slot):
                         cells.append({"a": shell, "b": band, "w": wedge, "c": old_id})
             if cells:
+                # TRUNCATE commits the transaction, even on a temporary table (MySQL 8.0): a later failure rolls back
+                # only to here (see `run`).
                 self.sql("TRUNCATE TABLE cover_cell")
                 self.sql("INSERT INTO cover_cell (shell, band, wedge, container) VALUES (:a, :b, :w, :c)", cells)
                 self.sql("UPDATE new_cell n JOIN cover_cell c ON c.shell = n.shell AND c.band = n.band"
@@ -325,10 +391,14 @@ class _Conversion:
     # -- the new sectors --------------------------------------------------------------------------------------------
 
     def insert_sectors(self):
+        """Inserts a `sectors` row for each cell of `new_cell`, `_CHUNK` at a time in address order: its center and its
+        distance from the galactic center on the new grid, its designation as its `uid`, and the name, wiki link and
+        version stamps of its container. The first cell of a container takes the container's name and wiki link, the
+        later ones the name with " 2", " 3" ... and no link; a cell with no container is "Sector <designation>"."""
         spherical = self.spherical
         edge_mpc = round(self.edge * 1000.0)
         used = {}
-        first = (-(2 ** 31), 0, 0)
+        first = (-(2 ** 31), 0, 0)  # below every address; each read goes on after the last address read
         while True:
             rows = self.sql(
                 "SELECT n.shell, n.band, n.wedge, n.container, o.name, o.wiki_url, o.version_key,"
@@ -360,6 +430,11 @@ class _Conversion:
     # -- linking ----------------------------------------------------------------------------------------------------
 
     def relink(self):
+        """Moves every object to its new sector. A system takes its sector, its new offset and the sector's name in
+        its location text (keeping a " -- nearest: ..." tail); phenomena and the facilities outside systems take
+        their sector, and a facility in a system takes its system's. Then `nearest_systems` rows follow their
+        objects, `sector_system_counts` is counted again and the timing rows of an old sector lose it. The object
+        tables are updated in id ranges, keeping `modified_at`."""
         join = ("JOIN target t ON t.tbl = '{table}' AND t.id = x.id"
                 " JOIN sectors s ON s.shell_index = t.shell AND s.band_index = t.band AND s.wedge_index = t.wedge")
         for first, last in _id_ranges(self.c, "star_systems"):
@@ -391,7 +466,13 @@ class _Conversion:
         self.sql("UPDATE object_timing_samples t JOIN old_sector o ON o.id = t.sector_id SET t.sector_id = NULL")
 
     def forget_old_sectors(self):
-        """Deletes the old rows, after checking nothing that is not rebuilt data still points at one."""
+        """Deletes the old rows, after checking nothing that is not rebuilt data still points at one.
+
+        Raises RuntimeError when a system, facility or phenomenon is still in an old sector (its message says nothing
+        was changed, which the TRUNCATEs before it have made untrue: see `run`). The old sectors' `sector_paths` and
+        `nearest_systems` rows go with them, and every new sector's name is registered as its own base name in
+        `sector_name_registry` (a row that clashes with one already there is skipped).
+        """
         for table in ("star_systems", "facilities") + _PHENOMENA:
             left = self.sql(f"SELECT COUNT(*) FROM {table} x JOIN old_sector o ON o.id = x.sector_id").scalar()
             if left:
@@ -406,6 +487,8 @@ class _Conversion:
     # -- scatter and stats ------------------------------------------------------------------------------------------
 
     def readdress(self, table):
+        """Gives every row of `table` (`bright_stars` or `phenomenon_scatter`) the address of the cell holding its
+        stored position (milliparsecs), `_READDRESS_CHUNK` rows at a time through the temporary table `moved`."""
         self.sql("CREATE TEMPORARY TABLE IF NOT EXISTS moved (id BIGINT UNSIGNED NOT NULL PRIMARY KEY,"
                  " shell INT NOT NULL, band INT NOT NULL, wedge INT NOT NULL) ENGINE=InnoDB")
         last = 0
@@ -418,6 +501,7 @@ class _Conversion:
             for row_id, px, py, pz in rows:
                 address = self.spherical.sector_address_at((px / 1000.0, py / 1000.0, pz / 1000.0), self.edge)
                 moved.append({"i": row_id, "a": address[0], "b": address[1], "w": address[2]})
+            # commits the transaction too (see `cover_old_sectors`)
             self.sql("TRUNCATE TABLE moved")
             self.sql("INSERT INTO moved (id, shell, band, wedge) VALUES (:i, :a, :b, :w)", moved)
             self.sql(f"UPDATE {table} t JOIN moved m ON m.id = t.id"
@@ -426,11 +510,15 @@ class _Conversion:
         self.sql("DROP TEMPORARY TABLE moved")
 
     def link_bright_stars(self):
+        """Gives every bright star built into a system its system's new sector address."""
         self.sql("UPDATE bright_stars b JOIN star_systems ss ON ss.id = b.star_system_id"
                  " JOIN sectors s ON s.id = ss.sector_id"
                  " SET b.shell_index = s.shell_index, b.band_index = s.band_index, b.wedge_index = s.wedge_index")
 
     def rebuild_stats(self):
+        """Deletes every row of `sector_stats` and writes one for each new sector from its systems' stars: the counts
+        of systems and stars, the mean temperature, luminosity and age, the total luminosity (luminosities in solar
+        units), bright level 0, level before fill -1, and the time now as `filled_at`."""
         self.sql("DELETE FROM sector_stats")
         self.sql(
             "INSERT INTO sector_stats (shell_index, band_index, wedge_index, bright_level_sol, level_before_fill_sol,"
@@ -446,7 +534,15 @@ class _Conversion:
     # -- object IDs -------------------------------------------------------------------------------------------------
 
     def renumber(self):
-        """New IDs for every object (see the module docstring); returns nothing."""
+        """New IDs for every object (see the module docstring); returns nothing.
+
+        Systems, then phenomena, then facilities, each in id order, take the next serial of their new sector (no
+        sector: `_NO_SECTOR`). A row keeps its old ID's kind where it had an ID and a sector, any kind but generated
+        counting as run-time; a facility, or a row without an old ID or a sector, is a run-time birth. Generated and
+        run-time serials are counted apart. A body keeps its body number under its system's new ID; a body without
+        an ID keeps none. The map is built in the temporary `uid_map`, then every `uid` is cleared and written from
+        it.
+        """
         self.sql("CREATE TEMPORARY TABLE uid_map (tbl VARCHAR(24) NOT NULL, id BIGINT UNSIGNED NOT NULL,"
                  " old_uid BINARY(10) NULL, uid BINARY(10) NOT NULL, PRIMARY KEY (tbl, id)) ENGINE=InnoDB")
         generated, runtime = {}, {}
@@ -515,6 +611,9 @@ class _Conversion:
     # -- the outline ------------------------------------------------------------------------------------------------
 
     def rebuild_outline(self):
+        """Rebuilds `galaxy_shell` from the stored `galaxy_shape` with today's `planetgen.galaxy.skeleton`: every
+        shell's highest band and candidate cell count, and the outermost shell into `outer_shell_index`. Without a
+        stored shape it does nothing."""
         from planetgen.galaxy import skeleton
         from planetgen.galaxy.density import GalaxyShape
 
@@ -525,9 +624,12 @@ class _Conversion:
             disk_scale_length_pc=row["disk_scale_length_pc"], disk_scale_height_pc=row["disk_scale_height_pc"],
             bulge_scale_radius_pc=row["bulge_scale_radius_pc"], bulge_amplitude=row["bulge_amplitude"],
             arm_count=row["arm_count"], pitch_angle_rad=row["pitch_angle_rad"], arm_amplitude=row["arm_amplitude"],
+            # no nuclear structures, as 0099 leaves every older galaxy; the stored `core_amplitude` (ADM.49's
+            # Gaussian core, gone since GEN.280) is not read
             arm_level=row["arm_level"], nuclear_amplitude=0.0,
             spiral_reference_radius_pc=row["spiral_reference_radius_pc"],
             spiral_reference_angle_rad=row["spiral_reference_angle_rad"], k_norm=row["k_norm"])
+        # a cell can qualify where its center's relative density reaches 1 / (the systems a sector holds at density 1)
         extents, outer, _confirmed = skeleton.build_shell_extents(
             shape, row["edge_pc"], 1.0 / row["expected_system_count_at_density_1"])
         self.sql("DELETE FROM galaxy_shell")
@@ -540,6 +642,12 @@ class _Conversion:
     # -- all of it --------------------------------------------------------------------------------------------------
 
     def run(self):
+        """Runs the conversion's steps in order, reporting each as it starts.
+
+        It is not one transaction, though the module docstring says so: each TRUNCATE (in `cover_old_sectors` and
+        `readdress`) commits the work before it, even on a temporary table, so a later failure keeps that work. Once
+        the first has committed, the old sectors have lost their addresses and a second run finds none to convert.
+        """
         self.step("reading the old sectors")
         self.read_old_sectors()
         self.step("placing systems")
@@ -571,23 +679,32 @@ class _Conversion:
 
 
 def _sector_scope(address):
+    """The 5 bytes of `address`'s sector part (shell, biased band, wedge): the scope of its row in `id_counters`."""
     shell, band, wedge = address
     return ((((shell << 12) | (band + _BAND_BIAS)) << 16) | wedge).to_bytes(5, "big")
 
 
 def _pack(address, kind, serial):
+    """The 10 bytes of the ID of `address` (shell, band, wedge), `kind` and `serial`, body number 0 (the object
+    itself)."""
     shell, band, wedge = address
     sector = (((shell << 12) | (band + _BAND_BIAS)) << 16) | wedge
     return ((((sector << 28) | (kind << _SERIAL_COUNT_BITS) | serial) << 12)).to_bytes(10, "big")
 
 
 def upgrade():
+    """Makes the table changes; then, while `galaxy_layer` (the old grid) is still there, drops the two address
+    indexes and converts the data, taking the sector edge from `galaxy_shape` or else from a sector row (with
+    neither there is nothing to convert); then drops `galaxy_layer`, `galaxy_column` and `galaxy_block_stats` and
+    builds the address indexes again.
+    """
     connection = op.get_bind()
     _change_tables(connection)
     if _has_table(connection, "galaxy_layer"):
         _drop_address_indexes(connection)
         edge = connection.execute(sa.text("SELECT edge_pc FROM galaxy_shape WHERE id = 1")).scalar()
         if edge is None:
+            # no stored shape: the edge of any placed sector (stored in milliparsecs)
             edge = connection.execute(sa.text(
                 "SELECT edge_mpc / 1000 FROM sectors WHERE center_x_pc IS NOT NULL LIMIT 1")).scalar()
         if edge is not None:

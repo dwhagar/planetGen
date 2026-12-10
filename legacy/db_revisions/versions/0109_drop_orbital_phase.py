@@ -18,6 +18,7 @@ depends_on = None
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -25,6 +26,9 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Makes every planet without a star (a circumbinary planet) a child of its system, then drops
+    `orbital_phase_deg` from `planets` and `moons` where it is still there.
+    """
     connection = op.get_bind()
     op.execute("UPDATE planets SET parent_type = 'system', parent_id = star_system_id WHERE star_id IS NULL")
     for table in ("planets", "moons"):
