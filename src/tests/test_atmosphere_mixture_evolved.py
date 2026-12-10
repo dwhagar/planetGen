@@ -68,9 +68,9 @@ def test_the_held_oxygen_goes_from_the_crusts_buffer_to_the_bodys_own_redox_as_t
     """GEN.1936 (AM100): a crust's buffer needs a crust. Under the rock's solidus at the surface the crust holds the air (never under the mantle's own redox); from the liquidus the surface
     is melt and holds it at the body's own; between them the level follows the melt share, so nothing jumps where a surface starts to melt."""
     solidus, liquidus = tidal_heating.solidus_k(0.0), tidal_heating.liquidus_k(0.0)
-    assert solidus == pytest.approx(1425.0, abs=1.0) and liquidus == pytest.approx(1875.0, abs=1.0)        # the one set of melting curves (GEN.1937)
+    assert liquidus - solidus == pytest.approx(tidal_heating.MELT_RANGE_K, abs=1e-9) and 1300.0 < solidus < 1500.0        # the melting curves the tide reads (registry TH6, TH13), not a number of theirs
     redox, crust = 4.4, 9.8
-    for cold in (40.0, 288.0, 735.0, 1400.0, solidus):
+    for cold in (40.0, 288.0, 735.0, 1300.0, solidus):
         assert evolved.held_diw(redox, crust, cold) == crust
     for molten in (liquidus, 2500.0, 3268.0, 5000.0, 1.0e5):
         assert evolved.held_diw(redox, crust, molten) == pytest.approx(redox, abs=1e-12)
@@ -97,8 +97,8 @@ def test_a_molten_surface_holds_its_air_at_the_bodys_own_redox_not_at_the_crusts
         assert result.constants["air_buffer_diw"] > result.redox_diw          # the crust's level is still drawn (the draws of a cooler body do not move); it is not what is held
         x = result.mole_fractions
         assert x.get("O2", 0.0) < 0.01 and x["CO2"] > 0.8                     # 4e-5 to 0.6 percent of oxygen on these draws; it was 0.9 on every one
-    # the same bodies with a solid crust (1,400 K, under the solidus) are held by the crust, as they were
-    for result in draws("terrestrial", {**hot, "ts_k": 1400.0}, "venus", count=40):
+    # the same bodies with a solid crust (1,300 K, under the solidus) are held by the crust, as they were
+    for result in draws("terrestrial", {**hot, "ts_k": 1300.0}, "venus", count=40):
         assert result.constants["air_held_diw"] == max(result.redox_diw, result.constants["air_buffer_diw"])
 
 
@@ -108,8 +108,8 @@ def test_a_carbon_rock_body_holds_its_air_at_the_graphite_buffer_not_the_crust_b
     silicate = draws("terrestrial", changes, "venus", count=40)
     carbon = draws("terrestrial", {**changes, "carbon_rock": 1.0}, "venus", count=40)
     assert silicate and carbon
-    # the crust's buffer on its way to the melt's own (GEN.1936: 1,590 K is over the surface solidus, the rock is a third melt): oxygen at the 1e-6 level (1e-4 while the crust's level was held alone)
-    assert min(result.mole_fractions.get("O2", 0.0) for result in silicate) > 1e-7
+    # the crust's buffer on its way to the melt's own (GEN.1936: 1,590 K is over the surface solidus, the rock is a third to half melt): oxygen at the 1e-6 level (1e-4 while the crust's level was held alone)
+    assert min(result.mole_fractions.get("O2", 0.0) for result in silicate) > 1e-8      # still over the carbon rock's ceiling below (1e-8): 8e-8 to 1e-6 on these draws at the melting curves the tide reads (a third to half melt)
     for result in carbon:
         x = result.mole_fractions
         assert x.get("O2", 0.0) < 1e-8
