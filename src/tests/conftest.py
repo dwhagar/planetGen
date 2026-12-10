@@ -473,6 +473,15 @@ def _plain_command_lines(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _runner_ends_no_neighbours_workers(monkeypatch):
+    """TEST.948: `scripts/test.py main()` ends every queue worker and supervisor on test Redis databases 1 to 15 before and after a run
+    (without `--slot`). A test that calls `main()` runs inside one xdist worker, so the sweep killed the queue processes of the tests on
+    the other workers. No test lets the runner sweep; `test_stray_workers.py` tests the sweep itself with the variable removed."""
+    monkeypatch.setenv("PLANETGEN_TEST_RUNNER_NO_REAP", "1")
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _fast_password_hashing(request, monkeypatch):
     """Every login, credential change and seeded admin user runs Argon2id at
     19 MiB and two passes in production (`adminAuth.hash_parameters`, SEC.32),

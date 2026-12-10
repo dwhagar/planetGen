@@ -363,6 +363,12 @@ def _services():
     return lane_services
 
 
+NO_REAP_ENVIRONMENT = "PLANETGEN_TEST_RUNNER_NO_REAP"
+"""str: When set, `reap_strays` ends nothing. The test session's conftest sets it for every test (TEST.948): a test that calls `main()` runs
+the runner inside a pytest worker, and the sweep of Redis databases 1 to 15 (no `--slot`) ended the queue workers of the tests running on
+the neighbouring workers ("HostError: the template ended before it answered")."""
+
+
 def reap_strays(databases=None):
     """
     TEST.393: ends the queue workers the run left behind (tests start real ones in sessions of their own, and a test that
@@ -370,6 +376,8 @@ def reap_strays(databases=None):
     how many and how old, or "" when there were none. `databases`: only the workers on those Redis databases (a `--slot` run's own,
     TEST.724), so a run never ends another run's workers on the same machine.
     """
+    if os.environ.get(NO_REAP_ENVIRONMENT):
+        return ""
     try:
         sys.path.insert(0, os.path.join(ROOT, "src"))
         try:
@@ -671,8 +679,13 @@ def rerun_failures(environment):
 
 
 def minutes(seconds):
-    """`<minutes> min <seconds> s` for a number of seconds; a float gives floats (`120.0 min 0.0 s`)."""
-    return f"{seconds // 60} min {seconds % 60} s"
+    """OPS.396: a number of seconds in the standard HMS form (`2h 0m 0s`, `55m 12s`, `9s`); floats are rounded to whole seconds."""
+    whole = int(round(seconds))
+    hours, rest = divmod(whole, 3600)
+    mins, secs = divmod(rest, 60)
+    if hours:
+        return f"{hours}h {mins}m {secs}s"
+    return f"{mins}m {secs}s" if mins else f"{secs}s"
 
 
 def main(argv=None):
