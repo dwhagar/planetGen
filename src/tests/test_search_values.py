@@ -28,7 +28,7 @@ def _rows(config, table, columns):
 
 
 PAGE = 100_000
-"""int: Rows a page asks for: more than the sample has bodies of any kind, so that a body the range holds is never cut by the page (TEST.953: with 300 rows a sample whose planets mostly have an air ran past one page, and the names that sort last were missing from the answer, though the range holds them)."""
+"""int: Rows a page asks for: more than the sample has bodies of any kind, so that a body the range holds is never cut by the page (TEST.954: with 300 rows a sample whose planets mostly have an air ran past one page, and the names that sort last were missing from the answer, though the range holds them)."""
 
 
 def _search(config, ranges=None, sorts=None):
