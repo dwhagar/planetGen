@@ -48,6 +48,19 @@ def test_the_family_of_the_evolved_cold_coma_and_molten_rows():
     assert md.family_of(drawn(a="a6", i="i1"), cold) == "rocky"           # a hot-zone body that is not molten outgasses
 
 
+def test_a_hot_zone_body_is_molten_by_its_dayside_when_locked_and_by_its_mean_surface_when_not():
+    """GEN.1958: a locked body's day side stays under the star, so the dayside temperature `tp_k` melts it; a body that is not locked has no lasting day side, so its melting is its mean surface
+    temperature `ts_k` (a lava world that the solve ends at 1,117 K is not a body whose surface melts)."""
+    day_hot_mean_cold = {"ts_k": 1117.0, "tp_k": 1450.0}
+    locked = Subject("terrestrial", {**day_hot_mean_cold, "tidally_locked": 1.0})
+    free = Subject("terrestrial", {**day_hot_mean_cold, "tidally_locked": 0.0})
+    unsaid = Subject("terrestrial", day_hot_mean_cold)
+    assert md.family_of(drawn(a="a6", i="i2"), locked) == "lava"
+    assert md.family_of(drawn(a="a6", i="i2"), free) == "rocky" and md.family_of(drawn(a="a6", i="i2"), unsaid) == "rocky"
+    hot_mean = Subject("terrestrial", {"ts_k": 1500.0, "tp_k": 1800.0, "tidally_locked": 0.0})
+    assert md.family_of(drawn(a="a6", i="i2"), hot_mean) == "lava"
+
+
 def test_every_gas_the_solver_can_make_of_the_budget_elements_is_in_the_gas_table():
     allowed = set(mixture_giant.METALS) | {"H", "He"}
     missing = [name for name in species_thermo.GASES
