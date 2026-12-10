@@ -27,9 +27,13 @@ COLUMNS = ("uid", "kind", "name", "component_id", "bubble_col", "bubble_row", "b
 """tuple: The columns `replace` writes and `get` reads (the table's, less `id` and `created_at`)."""
 
 DEFAULT_LIMIT = cloudcontents.DEFAULT_LIMIT
+"""int: The most objects `contents` lists when no limit is given: as many as a cloud's list (`cloudcontents.DEFAULT_LIMIT`)."""
 
 _FREE_POSITION = ("p.center_x_pc", "p.center_y_pc", "p.center_z_pc")
+"""tuple: The SQL of a free-standing object's galaxy-frame center, parsecs, on the alias `p`."""
+
 _SYSTEM_POSITION = ("p.galaxy_x_pc", "p.galaxy_y_pc", "p.galaxy_z_pc")
+"""tuple: The SQL of a system's galaxy-frame position, parsecs, on the alias `p`."""
 
 HELD_TABLES = tuple((kind, table, extra, _SYSTEM_POSITION if table == "star_systems" else _FREE_POSITION)
                     for kind, table, extra in cloudcontents.CONTENT_TABLES if table != "nebulae") + (

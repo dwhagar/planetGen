@@ -6,14 +6,15 @@ The orbit tree of a built star system in the database (GEN.311, GEN.269's storag
 A built system's stars hang in a tree of orbits, one `orbit_nodes` row per node, with the names and units of
 `scatter_nodes` (`db/scatter_systems.py`) so a fill copies a tree column for column and `physics.system_tree` places the
 members the same way. A plain binary is one node: the relative orbit of the secondary about the primary, in the orbit
-the pair was generated with. The old binary columns of `star_systems` stay filled until every reader has moved, and for
-a pair they equal the node.
+the pair was generated with. The copy of the pair's orbit that `star_systems` kept is gone (migration 0281, GEN.640
+slice d): only `binary_separation_km` stays on the row, for the readers of the pair's axis that do not read the tree.
 
 `write_dark_members` and `read_dark_members` store and load the members of the tree that are not stars (GEN.1013).
 `binary_nodes` makes the node of a generated pair (with the `interaction` its Roche geometry gives), `write_nodes` and
-`read_nodes` store and load a tree of `OrbitNode`s, and `member_row_values` is what each `stars` row says about its place
-in the tree (`parent_node_id`, offset from the system's center). `nodes_from_member_tree` takes the tree
-`generation.multistar.draw_member_tree` drew.
+`read_nodes` store and load a tree of `OrbitNode`s, and `star_places` is what each `stars` row says about its place
+in the tree (`parent_node_id`, offset from the system's center, slot). `nodes_from_member_tree` takes the tree
+`generation.multistar.draw_member_tree` drew. `pair_places_km` places the system's own pair from its node (GEN.640
+slice a), with `pair_node_no` and `slot_under` finding the node and the side each star hangs on.
 """
 
 from collections import namedtuple
@@ -27,7 +28,10 @@ from planetgen.physics import unit_registry as units
 _au_to_km = units.converter("au", "km")
 
 AU_KM = _au_to_km(1.0)
+"""float: Kilometers in an AU."""
+
 SOLAR_MASS_KG = constants.SOLAR_MASS_TO_KG
+"""float: Kilograms in a solar mass (`constants.SOLAR_MASS_TO_KG`)."""
 
 ROOT_NODE_NO = 0
 """int: The root node of a pair, as migration 0104 numbered it."""
@@ -41,12 +45,16 @@ DARK_COLUMNS = ("member_no", "parent_node_no", "slot", "kind", "mass_solar", "ra
 """tuple: The columns of `dark_members` after its key `star_system_id`, in the order of `stored_trees.DarkMember`'s fields."""
 
 _PairMember = namedtuple("_PairMember", ("kind", "radius_au", "mass", "initial", "largest_radius_au", "largest_mass_solar"))
+"""namedtuple: A star as `multistar.classify_pair` reads a member of a pair: its kind, its radius (AU) and mass now, its initial
+mass, and the largest radius and mass it has had (masses in solar masses)."""
 
 _COMPACT_CLASSES = {"VII": "white-dwarf", "NS": "neutron-star", "BH": "black-hole"}
 """dict: The Yerkes class of a remnant -> the member kind the Roche classifier knows it by."""
 
 
 def _pair_member(star):
+    """The `_PairMember` of a generated `Star`. A remnant that lost mass had its largest radius as its progenitor
+    (`member_record.progenitor_tip_au`); any other star's largest radius is its radius now."""
     kind = _COMPACT_CLASSES.get(star.yerkes_class, "main-sequence")
     mass_sol = star.mass / SOLAR_MASS_KG
     initial = getattr(star, "initial_mass_sol", None) or mass_sol
