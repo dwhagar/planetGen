@@ -891,8 +891,8 @@ update_guard() {
         "$VENV/bin/python" -m planetgen.cli.update_guard "$@")
 }
 
-# `update.sh --reset-jobs`: stops everything the update guard lists, kills the
-# queue workers and empties the jobs table, the work lease and the Redis queues
+# `update.sh --reset-jobs`: stops everything the update guard lists, then
+# empties the jobs table, the work lease and the Redis queues
 # (`planetgen.cli.reset_jobs`), once, before the guard is taken. Like the guard
 # it waits for a checkout and a virtual environment that have it.
 reset_jobs_once() {
