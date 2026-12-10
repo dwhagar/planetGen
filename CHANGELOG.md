@@ -2,6 +2,20 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5118+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The site's workers keep the star sampling tables after an update again, and root no longer follows a link or waits on a pipe planted where a table or a lock goes.
+
+### Fixed
+- PERF.305 (bug): after every update the site's workers kept no star sampling table at all. The update's version key step runs as root right after the update's cache wipe emptied the tables' folder, so the folder of the current code key was root's, the web server's user could not write in it, and root's tables there could be read by root alone: the workers built every table in every process (a galaxy's first sector fill took 267 s and 1.8 GB instead of 36 s and 0.5 GB, PERF.188) until the next update did the same again. What root makes in the tables' folder (a key's folder, a table, its lock) is now given that folder's owner through its descriptor (SEC.62's `backup.match_owner`), so from this update on the workers read the tables the update built and keep their own beside them. New test in `tests/test_band_table_cache.py` (as root): what root keeps in a folder of another user is that user's.
+
+### Security
+- SEC.71 (bug): a process that builds a star sampling table holds a lock file beside it, opened by name to append, and keeps the tables of one code key in a folder of their own inside the tables' folder (`/var/cache/planetgen/band-tables`), which belongs to the web server's user. Root builds tables there at every update (the version key step works out the generator battery after the update's cache wipe emptied the folder) and when it runs generation by hand, so a link planted under a lock's name made root create the file it names, such as `/etc/nologin`, which stops every login but root's, and a link put at a key folder's name had root read, lock and write tables in whatever folder it named. The lock is now opened with SEC.62's `backup.open_lock_file`: a link under its name is refused, never followed (the table is then built without the lock, as where locks cannot be had), and a lock file root makes is given the folder's owner, so the site's workers can still take it. Each key folder is opened once without following a link (`log.opened_folder`), and every name in it (the table, its lock, the new file a table is written to) is used through that descriptor; a key folder that is a link is refused and its table built without being kept. This file is one of the inputs of the tables' key, so the tables are built once more after the update. New tests in `tests/test_band_table_cache.py`: a link planted where a table's lock goes, or at a key folder's name, is not followed, and the table is still built.
+- SEC.73 (bug): a lock file already there (the backups' lock, the settings lock that the update's `config retire` takes as root, a sampling table's lock) was opened to append with nothing to stop a wait at a FIFO, and a kept table was read the same way, so a FIFO the web server's user made under such a name in its own folder held root's step there for good and the update hung. A lock already there is now opened the way a log file is (SEC.63's `log.open_log_file`: never through a link, a FIFO refused at once, only a regular file of one name), and a kept table is read only from a regular file. New tests in `tests/test_planted_links.py` and `tests/test_band_table_cache.py`: a FIFO under the settings lock's, the backup lock's, a table's or a table lock's name is refused at once, and the table is still built.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5117+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The swap script's status now agrees with its message when swap will not survive a reboot, and the permissions script takes the same state folder as the app.
