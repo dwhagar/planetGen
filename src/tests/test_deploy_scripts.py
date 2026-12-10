@@ -256,6 +256,52 @@ def test_the_update_never_offers_the_population_pass():
     assert "planetgen population" in shell
 
 
+def _execute_bit_lines(script):
+    """The lines of `script` (install.sh or update.sh) that give the checkout's scripts their execute bits: the owner they
+    read, if any, and each `find ... chmod +x`."""
+    with open(os.path.join(REPO_DIR, script), encoding="utf-8") as f:
+        lines = [line for line in f.read().splitlines() if not line.lstrip().startswith("#")]
+    return [line for line in lines if line.startswith("code_owner=") or (line.startswith("find ") and "chmod +x" in line)]
+
+
+@pytest.mark.parametrize("script", ["install.sh", "update.sh"])
+def test_the_scripts_get_their_execute_bits_through_no_link(script, tmp_path):
+    """SEC.72: root runs these lines over the checkout, which holds the web user's own folders (state/, jobs/). A link
+    planted there under a .sh or .py name is not followed (chmod follows a link it is handed), and, as root, a folder
+    of another owner is not walked at all; the checkout's own scripts still get their bits."""
+    checkout, outside = tmp_path / "checkout", tmp_path / "outside"
+    for folder in ("scripts", "src/html", "state"):
+        (checkout / folder).mkdir(parents=True)
+    outside.mkdir()
+    outside.chmod(0o700)
+    secret = outside / "secret.txt"
+    secret.write_text("private\n")
+    secret.chmod(0o600)
+    own_script, page = checkout / "scripts" / "real.sh", checkout / "src" / "html" / "wsgi.py"
+    for path in (own_script, page):
+        path.write_text("#!/bin/sh\n")
+        path.chmod(0o644)
+    (checkout / "state" / "a.sh").symlink_to(outside)
+    (checkout / "state" / "b.sh").symlink_to(secret)
+    (checkout / "src" / "html" / "c.py").symlink_to(secret)
+    theirs = None
+    if os.geteuid() == 0:          # as root: the web user's folder, another owner's, is not walked
+        theirs = checkout / "state" / "d.sh"
+        theirs.write_text("#!/bin/sh\n")
+        theirs.chmod(0o644)
+        os.chown(theirs, 65534, 65534)
+        os.chown(checkout / "state", 65534, 65534)
+    lines = _execute_bit_lines(script)
+    assert sum(line.startswith("find ") for line in lines) == 2, lines
+    subprocess.run(["bash", "-c", "set -euo pipefail; umask 022\n" + "\n".join(lines)], check=True,
+                   env={**os.environ, "SCRIPT_DIR": str(checkout), "HTML_DIR": str(checkout / "src" / "html")})
+    assert stat.S_IMODE(outside.stat().st_mode) == 0o700
+    assert stat.S_IMODE(secret.stat().st_mode) == 0o600
+    assert stat.S_IMODE(own_script.stat().st_mode) == 0o755 and stat.S_IMODE(page.stat().st_mode) == 0o755
+    if theirs is not None:
+        assert stat.S_IMODE(theirs.stat().st_mode) == 0o644
+
+
 # --- log-locations.py (OPS.5), run as the current user -----------------------
 
 LOG_LOCATIONS = os.path.join(APACHE_DIR, "log-locations.py")

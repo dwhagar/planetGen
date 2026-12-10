@@ -63,7 +63,7 @@ release is stamped.</p>
 <tbody>
 <tr>
 <td>UX</td>
-<td>UX.350</td>
+<td>UX.352</td>
 </tr>
 <tr>
 <td>MAP</td>
@@ -75,15 +75,15 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2036</td>
+<td>GEN.2051</td>
 </tr>
 <tr>
 <td>PERF</td>
-<td>PERF.305</td>
+<td>PERF.306</td>
 </tr>
 <tr>
 <td>DB</td>
-<td>DB.149</td>
+<td>DB.153</td>
 </tr>
 <tr>
 <td>API</td>
@@ -91,15 +91,15 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>ADM</td>
-<td>ADM.160</td>
+<td>ADM.163</td>
 </tr>
 <tr>
 <td>SEC</td>
-<td>SEC.59</td>
+<td>SEC.74</td>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.945</td>
+<td>TEST.959</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -107,11 +107,11 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>OPS</td>
-<td>OPS.393</td>
+<td>OPS.407</td>
 </tr>
 <tr>
 <td>DOC</td>
-<td>DOC.127</td>
+<td>DOC.128</td>
 </tr>
 <tr>
 <td>VIEW</td>
@@ -13840,6 +13840,24 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>open (bug hunt)</td>
 </tr>
 <tr>
+<td>ADM.160</td>
+<td>(bug) The backup download reads the whole archive into memory and may be cached</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>ADM.161</td>
+<td>(bug) Settings float options accept infinity</td>
+<td>none</td>
+<td>done (PR 7814, 2026-12-10)</td>
+</tr>
+<tr>
+<td>ADM.162</td>
+<td>(bug) planetgen config dies at import on a refused config.json</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
 <td>MAP.407</td>
 <td>A database with only migration bookkeeping answers 404 'no page at this address' on every page instead of saying there is no galaxy yet (bug, low)</td>
 <td>none</td>
@@ -19160,6 +19178,90 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>Run the determinism files nightly on main</td>
 <td>none</td>
 <td>open (Train Manager)</td>
+</tr>
+<tr>
+<td>OPS.393</td>
+<td>(bug) Warm-up paging spins forever when the listing total overcounts</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>OPS.394</td>
+<td>(bug) The run admin page misses the newest lines of a long run</td>
+<td>none</td>
+<td>done (PR 7786, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.395</td>
+<td>(bug) settle_references reset unties probables accepted by hand</td>
+<td>none</td>
+<td>done (PR 7789, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.396</td>
+<td>(bug) The hung-run line prints decimal minutes</td>
+<td>none</td>
+<td>done (PR 7791, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.397</td>
+<td>(bug) rewrite_citations reads // inside a JS string as a comment</td>
+<td>none</td>
+<td>done (PR 7790, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.398</td>
+<td>(bug) --help empties or rewrites files in three scripts</td>
+<td>none</td>
+<td>done (PR 7788, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.399</td>
+<td>(bug) 17 scripts read sys.argv without argparse</td>
+<td>none</td>
+<td>open (Lane 16)</td>
+</tr>
+<tr>
+<td>OPS.400</td>
+<td>(bug) Two measuring scripts crash on empty or short input</td>
+<td>none</td>
+<td>done (PR 7801, 2026-12-10)</td>
+</tr>
+<tr>
+<td>OPS.401</td>
+<td>(bug) The launcher counts reruns and yields as hand-outs</td>
+<td>none</td>
+<td>done (PR 7812, 2026-12-10)</td>
+</tr>
+<tr>
+<td>OPS.402</td>
+<td>(bug) Queue pressure reads the host's memory pressure inside a container</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>OPS.403</td>
+<td>(bug) The cloud setup script imports rq</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>OPS.404</td>
+<td>datasets.sh logs a component the log record does not know</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>OPS.405</td>
+<td>(bug) enable-swap.sh logs ERROR and exits 0</td>
+<td>none</td>
+<td>done (PR 7809, 2026-12-10)</td>
+</tr>
+<tr>
+<td>OPS.406</td>
+<td>(bug) set-permissions.sh defaults the state folder to the checkout's</td>
+<td>none</td>
+<td>done (PR 7809, 2026-12-10)</td>
 </tr>
 <tr>
 <td>DOC.120</td>
@@ -25686,6 +25788,66 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) A moon's stable range can end at 0 km, and a dropped moon comes back</td>
 </tr>
 <tr>
+<td>GEN.2036</td>
+<td>(bug) A world rated blue or green lists survival gear for its gravity</td>
+</tr>
+<tr>
+<td>GEN.2037</td>
+<td>Mantle carbon from the soot line scales the outgassing constant (fringe F8)</td>
+</tr>
+<tr>
+<td>GEN.2038</td>
+<td>(bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27)</td>
+</tr>
+<tr>
+<td>GEN.2039</td>
+<td>The land-life weathering factor (fringe F1)</td>
+</tr>
+<tr>
+<td>GEN.2040</td>
+<td>Early photosystem II shortens the steps from first life to oxygen (fringe F29)</td>
+</tr>
+<tr>
+<td>GEN.2041</td>
+<td>Pebble flux gives two modes of planet mass (fringe F14)</td>
+</tr>
+<tr>
+<td>GEN.2042</td>
+<td>(bug) Far too many planets are tidally locked</td>
+</tr>
+<tr>
+<td>GEN.2043</td>
+<td>(bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10</td>
+</tr>
+<tr>
+<td>GEN.2044</td>
+<td>(bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column</td>
+</tr>
+<tr>
+<td>GEN.2045</td>
+<td>(bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules</td>
+</tr>
+<tr>
+<td>GEN.2046</td>
+<td>Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr</td>
+</tr>
+<tr>
+<td>GEN.2047</td>
+<td>The column's stratosphere absorbs no sunlight</td>
+</tr>
+<tr>
+<td>GEN.2048</td>
+<td>(bug) The air table read a silicate-vapor air far too hot</td>
+</tr>
+<tr>
+<td>GEN.2049</td>
+<td>(bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate</td>
+</tr>
+<tr>
+<td>GEN.2050</td>
+<td>The moons of large trans-Neptunian bodies are too heavy</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -25958,6 +26120,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core</td>
 </tr>
 <tr>
+<td>PERF.305</td>
+<td>(bug) Web workers rebuild the sampling tables after every update</td>
+</tr>
+<tr>
 <td>SEC.2.1</td>
 <td>SEC.3</td>
 </tr>
@@ -26114,6 +26280,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) The page builders hold 22 British spellings and no guard reads them</td>
 </tr>
 <tr>
+<td>DOC.127</td>
+<td>The Object ID example shows 10 sector digits</td>
+</tr>
+<tr>
 <td>SEC.42</td>
 <td>Hardening after 8.1: pin and limit the workflows, harden the gunicorn unit, parse the SVG check with defusedxml</td>
 </tr>
@@ -26180,6 +26350,66 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>SEC.58</td>
 <td>(bug) The per-username sign-in lock counts each spelling of a name apart</td>
+</tr>
+<tr>
+<td>SEC.59</td>
+<td>(bug) The log mask ends a URL password at the first @</td>
+</tr>
+<tr>
+<td>SEC.60</td>
+<td>(bug) The Settings page and config get show the Redis URL password whole</td>
+</tr>
+<tr>
+<td>SEC.61</td>
+<td>(bug) Disabling TOTP clears sign-in failures before checking the code</td>
+</tr>
+<tr>
+<td>SEC.62</td>
+<td>(bug) Root follows links the web user can plant in the state folder</td>
+</tr>
+<tr>
+<td>SEC.63</td>
+<td>(bug) update.sh appends logs by name as root in a web-group folder</td>
+</tr>
+<tr>
+<td>SEC.64</td>
+<td>(bug) Root's commands write logs to paths from the web user's config</td>
+</tr>
+<tr>
+<td>SEC.65</td>
+<td>(bug) Root's unit debug writes and prune follow links</td>
+</tr>
+<tr>
+<td>SEC.66</td>
+<td>(bug) A restarted attempt's debug log copies any file its ledger names</td>
+</tr>
+<tr>
+<td>SEC.67</td>
+<td>(bug) stop_reason opens shared folders by name as root</td>
+</tr>
+<tr>
+<td>SEC.68</td>
+<td>(bug) The update cache wipe follows a swapped folder link</td>
+</tr>
+<tr>
+<td>SEC.69</td>
+<td>(bug) Root's cancel signals a process group named by a web-writable file</td>
+</tr>
+<tr>
+<td>SEC.70</td>
+<td>(bug) update.sh --reset-jobs kills processes named by Redis records</td>
+</tr>
+<tr>
+<td>SEC.71</td>
+<td>(bug) The band table lock follows a dangling link as root</td>
+</tr>
+<tr>
+<td>SEC.72</td>
+<td>(bug) update.sh's chmod follows links in state/ or jobs/</td>
+</tr>
+<tr>
+<td>SEC.73</td>
+<td>(bug) The backup lock open hangs on a planted FIFO</td>
 </tr>
 <tr>
 <td>TEST.1</td>
@@ -29906,6 +30136,62 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) The SQL tap misses parameter locks sent through a cursor</td>
 </tr>
 <tr>
+<td>TEST.945</td>
+<td>(bug) test_debug_mode's standalone list names the removed worker module</td>
+</tr>
+<tr>
+<td>TEST.946</td>
+<td>(bug) The gate's MySQL watchdog calls a slow-greeting server down at once</td>
+</tr>
+<tr>
+<td>TEST.947</td>
+<td>(bug) An in-process CLI run with --quiet leaves the planetgen logger at ERROR</td>
+</tr>
+<tr>
+<td>TEST.948</td>
+<td>Tests that call scripts/test.py main() unpatched reap other workers' queue processes</td>
+</tr>
+<tr>
+<td>TEST.949</td>
+<td>The pinned galaxy test runs past its cap alone</td>
+</tr>
+<tr>
+<td>TEST.950</td>
+<td>Two forced-system tests run past 900 s</td>
+</tr>
+<tr>
+<td>TEST.951</td>
+<td>(bug) test_supervisor builds another start time that matches one run in ten</td>
+</tr>
+<tr>
+<td>TEST.952</td>
+<td>pick_tests matches env inside envelope</td>
+</tr>
+<tr>
+<td>TEST.953</td>
+<td>Failure reruns drop the run's pytest options</td>
+</tr>
+<tr>
+<td>TEST.954</td>
+<td>test_search_values' helper cuts planets at 300 rows</td>
+</tr>
+<tr>
+<td>TEST.955</td>
+<td>(bug) The interrupted-run test's first sector cannot land inside its wait</td>
+</tr>
+<tr>
+<td>TEST.956</td>
+<td>The thin-air locked planet seed search runs past the 900 s cap</td>
+</tr>
+<tr>
+<td>TEST.957</td>
+<td>(bug) With no test Redis a test that runs a real plan writes to the product's Redis</td>
+</tr>
+<tr>
+<td>TEST.958</td>
+<td>(bug) The band table cache imported secrets inside the generation packages</td>
+</tr>
+<tr>
 <td>USR.1.1</td>
 <td>USR.2</td>
 </tr>
@@ -30371,6 +30657,26 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>DB.148</td>
 <td>(bug) update_sector skips _require_unique_name</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.149</td>
+<td>(bug) The count cache serves an old count after the last change</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.150</td>
+<td>(bug) A count started in a job process leaves a 10-minute claim</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.151</td>
+<td>Migration 0132 cannot be rerun after stopping mid-fill</td>
+<td>none</td>
+</tr>
+<tr>
+<td>DB.152</td>
+<td>(bug) Renaming a rogue planet's moon leaves its sector unmarked</td>
 <td>none</td>
 </tr>
 <tr>
@@ -31035,6 +31341,18 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>UX.349</td>
 <td>(bug) admin/stats flashes its success off-screen</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>UX.350</td>
+<td>(bug) The preview card is written non-atomically</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
+<td>UX.351</td>
+<td>(bug) The list jump box misses rows</td>
 <td>none</td>
 <td>open (bug hunt)</td>
 </tr>

@@ -11,6 +11,8 @@ lock, publishes that it is alive and since when, logs its turns, and exits after
   warm-up's start; a sign of life in Redis (`alive_key`) says it need not be, and a short claim (`starting_key`) keeps a burst of callers from starting two.
 * Its loop takes everything it touches as arguments (`Supervisor`: a clock, a store, a process table, the question "is there anything to watch?"), so the
   engine simulator (`/mnt/project-files/engine/stage0/enginesim.py`, OPS.212) can drive the real loop with a fake clock and fake store.
+* A duty whose turn fails does not stop the others and is tried again at the next turn. It is said once with its cause, counted, and carried in the sign of life (`failing`) until a turn of it
+  works (`Supervisor._failed`, OPS.357): a supervisor that takes its turns while one of its duties does nothing is alive and not well.
 """
 
 import fcntl
@@ -50,6 +52,9 @@ RECENT_SECONDS = 7 * 86400
 
 LOG_EVERY_TURNS = 30
 """int: The turns between the supervisor's own lines in the log (a turn that changes nothing is not worth a line each)."""
+
+FAILING_CAUSE_CHARS = 300
+"""int: How much of the error of a duty's failed turn the supervisor keeps and shows (`Supervisor._failed`)."""
 
 
 def lock_path():
@@ -100,6 +105,10 @@ def starting_key():
     return runrecord.supervisor_starting_key()
 
 
+FAILING_FIELD = "failing"
+"""str: The field of the sign of life that lists the duties whose turns are failing (`RedisStore.fault`), absent while every duty works."""
+
+
 class RedisStore:
     """What the supervisor reads and writes in Redis: its sign of life."""
 
@@ -116,6 +125,17 @@ class RedisStore:
     def retract(self):
         """Takes the sign of life down, as the supervisor does when it ends."""
         self.connection.delete(alive_key())
+
+    def fault(self, failing):
+        """Writes the duties whose turns are failing into the sign of life (OPS.357, `Supervisor.failing_now`), or takes the field away when none is: a supervisor that publishes its turns while one of
+        its duties does nothing is alive and not well, and whoever reads the sign of life is told."""
+        if failing:
+            pipe = self.connection.pipeline()
+            pipe.hset(alive_key(), FAILING_FIELD, json.dumps(failing))
+            pipe.expire(alive_key(), ALIVE_SECONDS)         # never a sign of life with no end: a field written to a key that had just run out would otherwise keep every later supervisor from starting
+            pipe.execute()
+        else:
+            self.connection.hdel(alive_key(), FAILING_FIELD)
 
     def note(self, now, what, reason=""):
         """Adds an act to the list the Queue page shows (OPS.214): what the supervisor did and why."""
@@ -264,7 +284,7 @@ LOST_RUNS_SECONDS = 30.0
 
 REPAIR_GRACE_SECONDS = 30.0
 """float: How long a stage may stand finished without its end having queued the next opening before the supervisor ends it (OPS.186): the unit that ends a stage is normally at it at once, and
-a conclusion can take a while, so a lease (`runrecord.ending_key`) still held is waited for however long it is."""
+a conclusion can take a while, so a lease (`runrecord.ending_key`) still held by a process that may be running is waited for however long it is (`runrecord.ending_held`)."""
 
 
 class Reconciler:
@@ -347,8 +367,8 @@ class Reconciler:
                 finished = runrecord._s(self.connection.hget(runrecord.stage_key(run_id, stage), "ended"))
                 if finished and self.clock() - float(finished) < REPAIR_GRACE_SECONDS:
                     continue
-                if self.connection.exists(runrecord.ending_key(run_id, stage)):
-                    continue            # a process is ending it now
+                if runrecord.ending_held(self.connection, run_id, stage):
+                    continue            # a process is ending it now (the lease of one that was killed at it does not count: the repair takes it over, OPS.336)
                 try:
                     done = repair(self.connection, run_id)
                 except Exception as exc:  # noqa: BLE001 -- a stage that could not be ended now is ended at the next turn, or fails the run through the unit's own failure
@@ -507,37 +527,95 @@ class Launches:
     what is ready; no template is started until a job needs one. The launcher, its control connection and its templates are made on the first turn that needs them and let go with the
     supervisor (`clear`: every job's pipe closes, so each finishes and exits at its next safe point).
 
+    **A control connection that is lost is replaced** (OPS.357). The launcher keeps one connection to the control database for the supervisor's life, and a connection of the store does not open
+    again by itself. After a restart of MySQL, or a connection the server dropped, every turn of the launcher raised, the supervisor went on past it (`Supervisor.turn`) and kept its sign of life
+    up: no job was handed out or settled again, the run stayed live, so the supervisor stayed busy and nothing took its place. A turn that fails with a lost connection (`store.is_lost_connection`)
+    now gives the launcher a new one (`_reconnect`) and fails still, for the supervisor to say; the launcher and the job processes it started are kept, the ends it had not written are settled at its
+    next turn (`Launcher.unsettled`), and a row it had marked and not forked is found by `Launcher.recover`, which looks at once.
+
     Args:
         connection (redis.Redis): The server the run records are on (what each kind has used lately, for the dispatch rule).
         make (callable, optional): `make()` returns the launcher; the simulator and the tests pass their own.
+        connect (callable, optional): `connect()` opens a connection to the control database: the launcher's own, and the one that takes its place; `store.get_control_connection` where left out.
     """
 
-    def __init__(self, connection, make=None, forker=None, also_held=None, hold=None):
+    label = "the hand-out of jobs"
+    """str: What the supervisor calls this duty when it says its turn failed (`Supervisor.turn`)."""
+
+    def __init__(self, connection, make=None, forker=None, also_held=None, hold=None, connect=None):
         self.connection, self.make = connection, make
         self.hold = hold                # the memory controller's `holding` (OPS.231), which the launcher asks before it admits
         self.forker = forker            # the supervisor's templates, shared with the light jobs (`lightjobs.LightJobs`); the launcher's own where left out
         self.also_held = also_held
+        self.connect = connect
         self.launcher = None
+        self.supervisor = None
+
+    def attach(self, supervisor):
+        """The supervisor that runs this duty, so a connection it replaces goes into the supervisor's acts."""
+        self.supervisor = supervisor
 
     def holders(self):
         """The claims of the jobs this duty holds, for the light jobs' dispatch (OPS.230)."""
         return self.launcher.holders() if self.launcher is not None else []
 
-    def _made(self):
+    def _connect(self):
         from planetgen.db import store
+        return (self.connect or store.get_control_connection)()
+
+    def _made(self):
         from planetgen.queue import jobhost, launcher, scheduler
-        return launcher.Launcher(store.get_control_connection(), self.forker or jobhost.TemplateSet(background=True), used=lambda: scheduler.usage(self.connection), redis=self.connection,
+        return launcher.Launcher(self._connect(), self.forker or jobhost.TemplateSet(background=True), used=lambda: scheduler.usage(self.connection), redis=self.connection,
                                  also_held=self.also_held, hold=self.hold)
 
     def turn(self):
-        """Returns how many jobs it started."""
+        """Returns how many jobs it started. A turn that failed because a connection to the database is gone looks at the launcher's own and replaces it if it is the one (`_reconnect`, OPS.357); the
+        failure is raised all the same, and the next turn works on the new connection."""
+        from planetgen.db import store
         if self.launcher is None:
             self.launcher = (self.make or self._made)()
-        if self._paused():
-            self.launcher.ended()           # a pause lets the jobs that run finish their piece and settles their ends, and forks nothing new (OPS.234)
-            self.launcher.recover()
-            return 0
-        return len(self.launcher.turn())
+        try:
+            if self._paused():
+                self.launcher.ended()           # a pause lets the jobs that run finish their piece and settles their ends, and forks nothing new (OPS.234)
+                self.launcher.recover()
+                return 0
+            return len(self.launcher.turn())
+        except Exception as exc:
+            if store.is_lost_connection(exc):
+                self._reconnect(exc)
+            raise
+
+    def _reconnect(self, cause):
+        """
+        Gives the launcher a new connection to the control database if its own is gone (OPS.357; see the class). A lost connection that was not the launcher's (its own still answers) changes
+        nothing, and neither does a database that is still away: the next turn fails the same way and asks again. The launcher, with the jobs it started and the ends it has not settled, is kept;
+        what the lost connection had not committed the server rolled back, so the launcher's look for rows with no process (`Launcher.recover`) is due at once.
+
+        Returns:
+            bool: Whether the launcher has a new connection.
+        """
+        from planetgen.db import store
+        old = self.launcher.control
+        try:
+            old.execute("SELECT 1").fetchone()
+            return False                    # it answers: the connection that was lost was another one, and its user's to replace
+        except Exception as exc:  # noqa: BLE001 -- anything but a lost connection is a connection that answers, with an error of its own
+            if not store.is_lost_connection(exc):
+                return False
+        try:
+            made = self._connect()
+        except Exception as exc:  # noqa: BLE001 -- the database is still away: the launcher keeps what it has, and the next failed turn asks again
+            log.swallowed("queue/supervisor", "Launches._reconnect", exc)
+            return False
+        self.launcher.control = made
+        self.launcher.recovered_at = None
+        try:
+            old.close()
+        except Exception as exc:  # noqa: BLE001 -- a connection that is gone has nothing to close
+            log.swallowed("queue/supervisor", "Launches._reconnect", exc)
+        if self.supervisor is not None:
+            self.supervisor.act("gave the launcher a new connection to the control database", f"its own was lost ({type(cause).__name__}: {cause})")
+        return True
 
     def _paused(self):
         """Whether the queues are paused by hand (`pause`)."""
@@ -578,6 +656,8 @@ class Supervisor:
         self.since = None
         self.turns = 0
         self.idle_since = None
+        self.failing = {}               # place in `duties` -> what is known of a duty whose last turn failed (`_failed`, OPS.357)
+        self._faulted = False           # whether the store's sign of life says a duty is failing (`RedisStore.fault`)
 
     def say(self, text):
         """One line of the supervisor's own: to `lines` where a test gave it, else to the log at debug level (area `queue`)."""
@@ -606,14 +686,49 @@ class Supervisor:
         self.turns += 1
         self.store.publish(self.pid, self.since, now, self.turns)
         busy = bool(self.store.busy())
-        for duty in self.duties:
+        for place, duty in enumerate(self.duties):
             try:
                 duty.turn()
             except Exception as exc:  # noqa: BLE001 -- a turn that failed is the next turn's to do again, and one duty failing leaves the others
+                self._failed(place, duty, exc, now)
                 log.swallowed("queue/supervisor", "Supervisor.turn", exc)
+            else:
+                self._worked(place, now)
+        failing = self.failing_now()
+        fault = getattr(self.store, "fault", None)          # a store that keeps no faults (the simulator's) is not asked
+        if fault is not None and (failing or self._faulted):
+            fault(failing)              # at every turn while a duty is failing (a turn longer than the sign of life lasts leaves a new one with no such field), and once when none is any more
+            self._faulted = bool(failing)
         if self.turns == 1 or self.turns % LOG_EVERY_TURNS == 0:
-            self.say(f"The supervisor {self.pid}, turn {self.turns}: {'something to watch' if busy else 'nothing to watch'}.")
+            unwell = "".join(f"; {item['duty']} has failed for {item['turns']} turn(s): {item['cause']}" for item in failing)
+            self.say(f"The supervisor {self.pid}, turn {self.turns}: {'something to watch' if busy else 'nothing to watch'}{unwell}.")
         return busy
+
+    def _failed(self, place, duty, exc, now):
+        """
+        Notes that the turn of `duty` failed (OPS.357). The supervisor goes on past it, as it always did: the next turn does it again, and the other duties are not held up. But it used to go on in
+        silence (one debug line a turn) with its sign of life up, which is how a launcher that had lost its connection handed out nothing for the rest of a supervisor's life and nobody was told. Now
+        the first failed turn of a duty is said once with its cause, as an act the Queue page shows and as a warning in the log; a failure of another kind is said again; every failed turn is
+        counted; and the duty stays in `failing` (and so in the sign of life, `RedisStore.fault`) until a turn of it works.
+        """
+        label = getattr(duty, "label", None) or f"the duty {type(duty).__name__}"
+        kind, cause = type(exc).__name__, f"{type(exc).__name__}: {exc}"[:FAILING_CAUSE_CHARS]
+        was = self.failing.get(place)
+        if was is None or was["kind"] != kind:
+            self.act(f"{label} failed", cause)
+            log.warning(f"The supervisor {self.pid}: {label} failed, and is tried again at every turn: {cause}")
+        self.failing[place] = {"duty": label, "kind": kind, "cause": cause, "since": was["since"] if was else now, "turns": (was["turns"] if was else 0) + 1}
+
+    def _worked(self, place, now):
+        """Notes that the turn of the duty at `place` worked: one that had been failing is said to work again, with how long it did not."""
+        was = self.failing.pop(place, None)
+        if was is not None:
+            self.act(f"{was['duty']} works again", f"after {was['turns']} failed turn(s) in {format_duration_seconds(max(now - was['since'], 0.0))}")
+
+    def failing_now(self):
+        """The duties whose last turn failed, in the order they run: each `duty` (what the supervisor calls it), `cause` (the error of its last failed turn), `since` (Unix seconds of the first failed
+        turn of this spell) and `turns` (how many have failed in a row). Empty when every duty works."""
+        return [{"duty": item["duty"], "cause": item["cause"], "since": item["since"], "turns": item["turns"]} for _place, item in sorted(self.failing.items())]
 
     def run(self, max_turns=None):
         """
@@ -650,6 +765,7 @@ def overview(connection):
     """
     What the Queue page and `GET /api/admin/work/supervisor` show of the supervisor (OPS.214): `alive`, and while it is, its `pid`, `since` and `turn_at` (Unix seconds) and `turns`; and
     `recent`, its latest acts newest first, each `at`, `what`, `reason`.
+    While a duty's turns are failing (OPS.357) it also has `failing`: each `duty`, `cause`, `since` (Unix seconds) and `turns` (`Supervisor.failing_now`); the key is absent while every duty works.
     """
     fields = {runrecord._s(k): runrecord._s(v) for k, v in connection.hgetall(alive_key()).items()}
     recent = []
@@ -661,6 +777,13 @@ def overview(connection):
     body = {"alive": bool(fields), "recent": recent}
     if fields:
         body.update(pid=int(fields["pid"]), since=float(fields["since"]), turn_at=float(fields["turn_at"]), turns=int(fields["turns"]))
+        try:
+            failing = json.loads(fields.get(FAILING_FIELD) or "[]")
+        except ValueError:
+            failing = []
+        failing = [item for item in failing if isinstance(item, dict)] if isinstance(failing, list) else []      # written by `RedisStore.fault` alone; anything else in the field is no fault to show
+        if failing:
+            body["failing"] = failing
     return body
 
 
