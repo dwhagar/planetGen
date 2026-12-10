@@ -25,7 +25,7 @@ import math
 
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
 from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
-from planetgen.physics import hill_perturbers, planet_moons, trojan_bodies, trojans
+from planetgen.physics import vec3, hill_perturbers, planet_moons, trojan_bodies, trojans
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
 from planetgen import tuning
 from planetgen.util import draw
@@ -1277,8 +1277,8 @@ def settle_moon_tilts(planets, host_mass_kg, only=None):
                 continue
             stream = draw.Stream(f"cassini-figure:{float(moon.mass)!r}:{float(moon.distance)!r}:{float(planet.mass)!r}:{float(moon.radius)!r}")
             heat = internal_heat_flux_w_m2(moon) + (getattr(moon, "tidal_flux_w_m2", None) or 0.0)
-            new_tilt = cassini_state.locked_moon_tilt_deg(moon, planet, heat, moon.period, stream.random())
             frame = moon.build.frame_axis
+            new_tilt = cassini_state.locked_moon_tilt_deg(moon, planet, heat, moon.period, stream.random(), _laplace_planes(moon, planet, frame))
             equator_axis = spin.turn_from_axis(axis, frame) if frame is not None else axis
             normal = spin.orbit_normal(moon.orbital_inclination_deg or 0.0, moon.orbital_ascending_node_deg or 0.0)
             new_axis = spin.carry_axis(equator_axis, normal, normal, new_tilt)
@@ -1289,6 +1289,18 @@ def settle_moon_tilts(planets, host_mass_kg, only=None):
             daylight.generate(moon, planet)
             changed += 1
     return changed
+
+
+def _laplace_planes(moon, planet, frame):
+    """GEN.2045: `(spin_axis, orbit_normal, moon_normal)` for `cassini_state.locked_moon_tilt_deg`, in the system's frame: the planet's spin axis and orbit normal, and the moon's orbit normal (its elements are against its planet's equator,
+    set in the system's frame by `frame`, the planet's axis when the moon was turned onto it). `None` for a planet with no spin axis, whose equator is then taken as its orbit plane."""
+    spin_axis = spin.spin_axis_of(planet)
+    if spin_axis is None:
+        return None
+    moon_normal = spin.orbit_normal(moon.orbital_inclination_deg or 0.0, moon.orbital_ascending_node_deg or 0.0)
+    if frame is not None:
+        moon_normal = spin.turn_to_axis(moon_normal, frame)
+    return vec3.unit(spin_axis), vec3.unit(spin.orbit_normal_of(planet)), vec3.unit(moon_normal)
 
 
 def _retilt(body, axis, new_tilt):

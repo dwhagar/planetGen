@@ -155,3 +155,52 @@ def test_the_exact_relation_is_satisfied_by_the_tilt_it_returns():
 def test_the_sum_of_the_modes_is_at_most_a_right_angle():
     modes = [ov.Mode(-1.0, math.radians(60.0))] * 6
     assert cs.tilt_deg(modes, 0.0) == 90.0
+
+
+def _unit_tilted(angle_deg, azimuth_deg=0.0):
+    a, z = math.radians(angle_deg), math.radians(azimuth_deg)
+    return (math.sin(a) * math.cos(z), math.sin(a) * math.sin(z), math.cos(a))
+
+
+def _angle_deg(a, b):
+    return math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(a, b))))))
+
+
+def test_the_laplace_pole_is_the_planets_equator_where_the_bulge_wins_and_its_orbit_plane_where_the_star_does():
+    """GEN.2045: the pole lies where the two pulls balance, `w_J sin(2 theta) = w_s sin(2 (eps - theta))`; the spin axis turned over gives the same plane."""
+    orbit, spin_axis = (0.0, 0.0, 1.0), _unit_tilted(40.0)
+    assert _angle_deg(cs.laplace_pole(spin_axis, orbit, 1.0, 1e-6)[0], spin_axis) < 0.01
+    assert _angle_deg(cs.laplace_pole(spin_axis, orbit, 1e-6, 1.0)[0], orbit) < 0.01
+    pole, rate = cs.laplace_pole(spin_axis, orbit, 1.0, 1.0)
+    assert _angle_deg(pole, spin_axis) == pytest.approx(20.0, abs=1e-6)        # equal pulls: halfway
+    assert 1.0 * math.sin(2 * math.radians(_angle_deg(pole, spin_axis))) == pytest.approx(1.0 * math.sin(2 * math.radians(_angle_deg(pole, orbit))))
+    flipped, flipped_rate = cs.laplace_pole(tuple(-c for c in spin_axis), orbit, 1.0, 1.0)
+    assert _angle_deg(flipped, pole) < 1e-3 and flipped_rate == pytest.approx(rate)
+    assert cs.laplace_pole(orbit, orbit, 0.25, 1.0) == (orbit, 1.25)        # no obliquity: the sum of the two rates
+
+
+def test_a_moon_far_out_round_a_tipped_planet_is_held_to_its_orbit_plane_not_its_planets_equator():
+    """GEN.2045: a moon 3 degrees off its planet's orbit plane, round a planet whose equator is 40 degrees off it, has the 3-degree orbit of the star's Laplace plane, not the 40 degrees of the equator it is
+    measured against (seed 50087's Eljizos IIa, 21.97 degrees from the equator of a planet tipped 143.8 degrees, came out at 54.3 degrees against 10.3 before the sign of GEN.1981)."""
+    planet = SimpleNamespace(mass=1.7e24, radius=5160.0, period=0.2535, rotation_period_hours=5.09, body_type="t")
+    moon = _moon(planet, 1.17e22, 949.4, 107000.0, 3.0, 0.18)
+    orbit = (0.0, 0.0, 1.0)
+    planes = (_unit_tilted(40.0), orbit, _unit_tilted(3.0, 90.0))
+    held = cs.locked_moon_tilt_deg(moon, planet, 0.02, 0.0208, 0.5, planes)
+    plain = cs.locked_moon_tilt_deg(moon, planet, 0.02, 0.0208, 0.5)           # 3 degrees from a plane that is the Laplace plane
+    assert held == pytest.approx(plain, rel=0.02)
+    wrong = SimpleNamespace(**{**vars(moon), "orbital_inclination_deg": _angle_deg(planes[0], planes[2])})
+    assert cs.locked_moon_tilt_deg(wrong, planet, 0.02, 0.0208, 0.5) > 2.0 * held        # the equator's angle as the inclination: what the code did
+
+
+def test_the_moon_and_the_galilean_moons_keep_their_tilts_when_the_laplace_plane_is_found_from_the_axes():
+    """GEN.2045: the Moon's orbit is 5.145 degrees from the ecliptic, the Earth's equator 23.44 degrees from it (the Moon's Laplace plane is near the ecliptic: the star wins); Io, Europa, Ganymede and Callisto
+    lie in the equator of Jupiter, which is 3.1 degrees from its orbit."""
+    ecliptic = (0.0, 0.0, 1.0)
+    moon = _moon(EARTH, 7.346e22, 1737.4, 384400, 0.0, 1.0)
+    own = cs.locked_moon_tilt_deg(moon, EARTH, 0.02, 27.32 / 365.25, 0.0, (_unit_tilted(23.44), ecliptic, _unit_tilted(5.145, 90.0)))
+    assert 5.0 <= own <= 6.7
+    jupiter_axis = _unit_tilted(3.1)
+    for mass, radius, a_km, period_d, inclination, flux, low, high in ((8.93e22, 1821.6, 421800, 1.769, 0.04, 2.5, 0.0, 0.04), (4.8e22, 1560.8, 671100, 3.551, 0.47, 0.1, 0.05, 0.25)):
+        galilean = _moon(JUPITER, mass, radius, a_km, inclination, 5.2)
+        assert low <= cs.locked_moon_tilt_deg(galilean, JUPITER, flux, period_d / 365.25, 0.5, (jupiter_axis, ecliptic, _unit_tilted(3.1 + inclination, 0.0))) <= high
