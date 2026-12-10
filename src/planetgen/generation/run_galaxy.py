@@ -2339,7 +2339,7 @@ def _neighborhood_candidates(center, radius_pc, edge_pc, config, bounds, args=No
 
 
 def _report_fill_order(candidates, edge_pc):
-    """One line on how well the fill order walks (GEN.101): the sectors, the steps between neighbours and the jumps
+    """One line on how well the fill order walks (GEN.101): the sectors, the steps between neighbors and the jumps
     where the ball cuts the curve, with their mean and longest length in sector edges; nothing for a run of one."""
     steps, jumps, mean, longest = fill_order.step_statistics(candidates, edge_pc)
     if not steps:

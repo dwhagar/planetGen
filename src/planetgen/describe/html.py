@@ -7,7 +7,7 @@ text and markdown.
 Every number is a `<span class="qty" data-q="length" data-si="...">` (the markup `web/lib/fmt.quantity_html` writes), so
 `static/units.js` shows it in the reader's unit system; a quantity with no ladder (a radius, a dose, a count) is plain
 text. All text is escaped, whatever the Document holds. The tables carry the classes `doc-facts`, `doc-ratings` and
-`doc-composition`, and a rating's tier its colour class (`tier-blue` to `tier-red`), which `static/style.css` draws in
+`doc-composition`, and a rating's tier its color class (`tier-blue` to `tier-red`), which `static/style.css` draws in
 both themes. The six symbols of UX.101 are not drawn yet: a rating names its tier in words.
 """
 

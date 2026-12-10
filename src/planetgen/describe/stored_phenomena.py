@@ -57,6 +57,8 @@ def _speed(detail):
 
 
 def _rogue_kind(detail):
+    """The kind of a stored rogue planet in words, its `kind_label`: "Brown Dwarf" for a row of the brown-dwarf mass bin, "Gas Giant"
+    for one whose `planet_type` is `g`, else "Terrestrial"."""
     if detail.get("mass_bin") == "brown-dwarf":
         return "Brown Dwarf"
     return "Gas Giant" if detail.get("planet_type") == "g" else "Terrestrial"
