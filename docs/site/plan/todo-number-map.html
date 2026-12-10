@@ -75,7 +75,7 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>GEN</td>
-<td>GEN.2031</td>
+<td>GEN.2036</td>
 </tr>
 <tr>
 <td>PERF</td>
@@ -91,15 +91,15 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>ADM</td>
-<td>ADM.159</td>
+<td>ADM.160</td>
 </tr>
 <tr>
 <td>SEC</td>
-<td>SEC.58</td>
+<td>SEC.59</td>
 </tr>
 <tr>
 <td>TEST</td>
-<td>TEST.943</td>
+<td>TEST.945</td>
 </tr>
 <tr>
 <td>USR</td>
@@ -107,11 +107,11 @@ release is stamped.</p>
 </tr>
 <tr>
 <td>OPS</td>
-<td>OPS.391</td>
+<td>OPS.393</td>
 </tr>
 <tr>
 <td>DOC</td>
-<td>DOC.126</td>
+<td>DOC.127</td>
 </tr>
 <tr>
 <td>VIEW</td>
@@ -13834,6 +13834,12 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>open (Lane 16, PR 7750)</td>
 </tr>
 <tr>
+<td>ADM.159</td>
+<td>(bug) Restoring the oldest backup of a full folder deletes it and answers 500</td>
+<td>none</td>
+<td>open (bug hunt)</td>
+</tr>
+<tr>
 <td>MAP.407</td>
 <td>A database with only migration bookkeeping answers 404 'no page at this address' on every page instead of saying there is no galaxy yet (bug, low)</td>
 <td>none</td>
@@ -18469,7 +18475,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.276</td>
 <td>A unit held with IndexError (sky charting, bright star scatter)</td>
 <td>none</td>
-<td>open (Lane 16)</td>
+<td>closed (not reproduced, 2026-12-09)</td>
 </tr>
 <tr>
 <td>OPS.277</td>
@@ -18967,7 +18973,7 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>OPS.361</td>
 <td>(bug) The memory-kill floor reads what the launcher records</td>
 <td>none</td>
-<td>open (bug hunt)</td>
+<td>closed (copy of OPS.385, 2026-12-09)</td>
 </tr>
 <tr>
 <td>OPS.362</td>
@@ -19142,6 +19148,18 @@ to 7.42.0), so no status says &quot;next release&quot; any more.</p>
 <td>(bug) run_sector's planet counts disagree</td>
 <td>none</td>
 <td>done (PR 7756, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.391</td>
+<td>(bug) The release stamp leaves the pages that print the version stale</td>
+<td>none</td>
+<td>done (PR 7769, 2026-12-09)</td>
+</tr>
+<tr>
+<td>OPS.392</td>
+<td>Run the determinism files nightly on main</td>
+<td>none</td>
+<td>open (Train Manager)</td>
 </tr>
 <tr>
 <td>DOC.120</td>
@@ -25648,6 +25666,26 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K</td>
 </tr>
 <tr>
+<td>GEN.2031</td>
+<td>(bug) Carbon burial compares the source after the rise with the sink at the old balance</td>
+</tr>
+<tr>
+<td>GEN.2032</td>
+<td>(bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression</td>
+</tr>
+<tr>
+<td>GEN.2033</td>
+<td>(bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more</td>
+</tr>
+<tr>
+<td>GEN.2034</td>
+<td>(bug) A world can lose all its carbon as methane before photolysis keeps it</td>
+</tr>
+<tr>
+<td>GEN.2035</td>
+<td>(bug) A moon's stable range can end at 0 km, and a dropped moon comes back</td>
+</tr>
+<tr>
 <td>MAP.2.1</td>
 <td>MAP.16</td>
 </tr>
@@ -26072,6 +26110,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <td>(bug) The life class page writes Colour</td>
 </tr>
 <tr>
+<td>DOC.126</td>
+<td>(bug) The page builders hold 22 British spellings and no guard reads them</td>
+</tr>
+<tr>
 <td>SEC.42</td>
 <td>Hardening after 8.1: pin and limit the workflows, harden the gunicorn unit, parse the SVG check with defusedxml</td>
 </tr>
@@ -26134,6 +26176,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>SEC.57</td>
 <td>(bug) The job argument encoder stores the MySQL password in the Redis job hash</td>
+</tr>
+<tr>
+<td>SEC.58</td>
+<td>(bug) The per-username sign-in lock counts each spelling of a name apart</td>
 </tr>
 <tr>
 <td>TEST.1</td>
@@ -29850,6 +29896,14 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).</p>
 <tr>
 <td>TEST.942</td>
 <td>(bug) The deploy health wait checks its deadline before it prints</td>
+</tr>
+<tr>
+<td>TEST.943</td>
+<td>(bug) The missing job row test checks a code that PR 7415 removed</td>
+</tr>
+<tr>
+<td>TEST.944</td>
+<td>(bug) The SQL tap misses parameter locks sent through a cursor</td>
 </tr>
 <tr>
 <td>USR.1.1</td>

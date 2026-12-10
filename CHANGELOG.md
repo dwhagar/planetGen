@@ -2,6 +2,86 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5089+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The TODO list files the evening's finds, moves four new features to 8.2 and records the nightly determinism run
+
+### Changed
+
+- The TODO list files GEN.2031 to GEN.2035, DOC.126, TEST.944, OPS.392, ADM.159 and SEC.58, records OPS.391 and TEST.943 as done, retires GEN.2022 and DOC.123 to DOC.125, closes OPS.361 (a copy of OPS.385) and OPS.276 (not reproduced), moves GEN.1434, GEN.1438, GEN.1466 and GEN.1493 to 8.2 on Boss's answer, adds the first physics thread's evidence to GEN.1803, and names the open physics pull requests of Lanes 04 and 07.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5088+db288.gen150.api15] - 2026-12-09
+
+**Headline:** Four more modules of the generation package (the host of a pair's circumbinary planets, the shared base of the small bodies, the satellite galaxies and the irregular moons) now describe what they do today: 13 descriptions are new and 13 are corrected or extended, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 7g, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It is the five files of the generation package (`src/planetgen/generation`) that were held for another lane's open work when the earlier parts were read, line by line, and these 4 modules change: `irregular_moons.py`, `pair_host.py`, `satellites.py` and `small_body.py`. `pair_orbit.py` was read and needs nothing.
+- 13 new docstrings on what had none: in `satellites.py` (5) the points of the radius table and the four helpers that make a link's stream, a truncated normal scatter, an isotropic direction and a satellite's seed; in `irregular_moons.py` (4) `IrregularMoon.retrograde`, `IrregularMoon.from_dict`, `IrregularSet.to_dict` and `NO_IRREGULARS`; in `pair_host.py` (2) `FIELD_UNITS` and `_summed`; in `small_body.py` (2) `_encode` and `_decode`.
+- `irregular_moons.py`: the module text names what a planet catches of each inner belt whose nearest edge lies within `ENCOUNTER_REACH_AU` of its orbit (GEN.1085), says that a body of an inner belt at least as heavy as the belt's lightest stored member is, while one is left, the stored member nearest it in mass and keeps its rank, says that the caught mass leaves the disks and belts it came from (`take_from_disks`, `take_from_belts`) and that `keep_stable` drops a moon whose orbit stops staying, and names CD2 of section 6.194 beside IW1 to IW4; `IrregularMoon` lists its three strength fields; `IrregularSet.to_dict` says `belt_remainders` is not saved; `Source` gives `host` a line of its own; and `for_planet` says when a planet gets none (it said a planet with no outer disk and no gas window gets none, which left out the inner belts).
+- `pair_host.py`: the class lists the fields it sets (type, temperature and radius, age and lifespan, metallicity, snow line, habitable zone, perimeter and heliosphere) and says the metallicity is not stored; `SERIALIZABLE_FIELDS` says a star's later fields (its spin, activity, metallicity, snow line and disk) are not among them; the references to `Star.calculate_system_perimeter` and `Star.calculate_galactic_orbit` name `StellarObject`, where both are defined; and the path comment at the top names this file (it named `binary.py`).
+- `small_body.py`: the module text says the shared save and load covers the makeup the composition was taken from and the gases of a coma as well as the composition, and that a field keeps its composition as pairs and saves it its own way; `__init__` says what the shared preamble does. `satellites.py`: link 7 says a stripped satellite's mean age is raised to just past the oldest at which it still forms stars (it said to the oldest at which it forms no stars), as `age_with_gas_by_distance` says and does.
+- Units and spellings in the touched text are American ("watts", "color" and "aluminum-26 ratio"), a docstring in `small_body.py` reads "does not hold it", and two blank lines stand before `PairHost` and before the `object_timing` import. The field `aluminium_26_ratio` keeps its name, since renaming it would change code.
+- Two first lines of existing docstrings changed: `SmallBody.__init__` (it began with "Args:"), which the architecture map shows (the release stamp rebuilds the map after the merge), and `PairHost.SERIALIZABLE_FIELDS`, an attribute's, which no generated page reads.
+- What the reading found that is not a comment went to the bug hunt: a pair host read back from a store has no [Fe/H] (`PairHost.from_dict` and `store._binary_proxy_row_to_dict` do not set it), where the host the run made has its primary's. `PairHost.from_dict` is left as it is for the bug hunt's fix.
+- How it was checked: for each of the 4 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; the constants census puts every constant in the class it had; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5087+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The test of the log line for a job whose row is gone checks what the line says, not a TODO code.
+
+### Fixed
+- TEST.943: `test_a_missing_job_row_is_logged_once_per_step_with_where_and_that_the_cause_is_unknown` still asserted `"OPS.296"` in the job runner's line, which PR 7415 (no TODO codes in shown strings) removed, so it was red on main. It now asserts what the line says: the row id, where, that the row is gone, that the step runs on, and that what removed it is not known.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5086+db288.gen150.api15] - 2026-12-09
+
+**Headline:** Seven more modules of the database package (the parity file, the Galaxy Map's block nodes, the object index, the saved sector paths, the parity repair, the block light sums and the column unit list) now describe what they do today: 92 descriptions are new and 28 are corrected, extended or respelled, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 8d, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It is the fourth part of the database package (`src/planetgen/db`), read line by line, and these 7 modules change: `block_lights.py`, `column_units.py`, `nodes.py`, `objectindex.py`, `parity_file.py`, `repair.py` and `sector_paths.py`.
+- 92 new docstrings on what had none: in `parity_file.py` (29) the record format's constants, the table of open files and its lock, the methods of a slot, a record and an index entry, the file's private state and its lock, scan and read helpers; in `block_lights.py` (22) the insert and the write batch, the unit factors, the order of blocks, the sum statements and their parts, the row builders, the guard against a value that is not a number and the shells that hold objects; in `repair.py` (15) the seven outcomes, the progress step, the result line and the count, the column types an inserted row is filled for, the key and value readers and the refusal inside a write; in `objectindex.py` (12) the solar mass, the body and phenomenon kinds, a system's class and mass, the sources, the kind check, the write statement, the two counts and the Redis client; in `sector_paths.py` (8) the parsec and year, the sector lookup, a sector's center, the neighborhoods' start and their two lists, and the progress counter; in `nodes.py` (5) the address of a star and of a point and three helpers inside `galaxy_nodes`; in `column_units.py` (1) the seconds in a year.
+- `parity_file.py`: a scan that ends at a tail shorter than a header, at a record cut short or at a last record that fails its CRC has met a torn write; only a header that does not parse with a header's length of file left is damage (it said every tail longer than a header was damage). `nodes.py`: the module and `galaxy_nodes` name the charted-region keys (`name`, `parent`, `extent`, `charted` and `regions`), the stamp a node is kept under also covers the naming key in force (GEN.70), a key asked in another spelling is answered under both, `_outer_shell` gives 0 when nothing is placed (it said `None`), and `populated_node_keys` says that level 1 lists what level 3 does, since the block tables hold no level-1 rows and `all_node_keys` passes 1.
+- `objectindex.py`: a build writes one `INSERT ... SELECT` for each chunk of ids (it said row by row); `refresh` takes `database` and starts from the kind's last run (it named a `since` argument); a moon counts as changed when its system or its free planet is; a second count that still differs after the sweep writes the kind whole; after an orbital update the warm-up builds the index whole; and `BELT_NAME_SQL` says how a trojan region is named. `sector_paths.py`: a `galaxy` run settles the paths in its `settle` stage, after the territories (it said as its last step, through `settle_sectors`), and `planetgen settle --since TIME` does it after a `sectors` run, both through the queue's `settle-sector-paths` command and `settle_batch`; only an edit through the API calls `settle_sectors`; the orbit update also redoes the sectors something moved out of; and `sectors_to_settle` names the error a missing sector raises.
+- `repair.py`: `repair` works through the decision table itself (`parity.classify` writes the same table as code and is not called here); an unreadable sector is not drawn again, and its table is rebuilt with `repair-db --salvage TABLE`, a normal restart and `repair-db --reload TABLE`; `Result` and `Report` list their fields (`Result` said its reason is for "the last two" outcomes, which are now the two redraws); and `find_damaged` returns `(id, why)` pairs for the unreadable sectors. `block_lights.py`: `refresh_chain` and `refresh_sectors` make the cells' parts current before the blocks, and `refresh_chain` returns the rows written. `column_units.py`: the counts in its first paragraph are of the time before DB.76.
+- British spellings in the touched text are American ("neighbor", "neighborhood" and "meters" in `sector_paths.py`, "kilometers" in `objectindex.py`), a comment in `column_units.py` reads "does not hold", and two blank lines stand before `nodes.ancestor_at`. The names in the code spelled the British way (`_neighbour_centers`, `_Neighbourhoods`, `NEIGHBOUR_REACH_EDGES` and the `neighbourhoods` argument) stay, since renaming them would change code.
+- Six first lines of existing docstrings changed, for the rebuild of the generated pages by the TODO thread; none is a module's: four only in spelling (`objectindex.KM_PER_LY`, `sector_paths._read_masses`, `sector_paths._Neighbourhoods` and `sector_paths.settle_batch`), and two in what they say (`repair.Result`, and `sector_paths.SETTLE_BATCH`, which now names `settle_batch`).
+- What the reading found that is not a comment is for the last cleanup change: nothing calls `sector_paths._point_masses`; nothing reads `ParityFile.records_seen`; and `repair` repeats the decision table of `parity.classify` instead of calling it.
+- How it was checked: for each of the 7 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; the constants census puts every constant in the class it had; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5085+db288.gen150.api15] - 2026-12-09
+
+**Headline:** A release no longer leaves the site and the architecture map out of date on main.
+
+### Fixed
+- OPS.391: the release commit changes `README.md`'s version badge and `src/planetgen/_version.py`, and `docs/site/repo/README.html`, `docs/site/nav.json` and `docs/generated/architecture-map.html` print them, so `build_docs_site.py --check`, `test_the_site_is_up_to_date` and the architecture map's own check went red on main after every release, and every PR that rebuilt the pages collided on those three files. `scripts/bump_version.py` now runs the builders of `VERSION_PAGE_BUILDERS` (the architecture map and the site) in the checkout after it writes a release, and the release commit adds their outputs. The stamp workflow installs `markdown-it-py` (the version of `requirements.lock`) for the site builder. A builder that fails stops the stamp and names itself. A trial stamp of a note on the tree moved exactly those three pages and left both checks green.
+- Tests: `test_bump_version.py` (a stamp rebuilds the pages, a committed stamp carries them, a failing builder stops it, and every tracked page under `docs/generated`, `docs/site` and `docs/reference` that prints the current version is an output of a listed builder, so a new page that prints it must be listed).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5084+db288.gen150.api15] - 2026-12-09
+
+**Headline:** The neighborhood fill of the Sector page and the Generate page now gives the sky around the whole filled sphere its bright stars, as `planetgen galaxy --center-sector` and the block fill already did.
+
+### Fixed
+- GEN.2022: the bright-star backfill after `run_galaxy.generate_sector_neighborhood` (`POST /api/sectors/<id>/generate-neighborhood`) went out from the one sector the request named (`_api_fill`, `_generate_batch_as_runs(..., center_pc=center)`), so with the default 12 pc sphere only the 30 or so cells just past its edge got stars and the rest of the sphere's edge got no 1 solar mass ring. `planetgen galaxy --center-sector ID --radius-pc 12` and `generate_block` backfill out from every new sector. All three doors now do: `_api_fill` and `_generate_batch_as_runs` no longer take a center, so the backfill stage takes the centers of every sector created since the fill began. Sector contents are unchanged (GEN.633 takes a sector to the deepest floor before its fill); only the unfilled sky around the fill is.
+- `docs/design/generation/mass-backfill.md` and the docstrings of `tuning.DEFAULT_GENERATE_RADIUS_PC` and `generate_sector_neighborhood` now say it one way.
+- Tests in `src/tests/test_api_fill_backfill.py`: the one path of an API fill asks the backfill stage with no center and then settles; a fill that made no sector runs neither stage.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5083+db288.gen150.api15] - 2026-12-09
 
 **Headline:** Three page builders now write what is true: the TODO pages list the dropped items as dropped, the compaction table names the taper's real start, and the life class page spells color in American.

@@ -6129,7 +6129,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1948 (bug) The iron core adiabat is a straight line**
   CC3, 6.74 K/GPa: above about 400 GPa it is steeper than the liquidus, so planets over about 1.2 Earth masses get no inner core then all at once. Needs a sourced adiabat whose slope falls with pressure.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock, PR 7774.
   Filed by the TODO thread.
 
 - [ ] **GEN.1949 (bug) A rogue planet draws a star's cosmic-ray modulation**
@@ -6249,7 +6249,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1979 (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios**
   Both copies (stability.py and clearance.py), design 5.1 and the test.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, after GEN.2004 slice b.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, PR 7770.
   Filed by the TODO thread.
 
 - [ ] **GEN.1980 (bug) A sub-Neptune's radius includes R_atm**
@@ -6259,7 +6259,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1981 (bug) Cassini state tilt sign**
   cassini_state.tilt_deg denominator sign; the Moon's 6.7 degrees as a check.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, after GEN.2004 slice b.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, PR 7758.
   Filed by the TODO thread.
 
 - [ ] **GEN.1982 (bug) A giant's own heat comes from a sourced cooling law**
@@ -6274,7 +6274,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.1984 (bug) A resonant pair's outer coefficient takes the outer body's own term**
   resonant_chains.outer_coefficient.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, after GEN.2004 slice b.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, PR 7766.
   Filed by the TODO thread.
 
 - [ ] **GEN.1985 (bug) The cascade ratio takes the star's mass**
@@ -6389,11 +6389,6 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 04, lock, PR 7738.
   Filed by the TODO thread.
 
-- [ ] **GEN.2022 (bug) The API neighborhood fill backfills bright stars from the center sector only**
-  The command line and generate_block fill from every new sector: one rule. Cleanup W56.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7760.
-  Filed by the TODO thread.
-
 - [ ] **GEN.2023 (bug) Carbon dioxide never condenses in the air column**
   radiative_convective.Column condenses water, else methane, nothing else, and greenhouse_table is fitted to it, so more CO2 always warms past the outer edge the generator cites ([R2447], orbits.KOPPARAPU_MAXIMUM_GREENHOUSE). 300 default systems on main 6546da4f8: 27 bodies past the outer edge stored at 273 K or more, 24 with a surface ocean (43 percent of the 56 ocean worlds, all with life). A wet world's Bond albedo is drawn whatever the air's depth, so a thick air's own scattering is missing too. Fix: CO2 as a condensable of the adiabat (as IR14 did for methane) and a refit, or a sourced bound from [R2447]. Removes false warm seas; Class M counts may fall. First physics thread find 9; files in its handover-2026-12-09/new-finds-2026-12-09/.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, with the table refit after TEST.867.
@@ -6432,6 +6427,31 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 - [ ] **GEN.2030 (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K**
   On main, steam airs of 5 to 120 bar under 1,300 to 2,100 W/m2 read 12,000 to 18,000 K where the radiative model gives 900 to 1,200 K; the refit moved the hole onto test_oddity_plausibility's 1,000 bar steam body. Lane 02 refits with 360 solved hot steam airs and the 300 to 500 K band airs; the ionization ceiling is not touched. Found in Train 74's round 2.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, PR 7737 (Train 74).
+  Filed by the TODO thread.
+
+- [ ] **GEN.2031 (bug) Carbon burial compares the source after the rise with the sink at the old balance**
+  The burial step reads the carbon source at the temperature after the rise and the weathering sink at the previous balance, unlike the CB3 rule; the fire limit takes the source minus the sink at the limit, and the buried carbon is counted both as column weight and as partial pressure, which leaves 0.005 to 0.1 Pa under the 0.5 Pa floor and drops the class (GEN.1736). One pass fixes all three. First physics thread find 15 (find-15-carbon-burial-balance-2026-12-09.md).
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, Train 76.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2032 (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression**
+  After GEN.1981, moons whose precession constant is 1.2 to 3 times the node regression read Europa 0.32 degrees (measured about 0.1) and Callisto 0.87. The cause is the giant's J2 from the Darwin-Radau form; an n=1 polytrope gives 0.0155 against 0.0147 measured.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 07, lock, PR 7758.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2033 (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more**
+  On the 83 mild wet worlds of the 102-system cut the table is a median 4.6 K off the model it stands for, 22 worlds 10 K or more; airs under 3 bar are good (median 2.3 K). Argon has no input (GEN.2027's argon seas read 301 and 297 K where the model gives 237 and 240 K), parts per billion of CO and N2O move it 12 to 21 K where the model gives 0 to 4 K, and 13 of 33 airs of 3 bar or more are 10 K or more off. First physics thread find 16. Fixed by the one refit from scratch of the air train.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, Train 76.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2034 (bug) A world can lose all its carbon as methane before photolysis keeps it**
+  When the quench draw turns all of a world's carbon into methane, the escape filter, which runs before _photolysed, lets the methane leave whole, though _photolysed keeps methane's carbon as CO2. Seed 30004 Oalnairos I ends as a 0.68 Earth-mass world with an HCl air and no carbon. First physics thread find 17.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 02, lock, Train 76.
+  Filed by the TODO thread.
+
+- [ ] **GEN.2035 (bug) A moon's stable range can end at 0 km, and a dropped moon comes back**
+  Seed 3, moon Eximaprous IIIa at 2.844e4 km against a stable range printed 5378-0 km; test_moon_stable_range_after_pumps and both tests of test_dropped_moon_stays_dropped fail on main (already at release 8.0.5060).
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 07.
   Filed by the TODO thread.
 
 ## PERF: Speed, caching, bulk generation and parallel work
@@ -8218,6 +8238,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7750.
   Filed by the TODO thread.
 
+- [ ] **ADM.159 (bug) Restoring the oldest backup of a full folder deletes it and answers 500**
+  backup/core.py restore takes its safety archive before it reads the archive, and the safety take prunes the oldest, which is the one being restored; tarfile then raises FileNotFoundError, which the routes do not catch. Read the parts right after the check, spare the archive being restored, and test the oldest of a full folder, keep 1, and a vanished archive.
+  Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
+  Filed by the TODO thread.
+
 ## SEC: Security
 
 The login protection of 2026-10-01 (SEC.1, SEC.20 to
@@ -8300,6 +8325,11 @@ Design: [docs/design/operations/login-brute-force-protection.md](design/operatio
 - [ ] **SEC.57 (bug) The job argument encoder stores the MySQL password in the Redis job hash**
   api_jobs.encode_argument; it also reaches the append-only file. Bug hunt find 14.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, job engine PR 3.
+  Filed by the TODO thread.
+
+- [ ] **SEC.58 (bug) The per-username sign-in lock counts each spelling of a name apart**
+  The account lookup ignores case, accents and width, but the lock key is only trimmed and casefolded, so every spelling of a name starts its own count. Count under the account the database finds, fold an unknown name like the collation, and resolve the lift command and page the same way.
+  Version 8.1. Owner (TODO, 2026-12-09): bug hunt, own PR.
   Filed by the TODO thread.
 
 ## TEST: The test suite
@@ -8857,8 +8887,9 @@ clears each one.
 - [ ] **GEN.1434 Derived sky and clock fields from physics: gravitational time dilation, the host's sky size, the eclipse calendar and the solar-lens focus distance**
   Boss, 10:58 AM EST on 2026-11-08 (card answers relayed by the coordinator): rebuild the flavor text as a data file after train 18, GEN.1399 lands first as filed; the file is a gated tree that is walked so only options that work are gathered, classless, gates on properties of the planet or system only, life lines for all nine life classes, more kinds of objects covered; the derelict, wreck, megastructure and signal lines become an on/off ancient works setting chosen at galaxy planning; add the physics set only (not unobtainium or spice). Design: /mnt/project-files/design-drafts/flavor-text-gated-tree-2026-11-08.md. Findings: /mnt/project-files/reports/flavor-text-and-sci-fi-anomalies-2026-11-08.md. Lines: /mnt/project-files/reports/flavor-text-rewrites-2026-11-08.md. Do: the four derived values per body from stored mass, radius, orbit and host (report section 5.3 of /mnt/project-files/reports/flavor-text-and-sci-fi-anomalies-2026-11-08.md), as computed functions with units in the registry, each with a caller (the flavor slots of GEN.1430 and the Sensor view); stand-ins registered in GEN.725. Done: the Sun-Earth case, a close white dwarf case and a moon-eclipse case give the textbook values. Lock-free if derived only.
   Mutual-effects scope (Boss, 2:58 PM EST on 2026-11-08, 'everything in a system effects everything else in the system'; docs/design/generation/system-interactions.md): the sky size, the eclipse calendar and the clock fields count every source and every body of the system in the sky (second suns from GEN.1443, sibling planets and moons as eclipsers and transits), not the host and one moon alone; where a field stays host-only, say why and register it in GEN.725.
-  Version 8.1. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 07 (eclipse calendar) and Lane 02 (sky size), confirm with TODO. Prerequisites: none. Related: GEN.1430.
+  Version 8.2. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 07 (eclipse calendar) and Lane 02 (sky size), confirm with TODO. Prerequisites: none. Related: GEN.1430.
   Filed by the TODO thread.
+  Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).
 
 - [ ] **GEN.1435 Ancient works setting: tag the derelict, wreck, megastructure and signal lines (57 of 82) and a per-galaxy on/off choice at galaxy planning, on the same screen and storage as the fictional materials setting**
   Boss, 10:58 AM EST on 2026-11-08 (card answers relayed by the coordinator): rebuild the flavor text as a data file after train 18, GEN.1399 lands first as filed; the file is a gated tree that is walked so only options that work are gathered, classless, gates on properties of the planet or system only, life lines for all nine life classes, more kinds of objects covered; the derelict, wreck, megastructure and signal lines become an on/off ancient works setting chosen at galaxy planning; add the physics set only (not unobtainium or spice). Design: /mnt/project-files/design-drafts/flavor-text-gated-tree-2026-11-08.md. Findings: /mnt/project-files/reports/flavor-text-and-sci-fi-anomalies-2026-11-08.md. Lines: /mnt/project-files/reports/flavor-text-rewrites-2026-11-08.md. Do: tag nodes ancient_works (with sub-family tags) in the tree; a per-galaxy flag stored with the galaxy plan next to the fiction settings (DB.116 family, ADM.143 page fields, the CLI flag); the walk skips any tagged node when the flag is off. Default: ON in config.json (Boss, 3:27 PM EST on 2026-11-08: '1, on default'); the setting turns it off. Done: with the flag off no option from a tagged node is ever offered (the settings test of GEN.1438). Rides the 8.2 setting work.
@@ -8872,15 +8903,17 @@ clears each one.
 
 - [ ] **GEN.1438 Flavor tree tests: classless gates, quantities exist, every line reachable, coverage per life class and scope, order independence, plain words, settings pruning**
   Boss, 10:58 AM EST on 2026-11-08 (card answers relayed by the coordinator): rebuild the flavor text as a data file after train 18, GEN.1399 lands first as filed; the file is a gated tree that is walked so only options that work are gathered, classless, gates on properties of the planet or system only, life lines for all nine life classes, more kinds of objects covered; the derelict, wreck, megastructure and signal lines become an on/off ancient works setting chosen at galaxy planning; add the physics set only (not unobtainium or spice). Design: /mnt/project-files/design-drafts/flavor-text-gated-tree-2026-11-08.md. Findings: /mnt/project-files/reports/flavor-text-and-sci-fi-anomalies-2026-11-08.md. Lines: /mnt/project-files/reports/flavor-text-rewrites-2026-11-08.md. Do: the seven tests of section 5 of the design: no gate names a class letter, planet_class, a class fit or a derived class field (extend the class-last audit to scan the file); every gate quantity is in the quantity table; a census sample offers every line at least once (rare lines listed with a reason); coverage per medium, energy source, rung and scope; the same body yields the same line in any build order; every line passes the plain-words check with sample slot values; with a setting off, no tagged option is ever offered. Done: the tests pass on the file of GEN.1430. Lock-free, ships with GEN.1430.
-  Version 8.1. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 13 (with GEN.1430). Prerequisites: GEN.1430. Related: GEN.1430.
+  Version 8.2. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 13 (with GEN.1430). Prerequisites: GEN.1430. Related: GEN.1430.
   Filed by the TODO thread.
+  Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).
 
 - [ ] **GEN.1466 Galactic tide and passing stars on the outer edge of a system: the local galactic field sets the Oort-type cloud, the outer limit and the stability of very wide companions**
   Boss, 6:15 PM EST on 2026-11-08 (asked for gravity from every object in a system, even tiny ones); Lane audit reports/gravity-audit-2026-11-08.md, gap 3. Approved by Boss (6:17 PM EST on 2026-11-08, 'Send it to TODO for Train 21 build'): the whole all-objects gravity plan, GEN.1446 to GEN.1462 and these six gap items, is planned into Train 21 (order and lanes in docs/plan/lanes.md). Design note: docs/design/generation/system-interactions.md; every simplification goes in GEN.725. Do: the galaxy already has a gravity engine (galaxy/gravity_kernel.py, gravity_tree.py and db/gravity_grid.py) that treats a system as one point; feed its local tidal field and the encounter rate of passing stars into each system's outer edge, the extent of its comet cloud (GEN.1453, GEN.1457) and the stability screen of very wide companions. Read the galaxy code first and report which inputs exist. Stand-ins registered in GEN.725. Done: a system's outer edge depends on its place in the galaxy; a sample shows the spread; the galaxy and system scales stay separate in the code. Lock item (epoch) if a stored value changes.
-  Version 8.1. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 16 (galaxy; confirm with TODO). Prerequisites: none. Related: GEN.1453, GEN.1457, GEN.1456.
+  Version 8.2. Owner (TODO, proposed 2026-11-08, confirm with TODO before taking): Lane 16 (galaxy; confirm with TODO). Prerequisites: none. Related: GEN.1453, GEN.1457, GEN.1456.
   Filed by the TODO thread.
   Split (TODO sweep, 2026-11-12): slice 0 lock-free: the galactic tide and passing-star terms as pure functions with tests (unwired); slice 1 lock: wire. Slice 0 can start now on its own branch and merge after the gate; slice 1 rides the earliest train.
   Slice 1 done (Train 68, PR 7616, 2026-11-30): the system edge reads the galaxy's own tide; cloud edge at 1 percent surviving share (TD1, 6.341, L2, recalled). Stays open for the later slices.
+  Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).
 
 - [ ] **DOC.114 Full refresh of all documents of all types against main: READMEs, design notes, plan files, reports, change notes, generated pages and help text**
   Boss, 6:13 PM EST on 2026-11-08 (as the coordinator relayed): 'do a full document update, ALL documents of ALL types, consolidate planning documents, and make sure to do a full refresh, unify all of our planning documents as best you can into one source, and let's also do a script that will build HTML pages that github will serve us up for us from the docs directory, also review and read through every single commit, todo, choice, issue, etc alive or dead, and add past choices and paths and trends to our design documents. Give it its own thread.' Owner: the docs thread (started by the coordinator). Docs only, lock-free; nothing is deleted, only archived; every live item stays with its number and link. Stage 1. Do: read every document under docs/ and the root READMEs, bring each into line with the code on main (names, numbers, versions, paths, finished items), fix broken links, and list what was changed in a report. Done: the docs tests pass and the report lists every file touched. Reuse the existing generators (scripts/build_todo_docs.py and the global docs build).
@@ -8961,13 +8994,14 @@ clears each one.
 
 - [ ] **GEN.1493 The air reads the dust and comet influx: late accretion from the belts and giants of the system feeds the planet's atmosphere, which needs the planet and belt generation order changed**
   Found by Lane 22 in GEN.1453 (2026-11-09). Today a planet's late accretion is one Solar-System number (0.7 percent of its mass times mass^-1/3, GEN.739) worked out inside the planet's atmosphere draw, which runs before the system adds its belts, so a belts-and-giants influx cannot feed the air. Slice A (the derived influx index of every planet, GEN.1440 with GEN.1453) comes first. Do: design first (a note under docs/design/), then the build: let the atmosphere draw read the influx from the system's belt and comet reservoirs, shielded or scattered by the giants and stirred by a companion, in place of the single late-accretion number, without a second path; a lone star with the Solar System's architecture must stay inside the published range. This reorders the planet and belt draws, so it is a lock item with a wide epoch (--affects plan, scatter, fill). Reuse the slice A influx function; stand-ins registered in GEN.725.
-  Version 8.1. Owner (TODO, proposed 2026-11-09, confirm with TODO before taking): Lane 06, design first; lock item for a later train. Prerequisites: GEN.1453. Related: GEN.1440, GEN.1453, GEN.739.
+  Version 8.2. Owner (TODO, proposed 2026-11-09, confirm with TODO before taking): Lane 06, design first; lock item for a later train. Prerequisites: GEN.1453. Related: GEN.1440, GEN.1453, GEN.739.
   Filed by the TODO thread.
   Design note for slices 2 and 3 (Lane 06, PR 7154, docs/design/composition/late-accretion-from-the-system.md): three questions sent to Boss 10:07 PM EST 2026-11-17 (two fitted L4 numbers for inward share by giant mass; comets as a source; keep floor and ceiling until the census). Slice 3 census may start.
   Slice 3 census (Lane 06, PR 7159, 10:35 PM EST 2026-11-17, reports/gen1493-veneer-by-architecture-2026-11-18.md): in 240 Sun-like systems 71 percent of rocky planets sit on the veneer floor (51 percent for default stars), every planet of giant systems is at the floor, median veneer 0.04 percent of mass against 0.2 to 0.7 published. Slice 2 must read the reservoir the system had (primordial disk, giant-scattered material, outer-disk comets), possibly a stored primordial disk mass. Slice 2 waits on Boss's three answers.
   Boss, 5:44 and 5:45 PM EST 2026-11-20: (a) yes, giant-dependent inward share with two fitted L4 numbers; (b) yes, comets count only for stars with an outer disk; (c) floor and ceiling kept until slice 2. Slice 2 PR 7324 merged in Train 52, PR 7368, merged 11:05 AM EST 11-21. Next slice (scattering integration) waits on Boss.
   TODO, 2026-11-22: Boss, 2:31 PM EST 2026-11-21: build slice 3 (the scattering step). PR 7379, census reports/gen1493-slice3-census-2026-11-22.md (median late material 2.47 to 0.137 percent of planet mass); Boss, 8:52 PM EST 2026-11-21: merge in the next train (Train 54). GEN.1828 answered why the giant groups stay at the floor; Boss closed it with no further research.
   TODO, 2026-11-22: slice 3 merged in Train 54, PR 7386.
+  Boss, 7:24 PM EST on 2026-12-09: moved to 8.2 (a new feature with no owner; 8.1 keeps to physics and stable generation).
 
 - [ ] **GEN.1559 Rewire burn-down: every physics module, function, registry row, data file, dataset and column that the wiring guard lists as unread and not by design gets wired, retired or marked by design, class-moving ones first**
   Boss, 6:48 PM EST on 2026-11-11 ("Wait, why is that not wired in? Didn't we do a full rewire pass?"), after the census thread found atmosphere_retention.energy_limited_loss_fraction built and read by nothing. The wiring guard (GEN.754, scripts/wiring_guard.py) lists about 124 unread items not marked by design (modules, functions, registry rows, data files, datasets, columns), all with an open item named in docs/design/research/wiring-register.md but nobody assigned. Do: take the list by the item that names it, give each a lane, and for each decide wire, retire (it duplicates production code, as energy_limited_loss_fraction does) or mark by design with the reason. Class-moving ones first: GEN.1523 (four modules; not SH3 as a cap, see GEN.1558), GEN.1019 (co2_far_wing), GEN.684 (ground_albedo), GEN.994 (equilibrium_edges, hot_condensates); then the rest by count: GEN.1201, GEN.1092, GEN.105, GEN.1150, GEN.1110, GEN.1016, GEN.471, GEN.492, GEN.444, GEN.361, GEN.1022. Reuse rule: before wiring, check production code for the same physics. Done: wiring_guard prints zero unread not by design (TEST.718 makes it a release gate); a report of what was wired, retired or marked and which moved a class share.
@@ -9047,6 +9081,7 @@ clears each one.
   Lane 02, 1:38 PM EST 2026-11-19, while measuring the per-gas infrared strengths for GEN.1621 (b): line_opacity row IR1 (tier T7) sets the untabled gases' band per kilogram. Do: give the untabled infrared gases sourced band strengths (per molecule or per band, registered with tier), re-measure their GEN.1621 weights (32 flagged remeasure in infrared_strength.json) and the table rows that read them. No per-kilogram stand-in left.
   Version 8.1. Owner (TODO, 2026-11-19): Lane 02, after GEN.1621, lock item. Prerequisites: GEN.1621. Related: GEN.1621, GEN.1629, GEN.1796, GEN.725.
   Filed by the TODO thread.
+  First physics thread, 2026-12-09 (find 16, section 5): the stand-in band also grows with pressure (0.003 Pa of SO3 moves the model 100 K on a 62 bar air); 291 of 440 stored airs hold such gases, worth 5 K or more on 17 of 83 mild wet worlds (formic acid at 5 to 15 parts per billion: 8 to 12 K).
 
 - [ ] **TEST.822 (bug) Job-engine tests red on plain main: interrupted galaxy run, window spawn history, work units galaxy run**
   Lane 13, 7:56 PM EST 2026-11-22, identical on plain main: test_interrupted_galaxy_run (3 cases, "no sector was saved" after 8 minutes), test_window_spawn folds_the_history (passes alone, fails in its file), test_work_units::test_a_galaxy_run_stores_each_of_its_stages_once_and_follows_its_sector_units (hangs to the timeout). Do: check whether OPS.293 changes any, then find each cause; no timeout raised, no test skipped.
@@ -9064,12 +9099,6 @@ clears each one.
   Lane 15, 1:40 AM EST 2026-11-23 (OPS.247): after PERF.286 the whole-galaxy fingerprint (9,040,227 sector rows) still grew to 4.2 GB, and a second whole-galaxy run was killed by the kernel at 6.2 GB; the command keeps every (label, digest) line for its output. Do: stream or spill the output so memory stays flat with galaxy size; no raised limit; report peak memory on a large galaxy.
   Version 8.1. Owner (TODO, 2026-11-23): Lane 13, lock-free. Prerequisites: none. Related: PERF.286, OPS.247.
   Filed by the TODO thread.
-
-- [ ] **OPS.276 (bug) A unit is held with "IndexError: list index out of range" (test_sky_charting galaxy on main; test_bright_star_scatter once under load)**
-  Lane 13 and Lane 07 (Train 45 gate, 1:28 AM and 1:46 AM EST 2026-11-18): "unit 1 of stage 2 is held: IndexError" in the sky charting fixture's scatter run, and "unit 0 of stage 0 is held: IndexError" in bright_star_scatter under load; both pass alone. OPS.275 now records the last frames. Lead (Lane 16): the shared /tmp band-table cache holds empty tables. Do: reproduce, name the line, fix the cause (no guard that hides it).
-  Version 8.1. Owner (TODO, 2026-11-18): Lane 16, lock-free unless stored output changes. Prerequisites: none. Related: OPS.275, PERF.281.
-  Filed by the TODO thread.
-  TODO, 2026-11-22: Lane 13 did not reproduce it (9 of 9 runs pass, 2026-11-21); waits for a failing gate log with the OPS.275 frames.
 
 - [ ] **GEN.1706 Calibrate the Class M tier dial values by census once the phase 1 bugs are fixed**
   Boss, 11:17 to 11:19 PM EST on 2026-11-13 (the Class M tier card, "Build now, calibrate after fixes"). Do: after GEN.1694 to GEN.1698 merge, set each tier's dial values from the GEN.1705 meter; first-pass values are registered as stand-ins in GEN.725 with tier and tweak level. Measured by the Class M thread on PR 6469 (2026-11-14): first-pass tier rates per 1,000 Sun-like systems are 0, 0, 2.5, 5.0 and 12.5 against targets none, 1, 10, 33 and 100; the water dial at share 1 reaches about 46 percent of final-zone candidates (icy-origin ones and planets moved into the ecosphere after their body is drawn are not reached), so calibration must decide whether the dials also act on moved planets.
@@ -9550,6 +9579,11 @@ clears each one.
 - [ ] **TEST.942 (bug) The deploy health wait checks its deadline before it prints**
   test_deploy_scripts' refused-connection case (curl exit 7) ends with no message because the wait loop tests the deadline before writing its line. Print, then check.
   Version 8.1. Owner (TODO, 2026-12-09): Lane 15.
+  Filed by the TODO thread.
+
+- [ ] **TEST.944 (bug) The SQL tap misses parameter locks sent through a cursor**
+  queue/sqltap.py Tap.__enter__ makes its cursor wrapper in a loop and reads the method late, so execute never passes its parameters to tables_of and GET_LOCK(%s) through a real cursor records no lock. Bind the method like the original, and test a parameter lock through a cursor. Latent: no check reads locks yet.
+  Version 8.1. Owner (TODO, 2026-12-09): bug hunt, PR 4.
   Filed by the TODO thread.
 
 ## USR: User accounts
@@ -10262,10 +10296,6 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Version 8.1. Owner (TODO, 2026-12-02): bug hunt.
   Filed by the TODO thread.
 
-- [ ] **OPS.361 (bug) The memory-kill floor reads what the launcher records**
-  Version 8.1. Owner (TODO, 2026-12-02): bug hunt.
-  Filed by the TODO thread.
-
 - [ ] **OPS.362 (bug) lightjobs.claim_of errors on a missing claim**
   Version 8.1. Owner (TODO, 2026-12-02): bug hunt.
   Filed by the TODO thread.
@@ -10355,6 +10385,11 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
 - [ ] **OPS.389 (bug) Two messages read 'the run None before'**
   units.py and wrapper.py. Bug hunt find.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, job engine PR 3.
+  Filed by the TODO thread.
+
+- [ ] **OPS.392 Run the determinism files nightly on main**
+  Boss, 7:23 PM EST on 2026-12-09: the order tests, finish_run, fingerprint, every_object, deferred sectors and fuzz files run each night on the newest main instead of in each physics train. A red is rerun alone, and the merge that caused it gets a revert item. The Train Manager dispatches the run across the lanes with no gate that night, from the first night after Train 74 merges.
+  Version 8.1. Owner (TODO, 2026-12-09): Train Manager.
   Filed by the TODO thread.
 
 ## DOC: Documentation
@@ -11015,19 +11050,9 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, database PR.
   Filed by the TODO thread.
 
-- [ ] **DOC.123 (bug) No item ever gets the status dropped in the TODO pages**
-  build_todo_docs.status_bucket filed dropped, merged, replaced and folded items as closed, so build_finished never listed a dropped item while build_progress counted 77 (and 77 others) as dropped.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7761.
-  Filed by the TODO thread.
-
-- [ ] **DOC.124 (bug) The compaction table's text says the taper starts at 1e19 kg**
-  TAPER_START_KG is 1e20 since GEN.1637; the builder writes the text from the constant.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7761.
-  Filed by the TODO thread.
-
-- [ ] **DOC.125 (bug) The life class page writes Colour**
-  build_life_class_rules writes the header in British spelling; the spelling guard reads only the package.
-  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, PR 7761.
+- [ ] **DOC.126 (bug) The page builders hold 22 British spellings and no guard reads them**
+  Fix the words and add a spelling test over scripts/build_*.py.
+  Version 8.1. Owner (TODO, 2026-12-09): Lane 16, after Train 74.
   Filed by the TODO thread.
 
 ## POP: Population and politics
