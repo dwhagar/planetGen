@@ -6,7 +6,8 @@ a file or a stream with a secret in it.
 
 A secret is found three ways:
 - by the name beside it: `api_key=...`, `"password": "..."`, `Authorization: Bearer ...`, `--mysql-password ...`, and a log field with such a name;
-- by its place in an address: `scheme://user:password@host` (the database and Redis URLs);
+- by its place in an address: `scheme://user:password@host` (the database and Redis URLs; the password runs to the last `@` before the host,
+  so it may hold an `@` or a quote: SEC.59);
 - by its value: every secret option of `config.json` / the environment (`x-secret`), every environment variable whose name says secret, and any
   value given to `register`, wherever it turns up.
 
@@ -36,8 +37,10 @@ _SENSITIVE_NAME = re.compile(rf"^{_NAME}$", re.IGNORECASE)
 _VALUE = r"""(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;&"'<>)\]}]+)"""
 _ASSIGNED = re.compile(rf"""(?P<name>(?<![\w.-])(?:--)?{_NAME})(?P<sep>["']?\s*(?:=|:)\s*|(?<=[a-z0-9])\s+(?=[^\s-]))(?P<value>{_VALUE})""", re.IGNORECASE)
 _BEARER = re.compile(r"(?P<head>\b(?:Bearer|Basic)\s+)(?P<value>[A-Za-z0-9._~+/=-]+)", re.IGNORECASE)
-_URL_CREDENTIALS = re.compile(r"(?P<head>\b[a-z][a-z0-9+.-]*://[^\s/:@\"']*:)(?P<value>[^\s/@\"']+)(?=@)", re.IGNORECASE)
-_URL_USERONLY = re.compile(r"(?P<head>\b(?:redis|rediss|unix)://:)(?P<value>[^\s/@\"']+)(?=@)", re.IGNORECASE)
+# An address's password ends at the last `@` before its host, where urllib and redis-py split the user from the host: it ended at the first
+# `@` or quote, so the rest of a password holding one was logged (SEC.59).
+_URL_CREDENTIALS = re.compile(r"(?P<head>\b[a-z][a-z0-9+.-]*://[^\s/:@\"']*:)(?P<value>[^\s/]+)(?=@[^\s/@]*(?:[/\s]|$))", re.IGNORECASE)
+_URL_USERONLY = re.compile(r"(?P<head>\b(?:redis|rediss|unix)://:)(?P<value>[^\s/]+)(?=@[^\s/@]*(?:[/\s]|$))", re.IGNORECASE)
 
 _lock = threading.Lock()
 _registered = set()
@@ -129,12 +132,21 @@ def _assigned(match):
     return f"{match.group('name')}{match.group('sep')}{quote}{mask_value(inner)}{quote}"
 
 
+def mask_addresses(text):
+    """`text` with the password of every credentialed address in it masked (`scheme://user:password@host`) and nothing else: what a place
+    that shows a setting holding an address uses (the Settings page, `config get`, a settings change: SEC.60), where the other rules of
+    `mask_text` have no place. Anything but a string comes back as it is."""
+    if not text or not isinstance(text, str):
+        return text
+    text = _URL_CREDENTIALS.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
+    return _URL_USERONLY.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
+
+
 def mask_text(text):
     """`text` with every secret in it masked (see the module note); text without one comes back unchanged."""
     if not text or not isinstance(text, str):
         return text
-    text = _URL_CREDENTIALS.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
-    text = _URL_USERONLY.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
+    text = mask_addresses(text)
     text = _BEARER.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
     text = _ASSIGNED.sub(_assigned, text)
     for secret in known_values():
@@ -158,4 +170,5 @@ def mask_fields(fields):
     return shown
 
 
-__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_fields", "mask_text", "mask_value", "register"]
+__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_addresses", "mask_fields",
+           "mask_text", "mask_value", "register"]

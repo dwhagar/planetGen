@@ -165,6 +165,28 @@ def test_a_redis_address_in_an_error_message_is_masked():
     assert "secrets_mask.mask_text(url)" in open(api_jobs.__file__).read()
 
 
+@pytest.mark.parametrize("password, masked", [("hunter2@longsecret99", "huntXXXXXXXXXXXXXX99"), ("ab'cdefgh1234", "ab'cXXXXXXX34"),
+                                              ("p@ss'wd", "XXXXXXX"), ("abcdefghijkl", "abcdXXXXXXkl"), ("abcdefghijk", "XXXXXXXXXXX")])
+def test_an_address_password_holding_an_at_or_a_quote_is_masked_whole(password, masked):
+    """SEC.59: an address's password runs to the last `@` before its host (urllib and redis-py split there); the mask ended it at the
+    first `@` or quote, so the rest of the password reached the log. It is masked whole in Boss's form: first 4 and last 2 with X's between
+    from 12 characters, all X's under 12 (the last two cases are that edge)."""
+    from urllib.parse import urlsplit
+    url = f"redis://default:{password}@127.0.0.1:6379/0"
+    assert urlsplit(url).password == password
+    line = secrets_mask.mask_text(f"Redis at {url} could not be used.")
+    assert line == f"Redis at redis://default:{masked}@127.0.0.1:6379/0 could not be used."
+    assert secrets_mask.mask_text(line) == line
+    assert secrets_mask.mask_addresses(f"'redis://:{password}@host', redis://:{password}@host2/1") == \
+        f"'redis://:{masked}@host', redis://:{masked}@host2/1"
+    assert secrets_mask.mask_text("http://host:8080/path@x and mailto:a@b.org") == "http://host:8080/path@x and mailto:a@b.org"
+
+
+def test_the_shell_mask_without_python_hides_an_address_password_holding_an_at():
+    done = _shell("PYTHON=/nonexistent log_mask 'Redis at redis://:hunter2@longsecret99@127.0.0.1:6379/0'")
+    assert done.stdout == "Redis at redis://:XXXXXX@127.0.0.1:6379/0"
+
+
 def test_event_names_and_addresses_are_not_secrets():
     """An activity line such as `AUTH password.failed ip=198.51.100.77 user=admin` names a secret word but holds none."""
     for line in ("AUTH password.failed ip=198.51.100.77 user=admin", "AUTH token.refreshed ip=203.0.113.9 user=boss",
