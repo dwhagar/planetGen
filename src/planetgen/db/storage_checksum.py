@@ -322,8 +322,9 @@ def mark_rows(conn, table, row_ids):
     for first in range(0, len(ids), _IN_BATCH):
         chunk = ids[first:first + _IN_BATCH]
         marks = ", ".join("?" * len(chunk))
-        # A table filed both ways (facilities) runs both conditions; one filed neither way (`sectors` itself, a child
-        # table) marks nothing here.
+        # A table filed both ways (facilities) runs both conditions, and a moon also runs the rogue planet condition below
+        # (a rogue planet's moon has no system: DB.152); one filed neither way (`sectors` itself, a child table) marks
+        # nothing here.
         if table in SECTOR_TABLES:
             _mark(conn, f"id IN (SELECT sector_id FROM `{table}` WHERE id IN ({marks}))", chunk)
         if table in SYSTEM_TABLES:
