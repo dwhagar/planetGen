@@ -124,7 +124,7 @@ def test_a_run_with_a_slot_ends_only_the_workers_on_its_databases(monkeypatch):
     assert [worker["pid"] for worker in stray_workers.reap_all([1, 2, 3])] == [101] and ended == [101]
 
 
-def test_a_test_that_runs_the_runner_does_not_end_the_neighbours_workers(monkeypatch):
+def test_a_test_that_runs_the_runner_does_not_end_the_neighbors_workers(monkeypatch):
     """TEST.948: under pytest the sweep is off (the conftest's variable), so `main()` called by a test reaches no `reap_all`; with the
     variable removed it does."""
     import importlib.util

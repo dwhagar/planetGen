@@ -366,7 +366,7 @@ def _services():
 NO_REAP_ENVIRONMENT = "PLANETGEN_TEST_RUNNER_NO_REAP"
 """str: When set, `reap_strays` ends nothing. The test session's conftest sets it for every test (TEST.948): a test that calls `main()` runs
 the runner inside a pytest worker, and the sweep of Redis databases 1 to 15 (no `--slot`) ended the queue workers of the tests running on
-the neighbouring workers ("HostError: the template ended before it answered")."""
+the neighboring workers ("HostError: the template ended before it answered")."""
 
 
 def reap_strays(databases=None):

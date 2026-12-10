@@ -95,7 +95,7 @@ if os.environ.get("PLANETGEN_TEST_REDIS_URL"):
 
 # Request limits and login lockouts count on that Redis server in a real
 # install (SEC.30). Tests count in memory, per process, so parallel workers
-# and neighbouring tests can't see each other's counts; the tests of the
+# and neighboring tests can't see each other's counts; the tests of the
 # Redis counting take `redis_server` and set their own storage and prefix.
 # SEC.45: a worker runs only the functions the program queues (`planetgen.queue.allowlist`). The queue tests also run plain functions
 # (math.pow, time.sleep) and ones defined in the test module itself; the worker processes they start inherit this.
@@ -473,7 +473,7 @@ def _plain_command_lines(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _runner_ends_no_neighbours_workers(monkeypatch):
+def _runner_ends_no_neighbors_workers(monkeypatch):
     """TEST.948: `scripts/test.py main()` ends every queue worker and supervisor on test Redis databases 1 to 15 before and after a run
     (without `--slot`). A test that calls `main()` runs inside one xdist worker, so the sweep killed the queue processes of the tests on
     the other workers. No test lets the runner sweep; `test_stray_workers.py` tests the sweep itself with the variable removed."""
