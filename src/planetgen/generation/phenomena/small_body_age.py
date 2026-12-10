@@ -5,7 +5,7 @@ The age of an interstellar comet or an asteroid field (GEN.2046)
 ================================================================
 
 A body with no star has no star's age to read, and the sheet's isotope lines took 4.5 Gyr for it in silence (GEN.1956: that is one known system's age). A comet that is
-interstellar left the disc of a star, and a field is what two colliding rogue planets left, so each is as old as the star it came from: its age is drawn as a rogue's parent
+interstellar left the disk of a star, and a field is what two colliding rogue planets left, so each is as old as the star it came from: its age is drawn as a rogue's parent
 age is (`physics.rogue_age.draw_age`), from the galaxy's age law of the sector's population (`SystemConfig.AGE_LAW`, GEN.546), or the rogues' flat window
 (`tuning.ROGUE_PLANET_AGE_RANGE_GY`) where the config carries none, and not younger than the ejection delay.
 
