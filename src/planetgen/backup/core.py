@@ -176,7 +176,8 @@ def match_owner(path, reference):
     """When running as root, gives `path` the owner and group of `reference` (the state folder belongs to the web
     server's user; a file root made there would otherwise be unreadable to the site). `path` may be an open file's
     descriptor, and a file root writes in a folder of the web user's is given its owner that way, never by its name:
-    the web user can swap a name in its own folder for a link, which `os.chown` would follow (SEC.62)."""
+    the web user can swap a name in its own folder for a link, which `os.chown` would follow (SEC.62). `reference` may be an
+    open folder's descriptor too (PERF.305: a band table root makes is given the owner of the folder it is in)."""
     if os.name != "posix" or os.geteuid() != 0:
         return
     try:

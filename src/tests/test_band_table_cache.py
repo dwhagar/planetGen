@@ -11,6 +11,8 @@ import sys
 import threading
 import time
 
+import pytest
+
 from planetgen import tuning
 from planetgen.generation import band_table_cache as cache
 from planetgen.generation import star_population
@@ -241,3 +243,20 @@ def test_a_key_folder_swapped_for_a_link_is_not_followed(monkeypatch, tmp_path):
         os.symlink(outside, folder)
     assert _kept(compute)["cells"] == [(1.0, 2.0, 2.3, 0.5)] and by_code()["cells"] == [(1.0, 2.0, 2.3, 0.5)]
     assert compute.calls == 4 and not list(outside.iterdir()) and all(os.path.islink(folder) for folder in folders)
+
+
+@pytest.mark.skipif(os.geteuid() != 0, reason="needs root, to build tables in a folder of another user")
+def test_what_root_keeps_in_the_web_users_folder_is_the_web_users(monkeypatch, tmp_path):
+    """PERF.305: the update's version key step (root) builds tables in the web user's folder right after the update's cache wipe emptied it, so it makes the
+    key's folder. What root makes there (a key's folder, a table, its lock) is given the tables folder's owner through its descriptor (SEC.62's
+    `backup.match_owner`): it was root's, so the site's workers could neither read root's tables nor keep their own, and built every table every time."""
+    root = tmp_path / "kept"
+    root.mkdir()
+    os.chown(root, 65534, 65534)                                 # the web user's folder (create-cache-dir.sh)
+    monkeypatch.setenv(cache.ENV, str(root))
+    compute = Counter()
+    _kept(compute)
+    cache.kept_by_code("test", ("a", 1.5), compute, lambda table: table["cells"], lambda form: {"cells": [tuple(c) for c in form], "n": 0})
+    made = [os.path.join(where, name) for where, names, files in os.walk(root) for name in names + files]
+    assert len(made) == 6, "two key folders, each with a table and its lock"
+    assert {(os.stat(path).st_uid, os.stat(path).st_gid) for path in made} == {(65534, 65534)}

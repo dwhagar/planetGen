@@ -21,7 +21,9 @@ In production (PERF.188, Boss's call 11:24 AM EST on 2026-11-04) the folder is `
 1,842 MB to 36 s and 534 MB with the same output. The tables of an older version of the code can never be read again, so a new code key removes every
 other folder of the root; a folder named by `ENV` (a test run) keeps its siblings for `STALE_DAYS`. A host without the folder builds the tables as before.
 Root builds tables in it too (the update's version key step, generation run by hand), so every name in a key's folder is used through that folder,
-opened once without following a link, never through a link the web user put at the folder's name or a table's (SEC.71).
+opened once without following a link, never through a link the web user put at the folder's name or a table's (SEC.71). What root makes there (a key's
+folder, a table, its lock) is given the folder's owner, so the workers read root's tables and keep their own beside them (PERF.305: after the update's version
+key step had made a key's folder root's, the workers kept no table at all until the next update).
 """
 
 import ast
@@ -224,6 +226,7 @@ def _write(name, form, where):
         return
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            backup.match_owner(handle.fileno(), where)      # PERF.305: a table root makes is the folder owner's, for the workers to read
             json.dump(form, handle)
         os.replace(temporary, name, src_dir_fd=where, dst_dir_fd=where)
     except OSError:
@@ -311,6 +314,7 @@ def kept_by_code(kind, arguments, compute, encode, decode):
                     if name.startswith("galaxy-") and old != folder and os.path.isdir(old):
                         shutil.rmtree(old, ignore_errors=True)
             where = held.enter_context(log.opened_folder(folder, make=False))     # SEC.71: a link at the folder's name is refused, never followed
+            backup.match_owner(where, base)                     # PERF.305: a key's folder root made is the tables folder owner's, for the workers to write
         except OSError:
             return compute()
         name = f"{kind}-{hashlib.sha256(repr(arguments).encode('utf-8')).hexdigest()}.json"
@@ -341,6 +345,7 @@ def kept(kind, arguments, compute, encode, decode):
             key = hashlib.sha256(f"{kind}|{repr(arguments)}|{_tuning_key()}".encode("utf-8")).hexdigest()
             name = f"{kind}-{key}.json"
             where = held.enter_context(log.opened_folder(_folder(base), make=False))     # SEC.71: a link at the folder's name is refused, never followed
+            backup.match_owner(where, base)                     # PERF.305: a key's folder root made is the tables folder owner's, for the workers to write
         except OSError:
             return compute()
         found = _read(name, decode, where)
