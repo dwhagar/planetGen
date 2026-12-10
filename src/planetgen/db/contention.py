@@ -1,6 +1,6 @@
-"""
-planetgen/db/contention.py
+# planetgen/db/contention.py
 
+"""
 Running one transaction of a unit that may meet a deadlock (MySQL 1213) or a lock wait timeout (1205) (OPS.261).
 
 A unit used to try such a transaction again itself: eight tries with random waits scaled by the process's trouble, then one more with an exclusive grant of the contended step (DB.113). The
@@ -36,6 +36,8 @@ def run_once(conn, attempt):
         return attempt(conn)
     except pymysql.err.OperationalError as exc:
         conn.rollback()
+        # A lost connection (2006, 2013, 2055) is explained from a new connection to the same server (`connection_loss`);
+        # a connection without `_config` (not a `store.Connection`) has nothing to open one with, so it is only raised.
         if exc.args and exc.args[0] in store.LOST_CONNECTION_ERRORS and getattr(conn, "_config", None) is not None:
             connection_loss.explain_lost(conn._config, exc)
         raise
