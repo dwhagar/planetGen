@@ -183,9 +183,9 @@ class SupernovaRemnant(LazySaladName):
         # below); thermonuclear (Type Ia, class W) remnants have none. Only
         # the kind is decided here, because the class depends on it. The
         # core itself is built further down, once the remnant's age is
-        # known: a neutron star core is given that age (`age_gy`); a black
-        # hole core is built with no age, so `BlackHole.__init__` draws one
-        # of its own, and its mass class, as for a hole found alone.
+        # known: both cores are given that age (`age_gy`), and a black
+        # hole core is a stellar-mass hole (`mass_class="stellar"`, GEN.2018), not one that rolls
+        # the intermediate-mass chance of a hole found alone.
         kind = None
         if not is_type_ia and draw.random() < tuning.SUPERNOVA_CORE_COLLAPSE_REMNANT_VISIBLE_CHANCE:
             if draw.random() < tuning.SUPERNOVA_CORE_COLLAPSE_BLACK_HOLE_CHANCE:
@@ -209,7 +209,9 @@ class SupernovaRemnant(LazySaladName):
         self.age_years = draw.uniform(*class_data["age_range_years"])
         self.compact_remnant = None
         if kind == "black_hole":
-            self.compact_remnant = BlackHole(system_config, name=f"{self.name} Core")
+            # GEN.2018: the core of a stellar collapse is a stellar-mass hole (no intermediate-mass roll) as old as the remnant, like the neutron star's
+            self.compact_remnant = BlackHole(system_config, name=f"{self.name} Core", mass_class="stellar",
+                                             age_gy=self.age_years / 1e9)
         elif kind == "neutron_star":
             self.compact_remnant = NeutronStar(system_config, name=f"{self.name} Core",
                                                age_gy=self.age_years / 1e9)
