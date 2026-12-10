@@ -161879,6 +161879,82 @@
    "volume": "643",
    "year": 2006
   },
+  "10.1086/501524": {
+   "arxiv": "astro-ph/0510029",
+   "authors": [
+    [
+     "Brown",
+     "M. E."
+    ],
+    [
+     "van Dam",
+     "M. A."
+    ],
+    [
+     "Bouchez",
+     "A. H."
+    ],
+    [
+     "Le Mignant",
+     "D."
+    ],
+    [
+     "Campbell",
+     "R. D."
+    ],
+    [
+     "Chin",
+     "J. C. Y."
+    ],
+    [
+     "Conrad",
+     "A."
+    ],
+    [
+     "Hartman",
+     "S. K."
+    ],
+    [
+     "Johansson",
+     "E. M."
+    ],
+    [
+     "Lafon",
+     "R. E."
+    ],
+    [
+     "Rabinowitz",
+     "D. L."
+    ],
+    [
+     "Stomski, Jr.",
+     "P. J."
+    ],
+    [
+     "Summers",
+     "D. M."
+    ],
+    [
+     "Trujillo",
+     "C. A."
+    ],
+    [
+     "Wizinowich",
+     "P. L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/501524",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "L43",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Satellites of the Largest Kuiper Belt Objects",
+   "type": "journal-article",
+   "volume": "639",
+   "year": 2006
+  },
   "10.1086/502646": {
    "authors": [
     [
@@ -251686,6 +251762,34 @@
    "volume": "156",
    "year": 2018
   },
+  "10.3847/1538-3881/aae92a": {
+   "arxiv": "1809.02184",
+   "authors": [
+    [
+     "Sheppard",
+     "S. S."
+    ],
+    [
+     "Fernandez",
+     "Y. R."
+    ],
+    [
+     "Moullet",
+     "A."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-3881/aae92a",
+   "editors": [],
+   "journal": "AJ",
+   "page": "270",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The Albedos, Sizes, Colors, and Satellites of Dwarf Planets Compared with Newly Measured Dwarf Planet 2013 FY27",
+   "type": "journal-article",
+   "volume": "156",
+   "year": 2018
+  },
   "10.3847/1538-3881/aaf22f": {
    "arxiv": "1807.00549",
    "authors": [
@@ -282686,6 +282790,24 @@
    "volume": "",
    "year": 2021
   },
+  "arXiv:2107.02224": {
+   "arxiv": "2107.02224",
+   "authors": [
+    [
+     "Parker",
+     "A. H."
+    ]
+   ],
+   "doi": "",
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Trans-Neptunian Space and the Post-Pluto Paradigm",
+   "type": "preprint",
+   "volume": "",
+   "year": 2021
+  },
   "arXiv:2107.10405": {
    "arxiv": "2107.10405",
    "authors": [
@@ -289459,7 +289581,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5398,
+ "id_next": 5414,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -291917,6 +292039,7 @@
   "10.1086/500163": "R2770",
   "10.1086/501344": "R3521",
   "10.1086/501516": "R1333",
+  "10.1086/501524": "R5413",
   "10.1086/502646": "R0131",
   "10.1086/503357": "R2043",
   "10.1086/503623": "R1277",
@@ -294080,6 +294203,7 @@
   "10.3847/1538-3881/aad697": "R0303",
   "10.3847/1538-3881/aae370": "R3669",
   "10.3847/1538-3881/aae828": "R1477",
+  "10.3847/1538-3881/aae92a": "R5412",
   "10.3847/1538-3881/aaf22f": "R1307",
   "10.3847/1538-3881/aaf23a": "R1928",
   "10.3847/1538-3881/ab05dc": "R4724",
@@ -295342,6 +295466,7 @@
   "arxiv:1809.01109": "R5303",
   "arxiv:1809.01240": "R2208",
   "arxiv:1809.01673": "R0961",
+  "arxiv:1809.02184": "R5412",
   "arxiv:1809.03537": "R0075",
   "arxiv:1809.04336": "R1440",
   "arxiv:1809.05639": "R3640",
@@ -295621,6 +295746,7 @@
   "arxiv:2106.07648": "R3954",
   "arxiv:2106.07652": "R3721",
   "arxiv:2106.14548": "R2809",
+  "arxiv:2107.02224": "R5411",
   "arxiv:2107.04434": "R0708",
   "arxiv:2107.06120": "R2288",
   "arxiv:2107.06348": "R0884",
@@ -296049,6 +296175,7 @@
   "arxiv:astro-ph/0507464": "R0686",
   "arxiv:astro-ph/0507551": "R5362",
   "arxiv:astro-ph/0508460": "R4824",
+  "arxiv:astro-ph/0510029": "R5413",
   "arxiv:astro-ph/0510224": "R3999",
   "arxiv:astro-ph/0510255": "R3185",
   "arxiv:astro-ph/0510285": "R5142",
