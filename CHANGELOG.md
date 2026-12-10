@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5095+db288.gen150.api15] - 2026-12-10
+
+**Headline:** `--help` of the vendor, models and lock scripts prints the usage and no longer rewrites or empties files.
+
+### Fixed
+- OPS.398: `scripts/vendor_shoelace.py --help` took `--help` as its package folder and emptied `src/html/static/vendor/shoelace/` before it failed, `scripts/generate_db_models.py --help` ran in full and rewrote `db/models.py`, and `scripts/vendor_lock.py --help` (and any other argument, such as a typo of `--check`) rewrote `VENDORED.json`. Each script now reads its command line with `argparse`: `--help` and `-h` print the usage and exit, an unknown option is an error (exit 2) before anything is touched, and `vendor_shoelace.py` without its folder is an error.
+- Tests: `test_script_help_changes_nothing.py` copies each script into a stand-in tree with a sentinel where it writes and checks that `--help` and `-h` leave it (8 tests; all 8 fail on the old scripts).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5094+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The project's tool scripts (the test runner and pre-gate, the release stamp, the reference tools, the dependency and vendor tools) now describe what they do today: 253 descriptions are new and 47 are corrected or extended in 22 scripts, and nothing that runs is changed.
