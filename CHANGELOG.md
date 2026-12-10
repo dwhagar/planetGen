@@ -2,6 +2,28 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5125+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The TODO list and number map file every item handed out since 2026-12-09's evening docs pass and retire the ones merged since.
+
+### Fixed
+
+- Docs: GEN.2036 to GEN.2050, TEST.945 to TEST.958, OPS.393 to OPS.406, ADM.160 to ADM.162, SEC.59 to SEC.73, DB.149 to DB.152, UX.350, UX.351, DOC.127 and PERF.305 are filed (the merged ones straight into the number map as done). TEST.942, TEST.923, DB.142 to DB.145, TEST.879 and GEN.1998 are retired as done, GEN.1980 and GEN.2042 are closed on Boss's cards, and GEN.2002, GEN.2028, OPS.338 and TEST.912 carry new notes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5124+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The band table cache names its temporary file from the process and thread ids, so the generation packages again draw nothing outside the draw module.
+
+### Fixed
+
+- TEST.958: `test_reproducible_draws.py::test_generation_draws_only_through_the_draw_module` was red on main since PR 7810 (SEC.71), because `generation/band_table_cache.py` imported `secrets` to name its temporary file. The name is now `tmp<pid>-<thread id>.tmp`, opened with `O_EXCL | O_NOFOLLOW` at mode 0600 inside the cache folder's descriptor; a stale file of that name left by a dead process is removed and the open is tried once more. SEC.71's protection (no symlink follow, no shared name between writers) is kept. This file is an input of the band tables' own key, so the tables rebuild once after this update.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5123+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The interrupted-galaxy-run test now passes in 4m 37s instead of failing after 25m, because its first sector is one system, not four.

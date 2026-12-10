@@ -161,6 +161,31 @@ def ending_key(run_id, index):
     return _k("run", run_id, f"s{index}", "ending")
 
 
+def lease_token():
+    """What a process writes into a lease to say it is the one that holds it (OPS.336): `host:pid:identity`, its host, its process id and what tells it from a later process given the same id
+    (`process.start_identity`, as in the claim to be starting the supervisor, OPS.319)."""
+    return f"{socket.gethostname()}:{os.getpid()}:{process.start_identity(os.getpid())}"
+
+
+def lease_holder_gone(held):
+    """
+    Whether the lease value `held` names a process of this host that no longer runs, or whose id another process has now (`process.same_process`): a process that was killed while it held the lease, which
+    will never give it back. A holder on another host cannot be asked, and a value that is not a `lease_token` (an older version's, a test's) names nobody: neither is known to be gone, and such a lease ends
+    by its own time.
+    """
+    text = _s(held)
+    parts = text.rsplit(":", 2) if isinstance(text, str) else ()
+    if len(parts) != 3 or parts[0] != socket.gethostname() or not (parts[1].isascii() and parts[1].isdigit()):
+        return False
+    return not process.same_process(int(parts[1]), parts[2])
+
+
+def ending_held(conn, run_id, index):
+    """Whether a process that may still be running holds the lease of the end of stage `index` (`ending_key`): there is a lease and its holder is not known to be gone (`lease_holder_gone`)."""
+    held = conn.get(ending_key(run_id, index))
+    return held is not None and not lease_holder_gone(held)
+
+
 def opened_key(run_id, index):
     """OPS.187: set when the opening of stage `index` has cut it and queued what it queues, so a failure RQ reports after that does not fail the run."""
     return _k("run", run_id, f"s{index}", "opened")
@@ -339,6 +364,34 @@ _RELEASE = """
 if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) end
 return 0
 """
+
+_TAKE_OVER = """
+if redis.call('GET', KEYS[1]) == ARGV[1] then redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3]) return 1 end
+return 0
+"""
+"""str: Gives the lease `KEYS[1]` to `ARGV[2]` for `ARGV[3]` seconds when `ARGV[1]` still holds it, so of two processes that both found its holder gone only one takes it (OPS.336)."""
+
+
+def take_lease(conn, key, seconds):
+    """
+    Takes the lease `key` for this process for `seconds`. Returns the token it is held by (`lease_token`, what `release_lease` gives back), or `None` while a process that may still be running holds it. A
+    lease whose holder is a process of this host that is gone (`lease_holder_gone`) is taken over at once and not waited out (OPS.336).
+    """
+    mine = lease_token()
+    for _ in range(2):          # a lease given back between the two looks is free at the second
+        if conn.set(key, mine, nx=True, ex=seconds):
+            return mine
+        held = conn.get(key)
+        if held is not None:
+            if lease_holder_gone(held) and conn.register_script(_TAKE_OVER)(keys=[key], args=[held, mine, int(seconds)]):
+                return mine
+            return None
+    return None
+
+
+def release_lease(conn, key, token):
+    """Gives the lease `key` back when `token` (from `take_lease`) still holds it: a lease that ran out and went to another process is that process's, and is left alone."""
+    conn.register_script(_RELEASE)(keys=[key], args=[token])
 
 
 @dataclass
@@ -792,12 +845,13 @@ def mark_killed(conn, run_id, reason):
         conn.hset(run_key(run_id), "killed_reason", reason or "")
 
 
-def finish_run(conn, run_id, state="done", error=None, now=None, killed=False, from_held=False):
+def finish_run(conn, run_id, state="done", error=None, now=None, killed=False, from_held=False, told=False):
     """
     Ends the run in `state` (`done`, `failed` or `canceled`): records it, frees the machine if this run owns
     it, and gives the run's keys `KEEP_SECONDS` to live. A run already over is left as it is, and so is a run held for a person (OPS.221) unless `from_held` (the cancel of a held run:
     its starter, which sees it stop, does not end it). A run that was `killed`
-    (ended from outside its work, `mark_killed`) says so on its record; a canceled run always was.
+    (ended from outside its work, `mark_killed`) says so on its record; a canceled run always was. With `told` the run had ended before and the ledger says how (OPS.340: `runstore.settle_lost` puts back
+    a record that came back one change behind its run): the ledger's row is left as it stands, with the time the run really ended, and nothing is learned from the run a second time.
 
     Returns:
         bool: Whether this call ended it.
@@ -816,7 +870,7 @@ def finish_run(conn, run_id, state="done", error=None, now=None, killed=False, f
         now=now)
     if state != "done":
         _log_unrun_dependents(conn, run_id, state, now)
-    else:
+    elif not told:
         from planetgen.queue import held
         held.mark_run(conn, run_id, "done", "")        # OPS.281: the ledger's run row says it is done and when (best effort, as for a cancel)
         try:
@@ -857,9 +911,10 @@ def hold_run(conn, run_id, error, now=None):
     return True
 
 
-def take_held_back(conn, run_id, now=None):
+def take_held_back(conn, run_id, now=None, forget=()):
     """
-    Makes the held run live again (OPS.221, the start of `held.retry_held`): takes the machine for it and sets it `running` with its error cleared and `finished` empty.
+    Makes the held run live again (OPS.221, the start of `held.retry_held`): takes the machine for it and sets it `running` with its error cleared and `finished` empty. The fields of `forget` (what
+    the hold was for, `held.HELD_FOR`) leave the record with the hold, before its durable copy is written (OPS.346).
 
     Raises:
         Busy: Another run of that kind owns the machine; the run stays held.
@@ -880,6 +935,8 @@ def take_held_back(conn, run_id, now=None):
     pipe.execute()
     touch(conn, run_id)
     conn.hset(run_key(run_id), mapping={"state": "running", "updated": now, "error": "", "finished": ""})
+    if forget:
+        conn.hdel(run_key(run_id), *forget)
     _keep(conn, run_id)
     return True
 
