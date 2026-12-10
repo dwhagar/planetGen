@@ -261,6 +261,8 @@ def test_period_uses_the_actual_primary_not_always_the_star(bodies):
     for planet in planets:
         primary_mass_sol = planet.star.mass / pc.SOLAR_MASS_TO_KG
         expected_period = math.sqrt(planet.distance ** 3 / (primary_mass_sol + planet.mass / pc.SOLAR_MASS_TO_KG))
+        if planet.build.trojan_of is not None:
+            expected_period = planet.build.trojan_of[0].period     # GEN.1934: a planet at L4 or L5 turns at its giant's own period (the 1:1 lock), not at the two-body period of its own distance
         assert planet.period == pytest.approx(expected_period, rel=1e-9)
 
     for planet in planets:
