@@ -16,7 +16,7 @@ An attempt's row in the ledger (`engine_attempts`) says how it ended and what it
 Every file is bounded: a debug log is rotated at `FILE_BYTES` (one older copy), and the folder keeps the newest `KEEP_FILES` files, oldest removed as new ones are made.
 
 The folder is inside the log folder, which the web server's group may change (2770), so whoever runs as the web server can put a link at a file's name in it, or swap the folder
-itself for a link. Every file is made, read, moved and removed by its name through the folder opened once (`_opened`), never through a link (SEC.65), and the earlier attempt's
+itself for a link. Every file is made, read, moved and removed by its name through the folder opened once (`log.opened_folder`), never through a link (SEC.65), and the earlier attempt's
 stack is read from its own file there, never from a path its row names (SEC.66: the web user can write the rows).
 """
 
@@ -78,23 +78,6 @@ def enabled():
     return bool(settings.get_settings().queue.debug_restarts)
 
 
-@contextlib.contextmanager
-def _opened(root):
-    """
-    The folder `root`, made when it is missing, opened once while the block runs (SEC.65): yields its descriptor. Never through a link: a folder swapped for one, or
-    for anything but a folder, is refused.
-
-    Raises:
-        OSError: The folder cannot be made or opened, or is not a folder of its own.
-    """
-    os.makedirs(root, mode=0o770, exist_ok=True)
-    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0))
-    try:
-        yield fd
-    finally:
-        os.close(fd)
-
-
 def _prune(where, keep=None):
     """Removes the oldest files of the folder opened as `where` past `keep` (`KEEP_FILES`), by name through that descriptor: a link goes, never what it
     points at (SEC.65). A folder inside is left alone."""
@@ -123,7 +106,7 @@ def keep_stack(row, number, text):
     if path is None:
         return None
     try:
-        with _opened(os.path.dirname(path)) as where:
+        with log.opened_folder(os.path.dirname(path)) as where:
             fd = log.open_log_file(os.path.basename(path), 0o660, dir_fd=where)     # SEC.65: never through a link, only a file of one name
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 os.ftruncate(fd, 0)
@@ -181,7 +164,7 @@ def capture(conn, attempt, run_id, stage, unit, kind):
         return
     with contextlib.ExitStack() as held:
         try:
-            where = held.enter_context(_opened(os.path.dirname(path)))
+            where = held.enter_context(log.opened_folder(os.path.dirname(path)))
         except OSError as exc:
             log.debug(f"The debug folder for unit {unit} was not made ({exc}).", area="queue")
             yield None
