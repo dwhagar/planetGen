@@ -12,7 +12,7 @@ isolated build environment with no runtime dependency installed, and
 
 import argparse
 
-__version__ = "8.0.5090+db288.gen150.api15"
+__version__ = "8.0.5091+db288.gen150.api15"
 
 REPO_URL = "https://github.com/dwhagar/planetGen"
 
