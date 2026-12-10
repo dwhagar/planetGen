@@ -35,7 +35,7 @@ item (GEN.481 volatile delivery, GEN.482 redox, GEN.492 radioisotopes) that repl
 
 import math
 
-from planetgen.physics import dry_carbon, elements, gas_equilibrium, nitrogen_budget
+from planetgen.physics import dry_carbon, elements, gas_equilibrium, nitrogen_budget, radiogenic
 from planetgen.physics import oxygen_fugacity as fo2
 from planetgen.physics.atmosphere_recipes import RECIPES
 from planetgen.physics.mixture_base import MixtureError, NotApplicable, atoms_of, bracket, finish, require
@@ -46,11 +46,13 @@ from planetgen.util import draw
 AMU_G_MOL = {"H2O": 18.01528, "CO2": 44.0095, "K": 39.0983}
 """dict: Molar masses (g/mol) of the compounds the inventory is given in."""
 
-K40_ABUNDANCE = 1.17e-4
-"""float: 40K per K (atom fraction, present day; NUBASE2020 via part 05 section 3.6, 2ND-HAND)."""
+_K_FORMATION_MIX, _ = radiogenic.formation_mix("K")
+_K_FORMATION_ATOMS = {name: share / elements.isotope(name).mass_u for name, share in _K_FORMATION_MIX.items()}
+K40_FORMATION_ABUNDANCE = _K_FORMATION_ATOMS["K-40"] / math.fsum(_K_FORMATION_ATOMS.values())
+"""float: 40K per K (atom fraction) at formation: the isotope mix of `radiogenic.formation_mix` (the natural abundances decayed back `REFERENCE_AGE_GY`), as `isotope_record` takes it (GEN.2027)."""
 
-K40_DECAY_PER_GY = 0.5554
-"""float: ln 2 / 1.248 Gyr (NUBASE2020)."""
+K40_DECAY_PER_GY = elements.isotope("K-40").decay_constant * radiogenic.GY_S
+"""float: ln 2 / 1.248 Gyr (NUBASE2020), the decay constant of 40K in `elements`, per gigayear."""
 
 K40_ARGON_BRANCH = 0.104
 """float: The share of 40K decays that gives 40Ar (electron capture; part 05 section 3.6)."""
@@ -203,7 +205,7 @@ def rocky_inventory(subject, recipe, constants, redox_diw=None):
     sulfur = carbon * bracket(constants, "sulfur_per_carbon", INVENTORY["sulfur_per_carbon"])
     potassium = bracket(constants, "potassium_wt_percent", INVENTORY["potassium_wt_percent"]) / AMU_G_MOL["K"]
     degassed = bracket(constants, "argon_degassed", INVENTORY["argon_degassed"])
-    argon = degassed * K40_ARGON_BRANCH * K40_ABUNDANCE * potassium * math.expm1(K40_DECAY_PER_GY * max(subject["age_gy"], 0.0))
+    argon = degassed * K40_ARGON_BRANCH * K40_FORMATION_ABUNDANCE * potassium * -math.expm1(-K40_DECAY_PER_GY * max(subject["age_gy"], 0.0))      # GEN.2027: the 40K of the formation mix that has decayed by the body's age
     # The star's halogens: [Cl/Fe] = -0.10 ([R2787], 16 stars) and [F/Fe] = 0 (stand-in: the K giants of Jonsson et al.
     # 2017 show no neutrino-process excess), on the host's [Fe/H]; a body with no star keeps the reference.
     fe_h = subject.get("metallicity_fe_h") or 0.0
