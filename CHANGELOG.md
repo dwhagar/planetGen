@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5109+db288.gen150.api15] - 2026-12-10
+
+**Headline:** An update run as root no longer makes a folder the web server's user names world-writable, or removes files in it.
+
+### Security
+- SEC.67 (bug): the stop reasons (`stop-reasons`) and the run markers (`running`) are kept in world-open folders inside the state folder, which belongs to the web server's user, so that user could put a link at either folder's name. Root followed it: leaving a stop reason (the update guard canceling a run, which every update started by the Update button does for everything but generation, and stop-all) and registering a run root started (`orbits`, `tiles`, `warm`) made the folder the link named mode 1777 and wrote a file in it, so `/etc` or `/usr/local/bin` became writable by everyone and the web user could have root run its code; the update guard's look at what runs, at the start of every update, removed every JSON file in that folder that named no live process. Now each of those folders is opened once without following a link (`log.opened_folder`, the opener the unit debug folder already used, moved beside `log.open_log_file`), gets its mode through that descriptor, and every file in it is made, read, listed and removed through it; a link at the folder's name is refused, so the run only goes unregistered, as with any folder that can't be written. The guard judges a marker by the status of the file it read, never by looking its name up again. New tests in `tests/test_run_folders_untrusted.py` plant a link at each folder's name and check that the folder it names keeps its mode and its files.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5108+db288.gen150.api15] - 2026-12-10
 
 **Headline:** A semicolon in a schema comment can no longer cut a table in half: the database server splits the schema script, not a hand-written split on every semicolon.
