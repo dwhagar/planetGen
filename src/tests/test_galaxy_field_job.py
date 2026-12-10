@@ -182,6 +182,59 @@ def test_the_code_version_reads_the_source_of_every_module_that_decides_the_numb
     assert all(__import__("importlib").import_module(name).__file__ for name in field_job.SOURCES)
 
 
+_TRACE = """
+import json, os, sys
+import planetgen
+from planetgen.galaxy import component_field, components
+from planetgen.generation import system_mass
+
+package = os.path.dirname(planetgen.__file__)
+system_mass._stored_means = lambda: {}        # every mean worked out, as the parts of the stage do on a new release
+
+
+def component(kind, profile, age, fe_h, mass, half, reach, **extra):
+    return components.Component(kind=kind, name=kind, source="generated", center_pc=(100.0 * age, 0.0, 0.0),
+                                velocity_kms=(0.0, 0.0, 0.0), epoch_unix=0.0, mass_solar=mass, half_mass_radius_pc=half,
+                                profile=profile, age_gy=age, metallicity_fe_h=fe_h, seed=1, tidal_radius_pc=reach, **extra)
+
+
+ran = set()
+
+
+def calls(frame, event, arg):
+    if event == "call" and frame.f_code.co_filename.startswith(package + os.sep):
+        ran.add(os.path.relpath(frame.f_code.co_filename, package))
+
+
+found = (component("cluster", "king", 11.0, -1.5, 2.0e5, 5.0, 40.0, king_w0=5),
+         component("cluster", "plummer", 0.1, 0.0, 2.0e3, 3.0, 30.0),
+         component("satellite", "exponential", 6.0, -0.8, 2.0e8, 900.0, 9000.0))
+sys.setprofile(calls)
+for age in (1.0e-4, 0.001, 0.01, 0.1, 0.5, 1.0, 3.0, 8.0, 12.0, 13.5):
+    system_mass.mean_system_mass_at_age_solar(age)
+component_field.ComponentField(found, 4.0, 6.3)
+sys.setprofile(None)
+print(json.dumps(sorted(ran)))
+"""
+"""str: Run in a fresh process, so nothing is cached: works out the mean system mass over the ages a galaxy's clusters span
+and a field of each kind of component (a globular cluster, a young open cluster, a satellite), and prints every file of the
+package whose code ran, relative to the package."""
+
+
+def test_the_signature_hashes_every_module_the_fields_numbers_run_through():
+    """GEN.2053: a module that the means or the field run through and the signature does not hash could change the numbers and
+    keep the file's name (a change to the white dwarf masses of `physics/remnant_mass.py` did), and the site and every
+    generation run went on reading the field of the old code."""
+    import subprocess
+    import sys
+    source_folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = subprocess.run([sys.executable, "-c", _TRACE], capture_output=True, text=True, check=True, cwd=source_folder)
+    ran = set(json.loads(out.stdout.strip().splitlines()[-1]))
+    hashed = {name.removeprefix("planetgen.").replace(".", "/") + ".py" for name in field_job.SOURCES}
+    assert ran - hashed == set(), "add these to galaxy.field_job.SOURCES: the signature must follow every module the numbers run"
+    assert {"generation/system_mass.py", "physics/remnant_mass.py", "physics/king.py", "galaxy/component_field.py"} <= ran
+
+
 # --- The store reads the file --------------------------------------------------------------------------------------------------------
 
 class _Answer:
