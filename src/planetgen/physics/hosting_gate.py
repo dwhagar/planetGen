@@ -176,6 +176,9 @@ def lightest_satellite_kg(host):
     own mass, which cannot go under the floor-sized satellite; every other host gets `tuning.MOON_MIN_MASS_KG`, a fixed mass (the lightest moon of a planet), or the floor-sized satellite where that is lighter.
     """
     if host.population in SATELLITE_SHARE_CLASSES:
+        from planetgen.physics import impact_satellites      # imported here: `impact_satellites` reads this module's size cut
+        if impact_satellites.applies(host.population, host.diameter_m):      # GEN.2002: the satellite of a large small body is an impact's debris
+            return max(smallest_satellite_mass_kg(), impact_satellites.lightest_ratio() * host.mass_kg)
         return max(smallest_satellite_mass_kg(), tuning.SMALL_BODY_MOON_MIN_MASS_RATIO * host.mass_kg)
     return max(smallest_satellite_mass_kg(), tuning.MOON_MIN_MASS_KG)
 

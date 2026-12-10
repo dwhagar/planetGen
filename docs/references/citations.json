@@ -26915,6 +26915,16 @@
       "kind": "paper",
       "label": "Brown et al. 2006b",
       "title": "Satellites of the Largest Kuiper Belt Objects"
+    },
+    "R5414": {
+      "kind": "paper",
+      "label": "Durda et al. 2004",
+      "title": "The formation of asteroid satellites in large impacts: results from numerical simulations"
+    },
+    "R5415": {
+      "kind": "paper",
+      "label": "Walsh et al. 2025",
+      "title": "Satellite formation around the largest asteroids"
     }
   }
 }
