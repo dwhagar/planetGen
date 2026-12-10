@@ -801,13 +801,17 @@ def cmd_accept(c, spec, min_places):
             idx |= set(range(int(lo), int(hi) + 1))
         elif part.strip():
             idx.add(int(part))
-    done = 0
+    done, failed = 0, []
     for i in sorted(idx):
         n, k, v = rows[i]
         doi = v["review"]["probable"]
         res = None
-        for it in cr_items({"filter": "doi:" + doi, "rows": "1", "mailto": br.MAILTO}):
-            res = it
+        try:
+            for it in cr_items({"filter": "doi:" + doi, "rows": "1", "mailto": br.MAILTO}):
+                res = it
+        except SearchFailed:      # OPS.395: one query that fails every try must not lose the ties made so far (the cache is saved after the command)
+            failed.append(k)
+            continue
         if not res:
             continue
         e = br.crossref_entry(res)
@@ -820,6 +824,8 @@ def cmd_accept(c, spec, min_places):
         v.pop("review", None)
         done += 1
     br.log("tied", done)
+    if failed:
+        br.log("not reached at Crossref (left on the review list, run accept again for them):", len(failed), ", ".join(failed))
 
 
 def cmd_lookup(c):
@@ -920,12 +926,15 @@ def cmd_reset(c):
     """
     Forget every search result (not the triage or the local ties) so the search can be run again with a changed rule: the records the
     `search` pass added leave the list, every key tried at Crossref loses its `tried` list and its review, and every such key whose
-    evidence begins like a reason of `accept` is untied, a probable tied by hand with the `accept` command among them.
+    evidence begins like a reason of `accept` is untied. A key a person tied (`hand`: the `accept` command, a PICK, a hand-identified title) is
+    left as it is, with its record (OPS.395: reset untied the probables a person had accepted, whose evidence reads like `accept`'s).
     """
     gone = [k for k, e in c["entries"].items() if e.get("via") == "crossref search on author, year and the citing sentences"]
     for k in gone:
         del c["entries"][k]
     for v in c.get("authoryear_status", {}).values():
+        if v.get("hand"):
+            continue
         if "crossref" in v.get("tried", []):
             v.pop("tried", None)
             v.pop("review", None)

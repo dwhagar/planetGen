@@ -67,6 +67,7 @@ KEEP = (
     "scripts/build_references.py", "scripts/settle_references.py", "scripts/references_curated.py", "scripts/rewrite_citations.py", "scripts/rewrite_bibliographies.py", "src/tests/test_rewrite_bibliographies.py",
     "DATA-LICENSE.md", "LICENSE.md", "CHANGELOG.md",
     "src/tests/test_references.py", "src/tests/test_citations_links.py", "src/tests/test_references_crawl.py", "src/tests/test_references_pages.py", "src/tests/test_references_papers.py", "src/tests/test_citations_outside_the_registry.py",
+    "src/tests/test_settle_references_hand_ties.py", "src/tests/test_rewrite_citations_js.py",      # OPS.395, OPS.397: sample citations as text under test
     "src/planetgen/datasets/catalogue.py",
     "node_modules/", "vendor/", "three.min", ".min.js", "package-lock",
 )
