@@ -174,7 +174,9 @@ def fsync_folder(folder):
 
 def match_owner(path, reference):
     """When running as root, gives `path` the owner and group of `reference` (the state folder belongs to the web
-    server's user; a file root made there would otherwise be unreadable to the site)."""
+    server's user; a file root made there would otherwise be unreadable to the site). `path` may be an open file's
+    descriptor, and a file root writes in a folder of the web user's is given its owner that way, never by its name:
+    the web user can swap a name in its own folder for a link, which `os.chown` would follow (SEC.62)."""
     if os.name != "posix" or os.geteuid() != 0:
         return
     try:
@@ -184,35 +186,61 @@ def match_owner(path, reference):
         pass
 
 
-def atomic_write(path, data, mode=None):
+def atomic_write(path, data, mode=None, hint=None):
     """Writes `data` (bytes) to `path` so a reader sees the old file or the whole new one: a temporary file in
     the same folder, `fsync`, the old file's mode (else `mode`, else 0640), `os.replace`, `fsync` of the folder.
-    Raises `BackupError` naming the path."""
+    Raises `BackupError` naming the path, with `hint` (else `FIX_HINT`) as what to do.
+
+    The folder may be the web user's while root writes (update.sh), so the temporary file has a new name nobody could
+    have put a link under (`mkstemp`) and gets its mode and owner through its descriptor, never by its name (SEC.62)."""
     folder = os.path.dirname(os.path.abspath(path))
     try:
         os.makedirs(folder, exist_ok=True)
         handle, temp = tempfile.mkstemp(prefix=".write-", dir=folder)
     except OSError as exc:
-        raise _write_error(path, exc) from exc
+        raise _write_error(path, exc, hint) from exc
     try:
-        with os.fdopen(handle, "wb") as out:
-            out.write(data)
-            out.flush()
-            os.fsync(out.fileno())
         try:
             keep = os.stat(path).st_mode & 0o777
         except FileNotFoundError:
             keep = mode if mode is not None else 0o640
-        os.chmod(temp, keep)
-        match_owner(temp, folder)
+        with os.fdopen(handle, "wb") as out:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+            os.fchmod(out.fileno(), keep)
+            match_owner(out.fileno(), folder)
         os.replace(temp, path)
     except BaseException as exc:
         if os.path.exists(temp):
             os.unlink(temp)
         if isinstance(exc, OSError):
-            raise _write_error(path, exc) from exc
+            raise _write_error(path, exc, hint) from exc
         raise
     fsync_folder(folder)
+
+
+def open_lock_file(path, folder):
+    """
+    Opens the lock file `path` to append (the caller takes `fcntl.flock` on it). A file this call makes is given
+    `folder`'s owner when root (`match_owner`); one already there is only opened.
+
+    The folder may be the web user's while root runs this (update.sh's `config retire`, a backup), so the file is made
+    only under a name that does not exist yet (`O_EXCL`), a link under the name is refused (`O_NOFOLLOW`), never
+    followed, and the owner goes to the open file: a link the web user planted cannot make root create a file elsewhere
+    and hand it over (SEC.62). Raises `OSError` when it can't be opened.
+    """
+    flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW
+    try:
+        descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o666)
+        made = True
+    except FileExistsError:
+        descriptor = os.open(path, flags)
+        made = False
+    handle = os.fdopen(descriptor, "a")
+    if made:
+        match_owner(handle.fileno(), folder)
+    return handle
 
 
 class _Lock:
@@ -231,13 +259,14 @@ class _Lock:
         try:
             if not os.path.isdir(self.folder):
                 os.makedirs(self.folder, mode=0o700, exist_ok=True)
-                match_owner(self.folder, os.path.dirname(self.folder))
+                # SEC.62: the owner goes to the folder just made, opened without following a link swapped in under its name.
+                made = os.open(self.folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                try:
+                    match_owner(made, os.path.dirname(self.folder))
+                finally:
+                    os.close(made)
             if fcntl is not None:
-                lock_path = os.path.join(self.folder, ".lock")
-                fresh = not os.path.exists(lock_path)
-                self.handle = open(lock_path, "a")
-                if fresh:
-                    match_owner(lock_path, self.folder)
+                self.handle = open_lock_file(os.path.join(self.folder, ".lock"), self.folder)
                 fcntl.flock(self.handle, fcntl.LOCK_EX)
         except OSError as exc:
             self._close()
@@ -368,10 +397,10 @@ def _no_backup(name):
     return BackupError(f"There is no backup named {name!r}.")
 
 
-def _write_error(path, exc):
-    """The `BackupError` for a write of `path` that failed with `exc`: the system's reason and `FIX_HINT` (returned, for the caller
-    to raise)."""
-    return BackupError(f"{path} can't be written ({exc.strerror or exc}). {FIX_HINT}")
+def _write_error(path, exc, hint=None):
+    """The `BackupError` for a write of `path` that failed with `exc`: the system's reason and `hint`, else `FIX_HINT` (returned, for
+    the caller to raise)."""
+    return BackupError(f"{path} can't be written ({exc.strerror or exc}). {hint or FIX_HINT}")
 
 
 def _order(name):
@@ -436,31 +465,33 @@ def take(parts=None, who=None, reason="backup", directory=None, when=None, keep=
             # 2. The archive is written under a temporary name: the manifest first, then every file, each with uid and gid 0, no
             #    user or group name and mode 0600, so an archive carries nothing of this host's accounts.
             handle, temp = tempfile.mkstemp(prefix=".archive-", dir=folder)
-            os.close(handle)
-            with tarfile.open(temp, "w:bz2") as tar:
-                data = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
-                info = tarfile.TarInfo(MANIFEST)
-                info.size, info.mtime, info.mode = len(data), int(when.timestamp()), 0o600
-                tar.addfile(info, io.BytesIO(data))
-                for part in manifest["parts"]:
-                    for item in part["files"]:
-                        source = os.path.join(work, part["directory"], *item["path"].split("/"))
-                        info = tar.gettarinfo(source, f"{part['directory']}/{item['path']}")
-                        info.uid = info.gid = 0
-                        info.uname = info.gname = ""
-                        info.mode = 0o600
-                        with open(source, "rb") as src:
-                            tar.addfile(info, src)
-            with open(temp, "rb") as written:
-                os.fsync(written.fileno())
+            # SEC.62: written, synced and given its mode and owner through its descriptor, never by its name, which the web
+            # user could swap for a link in its own folder.
+            with os.fdopen(handle, "wb") as archive:
+                with tarfile.open(fileobj=archive, mode="w:bz2") as tar:
+                    data = (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+                    info = tarfile.TarInfo(MANIFEST)
+                    info.size, info.mtime, info.mode = len(data), int(when.timestamp()), 0o600
+                    tar.addfile(info, io.BytesIO(data))
+                    for part in manifest["parts"]:
+                        for item in part["files"]:
+                            source = os.path.join(work, part["directory"], *item["path"].split("/"))
+                            info = tar.gettarinfo(source, f"{part['directory']}/{item['path']}")
+                            info.uid = info.gid = 0
+                            info.uname = info.gname = ""
+                            info.mode = 0o600
+                            with open(source, "rb") as src:
+                                tar.addfile(info, src)
+                archive.flush()
+                os.fsync(archive.fileno())
+                os.fchmod(archive.fileno(), ARCHIVE_MODE)
+                match_owner(archive.fileno(), folder)
             # 3. Its name is the UTC second, with -2, -3 ... when that second has an archive already; the rename makes it appear whole.
             base = when.strftime("%Y%m%dT%H%M%SZ")
             n, name = 1, f"{base}{SUFFIX}"
             while os.path.exists(os.path.join(folder, name)):
                 n += 1
                 name = f"{base}-{n}{SUFFIX}"
-            os.chmod(temp, ARCHIVE_MODE)
-            match_owner(temp, folder)
             os.replace(temp, os.path.join(folder, name))
             temp = None                 # renamed: nothing is left for the `finally` to remove
             fsync_folder(folder)
