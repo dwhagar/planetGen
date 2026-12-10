@@ -2,6 +2,18 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5097+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Resetting the reference search no longer unties the probables a person accepted, and accepting no longer loses a batch to one failed query.
+
+### Fixed
+- OPS.395: `scripts/settle_references.py reset` untied every key whose evidence began like a reason of `accept` ("the only record ..."), which is also the text `accept` writes when a person ties a probable by hand, so a reset threw that hand work away. A key marked `hand` (the `accept` command, a PICK, a hand-identified title) is now left as it is, with its record and its `tried` list.
+- OPS.395: `cmd_accept` called Crossref without catching `SearchFailed`; one query that failed all seven tries stopped the command before the cache was saved and lost the ties made earlier in the batch. A key whose query fails now stays on the review list, the command goes on, and it says which keys it did not reach.
+- Tests: `test_settle_references_hand_ties.py` (both fail on the old script).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5096+db288.gen150.api15] - 2026-12-10
 
 **Headline:** Tests that call the test runner no longer end the queue workers of the tests beside them, and the runner's times read in hours, minutes and seconds.
