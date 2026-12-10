@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5106+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A restarted unit's debug files no longer follow a link the web server's user left in the log folder, and no longer copy a file a job's row names.
+
+### Security
+- SEC.65 (bug): the `unit-debug` folder of the log folder is made by whoever needs it first (usually the web server's workers), inside the folder the web server's group may change, so whoever took over the web user could put a link at a stack file's name or swap the whole folder for a link. A process run as root that kept a stack (a supervisor or unit started by root: `planetgen` by hand, a stuck unit's stop) then truncated and overwrote the file the link named, made its stack file in another folder, and removed the oldest files of that folder past the newest 400 (with the link at `/usr/bin`, all but its newest 400 programs). Now the folder is opened once, never through a link, and every file of it is made, moved and removed by its name through that descriptor (`log.open_log_file` and the rotating handler take the folder's descriptor); a link at a file's name is refused or removed, never followed.
+- SEC.66 (bug): the debug log of a restarted attempt opened with up to 12,000 characters of whatever file the earlier attempt's row named (`engine_attempts.stack_file`), which the web user can write with the database password it has, and that log is readable by the web server's group: a restarted attempt run by root copied a root-only file there. Now it reads only the earlier attempt's own stack file in the folder, through the same descriptor, never through a link. New tests: `tests/test_unit_debug_links.py` plants a link at a stack file's name, swaps the folder for a link (the stack file, the prune and a restarted attempt's debug log) and names a file only its owner may read in a row, and checks that nothing there is written, made, removed or copied; a stack is still kept and the folder still keeps its newest files.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5105+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The `legacy/` folder, the one way to bring a database from before 8.0 up to v130, now describes what it does: 248 descriptions are new and 18 are corrected or extended in the 70 old revisions, the bump script and its Alembic setup, and nothing that runs is changed.
