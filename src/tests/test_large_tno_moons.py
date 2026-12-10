@@ -110,3 +110,22 @@ def test_a_generated_moon_follows_the_ratio_law_and_is_born_at_three_to_four_rad
     for host, moon in born:
         ratio = moon.mass / host.mass
         assert tuning.LARGE_TNO_MOON_MIN_MASS_RATIO * 0.999 <= ratio <= tuning.MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO * 1.001
+
+
+# GEN.2051: the outer edge of the moons' orbits
+
+def test_the_moons_of_a_large_body_are_born_inside_the_measured_outer_edge_which_is_far_inside_the_stable_limit():
+    cfg = SystemConfig()
+    cfg.STAR_TYPE = "G2V"
+    star = Star(cfg)
+    distance = tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * star.snow_line_au * 1.2
+    seen = 0
+    for i in range(12):
+        host = Planet(SystemConfig(), star, star.habitable_zone, distance, mass=4.0e21 * (1.0 + 0.5 * i / 11.0), moon_count=0)
+        stable_km = planets.moon_orbit_bounds_km(host)[1]
+        assert stable_km > 10.0 * tuning.LARGE_TNO_MOON_OUTER_RADII * host.radius      # the edge is the binding limit, not the stable one
+        planets.generate_moons(host, moon_count=4)
+        for moon in host.moons:
+            seen += 1
+            assert moon.distance * constants.AU_TO_M / 1000.0 <= tuning.LARGE_TNO_MOON_OUTER_RADII * host.radius * (1 + 1e-9)
+    assert seen >= 12
