@@ -32,10 +32,10 @@ import functools
 import hashlib
 import json
 import os
-import secrets
 import shutil
 import stat
 import sys
+import threading
 import time
 
 from planetgen import backup, tuning
@@ -220,12 +220,19 @@ def _read(name, decode, where):
 def _write(name, form, where):
     """
     Keeps `form` (a table's JSON form) as `name` in the folder opened as `where`, best effort (a folder that cannot be written keeps nothing): written whole to a new file under a
-    random name nobody could have put a link under (`O_EXCL`), then moved over `name`, so a reader sees the old table or the whole new one. Both go through the folder's
-    descriptor, so a folder swapped for a link after it was opened is not written into either (SEC.71).
+    name of this process and thread created new (`O_EXCL`, so never through a link put there), then moved over `name`, so a reader sees the old table or the whole new one.
+    A file already at that name (left by a process that stopped, or put there) is removed first, by name, which never follows a link. Both go through the folder's
+    descriptor, so a folder swapped for a link after it was opened is not written into either (SEC.71). The name draws nothing: generation code draws only through
+    `util.draw` (TEST.958, `tests/test_reproducible_draws.py`).
     """
-    temporary = f"tmp{secrets.token_hex(8)}.tmp"
+    temporary = f"tmp{os.getpid()}-{threading.get_ident()}.tmp"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
     try:
-        descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0), 0o600, dir_fd=where)
+        try:
+            descriptor = os.open(temporary, flags, 0o600, dir_fd=where)
+        except FileExistsError:
+            os.unlink(temporary, dir_fd=where)
+            descriptor = os.open(temporary, flags, 0o600, dir_fd=where)
     except OSError:
         return
     try:
