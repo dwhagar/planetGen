@@ -104,7 +104,7 @@ start_update_log() {
         log_warning "update.log was not written: log_dir in config.json is not a folder root may use; the lines stay on the screen only."
         return 0
     fi
-    log_file_to "$path"
+    log_file_to "$path" "$VENV/bin/python"      # SEC.63: opened by scripts/log_append.py, never through a link
 }
 
 # Starts the error log (OPS.116) once the log folder is known, like `start_update_log`: the error records kept since `log_error_file_begin` go
@@ -115,7 +115,7 @@ start_error_log() {
     if [[ -n "$path" ]] && ! (cd / && "$VENV/bin/python" -I "$SCRIPT_DIR/examples/apache/deploy-paths.py" --check log_dir "$(dirname "$path")" "$SCRIPT_DIR" >/dev/null 2>&1); then
         return 0
     fi
-    log_error_file_to "$path"
+    log_error_file_to "$path" "$VENV/bin/python"
 }
 
 use_site_python() {
@@ -648,6 +648,12 @@ wait_for_health() {
             noted=1
             health_slow_note
         fi
+        # One line for the first miss, then one every 5 seconds or whenever the reason changes. It comes before the deadline is
+        # looked at, so a wait that runs out on its first probe still says what that probe saw (TEST.942).
+        if (( SECONDS - last_said >= 5 )) || [[ "$why" != "$last_why" ]]; then
+            log_info "  no good answer yet ($why); asking again, $(( end > SECONDS ? end - SECONDS : 0 )) s left"
+            last_said=$SECONDS last_why="$why"
+        fi
         if (( SECONDS >= end )); then
             (( noted )) || health_slow_note
             local bare_note=""
@@ -655,11 +661,6 @@ wait_for_health() {
             log_warning "the health check of $2 failed: $1 (${3:-its setting}) answered HTTP ${code:-000}${bare_note} for ${HEALTH_WAIT_SECONDS:-90} seconds after the reload.$(health_maintenance_note "$body" brief)"
             log_warning "  Only that address was asked; check ${3:-the setting} if it is not where the site is served."
             return 1
-        fi
-        # One line for the first miss, then one every 5 seconds or whenever the reason changes.
-        if (( SECONDS - last_said >= 5 )) || [[ "$why" != "$last_why" ]]; then
-            log_info "  no good answer yet ($why); asking again, $(( end - SECONDS )) s left"
-            last_said=$SECONDS last_why="$why"
         fi
         sleep 1
     done
@@ -881,6 +882,7 @@ reexec_when_script_changed() {
     fi
     log_info "update.sh was changed by the pull: running the new one from its start (same update, same lock)."
     export PLANETGEN_UPDATE_REEXEC=1 PLANETGEN_UPDATE_GUARD_HELD="$UPDATE_GUARD_HELD" RESET_JOBS_DONE KILL_ALL_DONE
+    log_close_files        # SEC.63: the log files' appenders finish here; the new copy opens its own
     exec bash "$script" "$@"
 }
 
@@ -960,12 +962,14 @@ finish_update_guard() {
     local status=$?
     log_exit_failure "The update" "$status"
     log_summary_forget
-    (( UPDATE_GUARD_HELD )) || return 0
-    if (( status == 0 )); then
-        update_guard end --pid "$$" || true
-    else
-        update_guard end --pid "$$" --failed --step "$UPDATE_STEP" || true
+    if (( UPDATE_GUARD_HELD )); then
+        if (( status == 0 )); then
+            update_guard end --pid "$$" || true
+        else
+            update_guard end --pid "$$" --failed --step "$UPDATE_STEP" || true
+        fi
     fi
+    log_close_files        # last (SEC.63): update.log and error.log get every record before the update ends
 }
 
 # Builds the site's caches (MAP.134, PERF.104, PERF.127) in two stages (Boss, 11-01 EDT), as Apache's user (the caches

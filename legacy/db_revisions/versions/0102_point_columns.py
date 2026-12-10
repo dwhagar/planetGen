@@ -37,20 +37,26 @@ branch_labels = None
 depends_on = None
 
 VECTOR = tuple((f"velocity_{axis}_kms", "DOUBLE NULL") for axis in "xyz")
+"""tuple: A movement vector, km/s along the galactic axes."""
 POSITION = tuple((f"position_{axis}_km", "DOUBLE NULL") for axis in "xyz")
+"""tuple: A position in the system's frame, km from the system's center."""
 MASS = (("mass_kg", "DOUBLE NULL"),)
+"""tuple: A mass in kilograms."""
 CLOCK = (("epoch_unix", "DOUBLE NULL"), ("next_update_due", "DOUBLE NULL"))
+"""tuple: An epoch and the time the next orbit update is due, Unix seconds."""
 
 PLANET_STATE = (
     ("parent_type", "VARCHAR(8) NOT NULL DEFAULT 'star'"),
     ("parent_id", "BIGINT UNSIGNED NULL"),
     ("dynamical_state", "VARCHAR(8) NOT NULL DEFAULT 'bound'"),
 )
+"""tuple: The state GEN.289 needs, on `planets`: a star is the parent until it is set."""
 MOON_STATE = (
     ("parent_type", "VARCHAR(8) NOT NULL DEFAULT 'planet'"),
     ("parent_id", "BIGINT UNSIGNED NULL"),
     ("dynamical_state", "VARCHAR(8) NOT NULL DEFAULT 'bound'"),
 )
+"""tuple: The same on `moons`: a planet is the parent until it is set."""
 
 ADDITIONS = {
     "black_holes": VECTOR,
@@ -92,12 +98,17 @@ ZERO_MASS_TABLES = ("asteroid_fields", "asteroid_belts")
 # its sphere at 67P's density (`physics/bulk_mass.py`, `tuning.COMET_NUCLEUS_DENSITY_KG_M3`). The constants are written
 # out so the revision does not change with a later retuning.
 LIGHT_YEAR_M = 9.4607304725808e15
+"""float: The light-year in meters (a Julian year at the speed of light)."""
 HYDROGEN_ATOM_KG = 1.67353286206015e-27
+"""float: The mass of a hydrogen atom in kilograms."""
 GAS_MASS_PER_HYDROGEN = 1.4
+"""float: The interstellar gas's mass per hydrogen atom, in hydrogen masses (the helium counted)."""
 COMET_NUCLEUS_DENSITY = 533.0
+"""float: The bulk density of 67P's nucleus, kg/m3."""
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -105,12 +116,14 @@ def _has_column(connection, table, column):
 
 
 def _has_check(connection, name):
+    """Whether the database has a CHECK constraint named `name`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE()"
         " AND CONSTRAINT_NAME = :name AND CONSTRAINT_TYPE = 'CHECK'"), {"name": name}).scalar())
 
 
 def _add_columns(connection, table, columns):
+    """Adds every `(name, definition)` of `columns` that `table` lacks, in one `ALTER TABLE`."""
     missing = [(name, definition) for name, definition in columns if not _has_column(connection, table, name)]
     if missing:
         adds = ", ".join(f"ADD COLUMN {name} {definition}" for name, definition in missing)
@@ -132,6 +145,10 @@ def _tangent(table):
 
 
 def upgrade():
+    """Adds the columns of `ADDITIONS` and the CHECKs of `CHECKS`, fills the rows still NULL (the tangent vectors,
+    the stated zeros, the clouds' and comets' masses, the belts' positions, the facilities' masses, the planets'
+    and moons' parents), and last adds the `sectors` columns.
+    """
     connection = op.get_bind()
     for table, columns in ADDITIONS.items():
         _add_columns(connection, table, columns)
@@ -149,10 +166,13 @@ def upgrade():
                    f" WHERE velocity_x_kms IS NULL")
     for table in ZERO_MASS_TABLES:
         op.execute(f"UPDATE {table} SET mass_kg = 0 WHERE mass_kg IS NULL")
+    # the bounding sphere in cubic meters times the particle density (per cm3; times 1e6 per m3) times the mass of
+    # one hydrogen atom and the gas's 1.4
     for table in ("nebulae", "supernova_remnants"):
         op.execute(
             f"UPDATE {table} SET mass_kg = 4.0 / 3.0 * PI() * POW(radius_ly * {LIGHT_YEAR_M!r}, 3)"
             f" * density_cm3 * 1000000.0 * {HYDROGEN_ATOM_KG!r} * {GAS_MASS_PER_HYDROGEN!r} WHERE mass_kg IS NULL")
+    # the nucleus's sphere (its radius in meters is the diameter in km times 500) at 67P's density
     for table in ("interstellar_comets", "comets"):
         op.execute(
             f"UPDATE {table} SET mass_kg = 4.0 / 3.0 * PI() * POW(nucleus_diameter_km * 500.0, 3)"

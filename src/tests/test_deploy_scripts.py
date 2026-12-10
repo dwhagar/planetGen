@@ -235,7 +235,7 @@ def test_debug_log_is_0660_never_world_writable():
     assert "create 0660 $APACHE_USER $APACHE_GROUP" in code
     helper = _read("log-locations.py")
     assert "0o666" not in helper and "0o777" not in helper
-    assert "os.chmod, path, 0o660" in helper
+    assert "os.fchmod(fd, 0o660)" in helper          # SEC.63: through the descriptor, never the name
 
 
 def test_the_log_setup_never_stops_an_install_or_update():
@@ -912,6 +912,15 @@ def test_every_retry_line_says_what_curl_saw(tmp_path, curl, words):
     assert proc.returncode == 3
     assert f"no good answer yet (HTTP 000: {words})" in proc.stdout
     assert f"(no HTTP answer at all: {words})" in proc.stderr
+
+
+def test_a_wait_that_runs_out_on_its_first_probe_still_says_what_that_probe_saw(tmp_path):
+    """TEST.942: with no time left at the first probe (a wait of 0 seconds, or a clock second that ticks over just then) the deadline was
+    looked at before the retry line was printed, so a refused connection (curl exit 7) ended with the final warning and no line of its own."""
+    proc, _calls = _run_reload(tmp_path, curl=REFUSED, wait="0")
+    assert proc.returncode == 3
+    assert "no good answer yet (HTTP 000: the connection was refused: nothing listens on that address and port); asking again, 0 s left" in proc.stdout
+    assert "(no HTTP answer at all: the connection was refused: nothing listens on that address and port)" in proc.stderr
 
 
 def test_an_http_error_is_a_retry_line_with_its_code(tmp_path):

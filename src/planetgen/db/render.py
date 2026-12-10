@@ -17,6 +17,7 @@ FORMATS = tuple(describe.RENDERERS)
 
 
 def _check_format(fmt):
+    """Refuses a format that is not one of `FORMATS`, with a `ValueError` that names the ones there are."""
     if fmt not in FORMATS:
         raise ValueError(f"unknown format {fmt!r} (expected one of {', '.join(FORMATS)})")
 

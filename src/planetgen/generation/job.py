@@ -43,6 +43,7 @@ class Part:
     """
 
     def __init__(self, command, args, stages_, followers, after=None):
+        """`stages_` becomes the attribute `stages` (the parameter's name leaves the module `stages` in reach)."""
         self.command, self.args, self.stages, self.followers, self.after = command, args, stages_, followers, after
 
 
@@ -124,12 +125,15 @@ def parse_entries(text, shared, command_parsers, validate):
 
 
 def _plan(args, _index, _since):
+    """The part of `plan`: the galaxy's skeleton as its one stage (`run_plan.SkeletonFollower`), and the summary of the plan said once the run has ended."""
     follower = run_plan.SkeletonFollower(args)
     return Part("plan", args, stages.plan_stages(args), [follower],
                 lambda: run_plan.log_skeleton_summary(args, follower.summary))
 
 
 def _sectors(args, _index, _since):
+    """The part of `sectors`: the sector stages built without reading the database (`run_galaxy._deferred_sectors`, PERF.214), each sector saved without
+    linking it (`link_later`: a `link` stage of the run does that), the plan looked for when the first stage opens, and the block totals after them."""
     args.link_later = True              # the run links its sectors after them, as `planetgen galaxy` does
     followers = run_galaxy._deferred_sectors(args, run_common._edge_pc())
     followers[0].extra["check_plan"] = True         # the plan may be made by an earlier stage of the job: found when this one opens
@@ -143,6 +147,8 @@ def _after_sectors(command):
     follower_of = {"link": run_galaxy.LinkFollower, "backfill": run_galaxy.BackfillFollower, "settle": run_galaxy.SettleFollower}[command]
 
     def build(args, _index, since):
+        """The entry's own `--since` wins over the clock of the job's sectors stage (`since`); with neither, `run_galaxy._resolve_since` finds the start of
+        the newest `sectors` or `galaxy` run, or refuses."""
         if since is None:
             run_galaxy._resolve_since(args)
             since = args.since
@@ -154,6 +160,9 @@ def _after_sectors(command):
 
 
 def _scatter(args, index, _since):
+    """The part of `scatter`: the stages of its kind as the verb plans them (`run_plan.planned_phenomena`, `run_plan.planned_bright_stars`), refused when the
+    kind's rows are stored, as `planetgen scatter` refuses, and tagged with the entry's place in the job (PERF.203). A stage that is not planned is not listed,
+    and a bright-star scatter the massive-star one before it prepared (`prepare_flags`) has no clear of its own."""
     kind = stages.scatter_kind(args)
     tag = f"#{index}"
     if kind == "phenomena":
@@ -167,6 +176,7 @@ def _scatter(args, index, _since):
 
 
 def _clear_scatter(args, _index, _since):
+    """The part of `clear-scatter`: its one stage (`run_plan.ClearScatterFollower`)."""
     return Part("clear-scatter", args, stages.clear_stages(args), [run_plan.ClearScatterFollower(args)])
 
 
