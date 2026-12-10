@@ -62,9 +62,13 @@ TABLES = {
             PRIMARY KEY (id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci""",
 }
+"""dict: Each of the three tables' `CREATE TABLE IF NOT EXISTS` statement, by name."""
 
 
 def upgrade():
+    """Creates the three tables where they are missing; then, unless `nebula_block_state` has its row, fills them
+    with today's `db.nebula_blocks.rebuild` at the galaxy's sector edge (the default edge where none is stored).
+    """
     connection = op.get_bind()
     for statement in TABLES.values():    # `schema.sql` is applied first, so the tables are usually there already
         connection.execute(sa.text(statement))

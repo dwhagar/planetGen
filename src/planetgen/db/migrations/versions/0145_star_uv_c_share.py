@@ -18,6 +18,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `stars.uv_c_share` when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "stars", "uv_c_share"):
         op.execute("ALTER TABLE stars ADD COLUMN uv_c_share DOUBLE NULL")

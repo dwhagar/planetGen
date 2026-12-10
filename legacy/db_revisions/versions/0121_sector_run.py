@@ -33,6 +33,11 @@ OLD_COLUMNS = ("version_key", "planetgen_version", "python_version", "platform")
 
 
 def _point_sectors_at_runs(connection):
+    """Gives each distinct set of the four version values on the sectors still without a run one `generation_runs` row
+    (command `migrated`, outcome `ok`, started and finished at the set's first `created_at`; a NULL text is empty and
+    the Python version is cut to 16 characters) and points the set's sectors at it with `helpers.batched_update`.
+    The run row is committed first, and each batch after it. The progress, "Pointing sectors at their run", shows
+    nothing when `legacy/bump_database_to_8_0.py` runs it."""
     groups = connection.execute(sa.text(
         "SELECT version_key, planetgen_version, python_version, platform, MIN(created_at) AS first_at FROM sectors"
         " WHERE version_key IS NOT NULL AND run_id IS NULL"
@@ -53,6 +58,10 @@ def _point_sectors_at_runs(connection):
 
 
 def upgrade():
+    """Adds `generator_epoch` and `run_id` (with its key and foreign key) to `sectors` where `run_id` is missing;
+    then, while `version_key` is still there, points the sectors at their runs and drops the four text columns
+    and their index. Each table change is one table copy.
+    """
     connection = op.get_bind()
     if not helpers.exists_column(connection, "sectors", "run_id"):
         connection.execute(sa.text(

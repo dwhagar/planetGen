@@ -339,17 +339,15 @@ def record_inputs(ok, lines, now=None):
     check is a note, not a gate.
     """
     from planetgen.admin import maintenance
+    from planetgen.backup import core as backup_core
     from planetgen.util import generator_epoch
 
     path = os.path.join(maintenance.state_dir(), "fudge-table.json")
     body = {"ok": bool(ok), "lines": list(lines), "checked": int(time.time() if now is None else now), "epoch": generator_epoch.generator_epoch()}
     try:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        temporary = path + ".tmp"
-        with open(temporary, "w", encoding="utf-8") as handle:
-            json.dump(body, handle)
-        os.chmod(temporary, 0o644)
-        os.replace(temporary, path)
+        # SEC.62: the state folder is the web user's and this runs as root, so the file is written through `atomic_write` (a new
+        # temporary name, mode and owner set through its descriptor), never through a fixed temporary name a link could sit under.
+        backup_core.atomic_write(path, json.dumps(body).encode("utf-8"), mode=0o644, hint=maintenance.FIX_HINT)
     except OSError as error:
         print(f"the fudge table check was not recorded for the admin page ({error})", file=sys.stderr)
         return None

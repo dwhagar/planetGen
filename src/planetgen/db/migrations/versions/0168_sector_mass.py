@@ -29,6 +29,7 @@ _COLUMNS = (
 
 
 def upgrade():
+    """Adds the three mass columns, then makes the sector masses and the block and region rows again (`db.block_stats.rebuild`)."""
     connection = op.get_bind()
     for table, column, definition in _COLUMNS:
         helpers.add_column_instant(connection, table, column, definition)

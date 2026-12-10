@@ -24,9 +24,11 @@ COLUMNS = (
     ("history", "TEXT NULL"),
     ("largest_body_kg", "DOUBLE NULL"),
 )
+"""tuple: `(column, definition)` added to `asteroid_fields`, in table order."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `asteroid_fields` lacks, one instant statement a column."""
     connection = op.get_bind()
     for name, definition in COLUMNS:
         if not helpers.exists_column(connection, "asteroid_fields", name):

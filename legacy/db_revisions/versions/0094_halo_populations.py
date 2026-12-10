@@ -15,9 +15,14 @@ branch_labels = None
 depends_on = None
 
 POPULATIONS = ("young", "intermediate", "old", "bulge", "halo", "cluster")
+"""tuple: Every population `bright_stars.population` may hold once this runs: the four disk and bulge ones and the
+two new ones."""
 
 
 def upgrade():
+    """Replaces the CHECK on `bright_stars.population` by one listing `POPULATIONS` (adding it where there was
+    none), unless the CHECK already allows `halo`.
+    """
     connection = op.get_bind()
     clause = connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"

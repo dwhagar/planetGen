@@ -314,3 +314,17 @@ def test_with_no_reachable_database_nothing_is_changed(galaxy, mysql_config, tmp
     with pytest.raises(backup.BackupError, match="could not be reached"):
         backup.restore(archive.name, ["parity"], backup.RestoreContext(who="ann", role="host", database=refused))
     assert open(made.file.path, "rb").read() == live
+
+
+def test_a_restore_never_writes_through_a_link_planted_beside_the_live_file(galaxy, mysql_config, tmp_path):
+    """SEC.62: the copy goes to a new name (`mkstemp`) and gets its mode and owner through its descriptor, so a link the web user
+    left under the old fixed name (`<file>.restore`) is never followed: its target is not made."""
+    _conn, _ids, made = galaxy
+    archive = _take()
+    with made.file.locked():
+        before = open(made.file.path, "rb").read()
+    target = tmp_path / "made-through-restore"
+    os.symlink(target, made.file.path + ".restore")
+    report = backup.restore(archive.name, ["parity"], _context(mysql_config))
+    assert report.restored == ["parity"] and open(made.file.path, "rb").read() == before
+    assert not os.path.lexists(target) and not os.path.islink(made.file.path)

@@ -27,6 +27,7 @@ import time
 
 import numpy as np
 
+# The script does not put `src` on the import path: run it with `PYTHONPATH=src` (or the package installed).
 from planetgen import tuning
 from planetgen.galaxy import density, shape_draw, skeleton, spherical
 from planetgen.generation import bright_stars as bs
@@ -40,7 +41,8 @@ M_BOL_SUN = 4.74
 MASS_LIMIT_SOL = float(tuning.PHENOMENON_MIN_MASS_SOLAR)
 """float: The default stellar mass limit of the scatters: stars born at this mass or more are pre-placed whole."""
 LUMINOSITY_FLOOR_SOL = float(tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL)
-"""float: The default luminosity floor of the scatter: stars of 9,000 Lsun and more (below the mass limit) are pre-placed."""
+"""float: The default luminosity floor of the scatter (`tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL`): stars at or above it (below
+the mass limit) are pre-placed."""
 BACKFILL_FLOOR_SOL = float(tuning.WD_LUMINOSITY_RANGE_SOL[1])
 """float: The lowest floor the luminosity backfill takes (the brightest white dwarf)."""
 RING_EDGES = (1.0, 2.0, 5.0, 8.0, MASS_LIMIT_SOL)
@@ -50,7 +52,9 @@ SAMPLES = 2500
 
 
 def apparent_reach_pc(samples, limit_mag, dust_mag_per_kpc=0.0):
-    """The distance, parsecs, out to which each sampled star `(luminosity Lsun, temperature K)` shows at `limit_mag` (dust: a flat extinction)."""
+    """The distance, parsecs, out to which each sampled star `(luminosity Lsun, temperature K)` shows at `limit_mag` (dust: a
+    flat extinction, magnitudes per kpc, solved by bisection). A star of 1e-4 Lsun or less gets 0, and a temperature the
+    bolometric correction does not cover takes a correction of 0."""
     out = np.zeros(len(samples))
     for i, (lum, temp) in enumerate(samples):
         if lum <= 1e-4:
@@ -76,11 +80,12 @@ def apparent_reach_pc(samples, limit_mag, dust_mag_per_kpc=0.0):
 
 def sample_regimes(shape, populations, rng_key):
     """
-    Per population, the sampled stars of the four regimes and each regime's share of the population's living stars.
+    Per population, the sampled stars of the three regimes and each regime's share of the population's living stars.
 
     Returns:
-        dict: `{population: {regime: {"share": float, "stars": [(luminosity Lsun, temperature K, initial mass Msun), ...]}}}`, regimes
-            `bright` (luminosity of 50 Lsun and more, any mass), `ring` (born 1 to the mass limit, under 50 Lsun) and `sub` (born 0.1 to 1).
+        dict: `{population: {regime: {"share": float, "stars": [(luminosity Lsun, temperature K, initial mass Msun), ...]}}}`,
+            regimes `bright` (luminosity of 50 Lsun and more, any mass), `ring` (born 1 to the mass limit, under 50 Lsun) and
+            `sub` (born 0.1 to 1).
     """
     laws = bs.age_laws_of(shape)
     found = {}
@@ -101,11 +106,14 @@ def sample_regimes(shape, populations, rng_key):
 
 
 def _flat(stars):
+    """`[(luminosity Lsun, temperature K, initial mass Msun)]` of drawn stars (the luminosity over 3.828e26 W)."""
     return [(star["luminosity_w"] / 3.828e26, star["temperature_k"], star["initial_mass_sol"]) for star in stars]
 
 
 def classes_of(regime, stars):
-    """The class label of each sampled star: where the pre-placed set, the backfills and the gap leave it."""
+    """The class label of each sampled star: where the pre-placed set, the backfills and the gap leave it. A bright star is
+    `preplaced` at the mass limit or the luminosity floor, else `lumK` for its luminosity band K (`bs.BANDS_PER_DECADE` bands
+    a decade); the other two regimes are `ring` and `sub`."""
     labels = []
     for lum, _temp, mass in stars:
         if regime == "bright":
@@ -165,7 +173,8 @@ def expected_counts(shape, site, e_value, edge_pc, regimes, limit_mag, radii, de
 
 
 def weights_dr(radii):
-    """The width of the radial bin of each radius (log grid)."""
+    """The width of the radial bin of each radius (log grid): from the geometric mean with the radius below to that with the
+    radius above, the two end bins mirrored."""
     edges = np.sqrt(radii[1:] * radii[:-1])
     lower = np.concatenate([[radii[0] ** 2 / edges[0]], edges])
     upper = np.concatenate([edges, [radii[-1] ** 2 / edges[-1]]])
@@ -173,7 +182,8 @@ def weights_dr(radii):
 
 
 def expected_band(shape, site, e_value, edge_pc, low, high, mass_cap, radius, radii, dens):
-    """Expected stars of luminosity band `[low, high)` born under `mass_cap`, inside `radius` of the site, from the model's shares (no visibility cut)."""
+    """Expected stars of luminosity band `[low, high)` born under `mass_cap`, inside `radius` of the site, from the model's
+    shares (no visibility cut)."""
     laws = bs.age_laws_of(shape)
     per_pc3 = e_value / edge_pc ** 3
     total = np.zeros(len(radii))
@@ -185,7 +195,8 @@ def expected_band(shape, site, e_value, edge_pc, low, high, mass_cap, radius, ra
 
 
 def cells_around(site, radius, edge_pc):
-    """The cells with centers within `radius` of `site`, nearest first: `(addresses, distances)`."""
+    """The cells with centers within `radius` of `site`, nearest first: `(addresses, distances, seconds)`, the seconds the
+    enumeration took."""
     t = time.perf_counter()
     found = sorted(spherical.enumerate_sectors_within_radius(site, radius, edge_pc), key=lambda row: row[6])
     seconds = time.perf_counter() - t
@@ -193,7 +204,9 @@ def cells_around(site, radius, edge_pc):
 
 
 def run_bands(shape, cells, dists, edge_pc, e_value, seed, bands, reach, radii, dens, site, memo):
-    """Times the luminosity backfill of each band over the part of its sphere that fits, and checks the integrator against the draw."""
+    """Times the luminosity backfill of each band over the part of its sphere that fits (out to its reach or the farthest
+    cell, whichever is nearer), and checks the integrator against the draw: per band, the radii, the cells, the stars drawn,
+    the seconds and the count the integrator expects in the sphere drawn."""
     out = []
     for (k, low, high), full_radius in zip(bands, reach):
         used = float(min(full_radius, dists[-1]))
@@ -208,7 +221,7 @@ def run_bands(shape, cells, dists, edge_pc, e_value, seed, bands, reach, radii, 
 
 
 def run_rings(shape, cells, dists, edge_pc, e_value, seed, radius, ceiling, memo):
-    """Times each mass ring over the cells within `radius`."""
+    """Times each mass ring of `RING_EDGES` over the cells within `radius`, the stars capped at luminosity `ceiling`."""
     n_cells = int(np.searchsorted(dists, radius, side="right"))
     out = []
     for low, high in zip(RING_EDGES[:-1], RING_EDGES[1:]):
@@ -239,6 +252,8 @@ def ledger_test(shape, site, edge_pc, e_value, radius, seeds):
 
 
 def main(argv=None):
+    """Measures each site of `--sites` (and times the `--time-sites` ones), writes the JSON to `--out` and prints a line per
+    site to standard error. The help text is the whole module text. Returns 0."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seed-text", default="sky-measure-0002", help="Galaxy seed text, exactly 16 bytes.")
     parser.add_argument("--sites", default="2500,4000,6000", help="Galactocentric radii of the observers, parsecs, in the plane.")
@@ -254,7 +269,7 @@ def main(argv=None):
     shape = shape_draw.default_shape(seed_bytes)
     edge_pc = ly_to_pc(tuning.DEFAULT_SECTOR_EDGE_LY)
     e_value = skeleton.expected_system_count_at_density_1()
-    seed = 1234567
+    seed = 1234567                                         # the seed of every timed backfill draw
     limits = [float(x) for x in args.limits.split(",")]
     sites = [float(x) for x in args.sites.split(",")]
     time_sites = {float(x) for x in args.time_sites.split(",")}
@@ -265,7 +280,7 @@ def main(argv=None):
     t = time.perf_counter()
     regimes = sample_regimes(shape, populations, "view19")
     result["sampling_seconds"] = time.perf_counter() - t
-    radii = np.geomspace(0.3, 6000.0, 140)
+    radii = np.geomspace(0.3, 6000.0, 140)                 # the radial grid of the integrals, parsecs
 
     for site_r in sites:
         site = (site_r, 0.0, 0.0)
@@ -297,6 +312,8 @@ def main(argv=None):
             entry["enumeration"] = {"radius_pc": args.run_radius, "cells": len(cells), "seconds": enum_seconds}
             entry["timing"] = {}
             for limit in limits:
+                # The reach, parsecs, of a 1 Lsun star of the Sun's absolute V (4.83); a band with no sampled star takes
+                # it times the square root of the band's top luminosity.
                 c = 10.0 ** ((limit + 5.0 - 4.83) / 5.0)
                 pool_reach = [(s[0], r) for pop in populations
                               for s, r in zip(regimes[pop]["bright"]["stars"], apparent_reach_pc([(x[0], x[1]) for x in regimes[pop]["bright"]["stars"]], limit))]
