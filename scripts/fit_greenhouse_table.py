@@ -278,6 +278,19 @@ BAND_FAMILIES = (
 the validation airs of that band (396 without hydrogen envelopes) are read 3.8 percent off by the median where the table of main read 2.8."""
 
 
+SILICATE_VAPOR_FAMILIES = (
+    ("silicate-vapor-silicon-monoxide", {"SiO": (0.7, 0.97), "SiO2": (0.002, 0.08), "MgO": (0.001, 0.05), "Mg": (0.001, 0.05), "O": (0.0005, 0.03), "Fe": (0.0005, 0.02), "O2": (0.0002, 0.01),
+                                        "FeO": (0.0001, 0.005), "Si": (0.0001, 0.01), "AlO": (0.0, 0.002), "Ca": (0.0, 0.002), "Al": (0.0, 0.002), "CaO": (0.0, 0.002), "Na": (0.0, 5.0e-4), "K": (0.0, 2.0e-4),
+                                        "TiO2": (0.0, 1.0e-3)},
+     (1.0e4, 9.0e7), (2.0e3, 3.4e5), 0.0, (0.4, 25.0)),
+    ("silicate-vapor-oxidized", {"SiO": (0.3, 0.7), "SiO2": (0.05, 0.4), "O2": (0.01, 0.2), "O": (0.01, 0.1), "MgO": (0.005, 0.1), "Mg": (0.001, 0.05), "Fe": (0.001, 0.03), "FeO": (0.0005, 0.02),
+                                 "Na": (0.0, 1.0e-3), "K": (0.0, 5.0e-4), "AlO": (0.0, 0.003), "CaO": (0.0, 0.003)},
+     (1.0e4, 9.0e7), (2.0e3, 3.4e5), 0.0, (0.4, 25.0)),
+)
+"""tuple: GEN.2048: the families of `cold --silicate`, the rock-vapour airs of a lava world (silicon monoxide with a few percent of the silicate's other vapours, 0.1 to 900 bar under 2,000 to 340,000 W/m2 absorbed, the top of the table's effective temperatures), which no
+training set held: a 0.098 Earth-mass body at 0.052 au with 44 bar of silicon monoxide the table read at 25,825 K, 7.3 times its effective temperature, where the table of main reads 1.95 times and the ionization ceiling of the air is 17,953 K."""
+
+
 STEAM_HOT_FAMILIES = (
     ("hot-steam", {"H2O": (0.9, 1.0), "N2": (0.0, 0.02), "CO2": (0.0, 0.05), "H2": (0.0, 5.0e-3), "CO": (0.0, 5.0e-3), "H": (0.0, 1.0e-3), "SO2": (0.0, 0.02), "H2S": (0.0, 0.01)},
      (3.0e5, 1.0e8), (200.0, 3000.0), 0.0, (2.0, 12.0)),
@@ -621,7 +634,7 @@ def cold(args):
     if os.path.exists(path):
         with open(path, "rb") as handle:
             samples = pickle.load(handle)
-    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), STEAM_HOT_FAMILIES if args.steam else BAND_FAMILIES if args.band else DENSE_HOT_FAMILIES if args.dense else HOT_CO_FAMILIES if args.hotco else HOT_CO_RADICAL_FAMILIES if args.hotcor else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
+    samples.extend(designed_airs(args.count, random.Random(PERTURB_SEED + 7 + len(samples) + 1000 * args.rng_offset), SILICATE_VAPOR_FAMILIES if args.silicate else STEAM_HOT_FAMILIES if args.steam else BAND_FAMILIES if args.band else DENSE_HOT_FAMILIES if args.dense else HOT_CO_FAMILIES if args.hotco else HOT_CO_RADICAL_FAMILIES if args.hotcor else HALOGEN_FAMILIES if args.halogen else COLD_CO_FAMILIES if args.co else EARTH_FAMILIES if args.earth else COLD_MORE_FAMILIES if args.more else COLD_GEN_FAMILIES if args.gen else COLD_CIA_FAMILIES if args.cia else COLD_DEEP_FAMILIES if args.deep else COLD_FAMILIES))
     with open(path, "wb") as handle:
         pickle.dump(samples, handle)
     print(f"{args.count} cold dense airs added, {len(samples)} samples in {path}")
@@ -1366,6 +1379,7 @@ def main():
     parser.add_argument("--boost", nargs="*", default=[], help="fit: `set=factor`, how much more the errors on a sample set count (GEN.1796: the cold dense sets, where the network underfit)")
     parser.add_argument("--band-boost", type=float, default=1.0, help="fit: how much more the errors of the airs the model puts at 300 to 500 K count (TEST.867: the band the habitability reads warm)")
     parser.add_argument("--steam", action="store_true", help="cold: the hot dense steam airs of small worlds (TEST.867)")
+    parser.add_argument("--silicate", action="store_true", help="cold: the rock-vapour airs of lava worlds (`SILICATE_VAPOR_FAMILIES`, GEN.2048)")
     parser.add_argument("--tight", action="store_true", help="slope --near-file: scatter the bases by 5 percent, not by a factor of 3, and double each infrared gas alone (TEST.867: the air of the SO2 doubling test)")
     parser.add_argument("--band", action="store_true", help="cold: the airs of the 300 to 500 K band the generator makes (TEST.867)")
     parser.add_argument("--start", action="store_true", help="fit: begin from the weights and standardisation of the file --out")
