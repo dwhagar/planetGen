@@ -40,9 +40,13 @@ CREATE TABLE IF NOT EXISTS sector_tree_nodes (
     CONSTRAINT chk_sector_tree_nodes_dirty CHECK (dirty IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The DDL of `sector_tree_nodes` (see the module docstring)."""
 
 
 def upgrade():
+    """Adds `sectors.leaf_digest` (one table copy) and creates the empty `sector_tree_nodes`, each where it is
+    missing.
+    """
     connection = op.get_bind()
     if not helpers.exists_column(connection, "sectors", "leaf_digest"):
         connection.execute(sa.text("ALTER TABLE sectors ADD COLUMN leaf_digest BINARY(32) NULL, ALGORITHM=COPY"))

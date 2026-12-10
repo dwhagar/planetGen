@@ -19,9 +19,11 @@ branch_labels = None
 depends_on = None
 
 BATCH = 1000
+"""int: How many rows one `INSERT` of the fill writes."""
 
 
 def upgrade():
+    """Creates `galaxy_block_stats` keyed by shell, band and wedge and fills it, unless the table is there already."""
     connection = op.get_bind()
     exists = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"
@@ -46,7 +48,12 @@ def upgrade():
 
 
 def _fill(connection):
-    """Computes every block's sums from the generated sectors (`db.block_stats.accumulate`)."""
+    """Computes every block's sums from the generated sectors (`db.block_stats.accumulate`).
+
+    The sectors are read a shell at a time, with a progress report after each (which shows nothing when
+    `legacy/bump_database_to_8_0.py` runs it), and the rows are written `BATCH` at a time. The sums are today's
+    `db.block_stats`, cut to the table's first ten columns.
+    """
     from planetgen.db import block_stats
 
     shells = [row[0] for row in connection.execute(sa.text(
