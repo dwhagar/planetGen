@@ -515,7 +515,7 @@ def test_a_steam_start_body_with_no_hot_steady_state_falls_to_the_cool_air_from_
             assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start, again.temperature_k)
 
 
-BISTABLE_STEAM_KEYS = (94, 146)     # TEST.867: (213, 349) before the second refit of the greenhouse table (213 has one 648 K air without an ocean now, 349 one 363 K air; a scan of keys 0 to 500 leaves 94 and 146 with a 418 and a 411 K air with an ocean and a 282 and a 276 K one from a 300 K start)
+BISTABLE_STEAM_KEYS = (94, 540)     # GEN.2048: (94, 146) before the refit with rock-vapour airs (146 is an airless 276 K body now; a scan of keys 0 to 1,090 leaves 94, 540, 541 and 561 with a 419, a 360, a 410 and a 417 K air with an ocean and a 282, a 280, a 267 and a 289 K one from a 300 K start); TEST.867: (213, 349) before the second refit of the greenhouse table (213 has one 648 K air without an ocean now, 349 one 363 K air; a scan of keys 0 to 500 leaves 94 and 146 with a 418 and a 411 K air with an ocean and a 282 and a 276 K one from a 300 K start)
 """tuple: Seeded keys of `_first_air_of` for steam-start bodies with two steady states (GEN.1908): key 213 has a 586 K air of 7.9 MPa with its ocean and a 302 K air of 27 kPa, key 349 a 391 K air of 175 kPa with its ocean
 and a 608 K air of 10.9 MPa without one; before the steam start stood for every hot start, 1,500 K found the first and 1,000 K the second of each pair. A scan of keys 0 to 400 on the table of GEN.1894 found these two."""
 
@@ -531,7 +531,7 @@ def test_every_start_over_the_critical_temperature_of_water_is_the_steam_start(m
             assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start, again.temperature_k)
 
 
-ENVELOPE_KEYS = (8, 16, 205, 144, 153)     # TEST.867: (8, 16, 76, 144, 153) before the second refit of the greenhouse table (76 stands as a 228 K air of 32 kPa now; 205 stands at 1,000 bar)
+ENVELOPE_KEYS = (8, 219, 205, 144, 153)     # GEN.2048: (8, 16, 205, 144, 153) before the refit with rock-vapour airs (16 is a 367 K air of 72 kPa with an ocean now; 219 stands at 1,000 bar); TEST.867: (8, 16, 76, 144, 153) before the second refit of the greenhouse table (76 stands as a 228 K air of 32 kPa now; 205 stands at 1,000 bar)
 """tuple: Seeded keys of `_first_air_of` whose steam would stand at 1.0 to 16 GPa (3.4, 6.1, 16.1, 1.05 and 1.02 GPa on the table of GEN.1894; key 114 with its 3.0 GPa falls to a 309 K air with an ocean once the air is held at 1,000 bar, because
 its 1,000 bar level is under the critical temperature of water and the steam condenses there)."""
 
@@ -561,7 +561,7 @@ def test_no_ocean_flag_stands_over_the_critical_temperature_of_water(monkeypatch
             assert not (air.ocean_present and air.temperature_k >= 647.0), (key, start, air.temperature_k)
 
 
-CREEP_KEYS = (468, 1041)     # TEST.867: (223, 468) before the train carried 7719 physics (223 settles in 17 steps there; 468 creeps in 66 and 1041 in 65); (26, 468) before the second refit of the greenhouse table (26 settles in 15 steps now; 223 and 468 creep in 61 or more); (314, 468) before the first; (314, 468) before the refit of the greenhouse table (314 settles in 20 steps now; 26 creeps in 64, 468 in 66); Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
+CREEP_KEYS = (242, 468)     # GEN.2048: (468, 1041) before the refit with rock-vapour airs (1041 settles within the steps now; 242 creeps in 62 and 468 in 66); TEST.867: (223, 468) before the train carried 7719 physics (223 settles in 17 steps there; 468 creeps in 66 and 1041 in 65); (26, 468) before the second refit of the greenhouse table (26 settles in 15 steps now; 223 and 468 creep in 61 or more); (314, 468) before the first; (314, 468) before the refit of the greenhouse table (314 settles in 20 steps now; 26 creeps in 64, 468 in 66); Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
 """tuple: Seeded keys of `_first_air_of` whose first air creeps at the end of its 60 steps on the star table of the day and settles in the steps `CREEP_EXTENSION` gives (GEN.1718 part 2). The star draws and the greenhouse table move which keys
 these are (key 175 before GEN.1623's star table, key 274 before Train 36's nebular water of rocky bodies, GEN.1754, key 387 before the photochemical loss of the air, GEN.1732, keys 156 and 63 before the dissolved nitrogen of the ocean, GEN.1834, key 270 before the greenhouse table's slope in the minor infrared gases, GEN.1854; a scan of keys 0 to 400 lists keys 299, 314, 345 and 349 on Train 62's draws and the table of GEN.1854; the test takes 299 and 314); a scan of keys 0 to 500 lists the airs that settle after `MAX_STEPS` steps."""
 
