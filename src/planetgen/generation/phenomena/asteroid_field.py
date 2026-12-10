@@ -7,16 +7,26 @@ Asteroid Field Generation
 This module contains the `AsteroidField` class, a standalone descriptive
 phenomenon representing a field of asteroid debris drifting in open
 interstellar space, encountered independently of any particular star
-system -- unlike `asteroidData.AsteroidBelt`, which always orbits a star
+system -- unlike `belt.AsteroidBelt`, which always orbits a star
 within a `StarSystem`. Physically these are the same kind of object
 (density + mineral composition), just without a host star/orbit, so this
 class draws its composition from the same taxa (`small_body_composition.draw_field`, GEN.477) and
-writes it with `asteroidData.format_composition_summary`.
+writes it with `belt.format_composition_summary`.
 
-Like `nebulaData.Nebula` and the other standalone exotic phenomena, an
-`AsteroidField` is generated on demand by `phenomenonGen.py`'s separate,
-rarer exotic-phenomenon mode, never by `StarSystem._generate_planets`'s
-normal per-slot rolls.
+Like `nebula.Nebula` and the other standalone exotic phenomena, an
+`AsteroidField` is never made by `StarSystem._generate_planets`'s
+normal per-slot rolls. The constructor alone draws a field with no history: the hand-made one of
+`planetgen phenomenon --type asteroid-field` and the sample of the plausibility checks. The fields a galaxy holds come
+from physical sources only (GEN.1103). Each source builds an `AsteroidField` and then sets its mass, the speed of its
+pieces, its age, shape, origin and history itself, and the radius and the class that follow from them:
+
+* the collision of two rogue planets, which a sector's roll for the kind makes (`collision_field.collided_field`,
+  through `phenomena.builders.build_asteroid_field`);
+* the belt a supernova unbound, hosted by the young remnant (`field_host.hosted_field`);
+* the light rubble of a sector's top-up (`field_topup_build.build`).
+
+Also here: the radius a field has at an age (`radius_ly_at`), the test of a retired field (`is_retired_radius`), a
+field's class (`asteroid_field_class`) and its designation (`asteroid_field_designation`).
 """
 
 import math
@@ -138,14 +148,15 @@ class AsteroidField(SmallBody):
         rms_speed_kms (float): The rms speed of its pieces, km/s (how fast it spreads).
         birth_age_yr (float): Its age at the sector's epoch, years.
         shape (str): `ball` (or `annulus`), what the cloud was made as.
-        origin (str or None): How it came to be (`unbound remnant` for a top-up field), None for one that claims none.
+        origin (str or None): How it came to be: `rogue collision` (`collision_field`), `unbound belt` (`field_host.ORIGIN`) or `unbound remnant` for a top-up field (`topup_field.ORIGIN`); None for one that claims none (a hand-made field).
         history (str or None): The sentence of where it came from, None for a field with no history.
         largest_body_kg (float or None): The mass of its largest piece, None where it is not known.
+        mass_kg (float or None): The mass of the whole field, kg, set by the source that made it; None for a hand-made field (the store then writes 0).
         galactic_orbital_speed_kms (float): Circular orbital speed around
             the galactic center, km/s -- an asteroid field is still
             gravitationally part of the galaxy even though it isn't bound
             to any star (see `galactic_orbit.generate_galactic_orbit_fields`, and
-            `nebulaData.Nebula`'s identical fields' docstring).
+            `nebula.Nebula`'s identical fields' docstring).
         galactic_orbital_period_gy (float): Orbital period, billions of years.
         galactic_orbital_phase_deg (float): Current angular position around
             that orbit -- advanced over time by `store.advance_orbital_phases`.
@@ -156,6 +167,7 @@ class AsteroidField(SmallBody):
     ledger = None
     """belt_ledger.Ledger or None: The stored bodies of a field whose mass was solved with a ledger (a supernova host's, a collision's); not stored itself, its bodies are `members`."""
     _members = None
+    """list or None: The rows of `members`, kept after the first read (they are worked out once); `None` until then."""
 
     @property
     def members(self):
@@ -218,6 +230,7 @@ class AsteroidField(SmallBody):
         data["makeup"] = self.makeup.to_dict() if self.makeup is not None else None
 
     def _decode(self, data):
+        """The reverse of `_encode`: `composition` back as a list of tuples, and the makeup (`None` for a field stored without one)."""
         self.composition = [tuple(pair) for pair in data["composition"]]
         self.makeup = small_body_composition.SmallBodyMakeup.from_dict(data["makeup"]) if data.get("makeup") else None
 

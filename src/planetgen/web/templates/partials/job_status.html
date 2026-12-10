@@ -1,7 +1,11 @@
 {#- planetgen/web/templates/partials/job_status.html -- one job's live status,
-used by generate.html and generate_job.html. static/generatejobs.js
+used by generate_base.html (the Current job panel of every Generate screen) and generate_job.html. static/generatejobs.js
 redraws the same parts (a failed job's log stays open until Continue, ADM.24; Copy log copies the whole output, ADM.25) from the job's event stream (ADM.22) and swaps the
-`<pre>` (what shows without script) for a terminal (static/joblog.js). -#}
+`<pre>` (what shows without script) for a terminal (static/joblog.js).
+`job_status(job, output, cancel, link, back)`: `job` is `generate_page._job_view`, `output` the end of its log;
+`cancel` false leaves the Cancel form out, `link` false the link to the job's own page, and `back` is where Cancel
+returns. Each `data-job-...` attribute marks a part the script finds and rewrites: the parts it may need later
+(the overall bar, the detail line, the error, the Continue line, Copy log) are drawn hidden, not left out. -#}
 {%- macro job_status(job, output, cancel=True, link=True, back="") -%}
 <p><strong data-job-title>{{ job.title }}</strong>
   <span class="badge job-{{ job.status }}" data-job-status>{{ job.status }}</span>

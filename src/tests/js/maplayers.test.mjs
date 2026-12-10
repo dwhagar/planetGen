@@ -347,3 +347,24 @@ test("the key follows what is drawn, and a collapsible legend is a Key that fold
   assert.deepEqual(fold.querySelectorAll(".map-layer-legend-line").map((row) => row.dataset.layer), ["key-bubbles"]);
   assert.equal(fold.open, true, "open to start");
 });
+
+test("All shown tells the listeners once for a layer that was hidden, once for one that was forward, and not at all for one already shown (UX.336)", () => {
+  installDom("http://localhost/galaxy");
+  const reg = L.createLayerRegistry("galaxy");
+  reg.register({ id: "a", label: "A", group: "G" });
+  reg.register({ id: "b", label: "B", group: "G", forward: true });
+  reg.register({ id: "c", label: "C", group: "G", forward: true });
+  reg.setOn("a", false);
+  reg.setGroup("G", "forward");          // b and c are pulled forward; a, hidden, is turned on and left where it is
+  const seen = [];
+  reg.onChange((id) => seen.push(id));
+  reg.setOn("a", false);
+  seen.length = 0;
+  reg.setGroup("G", "shown");
+  const count = (id) => seen.filter((x) => x === id).length;
+  assert.equal(count("a"), 1, "a hidden layer is announced once");
+  assert.equal(count("b"), 1, "a layer that went from forward to shown is announced once");
+  seen.length = 0;
+  reg.setGroup("G", "shown");
+  assert.deepEqual(seen, [], "nothing changed, nothing is announced");
+});

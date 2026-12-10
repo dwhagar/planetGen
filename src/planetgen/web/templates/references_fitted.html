@@ -1,4 +1,9 @@
-{#- The stand-ins fitted to a result and the tuning targets (web/references_pages.py, web/lib/references_site.py, DOC.90). -#}
+{#- The stand-ins fitted to a result and the tuning targets (web/references_pages.py, web/lib/references_site.py, DOC.90).
+    At /references/fitted, drawn by `references_fitted` from what `references_site.fitted` returns.
+    Context: page: title, intro, levels (one per tweak level L2 to L4: code, name, meaning, and rows of `{url, id, section, what,
+    tier}`, each a link to the stand-in's own page) and targets (`[{id, statistic, value, sigma, label, source, falsifier}]`); banner
+    and banner_text as on every References page. A target's statistic, source and falsifier arrive as HTML, their citations already
+    made links (`references_site.cite`), which is why they are marked safe here. -#}
 {% extends "base.html" %}
 {% block body_class %} references-mode{% endblock %}
 {% block content %}

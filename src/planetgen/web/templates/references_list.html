@@ -1,9 +1,23 @@
-{#- The Papers and Data pages of the References section (web/references_pages.py, web/lib/references_site.py, DOC.89). -#}
+{#- The Papers and Data pages of the References section (web/references_pages.py, web/lib/references_site.py, DOC.89).
+    /references/papers is drawn by `references_papers_page` from `references_site.papers_page`, /references/data by
+    `references_data_page` from `references_site.data_page`.
+    Context: page: title, intro, and, where the page has them, views (the tabs of the Papers page: `[{href, label, current}]`), query
+    (the search words, to fill the box again), note (a line of counts), letters (`[{id, letter}]`: the jump list of the A to Z view),
+    sections (tables: `{id, heading, paragraphs, tables, links}`; a table is `{heading, head, rows}`, a row `{id, cells}` and a cell a
+    text or a `{href, text}` link) and blocks (lists of sources: `{id, heading, html, entries}`); search_action (the address the
+    search form sends to: the Papers page's, and empty on the Data page, which then has no search box); banner and banner_text as on
+    every References page.
+    A block holds its sources in one of two forms. `entries` are drawn here, each with its links and the places that cite it. `html`
+    is the A to Z list already written out by `references_site.compact_html`: that list holds every source, so that each citation
+    link on the site finds its anchor, and filling several thousand items here would take seconds. -#}
 {% extends "base.html" %}
 {% block body_class %} references-mode{% endblock %}
+{#- A table cell: a link where the value is `{href, text}`, else the text. #}
 {% macro cell(value) -%}
   {%- if value is mapping -%}<a href="{{ value.href }}">{{ value.text|chem }}</a>{%- else -%}{{ value|chem }}{%- endif -%}
 {%- endmacro %}
+{#- One line of where a source is used: `found` is `{names, more}`, the first names and how many more there are. Nothing is drawn
+    for a source no such place cites. The stand-ins' names are links to their pages, hence the second macro. #}
 {% macro places(label, found) -%}
   {%- if found.names %}<li><span class="reference-place-label">{{ label }}:</span> {{ found.names | join(", ") }}{% if found.more %}, and {{ found.more }} more{% endif %}</li>{% endif -%}
 {%- endmacro %}

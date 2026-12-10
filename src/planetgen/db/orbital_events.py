@@ -35,8 +35,10 @@ from planetgen.galaxy import object_uid
 from planetgen.physics import closest_approach, collision_outcome, constants, vec3
 
 M_PER_KM = 1000.0
+"""float: Meters in a kilometer."""
+
 M_PER_PC = constants.PARSEC_M
-"""float: Metres in a parsec; the bodies of an event are stored in pc and km/s, the outcome works in metres and m/s."""
+"""float: Meters in a parsec; the bodies of an event are stored in pc and km/s, the outcome works in meters and m/s."""
 
 EVENT_KINDS = ("collision", "merger", "split", "ejection", "capture", "unbind", "warning")
 """tuple: The `kind` values `orbital_events` accepts (its check constraint)."""
@@ -49,7 +51,7 @@ CONSERVATION_TOLERANCE = 1e-9
 and the row carries it (and the `numeric_warning` flag) for the admin report to show."""
 
 HEAT_SHARE = 1.0
-"""float: The share of the impact kinetic energy the report assumes is deposited as heat (section 7); a stand-in until the heating of an impact is modelled,
+"""float: The share of the impact kinetic energy the report assumes is deposited as heat (section 7); a stand-in until the heating of an impact is modeled,
 so the report states that it is an assumption, not a result."""
 
 NUMERIC_RESOLUTION_M = 28.0e3
@@ -59,7 +61,17 @@ NUMERIC_RESOLUTION_M = 28.0e3
 
 @dataclasses.dataclass(frozen=True)
 class Party:
-    """A body that takes part in an event: its `body` for the outcome, its stored 96-bit `uid` (bytes) and the words and place the report shows."""
+    """
+    A body that takes part in an event: its `body` for the outcome, its stored 96-bit `uid` (bytes) and the words and place the report shows.
+
+    Attributes:
+        body (collision_outcome.Body): The body as the outcome works with it, its `key` the printed `uid` (`key_of`).
+        uid (bytes): Its stored 96-bit object ID.
+        name (str): Its name, empty for none.
+        object_class (str): Its class, empty for none.
+        sector_id (int or None): The sector it is filed in.
+        admin_edited (bool): Whether an admin has edited it.
+    """
 
     body: collision_outcome.Body
     uid: bytes
@@ -71,7 +83,18 @@ class Party:
 
 @dataclasses.dataclass(frozen=True)
 class Contact:
-    """A hit found in a pair's window: when (`t_hit_s`, the caller's clock), how near the paths pass (`impact_parameter_m`, `0 <= b <= R1 + R2`) and the window."""
+    """
+    A hit found in a pair's window: when (`t_hit_s`, the caller's clock), how near the paths pass (`impact_parameter_m`, `0 <= b <= R1 + R2`) and the window.
+
+    Attributes:
+        t_hit_s (float): When the paths first come within `R1 + R2`, on the caller's clock.
+        impact_parameter_m (float): The miss distance of the straight relative path, at most `R1 + R2`.
+        separation_start_m (float): How far apart the two were at the window's start.
+        window_start_s (float): Where the window starts, on the caller's clock.
+        window_end_s (float): Where it ends.
+        window_capped (bool): Whether the galaxy's curvature cut the straight window.
+        already_overlapping (bool): Whether the two already overlapped at the window's start.
+    """
 
     t_hit_s: float
     impact_parameter_m: float
@@ -155,12 +178,15 @@ def product_uids(outcome, parties, new_uids=()):
 
 
 def _participant_fate(outcome, key):
+    """What became of the party `key` in `outcome`: `survived`, else `absorbed` in a merger and `destroyed` in any other outcome."""
     if key in {survivor.key for survivor in outcome.survivors}:
         return "survived"
     return "absorbed" if outcome.code in MERGER_CODES else "destroyed"
 
 
 def _body_row(role, ordinal, uid, kind, fate, name, object_class, mass_kg, radius_m, composition, sector_id, position_m, velocity_ms, admin_edited, note=None):
+    """One `orbital_event_bodies` row by column name (less `event_id`), the outcome's meters and m/s turned into the stored
+    km, pc and km/s."""
     return {
         "role": role, "ordinal": ordinal, "uid": bytes(uid), "object_kind": kind, "fate": fate, "name": name or None,
         "object_class": object_class or None, "mass_kg": mass_kg, "radius_km": None if radius_m is None else radius_m / M_PER_KM,

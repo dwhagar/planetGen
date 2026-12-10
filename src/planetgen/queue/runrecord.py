@@ -279,8 +279,23 @@ _UNIT_DONE = """
 local added = redis.call('SADD', KEYS[1], ARGV[1])
 if added == 0 then return {0, 0, redis.call('SCARD', KEYS[1])} end
 local cost, secs, now, workers = tonumber(ARGV[2]), tonumber(ARGV[3]), tonumber(ARGV[4]), tonumber(ARGV[5])
+if ARGV[7] == '1' then
+  -- a unit an earlier run did counts in the stage's done and cost only: no seconds, no place in the rate, no first or last end
+  local c = redis.call('HMGET', KEYS[2], 'units', 'done', 'cost_done', 'carried', 'carried_cost')
+  redis.call('HSET', KEYS[2], 'done', tonumber(c[2] or 0) + 1, 'cost_done', tonumber(c[3] or 0) + cost,
+             'carried', tonumber(c[4] or 0) + 1, 'carried_cost', tonumber(c[5] or 0) + cost)
+  redis.call('HSET', KEYS[4], 'updated', now)
+  local carried_advance = 0
+  if redis.call('SCARD', KEYS[1]) >= tonumber(c[1]) then
+    if redis.call('SET', KEYS[3], ARGV[4], 'NX') then
+      carried_advance = 1
+      redis.call('HSET', KEYS[2], 'ended', now)
+    end
+  end
+  return {1, carried_advance, redis.call('SCARD', KEYS[1])}
+end
 local d = redis.call('HMGET', KEYS[2], 'units', 'done', 'cost_done', 'seconds', 'last', 'u', 't', 'share',
-                     'pending', 'longest_gap', 'longest_unit', 'peak_mb')
+                     'pending', 'longest_gap', 'longest_unit', 'peak_mb', 'carried')
 local units = tonumber(d[1])
 local done = tonumber(d[2] or 0) + 1
 local seconds = tonumber(d[4] or 0) + secs
@@ -289,7 +304,7 @@ local u, t = tonumber(d[6] or 0), tonumber(d[7] or 0)
 local share, pending, gap = tonumber(d[8] or 0), tonumber(d[9] or 0), tonumber(d[10] or 0)
 local longest = math.max(tonumber(d[11] or 0), secs)
 local peak = math.max(tonumber(d[12] or 0), tonumber(ARGV[6] or 0))
-local tau = math.max(60, 20 * (seconds / done) / math.max(workers, 1))
+local tau = math.max(60, 20 * (seconds / math.max(done - tonumber(d[13] or 0), 1)) / math.max(workers, 1))
 if now > last then
   local interval = now - last
   if interval > gap then gap = interval end
@@ -344,7 +359,7 @@ def active_run(conn, kind=GENERATION):
 
 def start_run(conn, title, stages, run_id=None, who=None, database=None, argv=None, seed=None, now=None,
               steps=None, kind=GENERATION, disregard_missing_data=False, debug="", job=None, galaxy_seed=None,
-              build=None, finishes=None, owner=None):
+              build=None, finishes=None, owner=None, starter_only=False):
     """
     Records a new run and takes the machine for it (a `MAINTENANCE` or `CHECK` run takes only its own place, so a
     generation run and one of those may be live together).
@@ -366,6 +381,8 @@ def start_run(conn, title, stages, run_id=None, who=None, database=None, argv=No
         finishes (str, optional): The id of the run this one carries on from (`generation/finish_run.py`).
         owner (str, optional): Who follows the run (`host:process id`); the process that starts it where left out. The supervisor starts a run for the process that asked (OPS.211) and
             names that process here.
+        starter_only (bool): Whether only the process that starts the run uses what it makes (a command that prints a system to its output): the supervisor ends the run when that process is gone
+            (`Reconciler`, TEST.930) instead of carrying it on.
 
     Returns:
         str: The run id.
@@ -394,7 +411,7 @@ def start_run(conn, title, stages, run_id=None, who=None, database=None, argv=No
         "steps": json.dumps(steps or []), "disregard_missing_data": "1" if disregard_missing_data else "",
         "debug": debug or "", "current": 0, "created": now, "started": now, "updated": now,
         "finished": "", "error": "", "owner": owner or this_process(), "job": job or "", "galaxy_seed": galaxy_seed or "",
-        "build": build or "", "finishes": finishes or ""})
+        "build": build or "", "finishes": finishes or "", "starter_only": "1" if starter_only else ""})
     if job:
         pipe.rpush(job_runs_key(job), run_id)
         pipe.expire(job_runs_key(job), KEEP_SECONDS)
@@ -465,12 +482,36 @@ def holder_is_dead(conn, run_id):
     run behind, ADM.136); or it started on this host and its process id is not running (found at once, without waiting for the
     `alive` key to run out).
     """
-    owner = _s(conn.hget(run_key(run_id), "owner")) or ""
     state = run_state(conn, run_id) or ""
     if state and state not in LIVE_STATES:
         return True
-    if conn.exists(supervised_key(run_id)):
+    if conn.exists(supervised_key(run_id)) and supervisor_is_up(conn):
         return False        # OPS.210: the supervisor watches the run and carries it on whatever became of the process that started it, so a new run does not take it over
+    return starter_is_gone(conn, run_id, state)
+
+
+def supervisor_alive_key():
+    """The hash the supervisor publishes its sign of life in (`queue/supervisor.py`); it expires a few turns after the supervisor's last."""
+    return _k("supervisor", "alive")
+
+
+def supervisor_starting_key():
+    """The string a caller sets to say it is starting the supervisor."""
+    return _k("supervisor", "starting")
+
+
+def supervisor_is_up(conn):
+    """Whether a supervisor is alive or being started: its sign of life or the sign of a caller starting one is up (TEST.930: the mark `supervised_key` says a run is watched only while it is)."""
+    return bool(conn.exists(supervisor_alive_key(), supervisor_starting_key()))
+
+
+def starter_is_gone(conn, run_id, state=None):
+    """
+    Whether the process that started the run `run_id` and follows it is gone, whatever else watches the run: it started on this host and its process id is not running (found at once), or its
+    `alive` key has run out (`Heartbeat`). `state` is the run's state where the caller read it already.
+    """
+    owner = _s(conn.hget(run_key(run_id), "owner")) or ""
+    state = run_state(conn, run_id) or "" if state is None else state
     host, _, pid = owner.rpartition(":")
     if state and host == socket.gethostname() and pid.isdigit() and not _pid_alive(int(pid)):
         return True
@@ -655,11 +696,14 @@ def end_stage(conn, run_id, index, now=None):
     _keep(conn, run_id)
 
 
-def unit_done(conn, run_id, index, unit, cost=None, seconds=0.0, now=None, peak_mb=0.0):
+def unit_done(conn, run_id, index, unit, cost=None, seconds=0.0, now=None, peak_mb=0.0, carried=False):
     """
     Records that unit `unit` of stage `index` finished (after `seconds` of work, at cost `cost`: default the
     stage's mean unit cost, and `peak_mb` the most resident memory the process that did it took, PERF.226: the stage keeps the
     largest). One atomic script; see the module docstring.
+
+    `carried` is a unit the run this one carries on from did (`resumed.settle`, OPS.387): it counts in the stage's `done` and `cost_done` and in `carried` and `carried_cost`, and nowhere else, so it
+    is no work done here in no time (the rate, the stage's seconds, its first and last end and its longest unit are the work done here).
 
     Returns:
         UnitDone: `advance` is true for the one unit that completed the stage.
@@ -671,7 +715,7 @@ def unit_done(conn, run_id, index, unit, cost=None, seconds=0.0, now=None, peak_
     script = conn.register_script(_UNIT_DONE)
     counted, advance, done = script(
         keys=[done_key(run_id, index), stage_key(run_id, index), advanced_key(run_id, index), run_key(run_id)],
-        args=[unit, cost, seconds, now, max(int(stage.get("workers") or 1), 1), peak_mb])
+        args=[unit, cost, seconds, now, max(int(stage.get("workers") or 1), 1), peak_mb, "1" if carried else ""])
     if counted:
         log(conn, run_id, f"unit {unit} done", kind="unit.done", now=now, stage=index, unit=unit)
     if advance:
@@ -709,9 +753,12 @@ def _record_stage_time(conn, run_id, index, key):
         started, ended = counters.get("started"), counters.get("ended")
         if started is None or ended is None:
             return
-        stagetimes.record(conn, key, float(ended) - float(started), float(counters.get("cost_done") or 0.0),
-                          float(counters.get("seconds") or 0.0))
-        _profile_stage(conn, run_id, index, key, float(ended) - float(started))
+        carried_cost = float(counters.get("carried_cost") or 0.0)
+        # OPS.387: a stage that carried units over from an earlier run is not a whole run of the stage: its rate is the work done here, and neither its seconds nor its profile are the stage's
+        stagetimes.record(conn, key, float(ended) - float(started), float(counters.get("cost_done") or 0.0) - carried_cost,
+                          float(counters.get("seconds") or 0.0), whole=not carried_cost)
+        if not carried_cost:
+            _profile_stage(conn, run_id, index, key, float(ended) - float(started))
     except Exception as exc:  # noqa: BLE001
         planetgen_log.swallowed("queue/runrecord", "_record_stage_time", exc)
 
@@ -913,6 +960,17 @@ def read_events(conn, run_id, after="0", count=500):
     return [(_s(entry_id), text_hash(fields)) for entry_id, fields in rows]
 
 
+def last_events(conn, run_id, count):
+    """
+    The run's newest `count` events, oldest first, as `read_events` gives them: read from the stream's end (`XREVRANGE`),
+    so a long run's page shows its last lines. `log` trims the stream only roughly to `EVENTS_MAXLEN` (whole stream
+    nodes), so a run past it holds a few dozen events more, and reading `EVENTS_MAXLEN` from the start stopped short of
+    the newest ones (OPS.394).
+    """
+    rows = conn.xrevrange(events_key(run_id), max="+", min="-", count=count)
+    return [(_s(entry_id), text_hash(fields)) for entry_id, fields in reversed(rows)]
+
+
 EVENT_FIELD_NAMES = ("stage", "stages", "unit", "seconds")
 """tuple: The fields of an event, beside its time, level, kind and message, that `event_record` carries into the record."""
 
@@ -970,7 +1028,7 @@ def write_log_file(conn, run_id, directory, keep=20):
 
 
 _STAGE_NUMBERS = ("units", "done", "cost_total", "cost_done", "seconds", "started", "ended", "last", "last_end",
-                  "first_end", "u", "t", "longest_gap", "longest_unit", "peak_mb")
+                  "first_end", "u", "t", "longest_gap", "longest_unit", "peak_mb", "carried", "carried_cost")
 
 
 def read_run(conn, run_id):
@@ -992,7 +1050,7 @@ def read_run(conn, run_id):
            "who": record.get("who") or "",
            "database": record.get("database") or "", "job": record.get("job") or None, "argv": json.loads(record.get("argv") or "[]"),
            "galaxy_seed": record.get("galaxy_seed") or None, "build": record.get("build") or None,
-           "finishes": record.get("finishes") or None,
+           "finishes": record.get("finishes") or None, "starter_only": record.get("starter_only") == "1",
            "killed": record.get(KILLED_FIELD) == "1", "killed_reason": record.get("killed_reason") or None,
            "state": record.get("state") or "", "error": record.get("error") or None,
            "current": int(float(record.get("current") or 0)),
@@ -1006,8 +1064,10 @@ def read_run(conn, run_id):
         stage["unit_states"] = _unit_states(fetched[2 * index + 1])
         for name in _STAGE_NUMBERS:
             stage[name] = float(counters[name]) if name in counters else None
-        for name in ("units", "done"):
+        for name in ("units", "done", "carried"):
             stage[name] = int(stage[name] or 0)
+        stage["worked"] = stage["done"] - stage["carried"]       # the units finished here: the rate and the stall are judged on these (OPS.387)
+        stage["carried_cost"] = stage["carried_cost"] or 0.0
         stage["cost_total"] = stage["cost_total"] if stage["cost_total"] is not None else stage["cost"]
         stage["cost_done"] = stage["cost_done"] or 0.0
         run["stages"].append(stage)
@@ -1072,5 +1132,5 @@ def recent_runs(conn, limit=20):
 
 
 __all__ = ["CHECK", "GENERATION", "KINDS", "MAINTENANCE", "Busy", "Stage", "UnitDone", "active_run", "begin_stage", "finish_run", "is_canceling", "is_stale",
-           "event_handler", "job_runs", "log", "new_run_id", "read_events", "read_run", "read_steps", "recent_runs", "request_cancel",
+           "event_handler", "job_runs", "last_events", "log", "new_run_id", "read_events", "read_run", "read_steps", "recent_runs", "request_cancel",
            "set_stage_size", "start_run", "stored_conclusion", "unit_done", "write_log_file", "log_text", "log_records", "event_record"]

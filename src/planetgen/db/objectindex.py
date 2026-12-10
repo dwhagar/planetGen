@@ -6,14 +6,17 @@ The object index builder (PERF.140, docs/design/operations/cache-warm-up.md; the
 `object_index` has one row per object of every kind the site lists. This module fills it from the live tables and keeps
 it in step:
 
-- `build(conn, kinds)` writes every object of the kinds, row by row, in chunks of `CHUNK` source ids, and removes the rows
-  of objects that are gone. A row is written with `INSERT ... ON DUPLICATE KEY UPDATE` that changes `indexed_at` only when
-  a column of the row changed, so a build over unchanged data rewrites no row (the server leaves an identical row alone).
-- `refresh(conn, kinds, since)` writes only the objects changed since `since` (a database time): a system, phenomenon
-  or facility is changed when its `modified_at` is, and the bodies of a system when the system's is (a change to a child
-  row bumps its system, `schema.sql` v27). It then counts each kind against its table and, when the counts differ, sweeps
-  the rows of objects that are gone. What the orbital update changes (which sector holds an object) leaves `modified_at`
-  alone, so a refresh after it is `build`.
+- `build(conn, kinds)` writes every object of the kinds, one `INSERT ... SELECT` for each chunk of `CHUNK` source ids, and
+  removes the rows of objects that are gone. A row is written with `INSERT ... ON DUPLICATE KEY UPDATE` that changes
+  `indexed_at` only when a column of the row changed, so a build over unchanged data rewrites no row (the server leaves an
+  identical row alone).
+- `refresh(conn, kinds, database)` writes only the objects changed since the kind's last run started (less
+  `SAFETY_SECONDS`, kept in Redis, below): a system, phenomenon or facility is changed when its `modified_at` is, the
+  bodies of a system when the system's is (a change to a child row bumps its system, `schema.sql` v27), and a moon when
+  its system's or its free planet's is. It then counts each kind against its table and, when the counts differ, sweeps
+  the rows of objects that are gone; when they still differ, it writes the kind whole. What the orbital update changes
+  (which sector holds an object) leaves `modified_at` alone, so after one the warm-up builds the index whole
+  (`queue.warmstart.FULL_INDEX_TAGS`).
 - `check(conn, kinds)` compares the index with the live tables, both ways, and says what is missing, extra or different.
 - `status(conn)` gives the size and age the admin page shows.
 
@@ -43,20 +46,25 @@ SAFETY_SECONDS = 2.0
 """float: How far before a run's start `refresh` goes back, for a change that was committing while the run started."""
 
 KM_PER_LY = constants.LY_TO_AU * (constants.AU_M / 1000.0)
-"""float: Kilometres in a light year."""
+"""float: Kilometers in a light year."""
 
 SOLAR_MASS_KG = constants.SOLAR_MASS_TO_KG
+"""float: Kilograms in a solar mass."""
 
 COLUMNS = ("kind", "uid", "source_id", "name", "sector_id", "system_id", "parent_uid", "object_class", "mass_kg",
            "radius_km", "placed")
 """tuple: The columns a source writes, in this order; `indexed_at` is the table's own."""
 
 BODY_KINDS = objectref.BODY_KINDS
+"""tuple: The kinds that live inside a system (`objectref.BODY_KINDS`)."""
 PHENOMENON_KINDS = objectref.PHENOMENON_KINDS
+"""tuple: The phenomenon kinds (`objectref.PHENOMENON_KINDS`), each read from its table of `query._PHENOMENON_TABLES`."""
 
 _SYSTEM_STAR_TYPE = ("(SELECT st.star_type FROM stars st WHERE st.star_system_id = t.id"
                  " ORDER BY (st.role = 'primary') DESC, st.id LIMIT 1)")
+"""str: A system's `object_class`: the type of its primary star, else of its first star."""
 _SYSTEM_MASS = "(SELECT SUM(st.mass_kg) FROM stars st WHERE st.star_system_id = t.id)"
+"""str: A system's `mass_kg`: the masses of its stars added up."""
 
 
 def _select(kind, table, name, sector, system, parent, object_class, mass, radius, placed, joins="", where="",
@@ -70,6 +78,12 @@ def _select(kind, table, name, sector, system, parent, object_class, mass, radiu
 
 
 def _phenomenon_sources():
+    """
+    The source of each phenomenon kind (`PHENOMENON_KINDS`) from its table of `query._PHENOMENON_TABLES`: its
+    descriptor column as the class, its solar-mass column (`query._PHENOMENON_MASS_COLUMNS`) in kilograms, its
+    `radius_ly` in kilometers where it has one, placed when it has a center. A black hole or a neutron star is a source
+    row only when it stands alone (`star_id` NULL).
+    """
     descriptors = {type_label: (table, descriptor, radius) for table, type_label, descriptor, radius in
                    query._PHENOMENON_TABLES}
     sources = {}
@@ -87,10 +101,15 @@ def _phenomenon_sources():
 BELT_NAME_SQL = ("IF(t.lagrange_point IS NOT NULL, CONCAT((SELECT hp.name FROM planets hp WHERE hp.id = t.parent_id), ' ', t.lagrange_point, ' trojan region'), "
                 "CONCAT('Asteroid belt ', 1 + (SELECT COUNT(*) FROM asteroid_belts b2 WHERE b2.star_system_id = t.star_system_id AND b2.star_id <=> t.star_id AND b2.lagrange_point IS NULL "
                 "AND (b2.orbital_index < t.orbital_index OR (b2.orbital_index = t.orbital_index AND b2.id < t.id)))))")
-"""str: A belt's indexed name (GEN.1508): numbered among the belts of its own star, closest first, from 1 (`names.bodies.belt_number`); `orbital_index` is the slot among all its bodies."""
+"""str: A belt's indexed name (GEN.1508): numbered among the belts of its own star, closest first, from 1 (`names.bodies.belt_number`); `orbital_index` is the slot among all its bodies.
+A trojan region (`lagrange_point` set) is named for its giant and its point instead, as `names.bodies.region_label` names it
+("<giant> L4 trojan region"), and takes no number."""
 
 
 def _sources():
+    """Every kind's source (`_select`): the systems, their stars, planets, moons, belts and comets, the facilities and
+    the phenomena (`_phenomenon_sources`). A body takes its sector, system and parent from its system; a moon of a free
+    planet takes its sector and parent from the planet."""
     ss = "JOIN star_systems ss ON ss.id = t.star_system_id"
     placed = "(ss.galaxy_x_pc IS NOT NULL)"
     sources = {
@@ -130,6 +149,12 @@ class UnknownKind(ValueError):
 
 
 def _kinds(kinds):
+    """
+    `kinds` as a list, every kind of `KINDS` when it is empty.
+
+    Raises:
+        UnknownKind: A kind the index does not hold.
+    """
     kinds = list(kinds or KINDS)
     unknown = [kind for kind in kinds if kind not in SOURCES]
     if unknown:
@@ -147,6 +172,9 @@ def _columns_changed():
 
 
 def _upsert_sql(source, scope_sql):
+    """The statement that writes the objects of `source` that `scope_sql` selects among a range of source ids (its
+    last two parameters): an `INSERT ... SELECT` from the derived table `fresh` that updates a row already there
+    (`_columns_changed`)."""
     where = [part for part in (source["where"], scope_sql, "t.id BETWEEN %s AND %s", "t.uid IS NOT NULL") if part]
     return (f"INSERT INTO object_index ({', '.join(COLUMNS)}) SELECT * FROM (SELECT {source['columns']}"
             f" FROM {source['from']} WHERE {' AND '.join(where)}) AS fresh ON DUPLICATE KEY UPDATE {_columns_changed()}")
@@ -175,11 +203,13 @@ def _write(conn, kind, scope_sql="", params=()):
 
 
 def _live_count(conn, kind):
+    """How many objects of `kind` the live tables hold (the rows `_live` selects)."""
     source = SOURCES[kind]
     return conn.execute(f"SELECT COUNT(*) AS n FROM ({_live(source)}) live").fetchone()["n"]
 
 
 def _indexed_count(conn, kind):
+    """How many rows of `kind` the index holds."""
     return conn.execute("SELECT COUNT(*) AS n FROM object_index WHERE kind = %s", (kind,)).fetchone()["n"]
 
 
@@ -315,6 +345,7 @@ def state_key(database):
 
 
 def _client():
+    """A Redis client for the state hash: a half-second timeout, one retry, answers as text."""
     return redisclient.client(timeout=0.5, retries=1, decode_responses=True)
 
 

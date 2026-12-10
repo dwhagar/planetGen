@@ -39,7 +39,7 @@ def meets(body):
 
 
 def carries_life(body):
-    """Whether life lives on the finished planet or moon `body`: the life pass gave it a life class (`planet.life_class`). Life comes from the conditions and the
+    """Whether life lives on the finished planet or moon `body`: the life pass gave it a life class (its `life_class`, set by `life.apply_life_data`). Life comes from the conditions and the
     history of the body, never from its class letter (GEN.1387); a body that is not through the life pass has none."""
     return getattr(body, "life_class", None) is not None
 

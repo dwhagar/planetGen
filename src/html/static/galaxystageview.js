@@ -15,10 +15,11 @@
 // - edgePc, shape (or null), galaxyRadius, reducedMotion, accentColor;
 // - blockScene: galaxyblocks' scene (buildCells);
 // - makeBlockMesh(part, translucent): a mesh with the map's block shader;
-// - setCamera({target: [x, y, z], dist, quaternion}): moves the camera
+// - setCamera({target: [x, y, z], dist, quaternion, focusRadius, inside}): moves the camera
 //   to `dist` from `target` along the quaternion's back (+z) axis, turned
-//   by it
-//   (and the nodes, scale bar and wedge lines with it);
+//   by it; `focusRadius` (the open sector's half edge, else 0) and `inside` (the middle of the block the eye is in, or null) are
+//   the near field's (MAP.149)
+//   (the near plane, the scale bar and the on-map zoom slider follow the camera);
 // - fetchStage(query): a Promise of GET /galaxy/stage's JSON for a
 //   container ("?at=m.shell.band.wedge", or "" for the galaxy);
 // - fetchWindow(query): a Promise of GET /galaxy/window's JSON for a window
@@ -43,11 +44,39 @@
 //   system of the open sector opened in place (MAP.125; galaxysystem.js); pixelRatio(),
 //    showInfo(spec), hideCell(bounds or null), preview(facts, entry) (the hover preview of a thing of the open
 //   sector: `facts()` is its card's spec, null with no entry when the pointer leaves it; MAP.348);
-// - els: {crumbs, tooltip, notice, address, matches, controls}
-//   (any may be missing).
+// - pinned (optional, MAP.68): {shell, band, wedge}, the one sector a sector page's map is locked to; openSectorPage(id) goes to
+//   another sector's page from such a map;
+// - openWhole: the map opens on the whole galaxy; openingRegion (or null, MAP.189): the largest charted region ({block, center,
+//   radius}), which the first view flies in to otherwise;
+// - colorModes: the names of the blocks' color modes an address may ask for; showLegend(legend or null): the legend of the chosen
+//   one; colorChanged(mode): the map's select follows the address (MAP.131);
+// - pickQuery(): the "?pick=..." part every address of the map keeps while a NAV end is being picked; navPick: the pick itself
+//   (navpick.js), handed on to the opened sector's and the opened system's scenes;
+// - nearFieldAt(x, y, z): the near field's share at a point, so that a block drawn too faint is not picked (MAP.149);
+// - drawnStars() (optional): the stars the map draws now (x, y, z in parsecs, the brightest last): what the wheel heads for and
+//   comes in on (MAP.300, MAP.301, MAP.435); systemHref(id): the page of a system (null where the map has no system pages);
+// - setGridScale(scale): the share every block face and line is drawn at (MAP.188);
+// - fetchNear(query) (optional, MAP.335): a Promise of GET /galaxy/near's JSON, the generated sectors near the eye;
+// - labelAt(clientX, clientY), labelHot(id or null), labelAct(label) (MAP.298): the name under a point of the page, the name to
+//   light, and a click on a name;
+// - fetchSectorGravity(id, mode, field) (a sector page's map only, MAP.168): a Promise of the open sector's gravity grid;
+// - volumeSingles(): whether the map draws a sector's nebulae from their own points (MAP.142); viewport: the element the overlays
+//   are put in; opened(), closed(), kindsChanged(): a sector was opened in place or closed, or the kinds it shows changed;
+// - regions(): the charted regions, which the find box lists by name; regionLanding(): where a Go to a region lands, the reader's
+//   setting (MAP.336);
+// - els: {crumbs, where, pageCrumb, tooltip, notice, address, matches, controls, steps}
+//   (any may be missing): the breadcrumb, the "In Sector ..." line, the page's own breadcrumb (which the map's takes the place
+//   of, UX.59), the tooltip, the notice, the find box's form and its list of results, the buttons, and the Steps menu of a
+//   narrow page (MAP.94).
 
+// This module's own `?v=` query, so that what it imports is loaded at the same version.
 const VERSION_QUERY = new URL(import.meta.url).search;
 
+// What the view is built from, each loaded at this module's own version. The ones used through a name: `S` the rules of the stages
+// (galaxystages.js), `P` the grid's arithmetic (galaxyprisms.js), `MC` the camera and input controller the maps share, `B` the saved
+// places, `CROSS` the systems of the sectors round the open one, `NF` the near field's arithmetic, `GO` the share the grid's faces are
+// drawn at, `SR` and `SYS` which sector's and which system's own scene is up for the camera and how much of it shows, `FIT` the
+// distance from which a thing fills the view, `RL` where "Go to" a region lands and `FPLACE` what a line typed into the find box can be.
 const S = await import(`./galaxystages.js${VERSION_QUERY}`);
 const P = await import(`./galaxyprisms.js${VERSION_QUERY}`);
 const MC = await import(`./mapcontrol.js${VERSION_QUERY}`);
@@ -86,6 +115,7 @@ const ENTERED_BLOCK_FADE = 0.06;
 const ENTERED_OTHERS_FADE = 0.12;
 // The sector opened fills the window as closely as its corners allow (the usual fit leaves a tenth).
 const SECTOR_FIT_MARGIN = 1.02;
+// How far, in pixels, a press may travel and still be a click (mapcontrol.js `createPointerControl`).
 const DRAG_CLICK_PX = 6;
 // What the + and - buttons of a sector page's map zoom by (MAP.68).
 const BUTTON_ZOOM = 1.25;
@@ -108,6 +138,8 @@ export const ISO_TILT = Math.atan(Math.SQRT2);
 const ROTATE_PER_PX = (0.4 * Math.PI) / 180;
 // Shift and an arrow key turn the view this far.
 const KEY_TURN = (5 * Math.PI) / 180;
+// The free view's zoom range: the camera's distance as a multiple of the stage's own fit, from MIN_ZOOM (the nearest) to MAX_ZOOM (the
+// farthest); the whole galaxy comes no nearer than GALAXY_MIN_ZOOM of its fit.
 export const MIN_ZOOM = 1 / 8;
 export const MAX_ZOOM = 2.5;
 export const GALAXY_MIN_ZOOM = 0.5;
@@ -121,10 +153,14 @@ export const SYSTEM_MIN_ZOOM = 1e-9;
 export const GLOBAL_FLOOR_PC = 1e-12;
 // A sector selected and left stays in the address while the camera is within this many sector edges of its target.
 const SELECTION_REACH_EDGES = 81;
+// MAP.333: the farthest the camera goes, in galaxy radii, where the whole-galaxy stage has no camera of its own to take the distance from
+// (`globalFarPc`).
 export const GALAXY_FAR_RADII = 2.4;
 // MAP.334: the nearest the camera comes outside an opened system, until the scene has the precision for finer (MAP.338): the single-precision
 // positions of the sector and the windows are good to about a thousandth of a parsec a few thousand parsecs out.
 export const FIELD_FLOOR_PC = 1e-3;
+// The wheel's zoom: the view's distance is multiplied by e to the power of this times the wheel's travel in pixels (`onWheel`), so 100
+// pixels out is about 28% farther.
 const WHEEL_ZOOM_PER_PX = 0.0025;
 // MAP.225: how close to the thing under the pointer a wheel step in leaves the eye, as a share of the view's distance.
 const ZOOM_CLEARANCE = 0.02;
@@ -167,12 +203,16 @@ const FADE_GROUP_LIMIT = 800;
 // The outlines of charted blocks with "Charted only" on (MAP.111).
 const CHARTED_LINE_OPACITY = 0.9;
 
-// The free view's limits: the camera's distance from MIN_ZOOM to MAX_ZOOM times the stage's
-// fit ...
+// The free view's limits: `dist` held to the range from MIN_ZOOM to MAX_ZOOM times the stage's fit `fitDist`. The view itself asks
+// mapcontrol.js with its policies (`zoomLimits`); this stands for the range in the node tests, the one place that calls it.
 export function clampZoom(dist, fitDist) {
   return MC.clampDistance(FREE_VIEW_ZOOM, dist, fitDist);
 }
 
+// Creates the drill-down for `host` (its fields are listed at the top of this file): the scene of the stage on show, the camera's moves,
+// the breadcrumb, the tooltip, the find box and the address. Nothing is drawn until `setActive(true)`; the map then hands it the pointer,
+// key and wheel events and calls `step` every frame. Returns the controls the map and its Menu use (the object at the end of this
+// function); the readers it puts on the canvas (`canvasEl.galaxy...`) are for the browser tests.
 export function createStageView(host) {
   const THREE = host.THREE;
   const camera = host.camera;
@@ -181,6 +221,11 @@ export function createStageView(host) {
   const els = host.els || {};
   const accent = new THREE.Color(host.accentColor || "#4f5fe8");
 
+  // The view's state. `active`: whether the view is on (`setActive`), which every answer that comes late checks before it touches the scene.
+  // `outline`: the galaxy's outline, made on first use (`getOutline`). `dataCache`: the stage API's answers by container (`loadData`).
+  // `stage`: the stage the breadcrumb, Up and the steps work from; a camera move to another stage changes it (`flyToStage`). `resolved`:
+  // what the stage the page opened at resolves to (`openFromLocation`), the one the display is built for; it stays while the camera goes
+  // on to other stages (MAP.337). `selectedSector`: the sector {shell, band, wedge} selected, or null.
   let active = false;
   let outline = null;
   const dataCache = new Map();
@@ -191,11 +236,12 @@ export function createStageView(host) {
   // window is in, but no part of the selection (the URL, the breadcrumb, the bookmark); a click on the
   // sector itself, once it is a choice, selects it as ever.
   let pickedSector = null;
-  // The sector opened in place: {sector: {shell, band, wedge}, id, center,
-  // halfEdge, fitPoints}, while galaxysector.js has its scene up.
   // A sector page's map (MAP.68): the one sector, shell/band/wedge, it is
   // locked to; it has no steps, history or URL of its own.
   const pinned = host.pinned || null;
+  // The sector opened in place: {sector: {shell, band, wedge}, id (null for a cell nothing was generated in), uncharted, center,
+  // halfEdge, fitPoints}, while galaxysector.js has its scene up. `enterToken` counts the opens, so that an answer that comes late can
+  // tell it was overtaken.
   let entered = null;
   let enterToken = 0;
   // The system opened in place inside the open sector (MAP.125): {id, href,
@@ -213,11 +259,14 @@ export function createStageView(host) {
   // A sector to open once the stage it sits in has arrived (a reload or
   // Back to an opened sector's URL).
   let pendingOpen = null;
+  // `display` is what is drawn of the stage ({resolved, root, options, groups, fade, data, charted, gridStats}, `buildDisplay`); `leaving`
+  // the displays on their way out; `animation` the running camera move ({startedAt, duration, frame(t), done}), or null.
   let display = null;
   let leaving = [];
   let animation = null;
   // {option (index into display.options), sticky}
   let hover = null;
+  // "Charted only" (MAP.111): the uncharted blocks are dimmed and the charted ones outlined.
   let chartedOnly = false;
   // MAP.265: the blocks (translucent prisms) are drawn only when the reader asks: the cell grid tool, a "Color by" fill
   // or "Charted only". They are always there to be picked; the one cell the reader sees otherwise is the one hovered
@@ -229,6 +278,10 @@ export function createStageView(host) {
   // something generated can be taken, since endpoints live in generated
   // sectors. "Charted only" itself never blocks picking (MAP.112).
   let needGenerated = false;
+  // `view` is the camera as the user has it: {target, dist, quat, fit (the camera its stage, sector or system is fitted by), zoom (the
+  // distance over the fit's, at the view's own turn)}; the frames of a flight carry only the first three; null before the first stage is
+  // up. `goToken` counts the moves to a stage, so that an answer that comes late can tell it was overtaken; `arriving` is true while such
+  // a move waits for its stage's data.
   let view = null;
   let goToken = 0;
   let arriving = false;
@@ -239,6 +292,8 @@ export function createStageView(host) {
 
   // --- The outline and the stage API's counts ----------------------------
 
+  // The galaxy's outline (galaxystages.js `galaxyOutline`), made on first use; `shapeless` marks one made without the galaxy's shape. Making
+  // it also forgets the farthest camera distance, which is worked out from it (`globalFarPc`).
   function getOutline() {
     if (!outline) {
       outline = S.galaxyOutline(edgePc, host.shape, host.galaxyRadius);
@@ -248,10 +303,12 @@ export function createStageView(host) {
     return outline;
   }
 
+  // Stage `s` resolved against the outline: its view's blocks and its choices, or a `problem` (galaxystages.js `resolveStage`).
   function resolve(s) {
     return S.resolveStage(s, getOutline(), edgePc);
   }
 
+  // The cache's key of window `win` ("galaxy" for none): the block at its center and its width.
   function containerKey(win) {
     return win ? "w" + S.formatDrillKey(win.center) + "g" + win.g : "galaxy";
   }
@@ -265,6 +322,10 @@ export function createStageView(host) {
     return cached && cached.ready ? cached.value : null;
   }
 
+  // Asks the server once for the counts of window `win` (null: the galaxy) and shapes the answer as `dataFor` describes it: a Promise of
+  // that value, the same one for every caller while the answer stands. The value also holds `stats` (what each cell's generated sectors
+  // hold, by key), `sectorGenerated` (1 for each generated sector) and `covers` with `coverKnown` (MAP.177). A fetch that fails resolves
+  // with empty counts marked `failed` and is not kept, so the next call asks again.
   function loadData(win) {
     const key = containerKey(win);
     let entry = dataCache.get(key);
@@ -324,6 +385,7 @@ export function createStageView(host) {
     return cell.shell + "/" + cell.band + "/" + cell.wedge;
   }
 
+  // How many generated sectors `block` holds by `data`: 1 or 0 for a sector, the stage API's count for a bigger block; 0 without data.
   function generatedOf(block, data) {
     if (!data) return 0;
     const key = cellKey(block);
@@ -363,6 +425,7 @@ export function createStageView(host) {
     return options;
   }
 
+  // Whether stage `r` shows sectors (its view's blocks are single sectors).
   function isSectorView(r) {
     return !!(r && r.view && r.view.blocks.length && r.view.blocks[0].m === 1);
   }
@@ -398,6 +461,7 @@ export function createStageView(host) {
     return FREE_VIEW_ZOOM;
   }
 
+  // Whether stage `r` is the whole galaxy (it has no window).
   function isWholeGalaxy(r) {
     return !r.stage.win;
   }
@@ -505,6 +569,7 @@ export function createStageView(host) {
     return line;
   }
 
+  // Takes display `d` out of the scene and frees its geometries and materials; nothing for none.
   function disposeDisplay(d) {
     if (!d) return;
     host.scene.remove(d.root);
@@ -520,6 +585,8 @@ export function createStageView(host) {
     });
   }
 
+  // Draws display `d` at `fade` of its strength: each group at its own fade times it, the charted outlines with it. A mesh under full
+  // strength, and the glass part always, is drawn as transparent; only the solid part at full strength writes depth.
   function setDisplayFade(d, fade) {
     d.fade = fade;
     if (d.charted) d.charted.material.opacity = CHARTED_LINE_OPACITY * fade;
@@ -533,6 +600,8 @@ export function createStageView(host) {
     });
   }
 
+  // Builds the display again from the data and the settings as they are now (a fill, "Charted only", new counts) in place of the one on
+  // show, and puts the hover back.
   function rebuildDisplay() {
     const old = display;
     display = buildDisplay(resolved);
@@ -555,6 +624,8 @@ export function createStageView(host) {
     return points;
   }
 
+  // The matrix and the three axes `fitDistance` works with, made on first use and used again each time; `centeredFit` reads the axes its
+  // call of `fitDistance` left there.
   const fitBasis = { m: null, x: null, y: null, z: null };
 
   // The camera distance from `target` along turn `quat`'s back axis at which every
@@ -792,7 +863,7 @@ export function createStageView(host) {
   };
 
   // For the browser tests (TEST.448): what the stage drew for each charted block, {shell, band, wedge, m, filled, habitable,
-  // noFill, opacity}: `noFill` is a block the chosen colour mode leaves unfilled (no habitable worlds under "Habitable worlds"),
+  // noFill, opacity}: `noFill` is a block the chosen color mode leaves unfilled (no habitable worlds under "Habitable worlds"),
   // which a screenshot's few faint pixels cannot tell from a filled one.
   canvasEl.galaxyBlockLooks = function () {
     const looks = [];
@@ -847,9 +918,6 @@ export function createStageView(host) {
     return { blockEdges: blockEdges, blocksDrawn: blocksDrawn, chartedLines: chartedLines, hovered: hovered };
   };
 
-  // The camera's tilt from straight down, in degrees (0 top-down, 90
-  // edge-on, 180 from under the plane), and whether a flight is running.
-  // Read by the browser tests.
   // MAP.334: the range the camera may zoom over on the stage on show, in parsecs ({nearestPc, farthestPc}), and the nearest thing along the
   // ray through a screen point ({point, kind, distance, radius?}); read by the browser tests.
   canvasEl.galaxyZoomLimits = function () {
@@ -860,6 +928,10 @@ export function createStageView(host) {
   };
   canvasEl.galaxyNearestThing = function (x, y) { return nearestThingAlong(x, y); };
 
+  // The camera's tilt from straight down, in degrees (0 top-down, 90
+  // edge-on, 180 from under the plane), and whether a flight is running;
+  // with them the user's zoom, the view's target, the eye (parsecs) and the distance between the two. Null before a view is up.
+  // Read by the browser tests.
   canvasEl.galaxyCamera = function () {
     if (!view) return null;
     const back = new THREE.Vector3(0, 0, 1).applyQuaternion(view.quat);
@@ -904,6 +976,8 @@ export function createStageView(host) {
   let gridScaleNow = 1;
   let gridReading = { crossings: 1, scale: 1, maxOpacity: 0, worst: 0 };
 
+  // Works the share out for the stage's cells and the way the camera looks now (gridopacity.js), keeps the reading for the tests and hands
+  // the share to the map's block shader (`host.setGridScale`).
   function updateGridScale() {
     const stats = display ? display.gridStats : null;
     const forward = new THREE.Vector3(0, 0, -1).applyQuaternion(view.quat);
@@ -916,10 +990,14 @@ export function createStageView(host) {
     if (host.setGridScale) host.setGridScale(gridScaleNow);
   }
 
+  // For the browser tests (MAP.188): the last reading of the grid's share, with the cap and the camera's distance.
   canvasEl.galaxyGridOpacity = function () {
     return Object.assign({ cap: GO.GRID_ACCUMULATION_CAP, distance: view ? view.dist : null }, gridReading);
   };
 
+  // Hands the view to the map: the grid's share for this view, then the camera (its target, distance and turn, the open sector's half edge
+  // as the focus radius, and the block the eye is inside, if any); the header line then follows where the view's middle is, and the
+  // address is due to be written once the view is still.
   function applyView() {
     updateGridScale();
     const back = new THREE.Vector3(0, 0, view.dist).applyQuaternion(view.quat);
@@ -942,6 +1020,7 @@ export function createStageView(host) {
     animation = {
       startedAt: performance.now(),
       duration: host.reducedMotion ? 0 : S.flightMs(path.S),
+      // One frame of the flight at `t` (0 to 1): the view on the path, the height and the turn eased, drawn and reported.
       frame: function (t) {
         const e = S.easeInOut(t);
         const p = path.at(path.S * t);
@@ -983,11 +1062,13 @@ export function createStageView(host) {
     return extra;
   }
 
+  // `query` with the parts of `extra` ("name=value" each) added: after a "?" when the query is empty, after an "&" otherwise.
   function joinQuery(query, extra) {
     if (!extra.length) return query;
     return (query ? query + "&" : "?") + extra.join("&");
   }
 
+  // `query` with what the map shows beyond the stage (`displayParts`).
   function displayQuery(query) {
     return joinQuery(query, displayParts());
   }
@@ -1045,12 +1126,12 @@ export function createStageView(host) {
     writeHiddenToUrl();
   });
 
+  // How many objects of `kind` the sector stage counts in the sector that is up (0 when it lists none).
   function kindCount(kind) {
     const found = sectorStage.kinds().find(function (entry) { return entry.kind === kind; });
     return found ? found.count : 0;
   }
 
-  // The registry follows the URL, then the stage follows the registry.
   // The registry takes the address again (for layers the map registered since), with nothing echoed back to it.
   function readLayersFromLocation() {
     layersFollowing = true;
@@ -1061,6 +1142,8 @@ export function createStageView(host) {
     }
   }
 
+  // The registry follows the URL, then the stage follows the registry: the kinds the registry has off are hidden on the sector stage,
+  // and the Gravity layer takes its settings from the address and its switch from the registry.
   function takeLayersFromLocation() {
     readLayersFromLocation();
     sectorStage.setHiddenKinds(KINDS.map(function (pair) { return pair[0]; }).filter(function (kind) { return !layers.isOn(kind); }));
@@ -1096,21 +1179,27 @@ export function createStageView(host) {
     sectorStage.setMinLuminosity(lum > 0 && isFinite(lum) ? lum : 0);
   }
 
+  // Marks or unmarks the objects of `kind` on the sector stage, and keeps the choice in the URL (`mark`).
   function setKindMarked(kind, marked) {
     sectorStage.setKindMarked(kind, marked);
     writeHiddenToUrl();
   }
 
+  // Hides or shows the stars of one class, and keeps the choice in the URL (`stars`).
   function setStarClassHidden(starClass, hidden) {
     sectorStage.setStarClassHidden(starClass, hidden);
     writeHiddenToUrl();
   }
 
+  // Sets the luminosity under which stars are left off (0 shows all), and keeps it in the URL (`lum`).
   function setMinLuminosity(value) {
     sectorStage.setMinLuminosity(value);
     writeHiddenToUrl();
   }
 
+  // Writes what the map shows beyond the stage into the address, in place (no history entry): the layers' `hide` and `show`, the Gravity
+  // layer's settings, the marked kinds (`mark`), the star classes left off (`stars`) and the luminosity floor (`lum`). Commas are left
+  // readable.
   function writeHiddenToUrl() {
     const params = new URLSearchParams(location.search);
     layers.writeUrl(params);
@@ -1277,6 +1366,11 @@ export function createStageView(host) {
     openRegion(region.block, { center: region.center, radius: region.radius });
   }
 
+  // Puts stage `r` on the map when the view is turned on (`setActive`, the one caller): builds its display and sets the view at the
+  // stage's own camera, at the camera the address asked for (MAP.228), or as close as shows every charted sector (`closeOnCharted`), and
+  // then flies in to the largest charted region when the address asked for nothing (`flyToOpeningRegion`). The second half, a flight from
+  // a display already on show with the new one fading in, was how one stage followed another before MAP.337 made that a camera move
+  // (`flyToStage`); the one caller clears the display first, so nothing reaches it today.
   function flyTo(r) {
     closeAmbient();
     const from = display && view ? viewNow() : null;
@@ -1313,6 +1407,9 @@ export function createStageView(host) {
     });
   }
 
+  // The stage has arrived: the displays left behind are freed; the selected sector (when it is a choice on show) is lit and described,
+  // else the sector picked from a coarser view (MAP.265), else the stage itself; a sector the address asked to open opens in place, and a
+  // region's "densest" landing goes on.
   function afterArrival() {
     leaving.forEach(function (d) { if (d && d !== display) disposeDisplay(d); });
     leaving = [];
@@ -1341,6 +1438,7 @@ export function createStageView(host) {
     if (landingAfter) landDensest();
   }
 
+  // Ends the running move at once: its last frame is drawn and its `done` is called. Only to be called with a move running.
   function finishAnimation() {
     const a = animation;
     animation = null;
@@ -1348,7 +1446,10 @@ export function createStageView(host) {
     a.done();
   }
 
-  // Every frame: the running move, if any.
+  // Every frame (`now`: the frame's time in milliseconds): the camera is written into the address once it has been still, the sector's
+  // and the system's scenes are brought up to date and the ones the camera is coming up to are chosen, the camera rides along with a
+  // followed body, a distance goal is chased, and the running move, if any, is taken a frame on (and ended at its duration). Nothing
+  // while the view is off.
   function step(now) {
     if (!active) return;
     if (camChangedAt && now - camChangedAt >= CAM_URL_DELAY_MS) writeCameraAddress();
@@ -1379,11 +1480,13 @@ export function createStageView(host) {
   // move it, and the map follows (below); renderCrumbs records where the
   // map is.
   const selection = createSelection({
+    // One level out from `ref`: a sector's stage, else the stage's parent; null where the stage has none (the whole galaxy).
     parentOf: function (ref) {
       if (ref.kind === "sector") return { kind: "stage", stage: ref.stage };
       const parent = S.parentStage(ref.stage, getOutline(), edgePc);
       return parent ? { kind: "stage", stage: parent } : null;
     },
+    // Whether two references are the same stage, or the same sector.
     same: function (a, b) {
       if (a.kind !== b.kind) return false;
       if (a.kind === "stage") return S.sameStage(a.stage, b.stage);
@@ -1402,6 +1505,8 @@ export function createStageView(host) {
       && win.center.band === selectedSector.band && win.center.wedge === selectedSector.wedge);
   }
 
+  // Brings the selection (picker.js) in line with the map without moving the map (`quiet`): the selected sector, unless the window is
+  // centered on it, else the stage.
   function syncSelection() {
     if (selectedSector && !isSelectedCenter()) {
       selection.select({ kind: "sector", shell: selectedSector.shell, band: selectedSector.band, wedge: selectedSector.wedge, stage: stage }, { quiet: true });
@@ -1410,6 +1515,10 @@ export function createStageView(host) {
     }
   }
 
+  // One level out: from an open system to its sector, from an open sector to the stage it sits in (the sector stays selected), else to the
+  // stage's parent through the selection; each makes its own history entry. With `options.keepCamera` (the wheel zooming out across the
+  // end of a range) the camera stays where it is and only takes the new level's fit; otherwise it flies to the level's own camera.
+  // Nothing on a sector page's map.
   function up(options) {
     if (pinned) return;
     const keep = !!(options && options.keepCamera && view);
@@ -1455,6 +1564,8 @@ export function createStageView(host) {
     applyView();
   }
 
+  // To the whole galaxy, through the selection; when the stage is the whole galaxy already and no sector is selected, the camera flies
+  // back to the galaxy's own view. Nothing on a sector page's map.
   function home() {
     if (pinned) return;
     const top = S.galaxyStage();
@@ -1501,7 +1612,7 @@ export function createStageView(host) {
     return resolve(next).problem ? null : next;
   }
 
-  // Steps the window to the neighbouring cell in `direction` (north, south, east, west, out, in): one camera move to
+  // Steps the window to the neighboring cell in `direction` (north, south, east, west, out, in): one camera move to
   // its frame, the address carrying the camera and the breadcrumb following the new center. With a sector opened in
   // place it opens the sector beside it the same way (MAP.327's icon on the wall).
   function stepToNeighbour(direction) {
@@ -1572,6 +1683,9 @@ export function createStageView(host) {
     return true;
   }
 
+  // Sets which of the map's travel buttons can be pressed now: a step button where there is something to step to (`stepTarget`), Back,
+  // Forward and "Jump to newest" by the map's own history, Up when there is a window or a selected sector to leave, Reset view while the
+  // view is free.
   function renderTravel() {
     if (!els.controls) return;
     els.controls.querySelectorAll("[data-step]").forEach(function (button) {
@@ -1593,6 +1707,7 @@ export function createStageView(host) {
   // The stage's choices are the picker's last layer (mappick.js): a
   // phenomenon the map puts in front takes the pointer first.
   const picker = host.picker || createPicker(camera, canvasEl);
+  // The sector's own scene (galaxysector.js): opened in place, or up because the camera came near it.
   const sectorStage = createSectorStage({
     THREE: THREE, scene: host.scene, camera: camera, canvasEl: canvasEl, picker: picker,
     accentColor: host.accentColor || "#4f5fe8",
@@ -1605,6 +1720,7 @@ export function createStageView(host) {
     openSystem: !pinned && host.fetchSystemScene ? openSystemFromAmbient : null,
     flyToEntry: !pinned ? flyToEntry : null,
   });
+  // The system's own scene (galaxysystem.js), likewise.
   const systemStage = createSystemStage({
     THREE: THREE, scene: host.scene, camera: camera, canvasEl: canvasEl, picker: picker,
     accentColor: host.accentColor || "#4f5fe8",
@@ -1616,9 +1732,12 @@ export function createStageView(host) {
     picked: function (ref) { writeObjectToUrl(ref); },
   });
   const tooltip = createTooltip(els.tooltip);
+  // The picker layer of the stage's blocks: a hit gives the index of the choice whose cell was met (on the whole galaxy, of the block of
+  // that column worth choosing, `columnChoice`).
   const choiceLayer = picker.addLayer({
     name: "choices", priority: 10,
     enabled: function () { return !!display && !!resolved; },
+    // Every block mesh of the display.
     meshes: function () {
       const meshes = [];
       display.groups.forEach(function (group) { Array.prototype.push.apply(meshes, group.meshes); });
@@ -1640,11 +1759,12 @@ export function createStageView(host) {
   // MAP.297: the blocks are not picked by the pointer on the Galaxy Map (the map is about locations, not sector boxes):
   // a hover, click or double click goes to the stars, objects and markers, or to nothing. They are still the layer the
   // wheel's crossing from one window to the next reads (blockUnderWheel). A sector page's map (pinned) keeps its
-  // neighbouring sectors pickable: a click there opens that sector's page. Choosing a NAV end (needGenerated) is
+  // neighboring sectors pickable: a click there opens that sector's page. Choosing a NAV end (needGenerated) is
   // the one thing on the Galaxy Map that is still a choice among blocks.
   function blocksPickable() {
     return !!pinned || needGenerated;
   }
+  // Which picker layers the pointer's hover and clicks see: every layer where blocks can be picked, else every layer but the blocks'.
   function pointerLayers(layer) {
     return blocksPickable() || layer !== choiceLayer;
   }
@@ -1687,8 +1807,10 @@ export function createStageView(host) {
     return best;
   }
 
+  // The outline (and the shade) drawn over the block hovered or selected: a group in the scene, or null with none.
   let outlineGroup = null;
 
+  // Takes the outline and its shade out of the scene and frees them.
   function clearOutline() {
     if (outlineGroup) {
       host.scene.remove(outlineGroup);
@@ -1700,6 +1822,7 @@ export function createStageView(host) {
     }
   }
 
+  // Adds line segments through `points` (a flat list of end points) to the outline, in the accent color and drawn on top of the map.
   function addOutline(points, opacity) {
     if (!outlineGroup) {
       outlineGroup = new THREE.Group();
@@ -1746,6 +1869,7 @@ export function createStageView(host) {
     outlineGroup.add(fill);
   }
 
+  // Lights choice `next` ({option, sticky}; null for none) where blocks can be picked, and draws the hover again.
   function setHover(next) {
     hover = blocksPickable() ? next : null;
     applyHover();
@@ -1792,6 +1916,7 @@ export function createStageView(host) {
     else if (selected < 0 && !selectedSector && pickedSector && !entered && !pinned) addOutline(S.cellEdgePoints(sectorCell(pickedSector).bounds), 1);
   }
 
+  // Shows `text` beside a screen point; an empty text hides the tooltip.
   function showTooltip(text, clientX, clientY) {
     tooltip.show(text, clientX, clientY);
   }
@@ -1811,6 +1936,9 @@ export function createStageView(host) {
     return (cover >= 0.1 ? (cover * 100).toFixed(0) : cover >= 0.01 ? (cover * 100).toFixed(1) : (cover * 100).toFixed(2)) + "% inside a nebula";
   }
 
+  // The hover text of a block: "Sector" or "Block" with its label, its longitudes and latitudes in degrees, its distances from the core
+  // in parsecs, and whether it is charted (a sector) or how many of its sectors are (a bigger block; "of" the total when that is known);
+  // with the "cover" fill, the share of it inside a nebula too.
   function blockText(block, data) {
     const b = block.bounds;
     const generated = generatedOf(block, data);
@@ -1826,6 +1954,7 @@ export function createStageView(host) {
     return parts.join(", ");
   }
 
+  // The hover text of choice `index`: its first block's, with a note when the choice cannot be picked.
   function optionText(index) {
     return blockText(display.options[index].blocks[0], display.data) + (pickable(index) ? "" : " (nothing charted here to pick)");
   }
@@ -1866,6 +1995,8 @@ export function createStageView(host) {
     host.showBlockInfo({ block: block, total: total, generated: generated, hint: hint, enter: null });
   }
 
+  // The entry the info panel takes for a generated sector: the record's id, name and system count, the cell's address and designation,
+  // and its middle with that point's distance from the galaxy's center (parsecs).
   function sectorEntry(block, sector) {
     const middle = P.cellCenter(block.bounds);
     return {
@@ -1877,11 +2008,15 @@ export function createStageView(host) {
     };
   }
 
+  // The record the stage's data has of the generated sector in cell `block`; nothing when it has none or the data is not in.
   function sectorRecord(block) {
     const data = dataFor(S.holder(stage));
     return data ? data.sectors.get(cellKey(block)) : null;
   }
 
+  // Describes sector `block` in the info panel: the generated sector's own panel when the map knows its record (the stage's; for the
+  // sector opened in place also the near read's), else the cell's place, with what an uncharted cell opened in place holds. Nothing on a
+  // sector page's map, which names its sector itself.
   function showSectorInfo(block) {
     // A sector page names its sector itself.
     if (pinned) return;
@@ -1907,6 +2042,8 @@ export function createStageView(host) {
       + "Shift-drag) to move it, scroll or pinch to zoom; Reset view brings it back.";
   }
 
+  // What a click does on the stage, for the hint: an empty text with no stage; where no block can be picked (the Galaxy Map), that a click
+  // goes to a star or an object; in a window of sectors, that a click opens a sector; else that a click on a block zooms in.
   function baseHint(r) {
     if (!r || !r.kind) return "";
     if (!blocksPickable()) {
@@ -1921,6 +2058,10 @@ export function createStageView(host) {
 
   // --- Acting on a choice ----------------------------------------------------
 
+  // Acts on choice `index` (`at`: the point of it the click met; `how.keepCamera`: taken by the wheel, the camera stays). On a sector
+  // page's map a click on another generated sector opens that sector's page and nothing else is done. A generated sector opens in place;
+  // an uncharted one opens when the scatters may have left something in it (MAP.162), else it is only selected; a bigger block is taken as
+  // the middle of the next window (`takePick`). Nothing for a choice that cannot be picked.
   function act(index, at, how) {
     if (!pickable(index)) return;
     const option = display.options[index];
@@ -1999,11 +2140,13 @@ export function createStageView(host) {
     });
   }
 
+  // For the browser tests: the sector selected, else the one picked from a coarser view, as {shell, band, wedge}; null with neither.
   canvasEl.galaxySelectedSector = function () {
     const sector = selectedSector || pickedSector;
     return sector ? Object.assign({}, sector) : null;
   };
 
+  // The index of sector `sector` among the choices on show; -1 when it is not one of them or nothing is drawn.
   function sectorOption(sector) {
     if (!display) return -1;
     return display.options.findIndex(function (option) {
@@ -2023,6 +2166,9 @@ export function createStageView(host) {
   let ambient = null;
   // The sector in range that has not stayed there for SR.DWELL_MS yet: {key, since}.
   let ambientWant = null;
+  // `ambientToken` counts the loads, so that an answer that comes late can tell it was overtaken; `ambientShare` is how much of the scene
+  // shows (0 to 1); `ambientEye` and `ambientSeenIn` are the eye and the display the choice was last made for, so a view at rest is not
+  // worked out again.
   let ambientToken = 0;
   let ambientShare = 0;
   let ambientEye = null;
@@ -2030,6 +2176,7 @@ export function createStageView(host) {
   // A sector being opened in place (enterSector) until it has arrived.
   let entering = false;
 
+  // Whether a sector scene the camera came up to is up and showing.
   function ambientShown() {
     return !!ambient && !ambient.loading && ambientShare > 0;
   }
@@ -2067,19 +2214,27 @@ export function createStageView(host) {
   const NEAR_REUSE_EDGES = 1;
   // Past this view distance, in sector edges, no sector's scene can be in range of the eye and the server is not asked.
   const NEAR_MAX_VIEW_EDGES = 60;
+  // After a read that failed the server is not asked again for this long.
   const NEAR_RETRY_MS = 5000;
+  // `nearRead` is the last answer, {at (the eye it was asked for), candidates}; `nearAsk` the question on its way, {at}; `nearToken` counts
+  // the questions; `nearRetryAt` is the time before which none is asked after a failure.
   let nearRead = null;
   let nearAsk = null;
   let nearToken = 0;
   let nearRetryAt = 0;
   // Every sector the server has named, by cell: what the sector's panel and scene need (its id and name).
   const nearRecords = new Map();
+  // The sectors whose scene could not be loaded, by cell: left out of the near read's candidates from then on.
   const nearFailed = new Set();
 
+  // The distance between two points [x, y, z].
   function distanceBetween(a, b) {
     return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   }
 
+  // Asks the server for the generated sectors within NEAR_ASK_EDGES sector edges of `eye`. The answer becomes the near read (its sectors
+  // remembered in `nearRecords`, those whose scene failed left out); a failure waits NEAR_RETRY_MS before the next question. An answer
+  // that a later question overtook, or that comes with the view off, is dropped.
   function askNear(eye) {
     const token = ++nearToken;
     const at = eye.slice();
@@ -2139,6 +2294,8 @@ export function createStageView(host) {
     ambientShare = 0;
   }
 
+  // Shows `share` (0 to 1) of the sector scene the camera came up to and fades its block by as much. A change of less than 0.004 between
+  // 0 and 1 is skipped; the two ends are always taken.
   function setAmbientShare(share) {
     if (share === ambientShare || (share > 0 && share < 1 && Math.abs(share - ambientShare) < 0.004)) return;
     ambientShare = share;
@@ -2152,6 +2309,9 @@ export function createStageView(host) {
     setDisplayFade(display, 1);
   }
 
+  // Loads the scene of the sector the camera came up to, `candidate` ({key, block, record}), hidden until its share is set. A sector whose
+  // scene fails is left out of the candidates from then on; one whose place in the scene stage another open took meanwhile (TEST.450) is
+  // asked for again.
   function loadAmbient(candidate) {
     const token = ++ambientToken;
     ambientWant = null;
@@ -2172,9 +2332,9 @@ export function createStageView(host) {
     sectorStage.open(candidate.record.id, candidate.block.bounds, null, true).then(function (geo) {
       if (!active || token !== ambientToken || ambient !== mine) return;
       if (geo === undefined) {
-        // TEST.450: another open took the scene stage's place meanwhile (a cell the wheel tried): not a failure of this sector, which is
-        // asked for again.
-        ambient = null;
+        // UX.335: another open took the system stage's place meanwhile (a click, a step, the system an address named): not a failure of this
+        // system, which is asked for again. It is this system's own load that is forgotten (`ambient` is the sector scene, still up).
+        systemAmbient = null;
         return;
       }
       if (!geo) {
@@ -2292,6 +2452,13 @@ export function createStageView(host) {
     forgetAmbient();
   }
 
+  // TEST.450: the cells nothing was generated in that the server has said hold nothing to open (a 404, or a scene with no objects), so the
+  // wheel is not left asking for the same cell on every tick.
+  const unchartedNone = new Set();
+  // MAP.257: what the server said when the wheel asked whether such a cell holds anything to open, by cell: null while the answer is on
+  // its way, true when it holds stars or clouds, false when it holds none or could not be read.
+  const unchartedHolds = new Map();
+
   // Opens a generated sector in place: its scene joins the map, the
   // camera flies to fit it, and (push) it takes its own history entry,
   // ?sector=<designation>&open=1. A sector that can't be opened (not
@@ -2299,11 +2466,8 @@ export function createStageView(host) {
   // one is. `block` is its cell, `record` the stage's sector record; with no
   // record the cell is one nothing was generated in, which opens (as
   // "Uncharted") only when the scatters left objects in it (MAP.162).
-  // TEST.450: the cells nothing was generated in that the server has said hold nothing to open (a 404, or a scene with no objects), so the
-  // wheel is not left asking for the same cell on every tick.
-  const unchartedNone = new Set();
-  const unchartedHolds = new Map();
-
+  // `options`: `push` (a history entry), `fly: false` (opened where the camera is, by the wheel or from the scene the camera came up
+  // to: no flight) and `then` (called once the sector is open, on that path only).
   function enterSector(block, record, options) {
     const token = ++enterToken;
     const at = { shell: block.shell, band: block.band, wedge: block.wedge };
@@ -2383,12 +2547,15 @@ export function createStageView(host) {
   let systemToken = 0;
   let systemShare = 0;
   let systemEye = null;
+  // The systems whose scene could not be loaded, by href: left out of the candidates, and the wheel goes on past their stars (MAP.435).
   const systemFailed = new Set();
   // The real radius (pc) of each system seen so far, by href: a system is taken for 50 AU across until its scene
   // has been loaded once. Without this a small system would be loaded at 20 px of 50 AU, found too small to stay
   // (under 10 px), dropped, and loaded again, over and over.
   const systemRadii = new Map();
 
+  // The stars with a system of the sector scene that is up (the sector opened, or the one the camera came up to): [{key (the href), center,
+  // radiusPc (null until the system has been loaded once), entry}], listed once for each scene, without the systems that failed to load.
   function systemCandidates() {
     // MAP.335: of the sector opened, or of the sector scene the camera came up to.
     const holder = entered || ambient;
@@ -2412,6 +2579,7 @@ export function createStageView(host) {
     if (was && systemStage.isAmbient()) systemStage.close();
   }
 
+  // The state forgotten without touching the scene (the system is the one opened in place now, or is closed already).
   function forgetSystemAmbient() {
     systemToken += 1;
     systemWant = null;
@@ -2420,12 +2588,15 @@ export function createStageView(host) {
     systemShare = 0;
   }
 
+  // Shows `share` (0 to 1) of the system scene the camera came up to; a change of less than 0.004 between 0 and 1 is skipped.
   function setSystemShare(share) {
     if (share === systemShare || (share > 0 && share < 1 && Math.abs(share - systemShare) < 0.004)) return;
     systemShare = share;
     systemStage.setFade(share);
   }
 
+  // Loads the scene of the system the camera came up to, hidden until its share is set, and notes the system's real radius once it is in.
+  // A system whose scene does not come is left out of the candidates from then on.
   function loadSystemAmbient(candidate) {
     const token = ++systemToken;
     systemWant = null;
@@ -2504,6 +2675,7 @@ export function createStageView(host) {
     return "?sector=" + S.sectorDesignation(sector.shell, sector.band, sector.wedge) + (open ? "&open=1" : "");
   }
 
+  // Closes the open system's scene (and a system scene that was only coming up); the sector it sits in stays open.
   function closeSystem() {
     enterSystemToken += 1;
     followBody = null;
@@ -2598,6 +2770,7 @@ export function createStageView(host) {
 
   // --- Input -------------------------------------------------------------------
 
+  // The choice a first tap lit on a touch screen (a second tap on it acts), or -1.
   let touchPending = -1;
   // The zoom a pinch started from.
   let pinchZoom = 1;
@@ -2639,6 +2812,9 @@ export function createStageView(host) {
     return cross.stars;
   }
 
+  // Reads the systems of the sectors round the open system for `crossStars`: the server names the generated sectors within two sector
+  // edges of it, crossstars.js chooses which of them to read, each one's scene is fetched for its stars (a scene that fails gives none),
+  // and the step buttons are set again once they are in. Dropped when another system has been opened meanwhile.
   function loadCross() {
     const mine = cross = { id: enteredSystem.id, stars: [] };
     const here = sectorStage.entries().find(function (e) { return e.endpoint === "system:" + enteredSystem.id; });
@@ -2659,7 +2835,7 @@ export function createStageView(host) {
       if (!lists || !active || cross !== mine) return;
       mine.stars = [].concat.apply([], lists);
       renderTravel();
-    }, function () { /* the neighbours are only a bonus: the step stays to the open sector */ });
+    }, function () { /* the neighbors are only a bonus: the step stays to the open sector */ });
   }
 
   // MAP.245: the star of the open sector under a screen point (within STAR_ANCHOR_PX of it on the screen), as
@@ -2693,6 +2869,8 @@ export function createStageView(host) {
   function nearestNamed() {
     const eye = camera.position;
     let best = null;
+    // Keeps `entry` when it is nearer the eye than the best so far, measured to its surface (`radius` off, never under 0). An entry with no
+    // name or no place is passed over.
     const consider = function (entry, kind, radius) {
       if (!entry || !entry.name || entry.x == null) return;
       const distance = Math.max(0, Math.hypot(entry.x - eye.x, entry.y - eye.y, entry.z - eye.z) - (radius || 0));
@@ -2721,6 +2899,9 @@ export function createStageView(host) {
     return { point: crowd, kind: "crowd", distance: Math.hypot(crowd[0] - eye.x, crowd[1] - eye.y, crowd[2] - eye.z) };
   }
 
+  // The thing along the ray through a screen point before a crowd is looked for (`nearestThingAlong` lists the kinds): a star under the
+  // point, else what the picker finds there, else the galaxy's column of stars, else the focus plane's point. Null before a view is up
+  // and while the map has no size.
   function thingAlong(clientX, clientY) {
     const rect = canvasEl.getBoundingClientRect();
     if (!view || !rect.width || !rect.height) return null;
@@ -2778,8 +2959,6 @@ export function createStageView(host) {
     return [origin.x + (found[0] - origin.x) * k, origin.y + (found[1] - origin.y) * k, origin.z + (found[2] - origin.z) * k];
   }
 
-  // Zooms by `factor` (under 1 comes closer) about the view's middle: the
-  // one center the view turns about too (MAP.199).
   // MAP.292: while the next window's data is on its way (`arriving`, the camera kept where it is) the wheel is not held
   // to the end of the range it carried the view to: the view goes on coming closer meanwhile, so a scroll is not stopped
   // for as long as the data takes, and the next window takes the camera over where it has got to.
@@ -2807,6 +2986,9 @@ export function createStageView(host) {
     return relaxed(MC.zoomPolicy(MC.ZOOM_RANGE, nearest, Math.max(handover.farthest, globalFarPc() / fit)));
   }
 
+  // Zooms by `factor` (under 1 comes closer) about the view's middle: the
+  // one center the view turns about too (MAP.199). The zoom is held to what the camera may do (`zoomLimits`); nothing while a move is
+  // running or where the view cannot zoom.
   function zoomBy(factor) {
     if (!view || animation || !MC.canZoom(zoomPolicyFor(resolved))) return;
     view.zoom = MC.clampDistance(zoomLimits(), view.zoom * factor, 1);
@@ -2844,6 +3026,7 @@ export function createStageView(host) {
   let zoomGoal = 0;
   let zoomGoalInward = true;
   let zoomStalledAt = 0;
+  // How long a goal waits at the end of a range for the next stage to come up before it is given up.
   const ZOOM_GOAL_PATIENCE_MS = 3000;
   function zoomToDistance(dist) {
     if (!view || !(dist > 0)) return;
@@ -2870,6 +3053,10 @@ export function createStageView(host) {
     flight.done();
   }
 
+  // Takes the view toward the distance goal, once now and then every frame (`step`) until it is reached or passed: inside the stage's range
+  // the zoom is set outright; outside an opened sector or system the camera goes as far as it may at once; in one, the zoom goes to the
+  // end of the range and then crosses to the next stage as a wheel tick would (`zoomAcross`), and the goal is given up when no crossing
+  // comes within ZOOM_GOAL_PATIENCE_MS.
   function chaseZoomGoal() {
     if (!zoomGoal || !view || !view.fit || animation) return;
     // Reached; or passed, which a crossing can do (the next stage's own view sits at another distance: a system's, once a sector's star is
@@ -2975,9 +3162,8 @@ export function createStageView(host) {
     }
   }
 
-  // MAP.200: the zoom as a share of the policy's log range, 0 at the
-  // farthest the view goes and 1 at the nearest.
-  // MAP.333: the slider is the camera's distance on one log scale, 0 at the whole galaxy and 1 at the floor, the same wherever the view is.
+  // MAP.200, as MAP.333 changed it: the zoom as a share of one log scale of the camera's distance, 0 at the whole galaxy in view and 1 at
+  // the floor (GLOBAL_FLOOR_PC), the same wherever the view is. The slider shows it. 0 before a view is up.
   function zoomShare() {
     if (!view || !(view.dist > 0)) return 0;
     const far = Math.log(globalFarPc());
@@ -2985,6 +3171,7 @@ export function createStageView(host) {
     return Math.max(0, Math.min(1, share));
   }
 
+  // Takes the camera to a share of that scale (the slider moved): a distance goal the view goes to across the stages (`zoomToDistance`).
   function setZoomShare(share) {
     if (!view || !MC.canZoom(zoomPolicyFor(resolved))) return;
     const s = Math.max(0, Math.min(1, share));
@@ -3094,9 +3281,7 @@ export function createStageView(host) {
     return best;
   }
 
-  // The star of the open sector nearest `point` (parsecs) within `reach`.
-  // MAP.435: the system of a star the map draws that lies in no star of the open sector (a block next to it holds it), within `reach` of
-  // `point`: an entry like the sector's own (href, endpoint, name, position), or null. The wheel comes in on any star the map draws and picks.
+  // Whether `star` (one the map draws) lies in the open sector's own block.
   // A star in the open sector's own block and not among the stars the sector lists has no system to open (a star of unmade space).
   function inOpenSector(star) {
     const at = P.sectorAddressAt(star.x, star.y, star.z, edgePc);
@@ -3104,6 +3289,10 @@ export function createStageView(host) {
     return !!mine && at.shell === mine.shell && at.band === mine.band && at.wedge === mine.wedge;
   }
 
+  // MAP.435: the system of a star the map draws that is no star of the open sector (a block next to it holds it), within `reach` of
+  // `point`: an entry like the sector's own (href, endpoint, name, position), or null. The wheel comes in on any star the map draws and picks.
+  // Null too where the map gives no list of drawn stars or no address for a system, and for a system whose scene did not load before
+  // (`systemFailed`).
   function drawnSystemNear(point, reach) {
     if (!host.drawnStars || !host.systemHref) return null;
     let best = null;
@@ -3120,6 +3309,7 @@ export function createStageView(host) {
     return href && !systemFailed.has(href) ? { href: href, endpoint: "system:" + best.system_id, name: best.name || "", x: best.x, y: best.y, z: best.z } : null;
   }
 
+  // The star of the open sector nearest `point` (parsecs) within `reach`: its entry, or null.
   function nearestStar(point, reach) {
     let best = null;
     let bestDistance = reach;
@@ -3189,13 +3379,15 @@ export function createStageView(host) {
     centerOn(goal);
   }
 
-  // MAP.146, MAP.319: how far from `entry` the camera comes to look at it: a star with a system or a cloud or body of
-  // a radius, to where its bounding sphere fills the view (flytofit.js; the zoom the view allows clamps it, so a
-  // system comes no nearer than its disk whole); anything else keeps the distance the view has.
+  // The map's width over its height (800 and 600 stand in for a side the canvas has no size for yet).
   function aspectNow() {
     return (canvasEl.clientWidth || 800) / (canvasEl.clientHeight || 600);
   }
 
+  // MAP.146, MAP.319: how far from `entry` the camera comes to look at it: a star with a system (its radius once its scene has been
+  // loaded, the nominal one before) or a cloud or body of a radius, to where its bounding sphere fills the view (flytofit.js); a star
+  // or point of the map with no system, to a sector and a half away at the most (MAP.304); anything else keeps the distance the view
+  // has. Since MAP.333 only the map's global limits hold the flight that uses it (`flyToPoint`), not the zoom of the stage.
   function distanceToLookAt(entry) {
     if (entry.href && entry.endpoint && entry.endpoint.indexOf("system:") === 0) {
       return FIT.fitDistance(systemRadii.get(entry.href) || SYS.NOMINAL_RADIUS_PC, camera.fov, aspectNow());
@@ -3392,6 +3584,8 @@ export function createStageView(host) {
   // The other layer (a phenomenon) under the pointer, while there is one.
   let hoveredOther = null;
 
+  // Tells the layers which of them the pointer is on: the layer left is told that its hover is over (null), the layer of `found` gets its
+  // entry. The blocks' own layer does not count as another.
   function hoverOther(found) {
     const layer = found && found.layer !== choiceLayer ? found.layer : null;
     if (hoveredOther && hoveredOther !== layer && hoveredOther.hover) hoveredOther.hover(null);
@@ -3404,6 +3598,9 @@ export function createStageView(host) {
     return host.labelAt ? host.labelAt(event.clientX, event.clientY) : null;
   }
 
+  // The pointer moved (not a touch, and no move running): a name under it is lit and makes the pointer a hand; else an object of another
+  // layer gets its hover and its tooltip; else the choice under it is lit with its text; else what the pointer had lit goes out (a
+  // choice lit by the keys or a tap stays).
   function hoverAt(event) {
     if (animation || event.pointerType === "touch") return;
     const label = labelUnder(event);
@@ -3432,6 +3629,10 @@ export function createStageView(host) {
     showTooltip(optionText(index), event.clientX, event.clientY);
   }
 
+  // A click or a tap (not during a move): on a name, the name's own action (MAP.298); on an object of another layer, that layer selects
+  // it; on nothing, the phenomenon's ring goes and, on the Galaxy Map, the selected object is let go or the panel goes back to the hint
+  // (MAP.304); on a choice, it is acted on (`act`) with the point the click met. On a touch screen the first tap on a choice lights it
+  // and the second acts.
   function clickAt(event, type) {
     if (animation) return;
     // MAP.298: a click on a name selects its item and flies the camera to it.
@@ -3551,6 +3752,7 @@ export function createStageView(host) {
     if (isFree(resolved)) event.preventDefault();
   });
 
+  // The pointer left the map: the tooltip and the layers' hover go, and so does a choice the pointer had lit.
   function onPointerLeave() {
     showTooltip("", 0, 0);
     hoverOther(null);
@@ -3586,7 +3788,7 @@ export function createStageView(host) {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Enter"].indexOf(key) < 0) return;
     event.preventDefault();
     // Alt and an arrow move the center (MAP.200).
-    // Alt, Shift and an arrow step to the neighbouring region at this level (MAP.121): up is north, down south, left
+    // Alt, Shift and an arrow step to the neighboring region at this level (MAP.121): up is north, down south, left
     // west, right east; [ and ] go in toward the core and out from it (below).
     if (event.altKey && event.shiftKey && key !== "Enter") {
       stepToNeighbour({ ArrowUp: "north", ArrowDown: "south", ArrowLeft: "west", ArrowRight: "east" }[key]);
@@ -3637,6 +3839,7 @@ export function createStageView(host) {
 
   // --- Breadcrumb, notice ----------------------------------------------------
 
+  // Shows `text` in the map's notice line; an empty text hides the line. Nothing without the element.
   function notice(text) {
     if (!els.notice) return;
     els.notice.textContent = text || "";
@@ -3647,6 +3850,8 @@ export function createStageView(host) {
 
   // The camera the address asked for, until the stage it names is on screen (flyTo takes it up).
   let pendingCamera = null;
+  // When the view last changed (`performance.now()`; 0 when the address is up to date), and how long it must then stay still before its
+  // camera is written into the address (`step`).
   let camChangedAt = 0;
   const CAM_URL_DELAY_MS = 350;
   // A camera written to ten digits and read back is as far as this over or under the stage's own fit.
@@ -3678,6 +3883,7 @@ export function createStageView(host) {
     return "?" + S.cameraQuery(wanted);
   }
 
+  // `query` without its `cam` part, which tells whether two addresses differ in more than the camera; "" when nothing is left.
   function withoutCam(query) {
     const params = new URLSearchParams(query || "");
     params.delete("cam");
@@ -3727,6 +3933,7 @@ export function createStageView(host) {
     return { target: fit.target, dist: fit.dist, quat: quat.toArray(), course: true };
   }
 
+  // The course's camera at stage `r`'s own turn; null with no course to fit.
   function courseCamera(r) {
     return courseCameraAt(cameraFor(r).quat);
   }
@@ -3734,6 +3941,8 @@ export function createStageView(host) {
   // The course view as it was put, while the visitor has not moved it: a resized window refits it (NAV.21). Any turn, pan or zoom ends it.
   let courseFit = null;
 
+  // Fits the course view again after the map changed size, as long as the view is exactly where the course camera put it; a view the
+  // visitor has moved ends the course fit for good.
   function refitCourse() {
     if (!courseFit || !view) return;
     const kept = view.dist === courseFit.dist && view.quat.angleTo(courseFit.quat) < 1e-9 &&
@@ -3774,6 +3983,9 @@ export function createStageView(host) {
     camChangedAt = performance.now();
   }
 
+  // Writes it: `cam` is set to the view's camera, or taken off for the whole galaxy at its own camera, and a sector left selected goes
+  // from the address once the camera is far from it (TEST.496). Nothing while a move runs, a stage is arriving or a sector or system is
+  // open.
   function writeCameraAddress() {
     camChangedAt = 0;
     if (!active || pinned || !view || animation || arriving || entered || enteredSystem || !resolved || !resolved.view) return;
@@ -3792,7 +4004,7 @@ export function createStageView(host) {
   }
 
   // MAP.227: the stage the camera is in, worked out from where the view's middle is: the breadcrumb is the trail
-  // of containers of the cell holding it (galaxy, blocks, sector), so panning to a neighbouring cell changes it and
+  // of containers of the cell holding it (galaxy, blocks, sector), so panning to a neighboring cell changes it and
   // "Sector X" in the header names the sector it is in, with no stored state of its own. An opened sector or
   // system is shown in the window round that sector.
   function cameraStage() {
@@ -3806,6 +4018,8 @@ export function createStageView(host) {
     return S.stageAtPoint(stage, view.target, getOutline(), edgePc);
   }
 
+  // What the header line and the breadcrumb were last drawn for (the window's center and the sector the view's middle is in), so they are
+  // drawn again only when that changes.
   let whereKey = "";
 
   // Redraws the breadcrumb and the header line when the view's middle has moved into another cell or sector.
@@ -3828,6 +4042,9 @@ export function createStageView(host) {
   let bookmarkButton = null;
   let refreshBookmark = null;
 
+  // What the bookmark button saves now: the selected sector ({kind: "sector", value (its designation), name, url (the sector's page when
+  // it is generated, else the map at that sector), sectorId}), else the view ({kind: "stage", value (the map's address with the camera
+  // and what the map shows), name (the breadcrumb's labels)}). Null before the address has been read.
   function bookmarkEntry() {
     if (!resolved) return null;
     if (selectedSector) {
@@ -3862,6 +4079,9 @@ export function createStageView(host) {
     return link ? { label: link.textContent.trim(), href: link.getAttribute("href") } : null;
   })();
 
+  // The breadcrumb's steps: the containers of the cell the view's middle is in (galaxystages.js `crumbs`), after the page's Home step
+  // where the map's line stands in for the page's own (UX.59); then the selected sector unless the window is centered on it, marked
+  // "(uncharted)" for an uncharted cell opened in place; then the open system, whose step out is to its sector.
   function crumbSteps() {
     const shown = cameraStage();
     const items = S.crumbs(shown, getOutline(), edgePc);
@@ -3912,6 +4132,8 @@ export function createStageView(host) {
     },
   }) : null;
 
+  // Brings the selection in line and draws the breadcrumb again, with its bookmark button (made on first use) showing whether the place
+  // is saved.
   function renderCrumbs() {
     syncSelection();
     if (!crumbLine) return;
@@ -3942,6 +4164,8 @@ export function createStageView(host) {
 
   // --- The address bar (section 9.3) -----------------------------------------
 
+  // Goes to the window of sector `sector` with the sector selected (not opened), the address naming it. False, with a notice, for a sector
+  // outside the galaxy.
   function locate(sector) {
     const next = S.sectorStage(sector.shell, sector.band, sector.wedge);
     if (!next) {
@@ -3953,7 +4177,7 @@ export function createStageView(host) {
     return true;
   }
 
-  // MAP.327: the icon on a sector's wall: the camera goes to the neighbouring sector's window and the sector opens in place
+  // MAP.327: the icon on a sector's wall: the camera goes to the neighboring sector's window and the sector opens in place
   // there (as the address ?sector=...&open=1 does), the address naming it.
   function openSector(sector) {
     const next = S.sectorStage(sector.shell, sector.band, sector.wedge);
@@ -3991,12 +4215,16 @@ export function createStageView(host) {
       if (findBox) findBox.submit();
     });
   }
+  // Closes the find box's list of results.
   function clearMatches() {
     if (findBox) findBox.close();
   }
 
   // --- Turning on, and the URL -----------------------------------------------
 
+  // Turns the view on or off. On: the breadcrumb and the find box show (the map's breadcrumb in the place of the page's own, UX.59), and
+  // the stage the address named is put on the map once its data is in. Off: a running move is finished, an open sector and system are
+  // closed, and the display, the outline, the tooltip and the notice are taken away.
   function setActive(on) {
     if (on === active) return;
     active = on;
@@ -4090,6 +4318,9 @@ export function createStageView(host) {
     notice(problem || "");
   }
 
+  // Back or Forward came to another entry of this map (not on a sector page's map): what the map shows beyond the stage is read from the
+  // address again, then the camera flies to the stage the address asks for, with its sector selected or opened and its system and body
+  // asked for, and no new history entry. An address that names nothing of the galaxy goes to the whole galaxy with a notice.
   function onPopState(event) {
     if (!active || pinned) return;
     // MAP.352: a move a quick press before this one began is finished first, with what it was asked to open, so what this entry asks
@@ -4121,11 +4352,13 @@ export function createStageView(host) {
   }
   window.addEventListener("popstate", onPopState);
 
+  // Sets whether a NAV end is being chosen (only a choice holding something generated can then be taken), and builds the display again.
   function setNeedGenerated(on) {
     needGenerated = on;
     if (display && !animation) rebuildDisplay();
   }
 
+  // Turns "Charted only" on or off (MAP.111): the display is built again, the uncharted blocks dimmed and the charted ones outlined.
   function setChartedOnly(on) {
     chartedOnly = on;
     if (display && !animation) rebuildDisplay();
@@ -4137,6 +4370,7 @@ export function createStageView(host) {
     return pinned || cellGrid || chartedOnly || colorBy !== "default";
   }
 
+  // Shows or hides every block mesh (of the display, and of one still on its way out) by `cellsShown`.
   function applyCellsShown() {
     [display].concat(leaving).forEach(function (d) {
       if (!d) return;
@@ -4151,6 +4385,7 @@ export function createStageView(host) {
     cellGrid = !!on;
     applyCellsShown();
   }
+  // For the browser tests: sets the grid tool when `on` is given, and returns whether it is on.
   canvasEl.galaxyCellGrid = function (on) {
     if (on !== undefined) setCellGrid(on);
     return cellGrid;
@@ -4258,6 +4493,7 @@ export function createStageView(host) {
   // MAP.338: the open system's group and place (parsecs), or null when none is open in place.
   function systemFrame() { return enteredSystem ? systemStage.frame() : null; }
 
+  // Selects body `ref` of the open system; the camera stays where it is.
   function selectBodyRef(ref) { systemStage.select(ref); }
 
   return {
@@ -4323,14 +4559,12 @@ export function createStageView(host) {
       const record = sectorRecord({ shell: sector.shell, band: sector.band, wedge: sector.wedge });
       if (record && host.openSectorPage) host.openSectorPage(record.id);
     },
-    // The opened sector's entries (MAP.68): "Show on map" buttons select
-    // one by key.
     // The world point under a screen point (MAP.150); read by the tests.
     anchorUnder: anchorUnder,
     zoomIn: function () { zoomButton(1 / BUTTON_ZOOM); },
     zoomOut: function () { zoomButton(BUTTON_ZOOM); },
     // MAP.200: the on-map controls. The zoom as a share (0 farthest, 1
-    // nearest) along the policy's range, on a log scale; a step of the
+    // nearest) along the map's whole range (MAP.333), on a log scale; a step of the
     // center in the screen's plane (`dx`, `dy` in shares of the map's
     // width, +x right, +y up); the center back to the middle of the region
     // viewed; and where the center is (world parsecs).
@@ -4365,6 +4599,8 @@ export function createStageView(host) {
     minLuminosity: sectorStage.minLuminosity,
     setMinLuminosity: setMinLuminosity,
     pickChanged: pickChanged,
+    // The opened sector's entries (MAP.68): "Show on map" buttons select
+    // one by key.
     entryByKey: sectorStage.entryByKey,
     selectEntry: sectorStage.select,
     // Inside a window (not the whole galaxy), where phenomena take the

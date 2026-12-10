@@ -257,7 +257,7 @@ WRITES = {
     "rescore-habitability": ("moons", "planets", "system_interests", "system_summary"),
     "reset-galaxy": ("*",),
     "scan-species": ("population_state", "species", "system_interests"),
-    "date-civilizations": ("population_state", "species", "system_interests"),
+    "date-civilizations": ("polities", "population_state", "species", "system_interests"),   # it dissolves the polity of a species no longer spacefaring (`population/model.py`, `DELETE p FROM polities p JOIN species s`): the tap read that as a read until TEST.931
     "refresh-technology": ("population_state", "species", "system_interests"),
     "count-population": ("population_state", "species", "system_interests"),
     "run-territories": ("system_owners",),

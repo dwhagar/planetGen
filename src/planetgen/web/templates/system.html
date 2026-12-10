@@ -1,6 +1,27 @@
-{#- The system page (/system/<id>, web/system_pages.py). The body list,
-    the stars table and the map are HTML from planetgen/web/lib/systempage.py and
-    planetgen/web/maps/systemmap.py (escaped there); everything else is escaped here. -#}
+{#- The system page (/system/<id>, web/system_pages.py `system`). The map is HTML from planetgen/web/maps/systemmap.py, the
+    tree of stars and bodies from planetgen/web/lib/objecttree.py, the overview from the system's description
+    (planetgen/describe/html.py) and the cells of the Facilities table from planetgen/web/lib/systempage.py, each escaped
+    where it is built; everything else is escaped here.
+
+    Context: system (the detail of `GET /api/systems/<id>`; the page reads its id and name), former (the earlier
+    designations), badges (the texts under the name: octant, single or binary, runaway), inside (name and url of the cloud
+    the system sits in, or none), territory (name, url and color of the polity that owns it, or none), location
+    (`item_pages.sector_location`, read by partials/location.html), bookmark, nav_links, pick and nearby_url (the action
+    bar; nav_links and pick are none for a standalone system, because NAV measures from a place in a sector),
+    nearest_html (the Nearest line, or none), map_html (the System Map panel, empty for a system with no stars), glance
+    (the rows of At a glance), overview (the description's overview as HTML), tree and tree_marks (the Stars and bodies
+    tree, and whether it carries a point-of-interest symbol), orbits (the rows of Orbits of the stars, empty for a single
+    star), ledger (`system_ledger.panel`: summary, bodies, belts; or none), facilities
+    (`system_facilities.facility_rows`), habitable_species (`system_species.panel_rows`), and for the source view
+    code_buttons (label, url, active), code_fmt, code_label, code_content and code_rows (the format shown, its name, its
+    text and the height of its box; none while no format is shown).
+    For the admin: admin (the signed-in admin, or none; the facility forms are built only for one), can_edit (whether
+    the admin may regenerate, change and delete), star_editable and star_type (whether the system has one star, which
+    can be changed, and its spectral type), facility_form (fields, errors, preview: the placement form as a POST left
+    it, empty otherwise), facility_status (`(is_error, message)` after a facility was saved or removed), facility_context
+    (types, owner), and what the form's menus and its orbit slider offer (web/system_facilities.py): facility_hosts,
+    facility_kinds, facility_placements, facility_ratings, facility_dimensions, facility_orbit_steps and
+    facility_orbit_default. -#}
 {% extends "base.html" %}
 {% from "partials/admin_menu.html" import admin_menu_button, admin_dialogs, add_edit_actions with context %}
 {% from "partials/action_bar.html" import action_bar %}
@@ -15,6 +36,8 @@
 {%- if can_edit %}
 {%- set system_actions = [] %}
 {%- set star_actions = [] %}
+{#- Change star is offered only for a system with one star. Its dialog carries the spectral type box, whose pattern is the
+    browser's first check; the POST goes on to the API's `/systems/<id>/star` (web/edit_actions.py). -#}
 {%- if star_editable %}
 {%- set star_fields %}
     {{ ui_input("star_type", "Spectral type", star_type, required=True, maxlength=8,
@@ -30,7 +53,9 @@
 {%- set _ = groups.append({'id': 'system', 'target': 'system:' ~ system.id, 'actions': system_actions}) %}
 {%- endif %}
 {#- POP.10: the affiliation and the five ratings, shared by the placement form and a facility's edit form. `values`
-    holds what to show (the submitted form, or the facility's own); `owner` is the system's polity. #}
+    holds what to show (the submitted form, or the facility's own); `owner` is the system's polity. `own_polity` is the
+    polity a facility is affiliated with already: it is offered too when it is not the owner. With `default_to_owner` a
+    form that has no affiliation yet starts on the owner (the placement form); without it, on Independent. #}
 {%- macro affiliation_and_ratings(values, owner, own_polity, default_to_owner) %}
       {%- set chosen = values.affiliation if values.affiliation is defined else ('polity:' ~ owner.polity_id if (default_to_owner and owner) else '') %}
       {%- set affiliation_options = [{"value": "", "label": "Independent"}] %}
@@ -45,6 +70,10 @@
       {%- endfor %}
       {{ ui_input("ratings_note", "Ratings note (optional)", values.ratings_note or "", maxlength=4000) }}
 {%- endmacro %}
+{#- The facility forms, built only for a signed-in admin: the placement form (`place_form`) and, for each facility of the
+    system, an edit form and a Remove action. Each becomes a dialog of the Admin menu; an action with a `form` shows that
+    form with its own buttons in place of the standard question. All of them post to this page, which hands a
+    `facility_action` to web/system_facilities.py. -#}
 {%- if admin %}
 {%- set form = facility_form %}
 {%- set place_form %}
@@ -60,6 +89,10 @@
   </div>
   {%- endif %}
   {%- set placement = form.fields.placement or facility_placements[0][0] %}
+  {#- The `data-facility-*` attributes below are the hooks of static/facilityform.js. The placement decides which hosts are
+      listed (a host's `data-placements`), the kind which types (a type's `data-kind`), the type which of the fieldsets
+      of type details shows, and an orbitable host's `data-min-km`, `data-max-km` and `data-mass-kg` give the orbit
+      slider its range and its readout. The server checks the whole form either way. #}
   <form method="post" action="{{ page_url('system', system_id=system.id) }}#facilities" class="search-form facility-form">
     {{ csrf_field() }}
     <div class="search-fields">
@@ -122,6 +155,7 @@
     </div>
   </form>
 {%- endset %}
+{#- `open` shows the dialog as the page loads: a POST that came back with errors or with a preview is answered there. -#}
 {%- set facility_actions = [{'key': 'place', 'label': 'Place a facility', 'title': 'Place a facility', 'form': place_form,
     'open': facility_form.errors or facility_form.preview}] %}
 {%- set _ = groups.append({'id': 'facility', 'actions': facility_actions}) %}
@@ -155,6 +189,9 @@
 {%- endif %}
 {%- set admin_button %}{% if groups %}{{ admin_menu_button(groups, system.name) }}{% endif %}{% endset %}
 {% block head %}
+{#- boxfit.js keeps the diagram inside the window, systemmap.js works the flat diagram and systempage3d.js switches between it
+    and the 3D view, whose own script it fetches when 3D is first shown. bookmarks.js and waypoints.js work the action bar,
+    copycode.js the Copy button of the source view, objecttree.js the tree and facilityform.js the admin's placement form. #}
 <script type="module" src="{{ static_url('boxfit.js') }}"></script>
 <script type="module" src="{{ static_url('systemmap.js') }}"></script>
 <script type="module" src="{{ static_url('systempage3d.js') }}"></script>
@@ -195,8 +232,8 @@
 {%- endif %}
 {#- ADM.34: every admin action of this page sits behind the one Admin menu
     (partials/admin_menu.html): the whole system's (regenerate, change the
-    star, delete), a submenu per body (regenerate, change
-    class, delete), and the facilities' (place one, remove one). #}
+    star, delete) and the facilities' (place one, edit one, remove one). A
+    body's own actions are on that body's page (UX.170). #}
 {{ admin_dialogs(groups, here) }}
 <section class="panel" id="system-panel" aria-labelledby="system-heading">
   <div class="panel-header">
@@ -211,6 +248,8 @@
       </ul>
     </details>
   </div>
+  {#- The source of the description in the format `?code=` names, in a read-only box that copycode.js copies from; the
+      link that showed it has become "Hide ..." in the menu above. -#}
   {%- if code_fmt %}
   <div class="code-view">
     <div class="code-view-header">
@@ -222,6 +261,8 @@
   {%- endif %}
   {%- if overview %}<div class="prose system-overview">{{ overview }}</div>{% endif %}
 </section>
+{#- The tree of the system's stars with the bodies of each already open under it (`item_pages.system_tree`), and under it the
+    key to the map symbols when a row carries one (UX.233). -#}
 {%- if tree %}
 <section class="panel" id="system-members" aria-labelledby="system-members-heading">
   <div class="panel-header"><h2 id="system-members-heading">Stars and bodies</h2></div>
@@ -279,6 +320,9 @@
   {%- endif %}
 </section>
 {%- endif %}
+{#- The Facilities panel, for every reader when the system has a facility. `facility_status` is the message a facility POST
+    left for the admin (`?facility=`, web/system_facilities.py `MESSAGES`); with it the panel is drawn for a system with no
+    facility too, as after the last one was removed. The forms post back to `#facilities`, this panel. -#}
 {%- if facilities or facility_status %}
 <section class="panel" id="facilities" aria-labelledby="facilities-heading">
   <h2 id="facilities-heading">Facilities</h2>
@@ -310,6 +354,9 @@
   {%- endif %}
 </section>
 {%- endif %}
+{#- Species that could live here: one heading for each body some species could live on, with a table of the species that need
+    nothing and a table of those that need equipment. Empty, and so left out, until the population step has made
+    species. -#}
 {%- if habitable_species %}
 <section class="panel" id="habitable-species" aria-labelledby="habitable-species-heading">
   <h2 id="habitable-species-heading">Species that could live here</h2>

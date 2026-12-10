@@ -1,3 +1,8 @@
+{#- The login form (/login and /login/code, web/admin_pages.py `_login_page`).
+    Context: error, username (what was typed, shown again), next_url (where a successful login goes), pending (SEC.26:
+    the signed value the first step gives for a right password that still needs its two-factor code). With `pending`
+    the form asks for the code and posts it, with `pending` and the username, to /login/code; without it the form asks
+    for the username and password. -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel">

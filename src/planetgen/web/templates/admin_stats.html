@@ -1,9 +1,20 @@
+{#- The Stats page (/admin/stats, web/admin_pages.py `admin_stats`): server health, the naming key, login lockouts,
+    failed sign-ins and generation speed, and, when the database can be reached, its counts, the names made unique,
+    recent activity and its tables. The forms post to routes of their own (`change_naming_key`, `lift_lockout`,
+    `reset_generation_stats`), each of which redirects back to its own section here; the naming key and Reset stats
+    routes flash what they did.
+    Context: health (`_health`: status, rows, the tile cache's texts and warning, folders, database_error),
+    flash_message and flash_error, naming (`_naming_panel`), lockouts (`_lockouts_panel`), failures (`_failures_panel`),
+    generation (`_generation_panel`), database (the API's block: reachable, name, timestamps) and, only when it is
+    reachable, db_tiles and name_tiles (`[(label, value)]`), db_rows, names (`_names_panel`: an error, or the data
+    table) and tables. A panel that could not be loaded carries `error` and draws that in place of its content. -#}
 {%- extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% from "partials/ui_fields.html" import ui_input, ui_select, ui_checkbox with context %}
 {% block head %}
 <script type="module" src="{{ static_url('datatable.js') }}"></script>
 {% endblock %}
+{#- A row of stat tiles, a value over its label: `pairs` is `[(label, value)]`. -#}
 {%- macro tiles(pairs) -%}
 <div class="stat-tiles">
   {%- for label, value in pairs %}
@@ -30,6 +41,7 @@
     </tbody>
   </table></div>
 </section>
+{#- What the page's last form did; its refusal (`flash_error`) is drawn inside the Naming key section below. -#}
 {%- if flash_message %}
 <p class="hint" role="status">{{ flash_message }}</p>
 {%- endif %}
@@ -167,6 +179,7 @@
   {%- endif %}
   {%- endif %}
 </section>
+{#- Everything from here on needs the database: with it unreachable, Server health above says why. -#}
 {%- if database.reachable %}
 <section class="panel" aria-labelledby="database-heading">
   <h2 id="database-heading">Database <code>{{ database.name }}</code></h2>

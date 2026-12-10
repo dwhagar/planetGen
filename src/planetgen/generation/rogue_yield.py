@@ -1,4 +1,4 @@
-# generation/rogue_yield.py
+# planetgen/generation/rogue_yield.py
 
 """
 The rogue planets a generated system made (GEN.1111, part 7, docs/design/systems/region-object-store.md section 8): the ejection events of its planet
@@ -6,10 +6,10 @@ architecture, each built through the one planet chain against a starless host an
 
 A rogue exists only because a system threw it out, so the set of a donor's rogues is a function of the donor alone: its draw key (`donor_key`: where it sits in the galaxy, which the galaxy's seed
 decides; never a database number, so a run after a reset makes the rogues of the first run), its record of losses (`StarSystem.ejected_losses`), its place in the galaxy and the galaxy's potential. Charting a region in
-a different order, or charting a neighbour, never changes a donor's rogues. The save of the donor (`db/store.save_donor_rogues`) writes them, replacing
+a different order, or charting a neighbor, never changes a donor's rogues. The save of the donor (`db/store.save_donor_rogues`) writes them, replacing
 the ones the donor made before.
 
-    made = rogues_of(donor_key, system, donor_position_pc, edge_pc)     # [Rogue(event, landing, planet, note)]
+    made = rogues_of(donor_key, system, donor_position_pc, edge_pc)     # [Rogue(event, landing, planet, note, pair)]
 """
 
 import collections
@@ -53,7 +53,7 @@ def bind_pairs(uid_text, found):
     both land together. The draws come from the donor's own stream (two for every body not yet taken, in event order), so the pairs of a donor are the same whatever else is charted.
 
     Args:
-        uid_text (str): The donor's uid as text.
+        uid_text (str): The donor's draw key as text (`donor_key_of`: its place in the galaxy, not a database number).
         found (list): `(star, EjectionEvent)` in event order.
 
     Returns:
@@ -102,7 +102,7 @@ def rogues_of(donor_key, system, donor_position_pc, edge_pc, system_name=None):
     Returns:
         list: A `Rogue` for every body that ended ejected, in event order.
     """
-    pairs = system.ejected_losses()
+    pairs = system.ejected_losses()      # `(star, Loss)`, a star's losses together
     if not pairs:
         return []
     uid_text = str(donor_key)
@@ -114,12 +114,13 @@ def rogues_of(donor_key, system, donor_position_pc, edge_pc, system_name=None):
         if not stars or stars[-1][0] is not star:
             stars.append((star, []))
         stars[-1][1].append(loss)
+    # One stream for the events of every star of the donor, the event index running on from star to star.
     stream = draw.Stream(f"ejection-events:{uid_text}")
     found, first_index = [], 0
     for star, losses in stars:
         found.extend((star, event) for event in ejection_events.events(uid_text, star, losses, rng=stream, first_index=first_index))
         first_index += sum(loss.count for loss in losses)
-    events, pairs = bind_pairs(uid_text, found)
+    events, pairs = bind_pairs(uid_text, found)      # from here `pairs` is `{event index: Pair}`
     made = []
     for (star, _first), event in zip(found, events):
         where = rogue_landing.landing(donor_position_pc, event, edge_pc, circular_speed)

@@ -894,18 +894,14 @@ POPULATION_NONE = {"generated": False, "species": False, "polities": False, "ter
 def get_population_status(db):
     """
     What population data exists (`GET /api/population`): `generated`,
-    `species`, `polities` and `territories` booleans. Before that endpoint
-    existed it is worked out from the species and polity counts. Any
-    failure (a database from before population, schema v44) means none.
+    `species`, `polities` and `territories` booleans. Any failure (a
+    database from before population, schema v44) means none. There is no
+    working-out from the species and polity lists any more: the API and the
+    pages are one program, so a 404 is an answer, not an older server (API.57).
     """
     _require_db(db)
     try:
-        try:
-            return dict(POPULATION_NONE, **_request("/population", {"db": db}))
-        except NotFoundError:
-            species = get_species_list(db, limit=1)["total"] > 0
-            polities = get_polities(db, limit=1)["total"] > 0
-            return {"generated": species, "species": species, "polities": polities, "territories": polities}
+        return dict(POPULATION_NONE, **_request("/population", {"db": db}))
     except (ApiError, NotFoundError):
         return dict(POPULATION_NONE)
 

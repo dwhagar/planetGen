@@ -1,4 +1,4 @@
-# generation/companion_law.py
+# planetgen/generation/companion_law.py
 
 """
 The companions-per-decade law of [R3108: Table 13] as a density over log10 of the period in days, for a
@@ -17,8 +17,9 @@ import numpy as np
 from planetgen import tuning
 from planetgen.physics import unit_registry as units
 
-_yr_to_d = units.converter("yr", "d")
+_yr_to_d = units.converter("yr", "d")       # years to days, looked up once when the module loads
 _DAYS_PER_YEAR = _yr_to_d(1.0)
+"""float: The days in a year (365.25): the law counts a period in days, Kepler's third law in years."""
 
 GRID_POINTS = 801
 """int: Points of the grid over log P that the law is integrated and inverted on (GEN.1869; a numerical resolution, derived from no source: more points change the weights in the fourth decimal)."""
@@ -68,6 +69,7 @@ def weight(born_mass_solar, total_mass_solar, low_au, high_au):
 def weights_in_out(born_mass_solar, log_lo, log_mid, log_hi):
     """The law's expected companions between `log_lo` and `log_mid` and between `log_mid` and `log_hi` (log10 days)."""
     def part(low, high):
+        """The expected companions between two log10 periods in days: the density integrated over the grid (0 for an empty range)."""
         if not low < high:
             return 0.0
         grid = np.linspace(low, high, GRID_POINTS)

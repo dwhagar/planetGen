@@ -113,11 +113,24 @@ def _mass_weighted(parent1, parent2, attribute):
     return (getattr(parent1, attribute) * parent1.mass_kg + getattr(parent2, attribute) * parent2.mass_kg) / (parent1.mass_kg + parent2.mass_kg)
 
 
+def _bound_ice_fraction(parent1, parent2, layers):
+    """
+    The ice share of the mass that stays bound, the largest remnant and the debris round it alike: the ice of the pair that the field (`layers`, `None` for no field) did not take, over the mass the field
+    did not take. The field takes the outermost pieces, the ice first, so what the pair held less what left is all that is left to share. With no field it is the mass-weighted share of the pair.
+    """
+    ice = layer_masses(parent1).ice + layer_masses(parent2).ice
+    mass = parent1.mass_kg + parent2.mass_kg
+    if layers is not None:
+        ice -= layers.ice
+        mass -= layers.ice + layers.mantle + layers.core
+    return ice / mass
+
+
 def collision_field(parent1, parent2, speed_ms, impact_parameter=0.0, core_leak_share=CORE_LEAK_SHARE):
     """
     The `CollisionOutcome` of a collision of two parents at `speed_ms` and the impact parameter `impact_parameter` (0 head on, 1 grazing, `rogue_collision.critical_impact_parameter` between):
     the energy ratio of `rogue_collision.oblique_disruption_energy_j_kg`, the largest remnant, the regime and, in the catastrophic and super-catastrophic regimes (`FIELD_REGIMES`), the unbound share that makes the field.
-    The remnant planet carries `remnant_core_fraction` and the ice of the pair that is left; the debris that is not a field is the mass that neither the remnant nor the field holds.
+    The remnant planet carries `remnant_core_fraction` and the ice of the pair that the field did not take, spread over what stays bound (`_bound_ice_fraction`); the debris that is not a field is the mass that neither the remnant nor the field holds.
     """
     if speed_ms <= 0.0 or not 0.0 <= impact_parameter <= 1.0:
         raise FieldCompositionError("the speed must be positive and the impact parameter in 0 to 1")
@@ -133,12 +146,12 @@ def collision_field(parent1, parent2, speed_ms, impact_parameter=0.0, core_leak_
     grazing = impact_parameter >= rogue_collision.critical_impact_parameter(radius_t, radius_p)
     name = rogue_collision.regime(ratio, grazing=grazing)
     if name not in FIELD_REGIMES:
-        remnant = Parent(largest * total, remnant_core_fraction(target, projectile, largest), _mass_weighted(target, projectile, "ice_fraction"))
+        remnant = Parent(largest * total, remnant_core_fraction(target, projectile, largest), _bound_ice_fraction(target, projectile, None))
         return CollisionOutcome(name, largest, 0.0, None, remnant, total - remnant.mass_kg)
     unbound = rogue_collision.unbound_fraction(largest)
     layers = field_layers(target, projectile, unbound, core_leak_share)
     field_mass = layers.ice + layers.mantle + layers.core
-    remnant = Parent(largest * total, remnant_core_fraction(target, projectile, largest), _mass_weighted(target, projectile, "ice_fraction"))
+    remnant = Parent(largest * total, remnant_core_fraction(target, projectile, largest), _bound_ice_fraction(target, projectile, layers))
     return CollisionOutcome(name, largest, field_mass, layers, remnant, total - remnant.mass_kg - field_mass)
 
 
