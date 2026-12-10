@@ -6,7 +6,7 @@ can draw with orbits in three dimensions.
 
 `GET /api/systems/<id>/scene` returns `build_scene`'s dict. Where the flat
 System Map (`systemmap.py`) is drawn in Python as SVG with log-scaled
-distances and no z, this keeps every number real: kilometres, the orbit
+distances and no z, this keeps every number real: kilometers, the orbit
 elements the database stores, and the position each body had at `epoch`
 (the time `planetgen.cli.orbits` last advanced the orbits). A client moves
 bodies to any other time: a planet or moon from its state vector
@@ -35,8 +35,8 @@ each the relative orbit of its slot-1 child about its slot-0 child, with its own
 first star) or `None` for the barycenter. `physics.body_positions.positions_at` places the stars from it.
 
 A star, planet or moon carries `look` (MAP.287), the same body look record the System Map's `data-look` holds
-(`bodylook.star_look`, `bodylook.planet_look`), which the client colours and paints the sphere from; a comet carries
-`color`, its nucleus colour. A planet that was made from a belt (GEN.1510) also carries `made_from_belt` (GEN.1511): the `ref` of the belt, the body's `rank` there and the `designation` it had
+(`bodylook.star_look`, `bodylook.planet_look`), which the client colors and paints the sphere from; a comet carries
+`color`, its nucleus color. A planet that was made from a belt (GEN.1510) also carries `made_from_belt` (GEN.1511): the `ref` of the belt, the body's `rank` there and the `designation` it had
 (`<belt ID>.<rank hex>`); no other planet has the key. A belt row that is a trojan region of a giant (GEN.1150) also carries `region` (MAP.433): `host` (the giant's ref), `point`, `amplitude_deg`, `phase_deg`, `libration_period_years`,
 `half_arc_deg` and `mean_inclination_deg`; the view draws it as an arc about the giant's L4 or L5 (`systemview3d.js`); no other belt has the key.
 """
@@ -193,7 +193,7 @@ def _planet(planet, around, kind="planet", parent=None):
         "look": planet_look(finite_row(planet), kind), "orbit": _orbit(planet, around),
         "position_km": _xyz(planet),
         "habitable": bool(planet.get("habitable")), "inhabited": bool(planet.get("inhabited")),
-        # The symbol a body carries on the Galaxy Map (MAP.321): terrestrial or gas giant, its overall habitability and the colour of it.
+        # The symbol a body carries on the Galaxy Map (MAP.321): terrestrial or gas giant, its overall habitability and the color of it.
         "body_type": planet.get("body_type"), "phi4": planet.get("phi4"),
         "tier": habitability.tier(planet["phi4"]) if planet.get("phi4") is not None else None,
         # What the map's reasons to look read (MAP.343, as `db.interests.REASONS` does for the Galaxy Map): the stored life scores (0 none to 9
