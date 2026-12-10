@@ -6,7 +6,7 @@ position. It is a TEST ORACLE only: the real sky the generated sky is held again
 the generator reads it, so its dataset is `required` False: setup downloads it with the rest but bulk generation does not require it.
 
 The file is `hygdata_v41.csv`, from the archive of the HYG-Database repository (the project moved to Codeberg and the archive, which holds this file, takes no more updates, so the hash
-does not change). The licence is CC BY-SA 4.0, share-alike, so the file is never put in the repository: it goes to the cache folder, like the other datasets.
+does not change). The license is CC BY-SA 4.0, share-alike, so the file is never put in the repository: it goes to the cache folder, like the other datasets.
 
 The reader raises `fetch.DataMissing` when the file has not been downloaded.
 """
@@ -47,10 +47,10 @@ def _magnitudes(path):
 
 
 def stars():
-    """The `(apparent V magnitude, distance in parsecs or None)` of every star of the catalogue except the Sun (a distance of 100,000 pc is the catalogue's "unknown")."""
+    """The `(apparent V magnitude, distance in parsecs or None)` of every star of the catalog except the Sun (a distance of 100,000 pc is the catalog's "unknown")."""
     return _magnitudes(fetch.locate(DATASET).require().path(FILE))
 
 
 def count_at_or_brighter(limit_mag, known_distance=False):
-    """How many stars the catalogue lists at an apparent V magnitude of `limit_mag` or brighter (only those with a known distance when `known_distance`)."""
+    """How many stars the catalog lists at an apparent V magnitude of `limit_mag` or brighter (only those with a known distance when `known_distance`)."""
     return sum(1 for magnitude, distance in stars() if magnitude <= limit_mag and (distance is not None or not known_distance))
