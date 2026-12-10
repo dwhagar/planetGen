@@ -42,18 +42,24 @@ HEADER_STACK_CHARS = 12_000
 
 
 def folder():
-    """The folder of the files: `unit-debug` in the log folder."""
-    return os.path.join(os.path.abspath(logpaths.log_dir_path()), FOLDER)
+    """The folder of the files: `unit-debug` in the log folder; `None` when this process may not write in the log folder
+    `config.json` names (SEC.64, `log.log_path_refused`)."""
+    config = logpaths.read_config_file()
+    if log.log_path_refused("log_dir", config):
+        return None
+    return os.path.join(os.path.abspath(logpaths.log_dir_path(config)), FOLDER)
 
 
 def debug_path(row, unit, number):
-    """The debug log of attempt `number` of the unit whose ledger job is `row`."""
-    return os.path.join(folder(), f"job{row}-unit{unit}-attempt{number}.log")
+    """The debug log of attempt `number` of the unit whose ledger job is `row` (`None` with no `folder`)."""
+    root = folder()
+    return root and os.path.join(root, f"job{row}-unit{unit}-attempt{number}.log")
 
 
 def stack_path(row, number):
-    """The stack file of attempt `number` of the ledger job `row`."""
-    return os.path.join(folder(), f"job{row}-attempt{number}-stack.txt")
+    """The stack file of attempt `number` of the ledger job `row` (`None` with no `folder`)."""
+    root = folder()
+    return root and os.path.join(root, f"job{row}-attempt{number}-stack.txt")
 
 
 def enabled():
@@ -66,6 +72,8 @@ def _prune(keep=None):
     """Removes the oldest files of the folder past `keep` (`KEEP_FILES`)."""
     keep = KEEP_FILES if keep is None else keep
     root = folder()
+    if root is None:
+        return
     try:
         names = [os.path.join(root, name) for name in os.listdir(root)]
         names.sort(key=os.path.getmtime)
@@ -83,6 +91,8 @@ def keep_stack(row, number, text):
     if not text:
         return None
     path = stack_path(row, number)
+    if path is None:
+        return None
     try:
         os.makedirs(os.path.dirname(path), mode=0o770, exist_ok=True)
         fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o660)
@@ -131,6 +141,9 @@ def capture(conn, attempt, run_id, stage, unit, kind):
         yield None
         return
     path = debug_path(attempt.row, unit, attempt.number)
+    if path is None:
+        yield None
+        return
     try:
         os.makedirs(os.path.dirname(path), mode=0o770, exist_ok=True)
         _prune()
