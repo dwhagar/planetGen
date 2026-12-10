@@ -235,7 +235,7 @@ def test_debug_log_is_0660_never_world_writable():
     assert "create 0660 $APACHE_USER $APACHE_GROUP" in code
     helper = _read("log-locations.py")
     assert "0o666" not in helper and "0o777" not in helper
-    assert "os.chmod, path, 0o660" in helper
+    assert "os.fchmod(fd, 0o660)" in helper          # SEC.63: through the descriptor, never the name
 
 
 def test_the_log_setup_never_stops_an_install_or_update():

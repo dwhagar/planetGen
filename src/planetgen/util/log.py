@@ -95,6 +95,7 @@ fights the bar's own redraw.
 """
 
 import copy
+import errno
 import faulthandler
 import functools
 import keyword
@@ -104,6 +105,7 @@ import logging.handlers
 import os
 import re
 import signal
+import stat
 import sys
 import threading
 import time
@@ -423,17 +425,44 @@ class _ConsoleHandler(logging.Handler):
 _console_handler = _ConsoleHandler()
 
 
+def open_log_file(path, create_mode=0o666, create=True):
+    """
+    The descriptor of the log file `path`, opened for appending (SEC.63): made with `create_mode` (less the umask) when it is
+    missing and `create` is set, never through a link (`O_NOFOLLOW`), and only when it is a regular file with no other name.
+
+    The log folder is the web server's group's (2770: `examples/apache/log-locations.py`), so a name in it may be a link, or a
+    second name of another file (a hard link), that whoever runs as the web server put there. Root's commands (update.sh's) and
+    the command-line users of that group must not write into, or create, what it points at; a FIFO there is refused at once
+    (`O_NONBLOCK`) rather than waited on.
+
+    Raises:
+        OSError: The file cannot be opened, or is not one a log may be written to.
+    """
+    flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK | (os.O_CREAT if create else 0)
+    fd = os.open(path, flags, create_mode)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            raise OSError(errno.EINVAL, f"{path} is not a regular file")
+        if info.st_nlink != 1:
+            raise OSError(errno.EMLINK, f"{path} has another name too (a hard link)")
+        os.set_blocking(fd, True)
+    except BaseException:
+        os.close(fd)
+        raise
+    return fd
+
+
 class _CreateModeMixin:
-    """Opens the log file with `create_mode` when it has to be created, rather than the process umask's usual world-readable 0644."""
+    """Opens the log file with `create_mode` when it has to be created, rather than the process umask's usual world-readable 0644; never
+    through a link (`open_log_file`, SEC.63), also when the file is opened again after a rotation."""
 
     def __init__(self, *args, create_mode=None, **kwargs):
         self.create_mode = create_mode      # before the base class opens the file
         super().__init__(*args, **kwargs)
 
     def _open(self):
-        if self.create_mode is None:
-            return super()._open()
-        fd = os.open(self.baseFilename, os.O_WRONLY | os.O_APPEND | os.O_CREAT, self.create_mode)
+        fd = open_log_file(self.baseFilename, 0o666 if self.create_mode is None else self.create_mode)
         return os.fdopen(fd, "a", encoding=self.encoding or "utf-8")
 
 
@@ -612,8 +641,10 @@ class _ErrorLogHandler(logging.Handler):
                 self.inner = inner
                 if not existed:
                     try:
-                        os.chmod(self.path, ERROR_FILE_MODE)        # the umask took the group's write; Apache's user and an admin both append
-                    except OSError:
+                        # The umask took the group's write; Apache's user and an admin both append. Through the descriptor, never the
+                        # name (SEC.63): the name may be a link by now.
+                        os.fchmod(inner.stream.fileno(), ERROR_FILE_MODE)
+                    except (OSError, AttributeError, ValueError):
                         pass
             except OSError:
                 self.unwritable = True
@@ -690,7 +721,7 @@ def _enable_faulthandler(path):
     if faulthandler.is_enabled() or not os.access(path, os.W_OK):
         return
     try:
-        stream = open(path, "a", encoding="utf-8")
+        stream = os.fdopen(open_log_file(path, create=False), "a", encoding="utf-8")     # never through a link (SEC.63)
         faulthandler.enable(file=stream)
     except (OSError, ValueError, RuntimeError):
         return
@@ -1025,8 +1056,9 @@ def _configure_debug_log():
         try:
             # WatchedFileHandler reopens the file when logrotate moves it
             # away, so a long-running process (the API, a galaxy run)
-            # follows the rotation instead of writing into the old file.
-            handler = logging.handlers.WatchedFileHandler(path, encoding="utf-8")
+            # follows the rotation instead of writing into the old file;
+            # never through a link (`_WatchedHandler`, SEC.63).
+            handler = _WatchedHandler(path, encoding="utf-8")
         except OSError as exc:
             if path not in _warned_unwritable:
                 _warned_unwritable.add(path)
