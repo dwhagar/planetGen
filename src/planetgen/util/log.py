@@ -455,6 +455,29 @@ def open_log_file(path, create_mode=0o666, create=True, dir_fd=None):
     return fd
 
 
+@contextmanager
+def opened_folder(path, mode=0o770, make=True):
+    """
+    The folder `path`, opened once while the block runs: yields its descriptor, for the names in it to be made, read, listed
+    and removed through (`dir_fd=`). Made with `mode` (less the umask) when it is missing and `make` is set. Never through a
+    link: a folder swapped for one, or for anything but a folder, is refused, so a name used through the descriptor is in
+    this folder and no other, whatever is put under the folder's name later.
+
+    The unit debug folder in the log folder (SEC.65) and the world-open folders in the state folder (`admin/stop_reason.py`,
+    SEC.67) are opened this way: whoever runs as the web server can put a link at their names, and root writes in them.
+
+    Raises:
+        OSError: The folder cannot be made or opened, or is not a folder of its own.
+    """
+    if make:
+        os.makedirs(path, mode=mode, exist_ok=True)
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0))
+    try:
+        yield fd
+    finally:
+        os.close(fd)
+
+
 class _CreateModeMixin:
     """Opens the log file with `create_mode` when it has to be created, rather than the process umask's usual world-readable 0644; never
     through a link (`open_log_file`, SEC.63), also when the file is opened again after a rotation. With `dir_fd` the file is the last name of
