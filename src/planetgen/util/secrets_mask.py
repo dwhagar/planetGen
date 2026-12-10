@@ -5,7 +5,8 @@ formatters and handlers (`log`), the job logs (`joblog`) and the `error.log` and
 a file or a stream with a secret in it.
 
 A secret is found three ways:
-- by the name beside it: `api_key=...`, `"password": "..."`, `Authorization: Bearer ...`, `--mysql-password ...`, and a log field with such a name;
+- by the name beside it: `api_key=...`, `"password": "..."`, `--mysql-password ...`, and a log field with such a name; in an `Authorization`
+  header, the credential after its scheme word, whatever the scheme (`Bearer ...`, `token ...`, `Digest ...`: SEC.75);
 - by its place in an address: `scheme://user:password@host` (the database and Redis URLs; the password runs to the last `@` before the host,
   so it may hold an `@` or a quote: SEC.59);
 - by its value: every secret option of `config.json` / the environment (`x-secret`), every environment variable whose name says secret, and any
@@ -36,6 +37,15 @@ _NAME = rf"[\w.-]*(?:{_WORD}|(?<![a-z])key(?![a-z])|reset[_-]?(?:code|key|link))
 _SENSITIVE_NAME = re.compile(rf"^{_NAME}$", re.IGNORECASE)
 _VALUE = r"""(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;&"'<>)\]}]+)"""
 _ASSIGNED = re.compile(rf"""(?P<name>(?<![\w.-])(?:--)?{_NAME})(?P<sep>["']?\s*(?:=|:)\s*|(?<=[a-z0-9])\s+(?=[^\s-]))(?P<value>{_VALUE})""", re.IGNORECASE)
+# An `Authorization` header (`Proxy-Authorization`, or a name that ends in it, such as HTTP_AUTHORIZATION) holds a scheme word and then the
+# credential, which is the secret whatever the scheme: the token of `Bearer`, `Basic` or GitHub's `token`, or `Digest`'s list of parameters
+# (all of what a quote opened after the name holds). `_ASSIGNED` took the scheme word for the header's value and masked it, so the credential
+# of any scheme but Bearer and Basic was logged (SEC.75).
+_PARAM = r"""[\w-]+=(?:"[^"\r\n]*"|[^\s"',;]*)"""
+_AUTH_HEADER = re.compile(rf"""(?P<head>(?<![\w.-])(?:[\w.-]*[_-])?(?:proxy-)?authorization["']?\s*(?:=|:)\s*(?P<quote>["'])?(?:[a-z][\w.+-]*\s+)?)"""
+                          rf"""(?P<value>(?(quote)[^"'\r\n]+|(?:{_PARAM}(?:\s*,\s*{_PARAM})*|[^\s"',;]+)))""", re.IGNORECASE)
+# Outside a header, `Bearer` or `Basic` marks a credential only before a word that looks like one (`_looks_secret`, the test `_assigned` makes
+# after a space): it masked whatever word came next, so "basic checks passed" was logged as "basic XXXXXX passed" (SEC.75).
 _BEARER = re.compile(r"(?P<head>\b(?:Bearer|Basic)\s+)(?P<value>[A-Za-z0-9._~+/=-]+)", re.IGNORECASE)
 # An address's password ends at the last `@` before its host, where urllib and redis-py split the user from the host: it ended at the first
 # `@` or quote, so the rest of a password holding one was logged (SEC.59).
@@ -115,6 +125,18 @@ def _looks_secret(text):
     return len(text) >= 12 and "=" not in text and any(c.isdigit() for c in text) and any(c.isalpha() for c in text)
 
 
+def _auth_header(match):
+    value = match.group("value")
+    if value.lower() in ("bearer", "basic", "<withheld>", "(set)"):
+        return match.group(0)            # a scheme with no credential after it, or a header already withheld
+    return match.group("head") + mask_value(value)
+
+
+def _bearer(match):
+    value = match.group("value")
+    return match.group("head") + mask_value(value) if _looks_secret(value) else match.group(0)
+
+
 def _assigned(match):
     value = match.group("value")
     quote = value[0] if value[:1] in "\"'" and value[-1:] == value[:1] and len(value) >= 2 else ""
@@ -129,6 +151,8 @@ def _assigned(match):
         return match.group(0)            # "token ended" is a sentence; "token 9f8e7d6c5b4a" is a secret
     if inner.lower() in ("bearer", "basic"):
         return match.group(0)
+    if not match.group("sep").isspace() and match.group("name").lower().endswith("authorization"):
+        return match.group(0)            # an Authorization header is `_AUTH_HEADER`'s: its first word is the scheme, not the secret (SEC.75)
     return f"{match.group('name')}{match.group('sep')}{quote}{mask_value(inner)}{quote}"
 
 
@@ -147,7 +171,8 @@ def mask_text(text):
     if not text or not isinstance(text, str):
         return text
     text = mask_addresses(text)
-    text = _BEARER.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
+    text = _AUTH_HEADER.sub(_auth_header, text)
+    text = _BEARER.sub(_bearer, text)
     text = _ASSIGNED.sub(_assigned, text)
     for secret in known_values():
         if secret in text:

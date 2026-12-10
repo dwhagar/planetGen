@@ -220,3 +220,24 @@ def test_mysqls_using_password_yes_or_no_is_not_masked():
     assert secrets_mask.mask_text(line.replace("NO", "YES")) == line.replace("NO", "YES")
     assert secrets_mask.mask_text("login failed (Using Password: no)") == "login failed (Using Password: no)"
     assert secrets_mask.mask_text("password: NO") == "XX".join(["password: ", ""])       # outside that phrase a short value is still hidden
+
+
+@pytest.mark.parametrize("line, masked", [
+    ("Authorization: token ghp_abcdefghijklmnop123", "Authorization: token ghp_XXXXXXXXXXXXXXXXX23"),
+    ('Authorization: Digest username="a", response="6629fae49393a05397450978507c4ef1"', "Authorization: Digest user" + "X" * 51 + '1"'),
+    ("curl -H 'Authorization: Basic dXNlcjpwYXNz'", "curl -H 'Authorization: Basic dXNlXXXXXXNz'"),
+    ('"Authorization": "Bearer abcdefghijklmnop123"', '"Authorization": "Bearer abcdXXXXXXXXXXXXX23"'),
+])
+def test_an_authorization_headers_credential_is_masked_whatever_its_scheme(line, masked):
+    """SEC.75: the scheme word was taken for the header's value and masked (`Authorization: XXXXX ghp_...`), so the credential after any
+    scheme but Bearer and Basic was logged whole. The credential after the scheme word is masked, and the scheme is kept."""
+    assert secrets_mask.mask_text(line) == masked
+    assert secrets_mask.mask_text(masked) == masked
+
+
+def test_basic_and_bearer_in_a_sentence_are_words():
+    """SEC.75: any word after `basic` or `bearer` was masked ("basic XXXXXX passed"). Outside a header, the word after them is masked only
+    when it looks like a credential, as after any other name and a space."""
+    for line in ("basic checks passed", "the bearer of bad news", 'WWW-Authenticate: Bearer realm="api"'):
+        assert secrets_mask.mask_text(line) == line
+    assert secrets_mask.mask_text("Bearer abcdefghijklmnop123") == "Bearer abcdXXXXXXXXXXXXX23"
