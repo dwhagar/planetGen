@@ -26,6 +26,7 @@ import math
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
 from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
 from planetgen.physics import cassini_state, vec3, hill_perturbers, planet_moons, trojan_bodies, trojans
+from planetgen.physics import impact_satellites
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
 from planetgen import tuning
 from planetgen.util import draw
@@ -1955,6 +1956,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
     # GEN.1996: the one rule of the lightest moon is the gate's (`lightest_satellite_kg`), which `can_host` has just held the planet to: the lightest moon fits under the largest the parent can hold (`moon_size_limits`)
     limit_radius_km, limit_mass_kg = moon_size_limits(planet)
     lightest_moon_kg = hosting_gate.lightest_satellite_kg(host)
+    impact_born = impact_satellites.applies(host.population, host.diameter_m)      # GEN.2002: a large small body's satellite is an impact's debris
     # GEN.1334: a rocky planet under a deep envelope (a sub-Neptune, 1 percent or more) has a disk of its own, so it is a giant parent for its moons' masses and origins alike (it
     # drew massive rocky impact moons and then disk moons of ice that were too large for it to hold)
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
@@ -1986,7 +1988,13 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
         if moon_count is not None and len(planet.moons) >= moon_count:
             break
 
-        moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg, lightest_moon_kg)
+        if impact_born:      # GEN.2002: the debris of a large collision, a mass ratio from the measured range
+            moon_mass = planet.mass * impact_satellites.mass_ratio(draw.random())
+            if planet.build.birth_spin is not None and not planet.moons:      # the impact spun the primary up: the first satellite sets its birth spin (the moons' history and the day run from it)
+                _rate, tilt, capture_units = planet.build.birth_spin
+                planet.build.birth_spin = (impact_satellites.primary_spin_rad_s(draw.random()), tilt, capture_units)
+        else:
+            moon_mass = planet_kind.draw_moon_mass_kg(planet.mass, parent_is_giant, limit_mass_kg, impact_floor_kg, lightest_moon_kg)
         if moon_mass is None:
             break
 
@@ -2018,12 +2026,24 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
                 if rejected >= rejection_limit:      # GEN.1599: the one limit of this call (a disk exists only round a giant, which has no impact moons, so it is MOON_REJECTION_LIMIT here)
                     break
                 continue
-        moon_distance_km = math.exp(draw.uniform(math.log(span_low), math.log(span_high)))
+        if impact_born:      # GEN.2002: 3 to 14 primary radii, held to the lowest and the stable orbit
+            planet_density = planet.mass / (4.0 / 3.0 * math.pi * _km_to_m(planet.radius) ** 3)
+            roche_km = rings.roche_limit_km(planet.radius, planet_density, hosting_gate.SATELLITE_DENSITY_KG_M3)      # debris inside the Roche limit makes a ring, not a satellite
+            moon_distance_km = impact_satellites.orbit_radius_m(draw.random(), _km_to_m(planet.radius), _km_to_m(max(span_low, roche_km)), _km_to_m(span_high))
+            if moon_distance_km is None:
+                break
+            moon_distance_km /= 1000.0
+        else:
+            moon_distance_km = math.exp(draw.uniform(math.log(span_low), math.log(span_high)))
         moon_distance = _km_to_au(moon_distance_km)
         new_moon = Planet(planet.system_config, planet.star, planet.habitable_zone, moon_distance,
                           mass=moon_mass, zone_override=planet.zone,
                           distance_override=planet.distance, is_moon=True, primary_mass_kg=planet.mass,
                           moon_origin=origin, moon_disk_system=disk_system, host_eccentricity=planet.eccentricity, defer_climate=bare)
+        if impact_born:      # GEN.2002: debris forms outside the Roche limit of its own density, which the satellite's drawn composition can put past the orbit drawn
+            held_km = impact_satellites.own_roche_orbit_km(moon_distance_km, planet.radius, planet.mass, new_moon.mass, new_moon.radius, span_high)
+            if held_km != moon_distance_km:
+                move_orbit(new_moon, _km_to_au(held_km), planet.mass)
         if new_moon.radius > limit_radius_km:    # denser or lighter than the parent could hold; its slot stays open
             draw.redrawn("moon.too_large")
             rejected += 1

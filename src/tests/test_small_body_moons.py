@@ -12,6 +12,7 @@ from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
 from planetgen.physics import hosting_gate as hg, planet_kind, planets as planetPhysics
+from planetgen.physics import impact_satellites
 from planetgen.util import draw
 
 SUN = 1.989e30
@@ -37,7 +38,9 @@ def small_body(star, distance_au, mass_kg):
 @pytest.mark.parametrize("population", hg.SATELLITE_SHARE_CLASSES)
 def test_a_small_bodys_lightest_satellite_is_a_share_of_its_own_mass(population):
     mass = 3.0e20
-    assert hg.lightest_satellite_kg(host(mass, population)) == pytest.approx(tuning.SMALL_BODY_MOON_MIN_MASS_RATIO * mass)
+    body = host(mass, population)
+    ratio = impact_satellites.lightest_ratio() if impact_satellites.applies(population, body.diameter_m) else tuning.SMALL_BODY_MOON_MIN_MASS_RATIO      # GEN.2002: a large inner or belt body's satellite is an impact's debris
+    assert hg.lightest_satellite_kg(body) == pytest.approx(ratio * mass)
 
 
 def test_the_lightest_satellite_of_a_small_body_never_goes_under_the_floor_sized_one():

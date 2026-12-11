@@ -91507,6 +91507,49 @@
    "volume": "167",
    "year": 2004
   },
+  "10.1016/j.icarus.2003.09.017": {
+   "authors": [
+    [
+     "Durda",
+     "D. D."
+    ],
+    [
+     "Bottke",
+     "W. F."
+    ],
+    [
+     "Enke",
+     "B. L."
+    ],
+    [
+     "Merline",
+     "W. J."
+    ],
+    [
+     "Asphaug",
+     "E."
+    ],
+    [
+     "Richardson",
+     "D. C."
+    ],
+    [
+     "Leinhardt",
+     "Z. M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.icarus.2003.09.017",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "382",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The formation of asteroid satellites in large impacts: results from numerical simulations",
+   "type": "journal-article",
+   "volume": "167",
+   "year": 2004
+  },
   "10.1016/j.icarus.2003.09.021": {
    "authors": [
     [
@@ -286304,6 +286347,44 @@
    "volume": "",
    "year": 2025
   },
+  "arXiv:2505.03325": {
+   "arxiv": "2505.03325",
+   "authors": [
+    [
+     "Walsh",
+     "K. J."
+    ],
+    [
+     "Ballouz",
+     "R. L."
+    ],
+    [
+     "Agrusa",
+     "H. F."
+    ],
+    [
+     "Hanus",
+     "J."
+    ],
+    [
+     "Jutzi",
+     "M."
+    ],
+    [
+     "Michel",
+     "P."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Satellite formation around the largest asteroids",
+   "type": "preprint",
+   "volume": "",
+   "year": 2025
+  },
   "arXiv:2505.06013": {
    "arxiv": "2505.06013",
    "authors": [
@@ -289613,7 +289694,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5414,
+ "id_next": 5416,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -290246,6 +290327,7 @@
   "10.1016/j.hedp.2018.12.004": "R3069",
   "10.1016/j.humov.2016.08.002": "R3260",
   "10.1016/j.icarus.2003.04.001": "R0436",
+  "10.1016/j.icarus.2003.09.017": "R5414",
   "10.1016/j.icarus.2003.09.021": "R2461",
   "10.1016/j.icarus.2003.11.013": "R2739",
   "10.1016/j.icarus.2003.11.016": "R4523",
@@ -296046,6 +296128,7 @@
   "arxiv:2504.20428": "R0051",
   "arxiv:2505.00762": "R5263",
   "arxiv:2505.02641": "R2986",
+  "arxiv:2505.03325": "R5415",
   "arxiv:2505.06013": "R2752",
   "arxiv:2505.09490": "R3038",
   "arxiv:2505.13407": "R2775",

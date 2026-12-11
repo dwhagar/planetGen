@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2116 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2119 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2089 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2092 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -50,7 +50,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | Tier | L0 | L1 | L2 | L3 | L4 | All |
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
-| T2 | 197 | 76 | 5 | 0 | 0 | 278 |
+| T2 | 197 | 79 | 5 | 0 | 0 | 281 |
 | T3 | 145 | 80 | 14 | 10 | 0 | 249 |
 | T4 | 101 | 17 | 11 | 27 | 13 | 169 |
 | T5 | 124 | 31 | 8 | 1 | 2 | 166 |
@@ -58,7 +58,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T7 | 77 | 48 | 12 | 35 | 0 | 172 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 117 | 42 | 246 |
-| All | 1200 | 447 | 117 | 286 | 66 | 2116 |
+| All | 1200 | 450 | 117 | 286 | 66 | 2119 |
 
 ## How the labels were given
 
@@ -3761,3 +3761,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | LT1 | P | T3 | L1 | `tuning.LARGE_TNO_MOON_CHANCE` 0.85: the chance that a trans-Neptunian body of 500 to 1,500 km radius holds a moon | 0.65 to 1.0 | trans-Neptunian objects over about 1,000 km across, past 10 snow lines of their star | a count of the bodies over 1,000 km across with a satellite outside 0.65 to 1.0 (a seventh or eighth body found with none puts the count under it) | a debiased satellite fraction by size from a survey of the bodies of 500 to 1,500 km | 6 of 7 with a satellite (6 of 6 without Sedna), [R5411: Table 1] and Sec 3, [R5412] Sec 5.1 ("11 of the top 15 largest TNOs have known satellites"; all those "well over 1000 km" do), [R5413] (3 of the 4 brightest then known); the satellite count is a floor (the faintest are found last) | predicted only | - | - |
 | LT2 | P | T6 | L1 | `tuning.LARGE_TNO_FURTHER_MOON_CHANCE` 1/3: the chance of each further moon of such a body | 0.15 to 0.5 | the same bodies | a count of hosts with more than one moon far from 1 in 3 | a measured count of moons per host by size | 2 of the 6 hosts (Pluto, Haumea) have more than one [R5411: Table 1] | predicted only | - | - |
 | LT3 | P | T7 | L3 | `tuning.LARGE_TNO_MAX_RADIUS_KM` 1500: the radius up to which a body takes the measured rate; a body over it is a rocky planet of 6.186 | 1,200 to 2,500 | the bodies of the trans-Neptunian belt | a satellite fraction measured for bodies of 1,500 km and up in the belt that differs from the rate under it | the size at which the satellite rate of trans-Neptunian bodies changes | the six measured bodies are 1,100 to 2,400 km across; Eris and Pluto have radius 1,165 to 1,190 km, and Triton (1,353 km), a captured body, is the next size up; no source gives an upper cut | predicted only | - | - |
+
+## 6.347 Stand-ins of the satellite of a large small body (GEN.2002)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| IM1 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE` 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform | 1e-7 to 1e-1 | inner and belt small bodies of 13 km across and over | a measured, debiased mass-ratio distribution of the satellites of the large asteroids that is not flat in the logarithm, or satellites over 1e-2 (Antiope aside) | the debiased ratio distribution from a survey of the large asteroids | [R2874] Sec 2.5 and 5 ("mass ratios between 1e-6 and 1e-2" with the exception of Antiope); impact simulations give size ratios of 10 to 25 [R5414]; the low end is what is detected, the shape inside the range is a guess | predicted only | - | - |
+| IM2 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE` 3 to 14 primary radii: the satellite's orbit, drawn log-uniform | 2 to 20 | the same bodies | a distribution of the satellites' semi-major axes that is not flat in the logarithm over 3 to 14 radii | the debiased distribution of the satellites' orbits | observed satellites at about 3 to 14 primary radii and debris disks' circular orbits at 4 to 6 [R5415] Sec 1 and 3; bound clumps outside 2 to 3 radii [R5414] | predicted only | - | - |
+| IM3 | P | T2 | L1 | `tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS` 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite | 3 to 10 hours | the same bodies | a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones | the spin the impact leaves, from its angular momentum | [R2874] Sec 5 ("the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3 | predicted only | - | - |

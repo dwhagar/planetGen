@@ -340,6 +340,15 @@ SMALL_BODY_MOON_MIN_MASS_RATIO = 1.0e-3
 """float: The lightest satellite a small body (a population of the hosting gate's `satellite-share` table) is given, as a share of its own mass (GEN.1996): a tenth of its width, about the least a lightcurve or radar
 survey sees round a small body. The fixed `MOON_MIN_MASS_KG` is over a tenth of the mass of every body under about 1e21 kg, so the table's draw ended in no moon (0 of 322 bodies). [Stand-in 6.344 SBM1, tier T6, tweak L3,
 until GEN.1997 gives the size ratio of real small-body binaries.]"""
+IMPACT_SATELLITE_MASS_RATIO_RANGE = (1.0e-6, 1.0e-2)
+"""tuple: The range of the satellite-to-primary mass ratio of a large small body (an inner or belt small body of 13 km across and over, `physics/impact_satellites`, GEN.2002), drawn log-uniform: the satellites of the large main-belt
+asteroids, Antiope excepted, run from 1e-6 to 1e-2 [R2874]; the impact simulations give size ratios of 10 to 25 [R5414]. The low end is a floor of what is detected. Replaces the SBM1 draw for these bodies. [Stand-in 6.347 IM1, tier T2, tweak L1.]"""
+IMPACT_SATELLITE_ORBIT_RADII_RANGE = (3.0, 14.0)
+"""tuple: The range of the orbit of such a satellite, in primary radii, drawn log-uniform: the observed satellites orbit at about 3 to 14 radii, the debris disks' circular orbits at 4 to 6 [R5415], bound clumps outside 2 to 3 radii [R5414].
+[Stand-in 6.347 IM2, tier T2, tweak L1.]"""
+IMPACT_SATELLITE_SPIN_PERIOD_HOURS = (4.0, 7.0)
+"""tuple: The spin period of the primary of such a satellite, in hours, drawn uniform: "the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h" [R2874] Sec 5; satellites form
+in impacts that leave a post-impact spin of 10 hours or less [R5415]. Replaces the body's accretion spin (days) at birth when it draws a satellite. [Stand-in 6.347 IM3, tier T2, tweak L1.]"""
 MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 
 # GEN.962: a rocky planet's moons come from giant impacts (its regular moons) and capture (the small irregular ones of `captured_moons`), and a planet with no
