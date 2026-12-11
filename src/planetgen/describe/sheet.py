@@ -1401,7 +1401,7 @@ def _small_body_rows(conn, kind, object_id, row):
     if kind in ("interstellar_comet", "asteroid_field"):
         if row["galactic_radius_pc"] is None:
             return []
-        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), None, row["ice_mass_fraction"], seed=object_id))
+        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), tuning.ROGUE_EARTH_REFERENCE_AGE_GY, row["ice_mass_fraction"], seed=object_id))   # GEN.1956: a body of no star has no age to read, so its gas ratios are worked at the reference age, named here and not taken in the law
     star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE id = ?", (row["star_id"],)).fetchone() if row["star_id"] else None
     if star is None:
         star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE star_system_id = ? ORDER BY id LIMIT 1", (row["star_system_id"],)).fetchone()

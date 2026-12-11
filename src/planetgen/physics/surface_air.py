@@ -49,6 +49,7 @@ from planetgen.physics import (
     melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
 )
 from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.generation import abundance_tier
 from planetgen.generation.possibility_table import Subject
 from planetgen.physics.atmosphere_recipes import RECIPES
@@ -226,7 +227,7 @@ class Setting:
         internal_flux_w_m2 (float): The body's own heat flux, radiated with the absorbed starlight: a giant's at its reference level
             (`giant_draw.own_flux_w_m2`, GEN.816), and the heat flow of the interior and the tides of a body with a surface (`own_heat_w_m2`,
             GEN.1111 for a body with no star, GEN.1932 for every one).
-        age_gy (float): The body's age (its star's, else the reference age of a starless body), Gy: the span the degassed sulfur arrived over.
+        age_gy (float): The body's age (its star's, or its own host's when it has no star), Gy: the span the degassed sulfur arrived over. Required: a setting with no age is refused (GEN.1956).
         released_at_seal_j (float): The heat the interior had carried out by `waterworld_carbon.SEAL_TIME_GY` (or the body's age, if younger):
             what has degassed into the closed system of a world whose ocean seals the seafloor.
         mantle_water_kg (float): The water the mantle holds (the bulk water less the surface's); volcanoes bring up at most
@@ -268,8 +269,8 @@ class Setting:
     absorbed_flux_w_m2: float
     released_at_seal_j: float
     subject_of: object
+    age_gy: float
     mantle_water_kg: float = math.inf
-    age_gy: float = tuning.ROGUE_EARTH_REFERENCE_AGE_GY
     bulk_water_fraction: float = 0.0
     giant: bool = False
     internal_flux_w_m2: float = 0.0
@@ -1250,7 +1251,7 @@ def cloud_law_of(body, starlight_w_m2, star_distance_au):
     if getattr(body, "is_moon", False):
         locked = True
     else:
-        age_s = (getattr(star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY) * 1.0e9 * 3.15576e7
+        age_s = star_age.of_star(star, "a body's steam limit") * 1.0e9 * 3.15576e7
         locked = bool(star_distance_au and getattr(star, "mass", None)
                       and cloud_albedo.tidally_locked(body.mass, body.radius * 1000.0, star.mass, star_distance_au * constants.AU_M, age_s))
     return cloud_albedo.CloudLaw(starlight_w_m2=starlight_w_m2, locked=locked)
@@ -1344,7 +1345,7 @@ def setting_of(body, *, albedo, starlight_w_m2, star_distance_au, heat, surface_
     rock = radiogenic.rock_of(body)
     flux = 0.0 if heat is None else heat.flux_w_m2
     star = getattr(body, "star", None)
-    age_gy = getattr(star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    age_gy = star_age.of_star(star, "a body's air")
     star_mass_kg = getattr(star, "mass", None)
     orbital_speed = (math.sqrt(constants.G * star_mass_kg / (star_distance_au * constants.AU_M))
                      if star_mass_kg and star_distance_au and star_distance_au > 0.0 else None)
