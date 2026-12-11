@@ -5,7 +5,7 @@ The shape of a moon's orbit about its planet, for the System Map's moon system m
 
 A moon is stored as a state vector about its planet (`position_*_km`, `velocity_*_kms`, GEN.289). `moon_orbit` works
 the osculating ellipse out of it (`physics.state_vectors.elements_from_state`, the planet's and the moon's masses for
-the gravitational parameter) and samples it in the plane the map is drawn in (x, y, the top-down view), in kilometres
+the gravitational parameter) and samples it in the plane the map is drawn in (x, y, the top-down view), in kilometers
 about the planet. A moon with no usable state (no velocity, no mass, or an orbit that is not a closed ellipse) falls
 back to a circle: of the length of its stored position when it has one, else of its `distance_km`. (The 3D view draws
 its own path, an ellipse from `distance_km` and the stored eccentricity: `orbitPath` in `static/orbitpositions.js`.)

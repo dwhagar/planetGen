@@ -19,9 +19,12 @@ branch_labels = None
 depends_on = None
 
 STEPS = 4
+"""int: The steps the upgrade reports its progress in (`alembic_runner.report_progress`, which shows nothing when
+`legacy/bump_database_to_8_0.py` runs it: that script sets no progress display)."""
 
 
 def _index_columns(connection, table, index):
+    """The columns of the index `index` on `table`, in index order (an empty list when there is no such index)."""
     rows = connection.execute(sa.text(
         "SELECT COLUMN_NAME FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND INDEX_NAME = :i ORDER BY SEQ_IN_INDEX"), {"t": table, "i": index}).fetchall()
@@ -29,12 +32,16 @@ def _index_columns(connection, table, index):
 
 
 def _has_table(connection, table):
+    """The count of tables named `table` in the database (0 or 1)."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t"),
         {"t": table}).scalar()
 
 
 def upgrade():
+    """Adds the scatter class index, widens the quadrant index, adds the binary-name index, and creates and fills
+    `sector_system_counts`, each only where the database does not have it yet, and reports a step after each.
+    """
     connection = op.get_bind()
     alembic_runner.report_progress("steps", 0, STEPS)
     if _index_columns(connection, "phenomenon_scatter", "idx_phenomenon_scatter_class") != ["kind", "subtype", "mass_solar"]:

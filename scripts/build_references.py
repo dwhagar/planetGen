@@ -11,9 +11,13 @@ that NASA journals use (author-year, alphabetical, journal, volume, page, DOI or
     python scripts/settle_references.py triage|local|search|report # label non-papers, tie the rest by identifier and Crossref (DOC.95)
     python scripts/build_references.py render --check              # fail if the committed pages differ from the cache
 
+`add-web URL --name NAME --provider WHO --kind KIND [--identifier ID] [--year YEAR] [--must-contain TEXT]` lists a standard, a
+regulation, a program's documentation or a web page (`WEB_KINDS`) once the page has been opened, and prints its citation ID.
+`resolve` accepts `--offline` but does not read it: the lookups always go online.
+
 The cache `docs/reference/references-data.json` is the one record both pages are rendered from, so the two always match. A citation is
 never guessed: an author-year mention that no identifier or search result can be tied to a paper with matching first author and year
-is labelled "not a paper" (with what it is and a link) or listed "for review" with what was tried, and a test fails if any mention has none
+is labeled "not a paper" (with what it is and a link) or listed "for review" with what was tried, and a test fails if any mention has none
 of those three outcomes.
 """
 
@@ -32,25 +36,44 @@ from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
+"""str: The repository's root."""
 CACHE = os.path.join(ROOT, "docs", "reference", "references-data.json")
+"""str: The cache: the sources, their IDs, the harvest's candidates and where each author-year mention stands."""
 OUT_MD = os.path.join(ROOT, "docs", "REFERENCES.md")
+"""str: The Markdown page."""
 OUT_HTML = os.path.join(ROOT, "docs", "REFERENCES.html")
+"""str: The HTML page."""
 MAILTO = os.environ.get("PLANETGEN_REFERENCES_CONTACT", "")
 """str: The contact address the lookups send to Crossref's polite pool, read from the environment so no person's address is written in the repository or sent unless its owner sets it; empty by default (the lookups work without it)."""
 
 TEXT_EXT = (".md", ".py", ".js", ".mjs", ".html", ".json", ".sh", ".txt", ".csv", ".tsv", ".bib", ".yml", ".yaml", ".rst", ".toml")
+"""tuple: The file endings the harvest reads as text."""
 SKIP_PARTS = ("docs/REFERENCES", "docs/references/", "src/tests/test_citations_links.py", "docs/reference/references-data", "scripts/build_references.py", "scripts/settle_references.py", "scripts/references_curated.py", "scripts/rewrite_citations.py", "/node_modules/", "/vendor/",
               "three.min", ".min.js", "package-lock")
+"""tuple: Parts of a path the harvest skips (matched anywhere in it): the reference pages and their cache, the citation tools
+and the test of the links, which name sources only to handle them, and vendored or minified code."""
 MAX_BYTES = 4_000_000
+"""int: A file larger than this, in bytes, is not read."""
 
 RE_ARXIV_NEW = r"\d{4}\.\d{4,5}"
+"""str: A new-style arXiv number: four digits, a point, four or five digits."""
 RE_ARXIV_OLD = r"[a-z]+(?:-[a-z]+)?(?:\.[A-Z]{2})?/\d{7}"
+"""str: An old-style arXiv number: the archive (and its subject class), a slash, seven digits."""
 ARXIV = re.compile(r"(?:arXiv[:\s.]*(?:abs/)?|arxiv\.org/(?:abs|pdf)/)(" + RE_ARXIV_NEW + "|" + RE_ARXIV_OLD + r")(?:v\d+)?", re.I)
+"""re.Pattern: An arXiv number written after `arXiv` or in an arxiv.org link; the group leaves out the version."""
 ARXIV_LIST = re.compile(r"arXiv[:\s]*((?:" + RE_ARXIV_NEW + r"(?:v\d+)?(?:\s*(?:,|and|;|&)\s*)?)+)", re.I)
+"""re.Pattern: Several new-style numbers after one `arXiv`, joined by commas, semicolons, `and` or `&`."""
 DOI = re.compile(r"\b(10\.\d{4,9}/(?:[^\s\"'`<>,;|\\\[\]{}()]|\([^\s()]*\))+)")
+"""re.Pattern: A DOI in running text: it stops at a space, a quote, a comma or a bracket, except a bracketed part with no
+space in it."""
 BIBCODE = re.compile(r"\b((?:19|20)\d\d[A-Za-z][A-Za-z&.]{3}[.\d]{4}[A-Za-z.]\d{4}[A-Z])\b")
+"""re.Pattern: An ADS bibcode: 19 characters, the year first and the first author's initial last."""
 NAME = r"(?:[A-Z][a-z]?['’]?[A-Z]?[A-Za-zÀ-ſ-]{2,}|van [A-Z][a-z]+|de [A-Z][a-z]+)"
+"""str: A family name inside a pattern: a capital, then letters (an apostrophe or a second capital may come after the first
+one or two letters), or a name after `van` or `de`."""
 AUTHYEAR = re.compile(r"\b(" + NAME + r")(?:,? (?:and|&) (" + NAME + r")| et al\.?)?,? \(?((?:19|20)\d\d)([a-z])?\b")
+"""re.Pattern: An author-year mention: the first author, then a second author after `and` or `&`, or `et al.`, or nothing,
+then the year (bracketed or not, with an optional letter). Groups: first author, second author, year, letter."""
 NOT_NAMES = set("""Boss Citations Myr None Research Status Quality Split Epoch Version Phase Part Table Figure Section Release Stage Item Items Round
 Train Lane Report Reports Plan Study Census Sweep Draft Check Audit Test Tests Rule Rules Step Day Week Month January February March April
 May June July August September October November December Mon Tue Wed Thu Fri Sat Sun Gen Core Aux Bug Star Tides Air Sources Planets Map
@@ -61,16 +84,21 @@ Date Dates Number Numbers Size Sizes Level Levels Class Classes Type Types Model
 Gate Gates Pass Passes Run Runs Row Rows Entry Entries List Lists Case Cases Set Sets Test Group Groups Task Tasks Page Pages Line Lines
 Index Code Tier Tiers Tweak Tweaks Value Values Range Ranges Fill Fills Gap Gaps Win Wins Fix Fixes Bugs Wave Waves Batch Batches Slice
 Manager EST EDT UTC""".split())
+"""set: Capitalized words the pattern would take for a family name (months, days, time zones and the project's own words); a
+mention whose first or second author is one of them is skipped."""
 
 NOT_CITATIONS = {"EDT", "EST", "UTC", "Wikipedia", "OSHA", "Orbital", "TwinMind", "NASA", "Python", "GitHub", "Claude", "Anthropic", "Alembic", "Redis", "MySQL"}
+"""set: Names that are never a citation. Nothing reads it: the harvest skips only `NOT_NAMES`."""
 
 
 def log(*a):
+    """Prints a progress line to the error stream at once."""
     print(*a, file=sys.stderr, flush=True)
 
 
 def iter_texts(extra):
-    """Yield (label, text) for every text file of the repo and of the extra folders."""
+    """Yields (path, label) for every text file git tracks, less those `SKIP_PARTS` names, and for every text file of the
+    extra folders; the label is the path relative to the repository or to its folder."""
     files = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).split("\n")
     for f in files:
         if f and f.endswith(TEXT_EXT) and not any(s in "/" + f for s in SKIP_PARTS):
@@ -84,6 +112,8 @@ def iter_texts(extra):
 
 
 def read(p):
+    """The text of the file at `p`, with any byte that does not decode dropped; "" when it is over `MAX_BYTES` or cannot be
+    read."""
     try:
         if os.path.getsize(p) > MAX_BYTES:
             return ""
@@ -107,6 +137,10 @@ DOI_FIXES = {
 
 
 def clean_doi(d):
+    """A DOI the harvest found, cleaned: trailing points and colons and unmatched closing brackets cut, a file ending or a
+    `/pdf`, `/full`, `/epdf` or `/abstract` tail dropped, en dashes made hyphens, lower case, and a known typo replaced
+    (`DOI_FIXES`). None for one that names no paper: an unclosed bracket, a slash or a slash and digits at its end, a cut at a
+    line break, a publisher stem, or ten characters or fewer."""
     d = d.rstrip(".:")
     while d and d[-1] in ")]" and d.count("(") < d.count(")"):
         d = d[:-1]
@@ -122,6 +156,9 @@ def clean_doi(d):
 
 
 def harvest(extra):
+    """The citations of every text file: counts of the arXiv numbers, DOIs, bibcodes and author-year keys (first author,
+    second author, kind, year), the first place each key was seen (90 characters on either side) and up to six citing places
+    of each. A mention whose year is past 2026, or whose author is one of `NOT_NAMES`, is skipped."""
     arx, dois, bibs, ays = Counter(), Counter(), Counter(), Counter()
     ay_ctx = {}
     ay_more = defaultdict(list)
@@ -161,6 +198,7 @@ def harvest(extra):
 
 
 def load_cache():
+    """The cache, or an empty one when the file does not exist."""
     if os.path.exists(CACHE):
         with open(CACHE) as fh:
             return json.load(fh)
@@ -168,6 +206,7 @@ def load_cache():
 
 
 def save_cache(c):
+    """Writes the cache, keys sorted."""
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     with open(CACHE, "w") as fh:
         json.dump(c, fh, indent=1, sort_keys=True, ensure_ascii=False)
@@ -175,6 +214,8 @@ def save_cache(c):
 
 
 def cmd_harvest(args):
+    """`harvest`: stores the candidates of the repository (and the `--extra` folders), the archives whose pattern some file
+    matches, with the number of files that do, and the datasets setup downloads."""
     arx, dois, bibs, ays, ctx, more = harvest(args.extra)
     c = load_cache()
     c["candidates"] = {
@@ -190,9 +231,12 @@ def cmd_harvest(args):
 
 
 UA = "planetGen-references/1.0" + (" (mailto:%s)" % MAILTO if MAILTO else "")
+"""str: The User-Agent of the lookups, with the contact address only when `MAILTO` is set."""
 
 
 def http_get(url, tries=4):
+    """The body of `url`, trying up to `tries` times with a wait of 2 s, 4 s, ... after each failure; None at once for a 400,
+    404 or 410, or when every try failed."""
     last = None
     for i in range(tries):
         try:
@@ -211,10 +255,14 @@ def http_get(url, tries=4):
 
 
 ATOM = "{http://www.w3.org/2005/Atom}"
+"""str: The Atom namespace of the arXiv API's feed."""
 ARX = "{http://arxiv.org/schemas/atom}"
+"""str: The arXiv namespace of the same feed (the DOI and the journal reference)."""
 
 
 def split_name(full):
+    """(family, given) of a name written "Family, Given" or "Given Family"; the family name keeps the particles before it
+    (van, von, de and the like)."""
     full = full.strip()
     if "," in full:
         fam, giv = full.split(",", 1)
@@ -229,6 +277,7 @@ def split_name(full):
 
 
 def initials(giv):
+    """The initials of given names, each followed by a point; a hyphenated name gives one for each part."""
     out = []
     for w in re.split(r"[\s]+", giv.strip()):
         if not w:
@@ -241,6 +290,8 @@ def initials(giv):
 
 
 def fetch_arxiv(ids):
+    """The arXiv API's record of each number, 60 to a query with a 3 s pause after each: the authors, title, year, DOI and
+    journal reference, by number. A number the API does not know is left out."""
     out = {}
     for i in range(0, len(ids), 60):
         chunk = ids[i:i + 60]
@@ -306,9 +357,11 @@ JOURNALS = {
     "classical and quantum gravity": "CQGra", "journal of cosmology and astroparticle physics": "JCAP", "universe": "Univ",
     "galaxies": "Galax", "remote sensing": "RemS", "atmosphere": "Atmos", "life": "Life", "geosciences": "Geosci",
 }
+"""dict: A journal's full name in lower case -> its ADS abbreviation."""
 
 
 def abbrev_journal(long, short):
+    """The ADS abbreviation of a journal, else the short title the record gives, else the full one."""
     k = re.sub(r"\s+", " ", (long or "").strip().lower().replace("&amp;", "&"))
     if k in JOURNALS:
         return JOURNALS[k]
@@ -316,6 +369,9 @@ def abbrev_journal(long, short):
 
 
 def crossref_entry(d):
+    """A cache entry from a Crossref work record: the authors, the year (issued, else published, else published online), title,
+    journal, volume, first page (or article number), type, publisher and DOI; the editors of a book or a dataset, and the book
+    a chapter or a proceedings article is in."""
     msg = d
     authors = [[a.get("family") or a.get("name") or "", initials(a.get("given", ""))] for a in msg.get("author", []) if a.get("family") or a.get("name")]
     issued = msg.get("issued", {}).get("date-parts", [[None]])[0][0] or msg.get("published", {}).get("date-parts", [[None]])[0][0] \
@@ -335,6 +391,7 @@ def crossref_entry(d):
 
 
 def fetch_crossref(doi):
+    """The cache entry of `doi` from Crossref; None when Crossref does not know it."""
     data = http_get("https://api.crossref.org/works/%s%s" % (urllib.parse.quote(doi, safe="/()"), "?mailto=%s" % MAILTO if MAILTO else ""))
     if not data:
         return None
@@ -345,6 +402,7 @@ def fetch_crossref(doi):
 
 
 def fetch_datacite(doi):
+    """The cache entry of `doi` from DataCite, as a dataset; None when DataCite does not know it."""
     data = http_get("https://api.datacite.org/dois/%s" % urllib.parse.quote(doi, safe="/()"))
     if not data:
         return None
@@ -363,12 +421,16 @@ def fetch_datacite(doi):
 
 
 def parallel(fn, items, workers=8):
+    """`fn` of each of `items` on `workers` threads, the results in order."""
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(fn, items))
 
 
 def cmd_resolve(args):
+    """`resolve`: looks up every harvested arXiv number and DOI the cache does not hold yet (the arXiv API; Crossref, then
+    DataCite), merges an arXiv entry into the entry of its published DOI, and records each identifier that does not resolve.
+    An identifier the text no longer carries leaves that record. `--offline` is not read."""
     c = load_cache()
     cand = c["candidates"]
     ents = c["entries"]
@@ -394,6 +456,7 @@ def cmd_resolve(args):
     log("DOIs to look up:", len(todo))
 
     def one(d):
+        """`d` and its entry from Crossref, else DataCite."""
         r = fetch_crossref(d) or fetch_datacite(d)
         return d, r
     for d, r in parallel(one, todo):
@@ -421,20 +484,28 @@ def cmd_resolve(args):
 
 
 def fold(s):
+    """`s` for comparing names: accents dropped, eszett as ss, lower case, letters only."""
     import unicodedata
     return re.sub(r"[^a-z]", "", unicodedata.normalize("NFKD", s.replace("\u00df", "ss")).encode("ascii", "ignore").decode().lower())
 
 
 STOP = set("the of and for with from that this are was were its their into over under between about using use based new first one two".split())
+"""set: Common words `words` leaves out."""
 
 
 def words(s):
+    """The words of four letters or more of `s`, lower case, less `STOP` (the settle step compares titles and citing sentences
+    with them)."""
     return {w for w in re.findall(r"[a-z]{4,}", s.lower()) if w not in STOP}
 
 
 def match_authoryear(c):
-    """Tie each author-year mention to a resolved entry by first author, year and (for pairs) second author. Never a guess:
-    a mention that fits more than one distinct paper is kept apart as ambiguous."""
+    """Tie each author-year mention to a resolved entry by first author, year and (for pairs) second author.
+
+    A mention is tied to every listed paper it fits: those of its own year when there are any, else those a year either
+    side (a preprint and its journal year); a one-author mention takes a paper with more authors only in its own year.
+    Nothing is tied on title words here. Returns each key's count and the entries it is tied to.
+    """
     ents = c["entries"]
     idx = defaultdict(list)
     for k, e in ents.items():
@@ -500,9 +571,11 @@ ARCHIVES = (
     ("Zenodo open repository", "CERN and OpenAIRE", "https://zenodo.org/", r"[Zz]enodo"),
     ("Three.js JavaScript 3D library", "mrdoob and contributors", "https://threejs.org/", r"three\.js|[Tt]hree\.js"),
 )
+"""tuple: (name, provider, page, the pattern that finds it in a text) of each archive, catalog, table and program."""
 
 
 def find_archives(extra):
+    """How many text files match each archive's pattern, by its index in `ARCHIVES`."""
     counts = Counter()
     pats = [(i, re.compile(a[3])) for i, a in enumerate(ARCHIVES)]
     for p, label in iter_texts(extra):
@@ -516,6 +589,8 @@ def find_archives(extra):
 
 
 def catalogue_datasets():
+    """The datasets setup downloads (`planetgen.datasets.catalogue`): key, title, source, the site and the address of the
+    first file; none when the package cannot be imported."""
     sys.path.insert(0, os.path.join(ROOT, "src"))
     try:
         from planetgen.datasets import catalogue
@@ -533,7 +608,9 @@ def catalogue_datasets():
 # ---------------------------------------------------------------- citation IDs (DOC.100)
 
 ID_PREFIX = "R"
+"""str: The letter a citation ID starts with."""
 ID_WIDTH = 4
+"""int: The fewest digits of an ID's number."""
 
 
 def format_id(number):
@@ -610,6 +687,7 @@ def resolve_id(c, text):
 # ---------------------------------------------------------------- rendering
 
 def auth_key(e):
+    """The sort key of an entry's authors: each folded family name with its initials."""
     return [(fold(f), i) for f, i in e["authors"]] or [("", "")]
 
 
@@ -680,6 +758,9 @@ def entry_parts(e, suffix, sid=""):
 
 
 def sorted_entries(ents):
+    """The entries in the order the page prints them (authors, year, title, key), and the letter each takes after its year
+    when another shares its first author, year and number of authors (one, two, or three and more; for two, the second author
+    too): a, b, c and so on."""
     keyed = sorted(ents.items(), key=lambda kv: (auth_key(kv[1]), int(kv[1].get("year") or 0), (kv[1].get("title") or "").lower(), kv[0]))
     groups = defaultdict(list)
     for k, e in keyed:
@@ -695,6 +776,8 @@ def sorted_entries(ents):
 
 
 def md_escape(t):
+    """`t` with a backslash before each character Markdown would read: backslash, backtick, asterisk, underscore, square and
+    angle brackets and the bar. The expression before `if False` is never evaluated."""
     return re.sub(r"([\\`*_{}\[\]<>#|])", r"\\\1", t).replace("&", "&amp;") if False else re.sub(r"([\\`*_\[\]<>|])", r"\\\1", t)
 
 
@@ -704,6 +787,8 @@ def paper_anchor_md(sid):
 
 
 def md_entry(parts):
+    """One reference as a Markdown list item: its anchor and ID, the text, and the links to the paper (or the data) and to
+    ADS."""
     line = "%s %s" % (md_escape(parts["authors"]), md_escape(parts["year"]))
     if parts["title"]:
         line += ", " + md_escape(parts["title"])
@@ -723,6 +808,7 @@ def md_entry(parts):
 
 
 def html_entry(parts):
+    """One reference as an HTML list item, with the same text as `md_entry`."""
     h = html.escape
     line = "%s %s" % (h(parts["authors"]), h(parts["year"]))
     if parts["title"]:
@@ -752,6 +838,7 @@ INTRO = (
     "made-up galaxy can still obey the same physics as the real one. We are deeply grateful to every one of them, and this page is our "
     "attempt to name the work we stand on."
 )
+"""str: The thanks that open both pages."""
 
 CONVENTIONS = (
     "References follow the AAS journal and NASA Astrophysics Data System (ADS) style: author-year, alphabetical by first author and then "
@@ -761,6 +848,7 @@ CONVENTIONS = (
     "AAS journals now permit. Each entry gives the DOI, the arXiv identifier when the paper has one, and two links: the DOI or arXiv "
     "page, and the ADS abstract page. Metadata come from Crossref, DataCite and the arXiv API; nothing was filled in from memory."
 )
+"""str: How the list is written, printed under "How to read this list"."""
 
 
 WEB_KINDS = ("standard", "software documentation", "web page", "regulation", "government report")
@@ -784,6 +872,8 @@ def web_line(row):
 
 
 def datasets_for_render(c):
+    """(name, provider, page, note, ID) of each archive and setup dataset, by name; a row whose page an earlier row has is
+    left out unless it is a setup download."""
     ids = c["ids"]
     rows = []
     for a in c.get("archives", []):
@@ -799,12 +889,15 @@ def datasets_for_render(c):
 
 
 def _slug(heading):
+    """The anchor a Markdown renderer gives a heading: marks dropped, lower case, spaces as hyphens."""
     heading = re.sub(r"[*~]", "", heading).strip().lower()
     heading = re.sub(r"[^\w\- ]", "", heading)
     return heading.replace(" ", "-")
 
 
 def render_all(c):
+    """Both pages from the cache, `(markdown, html)`: the papers and books by first letter, the datasets, archives and web
+    sources, and the author-year citations in their groups. Every source must have its ID (`assign_ids` first)."""
     ids = c["ids"]
     ents = {k: e for k, e in c["entries"].items() if e.get("authors") or e.get("title")}
     papers = {k: e for k, e in ents.items() if e.get("type") != "dataset"}
@@ -946,6 +1039,7 @@ ul{list-style:none;padding:0}li{margin:.55em 0;padding-left:2em;text-indent:-2em
 a{color:var(--link)}.rid{font-family:ui-monospace,monospace;font-size:.8rem;color:var(--mut)}.links{white-space:nowrap;font-family:system-ui,sans-serif;font-size:.8rem}
 code{font-size:.9em}
 """
+"""str: The HTML page's style sheet, light and dark."""
 
 
 def ay_text(key):
@@ -955,7 +1049,7 @@ def ay_text(key):
 
 
 def citation_groups(c):
-    """Every author-year mention the last harvest found, in three groups: tied to a paper in the list, labelled as not a paper (what it
+    """Every author-year mention the last harvest found, in three groups: tied to a paper in the list, labeled as not a paper (what it
     is, a link), and still for review (what was tried). A mention with none of the three is returned in 'open' and fails the test."""
     st = c.get("authoryear_status", {})
     out = {"tied": [], "not": [], "review": [], "open": []}
@@ -974,6 +1068,7 @@ def citation_groups(c):
 
 
 def ads_search_url(key):
+    """An ADS search for an author-year key: its first author and year."""
     a, b, kind, y = key.split("|")
     q = 'author:"^%s" year:%s' % (a, y)
     return "https://ui.adsabs.harvard.edu/search/q=" + urllib.parse.quote(q)
@@ -1001,6 +1096,7 @@ def review_rows(groups):
 
 
 def years_text(ys):
+    """The years of a row: each of them when six or fewer, else the first to the last."""
     return ", ".join(str(y) for y in ys) if len(ys) <= 6 else "%d to %d" % (ys[0], ys[-1])
 
 
@@ -1014,6 +1110,8 @@ def near_text(near):
 
 
 def cmd_render(args):
+    """`render`: gives an ID to each source that has none, then writes both pages; with `--check` it writes nothing and stops
+    when a source has no ID or a page differs from what the cache gives."""
     c = load_cache()
     given = assign_ids(c)
     if args.check and given:

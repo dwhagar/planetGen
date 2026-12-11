@@ -174,7 +174,7 @@ def _write(state):
         with os.fdopen(handle, "w", encoding="utf-8") as out:
             json.dump(state, out)
             out.write("\n")
-        os.chmod(temp, 0o644)
+            os.fchmod(out.fileno(), 0o644)      # SEC.62: on the open file, never by its name, which the web user's folder could swap for a link
         os.replace(temp, path)
     except BaseException as exc:
         if os.path.exists(temp):

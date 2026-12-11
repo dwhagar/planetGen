@@ -18,7 +18,9 @@ import dataclasses
 from planetgen.galaxy import object_uid as objectUid, spherical as galaxySpherical, superbubble_field
 
 GLOBULAR_CLUSTER = "globular_cluster"
+"""str: The `kind` of a globular cluster's container."""
 SUPERBUBBLE = "superbubble"
+"""str: The `kind` of a superbubble's container."""
 KINDS = (GLOBULAR_CLUSTER, SUPERBUBBLE)
 """tuple: The kinds of container (the table's CHECK), in the order their IDs are ranked."""
 
@@ -53,6 +55,7 @@ class Container:
 
 
 def _is_globular(component):
+    """Whether a component of the plan is a globular cluster: a `cluster` with the `GLOBULAR_PROFILE` density profile."""
     return component.kind == "cluster" and component.profile == GLOBULAR_PROFILE
 
 

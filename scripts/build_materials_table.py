@@ -6,11 +6,14 @@ Builds the shared materials table (GEN.427) from the research tables it is typed
     python scripts/build_materials_table.py --check    # build in memory and fail if the committed file differs
 
 The file is `src/planetgen/physics/data/materials.json`. The base is part E's materials table (section 2.10 of
-`docs/design/composition/body-composition-parts/E-ground-radiogenic-shielding.md`, 44 rows, label column kept); part B's [R4233] phases
-(table 2.1a) and iron rows (table 2.1b) and part C's ice phases (section 2.3) add the equation-of-state rows; the values in
-`materials_data.py` ([R3992], the Handbook of Mineralogy, PubChem) replace every value the parts labelled
-RECALLED and fill the minerals the shared table needs (every name of `ASTEROID_COMPONENTS`, `COMET_COMPOSITION`, the field
-families and the class compositions of `tuning`). A value with no source is not kept: its cell is `null` with the code `N`.
+`docs/design/composition/body-composition-parts/E-ground-radiogenic-shielding.md`, its csv block with the label column kept;
+of the gas rows the atmosphere owns, only the phase points and latent heats of hydrogen and carbon monoxide are taken); part
+B's [R4233] phases (table 2.1a) and iron rows (table 2.1b) and part C's ice phases (section 2.3) add the equation-of-state
+rows; the values in `materials_data.py` ([R3992], the Handbook of Mineralogy, Webmineral, PubChem) replace the densities of
+part E's minerals, sulfur and carbon dioxide ice (ten of them labeled recalled there), give nitrogen ice its density and fill
+the minerals the shared table needs (every name of `ASTEROID_COMPONENTS`, `COMET_COMPOSITION`, the field families and the
+class compositions of `tuning`). A value with no source is not kept: its cell is `null` with the code `N`, as is a recalled
+value that no read one replaced (the melting point of iron, the density of a rock powder).
 Nothing is fitted or invented here.
 """
 
@@ -28,14 +31,22 @@ import materials_data as data  # noqa: E402
 from planetgen.physics import elements  # noqa: E402
 
 PARTS = os.path.join(HERE, "..", "docs", "design", "composition", "body-composition-parts")
+"""str: The folder of the body composition research parts."""
 OUT = os.path.join(HERE, "..", "src", "planetgen", "physics", "data", "materials.json")
+"""str: The table this writes."""
 PART_E = os.path.join(PARTS, "E-ground-radiogenic-shielding.md")
+"""str: Part E, whose csv block in section 2.10 is the base of the table."""
 PART_B = os.path.join(PARTS, "B-rocky.md")
+"""str: Part B, whose table 2.1a gives the mantle phases (`parse_slb`)."""
 
 RETRIEVED = "2026-10-22"
+"""str: The date the table records as `retrieved`."""
 
 ANY = "any"
+"""str: The gate group of a row any body may hold: every planet and moon class and every small-body kind."""
 PLANETARY = "planetary"
+"""str: The gate group of a row only planets and moons hold: the high-pressure phases, the iron and iron silicide of a core,
+and the envelopes (hydrogen and helium)."""
 
 SOURCES = {
     "research-e": "Part E of the body composition research, section 2.10 (docs/design/composition/body-composition-parts/E-ground-radiogenic-shielding.md): the "
@@ -73,8 +84,9 @@ SOURCES = {
                   "(rho = Z M / (N_A V)), label COMPUTED; not a measurement of the solid at the body's temperature",
     "ideal-gas": "The ideal gas law rho = P M / (R T); exact, no constants of its own",
 }
+"""dict: Source key -> the description the table prints for it under `sources`; every value and equation of state names its
+source by key."""
 
-# A property: key -> (unit, the column key of the part E label string)
 PROPERTIES = {
     "rho_grain_g_cm3": ("g/cm3", "rho"),
     "t_melt_k": ("K", "Tm"),
@@ -95,6 +107,8 @@ PROPERTIES = {
     "rho_gas_stp_g_l": ("g/L", "rhog"),
     "mohs": ("1", "mohs"),
 }
+"""dict: Property key -> (its unit, its key in a label string: part E's label column and the `labels` the table writes for each
+row). The three band albedos share the label `alb`."""
 
 CSV_COLUMNS = {  # part E csv header -> property key
     "rho_grain_g_cm3": "rho_grain_g_cm3", "T_melt_K": "t_melt_k", "T_boil_or_sub_K": "t_boil_or_sub_k", "T_triple_K": "t_triple_k",
@@ -102,12 +116,16 @@ CSV_COLUMNS = {  # part E csv header -> property key
     "H_vap_kJ_mol": "h_vap_kj_mol", "H_sub_kJ_mol": "h_sub_kj_mol", "H_fus_kJ_kg": "h_fus_kj_kg", "lambda_I_g_cm2": "lambda_i_g_cm2",
     "debye_K": "debye_k", "alb_040_050": "alb_040_050", "alb_050_060": "alb_050_060", "alb_060_070": "alb_060_070",
 }
+"""dict: Part E's csv column -> the property key it fills. Part E has no column for the gas density at 0 C and 1 atm or for
+the Mohs hardness."""
 LABEL_TO_PROPS = {  # label key of part E -> property keys
     "rho": ["rho_grain_g_cm3"], "Tm": ["t_melt_k"], "Tb": ["t_boil_or_sub_k"], "Tt": ["t_triple_k"], "Pt": ["p_triple_bar"],
     "Tc": ["t_crit_k"], "Pc": ["p_crit_bar"], "Hfus": ["h_fus_kj_mol"], "Hvap": ["h_vap_kj_mol"], "Hsub": ["h_sub_kj_mol"],
     "Hfus_kg": ["h_fus_kj_kg"], "lamI": ["lambda_i_g_cm2"], "debye": ["debye_k"],
     "alb": ["alb_040_050", "alb_050_060", "alb_060_070"], "rhog": ["rho_gas_stp_g_l"],
 }
+"""dict: Part E's label key -> the property keys it labels. Nothing reads it: `e_rows` finds a column's label through
+`PROPERTIES`."""
 E_SOURCE = {  # (label key, code) -> source key
     ("Tm", "R"): "nist-webbook", ("Tb", "R"): "nist-webbook", ("Tt", "R"): "nist-webbook", ("Pt", "R"): "nist-webbook",
     ("Tc", "R"): "nist-webbook", ("Pc", "R"): "nist-webbook", ("Hvap", "R"): "nist-webbook", ("Hsub", "R"): "nist-webbook",
@@ -116,9 +134,15 @@ E_SOURCE = {  # (label key, code) -> source key
     ("lamI", "R"): "pdg-nuclear", ("lamI", "C"): "computed-e", ("rho", "R"): "research-e", ("rho", "H"): "slb2011-burnman",
     ("debye", "H"): "slb2011-burnman", ("alb", "C"): "e-table-2.6", ("Hfus_kg", "C"): "computed-e",
 }
+"""dict: (label key, code) -> the source key of a value part E keeps. A kept value whose pair is missing stops the build;
+the codes N and Q are never looked up, since those values are dropped."""
 CODE_STATE = {"R": "verified", "C": "verified", "H": "partly verified", "S": "partly verified", "N": "open"}
+"""dict: Label code -> the state it stands for. Nothing reads it: `main` sets each row's state from the codes and sources of
+its values."""
 HYDROGEN_FROM = "gas_H2"
+"""str: Part E's gas row whose phase points and latent heats the hydrogen row takes."""
 CO_ICE_FROM = "gas_CO"
+"""str: Part E's gas row whose phase points and latent heats the carbon monoxide ice row takes."""
 
 DENSITY_LIMIT = {
     "handbook-mineralogy": "a compilation read, not the original measurement",
@@ -131,14 +155,20 @@ DENSITY_LIMIT = {
     "wikipedia-infobox": "an infobox value with no temperature; the handbook behind it was not read",
     "wikipedia-solid-oxygen": "computed from a molar volume read on a web page; the temperature of the phase is not tied to one value",
 }
+"""dict: Source key -> what a row's `limit` says of a second-hand density from that source; a second-hand value of any other
+source or property is called only "second-hand". The Handbook, PubChem and solid oxygen entries are never used today: the
+densities of those sources are coded read or computed, not second-hand."""
 
 
 def read(path):
+    """The text of the file at `path`."""
     with open(path, encoding="utf-8") as handle:
         return handle.read()
 
 
 def parse_part_e():
+    """The rows of part E's csv block, each a dict of column -> cell text; a row with the wrong number of cells stops the
+    build."""
     text = read(PART_E)
     block = re.search(r"```csv\n(id,family.*?)\n```", text, re.S).group(1)
     lines = block.split("\n")
@@ -153,6 +183,8 @@ def parse_part_e():
 
 
 def parse_slb():
+    """The phases of part B's table 2.1a, one dict each: the name, formula, molar mass, V0 (cm3/mol), rho0 (g/cm3), K0 (GPa),
+    K0', Debye temperature, gamma, q and the stable range."""
     text = read(PART_B)
     start = text.index("**Table 2.1a")
     section = text[start:text.index("**Table 2.1b")]
@@ -168,27 +200,38 @@ def parse_slb():
 
 
 def prop(value, code, source, unit, **extra):
+    """One property cell: the value, its unit, the source key and the label code, with each of `extra` (a basis, a measured
+    range) that is not None."""
     entry = {"value": value, "unit": unit, "source": source, "code": code}
     entry.update({k: v for k, v in extra.items() if v is not None})
     return entry
 
 
 def null_prop(key):
+    """The cell of a property no source gives: a null value with the code N."""
     return {"value": None, "unit": PROPERTIES[key][0], "source": None, "code": "N"}
 
 
 def new_row(row_id, name, family, formula=None, aliases=(), gate=ANY, gas=None, members=None, note="", composition=""):
+    """A new row with no property, equation of state or label yet. `members` makes it a group row; `gas` is the formula the
+    gas table holds the molecule under."""
     return {"id": row_id, "name": name, "family": family, "formula": formula, "composition": composition,
             "aliases": list(aliases), "members": list(members) if members else None, "gas_formula": gas, "gate": gate,
             "props": {}, "eos": [], "labels": "", "note": note}
 
 
 def number(cell):
+    """The cell as a float, or None when it is blank. Nothing calls it."""
     return float(cell) if cell.strip() else None
 
 
 def e_rows():
-    """Part E's solid rows with their labels; the gas rows are pointers and only supply hydrogen and carbon monoxide."""
+    """Part E's solid rows with their labels; the gas rows are pointers and only supply hydrogen and carbon monoxide.
+
+    Returns two dicts of row id -> (row, csv item, labels): the solid rows and the gas rows the atmosphere owns. A value
+    labeled recalled (Q) or not reached (N), or a blank cell, becomes a null cell, and the row's note names each recalled value
+    it drops; a column the labels do not name is left out of the row. A row labeled `all` (komatiite) keeps no property.
+    """
     result, gas_rows = {}, {}
     for item in parse_part_e():
         labels = {}
@@ -223,6 +266,7 @@ def e_rows():
 
 
 def formula_for(item):
+    """The composition of a part E row when the element table can parse it as a formula, else None (a rock or a mixture)."""
     text = item["composition"]
     try:
         elements.parse_formula(text)
@@ -287,6 +331,8 @@ def species_rows():
 
 
 def main():
+    """Builds every row, then writes the table, or with `--check` compares it with the committed file and stops when they
+    differ."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
@@ -297,7 +343,7 @@ def main():
         row["formula"] = formula_for(item)
         rows[row_id] = row
 
-    # --- aliases, family fixes and the densities that replace recalled ones on part E's rows
+    # --- the aliases of part E's rows, and the read densities that take the place of part E's recalled or second-hand ones
     alias = {
         "water_ice": ["water ice", "ice"], "co2_ice": ["carbon dioxide ice"], "ch4_ice": ["methane ice", "methane"],
         "nh3_ice": ["ammonia ice", "ammonia"], "basalt_powder": ["basalt"], "serpentine": [], "iron": [], "quartz": ["silicon dioxide", "igneous silica"],
@@ -306,6 +352,8 @@ def main():
         rows[row_id]["aliases"] = list(names)
 
     def set_density(row_id, value, source, code, lo=None, hi=None, basis=""):
+        """Puts a read density on one of part E's rows, with its measured range when both ends are given; the row's note
+        records part E's own value when the two differ by more than 0.5 percent."""
         extra = {}
         if lo is not None and hi is not None:
             extra["measured_range"] = [lo, hi]
@@ -535,6 +583,8 @@ def main():
 
     # --- the equation-of-state rows
     def eos_entry(model, params, source, code, valid=None, uncertainty=None, note=""):
+        """One equation of state: the model, its constants as the source gives them, the range they hold over, the source key
+        and the code, with the uncertainty when there is one."""
         entry = {"model": model, "params": params, "valid": valid or {}, "source": source, "code": code, "note": note}
         if uncertainty:
             entry["uncertainty"] = uncertainty
@@ -594,7 +644,7 @@ def main():
         note = {"Wuestite, low spin": "the low-spin state", "Periclase": "K0 161.14 GPa here; some older tables give 177"}.get(phase["phase"], "")
         rows[row_id]["eos"].append(eos_entry("mgd-slb3", params, "slb2024-burnman", "H", note=note))
 
-    # [R3992]
+    # [R3992: Table 1]: the Vinet or BME fit of each material it lists; ice VII gets its own entry with the water rows below
     for row_id, (model, order, rho0, k0, k0_sd, k0p, k0p_sd, note) in data.SEAGER_TABLE_1.items():
         if row_id == "ice_vii":
             continue
@@ -641,13 +691,17 @@ def main():
     rows["water_ice"]["note"] = ("Ice Ih at ambient pressure; the pressure phases are ice_ii to ice_x. Comet ice is 934 kg/m3 at low "
                                  "temperature (Blum and Bischoff).")
 
+    # Table 3 of the same paper: the modified polytrope rho = rho0 + c P^n of each material it lists, held valid from 0 to
+    # 1e16 Pa
     for row_id, (rho0, c, n, note) in data.SEAGER_TABLE_3.items():
         target = row_id
         rows[target]["eos"].append(eos_entry(
             "modified-polytrope", {"rho0_kg_m3": rho0, "c_kg_m3_pa_n": c, "n": n}, "seager2007", "R", valid={"p_pa": [0.0, 1e16]},
             note="Table 3, rho = rho0 + c P^n, P in Pa, the Vinet or BME fit merged with Thomas-Fermi-Dirac; " + note))
 
-    # --- gates, labels, state
+    # --- gates, labels, state: the high-pressure phases and the core's iron are planetary; the labels list the code of each
+    # property; a row is partly verified when a value is second-hand or missing or it has no source at all, and its limit
+    # says which (a group row is verified, with no number of its own)
     for row in rows.values():
         if row["id"] in ("mg_wadsleyite", "fe_wadsleyite", "mg_ringwoodite", "fe_ringwoodite", "mg_bridgmanite", "fe_bridgmanite",
                          "mg_post_perovskite", "fe_post_perovskite", "ca_perovskite", "hp_clinoenstatite", "mg_akimotoite", "coesite",

@@ -33,6 +33,9 @@ fsum = math.fsum
 
 _sqrt = math.sqrt
 
+_FLOAT = np.dtype(float)
+"""numpy.dtype: The type `matmul` takes as it is."""
+
 
 def float_or(value, empty=math.nan):
     """`value` as a float, or `empty` for `None` (a NULL column read into an array)."""
@@ -135,12 +138,24 @@ def matmul(a, b):
 
     A long inner index forms every product at once (each one a single correctly rounded multiplication, as in the loop) and
     adds them with `numpy.add.accumulate`, which adds in order and never pairwise (`numpy.add.reduce` does), so the bits
-    are those of the loop (`tests/test_detmath.py` compares them on random shapes).
+    are those of the loop (`tests/test_detmath_matmul.py` compares them on random shapes).
+
+    Raises:
+        ValueError: If `b` is not a matrix or the last length of `a` is not the number of rows of `b`.
     """
-    a, b = np.asarray(a), np.asarray(b)
-    if np.iscomplexobj(a) or np.iscomplexobj(b):
-        return _complex_matmul(a.astype(complex, copy=False), b.astype(complex, copy=False))
-    a, b = a.astype(float, copy=False), b.astype(float, copy=False)
+    plain = type(a) is np.ndarray and a.dtype == _FLOAT and type(b) is np.ndarray and b.dtype == _FLOAT       # PERF.303: two arrays of floats (nearly every call) need none of the conversions below
+    if not plain:
+        a, b = np.asarray(a), np.asarray(b)
+    if b.ndim != 2 or a.ndim < 1 or a.shape[-1] != b.shape[0]:
+        # OPS.337: an `a` with more columns than `b` has rows gave the product of its first columns, with no word that the rest was left out
+        raise ValueError(f"matmul takes an array of shape (..., n) and a matrix of shape (n, m), not {a.shape} and {b.shape}")
+    if not b.shape[0]:
+        # OPS.337: a sum over no terms is 0, as `a @ b` gives; the loop below starts from its first term and raised IndexError
+        return np.zeros(a.shape[:-1] + (b.shape[1],), dtype=complex if np.iscomplexobj(a) or np.iscomplexobj(b) else float)
+    if not plain:
+        if np.iscomplexobj(a) or np.iscomplexobj(b):
+            return _complex_matmul(a.astype(complex, copy=False), b.astype(complex, copy=False))
+        a, b = a.astype(float, copy=False), b.astype(float, copy=False)
     inner = b.shape[0]
     if inner and a.size * b.shape[1] >= _KERNEL_FROM:
         kernel = _kernel()

@@ -30,9 +30,11 @@ CREATE TABLE {prefix}_exosphere (
     KEY idx_{prefix}_exosphere_species (species, column_cm2)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The exosphere table of planets or of moons (`{prefix}` is `planet` or `moon`)."""
 
 
 def upgrade():
+    """Makes `planet_exosphere` and `moon_exosphere` when they are missing."""
     connection = op.get_bind()
     for prefix in ("planet", "moon"):
         if not helpers.exists_table(connection, f"{prefix}_exosphere"):
@@ -40,6 +42,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops the two exosphere tables, the moons' first."""
     connection = op.get_bind()
     for prefix in ("moon", "planet"):
         if helpers.exists_table(connection, f"{prefix}_exosphere"):

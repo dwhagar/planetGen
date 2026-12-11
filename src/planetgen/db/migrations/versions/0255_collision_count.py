@@ -21,6 +21,7 @@ _TABLES = ("planets", "moons", "rogue_planets")
 
 
 def upgrade():
+    """Adds `collision_count` to each table of `_TABLES` where it is not there yet."""
     connection = op.get_bind()
     for table in _TABLES:
         if not helpers.exists_column(connection, table, "collision_count"):

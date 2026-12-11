@@ -79,7 +79,7 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
         giant (bool): Whether it has no surface (the air is solved at its 1 bar level).
         surface_w (float or None): The surface water drawn before the air.
         dry_ground (bool): Whether its albedo is its ground's (GEN.684 A): with no air it is then darkened by space weathering before the ice law starts from it.
-        no_air_internal_w_m2 (float): The own heat of a starless body, which its airless temperature includes.
+        no_air_internal_w_m2 (float): The own heat of a body with a surface (interior and tides, `surface_air.own_heat_w_m2`), which its temperature includes; 0 for a giant.
 
     Returns:
         FinalAir: What the body keeps.
@@ -111,7 +111,7 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
         if setting.albedo_law is not None:
             # GEN.972: with no air the ice the cold leaves is the only feedback; the temperature and the albedo that keep each other
             law = surface_air.ice_albedo_law(planet, albedo_kept, surface_w) if dry_ground else setting.albedo_law
-            temperature_k, albedo_kept = surface_air.airless_state(law, starlight_w_m2, no_air_temperature_k)
+            temperature_k, albedo_kept = surface_air.airless_state(law, starlight_w_m2, no_air_temperature_k, no_air_internal_w_m2)
         elif dry_ground:
             temperature_k = climate_draws.equilibrium_temperature_k(albedo_kept, starlight_w_m2, internal_flux_w_m2=no_air_internal_w_m2)
         return FinalAir(air=air, temperature_k=temperature_k, albedo=albedo_kept, greenhouse_factor=0.0, pressure_pa=0.0, molar_density_kg_mol=None, density_kg_m3=None,
@@ -125,14 +125,18 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     # or 2600 K; its stored G is taken from the stored temperature too, so the three numbers agree.
     capped = air.warming is not None and air.warming.surface_temperature_k > air.temperature_k * (1.0 + CAP_TOLERANCE)
     if giant or capped or air.knee:        # (GEN.1344: the knee of an unsettled air is not the temperature its last step found)
-        # GEN.412 reads the temperature as starlight alone times (1 + G)^(1/4); a giant also radiates its own heat, which the air's factor
-        # leaves out of T_e, so the stored G is taken against the starlight alone (GEN.1030) and the pair reproduces the temperature
-        factor = climate_draws.greenhouse_from_temperature(air.temperature_k, albedo_kept, starlight_w_m2)
+        # GEN.412 reads the temperature as what the body takes in times (1 + G)^(1/4); a giant also radiates its own heat, which the air's factor
+        # leaves out of T_e, so the stored G is taken against the starlight alone (GEN.1030) and the pair reproduces the temperature. A body with a surface
+        # stores its own heat beside the pair (GEN.1932; `no_air_internal_w_m2`, 0 for a giant), and its G is taken against the light and that heat
+        factor = climate_draws.greenhouse_from_temperature(air.temperature_k, albedo_kept, starlight_w_m2, no_air_internal_w_m2)
         if factor is not None and factor < 0.0:
             # Train 28 gate (test_sweep_atmosphere, system47/Ilrukbatus IV): the haze of a deep envelope keeps the 1 bar level 0.26 percent colder than its albedo alone gives. The greenhouse quantity is not
             # negative, and clipping it to zero left the stored temperature off the formula on the stored albedo and greenhouse; the balance is kept in the albedo instead
-            albedo_kept = climate_draws.albedo_for_temperature(air.temperature_k, starlight_w_m2)
-            factor = 0.0
+            fitted = climate_draws.albedo_for_temperature(air.temperature_k, starlight_w_m2, no_air_internal_w_m2)
+            if fitted is not None and fitted < 1.0:
+                albedo_kept, factor = fitted, 0.0
+            else:       # no starlight to keep the balance in (a body with no star): the air's own factor stands, as it did before the own heat was stored
+                factor = air.greenhouse_factor
         else:
             factor = air.greenhouse_factor if factor is None else factor
     return FinalAir(air=air, temperature_k=air.temperature_k, albedo=albedo_kept, greenhouse_factor=factor, pressure_pa=air.pressure_pa,

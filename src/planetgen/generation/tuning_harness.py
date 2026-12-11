@@ -61,11 +61,13 @@ USABLE_LABELS = ("READ", "DATA", "COMPUTED", "2ND-HAND")
 recalled value and a paper not reached are listed in the table and never tuned to."""
 
 SCALES = ("linear", "log10")
+"""tuple: How a target's statistic reads a drawn value: as it is, or its base-10 logarithm."""
 
 STATISTICS = ("mean", "sd", "median", "proportion")
 """tuple: What a target states about the simulated sample."""
 
 ROLES = ("target", "test-point")
+"""tuple: What a target is for: a statistic a knob is tuned to, or a Solar System value reported and never tuned to."""
 
 SIGMAS = 2.0
 """float: The comparison passes within this many sigma."""
@@ -107,7 +109,8 @@ class Target:
         n (int or None): The number of objects behind a `mean`, `sd` or `median`.
         source (str): Where the number was read.
         label (str): One of `LABELS`.
-        validity (dict): `{quantity: (minimum, maximum)}` or `{quantity: value}`; a missing bound is open.
+        validity (tuple): `(quantity, bound)` pairs, from the file's `{quantity: [minimum, maximum]}` or
+            `{quantity: value}`: a bound is a `(minimum, maximum)` pair or the one value; a missing (`None`) end is open.
         selection_model (str or None): The id in `SELECTION_MODEL_ITEMS` the simulated side applies.
         scale (str): `linear`, or `log10` when the statistic is of the base-10 logarithm of the drawn value (a metallicity in dex).
         threshold (float or None): For a `proportion`, the draw has the property when it is above this (below it when `below`);
@@ -147,10 +150,12 @@ class Target:
 
     @property
     def table(self):
+        """The table part of `row`."""
         return self.row.split(":", 1)[0]
 
     @property
     def row_id(self):
+        """The row part of `row`."""
         return self.row.split(":", 1)[1]
 
     @property
@@ -177,6 +182,7 @@ class Target:
 
 
 def _label_words(text):
+    """The set of words of `text`, lower case: its runs of letters, digits and hyphens."""
     out, word = [], []
     for ch in str(text).lower():
         if ch.isalnum() or ch == "-":
@@ -189,6 +195,8 @@ def _label_words(text):
 
 
 def _solar_system_hits(text):
+    """The `SOLAR_SYSTEM_WORDS` that `text` names, sorted: a name of one word as a whole word, a longer name anywhere in
+    the text."""
     lowered = str(text).lower()
     words = _label_words(lowered)
     hits = [w for w in SOLAR_SYSTEM_WORDS if (" " not in w and w in words) or (" " in w and w in lowered)]
@@ -215,6 +223,8 @@ class TargetTable:
     """
 
     def __init__(self, document):
+        """Reads every target of `document` (`_target`); a table with no version, no targets or a target named twice is
+        refused (`TargetError`)."""
         self.document = document
         self.version = document.get("version")
         if not isinstance(self.version, int) or self.version < 1:
@@ -231,6 +241,9 @@ class TargetTable:
 
     @staticmethod
     def _target(raw):
+        """One `Target` from its entry in the file, every field checked (a `TargetError` says what is wrong). A
+        proportion's value is its published count `k / n`, and its sigma the wider side of the count's one-sigma Wilson
+        interval."""
         ident = raw.get("id")
         if not ident or not isinstance(ident, str):
             raise TargetError("a target has no id")
@@ -325,15 +338,19 @@ class TargetTable:
                       falsifier=raw.get("falsifier", ""))
 
     def __len__(self):
+        """How many targets the table holds."""
         return len(self._targets)
 
     def __iter__(self):
+        """The targets, in file order."""
         return iter(self._targets.values())
 
     def __contains__(self, ident):
+        """Whether the table holds a target `ident`."""
         return ident in self._targets
 
     def get(self, ident):
+        """The target `ident`; a `KeyError` that names it when there is none."""
         try:
             return self._targets[ident]
         except KeyError:
@@ -444,10 +461,13 @@ class Comparison:
 
     @property
     def chi_square(self):
+        """`z` squared, a chi-square of one degree of freedom (passing within `SIGMAS` is a chi-square of at most 4)."""
         return self.z * self.z
 
 
 def _statistic(kind, values):
+    """The sample statistic `kind` (`mean`, `sd` or `median`) of `values` and its sampling error: the standard error of the
+    mean, of the standard deviation and of the median, the last two as for a normal sample."""
     n = len(values)
     if kind == "mean":
         mean = math.fsum(values) / n
@@ -458,6 +478,7 @@ def _statistic(kind, values):
         return sd, sd / math.sqrt(2.0 * (n - 1))
     if kind == "median":
         sd = statistics.stdev(values)
+        # The square root of pi / 2: a median's standard error over a mean's, for a normal sample.
         return statistics.median(values), 1.2533141373155003 * sd / math.sqrt(n)
     raise ValueError(f"no sample statistic for {kind!r}")
 
@@ -603,6 +624,7 @@ def recipe_sampler(row_id, subject, recipes=None):
     entry = recipes.entry(row_id)
     if entry.kind == "option":
         def pick(_i):
+            """The id of the option the group draws at `subject` (`"none"` when it draws none)."""
             row = recipes.draw_group(entry.group, subject).row
             return row.id if row is not None else "none"
         return pick

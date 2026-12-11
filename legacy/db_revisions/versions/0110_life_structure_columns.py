@@ -29,6 +29,7 @@ COLUMNS = (
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -36,6 +37,7 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` (NULL) that `planets`, then `moons`, lacks, each after the one before it."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         after = "flavor_text_count"

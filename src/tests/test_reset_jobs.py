@@ -88,7 +88,9 @@ def test_reset_jobs_clears_the_queue_and_the_runs_and_keeps_the_rest(redis_serve
         connection.flushdb()
 
 
-def test_reset_jobs_kills_a_worker_process_of_this_host(redis_server):
+def test_reset_jobs_removes_a_worker_record_and_signals_no_process_it_names(redis_server):
+    """SEC.70: a worker record names a live process of this host, leading its own group (whoever holds the site's Redis login can write one, and RQ, which wrote them, is gone). The reset removes
+    the record with the other RQ keys and signals nothing."""
     url = database_of_its_own(redis_server)
     connection = redisqueue.connect(url)
     connection.flushdb()
@@ -97,8 +99,9 @@ def test_reset_jobs_kills_a_worker_process_of_this_host(redis_server):
         leave_rq_keys(connection, redisqueue.BULK_QUEUE, "sleeper-worker", sleeper.pid)
         lines = []
         assert reset_jobs.reset_jobs(redis_url=url, assume_yes=True, sources=[], write=lines.append)
-        assert sleeper.wait(timeout=30) == -9
-        assert any("Killing worker sleeper-worker" in line for line in lines)
+        assert sleeper.poll() is None
+        assert connection.exists("rq:worker:sleeper-worker") == 0
+        assert any(line.startswith("Redis: removed") for line in lines)
     finally:
         sleeper.kill()
         sleeper.wait()

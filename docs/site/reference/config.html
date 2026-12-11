@@ -912,7 +912,7 @@ save the setting through the same writer, so they are backed up and audited. The
 <td>at once</td>
 <td>any admin</td>
 <td>none</td>
-<td>How many workers run the jobs expected to take longer than the long job limit (a neighbourhood or a large settle, which can run for hours). They have a lane of their own so a long job can never hold the workers kept for short ones.</td>
+<td>How many workers run the jobs expected to take longer than the long job limit (a neighborhood or a large settle, which can run for hours). They have a lane of their own so a long job can never hold the workers kept for short ones.</td>
 </tr>
 <tr>
 <td><code>queue.long_job_seconds</code></td>
@@ -932,7 +932,7 @@ save the setting through the same writer, so they are backed up and audited. The
 <td>at once</td>
 <td>any admin</td>
 <td><code>PLANETGEN_SKY_LIMIT</code></td>
-<td>The limiting magnitude of the sky charting builds for each system's neighbourhood: when a run charts sectors, the stars a system's sky shows to this magnitude are drawn over the 50 parsec cells the new sectors lie in, after the bright-star backfill, so a visitor never waits for them. A cell already drawn costs nothing. Fainter limits draw more stars and take longer: 7.5 is a dust-free naked-eye sky, about half an hour a cell on one worker. 0 turns it off; otherwise 2 to 9. The command line's --sky-limit overrides it for a run.</td>
+<td>The limiting magnitude of the sky charting builds for each system's neighborhood: when a run charts sectors, the stars a system's sky shows to this magnitude are drawn over the 50 parsec cells the new sectors lie in, after the bright-star backfill, so a visitor never waits for them. A cell already drawn costs nothing. Fainter limits draw more stars and take longer: 7.5 is a dust-free naked-eye sky, about half an hour a cell on one worker. 0 turns it off; otherwise 2 to 9. The command line's --sky-limit overrides it for a run.</td>
 </tr>
 <tr>
 <td><code>queue.unit_ceiling_seconds</code></td>
@@ -1438,11 +1438,11 @@ save the setting through the same writer, so they are backed up and audited. The
 </tr>
 <tr>
 <td><code>log_file</code></td>
-<td>Where the debug log goes; default <code>/var/log/planetgen.log</code>. With <code>debug</code> on, <code>install.sh</code>/<code>update.sh</code> create it (owned by Apache's user and group, mode 0660) and point the logrotate config at it. A login user who runs the generator from a shell must be in Apache's group (<code>sudo usermod -aG www-data &lt;user&gt;</code>, then log in again) to append to it; root can always write to it. A process that can't open it carries on without a debug log and prints one warning to stderr. Equivalent to <code>PLANETGEN_LOG_FILE</code>.</td>
+<td>Where the debug log goes; default <code>/var/log/planetgen.log</code>. With <code>debug</code> on, <code>install.sh</code>/<code>update.sh</code> create it (owned by Apache's user and group, mode 0660) and point the logrotate config at it. A login user who runs the generator from a shell must be in Apache's group (<code>sudo usermod -aG www-data &lt;user&gt;</code>, then log in again) to append to it; root can always write to it. A process that can't open it carries on without a debug log and prints one warning to stderr. Equivalent to <code>PLANETGEN_LOG_FILE</code>. The web server's user may change config.json, so a command run as root (or as any user but the file's owner) opens the file it names only where root's own scripts would (SEC.64, <code>examples/apache/rootpaths.py</code>); anywhere else it says so once and keeps no debug log.</td>
 </tr>
 <tr>
 <td><code>log_dir</code></td>
-<td>The folder of the always-on <strong>activity log</strong> (<code>planetgen.log</code>; see <a href="#the-activity-log">The activity log</a> below) and of the <strong>warm-up log</strong> (<code>warmup.log</code>, OPS.96: <code>planetgen warm</code> appends every cache warm-up to it itself, in local time with its zone, a line at the start and one at the end). Empty (the default) means the platform's standard place: <code>/var/log/planetgen</code> on Linux, <code>/Library/Logs/planetgen</code> on macOS. <code>install.sh</code>/<code>update.sh</code> create it (root and Apache's group, mode 2770; the file Apache's user and group, mode 0660). Equivalent to <code>PLANETGEN_LOG_DIR</code>.</td>
+<td>The folder of the always-on <strong>activity log</strong> (<code>planetgen.log</code>; see <a href="#the-activity-log">The activity log</a> below) and of the <strong>warm-up log</strong> (<code>warmup.log</code>, OPS.96: <code>planetgen warm</code> appends every cache warm-up to it itself, in local time with its zone, a line at the start and one at the end). Empty (the default) means the platform's standard place: <code>/var/log/planetgen</code> on Linux, <code>/Library/Logs/planetgen</code> on macOS. <code>install.sh</code>/<code>update.sh</code> create it (root and Apache's group, mode 2770; the file Apache's user and group, mode 0660). Equivalent to <code>PLANETGEN_LOG_DIR</code>. As with <code>log_file</code> (SEC.64), a command run as root writes its logs into the folder named here only where root's own scripts would; anywhere else it says so once and writes none of them there.</td>
 </tr>
 <tr>
 <td><code>log_rotation</code></td>

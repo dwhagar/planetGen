@@ -129,6 +129,7 @@ def resolve(config, rng=draw):
         return
 
     def flag(attr):
+        """The flag `attr` as it will be: what this call decided, else the config's own."""
         return decided[attr] if attr in decided else getattr(config, attr)
 
     # A habitable world and a belt together need a large star.
