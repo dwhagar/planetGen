@@ -55,17 +55,23 @@ step, with `s = regional_temperature.transport_share` (the locked share, `LOCKED
 layer a cycle reaches is thin for a day's and thick for a year's, so `C(w)` is the air column, the sea to the depth `sqrt(kappa P / pi)` (at most `OCEAN_MIXED_LAYER_M`) on the
 share `ocean_fraction` of the cell, and the ground's skin `GROUND_INERTIA sqrt(P / pi)` on the rest, for each harmonic of period `P`. That is a filter in the frequency domain:
 
-1. Each cell's steady temperature balances its mean light with the air's share (Newton's method on `eps sigma T^4 + h (T - Tm) = a (1 - A) <I>`), shifted to the stored mean.
+1. Each cell's steady temperature balances its mean light with the air's share (Newton's method on `eps sigma T^4 + h (T - Tw) = a (1 - A) <I>`, `Tw` the area mean of the
+   cells themselves, so the cells emit together what they take in together: `_mean_balance`).
 2. The ice is laid by place: the GEN.972 law (`climate_branches.IceAlbedoLaw`, its width and exponent) is moved along the temperature axis until the area mean of the cover
    is the stored `ground_ice_fraction`, then read at the cell's steady temperature; the albedo of the cell is the law's. Twice, since the ice changes the light and the light the ice.
 3. The response is the filter `1 / (B + h + i w C(w))` on the Fourier series of the light (`B = 4 eps sigma T_cell^3` the slope of the emission at the cell's mean, the transport
    solved together with the world's mean at each harmonic). What the linear filter leaves out of the fourth-power emission is put right by passes of the same filter on the
    remaining imbalance, accelerated by Anderson mixing (the filter is a preconditioner: a poor slope costs passes, not accuracy). A cold dry night needs 15 to 30 passes, a mild
    world 3 to 5.
-4. The emission `eps` is scaled until the mean of the series is the stored mean (the hot and cold places make the mean of the fourth powers more than the fourth power of the
-   mean), and what is left is added as a shift, so the area-and-time mean is the stored mean exactly. Against a time-stepped implicit integration of the same equation with one
-   heat capacity, the filter agrees to 0.3 K rms for a 0.3 bar Nitrikin-like world and 0.8 K for an Earth-like one (the tests hold the first); for a Mars-like one the two differ by
-   about 3 K rms, the implicit stepping's own error at a few steps a day.
+4. The series closes on energy and nothing is added to it afterwards (GEN.1931). `eps = ((1 - A_world) S / 4 + F) / (sigma Ts^4)` is the emissivity of the stored record (its
+   `1 / (1 + G)`, `F` the body's own heat, GEN.1932), the light the cells are given adds up to what the record takes in, and the transport moves heat between the cells and makes
+   none. So the cells emit together what the body takes in: the area-and-time mean of `T^4` is the stored `Ts^4` (`TemperatureSeries.radiating_mean_k`, to the passes'
+   tolerance). The stored temperature is the one the body radiates at. The plain mean of the series (`area_time_mean_k`) lies under it by what the hot and cold places cost,
+   since the mean of the fourth powers is more than the fourth power of the mean: about 1 K for an Earth-like world, 7 K for a Mars-like one and 60 K for an airless body that
+   turns once a month, whose night side is that cold. (Until GEN.1931 the emission was scaled until the plain mean was the stored temperature and the rest was added as a shift.
+   For a bare body that lowered the emission of rock to 0.41 of a black body's, 0.11 for one that keeps one face to its star, and its day side came out up to 1.7 times hotter
+   than its star can make any surface.) Against a time-stepped implicit integration of the same equation with one heat capacity, the filter agrees to under 1 K rms for a
+   0.3 bar Nitrikin-like world (the tests hold it).
 
 **Cost (PERF.238).** The default resolution is 12 rows by 4 columns (12 for a body that turns fewer than `MANY_TURNS` times an orbit), 8 steps a solar day, 120 steps an orbit
    and at most 1500 steps: on 310 rocky planets and moons drawn from four star types and three zones the series and `temperature_coverage.coverage` took a mean of 66 ms,
@@ -74,7 +80,8 @@ share `ocean_fraction` of the cell, and the ground's skin `GROUND_INERTIA sqrt(P
 
 Limits. The orbit is circular (the eccentricity and `flux_variation` are not in the series yet); the sea is spread evenly over the longitudes and the latitudes (no land and sea
 laid out); the ice follows the cell's mean temperature, not its season, and carries no latent heat or snow; the air shares the heat toward the world's mean at each step, one
-share for all hours (a locked world and a slow spinner near resonance use different shares, `regional_temperature.is_locked`); no place is colder than `FLOOR_K`.
+share for all hours (a locked world and a slow spinner near resonance use different shares, `regional_temperature.is_locked`); no place is colder than the body's own heat
+keeps a place with no light (`coldest_place_k`).
 """
 
 import math
@@ -96,6 +103,11 @@ LATITUDE_SAMPLES = 36
 """int: Latitudes (equal in sine of latitude, so equal in area) used to find the annual means' scale. Source tier T6, tweak level L0 (numerical)."""
 MAX_SHARE = 0.999
 """float: The transport share is cut here so the damping stays finite. Source tier T6, tweak level L0 (numerical)."""
+MIN_FLUX_W_M2 = 1e-9
+"""float: The least starlight the laws of this module place, W/m2 (`seasonal_swing`, `temperature_series`); a fainter one is refused (`SeasonalSwingError`). A black body in such
+light is at 0.26 K, a tenth of the cosmic background's 2.725 K: under it the star is no part of a body's balance, and a body kept warm by its own heat has one temperature
+everywhere (`temperature_coverage` then makes no series: GEN.1932 put the own heat in the stored temperature, so such a body no longer sits on the 2.725 K floor that used to
+say so). Source tier T6, tweak level L0 (numerical; GEN.725 row SS21)."""
 CONVERGENCE_K = 0.01
 """float: The year is repeated until no temperature moves more than this, kelvin. Source tier T6, tweak level L0 (numerical)."""
 MAX_YEARS = 40
@@ -233,7 +245,7 @@ def seasonal_swing(latitudes_deg, obliquity_deg, eccentricity, mean_k, stellar_f
     Returns:
         tuple: A `Season` for each latitude.
     """
-    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", 1e-9, None), (bond_albedo, "albedo", 0.0, 0.999),
+    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", MIN_FLUX_W_M2, None), (bond_albedo, "albedo", 0.0, 0.999),
                                    (gravity_ms2, "gravity", 1e-6, None)):
         _check(value, name, low, high)
     _check(eccentricity, "eccentricity", 0.0, 0.999)
@@ -300,20 +312,12 @@ OCEAN_EDDY_DIFFUSIVITY_M2_S = 2.5e-4
 """float: How fast the sea's heat mixes down, m2/s: the depth a cycle of period `P` reaches is `sqrt(kappa P / pi)`, 50 m (`OCEAN_MIXED_LAYER_M`) for a year and about 2.6 m for a day, the
 order of the observed mixed layers (a few metres by day, tens of metres by season). Source tier Confident educated guess from physics, tweak level L1 (set to give the 50 m of a
 year; GEN.725)."""
-FLOOR_K = regional_temperature.NIGHT_FLOOR_K
-"""float: No place of the series is colder than this, kelvin (the heat from the ground, `regional_temperature.NIGHT_FLOOR_K`)."""
 NONLINEAR_PASSES = 30
 """int: The most passes that put back the part of the emission the linear response leaves out. Source tier T6, tweak level L0 (numerical)."""
 ANDERSON_DEPTH = 6
 """int: The passes the mixing remembers. Source tier T6, tweak level L0 (numerical)."""
 NONLINEAR_TOLERANCE_K = 1.0
 """float: The passes stop when no temperature moves more than this, kelvin. Source tier T6, tweak level L0 (numerical)."""
-EMISSION_PASSES = 5
-"""int: The most times the outgoing emission is scaled to close the stored mean. Source tier T6, tweak level L0 (numerical)."""
-EMISSION_TOLERANCE_K = 1.0
-"""float: The mean of the series is taken as the stored one within this, kelvin, before the shift that makes it exact. Source tier T6, tweak level L0 (numerical)."""
-MIN_EMISSIVITY = 0.02
-"""float: The least outgoing emissivity the closure takes (a greenhouse of 98 percent). Source tier T6, tweak level L0 (numerical)."""
 TEMPERATURE_MAX_STEPS = 1500
 """int: The most time steps of a temperature series (PERF.238: the median body costs about 26 ms; `FINE` is the resolution the tests compare it with). Source tier T6, tweak level L0 (numerical)."""
 SAMPLES_PER_DAY = 8
@@ -344,14 +348,16 @@ class TemperatureSeries:
         grid (surface_cycle.Grid): The cells (rows of equal area by columns of equal longitude).
         time_days (ndarray): The time of each step, days from an equinox.
         step_days, span_days (float): The step and the span (a whole number of orbits that holds a whole number of solar days).
-        temperature_k (ndarray): `[row, column, step]`, kelvin, shifted so the area-and-time mean is the stored mean exactly.
+        temperature_k (ndarray): `[row, column, step]`, kelvin: what the energy balance gives, with nothing added afterwards (GEN.1931). The cells emit together what they
+            take in together, so the area-and-time mean of the fourth powers is the fourth power of the stored temperature (`radiating_mean_k`); the plain mean
+            (`area_time_mean_k`) lies under the stored temperature by what the hot and cold places cost.
         mean_k (ndarray): `[row, column]`, the time mean of each cell.
         albedo (ndarray): `[row, column]`, the Bond albedo of each cell (the ice law laid over the cells).
         ice_cover (ndarray): `[row, column]`, the share of each cell under ice, 0 to 1 (zeros when no ice law was given).
         share (float): The share of the contrast the air carries (`regional_temperature.transport_share`).
         solar_days, orbital_days (float): The solar day as the series holds it, and the orbit.
-        shift_k (float): The shift that was added to make the mean the stored one exactly (what the closure of the emission left, a fraction of a kelvin unless its limits were reached).
-        emissivity (float): The outgoing emissivity the mean was closed with.
+        emissivity (float): The outgoing emissivity of every cell: what the body takes in (starlight and its own heat) over what a black surface at the stored temperature
+            sends out, the `1 / (1 + G)` of the stored record.
         passes (int): The passes of the nonlinear emission that were made.
         converged (bool): Whether the last pass moved no temperature more than `NONLINEAR_TOLERANCE_K`.
     """
@@ -367,7 +373,6 @@ class TemperatureSeries:
     share: float
     solar_days: float
     orbital_days: float
-    shift_k: float
     emissivity: float
     passes: int
     converged: bool
@@ -377,8 +382,14 @@ class TemperatureSeries:
         return self.grid.row_weight[:, None]
 
     def area_time_mean_k(self):
-        """The mean over the cells (by area) and the time."""
+        """The mean over the cells (by area) and the time: the average a thermometer carried over the whole world would read. Under the stored temperature on a world with hot
+        and cold places (`radiating_mean_k`)."""
         return float(np.sum(self.temperature_k.mean(axis=(1, 2)) * self.grid.row_weight))
+
+    def radiating_mean_k(self):
+        """The temperature the cells radiate at together (GEN.1931): the fourth root of the mean, over the cells (by area) and the time, of the fourth powers. It is the stored mean
+        temperature, which is the one the body's energy balance fixes, to the passes' tolerance."""
+        return float(np.sum((self.temperature_k ** 4).mean(axis=(1, 2)) * self.grid.row_weight)) ** 0.25
 
 
 def columns_for(rotation_hours, orbital_hours, tilt_deg):
@@ -432,10 +443,22 @@ def _lay_ice(cell_mean_k, weights, law, ice_fraction):
     return cover(0.5 * (low + high))
 
 
-def _anderson(step, start):
+def coldest_place_k(internal_flux_w_m2, emissivity_sigma):
+    """
+    The coldest any place of a body can be, kelvin (GEN.1950): what its own heat alone keeps a place at that no light reaches, `(F / (eps sigma))^(1/4)`, and never under the
+    cosmic background (`constants.COSMIC_BACKGROUND_TEMPERATURE_K`, 2.725 K). Every cell takes the heat in at every hour (`_with_heat`, GEN.1932), so none can cool under
+    it: it is a bound of the balance itself, where the 20 K it replaces (`NIGHT_FLOOR_K`, "the heat from the ground") stood in for a heat that was not stored. That 20 K was
+    above the whole of a body colder than it: once the series closed on energy (GEN.1931) the map of such a body read warmer than the body at every place (a moon stored at
+    9.1 K as 11.8 K everywhere), and its passes never settled.
+    """
+    return max((internal_flux_w_m2 / emissivity_sigma) ** 0.25, constants.COSMIC_BACKGROUND_TEMPERATURE_K)
+
+
+def _anderson(step, start, floor_k):
     """
     The fixed point of `step` by Anderson mixing (depth `ANDERSON_DEPTH`): the series where one more pass moves no temperature more than `NONLINEAR_TOLERANCE_K`. Returns the series, the
-    passes made and whether it settled. The passes of a plain iteration converge slowly where the emission is steep and not at all where a night is cold and dry.
+    passes made and whether it settled. The passes of a plain iteration converge slowly where the emission is steep and not at all where a night is cold and dry. No mixed
+    state is under `floor_k` (`coldest_place_k`).
     """
     state = start
     updated = step(state)
@@ -471,35 +494,58 @@ def _anderson(step, start):
             mixed = current_g - detmath.matmul(gamma, delta_g[:used])
         else:
             mixed = current_g
-        state = np.maximum(mixed.reshape(shape), FLOOR_K)
+        state = np.maximum(mixed.reshape(shape), floor_k)
         updated = step(state)
     return updated, passes, False
 
 
-def _mean_balance(absorbed_w_m2, emissivity_sigma, transport, world_mean_k, weights):
-    """Each cell's steady temperature: `absorbed = eps sigma T^4 + h (T - Tm)`, by Newton from the fourth root of the absorbed light; `h` the transport (W/m2/K)."""
-    state = np.maximum((absorbed_w_m2 / emissivity_sigma) ** 0.25, FLOOR_K)
-    state = 0.5 * state + 0.5 * world_mean_k
-    for _ in range(40):
-        residual = emissivity_sigma * state ** 4 + transport * (state - world_mean_k) - absorbed_w_m2
-        slope = 4.0 * emissivity_sigma * state ** 3 + transport
-        step = residual / slope
-        state = np.maximum(state - step, FLOOR_K)
-        if float(np.max(np.abs(step))) < 1.0e-6:
-            break
+def _mean_balance(absorbed_w_m2, emissivity_sigma, transport, start_k, weights, floor_k):
+    """
+    Each cell's steady temperature: `absorbed = eps sigma T^4 + h (T - Tw)`, `h` the transport (W/m2/K) and `Tw` the area mean of the cells themselves (GEN.1931: the air moves
+    heat between the cells and makes none, so the cells emit together what they absorb together). Newton in each cell for a given `Tw`, from the fourth root of the absorbed
+    light, and Newton on `Tw` (from `start_k`) until it is the mean of the cells it gives: the mean of the cells answers a change of `Tw` by `sum w h / (B + h)`,
+    `B = 4 eps sigma T^3` the slope of a cell's emission. With no transport the cells do not see `Tw` and the first pass is the answer. No cell and no mean is under
+    `floor_k` (`coldest_place_k`).
+    """
+    def cells(world_k, state):
+        for _ in range(40):
+            residual = emissivity_sigma * state ** 4 + transport * (state - world_k) - absorbed_w_m2
+            slope = 4.0 * emissivity_sigma * state ** 3 + transport
+            step = residual / slope
+            state = np.maximum(state - step, floor_k)
+            if float(np.max(np.abs(step))) < 1.0e-6:
+                break
+        return state
+
+    world_k = start_k
+    state = cells(world_k, 0.5 * np.maximum((absorbed_w_m2 / emissivity_sigma) ** 0.25, floor_k) + 0.5 * world_k)
+    if transport > 0.0:
+        for _ in range(40):
+            gap = float(np.sum(state * weights)) - world_k
+            if abs(gap) < 1.0e-6:
+                break
+            emitted = 4.0 * emissivity_sigma * state ** 3
+            world_k = max(world_k + gap / float(np.sum(weights * emitted / (emitted + transport))), floor_k)
+            state = cells(world_k, state)
     return state
+
+
+def _with_heat(light_w_m2, internal_flux_w_m2):
+    """The flux a cell takes in: the starlight it absorbs and the body's own heat, the same at every cell (GEN.1932). A body with none keeps the array it had, to the last bit."""
+    return light_w_m2 + internal_flux_w_m2 if internal_flux_w_m2 > 0.0 else light_w_m2
 
 
 def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_flux_w_m2, bond_albedo, pressure_pa, gravity_ms2, ocean_fraction,
                        ice_fraction=None, ice_law=None, transmission=None, suns=(), rows=surface_cycle.CELL_ROWS, columns=None, samples_per_day=SAMPLES_PER_DAY, steps_per_year=STEPS_PER_YEAR, max_steps=TEMPERATURE_MAX_STEPS,
-                       ocean_heat_capacity_j_m3_k=WATER_HEAT_CAPACITY_J_M3_K, mixed_layer_m=OCEAN_MIXED_LAYER_M, diffusivity=OCEAN_EDDY_DIFFUSIVITY_M2_S):
+                       ocean_heat_capacity_j_m3_k=WATER_HEAT_CAPACITY_J_M3_K, mixed_layer_m=OCEAN_MIXED_LAYER_M, diffusivity=OCEAN_EDDY_DIFFUSIVITY_M2_S, internal_flux_w_m2=0.0):
     """
     The temperature of every cell of the grid at every step of the year (the module section "The temperature of every place"): `TemperatureSeries`.
 
     Args:
         rotation_hours, orbital_hours (float): The stored rotation period and orbital period.
         tilt_deg (float): The axial tilt (past 90 the spin is backwards).
-        mean_k (float): The stored mean surface temperature, which the area-and-time mean of the series is exactly.
+        mean_k (float): The stored mean surface temperature: the temperature the body radiates at, which the cells of the series radiate at together
+            (`TemperatureSeries.radiating_mean_k`, GEN.1931).
         stellar_flux_w_m2, bond_albedo (float): The flux at the planet and its mean Bond albedo (these give the outgoing emissivity as `seasonal_swing` does).
         pressure_pa, gravity_ms2 (float): The air (0 for none) and the gravity.
         ocean_fraction (float): The share of the surface that is liquid ocean (the stored `ground_ocean_fraction`).
@@ -507,8 +553,12 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
         ice_law (climate_branches.IceAlbedoLaw or None): The ice-albedo law of GEN.972; `None` keeps one albedo for every cell.
         transmission (callable or None): `surface_cycle.series`'s ring shade.
         samples_per_day, max_steps (int): The time resolution (`surface_cycle.time_step_days`).
+        internal_flux_w_m2 (float): The body's own heat in its surface balance (`climate_heat_flux_w_m2`, GEN.1932), W/m2: the same at every place and every hour, where the
+            starlight is the day side's alone. 0 for a body that stores none.
     """
-    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", 1e-9, None), (bond_albedo, "albedo", 0.0, 0.999),
+    if not (math.isfinite(internal_flux_w_m2) and internal_flux_w_m2 >= 0.0):
+        raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2}) must be a number that is not negative.")
+    for value, name, low, high in ((mean_k, "mean temperature", 1.0, None), (stellar_flux_w_m2, "flux", MIN_FLUX_W_M2, None), (bond_albedo, "albedo", 0.0, 0.999),
                                    (gravity_ms2, "gravity", 1e-6, None), (rotation_hours, "rotation period", 1e-6, None), (orbital_hours, "orbital period", 1e-6, None)):
         _check(value, name, low, high)
     _check(tilt_deg, "tilt", 0.0, 360.0)
@@ -526,8 +576,14 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
 
     sigma = constants.STEFAN_BOLTZMANN_CONSTANT
     absorbed_world = (1.0 - bond_albedo) * stellar_flux_w_m2 / 4.0
-    emissivity = min(absorbed_world / (sigma * mean_k ** 4), 1.0)
+    # GEN.1932: the surface balance holds the body's own heat beside the starlight (`climate_draws`), so the emissivity that closes it is the one of both, `1 / (1 + G)`, and
+    # the light the cells are given is what the balance leaves once the heat, the same everywhere, is taken off
+    emissivity = min((absorbed_world + internal_flux_w_m2) / (sigma * mean_k ** 4), 1.0)
     eps_sigma = emissivity * sigma
+    lit_w_m2 = eps_sigma * mean_k ** 4 - internal_flux_w_m2        # the mean starlight the cells absorb
+    if lit_w_m2 <= 0.0:
+        raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2} W/m2) is all the mean temperature ({mean_k} K) radiates, which leaves no starlight to place.")
+    floor_k = coldest_place_k(internal_flux_w_m2, eps_sigma)       # GEN.1950: no place is colder than the body's own heat keeps it
     column = regional_temperature.column_in_earths(pressure_pa, gravity_ms2)
     locked = regional_temperature.is_locked(rotation_hours, orbital_hours / (constants.DAYS_PER_YEAR * 24.0))
     share = min(regional_temperature.transport_share(column, locked), MAX_SHARE)
@@ -537,14 +593,13 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
     cover = np.zeros((rows, columns))
     passes_outer = ICE_OUTER_PASSES if ice_law is not None else 1
     for _ in range(passes_outer):
-        scale = eps_sigma * mean_k ** 4 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
-        cell_mean = _mean_balance(scale * (1.0 - albedo) * sunlight_mean, eps_sigma, transport, mean_k, weights)
-        cell_mean += mean_k - float(np.sum(cell_mean * weights))
+        scale = lit_w_m2 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
+        cell_mean = _mean_balance(_with_heat(scale * (1.0 - albedo) * sunlight_mean, internal_flux_w_m2), eps_sigma, transport, mean_k, weights, floor_k)
         if ice_law is not None:
             cover = _lay_ice(cell_mean, weights, ice_law, ice_fraction)
             albedo = ice_law.ice_free + (ice_law.ice_covered - ice_law.ice_free) * cover
-    scale = eps_sigma * mean_k ** 4 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
-    forcing = scale * (1.0 - albedo)[:, :, None] * sunlight
+    scale = lit_w_m2 / float(np.sum((1.0 - albedo) * sunlight_mean * weights))
+    forcing = _with_heat(scale * (1.0 - albedo)[:, :, None] * sunlight, internal_flux_w_m2)
 
     harmonics = steps // 2 + 1
     omega = 2.0 * math.pi * np.arange(harmonics) / span_s
@@ -552,48 +607,34 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
     spectrum_forcing = np.fft.rfft(forcing, axis=2)
     capacity_term = 1j * (omega * capacity)[None, None, :]
     weight = weights[:, :, None]
-    absorbed_mean = scale * (1.0 - albedo) * sunlight_mean
+    absorbed_mean = _with_heat(scale * (1.0 - albedo) * sunlight_mean, internal_flux_w_m2)
 
-    def solve(emission, start):
-        """The periodic temperatures for an outgoing emission `emission = eps sigma`, from `start` (or from the cells' steady temperatures)."""
-        carried = 4.0 * emission * mean_k ** 3 * share / (1.0 - share)
-        steady = _mean_balance(absorbed_mean, emission, carried, mean_k, weights)
-        steady += mean_k - float(np.sum(steady * weights))
-        state = np.maximum(steady[:, :, None] + np.zeros_like(forcing), FLOOR_K) if start is None else start
-        # The linear operator that is inverted at every pass: the emission linearised about the cell's own steady temperature (a slope that is the damping of a cycle), the air's
-        # transport towards the world's mean, and the capacity of the layer each cycle reaches. It is a preconditioner: the passes put right whatever it leaves out, so a poor
-        # slope costs passes, not accuracy.
-        inverse = 1.0 / ((4.0 * emission * steady ** 3 + carried)[:, :, None] + capacity_term)
-        coupling_denominator = 1.0 - carried * np.sum(weight * inverse, axis=(0, 1))
-        # No place can be hotter than the one that sends the hottest light it ever gets straight back out: a hot airless body with a short day (GEN.1265) overshoots otherwise,
-        # the fourth power overflows and the whole series is not a number.
-        ceiling = CEILING_MARGIN * (float(np.max(forcing)) / emission) ** 0.25
+    # GEN.1931: the emission is the one of the stored record and is not touched again. The light the cells are given adds up to what the record takes in, the transport moves heat
+    # between the cells and makes none, so the periodic temperatures emit together what the body takes in: the mean of their fourth powers is the fourth power of the stored
+    # temperature, and their plain mean lies under it by what the hot and cold places cost. (The series was closed on the plain mean before: the emission of a bare body was
+    # lowered until the mean of the map was its equilibrium temperature, which made the day side of an airless body that turns once a month 100 K hotter than its star can
+    # make any surface.)
+    steady = _mean_balance(absorbed_mean, eps_sigma, transport, mean_k, weights, floor_k)
+    # The linear operator that is inverted at every pass: the emission linearised about the cell's own steady temperature (a slope that is the damping of a cycle), the air's
+    # transport towards the world's mean, and the capacity of the layer each cycle reaches. It is a preconditioner: the passes put right whatever it leaves out, so a poor
+    # slope costs passes, not accuracy.
+    inverse = 1.0 / ((4.0 * eps_sigma * steady ** 3 + transport)[:, :, None] + capacity_term)
+    coupling_denominator = 1.0 - transport * np.sum(weight * inverse, axis=(0, 1))
+    # No place can be hotter than the one that sends the hottest light it ever gets straight back out: a hot airless body with a short day (GEN.1265) overshoots otherwise,
+    # the fourth power overflows and the whole series is not a number.
+    ceiling = max(CEILING_MARGIN * (float(np.max(forcing)) / eps_sigma) ** 0.25, floor_k)
 
-        def step(temperature):
-            spectrum = np.fft.rfft(temperature, axis=2)
-            world = np.sum(weight * spectrum, axis=(0, 1))
-            residual = spectrum_forcing - np.fft.rfft(emission * temperature ** 4, axis=2) - carried * (spectrum - world[None, None, :]) - capacity_term * spectrum
-            coupling = np.sum(weight * residual * inverse, axis=(0, 1)) / coupling_denominator
-            change = np.fft.irfft((residual + carried * coupling[None, None, :]) * inverse, n=steps, axis=2)
-            return np.clip(temperature + change, FLOOR_K, ceiling)
+    def step(temperature):
+        spectrum = np.fft.rfft(temperature, axis=2)
+        world = np.sum(weight * spectrum, axis=(0, 1))
+        residual = spectrum_forcing - np.fft.rfft(eps_sigma * temperature ** 4, axis=2) - transport * (spectrum - world[None, None, :]) - capacity_term * spectrum
+        coupling = np.sum(weight * residual * inverse, axis=(0, 1)) / coupling_denominator
+        change = np.fft.irfft((residual + transport * coupling[None, None, :]) * inverse, n=steps, axis=2)
+        return np.clip(temperature + change, floor_k, ceiling)
 
-        return _anderson(step, state)
-
-    # The outgoing emission is closed by the stored mean: the part of the world that runs hot or cold makes the mean of the fourth powers more than the fourth power of the mean, so the
-    # emission is scaled until the mean of the series is the stored one, and the shift that is left is rounding.
-    emission = eps_sigma
-    temperature, passes, converged = solve(emission, None)
-    for _ in range(EMISSION_PASSES):
-        mean = float(np.sum(temperature.mean(axis=2) * weights))
-        if abs(mean - mean_k) < EMISSION_TOLERANCE_K:
-            break
-        emission = min(max(emission * (mean / mean_k) ** 4, MIN_EMISSIVITY * sigma), sigma)
-        temperature, more, converged = solve(emission, temperature)
-        passes += more
-    shift = mean_k - float(np.sum(temperature.mean(axis=2) * weights))
-    temperature = temperature + shift
+    temperature, passes, converged = _anderson(step, np.maximum(steady[:, :, None] + np.zeros_like(forcing), floor_k), floor_k)
     return TemperatureSeries(grid, light.time_days, light.step_days, span_days, temperature, temperature.mean(axis=2), albedo, cover, share, light.solar_days,
-                             light.orbital_days, float(shift), emission / sigma, passes, converged)
+                             light.orbital_days, emissivity, passes, converged)
 
 
 @oddities.register("seasons_from_tilt")
