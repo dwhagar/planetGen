@@ -37,6 +37,7 @@ queried for the one not given. The `retrieved` date written is `KEPLER_RETRIEVED
 is not set. `--check` passes when every number is within 0.2 percent of the file's (the optimizer may move the last digits).
 """
 
+import argparse
 import json
 import math
 import os
@@ -294,14 +295,24 @@ def close(a, b, tolerance=2e-3):
     return a == b
 
 
+def options(argv):
+    """The parsed command line. A flag the script does not know is an error and `--help` prints the usage, so neither fetches or writes."""
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n\n")[0])
+    parser.add_argument("--inj", metavar="PATH", help="the injection table, a file in place of the archive")
+    parser.add_argument("--stellar", metavar="PATH", help="the stellar table, a file in place of the archive")
+    parser.add_argument("--check", action="store_true", help="compare with the committed file, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Reads `--inj` and `--stellar` (each takes the next argument) or the archive for the one not given, then writes the
-    file and prints its path, or with `--check` compares it (`close`) and prints "ok". Other arguments are ignored."""
-    injection_path = argv[argv.index("--inj") + 1] if "--inj" in argv else INJECTION_URL
-    stellar_path = argv[argv.index("--stellar") + 1] if "--stellar" in argv else STELLAR_URL
+    file and prints its path, or with `--check` compares it (`close`) and prints "ok". Any other argument is an error."""
+    arguments = options(argv)
+    injection_path = arguments.inj or INJECTION_URL
+    stellar_path = arguments.stellar or STELLAR_URL
     retrieved = os.environ.get("KEPLER_RETRIEVED", "2026-10-23")
     document = build(load(injection_path), load(stellar_path), retrieved)
-    if "--check" in argv:
+    if arguments.check:
         with open(OUT, encoding="utf-8") as handle:
             if not close(json.load(handle), document):
                 raise SystemExit(f"{OUT} is not what this writes; run the script")

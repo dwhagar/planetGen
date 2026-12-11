@@ -6,7 +6,7 @@ The page of one body a belt keeps (GEN.1070): its designation, status, mass, siz
 
 `member_info(conn, belt_id, rank)` reads a stored belt and answers the structure of the member of that rank: the entry the belt's information page lists for it (`physics/belt_page.stored_bodies`,
 so the two pages never differ), its orbit (the elements as they were saved, with the closest and farthest distance and the period the star's mass gives), its share of the belt's mass, the
-belt it is a member of (its designation, the star it goes round, where it came from and what shaped it) and the designations of the heavier and the lighter neighbour. A rank above the number of
+belt it is a member of (its designation, the star it goes round, where it came from and what shaped it) and the designations of the heavier and the lighter neighbor. A rank above the number of
 bodies the belt keeps individually names a body that is drawn on demand and never stored: it has no page here yet. `GET /api/objects/<ref>/belt-members/<rank>` serves it and the member's page shows it.
 Nothing here is stored.
 """

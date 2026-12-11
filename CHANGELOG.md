@@ -2,6 +2,28 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5165+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The guard list names the old-schema fixture test, and the database column inventory lists Train 74's climate heat flux column, so both checks are green on main again.
+
+### Fixed
+
+- TEST.962: `test_guard_list.py::test_every_test_file_that_walks_the_tree_is_on_the_guard_list` was red on main since PR 7836 (TEST.929), whose new `tests/test_old_schema_fixtures_kept.py` walks the tree but was not on `scripts/data/guard_tests.txt`. It is now listed.
+- DOC.128: `docs/generated/database-columns.md` lacked `climate_heat_flux_w_m2` (migration 0289, Train 74), so `build_reference_inventory.py --check` and `test_docs_site.py::test_the_code_inventories_are_up_to_date` (with `PLANETGEN_GLOBAL_DOCS=1`) were red on main. The inventory and its site page are rebuilt from the scripts.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5164+db289.gen150.api15] - 2026-12-11
+
+**Headline:** `--help` and a mistyped flag of nine scripts print the usage or an error instead of fetching and rewriting files.
+
+### Fixed
+- OPS.399: nine scripts looked for the one flag they knew in `sys.argv` and ran in full on anything else, so `build_body_tables.py --chek` rewrote `schema.sql` and `fit_kepler_recovery.py --help` fetched the archive and rewrote its data file. `build_atmosphere_recipes.py`, `build_body_tables.py`, `build_unit_ladders.py`, `build_unit_registry.py`, `constants_census.py`, `fit_comet_admission.py`, `fit_jwst_selection.py`, `fit_kepler_recovery.py` and `fit_mass_radius_sample.py` now read their command line with argparse (`--help` prints the usage; an unknown flag is an error with exit 2, before any fetch or write). `test_script_options_are_checked.py` copies each into a stand-in tree with a sentinel where it writes and runs it with `--help`, `-h` and a mistyped flag. The nine scripts that already stop on a wrong command line (a count or a keyword) are unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5163+db289.gen150.api15] - 2026-12-11
 
 **Headline:** A train can no longer drop an old-schema fixture a test still loads.
