@@ -74,6 +74,7 @@ tests/test_number_guard.py
 tests/test_object_uids.py
 tests/test_oddities_wiring.py
 tests/test_oddity_plausibility.py
+tests/test_old_schema_fixtures_kept.py
 tests/test_one_wrapper_run.py
 tests/test_page_shell.py
 tests/test_phenomena_registry.py

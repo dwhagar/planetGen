@@ -2,6 +2,269 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5167+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A system name of only white space is refused where it is chosen, instead of stopping the naming of the whole system.
+
+### Fixed
+- GEN.2054: A system's stars are named from the first word of its name, and a name of only spaces, tabs or line breaks has no word, so the naming of the whole system stopped. `planetgen system --name '  '`, or a system file whose name was blank, ended with "list index out of range" and a held run; `planetgen phenomenon --anchor-system --name '  '` ended in a traceback; and `POST /api/systems` with such a name answered 400 "system generation failed: list index out of range". Each now refuses the name before anything is generated, saying it has nothing but white space and that leaving the name out draws one, as renames already refused a blank name. A lone phenomenon (a nebula, or a black hole or neutron star with no system) is refused such a name too, where it was saved blank before.
+- A system file's name now follows the rules of `--name`: it must be text (a number in its place stopped the naming the same way) and at most 200 characters.
+- An empty name is still no name: a name is drawn, as before. A name with a letter in it is taken as it was.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5166+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The system description builder, the body columns table, the belt page and the package's start-up now say what the code does, and the describe package's comments use American spelling: 40 docstrings are new, 20 corrected or extended, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 10b, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It covers the two files an earlier slice left until Train 74 merged (PR 7835, which took over PR 7719), `src/planetgen/describe/build.py` and `src/planetgen/db/body_fields.py`; the belt page module `describe/belt_info.py`, which slice 3 left for Train 71; the package's own `src/planetgen/__init__.py`; the British spellings slice 3 left in the comments of six more describe modules, with the one left in `generation/run_galaxy.py`; and the one function slice 3 left without a docstring, in `describe/stored_phenomena.py`.
+- Statements that were not true are corrected:
+  - `describe/build.py` said its wording "is reworked by GEN.221, not here". GEN.221 is done (release 8.0.1788 made the star, class, life, depth, comet and binary sentences short and plain), so the module note says so, and it names the renderers that format the quantities (`describe/html.py`, `describe/text.py`, `describe/markdown.py`).
+  - `db/body_fields.py` gave the `parent_type` default of a moon (`'planet'`) and of a planet (`'star'`) but not of a rogue planet (`'free'`).
+  - `__init__.py` named `create-cache-dir.sh` without its folder, twice; it is `examples/apache/create-cache-dir.sh`.
+- New text on what had none: the 32 functions of `describe/build.py` that had no docstring (the inline quantities in the units the objects store, the star, black hole, neutron star and binary sections, the planet facts and section, the belt and comet sections, the overview) and the dose helper inside `_radiation_block`; `belt_info.belt_of`; `stored_phenomena._rogue_kind`; `__init__._writable`; and `ALL`, `F`, `NAME_WIDTH` and `COMMENT_GAP` in `body_fields.py`. The notes of `describe` (the stars beyond a pair and the pairs of inner nodes that hold planets are child sections too), of the belt page (the name of its star and the planets the belt made), of `promoted_planets` (what its two last arguments are, and that a planet row with no `uid` is left out), of the package (importing it first points numba's cache at a folder the process can write) and of `choose_numba_cache_dir` are extended, and the module note of `build.py` says how its helpers are grouped.
+- American spelling in comments and docstrings: "colour", "neighbour", "neighbours", "neighbouring" and "aluminium" are "color", "neighbor", "neighbors", "neighboring" and "aluminum" in `describe/build.py`, `model.py`, `html.py`, `belt_info.py`, `belt_member_info.py`, `field_member_info.py`, `heavy_rows.py` and `irregular_moon_info.py`, and in `generation/run_galaxy.py`. Names in the code (`atmosphere_colour`, `_colours`, `hex_colour`) are code and stay as they are.
+- First lines of existing docstrings changed, for the generated pages: `NUMBA_CACHE_DEFAULT` in `src/planetgen/__init__.py`, `_al26_ratio` in `describe/belt_info.py`, `_sky_sentences` in `describe/build.py`, `swatch` and `inline` in `describe/model.py`, and `_report_fill_order` in `generation/run_galaxy.py`.
+- How it was checked: for the 12 Python files the parsed code (Python's `ast`) is the same before and after once the docstrings are taken out, so nothing that executes moved; the three `CREATE TABLE` statements that `body_fields.py` writes into `schema.sql` are the same text before and after; no added line writes an SQL write word before a table name; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5165+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The guard list names the old-schema fixture test, and the database column inventory lists Train 74's climate heat flux column, so both checks are green on main again.
+
+### Fixed
+
+- TEST.962: `test_guard_list.py::test_every_test_file_that_walks_the_tree_is_on_the_guard_list` was red on main since PR 7836 (TEST.929), whose new `tests/test_old_schema_fixtures_kept.py` walks the tree but was not on `scripts/data/guard_tests.txt`. It is now listed.
+- DOC.128: `docs/generated/database-columns.md` lacked `climate_heat_flux_w_m2` (migration 0289, Train 74), so `build_reference_inventory.py --check` and `test_docs_site.py::test_the_code_inventories_are_up_to_date` (with `PLANETGEN_GLOBAL_DOCS=1`) were red on main. The inventory and its site page are rebuilt from the scripts.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5164+db289.gen150.api15] - 2026-12-11
+
+**Headline:** `--help` and a mistyped flag of nine scripts print the usage or an error instead of fetching and rewriting files.
+
+### Fixed
+- OPS.399: nine scripts looked for the one flag they knew in `sys.argv` and ran in full on anything else, so `build_body_tables.py --chek` rewrote `schema.sql` and `fit_kepler_recovery.py --help` fetched the archive and rewrote its data file. `build_atmosphere_recipes.py`, `build_body_tables.py`, `build_unit_ladders.py`, `build_unit_registry.py`, `constants_census.py`, `fit_comet_admission.py`, `fit_jwst_selection.py`, `fit_kepler_recovery.py` and `fit_mass_radius_sample.py` now read their command line with argparse (`--help` prints the usage; an unknown flag is an error with exit 2, before any fetch or write). `test_script_options_are_checked.py` copies each into a stand-in tree with a sentinel where it writes and runs it with `--help`, `-h` and a mistyped flag. The nine scripts that already stop on a wrong command line (a count or a keyword) are unchanged.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5163+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A train can no longer drop an old-schema fixture a test still loads.
+
+### Fixed
+- TEST.929: Train 73 dropped `schema_v283.sql.gz` while `test_migration_nebula_radius_indexes.py` still loaded it, and the test was red on main until Train 74 restored it. `test_old_schema_fixtures_kept.py` reads every test module for `load_old_schema` and `downgrade_to` calls (a number, a module constant, `alembic_runner.BASELINE_VERSION`, `migration_number("name")` with a `- k`, or the numbers of a `parametrize("version", [...])` list of a module that passes a variable) and requires the fixture file and its `- v<N>:` line in the folder's README (the baseline excepted); its own tests read the forms and name a version with no file. The check found two loaded fixtures with no README line (v238, v239): the lines are added. The draft of the guard is Lane 14's.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5162+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The check of a close pair's light takes its bound from the eclipse law, and no longer fails on `main`.
+
+### Fixed
+- TEST.887: `tests/test_circumbinary_light.py` asked every planet of the first close pair its seeds give to keep more than 0.99 of its light. That was the number of the pair the seeds once gave. The pair they give now (two red dwarfs 8.5 radii apart, with planets tilted 5 to 6 degrees to the pair's plane) leaves two of its planets 0.976 and 0.977, which is what the law gives them, so the test failed on `main` and the product was not at fault. The bound is now the law's. Seen from the pair's own plane, two equal stars a distance `s` apart lose `8 R / (3 pi^2 s)` of their light at any distance of the planet (the overlap of two equal disks along a central track is `16 R^3 / 3`); `eclipses.pair_light_lost` is held to that for three separations. Every planet of the pair keeps between 1 less its pair's edge-on loss and 1, exactly what its own tilt gives, and no less than a planet tilted less. One check passes only by refusing: a factor under the edge-on share, and a factor of all the light, are not lawful.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5161+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The checks of a giant's hot cloud decks build the giants they need, and no longer fail on `main`.
+
+### Fixed
+- TEST.886: three tests of `tests/test_hot_cloud_deck.py` read the giants of seeds 111 and 127. Those seeds no longer draw a giant, so `test_a_giant_of_a_star_stores_its_decks_and_nothing_else_does` failed on `main` at "assert giants" and the two tests that take the first giant of the same seeds stood on the same ground; the product was not at fault. The bodies are now built for the case (TEST.714: no seed is pinned): a giant of 318 and one of 95 Earth masses and two rocky planets, each round a G2V star, generated whole. A giant is in 5 of 120 default systems, so a search of seeds would build about 25 systems to find one; the file now runs in 9 seconds.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5160+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The check of the melt's sulfur in the air solver builds the hot worlds it needs, and no longer fails on `main`.
+
+### Fixed
+- TEST.885: `test_a_hot_body_in_the_solver_keeps_less_sulfur_gas_with_the_melt_than_without` read one body of seed 137, a lava world at 2,860 K whose sulfur gases stood at 30,000 kPa without the melt. The generator no longer draws that body there (the first planet of the seed is an airless body at 926 K), so the test failed on `main` with 0.0 kPa on both sides; the product was not at fault. The check now builds three hot worlds under thick airs (one Earth mass at 0.2, 0.13 and 0.09 AU of a G2V star) and holds the statement where it is made: every step of the solver asks the sulfur balance with the capacity of the molten layer under that step's own surface, and once the volcanoes give more than the crust holds, the balance of such a step leaves less sulfur in the air with the melt than without, by what the melt took. A solver that passes no capacity, or the capacity of another temperature, fails it.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5159+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The greenhouse table no longer cools the ground when a world's air holds twice the infrared-active gases: the five bodies the radiation sweep caught (hydrogen chloride and fluoride, carbon dioxide with carbon monoxide, steam) now warm with more gas as the model does.
+
+### Fixed
+- **Twice the infrared-active gases cooled the ground on five bodies of the radiation sweep (TEST.867).** The table read Almiiz Ananar VIII (a class W world with 22 kPa hydrogen chloride and 19 kPa hydrogen fluoride in 55 kPa of air) 4.8 percent colder for twice the infrared-active gases (258.2 K to 245.9 K), Ilpekkos A III (a class N world, 1.4 MPa carbon dioxide and 0.54 MPa carbon monoxide) 721 K to 643 K, Otanis Racyon IIIb (class B, 36 MPa carbon dioxide and 12 MPa carbon monoxide) 186 K to 167 K, Alalgiebas IV (class E, carbon monoxide and nitrogen) 87.0 K to 85.8 K, and Osuebi II (class N, steam and carbon dioxide) 478 K to 466 K; the radiative-convective model warms all five. The table is refitted on the model's answers for the airs around those bodies and their doubled twins (with a penalty on a twin that reads under its air, never a clamp), on hot dense carbon monoxide and steam airs with their dissociation products, on hot dense steam airs of 3 bar to 1,000 bar, on cold carbon monoxide, methane and hydrogen airs, on 1,500 airs of the generator's own warm draws, on hydrogen and helium airs, on Earth air with a trace gas and on hydrogen envelopes and giants. Of 703 kept airs of the sweep 146 cooled the ground for twice the gases before (29 by more than 1 percent, the worst 37 percent) and 129 do now, none by more than 1 percent (the worst is 0.86 percent). The rule (1 percent) and the test are unchanged.
+- **GEN.2030: the table read hot dense steam far too hot.** A 1e8 Pa steam air at 1,057 W/m2 and g 3.14 read 2,245 K on the old table and the model gives about 950 K; other steam airs of 5 to 120 bar at 1,300 to 2,100 W/m2 read 13,000 to 18,000 K against the model's 900 to 1,200 K, and one body of the oddity test ran into the ionization ceiling. The refit trains on 356 solved hot steam airs of 3 to 1,000 bar and the oddity test passes. The ceiling is unchanged.
+- **The table reads the warm airs of 300 to 500 K closer than before.** On 396 non-hydrogen validation airs of 300 to 500 K the median error is 1.9 percent (2.8 on the old table), the 5th and 95th percentile of the signed error -9.0 and +5.9 percent (-16.6 and +9.2), the signed median -0.2 percent (-0.5), and the 95th percentile of the absolute error 13.1 percent (20.0). The old bounds on the thick airs (`ocsxv`, `coxv`, `hotdv`) and on the envelopes, the Earth trace gases and the hydrogen-helium air are held, none loosened.
+
+- **GEN.2048: the table read rock-vapour airs of lava worlds up to seven times too hot.** A 0.098 Earth-mass body at 0.052 au (the arrakis example under run seed 5: T_e 3,528 K, 8.8 MW/m2 absorbed, 44 bar of silicon monoxide vapour) was read at 25,825 K, 7.3 times its effective temperature, above the 17,953 K ionization ceiling, which raised `CeilingReached` in `test_examples`. No training set held a rock-vapour air; the main table reads 6,869 K (1.95 times) there by luck of its fit. The refit adds 800 solved rock-vapour airs (silicon monoxide rich and oxidized with the silicate's other vapours, 0.1 to 900 bar, 2,000 to 340,000 W/m2 absorbed, `cold --silicate`; 790 converge, 541 to 4,407 K) and 5,500 cold class E airs around the radiation sweep's class E airs so the doubling rule holds there, and 480 Earth-air airs scattered around the air of `test_climate_sweep` so its response to the flux stays over the published sensitivity (0.544 K per W/m2 on the last step against the bound 0.541; 0.538 before these airs; main 0.548); the arrakis body now reads 8,908 K (2.5 times). No bound or test is loosened: all 76 table tests pass. The figures of the other bullets above were measured on the fit before this one except the 300 to 500 K band, which is remeasured on this fit.
+
+### Changed
+- **The table's accuracy on the generator's own airs.** Median relative error 1.3 percent (1.5 on the old table), 90th percentile 7.7 (8.5), 99th 31.0 (40.8), largest 62 (122). The temperature and class of warm and hot airs shift slightly everywhere; the Earth analog baseline is recommitted by the physics review.
+- **Known limit, filed as GEN.2044.** `test_surface_air_runaway_start` fails with this table: a Venus twin (16.9 hour day, 1.74 times its 1D runaway limit) keeps a 410 K ocean because the radiative-convective column's humidity falls to nothing aloft (Manabe and Wetherald), where the saturated column the published limits are worked for reads 517 K. It is a model bug the table cannot fix.
+
+### Added
+- **Direct tests for each body (TEST.867).** `test_greenhouse_validation.py` reads the five airs at 1, 1.5, 2 and 3 times their infrared-active gases against the model's own answers (within 10 percent, rising), and a new thick set `near6v` (67 airs) has a bound (median 4.0 percent, 90th percentile 20.5).
+
+generation-affects: fill
+
+## [8.0.5158+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The laws of a cold classical pair, two near-equal small bodies on a shared center, are written and tested; nothing in the generator calls them yet.
+
+### Added
+- GEN.2004 slice a: `physics/small_body_pairs.py` holds the laws of two equal bodies on a shared center, the shape chosen for the cold classical binaries (22 percent of the cold classical bodies, [R4207] via [R3304]; about 20 percent for the fainter ones, [R5398]). The ratio of the two diameters is uniform between 0.575 and 1 (the brightness differences of the surveyed binaries, 71 percent over 0.7 against 20 of 24 observed); the mass of the lighter member follows at one density; the distance between them is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, never under contact and never past the stable limit (`clearance_ledger.moon_hill_fraction`); the period is Kepler's third law with both masses (`relations.orbital_period`) and each member's distance from the center follows from the masses. `draw_pair` gives the whole `Pair` for the heavier member a caller has. The mutual orbit starts circular and the tide settles it. Stand-in rows PR1 to PR4 (6.345), the survey paper registered as [R5398], the wiring register names GEN.2004 (slice b) as the reader. Tests: `tests/test_small_body_pairs.py`.
+
+generation-affects: none
+
+## [8.0.5157+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A world kept warm by its own heat no longer shows cold poles and a warm equator that its star cannot make.
+
+### Fixed
+- **The climate bands spread a body's whole temperature by its starlight** (GEN.1969, bug). Since GEN.1932 the stored temperature of a body holds its own heat beside the starlight it absorbs. The heat comes up through the ground everywhere alike and at every hour; only the starlight is stronger at the equator and by day. The seven bands still spread the whole temperature by the light's pattern. A world of ice and rock 222 au from a white dwarf, kept at 20.9 K by its own heat, was stored with poles at 19.1 K and an equator at 21.8 K, where its star gives 27 millionths of its balance and its temperature map has 0.0002 K between its coldest and its hottest place.
+- A band now takes the heat and its share of the light. With `f` the heat's share of the surface balance (`regional_temperature.own_heat_share`), a band that would radiate `p` of the mean balance with no such heat (what the light and the air's carrying of it give it; `I / <I>` on a world with no air) radiates `f + (1 - f) p` of it: the heat is added as heat, after the air's share. The day and night swing is the starlight's alone (`regional_temperature.swing_k`: `1 - f` of it where the air and the ground damp it; with no damping noon is `(4 - 3 f)^(1/4)` times the mean and the night `f^(1/4)` times it).
+- A body with no heat of its own stored keeps its bands to the last bit. One that is all its own heat has one temperature in every band, at every hour.
+- **Census** (120 systems, 1,893 planets and moons, 1,715 of them with bands, the same seeds before and after): the bands move on 1,653 bodies (all but 62 moons whose bands are read off the temperature map), by over 0.1 K on 990, over 1 K on 233 and over 10 K on 28. No contrast between a body's warmest and coldest band grows. Where the heat is over half of the balance (523 bodies) the contrast falls from 1.45 to 0.20 K at the median; where it is under a hundredth (438 bodies) a band moves by 0.004 K at the median. The 28 moves over 10 K are night centers of planets that keep one face to their star: 62 such centers sat on the 20 K night floor and now hold what the body's own heat keeps there, 20.8 to 117.3 K (28.3 K at the median). On a body that turns the largest move is 5.4 K. The day and night swing moves by 0.42 K at the most. One runner-up class score moves in the third digit (the class stays). No class, no air, no life stage and no stored temperature changes, and nothing of the temperature map.
+
+Reuse: the surface balance `temperature_coverage.starlight_w_m2` works the starlight from, now one function both read (`regional_temperature.surface_balance_w_m2`).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5156+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The temperature map of a world colder than 20 K is the world's own again, and a night side is as warm as the world's own heat keeps it.
+
+### Fixed
+- **The map of a body colder than 20 K read warmer than the body** (GEN.1950, bug). Every place of the temperature map was held at 20 K or more, a stand-in for "the heat from the ground" from before that heat was stored. On a body stored under 20 K that is above the whole body. Until GEN.1931 the map was then scaled back to the stored temperature, which hid it. With the energy closure of GEN.1931 the map of every such body read warmer than the body at every place and every hour, and the solver's passes never settled (30 passes each, where 1 or 2 are enough). In the review's census 601 of 1,715 bodies with a map are stored under 20 K: a moon stored at 9.1 K mapped as 11.8 K everywhere.
+- Since GEN.1932 every place takes the body's own heat in at every hour, so no place can cool under what the heat alone keeps a place at that no light reaches, `(F (1 + G) / sigma)^(1/4)`. That bound, and never less than the cosmic background of 2.725 K, is now the coldest a place can be, in the map (`seasonal_swing.coldest_place_k`) and in the seven bands. It is a bound of the energy balance itself. The 20 K stand-in is retired (`regional_temperature.NIGHT_FLOOR_K`).
+- **What else moves: night sides.** A place the 20 K floor held is now as warm as the body's own heat keeps it. Every body with a map stores its heat (1,715 of 1,715 in the census); alone it gives 6.2 to 349 K, 14.6 K at the median.
+- **Census** (120 systems, 1,893 planets and moons, 1,715 of them with a map, the same seeds before and after): the coldest or the hottest place of the map moves on 700 bodies. The 601 stored under 20 K: every one read above its stored temperature at its coldest place before (544 had one temperature everywhere), none does now; the coldest place is 0.61 to 1.00 times the stored temperature and the hottest 1.00 to 1.23 times. The 85 warmer bodies whose coldest place sat on exactly 20 K (84 of them airless): 79 go down, to 8.7 K at the least, and 6 go up, to 27.0 K at the most, where the body's own heat alone keeps more than 20 K. 14 more move in far digits (0.016 K at the most). The night ring of one planet that keeps one face to its star goes from 20.0 to 14.8 K, and 19 moons whose bands are read off the map follow it. The hours outside in a day fall on 22 bodies, all of class T at 13.8 to 19.8 K under a thin air, whose map read warmer than the body everywhere (on 3 the cold is the limit now where the air supply was). The livable share moves on 15 bodies (0.046 to 0.035 at the most) and the temperature score on 11 (0.447 to 0.442 at the most): all of them airless bodies that turn, whose coldest hour sat on the old floor. No class, no air, no life stage and no stored temperature changes.
+- **Known limit, not changed here** (GEN.1963). On a body that keeps one face to its star the night side at its own heat's temperature is the answer. On a body that turns, a place reaches the floor only where the series overshoots a night: it samples a day about eight times, and fewer where a year has many days, and the night of a bare surface rings between the samples (the Moon as a check: its night reads 23 to 181 K in this series, the 23 K being the floor, where the Moon's night is near 100 K). In the census 17 airless bodies that turn, stored over 50 K, have samples on the floor. This fix moves the floor's value and not the ringing, which the rework of the series' time sampling takes (GEN.1963).
+
+Reuse: `seasonal_swing._with_heat` (the own heat every cell takes in, GEN.1932) and `constants.COSMIC_BACKGROUND_TEMPERATURE_K` (the floor of the stored temperature itself).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5155+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A giant's heat is never worked for an age borrowed from one known planetary system.
+
+### Fixed
+- **The heat of a giant fell back to 4.6 Gyr when its star had no age** (GEN.1944, bug). `giant_heat.of` took that age, the age of one known system, for a body whose host carried none. No generated body reaches the line: a planet's star always has an age, and a planet with no star carries its own age on its host. That was traced on the five systems of the 120-system census that hold gas giants (38 calls), on 12 more of its systems (no call: a body that is no giant never asks) and on 16 planets with no star built at four masses (96 calls): 134 calls for a giant's heat, none of them with no age. The fallback is removed and a giant with no age is refused by name, so a caller that loses the age is found and is not handed a number that looks right. Generated output does not change.
+
+generation-affects: none
+
+## [8.0.5154+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The ring a planet inside its snow line keeps from a fallen moon or a comet is worked out as the bare rock it is.
+
+### Fixed
+- **Every ring's history was that of an icy ring** (GEN.1943, bug). `rings.apply` works out whether a planet's ring keeps its ice (the planet lies beyond its star's snow line; a moon takes where it was born), draws the comets with that answer and builds the stored ring with it. The history between the two (`ring_origin.ring_origin`: what a fallen moon or a comet leaves after it has spread and the meteoroids have worn it, and the dust ring that small moons keep) was always worked for an icy ring. Rock is denser than a ring's ice, so the Roche limit of a rocky ring is under 0.8 of the icy one and its annulus under 0.55 of the area: a heavy ring is denser there and spreads faster (3e20 kg round a giant at 1 AU keeps under half the mass after a billion years), a light one offers the meteoroids less area and lasts longer (3e16 kg keeps over twice the mass after ten million years).
+- `ring_origin.ring_origin` takes `cold` and hands it to `spread` and `dust_supply_mass_kg`; `rings.apply` passes its own answer. The law of a planet beyond its snow line is unchanged.
+- In the review's census of 120 systems three rings inside the snow line change their kind (two broad rings become narrow, and one narrow ring left by a broken moon gives way to the dusty ring of the planet's small moons), and 57 rings of other systems change their mass, 56 of them the dusty rings of small moons, by 0.25 to 1.06 times (median 0.975). Ringed bodies go from 245 to 241. The ring code takes its draws in sequence, so in the three systems where a ring changes its kind every draw after it moves: ten bodies farther out change, gain or lose a ring, and in two of those systems the planets of a second star are named again, and four life stages and two stored temperatures (by under 0.4 percent) change with the draws, with no physics behind it. No class changes.
+
+Reuse: the `cold` answer `rings.apply` already works out, and `ring_origin.spread`, `roche_limit_km`, `annulus_area_m2` and `dust_supply_mass_kg`, which already took it.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5153+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The magnetic answer of a thin or slowly stirred ocean is two thirds of what it was: the shell's own factor is a third, not a half.
+
+### Fixed
+- **The thin-shell induction number had a divisor of 2 where the shell gives 3** (GEN.1940, bug). An ocean in a changing field answers as a conducting shell with `|A| = x / sqrt(1 + x^2)`. The field drives a current sheet `K sin(theta)` in the shell, `K = i omega sigma h r (B + B_i) / 2` by Faraday's law round a circle of latitude, and that sheet makes the uniform field `B_i = -(2/3) mu0 K` inside itself, so `x = omega mu0 sigma h r / 3`. `magnetism._ocean_and_core_moment` divided by 2. An ocean many skin depths thick answers with 1 either way (Europa's 100 km ocean: 0.9993 where it read 0.9997, 103 nT at the equator as before); an ocean with `x` under 1, a thin layer, a weak brine, a partial cover or a field that turns slowly, had half again the induced moment it has, and its core, which answers the field the ocean lets through, answered a little less than it does.
+- The check is from first principles and uses no formula of the module: a sheet `K sin(theta)` on a sphere is a dipole of `(4 pi / 3) r^3 K`, so 10 cm of sea water on a moon with no lid answers with `(2 pi / 3) omega sigma h r^4 B`.
+- In the review's census of 120 systems the induced moment changes on 494 of the 767 bodies that have one, to between two thirds and 1.006 of what it was (median 0.99), and no other stored number changes.
+
+Boss chose "Use the derived factor, one third" on the question card (12-01).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5152+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The air of a cold giant lists only the methane, ammonia and water vapor its stored 1 bar level can hold.
+
+### Fixed
+- **A giant stored more of its ices than its own level carries** (GEN.1938, bug). A giant, a brown dwarf and an envelope store the air of their 1 bar level at that level's own temperature. The mixture is quoted for a thinner and warmer layer (for a planet 0.3 bar at 1.33 times the effective temperature, where the stored level is 1 bar at 1.07 to 1.31 times), and the stored partial pressures were that mixture times 1 bar. A saturation pressure is a pressure, so the share of a gas a level carries falls as the level gets deeper and cooler: on a grid of 108 test giants 33 stored a gas over its saturation pressure at the stored temperature, methane up to 229 times, ammonia up to 786 times and water vapor up to 11 times.
+- The stored level holds each gas with a saturation curve to what it carries at its own temperature, `P_sat(T) / 1 bar` of the air, and the gases under their curves fill the rest in the proportions they had (`mixture_giant.held_at_level`). A 72 K level holds 0.4 percent of methane; a 165 K level holds 1.8 parts in a thousand of ammonia and 2.4 parts in a billion of water vapor. Argon, krypton, xenon and hydrogen chloride are held the same way on the coldest bodies: the hold reads the curves the mixture's own cap reads. What is taken out is cloud under the level and is not stored.
+- The ices follow the temperature and the temperature follows the greenhouse of the ices, so the two are found together by the fixed point that already finds the temperature: every step holds the ices at the temperature it starts from, and the stored partial pressures are held once more at the stored temperature, so no body stores a gas over the saturation pressure of its own level. All 108 test giants settle, in 12 steps or fewer as before, and their 1 bar temperature moves by -4.4 to +2.8 K.
+- A giant with nothing over its curve at any step stores the numbers it stored before, to the last bit.
+- In the review's census of 120 systems 68 of the 288 planets with an envelope store a different air: a gas of more than 1 Pa falls by over half on 40 of them (ammonia on 30, hydrogen chloride on 15, methane on 13, water vapor on 9), and their 1 bar temperature moves by a median of 1.3 percent, from 26 K cooler to 12 K warmer. Another 102 store the air they had and a temperature within 3 parts in 100,000 of the one they had, the solver having reached it by other steps. No class and no life stage changes.
+- **A hot step no longer stops a giant's build** (Train 74). The cap of lithium chloride is the NASA database's own curve, which covers 300 to 6000 K, and a hot step of the air solver (6480.5 K) was refused by the database ("no thermodynamic fit") and stopped the build of a hot giant. Above the top of the fits the curve goes on by Clausius-Clapeyron from the top edge, with the fit's own heat of vaporization over its last 100 K (`mixture_giant.nasa_saturation_pa`, registry BD5 changed in place): no value is made up and no temperature is clamped. The gas table holds no critical temperature for lithium chloride, so the cap is never dropped for being above one. A test asks the hot step directly.
+
+Reuse: `saturation.saturation` and `mixture_giant.nasa_saturation_pa`, through one reader (`mixture_giant.cap_bar`) that the mixture's own cap (`_over_cap`) now reads too.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5151+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A gas giant's page states the depth of its liquid metal from the planet's own interior, and an ice giant's page no longer states one.
+
+### Fixed
+- **The depth sentences of a giant used a law that does not hold at that depth** (GEN.1935, bug). `Planet.gas_giant_depth` gave the depth of the 1 Mbar level by the isothermal law `H ln(P_t / P)` beside a temperature from the dry adiabat, for every giant: about 300 km down for a planet of 318 Earth masses whose stored interior turns its hydrogen metallic 12,000 km down (0.17 of its radius), and a level of liquid metal for ice giants, whose envelope ends on the mantle long before that pressure. The level is now read from the body's stored interior (`giant_interior.interior_of`: the bottom of the molecular layer where a metallic fluid lies under it, at the body's drawn pressure), a giant with no such layer has no sentence, and the pressure at the center is the interior's own (13,900 GPa for that planet, where the polytrope with no core gave 3,650). A giant that stores no interior keeps the closed forms, with the depth now on the same adiabat as the temperature: `z = (H / k) ((P_t / P)^k - 1)`.
+- The text is built when a page is read, from stored values, so no stored number moves.
+
+generation-affects: none
+
+## [8.0.5150+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A planet or a moon goes round in the time the two masses together give, where it was the primary's mass alone.
+
+### Fixed
+- **The stored orbital period left out the body's own mass** (GEN.1934, bug). `planets.calculate_orbital_period_years` is Kepler's third law for two bodies, `T = sqrt(a^3 / (M + m))`, and a planet or a moon passes its own mass (`Planet._draw_body`, `validation.reconcile_moved_planet`, `validation.refresh_moon_orbit`, `planets.move_orbit`). The distance a body stores is the size of its orbit about its primary, and that orbit turns at the rate of both masses: a moon with 7 to 9 percent of its planet's mass was stored with a period 3.5 to 4.5 percent long, a giant of 3 Jupiter masses round a tenth of a solar mass 1.4 percent long, an Earth round a Sun by 1.5 parts in a million. The state vector and the motion along the orbit take their gravitational parameter from the stored period (`Planet.orbit_mu_au3_per_year2`), so they follow. A comet or a station, whose mass is nothing beside its primary's, calls the law as before.
+- Checks of the law on measured pairs (checks, not inputs): two bodies of 1.303e22 kg and 1.586e21 kg 19,596 km apart go round in 6.387 days (the primary alone gives 6.77), and a planet and moon of 5.9722e24 kg and 7.342e22 kg at 384,399 km in 27.28 days, within the 0.2 percent by which a star's pull lengthens the measured 27.32 (the primary alone gives 27.45).
+- **A planet at L4 or L5 keeps its giant's period** (GEN.1934, follow-up). A Trojan planet sits at its giant's distance, so the two-body period of the planet's own mass came out a little shorter or longer than the giant's (0.35 percent for a 3-Jupiter-mass giant) and the pair would have drifted off its 60 degrees in a few hundred orbits; `Planet._draw_body` gives it the giant's period, the 1:1 lock that holds it on the point (`test_trojan_planet`, which compares the two periods).
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5149+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A small body far from a dim star, or with no star at all, is as warm as its own heat keeps it, where it was stored at 2.725 K.
+
+### Fixed
+- **A solid body's own heat was left out of its surface temperature unless it had no star** (GEN.1932, bug). The balance is `sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G)`, with `F` the heat the body carries out (its interior's and its tides', `surface_air.own_heat_w_m2`). It was in the balance only for a body with no star (GEN.1111); under a star it was left out of the no-air temperature, of the air's solver and of the stored record, on the rule that it is under a part in a thousand of what the body absorbs. That rule is the Earth's. For an Earth the heat is 0.09 W/m2 beside 240 absorbed and nothing moves that can be seen. For the planets of an old white dwarf it is all of the balance: bodies of 0.006 to 0.03 Earth masses that absorb 0.00015 to 0.0034 mW/m2 and carry out 4.5 to 9.8 mW/m2 were stored at 2.725 K, and are now 17 to 20 K. The largest heat on a lit body in a 23-system sample is 1.1 W/m2 (young planets of 1.2 to 6.6 Earth masses), under 7 percent of what they absorb.
+- **The record of the temperature keeps the heat.** `planets`, `moons` and `rogue_planets` gain `climate_heat_flux_w_m2` (schema v289, migration 0289), stored beside `bond_albedo` and `greenhouse_factor`, so the three numbers give the temperature back exactly (`climate_draws.surface_temperature_k`). A giant, and a planet under a deep envelope, stores 0: its heat is inside its greenhouse quantity, as before, and with 0 every formula is the float it was. A row made before the column holds NULL, read as 0.
+- **A wet body with no air and no star was stored at 2.725 K whatever heat it had** (GEN.1945, bug). The ice law's own answer (`surface_air.airless_state`) was the fixed point of the starlight alone. It has the heat in it.
+- **The temperature map of a body with no star had a day side** (GEN.1946, bug). `temperature_coverage.starlight_w_m2` read the stored temperature as the work of a starlight, so the heat of a rogue planet came back as light from a sun it does not have. The reader takes the stored heat off first and gives no starlight for a body with no star in its sky, so the body's temperature is one everywhere. Under a star the temperature of every place (`seasonal_swing.temperature_series`) takes the heat as a term that is the same at every place and hour, so the night side of a body that lives on its own heat is as warm as the heat keeps it. The light of a refuge (`surface_refuge`) reads the same function.
+- **A star too faint to place gives no map.** The planet of a cold neutron star, kept at 10 to 30 K by its own heat, takes some billionths of its balance from its star: 0.02 to 0.9 billionths of a watt per square meter on the six such systems the tests build. Before the heat was in the stored temperature such a body sat on the 2.725 K floor and was given no starlight; with it, that faint light went to the temperature map, which refuses a light under a billionth of a watt per square meter, and the system failed to build. Under that least light (`seasonal_swing.MIN_FLUX_W_M2`, now a named number) no map is made and the body's temperature is one everywhere, as for a body with no star.
+- The equilibrium and day-side temperatures the escape filter reads (`mixture_subject.quantities_of_body`) take the same heat, and a greenhouse quantity taken from the temperature (a body at its ceiling, the knee of an unsettled air) is taken against the light and the heat.
+- **The Earth analog moves a little, and the cause is this item.** The analog planet's own heat (its interior's and its tides') is now in its surface temperature, so the paired 400 trials of `scripts/earth_analog.py compare` end with 13 trials in another class (of 400) (class M 21 to 22, class O 29 to 28, class W 29 to 28, class R 10 to 9, class Q 3 to 4, class F 121 to 122), the median temperature (296 K) and pressure (76 kPa) unchanged, and the Earth-water row's median at 283.5 K as before (class M 38 to 37 of 140). The baseline `scripts/data/earth_analog_baseline.json` is renewed from 800 trials on this head.
+
+Reuse: `climate_draws` stays the one home of the formulas and their inverses (each gained the heat as an argument that defaults to 0), `interior_heat.update_heat` stays the one writer of the two fluxes, and `giant_draw.own_flux_w_m2` still gives a giant's.
+
+generation-affects: fill
+generation-output: changed
+
+## [8.0.5148+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The temperature of every place on a world now adds up to the energy the body takes in, which brings the day side of an airless world down to what its star can give.
+
+### Fixed
+- **The temperature map was closed on the plain mean of its places, which broke its energy balance** (GEN.1931, bug). The stored surface temperature is the one a body radiates at: its record is `sigma Ts^4 = ((1 - A) S / 4 + F)(1 + G)`. The temperature of every place (`seasonal_swing.temperature_series`) lowered the emission of the whole surface until the plain mean of the places was that temperature, and added what was left as a shift. Hot places radiate far more than cold ones take back, so a body with a strong contrast was given a surface that radiates less than it can: the rock of an airless body that turns once a month emitted 0.41 of what a black body does, 0.24 close to its star and 0.11 where it keeps one face to it. Its day side came out at 473 K where its star can make a black surface 382 K, 881 K against 618 K close in, and 1.7 times the limit on a body that keeps one face to its star.
+- The series closes on energy and nothing is added to it. The places are given the light and the heat the record takes in, they emit with the record's own emissivity `1 / (1 + G)`, and the air moves heat between them and makes none, so the mean of their fourth powers is `Ts^4` (`TemperatureSeries.radiating_mean_k`). The plain mean of the places lies under the stored temperature by what the contrast costs: about 1 K for an Earth-like world, 7 K for a thin-air one and 60 K for an airless body that turns once a month. The hottest place of an airless body is at the limit its star sets, `sqrt(2)` times its stored temperature. In the review's census of 120 systems 134 of the 1,439 airless bodies with a map read over that limit before, by up to 65 percent, and 12 do now, by up to 2.4 percent: bodies whose year is long against their day, whose day the series samples too coarsely to follow (GEN.1963, a fix of its own).
+- The steady state the series starts from (`_mean_balance`) balances each place against the area mean of the places themselves, where it was held to the stored mean and moved there by hand.
+- **The seven analytic bands close the same way** (`latitude_bands._temperatures`, used for a body with no series). They were scaled so their plain mean was the stored temperature, which put the day center of an airless world that keeps one face to its star at 2.2 times it. Together they now radiate what the body does at its stored temperature: an Earth's equator band reads 28.4 C where it read 29.7 C and its poles -21.5 C where they read -20.5 C.
+- `EMISSION_PASSES`, `EMISSION_TOLERANCE_K`, `MIN_EMISSIVITY` and `TemperatureSeries.shift_k` are gone with the old closure (registry row SS11).
+- In that census the map changes on 1,723 of 1,907 bodies and the stored temperature on 3 (by under 0.03 percent). One class changes: a tidally locked ocean world passes from G to M, its day side read 9 K cooler.
+
+Reuse: the stored record (`climate_draws`, `temperature_coverage.starlight_w_m2`) gives the emissivity; the filter, its Anderson passes and the grid of `surface_cycle` are unchanged.
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5147+db288.gen150.api15] - 2026-12-11
 
 **Headline:** A test that runs the command line in its own process with `--quiet` no longer silences the program's log for the tests after it, so their checks of the program's lines no longer fail by the order the tests are dealt in.

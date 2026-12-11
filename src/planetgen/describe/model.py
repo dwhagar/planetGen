@@ -16,7 +16,7 @@ Inline text is a list whose items are a string or one of:
 - `{"ref": "planet:31", "name": "40 Eridani II"}`: a link to another object.
 - `{"strong": "Pressure: Red"}`: emphasis, written per format by the renderer.
 - `{"chem": "H2O"}`: a chemical formula (UX.149), written per format by `planetgen.util.chem`.
-- `{"swatch": {"hex": "#99bfff", "word": "pale blue"}}`: a colour (GEN.420): the word, with the colour as a chip where the format has one.
+- `{"swatch": {"hex": "#99bfff", "word": "pale blue"}}`: a color (GEN.420): the word, with the color as a chip where the format has one.
 """
 
 import re
@@ -87,7 +87,7 @@ def strong(text):
 
 
 def swatch(hex_colour, word):
-    """A colour swatch inline item (GEN.420): `hex_colour` is `#rrggbb`, `word` what it is called."""
+    """A color swatch inline item (GEN.420): `hex_colour` is `#rrggbb`, `word` what it is called."""
     return {"swatch": {"hex": hex_colour, "word": word}}
 
 
@@ -106,7 +106,7 @@ def chem_text(words):
 
 
 def inline(*parts):
-    """An inline list from strings and inline items (or lists of them), neighbouring strings joined."""
+    """An inline list from strings and inline items (or lists of them), neighboring strings joined."""
     out = []
     for part in parts:
         for item in (part if isinstance(part, list) else [part]):

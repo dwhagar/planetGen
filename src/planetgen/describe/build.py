@@ -5,10 +5,17 @@
 
 A pure function of the `StarSystem` object graph, whether it was generated a
 moment ago or rebuilt from the database (`db.store.load_star_system`). Every
-number goes in as a typed quantity; nothing here formats one. The words are
-the words the old per-class `to_paragraph_list()` methods used (wording is
-reworked by GEN.221, not here); what changed is that the facts are table rows
-and the sentences carry quantities, not finished strings.
+number goes in as a typed quantity; nothing here formats one (the renderers do:
+`describe/html.py`, `describe/text.py` and `describe/markdown.py`). The words began as
+those of the old per-class `to_paragraph_list()` methods, and GEN.221 made them
+short and plain; what changed from those methods is that the facts are table
+rows and the sentences carry quantities, not finished strings.
+
+The helpers come in the groups the `# ---` lines mark: quantities in the units
+the model stores; the stars, with the black holes, neutron stars and binary
+pairs; the planets, moons, belts and comets; and the system. `describe` puts
+the sections together, and `describe_free_moon` gives a moon of a free planet a
+Document of its own.
 """
 
 import math
@@ -74,42 +81,52 @@ def _held(unit, value, shown=None, **extra):
 
 
 def _au(value):
+    """An inline length stored in AU."""
     return _held("au", value)
 
 
 def _km(value):
+    """An inline length stored in km."""
     return _held("km", value)
 
 
 def _radius_km(value):
+    """An inline radius stored in km."""
     return _held("km", value, shown="radius")
 
 
 def _years(value):
+    """An inline time stored in years."""
     return _held("yr", value, shown="time")
 
 
 def _gy(value):
+    """An inline time stored in billions of years (Gyr)."""
     return _held("Gyr", value, shown="time")
 
 
 def _kms(value):
+    """An inline speed stored in km/s."""
     return _held("km_s", value)
 
 
 def _kelvin(value, companions=True):
+    """An inline temperature in kelvin; with `companions` false it is shown without the Celsius and Fahrenheit beside it."""
     return qty("temperature", value) if companions else qty("temperature", value, companions=False)
 
 
 def _pascal(value):
+    """An inline pressure in pascals."""
     return qty("pressure", value)
 
 
 def _gravity(value_g):
+    """An inline gravity stored in multiples of Earth's surface gravity (`g0`)."""
     return _held("g0", value_g, shown="gravity")
 
 
 def _mass(kilograms, solar=False):
+    """An inline mass stored in kg, or `None` for no value; `solar` adds its ratio to the Sun's mass and needs a value."""
     quantity = None if kilograms is None else Quantity("mass", kilograms, "kg")
     return measured("mass", quantity, **({"sol": quantity.as_("Msun")} if solar else {}))
 
@@ -121,11 +138,13 @@ def _mass_solar(solar_masses):
 
 
 def _luminosity(watts):
+    """An inline luminosity stored in watts, with its ratio to the Sun's."""
     quantity = Quantity("power", watts, "W")
     return measured("luminosity", quantity, sol=quantity.as_("Lsun"))
 
 
 def _galactic_orbit(speed_kms, period_gy):
+    """A galactic orbit in words: "<speed> (<period> per orbit)"."""
     return inline(_kms(speed_kms), " (", _gy(period_gy), " per orbit)")
 
 
@@ -141,12 +160,15 @@ def _ref(kind, obj):
 
 
 def _noun(planet):
+    """"moon" or "planet": the kind of a body's section and of its reference (`_ref`)."""
     return "moon" if planet.is_moon else "planet"
 
 
 # --- stars ---------------------------------------------------------------------------------------------
 
 def _star_facts(star):
+    """The facts table of a star: its type, radius, mass, temperature, luminosity, habitable zone and galactic orbit, the wobble
+    its planets give it and its disk (each when there is one), and its name as its location."""
     rows = [
         fact("type", "Type", star.type),
         fact("radius", "Radius", _radius_km(star.radius)),
@@ -168,6 +190,8 @@ _DISK_LABELS = {"post-agb": "Circumbinary post-AGB"}
 
 
 def _star_disk_text(star):
+    """The value of a star's "Disk" row, its kind and edges: a debris disk (no stored disk mass, GEN.1071) is the dust of the
+    outer belt; a disk with a stored mass gives it and has no bodies in it."""
     if star.disk_mass_solar is None:    # a debris disk (GEN.1071): the dust of the star's outer belt, whose bodies are the belt's
         return inline(_DISK_LABELS.get(star.disk_kind) or star.disk_kind.replace("-", " ").capitalize(), " disk, from ",
                       _au(star.disk_inner_au), " to ", _au(star.disk_outer_au), ", the dust of the outer belt")
@@ -204,6 +228,9 @@ def _star_age_sentence(star):
 
 
 def _galactic_orbit_or_center(star):
+    """The value of the "Galactic orbit" row of a black hole or neutron star: the speed it leaves at on a straight line when
+    it was ejected from the galaxy, "None (the galaxy's center)" when it has no galactic period (it sits at the center), else
+    its orbit."""
     if getattr(star, "ejecta_velocity_kms", None) is not None:
         speed = math.sqrt(sum(component * component for component in star.ejecta_velocity_kms))
         return inline("Ejected from the galaxy, leaving at ", _kms(speed), " on a straight line")
@@ -213,6 +240,8 @@ def _galactic_orbit_or_center(star):
 
 
 def _wobble_row(star):
+    """The "Planetary wobble" row as a list of one: how far the star's own planets pull it from its nominal position; `[]`
+    when they do not move it."""
     if star.reflex_offset_x or star.reflex_offset_y or star.reflex_offset_z:
         offset = _offset(star.reflex_offset_x, star.reflex_offset_y, star.reflex_offset_z)
         return [fact("wobble", "Planetary wobble", _au(offset), " from its nominal position, pulled by its own planets")]
@@ -227,6 +256,8 @@ def flavor_blocks(body):
 
 
 def _black_hole_blocks(hole):
+    """The facts, the summary and the flavor line of a black hole: the supermassive one at the galaxy's center, or an
+    intermediate-mass or stellar one with or without an accretion disk."""
     rows = [
         fact("type", "Type", hole.type),
         fact("mass", "Mass", _mass(hole.mass, solar=True)),
@@ -257,6 +288,8 @@ def _black_hole_blocks(hole):
 
 
 def _neutron_star_blocks(star):
+    """The facts, the summary (a magnetar, a pulsar, or one whose beam no longer sweeps this way), the crust and the flavor
+    line of a neutron star."""
     spin = _held("ms", star.spin_period_ms, shown="time")
     rows = [
         fact("type", "Type", star.type),
@@ -284,6 +317,7 @@ def _neutron_star_blocks(star):
 
 
 def _density(g_cm3):
+    """An inline density in g/cm3."""
     return qty("density", g_cm3, "g_cm3")
 
 
@@ -317,6 +351,8 @@ def _pasta_text():
 
 
 def _star_section(star, children=()):
+    """The section of a star with `children` under it: the blocks of a black hole or neutron star for those, else the facts,
+    the age sentences and the flavor line."""
     if star.yerkes_class == "BH":
         return section("black-hole", _ref("star", star), star.name, _black_hole_blocks(star), children)
     if star.yerkes_class == "NS":
@@ -331,6 +367,9 @@ def _barycenter_offsets(*members):
 
 
 def _close_pair_section(pair):
+    """The section of a close binary, `pair` (the system's `star`, which stands for the pair): its type, mass, luminosity and
+    habitable zone, the stars' separation and mutual orbit, how far each sits from the barycenter, its galactic orbit and
+    its age, named "<pair label> Binary System" (`close_pair_label`)."""
     primary, secondary = pair._primary, pair._secondary
     orbit = pair.pair_orbit
     offsets = _barycenter_offsets(
@@ -354,6 +393,9 @@ def _close_pair_section(pair):
 
 
 def _wide_pair_section(pair, primary, secondary):
+    """The section of a wide binary's orbit, `pair` (the system's `pair_orbit`; `primary` is the heavier star): the
+    separation and its range, the eccentricity, the mutual orbit, how far each star sits from the barycenter and how far
+    out each star's planets stay stable against the other's gravity, named "<primary> and <secondary>"."""
     offsets = _barycenter_offsets(
         (primary, (pair.primary_position_x_au, pair.primary_position_y_au, pair.primary_position_z_au)),
         (secondary, (pair.secondary_position_x_au, pair.secondary_position_y_au, pair.secondary_position_z_au)))
@@ -374,6 +416,10 @@ def _wide_pair_section(pair, primary, secondary):
 # --- planets, moons, belts, comets ----------------------------------------------------------------------
 
 def _gas_giant_depth_sentences(planet):
+    """The depth sentences of a giant (`planet.gas_giant_depth()`): how far the level of its stored pressure lies below (or
+    above) the 1 atmosphere level and over what depth pressure doubles, where the gas turns to liquid metal (GEN.1935;
+    left out for a giant whose hydrogen never turns metallic) and the order of the pressure at the core. `[]` when the
+    giant has no depth figures."""
     depth = planet.gas_giant_depth()
     if depth is None:
         return []
@@ -459,6 +505,10 @@ def _life_sentences(life):
 
 
 def _planet_facts(planet):
+    """The facts table of a planet or moon: its class, orbit (distance, period, speed, eccentricity), radius, gravity and mass,
+    the wobble its moons give it, a planet's moon count, then a giant's temperature and internal pressure, or any other
+    body's surface temperature, its pressure (0 with no air, labeled by its type, UX.297) and the color of its air when it
+    has one."""
     rows = [
         fact("class", "Class", planet.planet_class),
         fact("distance", "Distance", _au(planet.distance)),
@@ -510,6 +560,7 @@ def _radiation_block(planet):
     terms = habitability_explain.radiation_terms(planet)
 
     def dose(msv_yr):
+        """An inline dose rate in mSv/yr."""
         return qty("dose rate", msv_yr, "mSv/yr")
 
     air = ", ".join(f"{name} {three_figures_or_tiny(share * 100.0)} percent" for name, share in terms.air)
@@ -597,15 +648,17 @@ _ORDINALS = ("second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")
 
 
 def _degrees(angle):
+    """An angle in words, "<n> degrees"."""
     return f"{three_figures_or_tiny(angle)} degrees"
 
 
 def _percent(share):
+    """A share in words as a percent, "under 0.1 percent" below a thousandth."""
     return "under 0.1 percent" if share < 0.001 else f"{three_figures_or_tiny(100.0 * share)} percent"
 
 
 def _sky_sentences(sky):
-    """GEN.1443: what the sky of a body holds besides a main-sequence star alone: a white dwarf for a sun, and every other source bright enough to show, each with its kind, colour, width and
+    """GEN.1443: what the sky of a body holds besides a main-sequence star alone: a white dwarf for a sun, and every other source bright enough to show, each with its kind, color, width and
     share of the light. Nothing for a lone star of the main sequence (the sky it has always had)."""
     host, others = sky[0], sky[1:]
     sentences = []
@@ -634,6 +687,9 @@ def _sky_block(planet, parent):
 
 
 def _planet_section(planet, parent=None):
+    """The section of a planet or moon, with its moons as children: the facts, the class text, a giant's depth and interior
+    or any other body's air, the composition, mantle, ratings, radiation, equipment, sky, life and flavor blocks (a
+    missing block or an empty paragraph is left out). `parent` is the planet a moon circles, for its sky."""
     blocks = [_planet_facts(planet)]
     summary = [f"It is {planet_class_text.description(planet.planet_class, planet.is_moon).lower()}."]
     blocks.append(prose("description", *summary))
@@ -682,6 +738,9 @@ def _trojan_point_text(belt):
 
 
 def _belt_section(belt):
+    """The section of an asteroid belt or a giant's trojan region: its edges, density, mass, largest body and meteorite group,
+    a region's point, libration and its bodies' mean eccentricity and inclination; then the composition, the origin and
+    history the generator wrote, and the flavor line."""
     rows = [
         fact("inner", "Inner edge", _au(belt.lower_limit)),
         fact("outer", "Outer edge", _au(belt.upper_limit)),
@@ -709,6 +768,8 @@ def _belt_section(belt):
 
 
 def _comet_section(comet):
+    """The section of a comet: its facts (a parabolic comet has no period), what its orbit and its activity mean, its
+    composition and the flavor line."""
     parabolic = comet.orbit_type == "parabolic"
     rows = [
         fact("type", "Type", "Parabolic Comet" if parabolic else "Comet"),
@@ -737,6 +798,7 @@ def _comet_section(comet):
 
 
 def _body_section(body):
+    """The section of a body that orbits a star or a pair: a belt's (body type `a`) or a planet's."""
     return _belt_section(body) if body.body_type == "a" else _planet_section(body)
 
 
@@ -769,6 +831,9 @@ def _hierarchy_sentences(system):
 
 
 def _overview_sentences(system):
+    """The system's overview: what its stars are to one another, what it holds, how many worlds are habitable, how far the
+    star's wind reaches when it blows one (pressed in by a surrounding cloud, when that leaves it under
+    `HELIOSPHERE_COMPRESSION_NOTED` of its open-space size) and how far its gravity holds."""
     sentences = []
     sentences += _hierarchy_sentences(system)
     segments = []
@@ -830,7 +895,9 @@ def describe(system):
     """
     The Document of `system` (a `StarSystem`): one `system` section holding the overview, whose children are
     the stars (or the pair and its stars), planets with their moons, belts and comets in the order the page
-    lists them. A wide binary's planets and comets are children of the star they orbit.
+    lists them. A wide binary's planets and comets are children of the star they orbit. The stars beyond the
+    pair (`_member_sections`) and the pairs of inner nodes that hold planets (`_node_sections`) are children
+    too, each with its own bodies.
     """
     blocks = [prose("overview", *_overview_sentences(system))]
     if system.system_flavor_text:

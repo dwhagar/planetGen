@@ -226,13 +226,29 @@ def _validate_oddities(args, parser):
             parser.error(f"--force-oddities: {exc}.")
 
 
+def _name_problem(name, label, limit=store.SYSTEM_NAME_MAX_LENGTH):
+    """
+    What is wrong with a chosen name, in words that start with `label` (`--name`, or a system file's name), or `None`. `None` and an
+    empty name are no name: one is drawn. A name must be text with a character that is not white space: a system's stars are named
+    from the first word of its name (`names.tree_names`), so a blank one ended the naming of the whole system (GEN.2054). A system's
+    name must also fit the database with room for the planets and moons named after it (`limit`; `None` checks no length).
+    """
+    if not name:
+        return None
+    if not isinstance(name, str):
+        return f"{label} {name!r} is not text."
+    if not name.strip():
+        return f"{label} has nothing but white space in it; give a name, or leave it out to draw one."
+    if limit is not None and len(name) > limit:
+        return f"{label} is {len(name)} characters; a system name can be at most {limit}."
+    return None
+
+
 def _validate_name(args, parser):
-    """--name must fit the database (with room for the planets and moons
-    named after it), checked here rather than failing at the save."""
-    name = getattr(args, "name", None)
-    if name is not None and len(name) > store.SYSTEM_NAME_MAX_LENGTH:
-        parser.error(f"--name is {len(name)} characters; a system name can be at most "
-                     f"{store.SYSTEM_NAME_MAX_LENGTH}.")
+    """--name by `_name_problem`'s rules, checked here rather than failing at the naming or the save."""
+    problem = _name_problem(getattr(args, "name", None), "--name")
+    if problem:
+        parser.error(problem)
 
 
 def add_logging_arguments(parser):
@@ -521,6 +537,10 @@ def validate_system_args(args, parser):
                 and 0 <= file_num_orbits <= limits.MAX_NUM_ORBITS):
             parser.error(f"--system-file {args.system_file!r}: num_orbits {file_num_orbits!r} must be a "
                          f"whole number from 0 to {limits.MAX_NUM_ORBITS}.")
+        # The file's name is the system's name, as --name is (`run_system.apply_system_file`): the same rules.
+        file_name_problem = _name_problem(file_data.get("name"), f"--system-file {args.system_file!r}: name")
+        if file_name_problem:
+            parser.error(file_name_problem)
 
     _validate_num_orbits(args, parser)
 
@@ -1482,6 +1502,10 @@ def validate_phenomenon_args(args, parser):
     if args.sector_id is not None and args.anchor_system:
         parser.error("--sector-id cannot be combined with --anchor-system -- an anchored compact remnant "
                      "belongs to its own StarSystem, not directly to a sector.")
+    # A blank name ended the naming of an anchored system (GEN.2054); its length is left to the save, as before.
+    name_problem = _name_problem(args.name, "--name", limit=None)
+    if name_problem:
+        parser.error(name_problem)
 
 
 def add_fingerprint_arguments(parser):
