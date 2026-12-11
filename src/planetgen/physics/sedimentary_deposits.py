@@ -139,7 +139,7 @@ def _after_first_producers(state, lag_gy):
 
 def _bif(state):
     window = _after(state.first_producers_gy, state, BIF_SPAN_GY)
-    if window is None or state.hydrosphere not in WET_OCEAN or state.ocean_class != "neutral":
+    if window is None or state.hydrosphere not in WET_OCEAN or state.ocean_class != "neutral" or state.feo <= 0.0:       # GEN.2011: a rock with no FeO (carbon rock) has no iron to put in a banded formation
         return None
     iron = state.feo / EARTH_FEO
     cap = min(1.0, BIF_CONCENTRATION * BIF_CRUST_OVER_BULK * BIF_FE_PER_FEO * state.feo)
