@@ -1,6 +1,6 @@
 # References
 
-This project would not be possible without the dedicated work of the researchers, observers, instrument teams and data archives whose papers and datasets it builds on. Every number the generator draws from physics, every law of how stars, planets, moons, belts and atmospheres come to be, was first measured, modelled, checked and written down by people who spent years, often a whole career, on a single question and then shared the answer openly so that anyone could build on it. The telescopes and spacecraft teams, the laboratory spectroscopists, the survey collaborations, the modellers and the volunteers who keep archives alive are why a made-up galaxy can still obey the same physics as the real one. We are deeply grateful to every one of them, and this page is our attempt to name the work we stand on.
+This project would not be possible without the dedicated work of the researchers, observers, instrument teams and data archives whose papers and datasets it builds on. Every number the generator draws from physics, every law of how stars, planets, moons, belts and atmospheres come to be, was first measured, modeled, checked and written down by people who spent years, often a whole career, on a single question and then shared the answer openly so that anyone could build on it. The telescopes and spacecraft teams, the laboratory spectroscopists, the survey collaborations, the modellers and the volunteers who keep archives alive are why a made-up galaxy can still obey the same physics as the real one. We are deeply grateful to every one of them, and this page is our attempt to name the work we stand on.
 
 ## How to read this list
 
@@ -8,17 +8,17 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5260 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5260 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labeled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
-- [Papers and books](#papers-and-books) ([other](#no-author-listed-publisher-or-organisation), [A](#a), [B](#b), [C](#c), [D](#d), [E](#e), [F](#f), [G](#g), [H](#h), [I](#i), [J](#j), [K](#k), [L](#l), [M](#m), [N](#n), [O](#o), [P](#p), [Q](#q), [R](#r), [S](#s), [T](#t), [U](#u), [V](#v), [W](#w), [X](#x), [Y](#y), [Z](#z))
+- [Papers and books](#papers-and-books) ([other](#no-author-listed-publisher-or-organization), [A](#a), [B](#b), [C](#c), [D](#d), [E](#e), [F](#f), [G](#g), [H](#h), [I](#i), [J](#j), [K](#k), [L](#l), [M](#m), [N](#n), [O](#o), [P](#p), [Q](#q), [R](#r), [S](#s), [T](#t), [U](#u), [V](#v), [W](#w), [X](#x), [Y](#y), [Z](#z))
 - [Datasets, catalogs, archives and tools](#datasets-catalogs-archives-and-tools)
 - [Author-year citations: where each one stands](#author-year-citations-where-each-one-stands)
 
 ## Papers and books
 
-### No author listed (publisher or organisation)
+### No author listed (publisher or organization)
 
 - <a id="paper-r5383"></a>**R5383** Geological Society of America 1958, Origin of Granite in the Light of Experimental Studies in the System NaAlSi3O8–KAlSi3O8–SiO2–H2O, Geological Society of America Memoirs, doi:10.1130/mem74. [paper](https://doi.org/10.1130/mem74) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1130/mem74/abstract)
 - <a id="paper-r0001"></a>**R0001** Oxford University Press (OUP) 1995, Abundances at high redshift: ionization correction factors, MNRAS, doi:10.1093/mnras/276.1.268. [paper](https://doi.org/10.1093/mnras/276.1.268) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnras/276.1.268/abstract)
@@ -5496,7 +5496,7 @@ Sources that are not papers or data: a standard or regulation a number rests on,
 
 ## Author-year citations: where each one stands
 
-The design notes, reports and code cite many sources only as 'Author year'. Each of those citations is in exactly one of three groups. **Tied to a paper:** 3,854 citations (23,517 places) are matched to a paper in the list above, by an identifier beside the mention, by the volume and page, or by the first author, year and words of the citing sentence; nothing is tied on a guess. **Not a paper:** 286 are time stamps, organisations, standards, web pages, programs or sentence words, listed below with what each is and a link. **For review:** 7 (12 places) could not be tied with confidence; each is listed with what was tried and a link that searches ADS for it.
+The design notes, reports and code cite many sources only as 'Author year'. Each of those citations is in exactly one of three groups. **Tied to a paper:** 3,854 citations (23,517 places) are matched to a paper in the list above, by an identifier beside the mention, by the volume and page, or by the first author, year and words of the citing sentence; nothing is tied on a guess. **Not a paper:** 286 are time stamps, organizations, standards, web pages, programs or sentence words, listed below with what each is and a link. **For review:** 7 (12 places) could not be tied with confidence; each is listed with what was tried and a link that searches ADS for it.
 
 ### Not a paper
 
