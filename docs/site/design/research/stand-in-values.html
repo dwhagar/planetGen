@@ -34983,7 +34983,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T6</td>
 <td>L1</td>
-<td><code>evection.ECCENTRICITY_CEILING</code> 0.5 and <code>PERIAPSIS_MARGIN</code> 2.0: a held moon's eccentricity is <code>min(0.5, 1 - 2 R / a)</code>, a floor the tide does not wear away (<code>_resonance_e</code>)</td>
+<td><code>evection.ECCENTRICITY_CEILING</code> 0.5 and <code>PERIAPSIS_MARGIN</code> 2.0: a held moon's eccentricity is <code>min(0.5, 1 - 2 R / a)</code> less the share the tide takes back, read from the larger of its cold and its heated rate (GEN.2067, <code>held_state</code>), a floor the tide does not wear away (<code>_resonance_e</code>)</td>
 <td>0.3 to 0.6</td>
 <td>a held moon of a rocky or giant planet</td>
 <td>a held moon whose measured or integrated eccentricity stops well under 0.5</td>
