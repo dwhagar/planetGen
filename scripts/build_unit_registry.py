@@ -10,6 +10,7 @@ read their factors from.
 tests/test_unit_registry_js.py runs the check, so a change to the registry fails the suite until this script has been run.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -118,11 +119,20 @@ def render():
     )
 
 
+def options(argv):
+    """The parsed command line: `--check` alone (a flag the script does not know is an error and `--help` prints the usage, so neither
+    writes the file)."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 and say what differs, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Writes the file, or with `--check` writes nothing and gives 1 when the committed file differs. Returns the exit
     status."""
+    arguments = options(argv)
     text = render()
-    if "--check" in argv:
+    if arguments.check:
         with open(OUTPUT, encoding="utf-8") as handle:
             if handle.read() != text:
                 print(f"{os.path.relpath(OUTPUT, ROOT)} is out of date: run scripts/build_unit_registry.py")
