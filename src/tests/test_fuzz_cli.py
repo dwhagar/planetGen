@@ -424,6 +424,17 @@ def test_unwritable_output_path_prints_an_error_and_exits_1_with_no_traceback(tm
     assert "Traceback" not in captured.out + captured.err and not bad.exists()
 
 
+def test_a_quiet_run_puts_the_program_log_back_for_the_tests_after_it():
+    """TEST.947: `main()` with `--quiet` leaves the program's log at ERROR (`log.configure(SILENT)`); `run_cli` puts it back as
+    the tests have it, or every later test of the worker that reads the program's INFO lines through `caplog` saw none."""
+    import logging
+    from tests.bughunt_support import run_cli
+    program = logging.getLogger("planetgen")
+    before = program.level
+    run_cli("system", ["--quiet", "--star-type", "G2V", "--output", os.devnull])
+    assert program.level == before and program.isEnabledFor(logging.INFO)
+
+
 def test_unwritable_debug_file_is_a_clean_error(tmp_path):
     assert_clean(["system", "--debug", str(tmp_path / "missing" / "log.txt"), "--output", "-"],
                  allowed=(1, 2))

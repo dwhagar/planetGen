@@ -17,15 +17,22 @@ branch_labels = None
 depends_on = None
 
 POPULATIONS = ("young", "intermediate", "old", "bulge", "halo", "cluster", "nuclear_cluster", "nuclear_disc")
+"""tuple: Every population `bright_stars.population` may hold once this runs: the six before it and the two
+nuclear ones."""
 
 
 def _has_column(connection, name):
+    """Whether `galaxy_shape` has a column named `name`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = 'galaxy_shape' AND COLUMN_NAME = :name"), {"name": name}).scalar())
 
 
 def upgrade():
+    """Widens `bright_stars.population` to VARCHAR(16) and replaces its CHECK by one listing `POPULATIONS`, unless
+    the CHECK already allows `nuclear_disc`; then, where `galaxy_shape.core_amplitude` is still there, renames it
+    `nuclear_amplitude` and sets it to 0 on every row.
+    """
     connection = op.get_bind()
     clause = connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"

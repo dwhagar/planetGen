@@ -9,7 +9,7 @@ The fudge table (`src/planetgen/physics/data/fudge_table.json`, GEN.1313) gives 
 that moves a class quantity, with the share of the quantity's variance it makes (the same share the table prints for its top five: `build_fudge_table.column` is the one place that works it out),
 and the unreliability score of the ranking report of 11-06 (tier points plus tweak points, 0 best, 12 worst). Read it for what research buys: the stand-in with the largest share of a wide
 quantity is the one whose replacement by a measured value shrinks that width the most. If its share of a quantity is `s`, the width of the quantity falls to `sqrt(1 - s)` of itself when that
-stand-in is exact, which is the "width falls by" column.
+stand-in is exact, so it falls by `1 - sqrt(1 - s)`, the "width falls by" column.
 
 The page is derived from the matrix, the table and the registry only, so two hosts get the same text, and `src/tests/test_fudge_ranking.py` fails when the committed file differs.
 """
@@ -29,6 +29,7 @@ import build_fudge_table  # noqa: E402
 import stand_in_sensitivity  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "docs", "design", "research", "stand-in-fudge-ranking.md")
+"""str: The page this writes."""
 
 TWEAK_POINTS = {"L0": 0.0, "L1": 0.5, "L2": 1.0, "L3": 3.0, "L4": 4.0}
 """dict: The points a tweak level adds to the unreliability score (the ranking report of 11-06, section 2: a value hand-tuned or fitted with no source counts much worse than one nudged inside its error bar)."""
@@ -39,7 +40,8 @@ CONSTANT_CHARS = 110
 
 
 def unreliability(tier, tweak):
-    """The unreliability score of a row: the tier number minus one plus the tweak points (0 best, 12 worst)."""
+    """The unreliability score of a row: the tier number minus one plus the tweak points (0 best, 12 worst; a row with
+    no tweak level counts as L4)."""
     return build_fudge_table.tier_number(tier) - 1 + TWEAK_POINTS.get(tweak or "L4", 4.0)
 
 
@@ -130,6 +132,7 @@ def render(matrix, table, rows):
 
 
 def make():
+    """The text of the page from the committed matrix, fudge table and registry."""
     with open(build_fudge_table.MATRIX, encoding="utf-8") as handle:
         matrix = json.load(handle)
     with open(build_fudge_table.OUT, encoding="utf-8") as handle:
@@ -138,6 +141,8 @@ def make():
 
 
 def main(argv=None):
+    """Writes the page, or with `--check` writes nothing and gives 1 when the committed page differs. Returns the exit
+    status."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed page differs from the table")
     args = parser.parse_args(argv)

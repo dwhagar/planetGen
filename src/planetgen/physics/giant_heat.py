@@ -154,13 +154,20 @@ def of(body):
     The `Heat` of the giant a body's stored columns describe (`interior_layers`, `helium_depletion`, `has_helium_shell`, its radius and its
     star's age), or `None` for a body that stores no giant interior. Without the rain (`helium_depletion` 1, or no layer that gained helium)
     it is the base alone.
+
+    Raises:
+        ValueError: The body stores a giant interior and its star has no age (GEN.1944).
     """
     interior = giant_interior.interior_of(body)
     if interior is None:
         return None
     depletion = getattr(body, "helium_depletion", None)
     raining = (depletion is not None and depletion < 1.0) or bool(getattr(body, "has_helium_shell", False))
-    age_gy = getattr(getattr(body, "star", None), "age", None) or 4.6
+    age_gy = getattr(getattr(body, "star", None), "age", None)
+    if not age_gy:
+        # GEN.1944: a body with no age was given 4.6 Gyr, the age of one known system. Every generated planet, moon and planet with no star carries its star's age
+        # (`starless_host.StarlessHost` carries the body's own), so nothing reached that number; a body that has none is a fault to see, not a body to guess at
+        raise ValueError("the heat of a giant needs the age of its star (a planet with no star carries its own age on its host)")
     found = heat(interior, body.radius * constants.KM_TO_M_FACTOR, age_gy)
     if raining:
         return found

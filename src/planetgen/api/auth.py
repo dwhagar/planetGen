@@ -345,9 +345,11 @@ def _own_guard():
                       trusted_device=trusted_device_for(g.admin_user["username"]))
 
 
-def _check_current_password(body):
+def _check_current_password(body, clear=True):
     """Re-checks `current_password` for a two-factor change, guarded like
-    change-credentials (SEC.23)."""
+    change-credentials (SEC.23). A right password clears the failure counts
+    unless `clear` is false: a caller that checks a code next (`totp_disable`)
+    clears them itself once the code is right too (SEC.61)."""
     guard = _own_guard()
     refused = guard.refusal()
     if refused is not None:
@@ -358,7 +360,8 @@ def _check_current_password(body):
     if not isinstance(password, str) or row is None or not adminAuth.verify_password(password, row["password_hash"]):
         guard.failed("password.failed")
         raise ApiError("current password is incorrect", status_code=400)
-    guard.succeeded()
+    if clear:
+        guard.succeeded()
     return None
 
 
@@ -441,7 +444,9 @@ def totp_disable():
     new one.
     """
     body = parse_body(TotpDisable, require_json_body())
-    refused = _check_current_password(body)
+    # SEC.61: the right password leaves the failure counts as they are, so wrong codes add up to a lock as at the login's
+    # second step; they clear only once the code is right too.
+    refused = _check_current_password(body, clear=False)
     if refused is not None:
         return refused
     conn = get_control_db()
@@ -449,6 +454,7 @@ def totp_disable():
         if adminAuth.check_second_factor(conn, g.admin_user["id"], body.code) is None:
             _own_guard().failed("totp.failed")
             raise ApiError("that code isn't right", status_code=400)
+    _own_guard().succeeded()
     adminAuth.disable_totp(conn, g.admin_user["id"])
     # Devices trusted while the second factor was on aren't trusted any
     # more (TEST.46); this browser gets a fresh one, like after a

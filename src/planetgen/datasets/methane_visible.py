@@ -6,14 +6,14 @@ Methane absorption in the visible and near infrared at 1 nm resolution, 400 to 1
 Source: [R2259], the volume GBAT_0001 of the NASA Planetary Data System Atmospheres Node ("Spectrophotometry of the Jovian
 Planets and Titan at 300- to 1050-nm Wavelength: the Methane Spectrum"; the data are those of [R2258] and 1998, 1 nm resolution at 0.4 nm
 sampling from ESO spectrophotometry of 6 to 10 July 1995). One file is read, `data/1995low.tab`: the methane absorption coefficient in 1/(km-amagat) at each
-wavelength, one effective spectrum for the cold giants (the paper puts its temperature near 100 K). The volume states no licence or use restriction.
+wavelength, one effective spectrum for the cold giants (the paper puts its temperature near 100 K). The volume states no license or use restriction.
 
 The gas table holds methane as 35 coarse bins whose band means are right on average but flatten the structure of the bands: the strong ones (727, 790, 840,
-890 nm) are a hundred times deeper than their cell mean and nearly black, the windows between them nearly clear, and the colour of a giant is the light
+890 nm) are a hundred times deeper than their cell mean and nearly black, the windows between them nearly clear, and the color of a giant is the light
 that gets through the windows. `physics/uv_cross_sections.methane_optical_depth` reads this table: the depth of a cell is the optical depth of the mean
 transmission of its samples, `-ln(mean(exp(-N sigma)))` for a vertical column of `N` molecules per cm2, not the mean of the depth.
 
-The file is small and kept as it is (no derived file). The gas table's bins are the labelled fallback for a run that disregards missing data.
+The file is small and kept as it is (no derived file). The gas table's bins are the labeled fallback for a run that disregards missing data.
 """
 
 import functools

@@ -12,4 +12,5 @@ depends_on = None
 
 
 def upgrade():
+    """Changes nothing: the rows this revision made are no longer needed (OPS.154), and 0254 deletes them."""
     pass

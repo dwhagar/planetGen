@@ -18,12 +18,14 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `planets.cloud_decks`, after `sky_suns`, when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "planets", "cloud_decks"):
         connection.execute(sa.text("ALTER TABLE planets ADD COLUMN cloud_decks TEXT NULL AFTER sky_suns"))
 
 
 def downgrade():
+    """Takes the revision back: drops `planets.cloud_decks` when it is there."""
     connection = op.get_bind()
     if helpers.exists_column(connection, "planets", "cloud_decks"):
         connection.execute(sa.text("ALTER TABLE planets DROP COLUMN cloud_decks"))

@@ -17,6 +17,7 @@ depends_on = None
 
 
 def upgrade():
+    """Makes `system_summary` when it is missing."""
     connection = op.get_bind()
     if not helpers.exists_table(connection, "system_summary"):
         op.execute("""

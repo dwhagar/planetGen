@@ -31,6 +31,7 @@ import json
 import math
 import os
 import pickle
+import tempfile
 import time
 
 from planetgen.galaxy import component_field
@@ -57,10 +58,24 @@ a bigger galaxy waits for the file."""
 KEEP_FIELDS = 2
 """int: How many field files are kept (the newest): the one the site reads and the one before it."""
 
-SOURCES = ("planetgen.galaxy.component_field", "planetgen.galaxy.components", "planetgen.galaxy.satellite_history",
-           "planetgen.physics.component_profiles", "planetgen.physics.imf", "planetgen.physics.stellar_evolution",
-           "planetgen.generation.system_mass", "planetgen.tuning")
-"""tuple: The modules whose source decides the field's numbers; the signature hashes them."""
+SOURCES = ("planetgen.datasets.axes", "planetgen.datasets.evolved_tracks", "planetgen.datasets.fetch",
+           "planetgen.datasets.isochrones",
+           "planetgen.galaxy.component_field", "planetgen.galaxy.components", "planetgen.galaxy.halo_function",
+           "planetgen.galaxy.mass_chain", "planetgen.galaxy.natal_kick", "planetgen.galaxy.satellite_history",
+           "planetgen.galaxy.structure",
+           "planetgen.generation.mass_ratio", "planetgen.generation.multistar", "planetgen.generation.phenomena.hosts",
+           "planetgen.generation.possibility_table", "planetgen.generation.primary_mass_function",
+           "planetgen.generation.system_mass",
+           "planetgen.physics.alpha_tracks", "planetgen.physics.black_hole_formation", "planetgen.physics.component_profiles",
+           "planetgen.physics.giant_branch", "planetgen.physics.imf", "planetgen.physics.king",
+           "planetgen.physics.mass_boundaries", "planetgen.physics.ms_lifetime", "planetgen.physics.post_main_sequence",
+           "planetgen.physics.remnant_mass",
+           "planetgen.physics.remnant_progenitors", "planetgen.physics.stellar_abundances", "planetgen.physics.stellar_evolution",
+           "planetgen.physics.unit_registry",
+           "planetgen.tuning", "planetgen.util.detmath", "planetgen.util.draw")
+"""tuple: The modules whose source decides the field's numbers, so the signature hashes them: every module whose code runs
+while the means and the field are worked out (tests/test_galaxy_field_job.py traces them). A module left out could change the
+numbers and keep the file's name, and the site and the runs would go on reading a field of the old code."""
 
 ALLOWED_CLASSES = frozenset({
     ("numpy", "dtype"), ("numpy", "ndarray"),
@@ -115,13 +130,15 @@ def part_path(sig, index):
 
 
 def _write_atomic(path, data):
-    """Writes `data` (bytes) to `path` so a reader sees all of it or none: a temporary file in the same folder, then a rename."""
+    """Writes `data` (bytes) to `path` so a reader sees all of it or none: a temporary file in the same folder, then a rename.
+    The folder is the web user's state folder and root may write it too (a warm-up run as root), so the temporary file has a
+    new name nobody could have put a link under (`mkstemp`) and gets its mode through its descriptor (SEC.62)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    temporary = f"{path}.{os.getpid()}.tmp"
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.", suffix=".tmp", dir=os.path.dirname(path))
     try:
-        with open(temporary, "wb") as handle:
+        with os.fdopen(descriptor, "wb") as handle:
             handle.write(data)
-        os.chmod(temporary, 0o644)
+            os.fchmod(handle.fileno(), 0o644)
         os.replace(temporary, path)
     finally:
         if os.path.exists(temporary):

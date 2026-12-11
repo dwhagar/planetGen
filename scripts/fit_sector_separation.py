@@ -3,11 +3,13 @@
 GEN.1534: fits the share of the galactic Hill spheres that random placement keeps between two systems (`tuning.SECTOR_HILL_SEPARATION_SHARE`, stand-in SEP1) to the spacing of the real
 stars, the Gaia DR3 sample within 25 pc (`planetgen.datasets.gaia_nearby`).
 
-The statistic is the distance of a system to its nearest neighbour (stars within 0.1 pc are one system; only systems within 15 pc ask, so the neighbour is always inside the complete
-sample). The model is the galaxy's own placement rule (`galaxy/sector.py`): systems are put at random positions in a box at the density the sample gives, each rejected when it falls
-nearer to one already placed than `share * (h_new + h_old)`, with Hill radii `h` log-normal about the median of the audit galaxy at the solar circle (1.3 pc, scatter `HILL_SIGMA`
-in the natural log). The fit is the Kolmogorov-Smirnov distance between the model's nearest-neighbour distribution and the sample's, for each share; the shares inside the 95 percent
-band of the sample's size are the ones the data allow.
+The statistic is the distance of a system to its nearest neighbor (stars within 0.1 pc are one system; only systems within
+15 pc ask, so the neighbor is always inside the complete sample). The model is the galaxy's own placement rule
+(`galaxy/sector.py`): systems are put at random positions in a box at the density the sample gives, each rejected when it falls
+nearer to one already placed than `share * (h_new + h_old)`, with Hill radii `h` log-normal about the median of the audit galaxy
+at the solar circle (1.3 pc, scatter `HILL_SIGMA` in the natural log). The fit is the Kolmogorov-Smirnov distance between the
+model's nearest-neighbor distribution and the sample's, for each share; the shares inside the 95 percent band of the sample's
+size are the ones the data allow.
 
     python scripts/fit_sector_separation.py [--box 70] [--seed 7]
 """
@@ -31,13 +33,17 @@ SHARES = (0.0, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.3, 0.5)
 """tuple: The shares the fit tries."""
 
 GRID_PC = np.linspace(0.0, 3.5, 36)
-"""The distances at which the two distributions are compared, parsecs."""
+"""ndarray: The distances at which the two distributions are compared, parsecs (0 to 3.5, every 0.1)."""
 
 
 def simulate(share, density_per_pc3, box_pc=70.0, seed=7, median_pc=HILL_MEDIAN_PC, sigma=HILL_SIGMA):
     """
-    The nearest-neighbour distances (parsecs, sorted) of the systems in the middle of a box of side `box_pc` filled by the galaxy's rejection placement at `density_per_pc3`
+    The nearest-neighbor distances (parsecs, sorted) of the systems in the middle of a box of side `box_pc` filled by the galaxy's rejection placement at `density_per_pc3`
     (`share` of the sum of the two Hill radii kept between two systems). Also the share of the wanted systems that found room.
+
+    The box wants `density * box^3` systems and gives up after 50 tries per wanted system. Only the systems in the middle 60
+    percent of the box along every axis ask for their neighbor (which can lie anywhere in the box), so the walls do not bias
+    the distances.
     """
     from scipy.spatial import cKDTree
 
@@ -88,6 +94,8 @@ def fit(shares=SHARES, box_pc=70.0, seed=7):
 
 
 def main(argv=None):
+    """Fits every share of `SHARES` and prints the sample, the 95 percent band, and one row per share (those inside the band
+    marked). Returns 0."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--box", type=float, default=70.0)
     parser.add_argument("--seed", type=int, default=7)

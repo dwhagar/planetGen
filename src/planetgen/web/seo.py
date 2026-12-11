@@ -7,7 +7,7 @@ Everything here reads `get_settings()` per request, so a change saved on the set
 view with no restart.
 
 - `head(title, description)` is what `base.html`'s `<head>` is built from: the title, language, robots meta,
-  canonical link, icons, theme colours, Open Graph and Twitter tags and the home page's JSON-LD.
+  canonical link, icons, theme colors, Open Graph and Twitter tags and the home page's JSON-LD.
 - `classify(endpoint)` puts every page into one class of the **indexing matrix**: `top` (index), `list` (a list page:
   indexable when it has no query), `detail` (generated system, sector and phenomenon pages: `noindex,follow` unless
   `seo.detail_pages` or `seo.indexing` says index), `utility` (data and tool routes: `X-Robots-Tag: noindex`,

@@ -13,4 +13,5 @@ depends_on = None
 
 
 def upgrade():
+    """Changes nothing: this revision only marks where the history starts."""
     pass

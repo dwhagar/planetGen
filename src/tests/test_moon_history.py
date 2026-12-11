@@ -120,7 +120,7 @@ def test_every_planet_with_moons_ends_with_moons_it_can_keep():
                 seen_moons += 1
                 limit_km = rings.roche_limit_km(planet.radius, moon_history.density_kg_m3(planet), moon_history.density_kg_m3(moon))
                 assert moon.distance * pc.AU_TO_M / 1000.0 > limit_km
-                assert moon.period == pytest.approx(planets.calculate_orbital_period_years(moon.distance, planet.mass), rel=1e-9)
+                assert moon.period == pytest.approx(planets.calculate_orbital_period_years(moon.distance, planet.mass, moon.mass), rel=1e-9)
                 assert moon.rotation_period_hours > 0.0
     assert seen_moons > 5 and seen_fallen > 0
 
