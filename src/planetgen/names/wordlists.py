@@ -121,17 +121,18 @@ a planet.
 
 # The NLTK words corpus is loaded on first use (PERF.39): importing nltk costs
 # about a second, which every web request and queue job that only needs a
-# name list used to pay. Load it. Check via `nltk.data.find` (which searches
-# every directory in `nltk.data.path`, including shared system locations
-# like `/usr/local/share/nltk_data` -- see `install.sh`) before ever
-# calling `download()`. This matters because `download()` always targets
-# its *own* default download directory (typically `~/nltk_data`)
-# regardless of whether the corpus already exists elsewhere on the search
-# path, and always attempts `os.makedirs()` there first -- fatal for a
-# locked-down service account with no writable home directory, such as
-# Apache's `www-data` running this module via the `html/` CGI scripts
-# (see `TODO.md`'s "Deployment bugs found in production" section for the
-# incident this fixes).
+# name list used to pay. The first use looks for the corpus with
+# `nltk.data.find` (which searches every directory in `nltk.data.path`,
+# including shared system locations like `/usr/local/share/nltk_data`, where
+# `install.sh` and `update.sh` put it: `ensure_nltk_words` in
+# `scripts/deploy-common.sh`) before ever calling `download()`. This matters
+# because `download()` always targets its *own* default download directory
+# (typically `~/nltk_data`) regardless of whether the corpus already exists
+# elsewhere on the search path, and always attempts `os.makedirs()` there
+# first, which is fatal for a locked-down service account with no writable
+# home directory, such as Apache's `www-data` running the web app (see
+# `CHANGELOG.md`, version 5.2.1 of 2026-09-06, for the incident this fixes,
+# from when the pages were CGI scripts).
 
 @functools.lru_cache(maxsize=None)
 def dictionary_words():
