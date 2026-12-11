@@ -15,7 +15,7 @@ there after the star's XUV history (`kept_shares`), plus the mass-loss rate of a
 2. *The exobase* (`exobase`): the height where the mean free path equals the scale height, of the air rising from the mesopause on a
    Bates temperature profile; it gives the density of the gas that can leave.
 3. *The flux of a species.* The Jeans flux from the exobase (`jeans_flux`), at most the diffusion-limited flux of [R2050] for a
-   species lighter than the air (`diffusion_limited_flux`: its binary diffusion coefficients are the hard-sphere kinetic theory of
+   species lighter than the rest of the air (`diffusion_limited_flux`: its binary diffusion coefficients are the hard-sphere kinetic theory of
    Chapman and Enskog, which reproduces the diffusion of H2 in N2 to 16 percent and the 1e28 s-1 H2 flux of Titan to a factor of four).
    The total mass loss is at most the energy-limited rate (`energy_limited_mass_loss_kg_s`, [R1280, R4637]).
 4. *The XUV history* (`kept_shares`): the star's `L_XUV` over its life from `activity` (saturated, then decaying), the flux of the body at
@@ -219,25 +219,26 @@ def binary_diffusion_parameter(formula_a, formula_b, temperature_k):
     return 3.0 / (8.0 * sigma ** 2) * math.sqrt(_K * temperature_k / (2.0 * math.pi * reduced))
 
 
-def diffusion_limited_flux(formula, fractions, gravity_ms2, temperature_k, mean=None):
+def diffusion_limited_flux(formula, fractions, gravity_ms2, temperature_k):
     """
-    The most of a species lighter than the air that the air can carry up, m-2 s-1 [R2050]: `b f g (m_air - m) / (k T)` with the
-    binary diffusion parameter `b` of the species in the rest of the air (Blanc's law). `math.inf` for a species that is not lighter.
-    `mean` is `mean_mass_kg(fractions)` when the caller has it already (it asks for every species of one air).
+    The most of a species lighter than the rest of the air that the rest can carry up, m-2 s-1 [R2050]: `b f g (m_rest - m) / (k T)`, `f` the species' share of
+    the air, `m_rest` the mean mass of the OTHER gases and `b` the binary diffusion parameter of the species in them (Blanc's law). The species drags and is
+    dragged by the rest of the air; its own mass is not part of what it diffuses through (GEN.1961: the mean of the whole air stood here, so a hydrogen air, whose
+    mean is its own mass, could never lose a molecule, and a trace of hydrogen in nitrogen had a limit under what the heavier gas gives). `math.inf` for a
+    species with no rest of the air, or one that is not lighter than the rest.
     """
     total = sum(fractions.values())
-    if mean is None:
-        mean = mean_mass_kg(fractions)
     mass = _molar_mass_kg_mol(formula) / _AVOGADRO
-    if mass >= mean:
-        return math.inf
     share = fractions.get(formula, 0.0) / total
     others = {name: f for name, f in fractions.items() if name != formula and f > 0.0}
     rest = sum(others.values())
     if rest <= 0.0:
         return math.inf
+    rest_mean = mean_mass_kg(others)
+    if mass >= rest_mean:
+        return math.inf
     inverse = sum(f / rest / binary_diffusion_parameter(formula, name, temperature_k) for name, f in others.items())
-    return share * gravity_ms2 * (mean - mass) / (_K * temperature_k * inverse)
+    return share * gravity_ms2 * (rest_mean - mass) / (_K * temperature_k * inverse)
 
 
 def energy_limited_mass_loss_kg_s(xuv_flux_w_m2, absorbing_radius_m, mass_kg, efficiency=ENERGY_LIMITED_EFFICIENCY):
@@ -360,7 +361,7 @@ def kept_shares(fractions, mass_kg, radius_m, teq_k, pressure_pa, age_gy, xuv_fl
             if jeans > 0.0:                                                       # `min(0, limit)` is 0 for any limit that is not negative
                 limit = limits.get(formula)
                 if limit is None:
-                    limit = limits[formula] = diffusion_limited_flux(formula, now, gravity, meso, mean_now)
+                    limit = limits[formula] = diffusion_limited_flux(formula, now, gravity, meso)
                 jeans = min(jeans, limit)
             rate[formula] = jeans
         capped_w_m2 = min(flux, XUV_FLUX_MAX_EARTH) * constants.EARTH_XUV_FLUX_W_M2

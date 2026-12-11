@@ -15,7 +15,8 @@ rocky family and gives the pieces their own seeded design brackets, each a stand
   taken out down to `SULFUR_SINK`; the rest cools to the surface or quench temperature (`mixture_rocky.cool`) with the oxygen
   fugacity held at the body's redox, because the crust's sulfates and ferric iron buffer an old dry air (it is CO2 with 3 percent N2 and
   a few ppm of CO and water, as Venus is). A Mars-like body's carbon dioxide ice and carbonate sink is the freeze-out of the
-  pressure bookkeeping (GEN.452), applied to this gas.
+  pressure bookkeeping (GEN.452), applied to this gas. A crust's buffer needs a crust: over a surface hot enough to melt its rock the air is held by the melt, at the
+  body's own redox (`held_diw`, GEN.1936).
 * **Abiotic oxygen (`j5`).** The outgassed gas, its carbon, nitrogen and sulfur rescaled to a carbon of `CARBON_PER_OCEAN_WATER` per molecule of the
   surface water of one ocean to 1 percent of the body's mass (`OCEAN_WATER_WT_PERCENT`) added to it; the
   hydrogen of the water escapes (the fraction `WATER_PHOTOLYSED`) and the oxygen it leaves behind stays in the closed gas, except for
@@ -34,7 +35,7 @@ rocky family and gives the pieces their own seeded design brackets, each a stand
 
 import dataclasses
 
-from planetgen.physics import mixture_oxygen, mixture_rocky, oxygen_fugacity, saturation
+from planetgen.physics import mixture_oxygen, mixture_rocky, oxygen_fugacity, saturation, tidal_heating, tidal_rheology
 from planetgen.physics.mixture_base import MixtureDraw, NotApplicable, atoms_of, bracket, finish, require
 
 WATER_RESIDUAL = (1e-6, 1e-4, "log")
@@ -49,7 +50,8 @@ AIR_BUFFER_DIW = (9.1, 10.8, "uniform")
 not the mantle's: Venus's air at 0 km (735 K) holds 10^-21.7 to 10^-20.0 bar of oxygen, "indistinguishable, within the uncertainties of the
 thermodynamic data, from the magnetite-hematite phase boundary" [R5251]; on the iron-wuestite fit of `oxygen_fugacity` at 735 K that is IW+9.1 to
 IW+10.8, the bracket. Applied as a constant offset at the cooler surface temperatures too (the buffers run close to parallel; the
-air above 0.7 km is more oxidizing still), which the source does not reach: tier 3, tweak level 1 (AM100)."""
+air above 0.7 km is more oxidizing still), which the source does not reach: tier 3, tweak level 1 (AM100). It is a buffer of solid rock: from the surface solidus of the
+rock to its liquidus the held level falls to the body's own redox, and over a molten surface it is the body's own (`held_diw`, GEN.1936)."""
 
 WATER_PHOTOLYSED = (0.3, 1.0, "uniform")
 """tuple: The share of the water an abiotic-oxygen world loses its hydrogen from (the tail of Luger and Barnes: up to ten oceans); design."""
@@ -119,6 +121,27 @@ def _from_fractions(fractions, *, family, recipe, temperature_k, pressure_bar, i
         temperature_k=temperature_k, pressure_bar=pressure_bar, inventory=inventory, constants=constants)
 
 
+def held_diw(redox_diw, crust_diw, surface_k):
+    """
+    The oxygen fugacity the surface holds an oxidized air at, log10 units above iron-wuestite (GEN.1936; registry row AM100).
+
+    Under the solidus of the rock at the surface (`tidal_heating.solidus_k(0)`, 1,425 K) the crust holds it: its magnetite and hematite, at `crust_diw` (a draw of `AIR_BUFFER_DIW`), and
+    never under the mantle's own `redox_diw`. A crust's buffer needs a crust. From the liquidus (`tidal_heating.liquidus_k(0)`, 1,875 K) the surface is melt, whose iron is the mantle's:
+    the air is held at the body's own redox. Between the two the rock is part crust and part melt, and the held level goes from the one to the other with the melt share
+    (`tidal_rheology.melt_fraction`, linear in the temperature), so nothing jumps where a surface starts to melt.
+
+    Before GEN.1936 the crust's level was held at any temperature the gas is solved at (up to 5,000 K): at 3,268 K under 8,226 bar it asked for 10^8.6 bar of oxygen, the solve was
+    held at nine tenths of the pressure (`gas_equilibrium.MAX_HELD_O2_SHARE`) and the body stored an air that was 81 percent oxygen, set by a crust it cannot have.
+
+    Args:
+        redox_diw (float): The body's own redox (`mixture_rocky.volcanic_gas`).
+        crust_diw (float): The level of the crust's buffer.
+        surface_k (float): The surface temperature, K.
+    """
+    melt = tidal_rheology.melt_fraction(surface_k, tidal_heating.solidus_k(0.0), tidal_heating.liquidus_k(0.0))
+    return redox_diw + (1.0 - melt) * max(crust_diw - redox_diw, 0.0)
+
+
 def evolved_oxidized(subject, recipe, row, supply=None):
     """
     The gas of a Venus-like (`j1`), Mars-like (`j2`) or abiotic-oxygen (`j5`) body.
@@ -139,8 +162,9 @@ def evolved_oxidized(subject, recipe, row, supply=None):
         atoms["S"] = atoms.get("S", 0.0) * bracket(constants, "sulfur_sink", SULFUR_SINK)
         atoms.pop("O", None)
         # the crust buffers the oxygen: its magnetite and hematite, sulfates and ferric iron take what the lost water's oxygen leaves,
-        # at the crust's buffer (`AIR_BUFFER_DIW`) and never below the mantle's redox
-        held = max(redox, bracket(constants, "air_buffer_diw", AIR_BUFFER_DIW))
+        # at the crust's buffer (`AIR_BUFFER_DIW`) and never below the mantle's redox; a molten surface has no crust and holds the air at the body's own (GEN.1936)
+        held = held_diw(redox, bracket(constants, "air_buffer_diw", AIR_BUFFER_DIW), subject["ts_k"])
+        constants["air_held_diw"] = held
     else:
         ocean = 2.0 * bracket(constants, "ocean_water_wt_percent", OCEAN_WATER_WT_PERCENT) / mixture_rocky.AMU_G_MOL["H2O"]
         carbon = ocean / 2.0 * bracket(constants, "carbon_per_ocean_water", CARBON_PER_OCEAN_WATER)
