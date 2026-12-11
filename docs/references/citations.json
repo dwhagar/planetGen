@@ -26930,6 +26930,16 @@
       "kind": "paper",
       "label": "Walsh et al. 2025",
       "title": "Satellite formation around the largest asteroids"
+    },
+    "R5416": {
+      "kind": "paper",
+      "label": "Arakawa et al. 2019",
+      "title": "Early formation of moons around large trans-Neptunian objects via giant impacts"
+    },
+    "R5417": {
+      "kind": "paper",
+      "label": "Brown and Butler 2023",
+      "title": "Masses and densities of dwarf planet satellites measured with ALMA"
     }
   }
 }

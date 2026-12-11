@@ -365,6 +365,13 @@ ROCKY_MASSIVE_MOON_MASS_RATIO = 0.006
 LARGE_TNO_MOON_CHANCE = 0.85
 LARGE_TNO_FURTHER_MOON_CHANCE = 1.0 / 3.0
 LARGE_TNO_MAX_RADIUS_KM = 1500.0
+LARGE_TNO_MOON_RATIO_MEDIAN = 5.0e-3
+LARGE_TNO_MOON_RATIO_SIGMA_DEX = 0.8
+LARGE_TNO_MOON_MIN_MASS_RATIO = 1.0e-4
+LARGE_TNO_MOON_BIRTH_RADII_RANGE = (3.0, 4.0)
+# GEN.2050: the moons of these bodies are as massive as measured, not the terrestrial law's. The mass ratios of the six (Pluto 0.12, Eris 0.005, Haumea 4.5e-3, Gonggong 1e-2, Makemake 2e-3, Quaoar 4e-4;
+# [R5416, R5417]) have a median of 5e-3 and a spread of 0.8 dex; the ratio is drawn log-normal with them (clipped to LARGE_TNO_MOON_MIN_MASS_RATIO and `MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO`, the tenth a
+# host can hold). Giant impacts onto large trans-Neptunian bodies leave moons at 3 to 4 host radii, which the tide then carries out [R5416]; the measured orbits are 16 to 61 radii. Stand-ins of registry section 6.346 (LT4 to LT6).
 
 # The water a rocky terrestrial body is born with (GEN.849; `physics/delivered_water`): its class (dry, low, high, rich) comes from the Bern
 # population synthesis law the atmosphere recipes already read (`data/ngpps_formation_water.json`), by its mass and the snow lines it formed

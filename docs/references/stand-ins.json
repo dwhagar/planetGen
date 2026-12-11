@@ -82631,10 +82631,124 @@
           "tweak": "L3",
           "unread": null,
           "what": "tuning.LARGE_TNO_MAX_RADIUS_KM 1500: the radius up to which a body takes the measured rate; a body over it is a rocky planet of 6.186"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_RATIO_MEDIAN 5e-3 and LARGE_TNO_MOON_RATIO_SIGMA_DEX 0.8: the moon-to-host mass ratio of a large trans-Neptunian body, drawn log-normal and cut at LT5 and at a tenth of the host; FITTED to six measured bodies"
+            ],
+            [
+              "The range it moves in",
+              "median 2e-3 to 1e-2, spread 0.5 to 1.2 dex"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a ratio distribution of the moons of the bodies of 500 to 1,500 km that is not log-normal at 5e-3, or a seventh measured host far outside 4e-4 to 1e-2 (Charon's 0.12 is the one over)"
+            ],
+            [
+              "What replaces it",
+              "a debiased moon-to-host mass distribution by host size from a survey with measured masses"
+            ],
+            [
+              "Evidence",
+              "Pluto 0.12, Eris 0.005 [R5417], Haumea 4.5e-3, Gonggong 1e-2, Makemake 2e-3, Quaoar 4e-4 (four assume equal densities); giant-impact moons 1e-3 to 1e-1 [R5416]"
+            ]
+          ],
+          "id": "LT4",
+          "key": "6.346:LT4",
+          "kind": "P",
+          "slug": "6-346-lt4",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_RATIO_MEDIAN 5e-3 and LARGE_TNO_MOON_RATIO_SIGMA_DEX 0.8: the moon-to-host mass ratio of a large trans-Neptunian body, drawn log-normal and cut at LT5 and at a tenth of the host; FITTED to six measured bodies"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_MIN_MASS_RATIO 1e-4: the lightest moon the gate holds a large trans-Neptunian body to, as a share of its mass (in place of the fixed 1e20 kg MOON_MIN_MASS_KG)"
+            ],
+            [
+              "The range it moves in",
+              "1e-5 to 1e-3"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a moon of a body of 500 to 1,500 km found at under 1e-5 of its host in numbers, or none found under 1e-3 down to a complete survey"
+            ],
+            [
+              "What replaces it",
+              "the faintest moon ratio of a complete moon survey"
+            ],
+            [
+              "Evidence",
+              "the lightest of the six measured hosts' moons is Quaoar's at 4e-4, so the floor sits a factor 4 under it; moons lighter still (the small moons of Pluto, tens of kilometers across) are not drawn: a gap of this table, not a measurement"
+            ]
+          ],
+          "id": "LT5",
+          "key": "6.346:LT5",
+          "kind": "P",
+          "slug": "6-346-lt5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_MIN_MASS_RATIO 1e-4: the lightest moon the gate holds a large trans-Neptunian body to, as a share of its mass (in place of the fixed 1e20 kg MOON_MIN_MASS_KG)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE 3 to 4 host radii: where the first moon is born, outside its own Roche limit"
+            ],
+            [
+              "The range it moves in",
+              "2.5 to 6"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a giant-impact model of these bodies whose moons form beyond 4 radii, or measured orbits that the tide cannot reach from 3 to 4 radii in the age of the belt"
+            ],
+            [
+              "What replaces it",
+              "the orbit a giant impact's debris accretes at, from its simulations"
+            ],
+            [
+              "Evidence",
+              "giant impacts leave moons at 3 to 4 radii [R5416]; the measured orbits are 16 to 61 radii, which the tide of the generator's history carries them to (the census checks it)"
+            ]
+          ],
+          "id": "LT6",
+          "key": "6.346:LT6",
+          "kind": "P",
+          "slug": "6-346-lt6",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE 3 to 4 host radii: where the first moon is born, outside its own Roche limit"
         }
       ],
-      "slug": "6-346-stand-ins-of-the-moons-of-the-large-trans-neptunian-bodies-gen-2049",
-      "title": "Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049)"
+      "slug": "6-346-stand-ins-of-the-moons-of-the-large-trans-neptunian-bodies-gen-2049-gen-2050",
+      "title": "Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050)"
     },
     {
       "key": "6.347",

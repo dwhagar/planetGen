@@ -26,7 +26,7 @@ import math
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
 from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
 from planetgen.physics import hill_perturbers, planet_moons, trojan_bodies, trojans
-from planetgen.physics import impact_satellites
+from planetgen.physics import impact_satellites, large_tno_moons
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
 from planetgen import tuning
 from planetgen.util import draw
@@ -1805,9 +1805,14 @@ def hosting_population(planet):
     radius) is a `trans-neptunian-cold` or `trans-neptunian-hot` body past `tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES`
     snow lines of its star (cold under `tuning.HOSTING_COLD_MAX_INCLINATION_DEG` of inclination, [R4207]), a
     `belt-small-body` in the cold zone short of that, and an `inner-small-body` in the hot or habitable zone; every other
-    planet is a `planet`, which the gate's share table has no rows for (its host-class table decides).
+    planet is a `planet`, which the gate's share table has no rows for (its host-class table decides); a body of 500 to 1,500 km radius past those snow lines is a `trans-neptunian-large`
+    (GEN.2049), which has none either.
     """
     if planet.radius >= tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM:
+        snow_line_au = getattr(planet.star, "snow_line_au", None)
+        if (planet.radius < tuning.LARGE_TNO_MAX_RADIUS_KM and snow_line_au
+                and planet.distance >= tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * snow_line_au):
+            return hosting_gate.LARGE_TRANS_NEPTUNIAN      # GEN.2049, GEN.2050: a dwarf planet of the trans-Neptunian belt
         return "planet"
     if planet.zone != "c":
         return "inner-small-body"
@@ -1827,8 +1832,8 @@ def hosting_host(planet):
 
 def impact_moon_chances(planet):
     """`(first, further)`: the chance that `planet`, a body with no row in the gate's `satellite-share` table, holds a massive moon and the chance of each further one (`hosting_gate.impact_moon_chances`, GEN.962,
-    GEN.2049); `planet.star.snow_line_au` places a large trans-Neptunian body, as `hosting_population` does."""
-    return hosting_gate.impact_moon_chances(planet.radius, planet.distance, getattr(planet.star, "snow_line_au", None))
+    GEN.2049); `hosting_population` names a large trans-Neptunian body."""
+    return hosting_gate.impact_moon_chances(hosting_population(planet))
 
 
 def satellite_share(planet):
@@ -1936,6 +1941,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
     limit_radius_km, limit_mass_kg = moon_size_limits(planet)
     lightest_moon_kg = hosting_gate.lightest_satellite_kg(host)
     impact_born = impact_satellites.applies(host.population, host.diameter_m)      # GEN.2002: a large small body's satellite is an impact's debris
+    large_tno = host.population == hosting_gate.LARGE_TRANS_NEPTUNIAN      # GEN.2050: a dwarf planet of the belt, its moons' masses from the measured ratios
     # GEN.1334: a rocky planet under a deep envelope (a sub-Neptune, 1 percent or more) has a disk of its own, so it is a giant parent for its moons' masses and origins alike (it
     # drew massive rocky impact moons and then disk moons of ice that were too large for it to hold)
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
@@ -1970,6 +1976,11 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
         if impact_born:      # GEN.2002: the debris of a large collision, a mass ratio from the measured range
             moon_mass = planet.mass * impact_satellites.mass_ratio(draw.random())
             if planet.build.birth_spin is not None and not planet.moons:      # the impact spun the primary up: the first satellite sets its birth spin (the moons' history and the day run from it)
+                _rate, tilt, capture_units = planet.build.birth_spin
+                planet.build.birth_spin = (impact_satellites.primary_spin_rad_s(draw.random()), tilt, capture_units)
+        elif large_tno:      # GEN.2050: log-normal ratio, median 5e-3 (six measured bodies); the impact that made the moon spun the primary up, as for a large small body (GEN.2002), so the tide pushes the moon out
+            moon_mass = planet.mass * large_tno_moons.mass_ratio(draw.random())
+            if planet.build.birth_spin is not None and not planet.moons:
                 _rate, tilt, capture_units = planet.build.birth_spin
                 planet.build.birth_spin = (impact_satellites.primary_spin_rad_s(draw.random()), tilt, capture_units)
         else:
@@ -2012,6 +2023,13 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
             if moon_distance_km is None:
                 break
             moon_distance_km /= 1000.0
+        elif large_tno and not planet.moons:      # GEN.2050: the first moon is born where a giant impact leaves it, 3 to 4 radii, outside the Roche limit; the tide carries it out
+            planet_density = planet.mass / (4.0 / 3.0 * math.pi * _km_to_m(planet.radius) ** 3)
+            roche_km = rings.roche_limit_km(planet.radius, planet_density, hosting_gate.SATELLITE_DENSITY_KG_M3)
+            moon_distance_km = impact_satellites.orbit_radius_m(draw.random(), _km_to_m(planet.radius), _km_to_m(max(span_low, roche_km)), _km_to_m(span_high), tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE)
+            if moon_distance_km is None:
+                break
+            moon_distance_km /= 1000.0
         else:
             moon_distance_km = math.exp(draw.uniform(math.log(span_low), math.log(span_high)))
         moon_distance = _km_to_au(moon_distance_km)
@@ -2019,7 +2037,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
                           mass=moon_mass, zone_override=planet.zone,
                           distance_override=planet.distance, is_moon=True, primary_mass_kg=planet.mass,
                           moon_origin=origin, moon_disk_system=disk_system, host_eccentricity=planet.eccentricity, defer_climate=bare)
-        if impact_born:      # GEN.2002: debris forms outside the Roche limit of its own density, which the satellite's drawn composition can put past the orbit drawn
+        if impact_born or (large_tno and not planet.moons):      # GEN.2002, GEN.2050: debris forms outside the Roche limit of its own density, which the satellite's drawn composition (often ice) can put past the orbit drawn
             held_km = impact_satellites.own_roche_orbit_km(moon_distance_km, planet.radius, planet.mass, new_moon.mass, new_moon.radius, span_high)
             if held_km != moon_distance_km:
                 move_orbit(new_moon, _km_to_au(held_km), planet.mass)

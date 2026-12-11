@@ -66,9 +66,9 @@ def primary_spin_rad_s(draw):
 
 
 @finite_domain()
-def orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m):
+def orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m, radii_range=None):
     """
-    The satellite's orbit radius, m, at the uniform `draw` in [0, 1): log-uniform over `tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE` primary radii, held between `lowest_m` and `highest_m` (the generator's lowest orbit and its stable limit).
+    The satellite's orbit radius, m, at the uniform `draw` in [0, 1): log-uniform over `radii_range` (default `tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE`) primary radii, held between `lowest_m` and `highest_m` (the generator's lowest orbit and its stable limit).
 
     Returns:
         float: The radius, or `None` when the held span is empty (no orbit fits).
@@ -77,7 +77,7 @@ def orbit_radius_m(draw, primary_radius_m, lowest_m, highest_m):
         raise ImpactSatelliteError("the draw must be in [0, 1)")
     if not (primary_radius_m > 0.0 and lowest_m > 0.0 and highest_m > 0.0):
         raise ImpactSatelliteError("the radius and the orbit limits must be positive")
-    low, high = tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE
+    low, high = radii_range or tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE
     floor, ceiling = max(low * primary_radius_m, lowest_m), min(high * primary_radius_m, highest_m)
     if not floor < ceiling:
         return None

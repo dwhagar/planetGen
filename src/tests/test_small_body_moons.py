@@ -82,7 +82,8 @@ def test_a_small_body_the_gate_lets_host_gets_one_satellite_of_the_mass_the_gate
         if not verdict.allowed:
             assert not body.moons
             continue
-        assert len(body.moons) <= 1                       # the table's share is of binaries
+        if planetPhysics.hosting_population(body) != hg.LARGE_TRANS_NEPTUNIAN:      # GEN.2050: a dwarf planet of the belt has no row in the table, and a further moon at the measured rate
+            assert len(body.moons) <= 1                   # the table's share is of binaries
         if mass_kg < 1.0e21:
             assert len(body.moons) == 1                   # a moon drawn denser or lighter than the parent can hold is given up (`moon.too_large`), which only a body this heavy meets
         if not body.moons:
@@ -107,7 +108,14 @@ def test_a_small_body_in_a_census_of_draws_has_a_moon_at_about_its_tables_share(
     assert 0.5 * share * runs < with_moon < 1.6 * share * runs
 
 
-def test_a_dwarf_planet_of_the_planet_population_keeps_the_fixed_floor_and_its_impact_rule(sun_like):
-    body = small_body(sun_like, 45.0, 3.0e22)
+def test_a_planet_of_the_planet_population_keeps_the_fixed_floor_and_its_impact_rule(sun_like):
+    body = small_body(sun_like, 45.0, 3.0e23)      # past the radius of a large trans-Neptunian body (GEN.2050), a rocky planet again
+    assert body.radius >= tuning.LARGE_TNO_MAX_RADIUS_KM
     assert planetPhysics.hosting_population(body) == "planet"
     assert hg.lightest_satellite_kg(planetPhysics.hosting_host(body)) == tuning.MOON_MIN_MASS_KG
+
+
+def test_a_dwarf_planet_of_the_belt_holds_the_lightest_moon_of_its_own_ratio(sun_like):
+    body = small_body(sun_like, 45.0, 3.0e22)      # GEN.2050: the large trans-Neptunian population, a ten-thousandth of its mass
+    assert planetPhysics.hosting_population(body) == hg.LARGE_TRANS_NEPTUNIAN
+    assert hg.lightest_satellite_kg(planetPhysics.hosting_host(body)) == pytest.approx(tuning.LARGE_TNO_MOON_MIN_MASS_RATIO * 3.0e22)
