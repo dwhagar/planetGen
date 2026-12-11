@@ -200,8 +200,15 @@ def test_a_locked_moon_takes_the_cassini_tilt_of_its_nodal_regression_in_its_pla
                            star=SimpleNamespace(snow_line_au=2.7, mass=constants.SOLAR_MASS_TO_KG), formation_distance_au=1.0, build=BuildRecord())
     free = SimpleNamespace(**{**vars(moon), "rotation_period_hours": 20.0, "axial_tilt_deg": 11.0})
     planet.moons = [moon, free]
+    from planetgen.physics import cassini_state
+    law, seen = cassini_state.locked_moon_tilt_deg, []
+    monkeypatch.setattr(cassini_state, "locked_moon_tilt_deg", lambda *args: seen.append(args) or law(*args))
     assert planets.settle_moon_tilts([planet], SUN) == 1
-    assert 0.0 < moon.axial_tilt_deg <= 5.1 and free.axial_tilt_deg == 11.0
+    assert len(seen) == 1 and free.axial_tilt_deg == 11.0
+    spin_axis, orbit_normal, moon_normal = seen[0][5]            # GEN.2045: the planes the tilt is measured against, in the system's frame: the planet's equator pole and orbit pole, and the moon's orbit pole
+    assert spin_axis == pytest.approx(planets.spin.spin_axis_of(planet)) and orbit_normal == pytest.approx(planets.spin.orbit_normal(planet.orbital_inclination_deg, planet.orbital_ascending_node_deg))
+    assert moon_normal == pytest.approx(planets.spin.orbit_normal(5.1, 30.0))        # a moon with no frame keeps its elements as they stand
+    assert 0.0 < moon.axial_tilt_deg == pytest.approx(law(*seen[0]))
     normal = planets.spin.orbit_normal(5.1, 30.0)
     axis = (moon.spin_axis_x, moon.spin_axis_y, moon.spin_axis_z)
     assert math.degrees(math.acos(sum(a * b for a, b in zip(axis, normal)))) == pytest.approx(moon.axial_tilt_deg, abs=1e-6)
@@ -210,3 +217,14 @@ def test_a_locked_moon_takes_the_cassini_tilt_of_its_nodal_regression_in_its_pla
     planet.moons = [again]
     planets.settle_moon_tilts([planet], SUN)
     assert again.axial_tilt_deg == moon.axial_tilt_deg
+
+
+def test_the_planes_a_moons_tilt_is_measured_against_are_in_the_system_frame_and_none_without_a_planet_axis():
+    """GEN.2045: the planet's spin axis and orbit normal, and the moon's orbit normal turned from the planet's equator frame onto the frame it was set in."""
+    planet = _planet(1.0, tilt=40.0, inclination=2.0, node=70.0)
+    moon = SimpleNamespace(orbital_inclination_deg=5.0, orbital_ascending_node_deg=30.0)
+    frame = (planet.spin_axis_x, planet.spin_axis_y, planet.spin_axis_z)
+    spin_axis, orbit_normal, moon_normal = planets._laplace_planes(moon, planet, frame)
+    assert math.degrees(math.acos(sum(a * b for a, b in zip(moon_normal, spin_axis)))) == pytest.approx(5.0)        # 5 degrees from the planet's equator pole, wherever that points
+    assert math.degrees(math.acos(sum(a * b for a, b in zip(orbit_normal, planets.spin.orbit_normal(2.0, 70.0))))) == pytest.approx(0.0, abs=1e-6)
+    assert planets._laplace_planes(moon, SimpleNamespace(spin_axis_x=None, spin_axis_y=None, spin_axis_z=None), None) is None

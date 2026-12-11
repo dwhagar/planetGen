@@ -40,21 +40,26 @@ so a body whose interior can relax (an icy body, or a rocky one heated above `RE
 in at an earlier, faster spin: `FOSSIL_FACTOR_RANGE` times the hydrostatic `J2` (drawn log-uniform, a stand-in between the Moon and Mercury), with the observed share `FOSSIL_C22_OVER_J2` of it in
 `C22` (Mercury 0.161, the Moon 0.110) in place of the hydrostatic 0.3. The figure is derived, not stored in a column: it is a function of the body and one draw from a stream of its own.
 
-**A moon (GEN.1556).** The node of a moon's orbit regresses about its Laplace plane because its planet's bulge pulls on it and the star pulls on it:
+**A moon (GEN.1556, GEN.2045).** The node of a moon's orbit regresses about its Laplace plane because its planet's bulge pulls on it and the star pulls on it. Each pull turns the orbit's pole about its own axis (the planet's spin
+axis for the bulge, the planet's orbit normal for the star) at a rate that falls with the cosine of the pole's angle to that axis:
 
-    |s| = (3/2) n J2p (Rp / a)^2 + (3/4) n_p^2 / n
+    bulge rate  w_J = (3/2) n J2p (Rp / a)^2        star rate  w_s = (3/4) n_p^2 / n
 
-for the moon's mean motion `n` and semi-major axis `a`, the planet's `J2p` (the fluid figure its spin gives it: Jupiter's comes out at 0.0228 against the 0.0147 measured, since the Darwin-Radau relation overstates a giant's figure; the regression is 55 percent high there, which moves a Galilean moon's tilt by under a tenth of a degree), radius `Rp` and mean motion `n_p`. The moon's tilt is the
-same relation with `i` its orbit's inclination to the planet's equator (the Laplace plane of a moon inside the Laplace radius; a moon outside it is taken with the same inclination, a
-simplification) and `V` from the moon's own figure (hydrostatic for the icy moons, a tidally hot Io; fossil for a cold rocky moon). Europa comes out at 0.1 degrees and the Moon, whose `V / |s|` of 0.23 has no state 1, at its state 2 of 6.7 degrees (GEN.1981).
+for the moon's mean motion `n` and semi-major axis `a`, the planet's `J2p` (the fluid figure its spin gives it, `k2 q / 3` for a giant: GEN.2032), radius `Rp` and mean motion `n_p`. The Laplace plane is the plane where the two
+pulls balance: its pole lies in the plane of the two axes at the angle `theta` from the spin axis with `w_J sin(2 theta) = w_s sin(2 (eps - theta))`, `eps` the planet's obliquity, so `tan(2 theta) = w_s sin(2 eps) / (w_J + w_s cos(2 eps))`:
+the planet's equator close in (`w_s` small), the planet's orbit plane far out, and between them across the Laplace radius `r_L^5 = J2p Rp^2 a_p^3 Mp / M*`. A moon's pole that lies a small angle from the Laplace pole circles it at
+`|s| = sqrt((w_J cos^2(theta) + w_s cos^2(eps - theta)) (w_J cos(2 theta) + w_s cos(2 (eps - theta))))`, which is `w_J + w_s` for a planet with no obliquity. Source tier T1 (derived from the two torques), tweak level L0.
+The moon's tilt is the Cassini relation of that regression with `i` the angle of its orbit's pole from the Laplace pole (GEN.2045: before it, the angle from the planet's equator, wrong for a moon whose star term wins, more than half of the
+locked moons of a census and eight of the nine over 10 degrees) and `V` from the moon's own figure (hydrostatic for the icy moons, a tidally hot Io; fossil for a cold rocky moon). Europa comes out at 0.1 degrees and the Moon, whose
+`V / |s|` of 0.23 has no state 1, at its state 2 of 6.7 degrees (GEN.1981).
 
-**What it does not do.** How a body gets into state 2 (the Moon's own, reached through a different tidal path: it is put there when state 1 does not exist, not tracked); a body in a resonance above 3:2 uses the 3:2 coefficient; the
-Laplace plane of a moon outside the Laplace radius.
+**What it does not do.** How a body gets into state 2 (the Moon's own, reached through a different tidal path: it is put there when state 1 does not exist, not tracked); a body in a resonance above 3:2 uses the 3:2 coefficient; the pull of
+the planet's other moons and of the planet's own obliquity wobble on the Laplace plane (the plane is that of the bulge and the star alone).
 """
 
 import math
 
-from planetgen.physics import bulk_draw, constants, obliquity_variation, tidal_spin
+from planetgen.physics import bulk_draw, constants, kozai_bodies, obliquity_variation, tidal_spin
 
 FOSSIL_FACTOR_RANGE = (22.7, 94.2)
 """tuple: The observed `J2` over the hydrostatic one of a cold rocky body that has despun, drawn log-uniform: the Moon's 203.8e-6 over 8.968e-6 and Mercury's 50.3e-6 over 0.534e-6 (Table 2 of [R5243]; Venus
@@ -161,13 +166,50 @@ def tilt_deg(modes, precession):
     return min(math.degrees(math.sqrt(total)), 90.0)
 
 
-def moon_regression_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, planet_radius_m, planet_mean_motion_rad_s):
-    """`|s| = (3/2) n J2p (Rp / a)^2 + (3/4) n_p^2 / n`, radians per year: the regression of a moon's node from its planet's bulge and the star."""
+def moon_pull_rates_rad_yr(moon_mean_motion_rad_s, moon_distance_m, planet_j2, planet_radius_m, planet_mean_motion_rad_s):
+    """`(w_J, w_s)`, radians per year: the rates at which the planet's bulge, `(3/2) n J2p (Rp / a)^2`, and the star, `(3/4) n_p^2 / n`, each turn a moon's orbit pole about its own axis."""
     if not (moon_mean_motion_rad_s > 0.0 and moon_distance_m > 0.0):
         raise ValueError("a moon needs a positive mean motion and distance")
     bulge = 1.5 * moon_mean_motion_rad_s * planet_j2 * (planet_radius_m / moon_distance_m) ** 2
     star = 0.75 * planet_mean_motion_rad_s ** 2 / moon_mean_motion_rad_s
-    return (bulge + star) * constants.SECONDS_PER_YEAR
+    return bulge * constants.SECONDS_PER_YEAR, star * constants.SECONDS_PER_YEAR
+
+
+def laplace_pole(spin_axis, orbit_normal, bulge_rate, star_rate):
+    """
+    `(pole, regression)`: the unit pole of the Laplace surface of a moon [R5224], in the frame of the two unit vectors given, `spin_axis` of its planet and `orbit_normal` of its planet's orbit, and the rate (radians per year)
+    at which a moon's orbit pole near it circles it, from `bulge_rate` (`w_J`) and `star_rate` (`w_s`). The pole lies in the plane of the two vectors at `theta` from the spin axis, where the two torques balance (the
+    solver is `kozai_bodies.laplace_tilt_rad` [R5224], one Laplace plane for the Kozai screen and the tilt): the spin axis where the bulge wins, the orbit normal (the one on the spin axis's side) where the star does.
+    """
+    cos_eps = max(-1.0, min(1.0, sum(a * b for a, b in zip(spin_axis, orbit_normal))))
+    if cos_eps < 0.0:
+        orbit_normal = tuple(-c for c in orbit_normal)        # the pole stays on the side of the spin axis, so a moon in it goes round the way its planet turns
+        cos_eps = -cos_eps
+    eps = math.acos(cos_eps)
+    theta = kozai_bodies.laplace_tilt_rad(star_rate / bulge_rate if bulge_rate > 0.0 else 1.0e6, eps)
+    if eps < 1.0e-9:
+        return tuple(spin_axis), bulge_rate + star_rate
+    pole = tuple((math.sin(eps - theta) * s + math.sin(theta) * o) / math.sin(eps) for s, o in zip(spin_axis, orbit_normal))
+    a = bulge_rate * math.cos(theta) ** 2 + star_rate * math.cos(eps - theta) ** 2
+    b = bulge_rate * math.cos(2.0 * theta) + star_rate * math.cos(2.0 * (eps - theta))
+    return pole, math.sqrt(max(a * b, 0.0))
+
+
+def moon_pull_rates_of(moon, planet, moon_period_yr=None):
+    """`(w_J, w_s)` of `moon` about `planet` (`moon_pull_rates_rad_yr`), for its `period` unless `moon_period_yr` is given: the planet's figure is the fluid one of its spin, `k2 q / 3` for a giant (GEN.2032)."""
+    n = 2.0 * math.pi / ((moon_period_yr or moon.period) * constants.SECONDS_PER_YEAR)
+    n_planet = 2.0 * math.pi / (planet.period * constants.SECONDS_PER_YEAR)
+    planet_spin = 2.0 * math.pi / (abs(planet.rotation_period_hours) * 3600.0)
+    planet_j2, _ = hydrostatic_figure(planet.mass, planet.radius * 1000.0, tidal_spin.moment_factor(planet), planet_spin, 0.0, 0.0)
+    if getattr(planet, "body_type", None) == "g":
+        planet_j2 = GIANT_LOVE_NUMBER * planet_spin ** 2 * (planet.radius * 1000.0) ** 3 / (constants.G * planet.mass) / 3.0      # `k2 q / 3` of an n = 1 polytrope (GEN.2032)
+    return moon_pull_rates_rad_yr(n, moon.distance * constants.AU_TO_M, planet_j2, planet.radius * 1000.0, n_planet)
+
+
+def moon_laplace_pole(moon, planet, spin_axis, orbit_normal):
+    """GEN.2045: the unit pole of the Laplace plane at the distance of `moon` from its `planet` (`laplace_pole`), for the planet's unit `spin_axis` and `orbit_normal` in one frame."""
+    bulge, star = moon_pull_rates_of(moon, planet)
+    return laplace_pole(spin_axis, orbit_normal, bulge, star)[0]
 
 
 def is_relaxed(body, heat_flux_w_m2):
@@ -189,23 +231,26 @@ def locked_tilt_deg(body, heat_flux_w_m2, modes, mean_motion_rad_s, turns_per_or
     return tilt_deg(modes, precession)       # at most a right angle; no cap at the orbit's inclination, since a state 1 axis lies beyond the normal and a state 2 axis beyond the pole (GEN.1981)
 
 
-def locked_moon_tilt_deg(moon, planet, heat_flux_w_m2, moon_period_yr, u):
+def locked_moon_tilt_deg(moon, planet, heat_flux_w_m2, moon_period_yr, u, planes=None):
     """
-    GEN.1556: the Cassini-state tilt of a moon locked to its planet, degrees: its nodal regression from the planet's bulge and the star (`moon_regression_rad_yr`) against its own precession constant
-    (`locked_tilt_deg`'s figure, 1:1), for the inclination of its orbit to the planet's equator. `moon_period_yr` is its period round the planet; `u` the unit draw of its fossil figure.
+    GEN.1556: the Cassini-state tilt of a moon locked to its planet, degrees: the regression of its orbit's pole about the Laplace plane (`laplace_pole`: the planet's bulge and the star) against its own precession constant
+    (`locked_tilt_deg`'s figure, 1:1), for the angle of its orbit's pole from that plane's (GEN.2045). `moon_period_yr` is its period round the planet; `u` the unit draw of its fossil figure. `planes` is
+    `(spin_axis, orbit_normal, moon_normal)`, the unit vectors of its planet's spin axis, its planet's orbit and its own orbit, in one frame; without it the planet has no obliquity and the moon's `orbital_inclination_deg` is
+    taken from its planet's equator, which is then the Laplace plane (GEN.1556).
     """
     moment_factor = tidal_spin.moment_factor(moon)
     eccentricity = getattr(moon, "eccentricity", 0.0) or 0.0
     n = 2.0 * math.pi / (moon_period_yr * constants.SECONDS_PER_YEAR)
-    n_planet = 2.0 * math.pi / (planet.period * constants.SECONDS_PER_YEAR)
     j2_hydro, _ = hydrostatic_figure(moon.mass, moon.radius * 1000.0, moment_factor, n, n, eccentricity)
     j2, c22 = frozen_figure(j2_hydro, is_relaxed(moon, heat_flux_w_m2), u)
     precession = precession_rad_yr(j2, c22, moment_factor, n, eccentricity, False)
-    planet_spin = 2.0 * math.pi / (abs(planet.rotation_period_hours) * 3600.0)
-    planet_j2, _ = hydrostatic_figure(planet.mass, planet.radius * 1000.0, tidal_spin.moment_factor(planet), planet_spin, 0.0, 0.0)
-    if getattr(planet, "body_type", None) == "g":
-        planet_j2 = GIANT_LOVE_NUMBER * planet_spin ** 2 * (planet.radius * 1000.0) ** 3 / (constants.G * planet.mass) / 3.0      # `k2 q / 3` of an n = 1 polytrope (GEN.2032)
-    regression = moon_regression_rad_yr(n, moon.distance * constants.AU_TO_M, planet_j2, planet.radius * 1000.0, n_planet)
-    inclination = abs(getattr(moon, "orbital_inclination_deg", 0.0) or 0.0)
-    inclination = min(inclination, 180.0 - inclination)
-    return tilt_deg([obliquity_variation.Mode(-regression, math.radians(inclination))], precession)
+    bulge, star = moon_pull_rates_of(moon, planet, moon_period_yr)
+    if planes is None:
+        inclination = math.radians(abs(getattr(moon, "orbital_inclination_deg", 0.0) or 0.0))
+        regression = bulge + star
+    else:
+        spin_axis, orbit_normal, moon_normal = planes
+        pole, regression = laplace_pole(spin_axis, orbit_normal, bulge, star)
+        inclination = math.acos(max(-1.0, min(1.0, sum(a * b for a, b in zip(pole, moon_normal)))))
+    inclination = min(inclination, math.pi - inclination)
+    return tilt_deg([obliquity_variation.Mode(-regression, inclination)], precession)
