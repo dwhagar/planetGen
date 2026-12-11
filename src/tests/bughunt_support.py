@@ -116,6 +116,14 @@ def run_cli(subcommand: str, argv: Sequence[str]) -> None:
     should catch it themselves if a `SystemExit` is an acceptable outcome
     for that argv.
 
+    `main()` configures the program's log for its own command line
+    (`--quiet` leaves it at ERROR), so the log is put back afterward as
+    the tests have it, `log.configure(log.NORMAL)`, the way the log
+    tests' fixtures put it back (TEST.947): left quiet, every later test
+    of the same worker that reads the program's INFO lines through
+    `caplog` saw none (test_cache_warmup.py's phase lines after
+    test_web_fresh_after_cli.py).
+
     Args:
         subcommand: One of planetgen's subcommands.
         argv: The rest of the command line (excluding "planetgen" and
@@ -123,6 +131,7 @@ def run_cli(subcommand: str, argv: Sequence[str]) -> None:
     """
     from planetgen.cli import generate as generate_cli
     from planetgen import tuning
+    from planetgen.util import log
 
     # `build_system_config` writes --flavor-chance-*/--max-planet-flavor
     # straight into `program_constants`; put them back so a boundary value
@@ -138,6 +147,7 @@ def run_cli(subcommand: str, argv: Sequence[str]) -> None:
         sys.argv = old_argv
         for name, value in saved.items():
             setattr(tuning, name, value)
+        log.configure(log.NORMAL)
 
 
 @contextlib.contextmanager

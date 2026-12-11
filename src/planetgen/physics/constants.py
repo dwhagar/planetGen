@@ -190,11 +190,13 @@ ADIABATIC_INDEX_H2_HE = 1.4
 # gas/fluid and becomes a liquid metallic state, used as a "where does the
 # gas end" milestone for the adiabatic estimate above. Real estimates for
 # this transition vary by model and temperature, roughly 1-3 Mbar; 1 Mbar
-# (this value) is a commonly cited round figure. Applying the same
-# isothermal barometric law used for the shallow atmosphere all the way out
-# to this pressure is itself an extrapolation well past where that law is
-# strictly valid, so this is a narrative milestone, not a claim of
-# precision.
+# (this value) is a commonly cited round figure. Only a giant that stores
+# no interior reads it (GEN.1935, `Planet._metallic_level`): every other
+# giant has the level of its own drawn pressure in its own structure
+# (`giant_interior`). For the one that reads it, the depth follows the
+# same ideal-gas adiabat as the temperature, an extrapolation well past
+# where an ideal gas holds, so this is a narrative milestone, not a claim
+# of precision.
 HYDROGEN_METALLIZATION_PRESSURE_PA = 1e11
 
 # Renamed AU_TO_LIGHT_YEAR to LY_TO_AU for clarity and consistency.
