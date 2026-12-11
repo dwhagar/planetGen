@@ -436,8 +436,7 @@ def _inputs(values):
         return None
     ring = tuple(values.get(name) for name in ("ring_inner_km", "ring_outer_km", "ring_optical_depth", "radius_km"))
     water = (values.get("water_mass_fraction"), values.get("mass_kg"), values.get("star_teff_k"), values.get("ground_ice_fraction"))
-    solar_day, days = values.get("solar_day_hours"), values.get("days_per_year")
-    year_h = solar_day * days if solar_day and days else period * _YEAR_H       # a moon is lit through its planet's year, not its own orbit of the planet
+    year_h = regional_temperature.star_year_hours(values)                        # a moon is lit through its planet's year, not its own orbit of the planet
     return (rotation, year_h, values.get("axial_tilt_deg") or 0.0, mean, flux, albedo, values.get("atmospheric_pressure_pa") or 0.0,
             (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY, values.get("ground_ocean_fraction") or 0.0, ring, water, values.get("sky_suns") or None,
             values.get("climate_heat_flux_w_m2") or 0.0)

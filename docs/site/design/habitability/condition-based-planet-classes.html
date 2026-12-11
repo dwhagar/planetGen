@@ -103,14 +103,9 @@ main{padding:16px 16px 60px}}
 <td>sulfur dioxide 3 percent of the air or more, and an interior heat flow (with the tide's) of at least the middle of the ground's volcanism floor, so that rock melts (GEN.1617)</td>
 </tr>
 <tr>
-<td>T</td>
-<td>Gas dwarf (terrestrial kind)</td>
-<td>hydrogen 30 percent of the air or more and under 10 Earth masses (GEN.1142; the same T as the giant row). The air can be thick or thin: every other terrestrial row needs under 30 percent hydrogen, so a bound on pressure or envelope would leave the thin cold hydrogen air bodies (1.2 percent of bodies) with no class (GEN.1616)</td>
-</tr>
-<tr>
 <td>N</td>
 <td>Hot dense world</td>
-<td>pressure of 10 bar or more, 400 K or more, hydrogen under 30 percent of the air (GEN.1142)</td>
+<td>pressure of 10 bar or more, 400 K or more (GEN.1142; GEN.1939: the hydrogen limit of 30 percent left every terrestrial row)</td>
 </tr>
 <tr>
 <td>V</td>
@@ -140,12 +135,12 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>W</td>
 <td>Frozen world</td>
-<td>air, mean surface 233.15 K (-40 C) to freezing (273.15 K), under 2 g, not a hydrogen envelope and not a volcanic air; the cold air world class P does not hold (GEN.1306 part 4, registry AW8, Boss 11-06). P wins a tie, E is colder</td>
+<td>air, mean surface 233.15 K (-40 C) to freezing (273.15 K), under 2 g, not a volcanic air; the cold air world class P does not hold (GEN.1306 part 4, registry AW8, Boss 11-06). P wins a tie, E is colder</td>
 </tr>
 <tr>
 <td>Q</td>
 <td>Hot world</td>
-<td>0.5 to 2 g, 400 K or more, air 10 kPa to 10 bar, hydrogen under 30 percent (GEN.1618, registry AW9; Boss revived the letter Q, free since GEN.1135): the gap between Z (thinner air) and N (10 bar and up)</td>
+<td>0.5 to 2 g, 400 K or more, air 10 kPa to 10 bar (GEN.1618, registry AW9; Boss revived the letter Q, free since GEN.1135): the gap between Z (thinner air) and N (10 bar and up)</td>
 </tr>
 <tr>
 <td>Z</td>
@@ -206,7 +201,7 @@ main{padding:16px 16px 60px}}
 </table></div>
 <p>The table is in the order of the file. The order no longer decides anything (the best fit does; a tie goes to the class with more conditions, then to the letter), and R, U, X, Y and Z, which the rule file did not have when this table was written, are listed after M with their conditions as <code>planet_class_fit.json</code> holds them. Each row carries a one-sentence reading and its <code>basis</code> (&quot;design: ...&quot;). A number the file marks design is a planetGen default, refitted when the compositions land; none is a measured constant and none is read from the Solar System.</p>
 <p><strong>K, L, S and V</strong> looked like letters to retire (zone-drawn guesses that PHI-6 now measures). Each instead became a condition that keeps its old meaning: K the cold thin-air world (below freezing, usually under ice), L the thin oxygen-bearing marginal world, S the airless super-Earth (size), V the high-gravity world (2 g or more since GEN.1136; at 1.25 g it took most temperate super-Earths and left M almost empty). <strong>Q is retired</strong> (Boss, 6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit. The swing of the starlight is the stored <code>flux_variation</code> (about 4 times the eccentricity) and the &quot;At a glance&quot; panel of a planet or moon flags it as very high from 0.75 (<code>describe.sheet.SWING_FLAG_MIN</code>, 4 percent of bodies). 19 classes are in use. The only reserved letter is Q (R, U, W, X, Y and Z became classes in GEN.1221, GEN.1258 and GEN.1306).</p>
-<p><strong>GEN.1142 (Boss, 6:57 to 7:12 PM EDT 2026-10-30): the lines move, conditions only, no zone.</strong> The old wet reducing E (F with steam, no body in a sample of 1,788) is retired and its letter goes to a new class, the deep-frozen world: air-bearing bodies under 233.15 K (-40 C). P takes 233.15 K to freezing. K is the thin air (under 3 kPa) of 273.15 to about 320 K with little oxygen, L the 30 kPa to 3 bar air of 273.15 to about 320 K with carbon dioxide and 3 to 16 percent oxygen (GEN.1321 made this and the other oxygen edges pressures: 3 to 16 kPa), O is 80 percent ocean or more, H under 20 percent, M the rest. A terrestrial-kind body under 10 Earth masses with 30 percent hydrogen or more in its air is a T (the gas dwarf, one letter in both kinds) and is tested ahead of N, which is a 10 bar air at 400 K or more that is not hydrogen-dominated. The 10 Earth-mass line is the bound chain's critical core mass (<code>GIANT_CORE_CRITICAL_MASS_EARTH</code>). Registry rows CL1 to CL7 (GEN.725) hold the lines and their tiers.</p>
+<p><strong>GEN.1142 (Boss, 6:57 to 7:12 PM EDT 2026-10-30): the lines move, conditions only, no zone.</strong> The old wet reducing E (F with steam, no body in a sample of 1,788) is retired and its letter goes to a new class, the deep-frozen world: air-bearing bodies under 233.15 K (-40 C). P takes 233.15 K to freezing. K is the thin air (under 3 kPa) of 273.15 to about 320 K with little oxygen, L the 30 kPa to 3 bar air of 273.15 to about 320 K with carbon dioxide and 3 to 16 percent oxygen (GEN.1321 made this and the other oxygen edges pressures: 3 to 16 kPa), O is 80 percent ocean or more, H under 20 percent, M the rest. A terrestrial-kind body under 10 Earth masses with 30 percent hydrogen or more in its air was a T (the gas dwarf, one letter in both kinds) tested ahead of N. <strong>GEN.1939 (Boss, 12-02, &quot;Name them by their ground&quot;): that terrestrial T row is gone, and with it the hydrogen limit of 30 percent that every other terrestrial row carried to keep it exclusive.</strong> A gas dwarf is a body with a real envelope (the giant row: <code>envelope_mass_fraction</code> at or over <code>planet_type.TERRESTRIAL_MAX_ENVELOPE</code>); a small cold body with a wisp of hydrogen over its ground is named by what the ground and the temperature give it, as any other thin air (the census: the deep-frozen world), and the air still shows on its sheet. N is a 10 bar air at 400 K or more. The 10 Earth-mass line is the bound chain's critical core mass (<code>GIANT_CORE_CRITICAL_MASS_EARTH</code>). Registry rows CL1 to CL7 (GEN.725) hold the lines and their tiers.</p>
 <p><strong>Known weak spots (as written in October; see the class description audit of 2026-11-12 for the text against code check).</strong> The mass of an ice giant (10 to 60 Earth masses) overlaps a gas giant's (30 and up), so the mass cut at 35 misplaces some ice giants until the envelope share of GEN.428 is stored (Aux 17, GEN.822); the gas dwarf T stays rare and mostly merges into I until then; and a dense steam air (the solver of GEN.411 puts the water of an ice-rich world into the air; GEN.830 and GEN.837 of Aux 8 address it) makes class N a large share of the warm planets until they land. The class sweep (below) measures them.</p>
 <h2 id="the-class-sweep">The class sweep</h2>
 <p><code>python src/tests/class_sweep_cli.py</code> generates systems in memory, prints the share of every letter among planets and among moons, the mass bins of the planets, and how many bodies change letter when <code>classify</code> is run again on their stored conditions (none should). The thresholds of <code>planet_classes.json</code> and the mass law (<code>planet-mass-law.md</code>) are tuned against it and against Aux 16's check (<code>/mnt/project-files/reports/planet-class-distribution-check-2026-10-25.md</code>). The cut-over's own report is <code>/mnt/project-files/reports/class-cutover-sweep-2026-10-28.md</code>. Before the cut-over this section described a shadow sweep that compared <code>classify</code> with the drawn letter (98.3 percent of 32,487 bodies kept their letter, 2026-10-23); with no drawn letter there is nothing to compare, and the sweep now reports the distribution instead.</p>

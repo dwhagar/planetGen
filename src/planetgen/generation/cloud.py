@@ -59,8 +59,8 @@ _HOST_COUNT = re.compile(r"(\w+) x(\d+)")
 SOLAR_LUMINOSITY_W = constants.SOLAR_LUMINOSITY
 """float: Watts in one solar luminosity (IAU 2015 nominal)."""
 
-_PC_CM = 3.0857e18
-"""float: Centimeters in one parsec, to five figures, for the flux of `g0_at` in erg per cm2 per second."""
+_PC_CM = constants.PARSEC_M * 100.0
+"""float: Centimeters in one parsec, from the exact `constants.PARSEC_M` (GEN.2019), for the flux of `g0_at` in erg per cm2 per second."""
 
 
 @dataclasses.dataclass(frozen=True)

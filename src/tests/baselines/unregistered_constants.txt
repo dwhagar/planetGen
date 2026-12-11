@@ -259,7 +259,6 @@ planetgen.generation.bright_stars:TOP_BAND
 planetgen.generation.bright_stars:WEIGHT_ANGLE_BINS
 planetgen.generation.bright_stars:WEIGHT_BAND_SAMPLES
 planetgen.generation.class_sample:TRIES_PER_BODY
-planetgen.generation.cloud:_PC_CM
 planetgen.generation.clusters:_ATTEMPTS
 planetgen.generation.clusters:_GROUP_HALO
 planetgen.generation.collision_field:MAX_ATTEMPTS
@@ -282,7 +281,6 @@ planetgen.generation.generator_battery:SCATTER_SEED
 planetgen.generation.generator_battery:SCATTER_THRESHOLD_SOL
 planetgen.generation.generator_battery:SECTOR_ADDRESSES
 planetgen.generation.generator_battery:SECTOR_SYSTEMS
-planetgen.generation.late_accretion:EARTH_KG
 planetgen.generation.mass_ratio:QUANTILE_BISECTIONS
 planetgen.generation.mass_ratio:_NO_COMPANIONS
 planetgen.generation.multistar:CIRCULAR_BELOW_DAYS
@@ -555,8 +553,6 @@ planetgen.physics.co2_far_wing:REFERENCE_PRESSURE_BAR
 planetgen.physics.collision_outcome:FLUID_ROCHE_FACTOR
 planetgen.physics.collision_outcome:RHO_1
 planetgen.physics.collision_outcome:RIGID_ROCHE_FACTOR
-planetgen.physics.comet_ice_formation:HALLEY_CO_OVER_H2O
-planetgen.physics.comet_ice_formation:HALLEY_TEMPERATURE_K
 planetgen.physics.comet_population:MAX_ATTEMPTS
 planetgen.physics.compaction:ICE_GRAIN_KG_M3
 planetgen.physics.component_profiles:_X_FIRST
@@ -749,7 +745,6 @@ planetgen.physics.mantle_reservoirs:PRESSURE_STEP_PA
 planetgen.physics.mantle_stripping:EARTH_LIKE_CORE_FRACTION
 planetgen.physics.mantle_stripping:_IRON_FIT
 planetgen.physics.mantle_stripping:_REFERENCE_DENSITY
-planetgen.physics.mass_radius_sample:M_EARTH_G
 planetgen.physics.materials:UNIT_MASS_TOLERANCE_G_MOL
 planetgen.physics.mathcheck:CHI_SQUARE_P_MIN
 planetgen.physics.mathcheck:MIST_STEP_TOLERANCE
@@ -1097,7 +1092,6 @@ planetgen.tuning:CLUSTER_AGE_RANGE_GY
 planetgen.tuning:CLUSTER_BOUND_SLACK_EDGES
 planetgen.tuning:CLUSTER_BULGE_DISPERSION_KMS
 planetgen.tuning:CLUSTER_BULGE_FLATTENING
-planetgen.tuning:CLUSTER_BULGE_MEDIAN_PC
 planetgen.tuning:CLUSTER_CELL_SUBSAMPLES
 planetgen.tuning:CLUSTER_CONCENTRATION_MEAN
 planetgen.tuning:CLUSTER_CONCENTRATION_SIGMA
@@ -1106,11 +1100,9 @@ planetgen.tuning:CLUSTER_FE_H_GROUPS
 planetgen.tuning:CLUSTER_GRID_PC
 planetgen.tuning:CLUSTER_HALF_MASS_RADIUS_PC
 planetgen.tuning:CLUSTER_HALF_MASS_RADIUS_RANGE_PC
-planetgen.tuning:CLUSTER_HALF_MASS_RADIUS_SIGMA_DEX
 planetgen.tuning:CLUSTER_HALO_DISPERSION_KMS
 planetgen.tuning:CLUSTER_HALO_RADIUS_RANGE_PC
 planetgen.tuning:CLUSTER_NEAR_EDGES
-planetgen.tuning:CLUSTER_RADIUS_GROWTH
 planetgen.tuning:COLLISION_BORDERLINE_SHARE
 planetgen.tuning:COLLISION_EROSION_X
 planetgen.tuning:COLLISION_FIELD_MIN_SHARE

@@ -3654,6 +3654,11 @@ CREATE TABLE IF NOT EXISTS belt_members (
     roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
     yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
     binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
+    pair_rank         INT NULL,  -- the member_rank of the other body of its pair (GEN.2004, `physics/belt_pairs.py`), NULL for a body with no partner and for a belt made before v290
+    pair_separation_m DOUBLE NULL,  -- the distance between the two, m
+    pair_period_s     DOUBLE NULL,  -- their period about each other, s
+    pair_eccentricity DOUBLE NULL,  -- the eccentricity of the orbit they have about each other
+    pair_offset_m     DOUBLE NULL,  -- the distance of this body from the pair's barycenter, m
 
     CONSTRAINT fk_belt_members_belt
         FOREIGN KEY (belt_id) REFERENCES asteroid_belts(id) ON DELETE CASCADE,
@@ -5001,6 +5006,7 @@ CREATE TABLE IF NOT EXISTS interstellar_comets (
     coma_outflow_1au_kms        DOUBLE,  -- v275 (GEN.455): the speed the gas of the coma leaves at, km/s at 1 AU lit distance (CZ2)
     nucleus_albedo              DOUBLE,  -- v275 (GEN.455): the Bond albedo of the nucleus (CZ3)
     carbon_chain_depleted       TINYINT(1) NULL CHECK (carbon_chain_depleted IS NULL OR carbon_chain_depleted IN (0, 1)),  -- v278 (GEN.1227): drawn with little CN and C2, so no green coma
+    age_gy                      DOUBLE NULL,  -- v291 (GEN.2046): the age of the body it is made of, Gy, drawn from the galaxy's age law (`rogue_age.draw_age`), NULL for a row made before v291
 
     UNIQUE KEY uq_interstellar_comets_uid (uid),
     KEY idx_interstellar_comets_name (name),  -- v178 (PERF.205): the Phenomena table pages by name in index order
@@ -5113,6 +5119,7 @@ CREATE TABLE IF NOT EXISTS asteroid_fields (
     origin                      VARCHAR(32) NULL,  -- v225 (GEN.1103): how it came to be (unbound remnant for a top-up field), NULL for a hand-made one that claims none
     history                     TEXT NULL,  -- v225 (GEN.1103): the sentence of where it came from, NULL for a field with no history
     largest_body_kg             DOUBLE NULL,  -- v225 (GEN.1103): the mass of the largest piece, NULL where it is not known
+    age_gy                      DOUBLE NULL,  -- v291 (GEN.2046): the age of the material the field is made of, Gy, drawn from the galaxy's age law (`rogue_age.draw_age`, the field's `birth_age_yr` is its dispersal age), NULL for a row made before v291
     KEY idx_asteroid_fields_cell (cell_key, center_x_pc, center_y_pc, center_z_pc),
     galactic_radius_pc  DOUBLE,
     -- v41: the sector octant the center sits in (star_systems.quadrant's labels).
@@ -5545,6 +5552,7 @@ CREATE TABLE IF NOT EXISTS lost_moons (
         FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- v290 (GEN.2004 slice c): `belt_members` gains `pair_rank`, `pair_separation_m`, `pair_period_s`, `pair_eccentricity` and `pair_offset_m`, the pair a stored member of a belt is half of (NULL for a body with no partner and for a belt made before).
 -- v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought
 -- inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows,
 -- which reads as 'not kept'.
@@ -6908,3 +6916,4 @@ CREATE TABLE IF NOT EXISTS engine_piece_results (
 -- v281 (GEN.640 slices c and d): `star_systems` drops the 21 columns that copied the pair's orbit (`binary_eccentricity`, `binary_periapsis_km`, `binary_apoapsis_km`, the `binary_mutual_*` orbit, position and update-interval columns,
 -- `binary_primary_position_*`, `binary_secondary_position_*`, `binary_secondary_mass_fraction`, `binary_epoch_unix` and `binary_next_update_due`) with the index on the last. The pair of a system is its node in `orbit_nodes`
 -- (`generation/pair_orbit.PairOrbit`, `db/orbit_trees.pair_places_km`); `binary_separation_km` stays as the pair's axis for the lists and maps.
+-- v291 (GEN.2046): `interstellar_comets` and `asteroid_fields` gain `age_gy` (DOUBLE, Gyr, NULL): the age of the body's material, drawn from the galaxy's age law like a rogue's parent (`physics/rogue_age.draw_age`) on a stream of the body's own. A row made before v291 has it NULL, nothing is backfilled, and its sheet prints no isotope lines (`describe/sheet.py` takes no 4.5 Gyr for a body with no star, GEN.1956).

@@ -23,8 +23,8 @@ came out 20 to 100 percent denser than 2002 UX25, Varda, Salacia and Orcus, whic
 
 The reference integration (a uniform sphere in hydrostatic balance, grains compressed by third-order Birch-Murnaghan
 equations of state, the porosity laws mixed by grain volume) is `scripts/build_compaction_table.py`; it writes
-`physics/data/compaction_table.json`, the radius and bulk density of an ice-and-rock body by mass and rock fraction, which
-`compacted_density_kg_m3` interpolates (the fast path of design note section 4.3; a test compares it with the integration).
+`physics/data/compaction_table.json`, the radius and bulk density of an ice-and-rock body by mass and rock fraction, whose radius line
+`compacted_radius_km` interpolates and `compacted_density_kg_m3` runs backwards (GEN.2066; the fast path of design note section 4.3; a test compares it with the integration).
 The table covers 1e12 to 1e21 kg and rock fractions 0.30 to 0.95. Above 1e21 kg (`OutOfRange`) the structure solver of GEN.429
 takes over with the same grains.
 
@@ -36,6 +36,7 @@ Use:
 """
 
 import bisect
+import functools
 import json
 import math
 import os
@@ -168,10 +169,20 @@ def max_radius_km(rock_fraction):
     return math.exp(low[1][-1] * (1.0 - t) + high[1][-1] * t)
 
 
+@functools.lru_cache(maxsize=None)
+def _log_radii(rock_fraction):
+    """The log radius of the table at each of its masses for this rock fraction: the two columns around it blended by the weight of the upper one (the nodes are shared by every column)."""
+    low, high, t = _blend(rock_fraction)
+    return tuple(a * (1.0 - t) + b * t for a, b in zip(low[1], high[1]))
+
+
 def compacted_density_kg_m3(radius_km, rock_fraction):
     """
     The bulk density of an ice-and-rock body of this radius, from the tapered brittle law of Bierson and Nimmo (the table of
-    `scripts/build_compaction_table.py`). Below the table's smallest radius (about 0.6 km) the density is that of zero
+    `scripts/build_compaction_table.py`): the mass of the body of that radius, read from the table's own radius-by-mass line run
+    backwards, over its volume (GEN.2066). So `compacted_radius_km` and this are one law, exact inverses of each other between the
+    table's masses as at them (the density column of the table, interpolated on its own, was up to 0.6 percent off the radius line
+    just under `TAPER_START_KG`, where the law bends). Below the table's smallest radius (about 0.6 km) the density is that of zero
     pressure, which is where the table starts.
 
     Raises:
@@ -181,16 +192,14 @@ def compacted_density_kg_m3(radius_km, rock_fraction):
     if not radius_km > 0.0:
         raise ValueError("the radius must be positive")
     _check_rock(rock_fraction)
-    low, high, t = _blend(rock_fraction)
+    log_radii = _log_radii(rock_fraction)
     log_r = math.log(radius_km)
-    if log_r > low[1][-1] * (1.0 - t) + high[1][-1] * t + 1e-12:
+    if log_r > log_radii[-1] + 1e-12:
         raise OutOfRange(f"a radius of {radius_km} km is heavier than {TAPER_END_KG:.0e} kg at rock fraction {rock_fraction}: "
                          f"the structure solver decides")
-    values = []
-    for column in (low, high):
-        x = min(max(log_r, column[1][0]), column[1][-1])
-        values.append(_interp(column[1], column[2], x))
-    return math.exp(values[0] * (1.0 - t) + values[1] * t)
+    log_r = min(max(log_r, log_radii[0]), log_radii[-1])
+    log_mass = _interp(log_radii, _LOG_MASS, log_r)
+    return 10.0 ** log_mass / (4.0 / 3.0 * math.pi * (math.exp(log_r) * 1e3) ** 3)
 
 
 def compacted_radius_km(mass_kg, rock_fraction):

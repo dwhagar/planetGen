@@ -380,8 +380,8 @@ def _reference_checks():
               lambda: formation.snow_line_au(pc.SOLAR_LUMINOSITY), 2.339, 0.005,
               "blackbody snow line at 182 K, 2.34 AU for 1 L_sun ([R2726: Table 10]: water ice condenses at 182 K)", unit="AU"),
         Check("white_dwarf_0_6_msun_radius", "reference", "stellar_evolution.white_dwarf_radius_km(0.6)",
-              lambda: stellar_evolution.white_dwarf_radius_km(0.6), pc.EARTH_RADIUS_KM, 0.15,
-              "a typical 0.6 M_sun white dwarf is about Earth-sized [R4040]", unit="km"),
+              lambda: stellar_evolution.white_dwarf_radius_km(0.6), 0.0127 * pc.SOLAR_RADIUS_M / 1000.0, 0.05,
+              "a typical 0.6 M_sun white dwarf is 0.0127 R_sun (8,840 km), about 1.4 Earth radii [R4040]", unit="km"),
         Check("sirius_b_radius", "reference", "stellar_evolution.white_dwarf_radius_km(1.02)",
               lambda: stellar_evolution.white_dwarf_radius_km(1.02), 5840.0, 0.05,
               "Sirius B: 1.02 M_sun, 0.0084 R_sun = 5,840 km [R0454]", unit="km"),
@@ -797,7 +797,7 @@ def _non_finite_outputs():
                     *orbits.calculate_habitable_zone(lum * pc.SOLAR_LUMINOSITY,
                                                      stellar_evolution.effective_temperature_k(lum, rad)),
                     formation.snow_line_au(lum * pc.SOLAR_LUMINOSITY),
-                    stellar_evolution.white_dwarf_radius_km(min(m, 1.4)),
+                    stellar_evolution.white_dwarf_radius_km(min(max(m, 0.12), 1.4)),
                     _schwarzschild_radius_km(m)]
     for a in _log_sweep(0.01, 1e5, 40):
         outputs += [planets.calculate_orbital_period_years(a, pc.SOLAR_MASS_TO_KG),

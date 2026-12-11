@@ -9,12 +9,12 @@ from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
 from planetgen.generation.system import StarSystem
-from planetgen.physics import impact_history, late_supply, planets as planet_physics, scatter
+from planetgen.physics import constants, impact_history, late_supply, planets as planet_physics, scatter
 from planetgen.util import draw
 from planetgen.generation.build_record import BuildRecord
 from tests.fuzz_support import deterministic_entropy
 
-EARTH_KG = 5.9722e24
+EARTH_KG = constants.EARTH_MASS_TO_KG
 STAR = types.SimpleNamespace(mass=1.989e30, snow_line_au=2.7)
 
 

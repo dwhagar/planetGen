@@ -307,12 +307,27 @@ match, the digit of the class code (0, or 9 when the body is limited by another 
 `THERMAL_KEY`; empty for a full fit) and the total move in widths (0.0 for a full fit; `None` when a value the class reads is not stored)."""
 
 
+NAMED_AIR_QUANTITIES = ("share_co2",)
+"""tuple: The quantities a class is named for (class G, "a rocky world with a carbon dioxide air"): a body whose own value is more than `NAMED_AIR_MAX_MOVE` widths from the class's edge is never
+given that class as its nearest (GEN.2024), since the class text would then state an air the body does not have."""
+
+NAMED_AIR_MAX_MOVE = 1.0
+"""float: How far, in widths of the fudge table, a hole body may sit from the edge of the air a class is named for and still take it as its nearest (GEN.2024; registry row HC2)."""
+
+
+def _names_an_air_it_lacks(option):
+    """Whether the class of `option` is named for an air (`NAMED_AIR_QUANTITIES`) that the body is more than `NAMED_AIR_MAX_MOVE` widths short of."""
+    return any(option.moves.get(name, 0.0) > NAMED_AIR_MAX_MOVE for name in NAMED_AIR_QUANTITIES)
+
+
 def _nearest(found):
-    """The class a hole body is nearest to: the fewest values moved and then the smallest move with no cap, among the ordinary worlds (or any class that passes the gates), as an `Option`."""
+    """The class a hole body is nearest to: the fewest values moved and then the smallest move with no cap, among the ordinary worlds (or any class that passes the gates), as an `Option`.
+    A class named for an air the body lacks (`_names_an_air_it_lacks`) is passed over while another class is left (GEN.2024): a world with Earth's air is never "a carbon dioxide world"."""
     for only in (NEAREST_FAMILIES, None):
         options = _options(found, only=only)
-        if options:
-            return sorted(options, key=lambda o: (len(o.moves), round(sum(o.moves.values()), 9), -len(o.cls.when), o.cls.letter))
+        truthful = [option for option in options if not _names_an_air_it_lacks(option)]
+        if truthful or options:
+            return sorted(truthful or options, key=lambda o: (len(o.moves), round(sum(o.moves.values()), 9), -len(o.cls.when), o.cls.letter))
     return []
 
 

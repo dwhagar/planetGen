@@ -1574,6 +1574,11 @@ belt_members -- v209 (GEN.1070): the individual bodies a belt stores (the belt l
 | `roundness_ratio` | DOUBLE | NULL | the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282 |
 | `yield_strength_pa` | DOUBLE | NULL | the whole-body strength of its material mix at the cold strength, Pa |
 | `binding_energy_j` | DOUBLE | NULL | the energy that assembling it from infinity releases, J |
+| `pair_rank` | INT | NULL | the member_rank of the other body of its pair (GEN.2004, `physics/belt_pairs.py`), NULL for a body with no partner and for a belt made before v290 |
+| `pair_separation_m` | DOUBLE | NULL | the distance between the two, m |
+| `pair_period_s` | DOUBLE | NULL | their period about each other, s |
+| `pair_eccentricity` | DOUBLE | NULL | the eccentricity of the orbit they have about each other |
+| `pair_offset_m` | DOUBLE | NULL | the distance of this body from the pair's barycenter, m |
 
 ## `field_members`
 
@@ -2518,6 +2523,7 @@ interstellar_comets -- v16 exotic phenomenon, always standalone (an interstellar
 | `coma_outflow_1au_kms` | DOUBLE | NULL | v275 (GEN.455): the speed the gas of the coma leaves at, km/s at 1 AU lit distance (CZ2) |
 | `nucleus_albedo` | DOUBLE | NULL | v275 (GEN.455): the Bond albedo of the nucleus (CZ3) |
 | `carbon_chain_depleted` | TINYINT(1) | NULL | v278 (GEN.1227): drawn with little CN and C2, so no green coma |
+| `age_gy` | DOUBLE | NULL | v291 (GEN.2046): the age of the body it is made of, Gy, drawn from the galaxy's age law (`rogue_age.draw_age`), NULL for a row made before v291 |
 
 ## `interstellar_comet_composition`
 
@@ -2579,6 +2585,7 @@ asteroid_fields -- v17 exotic phenomenon (seventh phenomenon type), always stand
 | `origin` | VARCHAR(32) | NULL | v225 (GEN.1103): how it came to be (unbound remnant for a top-up field), NULL for a hand-made one that claims none |
 | `history` | TEXT | NULL | v225 (GEN.1103): the sentence of where it came from, NULL for a field with no history |
 | `largest_body_kg` | DOUBLE | NULL | v225 (GEN.1103): the mass of the largest piece, NULL where it is not known |
+| `age_gy` | DOUBLE | NULL | v291 (GEN.2046): the age of the material the field is made of, Gy, drawn from the galaxy's age law (`rogue_age.draw_age`, the field's `birth_age_yr` is its dispersal age), NULL for a row made before v291 |
 | `galactic_radius_pc` | DOUBLE | NULL |  |
 | `quadrant` | VARCHAR(4) | NULL |  |
 | `inside_nebula_id` | BIGINT UNSIGNED | NULL |  |
@@ -2827,7 +2834,7 @@ v268 (DB.132, DB.133): `body_history` gains `held_eccentricity` (the eccentricit
 
 ## `fallen_moons`
 
-v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows, which reads as 'not kept'.
+v290 (GEN.2004 slice c): `belt_members` gains `pair_rank`, `pair_separation_m`, `pair_period_s`, `pair_eccentricity` and `pair_offset_m`, the pair a stored member of a belt is half of (NULL for a body with no partner and for a belt made before). v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows, which reads as 'not kept'.
 
 | Column | Type | Null | Meaning |
 |---|---|---|---|

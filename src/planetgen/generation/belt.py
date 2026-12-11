@@ -26,7 +26,7 @@ import math
 import weakref
 
 from planetgen.generation.config import SystemConfig
-from planetgen.physics import belt_forcing, belt_ledger, belt_mass, belt_origin, belt_page, belt_populations, belt_roster, bulk_draw, dry_oxidation, radiation_field, radiogenic, small_body_composition
+from planetgen.physics import belt_forcing, belt_ledger, belt_mass, belt_origin, belt_page, belt_pairs, belt_populations, belt_roster, bulk_draw, dry_oxidation, radiation_field, radiogenic, small_body_composition
 from planetgen.physics import unit_registry as units
 from planetgen.util import draw
 from planetgen.util import log
@@ -370,7 +370,9 @@ class AsteroidBelt:
         record = belt_page.BeltRecord(None, self.lower_limit, self.upper_limit, units.convert(star.mass, "kg", "Msun"), star.snow_line_au, ring_light_ratio(star, self.lower_limit, self.upper_limit),
                                       star_al26_ratio(self.system_config, star), self.dry(star), ledger, tuple(entry.placement for entry in entries))
         rows = [member_row(body, entry) for body, entry in zip(belt_page.member_bodies(record), entries)]
-        return self._force_by_companions(star, rows)
+        rows = self._force_by_companions(star, rows)
+        pair_stream = draw.Stream(f"belt-pairs:{self.distance!r}:{self.lower_limit!r}:{star.mass!r}")       # its own stream, so no draw of the roster moves (GEN.2004)
+        return belt_pairs.pair_members(rows, star.mass, star.snow_line_au, pair_stream.random)
 
     def receive(self, mass_kg, sentence=None):
         """

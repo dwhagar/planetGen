@@ -108,11 +108,18 @@ def test_a_hot_thin_air_world_is_class_z_and_a_body_no_class_matches_has_no_best
     assert cf.best_class(nothing)[:2] == (None, 0.0)
 
 
-def test_a_cold_hydrogen_envelope_is_a_gas_dwarf_and_not_a_deep_frozen_world():
-    values = body(surface_temperature_k=72.0, mass_earth=0.7, share_h2=0.98, share_o2=0.0, hydrosphere="ice", ocean_fraction=1.0,
-                  p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.0)
-    put = dict(values)
-    assert pc.classify(values) == "T" and cf.best_class(values)[0] == "T"
+def test_a_cold_hydrogen_air_over_ground_is_named_by_its_ground_and_not_called_a_gas_dwarf():
+    """GEN.1939 (Boss, 12-02, "Name them by their ground"): a gas dwarf is a body with a real envelope, the giant row. A terrestrial-kind body with a hydrogen air over its
+    ground, however thin, takes the class its ground and temperature give it (a cold one the deep-frozen world); the terrestrial T row and the hydrogen limit of 30 percent that
+    every other terrestrial row carried to keep it exclusive are gone."""
+    cold = body(surface_temperature_k=72.0, mass_earth=0.7, share_h2=0.98, share_o2=0.0, hydrosphere="ice", ocean_fraction=1.0,
+                p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.0)
+    wisp = body(surface_temperature_k=18.0, mass_earth=0.003, gravity_g=0.03, atmospheric_pressure_pa=60.0, share_h2=1.0, share_o2=0.0, hydrosphere="dry", ocean_fraction=0.0,
+                water_mass_fraction=0.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.0)
+    for values in (cold, wisp):
+        assert pc.classify(values) == "E" and cf.best_class(values)[0] == "E"
+    assert {row.kind for row in cf.CLASSES if row.letter == "T"} == {"g"}
+    assert not any(c["quantity"] == "share_h2" and c.get("lt") == 0.3 for row in cf.CLASSES for c in row.when)
 
 
 def test_one_condition_missed_outright_zeroes_the_match_and_a_soft_miss_only_lowers_it():
@@ -267,3 +274,16 @@ def test_a_nan_quantity_is_no_match_and_classification_refuses_it():
         cf.classify(body(gravity_g=float("nan")))
     with pytest.raises(pc.ClassError, match="gravity_g"):
         pc.classify_detail(body(gravity_g=float("nan")))
+
+
+def test_a_world_with_earths_air_and_a_region_too_hot_is_never_named_a_carbon_dioxide_world():
+    """GEN.2024: `_nearest` gave a hole body the class that needs the fewest values moved, and class G (a carbon dioxide air) asks a share edge only 0.084 wide, so a world with
+    Earth's air (no carbon dioxide to speak of) was 2.4 widths from G and stored as G at a match of 0. A class named for an air the body lacks is passed over."""
+    hot = body(surface_temperature_k=288.0, band3_mean_k=345.0, band4_mean_k=345.0)       # Earth's air and mean, a hottest region of 345 K past every temperate class
+    classified = cf.classify(hot)
+    assert classified.match == 0.0
+    assert classified.letter != "G"
+    assert "share_co2" not in classified.fudge_values
+    # a world that really is nearly a carbon dioxide world keeps G as its nearest: the move is within one width of the edge
+    near = body(surface_temperature_k=288.0, band3_mean_k=345.0, band4_mean_k=345.0, share_co2=0.18)
+    assert cf.classify(near).letter == "G"

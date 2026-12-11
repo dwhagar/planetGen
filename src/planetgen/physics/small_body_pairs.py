@@ -155,6 +155,31 @@ def barycenter_offsets_m(separation_m_, heavier_kg, lighter_kg):
     return separation_m_ * lighter_kg / total, separation_m_ * heavier_kg / total
 
 
+def pair_of(heavier_kg, heavier_radius_m, lighter_kg, lighter_radius_m, star_mass_kg, orbit_radius_m, draw_separation, orbit_eccentricity=0.0):
+    """
+    The pair of two bodies the caller already has (two stored members of a belt, GEN.2004 slice b): the ratios are the bodies' own, the separation from the separation law, the period and the
+    offsets from both masses.
+
+    Args:
+        heavier_kg, heavier_radius_m, lighter_kg, lighter_radius_m (float): The two bodies, kg and m, the heavier first.
+        star_mass_kg, orbit_radius_m, orbit_eccentricity (float): The orbit of the pair's center about the star.
+        draw_separation (float): A uniform number in [0, 1) from the caller's own stream.
+
+    Returns:
+        Pair: The pair, or `None` when no orbit fits (a pair too close to the star's Hill limit for its size).
+    """
+    if not (heavier_kg >= lighter_kg > 0.0 and heavier_radius_m >= lighter_radius_m > 0.0):
+        raise PairError("the heavier body comes first, and both have a positive mass and radius")
+    total = heavier_kg + lighter_kg
+    separation = separation_m(draw_separation, heavier_radius_m, lighter_radius_m, total, star_mass_kg, orbit_radius_m, orbit_eccentricity)
+    if separation is None:
+        return None
+    heavier_offset, lighter_offset = barycenter_offsets_m(separation, heavier_kg, lighter_kg)
+    hill = relations.hill_radius(orbit_radius_m * (1.0 - orbit_eccentricity), total, star_mass_kg)
+    return Pair(heavier_kg, lighter_kg, lighter_radius_m / heavier_radius_m, lighter_kg / heavier_kg, heavier_radius_m, lighter_radius_m, separation,
+                period_s(separation, heavier_kg, lighter_kg), heavier_offset, lighter_offset, separation / hill, ECCENTRICITY)
+
+
 def draw_pair(heavier_kg, heavier_radius_m, star_mass_kg, orbit_radius_m, draw_ratio, draw_separation, orbit_eccentricity=0.0):
     """
     The pair a cold classical binary is, for the heavier member the caller has: the lighter member from the ratio law, the separation from the separation law, the period and the offsets from both masses.
@@ -169,13 +194,4 @@ def draw_pair(heavier_kg, heavier_radius_m, star_mass_kg, orbit_radius_m, draw_r
     """
     ratio = diameter_ratio(draw_ratio)
     q = mass_ratio(ratio)
-    lighter_kg = heavier_kg * q
-    lighter_radius_m = heavier_radius_m * ratio
-    total = heavier_kg + lighter_kg
-    separation = separation_m(draw_separation, heavier_radius_m, lighter_radius_m, total, star_mass_kg, orbit_radius_m, orbit_eccentricity)
-    if separation is None:
-        return None
-    heavier_offset, lighter_offset = barycenter_offsets_m(separation, heavier_kg, lighter_kg)
-    hill = relations.hill_radius(orbit_radius_m * (1.0 - orbit_eccentricity), total, star_mass_kg)
-    return Pair(heavier_kg, lighter_kg, ratio, q, heavier_radius_m, lighter_radius_m, separation, period_s(separation, heavier_kg, lighter_kg),
-                heavier_offset, lighter_offset, separation / hill, ECCENTRICITY)
+    return pair_of(heavier_kg, heavier_radius_m, heavier_kg * q, heavier_radius_m * ratio, star_mass_kg, orbit_radius_m, draw_separation, orbit_eccentricity)

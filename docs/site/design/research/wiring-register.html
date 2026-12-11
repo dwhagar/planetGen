@@ -370,11 +370,7 @@ main{padding:16px 16px 60px}}
 | function | planetgen.physics.comet_coma.coma_class | MAP.283 | which carbon oxide leaves the nucleus faster, CO<sub>2</sub>-dominated or CO-dominated, read off the coma rows (GEN.1227); the comet painter of MAP.283 colours the coma and its ion tail from it (a CO-dominated coma shows the blue CO+ tail), the tests read it until then |
 | function | planetgen.physics.comet_coma.dominant_volatiles | MAP.283 | the gases after water that leave the nucleus fastest, read off the coma rows (GEN.1227); the comet painter of MAP.283 names the species behind a comet's colours from it, the tests read it until then |
 | function | planetgen.physics.comet_ice_formation.co_share | by design | the forward law of CO's trapping in amorphous ice, of which <code>formation_temperature_k</code> (read by row k7) is the algebraic inverse; the tests read it and hold the two to each other |
-| module | planetgen.physics.small_body_pairs | GEN.2004 | the laws of a pair of near-equal small bodies (slice a, merged ahead of its reader): slice b makes the lighter member of a cold classical binary from <code>draw_pair</code> and puts both on one centre in the system |
-| row | 6.345:PR1 | GEN.2004 | <code>small_body_pairs.PAIR_POPULATIONS</code> and <code>COLD_DIAMETER_RATIO_RANGE</code>, read by <code>draw_pair</code> and <code>makes_pairs</code> once slice b calls them |
-| row | 6.345:PR2 | GEN.2004 | <code>small_body_pairs.SEPARATION_HILL_RANGE</code>, read by <code>separation_m</code> (which <code>draw_pair</code> calls) once slice b calls it |
-| row | 6.345:PR3 | GEN.2004 | <code>small_body_pairs.ECCENTRICITY</code>, put on each <code>Pair</code> by <code>draw_pair</code>, read once slice b calls it |
-| row | 6.345:PR4 | GEN.2004 | <code>small_body_pairs.DENSITY_RATIO</code>, read by <code>mass_ratio</code> (which <code>draw_pair</code> calls) once slice b calls it |</p>
+| function | planetgen.physics.small_body_pairs.draw_pair | GEN.2004 | the pair made from one heavier body and a ratio draw (the lighter member made by <code>mass_ratio</code>): slice b pairs two stored members through <code>pair_of</code>; <code>draw_pair</code> waits for the pairs of free planets and the fission pairs of GEN.2002 (slice d) |</p>
 
 </main>
 </div>

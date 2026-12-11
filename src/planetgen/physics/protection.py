@@ -42,6 +42,10 @@ def _kpa(value):
     return f"{three_figures_or_tiny(value)} kPa"
 
 
+def _gravity(value):
+    return f"{three_figures_or_tiny(value)} g"
+
+
 def _celsius(value):
     return f"{three_figures_or_tiny(value)} C"
 
@@ -54,6 +58,9 @@ def pressure_need(world):
     """`(rank, gear, why)` for the pressure: the gear class the ambient pressure needs, or `None` gear."""
     p = world.pressure_kpa
     why = f"the air pressure is {_kpa(p)}"
+    pull = habitability.gravity_g(world)
+    if pull >= limit("frame_gravity_rec_g"):
+        why += f" and the gravity is {_gravity(pull)}"
     if p < ARMSTRONG_KPA:
         return "suit", "a full gas-pressurised suit", why
     if p < MASK_MIN_KPA:

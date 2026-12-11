@@ -3319,7 +3319,7 @@
             ],
             [
               "Where it holds",
-              "lava worlds with no stored melt"
+              "lava worlds whose body stores no rock (carbon rock, or a row from before GEN.1362; GEN.1986: every other body passes its own stored rock)"
             ],
             [
               "What would show it wrong",
@@ -6455,19 +6455,19 @@
             ],
             [
               "The range it moves in",
-              "IW+9.1 to IW+10.8, uniform; the held level is the larger of this and the body's redox"
+              "IW+9.1 to IW+10.8, uniform; the held level is the larger of this and the body's redox, and from the rock's solidus at the surface to its liquidus it falls to the body's own redox with the melt share (mixture_evolved.held_diw, GEN.1936)"
             ],
             [
               "Where it holds",
-              "Venus-like and Mars-like air (rows j1, j2)"
+              "Venus-like and Mars-like air (rows j1, j2) over a solid crust: a surface under tidal_heating.solidus_k(0), 1,393 K. A crust's buffer needs a crust: up to the liquidus (1,843 K) the crust's part is one minus the melt share (tidal_rheology.melt_fraction, linear in the temperature, a stand-in for the crust a part-molten surface keeps), and a molten surface holds the air at the body's own redox (Boss's choice on the card of 5:12 PM EST 2026-12-01, \"Use the melt's own chemistry\"). Held at any temperature, as it was, the crust's level asks for more oxygen than the air's whole pressure from about 2,000 K, and the 90 percent hold of GR1 made such an air nine tenths oxygen"
             ],
             [
               "What would show it wrong",
-              "test_atmosphere_mixture_evolved::test_a_warm_venus_like_air_holds_the_crust_buffer_and_keeps_sulfur_dioxide"
+              "test_atmosphere_mixture_evolved::test_a_molten_surface_holds_its_air_at_the_bodys_own_redox_not_at_the_crusts_buffer"
             ],
             [
               "What replaces it",
-              "what holds sulfur under about 700 K (photochemical sulfate; not found in the sources read) and the buffer's own temperature slope"
+              "what holds sulfur under about 700 K (photochemical sulfate; not found in the sources read), the buffer's own temperature slope, and a measured redox of a part-molten surface"
             ]
           ],
           "id": "AM100",
@@ -9303,7 +9303,7 @@
           "fields": [
             [
               "Evidence",
-              "the intensity of each belt at its peak is Earth's 3000 Gy per year behind 100 mil of aluminium (about 300 krad; recalled from the orders of AP-8 and AE-8 in the shielded orbit literature) times the dipole moment to the 0.8, which puts Jupiter's belt some 2700 times Earth's, inside the 1e2 to 1e5 the Galileo and Juno dose records span; the exponent was fitted to that range, not derived"
+              "the intensity of each belt at its peak is Earth's 3000 Gy per year behind 100 mil of aluminium (about 300 krad; recalled from the orders of AP-8 and AE-8 in the shielded orbit literature) times the field at the belt's own peak (the dipole field at that distance, relative to Earth's at its peak) to the 3.4 (GEN.1975: it was the dipole moment to the 0.8, which gave a giant whose belts the wind limits 7,560 times Earth's where the field at its peak is Earth's order), which puts Jupiter's belt some 2450 times Earth's, inside the 1e2 to 1e5 the Galileo and Juno dose records span; the exponent was fitted to Earth and Jupiter, not derived"
             ],
             [
               "What it is",
@@ -9311,7 +9311,7 @@
             ],
             [
               "The range it moves in",
-              "2000 to 6000 Gy; 0.5 to 1.2"
+              "2000 to 6000 Gy; 2.5 to 4.5"
             ],
             [
               "Where it holds",
@@ -12380,6 +12380,48 @@
           "burn_down": [
             "no data",
             "-",
+            "GEN.2036: the gravity edges of the Pressure domain are the equipment's frame limits, Boss's choice; no rated catalogue of worlds exists to fit them"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "protection_limits frame_gravity_rec_g 1.25, frame_gravity_g 1.5, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036): the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs"
+            ],
+            [
+              "The range it moves in",
+              "Blue edge 1.1 to 1.5 g"
+            ],
+            [
+              "Where it holds",
+              "Boss's choice of 10:20 PM EST 12-09: the gear's limits set the colours; the frame limits are the earlier equipment stand-ins (GEN.655), the outer edge is a decade past the vehicle limit as the other bands' outer edges are"
+            ],
+            [
+              "What would show it wrong",
+              "a census in which Earth is not Blue for pressure, or a Blue world that lists a powered frame"
+            ],
+            [
+              "What replaces it",
+              "1.5 g (only a required frame ends Blue and Green; Boss's other card option)"
+            ],
+            [
+              "Evidence",
+              "Boss 10:20 PM EST 12-09 (option 1). Census: 23 of 39 Blue and 64 of 111 Green worlds of the 12-09 meter sample list a frame"
+            ]
+          ],
+          "id": "LF76",
+          "key": "6.19:LF76",
+          "kind": "P",
+          "slug": "6-19-lf76",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "protection_limits frame_gravity_rec_g 1.25, frame_gravity_g 1.5, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036): the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
             "the gates and the liquid window of the acid cloud are chosen limits and the acid strength line is fitted through two Venus cloud levels; no second acid world exists to calibrate against, and the [R4877] curve is not in the reachable papers"
           ],
           "fields": [
@@ -14507,6 +14549,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "hydrosphere.ICE_CAPPED_MIN_COVER 0.25 (the share of its surface that ice, sea and land together, covers from which the sheet and pages call a body ice-capped, GEN.1572; a design edge that changes no class letter and is derived, not stored; on the ramp of CC16 it falls at a mean surface temperature of about 264 K)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "surface_air.star_limit_k and surface_air.hottest_star_k (GEN.1957): the part of a surface's heat that starlight gives cannot pass the effective temperature of the hottest star that lights the body. In the solver's balance sigma T^4 = (A + F)(1 + G) (A the starlight absorbed, F the body's own heat, G the greenhouse factor) the starlight's part A (1 + G) is held at sigma T_star^4 and the own heat's part keeps the whole blanket, so a surface that asks for T_asked is stored at most at T^4 = T_star^4 + F / (A + F) * T_asked^4. The hottest star is the hottest of the host, of each star of a close pair the host stands for and of each companion that lights the body (the sources radiation_field.sources_of sums the starlight over)"
+            ],
+            [
+              "The range it moves in",
+              "none (the star's effective temperature stands for the brightness temperature of its light)"
+            ],
+            [
+              "Where it holds",
+              "every body a star lights, of any kind; no limit for a rogue body or a setting with no star. It binds on 1 of the 1,892 bodies of the 120-system census: a world of 3.7 Earth masses at 0.036 au of a 3,600 K red dwarf, under 18,400 bar of the oxygen its lost water left, which had stored 3,866 K"
+            ],
+            [
+              "What would show it wrong",
+              "test_surface_air::test_the_part_of_a_surfaces_heat_that_starlight_gives_cannot_pass_the_stars_temperature, ::test_the_hottest_star_of_a_sky_is_the_hottest_of_the_host_its_pair_and_its_companions and ::test_an_air_that_asks_for_more_than_its_star_can_give_is_held_at_the_stars_limit_and_the_body_is_named; a published radiative-convective model of a thick air whose starlit ground stands hotter than its star"
+            ],
+            [
+              "What replaces it",
+              "GEN.1964: how deep starlight reaches in a thick air, so the light is laid in the air by depth and the deep-air rise (IR16) starts from where the light stops"
+            ],
+            [
+              "Evidence",
+              "educated guess from physics: nothing that only absorbs and emits can make starlight heat a surface past the temperature of the star that sends it (the second law of thermodynamics), and the greenhouse table lays all the absorbed light at the ground while the deep-air rise (IR16) carries a thick air's ground up its adiabat without that bound; the split between the light and the own heat is the superposition of a gray air, whose balance is linear in sigma T^4. Boss's choice on the card of 8:33 PM EST 2026-12-01 (\"Star's limit now, light depth next\")"
+            ]
+          ],
+          "id": "CC19",
+          "key": "6.22:CC19",
+          "kind": "T",
+          "slug": "6-22-cc19",
+          "tier": "T5",
+          "tier_code": "T5",
+          "tweak": "L0",
+          "unread": null,
+          "what": "surface_air.star_limit_k and surface_air.hottest_star_k (GEN.1957): the part of a surface's heat that starlight gives cannot pass the effective temperature of the hottest star that lights the body. In the solver's balance sigma T^4 = (A + F)(1 + G) (A the starlight absorbed, F the body's own heat, G the greenhouse factor) the starlight's part A (1 + G) is held at sigma T_star^4 and the own heat's part keeps the whole blanket, so a surface that asks for T_asked is stored at most at T^4 = T_star^4 + F / (A + F) * T_asked^4. The hottest star is the hottest of the host, of each star of a close pair the host stands for and of each companion that lights the body (the sources radiation_field.sources_of sums the starlight over)"
         }
       ],
       "slug": "6-22-stand-ins-of-the-class-cut-over",
@@ -22119,7 +22199,7 @@
           "fields": [
             [
               "What it is",
-              "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass)"
+              "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass; and, for GEN.1971, a star heavier than the heaviest node of a track that has samples, which holds that node's shares of the main-sequence lifetime at each landmark, with no extrapolation)"
             ],
             [
               "The range it moves in",
@@ -22150,7 +22230,7 @@
           "tier_code": "T5",
           "tweak": "L1",
           "unread": null,
-          "what": "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass)"
+          "what": "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass; and, for GEN.1971, a star heavier than the heaviest node of a track that has samples, which holds that node's shares of the main-sequence lifetime at each landmark, with no extrapolation)"
         },
         {
           "burn_down": null,
@@ -22637,11 +22717,11 @@
           "fields": [
             [
               "What it is",
-              "debris_dust.DETECTABLE_DUST_FLUX 1.9e-7: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
+              "debris_dust.DETECTABLE_DUST_FLUX 9.2e-8: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
             ],
             [
               "The range it moves in",
-              "1e-7 to 4e-7"
+              "5e-8 to 4e-7"
             ],
             [
               "Where it holds",
@@ -22657,7 +22737,7 @@
             ],
             [
               "Evidence",
-              "GEN.1884 and GEN.1892, 11-28, 100 systems each (seeds 1000 to 1099), the real code: A1V 13, F5V 28, G2V 17, K3V 7 percent hold a disk (bands A 20 to 33, F 19 to 29, G 10 to 19, K 9 to 17: F and G inside, K 2 points and A 7 under; the A gap is GEN.1895: the belts of hot stars sit far out, a median 95 AU for A stars, and their small grains run hotter than blackbody). At the earlier cut (the cube of the temperature, 5e-5) the same belts gave 4, 26, 40 and 54 percent: since GEN.1797 (Train 49) planned the planets' spacing the belts start nearer and are heavier. GEN.1278 sweep, 11-07 (the earlier belts): 17, 20, 17 and 18 percent at 5e-5 with the cube"
+              "GEN.1983, 12-10, 100 systems each (seeds 1000 to 1099), the real code: the halved cold solids (BG19 counted a 2 twice) cut every belt's mass about 2.1 times, so the cut of 1.9e-7 held 0, 1, 1 and 0 percent of A1V, F5V, G2V and K3V; at 9.2e-8 A1V 12, F5V 24, G2V 18, K3V 9 percent hold a disk (F, G and K inside their bands, A 8 under, the gap of GEN.1895). Before GEN.1983: GEN.1884 and GEN.1892, 11-28, same stars, at 1.9e-7: A1V 13, F5V 28, G2V 17, K3V 7 percent hold a disk (bands A 20 to 33, F 19 to 29, G 10 to 19, K 9 to 17: F and G inside, K 2 points and A 7 under; the A gap is GEN.1895: the belts of hot stars sit far out, a median 95 AU for A stars, and their small grains run hotter than blackbody). At the earlier cut (the cube of the temperature, 5e-5) the same belts gave 4, 26, 40 and 54 percent: since GEN.1797 (Train 49) planned the planets' spacing the belts start nearer and are heavier. GEN.1278 sweep, 11-07 (the earlier belts): 17, 20, 17 and 18 percent at 5e-5 with the cube"
             ]
           ],
           "id": "DU1",
@@ -22668,7 +22748,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "debris_dust.DETECTABLE_DUST_FLUX 1.9e-7: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
+          "what": "debris_dust.DETECTABLE_DUST_FLUX 9.2e-8: the least dust a survey finds, as the dust's luminosity in solar units over the square of its sample's distance in parsecs (f L / d^2), one flux for every spectral type; tuned on 100 stars of each type so that F and G sit in their bands and K and A come nearest to theirs. The survey's own limit is not given as a fractional luminosity in [R4081] (only completeness contours; the detected disks lie near 1e-5), so the cut is a cut on the mass of the generator's outer disks, not the instrument's"
         },
         {
           "burn_down": null,
@@ -51427,7 +51507,7 @@
           "fields": [
             [
               "What it is",
-              "class_fit.NEAREST_FAMILIES M, R, P, O, H, F, G: a body that still fits no class (even with its gravity and air amount set aside) takes the nearest class by the fudge rule with no cap (fewest values moved, then the smallest move) among the ordinary worlds with air, and stores a match of 0"
+              "class_fit.NEAREST_FAMILIES M, R, P, O, H, F, G: a body that still fits no class (even with its gravity and air amount set aside) takes the nearest class by the fudge rule with no cap (fewest values moved, then the smallest move) among the ordinary worlds with air, passing over a class named for an air the body lacks by more than class_fit.NAMED_AIR_MAX_MOVE (1) width (G, a carbon dioxide air; GEN.2024), and stores a match of 0"
             ],
             [
               "The range it moves in",
@@ -51458,7 +51538,7 @@
           "tier_code": "T9",
           "tweak": "L4",
           "unread": null,
-          "what": "class_fit.NEAREST_FAMILIES M, R, P, O, H, F, G: a body that still fits no class (even with its gravity and air amount set aside) takes the nearest class by the fudge rule with no cap (fewest values moved, then the smallest move) among the ordinary worlds with air, and stores a match of 0"
+          "what": "class_fit.NEAREST_FAMILIES M, R, P, O, H, F, G: a body that still fits no class (even with its gravity and air amount set aside) takes the nearest class by the fudge rule with no cap (fewest values moved, then the smallest move) among the ordinary worlds with air, passing over a class named for an air the body lacks by more than class_fit.NAMED_AIR_MAX_MOVE (1) width (G, a carbon dioxide air; GEN.2024), and stores a match of 0"
         }
       ],
       "slug": "6-189-stand-ins-of-the-holes-of-the-best-fit-classifier",
@@ -53533,7 +53613,7 @@
           "fields": [
             [
               "What it is",
-              "planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
+              "RETIRED (GEN.1939, Boss 12-02 \"Name them by their ground\": a gas dwarf is a body with a real envelope, the giant row; a terrestrial-kind body with a wisp of hydrogen is named by its ground and temperature, and no terrestrial row asks for under 30 percent hydrogen any more): planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
             ],
             [
               "The range it moves in",
@@ -53564,7 +53644,7 @@
           "tier_code": "T9",
           "tweak": "L1",
           "unread": null,
-          "what": "planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
+          "what": "RETIRED (GEN.1939, Boss 12-02 \"Name them by their ground\": a gas dwarf is a body with a real envelope, the giant row; a terrestrial-kind body with a wisp of hydrogen is named by its ground and temperature, and no terrestrial row asks for under 30 percent hydrogen any more): planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)"
         },
         {
           "burn_down": null,
@@ -57341,6 +57421,120 @@
           "tweak": "L0",
           "unread": null,
           "what": "tuning.CLUSTER_HALO_SLOPE 4.0 and CLUSTER_HALO_CORE_PC 1800: the number density of the metal-poor halo clusters is (1 + D / Dc)^-gamma between the halo's limits, drawn by generation/clusters._halo_distance"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BULGE_DISTANCE_SIGMA_DEX 0.3: the width, in dex, of the lognormal of the metal-rich clusters' distance about CLUSTER_BULGE_MEDIAN_PC (3000 pc), drawn by generation/clusters._bulge_distance"
+            ],
+            [
+              "The range it moves in",
+              "0.2 to 0.4 dex"
+            ],
+            [
+              "Where it holds",
+              "the metal-rich group of a generated galaxy, any size (distances scale with the galaxy)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured metal-rich cluster system of a Milky Way mass galaxy whose 16th to 84th percentile distances are not 0.5 to 2 times the median"
+            ],
+            [
+              "What replaces it",
+              "a fit to the bulge and disk clusters of other galaxies"
+            ],
+            [
+              "Evidence",
+              "no source gives the width; the median is the bulge group's own constant; the width is the same 0.3 dex as the clusters' half-mass radius scatter (CLUSTER_HALF_MASS_RADIUS_SIGMA_DEX) and is not fitted (GEN.2020)"
+            ]
+          ],
+          "id": "GC2",
+          "key": "6.335:GC2",
+          "kind": "D",
+          "slug": "6-335-gc2",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_BULGE_DISTANCE_SIGMA_DEX 0.3: the width, in dex, of the lognormal of the metal-rich clusters' distance about CLUSTER_BULGE_MEDIAN_PC (3000 pc), drawn by generation/clusters._bulge_distance"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_BULGE_INNER_LIMIT_DIVISOR 3.0: the metal-rich clusters come no nearer the center than the halo's inner limit (1 kpc) over this, a third of it, 333 pc, drawn by generation/clusters._bulge_distance"
+            ],
+            [
+              "The range it moves in",
+              "2 to 5"
+            ],
+            [
+              "Where it holds",
+              "the metal-rich group of a generated galaxy, any size (distances scale with the galaxy)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured metal-rich cluster closer to a Milky Way mass galaxy's center than 150 pc"
+            ],
+            [
+              "What replaces it",
+              "a bulge cluster census of other galaxies"
+            ],
+            [
+              "Evidence",
+              "no source; a floor that keeps a draw from landing on the center, not a fit (GEN.2020)"
+            ]
+          ],
+          "id": "GC3",
+          "key": "6.335:GC3",
+          "kind": "D",
+          "slug": "6-335-gc3",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_BULGE_INNER_LIMIT_DIVISOR 3.0: the metal-rich clusters come no nearer the center than the halo's inner limit (1 kpc) over this, a third of it, 333 pc, drawn by generation/clusters._bulge_distance"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.CLUSTER_RADIUS_GROWTH_FLOOR_PC 1000.0: inside this distance from the center (times the galaxy's scale) a cluster's half-mass radius stops shrinking with CLUSTER_RADIUS_GROWTH, drawn by generation/clusters._structure"
+            ],
+            [
+              "The range it moves in",
+              "500 to 2000 pc"
+            ],
+            [
+              "Where it holds",
+              "every cluster of a generated galaxy (distances scale with the galaxy)"
+            ],
+            [
+              "What would show it wrong",
+              "a measured cluster system whose half-mass radii keep falling inside 1 kpc as R^0.3"
+            ],
+            [
+              "What replaces it",
+              "a cluster size law fitted to the inner galaxy"
+            ],
+            [
+              "Evidence",
+              "no source; the halo's inner limit used as the end of the law (GEN.2020)"
+            ]
+          ],
+          "id": "GC4",
+          "key": "6.335:GC4",
+          "kind": "D",
+          "slug": "6-335-gc4",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.CLUSTER_RADIUS_GROWTH_FLOOR_PC 1000.0: inside this distance from the center (times the galaxy's scale) a cluster's half-mass radius stops shrinking with CLUSTER_RADIUS_GROWTH, drawn by generation/clusters._structure"
         }
       ],
       "slug": "6-335-stand-ins-of-the-halo-globular-clusters-radial-law-gen-297",
@@ -58953,11 +59147,11 @@
           "fields": [
             [
               "What it is",
-              "belt_origin.PEBBLE_DRIFT_FACTOR 1.1, the pebbles of a drift-limited disk fall in over 1 / (1.1 Z Omega): the drift-limited Stokes number is 0.55 Z / eta and the drift speed 2 St eta v_K, so eta drops out"
+              "belt_origin.PEBBLE_DRIFT_FACTOR 0.55, the pebbles of a drift-limited disk fall in over 1 / (0.55 Z Omega): the drift-limited Stokes number is 0.55 Z / (2 eta) and the drift speed 2 St eta v_K, so eta drops out (GEN.1983: was 1.1, which counted the 2 twice)"
             ],
             [
               "The range it moves in",
-              "0.5 to 2"
+              "0.3 to 1.1"
             ],
             [
               "Where it holds",
@@ -58984,7 +59178,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "belt_origin.PEBBLE_DRIFT_FACTOR 1.1, the pebbles of a drift-limited disk fall in over 1 / (1.1 Z Omega): the drift-limited Stokes number is 0.55 Z / eta and the drift speed 2 St eta v_K, so eta drops out"
+          "what": "belt_origin.PEBBLE_DRIFT_FACTOR 0.55, the pebbles of a drift-limited disk fall in over 1 / (0.55 Z Omega): the drift-limited Stokes number is 0.55 Z / (2 eta) and the drift speed 2 St eta v_K, so eta drops out (GEN.1983: was 1.1, which counted the 2 twice)"
         },
         {
           "burn_down": null,
@@ -68319,7 +68513,7 @@
           "fields": [
             [
               "What it is",
-              "cassini_state.moon_regression_rad_yr: abs(s) = (3/2) n J2p (Rp/a)^2 + (3/4) n_p^2 / n, the regression of a moon's node from its planet's bulge and the star (GEN.1556), the planet's J2p the fluid figure of its spin"
+              "cassini_state.moon_pull_rates_rad_yr and cassini_state.laplace_pole: w_J = (3/2) n J2p (Rp/a)^2 and w_s = (3/4) n_p^2 / n, the rates at which a moon's orbit pole circles its planet's spin axis and its planet's orbit normal, and the regression sqrt((w_J cos^2 theta + w_s cos^2 (eps - theta)) (w_J cos 2 theta + w_s cos 2 (eps - theta))) of its node about the Laplace plane the two balance on (GEN.1556, GEN.2045; the plane is kozai_bodies.laplace_tilt_rad [R5224]), the planet's J2p the fluid figure of its spin"
             ],
             [
               "The range it moves in",
@@ -68350,7 +68544,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "cassini_state.moon_regression_rad_yr: abs(s) = (3/2) n J2p (Rp/a)^2 + (3/4) n_p^2 / n, the regression of a moon's node from its planet's bulge and the star (GEN.1556), the planet's J2p the fluid figure of its spin"
+          "what": "cassini_state.moon_pull_rates_rad_yr and cassini_state.laplace_pole: w_J = (3/2) n J2p (Rp/a)^2 and w_s = (3/4) n_p^2 / n, the rates at which a moon's orbit pole circles its planet's spin axis and its planet's orbit normal, and the regression sqrt((w_J cos^2 theta + w_s cos^2 (eps - theta)) (w_J cos 2 theta + w_s cos 2 (eps - theta))) of its node about the Laplace plane the two balance on (GEN.1556, GEN.2045; the plane is kozai_bodies.laplace_tilt_rad [R5224]), the planet's J2p the fluid figure of its spin"
         },
         {
           "burn_down": null,
@@ -75511,7 +75705,7 @@
           "fields": [
             [
               "What it is",
-              "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a), a floor the tide does not wear away (_resonance_e)"
+              "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a) less the share the tide takes back, read from the larger of its cold and its heated rate (GEN.2067, held_state), a floor the tide does not wear away (_resonance_e)"
             ],
             [
               "The range it moves in",
@@ -75542,7 +75736,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a), a floor the tide does not wear away (_resonance_e)"
+          "what": "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a) less the share the tide takes back, read from the larger of its cold and its heated rate (GEN.2067, held_state), a floor the tide does not wear away (_resonance_e)"
         }
       ],
       "slug": "6-302-stand-ins-of-a-moon-swept-by-the-evection-resonance-gen-1750",
@@ -82389,7 +82583,7 @@
           "tier": "T3",
           "tier_code": "T3",
           "tweak": "L1",
-          "unread": "GEN.2004",
+          "unread": null,
           "what": "small_body_pairs.PAIR_POPULATIONS (the cold trans-neptunian population only) and small_body_pairs.COLD_DIAMETER_RATIO_RANGE (0.575, 1.0): the binary of a cold classical body is a pair whose lighter member has 0.575 to 1 of the heavier one's diameter, drawn uniformly"
         },
         {
@@ -82427,7 +82621,7 @@
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L2",
-          "unread": "GEN.2004",
+          "unread": null,
           "what": "small_body_pairs.SEPARATION_HILL_RANGE (0.001, 0.1): the distance between the two members is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, held outside contact and inside the stable limit"
         },
         {
@@ -82469,7 +82663,7 @@
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L3",
-          "unread": "GEN.2004",
+          "unread": null,
           "what": "small_body_pairs.ECCENTRICITY 0: the eccentricity of the mutual orbit when the pair is made (the tide settles a tight pair after)"
         },
         {
@@ -82507,12 +82701,408 @@
           "tier": "T7",
           "tier_code": "T7",
           "tweak": "L0",
-          "unread": "GEN.2004",
+          "unread": null,
           "what": "small_body_pairs.DENSITY_RATIO 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after)"
         }
       ],
       "slug": "6-345-stand-ins-of-the-pair-of-near-equal-small-bodies-gen-2004",
       "title": "Stand-ins of the pair of near-equal small bodies (GEN.2004)"
+    },
+    {
+      "key": "6.346",
+      "number": "6.346",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_CHANCE 0.85: the chance that a trans-Neptunian body of 500 to 1,500 km radius holds a moon"
+            ],
+            [
+              "The range it moves in",
+              "0.65 to 1.0"
+            ],
+            [
+              "Where it holds",
+              "trans-Neptunian objects over about 1,000 km across, past 10 snow lines of their star"
+            ],
+            [
+              "What would show it wrong",
+              "a count of the bodies over 1,000 km across with a satellite outside 0.65 to 1.0 (a seventh or eighth body found with none puts the count under it)"
+            ],
+            [
+              "What replaces it",
+              "a debiased satellite fraction by size from a survey of the bodies of 500 to 1,500 km"
+            ],
+            [
+              "Evidence",
+              "6 of 7 with a satellite (6 of 6 without Sedna), [R5411: Table 1] and Sec 3, [R5412] Sec 5.1 (\"11 of the top 15 largest TNOs have known satellites\"; all those \"well over 1000 km\" do), [R5413] (3 of the 4 brightest then known); the satellite count is a floor (the faintest are found last)"
+            ]
+          ],
+          "id": "LT1",
+          "key": "6.346:LT1",
+          "kind": "P",
+          "slug": "6-346-lt1",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_CHANCE 0.85: the chance that a trans-Neptunian body of 500 to 1,500 km radius holds a moon"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_FURTHER_MOON_CHANCE 1/3: the chance of each further moon of such a body"
+            ],
+            [
+              "The range it moves in",
+              "0.15 to 0.5"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a count of hosts with more than one moon far from 1 in 3"
+            ],
+            [
+              "What replaces it",
+              "a measured count of moons per host by size"
+            ],
+            [
+              "Evidence",
+              "2 of the 6 hosts (Pluto, Haumea) have more than one [R5411: Table 1]"
+            ]
+          ],
+          "id": "LT2",
+          "key": "6.346:LT2",
+          "kind": "P",
+          "slug": "6-346-lt2",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_FURTHER_MOON_CHANCE 1/3: the chance of each further moon of such a body"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MAX_RADIUS_KM 1500: the radius up to which a body takes the measured rate; a body over it is a rocky planet of 6.186"
+            ],
+            [
+              "The range it moves in",
+              "1,200 to 2,500"
+            ],
+            [
+              "Where it holds",
+              "the bodies of the trans-Neptunian belt"
+            ],
+            [
+              "What would show it wrong",
+              "a satellite fraction measured for bodies of 1,500 km and up in the belt that differs from the rate under it"
+            ],
+            [
+              "What replaces it",
+              "the size at which the satellite rate of trans-Neptunian bodies changes"
+            ],
+            [
+              "Evidence",
+              "the six measured bodies are 1,100 to 2,400 km across; Eris and Pluto have radius 1,165 to 1,190 km, and Triton (1,353 km), a captured body, is the next size up; no source gives an upper cut"
+            ]
+          ],
+          "id": "LT3",
+          "key": "6.346:LT3",
+          "kind": "P",
+          "slug": "6-346-lt3",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MAX_RADIUS_KM 1500: the radius up to which a body takes the measured rate; a body over it is a rocky planet of 6.186"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_RATIO_MEDIAN 5e-3 and LARGE_TNO_MOON_RATIO_SIGMA_DEX 0.8: the moon-to-host mass ratio of a large trans-Neptunian body, drawn log-normal and cut at LT5 and at a tenth of the host; FITTED to six measured bodies"
+            ],
+            [
+              "The range it moves in",
+              "median 2e-3 to 1e-2, spread 0.5 to 1.2 dex"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a ratio distribution of the moons of the bodies of 500 to 1,500 km that is not log-normal at 5e-3, or a seventh measured host far outside 4e-4 to 1e-2 (Charon's 0.12 is the one over)"
+            ],
+            [
+              "What replaces it",
+              "a debiased moon-to-host mass distribution by host size from a survey with measured masses"
+            ],
+            [
+              "Evidence",
+              "Pluto 0.12, Eris 0.005 [R5417], Haumea 4.5e-3, Gonggong 1e-2, Makemake 2e-3, Quaoar 4e-4 (four assume equal densities); giant-impact moons 1e-3 to 1e-1 [R5416]"
+            ]
+          ],
+          "id": "LT4",
+          "key": "6.346:LT4",
+          "kind": "P",
+          "slug": "6-346-lt4",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_RATIO_MEDIAN 5e-3 and LARGE_TNO_MOON_RATIO_SIGMA_DEX 0.8: the moon-to-host mass ratio of a large trans-Neptunian body, drawn log-normal and cut at LT5 and at a tenth of the host; FITTED to six measured bodies"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_MIN_MASS_RATIO 1e-4: the lightest moon the gate holds a large trans-Neptunian body to, as a share of its mass (in place of the fixed 1e20 kg MOON_MIN_MASS_KG)"
+            ],
+            [
+              "The range it moves in",
+              "1e-5 to 1e-3"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a moon of a body of 500 to 1,500 km found at under 1e-5 of its host in numbers, or none found under 1e-3 down to a complete survey"
+            ],
+            [
+              "What replaces it",
+              "the faintest moon ratio of a complete moon survey"
+            ],
+            [
+              "Evidence",
+              "the lightest of the six measured hosts' moons is Quaoar's at 4e-4, so the floor sits a factor 4 under it; moons lighter still (the small moons of Pluto, tens of kilometers across) are not drawn: a gap of this table, not a measurement"
+            ]
+          ],
+          "id": "LT5",
+          "key": "6.346:LT5",
+          "kind": "P",
+          "slug": "6-346-lt5",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_MIN_MASS_RATIO 1e-4: the lightest moon the gate holds a large trans-Neptunian body to, as a share of its mass (in place of the fixed 1e20 kg MOON_MIN_MASS_KG)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE 3 to 4 host radii: where the first moon is born, outside its own Roche limit"
+            ],
+            [
+              "The range it moves in",
+              "2.5 to 6"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a giant-impact model of these bodies whose moons form beyond 4 radii, or measured orbits that the tide cannot reach from 3 to 4 radii in the age of the belt"
+            ],
+            [
+              "What replaces it",
+              "the orbit a giant impact's debris accretes at, from its simulations"
+            ],
+            [
+              "Evidence",
+              "giant impacts leave moons at 3 to 4 radii [R5416]; the measured orbits are 16 to 61 radii, which the tide of the generator's history carries them to (the census checks it)"
+            ]
+          ],
+          "id": "LT6",
+          "key": "6.346:LT6",
+          "kind": "P",
+          "slug": "6-346-lt6",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE 3 to 4 host radii: where the first moon is born, outside its own Roche limit"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies)"
+            ],
+            [
+              "The range it moves in",
+              "50 to 100"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a moon of a body of 500 to 1,500 km found past 100 radii, or a multi-moon host whose outermost moon is past 65"
+            ],
+            [
+              "What replaces it",
+              "a measured outer edge by host size from a deep moon survey"
+            ],
+            [
+              "Evidence",
+              "the outermost moons of the two multi-moon hosts: Hi'iaka at 49,880 km [R5419] is 61 radii of the 816 km of [R5416] (the older photometric radius of [R5419], 652 km, is not used), Hydra at 65,186 km [R5418] is 55 radii of 1,187 km; the sample is two hosts, and the radius of [R5416] is not stated there to be a volume-equivalent mean"
+            ]
+          ],
+          "id": "LT7",
+          "key": "6.346:LT7",
+          "kind": "P",
+          "slug": "6-346-lt7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies)"
+        }
+      ],
+      "slug": "6-346-stand-ins-of-the-moons-of-the-large-trans-neptunian-bodies-gen-2049-gen-2050-gen-2051",
+      "title": "Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050, GEN.2051)"
+    },
+    {
+      "key": "6.347",
+      "number": "6.347",
+      "rows": [
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform"
+            ],
+            [
+              "The range it moves in",
+              "1e-7 to 1e-1"
+            ],
+            [
+              "Where it holds",
+              "inner and belt small bodies of 13 km across and over"
+            ],
+            [
+              "What would show it wrong",
+              "a measured, debiased mass-ratio distribution of the satellites of the large asteroids that is not flat in the logarithm, or satellites over 1e-2 (Antiope aside)"
+            ],
+            [
+              "What replaces it",
+              "the debiased ratio distribution from a survey of the large asteroids"
+            ],
+            [
+              "Evidence",
+              "[R2874] Sec 2.5 and 5 (\"mass ratios between 1e-6 and 1e-2\" with the exception of Antiope); impact simulations give size ratios of 10 to 25 [R5414]; the low end is what is detected, the shape inside the range is a guess"
+            ]
+          ],
+          "id": "IM1",
+          "key": "6.347:IM1",
+          "kind": "P",
+          "slug": "6-347-im1",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE 3 to 14 primary radii: the satellite's orbit, drawn log-uniform"
+            ],
+            [
+              "The range it moves in",
+              "2 to 20"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a distribution of the satellites' semi-major axes that is not flat in the logarithm over 3 to 14 radii"
+            ],
+            [
+              "What replaces it",
+              "the debiased distribution of the satellites' orbits"
+            ],
+            [
+              "Evidence",
+              "observed satellites at about 3 to 14 primary radii and debris disks' circular orbits at 4 to 6 [R5415] Sec 1 and 3; bound clumps outside 2 to 3 radii [R5414]"
+            ]
+          ],
+          "id": "IM2",
+          "key": "6.347:IM2",
+          "kind": "P",
+          "slug": "6-347-im2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE 3 to 14 primary radii: the satellite's orbit, drawn log-uniform"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite"
+            ],
+            [
+              "The range it moves in",
+              "3 to 10 hours"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones"
+            ],
+            [
+              "What replaces it",
+              "the spin the impact leaves, from its angular momentum"
+            ],
+            [
+              "Evidence",
+              "[R2874] Sec 5 (\"the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h\"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3"
+            ]
+          ],
+          "id": "IM3",
+          "key": "6.347:IM3",
+          "kind": "P",
+          "slug": "6-347-im3",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite"
+        }
+      ],
+      "slug": "6-347-stand-ins-of-the-satellite-of-a-large-small-body-gen-2002",
+      "title": "Stand-ins of the satellite of a large small body (GEN.2002)"
     }
   ]
 }

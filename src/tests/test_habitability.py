@@ -11,9 +11,10 @@ import math
 
 import pytest
 
-from planetgen.physics import equipment, radiation
+from planetgen.physics import constants, equipment, radiation
 from planetgen.physics import habitability as hab
 from planetgen.physics.habitability import World, scores
+from planetgen.physics.protection_limits import limit
 
 
 EARTH = World(101.3, 15, {"N2": 0.78, "O2": 0.21, "CO2": 0.0004}, ph=8.1, relative_humidity=0.7)
@@ -370,3 +371,35 @@ def test_hydrogen_sulfide_and_sulfur_dioxide_leave_less_of_animal_life_as_they_r
         idlh = World(101.3, 15, {"N2": 0.68, "O2": 0.21, gas: 0.1}, ph=8.1, relative_humidity=0.7)
         assert hab.toxin_factor(idlh) < 1e-6, gas
     assert hab.H2S_TOX_KPA == 2.0 * hab.GAS_LIMITS_KPA["H2S"][0] and hab.SO2_TOX_KPA == 2.0 * hab.GAS_LIMITS_KPA["SO2"][0]
+
+
+def _earth_air_at(gravity_g):
+    return World(101.3, 15, {"N2": 0.78, "O2": 0.21, "CO2": 0.0004}, ph=8.1, relative_humidity=0.7, gravity_ms2=gravity_g * constants.EARTH_GRAVITY)
+
+
+def test_gravity_is_scored_in_the_pressure_domain_at_the_edges_of_the_powered_frame():
+    """GEN.2036 (Boss 10:20 PM EST 12-09): the gear's limits set the colours. Earth's air at the gravity a frame is first recommended at (1.25 g) is Blue, Green out to where one is required (1.5 g),
+    Yellow out to where no frame helps (3 g), Red beyond; the edges are the rows of `protection_limits`, not numbers of the score."""
+    edge = {"Blue": limit("frame_gravity_rec_g"), "Green": limit("frame_gravity_g"), "Yellow": limit("vehicle_gravity_g")}
+    assert (edge["Blue"], edge["Green"], edge["Yellow"]) == (1.25, 1.5, 3.0)
+    for gravity, colour in ((1.0, "Blue"), (1.25, "Blue"), (1.26, "Green"), (1.5, "Green"), (1.51, "Yellow"), (3.0, "Yellow"), (3.01, "Red"), (6.0, "Red")):
+        assert hab.tier(hab.pressure_score(_earth_air_at(gravity))) == colour, gravity
+    assert hab.pressure_score(_earth_air_at(30.0)) == 0.0
+    assert hab.pressure_score(_earth_air_at(1.0)) == pytest.approx(hab.pressure_band_score(_earth_air_at(1.0)))
+
+
+def test_a_world_that_lists_a_powered_frame_never_reads_blue_in_pressure_and_one_that_needs_it_never_reads_green():
+    for gravity in (0.3, 1.0, 1.2, 1.24, 1.26, 1.4, 1.49, 1.51, 2.0, 2.9, 3.1, 4.0):
+        world = _earth_air_at(gravity)
+        frame = equipment.compute(world)["eq_mobility"]
+        colour = hab.tier(hab.pressure_score(world))
+        assert not (frame >= 1 and colour == "Blue"), gravity
+        assert not (frame == 2 and colour in ("Blue", "Green")), gravity
+
+
+def test_the_gravity_limits_can_be_widened_for_a_species():
+    heavy = hab.bands({"frame_gravity_rec_g": 2.0, "frame_gravity_g": 2.5, "vehicle_gravity_g": 5.0})
+    world = _earth_air_at(1.8)
+    assert hab.tier(hab.pressure_score(world)) == "Yellow"
+    assert hab.tier(hab.pressure_score(world, heavy)) == "Blue"
+    assert hab.gravity_score(world, heavy) == 1.0

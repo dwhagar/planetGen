@@ -1008,10 +1008,10 @@ _AIR = ("atm_density", "atm_molar_density", "scale_height_km", "tau_haze", "tau_
 
 
 def _locked(row):
-    """Whether a body's stored rotation period is its orbital period (the regional temperatures are then three zones); `None` for no row, or one that lacks either period."""
+    """Whether a body's star stands still in its sky (the regional temperatures are then three zones, and it has no daylight hours): its stored rotation period is the year its star is seen through, which for a moon is its planet's year and not its own orbit of the planet (GEN.1966); `None` for no row, or one that lacks either period."""
     if row is None or row.get("rotation_period_hours") is None or row.get("period_years") is None:
         return None
-    return regional_temperature.is_locked(row["rotation_period_hours"], row["period_years"])
+    return regional_temperature.star_stands_still(row)
 
 
 _DISK_COLUMNS = ("moon_disk_lifetime_myr", "moon_disk_alpha_over_f", "moon_disk_f_inf", "moon_disk_ice_line_km")
@@ -1401,7 +1401,9 @@ def _small_body_rows(conn, kind, object_id, row):
     if kind in ("interstellar_comet", "asteroid_field"):
         if row["galactic_radius_pc"] is None:
             return []
-        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), None, row["ice_mass_fraction"], seed=object_id))
+        if row["age_gy"] is None:
+            return []
+        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), row["age_gy"], row["ice_mass_fraction"], seed=object_id))   # GEN.2046: the age of its own material, drawn when it was made; a row made before v291 has none, and no age is taken for it
     star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE id = ?", (row["star_id"],)).fetchone() if row["star_id"] else None
     if star is None:
         star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE star_system_id = ? ORDER BY id LIMIT 1", (row["star_system_id"],)).fetchone()
@@ -1487,8 +1489,8 @@ EXTRA_COLUMNS = {
     "moons": (*regional_temperature.BAND_COLUMNS, "temp_mean_swing_k"),
     "asteroid_belts": ("star_system_id", "star_id", "ice_mass_fraction", "distance_km", "formation_snow_line_au"),      # GEN.1420, GEN.1487: the isotope lines of the ices
     "comets": ("star_system_id", "star_id", "ice_mass_fraction", "perihelion_distance_km"),
-    "interstellar_comets": ("ice_mass_fraction", "galactic_radius_pc"),      # GEN.1487: no host star, so the gas of the galaxy at its radius
-    "asteroid_fields": ("ice_mass_fraction", "galactic_radius_pc"),
+    "interstellar_comets": ("ice_mass_fraction", "galactic_radius_pc", "age_gy"),      # GEN.1487: no host star, so the gas of the galaxy at its radius; GEN.2046: and the age of its material
+    "asteroid_fields": ("ice_mass_fraction", "galactic_radius_pc", "age_gy"),
     "stars": ("lifespan_gy", "metallicity_fe_h", "age_gy", "star_system_id", "star_type"),    # GEN.1026: the carbon or S star row, UX.254: the chemistry rows
 }
 """dict: The columns `sheet` reads of each table beyond the stored columns of its specs."""

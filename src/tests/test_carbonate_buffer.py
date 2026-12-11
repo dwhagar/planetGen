@@ -42,7 +42,7 @@ def test_the_kept_pressure_is_the_reaction_while_the_calcium_lasts_and_the_surpl
 
 def _dry_setting(released_j=1.0e31, **fields):
     fields = {"ocean_cover": 0.0, "water_kg": 0.0, **fields}
-    return sa.Setting(gravity_m_s2=9.81, radius_m=6.371e6, mantle_kg=4.0e24, released_j=released_j, heat_flux_w_m2=0.0614, 
+    return sa.Setting(age_gy=4.5, gravity_m_s2=9.81, radius_m=6.371e6, mantle_kg=4.0e24, released_j=released_j, heat_flux_w_m2=0.0614, 
                       absorbed_flux_w_m2=240.0, released_at_seal_j=2.0e29, subject_of=None, **fields)
 
 

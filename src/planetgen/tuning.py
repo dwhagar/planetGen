@@ -340,6 +340,15 @@ SMALL_BODY_MOON_MIN_MASS_RATIO = 1.0e-3
 """float: The lightest satellite a small body (a population of the hosting gate's `satellite-share` table) is given, as a share of its own mass (GEN.1996): a tenth of its width, about the least a lightcurve or radar
 survey sees round a small body. The fixed `MOON_MIN_MASS_KG` is over a tenth of the mass of every body under about 1e21 kg, so the table's draw ended in no moon (0 of 322 bodies). [Stand-in 6.344 SBM1, tier T6, tweak L3,
 until GEN.1997 gives the size ratio of real small-body binaries.]"""
+IMPACT_SATELLITE_MASS_RATIO_RANGE = (1.0e-6, 1.0e-2)
+"""tuple: The range of the satellite-to-primary mass ratio of a large small body (an inner or belt small body of 13 km across and over, `physics/impact_satellites`, GEN.2002), drawn log-uniform: the satellites of the large main-belt
+asteroids, Antiope excepted, run from 1e-6 to 1e-2 [R2874]; the impact simulations give size ratios of 10 to 25 [R5414]. The low end is a floor of what is detected. Replaces the SBM1 draw for these bodies. [Stand-in 6.347 IM1, tier T2, tweak L1.]"""
+IMPACT_SATELLITE_ORBIT_RADII_RANGE = (3.0, 14.0)
+"""tuple: The range of the orbit of such a satellite, in primary radii, drawn log-uniform: the observed satellites orbit at about 3 to 14 radii, the debris disks' circular orbits at 4 to 6 [R5415], bound clumps outside 2 to 3 radii [R5414].
+[Stand-in 6.347 IM2, tier T2, tweak L1.]"""
+IMPACT_SATELLITE_SPIN_PERIOD_HOURS = (4.0, 7.0)
+"""tuple: The spin period of the primary of such a satellite, in hours, drawn uniform: "the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h" [R2874] Sec 5; satellites form
+in impacts that leave a post-impact spin of 10 hours or less [R5415]. Replaces the body's accretion spin (days) at birth when it draws a satellite. [Stand-in 6.347 IM3, tier T2, tweak L1.]"""
 MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 
 # GEN.962: a rocky planet's moons come from giant impacts (its regular moons) and capture (the small irregular ones of `captured_moons`), and a planet with no
@@ -348,6 +357,23 @@ MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 # chance; the planet's room and Hill sphere still limit it. Stand-ins of registry section 6.186.
 ROCKY_IMPACT_MOON_CHANCE = 1.0 / 12.0
 ROCKY_MASSIVE_MOON_MASS_RATIO = 0.006
+
+# GEN.2049: the large bodies of the trans-Neptunian belt are not rocky planets of a disk like the Sun's, and the giant-impact chance above (a result for terrestrial planets) does not describe them: 6 of the 6
+# trans-Neptunian objects over about 1,000 km across have a known satellite (Pluto 5, Haumea 2, Eris, Makemake, Gonggong and Quaoar 1 each; Sedna, at the size cut, none: 6 of 7; [R5411, R5412, R5413]), reports/gen1998-large-tno-moon-rate-2026-12-10/REPORT.md.
+# A body from the gate's `HOSTING_SMALL_BODY_MAX_RADIUS_KM` up to LARGE_TNO_MAX_RADIUS_KM past `HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES` snow lines of its star takes the first moon with LARGE_TNO_MOON_CHANCE and
+# each further one with LARGE_TNO_FURTHER_MOON_CHANCE (2 of the 6 hosts have more than one). Stand-ins of registry section 6.346.
+LARGE_TNO_MOON_CHANCE = 0.85
+LARGE_TNO_FURTHER_MOON_CHANCE = 1.0 / 3.0
+LARGE_TNO_MAX_RADIUS_KM = 1500.0
+LARGE_TNO_MOON_RATIO_MEDIAN = 5.0e-3
+LARGE_TNO_MOON_RATIO_SIGMA_DEX = 0.8
+LARGE_TNO_MOON_MIN_MASS_RATIO = 1.0e-4
+LARGE_TNO_MOON_BIRTH_RADII_RANGE = (3.0, 4.0)
+LARGE_TNO_MOON_OUTER_RADII = 65.0
+# GEN.2051: no moon of these bodies is measured past about 61 host radii (Haumea's Hi'iaka at 49,880 km [R5419] over the 816 km radius of [R5416]; Pluto's Hydra at 65,186 km [R5418] over 1,187 km: 55 radii), while the generator's stable limit [R1138] is 0.4895 of the Hill sphere, hundreds to thousands of radii. The orbits of these bodies' moons are held to this many host radii. Stand-in row LT7 of 6.346.
+# GEN.2050: the moons of these bodies are as massive as measured, not the terrestrial law's. The mass ratios of the six (Pluto 0.12, Eris 0.005, Haumea 4.5e-3, Gonggong 1e-2, Makemake 2e-3, Quaoar 4e-4;
+# [R5416, R5417]) have a median of 5e-3 and a spread of 0.8 dex; the ratio is drawn log-normal with them (clipped to LARGE_TNO_MOON_MIN_MASS_RATIO and `MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO`, the tenth a
+# host can hold). Giant impacts onto large trans-Neptunian bodies leave moons at 3 to 4 host radii, which the tide then carries out [R5416]; the measured orbits are 16 to 61 radii. Stand-ins of registry section 6.346 (LT4 to LT6).
 
 # The water a rocky terrestrial body is born with (GEN.849; `physics/delivered_water`): its class (dry, low, high, rich) comes from the Bern
 # population synthesis law the atmosphere recipes already read (`data/ngpps_formation_water.json`), by its mass and the snow lines it formed
@@ -1721,6 +1747,9 @@ CLUSTER_HALF_MASS_RADIUS_PC = 5.0
 CLUSTER_HALF_MASS_RADIUS_SIGMA_DEX = 0.3
 CLUSTER_HALF_MASS_RADIUS_RANGE_PC = (1.5, 40.0)
 CLUSTER_RADIUS_GROWTH = 0.3
+CLUSTER_RADIUS_GROWTH_FLOOR_PC = 1000.0
+"""float: The distance from the center, parsecs (times the galaxy's scale), inside which a cluster's half-mass radius stops shrinking with
+`CLUSTER_RADIUS_GROWTH` (`clusters._structure`; GEN.2020): 1 kpc, the halo's inner limit. [Stand-in 6.335 GC4, tier T4, tweak L0]."""
 CLUSTER_RADIUS_REFERENCE_SCALE_LENGTHS = 8000.0 / 2600.0
 """float: The radius clusters have their typical size at, in the disk's scale lengths (the Milky Way's 8 kpc over its
 2.6 kpc, scaled to the galaxy; GEN.404 took the fixed 8 kpc out)."""
@@ -1730,6 +1759,12 @@ CLUSTER_CONCENTRATION_SIGMA = 0.4
 CLUSTER_AGE_RANGE_GY = (10.0, 13.0)
 CLUSTER_FE_H_GROUPS = ((0.65, -1.55, 0.3), (0.35, -0.55, 0.25))
 CLUSTER_BULGE_MEDIAN_PC = 3000.0
+CLUSTER_BULGE_DISTANCE_SIGMA_DEX = 0.3
+"""float: The width, in dex, of the lognormal of the metal-rich (bulge) clusters' distance about `CLUSTER_BULGE_MEDIAN_PC`
+(`clusters._bulge_distance`; GEN.2020). No source gives it; [Stand-in 6.335 GC2, tier T4, tweak L0]."""
+CLUSTER_BULGE_INNER_LIMIT_DIVISOR = 3.0
+"""float: The metal-rich clusters come no nearer the center than the halo's inner limit (`CLUSTER_HALO_RADIUS_RANGE_PC` low end) divided by
+this, a third of it (`clusters._bulge_distance`; GEN.2020); [Stand-in 6.335 GC3, tier T4, tweak L0]."""
 CLUSTER_BULGE_FLATTENING = 0.5
 CLUSTER_HALO_RADIUS_RANGE_PC = (1000.0, 120000.0)
 CLUSTER_HALO_SLOPE = 4.0
@@ -3282,7 +3317,9 @@ RADIOGENIC_SILICATE_MASS_FRACTION = 0.675
 GCR_SOLAR_MODULATION_RANGE = (0.5, 1.64)
 """tuple: The cosmic-ray dose as a fraction of its mean over the solar cycle, drawn log-uniformly per body (GEN.453): the
 Mars dose equivalent runs from 0.35 to 1.15 mSv/day around a mean of 0.7 ([R1730, R1843]; a total spread of
-3.3). The same field at another star differs in the same way, so the draw stands for the host's modulation level."""
+3.3). The same field at another star differs in the same way, so the draw stands for the host's modulation level. A rogue planet
+(a starless host) has no heliosphere and takes the top of the range, 1.64: the least-modulated cosmic-ray flux the solar cycle
+reaches, the stand-in for the interstellar flux (GEN.1949; tier T3, tweak level L0, the interstellar spectrum itself is not modeled)."""
 
 
 RADIOGENIC_OFFSET_SIGMA_DEX = 0.22

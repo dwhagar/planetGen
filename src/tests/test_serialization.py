@@ -20,12 +20,14 @@ from unittest.mock import patch
 
 import pytest
 
-from planetgen.generation.belt import AsteroidBelt
+from planetgen.generation.belt import AsteroidBelt, star_al26_ratio
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.pair_host import PairHost
+from planetgen.generation.phenomena.starless_host import StarlessHost
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
 from planetgen.generation.system import SERIALIZATION_SCHEMA_VERSION, StarSystem
+from planetgen.physics import bulk_draw
 from tests import render_support
 
 RETRIES = 30
@@ -119,6 +121,24 @@ def test_binary_star_proxy_round_trip_snapshots_without_recomputing():
     assert reloaded._primary.name == proxy._primary.name
     assert reloaded._secondary.name == proxy._secondary.name
     assert reloaded.system_config is system.system_config
+
+
+def test_binary_star_proxy_round_trip_keeps_the_primarys_fe_h():
+    """
+    GEN.2025: the pair's [Fe/H] is not stored (`__init__` takes the primary's), and a host read back with none (as `store.load_star_system`
+    reads every close pair) sent each reader down its no-value branch: a metal share of 1 (a remnant's), the galaxy's mean aluminium-26 in
+    place of the pair's own draw, and no [Fe/H] at all for a rogue thrown out of the pair (`StarlessHost` reads its donor's, and the top-up
+    stage builds its rogues on the hosts it reads back).
+    """
+    system = make_system("G2V", BINARY_SYSTEM=True, WIDE_BINARY=False, PLANETS=False)
+    proxy = system.star
+    assert isinstance(proxy, PairHost) and proxy.metallicity_fe_h is not None
+    reloaded = PairHost.from_dict(proxy.to_dict(), system.system_config, proxy.orbit_node, proxy.turned)
+
+    assert reloaded.metallicity_fe_h == proxy.metallicity_fe_h == reloaded._primary.metallicity_fe_h
+    assert bulk_draw.metal_ratio_to_solar(reloaded) == bulk_draw.metal_ratio_to_solar(proxy)
+    assert star_al26_ratio(system.system_config, reloaded) == star_al26_ratio(system.system_config, proxy)
+    assert StarlessHost(reloaded, 1.0).metallicity_fe_h == proxy.metallicity_fe_h
 
 
 # ---------------------------------------------------------------------------
