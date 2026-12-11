@@ -24,7 +24,7 @@ def test_wyatts_equation_17_is_reproduced_at_its_stated_assumptions():
     lower, upper = r - dr / 2, r + dr / 2
     a = bm.collisional_constant(lower, upper, 1.0, dc)
     e = (upper - lower) / (upper + lower)
-    xc = 1e-3 * (r * bm.STRENGTH_FLOOR_J_PER_KG / e ** 2) ** (1 / 3)
+    xc = 1e-3 * (r * bm.STRENGTH_FLOOR_J_PER_KG / e ** 2) ** (1 / 3)       # for the Sun, `M*` of 1
     g = xc ** -0.5 + 0.67 * xc ** -1.5 + 0.2 * xc ** -2.5 - 1.87
     assert a / age == pytest.approx(0.009 * r ** 3.5 * (dr / r) * dc / age / g, rel=0.02)
 
@@ -62,9 +62,28 @@ def test_the_disruption_threshold_is_the_gravity_bound_one_for_big_bodies_and_th
 
 
 def test_a_heavier_star_leaves_less_and_a_wider_belt_more_per_the_law():
+    """GEN.1985: `M_max` goes as `M*^-0.5 / G(Xc)` and `Xc` as `M*^-1/3` ([R4785: Eq. 10 and 11]), so a star four times heavier leaves `1/2` times `G(Xc) / G(Xc 4^(-1/3))` of the mass."""
     base = bm.collisional_constant(2.2, 3.4, 1.0, 500.0)
-    assert bm.collisional_constant(2.2, 3.4, 4.0, 500.0) == pytest.approx(base / 2.0)
+    xc = bm.cascade_ratio(2.8, bm.disruption_threshold_j_per_kg(500.0, bm.GRAIN_DENSITY_KG_M3), 1.2 / 5.6, 1.0)
+    expected = base * 0.5 * bm._g(xc) / bm._g(xc * 4.0 ** (-1.0 / 3.0))
+    assert bm.collisional_constant(2.2, 3.4, 4.0, 500.0) == pytest.approx(expected, rel=1e-9)
     assert bm.collisional_constant(2.0, 3.6, 1.0, 500.0) != pytest.approx(base)
+
+
+def test_the_cascade_ratio_goes_as_the_stars_mass_to_the_minus_a_third():
+    """GEN.1985: [R4785: Eq. 11], `Xc = 1.3e-3 [Q r M*^-1 f^-2]^(1/3)` with `f^2 = 2.25 e^2` for `e = I` is `1e-3 (r Q / (M* e^2))^(1/3)`."""
+    sun = bm.cascade_ratio(30.0, 1.0e3, 0.2, 1.0)
+    assert bm.cascade_ratio(30.0, 1.0e3, 0.2, 0.2) == pytest.approx(sun * 0.2 ** (-1.0 / 3.0))
+    assert bm.cascade_ratio(30.0, 1.0e3, 0.2, 2.0) == pytest.approx(sun * 2.0 ** (-1.0 / 3.0))
+    assert sun == pytest.approx(1.0e-3 * (30.0 * 1.0e3 / 0.2 ** 2) ** (1.0 / 3.0))
+    assert 1.3e-3 / 2.25 ** (1.0 / 3.0) == pytest.approx(1.0e-3, rel=0.01)
+
+
+def test_the_belts_maximum_mass_follows_the_papers_stellar_mass_scaling_within_its_stated_approximation():
+    """GEN.1985: [R4785: Eq. 19] `M_max ~ M*^-4/3` (the review's probe: ratios to the Sun of 7.8 against 8.5 at 0.2 solar masses and 0.41 against 0.40 at 2)."""
+    sun = bm.collisional_constant(30.0, 50.0, 1.0, 100.0)
+    assert bm.collisional_constant(30.0, 50.0, 0.2, 100.0) / sun == pytest.approx(0.2 ** (-4.0 / 3.0), rel=0.2)
+    assert bm.collisional_constant(30.0, 50.0, 2.0, 100.0) / sun == pytest.approx(2.0 ** (-4.0 / 3.0), rel=0.2)
 
 
 def test_the_density_word_follows_the_mass_per_area_against_its_reference():

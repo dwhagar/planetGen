@@ -7,10 +7,10 @@ The belt density of `AsteroidBelt` was a uniform draw of "dense", "sparse" or "t
 
 1. **What formed.** The solids of the disk between the belt's limits, `planet_mass.solids_surface_density_gcm2` integrated over the annulus: the primordial mass,
    a few Earth masses at 2 to 3 AU for a Sun-like star.
-2. **What collisions leave.** [R4785] (MNRAS 380, 1737, [R4785], section 2.2, READ) work out a planetesimal belt in collisional
+2. **What collisions leave.** [R4785] (ApJ 658, 569, [R4785], section 2.2, READ) work out a planetesimal belt in collisional
    equilibrium: the mass falls as `M(t) = M0 / (1 + t / tc(0))` (their Eq. 14) and `tc` depends on the mass, so the late-time mass is independent of the initial mass
    (their Eq. 13 and 15): `M_max = 3.8e-6 rho r^3.5 (dr/r) Dc / (M*^0.5 t) * (12q - 20) [1 + 1.25 (e/I)^2]^-0.5 / ((18 - 9q) G(q, Xc))`, with
-   `G(11/6, Xc) = Xc^-0.5 + 0.67 Xc^-1.5 + 0.2 Xc^-2.5 - 1.87`, `Xc = 1e-3 (r Q*D / e^2)^(1/3)`, `q = 11/6`, in Earth masses for `rho` in kg/m^3, `r` and `dr` in AU,
+   `G(11/6, Xc) = Xc^-0.5 + 0.67 Xc^-1.5 + 0.2 Xc^-2.5 - 1.87`, `Xc = 1e-3 (r Q*D / (M* e^2))^(1/3)` (`cascade_ratio`, GEN.1985), `q = 11/6`, in Earth masses for `rho` in kg/m^3, `r` and `dr` in AU,
    `Dc` (the largest planetesimal, in equilibrium) in km, `M*` in solar masses and `t` in Myr. `belt_mass_earth` is `1 / (1 / M0 + t / A)` with `A = M_max t`, so a young or
    light belt keeps what formed and an old belt keeps `M_max` whatever formed: in a belt a few AU wide, the disk's thousands of times the mass.
 3. **The numbers it needs from the belt.** `Dc` and the disruption threshold `Q*D` of the largest bodies: for a gravity-bound body the generator's own
@@ -80,14 +80,30 @@ def primordial_mass_earth(lower_au, upper_au, star_mass_kg, snow_line_au, metal_
 
 
 @finite_domain()
+def cascade_ratio(r_au, strength_j_per_kg, eccentricity, star_mass_solar):
+    """
+    `Xc = 1e-3 (r Q / (M* e^2))^(1/3)`, the ratio of the smallest body that the collisions of the belt disrupt to its largest ([R4785]: Eq. 10 `Xc = (2 Q / v_rel^2)^(1/3)`, Eq. 11
+    `Xc = 1.3e-3 [Q r M*^-1 f(e, I)^-2]^(1/3)`; for `e = I` the mutual speed gives `f^2 = 2.25 e^2` and `1.3e-3 / 2.25^(1/3) = 1.0e-3`). The star's mass is in it because the encounter speed
+    is the orbital speed times `e`, and the orbital speed squared goes as `M* / r` (GEN.1985: the form was taken from the paper's own Sun-like stars for every star, and left `M*` out). The belt's
+    `M_max` and `f_max` (Eq. 19 and 20, `M*^-4/3` and `M*^-5/6`) carry the `M*^-1/3` through it. `belt_mass.collisional_constant` and `debris_dust.fractional_luminosity` both read it.
+
+    Args:
+        r_au (float): The belt's distance, AU.
+        strength_j_per_kg (float): The disruption threshold `Q` of the largest body, J per kg.
+        eccentricity (float): The planetesimals' eccentricity (equal to their inclination in radians).
+        star_mass_solar (float): The star's mass, solar masses.
+    """
+    return 1.0e-3 * (r_au * strength_j_per_kg / (star_mass_solar * eccentricity ** 2)) ** (1.0 / 3.0)
+
+
+@finite_domain()
 def collisional_constant(lower_au, upper_au, star_mass_solar, largest_km, density_kg_m3=GRAIN_DENSITY_KG_M3, eccentricity=None):
     """`A = M_max t`, Earth masses times Myr, of a belt between two distances whose largest planetesimal is `largest_km` across ([R4785: Eq. 15]). The planetesimals' eccentricity
     is the belt's half-width over its radius unless `eccentricity` is given (a thin ring cut from a wide belt keeps the belt's stirring: GEN.1278)."""
     r = 0.5 * (lower_au + upper_au)
     dr = upper_au - lower_au
     e = eccentricity if eccentricity is not None else (upper_au - lower_au) / (upper_au + lower_au)
-    strength = disruption_threshold_j_per_kg(largest_km, density_kg_m3)
-    xc = 1.0e-3 * (r * strength / e ** 2) ** (1.0 / 3.0)
+    xc = cascade_ratio(r, disruption_threshold_j_per_kg(largest_km, density_kg_m3), e, star_mass_solar)
     return (3.8e-6 * density_kg_m3 * r ** 3.5 * (dr / r) * largest_km / star_mass_solar ** 0.5
             * _SQRT_COEFFICIENT * (1.0 + 1.25) ** -0.5 / _g(xc))
 
