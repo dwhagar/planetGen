@@ -2,6 +2,26 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5147+db288.gen150.api15] - 2026-12-11
+
+**Headline:** A test that runs the command line in its own process with `--quiet` no longer silences the program's log for the tests after it, so their checks of the program's lines no longer fail by the order the tests are dealt in.
+
+### Fixed
+- TEST.947 (bug): `tests/bughunt_support.run_cli`, the helper that runs `planetgen`'s `main()` in a test's own process, put back only `sys.argv` and the flavor settings. `main()` configures the program's log for its own command line, and `--quiet` leaves it at ERROR, so every later test of that pytest worker that read the program's INFO lines through `caplog` saw none: `test_cache_warmup.py`'s four phase-line tests failed after `test_web_fresh_after_cli.py` in one process, on main as on any branch, while the file alone passed. `run_cli` now puts the log back as the tests have it (`log.configure(log.NORMAL)`, as the log tests' fixtures do), and `test_web_fresh_after_cli.py` runs its commands through `run_cli` instead of a copy of it. New test in `tests/test_fuzz_cli.py`: after a quiet `run_cli`, the program's log is where it was and takes INFO lines; it fails before the fix.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5146+db288.gen150.api15] - 2026-12-11
+
+**Headline:** Renaming or renumbering a moon of a rogue planet now marks the sector its rogue planet is filed in, so the sector reads as unprotected until the next seal and a repair from parity never puts the old name back.
+
+### Fixed
+- DB.152 (bug): a moon of a rogue planet has no system (DB.73), and the sector's storage checksum covers it through `rogue_planet_id`, but `storage_checksum.mark_rows` reached a moon's sector only through `star_systems`. Renaming such a moon (`PATCH /api/moons/<id>`, `store.rename_body`) or renumbering it (`designation_rows.renumber`) left a sealed sector unmarked, so `check_sector` said damaged instead of unprotected, the parity file was not touched, and a repair from parity would have written the old name back. `mark_rows` now also reaches a moon's sector through its rogue planet (`rogue_planets.sector_id`), and `rename_body` takes that sector's before-image and touches it when the moon has no system, so the edit is a parity delta like any other. New tests in `tests/test_storage_checksum.py` (rename, renumber and `mark_rows` of a rogue planet's moon, and the control for a system's moon) and `tests/test_parity.py` (the rename is a delta and the group a fresh encode).
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5145+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The galaxy's cluster field file is made again whenever any code its numbers come from changes.

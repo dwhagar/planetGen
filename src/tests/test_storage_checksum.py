@@ -53,6 +53,62 @@ def sealed(mysql_config):
         conn.close()
 
 
+@pytest.fixture
+def sealed_rogue_moon(mysql_config, redis_server):
+    """A sealed sector holding a rogue planet and its moon, which has no system (DB.73): `(conn, sector_id, moon id, rogue id)`."""
+    from planetgen.galaxy.sector import SpaceSector
+    from tests.test_rogue_body_storage import _insert, _rogue
+    sector_id = store.save_sector(SpaceSector("Rogue Moon Sector", edge_ly=10.0), config=mysql_config)
+    conn = store.get_connection(mysql_config)
+    try:
+        planet, landing = _rogue(1, 3.0, 1)        # seed 1 holds the moon asked for (test_rogue_body_storage)
+        rogue_id = _insert(conn, sector_id, planet, landing)
+        moon = conn.execute("SELECT id, star_system_id FROM moons WHERE rogue_planet_id = ?", (rogue_id,)).fetchone()
+        assert moon is not None and moon["star_system_id"] is None
+        with conn:
+            sc.seal(conn, sector_id)
+        assert sc.check_sector(conn, sector_id) == sc.OK
+        yield conn, sector_id, moon["id"], rogue_id
+    finally:
+        conn.close()
+
+
+def test_renaming_a_rogue_planets_moon_marks_the_sector_its_rogue_is_filed_in(sealed_rogue_moon):
+    """DB.152: the moon has no system, so the mark finds its sector through `rogue_planet_id`; it said `damaged` before, with the old name restorable."""
+    conn, sector_id, moon_id, _rogue_id = sealed_rogue_moon
+    with conn:
+        assert store.rename_body(conn, "moons", moon_id, "Rogue Moon Renamed")
+    assert (_dirty(conn, sector_id), sc.check_sector(conn, sector_id)) == (1, sc.UNPROTECTED)
+
+
+def test_renumbering_a_rogue_planets_moon_marks_the_sector_its_rogue_is_filed_in(sealed_rogue_moon):
+    from planetgen.db import designation_rows
+    from planetgen.galaxy import object_uid
+    conn, sector_id, moon_id, _rogue_id = sealed_rogue_moon
+    old = object_uid.from_bytes(conn.execute("SELECT uid FROM moons WHERE id = ?", (moon_id,)).fetchone()["uid"])
+    new = old + (5000 << 12)       # a body number's worth of room away from every ID the sector holds
+    with conn:
+        designation_rows.renumber(conn, "moons", moon_id, new, "admin renumber")
+    assert (_dirty(conn, sector_id), sc.check_sector(conn, sector_id)) == (1, sc.UNPROTECTED)
+
+
+def test_mark_rows_reaches_the_sector_of_a_rogue_planets_moon(sealed_rogue_moon):
+    conn, sector_id, moon_id, _rogue_id = sealed_rogue_moon
+    with conn:
+        sc.mark_rows(conn, "moons", [moon_id])
+    assert _dirty(conn, sector_id) == 1
+
+
+def test_renaming_a_systems_moon_marks_its_sector(sealed):
+    """The control for DB.152: the path through the system that has marked since DB.44."""
+    conn, sector_id, system_id = sealed
+    moon = conn.execute("SELECT id FROM moons WHERE star_system_id = ? ORDER BY id LIMIT 1", (system_id,)).fetchone()
+    assert moon is not None
+    with conn:
+        assert store.rename_body(conn, "moons", moon["id"], "Bound Moon Renamed")
+    assert (_dirty(conn, sector_id), sc.check_sector(conn, sector_id)) == (1, sc.UNPROTECTED)
+
+
 def test_a_new_sector_is_unprotected_until_it_is_sealed(mysql_config):
     conn = store.get_connection(mysql_config)
     try:

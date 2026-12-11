@@ -1,0 +1,6 @@
+**Headline:** The laws of a cold classical pair, two near-equal small bodies on a shared center, are written and tested; nothing in the generator calls them yet.
+
+### Added
+- GEN.2004 slice a: `physics/small_body_pairs.py` holds the laws of two equal bodies on a shared center, the shape chosen for the cold classical binaries (22 percent of the cold classical bodies, [R4207] via [R3304]; about 20 percent for the fainter ones, [R5398]). The ratio of the two diameters is uniform between 0.575 and 1 (the brightness differences of the surveyed binaries, 71 percent over 0.7 against 20 of 24 observed); the mass of the lighter member follows at one density; the distance between them is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, never under contact and never past the stable limit (`clearance_ledger.moon_hill_fraction`); the period is Kepler's third law with both masses (`relations.orbital_period`) and each member's distance from the center follows from the masses. `draw_pair` gives the whole `Pair` for the heavier member a caller has. The mutual orbit starts circular and the tide settles it. Stand-in rows PR1 to PR4 (6.345), the survey paper registered as [R5398], the wiring register names GEN.2004 (slice b) as the reader. Tests: `tests/test_small_body_pairs.py`.
+
+generation-affects: none
