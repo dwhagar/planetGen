@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2108 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2109 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2081</td>
+<td>2082</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -228,12 +228,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T5</td>
-<td>123</td>
+<td>124</td>
 <td>31</td>
 <td>8</td>
 <td>1</td>
 <td>2</td>
-<td>165</td>
+<td>166</td>
 </tr>
 <tr>
 <td>T6</td>
@@ -273,12 +273,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>All</td>
-<td>1196</td>
+<td>1197</td>
 <td>445</td>
 <td>117</td>
 <td>284</td>
 <td>66</td>
-<td>2108</td>
+<td>2109</td>
 </tr>
 </tbody>
 </table></div>
@@ -1716,7 +1716,7 @@ main{padding:16px 16px 60px}}
 <td>L0</td>
 <td>mixture_lava.COMPOSITION_SCATTER</td>
 <td>0.15 dex per oxide</td>
-<td>lava worlds with no stored melt</td>
+<td>lava worlds whose body stores no rock (carbon rock, or a row from before GEN.1362; GEN.1986: every other body passes its own stored rock)</td>
 <td>test_atmosphere_mixture_lava::test_a_stored_melt_composition_replaces_the_drawn_one</td>
 <td>the bulk composition of lane J</td>
 <td>design</td>
@@ -2945,10 +2945,10 @@ main{padding:16px 16px 60px}}
 <td>T3</td>
 <td>L1</td>
 <td>mixture_evolved.AIR_BUFFER_DIW</td>
-<td>IW+9.1 to IW+10.8, uniform; the held level is the larger of this and the body's redox</td>
-<td>Venus-like and Mars-like air (rows j1, j2)</td>
-<td>test_atmosphere_mixture_evolved::test_a_warm_venus_like_air_holds_the_crust_buffer_and_keeps_sulfur_dioxide</td>
-<td>what holds sulfur under about 700 K (photochemical sulfate; not found in the sources read) and the buffer's own temperature slope</td>
+<td>IW+9.1 to IW+10.8, uniform; the held level is the larger of this and the body's redox, and from the rock's solidus at the surface to its liquidus it falls to the body's own redox with the melt share (<code>mixture_evolved.held_diw</code>, GEN.1936)</td>
+<td>Venus-like and Mars-like air (rows j1, j2) over a solid crust: a surface under <code>tidal_heating.solidus_k(0)</code>, 1,393 K. A crust's buffer needs a crust: up to the liquidus (1,843 K) the crust's part is one minus the melt share (<code>tidal_rheology.melt_fraction</code>, linear in the temperature, a stand-in for the crust a part-molten surface keeps), and a molten surface holds the air at the body's own redox (Boss's choice on the card of 5:12 PM EST 2026-12-01, &quot;Use the melt's own chemistry&quot;). Held at any temperature, as it was, the crust's level asks for more oxygen than the air's whole pressure from about 2,000 K, and the 90 percent hold of GR1 made such an air nine tenths oxygen</td>
+<td>test_atmosphere_mixture_evolved::test_a_molten_surface_holds_its_air_at_the_bodys_own_redox_not_at_the_crusts_buffer</td>
+<td>what holds sulfur under about 700 K (photochemical sulfate; not found in the sources read), the buffer's own temperature slope, and a measured redox of a part-molten surface</td>
 <td>READ (the abstract of [R5251]: Venus's air at 0 km, 735 K, holds 10^-21.7 to 10^-20.0 bar of oxygen, 'indistinguishable, within the uncertainties of the thermodynamic data, from the magnetite-hematite phase boundary'; on the repo's iron-wuestite fit that is IW+9.1 to IW+10.8); carried to the cooler surface temperatures as a constant offset, which the source does not reach</td>
 <td>predicted only</td>
 <td>-</td>
@@ -6293,6 +6293,21 @@ main{padding:16px 16px 60px}}
 <td>nothing measured: a round design number Boss approved (reports/water-land-split-h-m-o-2026-11-12.md section 4)</td>
 <td>the research report of 11-12, no paper</td>
 <td>RECALLED (a design edge, used as given)</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>CC19</td>
+<td>T</td>
+<td>T5</td>
+<td>L0</td>
+<td><code>surface_air.star_limit_k</code> and <code>surface_air.hottest_star_k</code> (GEN.1957): the part of a surface's heat that starlight gives cannot pass the effective temperature of the hottest star that lights the body. In the solver's balance <code>sigma T^4 = (A + F)(1 + G)</code> (A the starlight absorbed, F the body's own heat, G the greenhouse factor) the starlight's part <code>A (1 + G)</code> is held at <code>sigma T_star^4</code> and the own heat's part keeps the whole blanket, so a surface that asks for <code>T_asked</code> is stored at most at <code>T^4 = T_star^4 + F / (A + F) * T_asked^4</code>. The hottest star is the hottest of the host, of each star of a close pair the host stands for and of each companion that lights the body (the sources <code>radiation_field.sources_of</code> sums the starlight over)</td>
+<td>none (the star's effective temperature stands for the brightness temperature of its light)</td>
+<td>every body a star lights, of any kind; no limit for a rogue body or a setting with no star. It binds on 1 of the 1,892 bodies of the 120-system census: a world of 3.7 Earth masses at 0.036 au of a 3,600 K red dwarf, under 18,400 bar of the oxygen its lost water left, which had stored 3,866 K</td>
+<td>test_surface_air::test_the_part_of_a_surfaces_heat_that_starlight_gives_cannot_pass_the_stars_temperature, ::test_the_hottest_star_of_a_sky_is_the_hottest_of_the_host_its_pair_and_its_companions and ::test_an_air_that_asks_for_more_than_its_star_can_give_is_held_at_the_stars_limit_and_the_body_is_named; a published radiative-convective model of a thick air whose starlit ground stands hotter than its star</td>
+<td>GEN.1964: how deep starlight reaches in a thick air, so the light is laid in the air by depth and the deep-air rise (IR16) starts from where the light stops</td>
+<td>educated guess from physics: nothing that only absorbs and emits can make starlight heat a surface past the temperature of the star that sends it (the second law of thermodynamics), and the greenhouse table lays all the absorbed light at the ground while the deep-air rise (IR16) carries a thick air's ground up its adiabat without that bound; the split between the light and the own heat is the superposition of a gray air, whose balance is linear in <code>sigma T^4</code>. Boss's choice on the card of 8:33 PM EST 2026-12-01 (&quot;Star's limit now, light depth next&quot;)</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -24367,7 +24382,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L1</td>
-<td>planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)</td>
+<td>RETIRED (GEN.1939, Boss 12-02 &quot;Name them by their ground&quot;: a gas dwarf is a body with a real envelope, the giant row; a terrestrial-kind body with a wisp of hydrogen is named by its ground and temperature, and no terrestrial row asks for under 30 percent hydrogen any more): planet_classes.json class T terrestrial row: share_h2 min 0.3 and mass_earth lt 10 (a terrestrial-kind body with a hydrogen-dominated air under 10 Earth masses is a gas dwarf, ahead of N)</td>
 <td>0.2 to 0.5 hydrogen; 5 to 15 Earth masses</td>
 <td>terrestrial-kind bodies with a thick air</td>
 <td>a survey of planets of 2 to 10 Earth masses with hydrogen-dominated atmospheres that finds a different share</td>
