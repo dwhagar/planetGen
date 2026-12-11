@@ -1064,3 +1064,16 @@ def test_the_subject_function_of_a_setting_can_be_pickled_for_a_process_pool():
     subject = sa._BodySubject(types.SimpleNamespace(name="body"), True, 1.5)
     again = pickle.loads(pickle.dumps(subject))
     assert (again.body.name, again.water_lost, again.star_distance_au) == ("body", True, 1.5)
+
+
+def test_the_greenhouse_table_asking_for_23654_k_over_a_b9_supergiant_stores_the_stars_own_temperature():
+    """TEST.908: a 0.006 Earth-mass moon (1,389 km, 1.25 m/s2) 10.4 AU from a B9 supergiant (10,500 K, 4.68e30 W, mass 1.88e31 kg, 0.027 Gy) held a steam air of 14 bar
+    whose warming (a factor of 720,060 on the 812 K the body radiates) asked for 23,654.8 K, 2.25 times the star's own temperature; the numbers are the ones the three fuzz star-type
+    cases (B9IAB seed 3019 and two more) stored on 10529bd83, where Train 71's draws hid them on main. No surface lit through an air is hotter than its star (GEN.1957): the limit stays
+    at the star's temperature for a moon with no heat of its own and within 0.03 percent of it for any heat flow up to 1 W/m2."""
+    star_k, asked_k, radiated_w_m2 = 10500.0, 23654.800207101707, 5.670374419e-8 * 812.0390204787132 ** 4
+    for own_w_m2 in (0.0, 0.01, 1.0):
+        absorbed_w_m2 = radiated_w_m2 - own_w_m2
+        limit = sa.star_limit_k(star_k, absorbed_w_m2, own_w_m2, asked_k)
+        assert star_k <= limit < star_k * 1.0003, (own_w_m2, limit)
+        assert limit < asked_k / 2.0
