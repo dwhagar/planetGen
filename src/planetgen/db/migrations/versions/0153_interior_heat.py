@@ -19,9 +19,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = ("mantle_eta0_pa_s", "mantle_activation_kj_mol", "internal_heat_flux_w_m2")
+"""tuple: The DOUBLE columns added to `planets` and `moons`, in table order."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column in COLUMNS:

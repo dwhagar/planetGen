@@ -83,7 +83,8 @@ into another generated sector is refiled there: `sector_id`, its
 sector-relative position and octant. `refresh_after_motion` then
 recomputes containment (`refresh_containment`, counting what entered or
 left a nebula or supernova remnant, GEN.107), octants and the stored
-nearest systems (`refresh_nearest_systems`) for every placed sector. Last, the saved sector paths (GEN.123,
+nearest systems (`refresh_nearest_systems`) for every placed sector, and
+states the stored figures of every sector something moved in or out of again (`refresh_edited_sectors`, DB.143). Last, the saved sector paths (GEN.123,
 `planetgen.db.sector_paths`) are recomputed for every sector holding a star
 system, rogue planet or comet. Orbital facilities advance their orbit phase like moons
 (`advance_facility_orbits`). Page text is rendered from these rows
@@ -141,6 +142,7 @@ from planetgen.db.store import (
     mysql_config_from_args,
     orbit_clock,
     refresh_after_motion,
+    refresh_edited_sectors,
     RowBudget,
 )
 from planetgen._version import VersionAction, version_banner
@@ -326,6 +328,12 @@ def _run(conn, cancel, row_ceiling):
         finish_orbit_update(conn, clock)
         bar.stage(_stage_label(3))
         after = refresh_after_motion(conn, on_progress=bar.detail)
+        # DB.143: a refile moves a system between two sectors' rows, so both sectors' stored figures and the totals above them are stated
+        # again from what they hold (the galaxy's running totals move by the difference, DB.121).
+        moved_into = sorted(set(motion["sectors"]) - {None})
+        for start in range(0, len(moved_into), 100):
+            refresh_edited_sectors(conn, moved_into[start:start + 100])
+            bar.detail("Sector figures: sectors", min(start + 100, len(moved_into)), len(moved_into))
         conn.commit()
         # Paths of every sector holding a star system, rogue planet or comet (they all begin
         # where their body is now, which just moved), and of the ones that emptied.

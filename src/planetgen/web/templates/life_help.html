@@ -1,4 +1,10 @@
-{#- The help pages about life (/help/life, web/class_pages.py, web/lib/life_help.py, DOC.84). -#}
+{#- The help pages about life (/help/life, /help/life/<topic> and /help/life/classes/<number>; web/class_pages.py
+    `_render_life_help`, web/lib/life_help.py, DOC.84): one template draws every one of them.
+    Context: page (what `life_help.page` returns): title, topic (this page's slug) and topics (`[{slug, title, summary,
+    url}]`: the row of links to the pages, this one marked current), intro (paragraphs) and sections. A section has
+    an id, a heading and paragraphs, and may have facts (`[(label, value)]`, a value being one text or a list of
+    phrases), a reference (the kind and id `reference_link` takes) and a table (`{head, rows}`; a cell is a text or a
+    (text, url) pair, and the first cell of a row is the row's header). -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" id="life-help" aria-labelledby="life-help-heading">

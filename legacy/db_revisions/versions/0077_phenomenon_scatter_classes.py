@@ -13,6 +13,9 @@ depends_on = None
 
 
 def upgrade():
+    """Creates `phenomenon_scatter_classes` when it is missing and counts the scatter rows into it, placed and built, by
+    kind and subtype (no subtype counts as ''); a class that already has a row keeps it.
+    """
     op.execute(
         """
         CREATE TABLE IF NOT EXISTS phenomenon_scatter_classes (
@@ -32,4 +35,5 @@ def upgrade():
 
 
 def downgrade():
+    """Drops `phenomenon_scatter_classes`."""
     op.execute("DROP TABLE IF EXISTS phenomenon_scatter_classes")

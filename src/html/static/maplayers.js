@@ -159,9 +159,10 @@ export function createLayerRegistry(mode, options) {
       } else if (word === "forward" && layer.forward) {
         setPulled(layer.id, true);
       } else {
+        const was = stateOf(layer.id);
         pulled.delete(layer.id);
-        setOn(layer.id, true);
-        changed(layer.id);
+        setOn(layer.id, true);     // announces a layer that was hidden; one that goes from forward to shown it does not see (UX.336)
+        if (was === "forward") changed(layer.id);
       }
     });
   }

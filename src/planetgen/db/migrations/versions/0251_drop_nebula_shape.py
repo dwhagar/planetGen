@@ -23,6 +23,7 @@ SHAPE_COLUMNS = (
 
 
 def upgrade():
+    """Drops `nebula_shape_balls` and each column of `SHAPE_COLUMNS` that `nebulae` still has."""
     connection = op.get_bind()
     connection.execute(sa.text("DROP TABLE IF EXISTS nebula_shape_balls"))
     for column in SHAPE_COLUMNS:

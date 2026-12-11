@@ -262,7 +262,8 @@ export function createSystemStage(host) {
       return Promise.resolve(fitOf(open));
     }
     return host.fetchScene(href).then(function (data) {
-      if (mine !== token || !data) return null;
+      if (mine !== token) return undefined;     // another open took the stage's place meanwhile (UX.335): not a failure of this system
+      if (!data) return null;
       if (open) {
         const keep = token;
         close();

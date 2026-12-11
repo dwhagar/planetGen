@@ -6,16 +6,19 @@ Rogue Planets & Interstellar Comets
 
 This module contains `RoguePlanet` and `InterstellarComet`, two standalone
 descriptive phenomena representing unbound objects encountered while
-surveying a sector, rather than orbiting any star. Both are generated on
-demand by `phenomenonGen.py`'s separate exotic-phenomenon mode, never by
+surveying a sector, rather than orbiting any star. Both are made by a
+sector's roll (`generation/phenomena/builders.py`) and on demand by `planetgen phenomenon`
+(`generation/run_phenomenon.py`), never by
 `StarSystem._generate_planets`'s normal per-slot rolls.
 
 Kept in one module since they share a generation trigger ("an unbound
 wanderer encountered in interstellar space") and a CLI sub-choice, despite
-being physically distinct: a `RoguePlanet` is a planetary-mass body ejected
-from (or never bound to) a star system, while an `InterstellarComet` is a
-much smaller icy planetesimal passing through on a hyperbolic trajectory
-(real confirmed examples: 1I/'Oumuamua, 2I/Borisov).
+being physically distinct. A `RoguePlanet` is today always a free-floating
+brown dwarf: the planet-mass body a star system threw out is an ordinary
+`Planet` built with no star (`generation/phenomena/starless_host.py`, GEN.1111), and the
+class here kept its name and the brown-dwarf bin when that path left it. An
+`InterstellarComet` is a much smaller icy planetesimal passing through on a
+hyperbolic trajectory (real confirmed examples: 1I/'Oumuamua, 2I/Borisov).
 """
 
 
@@ -33,6 +36,7 @@ from planetgen.generation.small_body import SmallBody
 from planetgen.util.format import format_flux_w_m2, format_number
 from planetgen.physics import unit_registry as units
 
+# Converters of the unit registry, each named for the unit it takes and the unit it gives.
 _m_to_km = units.converter("m", "km")
 _kg_to_msun = units.converter("kg", "Msun")
 _msun_to_kg = units.converter("Msun", "kg")
@@ -43,8 +47,8 @@ def format_comet_composition_summary(composition):
     Builds the human-readable composition summary phrase (e.g. "water
     ice, silicate dust, and complex organic compounds") for a plain list
     of component strings, in the shape `InterstellarComet.composition`/
-    `cometData.Comet.composition` both use -- extracted here, the same
-    way `asteroidData.format_composition_summary` is, so `cometData.Comet`
+    `comet.Comet.composition` both use -- extracted here, the same
+    way `belt.format_composition_summary` is, so `comet.Comet`
     (a star-bound sibling of `InterstellarComet`, see that module's own
     docstring) can reuse this formatting logic instead of duplicating it.
 
@@ -66,26 +70,31 @@ def format_comet_composition_summary(composition):
 
 class RoguePlanet(LazySaladName, PlanetaryObject):
     """
-    A basic class to store information for a free-floating ("rogue"/nomad)
-    planet with no host star.
+    A free-floating brown dwarf with no host star, kept in the family of
+    the planetary objects and saved as a row of the `rogue_planets` table.
+    The class once drew planet-mass rogues of several mass bins as well;
+    those are `Planet`s with no star today (see the module docstring), and
+    what is left here always makes the brown dwarf.
 
     Attributes:
         name (str): A generated or explicitly given name.
-        planet_type (str): `'t'` (terrestrial/icy) or `'g'` (gas giant),
-            the same letters `Planet.body_type` uses, chosen by the body's
-            radius, as the planet chain does for a bound planet.
-        planet_class (str or None): Its class letter (GEN.8, GEN.687), derived from its surface (`rogue_class`);
-            `None` for a brown dwarf.
+        mass_bin (str): Always `"brown-dwarf"`.
+        planet_type (str): Always `'g'`, the letter `Planet.body_type` uses
+            for a gas giant: a brown dwarf counts as one (`is_giant`).
+        planet_class (None): A failed star has no planet class.
         mass_kg (float): Mass in kilograms.
-        radius_km (float): Radius in kilometers.
+        radius_km (float): Radius in kilometers, that of the cooling track at
+            its age.
         composition (str): A descriptive bulk-composition string.
-        has_internal_heat (bool): Whether it is still geologically active
-            (a giant always is): its own heat reaches the
-            cut of `rogueSurface`.
+        has_internal_heat (bool): Always True: its own heat is all the heat
+            it has.
         age_gy, internal_heat_flux_w_m2, effective_temperature_k,
         surface_regime, surface_temperature_k, surface_pressure_pa,
         ice_shell_thickness_km, ocean_depth_km, has_liquid_water: Its
-            surface conditions (`rogueSurface.rogue_surface_conditions`).
+            surface conditions (`rogue_surface.rogue_surface_conditions`): the
+            regime is `brown-dwarf`, the temperature and the pressure are
+            those of the 1 bar level, and it has no ice shell, ocean or
+            liquid water.
     """
 
     FIELD_UNITS = {
@@ -98,7 +107,7 @@ class RoguePlanet(LazySaladName, PlanetaryObject):
     SERIALIZABLE_FIELDS = list(FIELD_UNITS)
     """Every attribute set by `__init__`, with its native unit (GEN.570), excluding `system_config` (a
     shared back-reference). The `galactic_orbital_*` fields (see
-    `nebulaData.Nebula`'s identical fields' docstring) reflect that a
+    `nebula.Nebula`'s identical fields' docstring) reflect that a
     rogue planet is unbound from any specific STAR, not from the galaxy
     itself -- it still orbits the galactic center like a lone star does."""
 
@@ -158,10 +167,12 @@ class RoguePlanet(LazySaladName, PlanetaryObject):
 
     @property
     def giant_kind(self):
+        """Its `planet_type`, the name this family member stores the letter under (always `'g'`)."""
         return self.planet_type
 
     @property
     def parent_kind(self):
+        """`None`: it orbits nothing."""
         return None
 
     @property
@@ -176,7 +187,7 @@ class RoguePlanet(LazySaladName, PlanetaryObject):
 
     def surface_sentences(self):
         """
-        Plain sentences on its age and own heat (`rogueSurface`): it has no star, and nothing to stand on.
+        Plain sentences on its age and own heat (`rogue_surface`): it has no star, and nothing to stand on.
 
         Returns:
             list[str]: The sentences.
@@ -236,7 +247,7 @@ class InterstellarComet(SmallBody):
     `velocity_kms` (this comet's own hyperbolic excess speed relative to
     whatever star it passes) is a separate, non-advancing descriptive
     stat from `galactic_orbital_*` (its own bulk motion around the galactic
-    center, see `nebulaData.Nebula`'s identical fields' docstring) -- the
+    center, see `nebula.Nebula`'s identical fields' docstring) -- the
     two don't conflict, the same way a planet's `rotation_period_hours`
     doesn't conflict with its own orbital motion."""
 

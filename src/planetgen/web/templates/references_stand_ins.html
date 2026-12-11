@@ -1,4 +1,10 @@
-{#- The stand-in registry (web/references_pages.py, web/lib/references_site.py, DOC.90): every stand-in, with filters. -#}
+{#- The stand-in registry (web/references_pages.py, web/lib/references_site.py, DOC.90): every stand-in, with filters.
+    At /references/stand-ins, drawn by `references_stand_ins` from what `references_site.standins` returns.
+    Context: page: title, intro, filters (`{text, tier, tweak, section}`: what the address asks for, to fill the form again) with
+    tier_options, tweak_options and section_options (the menus), found and total (how many rows match, of how many), sections (the
+    registry's sections that still have a row: `{slug, number, title, rows}`, a row being `{url, id, what, tier, tweak}`), and tiers
+    and tweaks (the two legends, rows of code, name, meaning); banner and banner_text as on every References page. The filter is a
+    plain GET form that lands on the results (`#results`). -#}
 {% extends "base.html" %}
 {% from "partials/ui_fields.html" import ui_input, ui_select with context %}
 {% block body_class %} references-mode{% endblock %}

@@ -19,7 +19,10 @@ from planetgen.physics import belt_ledger, disk_truncation, planet_architecture,
 from planetgen.util import draw
 
 _EARTH_KG = units.convert(1.0, "Mearth", "kg")
+"""float: Kilograms in one Earth mass."""
 _ROGUE_MIN_KG = tuning.ROGUE_PLANET_MASS_BIN_EDGES_EARTH["terrestrial"][0] * _EARTH_KG
+"""float: The lightest body that is a rogue planet, kg: the lower edge of the lightest bin (`terrestrial`) of
+`tuning.ROGUE_PLANET_MASS_BIN_EDGES_EARTH`."""
 
 
 def _mean_over_minimum():
@@ -74,11 +77,16 @@ def disk_losses(bodies, star):
         swept = getattr(belt, "swept_kg", None)
         if getattr(belt, "body_type", None) != 'a' or not swept or belt.scatter_giant_kg is None or belt.scatter_giant_au is None:
             continue
+        # The count is rounded on a stream of the disk's own (its place, its inner edge and its star), so it is the same
+        # each time the system is asked for its losses.
         count, total_kg = rogue_bodies(swept["ejected"], draw.Stream(f"disk-ejection:{belt.distance!r}:{belt.lower_limit!r}:{star.mass!r}"))
         if not count:
             continue
         each_earth = total_kg / count / _EARTH_KG
         theta = scatter.safronov_number(units.convert(belt.scatter_giant_kg, "kg", "Mearth"), units.convert(belt.scatter_giant_radius_km, "km", "Rearth"), belt.scatter_giant_au, star_solar)
+        # A `Loss` in field order: the kind, the bodies and their mass (the core the whole mass), thrown from the disk's
+        # distance, where they formed, when, the giant that scattered them and its Safronov number, a body's own Hill
+        # radius, beyond the snow line or not, and the three fates (all ejected).
         found.append(planet_architecture.Loss("disk", count, total_kg, total_kg, belt.distance, belt.distance, ejection_time_yr, belt.scatter_giant_au, belt.scatter_giant_kg, theta,
                                               scatter.hill_radius_au(each_earth, belt.distance, star_solar), belt.distance >= star.snow_line_au, 1.0, 0.0, 0.0))
     return found

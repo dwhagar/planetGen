@@ -7,12 +7,12 @@ The build record (GEN.1651)
 What a planet or moon carries from one pass of its build to a later one and never stores: the numbers a pass
 leaves for the pass that runs the body's history again (the birth spin, the birth eccentricity), the draws an air
 began with, the light an air was made on, the capture of an envelope. Each of these was once set as a private
-attribute on the body (`planet.build.birth_spin`) and read back with `getattr(planet, "build").birth_spin`; they are
+attribute on the body (`planet._birth_spin`) and read back with `getattr(planet, "_birth_spin", None)`; they are
 fields of one `BuildRecord` now, `body.build`, with a default for every field, so a reader writes `body.build.birth_spin`
 and a body restored from the database (which has built nothing) reads the same defaults a new one does.
 
 The record is not stored (`SERIALIZABLE_FIELDS` names what is), is copied with the body (`copy.copy`, `copy.deepcopy`,
-`life._trial_copy`) and leaves `co2_sink` out of a pickle (a sink holds a closure over the body).
+`physics.trial_copy.trial_copy`) and leaves `co2_sink` out of a pickle (a sink holds a closure over the body).
 
 Nothing here draws a random number.
 """
@@ -50,14 +50,14 @@ class BuildRecord:
         deferred_climate (tuple or None): `(moon_count, distance_override)` of a body built with `defer_climate` whose air and moons `finish_climate` still owes (GEN.1282).
         kozai (object or None): The `Kozai` outcome of a moon that cycles.
         late_accreted_percent (float or None): The percent of the body's mass the late accretion added (`planets.remake_air`).
-        plan_eccentricity (float or None): The eccentricity the planet architecture drew for the body's slot and held to its neighbours (`planet_architecture.Seed.eccentricity`, GEN.1797), the birth value
+        plan_eccentricity (float or None): The eccentricity the planet architecture drew for the body's slot and held to its neighbors (`planet_architecture.Seed.eccentricity`, GEN.1797), the birth value
             `planets.generate_orbit_shape` takes in place of a draw (cut at what the star's Roche limit allows); `None` for a body whose orbit is drawn there (a slot the author named, a moon, a body made on its own).
         moon_history_unfinished (bool): No integrator finished the planet's moon history (`moon_orbits.IntegrationFailed`, GEN.1816): the moons that stay are as born, read by `moon_orbits.inspiral_times_s` alone.
         trojan_of (tuple or None): `(giant, point)` of a planet made at L4 or L5 of a giant (GEN.1151): `planets.generate_orbit_shape` and `generate_orbit_state` give it the giant's orbit and its place 60 degrees away on it; `None` for any other body.
         air_input (tuple or None): `(setting, start_k, entry_state)` of the final air solve (`air_final.make`): what `air_history.temperatures` solves the air again from at each age (GEN.1745).
         air_living (list or None): The `life_air.Living` classes the life pass gave the air its gases for, in the order of `generation.life._living_of` (GEN.1745 slice 4b).
         air_found (dict or None): The air, mol of each gas, as the life found it, before any gas of its ledger (`biogenic_oxygen.air_moles`, GEN.1745 slice 4b).
-        air_risen (dict or None): The air, mol of each gas, the oxygen's rise left (the oxygen put in and the reduced gases burnt); `None` when the oxygen has not risen.
+        air_risen (dict or None): The air, mol of each gas, the oxygen's rise left (the oxygen put in and the reduced gases burned); `None` when the oxygen has not risen.
         air_rise_gyr (float or None): The age, Gyr, the oxygen rose at (`life_air.oxygen_state`); `None` when it has not.
     """
 
@@ -91,16 +91,21 @@ class BuildRecord:
     moon_history_unfinished: bool = False
 
     def __getstate__(self):
+        """What a pickle of the record holds: every field, with `co2_sink` left empty (a closure over the body cannot be
+        pickled), so an unpickled record has no sink."""
         state = dict(self.__dict__)
         state["co2_sink"] = None
         return state
 
     def __copy__(self):
+        """A record with the same field values (`copy.copy`), the sink included."""
         clone = object.__new__(type(self))
         clone.__dict__.update(self.__dict__)        # the sink too: a pickle leaves it out, a copy keeps it
         return clone
 
     def __deepcopy__(self, memo):
+        """A record with a deep copy of every field but `co2_sink`, which the copy shares, as a shallow copy does (the
+        sink is a closure over the body)."""
         clone = object.__new__(type(self))
         memo[id(self)] = clone
         for name, value in self.__dict__.items():
@@ -123,6 +128,7 @@ class HasBuildRecord:
 
     @property
     def build(self):
+        """The object's `BuildRecord`, made with every field at its default the first time it is read."""
         record = self.__dict__.get("_build")
         if record is None:
             record = self.__dict__["_build"] = BuildRecord()
@@ -130,6 +136,7 @@ class HasBuildRecord:
 
     @build.setter
     def build(self, record):
+        """Gives the object `record` as its build record."""
         self.__dict__["_build"] = record
 
     def _copy_build_record(self, clone):

@@ -67,6 +67,8 @@ def _earlier_rows(control, run, stage, keys=None):
     where, values = "", ()
     if keys is not None:
         keys = [str(key) for key in keys]
+        if not keys:
+            return {}           # OPS.386: a stage cut into no unit has none to find (`item_key IN ()` is a MySQL syntax error)
         where, values = " AND item_key IN (" + ", ".join(["?"] * len(keys)) + ")", tuple(keys)
     return {row["item_key"]: row for row in control.execute(
         "SELECT id, item_key, state, arguments FROM engine_jobs WHERE run_id = ? AND stage = ? AND item_key <> ''" + where, (run, stage, *values)).fetchall()}
@@ -90,6 +92,8 @@ def carry(conn, run_id, index, prior, kind, rows, units, first=0):
     """
     from planetgen.db import store
     found = Carried()
+    if not units:
+        return found            # OPS.386: a stage cut into no unit carries nothing, and the earlier run's rows are not read
     stage = planrows._stage_key(conn, run_id, index)
     stages = runrecord.declared_stages(conn, prior)
     engine = conn.hget(runrecord.run_key(prior), planrows.ENGINE_RUN_FIELD)
@@ -155,8 +159,9 @@ def _copy_checkpoint(galaxy, earlier, new, cursor):
 def settle(conn, run_id, index, found):
     """
     Counts the units `carry` found done in the stage's totals and results (`runrecord.unit_done`, the stored result first) so the stage's bar, its ETA and its conclusion read them as they would
-    a unit that just finished. A stage with no unit left to run is ended by the opener (`wrapper._open`) as the unit that completes a stage ends it.
+    a unit that just finished. A stage with no unit left to run is ended by the opener (`wrapper._open`) as the unit that completes a stage ends it. A carried unit counts in `done` and `cost_done` and in the
+    stage's `carried` and `carried_cost` only (OPS.387): it is not work done here, so the stage's rate, its seconds and its history are those of the work that was.
     """
     for unit, (raw, cost) in sorted(found.done.items()):
         conn.hset(runrecord.results_key(run_id, index), unit, raw)
-        runrecord.unit_done(conn, run_id, index, unit, cost=cost, seconds=0.0)
+        runrecord.unit_done(conn, run_id, index, unit, cost=cost, carried=True)           # OPS.387: counted as done, not as work done here in no time

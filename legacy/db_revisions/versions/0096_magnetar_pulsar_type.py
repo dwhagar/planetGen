@@ -15,10 +15,15 @@ branch_labels = None
 depends_on = None
 
 PULSAR_TYPES = ("young", "millisecond", "magnetar", "non-pulsing")
+"""tuple: The four values `neutron_stars.pulsar_type` may hold once this runs."""
 NAME = "neutron_stars_chk_1"
+"""str: The name MySQL gave the CHECK on `pulsar_type`, which the new one keeps."""
 
 
 def upgrade():
+    """Replaces the CHECK `NAME` on `neutron_stars.pulsar_type` by one of the same name listing `PULSAR_TYPES`
+    (adding it where there was none), unless the CHECK already allows `magnetar`.
+    """
     connection = op.get_bind()
     clause = connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"

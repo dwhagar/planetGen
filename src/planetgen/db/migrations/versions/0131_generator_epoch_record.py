@@ -30,6 +30,7 @@ COLUMNS = {
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that its table does not have yet, in one `ALTER TABLE` a table."""
     connection = op.get_bind()
     for table, columns in COLUMNS.items():
         changes = [f"ADD COLUMN {column} {definition}" for column, definition in columns

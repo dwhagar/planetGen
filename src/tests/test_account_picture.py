@@ -278,3 +278,10 @@ def test_the_picture_is_not_offered_before_the_first_password_is_changed(site, c
     assert "Your picture" not in site.get("/account").get_data(as_text=True)
     response = site.post("/account/avatar", data={csrf.FIELD_NAME: site.csrf, "remove": "1"})
     assert response.status_code in (302, 303)
+
+
+def test_a_stored_name_may_not_end_in_a_newline():
+    """SEC.56: `$` let `name\\n` through `valid_name`; the pattern ends in `\\Z`."""
+    name = "0123456789abcdef.png"
+    assert assets.valid_name(name) and not assets.valid_name(name + "\n") and not assets.valid_name(name + "\n\n")
+    assert assets.path_of(name + "\n") is None

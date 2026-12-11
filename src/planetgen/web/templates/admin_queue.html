@@ -60,6 +60,9 @@
 <section class="panel" id="queue-supervisor" aria-labelledby="queue-supervisor-heading">
   <h2 id="queue-supervisor-heading">The supervisor</h2>
   <p>{% if supervisor.alive %}It is alive since {{ utc_time(supervisor.since) }} UTC: up {{ supervisor.up }}, its last turn {{ supervisor.turn }} ago, {{ supervisor.turns }} turns, process {{ supervisor.pid }}.{% else %}{{ supervisor.state }}{% endif %} It ends by itself after five minutes with nothing to watch, and starts again when work arrives.</p>
+  {%- for fault in supervisor.failing %}
+  <p class="error" role="alert"><strong>Not well:</strong> {{ fault.duty }} has failed at every turn for {{ fault.for }} ({{ fault.turns }} turns), and the supervisor tries it again at each turn. Its last error: {{ fault.cause }}</p>
+  {%- endfor %}
   {%- if supervisor.acts %}
   <div class="table-scroll">
   <table class="data-table">

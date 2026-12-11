@@ -37,7 +37,7 @@ from planetgen.util import log, ticker
 
 CHECK_SECONDS = 1.0
 """float: At most how often the engine reads the run's state and the pause flag between two pieces. Defined by the program, not a physical value: a unit of thousands of pieces a second
-costs Redis one read of each a second, and a cancel or a pause is honoured within a second of the piece in hand ending."""
+costs Redis one read of each a second, and a cancel or a pause is honored within a second of the piece in hand ending."""
 
 PAUSE_POLL_SECONDS = 2.0
 """float: How often a unit held by a pause looks at the flag and the run again. Defined by the program, not a physical value (the same value as `pause.WAIT_SECONDS`)."""
@@ -274,7 +274,7 @@ def run(kind, args, report, *, redis=None, run_id=None, stage=None, unit=None, j
         report: `report(done, estimate)` of the unit's beat (`unitbeat.UnitBeat`), or any callable taking the same two numbers.
         attempt (attempts.Attempt, optional): The unit's attempt in the ledger; with it every `ctx.commit()` is fenced.
         halt (callable, optional): Asked before every piece (a local read, no throttle): returns why the unit is to stop there, or `None`. The job process the template forked (OPS.226) passes what the supervisor asks and whether it is still there.
-        redis, run_id, stage, unit, job: Where the unit runs; with them the engine honours a cancel and a pause between two pieces. Without them (`commands.run_alone`) it does neither.
+        redis, run_id, stage, unit, job: Where the unit runs; with them the engine honors a cancel and a pause between two pieces. Without them (`commands.run_alone`) it does neither.
 
     Returns:
         The unit's JSON-able result: what the command's `gather(args, results, ctx)` makes of the pieces' results (and `ctx.state`), or, with none, the list of them in order.

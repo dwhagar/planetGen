@@ -47,6 +47,7 @@ class DatabaseLoginError(pymysql.err.OperationalError):
     that handles a database that can't be reached handles this too."""
 
     def __str__(self):
+        """The message alone (`args[1]`), without the error code."""
         return self.args[1]
 
 
@@ -54,9 +55,11 @@ class _CachingSha2Login:
     """pymysql's own caching_sha2_password step, registered through `auth_plugin_map` (see the module docstring)."""
 
     def __init__(self, connection):
+        """Keeps the pymysql connection being logged in, which pymysql passes when it makes the handler."""
         self.connection = connection
 
     def authenticate(self, auth_packet):
+        """pymysql's own caching_sha2_password step on `auth_packet`; returns what that step returns (the server's last packet, or `None`: see the module docstring)."""
         from pymysql import _auth
 
         return _auth.caching_sha2_password_auth(self.connection, auth_packet)

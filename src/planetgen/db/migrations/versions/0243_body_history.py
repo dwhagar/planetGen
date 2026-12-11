@@ -28,7 +28,9 @@ HISTORY = """
         CONSTRAINT fk_body_history_star_system
             FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `body_history` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `body_history` when it is missing."""
     op.get_bind().execute(sa.text(HISTORY))

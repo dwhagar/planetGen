@@ -16,6 +16,7 @@ depends_on = None
 
 
 def upgrade():
+    """Drops the quadrant index and column of `sector_system_counts` (`helpers` skips what is gone already)."""
     connection = op.get_bind()
     helpers.drop_index_online(connection, "sector_system_counts", "idx_sector_system_counts_quadrant")
     helpers.drop_column_instant(connection, "sector_system_counts", "quadrant")

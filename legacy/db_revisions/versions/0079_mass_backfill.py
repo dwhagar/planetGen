@@ -16,6 +16,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `sector_stats.bright_mass_sol` when it is missing; the rows keep NULL."""
     connection = op.get_bind()
     present = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"

@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {#- POP.10: the admin Facility types page (web/facility_type_pages.py). Every form is a plain POST with a
-    `type_action`; the API holds the rules and its refusals come back as the flashed error. -#}
+    `type_action`; the API holds the rules and its refusals come back as the flashed error.
+    Context: types (every type, in use or not, each with its fields and the count of facilities that use it), kinds
+    (the facility kinds a type refines), icons (the icon names offered), datatypes (`[(datatype, label)]`), max_fields,
+    message and error (flashed). -#}
 {% from "partials/ui_fields.html" import ui_input, ui_select, ui_checkbox with context %}
+{#- The boxes of a type's form, filled from `type`, or blank for a new one (`type` none). The two option lists are
+    built here, an entry appended per kind and per icon, in the shape `ui_select` takes. -#}
 {%- macro type_fields(type) %}
       {{ ui_input("name", "Name", type.name if type else "", required=True, maxlength=255) }}
       {%- set kind_options = [] %}
@@ -14,6 +19,8 @@
       {{ ui_input("description", "Description (optional)", (type.description if type else "") or "", maxlength=4000) }}
       {{ ui_checkbox("active", "In use (offered when placing a facility)", checked=(not type or type.active)) }}
 {%- endmacro %}
+{#- The boxes of a field's form, filled from `field`, or blank for a new one. Only a new field has the Key box: a key
+    never changes once it is made. -#}
 {%- macro field_fields(field) %}
       {%- if not field %}
       {{ ui_input("key", "Key (lowercase letters, digits and underscores; never changes)", "", required=True, maxlength=32, pattern="[a-z][a-z0-9_]{0,31}") }}

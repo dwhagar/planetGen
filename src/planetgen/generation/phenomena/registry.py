@@ -5,7 +5,7 @@ The phenomena registry (GEN.250): one row per kind of object the generator
 makes, in one place. A kind used to be spelled out in five places (the
 sector roll list, the scatter list, the density table, the object ID codes
 and the class pages); each of those now reads its list from here, and
-`test_phenomena_registry` checks that every other place that names a kind
+`tests/test_phenomena_registry.py` checks that every other place that names a kind
 (the database tables, the insert functions, the class pages, the scatter
 table's constraint) agrees with it. Adding a kind is one row, a builder and
 a test.
@@ -48,7 +48,7 @@ Columns (`Kind`):
         it is made with `FillContext.apply_population`.
     builder: A `module:attr` path to what makes the kind. Every
         `sector_roll` builder takes `(config, galactic_center_dist_ly)`.
-    host: The kind's host class (a name in `phenomena/hosts.py`): what can accompany and orbit it (GEN.552), or `None`
+    host: The kind's host class (a name in `generation/phenomena/hosts.py`): what can accompany and orbit it (GEN.552), or `None`
         for a kind that holds nothing (a nebula, a comet, a quasar).
     carries: Kinds the object holds inside it, by registry kind.
     page_class: The slug of the class page (`web/lib/classref`), or `None`.
@@ -106,6 +106,8 @@ class Kind:
     aged_by_population: bool = False
 
 
+# The module part of the `builder` paths below: `_P` for the builders of `generation/phenomena/builders.py`, `_S` for the functions
+# of the sector run (`run_sector.py`) that place or flag a kind themselves.
 _P = "planetgen.generation.phenomena.builders:"
 _S = "planetgen.generation.run_sector:"
 

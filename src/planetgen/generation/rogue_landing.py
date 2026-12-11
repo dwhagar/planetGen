@@ -1,4 +1,4 @@
-# generation/rogue_landing.py
+# planetgen/generation/rogue_landing.py
 
 """
 Where a rogue planet is now (GEN.1111, part 4, docs/design/systems/region-object-store.md section 8): the donor's place in the galaxy, the kick and the
@@ -25,10 +25,13 @@ Landing = collections.namedtuple("Landing", ("position_pc", "velocity_km_s", "ad
 
 
 def _axes(position):
+    """The three unit axes at a galaxy-frame position (`frame.sector_orientation`): outward from the galaxy's axis, along
+    the rotation, up."""
     return frame.sector_orientation(position)
 
 
 def _along(vector, axes):
+    """`vector`, given by its parts along `axes` (outward, along the rotation, up), in the galaxy frame."""
     return tuple(sum(vector[k] * axes[k][i] for k in range(3)) for i in range(3))
 
 

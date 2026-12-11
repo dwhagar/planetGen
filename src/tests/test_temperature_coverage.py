@@ -186,11 +186,13 @@ def test_the_ten_worlds_of_the_note_read_as_the_note_says(reads):
     assert 0.12 < livable["locked 0.1 bar"] < 0.35
     assert livable["locked 0.01 bar"] < livable["locked 0.1 bar"] < livable["locked 1 bar"]
     assert livable["nitrikin 1 bar"] > 0.9 > livable["nitrikin 0.3 bar"] > 0.4
-    assert reads["nitrikin 1 bar"].area_always > 0.9 and reads["nitrikin 0.3 bar"].area_always < 0.2
+    # GEN.1931: the map closes on energy, so its plain mean lies under the stored temperature by what its hot and cold places cost (0.6 K here, 5 K for the slow spinner). One
+    # more row of the twelve dips under the band at its coldest hour (always livable on 10 rows of 12 where it was 11), and the slow spinner is livable 0.47 of the time where it was 0.52
+    assert reads["nitrikin 1 bar"].area_always > 0.8 and reads["nitrikin 1 bar"].area_most > 0.9 and reads["nitrikin 0.3 bar"].area_always < 0.2
     assert livable["earth"] > 0.8 and reads["earth"].blue > 0.4
     assert livable["earth tilt 0"] > 0.8 and reads["earth tilt 0"].cold > 0.1
     assert 0.3 < livable["spin 12 h thin"] < 0.6 and reads["spin 12 h thin"].hot > 0.1 and reads["spin 12 h thin"].cold > 0.1
-    assert 0.5 < livable["slow 60 d spin"] < 0.8 and reads["slow 60 d spin"].area_always < 0.1
+    assert 0.4 < livable["slow 60 d spin"] < 0.8 and reads["slow 60 d spin"].area_always < 0.1
     assert livable["spin 12 h thin"] < livable["earth"] and livable["slow 60 d spin"] < livable["earth"]
     for read in reads.values():
         assert read.blue + read.green + read.yellow + read.red == pytest.approx(1.0)
@@ -203,11 +205,14 @@ def test_the_ten_worlds_of_the_note_read_as_the_note_says(reads):
 
 
 def test_a_thin_air_locked_world_is_livable_only_near_the_terminator():
-    read = tc.coverage(ss.temperature_series(*WORLDS["locked 0.1 bar"]))
+    series = ss.temperature_series(*WORLDS["locked 0.1 bar"])
+    read = tc.coverage(series)
     assert read.sectors["terminator belt"][0] > 0.35
     assert read.sectors["night side"][0] < 0.05 and read.sectors["day side"][0] < 0.05
     site = read.best_site
-    assert abs(site.longitude_deg - 90.0) < 40.0 or abs(site.longitude_deg - 270.0) < 40.0
+    # the best site lies in the belt round the terminator, whatever its longitude: the belt is a ring about the point under the star, and its cells near the poles have the
+    # longitudes of the day side (GEN.1931 moved the best site from longitude 75 to a polar cell at longitude 15, which the longitude alone took for the day side)
+    assert tc.sector_masks(series)["terminator belt"][site.row, site.column]
 
 
 def test_the_best_site_of_a_slow_spinner_has_to_go_indoors_for_days_and_that_of_a_mild_world_does_not(reads):

@@ -11,6 +11,7 @@
     keyword arguments are written as attributes on both the element and the plain control (placeholder, min, max, step,
     inputmode, autocomplete, enterkeyhint, maxlength). `options` may carry `attrs` (a dict) on each option, written on both the sl-option and the plain option. `bare` keeps the label for screen readers and hides it. `hint`
     is the quiet line under the box (UX.125: the Generate page's), shown in place of the error when there is none. -#}
+{#- A dict written as attributes: a value of true gives the bare name, none or false gives nothing, anything else `name="value"`. -#}
 {%- macro _attrs(attrs) -%}
 {%- for key, val in attrs.items() %}{% if val is sameas true %} {{ key }}{% elif val is not none and val is not sameas false %} {{ key }}="{{ val }}"{% endif %}{% endfor -%}
 {%- endmacro -%}

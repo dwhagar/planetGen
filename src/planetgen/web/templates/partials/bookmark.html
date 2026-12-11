@@ -1,6 +1,7 @@
 {#- planetgen/web/templates/partials/bookmark.html -- the ☆ bookmark toggle (icon only, as on the maps) on
 the system, phenomenon, and sector pages (MAP.23). `entry` is
-web.helpers.bookmark(...). static/bookmarks.js wires it (shows it, saves
+web.helpers.bookmark(...): `{db, kind, value, name, url, sector_id}`, where `db` names the browser's list (one for
+each database) and `value` is the NAV endpoint, or the designation of a sector. static/bookmarks.js wires it (shows it, saves
 or removes the entry, and turns it into ★ Bookmarked while saved); with
 no script it stays hidden, since bookmarks live in the browser. -#}
 {%- macro bookmark_button(entry) -%}

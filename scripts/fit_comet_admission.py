@@ -15,18 +15,20 @@ Which comets have a published coma composition, and at what heliocentric distanc
 The comets are grouped as the generator groups them (`jupiter_family` = JFc, JFC, ETc; `halley_type` = HTC; `long_period` = COM, HYP, PAR) and
 the perihelion distance is binned (under 1, 1 to 2, 2 AU and over). Two things are written:
 
-1. `admission`: the share of known comets in each group and perihelion bin that have a measurement in the database, with the counts
-   (comets with `0.3 <= q <= 8` AU, so the sun-grazers that nobody measures do not set the base rate);
+1. `admission`: for each group and perihelion bin, the known comets and how many of them have a measurement in the database (the
+   share is their ratio), over the comets with `0.3 <= q < 8` AU, so the sun-grazers that nobody measures do not set the base rate;
 2. `distance`: `ln(Rh) = intercept + slope ln(q) + scatter eps` for the rows of two species kinds, parent molecules (CO, CO2, HCN,
    CH3OH, ...) and radicals and dust (C2, C3, CN, CH, NH, NH2, OH, Afrho, ...), with the number of rows and comets.
 
-Only the fitted numbers are written; the database's rows are not kept.
+Only the fitted numbers are written; the database's rows are not kept. A database row is matched to the orbit table by the
+comet's number (as `NP`, else `ND`) for a periodic comet and by its designation otherwise; a row that matches no comet is left
+out. The file records the retrieval date of the environment variable `COMET_RETRIEVED` (default 2026-10-23).
 
     python3 scripts/fit_comet_admission.py                        query and write the file
     python3 scripts/fit_comet_admission.py --csv db.csv --sbdb sbdb.json     read saved copies instead
     python3 scripts/fit_comet_admission.py ... --check            fail if the file is not what the saved copies would write
 
-Needs network access for the queries.
+Needs network access for the queries. Without `--check` it writes `src/planetgen/physics/data/comet_admission.json`.
 """
 
 import csv
@@ -40,17 +42,25 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+"""str: The repository root (as `scripts/..`)."""
 OUT = os.path.join(ROOT, "src", "planetgen", "physics", "data", "comet_admission.json")
+"""str: The file written (and compared with `--check`)."""
 DATABASE_URL = "https://datashare.ed.ac.uk/bitstreams/6850db26-82a6-4bbe-adf9-487e99bf2cca/download"
+"""str: The comet composition database (CSV), read when no `--csv` is given."""
 SBDB_URL = "https://ssd-api.jpl.nasa.gov/sbdb_query.api?" + urllib.parse.urlencode({"fields": "pdes,class,q", "sb-kind": "c"})
+"""str: The JPL query of every comet's designation, orbit class and perihelion distance, read when no `--sbdb` is given."""
 
 GROUPS = {"JFc": "jupiter_family", "JFC": "jupiter_family", "ETc": "jupiter_family", "HTC": "halley_type",
           "COM": "long_period", "HYP": "long_period", "PAR": "long_period"}
+"""dict: The generator's comet group of each JPL orbit class (a class not listed is in no group)."""
 PERIHELION_BINS = ((0.3, 1.0), (1.0, 2.0), (2.0, 8.0))
+"""tuple: The perihelion bins of `admission`, AU, each from its low end up to (not including) its high end."""
 RADICALS = {"C2", "C3", "CN", "CH", "NH", "NH2", "Afrho", "OH", "OI", "CS", "CS2"}
+"""set: The species of the radicals-and-dust fit; every other species is a parent molecule."""
 
 
 def load(path_or_url, binary=False):
+    """The text of a saved file, or of a URL (anything starting with `http`, fetched with a 120 s timeout). `binary` is not read."""
     if path_or_url.startswith("http"):
         with urllib.request.urlopen(path_or_url, timeout=120) as response:
             return response.read().decode("utf-8")
@@ -59,6 +69,7 @@ def load(path_or_url, binary=False):
 
 
 def comets(sbdb_text):
+    """`{designation: (orbit class, q in AU)}` of the comets of the JPL answer; a comet with no usable q is left out."""
     document = json.loads(sbdb_text)
     fields = document["fields"]
     out = {}
@@ -93,6 +104,8 @@ def regression(points):
 
 
 def build(database_text, sbdb_text, retrieved):
+    """The document to write: the admission counts of every group and bin and the two distance fits, with the source, the
+    retrieval date `retrieved` and the totals. A row with no positive `Rh(au)` still marks its comet as measured."""
     known = comets(sbdb_text)
     measured, points = set(), {"parent": [], "radical": []}
     for row in csv.DictReader(io.StringIO(database_text)):
@@ -132,6 +145,8 @@ def build(database_text, sbdb_text, retrieved):
 
 
 def main(argv):
+    """Reads the database and the orbits (from `--csv` and `--sbdb` when given, else from the web), then writes the file and
+    prints its path, or with `--check` compares it with the file and prints `ok` or exits with a message."""
     csv_path = argv[argv.index("--csv") + 1] if "--csv" in argv else DATABASE_URL
     sbdb_path = argv[argv.index("--sbdb") + 1] if "--sbdb" in argv else SBDB_URL
     retrieved = os.environ.get("COMET_RETRIEVED", "2026-10-23")

@@ -7,7 +7,7 @@ The stars a nebula needs, made with it (GEN.320, GEN.241)
 A nebula of a class that has stars gets them as real systems, inside its bounds, from seeds that depend on the nebula
 or the star alone, never on the order a sector is filled in:
 
-* **Hosted nebulae (C, D, E, F, G).** Whether a hot star has a nebula, and which class, is rolled on a stream of the
+* **Hosted nebulae (C, D, E, F, G, and the ring X of a Wolf-Rayet star).** Whether a hot star has a nebula, and which class, is rolled on a stream of the
   star's own (`hosted_seed`), so it is the same for a star the scatter pre-placed and for one made during a fill, and a
   scatter row can say it before any fill (`hosted_nebula_of`).
 * **Planetary nebulae.** The central white dwarf is made with the nebula; `PLANETARY_NEBULA_COMPANION_CHANCE` of them
@@ -21,8 +21,8 @@ or the star alone, never on the order a sector is filled in:
   nebula's age, and a place in a Plummer sphere of half-mass radius 1 pc (D) or 2 pc (E), the profile and sampler of
   the satellites (`physics.component_profiles`), clipped to the nebula's radius. The members are a function of the
   galaxy, the nebula and the host's point alone, so every sector that reaches the region gives the same ones and builds
-  those whose points fall in its cube (`run_sector.add_emission_members`); a sector finds the regions of its neighbours'
-  pre-placed hot stars from their rows (`row_host`, `emission_reach_pc`), whether or not that neighbour was filled.
+  those whose points fall in its cube (`run_sector.add_emission_members`); a sector finds the regions of its neighbors'
+  pre-placed hot stars from their rows (`row_host`, `emission_reach_pc`), whether or not that neighbor was filled.
   Only the ionizing members are real: the rest of the cluster stays the sector's ordinary background density.
 * **Young groups (GEN.328).** A member that is an O or early-B star younger than `YOUNG_GROUP_AGE_MAX_YR` rolls the
   `young-group` share (5%) on a stream of its own seed (`member_group`), so every sector that reaches it draws the same
@@ -144,8 +144,12 @@ class CloudMember:
 
 
 def _protostar_count(rule, rng):
+    """How many protostars a cloud of this rule holds (a row of `tuning.NEBULA_CLOUD_PROTOSTARS`): one with the rule's
+    `chance`, else none (a Bok globule); or a Poisson count of the rule's `mean` that is never zero and at most
+    `tuning.NEBULA_CLOUD_PROTOSTAR_MAX` (a star-forming core)."""
     if "chance" in rule:
         return 1 if rng.random() < rule["chance"] else 0
+    # A Poisson count is how many uniforms can be multiplied together before the product falls under exp(-mean).
     limit = math.exp(-rule["mean"])
     while True:  # zero-truncated Poisson: a core that forms stars has at least one
         count, product = 0, rng.random()
@@ -189,16 +193,21 @@ EMISSION_CLASSES = tuple(tuning.NEBULA_CLUSTER_HALF_MASS_PC)
 """tuple: The classes whose ionizing members are real systems (D and E)."""
 
 _HOST_COUNT = re.compile(r"(\w+) x(\d+)")
+"""re.Pattern: One entry of a nebula's `hosts` text, a spectral code and how many stars of it (`"O5V x1, O9V x4"`)."""
 _DEAD_MEMBER_TRIES = 200
+"""int: How many times a member's mass (`_member_mass`) or its place (`_plummer_offset`) is drawn again before the
+fallback is taken (the lightest mass of the type; a point uniform in the nebula's sphere)."""
 
 
 def _plummer_table():
+    """The Plummer profile's table (`physics.component_profiles`): the mass fraction against the radius in scale radii,
+    the one the satellites' stars are placed by."""
     return component_profiles.profile_table("plummer")
 
 
 def emission_reach_pc():
-    """How far from its seed star a member of any emission region can lie, parsecs: the Plummer table's cut radius for
-    the widest class."""
+    """How far from its seed star a star of any emission region can lie, parsecs: the Plummer table's cut radius for
+    the widest class, plus the reach of a young group about the member that rolled it (`group_reach_pc`, GEN.328)."""
     table = _plummer_table()
     plummer_pc = max(tuning.NEBULA_CLUSTER_HALF_MASS_PC.values()) / table.half_mass_x * table.tidal_x
     return plummer_pc + group_reach_pc()

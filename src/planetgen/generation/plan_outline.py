@@ -35,7 +35,9 @@ PREVIEW_SEED = bytes(range(16))
 class Outline:
     """A planned galaxy: `shape` (with its components), `drawn` (`shape_draw.GalaxyDraw`), the components found, the
     outline's `extents`, `outer_shell_index` and `edge_confirmed` (`skeleton.build_shell_extents`), and the edge,
-    one-star density and `shape_args` it was built for."""
+    one-star density (`e_value`, the systems a sector expects at density 1), `shape_args` and `galaxy_seed` it was
+    built for. `elapsed_s` is the seconds the outline's walk took and `timer` (`step_timer.StepTimer`) the time of
+    each part of `build`, which the skeleton's report adds to its own."""
     shape: object
     drawn: object
     clusters: list
@@ -75,7 +77,11 @@ def _mean_system_mass_by_age(found):
 def build(shape_args, galaxy_seed, edge_pc, reach_shell_index=DEFAULT_REACH_SHELL):
     """
     The galaxy `shape_args` (the lever table's parsed values, `None` for Auto) and `galaxy_seed` plan: the shape, its
-    components and its outline. Nothing is stored.
+    components and its outline. Nothing is stored. Each part says itself on the unit's second-level count as it begins
+    (`OUTLINE_STEPS`), and the component field's mean system masses have a count of their own.
+
+    Returns:
+        Outline: The planned galaxy.
 
     Raises:
         ValueError: A lever is outside its range, or the Edge dial is not a length the galaxy can use.
@@ -116,6 +122,8 @@ def build(shape_args, galaxy_seed, edge_pc, reach_shell_index=DEFAULT_REACH_SHEL
 EMPTY_OUTLINE_REASON = (
     "no sector of this galaxy reaches the one-star-per-sector density, so there is nothing to plan: raise the "
     "stellar mass or the central surface density, or lower the scale length or the scale height")
+"""str: Why a galaxy whose outline is empty is refused: the error of the skeleton's report
+(`run_plan._skeleton_report`) and the refusal `preview` gives with the empty report."""
 
 
 @dataclasses.dataclass
@@ -162,6 +170,8 @@ def report(outline):
 
 
 def _parser():
+    """The parser `preview` reads the dials with: the `plan` command's levers and `--reach-shells`, with no help
+    option; a flag it refuses is an error for `preview` to raise, not an exit."""
     parser = argparse.ArgumentParser(add_help=False, exit_on_error=False)
     dials.add_arguments(parser)
     parser.add_argument("--reach-shells", type=int, default=DEFAULT_REACH_SHELL)

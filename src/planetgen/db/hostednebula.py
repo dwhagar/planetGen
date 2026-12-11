@@ -1,4 +1,4 @@
-# planetgen.db.hostednebula
+# planetgen/db/hostednebula.py
 
 """
 The nebula a pre-placed star lights, read from its `bright_stars` row (GEN.530).
@@ -24,6 +24,7 @@ ROW_COLUMNS = "id, shell_index, band_index, wedge_index, star_type, age_gy, mass
 """str: The `bright_stars` columns `hosted_by_rows` reads."""
 
 _HOST_STAR = re.compile(HOST_STAR_PATTERN)
+"""re.Pattern: `HOST_STAR_PATTERN` compiled, so `hosted_by_rows` drops the rows of stars that cannot host a nebula before it rolls any."""
 
 
 def summary(nebula):

@@ -288,6 +288,24 @@ def test_the_api_events_carry_the_fields_the_record_is_made_of(admin_client, con
     assert any(r.fields.get("stage") for r in rebuilt)
 
 
+def test_a_long_runs_page_ends_with_its_newest_events(admin_client, conn, monkeypatch):
+    """OPS.394: a stream holding more events than `EVENTS_MAXLEN` (`log` trims it only roughly, by whole stream nodes) was
+    read from its start, `EVENTS_MAXLEN` events, and the page ended short of the run's newest lines."""
+    from planetgen.api import workqueue
+    run_id = _run(conn)
+    monkeypatch.setattr(runrecord, "EVENTS_MAXLEN", 10 ** 9)    # written as `log` writes, untrimmed: more than the old read took
+    total = 100_000 + 500
+    pipe = conn.pipeline(transaction=False)
+    for number in range(1, total + 1):
+        runrecord.log(pipe, run_id, f"line {number}")
+        if number % 5000 == 0:
+            pipe.execute()
+    pipe.execute()
+    events = admin_client.get(f"/api/admin/work/{run_id}").get_json()["events"]
+    assert [event["message"] for event in events] == [
+        f"line {number}" for number in range(total - workqueue.EVENTS_SHOWN + 1, total + 1)]
+
+
 def test_the_log_downloads_from_redis_and_then_from_the_file(admin_client, conn, tmp_path):
     run_id = _run(conn)
     runcontrol.cancel_run(conn, run_id, who="boss")         # ends it and writes the file

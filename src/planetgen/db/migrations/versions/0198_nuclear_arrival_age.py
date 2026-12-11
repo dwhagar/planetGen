@@ -19,6 +19,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `nuclear_arrival_age_gy` to `stars` and to `bright_stars` where it is not there yet."""
     connection = op.get_bind()
     for table in ("stars", "bright_stars"):
         if not helpers.exists_column(connection, table, "nuclear_arrival_age_gy"):

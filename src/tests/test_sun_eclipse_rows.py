@@ -47,6 +47,8 @@ def _binary_with_an_eclipsed_sun():
         for planet in system.primary.orbiters:
             if getattr(planet, "body_type", None) == "a" or getattr(planet, "star", None) is None or not getattr(planet, "moons", None) or planet.spin_axis_x is None:
                 continue
+            if not planet.sky_suns:
+                continue        # the sheet lists the eclipses of the suns the planet stores (`sky_suns.MIN_SHARE`: a sun with under a ten thousandth of its light is left out of its sky, and so out of the sheet)
             if _expected(planet):
                 return system, cfg, planet
     pytest.fail("no multiple system with a planet whose moon eclipses another sun in 300 seeds")

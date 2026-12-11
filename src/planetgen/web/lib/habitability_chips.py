@@ -20,8 +20,8 @@ def flag_chip(text, help_url):
 
 def equipment_chips(body, help_url=None):
     """GEN.89, GEN.655, UX.154: the equipment a human needs on this body as one chip per item, solid for a required item
-    and outlined for a recommended one, each in the colour of the PHI-6 domain it comes from; a body that needs nothing
-    shows one chip of its worst PHI-6 domain's colour; empty for a gas giant or a body not scored. With `help_url` each
+    and outlined for a recommended one, each in the color of the PHI-6 domain it comes from; a body that needs nothing
+    shows one chip of its worst PHI-6 domain's color; empty for a gas giant or a body not scored. With `help_url` each
     chip links to the habitability page's entry for its item."""
     levels = body.get("equipment")
     if levels is None:

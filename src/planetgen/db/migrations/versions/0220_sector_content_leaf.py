@@ -20,6 +20,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `sectors.content_leaf`, after `leaf_digest`, when it is not there yet (a table copy, `ALGORITHM=COPY`)."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "sectors", "content_leaf"):
         connection.execute(sa.text("ALTER TABLE sectors ADD COLUMN content_leaf BINARY(32) NULL AFTER leaf_digest, ALGORITHM=COPY"))

@@ -8,7 +8,8 @@ Some stored columns are derived from other stored columns by a formula (a planet
 formula changes the old rows are stale, and the jobs that refresh them (`rescore-habitability`) used to recompute every row, whether or
 not anything about it had changed. A **stamp** on the row says which formula wrote it:
 
-* a family of derived columns has a stamp column on `star_systems` (`STAMP_COLUMNS`), an unsigned 32-bit number;
+* a family of derived columns has a stamp column on `system_summary` (`STAMP_COLUMNS`; a side table of `star_systems`, one row
+  a system), an unsigned 32-bit number;
 * `current(family)` is the stamp of the code that is running, a hash of the source of the modules that decide the numbers, so a changed
   formula is a different stamp and nobody has to remember to bump anything (`RULE_VERSION` is for the code outside those modules that
   reads or writes the family: a change to `store.refresh_habitability` itself; for the ledger, `store.refresh_effect_ledger`);
@@ -102,6 +103,11 @@ def current(family):
 
 
 def stale_condition(family, alias=""):
-    """`(sql, parameters)`: the WHERE condition for the rows of `star_systems` (under table `alias`) whose `family` is not current."""
+    """
+    `(sql, parameters)`: the WHERE condition for the systems whose `family` stamp is not current.
+
+    The condition is on a system's `system_summary` row under table `alias`: its stamp is NULL (a system with no row reads NULL
+    through a LEFT JOIN) or another formula's.
+    """
     column = f"{alias}.{STAMP_COLUMNS[family]}" if alias else STAMP_COLUMNS[family]
     return f"({column} IS NULL OR {column} <> ?)", (current(family),)

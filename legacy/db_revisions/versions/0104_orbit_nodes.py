@@ -27,7 +27,9 @@ branch_labels = None
 depends_on = None
 
 AU_KM = 149597870.7
+"""float: The astronomical unit in kilometers (IAU 2012)."""
 SOLAR_MASS_KG = 1.988409870698051e30
+"""float: The Sun's mass in kilograms (the IAU nominal solar mass parameter over G)."""
 
 CREATE_ORBIT_NODES = """
 CREATE TABLE IF NOT EXISTS orbit_nodes (
@@ -59,20 +61,24 @@ CREATE TABLE IF NOT EXISTS orbit_nodes (
         'detached', 'semi-detached', 'contact', 'accreting', 'post-common-envelope', 'merger-product'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The DDL of `orbit_nodes`: the columns of `scatter_nodes`, keyed by system, and the disk descriptor."""
 
 DISK = (("disk_kind", "VARCHAR(16) NULL"), ("disk_mass_solar", "DOUBLE NULL"), ("disk_inner_au", "DOUBLE NULL"),
         ("disk_outer_au", "DOUBLE NULL"))
+"""tuple: The disk descriptor's columns, on `orbit_nodes` and on `stars`."""
 STAR_COLUMNS = (
     ("parent_node_id", "SMALLINT NULL"), ("state", "VARCHAR(16) NULL"), ("flags", "SMALLINT UNSIGNED NULL"),
     ("offset_x_au", "DOUBLE NULL"), ("offset_y_au", "DOUBLE NULL"), ("offset_z_au", "DOUBLE NULL"),
     ("velocity_x_kms", "DOUBLE NULL"), ("velocity_y_kms", "DOUBLE NULL"), ("velocity_z_kms", "DOUBLE NULL"),
     ("decay_age_yr", "DOUBLE NULL"), ("epoch_unix", "DOUBLE NULL"),
 ) + DISK
+"""tuple: The columns `stars` gains: its node, the member columns of `scatter_members` and the disk descriptor."""
 PLANET_COLUMNS = (("host_node_id", "SMALLINT NULL"),)
 """Added last, on `planets`: the marker of the revision."""
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -80,12 +86,16 @@ def _has_column(connection, table, column):
 
 
 def _add_columns(connection, table, columns):
+    """Adds every `(name, definition)` of `columns` that `table` lacks, in one `ALTER TABLE`."""
     missing = [(name, definition) for name, definition in columns if not _has_column(connection, table, name)]
     if missing:
         op.execute(f"ALTER TABLE {table} " + ", ".join(f"ADD COLUMN {name} {definition}" for name, definition in missing))
 
 
 def upgrade():
+    """Creates `orbit_nodes`, gives `stars` its columns, turns each stored close or wide pair into a node and the
+    stars' stored positions into offsets, and last gives `planets` its `host_node_id`.
+    """
     connection = op.get_bind()
     op.execute(CREATE_ORBIT_NODES)
     _add_columns(connection, "stars", STAR_COLUMNS)
@@ -99,6 +109,7 @@ def upgrade():
         f" COALESCE((SELECT SUM(s.mass_kg) FROM stars s WHERE s.star_system_id = ss.id), 0) / {SOLAR_MASS_KG!r},"
         " COALESCE(ss.binary_separation_km, 0), COALESCE(ss.binary_eccentricity, 0),"
         " COALESCE(ss.binary_mutual_orbital_inclination_deg, 0), COALESCE(ss.binary_mutual_orbital_ascending_node_deg, 0),"
+        # no argument of periapsis was stored (0); the stored phase is the mean anomaly
         " 0, COALESCE(ss.binary_mutual_orbital_phase_deg, 0), COALESCE(ss.binary_epoch_unix, 0),"
         " COALESCE(ss.binary_mutual_orbital_period_years, 0), ss.binary_configuration, NULL, 0"
         " FROM star_systems ss WHERE ss.binary_configuration IN ('close', 'wide')")

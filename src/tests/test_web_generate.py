@@ -1418,17 +1418,19 @@ def test_generate_py_system_output_writes_a_file_and_no_database(tmp_path):
     out = tmp_path / "system.md"
     # A galaxy database that does not exist: --output must never try to open it.
     env = _env_without_a_galaxy_database()
+    # TEST.930: one orbit. The file, the title and the message are the test; a whole random system took 20 to 550 s against the 120 s limit (the air history's solve of every body)
     proc = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--format", "markdown", "--output", str(out),
-                           "--name=Output Test", "+habitable_world"],
+                           "--name=Output Test", "+habitable_world", "--num-orbits", "1"],
                           cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120, env=env)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert out.read_text(encoding="utf-8").startswith("# Output Test\n")
     assert "not saved to the database" in proc.stdout
-    plain = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--output", "-", "--quiet", "--name=Plain Out"],
+    plain = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--output", "-", "--quiet", "--name=Plain Out",
+                            "--num-orbits", "1"],
                            cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120, env=env)
     assert plain.returncode == 0 and plain.stdout.startswith("Plain Out\n========")
     document = subprocess.run([PY, *jobs.GENERATE_COMMAND, "system", "--format", "document", "--output", "-", "--quiet",
-                               "--name=Doc Out"], cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120,
+                               "--name=Doc Out", "--num-orbits", "1"], cwd=jobs.REPO_DIR, capture_output=True, encoding="utf-8", timeout=120,
                               env=env)
     assert document.returncode == 0 and json.loads(document.stdout)["title"] == "Doc Out"
 

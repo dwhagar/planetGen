@@ -58,6 +58,16 @@ os.environ.setdefault("PLANETGEN_LOG_DIR", tempfile.mkdtemp(prefix="planetgen-te
 # Maintenance mode's state file (UX.112) stays out of the real /var/lib/planetGen, and the autouse fixture
 # `_site_open` below removes it before every test, since a test that migrates an old database turns it on.
 os.environ["PLANETGEN_STATE_DIR"] = tempfile.mkdtemp(prefix="planetgen-test-state-")
+
+# TEST.919: the settings file (`config.json` in the install folder) belongs to the machine, not to the tests: a dial or a limit a site named in it
+# (`generation.weirdness_dial`, even at its default) rules over the tuning a test sets and changed a test's answer from one box to another. The tests
+# read an empty one instead, in a throwaway folder (a missing file reads as no settings); a test that needs a file points `logpaths.CONFIG_PATH` at its own
+# (`monkeypatch.setattr(logpaths, "CONFIG_PATH", str(path))`, as the settings tests do).
+# `PLANETGEN_CONFIG_FILE` carries the same path to a program a test starts as its own command (the generate CLI, a worker).
+from planetgen.util import logpaths as _logpaths  # noqa: E402
+
+os.environ["PLANETGEN_CONFIG_FILE"] = os.path.join(tempfile.mkdtemp(prefix="planetgen-test-config-"), "config.json")
+_logpaths.CONFIG_PATH = os.environ["PLANETGEN_CONFIG_FILE"]
 os.environ["PLANETGEN_MAINTENANCE_FILE"] = os.path.join(tempfile.mkdtemp(prefix="planetgen-test-maintenance-"),
                                                         "maintenance.json")
 
@@ -85,7 +95,7 @@ if os.environ.get("PLANETGEN_TEST_REDIS_URL"):
 
 # Request limits and login lockouts count on that Redis server in a real
 # install (SEC.30). Tests count in memory, per process, so parallel workers
-# and neighbouring tests can't see each other's counts; the tests of the
+# and neighboring tests can't see each other's counts; the tests of the
 # Redis counting take `redis_server` and set their own storage and prefix.
 # SEC.45: a worker runs only the functions the program queues (`planetgen.queue.allowlist`). The queue tests also run plain functions
 # (math.pow, time.sleep) and ones defined in the test module itself; the worker processes they start inherit this.
@@ -459,6 +469,15 @@ def _plain_command_lines(monkeypatch):
     test that reads a command's text would have to skip a time in front of it. They get the plain line instead, as on a terminal;
     `test_log_records.py` and `test_log_shell.py` test the timed form with `PLANETGEN_LOG_TIMES` set (or removed) in the test itself."""
     monkeypatch.setenv("PLANETGEN_LOG_TIMES", "never")
+    yield
+
+
+@pytest.fixture(autouse=True)
+def _runner_ends_no_neighbors_workers(monkeypatch):
+    """TEST.948: `scripts/test.py main()` ends every queue worker and supervisor on test Redis databases 1 to 15 before and after a run
+    (without `--slot`). A test that calls `main()` runs inside one xdist worker, so the sweep killed the queue processes of the tests on
+    the other workers. No test lets the runner sweep; `test_stray_workers.py` tests the sweep itself with the variable removed."""
+    monkeypatch.setenv("PLANETGEN_TEST_RUNNER_NO_REAP", "1")
     yield
 
 

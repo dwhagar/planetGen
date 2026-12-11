@@ -22,7 +22,9 @@ ITEMS = """
         done_at       DATETIME(6) NULL,
         updated_at    DATETIME(6) NOT NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `engine_items` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `engine_items` when it is missing."""
     op.get_bind().execute(sa.text(ITEMS))

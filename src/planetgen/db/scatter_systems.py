@@ -14,7 +14,10 @@ was drawn at (`epoch_unix`, GEN.337): when its offset and velocity, where it has
 away again (the build of a row does that in its own transaction), `read_member_tree` reads it back, and
 `member_positions_pc` returns where each member is, in the galaxy frame. A fill that builds the rows reads whole trees
 with `read_stored_trees` (every column of the member and node rows, GEN.315) and removes the built rows' children with
-`delete_member_trees`.
+`delete_member_trees`. A scatter writes the trees of a batch of new rows with `store_member_trees`, and the trees go with
+their rows through `delete_all_member_trees`, `delete_member_trees_where` and `delete_member_trees_scanning`.
+`point_masses_solar` gives the mass each point carries (GEN.109), and `groups_past_decay` checks the stored young groups
+(GEN.327).
 """
 
 import collections
@@ -32,15 +35,23 @@ _MEMBER_COLUMNS = (
     "source", "source_id", "member_no", "parent_node_no", "slot", "kind", "state", "flags", "mass_solar",
     "initial_mass_solar", "seed", "epoch_unix", "offset_x_au", "offset_y_au", "offset_z_au", "velocity_x_kms",
     "velocity_y_kms", "velocity_z_kms", "decay_age_yr", "radius_au", "radius_max_au", "mass_max_solar", "tree_age_yr", "tree_fe_h")
+"""tuple: `scatter_members`' columns in the order `_member_values` gives them."""
+
 _READ_ROWS = 1000
+"""int: Row ids per statement when trees are read or deleted."""
+
 _ORBIT_NODE_FIELDS = tuple(field.name for field in dataclasses.fields(OrbitNode))
+"""tuple: The field names of `OrbitNode`, which a `scatter_nodes` row is read back into."""
+
 _NODE_COLUMNS = (
     "source", "source_id", "node_no", "parent_node_no", "slot", "mass_solar", "separation_km", "eccentricity",
     "inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg", "epoch_unix", "period_years",
     "kind", "interaction", "flags")
+"""tuple: `scatter_nodes`' columns in the order `_node_values` gives them."""
 
 
 def _source(table):
+    """The `source` code of the scatter table `table` (`SOURCES`), refused (`ValueError`) for any other table."""
     try:
         return SOURCES[table]
     except KeyError:
@@ -65,18 +76,21 @@ def _member_values(source, row_id, tree, epoch_unix):
 
 
 def _node_values(source, row_id, tree, epoch_unix):
+    """The `scatter_nodes` rows of a tree, each node's mean anomaly held at `epoch_unix`."""
     return [(source, row_id, n.node_no, n.parent_node_no, n.slot, n.mass_solar, n.separation_km, n.eccentricity,
              n.inclination_deg, n.ascending_node_deg, n.arg_periapsis_deg, n.mean_anomaly_deg, epoch_unix,
              n.period_years, n.kind, n.interaction, n.flags) for n in tree.nodes]
 
 
 def _insert_members(conn, members):
+    """Writes `scatter_members` rows (as `_member_values` gives them) with one statement."""
     conn.executemany(
         f"INSERT INTO scatter_members ({', '.join(_MEMBER_COLUMNS)}) VALUES ({', '.join('?' * len(_MEMBER_COLUMNS))})",
         members)
 
 
 def _insert_nodes(conn, nodes):
+    """Writes `scatter_nodes` rows (as `_node_values` gives them) with one statement."""
     conn.executemany(
         f"INSERT INTO scatter_nodes ({', '.join(_NODE_COLUMNS)}) VALUES ({', '.join('?' * len(_NODE_COLUMNS))})", nodes)
 
@@ -142,6 +156,7 @@ def store_member_trees(conn, table, items, epoch_unix, batch_rows=2000):
     members, nodes, counts = [], [], []
 
     def flush():
+        """Writes the batch gathered so far (its members, its nodes and the one `UPDATE` of its counts) and starts the next."""
         if counts:
             _insert_members(conn, members)
             _insert_nodes(conn, nodes)

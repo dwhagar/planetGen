@@ -6,7 +6,7 @@ planet or moon, handed to `static/bodyview.js` as `data-look`, which paints the 
 and shades it as a lit sphere on a canvas.
 
 A belt or a comet has no look record yet, so its page has no example; a belt's member has one (`member_view`, MAP.413). The caption says how the picture was worked
-out (`look_note`, a stand-in until the colour account of UX.158 / MAP.271 replaces it).
+out (`look_note`, a stand-in until the color account of UX.158 / MAP.271 replaces it).
 """
 
 from flask import abort

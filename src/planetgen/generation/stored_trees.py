@@ -13,7 +13,7 @@ The pair class (`pair_host.PairHost`, and `pair_orbit.PairOrbit` for the pair's 
 built from a tree has one pair, the two stars of a node whose children are both stars (the node of the placed
 object when it is one, else the heaviest), and every other star hangs in the tree as one of the system's `member_stars` (GEN.630). A tree
 builds when each member is a star `Star` makes from a birth mass and an age. Any other stored tree (a neutron star, a
-black hole or a brown dwarf among the members) is still the system's tree (GEN.1013): those members are `dark` (`PlannedStar.built`
+black hole, a brown dwarf or a stripped helium star among the members) is still the system's tree (GEN.1013): those members are `dark` (`PlannedStar.built`
 false), they hang in the nodes with their mass and radius so the orbits and the gravity are the drawn tree's, and the stars
 around them are built. The pair is two built stars, so a tree with fewer than two of them builds the one star in its
 tree.
@@ -31,6 +31,7 @@ from planetgen.physics.kepler import wrapped_turn_deg
 from planetgen.physics.system_tree import OrbitNode
 from planetgen.physics import unit_registry as units
 
+# The unit converters the plans need, looked up once when the module loads.
 _kg_to_msun = units.converter("kg", "Msun")
 _km_to_au = units.converter("km", "au")
 
@@ -60,7 +61,7 @@ orbit epoch there (no real orbit epoch is the start of 1970)."""
 
 @dataclasses.dataclass(frozen=True)
 class PlannedStar:
-    """One member of a plan: where it hangs in the plan's nodes (`parent_node_no`, `slot`) and what builds it (`seed`,
+    """One member of a plan: its number in the tree (`member_no`) and its member kind (`kind`), where it hangs in the plan's nodes (`parent_node_no`, `slot`) and what builds it (`seed`,
     `initial_mass_solar`; `mass_solar` and `radius_au` are the mass and radius the tree gave it, which the star built from the
     record has to have too; `age_yr` is the age the record is made at, None for the primary's)."""
     member_no: int
@@ -86,7 +87,7 @@ class PlannedStar:
 @dataclasses.dataclass(frozen=True)
 class DarkMember:
     """A member of a built system's tree that is not a star of it (GEN.1013): a brown dwarf, a neutron star, a black hole
-    (`UNBUILT_KINDS`). It hangs in `parent_node_no`, `slot` with the `mass_solar` and `radius_au` the tree drew; the system
+    or a stripped helium star (`UNBUILT_KINDS`). It hangs in `parent_node_no`, `slot` with the `mass_solar` and `radius_au` the tree drew; the system
     keeps no more of it, no light and no planets."""
     member_no: int
     parent_node_no: int

@@ -4,10 +4,15 @@ Giants, outer disks and comet reservoirs of a seeded sample of systems (GEN.1788
 
     python scripts/giant_scatter_census.py [--systems 300] [--seed 1000] [--jobs 4] [--star-type G2V] [--out rows.json]
 
-Generates `--systems` systems from the seeds `--seed` upward (the star forced to `--star-type` when given, for a Sun-like sample) and reads, per system, its giants, its outer-disk belts
-with their scattered share (`scatter.scattered_share`), whether the comet supply finds a reservoir (`comet_supply.family_weights`) and how many comets the system holds. Prints the rates:
-a giant at any distance, at 2 to 8 AU and at 8 to 32 AU (observed 14.1 and 8.9 planets per 100 stars, [R1479]), an outer disk, a giant with an outer disk, and the systems
-with comets. Re-run it on a new main, and before and after any change to `physics/scatter.py` or `physics/belt_origin.py`.
+Generates `--systems` systems from the seeds `--seed` upward (the star forced to `--star-type` when given, for a Sun-like
+sample) and reads, per system, its giants, its outer-disk belts with their scattered share (`scatter.scattered_share`), whether
+the comet supply finds a reservoir (`comet_supply.family_weights`) and how many comets the system holds. Prints the rates: a
+giant at any distance, at 2 to 8 AU and at 8 to 32 AU (observed 14.1 and 8.9 planets per 100 stars, [R1479]), an outer disk, a
+giant with an outer disk (and of those, the systems with a scattered share above 0), the systems with comets and those with a
+comet reservoir. Re-run it on a new main, and before and after any change to `physics/scatter.py` or `physics/belt_origin.py`.
+
+A rate here counts the systems with at least one giant in the range, where the observed rate counts planets. A giant's
+distance is its present one; `--out` also keeps where it formed. Nothing goes to a database: `--out` writes the rows as JSON.
 """
 
 import argparse
@@ -24,11 +29,18 @@ from planetgen.physics import comet_supply, scatter
 from planetgen.util import draw
 
 EARTH_KG = 5.972e24
+"""float: One Earth mass in kilograms, written out here (the package's value is `constants.EARTH_MASS_TO_KG`)."""
 SOLAR_KG = 1.989e30
+"""float: One solar mass in kilograms, written out here (the package's value is `constants.SOLAR_MASS_TO_KG`)."""
 
 
 def measure(job):
-    """One system's giants `(au, Earth masses, formation au)`, outer disks and comet reservoir."""
+    """One system's giants `(au, Earth masses, formation au)`, outer disks and comet reservoir.
+
+    `job` is `(seed, star type or None)`; the system is drawn with planets on. The row holds the seed, the star's mass in solar
+    masses, the giants (body type "g") nearest first, with the present distance standing in for a formation distance it lacks,
+    each outer-disk belt's primordial mass and scattered share (`None` without scatter fates), the comets of both stars, and
+    whether `comet_supply.family_weights` finds a reservoir among the belts."""
     seed, star_type = job
     config = SystemConfig()
     config.PLANETS = True
@@ -69,6 +81,7 @@ def report(rows):
 
 
 def main():
+    """Draws the systems on `--jobs` processes, writes the rows to `--out` when given, and prints the rates."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     parser.add_argument("--systems", type=int, default=300)
     parser.add_argument("--seed", type=int, default=1000)

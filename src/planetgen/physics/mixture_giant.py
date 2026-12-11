@@ -321,16 +321,78 @@ saturation table has none: the lithium chloride that takes the chlorine of a coo
 which the database lacks, registry GEN.725 row BD5)."""
 
 
+CLAUSIUS_STEP_K = 100.0
+"""float: The span under the top of the fit, K, over which the slope of `ln p` against `1 / T` is read for the extension above the fit (`nasa_saturation_pa`). A stand-in numerical step, registry GEN.725 row BD5 (tier T5, level L0: no physical value, the fit is smooth there): 25 K and 400 K move the pressure at 8000 K by under 1 percent either way of the 100 K value."""
+
+
+def _fit_saturation_pa(crystal, liquid, gas, temperature_k):
+    """The saturation pressure (Pa) from the free energies of the gas and of the crystal (up to its range) or the liquid, at a temperature inside the fits (300 K and over)."""
+    condensate = crystal if temperature_k <= crystal.range_k[1] else liquid
+    t = max(temperature_k, condensate.range_k[0])
+    return math.exp(condensate.g_over_rt(t) - gas.g_over_rt(t)) * saturation.BAR_TO_PA
+
+
 def nasa_saturation_pa(formula, temperature_k):
     """The saturation pressure (Pa) of a gas of `NASA_CONDENSATE` at `temperature_k`, `None` for another gas. A temperature under the fit's range (300 K) is read at 300 K
-    (the vapor is far thinner there: the cap is only more certain)."""
+    (the vapor is far thinner there: the cap is only more certain). Above the top of the fits (6000 K for lithium chloride) the database says nothing, and the curve goes on by
+    Clausius-Clapeyron from the top edge, `p = p_top exp(-(L / R) (1 / T - 1 / T_top))`, with the `L / R` of the fit's own slope of `ln p` against `1 / T` over the last
+    `CLAUSIUS_STEP_K` (registry GEN.725 row BD5): the vapor of a liquid only gets thicker as it gets hotter, and the heat of vaporization is the one the fit has at its edge.
+    The gas table holds no critical temperature for lithium chloride, so no cap is dropped for being above it (it is filed as a gap, not guessed)."""
     if formula not in NASA_CONDENSATE:
         return None
     crystal, liquid = (species_thermo.SPECIES[name] for name in NASA_CONDENSATE[formula])
     gas = species_thermo.gas(formula)
-    condensate = crystal if temperature_k <= crystal.range_k[1] else liquid
-    t = max(temperature_k, condensate.range_k[0])
-    return math.exp(condensate.g_over_rt(t) - gas.g_over_rt(t)) * saturation.BAR_TO_PA
+    top = min(liquid.range_k[1], gas.range_k[1])
+    if temperature_k <= top:
+        return _fit_saturation_pa(crystal, liquid, gas, temperature_k)
+    edge = _fit_saturation_pa(crystal, liquid, gas, top)
+    below = _fit_saturation_pa(crystal, liquid, gas, top - CLAUSIUS_STEP_K)
+    slope = (math.log(edge) - math.log(below)) / (1.0 / top - 1.0 / (top - CLAUSIUS_STEP_K))     # -L / R, K
+    return edge * math.exp(slope * (1.0 / temperature_k - 1.0 / top))
+
+
+def cap_bar(formula, temperature_k):
+    """The most of a gas a layer at `temperature_k` can carry, bar: its saturation pressure by the saturation table (`physics/saturation.py`), or by the NASA database for a gas of
+    `NASA_CONDENSATE`. `None` for a gas with no curve and for one above its critical temperature, which nothing caps."""
+    if saturation.has(formula):
+        curve = saturation.saturation(formula, temperature_k)
+        return None if curve.status == saturation.ABOVE_CRITICAL else curve.pressure_pa / saturation.BAR_TO_PA
+    pascals = nasa_saturation_pa(formula, temperature_k)
+    return None if pascals is None else pascals / saturation.BAR_TO_PA
+
+
+def held_at_level(mole_fractions, temperature_k, pressure_bar):
+    """
+    The shares of a giant's air at the level it is stored for (GEN.1938): every gas with a saturation curve is held to what that level can carry, `cap_bar(T) / P` of the air,
+    and the gases under their cap fill the rest in the proportions they had. The mixture's own cap (`cap_ices`) is worked at the layer the chemistry is quoted for
+    (`LAYER_PRESSURE_BAR` at the subject's layer temperature), which for a planet is thinner and warmer than the 1 bar level that is stored, so the stored air of a cold giant
+    listed more methane, ammonia and water vapor than that level holds as a gas. What is taken out here is the cloud under the level; it is not kept.
+
+    Args:
+        mole_fractions (dict): Formula to share of the air.
+        temperature_k (float): The temperature of the level.
+        pressure_bar (float): Its pressure.
+
+    Returns:
+        dict: The shares at the level, with the same sum; `mole_fractions` itself when no gas is over its cap.
+    """
+    caps = {}
+    for formula in mole_fractions:
+        cap = cap_bar(formula, temperature_k)
+        if cap is not None:
+            caps[formula] = cap / pressure_bar
+    held = {formula: caps[formula] for formula, share in mole_fractions.items() if formula in caps and share > caps[formula]}
+    if not held:
+        return mole_fractions
+    whole = math.fsum(mole_fractions.values())
+    while True:
+        free = math.fsum(share for formula, share in mole_fractions.items() if formula not in held)
+        room = whole - math.fsum(held.values())
+        scale = room / free if free > 0.0 and room > 0.0 else 1.0
+        more = {formula: caps[formula] for formula, share in mole_fractions.items() if formula not in held and formula in caps and share * scale > caps[formula]}
+        if not more:
+            return {formula: held[formula] if formula in held else share * scale for formula, share in mole_fractions.items()}
+        held.update(more)        # a gas that was under its cap is over it once it has more of the room
 
 
 def _over_cap(result, temperature_k, pressure_bar, tolerance):
@@ -340,16 +402,10 @@ def _over_cap(result, temperature_k, pressure_bar, tolerance):
         formula = species_thermo.SPECIES[name].formula
         if fraction * pressure_bar < MIN_PARTIAL_BAR:
             continue
-        if saturation.has(formula):
-            curve = saturation.saturation(formula, temperature_k)
-            if curve.status == saturation.ABOVE_CRITICAL:
-                continue
-            allowed = curve.pressure_pa / saturation.BAR_TO_PA / pressure_bar
-        else:
-            pascals = nasa_saturation_pa(formula, temperature_k)
-            if pascals is None:
-                continue
-            allowed = pascals / saturation.BAR_TO_PA / pressure_bar
+        cap = cap_bar(formula, temperature_k)
+        if cap is None:
+            continue
+        allowed = cap / pressure_bar
         if fraction > allowed * (1.0 + tolerance):
             takes[name] = (result.moles[name] - allowed * result.total_moles) / (1.0 - min(allowed, 0.999999))
     return takes

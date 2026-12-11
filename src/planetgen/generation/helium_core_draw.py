@@ -38,7 +38,7 @@ def draw_core_mass_sol(initial_mass_sol, fe_h, rng=draw):
     weights, inside_weight = multistar.close_trend(initial_mass_sol, fe_h)
     if weights is None:
         weights = multistar.star_count_weights(initial_mass_sol)
-    if rng.random() >= 1.0 - weights[0] / sum(weights):
+    if rng.random() >= 1.0 - weights[0] / sum(weights):      # no companion: `weights[0]` is the weight of a star alone, so 1 less its share is the chance of any companion
         return None
     companion = multistar.companion_mass(initial_mass_sol, rng, fe_h)
     total = initial_mass_sol + companion

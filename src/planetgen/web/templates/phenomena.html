@@ -1,4 +1,7 @@
-{#- The phenomena list (/phenomena, web/system_pages.py): a data table (UX.41). -#}
+{#- The phenomena list (/phenomena, web/system_pages.py `phenomena`): a data table (UX.41). The view is a slow route
+    (web/lib/slowroute.py): when its answer has to wait for a background job, the visitor gets slow_loading.html in
+    this page's frame instead.
+    Context: table (the view model of the data table, from `tables.render`) and total (its row count). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% block subhead %}

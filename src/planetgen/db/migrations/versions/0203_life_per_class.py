@@ -42,9 +42,11 @@ CREATE TABLE {prefix}_life (
     KEY idx_{prefix}_life_class (life_class, life_stage)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The life table of planets or of moons (`{prefix}` is `planet` or `moon`)."""
 
 
 def upgrade():
+    """Makes `planet_life` and `moon_life` when they are missing."""
     connection = op.get_bind()
     for prefix in ("planet", "moon"):
         if not helpers.exists_table(connection, f"{prefix}_life"):

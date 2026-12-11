@@ -42,9 +42,12 @@ def compact_pairs(members, nodes):
     """
     found = []
     for node in sorted(nodes, key=lambda n: n["node_no"]):
+        # The members directly under this node: a compact binary is a node over two single members, so a node with
+        # another node under it (a wider pair of a triple or more) is never one.
         pair = [member for member in members if member["parent_node_no"] == node["node_no"]]
         if len(pair) != 2:
             continue
+        # A pulsar that ablates its companion (its member bit) makes a spider pair, whatever the node's interaction.
         spider = next((m for m in pair if (m["flags"] or 0) & multistar.MEMBER_ABLATING), None)
         if spider is not None:
             companion = next(m for m in pair if m is not spider)
@@ -52,10 +55,13 @@ def compact_pairs(members, nodes):
             found.append({"node_no": node["node_no"], "kind": kind, "compact": spider["member_no"],
                           "companion": companion["member_no"], "microquasar": False, "x_ray_luminosity_w": None})
             continue
+        # Otherwise only an accreting pair with a neutron star or a black hole in it is an X-ray binary.
         compact = next((m for m in pair if m["kind"] in multistar.COMPACT_KINDS), None)
         if node.get("interaction") != "accreting" or compact is None:
             continue
         companion = next(m for m in pair if m is not compact)
+        # The node's gas-source bit (a node carries one at most) names the kind: fed by a Be star's disk, else by a wind
+        # (a high-mass companion), else by a companion that fills its lobe (a low-mass X-ray binary).
         bits = node.get("flags") or 0
         kind = ("be-xray-binary" if bits & multistar.NODE_DISK_FED
                 else "high-mass-xray-binary" if bits & multistar.NODE_WIND_FED else "low-mass-xray-binary")
@@ -71,6 +77,7 @@ def _x_ray_luminosity_w(node, accretor, donor):
     if accretor.get("radius_au") is None or donor.get("radius_au") is None or not node.get("separation_au"):
         return None
     bits = node.get("flags") or 0
+    # How the gas reaches the accretor, from the same bits; a node with no eccentricity stored is a circular orbit.
     mode = "wind" if bits & multistar.NODE_WIND_FED else "disk" if bits & multistar.NODE_DISK_FED else "overflow"
     return accretion.x_ray_luminosity_w(
         mode, accretor["kind"], accretor["mass_solar"], accretor["radius_au"], donor["kind"], donor["mass_solar"],

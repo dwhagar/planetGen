@@ -16,6 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHELL = os.path.join(HERE, "logrecord.sh")
+"""str: The shell file whose vocabulary block this writes."""
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 
 from planetgen.util import logrecord  # noqa: E402
@@ -29,6 +30,8 @@ def rebuilt(text):
 
 
 def main():
+    """Writes the block into `scripts/logrecord.sh`, or with `--check` writes nothing and gives 1 when the committed block
+    differs. Returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="build in memory and fail if the committed file differs")
     args = parser.parse_args()

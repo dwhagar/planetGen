@@ -462,3 +462,19 @@ def test_a_database_test_skipped_for_no_mysql_login_fails_when_the_run_requires_
 def test_scripts_test_sets_the_mysql_requirement_for_every_command_but_quick():
     text = (pathlib.Path(__file__).resolve().parents[2] / "scripts" / "test.py").read_text(encoding="utf-8")
     assert 'if args.command != "quick":' in text and 'environment["PLANETGEN_REQUIRE_MYSQL"] = "1"' in text
+
+
+def test_a_data_check_that_could_not_run_is_not_read_as_a_missing_dataset(monkeypatch):
+    """OPS.341: the status command exits 1 for a missing dataset and 2 when it could not check; the preflight fetched and then said "could not be downloaded" for all seven."""
+    from types import SimpleNamespace
+    monkeypatch.setattr(services, "TEST_DATASETS", ("white_dwarf_models",))
+    calls = []
+
+    def run(command):
+        calls.append(command[-2])
+        return SimpleNamespace(returncode=2, stdout="starting\nThe data check could not run: the control database does not answer\n")
+
+    problem, = services.dataset_problems(lambda text: None, run)
+    assert calls == ["status"]                                  # nothing was fetched
+    assert "could not run (exit 2: The data check could not run: the control database does not answer)" in problem
+    assert "could not be downloaded" not in problem

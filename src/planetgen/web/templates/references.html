@@ -1,4 +1,12 @@
-{#- The References pages (web/references_pages.py, web/lib/references_site.py, DOC.88): the one section that speaks out of universe. -#}
+{#- The References pages (web/references_pages.py, web/lib/references_site.py, DOC.88): the one section that speaks out of universe.
+    This template draws the pages that are paragraphs and tables: the start page (at /references), Speculative chemistry, the method page
+    of an area, What we have and lack, and the Scorecard; and, in place of a page whose data has not been built yet, the note that
+    says so (`_not_built`).
+    Context: page (`{title, intro, pages, sections}`: `pages`, where the page has them, are links to other pages of the section,
+    `[{text, href}]`; a section is `{id, heading, paragraphs, table}` and a table `{head, rows, ids}`, `ids` being, where given, the
+    anchors of the rows, which a "More information" link elsewhere on the site lands on), and banner and banner_text, the Out of
+    universe note every page of the section opens with. The `body_class` block gives the site header another tint
+    (`body.references-mode`), so a reader knows they have left the story. -#}
 {% extends "base.html" %}
 {% block body_class %} references-mode{% endblock %}
 {% block content %}

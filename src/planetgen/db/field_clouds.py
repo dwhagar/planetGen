@@ -26,7 +26,10 @@ MAX_REACH_PC = 700.0
 At the default sector edge a block of 81 sectors reaches about 440 pc by this and fits; one of 243 reaches about 1,100 pc and does not."""
 
 _COLUMNS = "p.cell_i, p.cell_j, p.cell_k, p.n, p.nebula_class, p.radius_ly, p.center_x_pc, p.center_y_pc, p.center_z_pc"
+"""str: The `nebula_field` columns `field_clouds_in_box` reads, on the alias `p` of `region.region_rows`."""
+
 _POSITION = ("p.center_x_pc", "p.center_y_pc", "p.center_z_pc")
+"""tuple: The SQL of a field cloud's galaxy-frame center, parsecs, on the alias `p`."""
 
 
 def cloud_id(row):

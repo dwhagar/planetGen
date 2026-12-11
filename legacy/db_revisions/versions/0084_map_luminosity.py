@@ -15,6 +15,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds the empty `phenomenon_scatter.map_luminosity_sol` (FLOAT) after `mass_solar` when it is missing."""
     connection = op.get_bind()
     present = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"

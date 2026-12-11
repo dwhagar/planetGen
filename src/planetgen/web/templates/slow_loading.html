@@ -1,5 +1,10 @@
 {#- The loading state of a slow page (web/lib/slowroute.py, UX.118): the page's own frame with a progress bar in
-place of its content. static/slowload.js polls the job and swaps the finished page in. -#}
+place of its content. static/slowload.js polls the job and swaps the finished page in.
+Drawn by `loading_page`, with status 202, for a view under `slow_route` whose answer waits for a background job.
+Context: job (the page job; this page reads its id, state and error), state_text (what each state says, `STATE_TEXT`;
+slowload.js has the same words), progress_text (the line under the bar while the job runs), percent (the bar's value,
+none when it cannot say), refresh_seconds (how often the page reloads itself where scripts are off), and the title,
+section and trail of the page that is being built. -#}
 {% extends "base.html" %}
 {% block head %}
 <meta name="robots" content="noindex">
@@ -7,6 +12,10 @@ place of its content. static/slowload.js polls the job and swaps the finished pa
 <script type="module" src="{{ static_url('slowload.js') }}"></script>
 {% endblock %}
 {% block content %}
+{#- slowload.js reads the job and the address of its status in the API from this panel, keeps `data-state` current, and
+    finds the bar, the texts and the three buttons by their `data-slow-*` names. Stop waiting only stops this page
+    asking (the job is shared by everyone who asked for the same answer and goes on); Check again picks it up; Try
+    again, shown after a failed or canceled job, asks for a new one. #}
 <section class="panel slow-load" id="slow-load" aria-labelledby="slow-load-heading"
   data-slow-load data-job="{{ job.id }}" data-status-url="{{ url_for('api.page_job_status_route', job_id=job.id) }}"
   data-state="{{ job.state }}">

@@ -14,7 +14,8 @@ In order, per kind:
 3. **No history**: nothing here, and `memorygate.claim_mb` gives what it always gave. A fresh install, a new kind, a wiped control database or `PLANETGEN_SELF_TUNING=0` therefore behave as before.
 
 **A memory kill wins.** A kill of the kind in the window (`jobprofiles` `killed_memory`, its row holds the size the retry was given less the margin) sets a floor at that size times `LEARN_MARGIN`,
-which the slow-move rule below does not hold back.
+which the slow-move rule below does not hold back. No code stores such a row since RQ went (OPS.235; `jobprofiles` names its writers): a kill now grows the claim of the retry
+(`launcher.Launcher._grow`, `memorygate.grow`), and this floor reads only the rows stored before.
 
 **Slow and frozen.** The figure is worked out once per run (the run's id is the token; any other job uses the hour) and kept in Redis: the jobs of the run claim that figure, and a new run moves it by at most
 `MAX_MOVE` (25 percent) from the last. The first move away from a typed figure is limited the same way.
@@ -96,7 +97,8 @@ def _shape_of(row, host_memory, host_cores, epoch):
 def target(rows, typed_mb, host_memory, host_cores, epoch):
     """
     `(figure MB or None, kill_floor MB or None, details)` from the profile rows of one kind (`jobprofiles.peaks`), newest first. `figure` is `None` when there is no usable history. `details`
-    names the source (`own`, `other`) and the samples behind the figure.
+    names the source (`own`, `other`, or `none` with too few samples) and the samples behind the figure, with their 95th percentile and the margin used (and, for `own`, whether the kind is proven:
+    `PROVEN_SAMPLES`). `kill_floor` is the largest `killed_memory` peak of this machine shape and epoch times `memorygate.LEARN_MARGIN` (`None` without one; see the module text).
     """
     own = [r for r in rows if r["outcome"] == "done" and _shape_of(r, host_memory, host_cores, epoch)]
     other = [r for r in rows if r["outcome"] == "done" and not _shape_of(r, host_memory, host_cores, epoch)]

@@ -69,7 +69,7 @@ def _star(component, population, rng):
 def blue_straggler_rows(component, edge_pc, seed, skip_addresses, positions_of, address_of):
     """
     The rows (`store.BRIGHT_STAR_COLUMNS` order) of the blue stragglers of one cluster: Poisson in `expected_count`, each in the core, from the
-    stream `{seed}:objects:component:cluster:{name}:blue-stragglers`. `positions_of(component, uniform)` and `address_of(point, edge_pc)`
+    stream `{seed}:objects:component:cluster:{key}:blue-stragglers` (`Component.key`: the cluster's name, or its seed while it has none). `positions_of(component, uniform)` and `address_of(point, edge_pc)`
     are `component_pass.positions_mpc` and `component_pass._address`.
     """
     if not has_blue_stragglers(component):

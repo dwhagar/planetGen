@@ -28,12 +28,16 @@ TABLES = ("stars", "bright_stars")
 
 
 def _is_nullable(connection, table, column):
+    """Whether `table.column` takes NULL (False also when there is no such column)."""
     return connection.execute(sa.text(
         "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :t AND COLUMN_NAME = :c"), {"t": table, "c": column}).scalar() == "YES"
 
 
 def upgrade():
+    """Makes `galaxy_components.name` NULL-able where it is not, then gives each table of `TABLES` that lacks it
+    `cluster_id`, with its key and foreign key, in one table copy.
+    """
     connection = op.get_bind()
     if not _is_nullable(connection, "galaxy_components", "name"):
         connection.execute(sa.text("ALTER TABLE galaxy_components MODIFY name VARCHAR(255) NULL"))

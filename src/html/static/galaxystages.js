@@ -453,7 +453,7 @@ export { sectorDesignation, parseSectorDesignation };
 // - {problem} for an address that can't be a sector (a wedge past its
 //   band's end, say), or empty text.
 // A designation is 10 to 14 hex digits today (the band and wedge fields alone take 10); the test below takes
-// 7 to 14, so a short name made of hex letters ("Bead") stays a name.
+// exactly those, so a name or a catalog number of 7 to 9 hex characters ("Bead", "DECADE5", "1234567") stays a name (UX.334).
 export function parseAddress(text, edgePc) {
   const raw = String(text == null ? "" : text).trim();
   if (!raw) return { problem: "Type a designation, shell/band/wedge, x, y, z in pc, or a name." };
@@ -471,7 +471,7 @@ export function parseAddress(text, edgePc) {
     const point = [Number(match[1]), Number(match[2]), Number(match[3])];
     return { sector: sectorAddressAt(point[0], point[1], point[2], edgePc), point: point };
   }
-  if (/^[0-9A-Fa-f]{7,14}$/.test(raw)) {
+  if (/^[0-9A-Fa-f]{10,14}$/.test(raw)) {
     const sector = parseSectorDesignation(raw);
     if (!sector) return { problem: "There is no sector " + raw.toUpperCase() + "." };
     return { sector: sector };

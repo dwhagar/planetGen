@@ -47,7 +47,7 @@ def equipment_chips(row):
     """
     The equipment chips of a search `row` (UX.154): `[{text, severity, tier, anchor}]`, one per item of its needs list
     (`equipment_items`, required first). `severity` is `required` (drawn solid) or `recommended` (outlined) and `tier` the
-    0 to 3 colour of the PHI-6 domain the item comes from, and `anchor` the row of the habitability page that explains
+    0 to 3 color of the PHI-6 domain the item comes from, and `anchor` the row of the habitability page that explains
     the item. Empty for a body that needs nothing or was not scored.
     """
     chips = []

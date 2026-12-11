@@ -13,7 +13,7 @@ Once the system is whole, `apply` takes that number from the system instead: the
 * **The floor.** A planet no belt reaches (31 percent of 581 sampled planets) still took the planetesimals that never formed a belt: it gets at least `FLOOR_SHARE` of the mean the law gives its mass
   (`impact_history.late_accreted_percent_mean`). [Stand-in 6.255 LA1, tier T6, tweak L3.]
 * **The ceiling.** The old cap `impact_history.LATE_ACCRETED_PERCENT_MAX` stands.
-* **The spread.** There is no scatter of its own: the planets of different systems differ because their belts and neighbours do (the law's log-normal scatter is replaced by that). [Stand-in 6.255 LA2, tier T6, tweak L3.]
+* **The spread.** There is no scatter of its own: the planets of different systems differ because their belts and neighbors do (the law's log-normal scatter is replaced by that). [Stand-in 6.255 LA2, tier T6, tweak L3.]
 
 The air is made again for every rocky planet of a star (a moon, a giant and a planet with no star are left), from a stream of its own, so no draw of the run's stream moves; the cost is one more
 solve of the air for each rocky planet.
@@ -22,7 +22,7 @@ solve of the air for each rocky planet.
 from planetgen.physics import constants, impact_history, late_supply, planets as planet_physics, planet_type
 from planetgen.physics import unit_registry as units
 
-_kg_to_msun = units.converter("kg", "Msun")
+_kg_to_msun = units.converter("kg", "Msun")       # kilograms to solar masses, looked up once when the module loads
 
 FLOOR_SHARE = 0.05
 """float: The least a planet takes, as a share of the mean the present law gives its mass: the planetesimals that never formed a belt. The lowest published veneers (a few hundredths of a percent for the Moon against
@@ -37,9 +37,11 @@ LEFTOVER_ZONE = (0.8, 1.2)
 """tuple: The ring of the leftovers, as a multiple of the distance of the innermost and of the outermost rocky planet of the star (the planets' own feeding zones reach a fifth either side). [Stand-in 6.255 LA5, tier T6, tweak L1.]"""
 
 EARTH_KG = 5.9722e24
+"""float: The Earth's mass, kg, to five figures: what turns a belt's primordial mass in Earth masses into kilograms (`_primordial_kg`)."""
 
 
 def _primordial_kg(belt):
+    """The mass the belt formed with, kg (its `primordial_mass_earth`; 0 for a belt that keeps none)."""
     return (getattr(belt, "primordial_mass_earth", None) or 0.0) * EARTH_KG
 
 
@@ -136,6 +138,7 @@ def apply(planets, lost=None, gate=planet_physics.LATE_ACCRETION_GATE):
 
 
 def _same_star(belt, planet):
+    """Whether `belt` is a belt of the star `planet` orbits. A belt holds no star of its own: the run keeps the star of each in `belt._STARS`, which is read here."""
     from planetgen.generation import belt as belt_module
 
     return belt_module._STARS.get(belt) is planet.star

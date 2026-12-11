@@ -3,11 +3,15 @@
 How many 9-blocks of the sector grid the grid squeezes (GEN.825): the cells whose inscribed radius
 (`named_regions.inscribed_radius_pc`) is under the standard region radius (12 pc) or under 8 pc.
 
-    python scripts/measure_region_cells.py [--edge-pc 4] [--max-shell 9227]
+    python scripts/measure_region_cells.py [--edge-pc 4] [--max-shell 9226] [--exact 40] [--step 1.08]
+
+The defaults are the sector edge of `tuning.DEFAULT_SECTOR_EDGE_PC` and the last block shell that has an address
+(`spherical.MAX_ADDRESSABLE_SHELL // named_regions.REGION_LEVEL`). A 9-block is a block of `REGION_LEVEL` (9) sector shells.
 
 A cell's inscribed radius depends on its shell and its row only, so each (shell, row) is measured once and counted as many
-times as the row has wedges. The block shells are measured one in `step` beyond the first `exact` ones, each standing for the
-shells up to the next; the grid is scale-free there, so the share barely moves between the sampled shells. Prints a table by
+times as the row has wedges. The first `--exact` block shells are measured one by one; beyond them the gap between two
+measured shells grows by the factor `--step` each time (one shell at least), and each measured shell stands for the shells up
+to the next; the grid is scale-free there, so the share barely moves between the sampled shells. Prints a table by
 block-shell range and the totals; the numbers go in the design draft.
 """
 
@@ -40,6 +44,9 @@ def measure_shell(shell, edge_pc):
 
 
 def main(argv=None):
+    """Picks the block shells to measure, measures each (`measure_shell`) and weights it by the shells it stands for, then prints
+    the cells, those under 12 pc and under 8 pc with their shares, by block-shell range (0, 1 to 9, 10 to 99, 100 to 999, 1000 to
+    the last) and in all, and the smallest inscribed radius seen. Returns 0."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--edge-pc", type=float, default=tuning.DEFAULT_SECTOR_EDGE_PC)
     parser.add_argument("--max-shell", type=int, default=spherical.MAX_ADDRESSABLE_SHELL // named_regions.REGION_LEVEL)

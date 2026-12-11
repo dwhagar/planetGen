@@ -1,4 +1,7 @@
-{#- The help page about the sky behind a system (/help/sky, web/class_pages.py, web/lib/sky_help.py, VIEW.38). -#}
+{#- The help page about the sky behind a system (/help/sky, web/class_pages.py `sky_help_page`, web/lib/sky_help.py,
+    VIEW.38). Context: page (what `sky_help.page` returns): title, intro (paragraphs) and sections (`[{id, heading,
+    paragraphs, reference}]`; a reference is the kind and id `reference_link` takes, or none). The sections have the
+    shape of the life help's, but this page draws no table and no facts. -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" id="sky-help" aria-labelledby="sky-help-heading">

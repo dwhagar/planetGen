@@ -35,13 +35,16 @@ import sys
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+"""pathlib.Path: The checkout; its `scripts` folder goes on the import path for `pregate`."""
 sys.path.insert(0, str(ROOT / "scripts"))
 import pregate  # noqa: E402  (the shared diff and set-file readers)
 
 TESTS = ROOT / "src" / "tests"
+"""pathlib.Path: The folder of the test files."""
 LAST_FILE = ROOT / ".pick-last.json"
 """pathlib.Path: What the last `--run` left: the failed files and the files not reached."""
 DEFAULT_MINUTES = 20
+"""int: The limit of `--run` when `--minutes` gives none."""
 BATCH = 6
 """int: Test files per pytest process. Small enough that the limit is checked often, large enough that start-up is not the cost."""
 
@@ -73,14 +76,17 @@ def pick(changed, tests_dir=TESTS, skip=(), guards=()):
     out, seen = [], set(skip)
 
     def add(name, reason):
+        """Picks `name` with the reason of its first pick; a name picked or skipped already is left as it is."""
         if name not in seen:
             seen.add(name)
             out.append((name, reason))
 
+    # 1. The test files the PR edits or adds (with the real folder, only those that still exist).
     edited = sorted(name for name in changed if re.fullmatch(r"src/tests/test_[^/]+\.py", name))
     for name in edited:
         if (ROOT / name).exists() or tests_dir != TESTS:
             add(name, "edited by the PR")
+    # 1b. The guard list, less the pre-gate's own files.
     pregate_set = {name[len("src/"):] for name in pregate._lines(pregate.SET_FILE)}
     for name in guards:
         if name[len("src/"):] not in pregate_set:
@@ -88,10 +94,12 @@ def pick(changed, tests_dir=TESTS, skip=(), guards=()):
     modules = [names for names in (module_names(name) for name in changed if name.endswith(".py")) if names]
     files = sorted(tests_dir.glob("test_*.py"))
     prefix = "src/tests/" if tests_dir == TESTS else str(tests_dir) + "/"
+    # 2. The test files whose name holds a changed module's base name.
     for dotted, leaf in modules:
         for path in files:
             if leaf != "__init__" and leaf in path.stem[len("test_"):]:
                 add(prefix + path.name, "name holds " + leaf)
+    # 3. The test files that import a changed module, the fewest such imports first.
     ranked = []
     for dotted, _leaf in modules:
         for path in files:
@@ -119,12 +127,15 @@ def run_batches(files, deadline, workers="auto", runner=subprocess.run, clock=ti
         result = runner([sys.executable, "-m", "pytest", *batch, "-n", str(workers), "-q", "-rf", "-p", "no:cacheprovider", "--no-header"],
                         cwd=ROOT, capture_output=True, text=True)
         print((result.stdout.splitlines() or [""])[-1], flush=True)
+        # 5 is pytest's "no tests collected", not a failure. A failed batch whose log names no failed file counts all of its files.
         if result.returncode not in (0, 5):
             failed += failed_files(result.stdout) or [name for name in batch]
     return sorted(set(failed)), left
 
 
 def main(argv=None):
+    """Lists the picked test files with the reason of each, or runs them (`--run`) against the limit, or runs again only
+    the failed files (`--failed`, `--failed-from`). A run writes `LAST_FILE`; gives 1 when a file failed, 0 otherwise."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--base", default="origin/main", help="the branch to compare with (default origin/main)")
     parser.add_argument("--run", action="store_true", help="run the picked files against the limit")

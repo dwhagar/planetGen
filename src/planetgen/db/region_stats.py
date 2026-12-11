@@ -20,7 +20,8 @@ deleted, so they are kept by the hooks that keep `galaxy_block_stats` (`db/block
 `refresh_sectors` and `rebuild` here): every row is the same whatever order the sectors were generated or deleted in
 (`tests/test_order_independence.py`).
 
-`region_of` and `charted_percent` read the table.
+`region_row`, `region_of`, `charted_percent` and `regions` read the table, and `node_regions` and `charted_regions` put what
+they read on the wire (MAP.314, MAP.316).
 """
 
 import functools
@@ -38,6 +39,7 @@ COLUMNS = ("shell_index", "band_index", "wedge_index", "sector_count", "capacity
 """tuple: The table's columns in the order `_row` writes them."""
 
 INSERT = f"INSERT INTO region_stats ({', '.join(COLUMNS)}) VALUES ({', '.join('?' for _ in COLUMNS)})"
+"""str: The statement that writes one row, its values in `COLUMNS` order (`_row`)."""
 
 CHUNK = 300
 """int: Cells read per statement."""
@@ -75,12 +77,16 @@ def _generated(conn, cell):
         " AND st.wedge_index = s.wedge_index", params).fetchall()
     addresses = sorted((int(r["shell_index"]), int(r["band_index"]), int(r["wedge_index"])) for r in rows)
     return addresses, math.fsum(float(r["mass"] or 0.0) for r in rows)
+
+
 def generated_sectors(conn, cell):
     """The `(shell, band, wedge)` of the generated sectors of the region `cell`, sorted."""
     return _generated(conn, cell)[0]
 
 
 def _row(cell, addresses, edge_pc, mass_kg):
+    """The row of the region `cell` in `COLUMNS` order, from its generated sectors `addresses` and their summed mass: the
+    counts and the extent (`named_regions.region_extent`)."""
     extent = named_regions.region_extent(cell, addresses, edge_pc)
     x, y, z = extent.center_pc
     return (cell.shell, cell.band, cell.wedge, len(addresses), capacity_of(cell), extent.clumps, x, y, z, extent.radius_pc,
@@ -133,6 +139,7 @@ def rebuild(conn, on_progress=None, charted=True):
     cells, masses, group, written = {}, {}, None, 0
 
     def flush():
+        """Writes the rows of the cells gathered so far (their shell's blocks are complete) and starts the next group."""
         nonlocal written
         for cell in sorted(cells, key=tuple):
             conn.execute(INSERT, _row(cell, sorted(cells[cell]), edge_pc, math.fsum(masses[cell])))
@@ -159,6 +166,8 @@ def rebuild(conn, on_progress=None, charted=True):
 
 
 def _region(row):
+    """A stored row as `region_row` answers it: the 9-block, its counts, the share charted in percent, the clumps, the mass
+    and the extent."""
     cell = drill.DrillBlock(LEVEL, int(row["shell_index"]), int(row["band_index"]), int(row["wedge_index"]))
     count, capacity = int(row["sector_count"]), int(row["capacity"])
     return {"block": cell, "sector_count": count, "capacity": capacity, "charted_percent": 100.0 * count / capacity,

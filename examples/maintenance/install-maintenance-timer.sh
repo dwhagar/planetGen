@@ -2,26 +2,28 @@
 #
 # examples/maintenance/install-maintenance-timer.sh
 #
-# Sets up planetGen's periodic maintenance as systemd timers -- the
-# "once a month or so" orbit update planetgen.cli.orbits's own header comment
-# and docs/reference/database-schema.md's cron example call for, plus (by default)
-# the same `sudo ./update.sh` a human would otherwise have to remember to
-# run -- packaged the Ubuntu/Debian-native way (systemd units + journald
-# logging) instead of hand-added crontab lines and logfiles.
+# Sets up planetGen's periodic maintenance as systemd timers: the monthly
+# orbit update (planetgen.cli.orbits; docs/reference/database-schema.md has
+# the cron entry it replaces), plus (by default) the same `sudo ./update.sh`
+# a human would otherwise have to remember to run, the nightly map tile
+# rebuild and the admin Update button's unit, packaged the
+# Ubuntu/Debian-native way (systemd units + journald logging) instead of
+# hand-added crontab lines and logfiles.
 #
 # Usage:
 #   sudo examples/maintenance/install-maintenance-timer.sh [--skip-update-timer] [--skip-update-button] [--skip-tiles-timer] [--with-smoke-timer] [database ...]
 #
 # Each remaining argument is a database name to enable a monthly orbit
-# update timer for (a deployment with more than one game database -- see
-# `PLANETGEN_MYSQL_DATABASE_PREFIX` in docs/reference/database-schema.md -- gets one
-# timer instance per database). Defaults to $PLANETGEN_MYSQL_DATABASE, or
+# update timer for (a deployment with more than one game database, see
+# `PLANETGEN_MYSQL_DATABASE_PREFIX` in docs/reference/config.md, gets one
+# timer instance per database), and a nightly tile rebuild timer too
+# (unless --skip-tiles-timer). Defaults to $PLANETGEN_MYSQL_DATABASE, or
 # "planetgen" if that's unset too, matching planetgen.cli.orbits's own default.
 #
-# --skip-update-timer: only install the orbit-update timer(s), not
-# planetgen-update.timer. Use this if this deployment's branch should
-# only ever be updated by a human deliberately running `sudo ./update.sh`
-# -- see planetgen-update.service's own header comment for what
+# --skip-update-timer: do not install planetgen-update.timer (the other
+# units are installed as usual). Use this if this deployment's branch should
+# only ever be updated by a human deliberately running `sudo ./update.sh`;
+# see planetgen-update.service's own header comment for what
 # unattended updates mean (whatever's on the tracked branch gets pulled
 # and deployed automatically, with no human review in between).
 #
@@ -56,23 +58,30 @@
 #      --with-smoke-timer, the smoke units, into /etc/systemd/system/.
 #   2. Installs /etc/planetgen/maintenance.env (mode 600, since it holds a
 #      DB password) from maintenance.env.example, but only if it doesn't
-#      already exist -- never overwrites credentials a previous run or a
+#      already exist: it never overwrites credentials a previous run or a
 #      human already set up here.
-#   3. `systemctl daemon-reload`, then `enable --now` planetgen-update.timer
-#      (unless skipped) and each requested database's orbit timer instance.
+#   3. `systemctl daemon-reload` (only when a unit file changed), then
+#      `enable --now` for planetgen-update.timer (unless --skip-update-timer),
+#      planetgen-update.path (unless --skip-update-button), each requested
+#      database's orbit timer instance and tile timer instance (unless
+#      --skip-tiles-timer) and, with --with-smoke-timer, planetgen-smoke.timer.
 #
 # On macOS, the same schedule as launchd daemons instead:
 # /Library/LaunchDaemons/org.planetgen.orbits.<database>.plist per
 # database (examples/macos/org.planetgen.orbits.planetgen.plist) and
 # org.planetgen.update.plist (unless --skip-update-timer), with the
-# checkout's path put in. No credentials file there: the orbit update
-# reads config.json. An existing plist is left alone.
+# checkout's and the virtual environment's paths put in. No credentials
+# file there: the orbit update reads config.json. An existing plist is left
+# alone. The tile rebuild, the smoke run and the Update button are systemd
+# only.
 #
 
 set -euo pipefail
 
+# This script's folder (examples/maintenance); it becomes the checkout below, before deploy-common.sh is sourced.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# What to install, from the options; every other argument is a database name.
 install_update_timer=1
 install_update_button=1
 install_smoke_timer=0
@@ -92,12 +101,14 @@ for arg in "$@"; do
     fi
 done
 
+# Root only: it writes under /etc (on macOS, /Library/LaunchDaemons) and starts system services.
 if [[ $EUID -ne 0 ]]; then
     echo "error: must be run as root, e.g.:" >&2
     echo "  sudo $0 $*" >&2
     exit 1
 fi
 
+# Linux needs systemd; macOS uses launchd (below).
 if [[ "$(uname -s)" != Darwin ]] && ! command -v systemctl >/dev/null 2>&1; then
     echo "error: systemctl not found -- this script is for systemd-based" >&2
     echo "  systems (Ubuntu/Debian's default). Use docs/reference/database-schema.md's" >&2
@@ -105,11 +116,13 @@ if [[ "$(uname -s)" != Darwin ]] && ! command -v systemctl >/dev/null 2>&1; then
     exit 1
 fi
 
+# The databases: the arguments, else $PLANETGEN_MYSQL_DATABASE, else planetgen.
 databases=(${args[@]+"${args[@]}"})
 if [[ ${#databases[@]} -eq 0 ]]; then
     databases=("${PLANETGEN_MYSQL_DATABASE:-planetgen}")
 fi
 
+# macOS: launchd daemons instead of systemd units, and then done.
 if [[ "$(uname -s)" == Darwin ]]; then
     REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
     MACOS_DIR="$REPO_DIR/examples/macos"
@@ -120,6 +133,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
     if [[ "$install_smoke_timer" -eq 1 ]]; then
         echo "  --with-smoke-timer is for systemd only; run 'python -m planetgen.cli.smoke' by hand on macOS."
     fi
+    # The daemons' log folder (MACOS_LOG_DIR, from deploy-common.sh), given to the web server's account.
     mkdir -p "$MACOS_LOG_DIR"
     chown _www:_www "$MACOS_LOG_DIR"
     echo "== Installing launchd daemons =="
@@ -129,6 +143,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
     else
         echo "  --skip-update-timer given -- not installing org.planetgen.update"
     fi
+    # One orbit daemon per database: the example's label and its database argument are rewritten for each.
     for db in "${databases[@]}"; do
         install_launchd_plist "$MACOS_DIR/org.planetgen.orbits.planetgen.plist" "org.planetgen.orbits.$db.plist" \
             -e "s|org\.planetgen\.orbits\.planetgen|org.planetgen.orbits.$db|" \
@@ -142,6 +157,7 @@ if [[ "$(uname -s)" == Darwin ]]; then
     exit 0
 fi
 
+# Linux: the checkout, and the virtual environment's python when there is one (install.sh makes it), else python3.
 REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PYTHON="${PYTHON:-python3}"
 [[ -x "${PLANETGEN_VENV:-/usr/local/planetgen/venv}/bin/python" ]] && PYTHON="${PLANETGEN_VENV:-/usr/local/planetgen/venv}/bin/python"
@@ -149,6 +165,8 @@ SCRIPT_DIR="$REPO_DIR"  # what deploy-common.sh's helpers expect
 # shellcheck source=../../scripts/deploy-common.sh
 source "$REPO_DIR/scripts/deploy-common.sh"
 
+# A person ran this script and named what to install, so --enable-all switches every timer it installs on, the update
+# timer too (a deploy never switches that one on); --credentials writes /etc/planetgen/maintenance.env when it is missing.
 options=(--enable-all --credentials)
 [[ "$install_update_timer" -eq 1 ]] || options+=(--skip-update-timer)
 [[ "$install_update_button" -eq 1 ]] || options+=(--skip-update-button)
@@ -157,6 +175,7 @@ options=(--enable-all --credentials)
 echo "== Installing systemd units for $REPO_DIR (virtual environment $VENV) =="
 install_maintenance_units ${options[@]+"${options[@]}"} "${databases[@]}" || { echo "error: the units were not all installed (see above)." >&2; exit 1; }
 
+# Where to look next.
 echo
 echo "Done. Check scheduled runs with:"
 echo "  systemctl list-timers 'planetgen-*'"

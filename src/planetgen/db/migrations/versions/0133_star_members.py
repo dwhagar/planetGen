@@ -17,15 +17,18 @@ branch_labels = None
 depends_on = None
 
 ROLES = ("primary", "secondary", "single", "member")
+"""tuple: The values `stars.role` may take, in the order the CHECK lists them."""
 NAME = "stars_chk_1"
+"""str: The CHECK on `stars.role`, by the name MySQL gave it."""
 
 
 def upgrade():
+    """Lets `stars.role` be `member`, then gives `stars` its `slot` column and fills it for the pairs already stored."""
     connection = op.get_bind()
     clause = connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"
         " AND CONSTRAINT_NAME = :name"), {"name": NAME}).scalar()
-    if clause is None or "member" not in clause:
+    if clause is None or "member" not in clause:    # no CHECK, or one without `member`: make it again with all four
         listed = ", ".join(f"'{name}'" for name in ROLES)
         drop = f"DROP CHECK {NAME}, " if clause is not None else ""
         op.execute(f"ALTER TABLE stars {drop}ADD CONSTRAINT {NAME} CHECK (role IN ({listed}))")
@@ -34,5 +37,6 @@ def upgrade():
         " AND COLUMN_NAME = 'slot'")).scalar()
     if not has_slot:
         op.execute("ALTER TABLE stars ADD COLUMN slot TINYINT UNSIGNED NULL AFTER parent_node_id")
+    # A pair already stored on a node: the primary is child 0 of the node, the secondary child 1.
     op.execute("UPDATE stars SET slot = CASE role WHEN 'primary' THEN 0 ELSE 1 END"
                " WHERE slot IS NULL AND parent_node_id IS NOT NULL AND role IN ('primary', 'secondary')")

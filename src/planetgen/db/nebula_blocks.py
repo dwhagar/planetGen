@@ -4,7 +4,7 @@
 Stored nebula aggregates for the Galaxy Map's block ladder (MAP.172, `nebula_block_stats` and
 `nebula_block_classes`; the rules are `galaxy/nebula_blocks.py`).
 
-For every block of the five levels above a sector (`drill.DRILL_LEVELS[:-1]`) the table holds what the nebulae add
+For every block of the five levels above a sector (`LEVELS`, `drill.STAGE_LEVELS[:-1]`) the table holds what the nebulae add
 up to: count, volume, centroid, bounding radius, the volume of each family, the dominant class and the cover. The
 nebulae are the rows of `nebula_field` (the molecular clouds the seed places, classes M and N) and the stored
 `nebulae` that are not one of them (matched by `uid`: emission and reflection nebulae around a star, planetary
@@ -14,7 +14,7 @@ too. The table is:
 * `rebuild`: made again from every nebula in one pass (`planetgen scatter --nebula-field`'s step, the migration, `fill-nebula-blocks`);
 * `catch_up`: the nebulae stored since (not one at a time as they are stored, which would make every worker of a run
   wait on the same top-level blocks) are added to the blocks they are in and reach, once at the end of a `galaxy` or
-  `sector` run.
+  `sectors` run (its `run-blocks` stage, the `refresh-run-blocks` command).
 """
 
 
@@ -25,6 +25,7 @@ from planetgen.physics.units import ly_to_pc
 from planetgen.util import detmath
 
 LEVELS = rules.LEVELS
+"""tuple: The block levels the tables hold (`galaxy.nebula_blocks.LEVELS`)."""
 
 FAMILY_COLUMNS = ("volume_diffuse_pc3", "volume_emission_pc3", "volume_reflection_pc3", "volume_planetary_pc3",
                   "volume_dark_pc3", "volume_remnant_pc3")
@@ -36,14 +37,19 @@ BLOCK_COLUMNS = ("m", "shell_index", "band_index", "wedge_index", "nebula_count"
 """tuple: `nebula_block_stats`' columns in the order `block_params` writes them."""
 
 CLASS_COLUMNS = ("m", "shell_index", "band_index", "wedge_index", "nebula_class", "volume_pc3")
+"""tuple: `nebula_block_classes`' columns in the order `class_params` writes them."""
 
 INSERT_BLOCK = (f"INSERT INTO nebula_block_stats ({', '.join(BLOCK_COLUMNS)}) VALUES ({', '.join('?' for _ in BLOCK_COLUMNS)})")
+"""str: The statement that writes one row of `nebula_block_stats` (`block_params`)."""
+
 INSERT_CLASS = (f"INSERT INTO nebula_block_classes ({', '.join(CLASS_COLUMNS)}) VALUES ({', '.join('?' for _ in CLASS_COLUMNS)})")
+"""str: The statement that writes one row of `nebula_block_classes` (`class_params`)."""
 
 FIELD_SLAB_CELLS = 10
 """int: Cells along x of the nebula field read at a time."""
 
 WRITE_BATCH = 2000
+"""int: Rows written at a statement."""
 
 
 def block_params(row):
@@ -60,6 +66,8 @@ def class_params(m, row):
 
 
 def _arrays(parts):
+    """The `(class codes, x, y, z, radius_pc)` arrays of the `_part`s in `parts`, joined end to end (five empty arrays for
+    none)."""
     if not parts:
         return tuple(np.zeros(0) for _ in range(5))
     letters = [letter for part in parts for letter in part[0]]
@@ -133,6 +141,7 @@ def rebuild(conn, edge_pc, on_progress=None):
 
 
 STATE_ID = 1
+"""int: The id of the one row of `nebula_block_state`."""
 
 CATCH_UP_IDS = 50000
 """int: Nebula ids folded in at a time by `catch_up`: one transaction, so a stopped catch-up loses at most this many."""
@@ -142,6 +151,7 @@ KEY_BATCH = 400
 
 
 def _set_through(conn, nebula_id):
+    """Records `nebula_id` as the highest `nebulae.id` the aggregates have folded in."""
     conn.execute("INSERT INTO nebula_block_state (id, nebulae_through_id) VALUES (?, ?)"
                  " ON DUPLICATE KEY UPDATE nebulae_through_id = ?", (STATE_ID, nebula_id, nebula_id))
 
@@ -198,6 +208,7 @@ UPDATE_BLOCK = ("UPDATE nebula_block_stats SET nebula_count = ?, volume_pc3 = ?,
                 " centroid_z_pc = ?, bound_radius_pc = ?, " + ", ".join(f"{column} = ?" for column in FAMILY_COLUMNS)
                 + ", cover_volume_pc3 = ?, cover = ? WHERE m = ? AND shell_index = ? AND band_index = ?"
                 " AND wedge_index = ?")
+"""str: The statement that puts a merged block back: the values `_merge` gives, then the block's level and address."""
 
 
 def _stored_classes(conn, m, keys):
@@ -278,7 +289,8 @@ def catch_up(conn, edge_pc, on_progress=None):
     """
     Folds into the aggregates every nebula stored since the last time (the highest `nebulae.id` folded in is kept in
     `nebula_block_state`, the rows and the mark in one transaction, so a stopped run starts again where it stopped).
-    A `galaxy` or `sector` run calls it once at its end, so its workers never queue on the shared top-level blocks.
+    A `galaxy` or `sectors` run calls it once at its end (its `run-blocks` stage, the `refresh-run-blocks` command), so
+    its workers never queue on the shared top-level blocks.
     A nebula the field holds is left out (the field counted it). Returns the nebulae added, or `None` when the
     aggregates were never built (`rebuild` makes them).
     """

@@ -1,5 +1,6 @@
 {#- Where an item is (UX.144, web/item_pages.py `location`): the places above it, each a link, and the nebula or supernova
-    remnant it sits inside, if any (UX.200: nothing is said of a cloud it is not in, and a block with nothing to show is left out). `location` is `{chain: [{label, url}], inside: {name, url}|None}`. -#}
+    remnant it sits inside, if any (UX.200: nothing is said of a cloud it is not in, and a block with nothing to show is left out). `location` is `{chain: [{label, url}], inside: {name, url}|None,
+    cluster: {name, url}|None}`; `cluster` is the globular cluster a star belongs to (MAP.224). Included by system.html and phenomenon.html, whose context has `location`. -#}
 {%- if location.chain or location.inside or location.cluster %}
 <section class="panel" id="location" aria-labelledby="location-heading">
   <h2 id="location-heading">Location</h2>

@@ -19,6 +19,7 @@ TABLES = ("planets", "moons", "rogue_planets")
 
 
 def upgrade():
+    """Adds `light_factor` to each table of `TABLES` where it is not there yet."""
     connection = op.get_bind()
     for table in TABLES:
         if not helpers.exists_column(connection, table, "light_factor"):

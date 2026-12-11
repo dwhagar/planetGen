@@ -131,6 +131,56 @@ def test_a_process_killed_before_it_ended_its_unit_has_the_unit_handed_out_once_
     assert _state(control, run) == [("0", "failed", 2)] and one.running == {}
 
 
+def _run_again_in_its_process(control, job, pid):
+    """A unit's process runs the unit again after a passing failure (OPS.220, `units._retry_attempt`): its attempt ends `failed` (`attempts.Attempt.end`) and the same process begins the next one."""
+    number = control.execute("SELECT attempt FROM engine_jobs WHERE id = ?", (job,)).fetchone()["attempt"]
+    ledger.end_attempt(control, job, number, "failed", error_kind="OperationalError", error_text="[passing] (2013, 'Lost connection to MySQL server during query')")
+    ledger.set_job_state(control, job, "failed")
+    control.commit()
+    ledger.begin_attempt(control, job, pid=pid)
+
+
+def test_a_unit_its_process_ran_again_after_a_passing_failure_is_handed_out_once_more_when_it_is_killed(control):
+    """OPS.401: the attempt a unit's own process begins to run it again after a passing failure is part of the same hand-out. Counted as a hand-out of its own, it used up the one more a killed process gets
+    (`RETRIES`): the unit was failed, and its run ended, where it should have gone out once more, alone on a grown claim."""
+    run = _ready(control, count=1)
+    forker = FakeForker()
+    one = _launcher(control, forker)
+    (job,) = one.turn()
+    pid = forker.forked[0][3].pid
+    ledger.begin_attempt(control, job, pid=pid)                          # the unit took its attempt
+    _run_again_in_its_process(control, job, pid)                         # a lost connection: the same process runs it again
+    forker.exits = [("plain", jobhost.Exit(1, pid, signal=signal.SIGKILL))]
+    assert one.turn() == [job], "its process was killed once: the unit goes out once more"
+    assert _state(control, run) == [("0", "running", 2)] and forker.forked[1][2]["retries_left"] == 0, "and that hand-out has no retry left"
+    again = forker.forked[1][3].pid
+    ledger.begin_attempt(control, job, pid=again)
+    forker.exits = [("plain", jobhost.Exit(2, again, signal=signal.SIGKILL))]
+    assert one.turn() == [] and _state(control, run) == [("0", "failed", 3)], "killed a second time: no third hand-out"
+
+
+@pytest.mark.parametrize("before", ["stopped to give memory back", "run again in its process"])
+def test_a_unit_lost_with_its_supervisor_is_handed_out_once_more_whatever_its_earlier_attempt_was(control, before):
+    """OPS.401: `recover` judges a unit whose supervisor ended and whose process is gone as `ended` judges one whose process died: an attempt that gave its memory back (OPS.231) or that its own process
+    ended to run it again (OPS.220) is not a hand-out. It counted both, and failed the unit."""
+    run = _ready(control, count=1)
+    job = control.execute("SELECT id FROM engine_jobs WHERE run_id = ? AND item_key <> ''", (run,)).fetchone()["id"]
+    gone = 2_000_000_000
+    ledger.set_job_state(control, job, "running")
+    if before == "stopped to give memory back":
+        ledger.begin_attempt(control, job, pid=1001)
+        ledger.end_attempt(control, job, 1, "lost", error_kind=ledger.STOPPED, error_text="stopped between two pieces to give memory back")
+        ledger.set_job_state(control, job, "ready", waited=launcher.YIELDED_TEXT)      # as `Launcher.ended` leaves it, to go again when there is room
+        ledger.set_job_state(control, job, "running")                                   # and it went again
+        ledger.begin_attempt(control, job, pid=gone)
+    else:
+        ledger.begin_attempt(control, job, pid=gone)
+        _run_again_in_its_process(control, job, gone)
+    control.commit()
+    assert _launcher(control, FakeForker()).recover() == [job]
+    assert _state(control, run) == [("0", "ready", 2)], "the supervisor's end is the unit's first: it goes out once more"
+
+
 def test_a_failure_the_job_said_is_the_reason_on_a_row_it_left_running(control):
     run = _ready(control, count=1)
     forker = FakeForker()

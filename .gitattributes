@@ -1,25 +1,21 @@
-# Deployed scripts must stay LF-only regardless of the authoring OS/git
-# config -- see TODO.md's "Deployment bugs found in production" section:
-# a commit made with core.autocrlf=true previously reintroduced
-# CRLF line endings into these files, breaking them on the Linux/Apache
-# deployment target until manually fixed with `sed -i 's/\r$//'`.
+# Deployed scripts must stay LF-only whatever the authoring OS or git
+# config. A commit made with core.autocrlf=true once put CRLF line endings
+# back into these files, which broke them on the Linux/Apache deployment
+# target until they were fixed by hand with `sed -i 's/\r$//'`.
 #
-# `src/html/**/*.py` (not the old, silently-broken `html/**/*.py`): a
-# gitattributes pattern containing a slash anchors to the *repository
-# root*, and every CGI script this is meant to protect actually lives
-# under `src/html/` (the "src layout" -- see setup.py's own comment on
-# it), not a top-level `html/`. Confirmed the old pattern matched nothing
-# at all (`git check-attr eol -- src/html/sector.py` came back
-# "unspecified") -- this rule has been silently inert since whenever the
-# src-layout move happened, the exact CRLF-corruption class it exists to
-# prevent left unprotected the whole time.
+# `src/html/**/*.py`: a gitattributes pattern with a slash in it is
+# anchored at the repository root, so it must start at `src/` (the src
+# layout, see setup.py's comment on it); the old `html/**/*.py` matched
+# nothing after the move into `src/` (`git check-attr eol` gave
+# "unspecified"). The CGI scripts it was written for are gone (the Flask
+# app serves every page), and the one Python file left there is
+# `wsgi.py`, which Apache's WSGIScriptAlias and gunicorn load.
 #
-# `*.sh` (not just `examples/apache/*.sh`): install.sh/update.sh at the
-# repo root are just as "deployed" and depended-on-being-executable as
-# examples/apache/set-permissions.sh, and were likewise left out by the
-# old, narrower pattern -- one repo-wide rule instead, mirroring how
-# install.sh's own step 4 already treats "every *.sh in the repo" alike
-# (`find "$SCRIPT_DIR" -name '*.sh'`) rather than a hardcoded list.
+# `*.sh` covers every shell script in the repository, not only those in
+# `examples/apache/`: `install.sh` and `update.sh` at its root are
+# deployed and run as much as `examples/apache/set-permissions.sh`, and
+# `install.sh` makes every `*.sh` file executable the same way (its step
+# 4, `find "$SCRIPT_DIR" ... -name '*.sh'`) rather than from a list.
 src/html/**/*.py text eol=lf
 *.sh text eol=lf
 

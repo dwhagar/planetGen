@@ -6,11 +6,11 @@
 # Safe to run again: it does nothing when swap is already on, and says what it did.
 #
 # Usage (as root):
-#   sudo scripts/enable-swap.sh            # a 8G file at /swapfile
+#   sudo scripts/enable-swap.sh            # an 8G file at /swapfile
 #   sudo scripts/enable-swap.sh 16G        # another size (a number and K, M or G)
 #   sudo scripts/enable-swap.sh 8G /mnt/disk/swapfile
 #
-# It does four things: makes the file (fallocate, else dd), sets mode 600, runs mkswap and swapon, adds one line to
+# In order, it makes the file (fallocate, else dd), sets its mode to 600, runs mkswap and swapon, adds one line to
 # /etc/fstab so it comes back after a reboot, and sets vm.swappiness to 10 (use swap only under pressure) in
 # /etc/sysctl.d/99-planetgen-swap.conf.
 
@@ -22,26 +22,34 @@ export LOG_COMPONENT
 # shellcheck source=scripts/logrecord.sh
 source "$(dirname "${BASH_SOURCE[0]}")/logrecord.sh"
 
+# The size and the file (the two arguments, see Usage above), and the file that keeps vm.swappiness across reboots.
 SIZE="${1:-8G}"
 FILE="${2:-/swapfile}"
 SYSCTL_FILE="/etc/sysctl.d/99-planetgen-swap.conf"
 
+# Swap, /etc/fstab and the kernel's settings are root's to change.
 if [[ $EUID -ne 0 ]]; then
     log_error "Run this as root: sudo $0 $*"
     exit 1
 fi
 
+# A size is a number and one of K, M or G, in either case.
 if ! [[ "$SIZE" =~ ^[0-9]+[KMGkmg]$ ]]; then
     log_error "The size is a number and K, M or G (for example 8G), not '$SIZE'."
     exit 1
 fi
 
+# Swap already on (a file or a partition): nothing is made. Only whether /etc/fstab brings it back after a reboot is
+# checked: status 0 when it has a swap line, an error and status 1 when it has none.
 if swapon --show=NAME --noheadings | grep -q .; then
     log_info "Swap is already on:"
     swapon --show | log_lines info
     if ! grep -qE '^[^#]*[[:space:]]swap[[:space:]]' /etc/fstab; then
-        log_warning "no swap line in /etc/fstab, so it will not come back after a reboot."
+        # Swap is on now but will not survive a reboot, and keeping it across reboots is half of what this script is for (OPS.405):
+        # that is an error, and the status says so, as it does when the fstab line cannot be added below.
+        log_error "There is no swap line in /etc/fstab, so the swap shown above will not come back after a reboot."
         log_error "Add one for the file or partition shown above, or turn it off (swapoff -a) and run this again."
+        exit 1
     fi
     exit 0
 fi
@@ -74,11 +82,19 @@ if ! mkswap "$FILE" >/dev/null; then
 fi
 swapon "$FILE"
 
+# One line in /etc/fstab, unless the file is named there already.
 if ! grep -qF "$FILE" /etc/fstab; then
-    printf '%s none swap sw 0 0\n' "$FILE" >> /etc/fstab
-    log_info "Added $FILE to /etc/fstab, so it stays on after a reboot."
+    if printf '%s none swap sw 0 0\n' "$FILE" >> /etc/fstab 2>/dev/null; then
+        log_info "Added $FILE to /etc/fstab, so it stays on after a reboot."
+    else
+        # Swap is on now, but without its line it will not come back after a reboot (OPS.405): an error, with the line to add.
+        log_error "Could not add $FILE to /etc/fstab, so the swap is on now but will not come back after a reboot."
+        log_error "Add this line to /etc/fstab: $FILE none swap sw 0 0"
+        exit 1
+    fi
 fi
 
+# Swap only under pressure: set now, and at every boot from the file.
 printf 'vm.swappiness=10\n' > "$SYSCTL_FILE"
 sysctl -q -p "$SYSCTL_FILE" || true
 

@@ -104,6 +104,7 @@ def test_the_runner_reports_what_it_ended(monkeypatch):
     spec = importlib.util.spec_from_file_location("runner_for_stray_test", path)
     runner = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(runner)
+    monkeypatch.delenv(runner.NO_REAP_ENVIRONMENT)   # TEST.948: the conftest sets it for every test; this one tests the sweep itself
     monkeypatch.setattr(stray_workers, "reap_all", lambda databases=None: [{"pid": 1, "seconds": 3700, "database": 4},
                                                             {"pid": 2, "seconds": 20, "database": 5}])
     sentence = runner.reap_strays()
@@ -121,3 +122,21 @@ def test_a_run_with_a_slot_ends_only_the_workers_on_its_databases(monkeypatch):
     ended = []
     monkeypatch.setattr(stray_workers, "reap", lambda found, **kw: ended.extend(worker["pid"] for worker in found) or len(found))
     assert [worker["pid"] for worker in stray_workers.reap_all([1, 2, 3])] == [101] and ended == [101]
+
+
+def test_a_test_that_runs_the_runner_does_not_end_the_neighbors_workers(monkeypatch):
+    """TEST.948: under pytest the sweep is off (the conftest's variable), so `main()` called by a test reaches no `reap_all`; with the
+    variable removed it does."""
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "test.py"
+    spec = importlib.util.spec_from_file_location("runner_for_no_reap_test", path)
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    swept = []
+    monkeypatch.setattr(stray_workers, "reap_all", lambda databases=None: swept.append(databases) or [])
+    assert runner.reap_strays() == "" and swept == []
+    monkeypatch.delenv(runner.NO_REAP_ENVIRONMENT)
+    runner.reap_strays()
+    assert swept == [None]

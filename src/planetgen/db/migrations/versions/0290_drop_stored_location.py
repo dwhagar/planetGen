@@ -1,6 +1,6 @@
 """A system's stored location text is dropped (DB.138).
 
-Schema v289 (a placeholder: the train that merges this renumbers it to the next free revision). `star_systems.location` held "sector name -- nearest: A (4.2 ly), ..." written once
+Schema v290. `star_systems.location` held "sector name -- nearest: A (4.2 ly), ..." written once
 when the sector was saved (schema v3) and rewritten after each galactic motion. Both halves are rows the database already keeps: the sector's name (`sectors.name`) and the nearest systems
 (`nearest_systems`, v41, refreshed after every motion). Every reader now reads those, and the stored copy went stale (a neighbor's name suffix, a renamed sector or system), so the column goes.
 Nothing is lost: the text was derived. A column already gone is skipped, so a stopped run can be started again. `star_systems` holds a full-text index, which the server will not rebuild
@@ -13,8 +13,8 @@ from alembic import op
 
 from planetgen.db.migrations import helpers
 
-revision = "0289"
-down_revision = "0288"
+revision = "0290"
+down_revision = "0289"
 branch_labels = None
 depends_on = None
 

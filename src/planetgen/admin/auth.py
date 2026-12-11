@@ -431,6 +431,19 @@ def authenticate(conn, username, password):
     return conn.execute("SELECT * FROM admin_users WHERE id = ?", (row["id"],)).fetchone()
 
 
+def account_username(conn, username):
+    """
+    The stored `username` of the account that `username` names as the accounts table compares names, or `None` when it names
+    none: `admin_users.username` is `utf8mb4_unicode_ci`, blind to case, accents, width and trailing spaces, so `ädmîñ` and
+    `ＡＤＭＩＮ` name `admin` (and `authenticate` signs them in to it). The per-username sign-in lock counts a typed name under
+    this (SEC.58).
+    """
+    if not isinstance(username, str) or not username:
+        return None
+    row = conn.execute("SELECT username FROM admin_users WHERE username = ?", (username,)).fetchone()
+    return row["username"] if row is not None else None
+
+
 RECENT_PASSWORD_MINUTES = 10
 """int: How long after the password was typed (at sign-in, or `confirm_password`) the Owner-tier settings stay open
 (ADM.86)."""

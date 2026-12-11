@@ -7,7 +7,7 @@ MAP.402 made a `sectors` row for every cell a scatter left a waiting bright star
 sector pages could reach what the long-range scans detected. At full size that is up to 1.5 billion rows of 408 bytes, about 600 GB, and everything a row holds
 is a function of the cell's address. OPS.154 ended it: the cells are read from the block light parts (`db.block_lights`, `db.query.virtual_cells`) and the stage
 that made the rows is gone. What stays is the delete: `clear_unoccupied` removes the placeholder rows nothing lives in, for a new plan (whose scatters are cleared
-with the old outline) and for the migration (0247) that sheds the rows an older run made. A cell a rogue planet drifted into keeps its row
+with the old outline) and for the migration (0254) that sheds the rows an older run made. A cell a rogue planet drifted into keeps its row
 (`store.uncharted_sector_id`): that row is the planet's address.
 """
 
@@ -17,9 +17,12 @@ from planetgen.util.ticker import Ticker
 _UNCHARTED = (
     "(sec.shell_index IS NOT NULL AND NOT EXISTS (SELECT 1 FROM chart_ledger cl WHERE cl.shell_index = sec.shell_index "
     "AND cl.band_index = sec.band_index AND cl.wedge_index = sec.wedge_index))")
+"""str: The SQL test that a `sectors` row (alias `sec`) has a grid address and that the chart ledger holds no row for its cell: an uncharted placeholder."""
 _UNOCCUPIED = ("NOT EXISTS (SELECT 1 FROM rogue_planets rp WHERE rp.sector_id = sec.id) "
                "AND NOT EXISTS (SELECT 1 FROM star_systems ss WHERE ss.sector_id = sec.id)")
+"""str: The SQL test that nothing lives in a `sectors` row (alias `sec`): no rogue planet and no star system is filed in it."""
 CLEAR_CHUNK = 5000
+"""int: Rows `clear_unoccupied` deletes at a time; each batch is committed before the next is looked for."""
 
 
 def clear_unoccupied(conn, on_phase=None, on_progress=None):

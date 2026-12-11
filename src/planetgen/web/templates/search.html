@@ -1,5 +1,15 @@
-{#- The search page (views.search, data from web/searchpage.py). Every
-    filter is a GET parameter; tags and chip "x"s are plain links. -#}
+{#- The search page (/search, views.search, data from web/searchpage.py). Every
+    filter is a GET parameter; tags and chip "x"s are plain links.
+
+    Context: state (`searchpage.SearchState`, the search as the address gives it; the page reads q, texts and tags and
+    calls sector_scope(), advanced_open(), values_open() and url()), name_fields (parameter, label, datalist key and
+    placeholder of each name box), autocomplete (the names each datalist offers), star_choices (the Stars menu),
+    sector_coverage_choices (value, label), size_entities (entity, label and placeholder of each radius range),
+    value_groups (`searchpage.value_form`, drawn by partials/value_group.html), chips (label and url of each filter in
+    use; the url is the search without it), lookup (text, url, link: the note for an Object ID or a former name in the
+    search box, or none), panels (none while nothing is searched for, else one for each kind of object that matched:
+    panel, heading, total, total_capped and table, or timed_out with message for one that ran out of time) and
+    tag_groups (title and options: label, count, tooltip, active, url). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% from "partials/ui_fields.html" import ui_input, ui_select, ui_checkbox with context %}
@@ -11,6 +21,7 @@
 <section class="panel" aria-labelledby="search-form-heading">
   <h2 id="search-form-heading" class="sr-only">Search form</h2>
   <form method="get" action="{{ url_for('web.search') }}" class="search-form" id="search-filters-form">
+    {#- The tags in use ride along as hidden fields, so pressing Search keeps them. -#}
     {%- for facet, values in state.tags.items() %}{% for value in values|sort %}
     <input type="hidden" name="{{ facet }}" value="{{ value }}">
     {%- endfor %}{% endfor %}
@@ -65,6 +76,7 @@
       <p class="hint">A range keeps the bodies whose stored value lies between the two boxes, ends included; a body with no value for it is left out.
         Each range is in the unit beside it. Gases are the partial pressure at the surface, 0 for a body without that gas.</p>
     </details>
+    {#- One datalist of known names for each name box above (its `list` attribute names it). -#}
     {%- for key, label, list_key, placeholder in name_fields %}
     <datalist id="dl-{{ list_key }}">
       {%- for name in autocomplete[list_key] %}<option value="{{ name }}"></option>{% endfor -%}
@@ -84,6 +96,9 @@
 {%- if lookup %}
 <p class="search-lookup" role="status">{{ lookup.text }}{% if lookup.url %} <a href="{{ lookup.url }}">{{ lookup.link }}</a>{% endif %}.</p>
 {%- endif %}
+{#- The results: nothing asked yet, nothing found, or one panel for each kind that matched, each a data table with its own
+    pages (partials/datatable.html). A panel whose query ran out of time says so and offers the same search again, while
+    the others show. -#}
 {%- if panels is none %}
 <p class="hint">Enter a name above, or pick a tag below, to see matching results.</p>
 {%- elif not panels %}

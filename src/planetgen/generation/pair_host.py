@@ -1,4 +1,4 @@
-# planetgen/generation/binary.py
+# planetgen/generation/pair_host.py
 
 """
 The host of a pair's circumbinary planets
@@ -33,6 +33,7 @@ _ly_to_m = units.converter("ly", "m")
 _m_to_pc = units.converter("m", "pc")
 _m_to_au = units.converter("m", "au")
 
+
 class PairHost(StellarObject):
     """
     The host of a pair's circumbinary planets: two stars of an orbit-tree node standing as one effective star.
@@ -48,9 +49,17 @@ class PairHost(StellarObject):
         _secondary (Star): The secondary star of the pair.
         stars (list): A list containing both primary and secondary Star objects.
         _effective_mass (float): The combined mass of both stars in kilograms.
-        _effective_luminosity (float): The combined luminosity of both stars in Watts.
+        _effective_luminosity (float): The combined luminosity of both stars in watts.
         orbit_node (OrbitNode): The orbit node of the pair, the one place its orbit is kept (`pair_orbit` reads it).
         turned (bool): Whether the primary hangs under slot 1 of the node, which turns the orbit half way round (`pair_orbit.pair_orbit`).
+        type, temperature, radius (str, float, float): A label naming the two stars' types, the plain mean of their
+            temperatures and the larger radius (km).
+        age, lifespan (float): The older star's age and the longer lifespan, Gyr.
+        metallicity_fe_h (float): The primary's [Fe/H] (both formed in one cloud); not stored.
+        snow_line_au (float): The two stars' snow lines added in quadrature (their lights add); worked out again on load.
+        habitable_zone (tuple): The zone of the summed light at the light-weighted temperature, AU.
+        system_perimeter, heliosphere_radius (float): The Hill sphere of the summed mass in the galaxy's field and the
+            heliosphere of the summed mass and light, AU.
     """
 
     FIELD_UNITS = {
@@ -58,6 +67,8 @@ class PairHost(StellarObject):
         "habitable_zone": "au", "system_perimeter": "au", "heliosphere_radius": "au", **GALACTIC_MOTION_UNITS,
         "_effective_mass": "kg", "_effective_luminosity": "W",
     }
+    """dict: Each field a host stores and its native unit (GEN.570): a star's own fields up to its galactic motion
+    without `yerkes_class`, and the summed mass and light by their backing attributes."""
     host_node_no = None
     """int or None: The node of the system's orbit tree this host stands for when it hosts the circumbinary planets of an inner
     pair (GEN.332, `StarSystem._make_node_hosts`); `None` for the host of the system's own close pair, whose node the system
@@ -65,11 +76,13 @@ class PairHost(StellarObject):
 
     SERIALIZABLE_FIELDS = list(FIELD_UNITS)
     """
-    Mirrors `Star.SERIALIZABLE_FIELDS`, minus `yerkes_class` (not set on a
+    The names of `FIELD_UNITS`: a star's fields up to its galactic motion
+    (`StellarObject.SERIALIZABLE_FIELDS`), minus `yerkes_class` (not set on a
     host) and `mass`/`luminosity` (read-only properties -- their
     underscore-prefixed backing attributes, `_effective_mass`/
     `_effective_luminosity`, are listed instead, since `from_dict`'s plain
-    `setattr` can't target a property name).
+    `setattr` can't target a property name). A star's later fields (its
+    spin, activity, metallicity, snow line and disk) are not among them.
     `primary`/`secondary` are handled separately in `to_dict`/`from_dict`
     (nested full `Star` dicts), not via this list. The pair's orbit is not
     among them: it is the orbit node's, which the system stores once.
@@ -89,7 +102,7 @@ class PairHost(StellarObject):
             galactic_center_dist_ly (float, optional): This system's actual
                 distance from the galactic center, in light-years, threaded
                 into `_calculate_system_perimeter_static` -- see
-                `Star.calculate_system_perimeter`'s docstring for the same
+                `StellarObject.calculate_system_perimeter`'s docstring for the same
                 parameter. `None` (the default) uses the radius that holds half of the galaxy's disk stars (`galaxy.scales`).
             galactic_orbital_phase_deg (float, optional): This system's
                 current angular position around its galactic orbit, in
@@ -132,7 +145,7 @@ class PairHost(StellarObject):
         # do not overwrite it here with the primary-only value.
 
         # Recalculate derived properties based on effective values
-        # The zone follows the colour of the light: the pair's temperature weighted by each star's luminosity (GEN.146),
+        # The zone follows the color of the light: the pair's temperature weighted by each star's luminosity (GEN.146),
         # not the plain average `self.temperature` keeps.
         light_primary, light_secondary = primary_star.luminosity, secondary_star.luminosity
         light_temperature = ((light_primary * primary_star.temperature + light_secondary * secondary_star.temperature)
@@ -142,7 +155,7 @@ class PairHost(StellarObject):
             self._effective_mass, galactic_center_dist_ly
         )
         # Galactic orbit doesn't depend on mass (see
-        # `Star.calculate_galactic_orbit`'s docstring), so the inherited
+        # `StellarObject.calculate_galactic_orbit`'s docstring), so the inherited
         # instance method is reused directly rather than needing a static
         # variant the way `_calculate_system_perimeter_static` does.
         self.galactic_orbital_speed_kms, self.galactic_orbital_period_gy = \
@@ -179,6 +192,7 @@ class PairHost(StellarObject):
         return self._effective_luminosity
 
     def _summed(self, field):
+        """The two stars' `field` added, a star without one counted as 0; `None` when neither has one."""
         values = [getattr(star, field, None) for star in self.stars]
         return None if all(value is None for value in values) else sum(value or 0.0 for value in values)
 
@@ -224,8 +238,8 @@ class PairHost(StellarObject):
         `_effective_luminosity`, `habitable_zone`, `system_perimeter`,
         `heliosphere_radius`, etc.) are stored exactly as generated rather
         than recomputed from `primary`/`secondary` on load -- they were
-        computed once, at generation time, from whichever `random`
-        rolls happened to occur, and recomputing them later from the
+        computed once, at generation time, from the draws of that run,
+        and recomputing them later from the
         (faithfully reloaded) constituent stars would only risk drift if
         the derivation formulas ever change between save and load. The pair's
         orbit is the system's `orbit_nodes` entry, written once with the system.
@@ -280,15 +294,15 @@ class PairHost(StellarObject):
     def _calculate_system_perimeter_static(mass, galactic_center_dist_ly=None):
         """
         Calculates the system perimeter (Hill sphere relative to the galaxy)
-        for an arbitrary mass, mirroring `Star.calculate_system_perimeter` but
-        usable without a bound `Star` instance.
+        for an arbitrary mass, mirroring `StellarObject.calculate_system_perimeter`
+        but usable without a bound instance.
 
         Args:
             mass (float): The mass to use for the calculation, in kilograms
                           (typically the binary system's combined mass).
             galactic_center_dist_ly (float, optional): This system's actual
                 distance from the galactic center, in light-years -- see
-                `Star.calculate_system_perimeter`'s docstring. `None` (the
+                `StellarObject.calculate_system_perimeter`'s docstring. `None` (the
                 default) uses the radius that holds half of the galaxy's disk stars (`galaxy.scales`).
 
         Returns:
@@ -299,6 +313,7 @@ class PairHost(StellarObject):
         galactic_center_dist_m = _ly_to_m(max(galactic_center_dist_ly, constants.MIN_TIDAL_DISTANCE_LY))
         hill_radius_m = calculate_hill_sphere(galactic_center_dist_m, mass, enclosed_mass.current_enclosed_mass_kg(_m_to_pc(galactic_center_dist_m)))
         return _m_to_au(hill_radius_m)
+
 
 from planetgen.generation import object_timing  # noqa: E402 -- registers the generators below (PERF.92)
 object_timing.track(PairHost, "binary-star")

@@ -228,7 +228,7 @@ class Controller(pressure.Controller):
 
     def __init__(self, connection, look, clock=time.time, drain=None):
         """`held_runs` lists the runs this controller has held, so that each is held, and said, once."""
-        super().__init__(launcher=None, look=look, clock=clock, why=WHY)
+        super().__init__(launcher=None, look=look, clock=clock, why=WHY, subject="the disk")
         self.connection, self.drain = connection, drain
         self.held_runs = []
 

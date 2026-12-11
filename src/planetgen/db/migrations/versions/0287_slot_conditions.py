@@ -16,9 +16,11 @@ branch_labels = None
 depends_on = None
 
 TABLE = "system_config_slots"
+"""str: The table that changes."""
 
 
 def upgrade():
+    """Adds `conditions`, after `type`, and drops `planet_class`, each when it is not done yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, TABLE, "conditions"):
         helpers.add_column_instant(connection, TABLE, "conditions", "TEXT NULL", after="type")
@@ -27,6 +29,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: adds `planet_class` back, empty, after `type`, and drops `conditions`."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, TABLE, "planet_class"):
         helpers.add_column_instant(connection, TABLE, "planet_class", "VARCHAR(16) NULL", after="type")

@@ -34,6 +34,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
+"""str: The folder the generators are loaded from."""
 
 GENERATORS = (
     ("docs/generated/architecture-map.html", "build_architecture_map"),
@@ -46,6 +47,7 @@ GENERATORS = (
 
 
 def _load(name):
+    """The module of `scripts/<name>.py`, loaded from its file (the scripts folder is not a package)."""
     spec = importlib.util.spec_from_file_location(name, os.path.join(SCRIPTS, f"{name}.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -71,6 +73,8 @@ def run(check=False, generators=GENERATORS, load=_load):
 
 
 def main(argv=None):
+    """Rebuilds every global document, or with `--check` only compares; prints what is out of date or failed and gives
+    1, else 0."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if any global document is out of date")
     args = parser.parse_args(argv)

@@ -243,17 +243,19 @@ def dust_supply_mass_kg(planet, feeders, cold=True):
     return DUST_YIELD * meteoroid_flux_kg_m2_s(planet, cold) * area_m2 * constants.SECONDS_PER_YEAR * DUST_LIFETIME_YR
 
 
-def ring_origin(planet, age_yr, fallen_moons=(), comet_passages=(), feeders=()):
+def ring_origin(planet, age_yr, fallen_moons=(), comet_passages=(), feeders=(), cold=True):
     """
     The ring of `planet` at `age_yr` from the moons that fell (`FallenMoon`s, from `moon_orbits`) and the comets that passed inside the Roche limit (`CometPassage`s, from `draw_comet_passages`):
     the sum of each event's ring spread for the time since, plus the steady dust ring that the small moons near it keep (`FeederMoon`s, `dust_supply_mass_kg`, GEN.1233),
-    capped at `rings.MAX_MASS_OVER_PLANET` of the planet, none inside `RING_MIN_DISTANCE_AU` or below `MIN_RING_MASS_KG`.
+    capped at `rings.MAX_MASS_OVER_PLANET` of the planet, none inside `RING_MIN_DISTANCE_AU` or below `MIN_RING_MASS_KG`. `cold` says whether the ring keeps its ice (the planet is
+    beyond its star's snow line): a ring of bare rock is denser, its Roche limit is closer in, and it spreads and wears away over that smaller annulus (GEN.1943: the history was
+    always worked for an icy ring, whatever the planet, while the comets drawn for it and the ring stored from it took the planet's own answer).
     """
     if planet.distance_au < RING_MIN_DISTANCE_AU:
         return RingOrigin(False, None, 0.0, 0.0, 0.0, 0.0)
-    events = [("disrupted_moon", spread(RING_RETAINED_FRACTION * m.mass_kg, age_yr - m.time_yr, planet), age_yr - m.time_yr) for m in fallen_moons]
-    events += [("captured_body", spread(COMET_CAPTURE_FRACTION * c.mass_kg, age_yr - c.time_yr, planet), age_yr - c.time_yr) for c in comet_passages]
-    dust = dust_supply_mass_kg(planet, feeders)
+    events = [("disrupted_moon", spread(RING_RETAINED_FRACTION * m.mass_kg, age_yr - m.time_yr, planet, cold), age_yr - m.time_yr) for m in fallen_moons]
+    events += [("captured_body", spread(COMET_CAPTURE_FRACTION * c.mass_kg, age_yr - c.time_yr, planet, cold), age_yr - c.time_yr) for c in comet_passages]
+    dust = dust_supply_mass_kg(planet, feeders, cold)
     if dust > 0.0:
         events.append(("moon_erosion", dust, age_yr))
     from_moons = sum(mass for origin, mass, _ in events if origin in ("disrupted_moon", "moon_erosion"))

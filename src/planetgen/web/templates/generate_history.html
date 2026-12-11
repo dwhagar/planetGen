@@ -1,4 +1,8 @@
-{#- planetgen/web/templates/generate_history.html -- /admin/generate/history (ADM.115): every recent job. -#}
+{#- planetgen/web/templates/generate_history.html -- /admin/generate/history (ADM.115): every recent job.
+    Drawn by `generate_flow.generate_history`. Context, besides the frame's (generate_base.html): recent (a page of jobs
+    as `_job_view` makes them: created_html, url, title, status, elapsed_text, rerun_url, finished) and recent_pager
+    (the pager's HTML, `?jobs_page=N`). Run again opens the job's Review step filled with its kept settings; a job with
+    no kept settings, or one still running, offers none. -#}
 {% extends "generate_base.html" %}
 {% block generate_body %}
 <section class="panel" aria-labelledby="history-heading">

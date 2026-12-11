@@ -14,17 +14,23 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+"""pathlib.Path: The checkout; its `src` goes on the import path, so the catalogue is read from this checkout."""
 sys.path.insert(0, str(ROOT / "src"))
 
 START = "<!-- external-files:start (written by scripts/readme_external_files.py) -->"
+"""str: The line of README.md where the section starts; it is written again with the section."""
 END = "<!-- external-files:end -->"
+"""str: The line of README.md where the section ends; what follows it is kept."""
 
 
 def _megabytes(size):
+    """`size` bytes as text: megabytes to one decimal from 100 kB up, whole kilobytes below."""
     return f"{size / 1e6:.1f} MB" if size >= 1e5 else f"{size / 1e3:.0f} kB"
 
 
 def _dataset_block(dataset):
+    """The Markdown lines of one dataset's entry: its heading, its source, the size of the download and what is kept of it,
+    the fetch command, what it replaces, what a run does without it, and the URL and kept name of each file."""
     total = sum(piece.size for piece in dataset.pieces)
     lines = [f"### `{dataset.key}`: {dataset.title}", "",
              f"- Source: {dataset.source}.",
@@ -41,6 +47,7 @@ def _dataset_block(dataset):
 
 
 def section():
+    """The whole section, from the start marker to the end marker: one entry per dataset of `catalogue.ALL`, in its order."""
     from planetgen.datasets import catalogue
 
     lines = [START, ""]
@@ -51,6 +58,8 @@ def section():
 
 
 def main(argv=None):
+    """Prints the section, puts it between the markers of README.md (`--write`) or compares it with them (`--check`).
+    Gives 1 when README.md has no markers, or with `--check` when its section differs; 0 otherwise."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
@@ -61,6 +70,7 @@ def main(argv=None):
     if START not in current or END not in current:
         print("README.md has no external-files markers", file=sys.stderr)
         return 1
+    # What stands before the start marker and after the end marker is kept; the old section between them is replaced.
     head, rest = current.split(START, 1)
     _old, tail = rest.split(END, 1)
     updated = head + text + tail

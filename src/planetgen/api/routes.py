@@ -758,7 +758,7 @@ def system_detail(system_id):
 def system_scene(system_id):
     """
     `GET /api/systems/<id>/scene` -- the 3D system view's data (MAP.69):
-    every star, planet, moon, belt and comet with its `ref`, radius, colour,
+    every star, planet, moon, belt and comet with its `ref`, radius, color,
     orbit elements and position at `epoch` (see `web/maps/systemscene.py`).
     """
     try:
@@ -2209,7 +2209,7 @@ def object_irregular_moon_route(ref, rank):
     """
     `GET /api/objects/<ref>/irregular-moons/<rank>` (GEN.1086) -- one irregular moon of a planet (`describe/irregular_moon_info.py`), `rank` written as a designation writes it (hex, at least four
     digits; 1 is the heaviest): `designation`, `rank`, `moon` (the entry the list has), `orbit` (the six elements about the planet, the `closest_distance`, `farthest_distance`, `period`,
-    `retrograde` and the `hill_fraction`), `planet` and the `previous` and `next` neighbours (`{rank, designation}`). Every number is `{value, unit, text}`. 404 for a reference that is not a planet, a rank that is not
+    `retrograde` and the `hill_fraction`), `planet` and the `previous` and `next` neighbors (`{rank, designation}`). Every number is `{value, unit, text}`. 404 for a reference that is not a planet, a rank that is not
     written canonically, or a body the planet does not keep.
     """
     return _kept_body(ref, "planet", "a planet", irregular_moon_info.moon_info, rank)
@@ -2300,7 +2300,7 @@ def search():
     `moon_`) for a size range, in km -- either bound may be omitted.
 
     UX.214: the score filters, each repeatable and named for a planet (`habitability`, `domain`, `life_level`, `living`)
-    or with `moon_` in front for a moon -- `habitability=blue|green|yellow|red` (the PHI-6 colour), `domain=<domain>:<colour>`
+    or with `moon_` in front for a moon: `habitability=blue|green|yellow|red` (the PHI-6 color), `domain=<domain>:<color>`
     (`suitability:green`, `water:red`; the domains are pressure, temperature, air, water, radiation and suitability),
     `life_level=<microbial|flora|fauna|sentient>:<1|5>` (that life score 1 or more, or 5 or more, of 9) and
     `living=alive|lifeless|food|civilization`. `planet_sort`/`moon_sort` order that panel by `phi4`, `suitability`, a domain
@@ -3038,7 +3038,7 @@ def sector_gravity(sector_id):
     MAP.387's, the sector cut into 16 x 16 x 16 zones of the sector's own edge): one scalar per zone, `values`, with the zone size, the `origin_pc` corner, the
     `unit`, the range, the `saddle` zones where the pull is nearly nothing and the tidal tensor has both signs, and the grid's `stamp`. `mode` is the pull in
     m/s^2 (the default), the well depth in m^2/s^2 or the tidal strength in 1/s^2; `field` is the `total` field (the generated stars and the smooth galaxy, the
-    default), the `centered` one (the smooth galaxy fixed at the sector's center, which the map colours by) or the `local` one (the generated stars less the smooth galaxy's own stars). A grid that is not worked out yet (or went stale when a star moved)
+    default), the `centered` one (the smooth galaxy fixed at the sector's center, which the map colors by) or the `local` one (the generated stars less the smooth galaxy's own stars). A grid that is not worked out yet (or went stale when a star moved)
     is queued as a job: `202` with the job's `status_url`, ask again when it is done; `503` when no cache folder is available or no queue answers. A mode or
     field that is not one of those is a `400`, an unknown sector a `404`, a galaxy with no shape yet a `409`.
     """

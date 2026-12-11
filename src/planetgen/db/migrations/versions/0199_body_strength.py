@@ -28,6 +28,8 @@ POPULATION_COLUMNS = (("density_g_cm3", "DOUBLE NULL"), ("ice_mass_fraction", "D
 
 
 def upgrade():
+    """Adds each column a table lacks: the strength columns to `planets`, `moons` and `comets`, and the density and the ice
+    share to `comets` and the two asteroid tables."""
     connection = op.get_bind()
     for table, columns in (("planets", COLUMNS), ("moons", COLUMNS), ("comets", COMET_COLUMNS),
                            ("asteroid_belts", POPULATION_COLUMNS), ("asteroid_fields", POPULATION_COLUMNS)):

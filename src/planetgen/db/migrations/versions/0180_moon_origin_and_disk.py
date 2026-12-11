@@ -28,6 +28,7 @@ _COLUMNS = (
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column, definition in _COLUMNS:

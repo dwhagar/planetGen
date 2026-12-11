@@ -30,11 +30,13 @@ BACKFILL_FLOOR_SOL = float(tuning.WD_LUMINOSITY_RANGE_SOL[1])
 
 
 def _list(text, kind=float):
+    """The comma-separated values of `text` as `kind` (empty parts skipped)."""
     return [kind(part) for part in text.split(",") if part.strip()]
 
 
 def timed_cells(shape, center, radius, edge_pc, e_value, low, high, seed):
-    """`(seconds, enumerate seconds, stars)` of the cell draw of one band over a sphere."""
+    """`(seconds, enumerate seconds, stars, cells)` of the cell draw of one band over a sphere: the time of the draw, the time
+    to list the sphere's cells (`enumerate_sectors_within_radius`), the stars drawn (sorted rows) and the number of cells."""
     t = time.perf_counter()
     cells = [row[:3] for row in spherical.enumerate_sectors_within_radius(center, radius, edge_pc)]
     listed = time.perf_counter() - t
@@ -44,7 +46,7 @@ def timed_cells(shape, center, radius, edge_pc, e_value, low, high, seed):
 
 
 def timed_sphere(shape, center, radius, edge_pc, e_value, low, high, seed):
-    """`(seconds, stars)` of the sphere draw of one band."""
+    """`(seconds, stars)` of the sphere draw of one band (the stars as sorted rows, to compare with the cell draw's)."""
     t = time.perf_counter()
     rows = []
     for addresses, memo in bs.luminosity_sphere_batches(shape, center, radius, edge_pc, e_value, low, high, seed, mass_range=(None, MASS_LIMIT_SOL)):       # TEST.740: backfill_sphere became the walk of the sphere's cells and `backfill_cells`
@@ -53,6 +55,8 @@ def timed_sphere(shape, center, radius, edge_pc, e_value, low, high, seed):
 
 
 def main(argv=None):
+    """Times the bands asked for (a cold draw each first), then both draws over `--compare-radii`, then the sphere draw alone
+    over the spheres of `--sphere-plan`; prints every entry as a JSON line and writes them all to `--out`. Returns 0."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seed-text", default="sky-measure-0002", help="Galaxy seed text, exactly 16 bytes.")
     parser.add_argument("--site", type=float, default=4000.0, help="Galactocentric radius of the observer, parsecs, in the plane.")
@@ -68,7 +72,7 @@ def main(argv=None):
     shape = shape_draw.default_shape(args.seed_text.encode())
     edge_pc = ly_to_pc(tuning.DEFAULT_SECTOR_EDGE_LY)
     e_value = skeleton.expected_system_count_at_density_1()
-    seed = 1234567
+    seed = 1234567     # the star seed of every draw: fixed, so both draws and every run see the same stars
     center = (args.site, 0.0, 0.0)
     wanted = set(_list(args.bands, int))
     bands = [band for band in bs.canonical_bands(BACKFILL_FLOOR_SOL, LUMINOSITY_FLOOR_SOL) if band[0] in wanted]
@@ -92,7 +96,7 @@ def main(argv=None):
     for k, low, high in bands:
         for radius in plan.get(k, []):
             seconds, rows = timed_sphere(shape, center, radius, edge_pc, e_value, low, high, seed)
-            cells = 4.0 / 3.0 * 3.141592653589793 * radius ** 3 / edge_pc ** 3
+            cells = 4.0 / 3.0 * 3.141592653589793 * radius ** 3 / edge_pc ** 3      # the sphere's volume in cells, not a count of them
             entry = {"k": k, "low": low, "high": high, "radius_pc": radius, "cells": cells, "stars": len(rows), "sphere_seconds": seconds,
                      "microseconds_per_cell": seconds / cells * 1e6}
             result["sphere"].append(entry)

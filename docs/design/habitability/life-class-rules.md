@@ -46,7 +46,7 @@ Rule file version 1. Reference star 5772 K, reference band 400 to 700 nm.
 
 ## What each class lives on
 
-| Class | Metabolism, oxidant and first step | Colour in visible light | Outside visible light |
+| Class | Metabolism, oxidant and first step | Color in visible light | Outside visible light |
 |---|---|---|---|
 | 1a | oxygenic; breathes o2 (yield from the air); first step x1 | Green | Near-infrared edge (Canonical Vegetation Red Edge / VRE) |
 | 1b | oxygenic; breathes o2 (yield from the air); first step x1 | Red, Orange, Yellow, Biofluorescent Green, Biofluorescent Red | Blue-shifted vegetation edge, Strong UV absorption |

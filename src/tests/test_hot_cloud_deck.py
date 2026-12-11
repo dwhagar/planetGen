@@ -85,40 +85,51 @@ def test_a_cloud_deeper_than_the_grid_is_kept_flagged():
     assert record.clouds and all(c.reaches_bottom and c.base_bar == hcd.GRID_BAR[-1] for c in record.clouds)
 
 
-def _giants(seeds):
+# mass (Earth masses) and distance (AU) of the bodies built for the checks below, each round a G2V star of its own: two giants and two rocky planets. TEST.886: the bodies are
+# built for the case (TEST.714: no seed is pinned). The seeds 111 and 127 this file read no longer draw a giant, and a giant is in 5 of 120 default systems, so a search of seeds
+# would build about 25 systems to find one.
+BUILT = ((318.0, 5.0), (95.0, 9.5), (1.0, 1.0), (0.1, 1.5))
+
+
+def _built(mass_earth, distance_au):
+    """A planet of `mass_earth` at `distance_au` of a G2V star, generated whole (its air, and with it the decks of a giant)."""
     from planetgen.generation.config import SystemConfig
-    from planetgen.generation.system import StarSystem
-    from tests.fuzz_support import deterministic_entropy
-    found = []
-    for seed in seeds:
-        config = SystemConfig()
-        config.PLANETS = True
-        with deterministic_entropy(seed):
-            system = StarSystem(system_config=config)
-        found += list(system.all_planets)
-    return found
+    from planetgen.generation.planet import Planet
+    from planetgen.generation.star import Star
+    from planetgen.physics import constants
+    from planetgen.util import draw
+    config = SystemConfig()
+    config.STAR_TYPE = "G2V"
+    with draw.bound(f"hot-cloud-deck:{mass_earth}:{distance_au}"):
+        star = Star(config)
+        return Planet(config, star, star.habitable_zone, distance_au, mass=mass_earth * constants.EARTH_MASS_TO_KG, moon_count=0)
+
+
+def _is_a_giant(body):
+    return body.body_type == "g" and not body.is_moon
 
 
 @pytest.fixture(scope="module")
 def bodies():
-    return _giants((111, 127))
+    return [_built(mass_earth, distance_au) for mass_earth, distance_au in BUILT]
 
 
 def test_a_giant_of_a_star_stores_its_decks_and_nothing_else_does(bodies):
-    giants = [body for body in bodies if body.body_type == "g" and not body.is_moon]
-    assert giants
+    giants = [body for body in bodies if _is_a_giant(body)]
+    assert len(giants) == 2 and len(bodies) == 4          # the precondition: the built set holds giants and bodies that are not
     for body in bodies:
         if body in giants:
             record = hcd.unpack(body.cloud_decks)
             assert record is not None and set(record.ceilings) == set(hc.HOT_TRACE_GASES)
             assert [c.base_bar for c in record.clouds] == sorted((c.base_bar for c in record.clouds), reverse=True)
-        elif hasattr(body, "cloud_decks"):
+        else:
             assert body.cloud_decks is None
 
 
 def test_a_warmer_giant_has_its_clouds_higher_than_a_cooler_one():
     def deck_of(starlight):
-        body = [b for b in _giants((111,)) if b.body_type == "g" and not b.is_moon][0]
+        body = _built(*BUILT[0])          # made again for each: `generate` writes on the body
+        assert _is_a_giant(body)
         body.bond_albedo = 0.3
         hcd.generate(body, starlight)
         return {c.species: c.base_bar for c in hcd.unpack(body.cloud_decks).clouds}
@@ -128,11 +139,11 @@ def test_a_warmer_giant_has_its_clouds_higher_than_a_cooler_one():
     assert shared and all(warm[name] < cool[name] for name in shared)
 
 
-def test_no_starlight_or_no_albedo_gives_no_decks(bodies):
-    body = [b for b in bodies if b.body_type == "g" and not b.is_moon][0]
+def test_no_starlight_or_no_albedo_gives_no_decks():
+    body = _built(*BUILT[0])
+    assert _is_a_giant(body) and body.cloud_decks is not None
     hcd.generate(body, 0.0)
     assert body.cloud_decks is None
-    albedo, body.bond_albedo = body.bond_albedo, None
+    body.bond_albedo = None
     hcd.generate(body, 1.0e4)
     assert body.cloud_decks is None
-    body.bond_albedo = albedo

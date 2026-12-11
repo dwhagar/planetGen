@@ -1,10 +1,10 @@
-# generation/sky_tiers.py
+# planetgen/generation/sky_tiers.py
 
 """
 The sky tier table (VIEW.24): how deep the backfill must reach, in cells, so that every star a system's sky shows at a limiting magnitude is stored.
 
 A star shows from distance d when its apparent magnitude `M_V + 5 log10(d / 10 pc) + A_V(d)` is at or under the limit. That makes a *floor* for each distance:
-the dimmest star that still shows there, `floor_luminosity_sol`. The floor is worked out for the star whose colour gives the most visual light for its
+the dimmest star that still shows there, `floor_luminosity_sol`. The floor is worked out for the star whose color gives the most visual light for its
 luminosity (the bolometric correction's maximum, `BEST_CORRECTION`, +0.03 near 7,000 K), so no star that could show is left out, and for the direction
 of least dust, so no direction is short.
 
@@ -18,8 +18,8 @@ The two ledgers of the backfill (VIEW.19, reports/system-sky-backfill-cost-2026-
   reaches only as far as `RING_MIN_YIELD` of its stars still show (GEN.1486: every ring, where the rings of 1 solar mass and up once reached the sphere of a 50 Lsun
   star whatever they held), tens of parsecs for the faint ones and no farther than a star of 50 Lsun shows for the others.
 
-The bright far bands hold few stars in an enormous number of cells (a 7.5 sky is 3e9 cells in its farthest band), and since VIEW.41 they are drawn by
-blocks (`bright_stars.luminosity_sphere_batches`), so they cost the blocks and rows of their sphere, not its cells (`block_visits`). The table is cut by a budget of
+The bright far bands hold few stars in an enormous number of cells (a 7.5 sky is 3e9 cells in its farthest band), and since VIEW.41 they are drawn over
+the rows of their sphere (`bright_stars.luminosity_sphere_batches`; by blocks of 256 wedges until PERF.280 made the draw one a row), so they cost the blocks and rows of their sphere, not its cells (`block_visits`, which keeps the block as the cost model's own number, `COST_BLOCK_CELLS`). The table is cut by a budget of
 those visits (`BLOCK_VISIT_BUDGET`): bands are taken from the 50 Lsun band up while the visits fit, and the rest are listed as `dropped`. The stars of a
 dropped band that the scatter did not pre-place are not stored; the glow band (VIEW.27) carries their light.
 
@@ -68,7 +68,7 @@ def _best_correction():
 
 
 BEST_CORRECTION = _best_correction()
-"""float: `max BC_V`, magnitudes: the colour of the star that gives the most V light for its luminosity."""
+"""float: `max BC_V`, magnitudes: the color of the star that gives the most V light for its luminosity."""
 
 Tier = collections.namedtuple("Tier", "ledger key low high reach_pc cells visits")
 """One tier: `ledger` is "luminosity" or "mass", `key` the band number (luminosity) or the ring's low mass, `low` and `high` its limits (Lsun, or solar
@@ -90,14 +90,14 @@ def cells_in_sphere(radius_pc, edge_pc):
 
 COST_BLOCK_CELLS = 256
 """int: The cells to a block in the cost of a luminosity band's sphere (`block_visits`): the 256 wedges a block of the draw held until PERF.280 made the draw one a row. Kept as the cost model's own number so
-the visit budget (`VISIT_BUDGET`, a stand-in) and the table it cuts do not move with the draw; the walk is cheaper than this costs it. (a stand-in of the cost model, not a physical quantity)"""
+the visit budget (`BLOCK_VISIT_BUDGET`, a stand-in) and the table it cuts do not move with the draw; the walk is cheaper than this costs it. (a stand-in of the cost model, not a physical quantity)"""
 
 
 def block_visits(radius_pc, edge_pc):
     """
-    The visits the sphere draw makes over a sphere of `radius_pc`: one to each row it crosses and one to each block of `BLOCK_WEDGES` cells. The rows are
+    The visits the sphere draw makes over a sphere of `radius_pc`: one to each row it crosses and one to each block of `COST_BLOCK_CELLS` cells. The rows are
     the sphere's cross section in edges, pi times the radius in edges squared (counted in `spherical.sphere_rows` for spheres of 60 to 1,000 pc: 701 to
-    196,345 rows, within 1 percent), and the blocks are the sphere's cells over `BLOCK_WEDGES`, since a row's window is long once the sphere is wide.
+    196,345 rows, within 1 percent), and the blocks are the sphere's cells over `COST_BLOCK_CELLS`, since a row's window is long once the sphere is wide.
     """
     return math.pi * (radius_pc / edge_pc) ** 2 + cells_in_sphere(radius_pc, edge_pc) / COST_BLOCK_CELLS
 
@@ -110,7 +110,7 @@ def visits(tiers):
 def floor_luminosity_sol(distance_pc, limit_mag, a_v=0.0):
     """
     The dimmest luminosity, solar units, a star can have and still show at `limit_mag` from `distance_pc` through `a_v` magnitudes of dust, for the best
-    colour: `L = 10 ** ((M_bol,sun - BC_best + 5 log10(d / 10) + A_V - limit) / 2.5)`. Arrays or numbers.
+    color: `L = 10 ** ((M_bol,sun - BC_best + 5 log10(d / 10) + A_V - limit) / 2.5)`. Arrays or numbers.
 
     Raises:
         ValueError: A distance that is not positive and finite.
@@ -149,8 +149,11 @@ def extinction_curve(observer_pc, *, count=DIRECTIONS, grid_pc=DISTANCE_GRID_PC,
 
 def reach_pc(luminosity_sol, limit_mag, curve):
     """
-    The farthest a star of `luminosity_sol` (best colour) shows at `limit_mag`: the largest over the lines of sight, so the sphere is long enough for the
+    The farthest a star of `luminosity_sol` (best color) shows at `limit_mag`: the largest over the lines of sight, so the sphere is long enough for the
     clearest one. Zero when it shows nowhere; the end of the grid when it shows to the end.
+
+    Raises:
+        ValueError: A luminosity that is not positive and finite.
     """
     if not (math.isfinite(luminosity_sol) and luminosity_sol > 0):
         raise ValueError("a luminosity must be positive and finite")

@@ -11,17 +11,20 @@ combined.
 
 Unlike every other exotic phenomenon, a quasar is not something found
 scattered through space: a galaxy has exactly one nucleus, at its
-dynamical center. The generator therefore only ever places one there
-(`generate.add_galactic_nucleus`, rolled against
-`tuning.QUASAR_ACTIVE_NUCLEUS_CHANCE`), and a quasar has no
-galactic orbit of its own -- it *is* the point everything else orbits.
+dynamical center. The generator therefore only ever places one there,
+rolled against `tuning.QUASAR_ACTIVE_NUCLEUS_CHANCE`: the nucleus row of
+the galaxy's phenomenon scatter (`phenomenon_scatter.nucleus_row`), or
+`run_sector.add_galactic_nucleus` for a core sector filled where no
+scatter ran. A quasar has no galactic orbit of its own -- it *is* the
+point everything else orbits. `planetgen phenomenon` makes one only when
+asked for by name (`--type quasar`).
 
 Every derived quantity follows from two draws, the black hole's mass and
 its Eddington ratio:
   - luminosity = Eddington ratio * the Eddington limit for that mass,
   - accretion rate = luminosity / (radiative efficiency * c^2),
   - broad-line-region radius from the reverberation-mapped
-    radius-luminosity relation (see `program_constants`' `QUASAR_*`
+    radius-luminosity relation (see `tuning`'s `QUASAR_*`
     constants for sources).
 """
 

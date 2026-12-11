@@ -31,6 +31,7 @@ PARENT_TYPES = ("star", "planet", "system", "node", "rogue_planet", "free")
 """tuple: What a parent link can name."""
 
 OLD_PARENT_TYPES = ("star", "planet", "system")
+"""tuple: What a parent link could name before this revision (not read: kept as the record of the old list)."""
 
 # Table -> (default parent_type of a new row, backfill statements for the rows that exist).
 NEW_LINKS = {
@@ -57,6 +58,7 @@ WIDENED = ("planets", "moons")
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has `column` in the current database (the check `helpers.exists_column` makes)."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -64,6 +66,7 @@ def _has_column(connection, table, column):
 
 
 def _has_index(connection, table, index):
+    """Whether `table` has an index named `index` in the current database."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND INDEX_NAME = :index_name"),
@@ -71,6 +74,7 @@ def _has_index(connection, table, index):
 
 
 def _check_clause(connection, name):
+    """The text of the CHECK constraint `name` in the current database, or `None` when there is none."""
     return connection.execute(sa.text(
         "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()"
         " AND CONSTRAINT_NAME = :name"), {"name": name}).scalar()
@@ -88,6 +92,7 @@ def _set_check(connection, table):
 
 
 def _is_nullable(connection, table, column):
+    """Whether `table.column` accepts NULL."""
     return connection.execute(sa.text(
         "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -95,17 +100,21 @@ def _is_nullable(connection, table, column):
 
 
 def _listed():
+    """`PARENT_TYPES` as an SQL list of quoted values (`'star', 'planet', ...`)."""
     return ", ".join(f"'{value}'" for value in PARENT_TYPES)
 
 
 def upgrade():
+    """Widens the link `planets` and `moons` have, lets a moon orbit a rogue planet, then gives each table of `NEW_LINKS` the link
+    and fills it from the columns that said it before."""
     connection = op.get_bind()
     for table in WIDENED:
-        default = "star" if table == "planets" else "planet"
+        default = "star" if table == "planets" else "planet"    # what a new row orbits unless told otherwise
         op.execute(f"ALTER TABLE {table} MODIFY COLUMN parent_type VARCHAR(16) NOT NULL DEFAULT '{default}'")
         _set_check(connection, table)
         if not _has_index(connection, table, f"idx_{table}_parent"):
             op.execute(f"ALTER TABLE {table} ADD KEY idx_{table}_parent (parent_type, parent_id)")
+    # A moon of a rogue planet has neither a planet row nor a system.
     for column in ("planet_id", "star_system_id"):
         if not _is_nullable(connection, "moons", column):
             op.execute(f"ALTER TABLE moons MODIFY COLUMN {column} BIGINT UNSIGNED NULL")

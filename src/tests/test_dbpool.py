@@ -107,3 +107,17 @@ def test_a_foreign_key_given_another_delete_rule_is_noticed(worker):
     finally:
         admin.close()
     assert worker.release() == "the schema changed"
+
+
+def test_the_warm_up_app_a_test_left_in_the_process_is_forgotten_with_its_database(monkeypatch):
+    """TEST.940: `warmup.app_for()` keeps one app per process; a test that patched `build_app` to its own database left it there, and the next test (another database name)
+    got pages from the dropped one. Forgetting a database drops the kept app built for it and no other."""
+    from types import SimpleNamespace
+    from planetgen.web import warmup
+
+    mine, other = store.MySQLConfig(database="planetgen_test_940_a"), store.MySQLConfig(database="planetgen_test_940_b")
+    monkeypatch.setattr(warmup, "_KEPT", {None: SimpleNamespace(config={"MYSQL_CONFIG": mine})})
+    dbpool.forget_database(other)
+    assert None in warmup._KEPT, "an app built for another database stays"
+    dbpool.forget_database(mine)
+    assert warmup._KEPT == {}

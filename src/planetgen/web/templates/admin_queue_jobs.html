@@ -1,4 +1,7 @@
-{#- planetgen/web/templates/admin_queue_jobs.html -- /admin/queue/<run id>/jobs (OPS.224): one run's jobs from the job ledger. -#}
+{#- planetgen/web/templates/admin_queue_jobs.html -- /admin/queue/<run id>/jobs (OPS.224): one run's jobs from the job ledger.
+    Rendered by web/queue_page.py `admin_queue_jobs`.
+    Context: run (`run_view`), counts (the jobs by state as one line), table (the view model of the jobs data table,
+    none for a run that has no jobs in the ledger yet). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% block head %}

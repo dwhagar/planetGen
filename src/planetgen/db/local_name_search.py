@@ -11,7 +11,7 @@ no index to read the name from; this module is that pass.
 * **The sectors to search** (`cells`) are every sector row (charted cells and the placeholders of the cells a drifting free planet landed in), every cell of the scatter tables
   (`bright_stars`, `phenomenon_scatter`: uncharted space has no sector row) and every birth sector of the standalone phenomena (a field cloud or a container is born in the
   sector that holds its center, which may have no row). Each is counted once.
-* **Nearest first** (`ordered`): the sectors are ordered by the distance of their center from the sector the person is in (`near`), so the answer for the neighbourhood is
+* **Nearest first** (`ordered`): the sectors are ordered by the distance of their center from the sector the person is in (`near`), so the answer for the neighborhood is
   there at once and the rest follows.
 * **The pass** (`search`) takes the sectors in batches of `BATCH`: the Object ID the name stands for in each sector, then one indexed read of each table that holds ID-named
   objects (`TABLES`) for the whole batch. It reports `searched` of `total` after each batch and can stop at a deadline, saying how many it did, so a caller can carry it on

@@ -20,8 +20,11 @@ COUNT_INDEXES = (
     ("idx_sector_system_counts_density", ("system_density", "sector_id")),
     ("idx_sector_system_counts_quadrant", ("quadrant", "sector_id")),
 )
+"""tuple: `(index, columns)` of each index added to `sector_system_counts`."""
 QUADRANT = ("CASE WHEN sec.center_y_pc >= 0 THEN (CASE WHEN sec.center_x_pc >= 0 THEN 'I' ELSE 'II' END) "
             "ELSE (CASE WHEN sec.center_x_pc < 0 THEN 'III' ELSE 'IV' END) END")
+"""str: A sector's quadrant from its center: `I` (x and y at least 0), `II` (x below 0, y at least 0), `III` (both below
+0) or `IV` (x at least 0, y below 0)."""
 
 FILL = f"""
     INSERT INTO sector_system_counts (sector_id, system_count, system_density, quadrant)
@@ -32,9 +35,12 @@ FILL = f"""
     LEFT JOIN (SELECT sector_id, COUNT(*) AS system_count FROM star_systems WHERE sector_id IS NOT NULL
                GROUP BY sector_id) n ON n.sector_id = sec.id
 """
+"""str: Writes a row for every sector: its systems, its density (systems per cubic milliparsec) and its quadrant, the last
+two NULL for a sector with no galaxy position."""
 
 
 def upgrade():
+    """Adds the density and quadrant columns and their indexes, then writes `sector_system_counts` again for every sector."""
     connection = op.get_bind()
     helpers.add_column_instant(connection, "sector_system_counts", "system_density", "DOUBLE NULL", after="system_count")
     helpers.add_column_instant(connection, "sector_system_counts", "quadrant", "VARCHAR(8) NULL", after="system_density")

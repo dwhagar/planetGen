@@ -23,9 +23,10 @@ Tags (`TAG_*`, `sector_tag` and the like):
   route does not name).
 - `population`, `positions`: the population pass and the orbital update.
 
-Nothing here raises for Redis: a writer that cannot reach it prints a warning (the readers
-cannot reach it either, so they cache nothing); `versions` raises `Unavailable` and the page
-cache then serves nothing from its copies.
+A writer here never raises for Redis: one that cannot reach it prints a warning (the readers
+cannot reach it either, so they cache nothing). `versions` raises `Unavailable` and the page
+cache then serves nothing from its copies; `incarnation`, `claim_state` and `recorded_state`
+raise it too.
 """
 
 import secrets
@@ -36,15 +37,34 @@ from planetgen.queue import redisclient, warmstart
 from planetgen.util import log
 
 TAG_EPOCH = "epoch"
+"""str: The tag every answer carries; bumped by a change that cannot be placed more exactly."""
+
 TAG_SECTOR_SET = "sector-set"
+"""str: A sector was added or deleted."""
+
 TAG_SYSTEM_SET = "system-set"
+"""str: A system was added or deleted."""
+
 TAG_PHENOMENA_SET = "phenomena-set"
+"""str: A phenomenon was added or deleted."""
+
 TAG_SECTOR_DATA = "sector-data"
+"""str: A sector was added, deleted or edited (what a list of sectors shows)."""
+
 TAG_SYSTEM_DATA = "system-data"
+"""str: A system was added, deleted or edited (what a list of systems shows)."""
+
 TAG_PHENOMENA_DATA = "phenomena-data"
+"""str: A phenomenon was added, deleted or edited (what a list of phenomena shows)."""
+
 TAG_SYSTEM_ANY = "system-any"
+"""str: Every system page: a star, planet, moon or facility was edited and the route does not name its system."""
+
 TAG_POPULATION = "population"
+"""str: The population pass ran, or a species, polity or territory was edited."""
+
 TAG_POSITIONS = "positions"
+"""str: The orbital update moved objects."""
 
 ID_FIELD = "_id"
 """str: The hash field that holds the incarnation token."""
@@ -72,10 +92,12 @@ def sector_tag(sector_id):
 
 
 def system_tag(system_id):
+    """The tag of a system, from its printed ID (API.23)."""
     return f"system:{str(system_id).strip().upper()}"
 
 
 def phenomenon_tag(kind, phenomenon_id):
+    """The tag of a phenomenon of type `kind`, from its printed ID (API.23)."""
     return f"phenomenon:{kind}:{str(phenomenon_id).strip().upper()}"
 
 
@@ -90,6 +112,8 @@ that used it are long gone by then (`page_cache.shared_seconds`)."""
 
 
 def _client():
+    """The shared Redis client of the version hashes: half a second to connect and read, one more try after a dropped
+    connection or a timeout, strings back."""
     return redisclient.client(timeout=0.5, retries=1, decode_responses=True)
 
 
@@ -240,6 +264,7 @@ CHANGES = {
 
 
 def _need(value, kind):
+    """`value`, refused (`ValueError`) when a `kind` change was not given the id it needs."""
     if value is None:
         raise ValueError(f"a {kind!r} change needs the id of what changed")
     return value

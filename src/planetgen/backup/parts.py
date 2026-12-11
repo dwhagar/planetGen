@@ -7,6 +7,7 @@ control database (ADM.88) registers here when it is built.
 
 import os
 import shutil
+import tempfile
 from dataclasses import dataclass, field
 
 from planetgen.backup.core import BackupError, Part, fsync_folder, match_owner, register
@@ -186,24 +187,28 @@ class ParityPart(Part):
             path = parity.parity_path()
             folder = os.path.dirname(os.path.abspath(path))
             live = parity_file.open_file(path)
-            temp = path + ".restore"
+            temp = None
             # 3. With the live file locked (no waiting: a save in progress refuses the restore), the copy is written beside it, synced,
-            #    given the live file's mode (0640 when there is none) and the folder's owner, and renamed over it.
+            #    given the live file's mode (0640 when there is none) and the folder's owner, and renamed over it. SEC.62: the folder may
+            #    be the web user's while root restores, so the copy goes to a new name (`mkstemp`) and gets its mode and owner through
+            #    its descriptor; a link planted under a name is never followed.
             try:
                 with live.locked(wait=False):
                     os.makedirs(folder, exist_ok=True)
-                    shutil.copyfile(copy, temp)
-                    with open(temp, "rb") as written:
+                    descriptor, temp = tempfile.mkstemp(prefix=".restore-", dir=folder)
+                    with os.fdopen(descriptor, "wb") as written, open(copy, "rb") as source:
+                        shutil.copyfileobj(source, written)
+                        written.flush()
                         os.fsync(written.fileno())
-                    os.chmod(temp, os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o640)
-                    match_owner(temp, folder)
+                        os.fchmod(written.fileno(), os.stat(path).st_mode & 0o777 if os.path.exists(path) else 0o640)
+                        match_owner(written.fileno(), folder)
                     os.replace(temp, path)
                     live._unlock_after_replace()
                 fsync_folder(folder)
             except parity_file.ParityFileBusy as exc:
                 raise BackupError(_BUSY) from exc
             finally:
-                if os.path.exists(temp):
+                if temp and os.path.exists(temp):
                     os.unlink(temp)
             # 4. The file now in place is checked against the rows of the database.
             found = parity.reconcile(conn, parity.store())

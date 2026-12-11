@@ -68,6 +68,8 @@ def _transformed_rejection(mean, rng):
         u = rng.random() - 0.5
         v = rng.random()
         us = 0.5 - abs(u)
+        if us == 0.0:
+            continue        # OPS.337: a first draw of exactly 0.0. The reference's division gives minus infinity there and rejects the pair (k < 0); Python's raised ZeroDivisionError. Both draws are taken, as there
         k = math.floor((2.0 * a / us + b) * u + mean + 0.43)
         if us >= 0.07 and v <= vr:
             return k

@@ -73,6 +73,8 @@ def tail_mass_kg(belt, star, settled, rank):
 
 
 def _record(belt, star, settled, system_config):
+    """The `belt_page.BeltRecord` a drawn body of `belt` is worked out from: no belt id, the belt's limits, the star's mass in solar masses and its snow line, the light ratio of the ring, the star's
+    aluminum-26 ratio, the belt's dry material, the settled ledger and no placements (a drawn body brings its own, `belt_page.drawn_body`)."""
     return belt_page.BeltRecord(None, belt.lower_limit, belt.upper_limit, units.convert(star.mass, "kg", "Msun"), star.snow_line_au, belt_module.ring_light_ratio(star, belt.lower_limit, belt.upper_limit),
                                 belt_module.star_al26_ratio(system_config, star), belt.dry(star), settled.ledger, ())
 

@@ -136,8 +136,10 @@ def test_drawing_a_body_again_clears_the_old_atmosphere_and_class(host_star):
 
 @pytest.mark.parametrize("mass_earth", [0.05, 20.0])
 def test_surface_temperature_never_drops_below_the_cosmic_background(host_star, mass_earth):
-    """A rock with no air round a starless-dim star sits at the background; an ice giant keeps its own heat (GEN.816), so it sits
-    above the background at the temperature that heat radiates, tens of kelvin."""
+    """A rock with no air round a starless-dim star sits where its own heat radiates (GEN.1932: sigma T^4 = F, the interior and tide heat it carries out, stored as
+    `climate_heat_flux_w_m2`; the starlight of a star dimmed 1e-12 is 1e-9 of it), and never under the background; with no heat of its own it sits at the background. An ice giant keeps its
+    own heat (GEN.816) and sits above the background at the temperature that heat radiates, tens of kelvin. (Before GEN.1932 the heat of a body under a star was left out and the rock read
+    exactly 2.725 K; a 0.05 Earth-mass rock carries 0.0122 W/m2 and sits at 21.5 K.)"""
     cfg = SystemConfig()
     zone = "c"
     distance = plausibility.distance_for_zone(host_star, zone)
@@ -151,7 +153,13 @@ def test_surface_temperature_never_drops_below_the_cosmic_background(host_star, 
     if planet.body_type == "g":
         assert 30.0 < planet.surface_temperature < 100.0
     else:
-        assert planet.surface_temperature == pc.COSMIC_BACKGROUND_TEMPERATURE_K
+        own_heat = planet.climate_heat_flux_w_m2
+        assert planet.surface_temperature >= pc.COSMIC_BACKGROUND_TEMPERATURE_K
+        if own_heat > 0.0:
+            assert planet.surface_temperature == pytest.approx((own_heat / pc.STEFAN_BOLTZMANN_CONSTANT) ** 0.25, rel=1e-6)
+            assert planet.surface_temperature > pc.COSMIC_BACKGROUND_TEMPERATURE_K
+        else:
+            assert planet.surface_temperature == pc.COSMIC_BACKGROUND_TEMPERATURE_K
 
 
 def test_redrawing_a_moved_planet_keeps_its_distance(host_star):

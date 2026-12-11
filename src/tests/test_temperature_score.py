@@ -12,7 +12,7 @@ import pytest
 
 from planetgen.physics import equipment, habitability as hab
 from planetgen.physics import habitability_world as hw
-from planetgen.physics import regional_temperature, rogue_habitability, seasonal_swing, temperature_coverage as tc
+from planetgen.physics import constants, regional_temperature, rogue_habitability, seasonal_swing, temperature_coverage as tc
 from planetgen.physics.habitability import World
 
 from tests.test_habitability_world import _earth
@@ -132,7 +132,7 @@ def test_a_hot_airless_body_that_spins_fast_gives_a_series_that_is_a_number():
     """A close-in airless body that turns near its orbit used to overflow in the emission and give a series of NaN (GEN.1265)."""
     series = seasonal_swing.temperature_series(22.48, 16.9, 26.25, 673.6, 67237.8, 0.305, 0.0, 0.288, 0.0)
     assert np.isfinite(series.temperature_k).all()
-    assert series.temperature_k.max() < 2000.0 and series.temperature_k.min() >= seasonal_swing.FLOOR_K
+    assert series.temperature_k.max() < 2000.0 and series.temperature_k.min() >= constants.COSMIC_BACKGROUND_TEMPERATURE_K
 
 
 def test_the_bands_are_read_off_the_series_and_average_to_the_mean():
@@ -142,7 +142,8 @@ def test_the_bands_are_read_off_the_series_and_average_to_the_mean():
     assert all(m is not None for m in means) and means[3] > means[0] and means[3] > means[6]
     from planetgen.physics import latitude_bands
     areas = [band.area_share for band in latitude_bands.compute(values, latitude_bands.alpha_deg_of(values))]
-    assert sum(a * m for a, m in zip(areas, means)) / sum(areas) == pytest.approx(288.0, abs=0.5)      # the area-weighted mean of the bands is the world's mean
+    assert (sum(a * m ** 4 for a, m in zip(areas, means)) / sum(areas)) ** 0.25 == pytest.approx(288.0, abs=0.5)      # GEN.1931: the bands radiate together at the stored temperature
+    assert 0.3 < 288.0 - sum(a * m for a, m in zip(areas, means)) / sum(areas) < 3.0                                  # and their plain mean lies a kelvin or two under it
     assert out["temp_mean_swing_k"] > 0.0
 
 

@@ -104,6 +104,24 @@ def test_a_secret_is_never_in_the_view(config):
     assert "csrf-secret" not in text and "db-secret" not in text
 
 
+def test_a_password_in_an_address_is_masked_and_the_option_is_changed_on_the_server(config, monkeypatch):
+    """SEC.60: `redis.url` and `ratelimit.storage_uri` are not secrets, but a password inside them is, and the page showed it whole. It
+    is masked (first 4 and last 2), and the option is locked on the page, whose box would write the masked text over the password."""
+    config.write_text(json.dumps({**START, "ratelimit": {"storage_uri": "redis://:hunter2@longsecret99@127.0.0.1:6379/2"}}))
+    monkeypatch.setenv("PLANETGEN_REDIS_URL", "redis://default:ab'cdefgh1234@127.0.0.1:6379/0")
+    settings.reset_cache()
+    options = _options("owner")
+    storage, redis_url = options["ratelimit.storage_uri"], options["redis.url"]
+    assert storage["value"] == storage["effective"] == "redis://:huntXXXXXXXXXXXXXX99@127.0.0.1:6379/2"
+    assert redis_url["effective"] == "redis://default:ab'cXXXXXXX34@127.0.0.1:6379/0"
+    assert not storage["allowed"] and storage["fixed_kind"] == "server" and storage["reason"] == settings_view.PASSWORD_REASON
+    assert options["site_name"]["allowed"] and options["ratelimit.default"]["allowed"]
+    text = json.dumps(settings_view.describe("owner"))
+    assert "longsecret99" not in text and "cdefgh1234" not in text
+    form = _form(options, opt__ratelimit__storage_uri=storage["value"])
+    assert settings_page.collect(list(options.values()), form)[0] == {}
+
+
 def test_a_file_that_does_not_load_shows_the_defaults_and_says_so(config):
     config.write_text(json.dumps({"jobs": {"keep": 0}}))
     view = settings_view.describe()
@@ -311,6 +329,18 @@ def test_the_api_save_backs_up_audits_and_masks(site, config):
     assert ("config.update", "config:site_name", {"old": "Mine", "new": "Home"}) in rows
     assert site.get("/api/admin/settings").get_json()["pending_restart"] == [
         {"path": "page_cache.enabled", "title": "Page answer cache"}]
+
+
+def test_an_address_saved_with_a_password_is_written_whole_and_shown_masked(site, config):
+    """SEC.60: the API writes the address it is sent as it is; its answer, the audit row and the listing show the password masked."""
+    url, masked = "redis://:hunter2@longsecret99@127.0.0.1:6379/2", "redis://:huntXXXXXXXXXXXXXX99@127.0.0.1:6379/2"
+    saved = site.post("/api/admin/settings", json={"changes": {"ratelimit.storage_uri": url}, "expect_hash": site.get(
+        "/api/admin/settings").get_json()["file_hash"]}).get_json()
+    assert saved["saved"] and json.loads(config.read_text())["ratelimit"]["storage_uri"] == url
+    assert ("config.update", "config:ratelimit.storage_uri", {"old": "", "new": masked}) in _audit_rows(site)
+    listing = site.get("/api/admin/settings").get_json()
+    assert "longsecret99" not in json.dumps(saved) + json.dumps(listing)
+    assert {o["path"]: o["value"] for o in listing["options"]}["ratelimit.storage_uri"] == masked
 
 
 def test_the_api_refuses_a_save_from_a_stale_form(site, config):

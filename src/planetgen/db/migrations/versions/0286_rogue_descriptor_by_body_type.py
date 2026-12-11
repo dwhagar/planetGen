@@ -18,6 +18,7 @@ branch_labels = None
 depends_on = None
 
 INDEX = "idx_rogue_planets_descriptor_name"
+"""str: The rogue planets' descriptor sort index."""
 DESCRIPTOR = ("(CASE WHEN mass_bin = 'brown-dwarf' THEN 'brown dwarf' WHEN body_type = 'g' THEN 'gas giant' "
               "ELSE 'terrestrial' END) COLLATE utf8mb4_unicode_ci")
 """str: The key part of the rogue planets' descriptor sort index."""
@@ -32,12 +33,14 @@ def _already_by_body_type(connection):
 
 
 def upgrade():
+    """Makes the descriptor index again on `body_type`, unless it reads `body_type` already."""
     connection = op.get_bind()
     if _already_by_body_type(connection):
-        return
+        return    # done already
     helpers.drop_index_online(connection, "rogue_planets", INDEX)
     helpers.add_expression_indexes(connection, "rogue_planets", {INDEX: [DESCRIPTOR, "name"]})
 
 
 def downgrade():
+    """Refuses: the migrations of this database only go forward."""
     raise NotImplementedError("the migrations of this database only go forward")

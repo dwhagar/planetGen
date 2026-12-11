@@ -18,6 +18,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `life_traits`, after `life_complexity`, to `planets`, `moons` and `rogue_planets` where it is not there yet."""
     connection = op.get_bind()
     for table in ("planets", "moons", "rogue_planets"):
         if not helpers.exists_column(connection, table, "life_traits"):

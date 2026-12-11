@@ -18,6 +18,7 @@ system round a scatter star, or a built scatter phenomenon, keeps the ID its row
 
 The work is set-based in the database (a window function and three joined updates), so a batch of a million rows costs a few statements.
 """
+
 from planetgen.galaxy import object_uid
 
 STAR_COUNTER = "scatstar"
@@ -34,16 +35,26 @@ _TABLES = {
 """dict: Per scatter table, its counter, its first serial and the order of the rank."""
 
 COUNTERS = (STAR_COUNTER, PHENOMENON_COUNTER)
+"""tuple: Both counters, the ones `forget` deletes when it is given neither."""
 
 _LAYOUT = object_uid.LAYOUT
+"""object_uid.Layout: The bit layout of an Object ID, which the SQL here builds."""
+
 _SECTOR_SQL = (f"(((CAST(shell_index AS UNSIGNED) << {_LAYOUT.band_bits}) | CAST(band_index + {_LAYOUT.band_bias} AS UNSIGNED))"
                f" << {_LAYOUT.wedge_bits}) | CAST(wedge_index AS UNSIGNED)")
 """str: The birth sector of a scatter row as the integer `object_uid.pack` makes of its address."""
 _SECTOR_HEX_DIGITS = _LAYOUT.sector_bits // 4
+"""int: Hex digits of the birth sector, the first part of an Object ID."""
+
 _BELOW_SECTOR_HEX_DIGITS = (_LAYOUT.serial_bits + _LAYOUT.body_bits) // 4
+"""int: Hex digits of the serial and the body number, the rest of an Object ID."""
 
 
 def _create_work_tables(conn):
+    """
+    Makes the two temporary tables `assign` works in, empty: `scatter_uid_rank` (each new row's rank in its sector) and `scatter_uid_sector`
+    (each sector's count of new rows and the serial its counter had reached).
+    """
     conn.execute(
         "CREATE TEMPORARY TABLE IF NOT EXISTS scatter_uid_rank (id BIGINT UNSIGNED NOT NULL PRIMARY KEY,"
         " rn BIGINT UNSIGNED NOT NULL, scope BINARY(7) NOT NULL, KEY (scope))")

@@ -7,7 +7,8 @@ Picks and runs a slice of the test suite (TEST.139, docs/design/operations/test-
     scripts/test.py browser               the headless-browser tests alone
     scripts/test.py changed [--base REF]  only the tests the changes since REF can affect (a fast loop, not a gate)
     scripts/test.py failed [--base REF]   after a fix: the tests that failed in the last run, and the tests the changes since REF can
-                                          affect, within `--limit` minutes of test time (default 20); the rest is left to the end-of-version run
+                                          affect, within `--limit` minutes of wall clock on the workers asked for (default 20); the
+                                          rest is left to the end-of-version run
     scripts/test.py budget                the big-galaxy query budget (opt-in, builds 2,000,000 systems once; not a gate)
     scripts/test.py env                   only the check below, and the repairs it makes; runs no test
     scripts/test.py full                  everything: the end-of-version run (TEST.261, SEC.33, GEN.301), not the gate of an
@@ -23,7 +24,8 @@ Picks and runs a slice of the test suite (TEST.139, docs/design/operations/test-
                                           an earlier run whose environment is the same and whose files that test
                                           used have not changed since (TEST.208)
 
-Every command except `quick` and `browser` (`changed` and `full` included) runs in three phases (TEST.126, TEST.344):
+Every command except `quick`, `browser` and `budget` (`changed` and `full` included) runs in three phases (TEST.126, TEST.344;
+`area` has the browser phase only when `web` is one of its areas):
 the tests that need no browser and no real queue worker on every core, then the `real_queue` tests (they start real
 worker processes and read the shared queues by name, so two at once kill each other's workers) on one worker, then the
 browser tests on `--browser-workers` workers (default 2). Software WebGL needs the CPU the other workers would have,
@@ -59,6 +61,13 @@ The first line printed is the start time and how long this command took last
 time on this checkout; the last line is `PASS` or `FAIL` with the duration and the counts, or `INTERRUPTED` when the
 run was stopped (Ctrl-C, or a stop from outside) -- a run whose output ends with none of the three was killed
 without a chance to say so. The duration is stored in `.test-runs.json` (not tracked by git) for the next run.
+(The checks before the run can print lines ahead of the first one, a line about the stray queue workers the run
+ended can follow an `INTERRUPTED` or a `FAIL` for lost services, a resumed run stores no duration, and a failing
+run does not replace the time of a passing one.)
+
+Exit status: 0 when every phase passed (pytest's 5, nothing collected, counts as a pass), else the code of the first
+phase that failed (124 for one stopped as hung); 2 when the arguments are wrong, the preflight fails or a resume
+cannot be made, 3 when the services were lost, 130 when the run was stopped.
 
 Needs the same setup as plain pytest (docs/reference/testing.md): the `test` extra, a
 MySQL or MariaDB server and Redis through the PLANETGEN_TEST_* variables.
@@ -77,13 +86,19 @@ import threading
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The checkout whose tests this runs (the folder above `scripts/`)."""
 RUNS_FILE = os.path.join(ROOT, ".test-runs.json")
+"""str: How long each command's last run took, for the first line of the next (not tracked by git)."""
 FAILURES_FILE = os.path.join(ROOT, ".test-failures.jsonl")
+"""str: The failure log the test plugin writes, one full report a line; every run starts it empty."""
 FAILED_NODEIDS_FILE = os.path.join(ROOT, ".test-progress", "failed-nodeids.txt")
 """str: The node ids the last run's failure log held, written by `failed` before its own run clears the log (TEST.722)."""
 PROGRESS_DIR = os.path.join(ROOT, ".test-progress")
+"""str: The folder of the progress logs (`<build id>.jsonl`, a line per finished test) and their skip lists."""
 KEEP_PROGRESS_SECONDS = 24 * 3600
+"""int: The age past which a new run removes a progress log or a skip list: a day."""
 AREAS = ("web", "api", "db", "generation", "physics", "names", "ops", "other")
+"""tuple: The areas `area` takes, each the marker `area_<name>` (`src/tests/areas.py`)."""
 
 
 WORKER_MB = 1000
@@ -176,7 +191,8 @@ def build_phases(command, areas, workers, browser_workers):
 
 
 DEFAULT_LIMIT_MINUTES = 20
-"""int: How long, in minutes of wall clock, `failed` lets the tests it adds to the failed ones run (TEST.722)."""
+"""int: How long, in minutes of wall clock, `failed` lets the tests it adds to the failed ones run (TEST.722): the map gets that
+many minutes of test time for each worker asked for."""
 
 
 def write_failed_nodeids(path=FAILED_NODEIDS_FILE, failures=FAILURES_FILE):
@@ -192,7 +208,8 @@ def write_failed_nodeids(path=FAILED_NODEIDS_FILE, failures=FAILURES_FILE):
 
 def depmap_options(command, base, check, limit_seconds=0):
     """The dependency-map options for a command: `changed` selects, `full` refreshes the map (and, with `--check`,
-    lists the failures `changed` would have missed). Others leave the map alone."""
+    lists the failures `changed` would have missed). Others leave the map alone. `failed` selects too, adding the failures of
+    the last run (`FAILED_NODEIDS_FILE`) and holding the rest to `limit_seconds` of test time."""
     if command == "changed":
         return ["--changed", base]
     if command == "failed":
@@ -208,6 +225,10 @@ rest of the run is left to the workers that survived: in the bug hunt 12 workers
 
 
 def pytest_command(marker, workers, extra):
+    """
+    The pytest command of one phase: the marker expression, no cache, work stealing, and with more than one worker xdist's `-n`
+    and `MAX_WORKER_RESTARTS`; `extra` goes last.
+    """
     command = [sys.executable, "-m", "pytest", "-m", marker, "-p", "no:cacheprovider", "--dist", "worksteal"]
     if workers and workers > 1:
         command += ["-n", str(workers), "--max-worker-restart", str(MAX_WORKER_RESTARTS)]
@@ -215,6 +236,7 @@ def pytest_command(marker, workers, extra):
 
 
 SUMMARY_COUNT = re.compile(r"(\d+) (passed|failed|errors?|skipped|xfailed|xpassed|deselected)")
+"""re.Pattern: One count of a pytest summary line, such as `15419 passed`."""
 
 
 def summary_counts(line):
@@ -238,6 +260,7 @@ HUNG_EXIT_CODE = 124
 
 
 def idle_limit():
+    """`IDLE_LIMIT_S`, or `PLANETGEN_TEST_IDLE_LIMIT_S` when that is set to a number (0 turns the watch off)."""
     try:
         return float(os.environ.get("PLANETGEN_TEST_IDLE_LIMIT_S", IDLE_LIMIT_S))
     except ValueError:
@@ -253,21 +276,30 @@ class IdleWatch:
         self.limit_s = limit_s
         self.poll_s = poll_s
         self.last = time.monotonic()
+        """float: When the phase last printed a line (`touch`), on the monotonic clock."""
         self.hung = False
+        """bool: Set when the watch stopped the child for being quiet too long."""
         self._done = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def start(self):
+        """Starts watching, unless the limit is 0 or less (off)."""
         if self.limit_s > 0:
             self._thread.start()
 
     def touch(self):
+        """Notes that the phase printed a line."""
         self.last = time.monotonic()
 
     def stop(self):
+        """Ends the watch."""
         self._done.set()
 
     def _run(self):
+        """
+        The watch: every `poll_s` seconds (or the limit, when that is shorter) it checks how long the phase has been quiet; past the
+        limit it says so, ends the child (killing it when it has not ended 30 seconds later) and returns.
+        """
         while not self._done.wait(min(self.poll_s, self.limit_s)):
             quiet = time.monotonic() - self.last
             if quiet < self.limit_s:
@@ -316,17 +348,25 @@ def run_phase(command, environment, on_child=None):
 
 
 def describe_counts(counts):
+    """The counts as words, in pytest's order (`5 passed, 1 failed`), or `no tests ran`."""
     order = ("passed", "failed", "errors", "skipped", "xfailed", "xpassed", "deselected")
     return ", ".join(f"{counts[word]} {word}" for word in order if counts.get(word)) or "no tests ran"
 
 
 def _services():
+    """`src/tests/lane_services.py` (the preflight and the services watchdog), imported from this checkout."""
     sys.path.insert(0, os.path.join(ROOT, "src"))
     try:
         from tests import lane_services
     finally:
         sys.path.pop(0)
     return lane_services
+
+
+NO_REAP_ENVIRONMENT = "PLANETGEN_TEST_RUNNER_NO_REAP"
+"""str: When set, `reap_strays` ends nothing. The test session's conftest sets it for every test (TEST.948): a test that calls `main()` runs
+the runner inside a pytest worker, and the sweep of Redis databases 1 to 15 (no `--slot`) ended the queue workers of the tests running on
+the neighboring workers ("HostError: the template ended before it answered")."""
 
 
 def reap_strays(databases=None):
@@ -336,6 +376,8 @@ def reap_strays(databases=None):
     how many and how old, or "" when there were none. `databases`: only the workers on those Redis databases (a `--slot` run's own,
     TEST.724), so a run never ends another run's workers on the same machine.
     """
+    if os.environ.get(NO_REAP_ENVIRONMENT):
+        return ""
     try:
         sys.path.insert(0, os.path.join(ROOT, "src"))
         try:
@@ -425,6 +467,7 @@ def run_watched(label, marker, workers, extra, environment, progress_path, say=p
 
 
 def _progress_modules():
+    """The test modules the progress log needs (`buildid`, `progress_log`, `redis_cleanup`, `reuse`), imported from this checkout."""
     sys.path.insert(0, os.path.join(ROOT, "src"))
     try:
         from tests import buildid, progress_log, redis_cleanup, reuse
@@ -493,6 +536,7 @@ def resume_sources(progress):
 
 
 def _write_lines(path, lines, mode="a"):
+    """Writes each of `lines` to `path` as one JSON line, appending unless `mode` says otherwise."""
     with open(path, mode, encoding="utf-8") as f:
         for line in lines:
             f.write(json.dumps(line) + "\n")
@@ -569,6 +613,7 @@ def start_progress_log(command_key, extra, base, directory=None, now=None, resum
 
 
 def load_runs():
+    """The durations of earlier runs (`RUNS_FILE`), or {} when there is none or it cannot be read."""
     try:
         with open(RUNS_FILE, encoding="utf-8") as f:
             return json.load(f)
@@ -577,6 +622,7 @@ def load_runs():
 
 
 def save_run(key, seconds, ok):
+    """Records how long `key` took and whether it passed; a file that cannot be written is left as it is."""
     runs = load_runs()
     if not ok and runs.get(key, {}).get("ok"):
         return  # a run that stopped early says nothing about how long the command usually takes
@@ -633,10 +679,17 @@ def rerun_failures(environment):
 
 
 def minutes(seconds):
-    return f"{seconds // 60} min {seconds % 60} s"
+    """OPS.396: a number of seconds in the standard HMS form (`2h 0m 0s`, `55m 12s`, `9s`); floats are rounded to whole seconds."""
+    whole = int(round(seconds))
+    hours, rest = divmod(whole, 3600)
+    mins, secs = divmod(rest, 60)
+    if hours:
+        return f"{hours}h {mins}m {secs}s"
+    return f"{mins}m {secs}s" if mins else f"{secs}s"
 
 
 def main(argv=None):
+    """The command line (see the module text); returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("command", choices=("quick", "area", "browser", "budget", "changed", "failed", "full", "env"))
     parser.add_argument("areas", nargs="*", help="for `area`: " + ", ".join(AREAS))
@@ -676,17 +729,20 @@ def main(argv=None):
         split = argv.index("--")
         argv, extra = argv[:split], argv[split + 1:]
     args = parser.parse_args(argv)
+    # `area` needs known areas, and no other command takes any
     if args.command == "area":
         unknown = [a for a in args.areas if a not in AREAS]
         if not args.areas or unknown:
             parser.error("`area` needs one or more of: " + ", ".join(AREAS))
     elif args.areas:
         parser.error(f"`{args.command}` takes no areas")
+    # `failed` keeps the last run's failures before this run empties the failure log
     if args.command == "failed":
         write_failed_nodeids()
         if not os.path.exists(FAILED_NODEIDS_FILE):
             parser.error("`failed` reruns what failed in the last run, and no failure is recorded (.test-failures.jsonl is empty "
                          "or absent): run `changed` first")
+    # --slot: this run's Redis slot, its databases (the stray-worker sweep ends workers there only) and at most SLOT_WIDTH workers
     stray_databases = None
     if args.slot is not None:
         sys.path.insert(0, os.path.join(ROOT, "src"))
@@ -708,6 +764,7 @@ def main(argv=None):
             # TEST.694: on main there is nothing to compare, but the full run itself is wanted: run it, without the list of failures the selection misses
             print(f"scripts/test.py full --check: {refusal} Running the full run without the check.", flush=True)
             args.check = False
+    # the preflight, with its repairs; `env` ends after it
     if args.command == "env" or not args.no_preflight:
         problems = _services().preflight(os.environ, browser=args.command != "quick",
                                          say=lambda text: print(f"scripts/test.py {args.command}: {text}", flush=True))
@@ -721,9 +778,10 @@ def main(argv=None):
             return 0
     if args.global_docs:
         os.environ["PLANETGEN_GLOBAL_DOCS"] = "1"
+    # the map's options go ahead of what came after `--`; `failed` gets its limit as seconds of test time: minutes x 60 x workers
     extra = depmap_options(args.command, args.base, args.check, round(args.limit * 60 * max(1, args.workers))) + extra
 
-    key = args.command + (" " + " ".join(args.areas) if args.areas else "")
+    key = args.command + (" " + " ".join(args.areas) if args.areas else "")  # the name of the command in the duration file and the log
     previous = load_runs().get(key)
     started = time.time()
     progress = start_progress_log(key, extra, args.base, resume=args.resume)
@@ -749,9 +807,9 @@ def main(argv=None):
     if said:
         print(f"scripts/test.py {key}: {said}", flush=True)
 
-    status = 0
-    totals = {}
-    restarts = []
+    status = 0  # the first failing phase's exit code
+    totals = {}  # the counts of every phase, added up
+    restarts = []  # what each service restart under a phase was
     try:
         os.remove(FAILURES_FILE)
     except OSError:
@@ -792,6 +850,7 @@ def main(argv=None):
                 environment["PLANETGEN_REQUIRE_BROWSER"] = "1"
             else:
                 environment.pop("PLANETGEN_REQUIRE_BROWSER", None)
+            # the phase waits at the host's memory gate for room for its workers
             with host_gate(label, workers, args.browser_worker_mb if label == "browser" else args.worker_mb):
                 if args.no_preflight:
                     code, counts = run_phase(pytest_command(marker, workers, extra_for_pytest), environment)
@@ -806,6 +865,7 @@ def main(argv=None):
                 totals[word] = totals.get(word, 0) + number
             if code not in (0, 5):  # 5: nothing collected in this phase
                 status = status or code
+        # a failed run: each failed test again alone, after a last look at the servers
         if status and not args.no_rerun:
             if not args.no_preflight:
                 _services().preflight(environment, browser=False, say=lambda text: print(

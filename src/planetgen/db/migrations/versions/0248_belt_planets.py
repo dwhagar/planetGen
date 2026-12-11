@@ -21,6 +21,7 @@ COLUMNS = ("belt_order", "belt_rank")
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` lacks, one statement a column."""
     connection = op.get_bind()
     for column in COLUMNS:
         if not helpers.exists_column(connection, "planets", column):

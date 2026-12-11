@@ -1,4 +1,9 @@
-{#- planetgen/web/templates/admin_queue_job.html -- /admin/queue/<run id>/job/<job id> (OPS.224): one job and every attempt it has had. -#}
+{#- planetgen/web/templates/admin_queue_job.html -- /admin/queue/<run id>/job/<job id> (OPS.224): one job and every attempt it has had.
+    Rendered by web/queue_page.py `admin_queue_job`.
+    Context: run_id, job (the job ledger's row from the API: attempts, class, claim_mb, waits), name (stage, command
+    and item), state_label, arguments (what the job was told to do, as indented JSON cut at 4,000 characters, "" for
+    none), attempts (a row per attempt: number, words, outcome, pid, started, ended, memory, cpu, error_kind,
+    error_text, stack_file). An attempt that left an error or a stack file gets a second table row for them. -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" aria-labelledby="job-heading">

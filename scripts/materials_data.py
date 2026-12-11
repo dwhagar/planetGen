@@ -3,13 +3,15 @@
 """
 The numbers typed in for the materials table (GEN.427), read by `build_materials_table.py`.
 
-Everything here was read from a named source on 2026-10-22 (the Handbook of Mineralogy pages, PubChem annotations, Seager et
-al. 2007 Tables 1 to 3) or is taken from a research part that read it (`docs/design/composition/body-composition-parts/`). The
-raw pages and papers are not kept in the repository; the values and the place they were read are.
+Everything here was read from a named source on 2026-10-22 (the Handbook of Mineralogy pages, PubChem annotations,
+[R3992: Tables 1 to 3]) or is taken from a research part that read it (`docs/design/composition/body-composition-parts/`).
+The raw pages and papers are not kept in the repository; the values and the place they were read are.
 """
 
 HANDBOOK = "handbook-mineralogy"
+"""str: The source key of the Handbook of Mineralogy pages."""
 WEBMINERAL = "webmineral"
+"""str: The source key of the Webmineral data pages."""
 
 # id: (value g/cm3, measured low, measured high or None, source key, how the value was taken)
 # "D(calc.)" is the density computed from the cell and formula; where the Handbook gives none the value is the middle
@@ -185,7 +187,7 @@ SEAGER_TABLE_2 = (
     (937.585, 5861.450), (1260.182, 6503.954), (1673.049, 7216.474), (2188.301, 8006.625), (2853.712, 8884.186),
     (3691.387, 9858.497), (4737.211, 10938.603), (6040.611, 12134.882), (7686.171, 13467.635),
 )
-"""tuple: [R3992: Table 2]. The table prints the density in kg per cubic metre but its numbers are in Mg/m3; they are
+"""tuple: [R3992: Table 2]. The table prints the density in kg per cubic meter but its numbers are in Mg/m3; they are
 multiplied by 1000 here (the table at 2.32 GPa reads 1.6366)."""
 
 # Part B table 2.1b, the other iron and light-element EOS rows. id: (model, rho0 kg/m3, K0 GPa, K0', source key, label, note)
@@ -234,6 +236,7 @@ ICE_VALID = {
     "ice_vii": {"p_mpa": [1700.0, 1000000.0], "t_k": [20.0, 1800.0]},
     "ice_x": {"p_mpa": [1700.0, 1000000.0], "t_k": [20.0, 1800.0]},
 }
+"""dict: The pressures, MPa, and the temperatures, K, each ice phase's row holds over (the `valid` of its density)."""
 LIQUID_WATER_POINT = (0.1, 300.0, 996.56)
 """tuple: Liquid water at 1 bar and 300 K, kg/m3 (Bollengier spline, part C): the check value of the table."""
 
@@ -386,6 +389,8 @@ VOCABULARY_ONLY = {
         "pyrrhotite", "pentlandite", "chalcopyrite", "oldhamite", "alabandite", "daubreelite", "osbornite",
         "sinoite", "khamrabaevite")},
 }
+"""dict: Each row no draw reads to why it is kept; the updates below add the mineral rows added as data and take off
+those a draw has since come to read."""
 
 # The rows GEN.1355 adds as data. The norm (physics/rock_types.py) names nepheline, leucite, hypersthene and wollastonite, so those four are reached; the rest no
 # recipe or taxon names yet. They are tagged here, as the item says the tags come with the rows, and lose the tag when a draw reads them.

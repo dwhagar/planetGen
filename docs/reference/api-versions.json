@@ -173,17 +173,27 @@
     },
     {
       "version": 15,
-      "first_release": null,
-      "pending": true,
+      "first_release": "8.0.5050",
       "items": [
-        "GEN.1976",
-        "DB.138"
+        "GEN.1976"
       ],
-      "summary": "The second hard step of a world's life schedule is named first_producers, not photosynthesis: its age column is life_age_first_producers_gyr and its stage name first_producers, and the life-air chart's classes say what each class's producers do. A system's stored location text is gone: the sector's name and the nearest systems are read, not copied.",
+      "summary": "The second hard step of a world's life schedule is named first_producers, not photosynthesis: its age column is life_age_first_producers_gyr and its stage name first_producers, and the life-air chart's classes say what each class's producers do.",
       "changes": [
         "life_age_photosynthesis_gyr is gone from planet and moon bodies: it is life_age_first_producers_gyr",
         "life_stage and the stage keys of GET /api/planets/<id>/life-air read first_producers where they read photosynthesis",
-        "GET /api/planets/<id>/life-air: each entry of classes has producer_step, the class's own words for the step",
+        "GET /api/planets/<id>/life-air: each entry of classes has producer_step, the class's own words for the step"
+      ]
+    },
+    {
+      "version": 16,
+      "first_release": null,
+      "pending": true,
+      "items": [
+        "DB.138",
+        "UX.330"
+      ],
+      "summary": "A system's stored location text is gone: the sector's name and the nearest systems are read, not copied.",
+      "changes": [
         "GET /api/sectors/<id>: a system of `systems` has no `location`; its `nearest` (stored nearest systems) says what was in it",
         "GET /api/systems/<id>: no `location` and no `sector_siblings`; it has `sector_name` (null for a standalone system), and `nearest_neighbors` was already there"
       ]

@@ -4,10 +4,11 @@
 Works on docs/reference/references-data.json after `build_references.py harvest` has run. For each author-year mention that is not yet
 tied to a paper, in this order:
 
-  1. triage    - a time stamp, a month, a sentence word or an organisation, standard, web page or program is labelled "not a paper"
+  1. triage    - a time stamp, a month, a sentence word or an organization, standard, web page or program is labeled "not a paper"
                  with what it is and a link (the labels are in references_curated.py);
   2. local     - a full citation elsewhere in the text (an arXiv number or DOI beside the mention, or an entry already resolved) is
-                 matched on first author, year and (for pairs) second author, at any author position;
+                 matched on the first author and a year within one (for a pair, both names side by side among the first five
+                 authors);
   3. crossref  - the rest are searched by author, year and the citing sentences; a record is accepted only when the first author and
                  year agree AND either the volume and first page appear beside the mention, or two title words appear in the citing
                  sentences, or (pairs) both authors agree with the year exact and one title word or the journal appears. A tie or a
@@ -16,10 +17,24 @@ tied to a paper, in this order:
 Every decision is written to the cache (authoryear_status[key]) so a later harvest does not lose it; the REFERENCES pages and the test
 in src/tests/test_references.py read it from there.
 
+More passes are run by hand: `openalex` (the same search at OpenAlex), `bare` (an arXiv number beside a mention without the word
+arXiv), `fulltext` (a full citation in a reference list gives the title), `hints` (a title a person identified) and `curated` (the
+hand decisions of references_curated.py); `review`, `probables`, `accept` and `lookup` serve a person who checks the review list,
+and `reset` forgets what the `search` pass found. Every command but `review`, `probables` and `lookup` ends with the report.
+
     python scripts/settle_references.py triage
     python scripts/settle_references.py local
     python scripts/settle_references.py search [--limit N] [--min-places N]
     python scripts/settle_references.py report
+    python scripts/settle_references.py openalex [--limit N]
+    python scripts/settle_references.py bare | hints | curated | reset
+    python scripts/settle_references.py fulltext [--extra DIR ...]
+    python scripts/settle_references.py review [--top N] [--offset N] [--min-places N] [--probable]
+    python scripts/settle_references.py probables [--top N] [--offset N] [--min-places N]
+    python scripts/settle_references.py accept --idx 3,5,10-14 [--min-places N]
+    python scripts/settle_references.py lookup < lines
+
+`--workers N` (8) sets the threads of the searches.
 """
 import argparse
 import json
@@ -30,23 +45,29 @@ import sys
 import urllib.parse
 from collections import defaultdict
 
+# this script's folder first on the import path, so the two scripts beside it import
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_references as br  # noqa: E402
 import references_curated as cur  # noqa: E402
 
 
 def split_key(key):
+    """`(first, second, kind, year)` of a status key `first|second|kind|year`, the year as a number."""
     a, b, kind, y = key.split("|")
     return a, b, kind, int(y)
 
 
 def fam_match(family, name):
-    """A cited name matches an author's family name when they agree after folding, also for 'Di Stefano' cited as 'Stefano'."""
+    """
+    A cited name matches an author's family name when they agree after folding (`ae`, `oe` and `ue` read as `a`, `o` and `u`), also for
+    'Di Stefano' cited as 'Stefano'; a name of five letters or more may also begin the other. The cited name needs three letters.
+    """
     f, n = (br.fold(re.sub(r"(?i)ae|oe|ue", lambda m: m.group(0)[0], t)) for t in (family, name))
     return bool(n) and len(n) >= 3 and (f == n or f.endswith(n) or (len(f) >= 5 and n.startswith(f)) or (len(n) >= 5 and f.startswith(n)))
 
 
 def snippets(c, key):
+    """The citing sentences of a key: those the harvest kept (`ctxs`, or its single `ctx`), else those kept on its status."""
     v = c["candidates"]["authoryear"].get(key) or {}
     s = list(v.get("ctxs") or [])
     if not s and v.get("ctx"):
@@ -56,19 +77,26 @@ def snippets(c, key):
 
 
 def status_of(c, key):
+    """The status of a key in the cache, made (with its number of places and no match) the first time it is asked for."""
     return c.setdefault("authoryear_status", {}).setdefault(key, {"n": c["candidates"]["authoryear"].get(key, {}).get("n", 0), "matched": []})
 
 
 def tied(v):
+    """True when the status `v` ties its key to at least one source."""
     return bool(v.get("matched"))
 
 
 def settled(v):
+    """True when the status `v` is tied or labeled not a paper."""
     return tied(v) or bool(v.get("not_a_paper"))
 
 
 # ---------------------------------------------------------------------------------------------------------------- triage
 def cmd_triage(c):
+    """
+    `triage`: labels each unsettled key whose first name is in `NOISE` (a time stamp, a month, a sentence word) or `NOT_PAPERS` (an
+    organization, standard, web page or program) of references_curated.py as not a paper.
+    """
     n_noise = n_np = 0
     for key in list(c["candidates"]["authoryear"]):
         v = status_of(c, key)
@@ -88,6 +116,7 @@ def cmd_triage(c):
 
 # ---------------------------------------------------------------------------------------------------------------- local
 def entry_index(c):
+    """Each identifier of a source in the list (its DOI, its arXiv number, its key), in lower case -> its key."""
     ids = {}
     for k, e in c["entries"].items():
         if e.get("doi"):
@@ -99,7 +128,10 @@ def entry_index(c):
 
 
 def authors_fit(e, a, b, kind, year):
-    """True when entry e carries author a (and, for a pair, b right after it) with a year within one of the cited year."""
+    """
+    True when entry e has a year within one of the cited year and author a: for a pair, a and b side by side among its first five
+    authors; otherwise a as its first author.
+    """
     ey = e.get("year")
     if not ey or abs(int(ey) - year) > 1:
         return False
@@ -110,6 +142,7 @@ def authors_fit(e, a, b, kind, year):
 
 
 def ids_in(text):
+    """The arXiv numbers (without their version) and the DOIs written in `text`, in lower case."""
     out = []
     for m in br.ARXIV.finditer(text):
         out.append(re.sub(r"v\d+$", "", m.group(1)).lower())
@@ -123,11 +156,14 @@ def ids_in(text):
 
 
 BARE_ARXIV = re.compile(r"(?<![\d.])((?:0[7-9]|1\d|2[0-6])(?:0[1-9]|1[0-2])\.\d{4,5}|[a-z]+(?:-[a-z]+)?/\d{7})(?:v\d+)?(?![\d])")
+"""re.Pattern: An arXiv number written without the word arXiv: new style of 2007 to 2026 (`YYMM.NNNNN`) or old (`astro-ph/NNNNNNN`),
+its version left out of the group."""
 
 
 def cmd_bare(c):
     """An arXiv number written beside a mention without the word 'arXiv' (for example 'Wipperfurth 2020 (1907.12184)'): fetch the paper
-    and tie the mention when the cited name is one of its first authors and the year is within two."""
+    and tie the mention when the cited name is one of its first four authors (for a pair, both names are) and its year is at most two
+    before or one after the cited year."""
     want = {}
     for key in c["candidates"]["authoryear"]:
         v = status_of(c, key)
@@ -169,9 +205,12 @@ def cmd_bare(c):
 
 
 FULLCITE = re.compile(r"^\W{0,6}([A-Z][^\W\d_][\w'\u2019\-]*),\s+[A-Z]\..{0,160}?\(((?:19|20)\d\d)[a-z]?\)\.?\s*[_*\"\u201c]*([^.?!\n]{12,220})", re.M)
+"""re.Pattern: A full citation at the start of a line of a reference list: family name, initials, the year in parentheses and the
+title after it (groups: name, year, title)."""
 
 
 def title_sim(a, b):
+    """How alike two titles are, from 0 to 1 (difflib's ratio, on their lower-case letters, digits and spaces)."""
     import difflib
     na, nb = (re.sub(r"[^a-z0-9 ]", "", t.lower()) for t in (a, b))
     return difflib.SequenceMatcher(None, na, nb).ratio()
@@ -180,7 +219,8 @@ def title_sim(a, b):
 def cmd_fulltext(c, extra, workers):
     """Reference lists in the text write full citations ('Cockell, C. S. (2006). Title. Journal'). For a mention that is still open, take
     the title written there for the same first author and a year within one, look the title up, and tie the mention only when the
-    record's title is a near copy (similarity 0.9 or more) and its first author and year agree."""
+    record's title is a near copy (similarity 0.9 or more), the cited name is one of its first two authors (for a pair, the second
+    name one of its first four), and its year is within one of the year written with the title. `extra` names more folders to read."""
     titles = {}
     for pth, label in br.iter_texts(extra):
         t = br.read(pth)
@@ -231,7 +271,9 @@ def cmd_fulltext(c, extra, workers):
 def cmd_hints(c, workers):
     """HINTS in references_curated.py give, for a key, the title (or the start of it) that a person identified from the citing sentences.
     The key is tied only when Crossref returns a record whose title is a near copy of the hint (similarity 0.75), whose author list
-    contains the cited first author (and second author for a pair), and whose year is within two of the cited year."""
+    contains the cited first author (and second author for a pair), and whose year is within two of the cited year. The first name
+    must be among the record's first three authors and the second among its first four; a correction notice is never taken. A hint
+    that finds nothing is printed with why."""
     items = [(k, t) for k, t in cur.HINTS.items() if k in c["candidates"]["authoryear"] and not tied(status_of(c, k))]
 
     def one(item):
@@ -277,6 +319,12 @@ def cmd_hints(c, workers):
 
 
 def cmd_local(c):
+    """
+    `local`: ties each unsettled key from what the list already holds: (a) an arXiv number or DOI in its citing sentences whose source
+    in the list fits (`authors_fit`); else (b) the sources in the list that fit, those of the exact year preferred. For a citation of
+    one author only sources of one author or of the exact year count, and it is tied to those of the exact year, or else only to a
+    single candidate. At most three sources are recorded by name.
+    """
     ents = c["entries"]
     ids = entry_index(c)
     byfam = defaultdict(list)  # last token of a family name -> entry keys (first four authors)
@@ -304,7 +352,7 @@ def cmd_local(c):
             v["evidence"] = "an identifier beside the mention (arXiv number or DOI) belongs to a paper whose authors and year fit"
             n_id += 1
             continue
-        # (b) a record already in the list: author at any early position, year within one (pairs: both names, side by side)
+        # (b) a record already in the list: the first author (pairs: both names, side by side, among the first five), year within one
         cand = [k for k in set(byfam.get(br.fold(a), [])) if authors_fit(ents[k], a, b, kind, y)]
         if kind == "one":
             cand = [k for k in cand if len(ents[k]["authors"]) == 1 or int(ents[k].get("year") or 0) == y]
@@ -319,6 +367,7 @@ def cmd_local(c):
 
 # ---------------------------------------------------------------------------------------------------------------- search
 def content_words(texts):
+    """The content words (`br.words`) of all the citing sentences."""
     w = set()
     for t in texts:
         w |= br.words(t)
@@ -326,6 +375,7 @@ def content_words(texts):
 
 
 def nums_after(texts):
+    """Every number of one to six digits in the sentences that is not part of a decimal number, as text (for the volume and page check)."""
     out = set()
     for t in texts:
         out |= set(re.findall(r"(?<![\d.])\d{1,6}(?![\d.]\d)", t))
@@ -334,7 +384,10 @@ def nums_after(texts):
 
 DOMAIN_CT = ("Icarus Astrophysical Journal Astronomy Astrophysics Geophysical Research Planetary Space Science Nature Astrobiology Geochimica "
              "Monthly Notices Royal Astronomical Society Earth Letters Physical Review Chemistry Physics")
+"""str: Words of the project's journals, sent as the container-title query of the first Crossref search of a key."""
+
 _VOCAB = {}
+"""dict: The subject-area words `vocab` finds (word -> papers), filled once per run."""
 
 
 def vocab(c):
@@ -350,6 +403,7 @@ def vocab(c):
 
 
 _JOURNALS = set()
+"""set: The project's journals `domain_journals` finds, filled once per run."""
 
 
 def domain_journals(c):
@@ -362,17 +416,21 @@ def domain_journals(c):
 
 
 def relevance(c, e):
+    """How many subject-area words (`vocab`) the title and journal of the record `e` hold."""
     v = vocab(c)
     return len({w for w in br.words((e.get("title") or "") + " " + (e.get("journal") or "")) if w in v})
 
 
 class SearchFailed(Exception):
+    """A query that still failed after every retry (`cr_items`, `oa_items`); `search` and `openalex` leave its key untried for a later run."""
+
     pass
 
 
 def cr_items(params):
     """One Crossref query. A rate limit (HTTP 429) is waited out; a query that still fails raises SearchFailed so the key is retried
-    on a later run instead of being recorded as 'nothing found'."""
+    on a later run instead of being recorded as 'nothing found'. Any HTTP error but 400 and 404 (which mean nothing found), and any
+    network or reply error, is retried, seven tries in all, waiting 3 seconds and twice as long after each failure up to 60."""
     import time
     import urllib.error
     import urllib.request
@@ -392,6 +450,14 @@ def cr_items(params):
 
 
 def score(c, item, a, b, kind, y, words, nums, text_fold):
+    """
+    The score of one search record `item` for the mention (`a`, `b`, `kind`, `y`), or None when its authors do not fit (for a pair, a
+    and b side by side among its first five; otherwise a as its first author), its year is more than one from the cited year, or it
+    is a correction notice. `words`, `nums` and `text_fold` are the content words, the numbers and the lower-case text of the citing
+    sentences. The score adds 5 for the volume and first page in the sentences, 2 for each title word there, 2 for the journal there,
+    3 for the exact year, 1 for a citation of two or more authors or a record of one, up to 6 for subject-area words, 4 for one of the
+    project's journals, and half the base-10 logarithm of one plus its citations.
+    """
     au = item.get("author") or []
     if not au:
         return None
@@ -454,6 +520,13 @@ def accept(ranked, kind):
 
 
 def search_key(c, key, override=None):
+    """
+    The Crossref search for the mention `key`: three queries within a year of the cited year (the author in the project's journals,
+    the author with the words of the citing sentences, and the names, year and the words after the year in the first sentence),
+    every record scored (`score`) and judged (`accept`). `override` is an `ALIASES` entry (first name, second name, year or None,
+    title words): it replaces the cited names, and the year when it gives one, and adds its words. Returns `{"accepted", "why"}`, with
+    `near` (the three best records, the project's journals first) and `probable` when nothing is accepted. Raises `SearchFailed`.
+    """
     a, b, kind, y = split_key(key)
     sn = snippets(c, key)
     if override:
@@ -493,6 +566,10 @@ def search_key(c, key, override=None):
 
 
 def apply_result(c, key, res):
+    """
+    Records a search result on its key: marks it tried at Crossref, then ties it to the accepted record (added to the list), or puts it
+    on the review list with why, the nearest records and the probable one.
+    """
     v = status_of(c, key)
     tried = v.setdefault("tried", [])
     if "crossref" not in tried:
@@ -510,6 +587,11 @@ def apply_result(c, key, res):
 
 
 def cmd_search(c, limit, min_places, workers):
+    """
+    `search`: searches Crossref, `workers` at a time, for each unsettled key not yet tried there that is cited in `min_places` places or
+    more and dated 1900 or later, the key cited in the most places first (only the first `limit` when it is not 0). The cache is
+    saved after every 200 keys; a key whose search failed stays untried.
+    """
     aliases = {k: v for k, v in cur.ALIASES.items()}
     todo = []
     for key in c["candidates"]["authoryear"]:
@@ -568,7 +650,7 @@ def oa_items(params):
         except (OSError, ValueError):
             time.sleep(min(60, 3 * 2 ** i))
     else:
-        raise SearchFailed(url.split("api_key")[0][:200])
+        raise SearchFailed(url.split("api_key")[0][:200])  # the message ends before the key, so the key is never printed
     out = []
     for w in res:
         doi = (w.get("doi") or "").replace("https://doi.org/", "").lower()
@@ -589,6 +671,11 @@ def oa_items(params):
 
 
 def openalex_key(c, key):
+    """
+    The OpenAlex search for the mention `key`: two queries on the cited first name and the three years around the cited one (with the
+    words of the citing sentences, and the author's most cited works), scored and judged as a Crossref search. Returns `{"accepted",
+    "why", "probable"}`; raises `SearchFailed`.
+    """
     a, b, kind, y = split_key(key)
     sn = snippets(c, key)
     words = content_words(sn)
@@ -610,6 +697,11 @@ def openalex_key(c, key):
 
 
 def cmd_openalex(c, limit, workers):
+    """
+    `openalex`: the same search at OpenAlex, `workers` at a time, for each unsettled key not yet tried there and dated 1900 or later,
+    the key cited in the most places first (only the first `limit` when it is not 0). A key found is tied; a key on the review list
+    that has no probable record takes OpenAlex's. The cache is saved after every 200 keys.
+    """
     if not os.environ.get("OPENALEX_API_KEY"):
         br.log("OPENALEX_API_KEY is not set; the pass runs without a key and is rate limited")
     todo = [k for k, v in c.get("authoryear_status", {}).items() if not settled(v) and "openalex" not in v.get("tried", []) and split_key(k)[3] >= 1900]
@@ -617,7 +709,7 @@ def cmd_openalex(c, limit, workers):
     if limit:
         todo = todo[:limit]
     br.log("keys to search in OpenAlex:", len(todo))
-    vocab(c), domain_journals(c)
+    vocab(c), domain_journals(c)  # fill the shared word and journal sets before the threads start
 
     def one(key):
         try:
@@ -649,6 +741,9 @@ def cmd_openalex(c, limit, workers):
 
 # ---------------------------------------------------------------------------------------------------------------- report
 def counts(c):
+    """
+    `[keys, places]` of each outcome: `tied`, `not` (not a paper) and `review` (every other key, whether it was searched or not).
+    """
     out = {"tied": [0, 0], "not": [0, 0], "review": [0, 0]}
     for k, v in c.get("authoryear_status", {}).items():
         n = v.get("n", 0)
@@ -683,6 +778,10 @@ def probables(c, min_places):
 
 
 def cmd_probables(c, min_places, offset, top):
+    """
+    `probables`: prints `top` probables from `offset`, one line each: its index (for `accept`), places, key, the citing sentence around
+    the year, and the probable record.
+    """
     for i, (n, k, v) in list(enumerate(probables(c, min_places)))[offset:offset + top]:
         sn = snippets(c, k)
         y = k.split("|")[3]
@@ -702,13 +801,17 @@ def cmd_accept(c, spec, min_places):
             idx |= set(range(int(lo), int(hi) + 1))
         elif part.strip():
             idx.add(int(part))
-    done = 0
+    done, failed = 0, []
     for i in sorted(idx):
         n, k, v = rows[i]
         doi = v["review"]["probable"]
         res = None
-        for it in cr_items({"filter": "doi:" + doi, "rows": "1", "mailto": br.MAILTO}):
-            res = it
+        try:
+            for it in cr_items({"filter": "doi:" + doi, "rows": "1", "mailto": br.MAILTO}):
+                res = it
+        except SearchFailed:      # OPS.395: one query that fails every try must not lose the ties made so far (the cache is saved after the command)
+            failed.append(k)
+            continue
         if not res:
             continue
         e = br.crossref_entry(res)
@@ -721,6 +824,8 @@ def cmd_accept(c, spec, min_places):
         v.pop("review", None)
         done += 1
     br.log("tied", done)
+    if failed:
+        br.log("not reached at Crossref (left on the review list, run accept again for them):", len(failed), ", ".join(failed))
 
 
 def cmd_lookup(c):
@@ -747,7 +852,10 @@ def cmd_lookup(c):
 
 def apply_curated(c):
     """Apply the hand decisions in references_curated.py: PICKS (key -> DOI or arXiv id, checked against the record), RECORDS (a
-    pre-DOI paper or book written out in full, with a search link) and DROPS (key -> why it is not a paper after all)."""
+    pre-DOI paper or book written out in full, with a search link) and DROPS (key -> why it is not a paper after all). A PICK is
+    refused unless the cited name is among the record's first three authors (a name of `ORG_PICKS` skips this) and its year is within
+    five; a PICK already tied by hand is not fetched again. DEMOTE puts a key the search tied to a namesake back on the review list,
+    and a DROP does not undo a tie."""
     ents = c["entries"]
     for key, ref in cur.PICKS.items():
         if key not in c["candidates"]["authoryear"]:
@@ -772,7 +880,7 @@ def apply_curated(c):
         if not (fam_ok and yr_ok):
             br.log("PICK refused (author or year disagree):", key, ref, au[:2], e.get("year"))
             continue
-        k = ref if not ref.startswith("arXiv:") else ref
+        k = ref if not ref.startswith("arXiv:") else ref  # both branches give `ref`: the key is the reference as written
         e.setdefault("src", "crossref")
         e["via"] = "chosen by hand from the citing sentences; author and year checked against the record"
         ents.setdefault(k, e)
@@ -815,11 +923,18 @@ def apply_curated(c):
 
 
 def cmd_reset(c):
-    """Forget every search result (not the triage or the local ties) so the search can be run again with a changed rule."""
+    """
+    Forget every search result (not the triage or the local ties) so the search can be run again with a changed rule: the records the
+    `search` pass added leave the list, every key tried at Crossref loses its `tried` list and its review, and every such key whose
+    evidence begins like a reason of `accept` is untied. A key a person tied (`hand`: the `accept` command, a PICK, a hand-identified title) is
+    left as it is, with its record (OPS.395: reset untied the probables a person had accepted, whose evidence reads like `accept`'s).
+    """
     gone = [k for k, e in c["entries"].items() if e.get("via") == "crossref search on author, year and the citing sentences"]
     for k in gone:
         del c["entries"][k]
     for v in c.get("authoryear_status", {}).values():
+        if v.get("hand"):
+            continue
         if "crossref" in v.get("tried", []):
             v.pop("tried", None)
             v.pop("review", None)
@@ -830,21 +945,24 @@ def cmd_reset(c):
 
 
 def cmd_report(c):
+    """Prints the keys and places of each outcome (`counts`)."""
     for g, (k, n) in counts(c).items():
         print("%-7s %5d keys %6d places" % (g, k, n))
 
 
 def main():
+    """Runs one command on the cache; the commands that change it save it."""
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["triage", "local", "search", "report", "reset", "review", "curated", "lookup", "probables", "accept", "bare", "fulltext", "hints", "openalex"])
-    ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--min-places", type=int, default=1)
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--limit", type=int, default=0)  # search, openalex: at most this many keys (0: all)
+    ap.add_argument("--min-places", type=int, default=1)  # search, review, probables, accept: keys cited in this many places or more
+    ap.add_argument("--workers", type=int, default=8)  # threads of search, openalex, hints and fulltext
+    # review, probables: how many to print, from which one
     ap.add_argument("--top", type=int, default=40)
     ap.add_argument("--offset", type=int, default=0)
-    ap.add_argument("--probable", action="store_true")
-    ap.add_argument("--idx", default="")
-    ap.add_argument("--extra", nargs="*", default=[])
+    ap.add_argument("--probable", action="store_true")  # review: only the keys that have a probable record
+    ap.add_argument("--idx", default="")  # accept: the probables to tie, as `probables` numbers them ('3,5,10-14')
+    ap.add_argument("--extra", nargs="*", default=[])  # fulltext: more folders to read
     a = ap.parse_args()
     c = br.load_cache()
     if a.cmd == "triage":
@@ -876,6 +994,7 @@ def main():
         return
     elif a.cmd == "curated":
         apply_curated(c)
+    # search saves after every 200 keys itself; review, probables and lookup returned above without the report
     if a.cmd in ("triage", "local", "reset", "curated", "accept", "bare", "fulltext", "hints", "openalex"):
         br.save_cache(c)
     cmd_report(c)

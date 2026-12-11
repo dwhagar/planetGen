@@ -5,14 +5,18 @@ Asteroid Belt Generation
 ========================
 
 This module contains the `AsteroidBelt` class, which provides a representation
-for asteroid belts within a star system. It also includes utility functions
-related to planet mass ranges, which are used by both planets and asteroid belts.
+for asteroid belts within a star system, and the helpers the belt and its
+builders share: the light and the aluminum-26 a belt's bodies are made under
+(`ring_light_ratio`, `lit_distance_au`, `star_al26_ratio`), its size law and its
+settled state at the star's age (`size_law`, `present_state`, `present_settled`),
+the one place a member's row is made (`member_row`) and the map of the star each
+belt of this run was made around (`_STARS`).
 
 `format_composition_summary` is a shared, module-level extraction of `AsteroidBelt`'s own
-formatting logic, reused as-is by `asteroidFieldData.AsteroidField` -- a
+formatting logic, reused as-is by `phenomena.asteroid_field.AsteroidField` -- a
 standalone asteroid field encountered in open space is physically the same
 thing (density + mineral composition), just without a host star/orbit --
-so that field-specific class delegates to these rather than duplicating
+so that field-specific class delegates to it rather than duplicating
 this module's logic.
 """
 
@@ -60,7 +64,7 @@ def format_composition_summary(composition):
 
 
 def star_al26_ratio(system_config, star):
-    """The aluminium-26 the star was born with (`radiogenic.star_al26_ratio`); a star with no [Fe/H] or age (a binary's proxy) takes its galaxy's mean."""
+    """The aluminum-26 the star was born with (`radiogenic.star_al26_ratio`); a star with no [Fe/H] or age takes its galaxy's mean."""
     shape = getattr(system_config, "GALAXY_SHAPE", None)
     ratio = radiogenic.star_al26_ratio(star, shape)
     return radiogenic.al26_mean(shape, getattr(star, "metallicity_fe_h", None)) if ratio is None else ratio
@@ -128,20 +132,23 @@ def member_row(body, entry):
 
 
 _STARS = weakref.WeakKeyDictionary()
-"""The star each belt of this run was made around (`AsteroidBelt.shorten_to` reads it). Kept apart from the belt so it is never one of its stored attributes."""
+"""weakref.WeakKeyDictionary: The star each belt of this run was made around, by the belt (a belt puts itself in when it is made, and so does a `trojan_region.TrojanRegion`). The belt's members, `settle_to_mass`,
+`receive`, `shift_by` and `shorten_to` read it, and `late_accretion` asks it whose belt a belt is. Kept apart from the belt so it is never one of its stored attributes; a belt read back from a store is not in it."""
 
 
 class AsteroidBelt:
     """
     A basic class to store information for an asteroid belt.
 
-    This class serves as a simple container for the properties of an asteroid
-    belt, primarily its orbital distance and boundaries.
+    It holds the belt's stretch of orbits, the mass its disk's solids leave at the
+    star's age and the largest body, its composition, where it came from (the
+    origin fields below, GEN.1068) and its stored members, which are drawn on first
+    use (`members`). The star it was made around is kept apart from it (`_STARS`).
 
     `body_type` is always `'a'` here -- see `Planet`'s class docstring for how
     this is a shared discriminator with `Planet.body_type` (values `'t'`/`'g'`),
-    used by `StarSystem` to tell the two classes apart within its single
-    mixed `planets` list.
+    used by `StarSystem` to tell the two classes apart within the mixed list of
+    planets and belts it keeps for each star (`Host.orbiters`).
 
     Attributes:
         distance (float): The average distance of the asteroid belt from the star in AU.
@@ -182,13 +189,17 @@ class AsteroidBelt:
     origin_sentence = None
     scatter_fates = None
     scatter_giant_au = None
+    """float or None: The distance, AU, of the giant that swept an outer disk (see `__init__`); the disk's scattered members are placed from it. Not stored."""
     captured_mass_kg = 0.0
+    """float: The mass the planets' irregular moons took from this belt, kg (`irregular_moons` adds what it takes). Not stored: the planets' own sets say what they hold."""
     mass_set_kg = None
     """float or None: The mass a later event left the belt (`settle_to_mass`: the mass its star's loss and the envelope took from it, GEN.1924), which its members are drawn for. Set only where such an event acted. Not stored."""
     swept_kg = None
     """dict or None: Where the mass an outer disk lost went (GEN.1308, `physics/swept_hand_on.hand_on`: `ejected`, `implanted`, `captured`, `other`, kilograms); set by `belt_birth.hand_on`. Not stored."""
     scatter_giant_kg = None
     scatter_giant_radius_km = None
+    """float or None: The mass, kg, and the radius, km, of the giant that swept an outer disk, set by `belt_birth` when it builds the belt; `belt_birth.hand_on` and `disk_ejection` read them for the giant's Safronov
+    number. Not stored."""
     swarm_kg = 0.0
     """float: The part of `swept_kg["other"]` the outermost giant's trojan swarm holds (GEN.1150, `swept_hand_on.trojan_part`), kg; set by `belt_birth.hand_on`, read by `trojan_region.build`. Not stored: the regions made from it are."""
     lagrange_point = libration_amplitude_deg = libration_phase_deg = mean_eccentricity = mean_inclination_deg = None
@@ -203,13 +214,13 @@ class AsteroidBelt:
     """tuple: What the star's evolution did to the belt, one sentence per event, in order (GEN.1232: `physics/belt_history`, run by `remnant_orbits` for the giant branch and the mass loss). Stored as one
     paragraph (`asteroid_belts.history_text`) and shown on the belt's page; empty for a belt nothing has happened to."""
 
-    def __init__(self, system_config: SystemConfig, star, distance, lower_limit, upper_limit, origin=None, scatter_fates=None, scatter_giant_au=None, giants_au=()): # Added system_config
+    def __init__(self, system_config: SystemConfig, star, distance, lower_limit, upper_limit, origin=None, scatter_fates=None, scatter_giant_au=None, giants_au=()):
         """
         Initializes an AsteroidBelt object.
 
         Args:
             system_config (SystemConfig): The shared SystemConfig object for the system.
-            star: The star (or binary proxy) the belt orbits; its luminosity and the aluminium-26 it was born with decide the taxa (GEN.473).
+            star: The star (or binary proxy) the belt orbits; its luminosity and the aluminum-26 it was born with decide the taxa (GEN.473).
             distance (float): The average distance from the star in AU.
             lower_limit (float): The inner boundary of the belt in AU.
             upper_limit (float): The outer boundary of the belt in AU.
@@ -218,7 +229,7 @@ class AsteroidBelt:
             giants_au (tuple, optional): The orbits, AU, of the gap-opening giants (`cai_zone.giants_of`, where they formed) of the system; the inclusion share of the belt's zone reads them (GEN.1992), and its makeup keeps them.
             scatter_giant_au (float, optional): The distance of the giant that swept that disk; the resonant, scattered and crossing members of the disk are placed from it (GEN.1092). Not stored: the members it placed are.
         """
-        self.system_config = system_config # Store system_config
+        self.system_config = system_config
         self.distance = distance
         self.lower_limit = lower_limit
         self.upper_limit = upper_limit
@@ -239,7 +250,9 @@ class AsteroidBelt:
         self.chondrite_group = self.makeup.detail["group"]
 
     _members = None
+    """list or None: The member rows once they are drawn or read back (`members`); `None` until then, and again whenever the belt changes, so they are drawn for the belt as it then stands."""
     _secular_planets = ((), ())
+    """tuple: `(axes in AU, masses in kg)` of the planets that stand beside the belt (`give_secular_planets`); empty until the system gives them."""
     cleared_spans = ()
     """tuple: The `(low, high)` stretches of the belt the giants cleared (GEN.1092, `belt_origin.BeltOrigin.cleared_spans`); the members are not placed in them. Not stored: a belt read back keeps the members it was saved with."""
 
@@ -336,6 +349,11 @@ class AsteroidBelt:
         return dry_oxidation.belt_dry(detail["dust_enrichment"], detail["dry_distance_au"], snow_line_au, detail["al26_ratio"], host, detail["cai_giants_au"])
 
     def _draw_members(self):
+        """
+        The member rows of the belt as it stands; none for a belt with no star known (one read back from a store) or with nothing left. The ledger is the one settled for the belt (for `mass_set_kg` when a
+        later event set the mass); each stored body gets a roster entry from the belt's own stream (`belt_roster.draw_roster`) and the page's body (`belt_page.member_bodies`), and the orbits are as a
+        companion star's forcing leaves them (`_force_by_companions`).
+        """
         star = _STARS.get(self)
         if star is None:
             return []
@@ -387,8 +405,8 @@ class AsteroidBelt:
     def shorten_to(self, upper_limit):
         """
         Cuts the belt back to end at `upper_limit` AU (the orbits the star holds, once its age is final): the mass it formed with, what the giants cleared and what was scattered shrink with
-        the disk's solids between the limits, and the mass left after the star's age is worked out again. Returns False, and changes nothing, for a belt that was not made in this run or
-        whose stretch would be narrower than `belt_origin.MIN_BELT_RATIO`.
+        the disk's solids between the limits, and the mass left after the star's age is worked out again. Returns True for a belt it cut, and for one that already ends at or inside `upper_limit` (nothing to cut). Returns False, and
+        changes nothing, for a belt that reaches past it and was not made in this run or has no origin, or whose stretch would be narrower than `belt_origin.MIN_BELT_RATIO`.
         """
         star = _STARS.get(self)
         if star is None or self.origin is None or upper_limit >= self.upper_limit:

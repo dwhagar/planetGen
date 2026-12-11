@@ -43,7 +43,7 @@ from planetgen.physics import imf, remnant_mass
 from planetgen.physics import stellar_evolution as evolution, unit_registry as units
 from planetgen.util import draw
 
-_kg_to_msun = units.converter("kg", "Msun")
+_kg_to_msun = units.converter("kg", "Msun")       # kilograms to solar masses, looked up once when the module loads
 
 MEMBERS_STREAM = "members"
 """str: The suffix of a row's seed that names the stream its tree is drawn from (and, later, `planets`)."""
@@ -53,9 +53,13 @@ SCREEN_SALTS = {"companion": 0x9E3779B97F4A7C15, "recycled": 0xD1B54A32D192ED03,
 """dict: What `screen_unit` mixes into the seed for each question it answers, so the questions are independent."""
 
 _MASK = (1 << 64) - 1
+"""int: The low 64 bits: what keeps the arithmetic of `screen_unit` that of a 64-bit integer."""
 _STAR_COLUMN = {name: i for i, name in enumerate(store.BRIGHT_STAR_COLUMNS)}
+"""dict: The place of each column in a `bright_stars` row (`store.BRIGHT_STAR_COLUMNS`), by its name."""
 _PHENOMENON_COLUMN = {name: i for i, name in enumerate(store.PHENOMENON_SCATTER_COLUMNS)}
+"""dict: The place of each column in a `phenomenon_scatter` row (`store.PHENOMENON_SCATTER_COLUMNS`), by its name."""
 _LOOKUP_SEEDS = 1000
+"""int: The most seeds one query of `_ids_by_seed` asks for (the length of its `IN` list)."""
 
 Written = collections.namedtuple("Written", "rows systems")
 """namedtuple: What an insert reports: the rows written and how many of them are systems with members."""
@@ -226,7 +230,7 @@ def star_tree(row, keep_single=False):
     The member tree of one `bright_stars` row (`store.BRIGHT_STAR_COLUMNS` order), or `None` for a single object, which the scatter stores no
     members for. `keep_single` returns a single object's one-member tree instead: it carries the single object's own flags (a lone Be star, a
     runaway, a white dwarf that is a merger product), which the scatter passes do not store (the type audit, TEST.164, counts them).
-    The row is the placed object: a star of its stored mass, birth mass and age (a white dwarf, class VII, a white dwarf), and the system is as old as the star. A runaway star (`runaway_draw`) carries the flag of its channel on
+    The row is the placed object: a star of its stored mass, birth mass and age (a row of class VII is placed as a white dwarf), and the system is as old as the star. A runaway star (`runaway_draw`) carries the flag of its channel on
     member 0, and a supernova-channel runaway that kept a compact companion has it in its tree. A massive star under
     `tuning.YOUNG_GROUP_AGE_MAX_YR` may be born in a young group (`multistar.draw_young_group`, GEN.327): a `group` node
     while it is younger than the group's decay age, the hierarchy the group left otherwise.
@@ -297,6 +301,11 @@ def _ids_by_seed(conn, table, above_id, seeds):
 
 
 def _write(conn, table, rows, trees_of, seed_index, insert, epoch_unix, batch_size):
+    """
+    Writes `rows` to `table` in batches of `batch_size` with `insert`, and stores the member trees of the rows that have them (`trees_of(batch, conn)`, pairs of a row's place in the batch and its
+    tree). A tree is stored under the id its row got, so the table's highest id is read before a batch with trees is written and the new rows are found again above it by their seeds (`_ids_by_seed`);
+    rows of one seed take those ids in order. Returns the `Written` of all the batches.
+    """
     written = systems = 0
     rows = iter(rows)
     while True:
@@ -359,7 +368,7 @@ def write_committed(conn, write, rows, epoch_unix, label="Scatter write"):
         write (callable): `insert_bright_stars` or `insert_phenomenon_scatter`.
         rows (list): The batch, kept whole for a retry.
         epoch_unix (float): As the writers take it.
-        label (str): What the log calls the batch.
+        label (str): Not read by this function. `write_once` passes its own on, and names the batch with it in its error.
 
     Returns:
         Written: What `write` reported for the batch that landed.
@@ -368,6 +377,7 @@ def write_committed(conn, write, rows, epoch_unix, label="Scatter write"):
         pymysql.err.OperationalError: Any other error, or a deadlock that persists through the granted try.
     """
     def attempt(c):
+        """One try of the batch on the connection `c`: a READ COMMITTED transaction of its own, committed when the write returns."""
         c.commit()          # a connection that just read has a transaction open, and MySQL refuses the next line inside one
         c.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
         written = write(c, rows, epoch_unix)
@@ -433,6 +443,7 @@ def phenomenon_writer(shape):
     name `write_once` looks the table up by, and carries the shape its trees are drawn at).
     """
     def insert_phenomenon_scatter_at(conn, rows, epoch_unix=None, batch_size=5000):
+        """`insert_phenomenon_scatter` with this galaxy's shape."""
         return insert_phenomenon_scatter(conn, rows, epoch_unix, batch_size, shape=shape)
     insert_phenomenon_scatter_at.__name__ = "insert_phenomenon_scatter"
     insert_phenomenon_scatter_at.shape = shape

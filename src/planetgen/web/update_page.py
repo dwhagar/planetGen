@@ -24,7 +24,7 @@ REFRESH_SECONDS = 10
 
 
 def log_lines(text):
-    """`[(severity or None, line), ...]` for a log's text, so the page can colour each line by its level (UX.284)."""
+    """`[(severity or None, line), ...]` for a log's text, so the page can color each line by its level (UX.284)."""
     return [(logrecord.display_severity(line), line) for line in text.splitlines()]
 
 

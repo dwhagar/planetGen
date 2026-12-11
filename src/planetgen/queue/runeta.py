@@ -64,7 +64,7 @@ class Eta:
 def _run_rate(run, now):
     """Cost finished per second over the whole run so far, or `None` before anything has finished."""
     started = run.get("started")
-    done = sum(stage.get("cost_done") or 0.0 for stage in run["stages"])
+    done = sum((stage.get("cost_done") or 0.0) - (stage.get("carried_cost") or 0.0) for stage in run["stages"])        # OPS.387: the cost an earlier run did is not this run's rate
     if started is None or not done or now <= started:
         return None
     return done / (now - started)
@@ -79,7 +79,7 @@ def _stalled(stage, now):
     """Whether the stage has finished a unit and none since for longer than a stall: `progress_rate.STALL_FLOOR_SECONDS`, or 3 times the longest gap between two of its units where that is longer (the rule
     of `progress_rate.DecayingRate.stalled`). The time counts from the end of its last unit, or from the stage's start where the record holds none."""
     last = stage.get("last_end") or stage.get("started")
-    if last is None or stage["done"] == 0:
+    if last is None or stage.get("worked", stage["done"]) == 0:        # OPS.387: a unit an earlier run did is no unit finished here
         return False
     return now - last > max(progress_rate.STALL_FLOOR_SECONDS, 3.0 * (stage.get("longest_gap") or 0.0))
 
@@ -112,13 +112,14 @@ def _stage_remaining(stage, now, run_rate):
         return _untimed(stage, now, run_rate, cost_left)
     elapsed = max(now - stage["started"], 0.0)
     live = stage["u"] / stage["t"] if stage.get("t") else None
-    rate = progress_rate.blended_rate(live, stage["done"], prior, elapsed)
+    worked = stage.get("worked", stage["done"])         # OPS.387: the live rate and its weight are the work done here
+    rate = progress_rate.blended_rate(live, worked, prior, elapsed)
     if rate:
         stalled = _stalled(stage, now)
         since = 0.0 if stalled or stage.get("last_end") is None else max(now - stage["last_end"], 0.0)
         mean_cost = (stage["cost_done"] / stage["done"]) if stage["done"] else (cost_left / max(stage["units"], 1))
         seconds = max(0.0, cost_left / rate - since, (cost_left - mean_cost) / rate)
-        recorded = bool(prior) and (live is None or stage["done"] < progress_rate.HOLD_UNITS
+        recorded = bool(prior) and (live is None or worked < progress_rate.HOLD_UNITS
                                     or elapsed < progress_rate.HOLD_SECONDS)
         return seconds, "recorded" if recorded else "live", stalled
     if expected:

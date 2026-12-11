@@ -11,11 +11,11 @@ remake (a body moved to a new primary or orbit, a star made again at another age
 
 There is no Field table yet (GEN.565 moved to 8.2), so this module is a plain list that GEN.565 can absorb. It classifies; it reads and changes nothing, and no generated
 value moves. A field is **present** unless it is named in `STAR_BIRTH` or `PLANET_BIRTH`, so a field added later is present until someone names it birth, and the tests
-below fail on a name that no longer exists.
+(`tests/test_body_state_fields.py`) fail on a name that no longer exists.
 
 Use:
 
-    is_birth(star, "age")                  # True
+    is_birth(Star, "age")                  # True
     present_fields(Planet)                 # the stored fields a remake must work out again
 """
 

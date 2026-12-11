@@ -12,6 +12,7 @@ depends_on = None
 
 
 def upgrade():
+    """Creates `sector_paths` and `sector_path_knots` where they are not there yet."""
     op.execute(
         """
         CREATE TABLE IF NOT EXISTS sector_paths (

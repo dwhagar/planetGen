@@ -136,3 +136,26 @@ def test_a_run_whose_starter_is_killed_is_carried_on_and_the_supervisor_says_so_
         if starter.poll() is None:
             starter.kill()
         host.conn.hset(runrecord.run_key(run_id), "state", "done") if run_id else None
+
+
+def test_a_run_only_its_starter_uses_is_ended_at_once_when_its_starter_is_killed(host):
+    """TEST.930: the command that prints a system to its output was killed (a test's time limit) and its run stayed live: the supervisor ends it, so the next command is not refused for the minutes it would take."""
+    code = ("import sys, time\nfrom planetgen.queue import runline, redisqueue, runrecord, supervisor\nconn = redisqueue.connect(sys.argv[1])\n"
+            "rid = runline.start_when_free(conn, {'title': 'Starter', 'stages': [{'key': 'mass', 'label': 'Mass'}], 'starter_only': True, 'owner': runrecord.this_process()}, 60,\n"
+            "                              lambda: supervisor.ensure_started(conn, sys.argv[1]))\nprint(rid, flush=True)\ntime.sleep(600)\n")
+    starter = subprocess.Popen([sys.executable, "-c", code, host.url], stdout=subprocess.PIPE, text=True, cwd=SRC,
+                               env={**os.environ, "PYTHONPATH": SRC, "PLANETGEN_STATE_DIR": os.environ["PLANETGEN_STATE_DIR"]})
+    run_id = None
+    try:
+        run_id = starter.stdout.readline().strip()
+        assert run_id and runrecord.active_run(host.conn) == run_id
+        os.kill(starter.pid, signal.SIGKILL)
+        starter.wait()                              # its sign of life (`alive_key`) is left to run out: the supervisor finds the starter gone from its process id
+        _wait_until(lambda: runrecord.read_run(host.conn, run_id)["state"] == "canceled", 30, "the end of the run")
+        assert runrecord.active_run(host.conn) is None
+        said = [fields for _id, fields in runrecord.read_events(host.conn, run_id) if fields.get("kind") == "run.starter_stopped"]
+        assert len(said) == 1 and "ends the run" in said[0]["message"]
+    finally:
+        if starter.poll() is None:
+            starter.kill()
+        host.conn.hset(runrecord.run_key(run_id), "state", "done") if run_id else None

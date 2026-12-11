@@ -180,10 +180,14 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
     flux = (climate_draws.starlight_w_m2(star.luminosity, distance_au * constants.AU_TO_KM) + radiation_field.companion_light_w_m2(star, distance_au)) * eclipses.kept_share(eclipses.light_factor_of(body))     # GEN.1441, GEN.1484
     albedo = getattr(body, "bond_albedo", None)
     if albedo is not None:
-        teq = climate_draws.equilibrium_temperature_k(albedo, flux)
+        # GEN.1932: the body's own heat is in its balance beside the light (`climate_draws`, the flux its temperature record keeps; 0 for a giant and for none). The day side
+        # takes the light of the day hemisphere alone and the same own heat, so the two differ by `DAYSIDE_OVER_EQUILIBRIUM` only where the light is all there is
+        own_heat = getattr(body, "climate_heat_flux_w_m2", None) or 0.0
+        teq = climate_draws.equilibrium_temperature_k(albedo, flux, own_heat)
+        day = teq * DAYSIDE_OVER_EQUILIBRIUM if own_heat <= 0.0 else climate_draws.equilibrium_temperature_k(albedo, flux * DAYSIDE_OVER_EQUILIBRIUM ** 4, own_heat)
         quantities["teq_k"] = teq
-        quantities["tday_k"] = teq * DAYSIDE_OVER_EQUILIBRIUM
-        quantities["tp_k"] = teq * DAYSIDE_OVER_EQUILIBRIUM
+        quantities["tday_k"] = day
+        quantities["tp_k"] = day
     effective = giant_draw.effective_temperature_k(flux, giant_draw.own_flux_w_m2(body))
     quantities["teff_k"] = effective
     quantities["t_layer_k"] = giant_draw.ONE_BAR_OVER_EFFECTIVE * effective

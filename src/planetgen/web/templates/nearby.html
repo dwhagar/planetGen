@@ -1,4 +1,19 @@
-{#- The What's nearby page (web/nearby_page.py). -#}
+{#- The What's nearby page (/nearby, web/nearby_page.py `nearby`, NAV.44): pick a place, give a distance in parsecs, read what
+    lies within it. The one view draws it in four states, and what it passes tells them apart:
+    - no place yet: pickers (`nav_page._picker`: a sector, then a system in it);
+    - a place and no distance: the names of the form (below), with place_name still the place as the address wrote it;
+    - a request the API refused: the same, with error and error_field ("distance" puts the message at that box, anything
+      else in the alert at the top);
+    - the list: the names of the form and of the list.
+
+    Context of the form: place_param (the place, kept in a hidden field), distance_text, max_distance, stars_text and
+    star_choices (the Stars menu), kind_options (value, label, checked), and value_groups and value_chips (the ranges of
+    physical values and the chips that take one off, as on the search page).
+    Context of the list: place_name and place_url (the place's name and its page; a point has no page), rows (label, name,
+    url, star_count, parent_link, distance_text, values_text), total, counts (label and count of each kind found),
+    systems_capped and systems_in_range (the number of systems in range, written with a plus when the count stopped at
+    its cap), not_generated and not_generated_total (what is in range and not charted yet), show_values (a Values
+    column, when a range or an order by a value is asked for) and pages (the page links, as HTML). -#}
 {% extends "base.html" %}
 {% from "partials/ui_fields.html" import ui_input, ui_select, ui_checkbox with context %}
 {% from "partials/value_group.html" import value_group with context %}
@@ -38,6 +53,7 @@
   {%- endif %}
 </section>
 {%- endfor %}
+{#- On the first step only (one picker and nothing chosen yet): a point in the galaxy frame in place of an object. -#}
 {%- if pickers and pickers|length == 1 and not pickers[0].start_over %}
 <section class="panel" aria-labelledby="point-heading">
   <h2 id="point-heading">Or a point in space</h2>
@@ -52,6 +68,8 @@
 </section>
 {%- endif %}
 
+{#- The form: how far, how many stars a system holds, which kinds, and the ranges of physical values
+    (partials/value_group.html). It stays above the list, so a search is changed in place. -#}
 {%- if place_param %}
 <section class="panel" aria-labelledby="ask-heading">
   <h2 id="ask-heading">How far, and what</h2>
@@ -94,6 +112,7 @@
 </section>
 {%- endif %}
 
+{#- The list. `rows` is defined only once the API has answered, so an empty answer still says that nothing is in range. -#}
 {%- if rows is defined %}
 <section class="panel" id="nearby-results" aria-labelledby="results-heading">
   <h2 id="results-heading">Within {{ distance_text }} pc of {{ place_name }}</h2>

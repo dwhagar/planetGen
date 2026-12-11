@@ -1,13 +1,18 @@
 """
 Star types against distance from the galactic core (GEN.133).
 
-Draws stars from the generator's own population model (`stellar_evolution.
-sample_living_star`, per population) and mixes them with the default galaxy's
-population shares (`density.population_densities`) at a ladder of galactocentric
-radii, on a spiral-arm crest and midway between arms, in the plane and above it.
-Prints markdown tables of the spectral-class and giant/white-dwarf fractions.
+Draws stars from the generator's own population model (`stellar_evolution.sample_living_star`,
+per population) and mixes them with the default galaxy's population shares
+(`density.population_densities`) at a ladder of galactocentric radii, on a
+spiral-arm crest and midway between arms, in the plane and 500 pc above it.
+Prints markdown tables of the spectral-class and giant/white-dwarf fractions:
+first the shares inside each population, then one table for each of the four
+places, with the relative density and the population mix at each radius.
 
     python scripts/star_type_by_radius.py [--stars 20000] [--seed 1]
+
+`--stars` is drawn for each population. `--seed` is the run seed and also picks
+the galaxy: the shape the plan draws from that seed with every dial on Auto.
 """
 
 import argparse
@@ -23,12 +28,18 @@ from planetgen.physics.stellar_evolution import sample_living_star, star_params 
 from planetgen.util import draw  # noqa: E402
 
 RADII_KPC = (0.25, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 12.0, 15.0)
+"""tuple: The galactocentric radii of the table rows, kpc."""
 CLASSES = ("O", "B", "A", "F", "G", "K", "M")
+"""tuple: The spectral classes of the main-sequence columns (a dwarf of another letter is counted but has no column)."""
 
 
 def population_classes(population, count):
     """{kind: share} for `count` stars of one population: a spectral class
-    for main-sequence dwarfs, 'giant' (any III/II/I class), 'subgiant', 'wd'."""
+    for main-sequence dwarfs, 'giant' (any III/II/I class), 'subgiant', 'wd'.
+
+    The kind follows the star's luminosity class: VII is 'wd'; III, II, I, Ia,
+    Ib and 0 are 'giant'; IV is 'subgiant'; any other is the first letter of
+    its spectral type."""
     kinds = Counter()
     for _ in range(count):
         mass, age, state = sample_living_star(population=population)
@@ -46,6 +57,7 @@ def population_classes(population, count):
 
 
 def main():
+    """Draws the galaxy shape and the per-population shares, then prints the tables (see the module text)."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     parser.add_argument("--stars", type=int, default=20000)
     parser.add_argument("--seed", type=int, default=1)

@@ -1,4 +1,12 @@
-{#- planetgen/web/templates/admin_queue_run.html -- /admin/queue/<run id> (ADM.10, PERF.99). -#}
+{#- planetgen/web/templates/admin_queue_run.html -- /admin/queue/<run id> (ADM.10, PERF.99): one run's facts and controls,
+    its stages, its jobs by state, the units running now and the last lines of its log (web/queue_page.py
+    `admin_queue_run`). Nothing here refreshes by itself: Refresh at the foot loads the page again.
+    Context: run (`run_view`: state, title, times, progress, eta, the flags killed, stale and live, and actions, the
+    controls that apply now as `[(action, label)]`), stages (`_stage_rows`), job_counts (one line, "" before the run
+    has jobs), unit_rows, unit_summary and unit_hidden (`_unit_rows`: the running units worst state first, the count by
+    state, and how many rows were left out), events (the last log events: `line`, and `pair` for the colored log),
+    back_url (where the run's page was opened from: a control's confirmation returns there), message and error
+    (flashed). -#}
 {% extends "base.html" %}
 {% block content %}
 {% from "partials/log_lines.html" import colored_log %}
@@ -22,6 +30,7 @@
   {%- if run.state == 'held' %}<p class="error">This run is held: units failed for good and nothing more can run. <a href="{{ url_for('web.admin_queue_jobs', run_id=run.id, rjobs_state='failed') }}">The failed jobs and their errors</a>. Fix the cause, then Retry held; Cancel ends the run.</p>{% endif %}
   {%- if run.stale %}<p class="error">This run has not been heard from for too long: it has stopped answering.</p>{% endif %}
   <p class="queue-actions">
+    {#- Each control is a link to its confirmation page, which acts; the ones that end or remove work look dangerous. -#}
     {%- for action, label in run.actions %}
     <a class="btn{% if action in ('cancel', 'clear', 'delete') %} btn-danger{% endif %}" href="{{ url_for('web.admin_queue_confirm', action=action, run=run.id, next=back_url or none) }}">{{ label }}</a>
     {%- endfor %}

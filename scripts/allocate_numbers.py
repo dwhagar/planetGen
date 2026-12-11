@@ -20,8 +20,9 @@ merged with main or not, even mid-merge or mid-rebase with `epochs.json` in conf
   first migration needs `schema_v<main's head>.sql.gz`: `schema.sql` as main ships it, without its comment lines and blank lines.
   The fixture the branch made for its old number is replaced by that one; the fixtures of any later own migrations move with them.
 * **Mentions in the branch's other files.** In the lines the branch added (against main), `v<old>`, the four-digit `<old>` and
-  `epoch <old>` are changed to the new numbers, everywhere but the golden files. Each change is printed, so a line that merely
-  talks about a number of main's can be put back.
+  `epoch <old>` are changed to the new numbers, everywhere but the golden files, the old-schema fixtures and the release notes
+  (`changes/`); a new file counts as added throughout. Each change is printed, so a line that merely talks about a number of main's
+  can be put back.
 
 It fails (exit 2) and changes nothing when a number it would give is already taken. What it cannot do is redo the golden files: they
 carry the epoch, so after an epoch moves take main's golden files and run `python -m tests.golden_update` (about a minute) as usual;
@@ -38,14 +39,23 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+"""str: The checkout (the default of `--root`)."""
 VERSIONS = "src/planetgen/db/migrations/versions"
+"""str: The folder of the migrations, from the root."""
 EPOCHS = "src/tests/golden/epochs.json"
+"""str: The list of generator epochs, from the root."""
 GOLDEN = "src/tests/golden/"
+"""str: The golden files, which carry the epoch and are never edited here."""
 FIXTURES = "src/tests/fixtures/old_schemas"
+"""str: The old-schema fixtures (`schema_v<N>.sql.gz`, the schema before migration N + 1) and their README."""
 SCHEMA = "src/planetgen/db/schema.sql"
+"""str: The schema main ships, from which the first own migration's fixture is made."""
 MIGRATION = re.compile(r"^(\d{4})_(.+\.py)$")
+"""re.Pattern: A migration's file name: its four-digit number and the rest."""
 FIXTURE = re.compile(r"^schema_v(\d+)\.sql\.gz$")
+"""re.Pattern: An old-schema fixture's file name and its version."""
 CONFLICT = re.compile(r"^(<<<<<<<|=======|>>>>>>>)", re.M)
+"""re.Pattern: A line of a conflict marker."""
 
 
 class Refused(Exception):
@@ -53,6 +63,7 @@ class Refused(Exception):
 
 
 def _git(root, *args, check=True):
+    """The output of `git` run with `args` in `root`; with `check`, a failure raises `Refused` with git's message."""
     done = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
     if check and done.returncode != 0:
         raise Refused(f"git {' '.join(args)} failed: {done.stderr.strip()}")
@@ -66,6 +77,7 @@ def _show(root, ref, path):
 
 
 def _format_epochs(root, data):
+    """`epochs.json`'s text for `data`, written the way `generator_epoch.format_epochs` of the tree at `root` writes it."""
     sys.path.insert(0, os.path.join(root, "src"))
     try:
         from planetgen.util import generator_epoch
@@ -75,10 +87,12 @@ def _format_epochs(root, data):
 
 
 def _migrations(names):
+    """`{number: file name}` of the migration file names among `names`."""
     return {int(m.group(1)): name for name in names if (m := MIGRATION.match(name))}
 
 
 def _base_migrations(root, base):
+    """`{number: file name}` of the migrations `base` holds."""
     listing = _git(root, "ls-tree", "--name-only", base, f"{VERSIONS}/").split()
     return _migrations(os.path.basename(name) for name in listing)
 
@@ -98,8 +112,9 @@ def _epoch_sides(root):
 
 def plan(root, base):
     """
-    What to renumber, as a dict: `base_head`, `migrations` (old number to new, in order), `names`, `epochs` (own entries, in order),
-    `epoch_map`, `base_epochs` (main's data) and `shift` (whether anything moves).
+    What to renumber, as a dict: `base_head` (main's newest migration), `migrations` (the branch's own, old number to new, in order),
+    `names` (their file names by old number), `epochs` (the own entries, in order), `epoch_map` (old epoch to new), `base_data` (main's
+    `epochs.json`), `base_files` (main's migrations by number) and `shift` (whether anything moves).
 
     Raises:
         Refused: When main cannot be read or the branch's numbers cannot be told apart.
@@ -121,6 +136,7 @@ def plan(root, base):
         raise Refused(f"the branch has two migrations numbered alike: {', '.join(name for _, name in own_pairs)}")
     migrations = {old: base_head + 1 + index for index, old in enumerate(own)}
 
+    # The own epochs: the entries whose reason main does not have, from either side of a conflict, each once.
     seen = {}
     for data in _epoch_sides(root):
         for entry in data["epochs"]:
@@ -157,6 +173,7 @@ def _replace_numbers(text, migrations, epochs):
         return text
 
     def swap(match):
+        """The new text for one mention, by the kind of pattern that matched."""
         found = match.groupdict()
         if found.get("v"):
             return f"v{migrations[int(found['vn'])]}"
@@ -199,6 +216,7 @@ def apply(root, base, dry_run=False, say=print):
     if not found["shift"]:
         say(check(root, base)[1])
         return False
+    # Every new number is above main's head (see `plan`), so this refusal is a guard that does not fire today.
     for new in migrations.values():
         if new in found["base_files"] and found["base_files"][new] not in found["names"].values():
             if new <= found["base_head"]:
@@ -257,6 +275,7 @@ def apply(root, base, dry_run=False, say=print):
                 lines = handle.read().split("\n")
         except UnicodeDecodeError:
             continue
+        # A file main does not have is the branch's in every line.
         mine = _added_lines(root, base, path) if _show(root, base, path) is not None else set(range(1, len(lines) + 1))
         changed = False
         for index in sorted(mine):
@@ -278,6 +297,7 @@ def apply(root, base, dry_run=False, say=print):
     renewed = {**data, "epochs": data["epochs"] + entries}
     epochs_text = _format_epochs(root, renewed)
 
+    # Everything is printed before anything is written; a dry run stops here.
     for kind, old, new, _text in todo:
         if kind == "migration":
             say(f"migration {old} -> {new}")
@@ -346,6 +366,8 @@ def _readme(root, base, migrations, base_head, say):
 
 
 def main(argv=None):
+    """Checks (`--check`: 0 when the numbers follow main's, else 1) or renumbers (`--dry-run`: only says what would change);
+    a refusal prints why and gives 2."""
     parser = argparse.ArgumentParser(description="Give this branch's epochs and migrations the next free numbers after main's.")
     parser.add_argument("--base", default="origin/main", help="main's ref (default origin/main)")
     parser.add_argument("--check", action="store_true", help="only report whether the numbers already follow main's")

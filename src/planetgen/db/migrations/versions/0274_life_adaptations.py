@@ -34,9 +34,11 @@ CREATE TABLE {prefix}_adaptations (
     KEY idx_{prefix}_adaptations_axis (axis, grade)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The adaptations table of planets or of moons (`{prefix}` is `planet` or `moon`)."""
 
 
 def upgrade():
+    """Makes `planet_adaptations` and `moon_adaptations` when they are missing."""
     connection = op.get_bind()
     for prefix in ("planet", "moon"):
         if not helpers.exists_table(connection, f"{prefix}_adaptations"):
@@ -44,6 +46,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops the two adaptations tables, the moons' first."""
     connection = op.get_bind()
     for prefix in ("moon", "planet"):
         if helpers.exists_table(connection, f"{prefix}_adaptations"):

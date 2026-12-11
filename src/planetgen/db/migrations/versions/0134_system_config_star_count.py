@@ -25,6 +25,7 @@ COLUMNS = (("stars", "TINYINT UNSIGNED NULL"), ("max_stars", "TINYINT UNSIGNED N
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `system_configs` does not have yet, in one `ALTER TABLE`."""
     connection = op.get_bind()
     changes = [f"ADD COLUMN {column} {definition}" for column, definition in COLUMNS
                if not helpers.exists_column(connection, "system_configs", column)]

@@ -5,22 +5,28 @@
 The density modes of the generator's M-dwarf planets against Luque and Palle (GEN.1839)
 =====================================================================================
 
-[R2774] measured 34 small planets of M dwarfs (mass better than 25 percent, radius better than 8 percent) and found their densities, in units of
-a scaled Earth-like planet (32.5 percent iron, 67.5 percent silicates, with its compression), fall in three modes: rocky 0.94 +/- 0.13 (radius
-1.21 +/- 0.28 Earth radii), water worlds 0.47 +/- 0.05 (1.97 +/- 0.28; taken as half water by mass) and puffy sub-Neptunes 0.24 +/- 0.04
-(2.85 +/- 0.63), with a gap at 0.65 between the rocky and the water mode.
+[R2774] measured 34 small planets of M dwarfs (mass better than 25 percent, radius better than 8 percent) and found their
+densities, in units of a scaled Earth-like planet (32.5 percent iron, 67.5 percent silicates, with its compression), fall in
+three modes: rocky 0.94 +/- 0.13 (radius 1.21 +/- 0.28 Earth radii), water worlds 0.47 +/- 0.05 (1.97 +/- 0.28; taken as half
+water by mass) and puffy sub-Neptunes 0.24 +/- 0.04 (2.85 +/- 0.63), with a gap at 0.65 between the rocky and the water mode.
 
-This script draws M-dwarf systems with the real generator (the same draw as `scripts/class_census.py`), keeps the bodies under 4 Earth radii and
-over 0.3 Earth masses, puts each body's own density on that scale, weights each by its chance to transit (host radius over orbital distance, so a
-planet of the cold zone, which the sample of transiting planets never holds, counts for almost nothing), applies the `m-dwarf` precision cut of
-`mass_radius_sample` (the planet is measured with the errors that sample's planets have, and kept when both pass) and prints the three groups, split
-at 0.35 and 0.65, with the composition inside each group. The precision cut is the weak one of GEN.665 (it tilts the distribution, it does not carve
-it); the transit weight is what makes the sample the sample of a transit survey. `--unweighted` prints the same tables without the weight.
+This script draws M-dwarf systems with the real generator (the same draw as `scripts/class_census.py`), keeps the terrestrial
+planets (not moons) under 4 Earth radii and of 0.3 Earth masses or more, puts each body's own density on that scale, weights
+each by its chance to transit (host radius over orbital distance, so a planet of the cold zone, which the sample of transiting
+planets never holds, counts for almost nothing), applies the `m-dwarf` precision cut of `mass_radius_sample` (the planet is
+measured with the errors that sample's planets have, and kept when both pass) and prints the three groups, split at 0.35 and
+0.65, with the composition inside each group. The precision cut is the weak one of GEN.665 (it tilts the distribution, it does
+not carve it); the transit weight is what makes the sample the sample of a transit survey. `--unweighted` prints the same
+tables without the weight.
 
     python3 scripts/m_dwarf_density_modes.py draw OUT.jsonl [--systems 500] [--workers 4]    draw systems (resumable)
     python3 scripts/m_dwarf_density_modes.py analyse OUT.jsonl [--seed 777] [--unweighted]   print the groups
 
 The numbers are in docs/design/composition/water-delivery-tuning.md section 3.
+
+`draw` appends one JSON line per system and skips the seeds the file already holds, so a stopped draw picks up where it
+left off; it prints a line every 20 systems. The `scripts` folder goes on the import path, and importing `class_census` puts
+the checkout's `src` there too.
 """
 
 import argparse
@@ -38,11 +44,17 @@ from planetgen.physics import bulk_structure, mass_radius_sample  # noqa: E402
 from planetgen.util import draw  # noqa: E402
 
 STAR_TYPES = ("M0V", "M1V", "M2V", "M3V", "M4V")
+"""tuple: The star types the systems take in turn."""
 SEED_BASE = 50000
+"""int: The seed of the first system; system `i` has the seed `SEED_BASE + i`."""
 EARTH_KG, EARTH_KM, SUN_KG, SUN_KM = 5.972e24, 6371.0, 1.989e30, 6.957e5
+"""float: The Earth's mass (kg) and radius (km), and the Sun's mass (kg) and radius (km)."""
 SUN_RADII_PER_AU = 215.032
+"""float: Solar radii in an astronomical unit."""
 RADIUS_LIMIT_EARTH = 4.0
+"""float: A planet of this radius (Earth radii) or more is left out."""
 MASS_FLOOR_EARTH = 0.3
+"""float: A planet under this mass (Earth masses) is left out."""
 EARTH_LIKE_IRON = 0.325
 """float: The iron mass fraction of the scaled Earth of [R2774] (the rest is silicate)."""
 SPLITS = (0.35, 0.65)
@@ -58,13 +70,16 @@ def scaled_density(mass_earth, radius_earth):
 
 
 def transit_weight(row):
-    """The chance that the planet's orbit, seen from a random direction, crosses its star: the star's radius over the orbit's size (a circular orbit)."""
+    """The chance that the planet's orbit, seen from a random direction, crosses its star: the star's radius over the orbit's
+    size (a circular orbit, its size from the period and the star's mass), at most 1."""
     distance_au = (row["host_mass_solar"] * (row["period_d"] / 365.25) ** 2) ** (1.0 / 3.0)
     return min(1.0, row["host_radius_solar"] / (distance_au * SUN_RADII_PER_AU))
 
 
 def planets(records, weighted=True):
-    """The small bodies of the drawn systems, each with what the precision cut needs and its `weight` (the transit chance, or 1)."""
+    """The small bodies of the drawn systems, each with what the precision cut needs and its `weight` (the transit chance, or 1).
+    A record that failed is skipped. The star's radius is read as km when it is over 100 and as solar radii otherwise, and a
+    star with no radius takes its mass to the power 0.9."""
     rows = []
     for record in records:
         if record.get("error"):
@@ -79,6 +94,7 @@ def planets(records, weighted=True):
             host_mass = star["mass"] / SUN_KG
             host_radius = star["radius"]
             host_radius = host_radius / SUN_KM if host_radius and host_radius > 100 else host_radius
+            # The stored period is in years.
             row = {"seed": record["seed"], "mass_earth": mass, "radius_earth": radius, "period_d": body["period"] * 365.25,
                    "host_mass_solar": host_mass, "host_radius_solar": host_radius or host_mass ** 0.9, "host_teff_k": star["temperature"],
                    "density": scaled_density(mass, radius), "planet_type": body["planet_type"],
@@ -107,6 +123,7 @@ def groups(rows):
 
 
 def total(rows):
+    """The summed weight of `rows`."""
     return sum(r["weight"] for r in rows)
 
 
@@ -121,6 +138,8 @@ def effective_count(rows):
 
 
 def weighted_median(rows, key):
+    """The weighted median of `key` over `rows`: the first value, in order, at which the running weight reaches half; None
+    for no rows."""
     half, running = total(rows) / 2.0, 0.0
     for row in sorted(rows, key=lambda r: r[key]):
         running += row["weight"]
@@ -130,7 +149,8 @@ def weighted_median(rows, key):
 
 
 def summary(rows):
-    """The weighted mean and spread of the density and the radius, the weighted median mass, the share under 2 Earth masses of `rows` (None for no rows)."""
+    """The count and the effective count of `rows`, the weighted mean and spread of the density and the radius, the weighted
+    median mass and the weighted share under 2 Earth masses (None for no rows)."""
     if not rows:
         return None
     weight = total(rows)
@@ -141,6 +161,9 @@ def summary(rows):
 
 
 def report(rows, title):
+    """Prints `title` with the count and the effective count of `rows`, then a line for each density group that has rows,
+    beside [R2774]'s numbers: its weighted share, the density and the radius (mean and spread), the median mass and the share
+    under 2 Earth masses."""
     print(f"{title}: n={len(rows)}, effective n={effective_count(rows):.0f}")
     for name, group in groups(rows).items():
         found = summary(group)
@@ -162,6 +185,8 @@ def histogram(rows, width=0.1):
 
 
 def composition(rows):
+    """Prints, for each density group that has rows, the weighted shares with 10 and 30 wt% water or more and with more
+    than 1 wt% envelope."""
     for name, group in groups(rows).items():
         if group:
             print(f"  {name:6s} water >= 10 wt%: {100 * share(group, lambda r: r['water'] >= 0.1):3.0f} %  water >= 30 wt%: "
@@ -185,6 +210,8 @@ def gap_chance(rows, count=34, half_width=0.05, center=0.65):
 
 
 def draw_systems(out, systems, workers):
+    """Draws `systems` systems on `workers` processes (`class_census.draw_one`, each process replaced after 20) and appends
+    a JSON line per system to `out`, skipping the seeds the file already holds (a line it cannot read is passed over)."""
     jobs = [("m-dwarf", SEED_BASE + i, {"STAR_TYPE": STAR_TYPES[i % len(STAR_TYPES)]}) for i in range(systems)]
     done = set()
     if os.path.exists(out):
@@ -204,6 +231,9 @@ def draw_systems(out, systems, workers):
 
 
 def analyse(path, seed, weighted=True):
+    """Prints the groups of every drawn small body, then of those that pass the precision cut (measured with draws seeded
+    by `seed`), the measured density histogram, the chance of the gap, the composition of the groups, the water-rich share
+    by mass and the count of each planet type."""
     rows = planets((json.loads(line) for line in open(path, encoding="utf-8")), weighted)
     way = "weighted by the transit chance" if weighted else "unweighted"
     report(rows, f"every drawn small body (0.3 Earth masses up, under 4 Earth radii), {way}")
@@ -219,6 +249,8 @@ def analyse(path, seed, weighted=True):
 
 
 def main():
+    """Runs the command given: `draw` draws the systems into the file and the analysis command prints the groups. The help
+    text's description is the module text's title line."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("draw")

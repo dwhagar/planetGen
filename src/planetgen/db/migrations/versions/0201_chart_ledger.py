@@ -38,6 +38,7 @@ TABLE = """
         CONSTRAINT fk_chart_ledger_run
             FOREIGN KEY (run_id) REFERENCES generation_runs(id) ON DELETE SET NULL
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `chart_ledger` table, made only when it is missing (IF NOT EXISTS)."""
 
 BACKFILL = """
     INSERT IGNORE INTO chart_ledger (shell_index, band_index, wedge_index, run_id, generator_epoch, charted_at)
@@ -45,6 +46,8 @@ BACKFILL = """
     FROM sector_stats st
     LEFT JOIN sectors s ON s.shell_index = st.shell_index AND s.band_index = st.band_index AND s.wedge_index = st.wedge_index
     WHERE st.filled_at IS NOT NULL"""
+"""str: Copies every filled cell of `sector_stats` into the ledger, with the run and the epoch of its `sectors` row; IGNORE
+keeps a cell that a stopped run copied already."""
 
 RESTRICTED = ("supernova_remnants", "rogue_planets", "interstellar_comets", "facilities")
 """tuple: The tables whose `sector_id` key stops cascading."""
@@ -62,11 +65,15 @@ def _sector_key(connection, table):
 
 
 def upgrade():
+    """Makes the ledger and moves `sector_stats.filled_at` into it, then makes the `sector_id` key of each table of
+    `RESTRICTED` refuse a delete instead of cascading."""
     connection = op.get_bind()
     connection.execute(sa.text(TABLE))    # `schema.sql` is applied first, so the table is usually there already
     if helpers.exists_column(connection, "sector_stats", "filled_at"):
         connection.execute(sa.text(BACKFILL))
         helpers.drop_column_instant(connection, "sector_stats", "filled_at")
+    # Off while the keys change: InnoDB then changes them in place, without a table copy (the rows already satisfy a rule
+    # that only stops a delete).
     connection.execute(sa.text("SET foreign_key_checks = 0"))
     try:
         for table in RESTRICTED:
@@ -74,15 +81,16 @@ def upgrade():
                 continue
             key = _sector_key(connection, table)
             if key is not None and key[1] in ("RESTRICT", "NO ACTION"):
-                continue
+                continue    # the key refuses a delete already
             if key is not None:
                 connection.execute(sa.text(f"ALTER TABLE {table} DROP FOREIGN KEY {key[0]}, ALGORITHM=INPLACE, LOCK=NONE"))
             connection.execute(sa.text(
                 f"ALTER TABLE {table} ADD CONSTRAINT fk_{table}_sector "
                 "FOREIGN KEY (sector_id) REFERENCES sectors(id) ON DELETE RESTRICT, ALGORITHM=INPLACE, LOCK=NONE"))
-    finally:
+    finally:    # on again, whatever happened
         connection.execute(sa.text("SET foreign_key_checks = 1"))
 
 
 def downgrade():
+    """Refuses: the migrations of this database only go forward."""
     raise NotImplementedError("the migrations of this database only go forward")

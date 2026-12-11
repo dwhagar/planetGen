@@ -7,8 +7,12 @@ Supernova Remnant Generation
 This module contains the `SupernovaRemnant` class, a standalone descriptive
 phenomenon representing the expanding wreckage of a past supernova,
 encountered independently of any particular star system. Like `Nebula`, it
-is generated on demand by `phenomenonGen.py`'s separate exotic-phenomenon
-mode, never by `StarSystem._generate_planets`'s normal per-slot rolls.
+is never made by `StarSystem._generate_planets`'s normal per-slot rolls. A
+remnant is made where a sector is filled: at the place a row of the galaxy's
+phenomenon scatter gives it (`run_sector._build_scattered`), or by the
+sector's own roll for the kind (`phenomena.builders.build_supernova_remnant`).
+`planetgen phenomenon --type supernova-remnant` makes one on demand
+(`run_phenomenon.generate_phenomenon`).
 
 A core-collapse remnant (as opposed to a Type Ia remnant, which leaves
 nothing behind -- the progenitor white dwarf is thermonuclearly disrupted
@@ -108,13 +112,23 @@ class SupernovaRemnant(LazySaladName):
         age_years (float): Time since the supernova, in years.
         radius_ly (float): The remnant's current radius, in light-years,
             derived from `age_years` via the Sedov-Taylor blast-wave
-            relation (see `tuning.SEDOV_TAYLOR_*`).
+            relation (`sedov_taylor_radius_ly`, see `tuning.SEDOV_TAYLOR_*`)
+            in the remnant's own density, or in the interior density of the
+            superbubble it lies in (`SystemConfig.AMBIENT_DENSITY_CM3`,
+            GEN.298).
         progenitor_type (str): `"Type Ia"` or `"core-collapse"`.
         compact_remnant (BlackHole, NeutronStar, or None): The collapsed
             stellar core left behind, if any -- always `None` for a Type
             Ia progenitor (nothing is left behind; the white dwarf is
             thermonuclearly disrupted entirely), and only sometimes
             present/detectable for a core-collapse one.
+        compact_offset_ly (list or None): Where that core is, `[x, y, z]`
+            in light-years from the remnant's center: how far its birth
+            kick has carried it (`_draw_kick_offset_ly`). `None` for a
+            remnant with no core.
+        galactic_orbital_speed_kms, galactic_orbital_period_gy,
+            galactic_orbital_phase_deg, galactic_min_update_interval_years
+            (float): Its orbit about the galactic center, as `Nebula`'s.
     """
 
     SERIALIZABLE_FIELDS = [
@@ -128,7 +142,7 @@ class SupernovaRemnant(LazySaladName):
     separately in `to_dict`/`from_dict` alongside its own
     `compact_remnant_kind` discriminator -- mirrors how `StarSystem.to_dict`
     nests `secondary_star`/`wide_binary` outside its own field list). See
-    `nebulaData.Nebula`'s identical `galactic_orbital_*` fields' docstring
+    `nebula.Nebula`'s identical `galactic_orbital_*` fields' docstring
     -- a supernova remnant is likewise still gravitationally part of the
     galaxy despite being bound to no star."""
 
@@ -166,8 +180,12 @@ class SupernovaRemnant(LazySaladName):
 
         # Core-collapse remnants keep a neutron star (most) or black hole,
         # offset from the center by its birth kick (compact_offset_ly
-        # below); thermonuclear (Type Ia, class W) remnants have none. The
-        # core is built once the remnant's age is known: it is as old.
+        # below); thermonuclear (Type Ia, class W) remnants have none. Only
+        # the kind is decided here, because the class depends on it. The
+        # core itself is built further down, once the remnant's age is
+        # known: a neutron star core is given that age (`age_gy`); a black
+        # hole core is built with no age, so `BlackHole.__init__` draws one
+        # of its own, and its mass class, as for a hole found alone.
         kind = None
         if not is_type_ia and draw.random() < tuning.SUPERNOVA_CORE_COLLAPSE_REMNANT_VISIBLE_CHANCE:
             if draw.random() < tuning.SUPERNOVA_CORE_COLLAPSE_BLACK_HOLE_CHANCE:
@@ -217,7 +235,11 @@ class SupernovaRemnant(LazySaladName):
             return None
         low, high = tuning.SUPERNOVA_KICK_SPEED_RANGE_KMS[kind]
         speed_kms = math.exp(draw.uniform(math.log(low), math.log(high)))
+        # The speed as a share of light's (km/s over the speed of light in
+        # km/s), times the years, is the distance in light-years.
         distance_ly = speed_kms / 299792.458 * self.age_years
+        # A direction uniform over the sphere: the height `z` uniform in
+        # [-1, 1], the azimuth `phi` uniform around it.
         z = draw.uniform(-1.0, 1.0)
         phi = draw.uniform(0.0, 2 * math.pi)
         r = math.sqrt(1 - z * z)

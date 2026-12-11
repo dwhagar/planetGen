@@ -366,7 +366,8 @@ def run_system(args):
     follower = SystemFollower(args)
     try:
         followed.run_followed(args, [follower], follower.label, workers=1, galaxy=False,
-                              kind=runrecord.MAINTENANCE if args.output else runrecord.GENERATION)
+                              kind=runrecord.MAINTENANCE if args.output else runrecord.GENERATION,
+                              starter_only=bool(args.output))        # the text is for this process to print or write: a run whose command was killed is ended, not carried on (TEST.930)
     except (redisqueue.Unavailable, runrecord.Busy, units.RunStopped) as exc:
         log.error(f"The system could not be generated: {exc}")
         raise SystemExit(1)

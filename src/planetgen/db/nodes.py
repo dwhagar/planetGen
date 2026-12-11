@@ -19,15 +19,19 @@ to draw it before it opens it into its children:
 * `nebula_regions` (MAP.173): the child blocks of the block that hold nebulae, largest volume first, from the stored
   aggregates (`db.nebula_blocks`); the individual nebulae are `clouds`;
 * `placed`: the generated sectors of a level-3 block or of a sector, for the cell under the pointer and the charted
-  tint.
+  tint;
+* the charted regions: the node of a region (`region_stats.LEVEL`) that holds a generated sector carries its `name`
+  and `parent` under the naming key in force (none while no key is, API.35), its `extent` (MAP.319) and how much of it
+  is `charted` (MAP.314), and a node of `region_stats.LABEL_LEVELS` lists the charted regions inside it as `regions`,
+  for the map to name them from a distance (MAP.314).
 
 An object is a member of the block it lies in: a pre-placed star and a generated star by the address of its sector,
 a point by the sector its position falls in (`spherical.sector_address_at`). The node readers take a box, so a block
 is read by its bounding box (`block_box`) and the objects outside the block itself are dropped (`address_in_block`);
 each reader is asked for `POOL` times the budget first so the cut still has `NODE_*` of them to keep.
 
-Every part of a node depends only on its key and the database's contents (`query.galaxy_content_stamp`), so the
-node cache keys each node by key and stamp.
+Every part of a node depends only on its key, the database's contents and the naming key in force (GEN.70), and
+`query.galaxy_content_stamp` changes with any of them, so the node cache keys each node by key and stamp.
 """
 
 import math
@@ -94,6 +98,7 @@ COARSE_ABOVE = 81
 MAX_NODES_PER_REQUEST = 128
 """int: Most nodes one request may ask for."""
 
+
 def ancestor_at(address, m, memo=None):
     """The block of size `m` that holds the sector `address` (`(shell, band, wedge)`), by walking `drill_parent`;
     `memo` (a dict) keeps the walks of a request."""
@@ -115,10 +120,13 @@ def address_in_block(address, block, memo=None):
 
 
 def _star_address(star):
+    """The `(shell, band, wedge)` of a star row's sector (a pre-placed or a generated star)."""
     return (star["shell_index"], star["band_index"], star["wedge_index"])
 
 
 def _point_address(point, edge_pc):
+    """The `(shell, band, wedge)` of the sector a row's `x`, `y`, `z` (parsecs, the galaxy frame) falls in
+    (`spherical.sector_address_at`)."""
     return spherical.sector_address_at((point["x"], point["y"], point["z"]), edge_pc)
 
 
@@ -181,7 +189,7 @@ def _budgets(block):
 
 def _outer_shell(conn):
     """The outermost shell anything is placed in: the outline's (`galaxy_shell`), or before a plan was made the
-    furthest shell of a pre-placed star or a sector; `None` when there is nothing at all."""
+    furthest shell of a pre-placed star or a sector; 0 when nothing is placed at all."""
     outer = conn.execute("SELECT MAX(shell_index) AS shell FROM galaxy_shell").fetchone()["shell"]
     if outer is not None:
         return int(outer)
@@ -223,8 +231,8 @@ def node_nebula_regions(conn, block, limit=NODE_NEBULA_REGIONS):
 def galaxy_nodes(conn, node_keys):
     """
     The contents of each requested node: the interactive Galaxy Map's data source once its cut is made of nodes
-    (MAP.261). Every part of the result depends only on its key and the database's contents, so a caller can cache each
-    node by key and stamp.
+    (MAP.261). Every part of the result depends only on its key, the database's contents and the naming key in force,
+    so a caller can cache each node by key and stamp (`query.galaxy_content_stamp`).
 
     Args:
         conn (planetgen.db.store.Connection): An open, read-only connection.
@@ -233,8 +241,11 @@ def galaxy_nodes(conn, node_keys):
     Returns:
         dict: `nodes` (`{key: {"aggregate", "stars", "generated", "points", "clouds", "interests", "nebula_regions", "placed"}}`, `nebula_regions` only for a block with nebulae in it and a
             finer level, `placed` only for
-            a level-3 block and a sector; `incomplete` names the pieces a statement limit cut, as a node's does),
-            `edge_pc` and `has_shape`.
+            a level-3 block and a sector; a charted region's node also carries `name`, `parent`, `extent` and
+            `charted`, and a node of `region_stats.LABEL_LEVELS` with a charted region inside lists them as `regions`;
+            `incomplete` names the pieces a statement limit cut; a key asked in another spelling than
+            `format_drill_key`'s is answered under both), `edge_pc` (the sector edge, parsecs) and `has_shape`
+            (whether the galaxy has a plan, `query.get_galaxy_shape`).
 
     Raises:
         ValueError: On a malformed key or too many keys.
@@ -251,6 +262,8 @@ def galaxy_nodes(conn, node_keys):
     memo = {}
 
     def brightest():
+        """The brightest pre-placed stars (`query.galaxy_brightest_stars`), read at the first box that asks and kept
+        for the rest of the request."""
         if not sample:
             sample.append(query.galaxy_brightest_stars(conn))
         return sample[0]
@@ -264,9 +277,12 @@ def galaxy_nodes(conn, node_keys):
         incomplete = []
 
         def piece(name, compute, default):
+            """`compute()` under the time limit of a node's piece (`query._tile_piece`): `default`, and `name` added to
+            the node's `incomplete`, when the database stops it."""
             return query._tile_piece(conn, incomplete, name, compute, default)
 
         def inside(address):
+            """Whether the sector `address` lies in this node's block (`address_in_block`, with the request's memo)."""
             return address_in_block(address, block, memo)
 
         aggregate = piece("aggregate", lambda: node_aggregate(conn, block), {})
@@ -381,8 +397,9 @@ def populated_node_keys(conn, floor_m):
 
     Args:
         conn: A connection to the database.
-        floor_m (int): The finest level listed (a level of `DRILL_LEVELS`, at least `DRILL_STEP`; the nodes of
-            sectors are asked for as they are opened, not ahead).
+        floor_m (int): The finest level listed, a level of `DRILL_LEVELS`. The block tables hold no level-1 rows
+            (`drill.STORED_LEVELS`), so 1 lists what `DRILL_STEP` does: `all_node_keys` passes 1 and adds the
+            sectors' own nodes itself, and the warm-up passes `web.warmup.NODE_WARM_FLOOR`.
 
     Returns:
         list[str]: `m.shell.band.wedge` keys, each once.

@@ -350,18 +350,31 @@ def still_series(temperature_k):
                            orbital_days=float(steps), solar_days=1.0)
 
 
+OWN_HEAT_ONLY = 1e-9
+"""float: The share of what a body takes in below which the part left for the starlight counts as none (`starlight_w_m2`): a body with no star stores its own heat as all of
+its balance, and the difference of the two is rounding, not light. A numerical tolerance, defined by the rounding it guards (GEN.1932)."""
+
+
 def starlight_w_m2(values):
     """
-    The starlight a stored body takes, W/m2, and the Bond albedo, from the columns that fix its temperature: `T_s = ((1 - A) S (1 + G) / 4 sigma)^(1/4)`
-    (`climate_draws.surface_temperature_k`), so `S = 4 sigma T_s^4 / ((1 - A)(1 + G))`. `(None, None)` for a body without the stored albedo and greenhouse quantity, with no air
-    model, or on the 2.725 K floor (no light to work from).
+    The starlight a stored body takes, W/m2, and the Bond albedo, from the columns that fix its temperature: `sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G)`
+    (`climate_draws.surface_temperature_k`; `F` is the own heat its temperature was made with, `climate_heat_flux_w_m2`, 0 where the row has none), so
+    `S = 4 sigma T_s^4 / ((1 - A)(1 + G)) - 4 F / (1 - A)`. `(None, None)` for a body without the stored albedo and greenhouse quantity, with no air model, on the 2.725 K floor
+    (no light to work from), with no star in its sky (`starless`, or a stored day share of 0), or whose own heat is all of its balance (GEN.1946: with the heat left out, the temperature of a body with no star
+    was read as the work of a starlight it does not have, and its map was given a day side).
     """
     albedo, greenhouse, mean = values.get("bond_albedo"), values.get("greenhouse_factor"), values.get("surface_temperature_k")
     if albedo is None or greenhouse is None or not mean or not 0.0 <= albedo < 1.0:
         return None, None
+    if values.get("starless") or values.get("day_share_mean") == 0.0:       # no star in its sky (the test `latitude_bands` makes, GEN.1496: the flag in memory, the day share in a stored row)
+        return None, None
     if mean <= constants.COSMIC_BACKGROUND_TEMPERATURE_K * (1.0 + climate_draws.FLOOR_TOLERANCE):
         return None, None
-    return 4.0 * constants.STEFAN_BOLTZMANN_CONSTANT * mean ** 4 / ((1.0 - albedo) * (1.0 + greenhouse)), albedo
+    taken, own = regional_temperature.surface_balance_w_m2(values)       # what the surface balance holds, the starlight absorbed and the own heat, and the own heat in it
+    if taken - own <= OWN_HEAT_ONLY * taken:
+        return None, None
+    # the own heat is taken off as its own term, so a row with none (a giant, a row made before the column) gives the number it always gave, to the last bit
+    return 4.0 * constants.STEFAN_BOLTZMANN_CONSTANT * mean ** 4 / ((1.0 - albedo) * (1.0 + greenhouse)) - 4.0 * own / (1.0 - albedo), albedo
 
 
 def ice_law_of(values, albedo):
@@ -413,19 +426,21 @@ RING_LONGITUDES = 24
 
 
 def _inputs(values):
-    """The hashable key of what the series of `values` is made from, or `None` when a series cannot be made (no spin, no orbit, or no stored albedo to work the starlight from)."""
+    """The hashable key of what the series of `values` is made from, or `None` when a series cannot be made (no spin, no orbit, no stored albedo to work the starlight from, or a
+    starlight too faint to place, `seasonal_swing.MIN_FLUX_W_M2`: the planet of a cold neutron star that its own heat keeps at 20 K takes a billionth of its balance from its star)."""
     rotation, period, mean = values.get("rotation_period_hours"), values.get("period_years"), values.get("surface_temperature_k")
     if not rotation or rotation <= 0.0 or not period or period <= 0.0 or not mean or mean <= 0.0:
         return None
     flux, albedo = starlight_w_m2(values)
-    if flux is None or flux <= 0.0:
+    if flux is None or flux < seasonal_swing.MIN_FLUX_W_M2:
         return None
     ring = tuple(values.get(name) for name in ("ring_inner_km", "ring_outer_km", "ring_optical_depth", "radius_km"))
     water = (values.get("water_mass_fraction"), values.get("mass_kg"), values.get("star_teff_k"), values.get("ground_ice_fraction"))
     solar_day, days = values.get("solar_day_hours"), values.get("days_per_year")
     year_h = solar_day * days if solar_day and days else period * _YEAR_H       # a moon is lit through its planet's year, not its own orbit of the planet
     return (rotation, year_h, values.get("axial_tilt_deg") or 0.0, mean, flux, albedo, values.get("atmospheric_pressure_pa") or 0.0,
-            (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY, values.get("ground_ocean_fraction") or 0.0, ring, water, values.get("sky_suns") or None)
+            (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY, values.get("ground_ocean_fraction") or 0.0, ring, water, values.get("sky_suns") or None,
+            values.get("climate_heat_flux_w_m2") or 0.0)
 
 
 _YEAR_H = constants.HOURS_PER_YEAR
@@ -434,14 +449,15 @@ _YEAR_H = constants.HOURS_PER_YEAR
 
 @functools.lru_cache(maxsize=64)
 def _series(key):
-    rotation, orbital, tilt, mean, flux, albedo, pressure, gravity, ocean, ring, water, suns_text = key
+    rotation, orbital, tilt, mean, flux, albedo, pressure, gravity, ocean, ring, water, suns_text, own_heat = key
     values = {"ring_inner_km": ring[0], "ring_outer_km": ring[1], "ring_optical_depth": ring[2], "radius_km": ring[3], "axial_tilt_deg": tilt,
               "water_mass_fraction": water[0], "mass_kg": water[1], "star_teff_k": water[2], "ground_ice_fraction": water[3]}
     law = ice_law_of(values, albedo)
     locked = regional_temperature.is_locked(rotation, orbital / _YEAR_H)
     return seasonal_swing.temperature_series(
         rotation, orbital, tilt, mean, flux, albedo, pressure, gravity, ocean, ice_fraction=water[3], ice_law=law,
-        transmission=None if locked else ring_transmission(values), suns=sky_suns.decode(suns_text))        # GEN.1458: the other suns of the sky
+        transmission=None if locked else ring_transmission(values), suns=sky_suns.decode(suns_text),        # GEN.1458: the other suns of the sky
+        internal_flux_w_m2=own_heat)                                                                       # GEN.1932: the own heat the stored temperature was made with warms every place alike
 
 
 def series_of_values(values):

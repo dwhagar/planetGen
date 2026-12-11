@@ -1,7 +1,7 @@
 # tests/test_migration_drop_stored_location.py
 
 """
-DB.138: migration 0289 drops `star_systems.location`, the stored "sector name -- nearest: ..." text. The sector's name and the stored nearest systems are read instead, so nothing is lost,
+DB.138: migration 0290 drops `star_systems.location`, the stored "sector name -- nearest: ..." text. The sector's name and the stored nearest systems are read instead, so nothing is lost,
 and the migration can be run over a table that has no such column (a stopped run is started again).
 """
 
@@ -18,7 +18,7 @@ def _column(conn):
 
 
 def test_the_column_is_gone_after_the_migration(mysql_config):
-    load_old_schema(mysql_config, 288)
+    load_old_schema(mysql_config, 289)
     conn = store.get_connection(mysql_config, ensure_schema=False)
     try:
         assert _column(conn)
@@ -34,7 +34,7 @@ def test_the_column_is_gone_after_the_migration(mysql_config):
 
 
 def test_the_migration_can_be_run_over_a_table_without_the_column(mysql_config):
-    load_old_schema(mysql_config, 288)
+    load_old_schema(mysql_config, 289)
     conn = store.get_connection(mysql_config, ensure_schema=False)
     try:
         conn.execute("ALTER TABLE star_systems DROP COLUMN location")

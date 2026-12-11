@@ -68,7 +68,7 @@ article.item.flash{animation:flash 1.6s ease-out}
 .badge.bug{background:var(--bug-soft);color:var(--bug)}
 .badge.open{background:var(--ground-soft);color:var(--ground)}
 .badge.done{background:var(--done-soft);color:var(--done)}
-.badge.closed,.badge.other{background:var(--closed-soft);color:var(--closed)}
+.badge.dropped,.badge.other{background:var(--closed-soft);color:var(--closed)}
 .badge.phase{background:var(--accent-soft);color:var(--accent)}
 .facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--muted);margin-top:6px}
 .facts b{color:var(--ink);font-weight:600}
@@ -105,7 +105,7 @@ footer{margin-top:60px;color:var(--muted);font-size:.85rem;border-top:1px solid 
       <option value="open">Open</option>
       <option value="">Every status</option>
       <option value="done">Done</option>
-      <option value="closed">Dropped or merged</option>
+      <option value="dropped">Dropped or merged</option>
       <option value="other">Other</option>
     </select>
     <select id="cat" aria-label="Category"><option value="">All categories</option></select>
@@ -132,7 +132,7 @@ const ISSUES=D.issues||{},ISSUE_URL='https://github.com/dwhagar/planetGen/issues
 const issueLinks=a=>(a||[]).map(n=>'<a class="chip" href="'+ISSUE_URL+n+'" target="_blank" rel="noopener" title="'+esc((ISSUES[n]||{}).title||'')+'">#'+n+(ISSUES[n]&&ISSUES[n].state==='closed'?' (closed)':'')+'</a>').join('');
 const items=D.items, all=Object.values(items), CAT=D.categories;
 const PH=Object.fromEntries(D.phases.map(p=>[p.key,p.label]));
-const STATUS={open:'open',done:'done',closed:'dropped or merged',other:'other'};
+const STATUS={open:'open',done:'done',dropped:'dropped or merged',other:'other'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=id=>+id.split('.')[1];
 function chip(id){
@@ -165,7 +165,7 @@ function md(text){
   return out.join('');
 }
 const open=all.filter(i=>i.status==='open');
-document.getElementById('meta').innerHTML='<span><b>'+open.length+'</b> open</span><span><b>'+open.filter(i=>i.bug).length+'</b> open bugs</span><span><b>'+all.filter(i=>i.status==='done').length+'</b> done</span><span><b>'+all.filter(i=>i.status==='closed').length+'</b> dropped or merged</span><span><b>'+all.length+'</b> IDs issued</span>';
+document.getElementById('meta').innerHTML='<span><b>'+open.length+'</b> open</span><span><b>'+open.filter(i=>i.bug).length+'</b> open bugs</span><span><b>'+all.filter(i=>i.status==='done').length+'</b> done</span><span><b>'+all.filter(i=>i.status==='dropped').length+'</b> dropped or merged</span><span><b>'+all.length+'</b> IDs issued</span>';
 document.getElementById('summary').textContent=D.summary;
 const cats=Object.keys(CAT).filter(c=>all.some(i=>i.cat===c)).concat([...new Set(all.map(i=>i.cat))].filter(c=>!CAT[c]).sort());
 document.getElementById('cats').innerHTML=cats.map(c=>'<a href="#cat-'+c+'">'+c+' <span>'+all.filter(i=>i.cat===c&&i.status==='open').length+' open</span></a>').join('');

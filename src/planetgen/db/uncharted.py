@@ -42,9 +42,13 @@ FIELD_FAMILIES = {code: tuning.NEBULA_CLASSES[code]["family"] for code in ("M", 
 """dict: The classes of `nebula_field` and the family each lists as (`object_class`)."""
 
 _FIELD_COLUMNS = "cell_i, cell_j, cell_k, n, nebula_class, radius_ly, center_x_pc, center_y_pc, center_z_pc"
+"""str: The `nebula_field` columns a list item or a search row of a field cloud reads."""
 
 SOLAR_MASS_KG = constants.SOLAR_MASS_TO_KG
+"""float: Kilograms in a solar mass (`constants.SOLAR_MASS_TO_KG`)."""
+
 KM_PER_LY = constants.LY_TO_AU * (constants.AU_M / 1000.0)
+"""float: Kilometers in a light-year."""
 
 
 def scatter_type(kind):
@@ -134,11 +138,12 @@ def cursor(conn, kind, after):
 
 
 def _printed(raw):
+    """The printed object ID of a stored uid (its bytes), or `None` for none."""
     return None if raw is None else object_uid.format_id(object_uid.from_bytes(raw))
 
 
 def _cloud_name(row):
-    """What a field cloud is called in a list: its printed ID without the prefix."""
+    """What a field cloud is called in a list: "Field cloud" and its printed ID without the prefix."""
     return f"Field cloud {cloud_id(row)[len(CLOUD_PREFIX):]}"
 
 
@@ -152,6 +157,8 @@ def _class_clauses(classes):
 
 
 def _cloud_item(row):
+    """A field cloud as a list item (the keys of `objectlist._item`, `uncharted` and `scatter_id`): its family as its class
+    and its radius in km; it has no mass, sector or parent."""
     radius_ly = float(row["radius_ly"])
     return {"kind": "nebula", "id": cloud_id(row), "source_id": None, "name": _cloud_name(row),
             "sector_id": None, "system_id": None, "parent_id": None, "object_class": FIELD_FAMILIES[row["nebula_class"]],
@@ -165,6 +172,8 @@ def _scatter_name(row):
 
 
 def _scatter_item(row, kind, descriptor):
+    """A scattered row as a list item (the keys of `_cloud_item`): `descriptor` as its class and its mass in kg; it has no
+    radius, sector or parent."""
     mass = row["mass_solar"]
     return {"kind": kind, "id": _printed(row["uid"]), "source_id": None,
             "name": _scatter_name(row),
@@ -199,6 +208,8 @@ def page(conn, kind, limit, after=None, object_class=None):
 
 
 def _scatter_items(conn, kind, limit, after_id, object_class):
+    """Up to `limit` unbuilt scattered rows of `kind` that have an Object ID (only of `object_class` when it is given), by id
+    from after `after_id`, as list items."""
     classes = _classes(conn, kind, object_class)
     if not classes:
         return []

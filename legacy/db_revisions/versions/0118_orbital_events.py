@@ -102,9 +102,12 @@ TABLES = {
             CONSTRAINT chk_orbital_event_bodies_edited CHECK (admin_edited IN (0, 1))
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;""",
 }
+"""dict: Each of the two tables' `CREATE TABLE IF NOT EXISTS` statement, by name (the bodies refer to the
+events)."""
 
 
 def upgrade():
+    """Creates `orbital_events` and `orbital_event_bodies` where they are missing, empty."""
     connection = op.get_bind()
     for statement in TABLES.values():    # `schema.sql` is applied first, so the tables are usually there already
         connection.execute(sa.text(statement))

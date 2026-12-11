@@ -37,12 +37,11 @@
 // translucent spheres their real size (each node lists the ones reaching
 // into it); clicking one shows it and links to its page -- see "Clouds".
 //
-// Stars are points of light a few pixels across with a soft glow, the
-// same size at every zoom: the pre-placed bright stars (500 L☉ or more)
+// Stars are points of light a few pixels across with a soft glow (a far
+// one a point of one size, a near one grown to a core sized by its radius, MAP.208): the pre-placed bright stars (500 L☉ or more)
 // everywhere, and the stars of generated systems fainter and fainter as
-// the view closes in (MAP.51). They can't be clicked (MAP.101): a click
-// on one picks what's under it, and a star's details are on its sector's
-// page -- see "Stars".
+// the view closes in (MAP.51). A star that is drawn takes a click from any distance (MAP.304; MAP.101 once kept the stars out):
+// it is selected and its card shown, and a double click flies to it -- see "Stars" and "Picking".
 
 // Sibling modules are imported with this module's own `?v=<version>`
 // query (planetgen/web/lib/fmt.py's `static_url`), so they are cached and
@@ -127,6 +126,8 @@ const { createPlaneView } = await import(`./galaxyplane.js${VERSION_QUERY}`);
 const { createSideStrip } = await import(`./galaxystrip.js${VERSION_QUERY}`);
 const SystemGroups = await import(`./systemgroups.js${VERSION_QUERY}`);
 
+// The page's parts: the canvas, the element that carries the map's data, and that data read (null without the element or when it is
+// not JSON; the map is then not built).
 var canvas = document.getElementById("galaxymap3d-canvas");
 var dataEl = document.getElementById("galaxymap3d-data");
 
@@ -154,23 +155,29 @@ export { formatAddress };
 // The map's control buttons (planetgen/web/maps/galaxymap3d.py's panel), by their
 // data-action: what each does, given the map's own parts in `ctx`
 // ({stageView, setTerritories(on, button), territoriesWanted(),
-// setChartedOnly(on)}). A button whose action isn't here does nothing.
+// setChartedOnly(on), setPlaneView(on), setPlaneStems(on), setPlaneMidplane(on) and, when the map has them,
+// setSideStrip(on, button) and stepPlaneWedge(direction)}). A button whose action isn't here does nothing.
 export function mapControlHandlers(ctx) {
   return {
+    // The Territories button: the other state is asked for, and the button then shows what the map wants (`setTerritories` itself turns
+    // it off again when the territories cannot be loaded).
     "territories": function (button) {
       ctx.setTerritories(button.getAttribute("aria-pressed") !== "true", button);
       button.setAttribute("aria-pressed", String(ctx.territoriesWanted()));
     },
+    // The cell grid tool (MAP.265): the button flips, and the stage view draws the cells of its stage or takes them away.
     "cell-grid": function (button) {
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       ctx.stageView.setCellGrid(on);
     },
+    // The side strip for height (MAP.375): the button flips, and the map opens or closes the strip where it has one.
     "side-strip": function (button) {
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       if (ctx.setSideStrip) ctx.setSideStrip(on, button);
     },
+    // "Charted only" (MAP.111): the button flips, and what lies outside charted sectors is dimmed or lit again.
     "charted-only": function (button) {
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
@@ -191,17 +198,20 @@ export function mapControlHandlers(ctx) {
     // MAP.376: the wedge on either side becomes the focus.
     "plane-wedge-prev": function () { if (ctx.stepPlaneWedge) ctx.stepPlaneWedge(-1); },
     "plane-wedge-next": function () { if (ctx.stepPlaneWedge) ctx.stepPlaneWedge(1); },
+    // The plane view's stems (MAP.372, the thin lines from a few objects to their shadows on the grid): on or off.
     "plane-stems": function (button) {
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       ctx.setPlaneStems(on);
     },
+    // Where the plane view's grid lies: in the galaxy's midplane (on) or through the focus (off).
     "plane-midplane": function (button) {
       var on = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(on));
       ctx.setPlaneMidplane(on);
     },
     "step": function (button) { ctx.stageView.stepToNeighbour(button.dataset.step); },
+    // The help dialog: the Menu the button sits in (a details element) closes, then the dialog is shown (`show`, so not modal).
     "map-help": function (button) {
       var dialog = document.getElementById("galaxymap3d-help");
       var menu = button && button.closest("details");
@@ -249,6 +259,7 @@ export function wireMapControls(controlsEl, handlers) {
 // The panel is mappick.js's, shared with the Sector Map (MAP.65); these
 // say what goes in it.
 
+// The map's info panel (mappick.js `infoPanelOf` on `#galaxymap3d-info`); null on a page without that element.
 function infoPanel() {
   return infoPanelOf(document.getElementById("galaxymap3d-info"));
 }
@@ -324,6 +335,8 @@ function withRegion(spec, position) {
   return spec;
 }
 
+// Shows the card `spec` in the panel. No cloud is the selected one after it (`showCloudInfo` sets its own again), so Enter opens a
+// nebula's window only while that nebula's card is the one shown.
 function showInfo(spec) {
   selectedCloud = null;
   var panel = infoPanel();
@@ -344,6 +357,8 @@ function sectorBookmark(entry) {
   };
 }
 
+// A generated sector's card: its name, its systems, its density against the local average, its distance from the core and its
+// designation; its address behind More; with them its bookmark, its page, the What's nearby link and the region it lies in.
 function showPlacedInfo(entry) {
   var relativeDensity = placedRelativeDensity(entry, sceneData.referenceDensityPerLy3);
   showInfo(withRegion({
@@ -377,8 +392,8 @@ function longitudeDeg(rad) {
   return (((rad * 180) / Math.PI) % 360 + 360) % 360;
 }
 
-// The fields every cell's panel gives for its place: where its middle is, how far from the core, and the
-// ranges its edges span (radii, latitudes north of the plane, longitudes).
+// What every cell's card gives first for its place: how far its middle is from the core. The rest (the middle itself and the
+// ranges its edges span) is behind More, `placeMoreFields`.
 function placeFields(b) {
   return [["Distance from core", formatDistancePc(cellCoordinates(b).spherical[0])]];
 }
@@ -493,9 +508,10 @@ function showHint(text, keep) {
 // same hues the Sector Map uses (planetgen/web/maps/starmap.py's
 // _NEBULA_TYPE_COLORS and _NEBULA_TYPE_ALPHA, as core and edge opacity),
 // each reaching 3:1 against the map's black background. A dark
-// nebula is a dust-coloured silhouette.
+// nebula is a dust-colored silhouette.
 var DEFAULT_NEBULA_LOOK = NEBULA_LOOKS.default;
 
+// `text` with its first letter in upper case; "" for none.
 function capitalize(text) {
   text = String(text || "");
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -559,6 +575,8 @@ function regionFacts(blob) {
   };
 }
 
+// The card of a charted region picked on the map: its facts first, its radius and its region cell behind More, and a button that
+// flies to it.
 function showRegionInfo(blob) {
   showInfo(withRegion(Object.assign(regionFacts(blob), {
     more: [["Radius", formatDistancePc(blob.radiusPc)], ["Region cell", blob.key]],
@@ -572,6 +590,8 @@ function openRegionBlob(blob) {
   regionOpener.region({ block: blob.block, name: blob.name, extent: { center: [blob.x, blob.y, blob.z], radius: blob.radiusPc } });
 }
 
+// What a card says first of a nebula or a supernova remnant: its name (else its type), its type, class and radius, and its distance
+// from the core.
 function cloudFacts(cloud) {
   return {
     title: cloud.name || cloudTypeLabel(cloud),
@@ -588,6 +608,8 @@ function cloudFacts(cloud) {
 var windowOpener = null;
 var selectedCloud = null;
 
+// A cloud's card: its facts, its center behind More, its page, bookmark and NAV buttons (`phenomenonActions`) and, on the Galaxy Map,
+// the button that opens its window. The cloud becomes the selected one, whose window Enter opens.
 function showCloudInfo(cloud) {
   var spec = Object.assign(cloudFacts(cloud), {
     more: [["Center x, y, z", [cloud.x, cloud.y, cloud.z].map(function (v) { return v.toFixed(1); }).join(", ") + " pc"]],
@@ -625,6 +647,7 @@ function starColor(temperatureK) {
   return [r, g, b].map(function (v) { return Math.min(255, Math.max(0, v)) / 255; });
 }
 
+// The names of the point phenomena by type; a type that is not here is named by its own words (`pointTypeLabel`).
 var POINT_TYPE_LABELS = { black_hole: "Black Hole", neutron_star: "Neutron Star", quasar: "Quasar", planetary_nebula: "Planetary Nebula", supernova_remnant: "Supernova Remnant" };
 
 // "Black Hole (Accreting)", "Neutron Star (Millisecond pulsar)".
@@ -652,6 +675,7 @@ function pointFacts(point) {
   };
 }
 
+// A point phenomenon's card: its facts, its position behind More, and its page, bookmark and NAV buttons (`phenomenonActions`).
 function showPointInfo(point) {
   showInfo(withRegion(Object.assign(pointFacts(point), {
     more: [["Position x, y, z", [point.x, point.y, point.z].map(function (v) { return v.toFixed(1); }).join(", ") + " pc"]],
@@ -673,6 +697,8 @@ function nearestSystemsNode(systemId) {
   note.className = "hint";
   note.textContent = "Looking up the nearest systems…";
   box.append(heading, note);
+  // Ends the lookup: `message` takes the note's place (none hides the note), `list` is added, and the card is fitted again if it is
+  // still the one shown.
   function settle(message, list) {
     note.textContent = message || "";
     note.hidden = !message;
@@ -732,6 +758,8 @@ function interestFacts(system) {
   };
 }
 
+// The card of a star system that has a mark: its reasons and its distance from the core first, its position behind More, then its
+// nearest systems, its page where the map has system pages, and the region it lies in.
 function showInterestSystemInfo(system) {
   var spec = Object.assign(interestFacts(system), {
     more: [["Position x, y, z", [system.x, system.y, system.z].map(function (v) { return v.toFixed(1); }).join(", ") + " pc"]],
@@ -746,9 +774,8 @@ function showInterestSystemInfo(system) {
   showInfo(withRegion(spec, [system.x, system.y, system.z]));
 }
 
-// MAP.243: a star beyond the galaxy's outline (the halo, a satellite galaxy), where no block or sector of the
-// whole-galaxy view holds it: what is known of it and where it is.
-// A star of the map (MAP.304): what the node lists of it, and its system's page when it has one.
+// A star of the map (MAP.304): what the node lists of it, the first view of its card (`showStarInfo` adds its position, and its
+// system's page when it has one).
 function starFacts(star) {
   return {
     title: star.name || "Star",
@@ -765,6 +792,9 @@ function starFacts(star) {
 // MAP.373: the plane view's line for a star's spherical position, set once the map is built (null while the plane view is off).
 var describePosition = null;
 
+// A star's card: its facts, its position behind More (also as radius, longitude and latitude while the plane view is on), and for a
+// star with a system that system's page and bookmark. `nearby` (optional) goes under the rows: the choice among the stars a crowded
+// click reached.
 function showStarInfo(star, nearby) {
   var spec = Object.assign(starFacts(star), {
     more: [["Position x, y, z", [star.x, star.y, star.z].map(function (v) { return v.toFixed(1); }).join(", ") + " pc"]],
@@ -785,6 +815,8 @@ function showStarInfo(star, nearby) {
   showInfo(withRegion(spec, [star.x, star.y, star.z]));
 }
 
+// MAP.243: a star beyond the galaxy's outline (the halo, a satellite galaxy), where no block or sector of the
+// whole-galaxy view holds it: what is known of it and where it is.
 function haloStarFacts(star) {
   return {
     title: "Star beyond the galaxy's outline",
@@ -797,23 +829,27 @@ function haloStarFacts(star) {
   };
 }
 
+// The card of a star beyond the outline: its facts, and its position behind More. It has no region line.
 function showHaloStarInfo(star) {
   showInfo(Object.assign(haloStarFacts(star), {
     more: [["Position x, y, z", [star.x, star.y, star.z].map(function (v) { return v.toFixed(1); }).join(", ") + " pc"]],
   }));
 }
 
+// The CSS `rgba()` text of the color `hex` ("#rrggbb") at opacity `alpha`.
 function rgba(hex, alpha) {
   var n = parseInt(hex.slice(1), 16);
   return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + alpha + ")";
 }
 
+// The textures made so far, by look: "nebula:" and the descriptor for a nebula whose kind has a look of its own, "nebula:" alone
+// for any other nebula, "remnant" for every supernova remnant.
+var cloudTextures = new Map();
+
 // A cloud's sprite texture, drawn so the sphere's edge is the texture's
 // edge (the sprite is scaled to the cloud's diameter): a nebula glows
 // from a denser core out to nothing; a remnant is a thin bright shell
-// around a faint interior, as Cassiopeia A or the Veil look.
-var cloudTextures = new Map();
-
+// around a faint interior, as Cassiopeia A or the Veil look. Made once for each look and kept (`cloudTextures`).
 function cloudTexture(cloud) {
   var key = cloud.type === "nebula" ? "nebula:" + (NEBULA_LOOKS[cloud.descriptor] ? cloud.descriptor : "") : "remnant";
   var texture = cloudTextures.get(key);
@@ -902,6 +938,8 @@ function makeLabelTexture(text, color) {
 var PLACED_LOW_DENSITY_COLOR = "#4a3f2e";
 var PLACED_HIGH_DENSITY_COLOR = "#fff6df";
 
+// The density described above: `entry`'s systems per cubic light-year over the reference; null without the sector's edge or without
+// a reference.
 function placedRelativeDensity(entry, referenceDensityPerLy3) {
   if (!entry.edge_ly || !referenceDensityPerLy3) {
     return null;
@@ -915,6 +953,7 @@ var HIGHLIGHT_PX = 9;
 
 var highlightTexture = null;
 
+// Makes the ring texture in the accent color on first use; the stops of a NAV course are ringed with it.
 function ensureTextures(accentColor) {
   if (!highlightTexture) {
     highlightTexture = makeRingTexture(accentColor);
@@ -923,11 +962,19 @@ function ensureTextures(accentColor) {
 
 // --- Scene setup -----------------------------------------------------------
 
+// Builds the map on `canvasEl` from the page's data and starts its frame loop. Everything below is one closure, in the order of its
+// sections: the renderer and the camera, the opened sector and the group window, the block shader, the nodes and their caches, the
+// clouds, the stars and the limiting magnitude, the drawing from nodes and their fetching, the territories, a NAV course, the
+// superbubbles, the drill-down (galaxystageview.js) with the Menu's layers, the key, the names and the markers, the pointer and the
+// picking layers, the plane view and the side strip, the scale bar, the NAV pick, and last the loop that draws each frame.
 function initGalaxyMap3d(canvasEl, data) {
+  // The element round the canvas that the map's overlays are put in (null on a page without one), and the page's accent color.
   var viewport = canvasEl.closest(".starmap-viewport");
   var accentColor = mapVar("--accent", "#4f5fe8");
   ensureTextures(accentColor);
 
+  // The renderer: antialiased, see-through where nothing is drawn, at most two device pixels to a CSS pixel, and with a logarithmic
+  // depth buffer (a system opened in place is viewed from far inside the usual near plane).
   var renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: true, alpha: true, logarithmicDepthBuffer: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
@@ -937,16 +984,21 @@ function initGalaxyMap3d(canvasEl, data) {
 
   var scene = new THREE.Scene();
 
+  // The camera: its field of view, a far plane six times the widest view (at least 1,000 pc), and the near plane it has until a view
+  // comes closer than a thousand times that (`setCamera` then brings the plane in).
   var FOV_DEG = data.fovDeg || 50;
   var farPlane = Math.max(data.maxViewRadiusPc * 6, 1000);
   var BASE_NEAR = Math.max(data.minViewRadiusPc / 50, 0.001);
   var camera = new THREE.PerspectiveCamera(FOV_DEG, 1, BASE_NEAR, farPlane);
   camera.up.set(0, 0, 1);
 
+  // The range of orbit radii the nodes' cut is worked out for (the camera's own limits are the stage view's), and the galaxy's radius,
+  // all in parsecs.
   var MIN_RADIUS = data.minViewRadiusPc;
   var MAX_RADIUS = data.maxViewRadiusPc;
   var GALAXY_RADIUS = data.galaxyRadiusPc || data.maxViewRadiusPc;
 
+  // The point the camera looks at, and the camera's distance from it on the first frame.
   var target = new THREE.Vector3(data.initialCenter[0], data.initialCenter[1], data.initialCenter[2]);
   var initialRadius = data.initialRadiusPc;
 
@@ -956,6 +1008,7 @@ function initGalaxyMap3d(canvasEl, data) {
   // deliberately not THREE.Spherical (which assumes a +y-up world).
   var orbit = { radius: initialRadius, theta: THREE.MathUtils.degToRad(-32), phi: THREE.MathUtils.degToRad(60) };
 
+  // The camera's offset from its target for the orbit `o` ({radius, theta, phi} as above).
   function offsetFromOrbit(o) {
     var sinPhi = Math.sin(o.phi);
     return new THREE.Vector3(
@@ -965,6 +1018,8 @@ function initGalaxyMap3d(canvasEl, data) {
     );
   }
 
+  // Puts the camera on its orbit round `target`, looking at it. Called once, for the first frame: from then on the stage view sets
+  // the camera (`setCamera`).
   function applyCamera() {
     var offset = offsetFromOrbit(orbit);
     camera.position.set(target.x + offset.x, target.y + offset.y, target.z + offset.z);
@@ -985,6 +1040,9 @@ function initGalaxyMap3d(canvasEl, data) {
   var deepFrame = { active: false, scale: 1, passes: 0 };
   var DEEP_CLEAR = new THREE.Vector3();
 
+  // The second pass of a deep frame: the open system's group alone, moved to its offset from the eye and scaled by the power of ten
+  // that brings the eye's distance near one unit, drawn from a camera at the origin over the picture already there (only the depth is
+  // cleared); then the group, the camera and what was hidden are put back.
   function renderDeepFrame(frame) {
     var dist = eyeBack.length();
     var scale = Math.pow(10, Math.round(-Math.log10(Math.max(dist, 1e-15))));
@@ -1022,6 +1080,9 @@ function initGalaxyMap3d(canvasEl, data) {
     deepFrame.scale = scale;
   }
 
+  // Draws one frame: the nebulae's sum is prepared and handed to the tint of the stars and the glows, the mini map is drawn before and
+  // after the map as it needs, and with a system open and the eye nearer its target than DEEP_FRAME_PC the map is drawn without the
+  // system and the system over it from the eye's own frame.
   function renderFrame() {
     if (nebulaVolumes) {
       nebulaVolumes.prepare();   // MAP.365: the nebulae's capped sum, before the map is drawn
@@ -1064,6 +1125,8 @@ function initGalaxyMap3d(canvasEl, data) {
   }
   var miniMap = data.pinned ? null : createMiniMap(THREE, renderer, { galaxyRadius: GALAXY_RADIUS, fovDeg: FOV_DEG, strip: miniStrip });
   var miniGalaxy = null;
+  // The mini map's part of a frame for `phase` ("before" or "after" the main pass): the galaxy's coarse blocks are handed over once
+  // for each outline, what the stage shows now every time.
   function drawMiniMap(phase) {
     if (!miniMap) return;
     var layers = stageView.miniLayers();
@@ -1095,6 +1158,8 @@ function initGalaxyMap3d(canvasEl, data) {
       canvasEl.galaxyCenterOn(at[0], at[1], at[2]);
     });
   }
+  // For the browser tests: what the mini map last drew and where its camera stands (galaxyminimap.js `state`); null on a sector
+  // page's map.
   canvasEl.galaxyMiniMap = function () { return miniMap ? miniMap.state() : null; };
   // For the browser tests: the point of the galaxy's plane under the canvas pixel `px`, `py` (from its top left) on the mini map, or null.
   canvasEl.galaxyMiniMapPoint = function (px, py) { return miniMap ? miniMap.pointAt(px, py, target.z) : null; };
@@ -1108,6 +1173,8 @@ function initGalaxyMap3d(canvasEl, data) {
   // block has them); null brings them back.
   var hiddenCell = null;
 
+  // Sets the cell the galaxy's own layers leave out (null: none), and brings the stars, the clouds and the look of an opened sector
+  // in line.
   function hideCell(bounds) {
     hiddenCell = bounds;
     markHiddenStars();
@@ -1125,13 +1192,16 @@ function initGalaxyMap3d(canvasEl, data) {
 
   // MAP.327: with a sector opened in place, what lies outside it is dimmed to SECTOR_OUTSIDE_SHARE (no glow, no names, no
   // comets or rogue planets), the sector is framed by a wireframe that stays where the cell is, and each wall that faces a
-  // neighbouring sector carries an icon that flies there. With none opened the map is as it was.
+  // neighboring sector carries an icon that flies there. With none opened the map is as it was.
   var SECTOR_OUTSIDE_SHARE = 0.3;
   var sectorFrame = null;
   var regionFrame = null;
   var framedRegion = "";
   var framedAt = "";
   var glowLayerOn = true;
+  // Brings the layers in line with the opened sector and the group window: the stars outside the sector dimmed; the glow, the charted
+  // regions and the groups of nebulae hidden while either is up; the nebulae's volumes hidden in a sector and cut to the window's
+  // sphere; the marks dimmed as the stars are; and the frame set round the opened cell.
   function applySectorView() {
     starMaterial.uniforms.outsideDim.value = hiddenCell ? SECTOR_OUTSIDE_SHARE : 1;
     if (glow) glow.setVisible(glowLayerOn && !hiddenCell && !groupWindow);
@@ -1152,6 +1222,7 @@ function initGalaxyMap3d(canvasEl, data) {
   var groupWindow = null;
   var windowReturn = null;
   var windowBar = document.getElementById("galaxymap3d-window");
+  // Shows the window's bar with its title and its summary while a group window is open, and hides it otherwise.
   function showWindowBar() {
     if (!windowBar) return;
     windowBar.hidden = !groupWindow;
@@ -1159,12 +1230,16 @@ function initGalaxyMap3d(canvasEl, data) {
     windowBar.querySelector(".galaxy-window-title").textContent = groupWindow.title;
     windowBar.querySelector(".galaxy-window-summary").textContent = groupWindow.summary;
   }
+  // A group window opened or closed: the stars and the clouds outside it are dropped or brought back, and the layers and the bar
+  // follow.
   function refreshWindowView() {
     markHiddenStars();
     updateClouds();
     applySectorView();
     showWindowBar();
   }
+  // Opens the window of nebula `cloud`, with the other clouds on the map (no field cloud) as the ones that may reach it. False on a
+  // sector page's map, for no cloud, and when no window can be made.
   function openNebulaWindow(cloud) {
     if (data.pinned || !cloud) return false;
     var candidates = [];
@@ -1176,6 +1251,8 @@ function initGalaxyMap3d(canvasEl, data) {
     if (data.pinned || !cluster) return false;
     return openGroupWindow("cluster", cluster, []);
   }
+  // Opens a group window (groupwindow.js `createWindow`): where the camera was is remembered unless a window is open already, only
+  // what lies in the window is drawn, and the camera flies to frame it. False when no window can be made of the subject.
   function openGroupWindow(kind, subject, candidates) {
     var made = GROUP_WINDOW.createWindow(kind, subject, candidates);
     if (!made) return false;
@@ -1189,6 +1266,8 @@ function initGalaxyMap3d(canvasEl, data) {
     canvasEl.dataset.groupWindow = made.key;
     return true;
   }
+  // Closes the group window: everything is drawn again, and the camera flies back to where it was before the first window opened (when
+  // that is known). False with none open.
   function closeGroupWindow() {
     if (!groupWindow) return false;
     groupWindow = null;
@@ -1223,6 +1302,7 @@ function initGalaxyMap3d(canvasEl, data) {
     var r = Math.hypot(plane, z);
     var colat = Math.atan2(plane, z);
     var angle = Math.atan2(y, x);
+    // Whether the point lies in the cell `b` (its ranges of radius, colatitude and longitude; a point on the axis is in every longitude).
     var inside = function (b) {
       if (r < b.r0 || r > b.r1 || colat < b.c0 || colat > b.c1) {
         return false;
@@ -1281,6 +1361,8 @@ function initGalaxyMap3d(canvasEl, data) {
     return nearFieldAtWorld(camera.matrixWorldInverse.elements, x, y, z, nearUniforms.nearD.value, nearUniforms.nearR.value);
   }
 
+  // The block shader's material (the notes above), for the glass mesh (`translucent`: no depth writes) or the solid one. Every material
+  // shares the near field's and the grid's uniforms, so one write moves them all.
   function makeBlockMaterial(translucent) {
     return new THREE.ShaderMaterial({
       uniforms: {
@@ -1366,6 +1448,8 @@ function initGalaxyMap3d(canvasEl, data) {
   var planeView = null;    // MAP.371: set once the map is built
   // MAP.375: the side strip rings what the map has selected (set once the strip is built).
   var sideStrip = null;
+  // Rings the point (x, y, z) pc as the selected one: the selection ring at twice its usual size, and the same point in the plane
+  // view and in the side strip once the map has them.
   function highlightPosition(x, y, z) {
     selectionRing.at(x, y, z, { px: HIGHLIGHT_PX * 2 });
     if (planeView) planeView.select([x, y, z]);
@@ -1452,6 +1536,8 @@ function initGalaxyMap3d(canvasEl, data) {
   // dropped and refetched. A change the history can't account for (a deleted
   // sector, a new release, a stamp older than the history) drops every cached node.
 
+  // From the page: the edge length the nodes' blocks are measured with (parsecs), the most nodes one request may ask for, and what
+  // the cut is made with (that edge, the galaxy's bounds and the node budget).
   var NODE_EDGE_PC = data.nodeEdgePc;
   var MAX_NODES_PER_REQUEST = data.maxNodesPerRequest || 128;
   var NODE_CUT_CONFIG = { edgePc: NODE_EDGE_PC, bounds: data.nodeBoundsPc || null, maxNodes: data.nodeBudget || 1200 };
@@ -1497,6 +1583,7 @@ function initGalaxyMap3d(canvasEl, data) {
 
   // --- Node caches ---------------------------------------------------------
 
+  // The most nodes held in memory.
   var NODE_MEMORY_MAX = 4000;
   // Keyed by database name.
   var STORAGE_PREFIX = "planetgen:node:" + data.storageKey + ":";
@@ -1519,6 +1606,7 @@ function initGalaxyMap3d(canvasEl, data) {
   var memoryTick = 0;
   var USED = Symbol("used");
 
+  // The entry of `cache` under `key`, or undefined. A hit counts as a use (the rules above).
   function memoryGet(cache, key) {
     var value = cache.get(key);
     if (value === undefined) {
@@ -1533,6 +1621,8 @@ function initGalaxyMap3d(canvasEl, data) {
     return value;
   }
 
+  // Puts `value` into `cache` as its newest entry and evicts from the oldest end until no more than `max` are held; an entry used
+  // lately is passed over once (it goes back in, marked as old).
   function memorySet(cache, key, value, max) {
     cache.delete(key);
     memoryTick += 1;
@@ -1562,6 +1652,7 @@ function initGalaxyMap3d(canvasEl, data) {
     }
   }
 
+  // The record as stored, {stamp, generation}; {} when there is none or it cannot be read.
   function readStampRecord() {
     var store = storage();
     try {
@@ -1572,6 +1663,7 @@ function initGalaxyMap3d(canvasEl, data) {
     }
   }
 
+  // Stores the stamp and the generation in use; a store that refuses is left alone.
   function rememberStamp() {
     var store = storage();
     if (!store) {
@@ -1597,6 +1689,8 @@ function initGalaxyMap3d(canvasEl, data) {
   var nodeDbPromise = null;
   var nodeDbTrimmedAt = 0;
 
+  // The node database, opened once: a Promise of it, or of null where IndexedDB is missing, blocked or fails. Its store holds one
+  // record for each node under `id`, with indexes on its generation, its database (`scope`) and when it was last used (`at`).
   function openNodeDb() {
     if (!nodeDbPromise) {
       nodeDbPromise = new Promise(function (resolve) {
@@ -1626,10 +1720,12 @@ function initGalaxyMap3d(canvasEl, data) {
     return nodeDbPromise;
   }
 
+  // A generation's label in the store: the database's key, a bar and the generation.
   function generationName(generation) {
     return data.storageKey + "|" + generation;
   }
 
+  // The id of the record of node `key` in generation `generation`.
   function nodeRecordId(generation, key) {
     return generationName(generation) + "|" + key;
   }
@@ -1680,6 +1776,7 @@ function initGalaxyMap3d(canvasEl, data) {
     }).then(function (found) { return found || new Map(); });
   }
 
+  // Stores `nodes` ({key, bytes} each) under `generation`, then trims the store. Nothing without a generation or without nodes.
   function writeStoredNodes(generation, nodes) {
     if (!generation || !nodes.length) {
       return;
@@ -1695,6 +1792,7 @@ function initGalaxyMap3d(canvasEl, data) {
     }).then(trimStoredNodes);
   }
 
+  // Deletes the records of the nodes `keys` of `generation`.
   function removeStoredNodes(generation, keys) {
     if (!generation || !keys.length) {
       return;
@@ -1801,6 +1899,7 @@ function initGalaxyMap3d(canvasEl, data) {
     });
   }
 
+  // The node `key` from memory; undefined when it is not held.
   function getNode(key) {
     return memoryGet(nodeMemory, key);
   }
@@ -1852,6 +1951,10 @@ function initGalaxyMap3d(canvasEl, data) {
     return at === toStamp ? keys : null;
   }
 
+  // Takes a response's stamp. False when it is ours already, or the response has none. Otherwise the new stamp is kept and, unless
+  // none was known before, the stage view's own data and the charted regions are asked for again; the nodes the response's history
+  // names as changed are dropped from memory and from the store, or, when the history cannot account for the change, every node is
+  // dropped and a new generation begins. True then.
   function adoptStamp(payload) {
     var stamp = payload.stamp;
     if (!stamp || stamp === currentStamp) {
@@ -1880,6 +1983,8 @@ function initGalaxyMap3d(canvasEl, data) {
     return true;
   }
 
+  // Takes a response in: its stamp (`adoptStamp`), then its nodes into memory and into the store (`putNodes`). Returns whether the
+  // stamp changed; false for no payload.
   function absorb(payload, packed) {
     if (!payload) {
       return false;
@@ -1902,16 +2007,22 @@ function initGalaxyMap3d(canvasEl, data) {
   // around it, though the cloud fills that space). One that is only a pixel or two across
   // is hidden, and one the camera comes close to fades out so it never
   // fills the screen.
+
+  // A cloud sprite's opacity at its fullest, and the camera's distance, in the cloud's radii, over which a cloud fades as the camera
+  // comes closer (whole from 2.0, gone at 1.2).
   var CLOUD_OPACITY = 1;
   var CLOUD_NEAR_FADE = [1.2, 2.0];
   // Clicking picks a cloud only while it is small enough on screen to aim
   // at; up close, clicks go to the sectors inside it.
   var CLOUD_PICK_MAX_PX = 150;
+  // The sprites, in a group of their own and by `cloudKey`, and the keys last shown as one text (`renderFromCache` sets the clouds
+  // again only when it changes).
   var cloudGroup = new THREE.Group();
   cloudGroup.renderOrder = 4;
   scene.add(cloudGroup);
   var cloudSprites = new Map();
   var cloudSignature = "";
+  // A cloud's key among the drawn ones: nebulae and remnants are numbered separately.
   function cloudKey(cloud) {
     return cloud.type + ":" + cloud.id;
   }
@@ -1961,6 +2072,9 @@ function initGalaxyMap3d(canvasEl, data) {
     return cover;
   }
 
+  // Every frame: sets each cloud sprite's opacity and how well it can be aimed at, from its size on screen, how near the camera is,
+  // how much of it the volume layer draws in its place, and whether the opened sector or the group window leaves it out; and counts
+  // the nebulae and the field clouds drawn, for the browser tests.
   function updateClouds() {
     var drawn = 0;
     cloudSprites.forEach(function (sprite, key) {
@@ -1988,9 +2102,9 @@ function initGalaxyMap3d(canvasEl, data) {
     canvasEl.dataset.fieldClouds = String(fieldDrawn);
   }
 
-  // The smallest visible cloud under a screen point that is still small
-  // enough to aim at, as {cloud, core} (core: the point is within the
-  // inner CLOUD_CORE of its radius), or null.
+  // The smallest visible cloud that the ray through a screen point passes through and that is still small
+  // enough to aim at, as {cloud, core, distance} (core: the ray passes within the
+  // inner CLOUD_CORE of its radius; distance: the camera's from its middle, in parsecs), or null. A field cloud is never picked here.
   var CLOUD_CORE = 0.5;
 
   function cloudAtRay(ray) {
@@ -2041,7 +2155,7 @@ function initGalaxyMap3d(canvasEl, data) {
   // drawn over the blocks, never hidden by them.
   var STAR_LOG_LUMINOSITY = [-4, 6];
   // A click within this many pixels of a black hole, neutron star or
-  // quasar's center picks it (stars themselves are never picked, MAP.101).
+  // quasar's center picks it (a star has a reach of its own, `starReach`, MAP.122).
   var POINT_PICK_PX = 7;
   // MAP.243: how near the pointer must be to a star beyond the outline to pick it (a star is a faint point).
   var HALO_PICK_PX = 10;
@@ -2062,11 +2176,12 @@ function initGalaxyMap3d(canvasEl, data) {
   };
   var DEFAULT_POINT_COLOR = "#ffffff";
 
-  // MAP.111: with "Charted only" on, a star outside charted (generated)
-  // sectors is drawn at this share of its opacity, as the blocks are
+  // MAP.111, MAP.252: with "Charted only" on, a star outside charted (generated)
+  // sectors keeps only a share of its light (the `starKeep` attribute, starpoint.js `unchartedKeep`: by its tier and by how bright
+  // it is; the shader takes more off the farther the star is beyond the focus), as the blocks are dimmed
   // (galaxyblocks.buildCells). A generated star is charted, a bright
-  // star once its sector is filled (`charted`); black holes, neutron
-  // stars and quasars are landmarks and stay lit.
+  // star once its sector is filled (`charted`); a black hole, neutron
+  // star or quasar keeps all its light unless it is a scattered one whose sector is not built yet, which is dimmed by its mass.
 
   // MAP.215: what the nebulae over a pixel add up to, which the stars and the glows read to take their hue (nebulavolume.js `tinted`); the
   // texture is the volume layer's target (a black one while there is none).
@@ -2207,18 +2322,20 @@ function initGalaxyMap3d(canvasEl, data) {
   scene.add(starPoints);
   // MAP.266: the unresolved glow, under the stars (the Sector Map has none: its sector is all resolved).
   var glow = data.pinned ? null : createGlowLayer(scene, camera, canvasEl, { tint: { uniforms: nebulaTintUniforms, glsl: NEBULA_TINT_GLSL } });
-  // MAP.316: the charted regions, soft spheres at their extents coloured by share charted, drawn by a layer of their own
+  // MAP.316: the charted regions, soft spheres at their extents colored by share charted, drawn by a layer of their own
   // (under the glow's) that fades each as its stars resolve; the list in the Menu and the names come from the same blobs.
   var regionLayer = data.pinned || !data.regionsPath ? null : createGlowLayer(scene, camera, canvasEl, {
     look: regionLook, renderOrder: 3, tint: { uniforms: nebulaTintUniforms, glsl: NEBULA_TINT_GLSL },
   });
-  // MAP.176: the groups of nebulae each drawn node lists (`nebula_regions`), soft sprites in the dominant family's colour with a thin
+  // MAP.176: the groups of nebulae each drawn node lists (`nebula_regions`), soft sprites in the dominant family's color with a thin
   // ring, a layer of their own under the charted regions' that holds itself to REGION_BUDGET and fades each as its node hands it down.
   // MAP.142: a sector's nebulae are drawn from one cloud of points each (`nebulaAloneVolumePath`, `{id}` where the nebula's id goes), by the
   // same layer; a sector page (pinned) has no nodes, so it asks for those alone.
   var nodeVolumes = !data.pinned && !!data.nebulaVolumePath;
   var nebulaVolumes = !nodeVolumes && !data.nebulaAloneVolumePath ? null : createNebulaVolumeLayer(scene, camera, canvasEl, renderer, {
     colours: NEBULA_FAMILIES.map(function (family) { return nebulaFamilyColour(family, NEBULA_LOOKS); }),
+    // The bytes of one volume by its key (nebulavolume.js `sphereOf`, `singleIdOf`): a sphere's cloud of one family, a single nebula's
+    // own points, else a node's volume. An answer that is not ok rejects.
     fetchBytes: function (key) {
       var alone = singleIdOf(key);
       var sphere = sphereOf(key);
@@ -2233,6 +2350,8 @@ function initGalaxyMap3d(canvasEl, data) {
     },
     onChange: function () { nebulaVersion += 1; updateClouds(); },
   });
+  // What the volume layer draws from (a source for each drawn node that has one, and the galaxy's own gas), and how much of it was
+  // drawn at the last frame, as text: the groups' layer is laid out again when that changes.
   var nebulaSources = [];
   var volumeCoverSignature = "";
   // MAP.365: a group's circle gives way to its volume where the node that lists it has one drawn.
@@ -2244,11 +2363,15 @@ function initGalaxyMap3d(canvasEl, data) {
   var nebulaLayer = data.pinned ? null : createGlowLayer(scene, camera, canvasEl, {
     look: groupLook, cut: cutNebulaRegions, renderOrder: 3,
   });
+  // The drawn nodes the groups are made from, a count of the changes to the groups, whether any group was held at the last look (the
+  // legend's line about rings follows it), and which families the Menu has on.
   var nebulaEntries = [];
   var nebulaVersion = 0;
   var nebulaHeld = false;
   var nebulaFamilyOn = {};
   NEBULA_FAMILIES.forEach(function (family) { nebulaFamilyOn[family] = true; });
+  // Hands the groups of nebulae of the drawn nodes to their layer, for the families the Menu has on (the volume layer shows the same
+  // families), draws the hidden list of groups again, and refreshes the legend when the first group appears or the last one goes.
   function setNebulaRegions() {
     if (!nebulaLayer) return;
     if (nebulaVolumes) {
@@ -2274,6 +2397,7 @@ function initGalaxyMap3d(canvasEl, data) {
   var NEBULA_GROUP_LIST_MAX = 30;
   var nebulaGroupSpot = new THREE.Vector3();
   var nebulaGroupList = null;
+  // Rings the group and flies the camera to frame its sphere.
   function flyToNebulaGroup(blob) {
     highlightPosition(blob.x, blob.y, blob.z);
     stageView.goTo({ entry: { x: blob.x, y: blob.y, z: blob.z, r: blob.radiusPc } });
@@ -2282,6 +2406,8 @@ function initGalaxyMap3d(canvasEl, data) {
   function nebulaGroupLabel(blob) {
     return nebulaGroupText(blob);
   }
+  // The same for the keyboard and a screen reader: a list of the NEBULA_GROUP_LIST_MAX largest groups, hidden from sight, each a
+  // button that flies to its group.
   function renderNebulaGroupList() {
     if (!nebulaLayer || !viewport) return;
     if (!nebulaGroupList) {
@@ -2303,6 +2429,8 @@ function initGalaxyMap3d(canvasEl, data) {
         nebulaGroupList.appendChild(item);
       });
   }
+  // The charted regions as last loaded (galaxyregions.js `regionBlobs`), a count of the loads, whether their layer is on, their list
+  // in the Menu, and the same regions by key.
   var regionBlobList = [];
   var regionsVersion = 0;
   var regionsOn = true;
@@ -2314,6 +2442,7 @@ function initGalaxyMap3d(canvasEl, data) {
   var REGION_PICK_MIN_PX = 9;
   var REGION_PICK_MIN_ALPHA = 0.05;
   var regionSpot = new THREE.Vector3();
+  // Takes the charted regions in: the layer, the list in the Menu, the lookup by key, the markers and the region points all follow.
   function setRegions(list) {
     regionBlobList = list;
     regionByKey = new Map(list.map(function (blob) { return [blob.key, blob]; }));
@@ -2332,11 +2461,15 @@ function initGalaxyMap3d(canvasEl, data) {
   // MAP.369: a point carries its region's name, so two points are one when their boxes would touch: this far apart across, or less, and no
   // farther than REGION_POI_MERGE_PX down.
   var REGION_POI_MERGE_ACROSS_PX = 130;
+  // The element the region points are put in (made on first need), their buttons by the head region's key, the groups as last laid
+  // out, and what the last layout was made for.
   var regionPoiLayer = null;
   var regionPoiEls = new Map();
   var regionPoiGroups = [];
   var lastPoiSignature = "";
   var poiSpot = new THREE.Vector3();
+  // The region points for the view as it is: `{x, y, head, members}` each, in CSS pixels from the canvas's top left, the head being
+  // the member with the most generated sectors.
   function regionPoiGroupsNow() {
     var width = canvasEl.clientWidth || 1;
     var height = canvasEl.clientHeight || 1;
@@ -2370,6 +2503,8 @@ function initGalaxyMap3d(canvasEl, data) {
     group.members.forEach(function (blob) { radius = Math.max(radius, Math.hypot(blob.x - center[0], blob.y - center[1], blob.z - center[2]) + blob.radiusPc); });
     return { center: center, radius: radius };
   }
+  // Goes to a region point: to its one region, or for several to the smallest block of the ladder that holds them all, framed by the
+  // sphere that holds them (`regionGroupExtent`).
   function openRegionGroup(group) {
     if (group.members.length === 1) {
       openRegionBlob(group.head);
@@ -2395,6 +2530,9 @@ function initGalaxyMap3d(canvasEl, data) {
     }
     return head;
   }
+  // Lays the region points out again (never on a sector page's map): a button for each group, made on first need and kept by its
+  // head's key, with its words, its name, its count and its place; the buttons of groups that are gone are removed. No points while
+  // the regions are off or a sector is open.
   function refreshRegionPois() {
     if (!viewport || data.pinned) return;
     var show = regionsOn && !hiddenCell && regionBlobList.length > 0;
@@ -2486,11 +2624,14 @@ function initGalaxyMap3d(canvasEl, data) {
       el.style.marginTop = lift ? "-" + lift.toFixed(1) + "px" : "";
     });
   }
+  // For the browser tests: the region points as laid out: each head's key and name, how many regions the point stands for, its place
+  // and its members' keys.
   canvasEl.galaxyRegionPois = function () {
     return regionPoiGroups.map(function (group) {
       return { key: group.head.key, name: group.head.name, count: group.members.length, x: group.x, y: group.y, keys: group.members.map(function (blob) { return blob.key; }) };
     });
   };
+  // Fetches the charted regions (`data.regionsPath`) and takes them in; a failure leaves the map as it is.
   function loadRegions() {
     if (!regionLayer) return;
     fetch(data.regionsPath).then(function (response) {
@@ -2526,6 +2667,7 @@ function initGalaxyMap3d(canvasEl, data) {
   // Slots to upload: `[start, count]` runs, or true for all of them.
   var starDirty = [];
 
+  // The clock the stars' fade-in runs on: seconds, as `performance.now` counts them.
   function starClock() {
     return performance.now() / 1000;
   }
@@ -2541,10 +2683,10 @@ function initGalaxyMap3d(canvasEl, data) {
     return THREE.MathUtils.clamp((Math.log10(Math.max(value, 1e-12)) - range[0]) / (range[1] - range[0]), 0, 1);
   }
 
-  // The node fade (static/starfade.js) of each drawn star, as the node's
-  // block (MAP.152), in the order of starList.
   // Counts the star sets drawn, so a new set is noticed by the magnitude limit (MAP.148).
   var starSetVersion = 0;
+  // The node fade (static/starfade.js) of each drawn star, as the node's
+  // block (MAP.152), in the order of starList.
   var starFadeList = [];
 
   // Makes room for `n` stars: the buffers double (a new geometry, copied across) when they are full.
@@ -2574,6 +2716,7 @@ function initGalaxyMap3d(canvasEl, data) {
     starDirty = true;
   }
 
+  // Notes `count` slots from `start` on as changed, unless the whole buffer is due for upload anyway.
   function markStarsDirty(start, count) {
     if (starDirty !== true && count > 0) {
       starDirty.push([start, count]);
@@ -2706,6 +2849,7 @@ function initGalaxyMap3d(canvasEl, data) {
     }
   }
 
+  // Takes every node's chunk out of the buffer.
   function clearStarChunks() {
     starSlots.keys().forEach(removeStarChunk);
   }
@@ -2783,6 +2927,8 @@ function initGalaxyMap3d(canvasEl, data) {
     uniforms.viewRotation.value.setFromMatrix4(camera.matrixWorldInverse);
   }
 
+  // The least time between two counts of the stars on screen, the time constant with which the limit in use eases toward its goal
+  // (seconds), and whether this is a phone's view (narrow, or a coarse pointer), which has star targets of its own.
   var MAG_RECOMPUTE_MS = 150;
   var MAG_TAU_S = 0.3;
   var phoneView = window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
@@ -2791,6 +2937,8 @@ function initGalaxyMap3d(canvasEl, data) {
     if (hiddenCell) return phoneView ? TARGET_STARS_OPENED_PHONE : TARGET_STARS_OPENED;
     return phoneView ? TARGET_STARS_PHONE : TARGET_STARS;
   }
+  // The star target in force, the limit the view asks for (1000: none yet), what the last count was made for and when, the time of
+  // the last frame, and how many stars the last count found on screen.
   var magTarget = starTarget();
   var magGoal = 1000;
   var magSignature = "";
@@ -2798,6 +2946,9 @@ function initGalaxyMap3d(canvasEl, data) {
   var magLastFrame = 0;
   var magOnScreen = 0;
 
+  // Every frame: brings the stars' shares up to date, hands the focus's distance to the shader and, no more often than
+  // MAG_RECOMPUTE_MS and only when the view or the stars changed, works the limiting magnitude out again from the stars on screen.
+  // The limit in use then eases toward that goal (it jumps there with reduced motion, and while it is still the starting 1000).
   function updateMagnitudeLimit(now) {
     updateStarShares();
     var uniforms = starMaterial.uniforms;
@@ -2963,19 +3114,18 @@ function initGalaxyMap3d(canvasEl, data) {
     starShareSignature = "";
   };
 
-  // For tests: the frame the stars are drawn from and the farthest star
-  // from it, in the points' own (offset) coordinates.
-  // For tests (MAP.267): how the star buffer was filled: syncs so far, stars written and moved in all, and the last
-  // sync's own figures (chunks added and removed, stars kept untouched, written, moved, in all, and its milliseconds).
   // MAP.392, for the browser tests: the nebulae and supernova remnants of the open sector still drawn as a hard sphere or shell ([] when all are points).
   canvasEl.galaxyHardClouds = function () { return stageView.sectorHardClouds(); };
+  // For tests (MAP.267): how the star buffer was filled: syncs so far, stars written and moved in all, and the last
+  // sync's own figures (chunks added and removed, stars kept untouched, written, moved, in all, and its milliseconds); with them the
+  // buffer's capacity and how many stars it holds.
   canvasEl.galaxyStarFill = function () {
     return { syncs: starSync.syncs, written: starSync.written, moved: starSync.moved, last: starSync.last,
       capacity: starCapacity, count: starList.length };
   };
 
   // For tests (MAP.241): the look each drawn star was given (the halo's width and strength, the core's width and opacity, the
-  // blackbody colour), with the star's own luminosity and temperature.
+  // blackbody color), with the star's own luminosity and temperature.
   canvasEl.galaxyStarLooks = function () {
     var a = starArrays;
     return starList.map(function (star, i) {
@@ -2993,6 +3143,8 @@ function initGalaxyMap3d(canvasEl, data) {
     return { active: deepFrame.active, scale: deepFrame.scale, passes: deepFrame.passes, back: eyeBack.toArray(), dist: eyeBack.length() };
   };
 
+  // For tests: the frame the stars are drawn from (the camera) and the farthest star
+  // from it, with the largest error of a star's place in that frame; the note inside says how each is measured.
   canvasEl.galaxyStarFrame = function () {
     // MAP.267: the stars are relative-to-eye pairs. `far` is the farthest star from the camera, measured as the shader
     // does (each difference in float32), and `error` the largest gap between that and the star's own double position.
@@ -3089,15 +3241,19 @@ function initGalaxyMap3d(canvasEl, data) {
     return node.thinning;
   }
 
-  // MAP.123: whether the star filters (classes hidden, dimmest star shown)
-  // let `star` through. Phenomena are never filtered here: they have their
-  // own kind toggles.
+  // MAP.123: the classes the star filters tell apart, by the first letter of a star's type ("other" for any other letter, and for none).
   var STAR_FILTER_CLASSES = ["O", "B", "A", "F", "G", "K", "M", "other"];
+  // The cut last drawn (`renderFromCache`): a change of the star filters draws it again, and the frame loop compares the view's cut with it.
   var lastNeed = null;
+  // The star filters as one text (the hidden classes and the luminosity floor), "" before the stage view exists. The star buffer starts
+  // afresh when it changes (`syncStars`), and it is part of what `renderFromCache` knows a drawn view by.
   function filterStamp() {
     if (typeof stageView === "undefined" || !stageView) return "";
     return stageView.hiddenClasses().sort().join("") + "/" + stageView.minLuminosity();
   }
+  // MAP.123: whether the star filters (classes hidden, dimmest star shown)
+  // let `star` through. Phenomena are never filtered here: they have their
+  // own kind toggles.
   function starShown(star) {
     if (star.phenomenon || typeof stageView === "undefined" || !stageView) return true;
     var letter = String(star.star_type || "").charAt(0).toUpperCase();
@@ -3109,6 +3265,7 @@ function initGalaxyMap3d(canvasEl, data) {
   // drawn nodes' stars, whatever the filters), the luminosity slider's
   // ends. Null with none loaded.
   var nodeLumRange = null;
+  // Works that range out from the nodes `keys`, and moves the slider to it.
   function noteLuminosityRange(keys) {
     var lo = Infinity, hi = 0;
     keys.forEach(function (key) {
@@ -3252,6 +3409,8 @@ function initGalaxyMap3d(canvasEl, data) {
 
   // --- Live node fetching --------------------------------------------------
 
+  // The pause after the last move of the camera before the view's missing nodes are fetched, the timer of that pause, and the
+  // request under way (its AbortController; null with none, and where the browser has no AbortController).
   var FETCH_DEBOUNCE_MS = 300;
   var fetchTimer = null;
   var activeAbort = null;
@@ -3275,6 +3434,8 @@ function initGalaxyMap3d(canvasEl, data) {
   var MIN_MS_BETWEEN_IMMEDIATE_FETCHES = 1000 / MAX_CLICKS_PER_SECOND;
   var lastImmediateFetchAt = 0;
 
+  // Asks for a fetch of the view's missing nodes after FETCH_DEBOUNCE_MS, or at once for `immediate` while the cap above allows it.
+  // A fetch already waiting is replaced, and a prefetch that was waiting is called off.
   function scheduleFetch(immediate) {
     if (fetchTimer) {
       clearTimeout(fetchTimer);
@@ -3298,6 +3459,8 @@ function initGalaxyMap3d(canvasEl, data) {
   // newer fetch began lets that one do the work.
   var fetchRound = 0;
 
+  // The fetch itself: draws what is in hand, then looks the missing nodes up in this browser's store and asks the server only for
+  // what is still missing. With nothing missing the prefetch is scheduled.
   function doFetch() {
     fetchTimer = null;
     var missing = renderFromCache(neededNodes(undefined, true));
@@ -3324,10 +3487,14 @@ function initGalaxyMap3d(canvasEl, data) {
 
   // MAP.364: the bar for each level of nodes while they load (static/levelprogress.js).
   var levelProgress = viewport ? createLevelProgress(viewport) : null;
+  // For the browser tests: the state of the level bars; null on a map without a viewport.
   canvasEl.galaxyLevelProgress = function () {
     return levelProgress ? levelProgress.state() : null;
   };
 
+  // Asks the server for the first MAX_NODES_PER_REQUEST of `missing`; a request still under way is given up for this one. The answer
+  // is taken in (`absorb`), the level bars follow it, its incomplete nodes are asked for again later, and the view is drawn; what is
+  // still missing, or a new stamp, starts the next fetch. A failure is tried again after a growing pause.
   function fetchFromServer(missing) {
     if (activeAbort) {
       activeAbort.abort();
@@ -3494,6 +3661,8 @@ function initGalaxyMap3d(canvasEl, data) {
   var PREFETCH_MAX_BYTES = 1536 * 1024;
   var PREFETCH_MAX_NODES = 12;
 
+  // Whether a prefetch may run: not on a connection that asks to save data or reports itself slow (2g or 3g), and not beyond
+  // PREFETCH_MAX_BYTES in this visit.
   function prefetchAllowed() {
     var connection = typeof navigator !== "undefined" ? navigator.connection : null;
     if (connection && (connection.saveData || /^(slow-2g|2g|3g)$/.test(connection.effectiveType || ""))) {
@@ -3502,6 +3671,7 @@ function initGalaxyMap3d(canvasEl, data) {
     return prefetchedBytes < PREFETCH_MAX_BYTES;
   }
 
+  // Calls a waiting prefetch off (one already running goes on).
   function cancelPrefetch() {
     if (prefetchTimer) {
       clearTimeout(prefetchTimer);
@@ -3509,6 +3679,7 @@ function initGalaxyMap3d(canvasEl, data) {
     }
   }
 
+  // Has the prefetch run PREFETCH_IDLE_MS from now, unless one is running, a real fetch is under way or prefetching is not allowed.
   function schedulePrefetch() {
     cancelPrefetch();
     if (prefetching || activeAbort || !prefetchAllowed()) {
@@ -3517,6 +3688,9 @@ function initGalaxyMap3d(canvasEl, data) {
     prefetchTimer = setTimeout(prefetchNodes, PREFETCH_IDLE_MS);
   }
 
+  // The prefetch: the nodes of the cut PREFETCH_ZOOM times closer that are held neither in memory nor in this browser's store, at
+  // most PREFETCH_MAX_NODES of them, in one request of low priority (marked `X-Map-Prefetch`). Its bytes count toward the visit's
+  // allowance.
   function prefetchNodes() {
     prefetchTimer = null;
     if (prefetching || activeAbort || !prefetchAllowed()) {
@@ -3581,16 +3755,20 @@ function initGalaxyMap3d(canvasEl, data) {
   // MAP.240: the cube, in parsecs, a layer of many scattered points is split into so each part has an origin near it
   // (static/camerarelative.js); half its diagonal is under SAFE_EXTENT_PC.
   var RELATIVE_CELL_PC = 1000;
+  // A system's dot (CSS pixels) and the opacity of a polity's ball; then the built territories (null until first shown), whether
+  // their fetch is under way, and whether they are wanted.
   var TERRITORY_DOT_PX = 3.5;
   var TERRITORY_BALL_OPACITY = 0.1;
   var territoryGroup = null;
   var territoryLoading = false;
   var territoryWanted = false;
 
+  // Light-years as parsecs (the unit registry's factor).
   function lyToPc(ly) {
     return convert(ly, "ly", "pc");
   }
 
+  // A polity's color; the accent color for one that has none.
   function territoryColor(hex) {
     return new THREE.Color(hex || accentColor);
   }
@@ -3689,6 +3867,8 @@ function initGalaxyMap3d(canvasEl, data) {
     box.appendChild(list);
   }
 
+  // Shows or hides the territories and their legend. The first time they are shown they are fetched and built (the button is disabled
+  // meanwhile); a fetch that fails says so in the panel and turns the button and the wish off again.
   function setTerritories(on, button) {
     territoryWanted = on;
     var box = document.getElementById("galaxymap3d-territories");
@@ -3765,6 +3945,9 @@ function initGalaxyMap3d(canvasEl, data) {
     });
     return group;
   }
+  // The course to draw (null for none, and for one of fewer than two points), the sector of each of its stops (the map opens on the
+  // smallest stage that holds them), every sprite kept at one size on screen (`courseMarkers`: rings, names and the waypoints' flags),
+  // the rings alone, the selected stop's index, and the glows of the hops through unknown space.
   var course = data.course && (data.course.points || []).length >= 2 ? data.course : null;
   var courseSectors = [];
   var courseMarkers = [];
@@ -3775,6 +3958,7 @@ function initGalaxyMap3d(canvasEl, data) {
   // [x, y, z, ...] in parsecs, which the opening view is fitted round.
   var courseLines = null;
   var courseFitPoints = [];
+  // A stop's ring and its name, in pixels on screen.
   var COURSE_RING_PX = 11;
   var COURSE_LABEL_PX = 13;
 
@@ -3929,13 +4113,14 @@ function initGalaxyMap3d(canvasEl, data) {
   canvasEl.galaxyCourseStops = function () {
     return course ? course.points.map(function (point) { return { name: point.name, x: point.x, y: point.y, z: point.z }; }) : [];
   };
-  // NAV.36, for the browser tests: how many hops are drawn as jumps through unknown space and how many glow sprites show now.
   // NAV.23, for the browser tests: which forms of the course are drawn, `{route, direct, adjusted}` (a form the course has none of is left out).
   canvasEl.galaxyCourseForms = function () {
     var shown = {};
     if (courseLines) Object.keys(courseLines).forEach(function (form) { if (courseLines[form].children.length) shown[form] = courseLines[form].visible; });
     return shown;
   };
+  // NAV.36, for the browser tests: how many hops are drawn as jumps through unknown space, and for each of them how many glow sprites
+  // show now and how strongly the first one is drawn.
   canvasEl.galaxyCourseUnknown = function () {
     var list = courseGlows ? courseGlows.list : [];
     return {
@@ -3953,6 +4138,7 @@ function initGalaxyMap3d(canvasEl, data) {
   if (course) {
     var ringDown = null;
     var ringVector = new THREE.Vector3();
+    // The stop of the course whose place on the screen is nearest the pointer, within nine tenths of a ring's width; null when none is.
     var ringAt = function (event) {
       var rect = canvasEl.getBoundingClientRect();
       var found = null;
@@ -4036,6 +4222,9 @@ function initGalaxyMap3d(canvasEl, data) {
   var kindsLayersEl = document.createElement("span");
   kindsLayersEl.className = "galaxy-layers";
   var drawKindLayers = null;
+  // Builds the Menu's "Show on the map" rows again: the layers' buttons (drawn by the registry, or by the shared View menu on a sector
+  // page), the Highlight toggles when the open sector has phenomena, and the star filters. The stars are drawn again by the filters
+  // as they stand.
   function rebuildKinds() {
     if (!kindsEl) return;
     var kinds = stageView.kinds();
@@ -4088,10 +4277,13 @@ function initGalaxyMap3d(canvasEl, data) {
   var LUM_STEPS = 100;
   var lumSliderEl = null;
   var lumTextEl = null;
+  // The slider's ends, [dimmest, brightest] in solar luminosities: the open sector's stars, else the drawn nodes', else 1e-5 to 1e6.
   function lumRange() {
     var range = (typeof stageView !== "undefined" && stageView && stageView.sectorLuminosityRange()) || nodeLumRange;
     return range || [1e-5, 1e6];
   }
+  // The luminosity floor at slider step `step`: 0 (every star) at step 0, the dimmest star at step 1, the brightest at the last step,
+  // and a log scale between.
   function lumFromStep(step) {
     if (step <= 0) return 0;
     var range = lumRange();
@@ -4099,6 +4291,8 @@ function initGalaxyMap3d(canvasEl, data) {
     var share = (step - 1) / (LUM_STEPS - 1);
     return range[0] * Math.pow(range[1] / range[0], share);
   }
+  // The slider step for the floor `lum`, `lumFromStep` the other way round and rounded: 0 for no floor, else 1 to the last step (1
+  // when the range is a single value).
   function stepFromLum(lum) {
     if (!(lum > 0)) return 0;
     var range = lumRange();
@@ -4119,15 +4313,20 @@ function initGalaxyMap3d(canvasEl, data) {
   function viewIsComplete() {
     return !!(typeof stageView !== "undefined" && stageView && stageView.sectorLuminosityRange());
   }
+  // The slider's words for the floor `lum`: the luminosity and "and up"; for no floor "every star" in a complete view, else the
+  // dimmest star the nodes carry, else "no stars in view".
   function floorText(lum) {
     if (lum > 0) return formatLum(lum);
     if (viewIsComplete()) return "every star";
     return nodeLumRange ? formatLum(nodeLumRange[0]) : "no stars in view";
   }
+  // A luminosity floor in words: the luminosity and "and up"; "every star" for none.
   function formatLum(lum) {
     if (!(lum > 0)) return "every star";
     return formatLuminositySol(lum) + " and up";
   }
+  // Adds the star filters to the Menu: a toggle for each star class (the open sector's classes with their counts, else every class
+  // of STAR_FILTER_CLASSES) and the slider of the dimmest star shown.
   function rebuildStarFilters() {
     var classes = stageView.starClasses();
     if (!classes.length) {
@@ -4203,6 +4402,7 @@ function initGalaxyMap3d(canvasEl, data) {
     el.setAttribute("aria-label", legend.label + ": " + legend.lowText + " (dark blue) to " + legend.highText + " (yellow), " + legend.unit);
   }
 
+  // MAP.200: the on-map zoom slider and direction star, made further down, once the stage view exists.
   var navPad = null;
   var stageView = createStageView({
     THREE: THREE, scene: scene, camera: camera, canvasEl: canvasEl,
@@ -4226,17 +4426,19 @@ function initGalaxyMap3d(canvasEl, data) {
     // the pick, so Back, a reload or a bookmark of the page keep it too.
     pickQuery: function () { return navPick.query(); },
     navPick: navPick,
-    // The stage view turns the camera freely (MAP.96): `quaternion` is
-    // its turn, the camera sitting `dist` back along it from `target`.
-    // `focusRadius` (optional) is how wide the focus is and `inside` (the
-    // center of the block the camera is inside, or null) the block drawn
-    // from the inside (MAP.149).
+    // MAP.149: the near field's share at a world point, as the shaders work it out.
     nearFieldAt: nearFieldAt,
-    // MAP.301: the stars the map draws now (their x, y, z in parsecs), which the wheel reads to head for a crowd of them.
+    // MAP.301: the stars the map draws now (their x, y, z in parsecs), which the wheel reads to head for a crowd of them. (The entry of
+    // the same name further down, MAP.300, is the one the stage view gets: of two entries with one name the later one stands.)
     drawnStars: function () { return starList; },
     // MAP.188: the blocks' alpha share (see gridUniform).
     setGridScale: function (scale) { gridUniform.value = scale; },
     gridScale: function () { return gridUniform.value; },
+    // The stage view turns the camera freely (MAP.96): `quaternion` is
+    // its turn, the camera sitting `dist` back along it from `target`.
+    // `focusRadius` (optional) is how wide the focus is and `inside` (the
+    // center of the block the camera is inside, or null) the block drawn
+    // from the inside (MAP.149). The near plane, the scale bar and the on-map zoom slider follow the camera.
     setCamera: function (v) {
       target.set(v.target[0], v.target[1], v.target[2]);
       orbit.radius = v.dist;
@@ -4260,6 +4462,8 @@ function initGalaxyMap3d(canvasEl, data) {
       updateScaleBar();
       if (navPad) navPad.sync();
     },
+    // GET /galaxy/stage for a container (`query`: "?at=...", or "" for the galaxy): a Promise of its JSON, rejected for an answer that
+    // is not ok.
     fetchStage: function (query) {
       return fetch((data.stagePath || "/galaxy/stage") + query, { headers: { Accept: "application/json" } })
         .then(function (response) {
@@ -4269,6 +4473,7 @@ function initGalaxyMap3d(canvasEl, data) {
           return response.json();
         });
     },
+    // The same for a window of blocks, GET /galaxy/window.
     fetchWindow: function (query) {
       return fetch((data.windowPath || "/galaxy/window") + query, { headers: { Accept: "application/json" } })
         .then(function (response) {
@@ -4314,7 +4519,6 @@ function initGalaxyMap3d(canvasEl, data) {
     // wedge}; another sector's click goes to that sector's page.
     pinned: data.pinned || null,
     openSectorPage: function (id) { if (sceneData.sectorUrl) location.assign(sectorUrl(id)); },
-    // The sector page's scene JSON (planetgen/web/sector_page.py).
     // A system of the open sector opened in place (MAP.125): its page's /scene.
     fetchSystemScene: sceneData.sectorUrl ? function (href) {
       return fetch(href.split("?")[0] + "/scene", { headers: { Accept: "application/json" } })
@@ -4325,6 +4529,7 @@ function initGalaxyMap3d(canvasEl, data) {
           return response.json();
         });
     } : null,
+    // The sector page's scene JSON (planetgen/web/sector_page.py), for a sector opened in place (MAP.66).
     fetchSectorScene: sceneData.sectorUrl ? function (id) {
       var path = sectorUrl(id).split("?")[0] + "/scene";
       return fetch(path, { headers: { Accept: "application/json" } })
@@ -4377,6 +4582,7 @@ function initGalaxyMap3d(canvasEl, data) {
       try { storage = window.localStorage; } catch (error) { storage = null; }
       return regionLanding(storage);
     },
+    // The find box's lookup: a Promise of the places the server knows by `name` (GET /galaxy/locate), [] for none.
     locate: function (name) {
       return fetch((data.locatePath || "/galaxy/locate") + "?q=" + encodeURIComponent(name), {
         headers: { Accept: "application/json" },
@@ -4414,7 +4620,9 @@ function initGalaxyMap3d(canvasEl, data) {
   var CLASS_GROUP = "World classes";   // MAP.220: one optional marker for each planet class, all off until chosen
   var LIFE_CLASS_GROUP = "Life classes";   // MAP.351: one optional marker for each life class, all off until chosen
   var TECH_GROUP = "Civilization technology";   // MAP.344: one optional marker for each technology band of a civilization, all off until chosen
+  // The kind of the inhabited mark, with which a region's token is drawn (MAP.321 c).
   var INHABITED_MARKER_KIND = INTEREST_KINDS.find(function (kind) { return kind.interest === "inhabited"; });
+  // The marker layer (null on a sector page's map), and whether the marks must be chosen again before the next frame.
   var markerLayer = null;
   var markersDirty = true;
   if (!data.pinned) {
@@ -4468,7 +4676,7 @@ function initGalaxyMap3d(canvasEl, data) {
     });
     canvasEl.__mapMarkers = markerLayer;    // the browser tests read what is drawn
   }
-  // MAP.327: the frame of the sector opened in place: a locked wireframe and an icon on each wall that faces a neighbour.
+  // MAP.327: the frame of the sector opened in place: a locked wireframe and an icon on each wall that faces a neighbor.
   if (viewport) {
     sectorFrame = createSectorFrame({
       THREE: THREE, scene: scene, camera: camera, canvasEl: canvasEl, parent: viewport, accent: accentColor, edgePc: edgePc,
@@ -4532,6 +4740,7 @@ function initGalaxyMap3d(canvasEl, data) {
   canvasEl.__mapNebulaVolumes = nebulaVolumes;    // the browser tests read what is drawn (a sector page has the layer too, MAP.142)
   if (nebulaLayer) {
     var NEBULA_GROUP = "Nebulae";
+    // A family's color as CSS `rgb()` text, for the swatch of its legend line.
     var nebulaSwatch = function (family) {
       var colour = nebulaFamilyColour(family, NEBULA_LOOKS);
       return "rgb(" + colour.map(function (v) { return Math.round(255 * v); }).join(", ") + ")";
@@ -4573,7 +4782,7 @@ function initGalaxyMap3d(canvasEl, data) {
       var open = !!(canvasEl.galaxyOpenSector && canvasEl.galaxyOpenSector());
       return { sectorOpen: open, stars: starTarget(), markers: open ? SECTOR_MARKER_BUDGET : MARKER_BUDGET, phone: phoneView };
     };
-    canvasEl.__mapHoleDots = function () {    // the browser tests count the black holes drawn as purple dots, and the colour they take
+    canvasEl.__mapHoleDots = function () {    // the browser tests count the black holes drawn as purple dots, and the color they take
       var clipped = starPoints.geometry.getAttribute("starClipped");
       var drawn = 0;
       var held = 0;
@@ -4623,6 +4832,7 @@ function initGalaxyMap3d(canvasEl, data) {
     });
     stageView.readLayersFromLocation();
     stageView.layers.refresh();
+    // Shows each form of the course whose layer is on, and hides the others.
     var showCourseForms = function () {
       courseForms.forEach(function (item) { courseLines[item.form].visible = stageView.layers.isOn(item.id); });
     };
@@ -4650,6 +4860,8 @@ function initGalaxyMap3d(canvasEl, data) {
     id: "key-waypoints", layer: "waypoints", text: "Flag and number: a waypoint, numbered in the order picked", swatchClass: "map-key-waypoint",
     drawn: function () { return stageView.layers.isOn("waypoints") && flagMarkers.length > 0; },
   });
+  // Where each waypoint's flag goes, `{n, x, y, z}` with `n` its number counted from 1: its stop of the plotted course when that
+  // course has as many waypoints as the list, else the place its card gave. A waypoint with neither has no flag.
   function waypointSpots() {
     var entries = Waypoints.list();
     // The plotted course knows where its waypoints are, whichever card they were picked from.
@@ -4662,6 +4874,8 @@ function initGalaxyMap3d(canvasEl, data) {
     });
     return spots;
   }
+  // Draws the flags again (the list of waypoints changed): the old sprites are disposed of, a new one is made for each spot, and the
+  // flags join the course's markers, so that they keep their size on screen.
   function drawWaypointFlags() {
     flagMarkers.forEach(function (marker) { marker.sprite.material.map.dispose(); marker.sprite.material.dispose(); waypointFlags.remove(marker.sprite); });
     courseMarkers = courseMarkers.filter(function (marker) { return flagMarkers.indexOf(marker) < 0; });
@@ -4690,6 +4904,7 @@ function initGalaxyMap3d(canvasEl, data) {
   var FLAG_DRAG_PX = 6;
   var flagDrag = null;
   var flagVector = new THREE.Vector3();
+  // The flag whose place on the screen is nearest the pointer, within FLAG_GRAB_PX; null for none, and while the flags are hidden.
   function flagAt(event) {
     if (!waypointFlags.visible) return null;
     camera.updateMatrixWorld();   // the view may have moved since the last frame was drawn
@@ -4871,7 +5086,6 @@ function initGalaxyMap3d(canvasEl, data) {
     place: function (target) { stageView.goTo(target); },
   };
   canvasEl.__mapInfo = infoPanel();    // the browser tests put long cards in it (MAP.295)
-  // A marker picked (clicked, or its button in the hidden list activated): ring it and show what it is.
   // MAP.305: the card of a crowd's mark: how many systems it stands for, each one a button that shows that system (and flies to it), and one
   // that zooms in on the crowd so it splits.
   function showCrowdInfo(crowd) {
@@ -4916,6 +5130,9 @@ function initGalaxyMap3d(canvasEl, data) {
       buttons: [{ label: "Go to them", onClick: function () { stageView.goTo({ entry: { x: crowd.x, y: crowd.y, z: crowd.z, r: Math.max(reach * 1.5, 0.5) } }); } }],
     });
   }
+  // A marker picked (clicked, or its button in the hidden list activated): ring it and show what it is. A crowd's mark shows the crowd's
+  // card, a region's token its region's, a body's symbol selects the body (a belt is no body to pick: its card says where it lies), and
+  // any other mark shows the card of its point or of its star system.
   function chooseMarker(entry) {
     if (entry.item.merged) {
       highlightPosition(entry.item.x, entry.item.y, entry.item.z);
@@ -5096,6 +5313,8 @@ function initGalaxyMap3d(canvasEl, data) {
     regionFrame.set(key ? drillBlockBounds(regionByKey.get(key).block, edgePc) : null);
     stageView.layers.refresh();    // the legend names the outline while it is drawn (MAP.331)
   }
+  // In an opened sector marks merge only when they are this close on the screen (pixels); then the frustum, the matrix and the point
+  // that `refreshMarkers` works with.
   var SECTOR_MERGE_PX = 12;
   var markerFrustum = new THREE.Frustum();
   var markerMatrix = new THREE.Matrix4();
@@ -5188,6 +5407,7 @@ function initGalaxyMap3d(canvasEl, data) {
     var distance = Math.hypot(camera.position.x - source.center[0], camera.position.y - source.center[1], camera.position.z - source.center[2]);
     return bodyHandoff.update(distance, source.radiusPc, true) ? source : null;
   }
+  // For the browser tests: whether the bodies carry the symbols now.
   canvasEl.__bodyMarkersOn = function () { return bodyHandoff.isOn(); };
   // MAP.200: the on-map zoom slider and direction star.
   if (viewport) navPad = createNavPad(viewport, stageView, document.getElementById("galaxymap3d-center"));
@@ -5196,9 +5416,9 @@ function initGalaxyMap3d(canvasEl, data) {
   //
   // Everything goes to the drill-down, which turns and zooms the view
   // where it may.
-  // A click on a black hole, neutron star or quasar, or a cloud small
-  // enough to aim at, shows it instead of picking what's under it (never a
-  // star: MAP.101).
+  // A click on a star (MAP.304), on a black hole, neutron star or quasar, or on a cloud small
+  // enough to aim at, shows it instead of picking what's under it: the layers under "Picking" below say in which order they
+  // are tried.
   canvasEl.addEventListener("pointerdown", function (event) { stageView.onPointerDown(event); });
   canvasEl.addEventListener("pointermove", function (event) { stageView.onPointerMove(event); });
   canvasEl.addEventListener("pointerup", function (event) { stageView.onPointerUp(event); });
@@ -5226,13 +5446,15 @@ function initGalaxyMap3d(canvasEl, data) {
 
   // --- Picking (mappick.js) --------------------------------------------------
   //
-  // Inside a container a black hole, neutron star or quasar, or a cloud
-  // small enough to aim at, takes a click before the block under it (a
-  // point inside a cloud, before the cloud)
-  // (the drill-down's own layer, added last); stars never do (MAP.101):
-  // in a dense sector they would cover it, so a click on one picks the
-  // block, slab or sector under it, and a star's details are on its
-  // sector's page.
+  // The picker tries its layers by priority, and layers of one priority in the order they were added (mappick.js). As they stand:
+  // the markers (-1); then, all at 0 and in this order, the clouds small enough to aim at, the point phenomena (black holes, neutron
+  // stars, quasars and the other points the nodes list), the stars (MAP.304; MAP.101 once kept them out) and, on the whole galaxy,
+  // what lies beyond the outline; then the drill-down's own blocks (10, galaxystageview.js), the groups of nebulae (95) and the
+  // charted regions (100). So a point of light or a cloud takes a click before the block under it. The clouds and the point phenomena
+  // are picked only inside a container; an opened sector's and an opened system's own layers join those at 0, behind them, while
+  // they are open.
+
+  // The hover ring on `entry`, at twice the usual size; taken away for null.
   function phenomenonHover(entry) {
     if (entry) hoverRing.at(entry.x, entry.y, entry.z, { px: HIGHLIGHT_PX * 2 });
     else hoverRing.hide();
@@ -5241,11 +5463,14 @@ function initGalaxyMap3d(canvasEl, data) {
   // MAP.348: a thing hovered shows a small preview (its card's first view) in a corner of the map that is clear of the pointer, of the thing
   // and of the open card. It takes no pointer event, and a touch screen has no hover to show it.
   var hoverPreview = createHoverPreview(canvasEl.closest(".galaxy-map-main") || viewport);
+  // Where the pointer last was over the canvas, which the preview keeps clear of. The `lastPointer` declared with the stars' picking
+  // further down is this same variable (one function, two `var`s): both listeners write it.
   var lastPointer = null;
   canvasEl.addEventListener("pointermove", function (event) { lastPointer = { x: event.clientX, y: event.clientY }; });
   ["pointerleave", "pointerdown", "wheel", "keydown"].forEach(function (type) { canvasEl.addEventListener(type, function () { hoverPreview.hide(); }); });
   canvasEl.__mapHoverPreview = hoverPreview;    // the browser tests read what it shows
   var previewSpot = new THREE.Vector3();
+  // The points of the page the preview keeps clear of: the pointer, and the thing itself where it is on the screen.
   function previewPoints(entry) {
     var points = lastPointer ? [lastPointer] : [];
     previewSpot.set(entry.x, entry.y, entry.z).project(camera);
@@ -5370,6 +5595,7 @@ function initGalaxyMap3d(canvasEl, data) {
       lastPointer = { type: event.pointerType === "touch" ? "touch" : "mouse", x: event.clientX, y: event.clientY };
     }, true);
   });
+  // The reach of the last pointer on a star, in pixels.
   function starReach() {
     return lastPointer.type === "touch" ? STAR_TOUCH_PICK_PX : STAR_MOUSE_PICK_PX;
   }
@@ -5400,9 +5626,14 @@ function initGalaxyMap3d(canvasEl, data) {
     });
     return list;
   }
+  // A star counts as drawn, and can be picked, from this share (0 to 1) of its node's fade and of its magnitude's. Then the list as
+  // last worked out, with what it was worked out for.
   var STAR_PICK_MIN_SHARE = 0.25;
   var pickableCache = { signature: "", list: [] };
 
+  // The stars a click can pick now (the rules above), the brightest last; with them, in the cache, the named objects of the other
+  // kinds that are drawn (`objects`, which the names read). Worked out again only when the stars, the camera, the container or the
+  // limiting magnitude changed.
   function pickableStars() {
     var n = starList.length;
     var p = camera.position;
@@ -5488,6 +5719,7 @@ function initGalaxyMap3d(canvasEl, data) {
       systemLinks.setAttribute("class", "map-system-links");
       systemLinks.setAttribute("aria-hidden", "true");
       viewport.appendChild(systemLinks);
+      // For the browser tests: the link lines drawn, each with its system and its two ends.
       canvasEl.__mapSystemLinks = function () {
         return Array.prototype.map.call(systemLinks.querySelectorAll("line"), function (line) {
           return { system: line.getAttribute("data-system"), x1: +line.getAttribute("x1"), y1: +line.getAttribute("y1"), x2: +line.getAttribute("x2"), y2: +line.getAttribute("y2") };
@@ -5500,6 +5732,8 @@ function initGalaxyMap3d(canvasEl, data) {
       var width = canvasEl.clientWidth;
       var height = canvasEl.clientHeight;
       var point = new THREE.Vector3();
+      // Where a star is on the screen (CSS pixels from the canvas's top left), and whether it is in front of the camera and no more than
+      // 50 pixels off the canvas.
       var project = function (star) {
         point.set(star.x, star.y, star.z).project(camera);
         var x = (point.x + 1) / 2 * width;
@@ -5538,6 +5772,8 @@ function initGalaxyMap3d(canvasEl, data) {
         slice: { domain: "nebula", volume: 4 / 3 * Math.PI * Math.pow(cluster.radius_pc || 0, 3) } };
     });
   }
+  // The second part of MAP.298: the named objects of the other kinds that are drawn, at most NAMED_LIMIT of them; none while a sector
+  // is open.
   function objectNames() {
     if (hiddenCell) return [];
     pickableStars();
@@ -5638,8 +5874,6 @@ function initGalaxyMap3d(canvasEl, data) {
     return neededNodes().keys.map(function (key) { return { key: key, loaded: !!getNode(key) }; });
   };
 
-  // For tests (MAP.304): the stars a click can pick now, brightest first, with where each is on the screen (CSS pixels
-  // from the canvas's top left; `visible` false off the screen).
   // For tests (MAP.240): every layer built relative to an origin of its own -- its name, how far its farthest buffer value is
   // from the object's origin in parsecs (the value times the object's scale), and where the origin is.
   canvasEl.galaxyBufferExtents = function () {
@@ -5660,6 +5894,8 @@ function initGalaxyMap3d(canvasEl, data) {
   // MAP.375: what the side strip draws, for the browser tests (null while it has never been opened).
   canvasEl.galaxySideStrip = function () { return sideStrip ? sideStrip.snapshot() : null; };
 
+  // For tests (MAP.304): the stars a click can pick now, brightest first, with where each is on the screen (CSS pixels
+  // from the canvas's top left; `visible` false off the screen).
   canvasEl.galaxyPickableStars = function () {
     var width = canvasEl.clientWidth;
     var height = canvasEl.clientHeight;
@@ -5727,9 +5963,8 @@ function initGalaxyMap3d(canvasEl, data) {
     });
   }
 
-  // No right-click action any more (see this file's own module
-  // docstring) -- the browser's own default context menu is left alone,
-  // rather than preventDefault()-ing it for nothing.
+  // This file takes no right click itself: right-drag moves the view, and it is the stage view that holds the browser's context
+  // menu back where the view is free (galaxystageview.js).
 
   planeView = createPlaneView({
     THREE: THREE, scene: scene, camera: camera, canvasEl: canvasEl, parent: viewport, accentColor: accentColor,
@@ -5773,6 +6008,8 @@ function initGalaxyMap3d(canvasEl, data) {
       stripClose.addEventListener("click", function () { setSideStrip(false); });
     }
   }
+  // Opens or closes the side strip and shows that on its Menu button (remembered from the first call that names it). On a phone the
+  // open Menu closes, since the drawer would lie under it.
   function setSideStrip(on, button) {
     if (!sideStrip) return;
     if (button) stripButton = button;
@@ -5852,6 +6089,7 @@ function initGalaxyMap3d(canvasEl, data) {
     return threeFigures(value);
   }
 
+  // `word`, with an s unless `count` is exactly 1.
   function plural(count, word) {
     return count === 1 ? word : word + "s";
   }

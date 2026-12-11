@@ -421,6 +421,20 @@ def sector_residents(conn, sector_id):
     return found
 
 
+def _holders(conn, born, params):
+    """
+    Every sector that holds a row born in the sector `born` and `params` of `_born_here` name, itself too when it holds one (a system,
+    standalone phenomenon, rogue planet or comet, or a space facility, wherever it is filed now). Sorted ids.
+    """
+    holders = set()
+    for table in _BIRTH_TABLES:
+        where = born + (f" AND {_BIRTH_ONLY[table]}" if table in _BIRTH_ONLY else "")
+        holders.update(row["sector_id"] for row in conn.execute(f"SELECT DISTINCT sector_id FROM {table} WHERE {where}", params).fetchall())
+    holders.update(row["sector_id"] for row in conn.execute(
+        f"SELECT DISTINCT sector_id FROM facilities WHERE {born} AND host_type = 'space'", params).fetchall())
+    return sorted(holders - {None})
+
+
 def delete_sector_birth_contents(conn, sector_id):
     """
     Deletes what was born in a sector (GEN.1127): its star systems with their bodies and hosted facilities, the standalone phenomena,
@@ -432,7 +446,11 @@ def delete_sector_birth_contents(conn, sector_id):
         dict: `{"systems": n, "phenomena": n, "facilities": n}` deleted.
     """
     born, params = _born_here(conn, sector_id)
-    rogue_sectors = [row["sector_id"] for row in conn.execute(f"SELECT DISTINCT sector_id FROM rogue_planets WHERE {born}", params).fetchall()]
+    holders = _holders(conn, born, params)
+    others = [holder for holder in holders if holder != sector_id]      # the sector itself is the caller's (`empty_sector`, `delete_sector`)
+    rogue_sectors = {row["sector_id"] for row in conn.execute(f"SELECT DISTINCT sector_id FROM rogue_planets WHERE {born}", params).fetchall()}
+    for holder in others:       # DB.142: a sector that holds something born here loses it as an edit of its own does
+        conn.parity_before("id = ?", (holder,))
     systems = conn.execute(f"DELETE FROM star_systems WHERE {born}", params).rowcount
     phenomena = 0
     for table in _BIRTH_TABLES:
@@ -442,8 +460,11 @@ def delete_sector_birth_contents(conn, sector_id):
         forget_ledger_rows(conn, table, where, params)
         phenomena += conn.execute(f"DELETE FROM {table} WHERE {where}", params).rowcount
     facilities = conn.execute(f"DELETE FROM facilities WHERE {born} AND host_type = 'space'", params).rowcount
-    for filed_in in rogue_sectors:      # the leaf of each sector that held a rogue born here no longer holds it (TEST.602)
-        fingerprint_tree.store_residents(conn, filed_in)
+    for holder in sorted(rogue_sectors | set(others)):      # the leaf of each sector that held a rogue or anything else born here (TEST.602, DB.142)
+        fingerprint_tree.store_residents(conn, holder)
+    for holder in others:
+        store.touch_sector(conn, holder)     # DB.142: its modified_at and its checksum mark, as `routes.delete_system` does
+    store.refresh_edited_sectors(conn, others)      # its figures and the totals above (DB.83), last
     for table, column in (("nearest_systems", "sector_id"), ("sector_name_registry", "first_sector_id"), ("sector_paths", "sector_id"),
                           ("object_timing_stats", "sector_id"), ("object_timing_samples", "sector_id")):
         conn.execute(f"DELETE FROM {table} WHERE {column} = ?", (sector_id,))

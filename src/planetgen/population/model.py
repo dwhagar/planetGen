@@ -608,7 +608,7 @@ def refresh_tech_levels(conn, progress=None):
 
 
 def _founding_row(species):
-    """The `polities` row of a newly spacefaring species (`id`, `name`, `star_system_id`, homeworld `uid`): name, species, capital, government, colour."""
+    """The `polities` row of a newly spacefaring species (`id`, `name`, `star_system_id`, homeworld `uid`): name, species, capital, government, color."""
     government = government_for(species["uid"])
     return (polity_name(species["name"], government), species["id"], species["star_system_id"], government, polity_color(species["uid"]))
 

@@ -17,9 +17,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = ("day_share_equator", "day_share_mean", "parent_shadow_share", "solar_day_hours", "daylight_hours", "polar_circle_deg")
+"""tuple: The DOUBLE columns added to `planets` and `moons`, in table order."""
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column in COLUMNS:

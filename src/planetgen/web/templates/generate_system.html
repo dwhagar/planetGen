@@ -1,4 +1,12 @@
-{#- planetgen/web/templates/generate_system.html -- /admin/generate/system (web/system_page.py). -#}
+{#- planetgen/web/templates/generate_system.html -- /admin/generate/system (web/system_page.py `_page`): the One-off system
+    screen. The form has the options of `planetgen system`; a POST answers with the same form filled in again and, under
+    it, the generated system. Nothing is saved to the database.
+    Context, besides the frame's (generate_base.html): form (the posted fields, to fill the form again), result (after
+    a run: failed with output, or title, page (the description as trusted HTML), asked (what came of a class request),
+    downloads (`[{format, label, filename, text}]`) and debug_log), and the form's tables: result_choices,
+    tristate_fields, tristate_choices, odds_choices and odds_options (the options that only raise the odds get
+    "Raise the odds" where the others get Yes), max_num_orbits, max_stars_ceiling, max_stars_default,
+    system_file_example, oddity_ids, debug_areas. -#}
 {% extends "generate_base.html" %}
 {% from "partials/ui_fields.html" import ui_input, ui_select, ui_checkbox with context %}
 {#- The text and number boxes of this page are the one form field (UX.125). -#}
@@ -97,6 +105,7 @@
   <p class="hint" role="status">{{ line }}</p>
   {%- endfor %}
   <div class="system-downloads search-actions">
+    {#- A download posts the text back: the system exists only on this page, so the server has nothing to fetch. -#}
     {%- for download in result.downloads %}
     <form method="post" action="{{ url_for('web.generate_system_download') }}">
       {{ csrf_field() }}

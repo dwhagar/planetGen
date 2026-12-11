@@ -32,10 +32,14 @@ def finite_float(raw):
 
 
 def _numeric_leaves(value):
+    """The numbers inside a result: those of a tuple or list, the values of a dict (TEST.876), and a complex number as itself."""
     if isinstance(value, (tuple, list)):
         for item in value:
             yield from _numeric_leaves(item)
-    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _numeric_leaves(item)
+    elif isinstance(value, (int, float, complex)) and not isinstance(value, bool):
         yield value
 
 
@@ -54,7 +58,8 @@ def finite_domain(*, allow_inf=(), clamped=()):
       non-NaN value is fine; NaN still surfaces through the result check).
     * A `ZeroDivisionError`/`OverflowError` raised inside (a zero or
       subnormal divisor, a power overflowing) becomes a `ValueError`.
-    * A non-finite number anywhere in the result becomes a `ValueError`.
+    * A non-finite number anywhere in the result (a tuple, a list, the values of a dict) and a complex number
+      (a root or power of a negative number) become a `ValueError`.
 
     Plain unit conversions and formatting helpers deliberately don't use
     this: they pass non-finite values through unchanged.
@@ -78,6 +83,8 @@ def finite_domain(*, allow_inf=(), clamped=()):
             except (ZeroDivisionError, OverflowError) as exc:
                 raise ValueError(f"{where}: input out of range ({exc})") from exc
             for leaf in _numeric_leaves(result):
+                if isinstance(leaf, complex):
+                    raise ValueError(f"{where}: result out of range (complex {leaf!r}) for {args!r}")
                 if not math.isfinite(leaf):
                     raise ValueError(f"{where}: result out of range ({leaf!r}) for {args!r}")
             return result

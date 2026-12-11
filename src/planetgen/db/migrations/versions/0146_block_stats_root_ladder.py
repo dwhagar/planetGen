@@ -30,10 +30,14 @@ branch_labels = None
 depends_on = None
 
 BATCH = 1000
+"""int: Block rows written by one `executemany`."""
 
 
 def upgrade():
+    """Widens `galaxy_block_stats.m`, fills the block table again from the generated sectors, and rebuilds the nebula blocks
+    when any nebula state is stored."""
     connection = op.get_bind()
+    # SMALLINT UNSIGNED before (see 0139), which stops at 65,535: the root's 177,147 does not fit.
     if str(helpers.column_type(connection, "galaxy_block_stats", "m")).lower() != "int unsigned":
         op.execute("ALTER TABLE galaxy_block_stats MODIFY COLUMN m INT UNSIGNED NOT NULL")
     connection.execute(sa.text("DELETE FROM galaxy_block_stats"))
@@ -41,6 +45,7 @@ def upgrade():
     if connection.execute(sa.text("SELECT COUNT(*) FROM nebula_block_state")).scalar():
         from planetgen.db import nebula_blocks
 
+        # The galaxy's stored sector edge, or the default when none is stored.
         edge = connection.execute(sa.text("SELECT edge_pc FROM galaxy_shape WHERE id = 1")).scalar()
         nebula_blocks.rebuild(helpers.StoreConnection(connection),
                               float(edge) if edge else float(tuning.DEFAULT_SECTOR_EDGE_PC))
@@ -62,7 +67,7 @@ def _fill(connection):
         for r in rows.fetchall():
             block_stats.accumulate(cells, (r[0], r[1], r[2]), *r[3:])
         alembic_runner.report_progress("Block totals", done, len(shells))
-    columns = [column for column in block_stats.COLUMNS if column != "mass_sum_kg"]    # the column is added by 0162
+    columns = [column for column in block_stats.COLUMNS if column != "mass_sum_kg"]    # the column is added by 0168
     insert = sa.text(
         "INSERT INTO galaxy_block_stats (" + ", ".join(columns) + ") VALUES ("
         + ", ".join(":" + column for column in columns) + ")")

@@ -1,4 +1,12 @@
-{#- One kind of object as a data table (/lists/<kind>, web/object_lists.py). -#}
+{#- One kind of object as a data table (/lists/<kind>, web/object_lists.py `object_list`).
+    Context: table (the view model of the data table, from `tables.render`) and total (its row count), noun (the kind's
+    words from `KIND_LABELS`: singular, plural, heading), filter_url (the search page of this kind ordered by
+    habitability, for the planet and moon lists; none for the others), and the filter by physical values that a star,
+    planet or moon list has (UX.228): value_group (the kind's group from `searchpage.value_form`; none for a kind with
+    no such filter), value_chips (`[{label, url}]`: each range and the order in force, with the address that removes
+    it), clear_url (the list with no filter) and value_hidden (`[(name, value)]`: the table's sort and order, which
+    the filter form carries along).
+    The macro `value_group` is imported as `value_rows` because the context has a `value_group` of its own. -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% from "partials/value_group.html" import value_group as value_rows with context %}
@@ -14,6 +22,9 @@
     <h2 id="object-list-heading" class="sr-only">All {{ title }}</h2>
   </div>
   {% if filter_url %}<p class="list-filter-link"><a href="{{ filter_url }}">Filter and sort these by habitability color, the six domains, life, and food</a> on the search page.</p>{% endif %}
+  {#- The filter by physical values: a plain GET form on this page's own address, open when a filter is in force.
+      The view answers a submitted form (which sends every box, filled or not) with a redirect to the short form of
+      the address (`_canonical_url`). -#}
   {%- if value_group %}
   <form method="get" action="{{ request.path }}" class="search-form object-list-values" id="object-list-values-form">
     {%- for name, value in value_hidden %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}

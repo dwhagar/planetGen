@@ -386,7 +386,7 @@ STEP_BUTTONS = [
     ("in", "Toward core", "The region nearer the galactic core ([)"),
     ("out", "Away from core", "The region farther from the galactic core (])"),
 ]
-"""list: MAP.121, the Menu's step buttons: (direction, label, title). Each moves the map to the neighbouring cell of the window's own level; none is enabled where there is nothing to step to."""
+"""list: MAP.121, the Menu's step buttons: (direction, label, title). Each moves the map to the neighboring cell of the window's own level; none is enabled where there is nothing to step to."""
 
 REGIONS_LIST = """    <details class="galaxy-sub" id="galaxymap3d-regions" hidden>
       <summary>Charted regions <span class="galaxy-regions-count" data-regions-count></span></summary>
@@ -524,7 +524,7 @@ def render_galaxy_map3d_panel(db_name, galaxy_shape, edge_pc, initial_view, fetc
             (`/galaxy/territories`), fetched when the Territories button
             is pressed. `None` (no polities generated yet) leaves the
             button and its legend out.
-        system_nearest_path (str): The endpoint of a star system's nearest neighbours (`/galaxy/system/{id}/nearest`,
+        system_nearest_path (str): The endpoint of a star system's nearest neighbors (`/galaxy/system/{id}/nearest`,
             `{id}` where the system's id goes), which a system's card lists under its position (MAP.296).
         regions_path (str or None): The charted regions' endpoint (`/galaxy/regions`, MAP.316), which the map draws its
             galactic-scale region nodes and its charted-regions list from. `None` (a sector page's map) leaves both out.
@@ -752,7 +752,7 @@ def render_galaxy_map3d_panel(db_name, galaxy_shape, edge_pc, initial_view, fetc
         zoom_buttons = ""
         step_group = (
             '    <div class="galaxy-menu-actions galaxy-step-actions" role="group"'
-            ' aria-label="Step to the neighbouring region at this level">\n'
+            ' aria-label="Step to the neighboring region at this level">\n'
             + "".join(
                 f'    <button type="button" class="starmap-btn" data-action="step" data-step="{direction}"'
                 f' title="{fmt.esc(title)}" disabled>{label}</button>\n'
@@ -785,7 +785,7 @@ def render_galaxy_map3d_panel(db_name, galaxy_shape, edge_pc, initial_view, fetc
 <canvas id="galaxymap3d-canvas" class="starmap-canvas" tabindex="0" role="application"
      aria-label="Interactive Galaxy Map. Arrow keys move among the parts you can pick and Enter takes
      one; Escape or Backspace goes one step back out
-     and Home returns to the whole galaxy. Dragging, or Shift and the arrow keys, turns the view about the center marked in the middle of the map, and the wheel zooms toward what is under the pointer; Shift-click or right-click makes the point you click the new center, Alt and the arrow keys move it, and C centers the view on what is selected. Alt, Shift and the arrow keys, or the Menu's step buttons, move the map to the neighbouring region at the same level (north, south, west, east), and [ and ] go in toward the core and out from it."></canvas>
+     and Home returns to the whole galaxy. Dragging, or Shift and the arrow keys, turns the view about the center marked in the middle of the map, and the wheel zooms toward what is under the pointer; Shift-click or right-click makes the point you click the new center, Alt and the arrow keys move it, and C centers the view on what is selected. Alt, Shift and the arrow keys, or the Menu's step buttons, move the map to the neighboring region at the same level (north, south, west, east), and [ and ] go in toward the core and out from it."></canvas>
 <div class="starmap-center" id="galaxymap3d-center" aria-hidden="true" title="The center the view turns and zooms about"></div>
 {where_block}{legend_block}
 <div class="map-corner-stack" id="galaxymap3d-corner-stack">

@@ -20,11 +20,14 @@ depends_on = None
 TABLES = ("planets", "moons", "planet_life", "moon_life", "rogue_planets")
 """tuple: The tables that hold the step's age column and a `life_stage`."""
 
+# The step's age column, by its old and its new name.
 OLD_COLUMN, NEW_COLUMN = "life_age_photosynthesis_gyr", "life_age_first_producers_gyr"
+# The step's `life_stage` value, old and new.
 OLD_STAGE, NEW_STAGE = "photosynthesis", "first_producers"
 
 
 def upgrade():
+    """Renames the step's age column and rewrites its `life_stage` value in each table of `TABLES`, the rows a page at a time."""
     connection = op.get_bind()
     for table in TABLES:
         if helpers.exists_column(connection, table, OLD_COLUMN) and not helpers.exists_column(connection, table, NEW_COLUMN):
@@ -35,6 +38,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: the old column name and the old stage value."""
     connection = op.get_bind()
     for table in TABLES:
         if helpers.exists_column(connection, table, NEW_COLUMN) and not helpers.exists_column(connection, table, OLD_COLUMN):

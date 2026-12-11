@@ -1,4 +1,10 @@
-{#- planetgen/web/templates/admin_update.html -- /admin/update (SEC.43). -#}
+{#- planetgen/web/templates/admin_update.html -- /admin/update (SEC.43): whether an update is waiting or running, how the
+    last one ended, the fudge table's state, the Update button and the end of update.log (web/update_page.py `_page`).
+    The button only asks: the API writes a request file that the server turns into update.sh.
+    Context: data (the API's answer, none when it could not be read: state, outcome, reason, log, fudge_table,
+    can_ask, needs_password, can_request, owner_minutes), log_lines (`[(severity or none, line)]` of the log), refresh
+    (seconds, while an update is requested or running: the page then reloads itself, so it follows without script),
+    message and error (flashed). -#}
 {% extends "base.html" %}
 {% block head %}
 {%- if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
@@ -34,6 +40,8 @@
 <section class="panel" aria-labelledby="update-now-heading">
   <h2 id="update-now-heading">Update now</h2>
   <p>Runs <code>update.sh</code> on the server as root: it fetches the newest code, updates the libraries and databases, closes the site while it works and opens it again. It lists any running jobs first and, started this way, stops without changing anything when work is running (the update guard's rule).</p>
+  {#- Who may press it: nobody where it is not set up; only the Owner; the Owner only within some minutes of typing
+      the password (the unlock form); and then only while `can_request` (else `reason` says why not). -#}
   {%- if data.state == 'not_installed' %}
   <p class="hint">Not set up on this server yet.</p>
   {%- elif not data.can_ask and not data.needs_password %}

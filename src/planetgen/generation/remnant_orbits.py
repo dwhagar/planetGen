@@ -37,6 +37,7 @@ POST_AGB_DISK_KIND = "post-agb"
 
 
 def _members(star):
+    """The stars of `star`: the members of a close pair's proxy (`stars`), or the one star itself."""
     return getattr(star, "stars", None) or [star]
 
 

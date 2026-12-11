@@ -252,7 +252,7 @@ export function createSideStrip(options) {
     if (!ctx) return;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, dims.width, dims.height);
-    ctx.fillStyle = "rgba(8,12,28,0.92)";
+    ctx.fillStyle = "rgba(0,0,0,0.92)";
     ctx.fillRect(0, 0, dims.width, dims.height);
     // The distance ticks, and the plane through the middle.
     ctx.font = "10px sans-serif";

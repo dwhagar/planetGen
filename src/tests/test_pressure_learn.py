@@ -113,10 +113,15 @@ def test_a_reading_judged_by_learned_edges_is_pressed_where_the_typed_ones_are_c
 
 class FakeConn:
     def __init__(self):
-        self.statements = []
+        self.all = []
+
+    @property
+    def statements(self):
+        """The writes of minutes; the purge of old ones (OPS.365: the first write of a process and of a day) is in `all`."""
+        return [(sql, params) for sql, params in self.all if not sql.startswith("DELETE FROM pressure_minutes")]
 
     def execute(self, sql, params=()):
-        self.statements.append((sql, params))
+        self.all.append((sql, params))
         return self
 
     def commit(self):
@@ -372,3 +377,28 @@ def test_the_command_says_why_when_the_control_database_cannot_be_read(monkeypat
     monkeypatch.setattr(pressure_cli.store, "get_control_connection", broken)
     assert pressure_cli.main(["report"]) == 1
     assert "no database" in capsys.readouterr().err
+
+
+def test_the_open_minute_is_written_when_the_supervisor_ends(monkeypatch):
+    """OPS.365: nothing wrote the minute in which the supervisor stopped; `Controller.clear` flushes it."""
+    conn, clock = FakeConn(), [600.0]
+    recorder = pressurelearn.Recorder(lambda: conn, clock=lambda: clock[0])
+    recorder.note(_reading(7.0, 1), held=False)
+    assert conn.statements == []
+    controller = pressure.Controller(look=lambda: _reading(), recorder=recorder)
+    controller.clear()
+    (sql, params), = conn.statements
+    assert "INSERT INTO pressure_minutes" in sql and params[0] == 600.0 and params[1] == 7.0
+    controller.clear()
+    assert len(conn.statements) == 1                        # a closed minute is not written twice
+
+
+def test_the_old_minutes_are_purged_on_the_first_write_of_a_day_whatever_the_minute():
+    """OPS.365: the purge ran only for the minute 00:00 UTC, so a supervisor that was down then skipped the day."""
+    conn, clock = FakeConn(), [86400.0 * 3 + 600.0]
+    recorder = pressurelearn.Recorder(lambda: conn, clock=lambda: clock[0])
+    for at in (86400.0 * 3 + 600.0, 86400.0 * 3 + 660.0, 86400.0 * 3 + 720.0, 86400.0 * 4 + 5 * 3600.0, 86400.0 * 4 + 5 * 3600.0 + 60.0):
+        clock[0] = at
+        recorder.note(_reading(), held=False)
+    purges = [sql for sql, _params in conn.all if sql.startswith("DELETE FROM pressure_minutes")]
+    assert len(purges) == 2                                  # once for the third day, once for the fourth: not every minute

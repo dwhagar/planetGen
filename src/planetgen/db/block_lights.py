@@ -60,15 +60,21 @@ COLUMNS = ("m", "shell_index", "band_index", "wedge_index") + SUMS
 """tuple: The table's columns in the order `rows` writes them."""
 
 INSERT = f"INSERT INTO galaxy_block_lights ({', '.join(COLUMNS)}) VALUES ({', '.join('?' for _ in COLUMNS)})"
+"""str: The statement that writes one row (`refresh_blocks`)."""
 
 _INSERT_HEAD = f"INSERT INTO galaxy_block_lights ({', '.join(COLUMNS)}) VALUES "
+"""str: The head of the inserts of many rows that `_write_rows` makes."""
 _WRITE_ROWS = 1000
+"""int: Rows in one insert of `_write_rows` and `_write_parts`."""
 
 _PC_PER_MPC = 1.0e-3
+"""float: Parsecs in a milliparsec."""
 _SOL_W = constants.SOLAR_LUMINOSITY
+"""float: Watts in a solar luminosity."""
 
 
 def _order(block):
+    """A block's sort key: its level (smallest first), then its address."""
     return (block.m, block.shell, block.band, block.wedge)
 
 
@@ -83,16 +89,23 @@ _STAR_SUMS = (
     f" SUM(luminosity_w * position_y_mpc) / {_SOL_W / _PC_PER_MPC!r} AS star_lpy,"
     f" SUM(luminosity_w * position_z_mpc) / {_SOL_W / _PC_PER_MPC!r} AS star_lpz,"
     f" SUM(luminosity_w * temperature_k) / {_SOL_W!r} AS star_lt")
+"""str: The star sums over rows of `bright_stars`, as a `SELECT` list: watts to solar luminosities and milliparsecs
+to parsecs."""
 _POINT_SUMS = (
     "COUNT(*) AS point_count, COALESCE(SUM(map_luminosity_sol), 0) AS point_luminosity_sol,"
     f" COALESCE(SUM(map_luminosity_sol * position_x_mpc), 0) * {_PC_PER_MPC!r} AS point_lpx,"
     f" COALESCE(SUM(map_luminosity_sol * position_y_mpc), 0) * {_PC_PER_MPC!r} AS point_lpy,"
     f" COALESCE(SUM(map_luminosity_sol * position_z_mpc), 0) * {_PC_PER_MPC!r} AS point_lpz")
+"""str: The phenomenon sums over rows of `phenomenon_scatter`, as a `SELECT` list; a phenomenon whose map luminosity
+is NULL is counted and adds no light."""
 _STARS_WHERE = "star_system_id IS NULL"
+"""str: A pre-placed star nothing was built from: no system holds it."""
 _POINTS_WHERE = "built_at IS NULL"
+"""str: A scattered phenomenon not yet built into its sector."""
 
 
 def _zero():
+    """Sums of nothing: a zero for each of `SUMS`."""
     return [0] * len(SUMS)
 
 
@@ -100,12 +113,17 @@ PARTS_COLUMNS = ("shell_index", "band_index", "wedge_index") + SUMS
 """tuple: The columns of `galaxy_block_light_parts`: the sector cell, then the same sums a block row holds."""
 
 _PARTS_HEAD = f"INSERT INTO galaxy_block_light_parts ({', '.join(PARTS_COLUMNS)}) VALUES "
+"""str: The head of the inserts of many parts rows that `_write_parts` makes."""
 _PARTS_ADD = " ON DUPLICATE KEY UPDATE " + ", ".join(f"{name} = {name} + VALUES({name})" for name in SUMS)
+"""str: The tail that adds the sums to a cell that already has a part (`_write_parts` with `add`)."""
 
 
 _STAR_VALUES = "luminosity_w, position_x_mpc, position_y_mpc, position_z_mpc, temperature_k"
+"""str: The columns of a star that `cell_sums` reads back: its light, its position and its temperature."""
 _POINT_VALUES = "map_luminosity_sol * 1e0 AS map_luminosity_sol, position_x_mpc, position_y_mpc, position_z_mpc"      # `* 1e0`: a FLOAT is sent as a short decimal, a DOUBLE as itself
+"""str: The columns of a phenomenon that `cell_sums` reads back: its light and its position."""
 _FLOAT = struct.Struct("f")
+"""struct.Struct: A four-byte float, the size a `FLOAT` column keeps (`_float32`)."""
 
 
 def _float32(value):
@@ -177,6 +195,7 @@ def note_rows(conn, table, columns, rows):
 
 
 def _add(into, row, names):
+    """Adds the sums `names` of a grouped `row` into the sums list `into` (a NULL as 0)."""
     for name in names:
         into[SUMS.index(name)] += row[name] or 0
 
@@ -229,9 +248,11 @@ def combine(parts):
 
 
 _COUNT_AT = (0, 6)
+"""tuple: Where the two counts are in `SUMS`: `combine` adds them as whole numbers."""
 
 
 def _row(block, sums):
+    """The table row of `block` with `sums`, in `COLUMNS` order, as plain ints and floats."""
     return (block.m, block.shell, block.band, block.wedge,
             int(sums[0]), float(sums[1]), float(sums[2]), float(sums[3]), float(sums[4]), float(sums[5]),
             int(sums[6]), float(sums[7]), float(sums[8]), float(sums[9]), float(sums[10]))
@@ -273,7 +294,9 @@ def refresh_blocks(conn, blocks):
 
 
 def refresh_chain(conn, address):
-    """Recomputes the blocks above one sector, `(shell, band, wedge)`; nothing for a sector off the grid."""
+    """Recomputes the blocks above one sector, `(shell, band, wedge)`; nothing for a sector off the grid.
+
+    Its cell's part is made current first (`sync_cells`). Returns the rows written (0 for a sector off the grid)."""
     if address is None or any(value is None for value in address):
         return 0
     sync_cells(conn, [tuple(int(value) for value in address)])
@@ -282,7 +305,9 @@ def refresh_chain(conn, address):
 
 def refresh_sectors(conn, addresses, on_progress=None):
     """Recomputes the blocks above each sector in `addresses`, every block once. A set touching more than
-    `FULL_REBUILD_ABOVE` blocks, or a table with no rows, is a `rebuild`. Returns the rows written."""
+    `FULL_REBUILD_ABOVE` blocks, or a table with no rows, is a `rebuild`, which writes the cells' parts too; otherwise
+    the sectors' cell parts are made current first (`sync_cells`). `on_progress(done, total)` is called after each block
+    (after each unit of a rebuild). Returns the rows written."""
     blocks = {block for address in addresses for block in drill.chain_blocks(tuple(address))}
     has_rows = conn.execute("SELECT 1 FROM galaxy_block_lights LIMIT 1").fetchone() is not None
     if len(blocks) > FULL_REBUILD_ABOVE or (blocks and not has_rows):
@@ -297,6 +322,12 @@ def refresh_sectors(conn, addresses, on_progress=None):
 
 
 def _not_a_number(value):
+    """
+    `store._row_literal`'s answer to a value that is not an int or a float, which no row here holds.
+
+    Raises:
+        TypeError: Always.
+    """
     raise TypeError(f"a block light row holds only ints and floats, not {value!r}")
 
 
@@ -474,6 +505,8 @@ def _above_unit(conn, on_progress=None):
 
 
 def _object_shells_of(conn, from_parts):
+    """The sector shells a rebuild works on: those with a part (`from_parts`), else those holding a pre-placed
+    object."""
     return _part_shells(conn) if from_parts else _object_shells(conn)
 
 
@@ -505,6 +538,7 @@ def rebuild(conn, on_progress=None, on_phase=None, on_above=None, parts=False, f
     written = 0
 
     def note_parts(shell, found):
+        """Writes the sums of one shell's cells as their parts (`parts`)."""
         _write_parts(conn, [tuple(address) + tuple(_part_row(sums)) for address, sums in sorted(found.items())])
 
     ticker = Ticker("Block light totals, units", total=len(units), say=on_phase) if on_phase is not None else None

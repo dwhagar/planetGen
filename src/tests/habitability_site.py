@@ -73,19 +73,25 @@ def _config_for(site_config):
 
 HABITABLE_SEED = 65
 """int: The seed of the habitable sector's system: a G2V star with nine planets and fourteen moons, generated in about six seconds (train 24: seed 59 had fifteen planets and five moons on main and fourteen planets and one moon after train 24's draw changes, and the lists test needs more than three moons; TEST.677: seed 6 had ten planets and five moons until train 14, one moon after it, since captured moons went to the irregular store, GEN.1082 to GEN.1084; seed 9 held seven planets and no rated planet but eleven moons after train 17; the lists test needs more than three rated planets and more than three moons; train 30: GEN.1623 and the star table redrew every star, seed 64 became eleven gas dwarfs and two rated bodies, seed 65 holds fourteen rated planets and moons and all eight tests pass)."""
+MIN_RATED_BODIES = 3
+"""int: The lists test needs more than this many rated planets and more than this many rated moons in the habitable system."""
 BARREN_SEED = 1
 """int: The seed of the other sector's system: three planets, no moon now (it had three before GEN.1082 to GEN.1084)."""
 BLUE, GREEN, YELLOW, RED = 1.2, 0.9, 0.5, 0.1
 """float: The overall PHI-6 score (`phi4`) stored for a body of each colour (`habitability.tier`)."""
 
 
-def _system(seed):
+def _system(seed, moons=None):
     """A G2V system with planets, from a fixed seed so the fixture is repeatable and fast (TEST.414: a search of the seeds for a
-    system that happens to hold a Blue or Green world took twenty seconds a seed and found none in sixty)."""
+    system that happens to hold a Blue or Green world took twenty seconds a seed and found none in sixty). `moons=True` asks every
+    planet for moons (`SystemConfig.MOONS`), which is how the habitable system holds more than three rated moons on purpose and not
+    by the luck of its seed (TEST.923: seed 65 drew one moon after the draws of Train 73, and every change to the satellite draw would
+    move it again)."""
     cfg = SystemConfig()
     cfg.STAR_TYPE = "G2V"
     cfg.PLANETS = True
     cfg.BINARY_SYSTEM = False
+    cfg.MOONS = moons
     with draw.bound(seed):
         return StarSystem(system_config=cfg), cfg
 
@@ -118,11 +124,17 @@ def _add_sector(conn, name, address, center_pc, want_habitable):
     conn.execute("INSERT INTO sectors (name, edge_mpc, shell_index, band_index, wedge_index) VALUES (?, ?, ?, ?, ?)",
                  (name, EDGE_MPC, *address))
     sector_id = conn.execute("SELECT id FROM sectors WHERE name = ?", (name,)).fetchone()["id"]
-    system, cfg = _system(HABITABLE_SEED if want_habitable else BARREN_SEED)
+    system, cfg = _system(HABITABLE_SEED if want_habitable else BARREN_SEED, moons=True if want_habitable else None)
     system_id = store.insert_star_system(conn, system, cfg, sector_id=sector_id)
     _give_scores(conn, system_id, (BLUE, GREEN, YELLOW) if want_habitable else ())
     good = [row for row in _tiers(conn, system_id) if row[3] in habitability.POTENTIALLY_HABITABLE_TIERS]
     assert bool(good) == want_habitable, (name, good)
+    if want_habitable:
+        rated = {kind: sum(1 for row in _tiers(conn, system_id) if row[0] == kind) for kind in ("planet", "moon")}
+        assert rated["planet"] > MIN_RATED_BODIES and rated["moon"] > MIN_RATED_BODIES, (
+            f"the lists test needs more than {MIN_RATED_BODIES} rated planets and more than {MIN_RATED_BODIES} rated moons, and seed "
+            f"{HABITABLE_SEED} drew {rated}: the satellite or planet draw changed (TEST.923); raise the moons the fixture asks for "
+            f"in `_system`, do not hunt for a luckier seed")
     conn.execute("UPDATE star_systems SET galaxy_x_pc = ?, galaxy_y_pc = ?, galaxy_z_pc = ? WHERE id = ?",
                  (*(c + o for c, o in zip(center_pc, SYSTEM_OFFSET_PC)), system_id))
     store.assign_uids(conn, system_ids=[system_id])

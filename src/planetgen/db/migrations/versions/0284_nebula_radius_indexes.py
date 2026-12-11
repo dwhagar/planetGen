@@ -16,15 +16,18 @@ branch_labels = None
 depends_on = None
 
 INDEXES = (("nebulae", "idx_nebulae_radius_ly"), ("supernova_remnants", "idx_supernova_remnants_radius_ly"))
+"""tuple: `(table, index)` of each `radius_ly` index added."""
 
 
 def upgrade():
+    """Adds the `radius_ly` index of each table of `INDEXES` (`helpers` skips one already there)."""
     connection = op.get_bind()
     for table, index in INDEXES:
         helpers.add_index_online(connection, table, index, ("radius_ly",))
 
 
 def downgrade():
+    """Takes the revision back: drops the two indexes."""
     connection = op.get_bind()
     for table, index in INDEXES:
         if helpers.exists_index(connection, table, index):

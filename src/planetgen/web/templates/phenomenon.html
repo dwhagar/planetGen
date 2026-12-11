@@ -1,6 +1,18 @@
-{#- One phenomenon (/phenomenon/<type>/<id>, web/system_pages.py). The
+{#- One phenomenon (/phenomenon/<type>/<id>, web/system_pages.py `phenomenon`). The
     view is HTML from planetgen/web/maps/phenomenonrender.py or planetgen/web/maps/phenomenonmap.py
-    (escaped there); an asteroid field has none. -#}
+    (escaped there); every type has one today (`phenomenonrender.view_kind`).
+
+    Context: type_label (the type's name), former (the earlier designations), distance (from the galactic center, as HTML,
+    or none), sector (name and url, or none), octant, inside (name and url of the cloud it sits in, or none),
+    nearest_html (the nearest systems, or none), location (`item_pages.sector_location`, read by partials/location.html),
+    bookmark, nav_links, pick, galaxy_url and nearby_url (the action bar), view_kind ("render", "nebula" or "map": which
+    view, and so which scripts) and map_html (the view's panel), fields (label, text and url of each row of the data
+    table; the url is the value's class page, or none), field_members (count and rows of the bodies an asteroid field
+    keeps one by one, or none), previous and following (the phenomenon of the same type before and after: name, url),
+    facts (the About paragraph as HTML, empty for a type with none), contents (what sits inside a nebula or a supernova
+    remnant, read by partials/contents.html, or none), and of `item_pages.sheet_context` sheet, glance, hidden_rows and
+    ejecta (the two-column table of a supernova remnant, or none). For the admin: can_edit (false also for a system's
+    own black hole or neutron star, which is edited with its system) and edit_target ("type:id"). -#}
 {% extends "base.html" %}
 {% from "partials/admin_menu.html" import admin_menu_button, admin_dialogs, add_edit_actions with context %}
 {% from "partials/action_bar.html" import action_bar %}
@@ -19,6 +31,9 @@
 {%- endif %}
 {%- set admin_button %}{% if groups %}{{ admin_menu_button(groups, title) }}{% endif %}{% endset %}
 {% block head %}
+{#- bookmarks.js and waypoints.js work the action bar. The view brings its own script: phenomenonrender.js paints a render,
+    nebulaview.js draws a nebula from its cloud of points, and phenomenonmap.js with mapzoom.js zooms and pans the flat
+    diagram. #}
 <script type="module" src="{{ static_url('bookmarks.js') }}"></script>
 <script type="module" src="{{ static_url('waypoints.js') }}"></script>
 {%- if view_kind == "render" %}
@@ -68,6 +83,7 @@
 </div></div>
 {%- endif %}
 {% include "partials/location.html" %}
+{#- The bodies an asteroid field keeps one by one (`field_member_page.field_members_panel`), each a link to its own page. -#}
 {%- if field_members %}
 <section class="panel" id="field-members" aria-labelledby="field-members-heading">
   <div class="panel-header"><h2 id="field-members-heading">The bodies it keeps</h2></div>
@@ -88,6 +104,9 @@
   {%- if following %}<a class="item-next" rel="next" href="{{ following.url }}">{{ following.name }} <span aria-hidden="true">&rarr;</span></a>{% endif %}
 </nav>
 {%- endif %}
+{#- From here the page follows the body page (item.html), with the same ids: At a glance (the keep-out row first, UX.192, the
+    region last), a supernova remnant's table of what it threw out and swept up (GEN.1272), About, and every stored
+    property by group. -#}
 {%- if glance %}
 <section class="panel" id="item-glance" aria-labelledby="item-glance-heading">
   <div class="panel-header"><h2 id="item-glance-heading">At a glance</h2></div>

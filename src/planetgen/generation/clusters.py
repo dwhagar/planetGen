@@ -6,7 +6,7 @@ A generated galaxy's globular clusters (GEN.159; docs/design/galaxy/globular-clu
 `generate_clusters` draws the whole cluster system from the galaxy seed alone: each cluster's mass (lognormal about
 2e5 solar masses), half-mass radius and King concentration, whether its core has collapsed, its [Fe/H] (two groups, the
 metal-poor halo clusters and the metal-rich ones of the bulge and disk), age, and its place and velocity in the galaxy
-frame. It is the generator the Milky Way catalogue will replace row by row once Boss supplies one; until then these
+frame. It is the generator the Milky Way catalog will replace row by row once Boss supplies one; until then these
 rows stand in for the real 157. How many it draws follows the galaxy's halo mass (`cluster_count`, GEN.403). The constants are in `tuning` ("a generated galaxy's globular cluster system").
 """
 
@@ -20,7 +20,10 @@ from planetgen.util import draw
 from planetgen.util import detmath
 
 _GROUP_HALO = 0
+"""int: The group number of a metal-poor halo cluster; any other number is the metal-rich group of the bulge and disk."""
 _ATTEMPTS = 64
+"""int: How many times `_mass` draws a cluster's mass to land inside `tuning.CLUSTER_MASS_RANGE_SOL`; the last draw is
+clipped to the range."""
 
 
 def _stream(galaxy_seed, part=None):
@@ -31,10 +34,13 @@ def _stream(galaxy_seed, part=None):
 
 
 def _clipped_gauss(stream, mean, sigma, low, high):
+    """A normal draw of `mean` and `sigma`, clipped to `low .. high`."""
     return min(max(stream.gauss(mean, sigma), low), high)
 
 
 def _mass(stream):
+    """One cluster's mass, solar masses: lognormal about `tuning.CLUSTER_MASS_PEAK_SOL` with the width
+    `CLUSTER_MASS_SIGMA_DEX`, drawn again while it falls outside `CLUSTER_MASS_RANGE_SOL` (`_ATTEMPTS` draws at most)."""
     low, high = tuning.CLUSTER_MASS_RANGE_SOL
     for _ in range(_ATTEMPTS):
         mass = tuning.CLUSTER_MASS_PEAK_SOL * 10.0 ** stream.gauss(0.0, tuning.CLUSTER_MASS_SIGMA_DEX)
@@ -77,13 +83,15 @@ def _halo_distance(stream):
 
 
 def _bulge_distance(stream):
+    """A distance from the center for the metal-rich group, parsecs: lognormal about `tuning.CLUSTER_BULGE_MEDIAN_PC`
+    with a width of 0.3 dex, no nearer than a third of the halo's inner limit."""
     low, _high = tuning.CLUSTER_HALO_RADIUS_RANGE_PC
     return max(tuning.CLUSTER_BULGE_MEDIAN_PC * 10.0 ** stream.gauss(0.0, 0.3), low / 3.0)
 
 
 def _place(stream, group, scale, pot):
     """`(position, velocity)` in the galaxy frame (the position before `scale` is applied): a halo cluster on an isotropic orbit, a metal-rich one
-    flattened towards the plane and rotating with the disk at the circular speed of the galaxy's own potential `pot` at its (scaled) radius (GEN.339)."""
+    flattened toward the plane and rotating with the disk at the circular speed of the galaxy's own potential `pot` at its (scaled) radius (GEN.339)."""
     dx, dy, dz = _direction(stream)
     if group == _GROUP_HALO:
         distance = _halo_distance(stream)
@@ -93,7 +101,7 @@ def _place(stream, group, scale, pot):
         distance = _bulge_distance(stream)
         dz *= tuning.CLUSTER_BULGE_FLATTENING
         dispersion = tuning.CLUSTER_BULGE_DISPERSION_KMS
-        rotation = None
+        rotation = None      # worked out below, from the radius the place gives
     x, y, z = distance * dx, distance * dy, distance * dz
     cylindrical = detmath.hypot(x, y) or 1.0
     if rotation is None:
@@ -199,6 +207,8 @@ def generate_clusters(galaxy_seed, count, epoch_unix=0.0, scale=1.0, shape=None)
         distance = math.sqrt(sum(c * c for c in position))
         mass = _mass(stream)
         radius, w0, collapsed = _structure(stream, distance, scale)
+        # The Jacobi radius may lower the concentration; a cluster it lowered is no longer core-collapsed (the test in
+        # `core_collapsed` below).
         w0 = king.limit_w0(w0, radius, king.jacobi_radius_pc(mass, distance, enclosed_mass.enclosed_mass_solar(shape, seed_bytes, max(distance, 1.0))))
         clusters.append(components.Component(
             kind="cluster", name=None, source="generated",

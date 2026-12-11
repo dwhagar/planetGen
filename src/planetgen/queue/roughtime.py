@@ -4,7 +4,7 @@
 A rough time for work nothing has timed yet (PERF.184). A server that has never run a stage has no recorded time, no
 rate and no unit that has finished, and the estimate used to say "estimating" until the first unit came back. This is
 the guess `runeta` falls back to then: what the host can run at once (its cores and memory), the units the stage
-queued, and a default cost per unit. It is labelled as rough, and it is replaced as soon as there is something better:
+queued, and a default cost per unit. It is labeled as rough, and it is replaced as soon as there is something better:
 the run's own rate, then the time and rate recorded for the stage (`stagetimes`).
 
 The two constants are stand-ins (tier: educated guess from needed output, tweak level L3): a figure that is

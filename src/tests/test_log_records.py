@@ -91,7 +91,7 @@ def test_a_run_log_file_is_file_lines_and_the_admin_run_log_shows_the_same_lines
     assert text == runrecord.log_text(conn, run_id)
     records = [logrecord.parse_file_line(line) for line in text.splitlines()]
     assert [r.message for r in records] == [
-        "run started: Fill", "Stage 1 of 1: Scatter the massive stars", "unit 0 done", "Stage 1 of 1 finished after 30 s",
+        "run started: Fill", "Stage 1 of 1: Scatter the massive stars", "unit 0 done", "Stage 1 of 1 finished after 30s",
         "run done"]
     assert [r.fields.get("event") for r in records] == ["run.start", "stage.start", "unit.done", "stage.finish", "run.done"]
     assert records[1].fields == {"event": "stage.start", "stage": 1, "stages": 1}

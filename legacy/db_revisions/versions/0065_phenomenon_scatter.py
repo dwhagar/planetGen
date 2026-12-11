@@ -1,6 +1,6 @@
 """The galaxy-wide phenomenon scatter (GEN.100).
 
-Schema v64. `phenomenon_scatter` holds the black holes, neutron stars,
+Schema v65. `phenomenon_scatter` holds the black holes, neutron stars,
 planetary nebulae, supernova remnants, hypervelocity stars and nucleus that
 `planetgen plan` places before any sector is filled, and
 `galaxy_shape.phenomenon_scatter_seed` records the seed it used. `schema.sql`
@@ -20,6 +20,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `galaxy_shape.phenomenon_scatter_seed` when it is missing (`schema.sql` has made the table)."""
     connection = op.get_bind()
     present = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()"

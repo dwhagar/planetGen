@@ -1,4 +1,12 @@
-{#- One asteroid belt's information page (/object/belt:<ID>/belt, web/belt_info_page.py, UX.241): its individually tracked bodies, the rest of its mass by size and its density. -#}
+{#- One asteroid belt's information page (/object/belt:<ID>/belt, web/belt_info_page.py, UX.241): its individually tracked bodies, the rest of its mass by size and its density.
+
+    Context, laid out from `GET /api/objects/<ref>/belt-page` (describe/belt_info.py): name and belt_url (the belt's name and
+    its own page), belt (the belt's block of the answer; the page reads designation, star, inner, outer, mass, inclusions,
+    dry_taxon and fates), belt_composition (its contents in words), planets (the bodies of the belt that were made
+    planets, each with the url of its page), bodies (the bodies kept one by one, each with url and composition_text), bins
+    (the rest of the mass by size, each with composition_text), density (by_diameter and mass: how crowded the belt is),
+    totals (listed, bins, belt_mass) and quantity (a function: the text of one quantity of the answer, "" for one that
+    is not there). -#}
 {% extends "base.html" %}
 {% block subhead %}
 <div class="page-subhead">
@@ -24,6 +32,8 @@
   </table></div>
 </section>
 
+{#- Only the outer disk of a system with a giant has `fates`: the share of the disk's mass in each group the scatter step
+    sorted it into (physics/belt_page.py). -#}
 {%- if belt.fates %}
 <section class="panel" id="belt-fates" aria-labelledby="belt-fates-heading">
   <div class="panel-header"><h2 id="belt-fates-heading">Where the disk's mass went</h2></div>

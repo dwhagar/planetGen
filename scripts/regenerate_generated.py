@@ -17,8 +17,9 @@ generated file has one right resolution, rebuild it from the merged sources; `--
    For each conflicted generated path it takes our side (so no conflict marker is read), rebuilds the builder that owns the path, checks it, and `git add`s what the builder wrote.
 3. `git commit` to finish the merge.
 
-The global documents (`docs/generated`, `docs/site`) are not in this set: only the TODO thread rebuilds them (`scripts/build_global_docs.py`, DOC.69). Each builder here is the
-existing script of the file; this one only knows which file belongs to which script, so a new generated file is one line in `GENERATED`.
+The global documents (`docs/generated`, `docs/site`) are not in this set: the TODO thread rebuilds them (`scripts/build_global_docs.py`, DOC.69), and the release stamp
+rebuilds the architecture map and the site after every merge, as they print the version (`scripts/bump_version.py`, OPS.391). Each builder here is the existing script of
+the file; this one only knows which file belongs to which script, so a new generated file is one line in `GENERATED`.
 """
 
 import argparse
@@ -28,11 +29,13 @@ import sys
 from dataclasses import dataclass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The checkout; the builders run in it, with its `src` first on the import path."""
 
 
 @dataclass(frozen=True)
 class Generated:
-    """One generated file (or folder, `path` ending in a slash) and the script that builds it; every script takes `--check` and writes with no argument."""
+    """One builder and what it writes: `name` (its name for `--only`), `script` (its file under `scripts/`) and `paths` (the files it writes; a folder's path ends
+    in a slash); every script takes `--check` and writes with no argument."""
 
     name: str
     script: str
@@ -52,7 +55,8 @@ GENERATED = (
     Generated("unit-registry", "build_unit_registry.py", ("src/html/static/unitregistry.js",)),
     Generated("unit-ladders", "build_unit_ladders.py", ("src/html/static/unitladders.js",)),
 )
-"""tuple: The generated files a lane's pull request may carry. Not here: the global documents (TODO only, DOC.69), the data built from downloads, and `docs/history` (a snapshot)."""
+"""tuple: The generated files a lane's pull request may carry. Not here: the global documents (the TODO thread's, DOC.69, and the release stamp's for the pages that
+print the version, OPS.391), the data built from downloads, and `docs/history` (a snapshot)."""
 
 
 def owner_of(path):
@@ -65,11 +69,14 @@ def owner_of(path):
 
 
 def _run(entry, *flags):
+    """Runs a builder's script in the checkout with `flags`, this checkout's `src` first on its import path; the finished
+    process, its output kept."""
     environment = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src") + os.pathsep + os.environ.get("PYTHONPATH", ""))
     return subprocess.run([sys.executable, os.path.join(ROOT, "scripts", entry.script), *flags], cwd=ROOT, env=environment, capture_output=True, text=True)
 
 
 def _git(*args):
+    """Runs `git` with `args` in the checkout; the finished process, its output kept."""
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
 
@@ -80,6 +87,8 @@ def unmerged_paths():
 
 
 def command_regenerate(entries):
+    """Runs each builder of `entries` to write its files, printing ok or FAIL (with the end of a failed one's output);
+    gives 1 when any failed."""
     failed = []
     for entry in entries:
         result = _run(entry)
@@ -91,6 +100,8 @@ def command_regenerate(entries):
 
 
 def command_check(entries):
+    """Runs each builder of `entries` with `--check` and names the out-of-date ones with the command that rebuilds each;
+    gives 1 when any is out of date."""
     stale = []
     for entry in entries:
         result = _run(entry, "--check")
@@ -102,6 +113,9 @@ def command_check(entries):
 
 
 def command_resolve(entries):
+    """In a merge with conflicts: when every conflicted path belongs to a builder of `entries`, takes our side of each,
+    runs each owning builder once, checks it, and `git add`s what it wrote. Gives 2 (naming them) while a conflict outside
+    those builders is left, 1 when a builder fails or its check does, 0 otherwise."""
     conflicts = unmerged_paths()
     if not conflicts:
         print("no merge conflict")
@@ -137,6 +151,8 @@ def command_resolve(entries):
 
 
 def main(argv=None):
+    """Lists the builders (`--list`), resolves a merge (`--resolve`), checks (`--check`) or rebuilds, for every builder or
+    those `--only` names; an unknown name stops with the parser's error."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--list", action="store_true", help="list the generated files and their builders")
     parser.add_argument("--check", action="store_true", help="fail naming the generated files that are out of date")

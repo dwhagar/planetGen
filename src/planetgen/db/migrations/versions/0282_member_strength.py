@@ -40,9 +40,12 @@ FALLEN = """
         CONSTRAINT fk_fallen_moons_star_system
             FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `fallen_moons` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Adds the strength columns to the tables of `TABLES` and `tilt_chaotic` to `body_history` where they are missing, then
+    makes `fallen_moons` when it is missing."""
     connection = op.get_bind()
     for table in TABLES:
         for column, definition in COLUMNS:
@@ -55,6 +58,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops `fallen_moons`, then `tilt_chaotic`, then the strength columns."""
     connection = op.get_bind()
     connection.execute(sa.text("DROP TABLE IF EXISTS fallen_moons"))
     if helpers.exists_column(connection, "body_history", HISTORY_COLUMN[0]):

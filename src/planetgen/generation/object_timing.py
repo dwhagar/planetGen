@@ -63,6 +63,7 @@ _KIND_OF = {}
 """dict: Class -> kind, filled by `track`."""
 
 _local = threading.local()
+"""threading.local: The collector of the unit of work a thread is in (its `collector`, set by `unit`), so each thread times its own objects."""
 
 
 def kind_of(cls):
@@ -106,6 +107,7 @@ class Aggregate:
     __slots__ = ("count", "total", "minimum", "maximum", "histogram")
 
     def __init__(self):
+        """An aggregate of no object yet: the minimum is infinite until the first is added."""
         self.count = 0
         self.total = 0.0
         self.minimum = math.inf
@@ -113,6 +115,7 @@ class Aggregate:
         self.histogram = [0] * HISTOGRAM_BUCKETS
 
     def add(self, seconds):
+        """Counts one object that took `seconds` of its own."""
         self.count += 1
         self.total += seconds
         if seconds < self.minimum:
@@ -123,6 +126,7 @@ class Aggregate:
 
     @property
     def mean(self):
+        """float: The mean seconds of an object; 0 for none."""
         return self.total / self.count if self.count else 0.0
 
 
@@ -130,6 +134,15 @@ class Collector:
     """The timings of one unit of work: per-kind aggregates and sample rows."""
 
     def __init__(self, label, full=None):
+        """
+        Args:
+            label (str): The unit's name, which the sample is hashed with (`sampled`).
+            full (bool, optional): Keep a row for every object; `full_rows_enabled()` when not given.
+
+        `aggregates` holds an `Aggregate` for each kind and `samples` the rows `(kind, ordinal, own seconds, total seconds, in the sample)`. `_counts` is how many objects of
+        each kind have finished, `_stack` the objects being built, outermost first, each a frame `[kind, start, seconds of the objects built inside it, id]`, and `_open` the
+        ids of those objects.
+        """
         self.label = label
         self.full = full_rows_enabled() if full is None else full
         self.aggregates = {}
@@ -204,6 +217,9 @@ def track(cls, kind, kind_after=None):
     _KIND_OF[cls] = kind
     original = cls.__init__
 
+    # The constructor every instance of `cls` runs from here on. Outside a unit, or for an object that is being timed already (a
+    # subclass whose base is tracked too), it is the original alone. A comment, not a docstring: `functools.wraps` gives the wrapper
+    # the original's.
     @functools.wraps(original)
     def timed_init(self, *args, **kwargs):
         collector = getattr(_local, "collector", None)
@@ -222,6 +238,7 @@ def track(cls, kind, kind_after=None):
 
 
 def _histogram_text(histogram):
+    """The histogram as an `object_timing_stats` row keeps it: the buckets' counts, comma-separated."""
     return ",".join(str(count) for count in histogram)
 
 

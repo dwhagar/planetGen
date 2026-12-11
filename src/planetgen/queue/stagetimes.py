@@ -33,18 +33,26 @@ def _fold(old, new):
     return new if old is None else KEEP_WEIGHT * old + (1.0 - KEEP_WEIGHT) * new
 
 
-def record(conn, key, wall_seconds, cost_done, busy_seconds):
+def record(conn, key, wall_seconds, cost_done, busy_seconds, whole=True):
     """
     Folds one finished stage into `key`'s average: `wall_seconds` from begin to end, and (when units reported their
     time) the cost per worker second, `cost_done` over `busy_seconds`, the sum of the units' own seconds. A stage that
     took less than `MIN_SECONDS` is ignored.
+
+    `whole` is false for a stage that carried units over from an earlier run (OPS.387): it took only the time of the work left, so its seconds are not the stage's and the average of the seconds
+    and the count of runs stay as they were; `cost_done` is then the cost of the work done here, and the rate is the one thing it adds.
     """
     if wall_seconds is None or wall_seconds < MIN_SECONDS:
         return
     raw = conn.hget(times_key(), key)
     old = json.loads(runrecord._s(raw)) if raw else {}
-    entry = {"seconds": _fold(old.get("seconds"), float(wall_seconds)), "runs": int(old.get("runs") or 0) + 1}
+    if whole:
+        entry = {"seconds": _fold(old.get("seconds"), float(wall_seconds)), "runs": int(old.get("runs") or 0) + 1}
+    else:
+        entry = {name: old[name] for name in ("seconds", "runs") if name in old}
     rate = (cost_done / busy_seconds) if busy_seconds and busy_seconds > 0 and cost_done and cost_done > 0 else None
+    if not whole and not rate:
+        return              # a stage that carried units and did no work here has nothing to teach
     entry["worker_rate"] = _fold(old.get("worker_rate"), rate) if rate else old.get("worker_rate")
     conn.hset(times_key(), key, json.dumps(entry))
 

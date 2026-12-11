@@ -17,7 +17,9 @@ branch_labels = None
 depends_on = None
 
 TABLES = {"planets": "planet", "moons": "moon", "rogue_planets": "rogue_planet"}
+"""dict: Each table that gains the columns, and the prefix of its child table."""
 COLUMNS = ("crust_thickness_km", "craton_fraction", "crust_sulfur_index")
+"""tuple: The DOUBLE columns added to each table."""
 
 CHILD = """
     CREATE TABLE IF NOT EXISTS {prefix}_deposit_types (
@@ -35,9 +37,12 @@ CHILD = """
         CONSTRAINT fk_{prefix}_deposit_types_{prefix}
             FOREIGN KEY ({prefix}_id) REFERENCES {table}(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The deposit types table of one body table (`{prefix}` and `{table}` are filled per table)."""
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that a table lacks, in one statement a table, and makes its deposit types table when it
+    is missing."""
     connection = op.get_bind()
     for table, prefix in TABLES.items():
         missing = [name for name in COLUMNS if not helpers.exists_column(connection, table, name)]

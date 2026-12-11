@@ -17,6 +17,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `galaxy_block_stats.ladder_step` (default 3) when it is missing and deletes every row of the table."""
     connection = op.get_bind()
     has_column = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"

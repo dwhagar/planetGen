@@ -13,7 +13,10 @@ The cases, each from a fixed seed:
 
 - `sector-a` and `sector-b`: a sector of three systems through `generate_sector`, under the unit seed of two sector
   addresses of one galaxy seed;
-- `phenomenon`: one rogue planet from `generate_phenomenon`;
+- `phenomenon`: one rogue planet an ejection made (GEN.1111): a body of 3 Earth masses built with no star against a
+  G2V donor (`starless_host.build_ejected_planet`);
+- `brown-dwarf`: one free-floating brown dwarf (`phenomena.rogue.RoguePlanet`): its record and the spectral type it is
+  drawn (GEN.760);
 - `nebula-contour`: which of 50 points a nebula of the toy galaxy holds, by the young-star and by the gas density contour (`nebula_density.inside`, GEN.1267);
 - `bright-star-scatter`: the bright stars of a tiny outline of a toy galaxy (`bright_stars.scatter`);
 - `population-stream`: ten stars of the bright-star population model (`star_population.sample_bright_stars`);
@@ -89,8 +92,11 @@ class CaseDigest:
     """The three digests of one case (`util.fingerprint_encoding.Digests`) as hex text."""
 
     full: str
+    """str: Over the case's whole encoded value, floats at nine significant digits."""
     structural: str
+    """str: Over the encoded value with every float written as `~`."""
     floats: str
+    """str: Over the float tokens alone, in tree order."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -245,6 +251,7 @@ _BUILDERS = {
     "population-stream": _population_case,
     "unit-seed": _unit_seed_case,
 }
+"""dict: Case name to the function that makes the case's value (`case_value`)."""
 
 
 def case_value(name):
@@ -334,6 +341,8 @@ def start_running_digest():
         return lambda on_progress=None: None
 
     def finish(on_progress=None):
+        """Waits for the digest process, telling `on_progress` its counts, and keeps the digest it made as `running_digest()`;
+        a failure is logged and leaves the digest to be worked out when it is asked for."""
         global _running
         try:
             while not future.done():

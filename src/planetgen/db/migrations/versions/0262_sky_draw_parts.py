@@ -17,10 +17,13 @@ branch_labels = None
 depends_on = None
 
 OLD_KEY = ("kind", "band_low", "center_x_pc", "center_y_pc", "center_z_pc", "radius_pc")
+"""tuple: The columns of the unique key `uq_sky_tier_draws_cell` before this revision."""
 NEW_KEY = (*OLD_KEY, "part_count", "part_index")
+"""tuple: The key's columns now: each part of a sphere is a row of its own."""
 
 
 def upgrade():
+    """Adds the two part columns, then makes the unique key `NEW_KEY` when it is not that already."""
     connection = op.get_bind()
     for column in ("part_index", "part_count"):
         if not helpers.exists_column(connection, "sky_tier_draws", column):

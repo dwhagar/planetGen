@@ -31,6 +31,7 @@ SETS = """
             FOREIGN KEY (planet_id) REFERENCES planets(id) ON DELETE CASCADE,
         UNIQUE KEY uq_irregular_sets_planet (planet_id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `irregular_sets` table: one row a planet."""
 
 TABLE = """
     CREATE TABLE IF NOT EXISTS irregular_moons (
@@ -58,9 +59,11 @@ TABLE = """
             FOREIGN KEY (planet_id) REFERENCES planets(id) ON DELETE CASCADE,
         UNIQUE KEY uq_irregular_moons_planet_rank (planet_id, moon_rank)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `irregular_moons` table: one row a moon, ranked within its planet."""
 
 
 def upgrade():
+    """Makes `irregular_sets` and `irregular_moons` when they are missing."""
     connection = op.get_bind()
     for name, statement in (("irregular_sets", SETS), ("irregular_moons", TABLE)):
         if not helpers.exists_table(connection, name):

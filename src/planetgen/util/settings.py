@@ -118,7 +118,14 @@ def _loose_bool(value):
 
 
 class _Section(BaseModel):
-    model_config = ConfigDict(extra="ignore", validate_default=True)
+    """
+    The base of every section and of `Settings`. `allow_inf_nan=False` (ADM.161): a float option refuses infinity and
+    NaN ("Input should be a finite number"), whether it comes as "inf" or "1e999" from the settings form, the command
+    line, the API, an environment variable or a hand edit; the lower bounds stop NaN only. No reader takes infinity
+    for "no limit": the page cache, the read-only pool's statement limit, the tile and card caches and the warm-up
+    all raise OverflowError on it, the page cache when the web app starts.
+    """
+    model_config = ConfigDict(extra="ignore", validate_default=True, allow_inf_nan=False)
 
 
 class MySQL(_Section):
@@ -456,7 +463,7 @@ class Queue(_Section):
         label="Workers for upkeep during a run",
         summary="How many workers keep the caches and checks going while a generation run is live.")
     long_workers: int = opt(
-        1, "How many workers run the jobs expected to take longer than the long job limit (a neighbourhood or a "
+        1, "How many workers run the jobs expected to take longer than the long job limit (a neighborhood or a "
         "large settle, which can run for hours). They have a lane of their own so a long job can never hold the "
         "workers kept for short ones.", unit="workers", group="speed", ge=1, le=64,
         label="Workers for long jobs",
@@ -468,7 +475,7 @@ class Queue(_Section):
         summary="Jobs expected to take longer than this go to the long lane.",
         control="duration")
     sky_limit: float = opt(
-        7.5, "The limiting magnitude of the sky charting builds for each system's neighbourhood: when a run charts sectors, the stars a system's "
+        7.5, "The limiting magnitude of the sky charting builds for each system's neighborhood: when a run charts sectors, the stars a system's "
         "sky shows to this magnitude are drawn over the 50 parsec cells the new sectors lie in, after the bright-star backfill, so a visitor never waits "
         "for them. A cell already drawn costs nothing. Fainter limits draw more stars and take longer: 7.5 is a dust-free naked-eye sky, about half an hour "
         "a cell on one worker. 0 turns it off; otherwise 2 to 9. The command line's --sky-limit overrides it for a run.",
@@ -530,7 +537,7 @@ def _absolute_http(value, example):
     if parts.scheme not in ("http", "https") or not parts.netloc or parts.query or parts.fragment \
             or parts.username or parts.password:
         raise ValueError(f"must be {example} (no query, fragment or password)")
-_ASSET_NAME = re.compile(r"^([0-9a-f]{16}\.(png|ico|jpg|svg))?$")
+_ASSET_NAME = re.compile(r"^([0-9a-f]{16}\.(png|ico|jpg|svg))?\Z")
 _TWITTER_HANDLE = re.compile(r"^(@[A-Za-z0-9_]{1,15})?$")
 _LANGUAGE = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2,4})?$")
 

@@ -27,11 +27,14 @@ START_WAIT_SECONDS = 480
 not a speed: a gate that saturates the machine took longer than 120 s, and a run that dies fails at once whatever this is."""
 
 GALAXY_SHELL = 5
-# Enough systems per sector that a loaded machine cannot finish the whole run between the first sector being saved and the test's signal
-# landing (TEST.101: with 6 the run sometimes ended on its own, exit status 0), few enough that the first sector is saved well inside
-# START_WAIT_SECONDS: a system's atmosphere solve costs seconds (PERF.300 measured 8 minutes for the first 16-system sector on a quiet
-# 4-core box, the run's workers busy in `surface_air.solve`), and the run has 296 sectors, so four systems each cannot end it before the signal.
-NUM_SYSTEMS = 4
+# One system per sector (TEST.955). The first sector is saved when ONE system of it is made, and a system costs about 4 minutes on a quiet 4-core box
+# (PERF.300, PERF.301: the air history, `surface_air.solve`), 250 s each under a gate's load: with four systems the first sector took 985 s and then
+# 2,187 s beside other runs, past START_WAIT_SECONDS, whatever the tables cost (they are built and kept in 88 s; TEST.955 measured both). The run has
+# 296 sectors, so one system each still cannot end it before the signal (TEST.101: with 6 systems on a far smaller run it sometimes ended on its own, exit 0),
+# and both workers are still inside a later sector when the signal lands. A sector and all its systems are written in ONE transaction (`store.save_sector`), so
+# a sector with some of its systems cannot be seen: that all-or-nothing is proved by `test_db_sector_save_failure.py::test_a_save_failing_after_the_systems_leaves_nothing_behind`
+# (a three-system sector, an error after the systems are written, nothing persists); this test keeps "no charted sector without its systems" (`short == []`).
+NUM_SYSTEMS = 1
 
 
 def _sector_counts(config):

@@ -1,4 +1,7 @@
-{#- Every polity (/polities, web/population_pages.py). -#}
+{#- Every polity (/polities, web/population_pages.py `polities`).
+    Context: table (the view model of the data table, or none while there is no polity), total (how many polities), empty_note (the
+    line shown in place of the table: the population pass has not run, it made no species, or no species founded a polity; none
+    when there are polities) and territories (the galaxy has territories, so the badge links to them on the Galaxy Map). -#}
 {% extends "base.html" %}
 {% from "partials/datatable.html" import datatable with context %}
 {% block head %}

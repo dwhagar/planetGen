@@ -552,6 +552,9 @@ def finish_stage(conn, run_id, index, concluded_seconds=0.0):
             metrics = {**metrics, **(hook(step.params, plan["detail"], results, seconds) or {})}
         if declared.get("row"):
             skipped = (plan["detail"] or {}).get("skip")
+            if not skipped and float(record.get("carried_cost") or 0.0):
+                # OPS.387: a stage that carried units over from an earlier run took the time of the work left, not a whole stage's: its row says so and is no sample of the stage's time
+                skipped = f"{int(float(record['carried']))} of its {int(float(record['units']))} units were done by the run it carries on from"
             if skipped:
                 stages.write_skipped_row(_mysql_config(step.params["database"]), declared["key"], declared["row"],
                                          skipped)
@@ -808,7 +811,7 @@ def supervisor_pump(conn, url, clock=time.monotonic):
 
 def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, who=None, database=None, argv=None,
         seed=None, listing=None, url=None, kind=runrecord.GENERATION, rows=None, on_stage_done=None, galaxy_seed=None,
-        build=None, finishes=None, on_step=None, galaxy_of=None):
+        build=None, finishes=None, on_step=None, galaxy_of=None, starter_only=False):
     """
     Runs the queued `steps` as one run: starts the run record (the machine is busy for it), queues the first stage,
     sets the run's `--workers` count (`workers_count`, the most jobs of a stage that run at once) and follows each stage to
@@ -833,6 +836,8 @@ def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, 
         galaxy_seed (str, optional): The galaxy's seed as hex and `build` the code's version key, recorded with the run
             so a later `Finish run` can tell the galaxy and the code are still the ones it was started on (PERF.182);
             `finishes` is the id of the run this one carries on from.
+        starter_only (bool): Whether only this process uses what the run makes (a command that prints a system to its output): the supervisor ends the run if this process is gone, where it carries on any
+            other (TEST.930, `runrecord.start_run`).
         galaxy_of (callable, optional): `galaxy_of()` is the stored galaxy's seed as hex, `None` while none is planned. For a run that began on an empty database (its first stage plans the galaxy, so `galaxy_seed` was `None`): after each stage it is asked until it answers, and the answer is recorded with the run (`runrecord.set_galaxy_seed`), so `planetgen finish-run` can carry the run on from a later stage (OPS.284).
         rows (dict, optional): `{stage key: row}`, the `generation_stage_runs` row the unit that completes each stage
             writes (`generation.stages.hand_over_open_stage`, `stages.row_for`); a stage with none stores no row.
@@ -871,7 +876,8 @@ def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, 
     start = dict(           # OPS.211: what the supervisor starts the run with; this process follows the run it starts
         title=title, stages=[asdict(stage) for stage in stages], who=who, database=database, argv=argv, seed=seed,
         steps=[step.as_dict() for step in recorded], kind=kind, disregard_missing_data=fetch.disregarding_missing_data(), debug=debug,
-        job=os.environ.get(JOB_ENV) or None, galaxy_seed=galaxy_seed, build=build, finishes=finishes, owner=runrecord.this_process())
+        job=os.environ.get(JOB_ENV) or None, galaxy_seed=galaxy_seed, build=build, finishes=finishes, owner=runrecord.this_process(),
+        starter_only=starter_only)
     wait_seconds = get_settings().queue.wait_minutes * 60 if kind == runrecord.GENERATION else 0
     run_id = runline.start_when_free(conn, start, wait_seconds, lambda: ask_supervisor(conn, url), kind=kind,
                                      on_wait=lambda holder, position: report_wait_for(conn, holder, position),

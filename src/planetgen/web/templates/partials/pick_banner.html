@@ -1,7 +1,13 @@
 {#- templates/partials/pick_banner.html -- while a NAV start or destination is
     picked (NAV.15): the banner with Cancel, and the bookmarks that keep the
     pick (NAV.40; static/bookmarks.js fills them). `pick_banner(pick, bookmark,
-    what)`: `what` names the page's object ("system" or "object"). -#}
+    what)`: `what` names the page's object in the banner's sentence ("system" on system.html, "phenomenon" on
+    phenomenon.html).
+    `pick` is the pick mode (web/sector_page.py `_pick_mode`), or none when nothing is being picked: the banner reads its
+    banner, label and cancel (the NAV page with the other endpoint kept), and the bookmarks menu hands pick, keep_name,
+    keep_value and nav_url to the script, so that a bookmark chosen here keeps the pick: a system or a phenomenon goes
+    back to the NAV page as the picked endpoint, and a sector or a map view opens with the pick still on. `bookmark` is
+    the page's own entry (web.helpers.bookmark); only its `db` is read. -#}
 {%- macro pick_banner(pick, bookmark, what) -%}
 {%- if pick %}
 <p class="pick-banner" role="status"><strong>{{ pick.banner }}:</strong> press &ldquo;{{ pick.label }}&rdquo; to take this {{ what }}, or use a bookmark. <a href="{{ pick.cancel }}">Cancel</a></p>

@@ -1,4 +1,9 @@
-{#- planetgen/web/templates/generate_job.html -- /admin/generate/jobs/<id>. -#}
+{#- planetgen/web/templates/generate_job.html -- /admin/generate/jobs/<id>: one job with the end of its output, and the
+    queue runs it started (web/generate_page.py `generate_job`). Not a Generate screen: it extends the shell directly.
+    Context: job (`_job_view`), output (the last 256 KB of the job's log), back_url (the admin page the visitor came
+    from: Cancel returns there), runs (`job_runs`: each run as the Queue page shows one, `queue_page.run_view`).
+    The panel is the one of generate_base.html, marked `data-job-pinned`: static/generatejobs.js keeps it live but does
+    not reload this page when the job ends, and does not follow a job that is `data-job-finished` already. -#}
 {% extends "base.html" %}
 {% from "partials/job_status.html" import job_status with context %}
 {% block head %}

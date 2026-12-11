@@ -1707,10 +1707,10 @@ overrides).</p>
 <td></td>
 </tr>
 <tr>
-<td><code>planet_class</code></td>
+<td><code>conditions</code></td>
 <td>TEXT</td>
 <td>nullable</td>
-<td>Specific class letter, planet slots only.</td>
+<td>v287 (GEN.688): what a planet slot asks for, as the text <code>condition_request.parse</code> reads (<code>mass_earth&gt;=1.0, mass_earth&lt;10.0</code>), planet slots only; replaces the class letter.</td>
 </tr>
 <tr>
 <td><code>moons</code></td>
@@ -6957,6 +6957,7 @@ relationship.</p>
 <p><strong>v232 (GEN.1376).</strong> The grain shares of <code>nebulae</code>, <code>supernova_remnants</code> and <code>nebula_field</code> name nine dust species instead of five kinds: <code>grain_silicate</code> becomes <code>grain_amorphous_olivine</code>, <code>grain_amorphous_pyroxene</code> and <code>grain_crystalline_silicate</code>, <code>grain_carbon</code> becomes <code>grain_amorphous_carbon</code> and <code>grain_graphite</code>, and <code>grain_sic</code> is new (<code>grain_iron</code>, <code>grain_pah</code> and <code>grain_ice</code> stay). The mass fractions and abundances are re-filled, because the ice mantle now carries carbon, nitrogen and oxygen as well as hydrogen and oxygen and silicon carbide takes its share of the budget. Migration 0232 adds the six columns, runs the earlier composition fill again and drops the two old ones. See docs/design/composition/nebula-composition.md section 4.</p>
 <p>Migration 0283 (GEN.1893) adds two nullable DOUBLE columns to <code>scatter_members</code>: <code>tree_age_yr</code>, the age in years the row's tree was drawn at, and <code>tree_fe_h</code>, the birth [Fe/H] of the row's place the tree's stars were evolved at (dex). Both are written on every member row of a <code>phenomenon_scatter</code> tree and NULL on a <code>bright_stars</code> row's members (a star row carries its own age and [Fe/H]) and on a row made before v282. A black hole, neutron star or planetary nebula row's build reads them so its companions are made at the age and [Fe/H] the scatter drew (docs/design/systems/multistar-and-compact-systems.md, &quot;As built (GEN.1893)&quot;). A column already there is skipped, so a stopped run can be started again.</p>
 <p>Migration 0285 (GEN.1918) adds <code>star_systems.planetesimals_ejected_kg</code> (DOUBLE, nullable, the last column of the table): the planetesimals the system threw out, kg (<code>planetesimal_ejection</code>, <code>disk_ejection.disk_debris_kg</code>). NULL on a system stored before v285, which nothing backfills. A column already there is skipped, so a stopped run can be started again.</p>
+<p>Migration 0288 (GEN.1976) renames the column <code>life_age_photosynthesis_gyr</code> of <code>planets</code>, <code>moons</code>, <code>planet_life</code>, <code>moon_life</code> and <code>rogue_planets</code> to <code>life_age_first_producers_gyr</code> (DOUBLE, Gyr, nullable, the same place in each table), and every stored <code>life_stage</code> of <code>photosynthesis</code> to <code>first_producers</code>: the second hard step of a world's life schedule (<code>tuning.LIFE_MILESTONES</code>) is named for the first producers of any class, light eaters and hydrogen eaters alike, not for light. The old column and key have no alias. A page prints the class's own word for the step (<code>life_classes.LifeClass.producer_step</code>). Migration number is a placeholder the train renumbers.</p>
 
 </main>
 </div>

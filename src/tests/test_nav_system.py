@@ -60,8 +60,9 @@ def test_two_planets_either_side_of_the_star_are_one_leg_bent_round_it(saved, cl
     assert shown["scope"] == "system"
     adjusted = shown["adjusted"]
     assert (adjusted["frame"], adjusted["unit"]) == ("system", "km")
-    assert adjusted["avoided"] == [f"star:{star_id}"] and adjusted["extra"] > 0.0
-    assert adjusted["names"][f"star:{star_id}"]
+    printed = f"star:{pid('star', star_id)}"        # the adjusted course speaks printed IDs (API.58)
+    assert adjusted["avoided"] == [printed] and adjusted["extra"] > 0.0
+    assert adjusted["names"][printed]
     assert adjusted["extra_ly"] == pytest.approx(adjusted["length_ly"] - adjusted["straight_length_ly"])
     assert adjusted["warp_times"] and adjusted["fold_times"]
     assert adjusted["moving_end"] is True and adjusted["speed_kms"] > 0.0 and adjusted["arrival_years"] > 0.0

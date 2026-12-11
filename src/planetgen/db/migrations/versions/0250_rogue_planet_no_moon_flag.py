@@ -17,9 +17,10 @@ depends_on = None
 
 
 def upgrade():
+    """Drops `rogue_planets.has_moons` when it is still there (a plain drop when the instant one is refused)."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "rogue_planets", "has_moons"):
-        return
+        return    # gone already
     try:
         helpers.drop_column_instant(connection, "rogue_planets", "has_moons")
     except Exception:  # a column check on a fresh schema can refuse the instant form; the plain drop takes it with the column

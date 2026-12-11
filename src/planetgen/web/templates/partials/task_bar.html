@@ -1,4 +1,6 @@
-{#- planetgen/web/templates/partials/task_bar.html -- one task's own bar and ETA (PERF.147). `progress` is `taskprogress.as_dict` (the `progress` of a unit in `GET /api/admin/work/<id>/units`). -#}
+{#- planetgen/web/templates/partials/task_bar.html -- one task's own bar and ETA (PERF.147). `progress` is `taskprogress.as_dict` (the `progress` of a unit in `GET /api/admin/work/<id>/units`).
+    `task_bar(progress, label)` draws nothing unless the progress asks to be shown and has a percentage; an ETA taken
+    from earlier runs says so. Import it `with context`: it reads the `duration_text` global. -#}
 {% macro task_bar(progress, label="") -%}
 {%- if progress and progress.show and progress.percent is not none -%}
 <span class="task-bar">

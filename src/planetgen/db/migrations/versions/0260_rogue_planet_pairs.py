@@ -20,6 +20,7 @@ _COLUMNS = (("pair_event_index", "INT"), ("pair_separation_au", "DOUBLE"), ("pai
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that `rogue_planets` lacks, one statement a column."""
     connection = op.get_bind()
     for column, kind in _COLUMNS:
         if not helpers.exists_column(connection, "rogue_planets", column):

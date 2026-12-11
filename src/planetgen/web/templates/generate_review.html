@@ -1,7 +1,12 @@
 {#- planetgen/web/templates/generate_review.html -- the Review step (ADM.108): what will run, what it costs, then Run.
     The estimate page it replaces is the same facts. Run posts the task's fields to /admin/generate; Back posts them to
     the task's page, which fills the form again. A job that can be run again can also be kept under a name (ADM.125),
-    posted to the recipes route, which keeps the same fields. -#}
+    posted to the recipes route, which keeps the same fields. Drawn by `generate_flow.review_page`.
+    Context, besides the frame's (generate_base.html): task (the registry entry of the task), review (title, steps as
+    `[{label, command}]`, estimate or none, destructive, run_label, fields as `[(name, value)]`: the draft every form
+    here posts again, can_save_recipe, recipe_error, recipe_name), active and line_full (a job is running, and the
+    waiting list has no room), estimate_confirm_field and generate_anyway_field (the names of the two hidden fields
+    Run adds: the estimate is confirmed, and, ADM.33, a size the disk has no room for is generated anyway). -#}
 {% extends "generate_base.html" %}
 {% from "partials/generate_fields.html" import debug_box, disregard_data with context %}
 {% from "partials/ui_fields.html" import ui_input with context %}
@@ -51,6 +56,8 @@
       {%- for name, value in review.fields %}
       <input type="hidden" name="{{ name }}" value="{{ value }}">
       {%- endfor %}
+      {#- Disregard missing data files (not for Check and Wipe) and Debug are offered again here, unless the draft holds
+          the box ticked already: a ticked box is one of `review.fields` and goes with the hidden fields above. -#}
       {%- if task.key not in ("check", "wipe") and not review.fields|selectattr(0, "equalto", "disregard_missing_data")|list %}
       {{ disregard_data("review-disregard-data") }}
       {%- endif %}

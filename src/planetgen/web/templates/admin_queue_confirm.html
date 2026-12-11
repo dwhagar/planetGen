@@ -1,5 +1,10 @@
 {#- planetgen/web/templates/admin_queue_confirm.html -- confirms a work queue
-control before it runs (ADM.10, PERF.99). -#}
+control before it runs (ADM.10, PERF.99): /admin/queue/confirm/<action>, web/queue_page.py `admin_queue_confirm`.
+A control that has a confirmation step (`ACTION_TEXT` lists them) is a link to this page; only its form, a POST to
+`admin_queue_action`, acts.
+Context: heading and explanation (`_confirm_text`), action, run_id ("" for a control of the whole queue), button (the
+action's label), back (the run's page, or the Queue page), next_url (where to go after the action, when the address
+named one). The actions that end or remove work get the danger style. -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" aria-labelledby="confirm-heading">

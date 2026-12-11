@@ -37,6 +37,7 @@ DOUBLE_COLUMNS = ("shelter_column_g_cm2", "outside_hours")
 
 
 def upgrade():
+    """Adds the equipment columns a table lacks and drops its `equipment_tier`, in one statement a table."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} TINYINT NULL" for column in TINYINT_COLUMNS
@@ -45,5 +46,5 @@ def upgrade():
                     if not helpers.exists_column(connection, table, column)]
         if helpers.exists_column(connection, table, "equipment_tier"):
             changes.append("DROP COLUMN equipment_tier")
-        if changes:
+        if changes:    # COPY, not INSTANT: the FULLTEXT index refuses an instant drop (see the module docstring)
             connection.execute(sa.text(f"ALTER TABLE {table} {', '.join(changes)}, ALGORITHM=COPY"))

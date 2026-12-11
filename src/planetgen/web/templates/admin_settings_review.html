@@ -1,4 +1,9 @@
-{#- planetgen/web/templates/admin_settings_review.html -- the diff before a settings save (ADM.84). -#}
+{#- planetgen/web/templates/admin_settings_review.html -- the diff before a settings save (ADM.84), also before a settings
+    import (web/settings_page.py `_review_page`). Nothing is written until its form is confirmed.
+    Context: heading, rows (the changes: title, old_text, new_text, reset, restart), restart (titles of the options that
+    need a restart), shadowed (`{title: environment variable}`), hidden (`[(name, value)]`: the fields the confirming
+    form posts, the reviewed changes among them, secrets included, so that what is saved is what was reviewed),
+    confirm_url, button, back_url. -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" aria-labelledby="review-heading">

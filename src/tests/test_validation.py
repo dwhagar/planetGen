@@ -266,7 +266,7 @@ def test_a_planet_built_with_its_climate_deferred_has_no_air_or_moons_until_it_i
         planet.distance = before * 1.2
         validation.reconcile_moved_planet(planet)
         assert not planet.moons and not planet.planet_class
-        assert planet.period == pytest.approx(planetPhysics.calculate_orbital_period_years(planet.distance, star.mass))
+        assert planet.period == pytest.approx(planetPhysics.calculate_orbital_period_years(planet.distance, star.mass, planet.mass), rel=1e-12)
         planet.finish_climate()
         assert planet.planet_class and len(planet.moons) <= 2
         assert validation.check_planet(planet) == []
@@ -316,7 +316,7 @@ def test_a_moved_planet_keeps_its_birth_spin_and_the_air_is_solved_on_its_new_pe
     real = planetPhysics.calculate_atmospheric_conditions
     monkeypatch.setattr(planetPhysics, "calculate_atmospheric_conditions", lambda *a, **k: (seen.append(planet.period), real(*a, **k))[1])
     validation.reconcile_moved_planet(planet)
-    expected = planetPhysics.calculate_orbital_period_years(1.2, star.mass)
+    expected = planetPhysics.calculate_orbital_period_years(1.2, star.mass, planet.mass)
     assert planet.build.birth_spin == born
     assert seen[0] == pytest.approx(expected)
     assert planet.period == pytest.approx(expected)

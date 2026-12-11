@@ -107,7 +107,7 @@ NULL_IN_THIS_GALAXY = {
                            "life_age_first_producers_gyr", "life_age_technological_civilization_gyr", "life_animal_grade", "life_class",
                            "life_class_best", "life_class_best_score", "life_class_variant", "life_complexity", "life_milestone_age_gyr",
                            "life_stage", "life_system_age_gyr", "life_traits", "moon_origin", "outside_hours", "parent_shadow_share", "porosity",
-                           "surface_liquid_acid_layer", "surface_liquid_acid_wt", "surface_liquid_ammonia_wt", "surface_liquid_salt_wt", "uv_surface_index"))) for column in columns},
+                           "surface_liquid_acid_layer", "surface_liquid_acid_wt", "surface_liquid_ammonia_wt", "uv_surface_index"))) for column in columns},
     # GEN.1380, GEN.1378, GEN.1381: a body holds a deposit row for each type it was assessed for, and a type is present only where its setting held and its count drew
     # at least one deposit, so a small galaxy may hold no row at all for its few rogue planets, or no present row on its moons.
     **{("rogue_planet_deposit_types", column): CHANCE for column in ("age_window_gyr_end", "age_window_gyr_start", "capped_by_host", "deposit_type", "endowment_kg", "grade", "id", "key_element", "rogue_planet_id", "status")},

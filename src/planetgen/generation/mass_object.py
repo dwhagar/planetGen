@@ -34,7 +34,7 @@ from planetgen.physics.quantity import Quantity
 from planetgen.util.serialization import fields_from_dict, fields_to_dict
 
 _KM_S = unit_registry.unit("km_s").factor
-"""float: Metres a second in a kilometre a second."""
+"""float: Meters a second in a kilometer a second."""
 
 _AU_PER_YEAR = physical_constants.SECONDS_PER_YEAR / physical_constants.AU_M
 """float: What a speed in m/s is multiplied by to read it in AU a year."""
@@ -97,7 +97,11 @@ class MassObject:
     """SpatialPosition3D or None: where the body is, with its "system" frame the offset from its primary (a family
     that holds one declares its axes with `position.axis_property` and `velocity_axis_property`)."""
     _staged_au = None
+    """tuple or None: A position given one axis at a time before the body has one (`position.axis_property`): `(x, y, z)` in AU, `None` for an axis not given
+    yet. `set_position_au` clears it."""
     _staged_velocity_kms = None
+    """tuple or None: A velocity given before the body has a position, km/s: whole (`set_velocity_kms`) or one axis at a time (`position.velocity_axis_property`).
+    It is set, and cleared, once the body is placed."""
 
     # --- Quantities ----------------------------------------------------------------------------------------------
 

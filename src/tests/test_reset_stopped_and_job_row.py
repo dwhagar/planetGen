@@ -49,6 +49,7 @@ def test_a_missing_job_row_is_logged_once_per_step_with_where_and_that_the_cause
     for _ in range(3):
         assert job_runner._row_is_canceled(_Control(None), 7, seen, "job j (run r, step 1)") is False
     assert len(said) == 1
-    assert "7" in said[0] and "job j (run r, step 1)" in said[0] and "not known" in said[0] and "OPS.296" in said[0]
+    assert "7" in said[0] and "job j (run r, step 1)" in said[0] and "not known" in said[0]
+    assert "is gone" in said[0] and "the step runs on" in said[0]       # what the line says since no shown string names a TODO code (PR 7415)
     job_runner._row_is_canceled(_Control(None), 8, seen, "job j (run r, step 2)")
     assert len(said) == 2

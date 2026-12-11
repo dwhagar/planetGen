@@ -20,7 +20,8 @@ spheres in at least one overlap, the nested pairs and the clusters by size.
 
     python scripts/census_keep_out_overlap.py --database planetgen [--json out.json]
 
-It only reads the database.
+It only reads the database; `--json` also writes the numbers of the report to that file. The script puts the checkout's `src`
+first on the import path.
 """
 
 import argparse
@@ -34,11 +35,14 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 KM_PER_PC = 3.085677581491367e13
+"""float: Kilometers in a parsec."""
 ENCLOSED_GRID_POINTS = 64
 """int: Radii at which the galaxy's enclosed mass is read; the rest is interpolated in log-log."""
 
 
 def _parse(argv):
+    """The command line: `--database` (required) and `--json`; the help text's description is the module text's first
+    paragraph."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--database", required=True, help="the galaxy's database")
     parser.add_argument("--json", default=None, help="also write the numbers to this file")
@@ -74,13 +78,14 @@ def census(centers, radii, kinds):
               "in_overlap": 0, "clusters": {}, "largest_cluster": 0}
     if n < 2:
         return report
+    # Candidate pairs: two spheres can only overlap when their centers are closer than twice the largest radius.
     tree = cKDTree(centers)
     found = np.array(sorted(tree.query_pairs(2.0 * float(radii.max()), output_type="ndarray").tolist()), dtype=int).reshape(-1, 2)
     if not len(found):
         return report
     first, second = found[:, 0], found[:, 1]
     distance = np.linalg.norm(centers[first] - centers[second], axis=1)
-    overlap = distance < radii[first] + radii[second]
+    overlap = distance < radii[first] + radii[second]  # the pairs that do overlap
     first, second, distance = first[overlap], second[overlap], distance[overlap]
     report["pairs"] = int(len(first))
     for a, b in zip(first.tolist(), second.tolist()):
@@ -90,6 +95,7 @@ def census(centers, radii, kinds):
     report["nested"] = int(np.count_nonzero((distance < radii[first]) | (distance < radii[second])))
     report["in_overlap"] = int(len(np.unique(np.concatenate([first, second]))))
     if len(first):
+        # A cluster is a connected set in the graph whose edges are the overlapping pairs.
         graph = coo_matrix((np.ones(len(first)), (first, second)), shape=(n, n))
         _count, labels = connected_components(graph, directed=False)
         sizes = np.bincount(labels)
@@ -101,7 +107,8 @@ def census(centers, radii, kinds):
 
 
 def _enclosed_table(conn, radii_pc):
-    """`(grid_pc, mass_kg)`: the galaxy's mass inside each of `radii_pc` (a log-spaced grid over their span)."""
+    """`(grid_pc, mass_kg)`: the galaxy's mass inside each radius of a grid of `ENCLOSED_GRID_POINTS` radii, log-spaced over
+    the span of `radii_pc` (from no less than 0.001 pc to a hair past the largest)."""
     from planetgen.db import query
     low, high = max(float(np.min(radii_pc)), 1e-3), max(float(np.max(radii_pc)), 2e-3)
     grid = np.geomspace(low, high * 1.0001, ENCLOSED_GRID_POINTS)
@@ -122,12 +129,15 @@ def load_spheres(conn):
     centers, radii, kinds = [], [], []
 
     def add(kind, xyz, radius_pc):
+        """Adds a sphere of `kind` for each point and radius, skipping a radius that is empty or not above zero and a point
+        with a coordinate missing."""
         for point, radius in zip(xyz, radius_pc):
             if radius and radius > 0.0 and all(v is not None for v in point):
                 centers.append(point)
                 radii.append(float(radius))
                 kinds.append(kind)
 
+    # Star systems: the larger of the binary's perimeter and the largest of its stars'.
     rows = conn.execute(
         "SELECT s.galaxy_x_pc AS x, s.galaxy_y_pc AS y, s.galaxy_z_pc AS z, "
         "GREATEST(COALESCE(s.binary_system_perimeter_km, 0), COALESCE(MAX(st.system_perimeter_km), 0)) AS perimeter_km "
@@ -135,6 +145,9 @@ def load_spheres(conn):
         "GROUP BY s.id, s.galaxy_x_pc, s.galaxy_y_pc, s.galaxy_z_pc").fetchall()
     add("system", [(r["x"], r["y"], r["z"]) for r in rows], [(r["perimeter_km"] or 0.0) / KM_PER_PC for r in rows])
 
+    # Black holes, neutron stars and rogue planets placed in the galaxy (not in a system): their galactic Hill radius, or
+    # the object's own size when that is larger or when its distance from the center is zero or not stored; a
+    # supermassive black hole takes its sphere of influence instead.
     sun = repr(constants.SOLAR_MASS_TO_KG)
     compact = {
         "black_hole": conn.execute(
@@ -160,6 +173,7 @@ def load_spheres(conn):
             hill = _hill_pc(radius, np.array([r["mass_kg"] for r in rest], dtype=float), grid, enclosed)
             floor = np.array([r["size_km"] for r in rest], dtype=float) / KM_PER_PC
             add(kind, [(r["x"], r["y"], r["z"]) for r in rest], np.where(radius > 0.0, np.maximum(hill, floor), floor))
+    # Quasars and asteroid fields, from their own keep-out rules.
     rows = conn.execute("SELECT center_x_pc AS x, center_y_pc AS y, center_z_pc AS z, black_hole_mass_solar AS m, luminosity_w AS l "
                         "FROM quasars WHERE center_x_pc IS NOT NULL").fetchall()
     add("quasar", [(r["x"], r["y"], r["z"]) for r in rows],
@@ -172,7 +186,8 @@ def load_spheres(conn):
 
 
 def render(report):
-    """The report as text."""
+    """The report as the text `main` prints: the spheres by kind, the overlapping and nested pairs, the pairs by the kinds of
+    the two, and the clusters by size (or a line saying no two spheres overlap)."""
     lines = [f"{report['spheres']:,} keep-out spheres: " + ", ".join(f"{n:,} {k}" for k, n in report["by_kind"].items())]
     lines.append(f"{report['pairs']:,} overlapping pairs, {report['nested']:,} of them nested (one center inside the other sphere); "
                  f"{report['in_overlap']:,} spheres ({100.0 * report['in_overlap'] / max(report['spheres'], 1):.2f}%) are in at least one overlap")
@@ -187,6 +202,8 @@ def render(report):
 
 
 def main(argv=None):
+    """Reads the spheres from the `--database` galaxy, prints the report and, with `--json`, writes its numbers there too.
+    Returns 0."""
     args = _parse(argv)
     from planetgen.db import store
     conn = store.get_connection(store.MySQLConfig(database=args.database), ensure_schema=False)

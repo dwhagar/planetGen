@@ -231,6 +231,7 @@ class ReachGroups:
         self.colat_far = np.concatenate((hi, np.pi - hi))
 
     def __len__(self):
+        """The number of groups, north and south together."""
         return len(self.volume)
 
     @classmethod

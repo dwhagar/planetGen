@@ -4,25 +4,40 @@ Sensitivity of the class quantities to the stand-in values (GEN.1311, part 1 of 
 
     python scripts/stand_in_sensitivity.py rows [--json OUT.json]                    list every registry row the harness can and cannot override
     python scripts/stand_in_sensitivity.py screen [--systems 5] [--seed 20261108] [--jobs 4] [--only IDS] [--limit N] [--out OUT.json] [--report OUT.md]
+    python scripts/stand_in_sensitivity.py combine PASS.json [PASS.json ...] --out MATRIX.json   pool several screening passes
 
-The fudge table (design-drafts/fudge-table-from-stand-in-confidence-2026-11-06.md) sets the width of a class edge from how far the quantity could move if the
-stand-ins that make it were wrong by what the registry says. This is the instrument for that: it moves **one stand-in at a time** across its registered range and records
-how far each quantity the class fit reads moves.
+The fudge table (design-drafts/fudge-table-from-stand-in-confidence-2026-11-06.md) sets the width of a class edge from how far
+the quantity could move if the stand-ins that make it were wrong by what the registry says. This is the instrument for that: it
+moves **one stand-in at a time** across its registered range and records how far each quantity the class fit reads moves.
 
-1. **Rows.** The registry (`docs/design/research/gap-filling-plan.md`, read the way `build_stand_in_values.py` reads it) has a `constant` cell that names a value as
-   `module.NAME` and a `knobs` cell that gives its range. A row is *overridable* when its first `module.NAME` is a module constant that exists and is a plain number, and its
-   knobs hold a range the harness can read (`A to B`, `a factor of N`). Every other row is *not overridable* and `rows` says why (no constant named, no such constant, not a
-   number, no range). A row that names several constants moves the first only (the others are listed in `notes`).
-2. **Override.** `Override` sets the module constant for the length of a `with` block and puts it back, and clears every `functools` cache of the package so a value
-   computed from the old constant is not reused. A constant another module copied with `from x import NAME` does not move; the screening pass finds that as a row that moves
-   nothing.
-3. **Sample.** A fixed sample of systems, each from its own run seed (`seed + index`, so a change in the number of draws of one system shifts no other), read body by body
-   through `class_fit._found`: the very quantities the class fit reads (gravity, mean temperature, pressure, gas shares, ocean cover, the regional, day and night
-   temperatures, the wet bulb). A run is paired with the baseline body by body (system, planet, moon); a system whose number of bodies changed is counted and left out of
-   the pairs.
-4. **Screening pass.** `screen` runs the baseline, then for each overridable row the low end and the high end of its range, and records per quantity the root mean square of
-   the movement against the baseline (kelvin for a temperature, the natural log of the ratio for a pressure, a gravity or a mass, the plain difference for a share or a
-   fraction) and the share of bodies that moved. A row whose both ends move no quantity is listed as one that moves nothing (a row to drop from the full pass).
+1. **Rows.** The registry (`docs/design/research/gap-filling-plan.md`, read the way `build_stand_in_values.py` reads it) has a
+   `constant` cell that names a value as `module.NAME` and a `knobs` cell that gives its range. A row is *overridable* when its
+   first `module.NAME` is a module constant that exists and is a plain number, and its knobs hold a range the harness can read
+   (`A to B`, `a factor of N`). Every other row is *not overridable* and `rows` says why (no constant named, no such constant,
+   not a number, no range). A row that names several constants moves the first only (the others are listed in `notes`).
+2. **Override.** `override` sets the module constant for the length of a `with` block and puts it back, and clears every
+   `functools` cache of the package so a value computed from the old constant is not reused. A module that copied the constant
+   with `from x import NAME` (it holds the very same object) is set too; a value another module worked out from the constant
+   when it was imported does not move, and the screening pass finds that as a row that moves nothing.
+3. **Sample.** A fixed sample of systems, each from its own run seed (`seed + index`, so a change in the number of draws of one
+   system shifts no other), read body by body through `class_fit._found`: the very quantities the class fit reads (gravity, mean
+   temperature, pressure, gas shares, ocean cover, the regional, day and night temperatures, the wet bulb). A run is paired with
+   the baseline body by body (system, planet, moon); a system whose number of bodies changed is counted and left out of the
+   pairs.
+4. **Screening pass.** `screen` runs the baseline, then for each overridable row the low end and the high end of its range, and
+   records per quantity the root mean square of the movement against the baseline (kelvin for a temperature, the natural log of
+   the ratio for a pressure, a gravity or a mass, the plain difference for a share or a fraction) and the share of bodies that
+   moved. A row whose both ends move no quantity is listed as one that moves nothing (a row to drop from the full pass).
+5. **Frozen sample.** With `--frozen` the systems are made once, and each override makes the end stages (air, water, surface,
+   class, spin) of their rocky planets and moons again from each body's own stream (`planets.remake_end_stages`), so every row
+   is paired and none moves a draw. The bodies are first made again until a making changes nothing (at most `SETTLE_LIMIT`
+   more times), and a row after which they do not come back to the baseline is flagged.
+6. **Combine.** `combine` pools the `--out` files of several passes (one per seed) into the stand-in by end-result matrix.
+
+`screen --movers-of EARLIER.json` runs only the rows that moved something in an earlier pass, and `--checkpoint FILE` appends
+each finished row to a JSON-lines file that a rerun with the same file resumes from. The report counts every registry row
+unless `--only`, `--limit` or `--movers-of` narrowed the run. The script puts the checkout's `src` and the `scripts` folder on
+the import path.
 
 Everything it draws goes through `draw` (the one random wrapper); nothing here changes a generated world.
 """
@@ -41,12 +56,16 @@ import time
 from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+"""str: The `scripts` folder; it and the checkout's `src` go first on the import path."""
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
 sys.path.insert(0, HERE)
 
 PLAN = os.path.join(HERE, "..", "docs", "design", "research", "gap-filling-plan.md")
+"""str: The registry the rows are read from."""
 DEFAULT_SEED = 20261108
+"""int: The run seed of the first system of `screen`."""
 DEFAULT_SYSTEMS = 5
+"""int: The systems in the sample of `screen`."""
 
 QUANTITY_GROUPS = (
     ("gravity", ("gravity_g",)),
@@ -58,9 +77,11 @@ QUANTITY_GROUPS = (
     ("wet bulb and humidity", ("wet_bulb_c", "relative_humidity")),
     ("mass", ("mass_earth",)),
 )
-"""tuple: `(group, prefixes or names)` that sort the quantities of `class_fit._found` for the report; a quantity in none of them is `other`."""
+"""tuple: `(group, prefixes or names)` that sort the quantities of `class_fit._found` for the report; a quantity in none of
+them is `other`."""
 LOG_QUANTITIES = ("gravity_g", "pressure_pa", "mass_earth", "o2_partial_pa", "co2_partial_pa", "flux_variation")
-"""tuple: The quantities that move by orders of magnitude: their movement is the natural log of the ratio. Every other number moves by its plain difference."""
+"""tuple: The quantities that move by orders of magnitude: their movement is the natural log of the ratio. Every other number
+moves by its plain difference."""
 LOG_FLOOR = 1.0e-6
 """float: The value a log quantity is held above, so a zero is a number."""
 SHARE_EPSILON = 1.0e-9
@@ -70,16 +91,22 @@ SHARE_EPSILON = 1.0e-9
 # --- The rows of the registry -----------------------------------------------------------------------------------------------------------------------------------------
 
 NUMBER = r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?"
+"""str: A number as the registry writes it: a sign, decimals and an exponent are allowed."""
 CONSTANT = re.compile(r"\b([a-z][a-z0-9_]*)\.([A-Z][A-Z0-9_]{2,})\b")
+"""re.Pattern: `module.NAME` in a `constant` cell: a lowercase module and an uppercase name of three characters or more."""
 CITATION = re.compile(r"\[[^\]]*\]")
+"""re.Pattern: A bracketed citation, dropped before a cell is read."""
 RANGE = re.compile(rf"({NUMBER})\s*(?:[A-Za-z/%°]+\s*)?(?:to|-|–)\s*({NUMBER})")
+"""re.Pattern: A range `A to B` (or with a hyphen or a dash), units allowed after the first number."""
 FACTOR = re.compile(rf"factor of ({NUMBER})")
+"""re.Pattern: `factor of N`."""
 
 
 def read_rows(plan_path=PLAN):
     """
-    Every registry row that has a `constant` cell and a `knobs` cell, as dicts (`fill_id`, `section`, `tier`, `tweak`, `constant`, `knobs`). The rows are the plan's, read by
-    `build_stand_in_values.registry_tables`, so the harness and the stand-in list cannot disagree about what a row is.
+    Every registry row that has a `constant` cell and a `knobs` cell, as dicts (`fill_id`, `section`, `tier`, `tweak`,
+    `constant`, `knobs`). The rows are the plan's, read by `build_stand_in_values.registry_tables`, so the harness and the
+    stand-in list cannot disagree about what a row is. A row with more or fewer cells than its table's header is skipped.
     """
     import build_stand_in_values
 
@@ -99,8 +126,10 @@ def read_rows(plan_path=PLAN):
 
 def parse_range(knobs, value):
     """
-    `(low, high)` of the registered range of a constant whose current value is `value`, or `None`. Reads the first of `A to B` (units after the number are allowed, citations
-    are dropped), `a factor of N` (`value / N` to `value * N`); the text after the first `;` is another knob and is left out.
+    `(low, high)` of the registered range of a constant whose current value is `value`, or `None`. Reads the first of `A to B`
+    (units after the number are allowed, citations are dropped), `a factor of N` (`value / N` to `value * N`, low first for a
+    negative value); the text after the first `;` is another knob and is left out. A range whose two ends are equal, or a
+    factor not above 1, is `None`.
     """
     text = CITATION.sub("", knobs).split(";")[0]
     match = RANGE.search(text)
@@ -118,7 +147,8 @@ def parse_range(knobs, value):
 
 
 def module_index():
-    """`{file name without .py: [dotted module names]}` of every module under `src/planetgen`, so `module.NAME` finds the module wherever in the package it lives."""
+    """`{file name without .py: [dotted module names]}` of every module under `src/planetgen`, so `module.NAME` finds the module
+    wherever in the package it lives."""
     root = os.path.join(HERE, "..", "src")
     index = collections.defaultdict(list)
     for folder, _, files in os.walk(os.path.join(root, "planetgen")):
@@ -130,10 +160,12 @@ def module_index():
 
 
 _INDEX = None
+"""dict or None: `module_index()`, made on first use."""
 
 
 def resolve(module_name, name):
-    """`(module, value)` of the module constant `name` of the module called `module_name` (anywhere under `planetgen`), or `(None, reason)`."""
+    """`(module, value)` of the module constant `name` of the module called `module_name` (anywhere under `planetgen`), or
+    `(None, reason)`."""
     global _INDEX
     if _INDEX is None:
         _INDEX = module_index()
@@ -155,8 +187,9 @@ def resolve(module_name, name):
 
 def classify_rows(rows):
     """
-    Each row with its status: `target` (`module`, `name`, `value`, `low`, `high`) where it can be overridden, else `reason` (`no constant named`, `no such constant`, `not a
-    plain number`, `no range to read`). `notes` holds the other constants a row names, which are not moved.
+    Each row with its status: `target` (`module`, `name`, `value`, `low`, `high`) where it can be overridden, else `reason`
+    (`no constant named`, a module or constant that cannot be found, `not a plain number`, `no range to read`). `notes` holds
+    the other constants a row names, which are not moved.
     """
     found = []
     for row in rows:
@@ -192,7 +225,8 @@ def clear_caches():
 
 
 def holders(module_name, name):
-    """The modules of the package that hold the same-named attribute with the very value of `module_name.name` (a `from x import NAME` copy), the home module first."""
+    """The modules of the package that hold the same-named attribute with the very value of `module_name.name` (a
+    `from x import NAME` copy), the home module first."""
     home = importlib.import_module(module_name)
     original = getattr(home, name)
     found = [home]
@@ -207,8 +241,9 @@ def holders(module_name, name):
 @contextlib.contextmanager
 def override(module_name, name, value):
     """
-    Sets the module constant `module_name.name` to `value` (an int stays an int when the value is whole) for the length of the block, then puts it back. A module that copied
-    the constant with `from x import NAME` (it holds the very same object) is set too, so the override reaches every reader.
+    Sets the module constant `module_name.name` to `value` (an int stays an int when the value is whole) for the length of the
+    block, then puts it back. A module that copied the constant with `from x import NAME` (it holds the very same object) is set
+    too, so the override reaches every reader. Yields the number of modules set.
     """
     modules = holders(module_name, name)
     original = getattr(modules[0], name)
@@ -227,6 +262,7 @@ def override(module_name, name, value):
 # --- The sample ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 def group_of(quantity):
+    """The group of `QUANTITY_GROUPS` that `quantity` falls in (by its name, or by a prefix that ends in `_`), else `other`."""
     for group, names in QUANTITY_GROUPS:
         if any(quantity == item or (item.endswith("_") and quantity.startswith(item)) for item in names):
             return group
@@ -234,7 +270,8 @@ def group_of(quantity):
 
 
 def read_system(seed):
-    """`{(planet, moon): {quantity: number}}` of the bodies of the system made from run seed `seed` (`moon` is -1 for the planet itself); the quantities of `class_fit._found`."""
+    """`{(planet, moon): {quantity: number}}` of the bodies of the system made from run seed `seed` (`moon` is -1 for the planet
+    itself; belts are left out); the finite numbers of `class_fit._found`, or `{"error": ...}` for a body it cannot read."""
     from planetgen.generation.config import SystemConfig
     from planetgen.generation.system import StarSystem
     from planetgen.physics import class_fit
@@ -270,7 +307,8 @@ _FROZEN = []
 
 
 def freeze_sample(systems, seed):
-    """Makes `systems` systems from the run seeds `seed`, `seed + 1`, ... once and keeps their rocky planets and moons as `_FROZEN`; returns how many bodies that is."""
+    """Makes `systems` systems from the run seeds `seed`, `seed + 1`, ... once and keeps their rocky planets and moons as
+    `_FROZEN`, made again until they settle; returns how many bodies that is."""
     from planetgen.generation.config import SystemConfig
     from planetgen.generation.system import StarSystem
     from planetgen.util import draw
@@ -286,7 +324,9 @@ def freeze_sample(systems, seed):
                 continue
             _FROZEN.append((planet, planet))
             _FROZEN.extend((moon, planet) for moon in planet.moons)
-    previous = read_frozen()        # making again settles a body the system left short of its fixed point (a lava world's air): repeat until one making is the last, so every later one is the same
+    # Making again settles a body the system left short of its fixed point (a lava world's air): repeat until one making is
+    # the last, so every later one is the same.
+    previous = read_frozen()
     for _ in range(SETTLE_LIMIT):
         current = read_frozen()
         if all(entry["rms"] <= SHARE_EPSILON for entry in summarize(compare(previous, current)[0]).values()):
@@ -296,8 +336,9 @@ def freeze_sample(systems, seed):
 
 
 def read_frozen():
-    """`read_sample` for the frozen bodies: makes the air, water, surface, class and spin of every one again from the stream of its own (`planets.remake_end_stages`), so a constant the
-    end stages read moves each body with no other draw of the system moving, and reads `class_fit._found` of each (one 'system' of bodies keyed by position)."""
+    """`read_sample` for the frozen bodies: makes the air, water, surface, class and spin of every one again from the stream of
+    its own (`planets.remake_end_stages`), so a constant the end stages read moves each body with no other draw of the system
+    moving, and reads `class_fit._found` of each (one 'system' of bodies keyed by position)."""
     from planetgen.physics import class_fit, planets
 
     bodies = {}
@@ -313,7 +354,8 @@ def read_frozen():
 
 
 def movement(quantity, base, moved):
-    """How far `quantity` moved from `base` to `moved`: the natural log of the ratio for a `LOG_QUANTITIES`, else the plain difference."""
+    """How far `quantity` moved from `base` to `moved`: the natural log of the ratio for one of `LOG_QUANTITIES` (both held
+    above `LOG_FLOOR`), else the plain difference."""
     if quantity in LOG_QUANTITIES:
         return math.log(max(moved, LOG_FLOOR) / max(base, LOG_FLOOR))
     return moved - base
@@ -321,8 +363,9 @@ def movement(quantity, base, moved):
 
 def compare(base_sample, sample):
     """
-    Per quantity, over the bodies present in both samples: `{quantity: [sum of squared movements, bodies, bodies that moved, the movements that were not zero]}`, and the number of
-    systems whose set of bodies changed (`structure`).
+    Per quantity, over the bodies present in both samples: `{quantity: (sum of squared movements, bodies, bodies that moved,
+    the movements that were not zero)}`, and the number of systems whose set of bodies changed (`structure`). A body that
+    failed in either sample is left out.
     """
     totals = collections.defaultdict(lambda: [0.0, 0, 0, []])
     structure = 0
@@ -348,7 +391,8 @@ def compare(base_sample, sample):
 
 
 def summarize(totals):
-    """`{quantity: {"rms": ..., "moved": share of bodies, "n": bodies paired, "steps": the movements that were not zero, largest first}}` of a `compare` result."""
+    """`{quantity: {"rms": ..., "moved": share of bodies, "n": bodies paired, "steps": the movements that were not zero,
+    largest first}}` of a `compare` result (the steps to three significant figures)."""
     return {quantity: {"rms": math.sqrt(entry[0] / entry[1]) if entry[1] else 0.0, "moved": entry[2] / entry[1] if entry[1] else 0.0, "n": entry[1],
                        "steps": [float(f"{step:.3g}") for step in sorted(entry[3], reverse=True)]} for quantity, entry in totals.items()}
 
@@ -356,14 +400,19 @@ def summarize(totals):
 # --- The pass ---------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 _BASELINE = None
+"""list: The baseline sample of the pass that runs (set by `screen`, read by its workers)."""
 _SETTINGS = None
+"""tuple: `(systems, seed)` of the pass that runs."""
 _READER = None
 """callable: Reads the sample a pass runs on, `read_sample` of the settings or `read_frozen`."""
 _FROZEN_MODE = False
+"""bool: Whether the pass that runs is on the frozen sample."""
 
 
 def _evaluate(task):
-    """Runs the sample with one constant at its low end and at its high end against the baseline (a worker of `screen`)."""
+    """Runs the sample with one constant at its low end and at its high end against the baseline (a worker of `screen`). An
+    end that fails is recorded under `errors` and the other end still counts (both failing is the row's `error`); on the frozen
+    sample, a row that moved something is checked for the bodies coming back to the baseline."""
     fill_id, target = task
     systems, seed = _SETTINGS
     started = time.time()
@@ -374,10 +423,14 @@ def _evaluate(task):
             with override(target["module"], target["name"], target[end]):
                 totals, structure = compare(_BASELINE, _READER())
             result[end] = {"quantities": summarize(totals), "structure": structure}
-        except Exception as error:      # an end the generator cannot run (a zero divisor, a value out of its domain) is recorded and the other end still counts
+        except Exception as error:
+            # An end the generator cannot run (a zero divisor, a value out of its domain) is recorded and the other end still
+            # counts.
             errors.append(f"{end} end {target[end]:.4g}: {type(error).__name__}: {error}")
             result[end] = {"quantities": {}, "structure": 0}
-    if _FROZEN_MODE and any(entry['rms'] > SHARE_EPSILON for end in ('low', 'high') for entry in result[end]['quantities'].values()):        # the bodies are made again with the constant back: they must be what they were, or the row's ends are not measured from one state
+    # The bodies are made again with the constant back: they must be what they were, or the row's ends are not measured from
+    # one state.
+    if _FROZEN_MODE and any(entry['rms'] > SHARE_EPSILON for end in ('low', 'high') for entry in result[end]['quantities'].values()):
         try:
             if any(entry["rms"] > SHARE_EPSILON for entry in summarize(compare(_BASELINE, _READER())[0]).values()):
                 errors.append("the bodies did not return to the baseline")
@@ -392,8 +445,11 @@ def _evaluate(task):
 
 
 def screen(rows, systems, seed, jobs, progress=print, checkpoint=None, frozen=False):
-    """The screening pass over the overridable `rows` (`classify_rows`): the baseline, then every row at both ends. With `frozen` the systems are made once and each override makes the end
-    stages of their rocky planets and moons again (`freeze_sample`, `read_frozen`), so every row is paired. Returns `{"baseline": ..., "results": [...]}`."""
+    """The screening pass over the overridable `rows` (`classify_rows`): the baseline, then every row at both ends on `jobs`
+    processes, with a `progress` line every 20 rows. With `frozen` the systems are made once and each override makes the end
+    stages of their rocky planets and moons again (`freeze_sample`, `read_frozen`), so every row is paired. With `checkpoint`
+    each finished row is appended to that file and the rows already in it are skipped. Returns
+    `{"bodies": ..., "systems": ..., "seed": ..., "results": [...]}`, the results in the order of `rows`."""
     global _BASELINE, _SETTINGS, _READER, _FROZEN_MODE
     _SETTINGS, _FROZEN_MODE = (systems, seed), frozen
     if frozen:
@@ -425,8 +481,8 @@ def screen(rows, systems, seed, jobs, progress=print, checkpoint=None, frozen=Fa
 
 
 def strongest(result):
-    """`(movement, quantity)` of the largest root mean square movement of a screening result, over both ends and every quantity, with the quantity's unit scaled so a kelvin and a
-    log ratio compare only within one quantity; used to rank rows within a group, not across."""
+    """`(movement, quantity)` of the largest root mean square movement of a screening result, over both ends and every
+    quantity, each in its own unit (a kelvin and a log ratio are not scaled to one another)."""
     best = (0.0, None)
     for end in ("low", "high"):
         for quantity, entry in result.get(end, {}).get("quantities", {}).items():
@@ -436,12 +492,14 @@ def strongest(result):
 
 
 def moves_nothing(result):
+    """Whether a screening result ran without an error at either end and moved no quantity and no system's bodies at either."""
     return "error" not in result and "errors" not in result and all(entry["rms"] <= SHARE_EPSILON for end in ("low", "high") for entry in result[end]["quantities"].values()) \
         and result["low"]["structure"] == 0 and result["high"]["structure"] == 0
 
 
 def report(rows, screened):
-    """The markdown of a screening pass: how many rows can and cannot be overridden and why, the ones that move nothing, the ones that fail, and the strongest movers by group."""
+    """The Markdown of a screening pass: how many rows can and cannot be overridden and why, the ones that move nothing, the
+    ones that fail, and the strongest movers by group (eight a group at most)."""
     by_id = {row["fill_id"]: row for row in rows}
     movers, nothing, failed = [], [], []
     for result in screened["results"]:
@@ -490,9 +548,12 @@ def report(rows, screened):
 
 def combine(screens):
     """
-    The stand-in by end-result matrix from several screening passes (`--out` files, one per seed): `{fill_id: {"quantities": {quantity: {"rms", "moved", "passes", "bodies", "steps"}}, "structure": n, "errors": [...]}}`.
-    A row's movement in a quantity is the root mean square over every pair of every pass, taken at the end that moves it more; `moved` is the share of paired bodies that moved; a row that
-    appears twice in one pass (a resumed run) counts once, the later entry. `bodies` is how many pairs the row's passes held and `steps` the movements that were not zero (largest first), which the fudge table clips at the half-gap of the class edges.
+    The stand-in by end-result matrix from several screening passes (`--out` files, one per seed): `{fill_id: {"quantities":
+    {quantity: {"rms", "moved", "passes", "bodies", "steps"}}, "structure": n, "errors": [...], "passes": n}}`.
+    A row's movement in a quantity is the root mean square over the passes of each pass's movement, taken at the end that moves
+    it more; `moved` is the mean of the passes' shares of paired bodies that moved; a row that appears twice in one pass (a
+    resumed run) counts once, the later entry. `bodies` is how many pairs the row's passes held and `steps` the movements that
+    were not zero (largest first), which the fudge table clips at the half-gap of the class edges.
     """
     matrix = {}
     for screened in screens:
@@ -522,6 +583,8 @@ def combine(screens):
 
 
 def main(argv=None):
+    """`rows`, `screen` or `combine` (see the module text); the help text's description is the module text's first paragraph.
+    Returns 0."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
     rows_parser = sub.add_parser("rows", help="list the rows and whether each can be overridden")

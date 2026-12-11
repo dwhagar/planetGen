@@ -1,4 +1,4 @@
-# generation/rogue_topup_build.py
+# planetgen/generation/rogue_topup_build.py
 
 """
 The rogue planets of a sector's top-up, built (GEN.1120; docs/design/systems/region-object-store.md section 8.5, stage 3).
@@ -30,6 +30,8 @@ ToppedRogue = collections.namedtuple("ToppedRogue", ("rogue", "planet", "landing
 seems to have come from."""
 
 ORIGIN_LABEL = rogue_topup.ORIGIN
+"""str: The word a top-up rogue's note calls its origin (`rogue_topup.ORIGIN`, "apparent"): where it seems to have come
+from, with no system claimed."""
 
 
 def note_of(rogue):
@@ -45,11 +47,16 @@ def _event(index, rogue, donor, formation_au, scatter_au, uid_text):
     origin = rogue.apparent_origin
     jupiter_kg = constants.JUPITER_MASS_TO_KG
     hill_au = formation_au * (mass_kg / (3.0 * donor.mass)) ** (1.0 / 3.0)
+    # A `Loss` in field order: one body thrown, its core the whole mass, from where it formed, at time 0, by a scatterer of
+    # one Jupiter mass at `scatter_au`, no Safronov number, its own Hill radius there, beyond the snow line or not, and
+    # the three fates (ejected 1, collided 0, bound 0).
     loss = planet_architecture.Loss("thrown", 1, mass_kg, mass_kg, formation_au, formation_au, 0.0, scatter_au, jupiter_kg, None, hill_au,
                                     bool(formation_au > getattr(donor, "snow_line_au", math.inf)), 1.0, 0.0, 0.0)
     stream = draw.Stream(f"topup-moons:{uid_text}:{index}")
     limit = starless_host.ejected_moon_limit_km(loss, mass_kg, donor.mass, stream.random())
     delay_gy = max(origin.age_gy - origin.since_ejection_gy, 0.0)
+    # The event in field order: no donor uid, a core of the whole mass, thrown from where it formed, the scatterer, the
+    # ages, no kick and no orbital velocity (the plan gives the velocity itself, `place`), the moon limit and the cause.
     return ejection_events.EjectionEvent(
         None, index, mass_kg, mass_kg, formation_au, formation_au, scatter_au, jupiter_kg, loss.ice_rich, delay_gy, origin.age_gy, origin.since_ejection_gy,
         (0.0, 0.0, 0.0), (0.0, 0.0, 0.0), limit, "thrown")
@@ -102,6 +109,7 @@ def build(rogues, hosts, system_config, stream_key, address, edge_pc):
     for index, rogue in enumerate(rogues):
         stream = draw.Stream(f"topup-body:{stream_key}:{index}")
         donor = hosts[min(int(stream.random() * len(hosts)), len(hosts) - 1)]
+        # the scatterer's orbit and the place the body formed, each log-uniform over the planner's range
         scatter_au = low * (high / low) ** stream.random()
         formation_au = low * (high / low) ** stream.random()
         event = _event(index, rogue, donor, formation_au, scatter_au, stream_key)

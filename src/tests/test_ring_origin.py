@@ -35,11 +35,40 @@ def test_saturns_rings_come_out_of_a_mimas_sized_moon_a_hundred_million_years_ag
 
 
 def test_phobos_would_leave_mars_a_ring_that_lasts_about_a_billion_years():
+    """Mars is inside its star's snow line, so the ring is bare rock (GEN.1943: `cold` is the planet's own answer)."""
     phobos = 1.066e16
-    result = ring_origin.ring_origin(MARS, AGE, [FallenMoon(phobos, AGE - 4.0e7)])
+    result = ring_origin.ring_origin(MARS, AGE, [FallenMoon(phobos, AGE - 4.0e7)], cold=False)
     assert result.exists and result.origin == "disrupted_moon"
-    assert result.mass_kg == pytest.approx(0.3 * phobos * 0.923, rel=0.2)
-    assert not ring_origin.ring_origin(MARS, 1.0e10, [FallenMoon(phobos, 1.0)]).exists      # worn away in ten billion years
+    assert result.mass_kg == pytest.approx(0.3 * phobos * 0.906, rel=0.02)
+    assert ring_origin.spread(0.3 * phobos, 1.0e9, MARS, False) == pytest.approx(0.27 * 0.3 * phobos, rel=0.05)      # a quarter of it is left after a billion years
+    assert not ring_origin.ring_origin(MARS, 1.0e10, [FallenMoon(phobos, 1.0)], cold=False).exists      # worn away in ten billion years
+
+
+def test_a_ring_of_bare_rock_has_a_closer_roche_limit_and_a_history_of_its_own():
+    """GEN.1943: inside the snow line a ring keeps no ice. Rock is denser than a ring's ice, so the Roche limit is closer in and the annulus smaller: a heavy ring is denser there
+    and spreads faster, a light one offers the meteoroids less area and lasts longer. `ring_origin` worked every history for an icy ring whatever the planet."""
+    warm_giant = Planet(JUPITER.mass_kg, JUPITER.radius_km, 1.0, JUPITER.star_mass_kg)
+    for planet in (MARS, SATURN, JUPITER, warm_giant):
+        assert ring_origin.roche_limit_km(planet, False) < 0.8 * ring_origin.roche_limit_km(planet, True)
+        assert ring_origin.annulus_area_m2(planet, False) < 0.55 * ring_origin.annulus_area_m2(planet, True)
+    heavy, light = FallenMoon(1.0e21, AGE - 1.0e9), FallenMoon(1.0e17, AGE - 1.0e7)
+    for moon, since in ((heavy, 1.0e9), (light, 1.0e7)):
+        cold = ring_origin.ring_origin(warm_giant, AGE, [moon], cold=True)
+        warm = ring_origin.ring_origin(warm_giant, AGE, [moon], cold=False)
+        assert cold.mass_kg == pytest.approx(ring_origin.spread(0.3 * moon.mass_kg, since, warm_giant, True))
+        assert warm.mass_kg == pytest.approx(ring_origin.spread(0.3 * moon.mass_kg, since, warm_giant, False))
+    assert ring_origin.spread(0.3e21, 1.0e9, warm_giant, False) < 0.5 * ring_origin.spread(0.3e21, 1.0e9, warm_giant, True)
+    assert ring_origin.spread(0.3e17, 1.0e7, warm_giant, False) > 2.0 * ring_origin.spread(0.3e17, 1.0e7, warm_giant, True)
+    assert ring_origin.ring_origin(warm_giant, AGE, [heavy]).mass_kg == ring_origin.ring_origin(warm_giant, AGE, [heavy], cold=True).mass_kg      # an icy ring unless told
+
+
+def test_the_dust_ring_of_small_moons_is_worked_for_the_planets_own_ring_material():
+    warm_giant = Planet(JUPITER.mass_kg, JUPITER.radius_km, 1.0, JUPITER.star_mass_kg)
+    feeders = [ring_origin.FeederMoon(60.0, 1.8 * JUPITER.radius_km)]
+    for cold in (True, False):
+        result = ring_origin.ring_origin(warm_giant, AGE, feeders=feeders, cold=cold)
+        assert result.exists and result.mass_kg == pytest.approx(ring_origin.dust_supply_mass_kg(warm_giant, feeders, cold))
+    assert ring_origin.dust_supply_mass_kg(warm_giant, feeders, False) != ring_origin.dust_supply_mass_kg(warm_giant, feeders, True)
 
 
 def test_a_ring_loses_mass_by_spreading_and_by_meteoroid_erosion_and_never_gains_any():

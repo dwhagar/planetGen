@@ -1,4 +1,7 @@
-{#- Every class type (/classes, web/class_pages.py). -#}
+{#- Every class type (/classes, web/class_pages.py `classes`).
+    Context: rows (`[{name, url, summary, count}]`, one per type of the class catalog (web/lib/classref.py), in
+    alphabetical order; `count` is how many classes the type has) and population (`[{label, url}]`: the Species and
+    Polities pages, each listed only once the galaxy has such data). -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" aria-labelledby="class-types-heading">

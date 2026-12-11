@@ -33,7 +33,7 @@ section 3.5 (design defaults):
    `1 / |1/P_rot - 1/P_orb|` with `EXCITATION_SHARE` (0.4) of its strength,
    which gives Europa's ~200 nT amplitude for Jupiter's 1.56e27 A m2. The
    ocean answers as a thin conducting shell, `|A| = x / sqrt(1 + x^2)`,
-   `x = omega mu0 Sigma R / 2` for the shell's conductance `Sigma = sigma h`
+   `x = omega mu0 Sigma R / 3` for the shell's conductance `Sigma = sigma h`
    at the shell's radius R (Europa: A = 0.97 [R]), and the induced dipole is
    `2 pi R_moon^3 A B_exc / mu0`, stored as `induced_moment_a_m2` beside the
    intrinsic `magnetic_moment_a_m2`. `sigma` is a planetGen default per ocean
@@ -270,8 +270,15 @@ def core_induced_moment(core, excitation_t, synodic_s, transmission=1.0):
 
 
 def _ocean_and_core_moment(body, excitation_t, synodic_s):
-    """The induced moment of a body's ocean and its core in a changing field (rules 6 and 7): the ocean answers as a thin shell, the core as a sphere in the field the
-    ocean lets through."""
+    """
+    The induced moment of a body's ocean and its core in a changing field (rules 6 and 7): the ocean answers as a thin shell, the core as a sphere in the field the
+    ocean lets through.
+
+    The shell: a field `B` turning at `omega` drives a current sheet `K sin(theta)` in a shell of conductance `sigma h` at radius `r`. By Faraday's law round a circle of
+    latitude the sheet is `K = i omega sigma h r (B + B_i) / 2`, and it makes the uniform field `B_i = -(2/3) mu0 K` inside itself, so the answer is `i x / (1 + i x)` with
+    `x = omega mu0 sigma h r / 3`, of size `x / sqrt(1 + x^2)`. GEN.1940: the divisor was 2, which gave a thin or slowly excited ocean half again the moment it has
+    (an ocean many skin depths thick answers with 1 either way).
+    """
     from planetgen.physics import interior_heat  # late: interior_heat reads this module's LID_MOBILE
     radius_m = _km_to_m(body.radius)
     moment, response = 0.0, 0.0
@@ -282,7 +289,7 @@ def _ocean_and_core_moment(body, excitation_t, synodic_s):
         omega = 2.0 * math.pi / synodic_s
         coverage = getattr(body, "ocean_fraction", None) if body.hydrosphere == "surface ocean" else None      # an ocean under ice or a hycean one is global
         coverage = 1.0 if coverage is None else min(max(coverage, 0.0), 1.0)
-        x = omega * VACUUM_PERMEABILITY * conductivity * depth_m * coverage * shell_radius_m / 2.0
+        x = omega * VACUUM_PERMEABILITY * conductivity * depth_m * coverage * shell_radius_m / 3.0
         response = x / math.sqrt(1.0 + x * x)
         moment = 2.0 * math.pi * radius_m ** 3 * response * excitation_t / VACUUM_PERMEABILITY
     core = interior_heat.core_of(body) if getattr(body, "body_type", None) != "g" else None

@@ -208,11 +208,16 @@ class Recorder:
     """
 
     def __init__(self, connect, clock=time.time, monotonic=time.monotonic):
+        """
+        `connect` makes a control connection, `clock` gives the time of a look (Unix seconds) and `monotonic` times the wait after a failed write and the refresh of the edges. `retry_after` is the
+        monotonic time before which nothing is written, `cached` the edges last worked out and `cached_at` when (`None`: not yet); `current` and `purged_day` are said beside them.
+        """
         self.connect, self.clock, self.monotonic = connect, clock, monotonic
         self.current = None         # the open minute: [start, some, full, available_mb, reserve_mb, level, held_seconds, yields, last look, psi, slowest probe ms, calm figure ms]
         self.retry_after = 0.0
         self.cached = typed()
         self.cached_at = None
+        self.purged_day = None      # the day (UTC, counted from 1970) on which the old minutes were last purged by this process
 
     def note(self, reading, held, asked=False):
         """One look at `reading`: `held` says whether the controller held admission, `asked` whether it asked a job to stop on this look."""
@@ -233,6 +238,12 @@ class Recorder:
         row[7] += 1 if asked else 0
         row[8] = now
 
+    def flush(self):
+        """Writes the open minute and closes it: called as the supervisor ends, so the minute in which it stopped is in the record (OPS.365)."""
+        row, self.current = self.current, None
+        if row is not None and enabled():
+            self._write(row)
+
     def note_database(self, latency_ms, baseline_ms):
         """One probe of the database (`dbsignal.Look`): the slowest of the open minute is kept, with the calm figure it was judged against. A look before the minute is open (the memory controller looks first each turn) is left out."""
         if not enabled() or self.current is None or latency_ms is None:
@@ -242,6 +253,12 @@ class Recorder:
             row[10], row[11] = float(latency_ms), float(baseline_ms or 0.0)
 
     def _write(self, row):
+        """
+        Writes the finished minute `row` (the list `note` keeps) to `pressure_minutes`. A minute that has a row already is merged into it: the highest readings and level, the lowest available memory,
+        the seconds held added (60 at most), the jobs asked to stop added, and the slower database probe with its calm figure; the reserve and the PSI mark stay what the row had. The first minute this
+        process writes on a UTC day also deletes the rows older than twice `WINDOW_DAYS` (OPS.365).
+        Writes nothing while a failed write is waited out (`BACKOFF_SECONDS`), and never raises: a failure is logged as swallowed and the minute is lost.
+        """
         if self.monotonic() < self.retry_after:
             return
         try:
@@ -256,9 +273,11 @@ class Recorder:
                              " db_probe_max_ms = IF(pressure_minutes.db_probe_max_ms IS NULL, written.db_probe_max_ms, GREATEST(pressure_minutes.db_probe_max_ms, COALESCE(written.db_probe_max_ms, 0)))",
                              (row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7], 1 if row[9] else 0, row[10], row[11]))
                 conn.commit()
-                if int(row[0] // _MINUTE) % 1440 == 0:
+                day = int(row[0] // 86400)
+                if self.purged_day != day:      # the first minute written on a day, not only the minute 00:00 (a supervisor down then skipped the day: OPS.365)
                     conn.execute("DELETE FROM pressure_minutes WHERE minute_start < NOW() - INTERVAL ? DAY", (2 * WINDOW_DAYS,))
                     conn.commit()
+                    self.purged_day = day
             finally:
                 conn.close()
         except Exception as exc:  # noqa: BLE001 -- a record is never worth the supervisor's turn

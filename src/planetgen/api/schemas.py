@@ -290,7 +290,7 @@ class BlockGenerateRequest(Body):
 
 
 class FacilityRatings(Body):
-    """The ratings of a facility: a colour word each (`green`, `yellow`, `red`), or `null` to clear one."""
+    """The ratings of a facility: a color word each (`green`, `yellow`, `red`), or `null` to clear one."""
 
     crime: Optional[StrictStr] = None
     housing: Optional[StrictStr] = None

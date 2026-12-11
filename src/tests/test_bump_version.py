@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -596,6 +597,59 @@ def test_stamping_an_api_note_names_the_release_of_the_pending_row(tmp_path):
     assert rows[1]["first_release"] == "1.0.2"
 
 
+def _compatibility_builder():
+    """`scripts/build_api_compatibility.py`, the builder `test_api_compatibility.py` holds the committed page to."""
+    spec = importlib.util.spec_from_file_location("build_api_compatibility_for_the_stamp", os.path.join(REPO_ROOT, "scripts", "build_api_compatibility.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _compatibility_page(root, page=None):
+    """Writes the page `root`'s history gives (or `page`) where the stamp keeps it, and returns the builder."""
+    builder = _compatibility_builder()
+    with open(os.path.join(root, bump_version.API_COMPATIBILITY_FILE), "w", encoding="utf-8") as handle:
+        handle.write(page if page is not None else builder.render(builder.load(os.path.join(root, bump_version.API_VERSIONS_FILE))))
+    return builder
+
+
+def test_a_stamp_that_names_the_release_of_an_api_row_leaves_the_compatibility_page_current(tmp_path):
+    """OPS.383: the page names each row's first release, so naming one without rebuilding it left the page saying `next release`."""
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _api(root, 3, 3, pending=True)
+    builder = _compatibility_page(root)
+    page = os.path.join(root, bump_version.API_COMPATIBILITY_FILE)
+    assert "next release" in open(page, encoding="utf-8").read()
+    _note(root, "b-api.patch.md", API_NOTE)
+    bump_version.stamp(root, date="2026-02-02", out=io.StringIO())
+    text = open(page, encoding="utf-8").read()
+    assert text == builder.render(builder.load(os.path.join(root, bump_version.API_VERSIONS_FILE)))
+    assert "next release" not in text and "| **3** | 1.3.4 |" in text
+
+
+def test_a_stamp_with_no_api_note_leaves_the_compatibility_page_alone(tmp_path):
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _api(root, 3, 3, pending=True)
+    _compatibility_page(root, page="kept as it was\n")
+    _note(root, "a-fix.patch.md", FIXED_NOTE)
+    bump_version.stamp(root, date="2026-02-02", out=io.StringIO())
+    assert open(os.path.join(root, bump_version.API_COMPATIBILITY_FILE), encoding="utf-8").read() == "kept as it was\n"
+
+
+@needs_git
+def test_a_committed_stamp_carries_the_rebuilt_compatibility_page(tmp_path):
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _api(root, 3, 3, pending=True)
+    builder = _compatibility_page(root)
+    _note(root, "b-api.patch.md", API_NOTE)
+    _init_git(root)
+    bump_version.stamp(root, date="2026-02-02", commit=True, out=io.StringIO())
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=root, check=True, capture_output=True, text=True).stdout
+    assert status == ""          # the page is in the release commit, not left behind in the work tree
+    committed = subprocess.run(["git", "show", f"HEAD:{bump_version.API_COMPATIBILITY_FILE}"], cwd=root, check=True, capture_output=True, text=True).stdout
+    assert committed == builder.render(builder.load(os.path.join(root, bump_version.API_VERSIONS_FILE)))
+
+
 def test_the_suffix_is_read_from_the_schema_epoch_and_api_sources(tmp_path):
     """OPS.64: the three numbers come from their own sources at stamp time, never typed."""
     root = _make_repo(str(tmp_path))
@@ -632,3 +686,71 @@ def test_check_pr_rejects_a_hand_set_suffix(tmp_path):
     _git(root, "commit", "-q", "-m", "hand-set suffix")
     problems = bump_version.check_pr(root, "main")
     assert len([p for p in problems if "+db/gen/api suffix" in p]) == 3
+
+
+BUILDER = (
+    "import os\n"
+    "root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n"
+    "version = [l for l in open(os.path.join(root, 'src', 'planetgen', '_version.py')) if l.startswith('__version__')][0]\n"
+    "os.makedirs(os.path.join(root, %(folder)r), exist_ok=True)\n"
+    "open(os.path.join(root, %(page)r), 'w').write('built for ' + version)\n"
+)
+
+
+def _version_page_builders(root):
+    """Stand-ins of the two builders: each writes the version `_version.py` holds into its page."""
+    os.makedirs(os.path.join(root, "scripts"), exist_ok=True)
+    for script, outputs in bump_version.VERSION_PAGE_BUILDERS:
+        page = outputs[0] if outputs[0].endswith(".html") and "site" not in outputs[0] else outputs[0] + "/nav.json"
+        with open(os.path.join(root, script), "w", encoding="utf-8") as handle:
+            handle.write(BUILDER % {"folder": os.path.dirname(page), "page": page})
+
+
+def test_a_stamp_rebuilds_the_pages_that_print_the_version(tmp_path):
+    """OPS.391: the README badge and `_version.py` change in a release, and the site and the architecture map print them: a stamp that leaves them red main after every release."""
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _version_page_builders(root)
+    _note(root, "a-fix.patch.md", FIXED_NOTE)
+    bump_version.stamp(root, date="2026-02-02", out=io.StringIO())
+    for _script, outputs in bump_version.VERSION_PAGE_BUILDERS:
+        page = outputs[0] if "site" not in outputs[0] else outputs[0] + "/nav.json"
+        assert "1.3.4" in _read(root, page), page
+
+
+@needs_git
+def test_a_committed_stamp_carries_the_rebuilt_version_pages(tmp_path):
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    _version_page_builders(root)
+    _note(root, "a-fix.patch.md", FIXED_NOTE)
+    _init_git(root)
+    bump_version.stamp(root, date="2026-02-02", commit=True, out=io.StringIO())
+    status = subprocess.run(["git", "status", "--porcelain"], cwd=root, check=True, capture_output=True, text=True).stdout
+    assert status == ""          # the pages are in the release commit, not left behind in the work tree
+
+
+def test_a_builder_that_fails_stops_the_stamp_with_its_name(tmp_path):
+    root = _make_repo(str(tmp_path), version="1.2.3")
+    os.makedirs(os.path.join(root, "scripts"))
+    with open(os.path.join(root, bump_version.VERSION_PAGE_BUILDERS[0][0]), "w", encoding="utf-8") as handle:
+        handle.write("raise SystemExit('no page today')\n")
+    _note(root, "a-fix.patch.md", FIXED_NOTE)
+    with pytest.raises(bump_version.BumpError, match="build_architecture_map.py failed.*no page today"):
+        bump_version.stamp(root, date="2026-02-02", out=io.StringIO())
+
+
+@needs_git
+def test_every_committed_page_that_prints_the_version_is_rebuilt_by_the_stamp():
+    """OPS.391: a page that prints the version a stamp writes (its `__version__`, or the release number the README badge shows) and is not an output of a
+    `VERSION_PAGE_BUILDERS` builder would go stale in every release commit: list it there with its builder."""
+    version = re.search(r'__version__\s*=\s*"([^"]+)"', _read(REPO_ROOT, bump_version.VERSION_FILE)).group(1)
+    release = bump_version.release_of(version)
+    listed = [path for _script, outputs in bump_version.VERSION_PAGE_BUILDERS for path in outputs]
+    tracked = subprocess.run(["git", "ls-files", "docs/generated", "docs/site", "docs/reference"], cwd=REPO_ROOT, capture_output=True, text=True, check=True).stdout.split()
+    printing = []
+    for path in tracked:
+        if path.endswith((".html", ".json", ".md")):
+            with open(os.path.join(REPO_ROOT, path), encoding="utf-8", errors="ignore") as handle:
+                if version in handle.read():
+                    printing.append(path)
+    unlisted = [path for path in printing if not any(path == out or path.startswith(out.rstrip("/") + "/") for out in listed)]
+    assert not unlisted, f"pages that print version {version} and no stamp builder rebuilds: {unlisted}"

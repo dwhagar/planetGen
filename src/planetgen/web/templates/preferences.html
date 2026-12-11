@@ -1,5 +1,8 @@
 {#- The Preferences page (/preferences, web/preferences_page.py, UX.236): the list is drawn by static/preferencespage.js from
-    static/mappreferences.js, so this holds the frame, the status line, and the Reset button. -#}
+    static/mappreferences.js, so this holds the frame, the status line, and the Reset button. No context of its own.
+    The script finds the panel by `data-preferences` and fills `data-preferences-list`. The note and the Reset button
+    start hidden: the script shows the button once the list is built, and the note instead when the browser will keep
+    no settings. What a change did is written to `data-preferences-status`. -#}
 {% extends "base.html" %}
 {% block head %}
 <script type="module" src="{{ static_url('preferencespage.js') }}"></script>

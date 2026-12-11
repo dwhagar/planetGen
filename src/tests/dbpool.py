@@ -77,8 +77,19 @@ def forget_database(config):
                     value.pop(key, None)
                 else:
                     value.discard(key)
+    _forget_kept_apps(database, name)
     _db.forget_id_blocks(database)
     _forget_redis(name)
+
+
+def _forget_kept_apps(database, name):
+    """Drops the warm-up app a process keeps (`web.warmup._KEPT`) when it was built for this database (TEST.940): a test that patches `build_app` to its own
+    database leaves the app in the process, the next test's database has another name, and every page the kept app answers reads the dropped one (404)."""
+    warmup = sys.modules.get("planetgen.web.warmup")
+    for key, app in list(getattr(warmup, "_KEPT", {}).items()):
+        built_for = getattr(app, "config", {}).get("MYSQL_CONFIG") if hasattr(app, "config") else None
+        if built_for is not None and (built_for.database == name or built_for._key() == database):
+            warmup._KEPT.pop(key, None)
 
 
 def _forget_redis(name):

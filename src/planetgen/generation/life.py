@@ -9,15 +9,16 @@ biosphere would evolve, how far it has got, and (for habitable, non-moon worlds)
 
 Life data is intentionally NOT computed during `Planet` construction (see
 `physics.planets.generate_planet_properties`) -- every planet and moon is
-generated in a "no life data yet" state. Instead, `StarSystem.__init__`
-calls `apply_life_data` on every planet and moon in the system, after all
+generated in a "no life data yet" state. Instead, the life data pass of
+`StarSystem.__init__` (`_finish_planet`, `_finish_moon`) calls
+`apply_life_data` on every planet and moon in the system, after all
 of them have been generated, so evolutionary timelines are computed against
 the star's age, which is fixed when the star is made (GEN.1546).
 
 The class switch (GEN.889, docs/design/habitability/life-classes.md): `physics.life_classes` scores the body for each life class from its
 stored conditions; the class that lives on it is the supported one with the most net primary production (ties within a factor of 2 are
-drawn, weighted by it); the schedule of the five hard steps is drawn at the pace its temperature allows and with the first step its class
-needs (`physics.life_timeline`); a class that splits water builds the oxygen its photosynthesis has made by the star's age
+drawn, weighted by it); the schedule of the five hard steps is drawn at the pace its temperature allows, with the wait for its first producers scaled as its class
+needs (`physics.life_timeline`, the class's `first_step_scale`); a class that splits water builds the oxygen its photosynthesis has made by the star's age
 (`physics.biogenic_oxygen`); and the complexity of the class on the final air (`physics.life_complexity`) caps the milestones and gives
 the animal grade. All the draws of a body are made from a stream of its own, seeded by one draw of the run's (GEN.872), so a change in
 the life model no longer re-rolls the names and flavor text of every later body.
@@ -46,7 +47,8 @@ def apply_life_data(planet, keep_stored=False):
     the pace its temperature allows, the stored `evolution.SCHEDULE_FIELDS`), the oxygen its life has built into the air by now
     (`physics.biogenic_oxygen`, GEN.855), its complexity and animal grade (`physics.life_complexity`) and the evolutionary timeline.
 
-    Called once per planet/moon by `StarSystem.__init__`, after all planets
+    Called once per planet/moon by the life data pass of `StarSystem.__init__`
+    (`_finish_planet`, `_finish_moon`), after all planets
     and moons in the system have been generated and the star's age is
     fixed from the star's own state (GEN.1546).
 
@@ -457,8 +459,8 @@ def _set_best(planet, scores):
 
 def _draw_waits(planet, row, stream=None):
     """
-    Draws the five waiting times of the schedule of `planet` of life class `row` (GEN.750): one exponential wait for each step, the first scaled by the
-    class's (`life.first_step_scale`: anoxygenic photosynthesis comes before the oxygenic kind). `stream` is the class's own (a minor class); the
+    Draws the five waiting times of the schedule of `planet` of life class `row` (GEN.750): one exponential wait for each step, the wait for the first producers (the second step) scaled by the
+    class's `first_step_scale` (in the row's `life` entry: anoxygenic photosynthesis comes before the oxygenic kind). `stream` is the class's own (a minor class); the
     dominant class draws on the body's. A request for a technological civilization raises the odds of waits that finish in the star's age (GEN.1130, `life_timeline.raised_waits`), for the
     dominant class, with the delay the class's own oxygen takes.
     """
@@ -518,7 +520,7 @@ def _build_oxygen(planet, living):
         return False
     planet.build.air_rise_gyr = rise
     log.choice("Biogenic oxygen", f"{atmosphere.partial_kpa(planet, 'o2'):.2f} kPa", f"oxygenic photosynthesis from the first producers; the oxygen rose at {rise:.2f} Gyr")
-    if biogenic_oxygen.rebalance_co2(planet, carbon_burial.rate_of(planet, living)):      # GEN.1309 A: the carbon sink is asked again at the temperature the burnt methane left, with the carbon the life buries (GEN.1821)
+    if biogenic_oxygen.rebalance_co2(planet, carbon_burial.rate_of(planet, living)):      # GEN.1309 A: the carbon sink is asked again at the temperature the burned methane left, with the carbon the life buries (GEN.1821)
         log.choice("Carbon balance", f"{atmosphere.partial_kpa(planet, 'co2'):.3g} kPa of carbon dioxide", f"the sink solved again at {planet.surface_temperature:.0f} K after the oxygen rise")
     return True
 
@@ -540,7 +542,7 @@ def _trace_gases(planet):
 
 def _rebuild(planet, remake_water=False):
     """What reads the air, made again after life has changed it: the cloud, haze and dust (on the body's own stream), the ozone and doses (on a
-    stream of the body's own, so the run's draws do not move), the colour of the atmosphere, the surface liquid (a different temperature and pressure
+    stream of the body's own, so the run's draws do not move), the color of the atmosphere, the surface liquid (a different temperature and pressure
     leave a different liquid stable, GEN.1035) and the habitability score. The class is not made here: it is read once, from the finished body (`apply_life_data`, GEN.1745). When the life moved the
     temperature or the pressure (`remake_water`), the water is made again first at the new ones (`planets.refresh_at_final_age`, on the body's own stream):
     the state of the hydrosphere, the ice, the ocean cover and the ground were drawn at the air the life found, and a liquid ocean stored at 432 K under 63 kPa
@@ -558,7 +560,7 @@ def _rebuild(planet, remake_water=False):
 
 
 def _set_class(planet, row):
-    """Stores the life class that lives on a body and the colours its life shows (`None`: no class)."""
+    """Stores the life class that lives on a body and the colors its life shows (`None`: no class)."""
     planet.life_class = row.number if row else None
     planet.life_class_variant = (row.variant or None) if row else None
     planet.reflection_spectrum_visible = (row.life["reflection_spectrum_visible"] or None) if row else None
@@ -591,12 +593,13 @@ def decide_flavor_text(planet):
     Rolls for, and if selected assigns, this planet's (or moon's) flavor
     text, updating the shared `system_config` flavor bookkeeping in the same
     step. Must be called after `apply_life_data(planet)` for the same
-    planet/moon, since the habitable/multicellular-life check below reads
-    `planet.life_stage`.
+    planet/moon, since the gates of the flavor tree (`flavor_tree.draw_line`)
+    read the life the body has (its `life_stage`).
 
-    Called once per planet/moon by `StarSystem.__init__`, in the same pass
-    as `apply_life_data`, rather than at render time -- `to_paragraph_list()`
-    can be called more than once (e.g. printed and then saved), and rolling
+    Called once per planet/moon by the life data pass of `StarSystem.__init__`
+    (`_finish_planet`, `_finish_moon`), right after `apply_life_data`, rather
+    than at render time -- a body's description (`describe/build.py`)
+    can be made more than once (e.g. printed and then saved), and rolling
     here instead of there means repeated renders read a decision already
     made rather than re-rolling and double-counting `system_flavor_count`.
 
@@ -604,7 +607,7 @@ def decide_flavor_text(planet):
         planet (Planet): The planet or moon to decide flavor text for. Its
                          `flavor_key`/`flavor_text_count` attributes are set
                          in place; `planet.system_config.system_flavor_count`/
-                         `recent_flavor_texts` are updated when a flavor is
+                         `used_flavor_ids` are updated when a flavor is
                          selected.
     """
     system_config = planet.system_config

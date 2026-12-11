@@ -366,6 +366,33 @@ def test_europas_ocean_gives_the_induced_dipole_galileo_saw():
     assert 0.02 * europa.induced_moment_a_m2 < callisto.induced_moment_a_m2 < 0.4 * europa.induced_moment_a_m2
 
 
+def test_a_thin_ocean_answers_with_a_third_of_omega_mu_sigma_h_r():
+    """GEN.1940: the thin-shell induction number is `omega mu0 sigma h r / 3`. From first principles, with no formula of the module: a field `B` turning at `omega`
+    drives the sheet `K sin(theta)`, `K = omega sigma h r B / 2` while the sheet's own field is small (Faraday's law round a circle of latitude), and a sheet
+    `K sin(theta)` on a sphere of radius `r` is a dipole of `(4 pi / 3) r^3 K`. The module's moment is that with the body's radius cubed, so on a moon with no ice lid
+    the two agree: `(2 pi / 3) omega sigma h r^4 B`. The divisor was 2 before, half again as much."""
+    parent = _jupiter()
+    radius_m, ocean_m, sigma = 1.5608e6, 0.1, magnetism.OCEAN_CONDUCTIVITY_S_M["neutral"]
+    moon = _icy_moon(6.711e8, 85.228 / 24.0, radius_m / 1000.0, ocean_m / 1000.0, 0.0)          # 10 cm of sea water with no lid: far thinner than a skin depth
+    magnetism.generate_induced_field(moon, parent)
+    omega = 2.0 * math.pi / magnetism.synodic_period_s(9.925, 85.228 / 24.0 / 365.25)
+    orbit_m = moon.distance * constants.AU_TO_M          # the helper stores the distance with a rounded AU: the field is taken where the moon is stored
+    field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * parent.magnetic_moment_a_m2 / (4.0 * math.pi * orbit_m ** 3)
+    sheet_a_m = omega * sigma * ocean_m * radius_m * field_t / 2.0
+    assert moon.induced_moment_a_m2 == pytest.approx(4.0 * math.pi / 3.0 * radius_m ** 3 * sheet_a_m, rel=1e-6)
+    x = omega * magnetism.VACUUM_PERMEABILITY * sigma * ocean_m * radius_m / 3.0
+    assert x < 1e-4
+    assert moon.induced_moment_a_m2 == pytest.approx(2.0 * math.pi * radius_m ** 3 * x / math.sqrt(1.0 + x * x) * field_t / magnetism.VACUUM_PERMEABILITY, rel=1e-12)
+
+
+def test_an_ocean_many_skin_depths_thick_answers_with_one_whatever_the_shell_number():
+    europa = _icy_moon(6.711e8, 85.228 / 24.0, 1560.8, 100.0, 20.0)
+    magnetism.generate_induced_field(europa, _jupiter())
+    field_t = magnetism.EXCITATION_SHARE * magnetism.VACUUM_PERMEABILITY * 1.56e27 / (4.0 * math.pi * 6.711e8 ** 3)
+    perfect = 2.0 * math.pi * 1.5608e6 ** 3 * field_t / magnetism.VACUUM_PERMEABILITY
+    assert 0.998 * perfect < europa.induced_moment_a_m2 < perfect
+
+
 def test_induction_needs_an_ocean_a_field_and_a_changing_field():
     """GEN.178: no ocean, no parent field, a locked parent or a dry moon give none; a thin ocean gives less."""
     parent = _jupiter()

@@ -185,11 +185,11 @@ def reconcile_moved_planet(planet):
     planetPhysics.update_hill_sphere(planet)
     if planet.build.deferred_climate is not None:
         # GEN.1282: a planet built without its climate has no air or moons to make again; `finish_climate` makes them at this distance.
-        planet.period = planetPhysics.calculate_orbital_period_years(planet.distance, planet.star.mass)
+        planet.period = planetPhysics.calculate_orbital_period_years(planet.distance, planet.star.mass, planet.mass)
         if getattr(planet, "_motion_done", False):
             planetPhysics.update_orbital_position(planet)      # GEN.1548: its position and velocity were made at the old distance (`finish_motion`)
         return
-    planet.period = planetPhysics.calculate_orbital_period_years(planet.distance, planet.star.mass)       # GEN.1597: before the air, which is solved on the period it has now
+    planet.period = planetPhysics.calculate_orbital_period_years(planet.distance, planet.star.mass, planet.mass)       # GEN.1597: before the air, which is solved on the period it has now
     planetPhysics.calculate_atmospheric_conditions(planet)
     planetPhysics.prepare_class(planet)
     planetPhysics.update_orbital_position(planet)
@@ -606,7 +606,7 @@ def refresh_moon_orbit(moon, planet):
     """A moon's orbit-derived values (period, position, speed, Hill
     sphere, climate) after its own distance or its planet's mass or
     distance changed."""
-    moon.period = planetPhysics.calculate_orbital_period_years(moon.distance, planet.mass)
+    moon.period = planetPhysics.calculate_orbital_period_years(moon.distance, planet.mass, moon.mass)
     # The same Hill sphere generation gives a moon (`Planet.__init__`), about its planet.
     moon.primary_mass_kg = planet.mass
     planetPhysics.update_hill_sphere(moon)

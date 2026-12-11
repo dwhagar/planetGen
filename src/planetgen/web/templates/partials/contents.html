@@ -1,5 +1,7 @@
 {#- What a nebula or supernova remnant contains (UX.144, web/item_pages.py `contents`): `contents` is `{total, shown,
-    groups: [{label, count, items: [{name, url}]}]}`. -#}
+    groups: [{label, count, entries: [{name, url}]}]}`. Included by phenomenon.html, whose context has `contents`.
+    `total` is how many things lie inside and `shown` how many of them the listing names. The key is `entries` and not
+    `items` because a group is a dict, and Jinja reads `group.items` as the dict's method. -#}
 <section class="panel" id="contents" aria-labelledby="contents-heading">
   <h2 id="contents-heading">What is inside it</h2>
   {%- if contents.groups %}

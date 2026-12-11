@@ -37,9 +37,11 @@ TABLE = """
         point_lpz             DOUBLE NOT NULL,
         PRIMARY KEY (m, shell_index, band_index, wedge_index)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `galaxy_block_lights` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes the block lights table when it is missing, then fills it (`db.block_lights.rebuild`)."""
     connection = op.get_bind()
     connection.execute(sa.text(TABLE))    # `schema.sql` is applied first, so the table is usually there already
     from planetgen.db import block_lights

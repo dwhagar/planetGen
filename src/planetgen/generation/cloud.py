@@ -25,7 +25,7 @@ by `cloud_of_nebula` from a drawn `Nebula`), so a system's cloud has one shape w
 ====================  =====================================================================================
 
 Only the field clouds (classes M, N, P and Q, a pure function of the galaxy seed) are found while a sector is generated.
-A nebula or remnant another sector stored is not: reading it would make a sector depend on which neighbour was saved
+A nebula or remnant another sector stored is not: reading it would make a sector depend on which neighbor was saved
 first (GEN.39 makes a sector's draws independent of the run's order), and the post-hoc containment pass already covers it.
 GEN.99's regenerate-in-place calls `StarSystem.apply_cloud` with the cloud the store gives it.
 
@@ -54,11 +54,13 @@ LISTED_KEYS = ("type", "id", "name", "class", "descriptor", "density_cm3", "temp
 rest of the dict is for generation."""
 
 _HOST_COUNT = re.compile(r"(\w+) x(\d+)")
+"""re.Pattern: One entry of a nebula's `hosts` text, a spectral code and how many stars of it (`"O5V x1, O9V x4"`)."""
 
 SOLAR_LUMINOSITY_W = constants.SOLAR_LUMINOSITY
 """float: Watts in one solar luminosity (IAU 2015 nominal)."""
 
 _PC_CM = 3.0857e18
+"""float: Centimeters in one parsec, to five figures, for the flux of `g0_at` in erg per cm2 per second."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -145,6 +147,7 @@ def g0_at(cloud, point_pc):
     total = 0.0
     for star in cloud["host_stars"]:
         distance_pc = max(detmath.dist(point_pc, star["position_pc"]), tuning.CLOUD_HOST_MIN_DISTANCE_PC)
+        # erg per second (1 W is 1e7 erg/s) over the sphere's area in cm2
         flux = (fuv_fraction(star["teff_k"]) * star["luminosity_sol"] * SOLAR_LUMINOSITY_W * 1.0e7
                 / (4.0 * math.pi * (distance_pc * _PC_CM) ** 2))
         total += star["count"] * flux / tuning.HABING_FLUX_ERG_CM2_S
@@ -178,7 +181,7 @@ def field_containers(field_nebulae, galaxy_seed, galaxy_shape):
     """The containers (`galaxy.containment`) of the `(Nebula, center_pc)` pairs of a sector's field clouds, each with its
     cloud dict under `cloud` and its `inside` test, the density contour the map draws (`containment.contour_test`, GEN.1267).
     They are not stored, so their `id` is `None`."""
-    galaxy = lambda: (galaxy_seed, galaxy_shape)
+    galaxy = lambda: (galaxy_seed, galaxy_shape)      # `contour_test` takes the galaxy as a call it makes only when a point reaches the density
     return [{"column": "inside_nebula_id", "id": None, "center": tuple(center), "radius_pc": ly_to_pc(nebula.radius_ly),
              "inside": containment.contour_test(galaxy, nebula.nebula_class, center, ly_to_pc(nebula.radius_ly)),
              "cloud": cloud_of_nebula(nebula, center)}

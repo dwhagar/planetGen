@@ -12,7 +12,7 @@ export const STOPS = [
   { key: "arm", label: "Arm and halo", pc: 1000 },
   { key: "region", label: "Region", pc: 40 },
   { key: "sector", label: "Sector", pc: 4 },
-  { key: "neighbourhood", label: "Neighbourhood", pc: 1 },
+  { key: "neighbourhood", label: "Neighborhood", pc: 1 },
   { key: "system", label: "Planetary system", pc: 1e-3 },
   { key: "planet", label: "Planet", pc: 1e-8 },
   { key: "moon", label: "Moon", pc: 1e-10 },

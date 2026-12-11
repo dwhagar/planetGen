@@ -1,4 +1,9 @@
-{#- planetgen/web/templates/admin_settings_update.html -- /admin/settings/update (ADM.140): bring config.json up to this version. -#}
+{#- planetgen/web/templates/admin_settings_update.html -- /admin/settings/update (ADM.140): bring config.json up to this version.
+    Rendered by web/settings_page.py `_update_page`; the form posts `action=save` to the same route.
+    Context: plan (the API's update plan, none when it could not be made: ok, file_hash, added, recommended, stale,
+    removed, errors), error. Three lists: the recommended settings (a ticked one is written with the value shown), the
+    other settings the file lacks (written with their defaults), and the keys this version no longer has (taken out
+    only when ticked). -#}
 {% extends "base.html" %}
 {% block content %}
 <section class="panel" aria-labelledby="update-heading">
@@ -32,6 +37,7 @@
       {%- endfor %}
     </ul>
     {%- endif %}
+    {#- `plain`: the settings to add that are not in the recommended list above, so that none is listed twice. -#}
     {%- set recommended_paths = plan.recommended | map(attribute='path') | list %}
     {%- set plain = plan.added | rejectattr('path', 'in', recommended_paths) | list %}
     <h3 id="added-heading">Settings to add ({{ plain | length }})</h3>

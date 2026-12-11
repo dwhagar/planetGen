@@ -26,24 +26,31 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "src", "planetgen", "physics", "data")
+"""str: The folder the weights are written to."""
 KINDS = ("3p1", "2p2")
+"""tuple: The two classifiers: a triple with a fourth star outside (3+1) and two pairs (2+2)."""
 LAYERS = (11, 50, 50, 50, 50, 1)
+"""tuple: The only network shape accepted: 11 inputs, four hidden layers of 50 and one output."""
 
 
 class _Bag:
     """Stands in for any scikit-learn class: keeps the state it is given and does nothing else."""
 
     def __init__(self, *args, **kwargs):
+        """Takes any arguments and keeps none."""
         pass
 
     def __setstate__(self, state):
+        """Keeps the pickled state as `state`, the one thing read back."""
         self.state = state
 
     def __call__(self, *args, **kwargs):
+        """A new, empty bag: a pickle may call a class it names to make an instance."""
         return _Bag()
 
 
 _CORE = getattr(np, "_core", None) or np.core
+"""module: numpy's core package, `numpy._core` from numpy 2 on and `numpy.core` before."""
 _ALLOWED = {
     ("numpy", "dtype"): np.dtype,
     ("numpy", "ndarray"): np.ndarray,
@@ -52,10 +59,16 @@ _ALLOWED = {
     ("numpy._core.multiarray", "_reconstruct"): _CORE.multiarray._reconstruct,
     ("numpy._core.multiarray", "scalar"): _CORE.multiarray.scalar,
 }
+"""dict: The only globals a pickle may name, `(module, name)` to the object itself: the array constructors of numpy under
+both of its package names."""
 
 
 class _SafeUnpickler(pickle.Unpickler):
+    """An unpickler that runs no code of the pickle: it resolves only the names of `_ALLOWED`, and `_Bag`."""
+
     def find_class(self, module, name):
+        """The object a pickle names: an allowed numpy constructor, a `_Bag` for anything of scikit-learn or
+        `numpy.random`, and a refusal (`pickle.UnpicklingError`) for everything else."""
         if (module, name) in _ALLOWED:
             return _ALLOWED[(module, name)]
         if module.startswith("sklearn") or module.startswith("numpy.random"):
@@ -81,6 +94,7 @@ def network(state):
 
 
 def main():
+    """Writes the weights of the classifier the command line names from the pickle it names, or stops with the usage line."""
     if len(sys.argv) != 3 or sys.argv[1] not in KINDS:
         sys.exit(f"usage: build_quadruple_stability.py {'|'.join(KINDS)} /path/to/model.pkl")
     output = os.path.join(DATA, f"quadruple_stability_{sys.argv[1]}_weights.json")

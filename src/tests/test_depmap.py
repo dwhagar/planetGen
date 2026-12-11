@@ -3,6 +3,7 @@
 """The change-based test selection (TEST.139): the map, the selection rules, and a real recording."""
 
 import json
+import os
 import subprocess
 import sys
 import textwrap
@@ -80,12 +81,30 @@ def test_a_changed_package_init_reaches_whatever_imports_inside_the_package():
     assert "src/tests/test_names.py" in found["src/planetgen/names/__init__.py"]
 
 
-def test_a_recorded_run_lists_the_files_the_test_used(tmp_path):
+GATE_LOGS = ("PLANETGEN_PROGRESS_LOG", "PLANETGEN_FAILURE_LOG")
+"""tuple[str]: The variables by which `scripts/test.py` names its run's logs to the tests it starts. A pytest run that a test starts for a project of its own is not part of that run."""
+
+
+@pytest.mark.parametrize("under_a_gate", [False, True], ids=["run alone", "inside a run of scripts/test.py"])
+def test_a_recorded_run_lists_the_files_the_test_used(tmp_path, monkeypatch, under_a_gate):
     """Runs a three-test project (one fails) with --record-deps in a child pytest and reads the map it wrote: the
     failing test is not in it (a file outside the repository is not listed, so this proves that the plugin
-    loads, records and writes, not what it lists)."""
+    loads, records and writes, not what it lists).
+
+    TEST.894: the child is a run of its own project, so it is started without the logs of the run this test is part of. Inside a run of `scripts/test.py` it inherited `PLANETGEN_PROGRESS_LOG`, and the
+    plugin, which adds the passes that log carries to the map it writes (`depmap._carried`, TEST.694), wrote every test the gate had passed so far into the child's map: the test failed in every gate
+    whose list held this file and passed when run alone. The second case names such a log in the environment."""
     if not hasattr(sys, "monitoring"):
         pytest.skip("recording needs Python 3.12 or later")
+    if under_a_gate:
+        gate_log = tmp_path / "gate-progress.jsonl"
+        gate_log.write_text("".join(json.dumps(line) + "\n" for line in (
+            {"kind": "test", "nodeid": "src/tests/test_of_the_gate.py::test_passed_earlier", "outcome": "passed", "seconds": 1.5, "worker": "gw0"},
+            {"kind": "deps", "nodeid": "src/tests/test_of_the_gate.py::test_passed_earlier", "files": ["src/planetgen/util/draw.py"], "opaque": False})))
+        monkeypatch.setenv("PLANETGEN_PROGRESS_LOG", str(gate_log))
+        assert "src/tests/test_of_the_gate.py::test_passed_earlier" in depmap._carried(), "the case needs a log whose pass the plugin would carry"
+    else:
+        monkeypatch.delenv("PLANETGEN_PROGRESS_LOG", raising=False)
     (tmp_path / "helper.py").write_text("def twice(x):\n    return 2 * x\n")
     (tmp_path / "data.txt").write_text("hi")
     (tmp_path / "test_sample.py").write_text(textwrap.dedent("""
@@ -102,7 +121,7 @@ def test_a_recorded_run_lists_the_files_the_test_used(tmp_path):
     out = tmp_path / "map.json"
     subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(tmp_path), "--record-deps",
                     "--deps-file", str(out), "--rootdir", str(tmp_path)], cwd=tmp_path, check=False,
-                   capture_output=True)
+                   capture_output=True, env={name: value for name, value in os.environ.items() if name not in GATE_LOGS})
     data = json.loads(out.read_text())
     assert data["format"] == depmap.FORMAT
     assert sorted(name.split("::")[1] for name in data["tests"]) == ["test_calls_the_helper", "test_reads_a_file"]

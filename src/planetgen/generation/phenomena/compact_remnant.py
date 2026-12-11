@@ -30,13 +30,13 @@ Likewise, the planet architecture's disk (`StarSystem._plan_architecture`,
 out to a multiple of the snow line) naturally comes out to zero planets for
 such a dim remnant, matching the real rarity of confirmed planets around black
 holes/neutron stars; `SystemConfig.PLANETS`/`NUM_ORBITS` can still force
-orbiting bodies explicitly (see `phenomenonGen.py --num-orbits`).
+orbiting bodies explicitly (see `planetgen phenomenon --num-orbits`).
 
-Neither class models a remnant anchoring a binary system (a still-living
-stellar companion, e.g. Cygnus X-1) -- `StarSystem.__init__`'s binary-
-generation step is skipped entirely whenever a `compact_remnant` is passed
-in. That is flagged as a natural follow-up, not required for this feature's
-first version.
+No companion is drawn for a remnant that anchors a system: `StarSystem.__init__`
+skips its companion draw whenever a `compact_remnant` is passed in. A remnant
+has companions only as the placed object of a stored tree (`member_tree`,
+GEN.1893): the stars of the tree then hang about it as `member_stars`, and the
+remnant stays the primary (`StarSystem._hang_about_compact_primary`).
 """
 
 import math
@@ -55,6 +55,7 @@ from planetgen.physics.remnant_progenitors import collapse_age_gy
 from planetgen.util.random import log_uniform
 from planetgen.physics import unit_registry as units
 
+# Converters of the unit registry, each named for the unit it takes and the unit it gives.
 _kms_to_ms = units.converter("km_s", "m_s")
 _m_to_au = units.converter("m", "au")
 _au_to_pc = units.converter("au", "pc")
@@ -115,7 +116,7 @@ class CompactRemnant(StellarObject):
             system_config (SystemConfig): The shared SystemConfig object.
             name (str, optional): Name for the remnant. Random if omitted.
             galactic_center_dist_ly (float, optional): See
-                `Star.calculate_system_perimeter`'s docstring for the same
+                `StellarObject.calculate_system_perimeter`'s docstring for the same
                 parameter -- threaded through to this remnant's own Hill-
                 sphere/galactic-orbit calculations.
         """
@@ -166,7 +167,8 @@ class CompactRemnant(StellarObject):
         """
         Computes the derived attributes every `Star`-like object needs,
         once a subclass's `__init__` has already set `mass`, `radius`,
-        `temperature`, `luminosity`, `type`, and `yerkes_class`. Mirrors
+        `temperature`, `luminosity`, `age`, `type`, and `yerkes_class` (and
+        what its own `_rotation_period_hours` and `_xuv_w` read). Mirrors
         the tail end of `Star.__init__`, with `heliosphere_radius` fixed
         at 0.0 rather than computed: `Star.calculate_heliosphere`'s
         stellar-wind mass-loss models (Nieuwenhuijzen & de Jager,
@@ -207,9 +209,12 @@ class BlackHole(CompactRemnant):
     A stellar-mass (or, rarely, intermediate-mass) black hole: the
     collapsed core of a massive star that exceeded the maximum mass a
     neutron star can support. See module docstring for how it stands in
-    for `Star` within a `StarSystem`.
+    for `Star` within a `StarSystem`. With `mass_class="supermassive"` it is
+    instead the quiet black hole at a galaxy's center, which no star
+    collapsed to and which orbits nothing.
 
     Attributes:
+        mass_class (str): `"stellar"`, `"intermediate"` or `"supermassive"`.
         mass_solar (float): Mass in solar masses.
         event_horizon_radius_km (float): Schwarzschild radius (`2GM/c^2`),
             in km -- also `self.radius`, the same attribute name `Star`
@@ -237,7 +242,7 @@ class BlackHole(CompactRemnant):
         """
         Args:
             mass_class (str, optional): `"supermassive"` for a galaxy's
-                quiescent central black hole (`generate.add_galactic_nucleus`
+                quiescent central black hole (`run_sector.add_galactic_nucleus`
                 -- it sits at the center, so it has no galactic orbit).
                 `"stellar"` or `"intermediate"` takes that class without a
                 roll (the phenomenon scatter draws them as separate kinds,
@@ -455,6 +460,7 @@ class NeutronStar(CompactRemnant):
             self.spin_period_ms = draw.uniform(*tuning.PULSAR_SPIN_PERIOD_MS_RANGE_YOUNG)
             self.magnetic_field_gauss = draw.uniform(*tuning.PULSAR_MAGNETIC_FIELD_GAUSS_RANGE_YOUNG)
         else:
+            # It does not pulse, but it still spins and has a field: both are drawn from the young pulsar's ranges.
             self.pulsar_type = "non-pulsing"
             self.spin_period_ms = draw.uniform(*tuning.PULSAR_SPIN_PERIOD_MS_RANGE_YOUNG)
             self.magnetic_field_gauss = draw.uniform(*tuning.PULSAR_MAGNETIC_FIELD_GAUSS_RANGE_YOUNG)

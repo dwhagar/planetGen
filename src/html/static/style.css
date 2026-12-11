@@ -3386,7 +3386,7 @@ code {
   margin: 0.5rem auto 0;
   border: 1px solid var(--border, #8a93b8);
   border-radius: 0.25rem;
-  background: #05070d;
+  background: var(--map-bg);
   touch-action: manipulation;
   cursor: crosshair;
 }

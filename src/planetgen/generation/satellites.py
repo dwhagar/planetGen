@@ -32,7 +32,7 @@ The chain, each link from the one before it and each scatter drawn through `unit
    pressure of the host's halo gas is the likely cause). The cutoff scales with the host's virial radius
    (`STRIPPING_RADIUS_MILKY_WAY_KPC`). Inside it a satellite lighter than `STRIPPING_RETAINED_MIN_STELLAR_MASS_SOLAR` (the
    Magellanic Clouds, left out of that survey for their mass, are the lightest that kept theirs) has lost its gas: its
-   mean age is raised to the oldest at which it forms no stars. Beyond it, a share `GAS_DETECTED_BEYOND_STRIPPING` of the
+   mean age is raised to just past the oldest at which it still forms stars. Beyond it, a share `GAS_DETECTED_BEYOND_STRIPPING` of the
    satellites keeps its gas: its mean age is lowered to the oldest at which it still forms stars, if it forms at any.
    The age is drawn first from the mass law (6), so this moves only those near the star formation threshold.
 8. **Place**: the distance from the host's center from an Einasto profile far less concentrated than the dark matter
@@ -119,6 +119,7 @@ EINASTO_ALPHA = 0.678
 EINASTO_R_MINUS2_OVER_R200 = 0.81
 INNER_OVER_R200 = 0.05
 RADIAL_STEPS = 4000
+"""int: The points of the radius table (`_radius_table`) a satellite's distance is interpolated in."""
 
 
 def subhalo_count_above(mu):
@@ -150,10 +151,14 @@ def lightest_peak_mass_solar():
 
 
 def _stream(galaxy_seed, link):
+    """The stream of one link of the chain, `unit_seed(galaxy_seed, "satellites", link)`; a galaxy with no seed takes
+    `mass_chain.FALLBACK_SEED`."""
     return draw.Stream(galaxySeed.unit_seed(galaxy_seed or mass_chain.FALLBACK_SEED, "satellites", link))
 
 
 def _scatter(stream, sigma, limit=3.0):
+    """A normal deviate of width `sigma`, drawn again while it lies more than `limit` widths out (a truncated normal);
+    0 after 50 draws that all do."""
     for _ in range(50):
         value = stream.gauss(0.0, sigma)
         if abs(value) <= limit * sigma:
@@ -187,6 +192,7 @@ def _radius_table(r200_pc):
 
 
 def _direction(stream):
+    """A unit vector in an isotropic direction: its `z` uniform in [-1, 1] and its azimuth uniform."""
     z = stream.uniform(-1.0, 1.0)
     azimuth = stream.uniform(0.0, 2.0 * math.pi)
     xy = math.sqrt(max(1.0 - z * z, 0.0))
@@ -239,6 +245,8 @@ def age_with_gas_by_distance(mass, half_mass_radius_pc, age_gy, distance_pc, str
 
 
 def _seed(galaxy_seed, name):
+    """The seed of a satellite galaxy's own draws: 63 bits from a stream named for the galaxy's seed and the satellite's
+    name."""
     text = galaxy_seed.hex() if isinstance(galaxy_seed, (bytes, bytearray)) else str(galaxy_seed)
     return draw.Stream(f"satellite:{text}:{name}").getrandbits(63)
 

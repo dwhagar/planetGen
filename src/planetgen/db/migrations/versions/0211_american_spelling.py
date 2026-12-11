@@ -50,6 +50,9 @@ def _check_names(connection, table, old):
 
 
 def upgrade():
+    """Spells the stored words of `VALUES` the American way: each CHECK that lists an old word is made again with the new one,
+    not enforced until the rows are changed, then enforced again. Then the belt origins and their sentences, and last
+    the columns of `COLUMNS`."""
     connection = op.get_bind()
     for table, column, old, new in VALUES:
         for name, clause in _check_names(connection, table, old):

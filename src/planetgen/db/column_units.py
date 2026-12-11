@@ -3,8 +3,8 @@
 """
 The column registry (DB.76): every numeric column of the database declares the unit it is stored in, in one list.
 
-A column's name carries its unit as a suffix (`radius_km`, `age_gy`, `position_x_mpc`), and until now that suffix was
-the only declaration: 926 numeric columns, 422 of them with a unit in the name, and `point_columns` spelling the units
+A column's name carries its unit as a suffix (`radius_km`, `age_gy`, `position_x_mpc`), and until DB.76 that suffix was
+the only declaration: 926 numeric columns then, 422 of them with a unit in the name, and `point_columns` spelled the units
 of a point again by hand. This module is the one place that declares them. `TABLES` lists, for each table, the columns
 of each unit; `COLUMNS` is the same list by `(table, column)`. A unit is a key of the unit registry
 (`physics.unit_registry`, GEN.568), which gives its kind and its factor to the base unit of its kind, or of
@@ -56,9 +56,10 @@ class LocalUnit:
 
 
 _YEAR_S = _yr_to_s(1.0)
+"""float: Seconds in a year (the unit registry's `yr`), for `Msun/yr`."""
 
 LOCAL_UNITS = {
-    # units the registry has not got: the cubic parsec, light times position and temperature sums, rates, dose, magnetic moment, logarithmic scales
+    # units the registry does not hold: the cubic parsec, light times position and temperature sums, rates, dose, magnetic moment, logarithmic scales
     "pc3": LocalUnit("volume", constants.PARSEC_M ** 3),
     "Lsun*pc": LocalUnit("power times length", constants.SOLAR_LUMINOSITY * constants.PARSEC_M),
     "Lsun*K": LocalUnit("power times temperature", constants.SOLAR_LUMINOSITY),

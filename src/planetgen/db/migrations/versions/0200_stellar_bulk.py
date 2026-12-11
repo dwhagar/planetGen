@@ -28,6 +28,8 @@ COMET_COLUMNS = (("density_g_cm3", "DOUBLE NULL"), ("ice_mass_fraction", "DOUBLE
 
 
 def upgrade():
+    """Adds each column a table lacks: `STELLAR_COLUMNS` to `stars` and the two remnant tables, `ROGUE_COLUMNS` to
+    `rogue_planets` and `COMET_COLUMNS` to `interstellar_comets`."""
     connection = op.get_bind()
     for table, columns in (("stars", STELLAR_COLUMNS), ("black_holes", STELLAR_COLUMNS), ("neutron_stars", STELLAR_COLUMNS),
                            ("rogue_planets", ROGUE_COLUMNS), ("interstellar_comets", COMET_COLUMNS)):

@@ -307,6 +307,8 @@ TABLES = (
 
 
 def upgrade():
+    """Adds the planet columns `rogue_planets` lacks, drops its old `planet_type` CHECK and relaxes `RELAXED`, makes the
+    descriptor index again and the donor index, then makes the four child tables."""
     connection = op.get_bind()
     changes = [f"ADD COLUMN {column} {definition}" for column, definition in COLUMNS
                if not helpers.exists_column(connection, "rogue_planets", column)]
@@ -329,4 +331,5 @@ def upgrade():
 
 
 def downgrade():
+    """Refuses: the migrations of this database only go forward."""
     raise NotImplementedError("the migrations of this database only go forward")

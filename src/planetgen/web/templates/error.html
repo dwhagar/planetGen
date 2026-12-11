@@ -1,3 +1,7 @@
+{#- The error page (web/errors.py): the title the status has (the shell draws it) over one message.
+    Context: message (plain text, escaped here), retry_after (seconds; only the pages that ask again by themselves pass
+    it, the timed-out, busy and rebuilding ones: the page then reloads itself after that long, as their Retry-After
+    header tells other clients). -#}
 {% extends "base.html" %}
 {% block head %}{% if retry_after %}<meta http-equiv="refresh" content="{{ retry_after }}">{% endif %}{% endblock %}
 {% block content %}

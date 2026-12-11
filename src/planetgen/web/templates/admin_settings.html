@@ -1,8 +1,16 @@
 {#- planetgen/web/templates/admin_settings.html -- /admin/settings (ADM.84, ADM.103).
     Settings in plain-language groups: a label, one sentence and the control that fits the value; the long help,
     default, range and key sit under Details. A setting the web cannot change is drawn but hidden until "Show
-    settings that cannot be changed" is on (`?show=fixed`; static/settingspage.js remembers it per browser). -#}
+    settings that cannot be changed" is on (`?show=fixed`; static/settingspage.js remembers it per browser).
+    Rendered by web/settings_page.py `_form_page`. A save is two steps: this form posts `action=review`, which answers
+    with admin_settings_review.html; confirming that saves.
+    Context: view (the API's settings view, none when it could not be loaded: groups of options, problem, file_hash,
+    fixed_count, reauth), can_save (false while `view.problem` says the file cannot be written: nothing is editable),
+    message and error, file_error, whole_file_error and errors (`[(path, title, text)]`: the refusals of a review, the
+    list linking to each setting), q and shown_count (the search and how many options it left), show_fixed, and
+    duration_text (the view's own `duration_text(value, unit)`: it stands in front of the global of that name). -#}
 {% extends "base.html" %}
+{#- An option's limits in words ("at least 1, at most 64"), from the `limits` of the settings model. -#}
 {%- macro limits_text(limits) -%}
 {%- if 'ge' in limits %}at least {{ limits.ge }}{% endif -%}
 {%- if 'gt' in limits %}more than {{ limits.gt }}{% endif -%}
@@ -11,7 +19,13 @@
 {%- if 'min_length' in limits %}at least {{ limits.min_length }} characters{% endif -%}
 {%- if 'max_length' in limits %}{{ ", " if 'min_length' in limits }}at most {{ limits.max_length }} characters{% endif -%}
 {%- endmacro -%}
-{#- The control of one editable setting. `key` is the dashed path, `described` the ids of its help and error. -#}
+{#- The control of one editable setting. `key` is the dashed path, `described` the ids of its help and error.
+    `option.control` picks it: a switch, up to three choices as segments (more as a menu), chips (a list, one a
+    line), a text area, a secret (its box is always empty: what is typed replaces the stored value), a slider with its
+    number box (static/limitsliders.js), a duration, a rate (count and period, when its text parses as one limit, else
+    a plain box), a color, an asset (changed on the Images page), a number, and a plain text box for anything else.
+    Every field is named `opt.<path>`, a rate's three `rate.<path>.count`, `.per` and `.off`; the switch's hidden 0
+    before its box makes an unticked switch arrive as off. -#}
 {%- macro control(option, key, described) -%}
 {%- set invalid = ' aria-invalid="true"'|safe if option.error else '' -%}
 {%- set c = option.control -%}
@@ -83,6 +97,12 @@
 <input type="text" id="opt-{{ key }}" name="opt.{{ option.path }}" value="{{ option.shown }}" aria-describedby="{{ described }}"{{ invalid }}>
 {%- endif %}
 {%- endmacro -%}
+{#- One setting's row: its name, summary and tags (restart, overridden by an environment variable, why it cannot be
+    changed), the control or, for one that is not editable, its value (a secret only as "set" or "empty"), "Use the
+    default" (a secret: "Clear it") for a value config.json holds, its error, and the Details. `has_label`: the name
+    is a <label> only for an editable control that is one field; a switch and segments carry a label of their own, an
+    asset and a setting that cannot be changed have no field, and for those the name is plain text. `data-search` is
+    what the search of static/settingspage.js matches. -#}
 {%- macro option_row(option) -%}
 {%- set key = option.path | replace('.', '-') %}
 {%- set editable = option.allowed and can_save %}
@@ -153,6 +173,7 @@
 </ul>
 {%- endif %}
 <div class="settings" data-settings data-show-fixed="{{ 'true' if show_fixed else 'false' }}" data-fixed-count="{{ view.fixed_count }}">
+{#- ADM.86: the Owner's options stay closed until the Owner types the password again (`action=confirm-password`). -#}
 {%- if view.reauth %}
 <section class="panel settings-owner" aria-labelledby="owner-unlock-heading">
   <h2 id="owner-unlock-heading">Owner settings are locked</h2>
@@ -185,6 +206,9 @@
   </nav>
   <p class="inline-links"><a href="{{ page_url('admin_settings_update') }}">Update config.json</a> · <a href="{{ page_url('admin_backups') }}">Backups, restore, export, and import</a> · <a href="{{ page_url('admin_images') }}">Images (icons and link preview picture)</a></p>
 </section>
+{#- The one form of every setting. `expect_hash` is the hash of the file the form was drawn from: a review of a file
+    someone else changed since is refused. A group's advanced options sit in a block that opens by itself for a search
+    and for an error inside it. #}
 <form method="post" action="{{ url_for('web.admin_settings') }}{{ '?show=fixed' if show_fixed else '' }}" class="settings-form" autocomplete="off">
   {{ csrf_field() }}
   <input type="hidden" name="action" value="review">

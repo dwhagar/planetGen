@@ -153,3 +153,83 @@ def test_settling_counts_the_finished_units_in_the_stage(conn, mysql_config, gal
     resumed.settle(conn, new, 0, found)
     assert conn.scard(runrecord.done_key(new, 0)) == 2
     assert sorted(int(runrecord._s(unit)) for unit in conn.hkeys(runrecord.results_key(new, 0))) == [0, 1]
+
+
+def test_a_stage_cut_into_no_unit_carries_nothing_and_reads_no_rows(conn, mysql_config, galaxy):
+    """OPS.386: `item_key IN ()` is a MySQL syntax error; a stage whose sectors all exist is cut into no unit, and a run that carried on failed there at every try."""
+    prior, _rows, _units_of_the_earlier_run = _earlier_run(conn, mysql_config, galaxy)
+    new, rows = _cut(conn, mysql_config, [])
+    assert rows == []
+    found = resumed.carry(conn, new, 0, prior, KIND, rows, [])
+    assert found.done == {} and found.resumed == 0
+    control = store.get_control_connection(store.control_mysql_config(mysql_config))
+    try:
+        assert resumed._earlier_rows(control, 1, "s", range(0, 0)) == {}, "no keys, no read"
+    finally:
+        control.close()
+
+
+def _carried_stage(conn, units, carried, start=1_000_000.0):
+    """A live run with one stage of `units` units of cost 1 whose first `carried` units an earlier run did (settled as the opener does)."""
+    run_id = runrecord.start_run(conn, "Rows", [runrecord.Stage("s", "S", units=units)], steps=[])
+    runrecord.set_stage_size(conn, run_id, 0, units, float(units))
+    runrecord.begin_stage(conn, run_id, 0, now=start)
+    found = resumed.Carried()
+    for unit in range(carried):
+        found.done[unit] = ('{"n": 1}', 1.0)
+    resumed.settle(conn, run_id, 0, found)
+    return run_id
+
+
+def test_a_carried_unit_counts_in_done_and_cost_and_not_in_the_rate_the_seconds_or_the_ends(conn):
+    """OPS.387: it is not work done here in no time."""
+    run_id = _carried_stage(conn, 10, 9)
+    stage = runrecord.read_run(conn, run_id)["stages"][0]
+    assert stage["done"] == 9 and stage["cost_done"] == 9.0 and stage["carried"] == 9 and stage["carried_cost"] == 9.0 and stage["worked"] == 0
+    assert not stage["seconds"] and not stage["u"] and not stage["t"] and stage["first_end"] is None and stage["last_end"] is None and not stage["longest_unit"]
+
+
+def test_a_stage_that_carried_nine_of_ten_does_not_say_no_time_is_left_and_learns_the_rate_of_the_work_done_here(conn):
+    from planetgen.queue import runeta, stagetimes
+    start = 1_000_000.0
+    conn.delete(stagetimes.times_key())
+    run_id = _carried_stage(conn, 10, 9, start)
+    for at in (3.0, 60.0, 300.0):
+        eta = runeta.estimate(runrecord.read_run(conn, run_id), start + at)
+        assert eta.seconds is None or eta.seconds > 0.0, f"nothing is known of this stage's rate, so no time left is read as 0 s ({at} s after the cut)"
+    runrecord.unit_done(conn, run_id, 0, 9, cost=1.0, seconds=600.0, now=start + 602.0)
+    learned = stagetimes.lookup(conn, ["s"]).get("s") or {}
+    assert "seconds" not in learned and not learned.get("runs"), "the stage's seconds are those of a whole stage: this run took only the time of the work left"
+    assert round(learned["worker_rate"], 5) == round(1.0 / 600.0, 5), "the rate is the cost worked here over the seconds worked here"
+    runrecord.finish_run(conn, run_id, "done")
+    whole = _carried_stage(conn, 10, 0, start)
+    for unit in range(10):
+        runrecord.unit_done(conn, whole, 0, unit, cost=1.0, seconds=600.0, now=start + 602.0 + unit * 600.0)
+    assert stagetimes.lookup(conn, ["s"])["s"]["runs"] == 1, "a whole stage still teaches its seconds"
+    runrecord.finish_run(conn, whole, "done")
+
+
+def test_a_stage_that_carried_units_is_stored_as_skipped_with_the_reason(conn, mysql_config, monkeypatch):
+    """OPS.387: the history row of a stage that carried units over is no sample of the stage's time."""
+    written = {}
+    monkeypatch.setattr("planetgen.generation.stages.write_skipped_row", lambda config, key, row, why: written.update(skipped=why))
+    monkeypatch.setattr("planetgen.generation.stages.write_queued_row", lambda *args: written.update(queued=True))
+    step = commands.Step("s", KIND, "S", {"database": wrapper.database_args(mysql_config)})
+    for carried, expect_skipped in ((3, True), (0, False)):
+        written.clear()
+        run_id = runrecord.start_run(conn, "Rows", [runrecord.Stage("s", "S", units=4, row=7)], steps=[step.as_dict()])
+        runrecord.set_stage_size(conn, run_id, 0, 4, 4.0)
+        runrecord.begin_stage(conn, run_id, 0, now=1_000_000.0)
+        planrows.record_cut(conn, run_id, 0, KIND, _units(mysql_config), 4.0, {})
+        found = resumed.Carried()
+        for unit in range(carried):
+            found.done[unit] = ('{"n": 1}', 1.0)
+        resumed.settle(conn, run_id, 0, found)
+        for unit in range(carried, 4):
+            runrecord.unit_done(conn, run_id, 0, unit, cost=1.0, seconds=5.0, now=1_000_010.0 + unit)
+        conn.hset(runrecord.results_key(run_id, 0), mapping={str(unit): "{}" for unit in range(4)})
+        wrapper.finish_stage(conn, run_id, 0)
+        assert ("skipped" in written) is expect_skipped, written
+        if expect_skipped:
+            assert "3 of its 4 units were done by the run it carries on from" in written["skipped"]
+        runrecord.finish_run(conn, run_id, "done")

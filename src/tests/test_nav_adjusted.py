@@ -97,7 +97,12 @@ def test_the_api_carries_the_adjusted_course_only_when_asked(mysql_config, clien
     plain = client.get(base).get_json()
     assert "adjusted" not in plain and "adjusted_distance_ly" not in plain["route"]
     shown = client.get(base + "&adjusted=1").get_json()
-    assert shown["adjusted"]["avoided"] == [f"asteroid_field:{field_id}"]
+    printed = f"asteroid_field:{pid('asteroid_field', field_id)}"
+    assert shown["adjusted"]["avoided"] == [printed], "the adjusted course speaks printed IDs, not row ids (API.58)"
+    assert {w["ref"] for w in shown["adjusted"]["waypoints"]} == {None, printed}
+    assert list(shown["adjusted"]["names"]) == [printed]
+    hop_course = shown["route"]["hops"][0]["adjusted"]
+    assert hop_course["avoided"] == [printed] and list(hop_course["names"]) == [printed]
     assert shown["route"]["adjusted_distance_ly"] >= shown["route"]["distance_ly"]
     assert len(shown["route"]["adjusted_warp_times"]) == len(shown["route"]["warp_times"])
     assert all("adjusted" in hop for hop in shown["route"]["hops"])

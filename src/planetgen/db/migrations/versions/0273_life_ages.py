@@ -31,9 +31,11 @@ CREATE TABLE {prefix}_life_ages (
     KEY idx_{prefix}_life_ages_number (age_number, end_gyr)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The life ages table of planets or of moons (`{prefix}` is `planet` or `moon`)."""
 
 
 def upgrade():
+    """Makes `planet_life_ages` and `moon_life_ages` when they are missing."""
     connection = op.get_bind()
     for prefix in ("planet", "moon"):
         if not helpers.exists_table(connection, f"{prefix}_life_ages"):
@@ -41,6 +43,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops the two life ages tables, the moons' first."""
     connection = op.get_bind()
     for prefix in ("moon", "planet"):
         if helpers.exists_table(connection, f"{prefix}_life_ages"):

@@ -1,11 +1,17 @@
 {#- planetgen/web/templates/generate.html -- /admin/generate, the Start screen (ADM.108): one card per task, and the
-    signed-in admin's saved recipes (ADM.125). -#}
+    signed-in admin's saved recipes (ADM.125). Drawn by `generate_flow.start_page`.
+    Context, besides the frame's (generate_base.html): tasks (the task registry, `generate_flow.TASKS`: key, label,
+    summary, danger, endpoint, params), recipes (`[{id, name, task, url}]`; `url` is none for a recipe whose task is
+    gone, which can then only be renamed or deleted), recipe_note (what was just saved, renamed or deleted) and
+    recipe_problem (why a recipe action failed), and summary.shells (the shell table of Galaxy at a glance). -#}
 {% extends "generate_base.html" %}
 {% from "partials/ui_fields.html" import ui_input with context %}
 {% block generate_body %}
 <section aria-labelledby="tasks-heading">
   <h2 id="tasks-heading">What do you want to do?</h2>
   <ul class="generate-cards">
+    {#- A card per task. Of the tasks that destroy data only the two that start a galaxy stand among the others; Wipe
+        gets a list of its own below them. -#}
     {%- for task in tasks if task.danger != 'destroys' or task.key in ('new-galaxy', 'plan-only') %}
     <li class="generate-card generate-card-{{ task.danger }}">
       <a href="{{ page_url(task.endpoint, **task.params) }}"><strong>{{ task.label }}</strong></a>

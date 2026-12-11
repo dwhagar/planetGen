@@ -1,6 +1,11 @@
 {#- An uncharted phenomenon (/uncharted-phenomenon/<id>, web/system_pages.py): a black hole, neutron star,
     remnant, planetary nebula, quasar, or hypervelocity star the scatter placed in a sector nothing has
-    generated yet (MAP.211). A generated one redirects to its own page. -#}
+    generated yet (MAP.211). A generated one redirects to its own page.
+
+    Context (view `uncharted_phenomenon`): type_label, distance (from the galactic center, as HTML), sector (name and url,
+    or none), built_note (a sentence for a record whose sector was generated but which could not be matched to what was
+    made from it, else none), fields (label, text and url of each row) and members
+    (`scatter_members_view.members_view`). -#}
 {% extends "base.html" %}
 {% block subhead %}
 <div class="page-subhead">
@@ -13,6 +18,7 @@
 </div>
 {% endblock %}
 {% block content %}
+{#- partials/scatter_members.html, included at the end, reads its tables from `view`. -#}
 {%- set view = members %}
 {%- if built_note %}<p>{{ built_note }}</p>{% endif %}
 <section class="panel" aria-labelledby="phenomenon-data-heading">

@@ -1,5 +1,11 @@
 {#- One kind's physical-value rows (UX.227, UX.228): the range boxes with their unit menus, the gas rows, and the order menu.
-    `group` is a `searchpage.value_form` group. Used by the search page and by the object lists. -#}
+    `group` is a `searchpage.value_form` group. Used by the search page and by the object lists, and also by the Nearby page and
+    by the Systems list, which leaves the order menu out (`with_order=False`).
+    A group is `{entity, label, rows, other_gas, sort}`. A row is one value with its two boxes and its unit: label, min_name and
+    max_name with what they hold (min, max), unit_name and units (`[{value, label, selected}]`; with one unit there is no menu
+    and its symbol is shown). The gas rows are a short list and any gas already in use; `other_gas` is the one row for all the
+    other gases (`{name, gases, min_name, max_name, unit_name, units}`), and its boxes always start empty, because a gas that is
+    given a range comes back as a row of its own. `sort` is the order menu (`{name, options}`). -#}
 {% from "partials/ui_fields.html" import ui_input with context %}
 {% macro value_group(group, with_order=True) -%}
       <div class="search-fields search-fields-size search-fields-values" data-values-group="{{ group.entity }}">

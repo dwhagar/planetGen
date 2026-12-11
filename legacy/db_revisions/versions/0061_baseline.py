@@ -12,4 +12,5 @@ depends_on = None
 
 
 def upgrade():
+    """Changes nothing: v61 is where the Alembic history starts."""
     pass

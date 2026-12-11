@@ -190,4 +190,4 @@ class Look:
 
 def controller(prober, clock=time.time, baseline=None, record=None):
     """The database's controller: the memory controller's hold and release with this signal for its `look`, and no job to ask to stop. `record` is told of each look (see `Look`)."""
-    return pressure.Controller(launcher=None, look=Look(prober, baseline, record), clock=clock, why=WHY)
+    return pressure.Controller(launcher=None, look=Look(prober, baseline, record), clock=clock, why=WHY, subject="the database")

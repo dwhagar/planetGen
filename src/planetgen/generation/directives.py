@@ -1,3 +1,5 @@
+# planetgen/generation/directives.py
+
 """
 Generation directives for a sector (GEN.96): minimums a run asks of a
 sector, such as "at least 5 systems", "at least 2 habitable worlds" or
@@ -8,7 +10,8 @@ and drawn again from a fresh stream, up to `DEFAULT_ATTEMPTS` (K) times, and
 only the winner is saved (docs/design/generation/sampling-backfill-and-resume.md,
 section 8). A habitable-worlds minimum still missed after K draws takes the
 fill (GEN.180): the sector is built once more with that many systems each
-asking for a habitable world (the odds raised, nothing forced, GEN.1130), and is marked `met_forced`. A request that
+asking for a habitable world (the odds raised, nothing forced, GEN.1130), and is marked `met_forced` when it then
+meets every minimum (one that still falls short is kept only when it comes nearer than the draws, as `unmet`). A request that
 cannot occur at all is refused before any drawing (`impossible`). Attempt 0 uses the sector's plain seed, so a sector that
 meets its directives first time is the sector a run with none would have
 made. Attempt `a` >= 1 uses a seed from the galaxy seed, the sector's
@@ -28,19 +31,31 @@ from planetgen.physics import elements
 from planetgen.util import draw
 
 DEFAULT_ATTEMPTS = tuning.DIRECTIVE_ATTEMPTS
+"""int: The draws `generate` makes at most before the fill (K in the module's text), from `tuning`."""
 
+# How a directed sector came out (`Outcome.status`), as the database keeps it (`STATUSES`).
 MET_NATURALLY = "met_naturally"
+"""str: The first draw met every minimum."""
 MET_AFTER_ATTEMPTS = "met_after_k_attempts"
+"""str: A later draw, from a seed of its own, met every minimum."""
 MET_FORCED = "met_forced"
+"""str: No draw met the minimums, and the fill that asks for habitable worlds did (GEN.180)."""
 UNMET = "unmet"
+"""str: Nothing met every minimum: the sector kept is the one that came nearest."""
 
 SYSTEMS = "systems"
+"""str: The key of the minimum count of systems."""
 HABITABLE = "habitable"
+"""str: The key of the minimum count of habitable worlds (a system's `habitable_class_count`)."""
 TYPE_PREFIX = "type:"
+"""str: What starts the key of a minimum count of a kind of primary star (`type:G`, `type:wd`)."""
 STAR_LETTERS = "OBAFGKM"
+"""str: The spectral letters a `type:` minimum can name, one letter each."""
 SPECIAL_TYPES = {"wd": "white dwarf", "bh": "black hole", "ns": "neutron star"}
+"""dict: The other kinds a `type:` minimum can name, by their short names, and what each is."""
 
 _PATTERN = re.compile(r"^\s*([A-Za-z:]+)\s*>=\s*(\d+)\s*$")
+"""re.Pattern: One `--directive` text, `key>=count` (spaces allowed around both), the key and the count captured."""
 
 
 class DirectiveError(ValueError):
@@ -52,9 +67,11 @@ class Directive:
     `type:G`, `type:wd` ...) to the least count wanted."""
 
     def __init__(self, minimums=None):
+        """Keeps a copy of `minimums` (`{key: least count}`); none is a directive that asks for nothing."""
         self.minimums = dict(minimums or {})
 
     def __bool__(self):
+        """Whether the directive asks for anything: a minimum of 0 asks for nothing."""
         return any(count > 0 for count in self.minimums.values())
 
     def canonical(self):
@@ -62,9 +79,12 @@ class Directive:
         return json.dumps(self.minimums, sort_keys=True, separators=(",", ":"))
 
     def digest(self):
+        """The first 16 hexadecimal digits of the SHA-256 of `canonical`: what names the directive in the attempt seeds
+        and in a sector's stored record."""
         return hashlib.sha256(self.canonical().encode("utf-8")).hexdigest()[:16]
 
     def describe(self):
+        """The minimums as one line, in key order (`habitable >= 2, systems >= 5`)."""
         return ", ".join(f"{key} >= {count}" for key, count in sorted(self.minimums.items()))
 
 
@@ -99,6 +119,8 @@ def parse(texts):
 
 
 def _star_key(star):
+    """The `type:` key a star counts under: a white dwarf, black hole or neutron star by its luminosity class, any other
+    star by the first letter of its spectral type (`type:?` for a star with none)."""
     yerkes = getattr(star, "yerkes_class", None)
     if yerkes in ("D", "VII"):
         return TYPE_PREFIX + "wd"
@@ -131,11 +153,13 @@ class Outcome:
     `missed` (`shortfall`'s result, empty when met)."""
 
     def __init__(self, status, attempts, missed):
+        """Keeps what `generate` found."""
         self.status = status
         self.attempts = attempts
         self.missed = missed
 
     def describe(self):
+        """How the sector came out, as a phrase for the run's log: the draws it took, or what the nearest draw missed."""
         if self.status == MET_NATURALLY:
             return "directives met on the first draw"
         if self.status == MET_AFTER_ATTEMPTS:
@@ -167,6 +191,7 @@ class Record:
     """
 
     def __init__(self, digest, status, attempts, minimums):
+        """Keeps the record's parts, `minimums` as a list."""
         self.digest = digest
         self.status = status
         self.attempts = attempts
@@ -306,7 +331,7 @@ def impossible(directive, systems=None, mean=None):
 
 
 def directive_text(key, want):
-    """`"habitable >= 5"`."""
+    """One minimum as the refusals say it: `key >= want` (`"habitable >= 5"`), the form `Directive.describe` joins."""
     return f"{key} >= {want}"
 
 
@@ -321,9 +346,10 @@ def generate(directive, build, galaxy_seed=None, address=None, max_attempts=DEFA
             own seeded stream; without it the ambient stream just goes on.
         address: The sector's address, for the attempt seeds.
         max_attempts (int): Draws to make at most.
-        build_forced (callable, optional): `build_forced(count)` builds a sector in which `count` systems are forced to
-            hold a habitable world (GEN.180). Tried once, after `max_attempts` draws, when a habitable-worlds minimum is
-            still missed; the sector it builds is kept when it meets every minimum (`MET_FORCED`) or comes nearer.
+        build_forced (callable, optional): `build_forced(count)` builds a sector in which `count` systems each ask for a
+            habitable world (GEN.180: the odds raised, nothing forced, GEN.1130). Tried once, after `max_attempts` draws,
+            when a habitable-worlds minimum is still missed, from a seed of its own; the sector it builds is kept when it
+            meets every minimum (`MET_FORCED`) or comes nearer.
 
     Returns:
         tuple: `(sector, Outcome)`; when nothing met the directive, the

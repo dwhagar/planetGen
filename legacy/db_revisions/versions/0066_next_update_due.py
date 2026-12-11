@@ -30,9 +30,12 @@ _CLOCKS = (
     ("asteroid_fields", "galactic_min_update_interval_years", ""),
     ("facilities", "orbit_phase_deg", ""),
 )
+"""tuple: Each table of moving objects, with the column its two clock columns go after and their prefix (a star
+system has a second clock, `binary_`, for its binary pair)."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -40,6 +43,9 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds `epoch_unix` and an indexed `next_update_due` (with the prefix) to each table of `_CLOCKS` that has no
+    `next_update_due` yet, both NULL.
+    """
     connection = op.get_bind()
     for table, after, prefix in _CLOCKS:
         if _has_column(connection, table, f"{prefix}next_update_due"):

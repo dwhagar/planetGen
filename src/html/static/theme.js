@@ -90,7 +90,7 @@
     function label() {
       for (var i = 0; i < buttons.length; i++) {
         buttons[i].textContent = "Theme: " + LABELS[current];
-        buttons[i].setAttribute("title", "Colour theme: " + LABELS[current] + ". Click to change.");
+        buttons[i].setAttribute("title", "Color theme: " + LABELS[current] + ". Click to change.");
       }
     }
     for (var i = 0; i < buttons.length; i++) {

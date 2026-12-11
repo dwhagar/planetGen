@@ -61,6 +61,7 @@ def test_the_controller_holds_admission_when_a_drive_is_pressed_and_lets_go_when
     clock.now += pressure.RELEASE_AFTER_SECONDS
     controller.turn()
     assert controller.holding() is None and said[-1][0] == "admitting again"
+    assert said[-1][1].startswith("the disk has been calm for")            # OPS.355: not "the host"
 
 
 def _starved(connection, clock):

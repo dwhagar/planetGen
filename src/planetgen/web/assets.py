@@ -57,8 +57,8 @@ KINDS = {
 }
 """dict: Each upload kind: the setting that names the file, what it accepts."""
 
-_NAME = re.compile(r"^[0-9a-f]{16}\.(png|ico|jpg|svg|gif)$")
-"""re.Pattern: A stored file's name: 16 hex digits, a dot and one of the five extensions."""
+_NAME = re.compile(r"^[0-9a-f]{16}\.(png|ico|jpg|svg|gif)\Z")
+"""re.Pattern: A stored file's name: 16 hex digits, a dot and one of the five extensions, and nothing after it (`\\Z`, not `$`, which also lets a final newline through: SEC.56)."""
 
 _lock = threading.Lock()
 """threading.Lock: Held while a file is written under its content name (`_write_named`) and while `_info_cache` is read or

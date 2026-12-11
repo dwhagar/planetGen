@@ -1,4 +1,11 @@
-{#- planetgen/web/templates/admin_backup.html -- one backup archive and the settings diff (ADM.85). -#}
+{#- planetgen/web/templates/admin_backup.html -- one backup archive and the settings diff (ADM.85):
+    /admin/settings/backups/<archive>, web/backups_page.py `_detail_page`. The page is the confirmation of a restore: its
+    form posts the ticked parts, with the hash of the archive that was checked, to `admin_backup_restore`.
+    Context: data (the API's answer: archive with its parts, verified, problems, can_download, file_hash), diff (the
+    settings part against today's config.json; `errors` when it cannot be restored as it is), rows (its changes, each
+    with the option's title and the old and new value as text), restart (the titles of the options that need a
+    restart), shadowed (`{title: environment variable}` of the options a variable overrides), message and error
+    (flashed). -#}
 {% extends "base.html" %}
 {% block content %}
 {%- if message %}<p class="hint" role="status">{{ message }}</p>{% endif %}
@@ -15,6 +22,7 @@
   <p class="inline-links"><a href="{{ page_url('admin_backups') }}">Back to the archives</a>
     {%- if data.can_download %} · <a href="/api/admin/backups/{{ archive.name }}/download">Download</a>{% endif %}</p>
 </section>
+{#- A damaged archive offers neither the diff nor the restore. -#}
 {%- if data.verified %}
 <section class="panel" aria-labelledby="diff-heading">
   <h2 id="diff-heading">What restoring the settings would change</h2>
@@ -57,6 +65,8 @@
     <input type="hidden" name="expect_hash" value="{{ data.file_hash }}">
     <fieldset>
       <legend>Parts to restore</legend>
+      {#- A part is ticked unless nothing was copied for it (`empty`) or this version does not know it (`known`
+          false): those two cannot be restored, so their box is disabled and the line says why. -#}
       {%- for part in archive.parts %}
       <p><label><input type="checkbox" name="part" value="{{ part.name }}"{% if part.known and not part.empty %} checked{% else %} disabled{% endif %}> {{ part.label }}</label>
         {%- if part.known and part.empty %} <span class="hint">Nothing was copied for this part{% if part.note %} ({{ part.note }}){% endif %}, so there is nothing to restore.</span>{% endif %}

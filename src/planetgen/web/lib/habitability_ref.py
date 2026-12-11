@@ -221,7 +221,7 @@ SYMBOL_INTRO = (
 """str: The page's paragraph above the table of the seven symbols."""
 
 LIFE_INTRO = (
-    "Four life scores sit beside the six symbols. Each is a whole number from 0 (none) to 9 (abundant), set by the "
+    "Four life scores sit beside the six symbols. Each is a whole number from 0 (none) to " + str(tuning.LIFE_SCORE_MAX) + " (abundant), set by the "
     "surface conditions and the stage life has reached on that world, and is drawn as a shape with the number next to it."
 )
 """str: The page's paragraph above the table of the four life scores."""
@@ -393,7 +393,7 @@ def page():
         "symbol_rows": SYMBOL_ROWS,
         "life_intro": LIFE_INTRO,
         "life_rows": LIFE_ROWS,
-        "life_scores": (0, 3, 9),
+        "life_scores": (0, tuning.LIFE_SCORE_MAX // 3, tuning.LIFE_SCORE_MAX),
         "life_needs": dict(LIFE_NEEDS),
         "life_food": LIFE_FOOD,
         "where_intro": WHERE_INTRO,
