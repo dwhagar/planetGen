@@ -6459,11 +6459,11 @@
             ],
             [
               "Where it holds",
-              "Venus-like and Mars-like air (rows j1, j2) over a solid crust: a surface under tidal_heating.solidus_k(0), 1,425 K. A crust's buffer needs a crust: up to the liquidus (1,875 K) the crust's part is one minus the melt share (tidal_rheology.melt_fraction, linear in the temperature, a stand-in for the crust a part-molten surface keeps), and a molten surface holds the air at the body's own redox (Boss's choice on the card of 5:12 PM EST 2026-12-01, \"Use the melt's own chemistry\"). Held at any temperature, as it was, the crust's level asks for more oxygen than the air's whole pressure from about 2,000 K, and the 90 percent hold of GR1 made such an air nine tenths oxygen"
+              "Venus-like and Mars-like air (rows j1, j2) over a solid crust: a surface under tidal_heating.solidus_k(0), 1,393 K. A crust's buffer needs a crust: up to the liquidus (1,843 K) the crust's part is one minus the melt share (tidal_rheology.melt_fraction, linear in the temperature, a stand-in for the crust a part-molten surface keeps), and a molten surface holds the air at the body's own redox (Boss's choice on the card of 5:12 PM EST 2026-12-01, \"Use the melt's own chemistry\"). Held at any temperature, as it was, the crust's level asks for more oxygen than the air's whole pressure from about 2,000 K, and the 90 percent hold of GR1 made such an air nine tenths oxygen"
             ],
             [
               "What would show it wrong",
-              "test_atmosphere_mixture_evolved::test_a_warm_venus_like_air_holds_the_crust_buffer_and_keeps_sulfur_dioxide, ::test_the_held_oxygen_goes_from_the_crusts_buffer_to_the_bodys_own_redox_as_the_surface_melts and ::test_a_molten_surface_holds_its_air_at_the_bodys_own_redox_not_at_the_crusts_buffer"
+              "test_atmosphere_mixture_evolved::test_a_molten_surface_holds_its_air_at_the_bodys_own_redox_not_at_the_crusts_buffer"
             ],
             [
               "What replaces it",
