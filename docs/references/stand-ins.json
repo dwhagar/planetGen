@@ -49099,11 +49099,11 @@
           "fields": [
             [
               "What it is",
-              "evaporite_sequence.NAHCOLITE_MIN_PCO2_PA 5e4: above it the sodium left with carbonate dries as nahcolite, below as trona"
+              "evaporite_sequence.NAHCOLITE_TRONA_LOG_SLOPE 0.0240 and NAHCOLITE_TRONA_LOG_INTERCEPT -9.80 (GEN.2058, replacing the fixed 5e4 Pa): above the line log10(pCO2 in bar) = 0.0240 T - 9.80 the sodium left with carbonate dries as nahcolite, below it as trona"
             ],
             [
               "The range it moves in",
-              "1e3 to 1e5 Pa"
+              "slope 0.0239 to 0.0241, intercept -9.86 to -9.74 (the fit's own errors)"
             ],
             [
               "Where it holds",
@@ -49111,26 +49111,26 @@
             ],
             [
               "What would show it wrong",
-              "a trona deposit in an air of more than 0.5 bar of carbon dioxide or nahcolite in an air of less than 0.01 bar"
+              "a trona deposit in an air above the line (1 bar at 408 K, about 250 Pa at 300 K) or nahcolite in an air below it"
             ],
             [
               "What replaces it",
-              "the trona and nahcolite boundary of Eugster as a function of carbon dioxide and temperature"
+              "the line below 328 K, where the experiments stop (it is carried to the cold end on the agreement the paper reports with the 1 atm experiments of Eugster and the calculation of Monnin and Schott)"
             ],
             [
               "Evidence",
-              "no source: the direction (more carbon dioxide, more bicarbonate) is chemistry, the size is chosen"
+              "[R5405]: abstract and text read, the fit of its experiments at 328 to 848 K and 0.1 to 10 kbar"
             ]
           ],
           "id": "EV7",
           "key": "6.226:EV7",
           "kind": "P",
           "slug": "6-226-ev7",
-          "tier": "T4",
-          "tier_code": "T4",
+          "tier": "T1",
+          "tier_code": "T1",
           "tweak": "L0",
           "unread": null,
-          "what": "evaporite_sequence.NAHCOLITE_MIN_PCO2_PA 5e4: above it the sodium left with carbonate dries as nahcolite, below as trona"
+          "what": "evaporite_sequence.NAHCOLITE_TRONA_LOG_SLOPE 0.0240 and NAHCOLITE_TRONA_LOG_INTERCEPT -9.80 (GEN.2058, replacing the fixed 5e4 Pa): above the line log10(pCO2 in bar) = 0.0240 T - 9.80 the sodium left with carbonate dries as nahcolite, below it as trona"
         },
         {
           "burn_down": null,
