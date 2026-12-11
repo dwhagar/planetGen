@@ -21,16 +21,16 @@
       "T6": 558,
       "T7": 171,
       "T8": 8,
-      "T9": 245
+      "T9": 246
     },
     "by_tweak": {
       "L0": 1200,
       "L1": 445,
       "L2": 117,
-      "L3": 284,
+      "L3": 285,
       "L4": 66
     },
-    "rows": 2112
+    "rows": 2113
   },
   "tiers": [
     [
@@ -109,7 +109,7 @@
   "verdict": {
     "chosen_for_the_output": {
       "percent": 12,
-      "rows": 245
+      "rows": 246
     },
     "educated_guess_from_physics": {
       "percent": 43,
@@ -117,7 +117,7 @@
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 467
+      "rows": 468
     },
     "read_from_a_source": {
       "percent": 26,
