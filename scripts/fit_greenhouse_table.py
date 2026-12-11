@@ -1382,7 +1382,7 @@ def main():
     parser.add_argument("--silicate", action="store_true", help="cold: the rock-vapor airs of lava worlds (`SILICATE_VAPOR_FAMILIES`, GEN.2048)")
     parser.add_argument("--tight", action="store_true", help="slope --near-file: scatter the bases by 5 percent, not by a factor of 3, and double each infrared gas alone (TEST.867: the air of the SO2 doubling test)")
     parser.add_argument("--band", action="store_true", help="cold: the airs of the 300 to 500 K band the generator makes (TEST.867)")
-    parser.add_argument("--start", action="store_true", help="fit: begin from the weights and standardisation of the file --out")
+    parser.add_argument("--start", action="store_true", help="fit: begin from the weights and standardization of the file --out")
     parser.add_argument("--hold", nargs="*", default=[], help="fit with --start --distill: sample sets whose every air (solved or not) is held at the starting file's answer")
     parser.add_argument("--runtime-hold", action="store_true", help="fit with --distill: a held air is held at the repository table's answer (and the cache `<name>.held.json` of it if one was written), not at the starting file's network read on the new inputs (GEN.1621)")
     parser.add_argument("--near", action="store_true", help="slope: the airs around the air of the radiation sweep that cooled for twice the infrared gases (`NEAR_AIR`, GEN.1854)")

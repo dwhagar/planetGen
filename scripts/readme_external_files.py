@@ -76,7 +76,7 @@ def main(argv=None):
     updated = head + text + tail
     if args.check:
         if updated != current:
-            print("README.md's external files differ from the catalogue: run scripts/readme_external_files.py --write", file=sys.stderr)
+            print("README.md's external files differ from the catalog: run scripts/readme_external_files.py --write", file=sys.stderr)
             return 1
         return 0
     if args.write:

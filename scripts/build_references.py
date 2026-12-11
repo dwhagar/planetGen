@@ -595,7 +595,7 @@ def catalogue_datasets():
     try:
         from planetgen.datasets import catalogue
     except Exception as exc:  # the package may need its dependencies
-        log("catalogue import failed:", exc)
+        log("catalog import failed:", exc)
         return []
     out = []
     for d in catalogue.ALL:
@@ -832,7 +832,7 @@ def html_entry(parts):
 INTRO = (
     "This project would not be possible without the dedicated work of the researchers, observers, instrument teams and data archives "
     "whose papers and datasets it builds on. Every number the generator draws from physics, every law of how stars, planets, moons, "
-    "belts and atmospheres come to be, was first measured, modelled, checked and written down by people who spent years, often a whole "
+    "belts and atmospheres come to be, was first measured, modeled, checked and written down by people who spent years, often a whole "
     "career, on a single question and then shared the answer openly so that anyone could build on it. The telescopes and spacecraft "
     "teams, the laboratory spectroscopists, the survey collaborations, the modellers and the volunteers who keep archives alive are why a "
     "made-up galaxy can still obey the same physics as the real one. We are deeply grateful to every one of them, and this page is our "
@@ -911,7 +911,7 @@ def render_all(c):
     for k, e in keyed:
         f = fold(e["authors"][0][0])[:1].upper() if e["authors"] else "0"
         letters[f or "0"].append((k, e))
-    names = {"0": "No author listed (publisher or organisation)"}
+    names = {"0": "No author listed (publisher or organization)"}
     stats = {"papers": len(papers), "datasets": len(datas), "archives": len(datasets_for_render(c)), "tied": len(groups["tied"]), "not": len(groups["not"]), "review": len(groups["review"]),
              "bad_ids": len(c.get("unresolved_ids", {}))}
     web = web_sources_for_render(c)
@@ -920,7 +920,7 @@ def render_all(c):
           "This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin "
           "[REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.", "",
           "**%d papers and books, %d datasets with their own DOI, and %d archives, catalogs and tools. Of the %s author-year citations in the "
-          "notes, reports and code (%s places), %s are tied to a paper above, %s are labelled as not a paper, and %s are listed for review.**" %
+          "notes, reports and code (%s places), %s are tied to a paper above, %s are labeled as not a paper, and %s are listed for review.**" %
           (stats["papers"], stats["datasets"], stats["archives"], format(sum(stats[k] for k in ("tied", "not", "review")), ","),
            format(sum(places[g] for g in ("tied", "not", "review")), ","), format(stats["tied"], ","), format(stats["not"], ","), format(stats["review"], ",")), "",
           "## Contents", "", "- [Papers and books](#papers-and-books) (" + ", ".join("[%s](#%s)" % (L if L != "0" else "other", _slug(names.get(L, L))) for L in sorted(letters)) + ")",
@@ -953,7 +953,7 @@ def render_all(c):
            "The design notes, reports and code cite many sources only as 'Author year'. Each of those citations is in exactly one of three "
            "groups. **Tied to a paper:** %s citations (%s places) are matched to a paper in the list above, by an identifier beside the mention, "
            "by the volume and page, or by the first author, year and words of the citing sentence; nothing is tied on a guess. **Not a paper:** "
-           "%s are time stamps, organisations, standards, web pages, programs or sentence words, listed below with what each is and a link. "
+           "%s are time stamps, organizations, standards, web pages, programs or sentence words, listed below with what each is and a link. "
            "**For review:** %s (%s places) could not be tied with confidence; each is listed with what was tried and a link that searches ADS "
            "for it." % (format(stats["tied"], ","), format(places["tied"], ","), format(stats["not"], ","), format(stats["review"], ","),
                         format(places["review"], ",")), "", "### Not a paper", ""]
@@ -978,7 +978,7 @@ def render_all(c):
            '<p>This page is written by <code>scripts/build_references.py</code> from <code>docs/reference/references-data.json</code>; its Markdown twin '
            '<a href="REFERENCES.md">REFERENCES.md</a> is built from the same data. Do not edit either by hand.</p>',
            '<p class="count"><b>%d papers and books, %d datasets with their own DOI, and %d archives, catalogs and tools. Of the %s author-year citations in the '
-           'notes, reports and code (%s places), %s are tied to a paper above, %s are labelled as not a paper, and %s are listed for review.</b></p>' %
+           'notes, reports and code (%s places), %s are tied to a paper above, %s are labeled as not a paper, and %s are listed for review.</b></p>' %
            (stats["papers"], stats["datasets"], stats["archives"], format(sum(stats[k] for k in ("tied", "not", "review")), ","),
             format(sum(places[g] for g in ("tied", "not", "review")), ","), format(stats["tied"], ","), format(stats["not"], ","), format(stats["review"], ",")),
            '<nav><b>Papers and books:</b> ' + " ".join('<a href="#L-%s">%s</a>' % (L, L) for L in sorted(letters)) +
@@ -1008,7 +1008,7 @@ def render_all(c):
     out += ['<h2 id="authoryear">Author-year citations: where each one stands</h2>',
             "<p>The design notes, reports and code cite many sources only as &lsquo;Author year&rsquo;. Each of those citations is in exactly one of three groups. "
             "<b>Tied to a paper:</b> %s citations (%s places) are matched to a paper in the list above, by an identifier beside the mention, by the volume and page, "
-            "or by the first author, year and words of the citing sentence; nothing is tied on a guess. <b>Not a paper:</b> %s are time stamps, organisations, standards, "
+            "or by the first author, year and words of the citing sentence; nothing is tied on a guess. <b>Not a paper:</b> %s are time stamps, organizations, standards, "
             "web pages, programs or sentence words, listed below with what each is and a link. <b>For review:</b> %s (%s places) could not be tied with confidence; "
             "each is listed with what was tried and a link that searches ADS for it.</p>" % (format(stats["tied"], ","), format(places["tied"], ","),
             format(stats["not"], ","), format(stats["review"], ","), format(places["review"], ",")), "<h3>Not a paper</h3>", "<ul>"]

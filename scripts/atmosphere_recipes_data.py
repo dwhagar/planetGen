@@ -165,7 +165,7 @@ MACHINE = {
                       "-1.4 to 0 ([R3944: Table 2], READ) is kept as a check",
                correction="Corrected 2026-10-18 (tunable-gaps 3.2): the uniform U[-1.4, 0] has its mean 0.55 dex above the "
                           "white dwarf ensemble; the core-formation scale differs from the surface magma-ocean scale of a1."),
-    "a4": dict(state="partly verified", limit="22 polluted white dwarf values (READ, COMPUTED), a selection-biased sample; the width 0.22 is tuned with the detection model, the settling is not modelled (GEN.513)", kind="param", classes=ROCKY, when=[c("host_type", equals="WD")], sets="redox_diw", tunable=True,
+    "a4": dict(state="partly verified", limit="22 polluted white dwarf values (READ, COMPUTED), a selection-biased sample; the width 0.22 is tuned with the detection model, the settling is not modeled (GEN.513)", kind="param", classes=ROCKY, when=[c("host_type", equals="WD")], sets="redox_diw", tunable=True,
                dist={"kind": "normal", "mu": -1.25, "sigma": 0.22},
                source="22 polluted white dwarf values: mean -1.25 (standard error 0.10), sample sd 0.45 of the reported medians "
                       "([R1152, R1153]; READ, COMPUTED); the width 0.22 is the intrinsic spread of the 13 "
@@ -204,7 +204,7 @@ MACHINE = {
     # ---- d. retention regime ----
     "d1": dict(kind="option", group="d", classes=ROCKY + ["asteroid"], weight="1 - p_atm", lets=_SHORE,
                source="[R0364]: the logistic shoreline "
-                      "P(atmosphere) = 1/(1 + 10^(delta/w)), log10 f0 2.62, p 5.9, q 1.17, w 0.247 dex, 917 labelled "
+                      "P(atmosphere) = 1/(1 + 10^(delta/w)), log10 f0 2.62, p 5.9, q 1.17, w 0.247 dex, 917 labeled "
                       "planets (READ); the [R3037] line, slope 5.77, agrees (READ)",
                correction="Corrected 2026-10-18 (tunable-gaps 3.3): the K window LU[3.0e-4, 6.6e-4] with slope 4 rests on 13 "
                           "Solar System bodies and is contradicted by 55 Cnc e and TOI-561 b; the two-class probability of an "
@@ -387,9 +387,9 @@ MACHINE = {
                dist={"kind": "loguniform", "lo": 192, "hi": 279}),
     "m2": dict(state="stand-in", replacement="GEN.524", kind="binary", classes=AIR, when=AIR_WHEN + [c("o2_pal", maximum=1e-3)], constants={"c_m2": [0.1, 0.6, "log"]},
                weight="c_m2 if (co2_rich and h2_poor and host_type in ('M', 'K')) else 0"),
-    "m3": dict(state="partly verified", limit="design flag (decision D4): no exoplanet measures N2O, so the bracket is a labelled design range, never tuned (GEN.525)", kind="binary", classes=AIR, when=AIR_WHEN, constants={"c_m3": [0.05, 0.5, "log"]},
+    "m3": dict(state="partly verified", limit="design flag (decision D4): no exoplanet measures N2O, so the bracket is a labeled design range, never tuned (GEN.525)", kind="binary", classes=AIR, when=AIR_WHEN, constants={"c_m3": [0.05, 0.5, "log"]},
                weight="c_m3 if (life_chemical or sep_reducing) else 0"),
-    "m4": dict(state="partly verified", limit="design flag (decision D4): no exoplanet measures PH3, and the Venus claim is contested, so the bracket is a labelled design range, never tuned (GEN.525)", kind="binary", classes=AIR, when=AIR_WHEN, constants={"c_m4": [0.0, 0.05, "uniform"]},
+    "m4": dict(state="partly verified", limit="design flag (decision D4): no exoplanet measures PH3, and the Venus claim is contested, so the bracket is a labeled design range, never tuned (GEN.525)", kind="binary", classes=AIR, when=AIR_WHEN, constants={"c_m4": [0.0, 0.05, "uniform"]},
                weight="c_m4 if life_chemical else 0"),
     "m5": dict(state="retired", kind="binary", classes=ROCKY),         # GEN.524 part 2: HCl comes from the halogen budget (see RETIRED)
     "m6": dict(state="retired", kind="binary", classes=ROCKY),         # the same for HF
@@ -398,7 +398,7 @@ MACHINE = {
     "m9": dict(kind="derived", classes=AIR + GIANT + BD, when=[c("gas_has_co_h2s", equals=True)],
                values={"log10_k_eq": "-1.477 + 4/t_layer_k", "k_eq": "10**(-1.477 + 4/t_layer_k)"}),
     "m10": dict(kind="binary", classes=AIR, when=AIR_WHEN + [c("has_solid_ground", equals=True)], weight=1),
-    "m11": dict(state="partly verified", limit="design flag (decision D4): no exoplanet measures NO2, so the bracket is a labelled design range, never tuned (GEN.525)", kind="binary", classes=AIR, when=AIR_WHEN, constants={"c_m11": [0.0, 0.3, "uniform"]},
+    "m11": dict(state="partly verified", limit="design flag (decision D4): no exoplanet measures NO2, so the bracket is a labeled design range, never tuned (GEN.525)", kind="binary", classes=AIR, when=AIR_WHEN, constants={"c_m11": [0.0, 0.3, "uniform"]},
                 weight="c_m11 if (life_chemical or lightning) else 0"),
 
     # ---- n. clouds, hazes and dust ----
@@ -423,11 +423,11 @@ MACHINE = {
     "o2": dict(state="partly verified", limit="thick-disk [Th/Mg] from Hypatia (N=32, moved onto the solar-twin scale of o1 by the Hypatia thick-thin offset of -0.019 dex, GEN.664); halo, young and M hosts have no Th data (GEN.514)", kind="param", classes=ROCKY, when=[c("thin_disk_fgk", equals=False)], tunable=True,
                dist={"kind": "normal", "log10": True, "mu": 0.061, "sigma": 0.19, "range": [-0.56, 0.60]},
                source="Hypatia (open API, retrieved 2026-10): [Th/Mg] of thick-disk stars mean -0.063, sd 0.193 (N=32); thin disk -0.044, sd 0.153 "
-                      "(N=215): the offset inside the one catalogue is -0.019 +/- 0.036 dex, put on the solar-twin scale of o1 (+0.08, [R0479]) "
+                      "(N=215): the offset inside the one catalog is -0.019 +/- 0.036 dex, put on the solar-twin scale of o1 (+0.08, [R0479]) "
                       "as 0.08 - 0.019 = 0.061 (DATA, COMPUTED; tunable-gaps 3.2; docs/design/composition/radioisotope-tuning.md section 1)",
                correction="Retuned 2026-10-23 (GEN.514): the log-uniform bracket 59 to 251 percent was the range of 14 solar twins; "
                           "the 32 thick-disk stars give a center of 86 percent of the solar ratio and a spread of 0.19 dex, the widest "
-                          "of the intrinsic 0.056 [R0479] and the catalogue's 0.15 to 0.19."),
+                          "of the intrinsic 0.056 [R0479] and the catalog's 0.15 to 0.19."),
     "o3": dict(state="stand-in", replacement="GEN.514", kind="param", classes=ROCKY, dist={"kind": "loguniform", "lo": 8.9e3, "hi": 1.4e4}),
     "o4": dict(state="partly verified", limit="the production ratio 1.667 to 2.0 and the decay constants are published; the enrichment factor F comes from the disk's star formation history and a 1/tau merger delay law whose 30 Myr floor is a RECALLED stand-in; the gas before the disk began is left out, so F is a lower bound for old stars (GEN.663)", kind="param", classes=ROCKY,
                dist={"kind": "uniform", "lo": "0.97483*1.667*th_u_f*exp(0.105802*age_gy)", "hi": "0.97483*2.0*th_u_f*exp(0.105802*age_gy)"},

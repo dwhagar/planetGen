@@ -111,7 +111,7 @@ def cmd_triage(c):
             what, url = cur.NOT_PAPERS[first]
             v["not_a_paper"] = {"what": what, "url": url, "class": "organisation, standard, web page or program"}
             n_np += 1
-    br.log("labelled not a citation:", n_noise, "labelled organisation, standard, page or program:", n_np)
+    br.log("labeled not a citation:", n_noise, "labeled organization, standard, page or program:", n_np)
 
 
 # ---------------------------------------------------------------------------------------------------------------- local

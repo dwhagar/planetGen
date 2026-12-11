@@ -111,10 +111,10 @@ def report(rows, args):
     lines += ["| seed | planets | star Msun | closest pair (mutual Hill radii) | verdict | planets | year |", "|---|---|---|---|---|---|---|"]
     lines += [f"| {r['seed']} | {r['planets']} | {r['star_mass']:.3g} | {r['min_gap_hill']:.2f} | {r['verdict']} | {r['bodies']} | {r['years']:.3g} |" for r in miss] or ["| none | | | | | | |"]
     lines += ["", "## What the broken systems have in common", "",
-              "| seed | neighbouring pairs whose orbits overlap in distance | planets at e = 0.5 | planets at i = 60 | masses of the pair (Earth masses) |", "|---|---|---|---|---|"]
+              "| seed | neighboring pairs whose orbits overlap in distance | planets at e = 0.5 | planets at i = 60 | masses of the pair (Earth masses) |", "|---|---|---|---|---|"]
     lines += [f"| {r['seed']} | {r['crossing_pairs']} of {r['planets'] - 1} | {r['pinned_e']} | {r['pinned_i']} | {', '.join(f'{m:.3g}' for m in r['pair_masses_earth'])} |" for r in broken]
     stable = [r for r in done if r["verdict"] == "stable"]
-    lines += ["", f"Across the {len(stable)} stable systems: overlapping neighbour pairs {sum(r['crossing_pairs'] for r in stable)}, planets at e = 0.5 {sum(r['pinned_e'] for r in stable)}, planets at i = 60 {sum(r['pinned_i'] for r in stable)}; "
+    lines += ["", f"Across the {len(stable)} stable systems: overlapping neighbor pairs {sum(r['crossing_pairs'] for r in stable)}, planets at e = 0.5 {sum(r['pinned_e'] for r in stable)}, planets at i = 60 {sum(r['pinned_i'] for r in stable)}; "
               f"across the {len(broken)} broken: {sum(r['crossing_pairs'] for r in broken)}, {sum(r['pinned_e'] for r in broken)}, {sum(r['pinned_i'] for r in broken)}."]
     lines += ["", "## By closest pair spacing", "", "| closest pair (mutual Hill radii) | systems | broke | stable |", "|---|---|---|---|"]
     edges = [0, 3.5, 5, 8, 12, 20, 1e9]

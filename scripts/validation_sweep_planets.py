@@ -162,7 +162,7 @@ def report(summary):
     lines.append(f"eccentricity of small planets inside 100 d in multi systems: n {e['n']}, median {e['median']:.3f}, mean {e['mean']:.3f}, 90th {e['p90']:.3f}"
                  "   (published: Rayleigh sigma 0.049, the small-planet eccentricity paper [R1307]; TTV 0.01 to 0.02, the TTV eccentricity paper [R5137])")
     s = summary["spacing"]
-    lines.append(f"spacing of neighbours in mutual Hill radii: n {s['n']}, median {s['median']:.1f}, 10th {s['p10']:.1f}, 90th {s['p90']:.1f}, over 10: {s['share_over_10']:.2f}"
+    lines.append(f"spacing of neighbors in mutual Hill radii: n {s['n']}, median {s['median']:.1f}, 10th {s['p10']:.1f}, 90th {s['p90']:.1f}, over 10: {s['share_over_10']:.2f}"
                  "   (published: mode near 20, 93 percent over 10)")
     h = summary["radius_histogram"]
     lines.append(f"radius histogram of planets of 1 to 4 Earth radii inside 100 d of a FGK star {h['edges']}: {h['counts']}, share over 2.0: {h['share_over_2']:.2f}, in the gap 1.5 to 2.0: {h['share_1p5_to_2']:.2f}"
