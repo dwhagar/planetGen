@@ -1835,12 +1835,7 @@ def hosting_population(planet):
                 and planet.distance >= tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * snow_line_au):
             return hosting_gate.LARGE_TRANS_NEPTUNIAN      # GEN.2049, GEN.2050: a dwarf planet of the trans-Neptunian belt
         return "planet"
-    if planet.zone != "c":
-        return "inner-small-body"
-    if planet.distance < tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * planet.star.snow_line_au:
-        return "belt-small-body"
-    inclination = planet.orbital_inclination_deg or 0.0
-    return "trans-neptunian-cold" if inclination < tuning.HOSTING_COLD_MAX_INCLINATION_DEG else "trans-neptunian-hot"
+    return hosting_gate.population_of(planet.radius, planet.zone == "c", planet.distance, planet.star.snow_line_au, planet.orbital_inclination_deg or 0.0)
 
 
 def hosting_host(planet):

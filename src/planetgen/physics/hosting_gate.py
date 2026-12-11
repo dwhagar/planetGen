@@ -162,6 +162,21 @@ def impact_moon_chances(population):
     return tuning.ROCKY_IMPACT_MOON_CHANCE, tuning.ROCKY_IMPACT_MOON_CHANCE
 
 
+def population_of(radius_km, cold_zone, distance_au, snow_line_au, inclination_deg):
+    """
+    What the gate calls a body of `radius_km` (GEN.761, GEN.2004): a body of `tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM` or more is a `planet`; a smaller one is an `inner-small-body` outside the cold zone, a
+    `belt-small-body` in it nearer than `tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES` snow lines of its star, and past that a `trans-neptunian-cold` body under `tuning.HOSTING_COLD_MAX_INCLINATION_DEG`
+    of inclination [R4207], or a `trans-neptunian-hot` one. `planets.hosting_population` (a planet) and `belt_pairs.pair_members` (a stored belt member) both read it, so the two never disagree.
+    """
+    if radius_km >= tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM:
+        return "planet"
+    if not cold_zone:
+        return "inner-small-body"
+    if distance_au < tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * snow_line_au:
+        return "belt-small-body"
+    return "trans-neptunian-cold" if inclination_deg < tuning.HOSTING_COLD_MAX_INCLINATION_DEG else "trans-neptunian-hot"
+
+
 def smallest_satellite_mass_kg():
     """The mass of a floor-sized satellite at `SATELLITE_DENSITY_KG_M3`."""
     return SATELLITE_DENSITY_KG_M3 * math.pi / 6.0 * FLOOR_DIAMETER_M ** 3
