@@ -282,3 +282,34 @@ def test_a_sector_stored_under_a_minimum_of_zero_before_the_fix_is_still_refused
     stored = directives.Directive({"systems": 5, "habitable": 0}).digest()      # what such a sector holds: 853dc74364ae846e
     assert stored != directives.parse(["systems>=5"]).digest()
     assert directives.directive_texts_of(stored, [("systems", 5)]) is None
+
+
+@pytest.mark.parametrize("argv, refusal", [
+    (["sector", "--directive", "systems>=50"], "systems >= 50 cannot be met in a sector of 10 systems"),
+    (["sector", "--num-sectors", "3", "--directive", "systems>=11"], "systems >= 11 cannot be met in a sector of 10 systems"),
+    (["sector", "--directive", "habitable>=100000000"], "habitable >= 100000000 cannot be met in a sector of 10 systems"),
+    (["sector", "--density", "-1", "--directive", "systems>=5"], "--density must be a positive number."),
+    (["galaxy", "--density", "-2", "--directive", "habitable>=2"], "--density must be a positive number."),
+    (["sectors", "--density", "0", "--directive", "type:G>=1"], "--density must be a positive number."),
+])
+def test_a_sector_run_judges_its_minimums_from_the_count_it_will_have(argv, refusal, capsys):
+    """GEN.2061: a `sector` run given neither --num-systems nor --density gets 10 systems, but its minimums were judged before
+    that count was set, that is not at all: `systems>=50` was drawn 200 times and kept unmet, and `habitable>=100000000` was
+    drawn 200 times and then filled with a sector of 100,000,000 systems (`run_sector.iter_sector_configs` ran out of memory
+    choosing them). A --density of 0 or less was judged as a count of no systems or fewer (and on a galaxy run its chance
+    overflowed) before it was refused."""
+    from planetgen.cli import generate as generate_cli
+    with pytest.raises(SystemExit) as stopped:
+        generate_cli.process_args(argv)
+    assert stopped.value.code == 2
+    err = capsys.readouterr().err
+    assert refusal in err and ("--density" not in refusal or "cannot be met" not in err)
+
+
+@pytest.mark.parametrize("argv", [["sector", "--directive", "systems>=10"], ["sector", "--directive", "habitable>=2", "--directive", "type:G>=1"],
+                                  ["sector", "--num-sectors", "2", "--directive", "systems>=3"]])
+def test_a_sector_run_takes_minimums_its_ten_systems_can_hold(argv):
+    """GEN.2061: the minimums a sector of 10 systems can hold are taken as before, with the count the run will draw."""
+    from planetgen.cli import generate as generate_cli
+    args = generate_cli.process_args(argv)
+    assert args.num_systems == 10 and args.density is None and directives.parse(args.directive)

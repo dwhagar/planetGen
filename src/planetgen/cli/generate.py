@@ -652,8 +652,9 @@ def add_shared_generation_options(parser):
 def _impossible_directive(directive, args):
     """
     Why the `--directive` minimums cannot be met by a sector of this run (GEN.180), or `None`: judged before any drawing
-    from the sector's count, which is `--num-systems` exactly or, for a `sector` run, about `--density` times the
-    sector's expected systems. A `galaxy` or `sectors` run draws a different count in every sector, so the densest sector
+    from the sector's count, which is `--num-systems` exactly (10 for a `sector` run given neither it nor `--density`:
+    `validate_shared_generation_args` sets it first) or, for a `sector` run, about `--density` times the sector's
+    expected systems. A `galaxy` or `sectors` run draws a different count in every sector, so the densest sector
     the model has (`program_constants.PEAK_RELATIVE_DENSITY`) is judged: a minimum even that one cannot hold is refused.
     """
     if not directive:
@@ -702,15 +703,6 @@ def validate_shared_generation_args(args, parser):
     if args.density is not None and args.num_systems is not None:
         parser.error("--density cannot be combined with --num-systems.")
     _validate_workers(args, parser)
-    if args.directive_attempts < 1:
-        parser.error("--directive-attempts must be 1 or more.")
-    try:
-        directive = directives.parse(args.directive)
-    except directives.DirectiveError as exc:
-        parser.error(f"--directive {exc}")
-    reason = _impossible_directive(directive, args)
-    if reason:
-        parser.error(f"--directive {reason}")
 
     if args.density is not None and args.density <= 0:
         parser.error("--density must be a positive number.")
@@ -739,6 +731,19 @@ def validate_shared_generation_args(args, parser):
 
     if args.min_habitable < 0:
         parser.error("--min-habitable cannot be negative.")
+
+    # The minimums are judged from the sector's count, so after the count is checked and a `sector` run given neither
+    # --num-systems nor --density has its 10 (before, such a run was not judged at all, and a negative --density was
+    # judged as a negative count: GEN.2061).
+    if args.directive_attempts < 1:
+        parser.error("--directive-attempts must be 1 or more.")
+    try:
+        directive = directives.parse(args.directive)
+    except directives.DirectiveError as exc:
+        parser.error(f"--directive {exc}")
+    reason = _impossible_directive(directive, args)
+    if reason:
+        parser.error(f"--directive {reason}")
 
     _validate_star_type(args, parser)
     _validate_name(args, parser)
