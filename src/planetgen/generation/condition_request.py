@@ -25,6 +25,8 @@ OPERATORS = (("min", ">="), ("lt", "<"), ("equals", "="))
 """tuple: The three tests a condition may make, with the symbol each is typed with."""
 
 _TEXT = re.compile(r"^\s*([a-z][a-z0-9_]*)\s*(>=|<|=)\s*(.+?)\s*$")
+"""re.Pattern: One typed condition (`parse`): a quantity name (lowercase letters, digits and underscores, starting with a
+letter), then `>=`, `<` or `=`, then the value; spaces around each part are allowed."""
 
 
 class ConditionError(ValueError):

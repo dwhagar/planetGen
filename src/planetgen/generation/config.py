@@ -16,19 +16,17 @@ pair of `FORCE_X`/`NO_X` flags:
     - `None` (the default) leaves it to random chance.
 
 This tri-state shape maps directly onto the command line's `+name`/`-name`
-syntax (see `run_system.process_args`): `+name` sets the option to `True`,
+syntax (see `cli.generate.process_args` and `run_system.TRISTATE_OPTIONS`): `+name` sets the option to `True`,
 `-name` sets it to `False`, and omitting it leaves it `None`.
 """
 
 from planetgen import tuning
 from planetgen.util.serialization import fields_from_dict, fields_to_dict
 
-# The SystemConfig attributes that make up a system's generation "recipe" --
-# i.e. everything a `--system-file` JSON document can set (see
-# `run_system.apply_system_file`) -- as opposed to `system_flavor_count` /
-# `used_flavor_ids`, which are run-time bookkeeping rather than
-# configuration. `to_dict`/`from_dict` use this list so a config round-trips
-# through JSON in exactly the shape `--system-file` already expects.
+# The SystemConfig attributes that make up a system's generation "recipe", that is what a `--system-file` JSON document
+# sets on the config (see `run_system.apply_system_file`), plus the prevalences of a sector or galaxy run, as opposed to
+# `system_flavor_count` and `used_flavor_ids`, which are run-time bookkeeping rather than configuration. `to_dict` and
+# `from_dict` use this list so a config round-trips through JSON in the same lowercase-key shape `--system-file` reads.
 SERIALIZABLE_FIELDS = [
     "HABITABLE_WORLD", "ASTEROID_BELT", "COMETS", "LARGE_STAR", "MOONS",
     "MAX_PLANETS", "PLANETS", "STAR_TYPE", "NAME", "AGE", "INTELLIGENT_LIFE",
@@ -37,6 +35,15 @@ SERIALIZABLE_FIELDS = [
 
 
 class SystemConfig:
+    """
+    The switches one system is generated under (`StarSystem(system_config=...)`). The recipe fields of
+    `SERIALIZABLE_FIELDS` are set by the command line, a system file or a stored config, and `to_dict` saves them; the
+    class attributes (`PRIMARY_HOLDS_BODIES` to `COMET_TIER`) are test, admin and sector options a caller sets on one
+    config and that are never saved; the other instance attributes are the flavor text's bookkeeping and what a sector
+    or galaxy run gives each of its systems (its place, star population and limits). A new config holds every default:
+    nothing forced.
+    """
+
     PRIMARY_HOLDS_BODIES = True
     """
     bool: Whether the primary of a system anchored by a compact remnant (`StarSystem(compact_remnant=...)`) draws planets and belts of its own. A remnant that
@@ -92,6 +99,7 @@ class SystemConfig:
     """
 
     def __init__(self):
+        """A config at every default: no flavor line shown yet, nothing forced, no prevalence moved, no place given."""
         self.system_flavor_count = 0
         self.used_flavor_ids = [] # The flavor line ids this system has shown, so no line shows twice (GEN.1430; it replaces the recency list)
         self.TYPE_IA_SHARE = None
@@ -127,9 +135,9 @@ class SystemConfig:
         self.COMETS = None
         """
         bool or None: If True, the system generation will attempt to force the
-        creation of at least one star-bound comet (see `cometData.Comet` --
-        contrast the always-standalone `roguePlanetData.InterstellarComet`,
-        which this flag has no effect on). If False, ensures no comet is
+        creation of at least one star-bound comet (`comet.Comet`; the
+        interstellar comets of `phenomena.rogue.InterstellarComet` always stand
+        alone, and this flag has no effect on them). If False, ensures no comet is
         generated. If None, left to random chance. Defaults to None.
         """
 
@@ -143,10 +151,14 @@ class SystemConfig:
 
         self.MOONS = None
         """
-        bool or None: If True, planets generated will always have a chance at
-        moons forced. If False, no planet in the system will have moons. If
-        None, each planet has a 50/50 chance, unless a per-slot moon count is
-        specified. Defaults to None.
+        bool or None: If True, every planet goes through the moon draw (which
+        can still give none). If False, no planet in the system will have
+        moons. If None, a planet's chance follows its kind (`Planet._draw_moons`:
+        a giant's chance of a disk of its own, a small body's satellite share,
+        a rocky planet's giant-impact chance), moved by the run's moons
+        prevalence, and a giant that formed no disk can still capture moons
+        (GEN.1977). A slot's own moon count (`SLOTS`) wins over all of these.
+        Defaults to None.
         """
 
         self.MAX_PLANETS = None
@@ -194,30 +206,31 @@ class SystemConfig:
 
         self.BINARY_SYSTEM = None
         """
-        bool or None: If True, the system generation will attempt to create a
-        binary star system. If False, a single star system is generated. If
+        bool or None: If True, the system is drawn as a pair: two stars unless
+        `STARS` names more (`StarSystem._forced_star_count`). If False, a
+        single star system is generated, with no tree of companions. If
         None, the stars of the system are drawn as a tree against real
-        stellar-multiplicity statistics for the primary star's own spectral
-        type (the `star-count` table of `planetgen.generation.phenomena.hosts`,
+        stellar-multiplicity statistics for the primary star's birth mass
+        (the `star-count` table of `planetgen.generation.phenomena.hosts`,
         used by `StarSystem._drawn_plan`) rather than always coming out
         single. Defaults to None.
         """
 
         self.WIDE_BINARY = None
         """
-        bool or None: Only consulted when BINARY_SYSTEM is True; ignored
-        otherwise. Selects which of the two real binary-star configurations
-        is generated. If True, forces an S-type (wide) binary -- two stars
-        separated by tens to thousands of AU, each hosting its own
-        independently-generated planets, with each star's maximum stable
-        orbit limited by the companion's gravity (see
+        bool or None: Which of the two real binary-star configurations a pair
+        of the system's stars takes (`StarSystem._wanted_pair_kind`); it adds
+        no companion by itself (`BINARY_SYSTEM` or `STARS` does), and a pair
+        drawn of the other kind is drawn again. If True, forces an S-type
+        (wide) binary: two stars separated by tens to thousands of AU, each
+        hosting its own independently-generated planets, with each star's
+        maximum stable orbit limited by the companion's gravity (see
         `orbits.holman_wiegert_critical_semimajor_axis`). If False, forces a
-        P-type (close/circumbinary) binary -- the original, and only,
-        binary behavior this generator had before this option existed,
-        where the two stars are merged into one effective star
-        (`pair_host.PairHost`) for the purposes of planet
-        placement. If None, the pair is P-type when the tree puts its axis under
-        `tuning.WIDE_BINARY_SEPARATION_MIN_AU` and S-type otherwise. Defaults to None.
+        P-type (close, circumbinary) binary, where the two stars are merged
+        into one effective star (`pair_host.PairHost`) for the purposes of
+        planet placement. If None, the pair is P-type when the tree puts its
+        axis under `tuning.WIDE_BINARY_SEPARATION_MIN_AU` and S-type otherwise
+        (a `wide_binary` prevalence moves the share). Defaults to None.
         """
 
         self.STARS = None
@@ -226,7 +239,8 @@ class SystemConfig:
         to MAX_STARS. 1 is a single star, 2 a pair, and more a pair with member stars (GEN.630, GEN.631). None leaves
         the count to the `star-count` table. Read by `StarSystem._drawn_plan`; carried in the config, the plan and the
         `system_configs` row so a stored config regenerates with the same count.
-        `generation.run_system.stars_conflict` refuses a count that contradicts BINARY_SYSTEM or WIDE_BINARY.
+        `generation.run_system.stars_problem` refuses a count over the cap or one that contradicts BINARY_SYSTEM or
+        WIDE_BINARY.
         Defaults to None.
         """
 
@@ -282,7 +296,7 @@ class SystemConfig:
         """
         str or None: The stellar population a random primary star is drawn
         from ("young", "intermediate", "old" or "bulge"; see
-        `stellarEvolution.population_age_range_gy`), which sets its age
+        `physics.stellar_evolution.population_age_range_gy`), which sets its age
         range; a galaxy sector picks one per system from
         `galaxy.density.population_densities` at its position
         (`star_population.pick_population`). None draws from the whole
@@ -320,7 +334,7 @@ class SystemConfig:
         self.PLACE_TERMS = None
         """
         place_terms.PlaceTerms or None: The density and velocity dispersion of the place a galaxy sector's systems are
-        drawn at (GEN.103): the widest axis a wide pair keeps follows from them. None takes the Sun's neighbourhood
+        drawn at (GEN.103): the widest axis a wide pair keeps follows from them. None takes the Sun's neighborhood
         (`place_terms.SOLAR_NEIGHBOURHOOD`). Not saved with the config.
         """
 

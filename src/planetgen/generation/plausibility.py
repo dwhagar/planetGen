@@ -3,12 +3,12 @@
 """
 Physical-plausibility anomaly finder.
 
-See TODO.md ("Future ideas" -> "Physical-plausibility test suite (anomaly
-finder)") for the original ask. This module is the reusable engine; the
+The original ask was a "Future ideas" entry of the TODO list ("Physical-plausibility
+test suite (anomaly finder)"). This module is the reusable engine; the
 `src/tests/physical_plausibility_cli.py` script is the CLI wrapper for running a
 large batch and reading a human report, and `tests/test_physical_plausibility.py`
-is the opt-in (`@pytest.mark.slow`) pytest wrapper around the hard-invariant
-half of it. Splitting it this way answers the TODO's open question directly:
+is the pytest wrapper around the hard-invariant half of it, a normal test of the
+suite (its batch is small). Splitting it this way answered the TODO's open question directly:
 
     "whether this lives in tests/ as a slow/opt-in suite or as a separate
     standalone script"
@@ -20,7 +20,7 @@ should be a regression-gating test. See the two-tier design below.
 
 Two-tier "sane range" design
 -----------------------------
-1. Hard physical invariants -- always true, and either analytically derived
+1. Hard physical invariants: always true, and either analytically derived
    from the generator's own declared limits (the lightest planet
    `tuning.PLANET_MIN_MASS_KG`, the heaviest terrestrial body, the density
    bounds `bulk_draw.DENSITY_BOUNDS_G_CM3`, etc), or simple non-negotiable
@@ -30,21 +30,21 @@ Two-tier "sane range" design
    `theoretical_gravity_bounds_g` below evaluates those corners per kind of
    body rather than hand-picking a number. Any generated value outside
    these bounds is unambiguously a bug (in the generator, or in this
-   derivation -- either way worth reporting). These gate the pytest test.
+   derivation; either way worth reporting). These gate the pytest test.
 
-2. Statistical outliers -- for surface_temperature and atmospheric_pressure,
+2. Statistical outliers: for surface_temperature and atmospheric_pressure,
    no such closed-form bound is tractable (both depend on the host star's
    luminosity, orbital distance, a randomized albedo, and a greenhouse
    factor derived from randomized atmospheric composition). Sane ranges for
    these are instead derived from a large generated sample's own
    distribution, per planet class, using Tukey's fences (values beyond
-   `k * IQR` outside the inter-quartile range, k=3.0 -- the conservative
-   "far outlier" convention rather than the more trigger-happy k=1.5 --
+   `k * IQR` outside the inter-quartile range, k=3.0, the conservative
+   "far outlier" convention rather than the more trigger-happy k=1.5,
    since host stars are deliberately sampled across the whole main-sequence
    spectral range and some real, non-buggy spread is expected). These are
    reported for human review, not asserted to be zero: doing that would
-   reintroduce exactly the kind of band-aid the now-disabled Class M/P
-   clamps used to be (see planetPhysics.py).
+   reintroduce exactly the kind of band-aid the old Class M/P clamps of
+   `physics/planets.py` used to be.
 
 Host star sampling ("per star class where relevant")
 ------------------------------------------------------
@@ -52,7 +52,7 @@ Rather than a single fixed G2V host star (as tests/test_planets.py uses,
 reasonably, for deterministic regression checks), each sample draws its host
 star's spectral type from a broad main-sequence (Yerkes V) grid spanning
 O..M. This is what makes the tool able to catch a bug that only manifests
-for certain host star classes -- e.g. a greenhouse-effect blowup that only
+for certain host star classes, e.g. a greenhouse-effect blowup that only
 shows up for a hot, luminous primary. Evolved (non-V) Yerkes classes are
 deliberately excluded here: their far larger luminosity swings would
 dominate a class's temperature distribution with real (not buggy) variance,
@@ -76,15 +76,19 @@ from planetgen.generation.star import Star
 from planetgen.util import draw
 from planetgen.physics import unit_registry as units
 
+# The unit converters the bounds need, looked up once when the module loads.
 _kg_to_mearth = units.converter("kg", "Mearth")
 _mearth_to_kg = units.converter("Mearth", "kg")
 
 _km_to_m = units.converter("km", "m")
 
 ZONE_CHARS = "hec"
+"""str: The zones a full sample covers (`distance_for_zone`): `h` hot (inside the habitable zone), `e` the habitable zone,
+`c` cold (outside it)."""
 
-# Main-sequence-only, spanning the full spectral range, several subclasses
-# per letter so temperature/luminosity aren't fixed to one boundary value.
+# The host stars a sample draws from: main-sequence only, spanning the full spectral range, several subclasses
+# per letter so temperature/luminosity aren't fixed to one boundary value (`HOST_STAR_TYPES`, every letter with
+# every subclass, `O0V` to `M9V`).
 SPECTRAL_CLASSES = ("O", "B", "A", "F", "G", "K", "M")
 SUBCLASSES = (0, 3, 5, 7, 9)
 HOST_STAR_TYPES = tuple(f"{spec}{sub}V" for spec in SPECTRAL_CLASSES for sub in SUBCLASSES)
@@ -95,15 +99,12 @@ MAX_SAMPLE_ATTEMPTS = 200
 # The physical quantities this tool checks. surface_temperature and
 # atmospheric_pressure are the two the atmospheric-pressure unit bug
 # ([5.3.0], see CHANGELOG.md) actually broke; gravity is included because
-# it's the other quantity the now-disabled Class M/P clamps used to paper
+# it's the other quantity the old Class M/P clamps used to paper
 # over; scale_height is included as a cheap extra since it feeds directly
 # into the pressure calculation; density is included because gas giants'
-# core/atmosphere density blend (generate_planet_properties in
-# planetPhysics.py) is a separate source of implausible values from the
-# gravity/pressure issues above (see the manual habitability/atmosphere
-# sanity review -- docs/analysis/habitability-atmosphere-sanity-review.md
-# on branch worktree-agent-a75772018725a8694 as of this writing, not yet
-# merged to main), and gravity outliers alone don't distinguish "gravity is
+# core/atmosphere density blend (`generate_planet_properties` in
+# `physics/planets.py`) is a separate source of implausible values from the
+# gravity/pressure issues above, and gravity outliers alone don't distinguish "gravity is
 # high because the planet is big" from "gravity is off because density is
 # off."
 STATISTICAL_METRICS = ("surface_temperature", "atmospheric_pressure", "gravity", "scale_height", "density")
@@ -135,8 +136,9 @@ def theoretical_gravity_bounds_g(body_type):
     """
     Analytically-derived (min, max) surface gravity in Earth g's for a body of `body_type` (`'t'` or `'g'`).
 
-    Derivation: `g = G * mass / radius^2`. A terrestrial body's least is the lightest planet or moon (`tuning.MOON_MIN_MASS_KG`, or a small body's lightest satellite, GEN.1996: the hosting gate's floor-sized one; the lowest) at the
-    lowest density (`bulk_draw.DENSITY_BOUNDS_G_CM3`); its greatest `g = (4/3) * pi * G * density * radius`, linear in radius and
+    Derivation: `g = G * mass / radius^2`. A terrestrial body's least is the lightest planet or moon (the least of
+    `tuning.PLANET_MIN_MASS_KG`, `tuning.MOON_MIN_MASS_KG` and a small body's lightest satellite, the hosting gate's
+    floor-sized one, GEN.1996) at the lowest density (`bulk_draw.DENSITY_BOUNDS_G_CM3`); its greatest `g = (4/3) * pi * G * density * radius`, linear in radius and
     density, is the largest radius at the highest density. A giant's radius comes from its mass, heavy elements, starlight and
     age, so the bounds are the ones no radius law passes: least for the lightest mass at the largest radius, greatest for the
     heaviest mass at the smallest.
@@ -165,9 +167,10 @@ def generate_sample(zone, n, include_moons=True, wanted_class=None):
     to `MAX_SAMPLE_ATTEMPTS` times, host star included) until its derived
     class is that one, and the last draw is kept when none is.
 
-    Draws from the global `random` stream, so seeding it first makes a
-    sample repeatable (GEN.39: generation no longer reseeds itself from
-    `secrets`).
+    Draws from the `draw` stream in force (one bound with `draw.bound`, else
+    the process's run stream, which `draw.set_run_seed` seeds), so binding or
+    seeding one first makes a sample repeatable (GEN.39: generation no longer
+    reseeds itself from `secrets`).
 
     Args:
         zone (str): Zone character ('h', 'e', 'c').
@@ -198,6 +201,8 @@ def generate_sample(zone, n, include_moons=True, wanted_class=None):
 
 
 def _extract_record(body, star_type, is_moon):
+    """One body's row of a sample: its class, zone, host star type, kind and whether it has an atmosphere, and the
+    quantities the hard invariants and `STATISTICAL_METRICS` read."""
     return {
         "planet_class": body.planet_class,
         "zone": body.zone,

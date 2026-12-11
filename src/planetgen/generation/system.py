@@ -5,17 +5,19 @@ Star System Generation
 ======================
 
 This module contains the `StarSystem` class, which is used to generate and
-represent a full star system, including a central star and a list of planets.
-The `StarSystem` class orchestrates the creation of the star and its planets,
-applying a set of procedural generation rules to create a diverse and
-scientifically grounded star system.
+represent a full star system: its tree of stars (a lone star, a close or wide
+pair, or more stars and dark members hung in orbit nodes) and each host's
+planets, belts and comets. The `StarSystem` class orchestrates the creation of
+the stars and their bodies, applying a set of procedural generation rules to
+create a diverse and scientifically grounded star system.
 
-The generation process can be customized through a variety of parameters,
-allowing for the creation of specific types of systems, such as those with
-habitable worlds, asteroid belts, or a particular star type. The class also
-includes methods for validating the system's orbital mechanics, counting the
-number of celestial objects, and generating a detailed string representation of
-the system.
+The generation process can be customized through a variety of parameters
+(`config.SystemConfig`), allowing for the creation of specific types of
+systems, such as those with habitable worlds, asteroid belts, or a particular
+star type. The class also includes methods for validating the system's orbital
+mechanics, counting the number of celestial objects, and turning the system
+into a JSON-ready dict and back (`to_dict`, `from_dict`); the pages and the
+text descriptions are written from it by `planetgen.describe`.
 """
 
 import dataclasses
@@ -53,14 +55,14 @@ from planetgen.physics import constants
 from planetgen.physics import unit_registry as units
 from planetgen.util.format import format_duration_seconds, format_period_years
 
-_km_to_au = units.converter("km", "au")
+_km_to_au = units.converter("km", "au")       # kilometers to AU, looked up once when the module loads
 
 HELIOSPHERE_COMPRESSION_NOTED = 0.95
 """float: The system text mentions the surrounding cloud's squeeze only when
 it leaves the heliosphere below this share of its open-space size."""
 
 # Tracks the shape of `StarSystem.to_dict()`'s output (the serialized
-# object-graph -- see TODO.md's Phase 1), independent of
+# object graph), independent of
 # `planetgen.db.store.SCHEMA_VERSION`, which tracks the *database's* DDL
 # structure instead. A JSON export carries this number so `from_dict` can
 # raise a clear error if a file's shape is newer than the code understands,
@@ -75,15 +77,15 @@ it leaves the heliosphere below this share of its open-space size."""
 # `secondary_planets` (the wide binary secondary's own independently
 # generated planet list; empty otherwise).
 #
-# Bumped 2 -> 3 to add native star-bound comets (`cometData.Comet` -- see
+# Bumped 2 -> 3 to add native star-bound comets (`comet.Comet`, see
 # `_generate_comets`): `comets` and `secondary_comets`, the same
 # "primary's own list" / "wide binary secondary's own independently
 # generated list" split `planets`/`secondary_planets` already uses, kept
 # as their own top-level keys rather than folded into `planets` (a
 # `Comet`'s `distance_au` is a continuously-varying current position, not
 # a fixed orbital-slot `distance` the way a `Planet`'s/`AsteroidBelt`'s
-# is -- see `_generate_comets`'s own docstring). A pre-v3 save has neither
-# key -- `from_dict` treats a missing key as `[]`, the same fallback
+# is; see `_generate_comets`'s own docstring). A pre-v3 save has neither
+# key: `from_dict` treats a missing key as `[]`, the same fallback
 # `secondary_planets` already gets for a pre-wide-binary save.
 #
 # Bumped 3 -> 4 to add `orbit_nodes` (GEN.311): the stored tree of orbits the stars hang in, a list of dicts, one per node
@@ -115,14 +117,14 @@ SERIALIZATION_SCHEMA_VERSION = 11
 
 def _exceeds_orbit_ceiling(obj, orbit_ceiling_au):
     """
-    True if `obj`'s own outer edge -- `upper_limit` for an `AsteroidBelt`,
-    or `distance + min_orbit_distance` (5x its own Hill radius) for a
-    `Planet` -- extends past `orbit_ceiling_au`.
+    True if `obj`'s own outer edge (`validation.reach_au`: `upper_limit` for
+    an `AsteroidBelt`, or its apoapsis plus `min_orbit_distance`, 5x its own
+    Hill radius, for a `Planet`) extends past `orbit_ceiling_au`.
 
     Used by `StarSystem._generate_planets` to enforce that a newly placed
     body's own sphere of influence, not just its central distance, stays
-    inside a star's stability ceiling (see `StarSystem._orbit_ceiling_au`)
-    -- mirroring the same `distance + min_orbit_distance` idiom already
+    inside a star's stability ceiling (see `StarSystem._orbit_ceiling_au`),
+    mirroring the same `min_orbit_distance` idiom already
     used to space successive planets around one star (see
     `physics/planets.py`'s `min_orbit_distance`, `5 * hill_radius`). Without
     this, a candidate's *center* could sit just inside a tight,
@@ -156,9 +158,10 @@ class StarSystem:
 
     Attributes:
         star (Star): The central star of the system.
-        planets (list): A list of `Planet` and `AsteroidBelt` objects orbiting the star.
-        comets (list): A list of native `cometData.Comet` objects bound to
-            this star -- kept separate from `planets` since a comet's
+        hosts (list): The stars that hold planets, each a `Host` whose `orbiters` are its `Planet` and
+            `AsteroidBelt` objects (`primary.orbiters` for the system's own star; `all_planets` for every one).
+        comets (list): A list of native `comet.Comet` objects bound to
+            this star, kept separate from the orbiters since a comet's
             `distance_au` is a continuously-varying current position, not
             a fixed orbital-slot `distance` (see `_generate_comets`).
         planet_count (int): The total number of planets in the system.
@@ -169,7 +172,6 @@ class StarSystem:
         habitable_class_count (int): The planets and moons of a class that can carry life (`count_habitable_class_worlds`).
         habitable_request (str or None): How the system answers `system_config.HABITABLE_WORLD` (`habitable_request_status`): `"aim"` when a body meets the request's conditions and has life on it, else `"unmet"`.
         m_count (int): The total number of Class M worlds.
-        system_flavor_count (int): Tracks the total number of flavor texts added across the system.
         system_flavor_text (str or None): The system-level flavor text sentence,
             decided once at generation time (or None if the roll didn't select one).
     """
@@ -228,7 +230,7 @@ class StarSystem:
 
     runaway_class = None
     """str or None: `"runaway"` or `"hypervelocity"` when the system moves
-    unusually fast through the galaxy (`generate.flag_fast_stars`, schema
+    unusually fast through the galaxy (`run_sector.flag_fast_stars`, schema
     v37); `None` for an ordinary one."""
 
     runaway_speed_kms = None
@@ -256,8 +258,9 @@ class StarSystem:
     """list of str: What `system_config` forced (a habitable world, an
     asteroid belt) that every placement attempt failed to give this
     system, e.g. a habitable world around a hot O star; empty when nothing
-    was missed. A single-system run refuses to save such a system
-    (`generate.run_system`, GEN.49)."""
+    was missed. A single-system run draws the system again, then saves its
+    last try with a warning, or refuses it under `--strict`
+    (`run_system.run_system`, GEN.49, GEN.81)."""
 
     def __init__(self, system_config: SystemConfig, galactic_center_dist_ly=None, compact_remnant=None,
                  primary_star_params=None, member_tree=None):
@@ -284,8 +287,8 @@ class StarSystem:
         If `config.NAME` is provided, it will be used as the name for the star
         system, overriding the default random name generation.
 
-        Every `Planet` (and moon) is generated without life data — see
-        `physics.planets`'s module docstring. Once all planets/moons exist,
+        Every `Planet` (and moon) is generated without life data (see
+        `physics.planets`'s module docstring). Once all planets/moons exist,
         orbits are validated, and the star's age is the one it was made with (GEN.1546), this constructor makes one pass over
         every planet and moon and applies `planetLife.apply_life_data` and
         `planetLife.decide_flavor_text` to each, so evolutionary timelines
@@ -296,27 +299,28 @@ class StarSystem:
 
         Args:
             galactic_center_dist_ly (float, optional): This system's actual
-                distance from the galactic center, in light-years -- passed
+                distance from the galactic center, in light-years, passed
                 straight through to every `Star`/`PairHost` this
                 system creates (see `Star.calculate_system_perimeter`'s
                 docstring). `None` (the default) leaves every constituent
                 star's Hill-sphere calculation on the radius that holds half of the
-                galaxy's disk stars (`galaxy.scales`) --
+                galaxy's disk stars (`galaxy.scales`),
                 the correct behavior for a system with no galaxy placement
-                (e.g. `generation/run_sector.py`'s own standalone CLI).
+                (e.g. a single `planetgen system` run).
             compact_remnant (BlackHole or NeutronStar, optional): A
                 pre-built compact stellar remnant (see
                 `generation/phenomena/compact_remnant.py`'s module docstring) to anchor this
                 system in place of generating a normal `Star`. `None` (the
                 default) generates an ordinary `Star` as usual. When given,
-                the binary-generation step below is skipped entirely --
-                this generator doesn't model a compact remnant anchoring a
-                binary (e.g. a still-living stellar companion) -- so
-                `self.binary_type` stays `None` and `self.star` is exactly
-                `compact_remnant`, unwrapped. Used by
-                `phenomenonGen.py --anchor-system`.
+                the system draws no companions of its own: without a
+                `member_tree` it is the remnant alone (`self.binary_type`
+                stays `None` and `self.star` is exactly `compact_remnant`,
+                unwrapped); with one, its companion stars are the stored
+                tree's (GEN.1893). Used by `planetgen phenomenon
+                --anchor-system` (`run_phenomenon.py`) and by a sector's
+                pass over its stored remnants (`system_pass.py`).
             primary_star_params (dict, optional): A
-                `stellarEvolution.star_params` dict to build the primary
+                `stellar_evolution.star_params` dict to build the primary
                 from with `Star.from_params`, rolling nothing about it: a
                 pre-placed bright star, or a star drawn for its position's
                 stellar population (`star_population`). Everything else
@@ -346,7 +350,7 @@ class StarSystem:
         # for this system before anything is drawn.
         prevalence.resolve(self.system_config)
         # Rolled once here (not left for each Star/PairHost to roll
-        # its own) and passed identically to every constituent star below --
+        # its own) and passed identically to every constituent star below:
         # a binary pair's AU-scale separation is negligible next to its
         # light-year-scale galactic orbit radius, so both stars (and the
         # proxy standing in for the pair) move around the galaxy together,
@@ -399,23 +403,24 @@ class StarSystem:
                 self._remove_companions(placed_star)
                 self._add_companions(plan, galactic_center_dist_ly, galactic_orbital_phase_deg, kind=wanted_kind)
 
-        # `validate_system`'s orbital-overlap correction can, in rare cases,
-        # push a deliberately-placed guaranteed body (the forced habitable
-        # world, or an asteroid belt's own guaranteed fallback slot) into a
-        # zone/spacing its own placement no longer supports -- retry the
-        # whole placement (same star, fresh positions) rather than accept a
-        # system that silently fails a requirement `system_config` explicitly
-        # asked for. See `_generate_planets`/`MAX_SYSTEM_GENERATION_ATTEMPTS`.
+        # The planets of every host are drawn again (same stars, fresh
+        # positions) while what `system_config` asks of the primary is not
+        # there: a habitable world under a request that does not stand
+        # (`_habitable_request_stands`, GEN.1130), a requested asteroid belt
+        # (`_belt_found`) or a planet that meets the forced conditions
+        # (`_conditions_present`). After `MAX_SYSTEM_GENERATION_ATTEMPTS`
+        # tries the last one stands, and `unmet_requirements` names what it
+        # lacks. See `_generate_planets`.
         #
         # For an S-type binary, the primary and secondary are each generated
-        # independently via their own `_generate_planets` call -- the
+        # independently via their own `_build_host` (`_generate_planets`) call: the
         # secondary always gets `apply_guarantees=False` (see that method's
         # docstring), so a HABITABLE_WORLD request/ASTEROID_BELT guarantee or an
         # explicit SLOTS spec unambiguously describes the primary's own
-        # list only. `_validate_cross_star_clearance` then prunes either
-        # list's outermost planet if the two stars' own disks would
-        # otherwise gravitationally encroach on each other -- see that
-        # method's docstring.
+        # list only. `_validate_cross_star_clearance` then prunes a body of
+        # either list where the two stars' own disks would otherwise
+        # gravitationally encroach on each other (every pair, GEN.1460; see
+        # that method's docstring).
         self.build_ledger()
         if self._draw_tier_request():      # set only when given: a system on science holds no field of it (the golden digests list every field an object holds)
             self._tier_request = True
@@ -428,8 +433,8 @@ class StarSystem:
                 if self.binary_type == "wide":
                     self.secondary.orbiters = self._build_host(self.secondary_star, apply_guarantees=False)
                     # Runs last, once both lists reflect their own truly final
-                    # (post-validate_system, post-trim) positions -- see this
-                    # method's own docstring.
+                    # (post-validate_system, post-trim) positions (see that
+                    # method's own docstring).
                     self._validate_cross_star_clearance()
 
                 for host in self.hosts_of(MEMBER):
@@ -462,10 +467,10 @@ class StarSystem:
 
         self._add_trojan_regions()
 
-        # Comets don't participate in the planet-slot retry loop above --
-        # see _generate_comets' own docstring for why -- so they're rolled
-        # once here, after that loop has settled on a final planet/belt
-        # layout, rather than inside it.
+        # Comets don't participate in the planet-slot retry loop above (see
+        # _generate_comets' own docstring for why), so they're rolled once
+        # here, after that loop has settled on a final planet/belt layout,
+        # rather than inside it.
         with log.timed_phase("comet generation"):
             wide = self.binary_type == "wide"
             self.comets = self._generate_comets(
@@ -473,16 +478,15 @@ class StarSystem:
             self.secondary_comets = self._generate_comets(
                 self.secondary_star, validation.orbit_ceiling_au(self.secondary_star), self.secondary.orbiters) if wide else []
 
-        # Each hosting star's own reflex-offset "wobble" (schema v20) --
-        # see `Star.reflex_offset_x`'s own docstring and
+        # Each hosting star's own reflex-offset "wobble" (schema v20): see
+        # `Star.reflex_offset_x`'s own docstring and
         # `orbits.calculate_reflex_offset`. Positions are now final (planet
         # placement/validation above is done), so this is computed once,
         # here, same as everything else in this pass.
         self._refresh_wobble()
 
-        # Decided once, here, at generation time -- __str__ (which may be called
-        # more than once) reads this rather than re-rolling and double-counting
-        # system_flavor_count on every render.
+        # Decided once, here, at generation time: the pages read this (`describe`)
+        # rather than rolling again, so `system_flavor_count` counts it once.
         self.system_flavor_text = None
         if draw.random() < tuning.FLAVOR_CHANCE_SYSTEM and self.system_config.system_flavor_count < tuning.MAX_FLAVOR_TOTAL:
             option = flavor_tree.draw_line("system", None, star=self.primary_star)     # GEN.1430: the system scope of the flavor tree, drawn on the system's own stream
@@ -497,11 +501,11 @@ class StarSystem:
             log.debug("System flavor text: none (roll failed FLAVOR_CHANCE_SYSTEM or MAX_FLAVOR_TOTAL reached).")
 
         # All planets and moons are generated without life data (see physics.planets's
-        # module docstring). Apply it now, in one pass over the finished system, so
-        # evolutionary timelines are computed against the star's final, planet-adjusted
-        # age rather than its provisional pre-adjustment one. Flavor text is decided
+        # module docstring). The life data pass below applies it, in one pass over the
+        # finished system, so evolutionary timelines are computed against the star's
+        # final age (the one it was made with, GEN.1546). Flavor text is decided
         # in the same pass (after life data, since it reads life_stage) so it
-        # too is a fixed, pre-rendered fact rather than something __str__ rolls.
+        # too is a fixed fact before anything is rendered.
         with log.timed_phase("late accretion pass"):
             late_accretion.apply(self.all_planets, self.lost_reservoirs)      # GEN.1493: the belts are final, so the air of a rocky planet reads them for its late accretion
             cosmic_dust.apply(self.all_planets, [(self.star, self.comets), (getattr(self, "secondary_star", None), self.secondary_comets)])      # GEN.1542: the dust each takes in decides V8 of its sulfur cloud (with the hypotheses on)
@@ -545,8 +549,8 @@ class StarSystem:
                           f"without {' or '.join(self.unmet_requirements)}")
         self._fill_light_ledger()      # GEN.1465: the light and ultraviolet each body gets from each star, on the final bodies
         # The system takes the name the star was generated (or configured)
-        # with; every star, planet and moon inside it is named from that --
-        # see names/bodies.py.
+        # with; every star, planet and moon inside it is named from that
+        # (see names/bodies.py).
         self._name = self.star.name
         self.star_words = None
         self.assign_names()
@@ -573,6 +577,7 @@ class StarSystem:
 
     @name.setter
     def name(self, value):
+        """Renames the system: a wide pair's system keeps the name itself; any other system's star carries it."""
         self._name = value
         if self.binary_type != "wide":
             self.star.name = value
@@ -766,12 +771,16 @@ class StarSystem:
         dark_nodes = {dark.parent_node_no for dark in self.dark_members}
 
         def clean(number):
+            """Whether node `number` can hold planets of its own: a `close` node with no dark member under it, two children
+            (stars or nodes) and every node below it clean as well."""
             return (nodes[number].kind == "close" and number not in dark_nodes and len(star_children[number]) + len(sub_nodes[number]) == 2
                     and all(clean(sub) for sub in sub_nodes[number]))
 
         proxies = {}
 
         def proxy_of(number):
+            """The host of node `number`: the system's own `star` for the system's close pair, else a `PairHost` of the node's
+            two sides (a side that is a node is that node's host), made once and kept in `proxies`."""
             if number == own and self.binary_type == "close":
                 return self.star
             if number not in proxies:
@@ -951,10 +960,10 @@ class StarSystem:
         name (see `names/tree_names.py` and `names/bodies.py` for the scheme).
 
         Args:
-            name (str, optional): A new system name to adopt first --
-                `store.insert_star_system` passes the name uniqueness
-                reservation settled on, which may carry a decoration the
-                generated name didn't.
+            name (str, optional): A new system name to adopt first:
+                `store.insert_star_system` and `store._set_reserved_name`
+                pass the name the uniqueness reservation settled on, which
+                may carry a decoration the generated name didn't.
         """
         if name is not None:
             self.name = name
@@ -984,10 +993,9 @@ class StarSystem:
 
     def _generate_comets(self, star, ceiling_au=None, planets=()):
         """
-        Rolls this star's own native comet population (see
-        `cometData.Comet` -- contrast the always-standalone, unbound
-        `roguePlanetData.InterstellarComet`, which `StarSystem` never
-        generates).
+        Rolls this star's own native comet population (see `comet.Comet`;
+        the unbound `phenomena.rogue.InterstellarComet`, which always
+        stands alone, is never made here).
 
         Comets deliberately don't participate in the planet-slot
         generation/retry loop above (`_generate_planets`/
@@ -999,15 +1007,17 @@ class StarSystem:
         for a comet to satisfy there. Instead this rolls independently,
         once per star, honoring `SystemConfig.COMETS`'s tri-state contract
         the same way `ASTEROID_BELT`/`HABITABLE_WORLD` do elsewhere:
-        `True` forces at least `tuning.SYSTEM_COMET_COUNT_RANGE[0]`
-        comets, `False` forces none, `None` rolls the chance of
+        `True` always draws a count from `tuning.SYSTEM_COMET_COUNT_RANGE`
+        (a star with a `ceiling_au` can keep fewer, see below), `False`
+        forces none, `None` rolls the chance of
         `comet_abundance.presence_chance` (GEN.1775): certain for a star with
         an outer disk a giant scattered, else `tuning.SYSTEM_COMET_CHANCE`
-        times the galaxy's comet abundance tier (none on `science`).
+        times the galaxy's comet abundance tier (none on `science`), then
+        scaled by the `comets` prevalence (`prevalence.scaled_chance`).
 
         Args:
             star: The `Star` or `PairHost` this comet population is
-                 bound to -- its `.mass` (the pair's own combined mass for
+                 bound to. Its `.mass` (the pair's own combined mass for
                  a close/P-type binary proxy, via `PairHost.mass`)
                  drives each comet's own orbital period, the same
                  `star.mass` a `Planet`'s own period calculation reads.
@@ -1070,14 +1080,14 @@ class StarSystem:
     @staticmethod
     def _reflex_children(planets):
         """
-        Builds the `(mass_kg, x_au, y_au, z_au)` list `utils.
-        calculate_reflex_offset` expects, out of a `planets`-shaped list
-        (the orbiters of `self.hosts`) -- excludes
-        `AsteroidBelt` entries (`body_type == 'a'`), which carry no mass
-        anywhere in this codebase (see `AsteroidBelt`'s own class
-        docstring), the same exclusion `store.advance_orbital_phases`'s own
-        `planets`-table `UPDATE`s get for free (asteroid belts are stored
-        in their own separate table).
+        Builds the `(mass_kg, x_au, y_au, z_au)` list
+        `orbits.calculate_reflex_offset` expects, out of a `planets`-shaped
+        list (the orbiters of `self.hosts`). It leaves out the
+        `AsteroidBelt` entries (`body_type == 'a'`): a belt is spread all
+        round its orbit and has no one position to pull the star toward.
+        `store.advance_orbital_phases` leaves them out the same way, since
+        it sums the `planets` table and belts are stored in a table of
+        their own.
 
         Args:
             planets (list): `Planet`/`AsteroidBelt` objects.
@@ -1438,46 +1448,48 @@ class StarSystem:
 
     def _generate_planets(self, star, habitable_zone, orbit_ceiling_au, apply_guarantees=True):
         """
-        Builds a fresh, sequentially-placed list of planets/asteroid belts
-        around `star` -- extracted out of `__init__` so it can be retried
-        wholesale (same star, fresh positions) when the result doesn't
-        satisfy an explicitly requested `ASTEROID_BELT` guarantee or
-        `HABITABLE_WORLD` request (see `__init__`'s own retry loop), and so it can be
-        called independently for each star of an S-type (wide) binary.
+        Builds a fresh, sequentially-placed list of planets around `star`
+        (and the belts a `SLOTS` list names; the belts of the chain come
+        afterwards, in `_add_belts`). It is a method of its own so
+        `__init__`'s retry loop can run it again wholesale (same star, fresh
+        positions) when the system doesn't satisfy a requested
+        `ASTEROID_BELT`, habitable world or `CONDITIONS`, and so it can be
+        called on its own for each host of the system (`_build_host`).
 
         Args:
-            star (Star): The star to generate this list around -- `self.star`
+            star (Star): The star to generate this list around: `self.star`
                 for a single star or a P-type (close) binary's merged
-                proxy, or `self.primary_star`/`self.secondary_star`
-                individually for an S-type (wide) binary.
-            habitable_zone (tuple): `(inner_au, outer_au)` -- `star`'s own
+                proxy, `self.primary_star`/`self.secondary_star`
+                individually for an S-type (wide) binary, a member star of
+                the tree, or an inner pair node's proxy.
+            habitable_zone (tuple): `(inner_au, outer_au)`: `star`'s own
                 habitable zone, passed explicitly rather than re-read from
                 `star.habitable_zone` inline so every call site is
                 self-documenting about which zone this list is placed
                 against.
             orbit_ceiling_au (float): The AU distance beyond which no
-                further slot is placed -- see `_orbit_ceiling_au`, which
-                every caller uses to compute this (a star's own
-                `system_perimeter`, or for an S-type binary star, the
-                tighter of that and its companion-driven
-                `a_crit_au`). This method itself doesn't need to know
-                binaries exist at all.
-            apply_guarantees (bool): Whether `system_config.HABITABLE_WORLD`'s
-                odds, `ASTEROID_BELT`'s forced placement and `system_config.SLOTS`'s
-                explicit per-orbit spec apply to this call. True (the
-                default) for a single star, a P-type proxy, and an S-type
-                binary's primary. False only for an S-type binary's
-                SECONDARY: its list is always fully, independently random,
-                never a `SLOTS` override, a habitable-world request or a forced
-                asteroid-belt placement -- otherwise a hand-authored
-                `SLOTS` scenario or `HABITABLE_WORLD=True` request would
-                be ambiguous between "the primary's Nth slot" and "the
-                secondary's Nth slot".
+                further slot is placed (see `_orbit_ceiling_au`, which
+                every caller uses to compute this: a star's own
+                `system_perimeter`, or the tighter of that and the
+                companion-driven `a_crit_au` the clearance ledger gives a
+                star with a companion, then the place's own limit). This
+                method itself doesn't need to know binaries exist at all.
+            apply_guarantees (bool): Whether the request for a habitable
+                world (`_habitable_requested`), `system_config.CONDITIONS`
+                and `system_config.SLOTS`'s explicit per-orbit spec apply
+                to this call. True only for the system's own host (a single
+                star, a P-type proxy, or an S-type binary's primary). False
+                for every other host (a wide pair's secondary, a member
+                star, a node's proxy): its list is always fully,
+                independently random, never a `SLOTS` override, a request
+                or forced conditions, since otherwise a hand-authored
+                `SLOTS` scenario or a request would be ambiguous between
+                "the primary's Nth slot" and another star's.
 
         Returns:
             list: Newly generated `Planet`/`AsteroidBelt` objects, in
                  orbital order. Does not touch the orbiters of `self.hosts` or
-                 the hosts' lists -- the caller assigns the result
+                 the hosts' lists: the caller assigns the result
                  to whichever one applies.
         """
         if pulsar_planets.applies(star):
@@ -1526,19 +1538,18 @@ class StarSystem:
 
                     # Each successive slot's minimum spacing scales with the
                     # previous object's own Hill radius, which itself scales
-                    # with its distance -- for a system with many objects
+                    # with its distance; for a system with many objects
                     # (especially several giant planets around a massive
                     # star), that compounds geometrically. `orbit_ceiling_au`
                     # (the star's own Hill sphere relative to the galaxy, or
-                    # for an S-type binary star, the tighter of that and its
-                    # companion-driven stability limit -- see
-                    # `_orbit_ceiling_au`) is the real physical boundary past
-                    # which nothing is gravitationally bound to this star at
-                    # all -- stop adding slots once the sequential spacing
-                    # would place one beyond it, rather than letting that
-                    # compounding run unbounded. A system that runs out of
-                    # stable room this way simply ends up with fewer objects
-                    # than `system_objects` estimated, the same
+                    # the tighter of that and a companion-driven stability
+                    # limit, see `_orbit_ceiling_au`) is the real physical
+                    # boundary past which nothing is gravitationally bound to
+                    # this star at all: stop adding slots once the sequential
+                    # spacing would place one beyond it, rather than letting
+                    # that compounding run unbounded. A system that runs out
+                    # of stable room this way simply ends up with fewer
+                    # objects than `system_objects` estimated, the same
                     # physically-honest outcome a real protoplanetary disk of
                     # finite extent would produce.
                     if estimated_distance > orbit_ceiling_au:
@@ -1598,7 +1609,8 @@ class StarSystem:
     def _add_trojan_planets(self):
         """
         The whole planets at L4 and L5 of the giants (GEN.1151, `generation/trojan_planet.py`): each made from its giant's orbit, put in its star's list after the giant and settled as a promoted belt planet is. Made once the planets, belts and
-        ages are final, before the irregular moons (they may catch bodies for these too). A system whose bodies the author named (`SLOTS`, `NUM_ORBITS`) is left as written.
+        ages are final, before the irregular moons (they may catch bodies for these too). A system whose bodies the author named (`SLOTS`, `NUM_ORBITS`) is left as written, and
+        one asked for no planets (`PLANETS` False) gets none.
         """
         config = self.system_config
         if config.SLOTS or config.NUM_ORBITS is not None or config.PLANETS is False:
@@ -1614,8 +1626,9 @@ class StarSystem:
 
     def _add_trojan_regions(self):
         """
-        The trojan regions of the giants (GEN.1150, `trojan_region.build`): the L4 and L5 swarm of each giant that swept an outer disk, put at the end of the list of the star that giant orbits. They are made
-        once the planets, belts and moons are final, so the spacing pass never sees a body that shares a giant's orbit. A system whose bodies the author named (`SLOTS`, `NUM_ORBITS`) is left as written.
+        The trojan regions of the giants (GEN.1150, `trojan_region.build`): the L4 and L5 swarm of each giant that swept an outer disk, put at the end of the list of the star that giant orbits
+        (the system's own host and a wide pair's secondary; a member star or a pair node gets none). They are made once the planets, belts and moons are final, so the spacing pass never sees
+        a body that shares a giant's orbit. A system whose bodies the author named (`SLOTS`, `NUM_ORBITS`) is left as written, and one asked for no planets (`PLANETS` False) gets none.
         """
         config = self.system_config
         if config.SLOTS or config.NUM_ORBITS is not None or config.PLANETS is False:
@@ -1670,7 +1683,8 @@ class StarSystem:
         age_myr, mass_sol = star.age * 1.0e3, _kg_to_msun(remnant_orbits.formation_mass_kg(star))
         formation_kg, snow_line_au = remnant_orbits.formation_mass_kg(star), star.snow_line_au
 
-        def solids(distance_au):                     # the disk's solids the dust rings share the belt's mass by: the nebula of the belt's own origin (`belt_mass.primordial_mass_earth`)
+        def solids(distance_au):
+            """The disk's solids at `distance_au`, g/cm^2, that the dust rings share the belt's mass by: the nebula of the belt's own origin (`belt_mass.primordial_mass_earth`)."""
             return planet_mass.solids_surface_density_gcm2(distance_au, formation_kg, snow_line_au)
 
         brightest = None
@@ -1720,7 +1734,8 @@ class StarSystem:
     def capture_windows(self, star):
         """
         The capture windows of the planets of `star` (GEN.1082, `physics/capture_windows.py`): the giant-giant instabilities its architecture holds and their close encounters; none for a star
-        whose planets were not built from an architecture (a requested belt or a `SLOTS` system). Not stored.
+        whose planets were not drawn from an architecture (a pulsar's planets, a planetary nebula's pair, a black hole with no disk, or a system loaded from the database, which keeps
+        no architecture). Not stored.
         """
         for planned, architecture in getattr(self, "architectures", ()):
             if planned is star:
@@ -1797,17 +1812,20 @@ class StarSystem:
     def _orbit_ceiling_au(self, star):
         """
         The AU distance beyond which `_generate_planets` stops placing
-        slots around `star` -- that star's own Hill sphere relative to the
-        galaxy (`system_perimeter`), or, for a star that is one constituent
-        of an S-type (wide) binary, the tighter of that and its
-        companion-driven Holman & Wiegert stability limit (`a_crit_au`,
-        see `Star.a_crit_au`'s own docstring). `a_crit_au` is `None` for a
-        single star or either star of a P-type (close) binary (whose
-        merged `PairHost` never sets it), so this is a no-op
-        fallback to `system_perimeter` alone in those cases.
+        slots around `star`: that star's own Hill sphere relative to the
+        galaxy (`system_perimeter`), or, for a star with a companion, the
+        tighter of that and its companion-driven Holman & Wiegert stability
+        limit (`a_crit_au`, which `build_ledger` sets from the clearance
+        ledger for every host something hangs beside: each star of a wide
+        pair, each member star of the tree, and a close pair's or an inner
+        pair node's proxy below a wider orbit; see `Star.a_crit_au`'s own
+        docstring). `a_crit_au` is `None` for a lone star and for a close
+        pair at the root of the tree, so this is a no-op fallback to
+        `system_perimeter` alone in those cases
+        (`validation.orbit_ceiling_au`).
 
         The place's passing systems cut it further (GEN.325): the largest orbit whose expected number of ionizing passes
-        over the star's age is one (`place_terms.planet_limit_au`), a few hundred AU in the Sun's neighbourhood and a few
+        over the star's age is one (`place_terms.planet_limit_au`), a few hundred AU in the Sun's neighborhood and a few
         AU in a nuclear disk. Comets keep their own ceiling (`validation.orbit_ceiling_au`).
 
         Args:
@@ -1828,9 +1846,10 @@ class StarSystem:
         (`mass_loss.engulfment_radius_au`, GEN.318) around a white dwarf (whose
         progenitor's giant phases reached that far). A close binary's proxy takes
         the larger of its two stars. 0 for anything else. A white dwarf of a forced
-        type (no model progenitor) leaves nothing out when a habitable world or a
-        `SLOTS` list is asked for (`explicit_request`): the request names a world
-        around it, and its giant phase is no part of what was specified.
+        type (no model progenitor) leaves nothing out when the config asks for
+        conditions or lists its slots (`explicit_request`, `_explicit_request`):
+        the request names bodies around it, and its giant phase is no part of
+        what was specified.
         """
         radius_au = 0.0
         for member in getattr(star, "leaf_stars", None) or getattr(star, "stars", None) or [star]:
@@ -1943,7 +1962,8 @@ class StarSystem:
     def _holds_its_disk(self, star):
         """
         Whether `star` still holds its own protoplanetary disk (GEN.1552: `disk_kind` of class 0, I or II, which the star was given by its age and its own dispersal time, `pre_main_sequence.dispersal_yr`), so it holds no
-        bodies yet, planets or belts: they stand once the disk is gone, and the belts are the debris that follows. A config that asks for a class or lists its slots overrides it. A close pair's disk is its primary's.
+        bodies yet, planets or belts: they stand once the disk is gone, and the belts are the debris that follows. A config that asks for conditions or lists its slots (`_explicit_request`) overrides it.
+        A close pair's disk is its primary's.
         """
         holder = star.stars[0] if isinstance(star, PairHost) else star
         return getattr(holder, "disk_kind", None) in pre_main_sequence.DISK_KINDS and not self._explicit_request()
@@ -1951,7 +1971,7 @@ class StarSystem:
     def _too_massive_for_planets(self, star):
         """
         Whether `star` is at or above `tuning.PLANET_HOST_MAX_MASS_SOLAR` at birth (GEN.1866): such a star (a Wolf-Rayet, O or heavy B star) keeps no planets, though its disk is gone by its age (`_holds_its_disk`), and no round
-        belt member is promoted to one; its belts stand. A close pair's mass is its primary's. A config that asks for a class or lists its slots overrides it.
+        belt member is promoted to one; its belts stand. A close pair's mass is its primary's. A config that asks for conditions or lists its slots (`_explicit_request`) overrides it.
         """
         holder = star.stars[0] if isinstance(star, PairHost) else star
         mass_sol = getattr(holder, "initial_mass_sol", None) or _kg_to_msun(holder.mass)
@@ -1961,12 +1981,13 @@ class StarSystem:
         """
         Removes, in place, the bodies `star`'s age and history rule out: a
         star that still holds its own disk (`_holds_its_disk`, GEN.1552) has no
-        planets and no belts yet, and every body whose inner edge lies
-        inside `_engulfment_radius_au` is gone, and so is every planet of a star too massive to hold any (`_too_massive_for_planets`, GEN.1866; its belts stand) (a belt that reaches past it keeps the part outside, `remnant_orbits.engulf_belt`). An explicitly required
-        habitable world or `SLOTS` list overrides the age rule: a random
-        star is never that young when a habitable world is required
-        (`stellarEvolution.sample_living_star`), so this only lets a
-        specified young type (an O star) keep what was asked for.
+        planets and no belts yet; every body whose inner edge lies inside
+        `_engulfment_radius_au` is gone (a belt that reaches past it keeps the
+        part outside, `remnant_orbits.engulf_belt`); and so is every planet of
+        a star too massive to hold any (`_too_massive_for_planets`, GEN.1866;
+        its belts stand). Forced conditions or a `SLOTS` list
+        (`_explicit_request`) override the disk and the mass rules, so a
+        specified young or heavy type (an O star) keeps what was asked for.
         """
         explicit_request = self._explicit_request()
         engulfed_au = self._engulfment_radius_au(star, explicit_request)
@@ -1988,34 +2009,38 @@ class StarSystem:
 
     def _validate_cross_star_clearance(self):
         """
-        For an S-type (wide) binary, prunes the outermost planet from
-        whichever star's list gravitationally encroaches on the other
-        star's own outermost planet, using a [R1583]-derived mutual
-        Hill radius between the two systems' outermost bodies.
+        For an S-type (wide) binary, prunes bodies from whichever star's
+        list gravitationally encroaches on a body of the other star, using
+        a [R1583]-derived mutual Hill radius between the two bodies
+        (`validation.cross_star_clearance`). Every body of one star is held
+        against every body of the other (GEN.1460), not only the two
+        outermost, though a pair of outermost bodies is still the usual
+        worst.
 
         Each star's own [R1990] `a_crit_au` (see
         `_orbit_ceiling_au`) only guarantees a *test particle* is long-term
-        stable there -- a real generated planet carries its own mass and
-        Hill sphere, so the two stars' outermost planets (the ones nearest
-        the gap between the stars) can still encroach on each other even
-        though each individually respects its own star's `a_crit_au`. This
-        is a physically-motivated EXTENSION of Gladman's mutual-Hill-radius
-        criterion, not a literal application of it: Gladman's own
-        derivation assumes both bodies orbit the SAME central star, but
-        here they orbit two different ones. `M_relevant` (Gladman's
-        "central mass") is taken as the pair's COMBINED mass
-        (`primary_star.mass + secondary_star.mass`) -- the same
-        "combined mass governs the pair's local dynamics" reasoning
-        the wide pair's stability limit already applies via `mu` in the Holman & Wiegert
+        stable there: a real generated planet carries its own mass and
+        Hill sphere, so the two stars' planets (above all the outermost
+        ones, nearest the gap between the stars) can still encroach on each
+        other even though each individually respects its own star's
+        `a_crit_au`. This is a physically-motivated EXTENSION of Gladman's
+        mutual-Hill-radius criterion, not a literal application of it:
+        Gladman's own derivation assumes both bodies orbit the SAME central
+        star, but here they orbit two different ones. `M_relevant`
+        (Gladman's "central mass") is taken as the pair's COMBINED mass
+        (`primary_star.mass + secondary_star.mass`), the same "combined
+        mass governs the pair's local dynamics" reasoning the wide pair's
+        stability limit already applies via `mu` in the Holman & Wiegert
         formula, and a reasonable proxy specifically near the gap between
         the two disks, where both stars' gravity is comparably significant
         (that's the entire reason `a_crit_au` exists in the first place).
 
-        Computes the worst-case center-to-center separation between the two
-        stars' outermost planets as `the pair's periapsis -
-        outer_primary.distance - outer_secondary.distance` -- the conservative case where the two
-        planets' independent, uncorrelated `orbital_phase_deg` happen to
-        point directly at each other along the binary axis. This is
+        Computes the worst-case center-to-center separation between two
+        bodies, one of each star, as `the pair's periapsis - edge_p -
+        edge_s` (each body's outer edge, `validation.edge_au`): the
+        conservative case where the stars are at their closest approach and
+        the two bodies' independent, uncorrelated `orbital_phase_deg` happen
+        to point directly at each other along the binary axis. This is
         deliberately the worst case, not an average: nothing in this
         generator correlates a primary-planet's instantaneous phase against
         a secondary-planet's (each is rolled independently, and
@@ -2023,45 +2048,40 @@ class StarSystem:
         it's the only separation value that stays valid across the whole
         orbital cycle, not just at generation time.
 
-        If that worst-case gap is smaller than
-        `constants.GLADMAN_MUTUAL_HILL_STABILITY_FACTOR` mutual
-        Hill radii, the offending outermost planet is removed -- starting
-        with whichever star's outermost planet has the least margin to its
-        own `a_crit_au` -- and the check repeats until clearance holds or
-        one star's planet list is exhausted of real planets. Framed
-        physically as the companion star's gravity "clearing"/"capturing"
-        that orbital slot, the same spirit as `_generate_planets`'s own
-        documented "runs out of stable room" behavior.
+        While any pair's worst-case gap is smaller than
+        `constants.GLADMAN_MUTUAL_HILL_STABILITY_FACTOR` mutual Hill radii
+        (which grow with the two bodies' masses, so a heavy inner planet can
+        need more room than a light outer one), the worst pair loses one
+        body: the one whose star has the least room left to its own
+        `a_crit_au`. The check repeats until every pair clears or one star's
+        list is empty. Framed physically as the companion star's gravity
+        "clearing"/"capturing" that orbital slot, the same spirit as
+        `_generate_planets`'s own documented "runs out of stable room"
+        behavior.
 
-        A star's "outermost" object can be an `AsteroidBelt` as well as a
-        `Planet` -- found as whichever object has the greatest outer edge
-        (`upper_limit` for a belt, `distance` for a planet), not just the
-        list's last element, since the belt-aware placement fix in
-        `_distance_avoiding_belts` no longer guarantees a strictly
-        distance-sorted list. A belt has no discrete mass/Hill sphere, so
-        the Gladman mutual-Hill-radius criterion below only applies when
-        BOTH stars' outermost objects are real planets; if either one is a
-        belt, this falls back to a plain geometric non-overlap requirement
-        (worst-case gap must clear `tuning.
-        MIN_ASTEROID_BELT_SEPARATION`, the same fixed buffer
-        `validate_system` already uses between same-star neighbors),
-        since a belt has no mass to derive a dynamical-stability margin
-        from in the first place.
+        A belt has no Hill sphere of its own, so the Gladman
+        mutual-Hill-radius criterion only applies when BOTH bodies of a pair
+        are planets; if either one is a belt, this falls back to a plain
+        geometric non-overlap requirement (the worst-case gap must clear
+        `tuning.MIN_ASTEROID_BELT_SEPARATION`, the same fixed buffer
+        `validate_system` already uses between same-star neighbors).
 
         As the equal-mass, circular-orbit sanity check in
         `orbits.holman_wiegert_critical_semimajor_axis`'s own docstring
         shows (`a_crit_au` sitting at roughly 0.27-0.30 * a_bin for that
         case, comfortably under half of `a_bin`), this should rarely
-        trigger for ordinary wide, low-eccentricity pairs -- it exists as a
+        trigger for ordinary wide, low-eccentricity pairs: it exists as a
         safety net for tight/eccentric edge cases and `MAX_PLANETS=True`-
         forced systems, where both stars' lists are pushed all the way out
         to their own `a_crit_au`.
 
         Called from `__init__`'s retry loop only after both lists reflect
-        their own truly final positions -- each star's own `validate_system`
-        pass and `validation.trim_to_orbit_ceiling` trim have already run -- so the
-        worst-case gap below is computed from real, final distances rather
-        than positions `validate_system` might still push outward.
+        their own truly final positions (each star's own `validate_system`
+        pass and `validation.trim_to_orbit_ceiling` trim have already run),
+        so the worst-case gap is computed from real, final distances rather
+        than positions `validate_system` might still push outward; and again
+        by `_settle_to_final_age` when its spacing pass moved or trimmed a
+        body.
 
         Mutates the orbiters of `self.hosts` in place. No-op if
         `binary_type != "wide"` or either list is empty.
@@ -2071,11 +2091,12 @@ class StarSystem:
     def to_dict(self):
         """
         Returns a JSON-serializable dict of the entire generated object
-        graph: this system's config, star (polymorphic -- includes nested
-        primary/secondary if a P-type/close binary), every planet/belt (in
-        orbital order, each recursively including its own moons), and the
-        system-level flavor text (see TODO.md's Phase 0 fix, which moved
-        this to generation time so it's a plain, idempotent read here).
+        graph: this system's config, star (polymorphic: it includes the
+        nested primary/secondary of a P-type/close binary), every
+        planet/belt of every host (in orbital order, each recursively
+        including its own moons), the comets, the tree of stars, and the
+        system-level flavor text (made at generation time, so it's a plain,
+        idempotent read here).
 
         `binary_type` (`None`/`"close"`/`"wide"`) is the authoritative
         discriminator; `is_binary` is stored alongside it and means "this
@@ -2083,31 +2104,34 @@ class StarSystem:
         `secondary_planets` are only non-empty when `binary_type == "wide"` (a
         P-type binary's secondary is already nested inside `star`, the
         `PairHost` dict). `secondary_planets` is the wide binary
-        secondary's own independently-generated planet list -- empty for
+        secondary's own independently-generated planet list, empty for
         every other configuration.
 
         Deliberately omits `planet_count`/`belt_count`/`moon_count`/
         `hab_count`/`m_count` (bookkeeping recomputed on load via
         `count_objects`/`count_habitable`, never trusted from disk) and
-        `stars`/`primary_star` (resolvable from `star`/`secondary_star`
-        alone -- see `from_dict`).
+        `stars`/`primary_star` (resolvable from `star`, `secondary_star`
+        and `member_stars` alone; see `from_dict`).
 
         Note: a system anchored by a `phenomena.compact_remnant.BlackHole`/
         `NeutronStar` (see `StarSystem.__init__`'s `compact_remnant`
         parameter) serializes its `star` dict with that subclass's own
         extra fields intact, but `from_dict` has no `star_kind`
         discriminator to reconstruct it as anything other than a plain
-        `Star` -- round-tripping such a system through JSON is not
-        currently supported (`phenomenonGen.py`, the only caller that
-        creates one, never serializes to JSON -- only `store.py`'s direct,
-        non-`to_dict`-based read/write path, via `insert_star_system`/
-        `load_star_system`, persists such a system today).
+        `Star`, so round-tripping such a system through this JSON is not
+        supported. `store.py`'s own read/write path, which does not use
+        `to_dict` (`insert_star_system`/`load_star_system`), persists such
+        a system.
 
         Returns:
             dict: `schema_version`, `name`, `star_words`, `system_config`, `star`, `is_binary`,
                  `binary_type`, `secondary_star`, `planets`,
                  `secondary_planets`, `comets`, `secondary_comets`,
-                 `system_flavor_text`.
+                 `system_flavor_text`, `binary_planetary_wobble_x`/`_y`/`_z`,
+                 `runaway_class`, `runaway_speed_kms`, `planetesimals_ejected_kg`,
+                 `runaway_origin`, `runaway_direction`, and the tree:
+                 `orbit_nodes`, `member_stars`, `member_planets`, `node_planets`,
+                 `star_slots` and `dark_members`.
         """
         is_wide = self.binary_type == "wide"
         return {
@@ -2146,7 +2170,7 @@ class StarSystem:
         """
         Reconstructs a `StarSystem` from a dict in the shape `to_dict()`
         produces, without re-running any generation (`__init__` is bypassed
-        via `object.__new__`) -- this is a pure, faithful replay of
+        via `object.__new__`): this is a pure, faithful replay of
         already-decided data, not a new roll. A seed reproduces a system
         only as part of its galaxy and on the release that made it
         (GEN.39), so the actual decided values are stored and read back
@@ -2154,24 +2178,23 @@ class StarSystem:
 
         This is the single place that resolves both shared back-references
         once and re-attaches the same instances everywhere: `system_config`
-        is built once and threaded into every child; `star` is built once
-        (via a `binary_type` discriminator choosing `Star.from_dict` vs.
-        `PairHost.from_dict`) and threaded into every top-level
-        `Planet`/`AsteroidBelt` of the primary host. For a
-        P-type (close) binary, the secondary star is deliberately
-        reattached to the *same* shared `system_config` as everything else,
-        collapsing the generation-time-only asymmetry where
-        `StarSystem.__init__` gives the secondary its own deep-copied
-        config (`LARGE_STAR` forced `False`) -- that flag is only ever
-        consulted during `generate_star()`, so it has no meaning once a
-        star already exists to be reloaded. For an S-type (wide) binary,
-        `star` IS the primary (never wrapped), and the secondary is
-        reconstructed separately from `data["secondary_star"]`.
+        is built once and threaded into every child, every star included
+        (generation built them all under the one config too); `star` is
+        built once (via a `binary_type` discriminator choosing
+        `Star.from_dict` vs. `PairHost.from_dict`) and threaded into every
+        top-level `Planet`/`AsteroidBelt` of the primary host. For an
+        S-type (wide) binary, `star` IS the primary (never wrapped), and the
+        secondary is reconstructed separately from `data["secondary_star"]`.
+        The tree's member stars come from `data["member_stars"]`, and the
+        hosts are made again from the tree (`build_ledger`) before their
+        bodies are read in (`planets`, `secondary_planets`,
+        `member_planets`, `node_planets`).
 
-        Each item in `planets`/`secondary_planets` is dispatched to
-        `AsteroidBelt.from_dict` or `Planet.from_dict` based on its own
-        `body_type` (`'a'` vs. `'t'`/`'g'`), the same discriminator
-        `StarSystem` itself already uses to tell the two apart at runtime.
+        Each item of a host's list is dispatched to `AsteroidBelt.from_dict`
+        (`trojan_region.TrojanRegion.from_dict` for a belt with a Lagrange
+        point) or `Planet.from_dict` based on its own `body_type` (`'a'` vs.
+        `'t'`/`'g'`), the same discriminator `StarSystem` itself already
+        uses to tell the two apart at runtime.
 
         Args:
             data (dict): A dict in the shape `to_dict()` produces.
@@ -2221,6 +2244,7 @@ class StarSystem:
             system.stars = [star]
 
         def _load_objects(obj_data_list, obj_star):
+            """The bodies of one host, read from `obj_data_list` around `obj_star`, with each trojan linked to the giant at its distance."""
             objects = []
             for obj_data in obj_data_list:
                 if obj_data.get("body_type") == "a":
@@ -2266,15 +2290,15 @@ class StarSystem:
         system.runaway_origin = data.get("runaway_origin")
         direction = data.get("runaway_direction")
         system.runaway_direction = tuple(direction) if direction is not None else None
-        # Absent from an export written before names/bodies.py -- the star's
+        # Absent from an export written before names/bodies.py: the star's
         # own name was the system name then.
         system._name = data.get("name") or star.name
         star_words = data.get("star_words")
         system.star_words = tuple(star_words) if star_words else None
 
-        # Schema v20: absent on a pre-v20 save -- 0.0 (no wobble) is the
-        # correct default there, same "was implicitly zero before this
-        # field existed" reasoning as Star.reflex_offset_x's own docstring.
+        # Schema v20: absent on a pre-v20 save, where 0.0 (no wobble) is the
+        # correct default, the same "was implicitly zero before this field
+        # existed" reasoning as Star.reflex_offset_x's own docstring.
         system.binary_planetary_wobble_x = data.get("binary_planetary_wobble_x", 0.0)
         system.binary_planetary_wobble_y = data.get("binary_planetary_wobble_y", 0.0)
         system.binary_planetary_wobble_z = data.get("binary_planetary_wobble_z", 0.0)
@@ -2293,7 +2317,9 @@ class StarSystem:
         by `system_config.SLOTS`.
 
         Args:
-            star: The star the slot orbits (a belt reads its stored snow line, GEN.442).
+            star: The star the slot orbits (a belt reads its stored snow line, GEN.442). A planet slot is built around
+                `self.star`, which is this same star: only the system's own host takes `SLOTS` (`_generate_planets`'
+                `apply_guarantees`).
             slot_spec (dict): The slot specification, with a required "type"
                               key ("planet" or "asteroid_belt") and optional
                               "conditions"/"moons" keys (see `SystemConfig.SLOTS`).
@@ -2334,6 +2360,7 @@ class StarSystem:
             distance (float): Its orbital distance in AU.
             conditions (tuple, optional): The conditions the finished planet should meet.
             moon_count (int, optional): As `Planet`'s; the moons are added to the planet that is kept, not to every draw.
+            planned_objects (int, optional): As `Planet`'s: how many planets and belts the system planned for this star.
 
         Returns:
             Planet: The planet.
@@ -2476,11 +2503,11 @@ class StarSystem:
         This method iterates through the list of celestial objects in the system
         and tallies the number of each type. It distinguishes between planets and
         asteroid belts, and also counts the total number of moons orbiting the
-        planets. This information is used to provide a summary of the system's
-        composition in the `__str__` method.
+        planets. The totals are the system's `planet_count`, `belt_count` and
+        `moon_count`.
 
         Args:
-            planets (list, optional): Defaults to `all_planets` -- the whole
+            planets (list, optional): Defaults to `all_planets`, the whole
                 system's objects across every host. Pass one host's
                 `orbiters` explicitly to count just one star's own list, e.g. to check a HABITABLE_WORLD/
                 ASTEROID_BELT guarantee against the primary alone (see
@@ -2509,7 +2536,7 @@ class StarSystem:
 
         Args:
             planets (list, optional): See `count_objects`'s identical
-                parameter -- defaults to both stars' combined lists.
+                parameter: defaults to every host's combined lists.
 
         Returns:
             tuple: A tuple containing the total number of habitable worlds and
@@ -2582,6 +2609,7 @@ class StarSystem:
             baseline = {self._problem_key(problem) for problem in self._planet_problems(planets)}
 
             def keeps(group, baseline=baseline):
+                """Whether every problem of `group` is one the star's planets already had (`baseline`)."""
                 return all(self._problem_key(problem) in baseline for problem in self._planet_problems(group))
 
             outcome = planetPhysics.secular_exchange(planets, star.mass, star.age * 1.0e9, keeps) if bodies else "unchanged"
@@ -2664,12 +2692,15 @@ class StarSystem:
     def _settle_to_final_age(self):
         """
         Makes what the star's age touches again, now that it is final (GEN.961, GEN.985, GEN.992; the star's age is fixed when the star is made, GEN.1546, so
-        only the orbit can still move what an age touched). For every planet, in order: a giant sized from the radius tables is sized again at
-        that age and the mean light of its orbit and its interior and air are drawn again (`planets.settle_giant`); the tides of its orbit
-        and its captured moons' are taken again (`planets.settle_orbit`); a rocky planet and the moons of any planet made at a younger age
-        have their air, class, spin and what follows them made again (`planets.refinish_rocky`). Every draw is from a stream of the body's
-        own, so the run's stream does not move, and a body whose star's age did not move is left as drawn. It runs before the forced
-        habitable world, belt and class are judged, so they are judged on the finished classes.
+        only the orbit can still move what an age touched). In order: every planet's place and velocity (`finish_motion`, GEN.1548); the planets' pull on each
+        other (`_secular_exchange`, GEN.1450), the planets each belt sees (GEN.1492), the resonant chains (GEN.1049) and the planets' Kozai screen (GEN.1645);
+        each planet's tides, giant's size, envelope and chain oddities (`_settle_body` without the refinish); the spacing pass again where the settled
+        eccentricities broke its rule, and every star's ceiling (GEN.1783); the first air of the bodies built bare (`late_accretion.give_first_air`,
+        `finish_climate`); the moons' Kozai pumping (GEN.1447), resonances (GEN.1449) and tides, with the moons the pumps left unstable dropped; the
+        moons' own air, a warm water-rich body's tide (GEN.1760) and a rocky planet made again (`planets.refinish_rocky`); and last the tilts
+        (`settle_obliquity`, GEN.1454; `settle_moon_tilts`, GEN.1556). Every draw is from a stream of the body's own, so the run's stream does not move.
+        It runs before what the config asked for is judged for the record (`_unmet_requirements`, `habitable_request_status`), so that is judged on the
+        finished bodies.
         """
         with log.timed_phase("settle pass"):
             for obj in self.all_planets:    # GEN.1548: a body built bare has its position and velocity now, for the planets' pull on each other
@@ -2702,7 +2733,7 @@ class StarSystem:
                 if validation.trim_to_orbit_ceiling(planets, validation.orbit_ceiling_au(star)):
                     respaced = True
             if respaced and self.binary_type == "wide":
-                self._validate_cross_star_clearance()       # and the two stars' outermost bodies keep clear of each other
+                self._validate_cross_star_clearance()       # and the bodies of the two stars keep clear of each other (every pair, GEN.1460)
             # GEN.1548: the orbits are final, so the air, class and spin of the bodies built bare are made now, once, and their moons (bare, with their orbits) with them
             late_accretion.give_first_air(self.all_planets, self.lost_reservoirs)       # PERF.271: the belts and orbits are final, so the first air reads the late accretion the system gives, and the pass at the end finds most planets done
             for obj in self.all_planets:
@@ -2792,12 +2823,11 @@ class StarSystem:
                 validation.refresh_planet_reflex(planet, force=True)      # a planet whose moons all went since (Kozai-Lidov, a bar on habitable worlds) has no wobble left
         if self.binary_type == "close":
             # Circumbinary planets orbit the merged proxy, not either
-            # individual star (star_id IS NULL -- see schema.sql), so their
-            # combined pull is modeled as one shared wobble on the whole
-            # pair rather than split between primary/secondary -- splitting
-            # it would require solving a real 3+-body problem, out of scope
-            # (see the "Investigated and explicitly out of scope" plan note
-            # on a related, larger case).
+            # individual star (their `star_id` IS NULL, see schema.sql), so
+            # their combined pull is modeled as one shared wobble on the
+            # whole pair rather than split between primary/secondary:
+            # splitting it would require solving a real 3+-body problem,
+            # which is out of scope.
             self.binary_planetary_wobble_x, self.binary_planetary_wobble_y, self.binary_planetary_wobble_z = \
                 calculate_reflex_offset(self.star.mass, self._reflex_children(self.primary.orbiters))
         else:
@@ -2861,12 +2891,12 @@ class StarSystem:
 
         Kept as its own method, separate from `count_objects`, since
         `self.comets`/`self.secondary_comets` is its own list, not part of
-        the orbiters of `self.hosts` -- see `_generate_comets`'s
-        own docstring for why a comet doesn't share that list.
+        the orbiters of `self.hosts` (see `_generate_comets`'s own
+        docstring for why a comet doesn't share that list).
 
         Args:
             comets (list, optional): Defaults to `self.comets +
-                self.secondary_comets` -- both stars' combined comet
+                self.secondary_comets`, both stars' combined comet
                 population (for a single star or P-type binary,
                 `self.secondary_comets` is always `[]`).
 
@@ -2925,8 +2955,9 @@ class StarSystem:
         the star's orbit floor (`_orbit_floor_au`) are left out.
 
         Args:
-            star (Star): The star -- `self.star` for a single star or P-type binary, or individually `self.primary_star` or
-                `self.secondary_star` for an S-type binary (see `_generate_planets`, this method's only caller).
+            star (Star): The star: `self.star` for a single star or a P-type binary, individually `self.primary_star` or
+                `self.secondary_star` for an S-type binary, a member star of the tree, or an inner pair node's proxy (see
+                `_generate_planets`, this method's only caller).
             orbit_ceiling_au (float): The orbit ceiling of the star (`_orbit_ceiling_au`).
 
         Returns:
@@ -2946,12 +2977,15 @@ class StarSystem:
         disk_time_yr = disk_truncation.disk_time_yr(star)             # the age the star's disk is gone (GEN.1551): when the build's losses happen
 
         def plan_of(architecture, limit=None):
+            """The `planet_architecture.Plan` of `architecture`: the planets inside the star's orbit floor left out, the ones its birth
+            cluster pulled off taken out (`_strip_by_cluster`), and cut to `limit` slots when given."""
             floor_au = self._orbit_floor_au(star)
             if floor_au > 0.0:
                 architecture = architecture._replace(planets=tuple(s for s in architecture.planets if s.distance_au >= floor_au))
             return planet_architecture.Plan(self._strip_by_cluster(star, architecture), star.mass, star.snow_line_au, metal_ratio, fe_h, limit, sublimation_au, gas_factor)
 
         def built(maximum=False):
+            """The star's own architecture (`planet_architecture.build`) out to `outer_au`; `maximum` draws the most its disk holds."""
             return planet_architecture.build(star.mass, star.snow_line_au, metal_ratio, fe_h, outer_au, maximum=maximum, floor_au=sublimation_au, gas_factor=gas_factor, disk_time_yr=disk_time_yr)
 
         if config.PLANETS is False:
@@ -2970,9 +3004,10 @@ class StarSystem:
 
     def validate_system(self, planets=None):
         """
-        Spaces the orbits of `planets` (default the primary host's; pass the secondary host's orbiters for an S-type binary's secondary, whose list is spaced on its
-        own) by `validation.space_orbits`, which holds the Hill-radius and belt rules, then lets each planet built without its climate finish it at the
-        distance the spacing left it (GEN.1282).
+        Spaces the orbits of `planets` (default the primary host's; pass another host's orbiters, such as an S-type binary's secondary, whose list is spaced on
+        its own) by `validation.space_orbits`, which holds the Hill-radius and belt rules. A planet built without its climate (GEN.1282) that moves only
+        has its zone, Hill sphere and period follow it here (`validation.reconcile_moved_planet`): `_settle_to_final_age` finishes its climate once the
+        orbits are final (GEN.1548).
         """
         if planets is None:
             planets = self.primary.orbiters

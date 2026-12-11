@@ -8,7 +8,7 @@ Random generation hardly ever draws some classes (under 30 planets of O, P, T, V
 check that needs a number of bodies of every class (the property sheet fill audit, `describe/sheet.py`, UX.208) cannot
 use a plain sample. `fill` tops a sample up with systems generated under `SystemConfig.CONDITIONS` set to the conditions of the class
 (`condition_request.conditions_of_class`, GEN.688), which raises the odds of a planet of that class in each one (a request forces nothing, `util.request_odds`),
-until every class has enough planets or the tries run out. A test and admin helper: default generation never sets the switch.
+until every class has enough planets or the tries run out. A test and admin helper: default generation never sets `CONDITIONS`.
 
 Use:
 
@@ -28,7 +28,8 @@ TRIES_PER_BODY = 12
 
 
 def planet_counts(systems):
-    """`Counter` of the planet classes over the planets of `systems` (belts and comets have none)."""
+    """`Counter` of the planet classes over the planets of each system's primary star in `systems` (a companion's planets and
+    the moons are not counted; belts and comets have no class)."""
     counts = collections.Counter()
     for system in systems:
         counts.update(planet.planet_class for planet in system.primary.orbiters if hasattr(planet, "planet_class"))

@@ -29,12 +29,13 @@ from planetgen.util import draw
 
 
 DOCUMENT_FORMAT = describe.DOCUMENT_FORMAT
+"""str: The `--format` that writes the system's Document itself (`describe.describe`) as JSON, not a page rendered from it."""
 
 OUTPUT_FORMATS = (*render.FORMATS, DOCUMENT_FORMAT)
 """tuple: The formats `--output` writes: the text formats of `db.render`, then the Document itself."""
 
-# Tri-state options settable with `+name` (force True) / `-name` (force False).
-# Each maps directly onto a `SystemConfig` attribute of the same name.
+# Tri-state options settable with `+name` (force True) / `-name` (force False), and the system file's keys of the same
+# names: `(option name, the SystemConfig attribute it sets, what it asks for in words)`.
 TRISTATE_OPTIONS = [
     ("habitable_world", "HABITABLE_WORLD", "a habitable world"),
     ("asteroid_belt", "ASTEROID_BELT", "an asteroid belt"),
@@ -62,8 +63,9 @@ def load_system_file(path):
     docstrings for details): `star_type`, `name`, `age`, `num_orbits`,
     `slots`, `habitable_world`, `asteroid_belt`, `comets`, `large_star`, `moons`,
     `max_planets`, `intelligent_life`, `binary_system`, `wide_binary`,
-    `stars`, `max_stars`, `planets`, `flavor_chance_system`, `flavor_chance_planet`,
-    `max_planet_flavor`, `output`.
+    `stars`, `max_stars`, `planets`; and `flavor_chance_system`,
+    `flavor_chance_planet` and `max_planet_flavor`, which set this run's
+    flavor text chances (`apply_system_file`). Any other key is ignored.
 
     `slots`, if present, is a list whose entries are either `null` or an
     object with a required `"type"` ("planet" or "asteroid_belt") and, for
@@ -98,7 +100,9 @@ def load_system_file(path):
 def apply_system_file(system_config, data):
     """
     Applies a system specification (as loaded by `load_system_file`) onto a
-    `SystemConfig` instance.
+    `SystemConfig` instance. Each value is set as it comes: the command line
+    and the system form check them first (`system_file_problem`, GEN.2055).
+    The flavor keys change the `tuning` flavor chances for the whole process.
 
     Args:
         system_config (SystemConfig): The config object to update in place.
@@ -159,9 +163,9 @@ def build_system_config(args):
 
     Raises:
         SystemExit: If a habitable world and an asteroid belt are both
-                   forced while a large star is explicitly forbidden (see
-                   TRISTATE_OPTIONS's `large_star`) -- that combination has
-                   no room to be satisfied.
+                   forced while a large star is explicitly forbidden
+                   (`-large_star`): that combination has no room to be
+                   satisfied.
     """
     system_config = SystemConfig()
 
@@ -216,7 +220,8 @@ def build_system_config(args):
         program_constants.MAX_FLAVOR_TOTAL = 99
         program_constants.FLAVOR_CHANCE_PLANET = 1
 
-    # Intelligent life raises the odds of a habitable world as well; -intelligent_life leaves them alone.
+    # Either intelligent-life option implies +habitable_world (docs/reference/cli.md): +intelligent_life raises the odds of a
+    # civilization, -intelligent_life forbids one, and both raise the odds of a habitable world.
     if system_config.INTELLIGENT_LIFE is not None:
         system_config.HABITABLE_WORLD = True
 
@@ -409,13 +414,16 @@ class SystemFollower(followed.Follower):
     label = "Generate a system"
 
     def __init__(self, args):
+        """Keeps the run's arguments; `result` is `None` until the one unit comes back."""
         super().__init__(args)
         self.result = None
 
     def params(self):
+        """The parameters of the `system` command's one step for these arguments (`commands.build_steps`)."""
         return commands.build_steps("system", self.args)[0].params
 
     def on_result(self, unit, result):
+        """Keeps what the unit came back with (`system_do`'s `finish` piece)."""
         self.result = result
 
 
@@ -423,8 +431,9 @@ def run_system(args):
     """
     Generates one star system and saves it to the database, or, with
     `--output`, writes its page to a file (or stdout) and touches no
-    database at all -- the admin site's one-off system page runs it that
-    way (`src/planetgen/web/system_page.py`).
+    database at all. (The admin site's one-off system page draws its
+    system in its own process with `one_off` instead,
+    `src/planetgen/web/system_page.py`.)
 
     The run is one command through the wrapper (PERF.119, `generate-system`, one unit): a worker generates the system
     and this process says what it made. With `--output` nothing is saved, so the run is a maintenance one and does not
@@ -433,15 +442,18 @@ def run_system(args):
     A forced option the system can't meet is never saved silently
     (GEN.49): contradictory options are refused up front, and a system
     still missing a forced body after `SINGLE_SYSTEM_GENERATION_ATTEMPTS`
-    whole systems ends the run with an error, saving nothing.
+    whole systems is kept without it and saved with a warning, or, under
+    `--strict` (GEN.81), ends the run with an error, saving nothing.
 
     Args:
         args (argparse.Namespace): Validated arguments (`command ==
             "system"`).
 
     Raises:
-        SystemExit: On contradictory options, or when no attempt met every
-            forced option.
+        SystemExit: On contradictory options, when the run cannot start or
+            is stopped (no work queue, the generation slot busy, a stop asked
+            for), when the `--output` file cannot be written, or, under
+            `--strict`, when no attempt met every forced option.
     """
     system_config = build_system_config(args)
     conflict = single_system_conflict(system_config)
@@ -449,7 +461,7 @@ def run_system(args):
         log.error(f"{conflict[:1].upper()}{conflict[1:]}")
         raise SystemExit(1)
 
-    # With `--output` the run names no database: it touches none, and its plan is kept in its Redis record (`planrows.ledgered`).
+    # With `--output` the run names no database: it touches no galaxy, and its plan rows go to the configured control database (`planrows.control_connection`).
     args.database = None if args.output else wrapper.database_args(store.mysql_config_from_args(args))
     args.run_seed = draw.getrandbits(128)
     follower = SystemFollower(args)
@@ -534,6 +546,7 @@ def class_request_report(system, system_config):
             lines.append(f"Life class {life} asked for: {body.name} holds it (class {body.life_class}{body.life_class_variant or ''}).")
     return "\n".join(lines) or None
 
+
 def forced_oddity_ids(text):
     """The oddity ids a `--force-oddities` text names, as a tuple (upper case, in the order given). Raises `ValueError` for an unknown id."""
     ids = tuple(part.strip().upper() for part in text.split(",") if part.strip())
@@ -583,13 +596,14 @@ class _NoEngine:
     """What the pieces of a `system` unit ask of the engine's context (`state`, `step`, `advance`), with no engine behind it: nothing is stored or counted."""
 
     def __init__(self):
+        """An empty `state`, which the `generate` piece fills for the caller to read."""
         self.state = {}
 
     def step(self, label, total):
         """The second level of the bar: nothing shows it."""
 
     def advance(self, amount):
-        """Ditto."""
+        """A step forward on the second level of the bar: nothing counts it."""
 
 
 def one_off(args):

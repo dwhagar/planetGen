@@ -33,6 +33,7 @@ from planetgen.util import draw
 from planetgen.physics.orbits import calculate_reflex_offset, mutual_hill_radius_au
 from planetgen.physics import unit_registry as units
 
+# The unit converters the moon checks need, looked up once when the module loads.
 _km_to_au = units.converter("km", "au")
 _au_to_km = units.converter("au", "km")
 
@@ -203,7 +204,7 @@ def reconcile_moved_planet(planet):
         planetPhysics.end_stages_after_air(moon, planet.mass)        # GEN.704: the moon's star distance changed, so the dose, UV and score the spin ends with are re-run as a moved planet's are
     planetPhysics.orient_moons(planet)
 
-    # v20: planet.reflex_offset_x/y/z (this planet's own wobble from its moons -- see Planet.reflex_offset_x's docstring) depends on
+    # v20: planet.reflex_offset_x/y/z (this planet's own wobble from its moons, see Planet.reflex_offset_x's docstring) depends on
     # every moon's own mass/position, any of which the reconciliation above may just have moved. Recomputed unconditionally here,
     # the same "cheap, always recompute from current state" treatment store.advance_orbital_phases gives this same value.
     refresh_planet_reflex(planet, force=True)      # the reconciliation can have dropped every moon (`planets.drop_unstable_moons`): the wobble goes with them
@@ -232,7 +233,7 @@ def shift_belt(belt, amount):
 
 def reflex_children(bodies):
     """The `(mass_kg, x_au, y_au, z_au)` list `orbits.calculate_reflex_offset` takes, from a star's planets and belts: the
-    planets alone (a belt, `body_type` 'a', carries no mass anywhere in this codebase)."""
+    planets alone (a belt, `body_type` 'a', is spread all round its orbit and has no one position to pull the star toward)."""
     return [(p.mass, p.position_x, p.position_y, p.position_z) for p in bodies if p.body_type != 'a']
 
 
@@ -263,9 +264,9 @@ def space_orbits(planets):
 
     Two adjacent planets' minimum separation is enforced via their
     *mutual* Hill radius (`min_distance_after_au`, from the clearance ledger), not either one's own
-    individual Hill radius alone -- see
-    `tuning.MUTUAL_HILL_RADII_SEPARATION`'s docstring for why.
-    A belt has no mass/Hill-radius concept of its own, so any correction
+    individual Hill radius alone (see
+    `tuning.MUTUAL_HILL_RADII_SEPARATION`'s docstring for why).
+    A belt has no Hill radius of its own, so any correction
     involving one uses the single real planet's own `min_orbit_distance`
     (5 Hill radii) on whichever side of the belt the planet is
     (`min_distance_after_au` for a planet after a belt, which also holds it to the planets before the belt), or the fixed
@@ -301,10 +302,11 @@ def space_orbits(planets):
             # abs(distance_to_last) alone is exactly enough to cancel
             # the negative gap and land `planet` right on
             # `last_planet`'s own edge (upper_limit for a belt,
-            # distance for a planet) -- the real minimum separation
-            # (MIN_ASTEROID_BELT_SEPARATION or min_orbit_distance) is
-            # then added on top of THIS corrected position by the
-            # branches below. An earlier version of this line also
+            # apoapsis for a planet); the belt branch below adds the real
+            # minimum separation (MIN_ASTEROID_BELT_SEPARATION or
+            # min_orbit_distance) on top of THIS corrected position. A
+            # planet's branch does not use it: `min_distance_after_au`
+            # gives the whole distance it needs. An earlier version of this line also
             # added `last_planet.distance`, double-counting that
             # offset on top of the already-correct cancellation and
             # roughly doubling the corrected distance instead of
@@ -337,7 +339,7 @@ def trim_to_orbit_ceiling(planets, ceiling_au):
     Generation already keeps every body it places within the ceiling,
     but `space_orbits` (called afterward, to resolve spacing collisions
     between neighbors) only ever pushes a body's `distance` further
-    OUTWARD, never closer -- for the galactic-Hill-sphere ceiling that
+    OUTWARD, never closer. For the galactic-Hill-sphere ceiling that
     correction was never practically reachable (negligible next to a
     light-year-scale boundary), but a much tighter S-type `a_crit_au`
     ceiling makes it a real possibility. Trims from the end (outermost
@@ -402,9 +404,10 @@ def comet_lists(system):
 
 
 def _cross_star_threshold_au(system, outer_p, outer_s):
-    """The worst-case gap two wide-binary stars' outermost bodies must
-    keep: Gladman's mutual Hill criterion for two planets, else the
-    fixed belt separation."""
+    """The worst-case gap a pair of bodies, one of each star of a wide
+    binary, must keep (`outer_p` the primary's, `outer_s` the
+    secondary's): Gladman's mutual Hill criterion for two planets, else
+    the fixed belt separation."""
     if outer_p.body_type == 'a' or outer_s.body_type == 'a':
         return tuning.MIN_ASTEROID_BELT_SEPARATION
     central_mass_kg = system.primary_star.mass + system.secondary_star.mass
@@ -508,9 +511,10 @@ def max_moon_radius_km(planet):
 def check_lunar_system(planet):
     """
     Checks a planet and its moons: the planet itself (`check_planet`),
-    then every moon -- its own class and zone, that it is no larger than
+    then every moon: its own class and zone, that it is no larger than
     the planet can hold, that it orbits inside the planet's stable range
-    (`planetPhysics.moon_orbit_bounds_km`), and that each moon clears
+    (above the floor of `planetPhysics.moon_orbit_bounds_km` and inside
+    `planetPhysics.moon_stable_limit_km` for its eccentricity), and that each moon clears
     every moon inside it by that moon's own `min_orbit_distance` (`moon_clearance_au`).
 
     Returns:
@@ -567,9 +571,10 @@ def check_star_system(system):
     Checks a whole star system: for each star, the spacing of its planets
     and belts (`check_orbit_spacing`), that none lies beyond the star's
     orbit ceiling (`orbit_ceiling_au`), and every planet with its moons
-    (`check_lunar_system`); for a wide binary, that the two stars'
-    outermost bodies keep clear of each other (`cross_star_clearance`'s
-    rule, every pair).
+    (`check_lunar_system`); for a wide binary, that each star's comets
+    stay inside its ceiling (`comet_lists`) and that no body of one star
+    crowds a body of the other (`cross_star_violation`, every pair,
+    GEN.1460).
 
     Returns:
         list: `Problem`s, empty when it validates.
@@ -620,8 +625,8 @@ def stabilize_lunar_system(planet):
     """
     Re-spaces a planet's moons after the planet or one of its moons
     changed: in orbital order, each moon moves out (never in) until it is
-    past the planet's innermost stable moon orbit and clears the moon
-    inside it by that moon's `min_orbit_distance`. Every moon's orbit is
+    past the planet's innermost stable moon orbit and clears every moon
+    inside it by each one's `min_orbit_distance` (`moon_clearance_au`). Every moon's orbit is
     then refreshed for the planet's current mass and distance. Nothing is
     removed: a moon pushed past the stable range, or too large for the
     planet, is reported by `check_lunar_system`.
@@ -664,8 +669,8 @@ def stabilize_star_system(system, allow_removal=False):
     Brings an edited star system back to a stable layout, from the inside
     out: every lunar system first (`stabilize_lunar_system`), then each
     star's planets and belts, in their stored order, re-spaced outward
-    (`space_orbits`; a moved planet whose class no longer fits its new
-    zone is reclassified unless it is `pinned`), then the orbit ceiling
+    (`space_orbits`; a moved planet's climate and class are made again
+    where it now orbits, `reconcile_moved_planet`), then the orbit ceiling
     and, for a wide binary, the clearance between the two stars.
 
     Bodies are only moved, never removed, unless `allow_removal` is set:
