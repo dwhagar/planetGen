@@ -398,7 +398,8 @@ def test_malformed_star_type_is_a_usage_error(star_type, command):
 
 
 @pytest.mark.parametrize("content", [None, "{not json", "42", "null", "[]", '"G2V"', '{"star_type": "G2Vjunk"}',
-                                     '{"star_type": 7}', b"\xff\xfe{"])
+                                     '{"star_type": 7}', b"\xff\xfe{",
+                                     '{"planets": "no"}', '{"age": "ancient"}'])  # GEN.2055: both ran as if the value were good
 def test_bad_system_file_is_a_clean_error(tmp_path, content):
     path = tmp_path / "spec.json"
     if isinstance(content, bytes):
