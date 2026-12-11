@@ -233,7 +233,7 @@ class InterstellarComet(SmallBody):
         velocity_kms (float): Hyperbolic excess speed, in km/s.
         is_active (bool): Whether it currently shows a coma/tail from
             sublimating ices.
-        age_gy (float): The age of its material, Gy (GEN.2046, `small_body_age`); `None` for a comet read back from a row made before v289.
+        age_gy (float): The age of its material, Gy (GEN.2046, `small_body_age`); `None` for a comet read back from a row made before v290.
     """
 
     age_gy = None

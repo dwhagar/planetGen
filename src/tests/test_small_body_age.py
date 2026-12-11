@@ -2,7 +2,7 @@
 
 """
 GEN.2046: an interstellar comet and an asteroid field keep the age of their material. It is drawn from the galaxy's age law like a rogue's parent age, on a stream of the body's
-own (no other draw moves), stored in `age_gy` (migration 0289, NULL before), and the sheet's isotope lines read it: a body with no age gets none (GEN.1956 took 4.5 Gyr).
+own (no other draw moves), stored in `age_gy` (migration 0290, NULL before), and the sheet's isotope lines read it: a body with no age gets none (GEN.1956 took 4.5 Gyr).
 """
 
 import importlib
@@ -89,7 +89,7 @@ def test_a_database_from_before_the_column_gets_it_empty_and_keeps_its_rows(mysq
             field_id = store.insert_asteroid_field(conn, field)
     finally:
         conn.close()
-    downgrade_to(mysql_config, 288)
+    downgrade_to(mysql_config, 289)
     conn = store.get_connection(mysql_config, ensure_schema=False)
     try:
         for table in ("interstellar_comets", "asteroid_fields"):
@@ -106,8 +106,8 @@ def test_a_database_from_before_the_column_gets_it_empty_and_keeps_its_rows(mysq
         conn.close()
 
 
-def test_the_migration_sits_behind_0288(mysql_config):
+def test_the_migration_sits_behind_0289(mysql_config):
     store.get_connection(mysql_config).close()
-    migration = importlib.import_module("planetgen.db.migrations.versions.0289_interstellar_age")
-    assert (migration.revision, migration.down_revision) == ("0289", "0288")
+    migration = importlib.import_module("planetgen.db.migrations.versions.0290_interstellar_age")
+    assert (migration.revision, migration.down_revision) == ("0290", "0289")
     assert migration.TABLES == ("interstellar_comets", "asteroid_fields")

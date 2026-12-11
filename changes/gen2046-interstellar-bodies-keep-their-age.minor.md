@@ -2,7 +2,7 @@
 
 ### Added
 
-- GEN.2046: `interstellar_comets` and `asteroid_fields` gain `age_gy` (migration 0289, NULL for a row made before, nothing backfilled). The age is drawn as a rogue planet's parent age is (`rogue_age.draw_age`, from the galaxy's age law of the sector's population, else the rogues' flat 0.1 to 10 Gyr window) on a stream of the body's own, so no other body, draw or stored number moves.
+- GEN.2046: `interstellar_comets` and `asteroid_fields` gain `age_gy` (migration 0290, NULL for a row made before, nothing backfilled). The age is drawn as a rogue planet's parent age is (`rogue_age.draw_age`, from the galaxy's age law of the sector's population, else the rogues' flat 0.1 to 10 Gyr window) on a stream of the body's own, so no other body, draw or stored number moves.
 
 ### Changed
 
