@@ -140,8 +140,12 @@ def test_the_bands_are_read_off_the_series_and_average_to_the_mean():
     out = regional_temperature.compute(values)
     means = [out[regional_temperature.column(n, "mean_k")] for n in range(1, 8)]
     assert all(m is not None for m in means) and means[3] > means[0] and means[3] > means[6]
-    from planetgen.physics import latitude_bands
-    areas = [band.area_share for band in latitude_bands.compute(values, latitude_bands.alpha_deg_of(values))]
+    from planetgen.physics import temperature_coverage
+    # GEN.1954: the band means are the series' own, so the weights are the areas of the cells each band holds (the grid of the series is coarse: its polar bands are one row of 21, 0.083 of the sphere
+    # where the analytic law's are 0.05); with the analytic shares the fourth-power mean of these means is 289.0 K for a series that radiates at 288.0 K
+    series = temperature_coverage.series_of_values(values)
+    weights = temperature_coverage._cell_weights(series)
+    areas = [float(weights[mask].sum()) for mask in temperature_coverage._band_masks(series)]
     assert (sum(a * m ** 4 for a, m in zip(areas, means)) / sum(areas)) ** 0.25 == pytest.approx(288.0, abs=0.5)      # GEN.1931: the bands radiate together at the stored temperature
     assert 0.3 < 288.0 - sum(a * m for a, m in zip(areas, means)) / sum(areas) < 3.0                                  # and their plain mean lies a kelvin or two under it
     assert out["temp_mean_swing_k"] > 0.0

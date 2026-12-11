@@ -228,8 +228,10 @@ def compute(values):
     if not bands:
         return out
     series = temperature_coverage.series_of_values(values)
-    if series is not None and math.isfinite(series.solar_days) != (bands[0].state in latitude_bands.RING_STATES):
-        series = None            # the series and the bands disagree on whether the star stands still in the sky (a moon held by its planet): the bands keep their own
+    if series is not None and math.isfinite(series.solar_days) == (bands[0].state in latitude_bands.RING_STATES):
+        # the series and the bands disagree on whether the star stands still in the sky (a body that turns backwards once an orbit: the lock does not read the tilt): the bands keep their own.
+        # GEN.1954: the test was the other way round (`!=`), so the series was dropped where the two agree, on every ordinary body, and read only where they disagree
+        series = None
     if series is not None:       # GEN.1265: the mean and the swing of a band are read off the temperature of every place, so the bands agree with the Temperature score
         bands = [latitude_bands.with_climate(band, mean, swing) if math.isfinite(mean) else band
                  for band, (mean, swing) in zip(bands, temperature_coverage.band_climate(series))]

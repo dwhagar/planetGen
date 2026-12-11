@@ -350,3 +350,38 @@ def test_the_night_side_of_a_locked_world_is_as_warm_as_its_own_heat_keeps_it():
     assert radiating_mean_k(warm) == pytest.approx(mean, rel=1e-12)
     assert [b.state for b in warm] == [b.state for b in cold]
 
+
+
+
+def test_the_stored_bands_are_read_off_the_temperature_of_every_place():
+    """GEN.1954: the mean and the swing of a band are read off the series of the world's temperature (GEN.1265) wherever the series and the bands agree on whether the star
+    stands still. The test of that was the other way round, so every ordinary body stored the analytic law's bands and the series was read only where the two disagree."""
+    from planetgen.physics import regional_temperature as rt, temperature_coverage as tc
+    for values in (dict(EARTH, bond_albedo=0.3, greenhouse_factor=0.63, ground_ocean_fraction=0.7, day_share_mean=0.5),
+                   dict(LOCKED, bond_albedo=0.3, greenhouse_factor=0.4, day_share_mean=0.5)):
+        series = tc.series_of_values(values)
+        analytic = lb.compute(values, lb.alpha_deg_of(values))
+        assert series is not None and math.isfinite(series.solar_days) != (analytic[0].state in lb.RING_STATES)       # the two agree
+        out = rt.compute(values)
+        read = tc.band_climate(series)
+        assert all(math.isfinite(mean) for mean, _ in read)
+        for number, ((mean, swing), band) in enumerate(zip(read, analytic), 1):
+            assert out[rt.column(number, "mean_k")] == pytest.approx(mean, rel=1e-12)
+            assert out[rt.column(number, "swing_k")] == pytest.approx(swing, rel=1e-12)
+            assert out[rt.column(number, "state")] == band.state and out[rt.column(number, "day_hours")] == band.day_hours       # the hours and the state stay the bands' own
+        assert any(abs(out[rt.column(number, "mean_k")] - band.mean_k) > 0.1 for number, band in enumerate(analytic, 1))            # and they are not the analytic law's numbers
+        assert out["temp_mean_swing_k"] == pytest.approx(sum(band.area_share * swing for band, (_, swing) in zip(analytic, read)) / sum(band.area_share for band in analytic), rel=1e-12)
+
+
+def test_the_bands_keep_their_own_climate_where_the_series_disagrees_on_the_star_standing_still(monkeypatch):
+    """GEN.1954: the guard's own case. A series that holds the star still (no solar day) for a body whose bands are latitude bands would give ring numbers to latitude bands,
+    so it is dropped and the bands keep the analytic law's climate."""
+    import dataclasses
+    from planetgen.physics import regional_temperature as rt, temperature_coverage as tc
+    values = dict(EARTH, bond_albedo=0.3, greenhouse_factor=0.63, ground_ocean_fraction=0.7, day_share_mean=0.5)
+    series = tc.series_of_values(values)
+    still = dataclasses.replace(series, solar_days=math.inf)
+    monkeypatch.setattr(tc, "series_of_values", lambda _values: still)
+    out = rt.compute(values)
+    for number, band in enumerate(lb.compute(values, lb.alpha_deg_of(values)), 1):
+        assert out[rt.column(number, "mean_k")] == band.mean_k and out[rt.column(number, "swing_k")] == band.swing_k
