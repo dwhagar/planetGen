@@ -274,3 +274,16 @@ def test_a_nan_quantity_is_no_match_and_classification_refuses_it():
         cf.classify(body(gravity_g=float("nan")))
     with pytest.raises(pc.ClassError, match="gravity_g"):
         pc.classify_detail(body(gravity_g=float("nan")))
+
+
+def test_a_world_with_earths_air_and_a_region_too_hot_is_never_named_a_carbon_dioxide_world():
+    """GEN.2024: `_nearest` gave a hole body the class that needs the fewest values moved, and class G (a carbon dioxide air) asks a share edge only 0.084 wide, so a world with
+    Earth's air (no carbon dioxide to speak of) was 2.4 widths from G and stored as G at a match of 0. A class named for an air the body lacks is passed over."""
+    hot = body(surface_temperature_k=288.0, band3_mean_k=345.0, band4_mean_k=345.0)       # Earth's air and mean, a hottest region of 345 K past every temperate class
+    classified = cf.classify(hot)
+    assert classified.match == 0.0
+    assert classified.letter != "G"
+    assert "share_co2" not in classified.fudge_values
+    # a world that really is nearly a carbon dioxide world keeps G as its nearest: the move is within one width of the edge
+    near = body(surface_temperature_k=288.0, band3_mean_k=345.0, band4_mean_k=345.0, share_co2=0.18)
+    assert cf.classify(near).letter == "G"
