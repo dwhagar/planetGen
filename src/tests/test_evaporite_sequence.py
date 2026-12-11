@@ -44,9 +44,23 @@ def test_the_hydrates_follow_the_temperature():
     assert ev.sodium_sulfate_row(300.0) == "mirabilite" and ev.sodium_sulfate_row(310.0) == "thenardite"
     assert [ev.magnesium_sulfate_row(t) for t in (300.0, 330.0, 360.0)] == ["epsomite", "hexahydrite", "kieserite"]
     assert [ev.sodium_carbonate_row(t, 0.1) for t in (300.0, 340.0, 400.0)] == ["natron", "thermonatrite", "natrite"]
-    assert [ev.sodium_carbonate_row(t, 1.0e3) for t in (300.0, 340.0, 400.0)] == ["trona"] * 3       # trona holds from the thin air's boundary up to the nahcolite one
+    assert [ev.sodium_carbonate_row(t, 1.0e3) for t in (340.0, 370.0, 400.0)] == ["trona"] * 3       # trona holds from the thin air's boundary up to the nahcolite one
     assert ev.sodium_carbonate_row(300.0, ev.TRONA_MIN_PCO2_PA) == "trona" and ev.sodium_carbonate_row(300.0, 0.999 * ev.TRONA_MIN_PCO2_PA) == "natron"
     assert ev.sodium_carbonate_row(300.0, 1.0e5) == "nahcolite"
+
+
+def test_the_nahcolite_and_trona_boundary_is_the_line_of_liu_and_fleet():
+    """GEN.2058: log10 of the boundary's carbon dioxide pressure in bar is 0.0240 T - 9.80 [R5405]: 1 bar at 408 K (the 1 atm experiments it agrees with), about 250 Pa at 300 K,
+    rising with the temperature; the bicarbonate is above the line and trona below it, and a cold brine needs far less carbon dioxide than a warm one for nahcolite."""
+    assert ev.nahcolite_min_pco2_pa(9.80 / 0.0240) == pytest.approx(1.0e5)
+    assert ev.nahcolite_min_pco2_pa(300.0) == pytest.approx(251.0, rel=0.01)
+    assert ev.nahcolite_min_pco2_pa(400.0) == pytest.approx(6.3e4, rel=0.01)
+    boundaries = [ev.nahcolite_min_pco2_pa(t) for t in (280.0, 300.0, 340.0, 400.0)]
+    assert boundaries == sorted(boundaries)
+    for t in (290.0, 320.0, 380.0):
+        edge = ev.nahcolite_min_pco2_pa(t)
+        assert ev.sodium_carbonate_row(t, 1.01 * edge) == "nahcolite" and ev.sodium_carbonate_row(t, 0.99 * edge) == "trona"
+    assert ev.sodium_carbonate_row(300.0, 1.0e3) == "nahcolite"       # an air of 1 kPa of carbon dioxide dries a 300 K brine as the bicarbonate
     assert ev.magnesium_carbonate_row(300.0) == "hydromagnesite" and ev.magnesium_carbonate_row(350.0) == "magnesite"
 
 
@@ -82,7 +96,7 @@ def test_an_acid_sulfate_water_makes_jarosite_and_alunite_and_much_calcium_sulfa
 
 
 def test_a_soda_water_takes_the_alkaline_path_with_sodium_carbonate_and_magnesium_carbonate():
-    cold = _sequence("soda", 290.0, pco2_pa=1.0e3)
+    cold = _sequence("soda", 290.0, pco2_pa=50.0)
     assert {"calcite", "hydromagnesite", "trona"} <= set(cold.shares)
     assert "bischofite" not in cold.shares and "antarcticite" not in cold.shares
     hot = _sequence("soda", 400.0, pco2_pa=0.1)
@@ -170,6 +184,6 @@ def test_a_body_with_no_silicate_rock_dries_to_halite():
 def test_trona_takes_its_sodium_and_carbonate_in_equal_charge():
     """GEN.1988: Na3H(CO3)2.2H2O is neutral with three sodium and a carbonate and a bicarbonate (1.5 carbonates in charge), not two carbonates (which left a charge of 1 over)."""
     ions = {"Ca": 0.0, "Mg": 0.0, "Na": 6.0, "K": 0.0, "Cl": 0.0, "SO4": 0.0, "CO3": 3.0}
-    result = ev.allocate(ions, 290.0, pco2_pa=1.0e3)
+    result = ev.allocate(ions, 290.0, pco2_pa=50.0)
     assert result.moles["trona"] == pytest.approx(2.0) and set(result.moles) == {"trona"}
     assert all(abs(charge) < 1e-9 for charge in result.unplaced.values())
