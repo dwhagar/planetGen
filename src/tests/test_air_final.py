@@ -28,9 +28,9 @@ def test_a_body_with_no_air_keeps_the_temperature_starlight_gives(monkeypatch):
 def test_a_body_with_no_air_and_an_ice_law_keeps_the_laws_temperature_and_albedo(monkeypatch):
     monkeypatch.setattr(surface_air, "solve", lambda setting, start_k: None)
     seen = []
-    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start: seen.append((law, starlight, start)) or (123.0, 0.55))
+    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start, heat: seen.append((law, starlight, start, heat)) or (123.0, 0.55))
     final = air_final.make(_moon(), types.SimpleNamespace(albedo_law="law"), 255.0, 1361.0, 1.0, 0.3, False, None)
-    assert seen == [("law", 1361.0, 255.0)]
+    assert seen == [("law", 1361.0, 255.0, 0.0)]
     assert (final.temperature_k, final.albedo, final.greenhouse_factor, final.pressure_pa) == (123.0, 0.55, 0.0, 0.0)
 
 
@@ -47,7 +47,7 @@ def test_a_body_with_the_ice_law_enters_the_solver_from_the_warm_side_and_a_gian
     """GEN.1696: a planet cooled from its formation, so a world that can be warm or frozen is solved from the warm side."""
     starts = []
     monkeypatch.setattr(surface_air, "solve", lambda setting, start_k: starts.append(start_k))
-    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start: (start, 0.3))
+    monkeypatch.setattr(surface_air, "airless_state", lambda law, starlight, start, heat: (start, 0.3))
     air_final.make(_moon(), types.SimpleNamespace(albedo_law="law"), 255.0, 1361.0, 1.0, 0.3, False, 1e-3)
     air_final.make(_moon(), types.SimpleNamespace(albedo_law="law"), 255.0, 1361.0, 1.0, 0.3, True, 1e-3)
     air_final.make(_moon(), types.SimpleNamespace(albedo_law=None), 255.0, 1361.0, 1.0, 0.3, False, 1e-3)

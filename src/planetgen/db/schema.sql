@@ -2613,6 +2613,7 @@ CREATE TABLE IF NOT EXISTS planets (
     bond_albedo                      DOUBLE,  -- v142 (GEN.412): the Bond albedo drawn for the temperature
     greenhouse_factor                DOUBLE,  -- v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air
     albedo_basis                     TINYINT UNSIGNED,  -- v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw
+    climate_heat_flux_w_m2           DOUBLE,  -- v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included
     rock_mass_fraction               DOUBLE,  -- v144: the silicate (or silicon carbide and graphite) share
     ice_mass_fraction                DOUBLE,  -- v144: every ice other than water, as one share
@@ -3208,6 +3209,7 @@ CREATE TABLE IF NOT EXISTS moons (
     bond_albedo                      DOUBLE,  -- v142 (GEN.412): the Bond albedo drawn for the temperature
     greenhouse_factor                DOUBLE,  -- v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air
     albedo_basis                     TINYINT UNSIGNED,  -- v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw
+    climate_heat_flux_w_m2           DOUBLE,  -- v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included
     rock_mass_fraction               DOUBLE,  -- v144: the silicate (or silicon carbide and graphite) share
     ice_mass_fraction                DOUBLE,  -- v144: every ice other than water, as one share
@@ -3652,7 +3654,7 @@ CREATE TABLE IF NOT EXISTS belt_members (
     roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
     yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
     binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
-    pair_rank         INT NULL,  -- the member_rank of the other body of its pair (GEN.2004, `physics/belt_pairs.py`), NULL for a body with no partner and for a belt made before v289
+    pair_rank         INT NULL,  -- the member_rank of the other body of its pair (GEN.2004, `physics/belt_pairs.py`), NULL for a body with no partner and for a belt made before v290
     pair_separation_m DOUBLE NULL,  -- the distance between the two, m
     pair_period_s     DOUBLE NULL,  -- their period about each other, s
     pair_eccentricity DOUBLE NULL,  -- the eccentricity of the orbit they have about each other
@@ -4673,6 +4675,7 @@ CREATE TABLE IF NOT EXISTS rogue_planets (
     bond_albedo                      DOUBLE,  -- v207 (GEN.1111)
     greenhouse_factor                DOUBLE,  -- v207 (GEN.1111)
     albedo_basis                     TINYINT UNSIGNED,  -- v207 (GEN.1111)
+    climate_heat_flux_w_m2           DOUBLE,  -- v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before
     metal_mass_fraction              DOUBLE,  -- v207 (GEN.1111)
     rock_mass_fraction               DOUBLE,  -- v207 (GEN.1111)
     ice_mass_fraction                DOUBLE,  -- v207 (GEN.1111)
@@ -5547,7 +5550,7 @@ CREATE TABLE IF NOT EXISTS lost_moons (
         FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- v289 (GEN.2004 slice c): `belt_members` gains `pair_rank`, `pair_separation_m`, `pair_period_s`, `pair_eccentricity` and `pair_offset_m`, the pair a stored member of a belt is half of (NULL for a body with no partner and for a belt made before).
+-- v290 (GEN.2004 slice c): `belt_members` gains `pair_rank`, `pair_separation_m`, `pair_period_s`, `pair_eccentricity` and `pair_offset_m`, the pair a stored member of a belt is half of (NULL for a body with no partner and for a belt made before).
 -- v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought
 -- inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows,
 -- which reads as 'not kept'.

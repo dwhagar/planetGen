@@ -30035,7 +30035,7 @@
           "fields": [
             [
               "What it is",
-              "seasonal_swing.TEMPERATURE_MAX_STEPS 1500, SAMPLES_PER_DAY 8, STEPS_PER_YEAR 120, FEW_COLUMNS 4 from MANY_TURNS 24, NONLINEAR_PASSES 30, NONLINEAR_TOLERANCE_K 1.0, ANDERSON_DEPTH 6, EMISSION_PASSES 5, EMISSION_TOLERANCE_K 1.0, MIN_EMISSIVITY 0.02, ICE_OUTER_PASSES 2 (the resolution and the stopping rules of the temperature series, set in PERF.238 so a median body takes 26 ms; FINE is the check)"
+              "seasonal_swing.TEMPERATURE_MAX_STEPS 1500, SAMPLES_PER_DAY 8, STEPS_PER_YEAR 120, FEW_COLUMNS 4 from MANY_TURNS 24, NONLINEAR_PASSES 30, NONLINEAR_TOLERANCE_K 1.0, ANDERSON_DEPTH 6, ICE_OUTER_PASSES 2 (the resolution and the stopping rules of the temperature series, set in PERF.238 so a median body takes 26 ms; FINE is the check. GEN.1931 took out the three numbers of the old closure, EMISSION_PASSES, EMISSION_TOLERANCE_K and MIN_EMISSIVITY: the series closes on energy and its emissivity is the stored record's)"
             ],
             [
               "The range it moves in",
@@ -30066,7 +30066,7 @@
           "tier_code": "T6",
           "tweak": "L0",
           "unread": null,
-          "what": "seasonal_swing.TEMPERATURE_MAX_STEPS 1500, SAMPLES_PER_DAY 8, STEPS_PER_YEAR 120, FEW_COLUMNS 4 from MANY_TURNS 24, NONLINEAR_PASSES 30, NONLINEAR_TOLERANCE_K 1.0, ANDERSON_DEPTH 6, EMISSION_PASSES 5, EMISSION_TOLERANCE_K 1.0, MIN_EMISSIVITY 0.02, ICE_OUTER_PASSES 2 (the resolution and the stopping rules of the temperature series, set in PERF.238 so a median body takes 26 ms; FINE is the check)"
+          "what": "seasonal_swing.TEMPERATURE_MAX_STEPS 1500, SAMPLES_PER_DAY 8, STEPS_PER_YEAR 120, FEW_COLUMNS 4 from MANY_TURNS 24, NONLINEAR_PASSES 30, NONLINEAR_TOLERANCE_K 1.0, ANDERSON_DEPTH 6, ICE_OUTER_PASSES 2 (the resolution and the stopping rules of the temperature series, set in PERF.238 so a median body takes 26 ms; FINE is the check. GEN.1931 took out the three numbers of the old closure, EMISSION_PASSES, EMISSION_TOLERANCE_K and MIN_EMISSIVITY: the series closes on energy and its emissivity is the stored record's)"
         },
         {
           "burn_down": null,
@@ -30417,6 +30417,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "oddity W1 gate: a tilt of 60 to 120 degrees (the seasons of a tilt and its supplement are equal) on a rocky planet whose largest moon is under 0.01 of its mass, rate 1 (no extra draw: the tilt is the planet's own, from its giant impacts)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "seasonal_swing.MIN_FLUX_W_M2 1e-9, the least starlight the series places, W/m2. The floor is absolute: it is the refusal the two laws of the module always made (a bare number in both until GEN.1932 named it), not a share of the body's balance; under it temperature_coverage makes no series and the body has one temperature everywhere"
+            ],
+            [
+              "The range it moves in",
+              "1e-12 to 1e-6"
+            ],
+            [
+              "Where it holds",
+              "any body"
+            ],
+            [
+              "What would show it wrong",
+              "a body under the floor whose hottest place its star warms by more than 0.001 K (at the floor a body absorbs at most 2.5e-10 W/m2, 8 parts in 100,000 of what the 2.725 K background alone gives any surface: the place under the star of an airless body that keeps one face to it is 0.0002 K warmer than with no star, and any warmer body less)"
+            ],
+            [
+              "What replaces it",
+              "the series itself, if its checks are opened to any light above 0"
+            ],
+            [
+              "Evidence",
+              "a numerical choice. The share test of the same balance is temperature_coverage.OWN_HEAT_ONLY (1e-9 of the balance, the rounding of the back-computation); the planets of a cold neutron star fall between the two (2e-11 to 9e-10 W/m2, about a billionth of a balance their own heat makes), which is how GEN.1932 found the floor: with the own heat in their temperature they no longer sat on the 2.725 K floor that had kept them from the series"
+            ]
+          ],
+          "id": "SS21",
+          "key": "6.91:SS21",
+          "kind": "P",
+          "slug": "6-91-ss21",
+          "tier": "T6",
+          "tier_code": "T6",
+          "tweak": "L0",
+          "unread": null,
+          "what": "seasonal_swing.MIN_FLUX_W_M2 1e-9, the least starlight the series places, W/m2. The floor is absolute: it is the refusal the two laws of the module always made (a bare number in both until GEN.1932 named it), not a share of the body's balance; under it temperature_coverage makes no series and the body has one temperature everywhere"
         }
       ],
       "slug": "6-91-stand-ins-of-the-seasonal-swing",
@@ -44681,7 +44719,7 @@
             ],
             [
               "Where it holds",
-              "300 to 883 K crystal, above it liquid; below 300 K read at 300 K"
+              "300 to 883 K crystal, above it liquid to 6000 K; below 300 K read at 300 K; above 6000 K (the top of the fits) Clausius-Clapeyron from the top edge with the fit's own heat of vaporization over its last 100 K (Train 74: a hot step of the air solver asked for 6480.5 K and the database refused), no critical temperature on record for LiCl in the gas table"
             ],
             [
               "What would show it wrong",

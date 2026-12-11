@@ -9,7 +9,7 @@ deleted, and holds the decision table that tells a stale record from damage.
 
 **Groups** are made at save time. A sector joins an open group of its **size class** (`ceil(log(size / 2000) / log 1.25)`,
 about 20 classes for exports of 2 to 200 KB, so a group's blocks are about as long as each other and the padding is small)
-that has no member within `W` sector ids (a damaged stretch of a table file takes neighbouring rows, so the members of a
+that has no member within `W` sector ids (a damaged stretch of a table file takes neighboring rows, so the members of a
 group are spread out; `W` is 256, less for a small galaxy: about the sector count over 100). Of the groups that qualify the
 fullest wins; with none it opens a new one. An export is zero-padded to the longest member of its group, and each record keeps
 every member's true length, so a rebuilt block is cut back.
@@ -49,12 +49,17 @@ from planetgen.util.settings import get_settings
 DEFAULT_DIR = "/var/lib/planetGen/parity"
 """str: The folder of the parity file when `parity.dir` is empty."""
 FILE_NAME = "sectors.parity"
+"""str: The parity file's name in that folder."""
 
 SIZE_CLASS_BASE = 2000
+"""int: Bytes: an export this long or shorter is size class 0."""
 SIZE_CLASS_GROWTH = 1.25
+"""float: How much longer the exports of each size class are than the class below's."""
 WINDOW_MAX = 256
 """int: The widest spread rule: a new member is at least this many sector ids from every member of its group."""
 _BUCKET = WINDOW_MAX
+"""int: The width, in sector ids, of the ranges `GroupIndex.blocks` files groups under: as wide as the widest window, so
+every member within `W` of a sector is in the sector's own range or one of the two beside it."""
 
 
 class MemberUnreadable(Exception):
@@ -93,12 +98,23 @@ class GroupIndex:
         self.reset()
 
     def reset(self):
+        """Empties the index: when it is made, and when the parity file empties its own to read the file again from its
+        start."""
+        # Per size class, the groups that have a free slot.
         self.open = {}
+        # Per `(size class, sector id // _BUCKET)`, the groups with a member in that range of ids.
         self.blocks = {}
+        # Per group, `(size class, member sector ids, slots)`.
         self.info = {}
+        # The highest group id seen: a new group takes the next one.
         self.max_group = 0
 
     def changed(self, group_id, old, new):
+        """
+        Files a group's latest index entry `new` in place of `old` (`None` for a group new to the index): called by the
+        parity file each time its index takes in a record, and for every group when a `ParityStore` builds the index. A
+        group's size class is its longest member's.
+        """
         if old is not None:
             self._drop(group_id)
         self.max_group = max(self.max_group, group_id)
@@ -112,6 +128,7 @@ class GroupIndex:
             self.blocks.setdefault((cls, sector_id // _BUCKET), set()).add(group_id)
 
     def _drop(self, group_id):
+        """Takes a group out of every map, before it is filed again."""
         cls, ids, _k = self.info.pop(group_id)
         self.open.get(cls, set()).discard(group_id)
         for sector_id in ids:
@@ -127,6 +144,7 @@ class GroupIndex:
         width = window(total_members)
         blocked = set()
         bucket = sector_id // _BUCKET
+        # A member within `width` (at most `_BUCKET`) ids of the sector is in its own range or one of the two beside it.
         for near in (bucket - 1, bucket, bucket + 1):
             for group_id in self.blocks.get((cls, near), ()):
                 if group_id in candidates and any(abs(other - sector_id) < width for other in self.info[group_id][1]):
@@ -136,9 +154,12 @@ class GroupIndex:
 
 
 _CODES = {}
+"""dict: The Reed-Solomon code of each `(k, m)` this process has used (`_code`)."""
 
 
 def _code(k, m):
+    """The Reed-Solomon code for `k` data blocks and `m` parity blocks, made once (`rscodec.RS` refuses a code that
+    cannot exist)."""
     if (k, m) not in _CODES:
         _CODES[(k, m)] = rscodec.RS(k, m)
     return _CODES[(k, m)]
@@ -160,6 +181,8 @@ class ParityStore:
         self.k = group_size
         self.m = parity_blocks
         _code(group_size, parity_blocks)        # refuses a code that cannot exist
+        # The file is one object per path in this process (`parity_file.open_file`): the first store to open it builds
+        # the group index from what the file holds, and every later one shares it.
         with self.file.locked():
             if not isinstance(self.file.observer, GroupIndex):
                 self.file.observer = GroupIndex()
@@ -210,6 +233,8 @@ class ParityStore:
             group_id, slot, held = located
             record = self.file.read(group_id)
             code = _code(record.k, record.m)
+            # A before-image whose checksum and length are the record's makes the change a delta; else the group's
+            # parity is made again from every member's current rows.
             if before is not None and before[1] == held.checksum and len(before[0]) == held.length:
                 parity = code.update(record.parity, slot, before[0], data)
                 record.members[slot] = pfile.Member(sector_id, len(data), checksum)
@@ -236,11 +261,18 @@ class ParityStore:
 
     def release(self, sector_id, before=None, read_member=None):
         """
-        Takes a sector out of its group (a deleted sector, a sector that moved). Same arguments as `put`'s; with neither
-        the sector is only forgotten and the group's parity is no longer right until the group is made again.
+        Takes a sector out of its group (a deleted sector, a sector that moved): its slot is emptied and the group's
+        parity follows. Same arguments as `put`'s: a delta when `before` holds the record's checksum and length, else the
+        parity is made again from the other members' rows through `read_member`.
 
         Returns:
-            str: `"released"`, `"delta"`, `"recomputed"`, or `"absent"` (it was not in the file).
+            str: `"delta"`, `"recomputed"`, or `"absent"` (it was not in the file).
+
+        Raises:
+            NeedBefore: The sector is in the file and neither `before` nor `read_member` can bring its old block (nothing
+                is written: the group stays as it was).
+            MemberUnreadable: Raised by `read_member`.
+            pfile.RecordDamaged: The group's record fails its CRC.
         """
         with self.file.locked():
             located = self.member(sector_id)
@@ -286,6 +318,8 @@ class ParityStore:
             self._append(record, code.encode(blocks))
 
     def _join(self, sector_id, data, checksum):
+        """Puts a sector new to the file in the group `GroupIndex.choose` picks, or in a new group when none qualifies.
+        Reads no other member: the slot it takes held zeros, so the parity takes the new block as a delta."""
         total = len(self.file.sector_group)
         group_id = self.index.choose(sector_id, len(data), total)
         if group_id is None:
@@ -317,9 +351,11 @@ def enabled():
 
 
 _STORES = {}
+"""dict: The `ParityStore` of each `(path, group size, parity blocks)` this process has opened (`store`)."""
 
 
 def parity_path(settings=None):
+    """The parity file's path: the folder `parity.dir` names (else `DEFAULT_DIR`) and `FILE_NAME`."""
     import os
     settings = settings or get_settings().parity
     return os.path.join(settings.dir or DEFAULT_DIR, FILE_NAME)
@@ -417,6 +453,12 @@ def before_image(conn, sector_id, parity_store=None):
 
 
 def _read_member(conn):
+    """
+    A `read_member` for `ParityStore.put`, `release` and `remake` that reads from `conn`: `(export, checksum)` of a member as
+    it is stored now, or `(b"", None)` for a sector that is gone. A sealed member whose rows no longer hash to its
+    checksum raises `MemberUnreadable` (damage, which the parity must not take in); a member that is marked or was never
+    sealed is taken as it is.
+    """
     def read(other_id):
         row = conn.execute("SELECT parity_dirty AS d, storage_checksum AS c FROM sectors WHERE id = ?", (other_id,)).fetchone()
         if row is None:
@@ -432,6 +474,7 @@ CURRENT = "current"
 PROTECTED = "protected"
 RELEASED = "released"
 UNPROTECTABLE = "unprotectable"
+"""str: What `protect_sector` returns (its docstring says when)."""
 
 
 def protect_sector(conn, sector_id, parity_store=None, before=None):
@@ -449,9 +492,11 @@ def protect_sector(conn, sector_id, parity_store=None, before=None):
         sector stays as it was for `repair-db`).
     """
     parity_store = parity_store or store()
+    # The row lock: a writer that marks the sector now waits for this transaction.
     row = conn.execute("SELECT id, parity_dirty AS d, storage_checksum AS c FROM sectors WHERE id = ? FOR UPDATE",
                        (sector_id,)).fetchone()
     try:
+        # No row: the sector was deleted, so it leaves its group.
         if row is None:
             result = _release(conn, sector_id, parity_store, before)
             conn.commit()
@@ -501,6 +546,8 @@ def _record_readable(parity_store, group_id):
 
 
 def _release(conn, sector_id, parity_store, before=None):
+    """Takes a deleted sector out of its group: `RELEASED` (also when the file did not hold it), or `UNPROTECTABLE`, logged,
+    when the group cannot be made again without it."""
     try:
         parity_store.release(sector_id, before=before, read_member=_read_member(conn))
     except (MemberUnreadable, pfile.RecordDamaged) as exc:
@@ -549,10 +596,13 @@ def refresh(conn, say=log.normal, limit=None):
     def note(result):
         counts[result] = counts.get(result, 0) + 1
 
+    # Each read ends its own transaction (the commits), so every `protect_sector` below starts one of its own.
     ids = [row["id"] for row in conn.execute("SELECT id FROM sectors ORDER BY id").fetchall()]
     conn.commit()
     present = set(ids)
     held = parity_store.members()
+    # A sector that is marked, was never sealed, or that the file does not hold; then each member of the file whose
+    # sector is gone, which `protect_sector` lets go.
     todo = []
     for row in conn.execute("SELECT id, parity_dirty AS d, storage_checksum AS c FROM sectors ORDER BY id").fetchall():
         if row["d"] or row["c"] is None or row["id"] not in held:

@@ -112,7 +112,7 @@ def looks_printed(text):
 
 
 def row_ids(conn, kind, printed_ids):
-    """`{printed: row id}` for the printed IDs of `kind` that exist (the spelling is normalised to the
+    """`{printed: row id}` for the printed IDs of `kind` that exist (the spelling is normalized to the
     upper-case printed form). Text that is not an ID is left out like one that names nothing."""
     table = _table(kind)
     wanted = {}

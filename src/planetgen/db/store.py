@@ -2261,12 +2261,21 @@ def rename_body(conn, table, body_id, new_name):
     """
     if table not in ("planets", "moons"):
         raise ValueError(f"not a body table: {table!r}")
-    row = conn.execute(f"SELECT star_system_id FROM {table} WHERE id = ?", (body_id,)).fetchone()
+    columns = "star_system_id, rogue_planet_id" if table == "moons" else "star_system_id"
+    row = conn.execute(f"SELECT {columns} FROM {table} WHERE id = ?", (body_id,)).fetchone()
     if row is None:
         return False
-    conn.parity_before("id = (SELECT sector_id FROM star_systems WHERE id = ?)", (row["star_system_id"],))
+    # DB.152: a rogue planet's moon has no system; the sector it is filed in is its rogue planet's.
+    rogue_id = row["rogue_planet_id"] if table == "moons" and row["star_system_id"] is None else None
+    if rogue_id is None:
+        conn.parity_before("id = (SELECT sector_id FROM star_systems WHERE id = ?)", (row["star_system_id"],))
+    else:
+        conn.parity_before("id = (SELECT sector_id FROM rogue_planets WHERE id = ?)", (rogue_id,))
     designation_rows.set_name(conn, table, body_id, new_name, "rename")
-    touch_star_system(conn, row["star_system_id"])
+    if rogue_id is None:
+        touch_star_system(conn, row["star_system_id"])
+    else:
+        touch_sector(conn, conn.execute("SELECT sector_id FROM rogue_planets WHERE id = ?", (rogue_id,)).fetchone()["sector_id"])
     return True
 
 

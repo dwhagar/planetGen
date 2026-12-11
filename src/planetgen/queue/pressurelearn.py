@@ -208,6 +208,10 @@ class Recorder:
     """
 
     def __init__(self, connect, clock=time.time, monotonic=time.monotonic):
+        """
+        `connect` makes a control connection, `clock` gives the time of a look (Unix seconds) and `monotonic` times the wait after a failed write and the refresh of the edges. `retry_after` is the
+        monotonic time before which nothing is written, `cached` the edges last worked out and `cached_at` when (`None`: not yet); `current` and `purged_day` are said beside them.
+        """
         self.connect, self.clock, self.monotonic = connect, clock, monotonic
         self.current = None         # the open minute: [start, some, full, available_mb, reserve_mb, level, held_seconds, yields, last look, psi, slowest probe ms, calm figure ms]
         self.retry_after = 0.0
@@ -249,6 +253,12 @@ class Recorder:
             row[10], row[11] = float(latency_ms), float(baseline_ms or 0.0)
 
     def _write(self, row):
+        """
+        Writes the finished minute `row` (the list `note` keeps) to `pressure_minutes`. A minute that has a row already is merged into it: the highest readings and level, the lowest available memory,
+        the seconds held added (60 at most), the jobs asked to stop added, and the slower database probe with its calm figure; the reserve and the PSI mark stay what the row had. The first minute this
+        process writes on a UTC day also deletes the rows older than twice `WINDOW_DAYS` (OPS.365).
+        Writes nothing while a failed write is waited out (`BACKOFF_SECONDS`), and never raises: a failure is logged as swallowed and the minute is lost.
+        """
         if self.monotonic() < self.retry_after:
             return
         try:
