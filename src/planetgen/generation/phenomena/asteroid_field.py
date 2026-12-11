@@ -148,7 +148,7 @@ class AsteroidField(SmallBody):
         radius_ly (float): The field's rms radius, in light-years: a result of `birth_age_yr` and `rms_speed_kms` (`radius_ly_at`).
         rms_speed_kms (float): The rms speed of its pieces, km/s (how fast it spreads).
         birth_age_yr (float): Its age at the sector's epoch, years (the time its pieces have spread, not the age of the material).
-        age_gy (float): The age of the material it is made of, Gy (GEN.2046, `small_body_age`); `None` for a field read back from a row made before v290.
+        age_gy (float): The age of the material it is made of, Gy (GEN.2046, `small_body_age`); `None` for a field read back from a row made before v291.
         shape (str): `ball` (or `annulus`), what the cloud was made as.
         origin (str or None): How it came to be: `rogue collision` (`collision_field`), `unbound belt` (`field_host.ORIGIN`) or `unbound remnant` for a top-up field (`topup_field.ORIGIN`); None for one that claims none (a hand-made field).
         history (str or None): The sentence of where it came from, None for a field with no history.

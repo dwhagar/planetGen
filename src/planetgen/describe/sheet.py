@@ -1403,7 +1403,7 @@ def _small_body_rows(conn, kind, object_id, row):
             return []
         if row["age_gy"] is None:
             return []
-        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), row["age_gy"], row["ice_mass_fraction"], seed=object_id))   # GEN.2046: the age of its own material, drawn when it was made; a row made before v290 has none, and no age is taken for it
+        return isotope_record.sheet_rows(isotope_record.small_body_record(kind, isotope_record.galactic_gas_metallicity(row["galactic_radius_pc"]), row["age_gy"], row["ice_mass_fraction"], seed=object_id))   # GEN.2046: the age of its own material, drawn when it was made; a row made before v291 has none, and no age is taken for it
     star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE id = ?", (row["star_id"],)).fetchone() if row["star_id"] else None
     if star is None:
         star = conn.execute("SELECT metallicity_fe_h, age_gy FROM stars WHERE star_system_id = ? ORDER BY id LIMIT 1", (row["star_system_id"],)).fetchone()
