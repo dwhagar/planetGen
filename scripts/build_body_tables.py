@@ -11,6 +11,7 @@ file never conflicts with this one; a conflict inside a marker is resolved by ru
 Add the Alembic revision of a new column by hand, then run this and `scripts/generate_db_models.py`.
 """
 
+import argparse
 import os
 import re
 import sys
@@ -38,13 +39,22 @@ def rewritten(text):
     return text
 
 
+def options(argv):
+    """The parsed command line: `--check` alone (a flag the script does not know is an error and `--help` prints the usage, so neither
+    writes the file)."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 and say what differs, write nothing")
+    return parser.parse_args(argv)
+
+
 def main(argv):
     """Rewrites the three statements in schema.sql, or with `--check` in `argv` writes nothing and gives 1 when the file
     differs from what `body_fields` declares. Returns the exit status."""
+    arguments = options(argv)
     with open(SCHEMA, encoding="utf-8") as handle:
         current = handle.read()
     wanted = rewritten(current)
-    if "--check" in argv:
+    if arguments.check:
         if wanted != current:
             print("schema.sql is out of date with src/planetgen/db/body_fields.py: run python scripts/build_body_tables.py", file=sys.stderr)
             return 1
