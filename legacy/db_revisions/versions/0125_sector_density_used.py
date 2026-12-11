@@ -24,10 +24,11 @@ branch_labels = None
 depends_on = None
 
 COLUMNS = (("density_multiplier_used", "DECIMAL(10,4) NULL"), ("override_id", "BIGINT UNSIGNED NULL"))
-"""tuple: `(column, definition)`, added to `sectors` after `parity_dirty`."""
+"""tuple: `(column, definition)`, added at the end of `sectors` (after `run_id`, which 0121 added last)."""
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `sectors` lacks, in one statement that copies the table."""
     connection = op.get_bind()
     changes = [f"ADD COLUMN {column} {definition}" for column, definition in COLUMNS
                if not helpers.exists_column(connection, "sectors", column)]

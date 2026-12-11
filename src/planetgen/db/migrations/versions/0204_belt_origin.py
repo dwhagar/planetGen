@@ -35,6 +35,7 @@ _COLUMNS = (
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that `asteroid_belts` lacks, one statement a column."""
     connection = op.get_bind()
     for column, definition in _COLUMNS:
         if not helpers.exists_column(connection, "asteroid_belts", column):

@@ -34,7 +34,7 @@ saved in doesn't count. A region's digest is the SHA-256 of its sectors'
 digests, in address order, with the plan's (the `galaxy_*` tables) first for
 the whole galaxy. `sector_sections` gives the digests of a sector's named
 sections (`SECTIONS`) in their structural, float and full forms, to
-localise a difference.
+localize a difference.
 
 This is the galaxy as stored now. Replaying the settings file's edits and
 regenerations onto a rebuild before comparing (GEN.59) comes later; the
@@ -133,6 +133,7 @@ SECTIONS = {
 """dict: The named sections the digests are kept over: each content table is in exactly one."""
 
 _SECTION_OF = {table: name for name, tables in SECTIONS.items() for table in tables}
+"""dict: The section of each content table (`SECTIONS` the other way round)."""
 
 LEFT_OUT_TABLES = frozenset({
     "galaxy_block_light_parts",    # the sums the scatter writers kept for the block light stage (GEN.1476): derived from the scatter, which the fingerprint reads
@@ -182,11 +183,15 @@ nearest systems, a sector's `leaf_digest` is a digest of the sector (GEN.305), a
 digest with it."""
 
 _TIME_TYPES = frozenset({"datetime", "timestamp", "date", "time"})
+"""frozenset: The column types a fingerprint skips in every table: a date or a time says when a row was written, not
+what was made."""
 
 _IN_BATCH = 1000
+"""int: The most ids one `IN (...)` list of `select_in` holds."""
 
 
 def _digest(lines):
+    """The full digest of `lines` joined by newlines (`fingerprint_encoding.text_digest`): a region's digest."""
     return fingerprint_encoding.text_digest("full", "\n".join(lines))
 
 
@@ -227,11 +232,16 @@ class _Reader:
     def __init__(self, conn, plain_names=False):
         self.conn = conn
         self.plain_names = plain_names
+        # Per table, the columns it compares (`columns`); under `("all", table)`, the set of all its columns (`_all_columns`).
         self._columns = {}
+        # Every declared foreign key of the schema, `{table: {column: referenced table}}`, read once (`foreign_keys`).
         self._foreign = None
+        # `(table, row id)` -> the stable key `key` worked out for that row, so a row named again costs no query.
         self._keys = {}
 
     def columns(self, table):
+        """The columns of `table` a fingerprint compares, in table order: every column but the ones left out
+        (`LEFT_OUT_COLUMNS`, `LEFT_OUT_TABLE_COLUMNS`) and the ones of a date or time type (`_TIME_TYPES`)."""
         if table not in self._columns:
             rows = self.conn.execute(
                 "SELECT column_name AS name, data_type AS type FROM information_schema.columns"
@@ -261,6 +271,7 @@ class _Reader:
         return self.conn.execute(f"SELECT {', '.join(names)} FROM `{table}` WHERE {where}", tuple(params)).fetchall()
 
     def _all_columns(self, table):
+        """The names of all the columns of `table`, the left-out ones too, as a set."""
         key = ("all", table)
         if key not in self._columns:
             self._columns[key] = {row["name"] for row in self.conn.execute(
@@ -269,6 +280,7 @@ class _Reader:
         return self._columns[key]
 
     def select_in(self, table, column, ids):
+        """The module's `select_in` over this reader's `select`."""
         return select_in(self.select, table, column, ids)
 
     def row_value(self, table, row):
@@ -279,13 +291,17 @@ class _Reader:
         for column in self.columns(table):
             value = row[column]
             if column in foreign:
+                # A declared foreign key: the key of the row it names, never that row's id.
                 value = None if value is None else self.key(foreign[column], value)
             elif (table, column) in ROW_ID_COLUMNS:
+                # Another row's id in a column no foreign key declares (GEN.1827): the key of that row, too.
                 value = None if value is None else self.key(ROW_ID_COLUMNS[(table, column)], value)
             elif column == "parent_id" and "parent_type" in row.keys():
+                # A body's parent: a row of the table its `parent_type` names; a `node` or `free` parent stays as it is.
                 if value is not None and row["parent_type"] in _PARENT_TABLES:
                     value = self.key(_PARENT_TABLES[row["parent_type"]], value)
             elif self.plain_names and isinstance(value, str) and column.endswith("name"):
+                # A name without its collision decoration (`region_fingerprint`'s `plain_names`).
                 value = uniqueness.strip_decoration(value)
             canon[column] = value
         return {"table": table, "row": canon}
@@ -296,15 +312,19 @@ class _Reader:
         if cache_key in self._keys:
             return self._keys[cache_key]
         if table == "sectors":
+            # A sector by its address (an unplaced one by its name).
             row = self.conn.execute("SELECT shell_index, band_index, wedge_index, name FROM sectors WHERE id = ?",
                                     (row_id,)).fetchone()
             key = None if row is None else "sector:" + _sector_label(row)
         elif table == "system_configs":
+            # A system configuration by the digest of what it holds.
             key = "config:" + self._config_digest(row_id)
         elif "uid" in self._all_columns(table):
+            # An object by its Object ID.
             row = self.conn.execute(f"SELECT uid FROM `{table}` WHERE id = ?", (row_id,)).fetchone()
             key = None if row is None else f"{table}:{_uid_text(row['uid'])}"
         else:
+            # A table with no Object ID gives no stable key: every row of it reads the same.
             key = f"{table}:unkeyed"
         self._keys[cache_key] = key
         return key
@@ -325,6 +345,8 @@ class _Reader:
             self._keys[(table, row["id"])] = f"{table}:{_uid_text(row['uid'])}"
 
     def _config_digest(self, config_id):
+        """The full digest of one system configuration: its `system_configs` row and its `system_config_slots`
+        rows, taken as a set."""
         rows = [self.row_value("system_configs", row) for row in self.select("system_configs", "id = ?", (config_id,))]
         rows += [self.row_value("system_config_slots", row)
                  for row in self.select("system_config_slots", "config_id = ?", (config_id,))]
@@ -332,6 +354,7 @@ class _Reader:
 
 
 def _uid_text(uid):
+    """An Object ID as text: the hex of its bytes (a binary column) or of its number; `"none"` when there is none."""
     if uid is None:
         return "none"
     if isinstance(uid, (bytes, bytearray, memoryview)):
@@ -340,6 +363,7 @@ def _uid_text(uid):
 
 
 def _sector_label(row):
+    """A sector's label: `"shell band wedge"`, or `"unplaced <name>"` for a sector with no address."""
     if row["shell_index"] is None:
         return f"unplaced {row['name']}"
     return f"{row['shell_index']} {row['band_index']} {row['wedge_index']}"
@@ -356,6 +380,7 @@ def _read_sector(reader, sector_id, address):
         # remnant by its sector and its star: keep each row once.
         kept = owned.setdefault(table, {})
         for row in rows:
+            # A row of a table with no `id` is kept under its place in the list.
             kept[row.get("id", ("row", len(kept)))] = row
         if table != "sectors":
             reader.prime(table, rows)
@@ -393,6 +418,7 @@ def _sector_digest(reader, sector_id, address):
     """
     owned = _read_sector(reader, sector_id, address)
     pairs = []
+    # Table by table in any order: `row_set_full_digest` sorts the rows itself.
     while owned:
         table, rows = owned.popitem()
         for row in rows.values():
@@ -433,7 +459,7 @@ def sector_digest(conn, sector_id=None, address=None):
 
 def sector_sections(conn, sector_id=None, address=None):
     """
-    The digests of one sector's named sections (`SECTIONS`, the plan excepted), to localise a difference between two
+    The digests of one sector's named sections (`SECTIONS`, the plan excepted), to localize a difference between two
     sectors: the section whose structural digest differs changed shape, the section whose float digest differs only
     changed a number.
 
@@ -459,12 +485,14 @@ def _cells(conn, shells=None, addresses=None):
     address-keyed cell in the region, in address order (unplaced sectors
     last, by name)."""
     cells = {}
+    # Keys that sort the cells: `(0, shell, band, wedge)` for a placed sector, before `(1, name, id)` for an unplaced one.
     for row in conn.execute("SELECT id, shell_index, band_index, wedge_index, name FROM sectors").fetchall():
         if row["shell_index"] is None:
             cells[(1, row["name"] or "", row["id"])] = (_sector_label(row), row["id"], None)
         else:
             address = (row["shell_index"], row["band_index"], row["wedge_index"])
             cells[(0,) + address] = (_sector_label(row), row["id"], address)
+    # An address that holds address-keyed rows but no sector row is a cell too, labeled by its address.
     for table in ADDRESS_TABLES:
         for row in conn.execute(f"SELECT DISTINCT shell_index, band_index, wedge_index FROM `{table}`").fetchall():
             address = (row["shell_index"], row["band_index"], row["wedge_index"])
@@ -472,6 +500,7 @@ def _cells(conn, shells=None, addresses=None):
     chosen = []
     for order in sorted(cells):
         label, sector_id, address = cells[order]
+        # A region (shells or addresses given) holds only the placed cells it names: an unplaced sector is in none.
         if shells is not None or addresses is not None:
             if address is None:
                 continue
@@ -511,5 +540,6 @@ def region_fingerprint(conn, shells=None, addresses=None, on_progress=None, plai
         if on_progress is not None:
             on_progress("sectors", done, len(cells))
     plan = plan_digest(conn) if shells is None and addresses is None else None
+    # The region's digest is over these lines, the plan's first (`Fingerprint.lines` prints it after the sectors).
     lines = ([f"plan {plan}"] if plan is not None else []) + [f"{label} {digest}" for label, digest in sectors]
     return Fingerprint(sectors=sectors, plan=plan, region=_digest(lines))

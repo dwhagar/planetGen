@@ -31,6 +31,7 @@ RESTART_SLACK_S = 5
 def facts(conn):
     """The server's `Uptime` (s), `Aborted_clients`, `Aborted_connects` and `wait_timeout`, `net_read_timeout`, `net_write_timeout` (s) and `max_allowed_packet` (bytes) as a dict; a value the account cannot read is `None`."""
     out = dict.fromkeys(("uptime", "aborted_clients", "aborted_connects", "wait_timeout", "net_read_timeout", "net_write_timeout", "max_allowed_packet"))
+    # The counters and the settings are read apart, so an account that may read only one of the two still gives it.
     try:
         rows = conn.execute("SHOW GLOBAL STATUS WHERE Variable_name IN ('Uptime', 'Aborted_clients', 'Aborted_connects')").fetchall()
         status = {row["Variable_name"]: int(row["Value"]) for row in rows}
@@ -52,16 +53,20 @@ def verdict(before, after, idle_s, passed_s):
     """
     if before.get("uptime") is None or after.get("uptime") is None:
         return "cannot tell why: this MySQL account cannot read the server status"
+    # The uptime fell, or grew by less than the time that passed (give or take the slack): the server started again.
     if after["uptime"] < before["uptime"] or after["uptime"] + RESTART_SLACK_S < before["uptime"] + passed_s:
         return (f"MySQL was restarted: its uptime is {format_duration_seconds(after['uptime'])} now and was {format_duration_seconds(before['uptime'])} {format_duration_seconds(passed_s)} ago "
                 "(look in `journalctl -u mysql` and `dmesg | grep -i -E 'oom|killed process'` for the time)")
+    # Idle for the server's whole wait_timeout or longer: the server closed it as idle.
     timeout = after.get("wait_timeout")
     if timeout is not None and idle_s >= timeout:
         return f"idle timeout: no batch had finished for {format_duration_seconds(idle_s)} and the server's wait_timeout is {format_duration_seconds(timeout)}"
+    # The server counted more aborted clients than when the unit began: it cut a client off.
     grown = (after.get("aborted_clients") or 0) - (before.get("aborted_clients") or 0)
     if grown > 0:
         return (f"the server aborted the client ({grown:,} aborted clients since the unit began): a read or write timeout (net_read_timeout {format_duration_seconds(after.get('net_read_timeout'))}, "
                 f"net_write_timeout {format_duration_seconds(after.get('net_write_timeout'))}) or a packet over max_allowed_packet ({after.get('max_allowed_packet')} bytes)")
+    # None of those: the server saw nothing, so something between the job and the server closed the socket.
     return (f"the same server (uptime {format_duration_seconds(after['uptime'])}) and a connection idle for {format_duration_seconds(idle_s)} under a wait_timeout of {format_duration_seconds(timeout)}: "
             "something between the job and MySQL closed the socket (a KILL, a firewall or a proxy)")
 

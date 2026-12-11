@@ -136,3 +136,67 @@ def test_a_run_reads_no_reason_a_third_user_wrote(state):
     os.chown(path, 12345, 12345)
     assert stop_reason.take(4245) is None
     assert not os.path.exists(path)
+
+
+# --- SEC.67: a link planted at a folder's own name --------------------------------------------------------------------
+# The state folder is the web user's (770), so whoever holds that user can put a link at `running` or `stop-reasons`
+# themselves. Root (the update guard in update.sh, stop-all, a run root started) made the folder a link named
+# world-writable (mode 1777), wrote and removed files in it, and the guard's look at what runs removed every JSON file
+# there that named no live process.
+
+@pytest.fixture
+def named(tmp_path):
+    """A folder of root's (mode 755) that a link at a world-open folder's name points at, holding another program's JSON
+    file and a file under a reason's name."""
+    folder = tmp_path / "named"
+    folder.mkdir()
+    folder.chmod(0o755)
+    (folder / "daemon.json").write_text('{"setting": true}\n', encoding="utf-8")
+    (folder / "4242.txt").write_text("root's own\n", encoding="utf-8")
+    return folder
+
+
+def _as_it_was(folder):
+    """The folder the link names kept its mode and its files."""
+    assert folder.stat().st_mode & 0o7777 == 0o755
+    assert sorted(os.listdir(folder)) == ["4242.txt", "daemon.json"]
+    assert (folder / "4242.txt").read_text(encoding="utf-8") == "root's own\n"
+
+
+def test_a_reason_is_not_left_through_a_link_at_the_reasons_folder(state, named):
+    os.symlink(named, stop_reason.folder())
+    assert stop_reason.leave(4242, "the update guard canceled it") is False
+    _as_it_was(named)
+
+
+def test_a_reason_is_neither_read_nor_removed_through_a_link_at_the_reasons_folder(state, named):
+    os.symlink(named, stop_reason.folder())
+    assert stop_reason.take(4242) is None
+    stop_reason.clear(4242)
+    _as_it_was(named)
+
+
+def test_a_run_does_not_register_through_a_link_at_the_running_folder(state, named):
+    os.symlink(named, updateguard.running_dir())
+    with updateguard.running("orbits", "Orbital update"):
+        _as_it_was(named)
+        assert updateguard.MarkerSource().items() == []
+    _as_it_was(named)
+
+
+def test_the_guard_removes_nothing_through_a_link_at_the_running_folder(state, named):
+    os.symlink(named, updateguard.running_dir())
+    assert updateguard.MarkerSource().items() == []
+    _as_it_was(named)
+
+
+def test_a_reason_and_a_marker_still_make_their_world_open_folders(state):
+    assert stop_reason.leave(4246, "stop-all ended it")
+    with updateguard.running("orbits", "Orbital update"):
+        assert [item["pid"] for item in updateguard.MarkerSource().items()] == [os.getpid()]
+    for folder in (stop_reason.folder(), updateguard.running_dir()):
+        assert not os.path.islink(folder) and os.stat(folder).st_mode & 0o7777 == 0o1777
+    assert os.listdir(updateguard.running_dir()) == []
+    assert stop_reason.take(4246) == "stop-all ended it"
+    gone = _marker("orbits", 2 ** 22 + 7)                 # no process has that pid: its marker is removed when the guard looks
+    assert updateguard.MarkerSource().items() == [] and not os.path.exists(gone)

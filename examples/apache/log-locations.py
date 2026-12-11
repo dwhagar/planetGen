@@ -19,6 +19,13 @@ Then it checks that the web server's user can really write each file
 (every folder above it must let that user through) and that its group,
 which CLI users who run the generator join, can too.
 
+A log file is made, given its owner and its mode through one descriptor
+opened without following a link (SEC.63): the activity log's folder is the
+web server's group's (2770), so whoever runs as the web server can put a
+link, or a second name of another file, where a log goes, and root must
+never create, re-own or re-mode what it points at. Such a name is left
+alone, with a warning.
+
 Anything it can't do (no rights, a path on a read-only or missing drive,
 a folder in the way that is a file, a web server user that doesn't exist
 yet) is a warning, never a failure (Boss, 2026-10-01): it prints what is
@@ -33,6 +40,7 @@ Usage:
     python3 -I examples/apache/log-locations.py <repo-dir> <user> <group>
 """
 
+import errno
 import grp
 import importlib.util
 import os
@@ -157,8 +165,7 @@ class LogSetup:
             print(f"    {command}", file=err)
         print(f"  or point {setting} somewhere this server can write, then run {UPDATE_HINT} again.", file=err)
 
-    _ACTIONS = {"makedirs": "create the folder", "_touch": "create", "chown": "set the owner of",
-                "chmod": "set the mode of"}
+    _ACTIONS = {"makedirs": "create the folder", "chown": "set the owner of", "chmod": "set the mode of"}
 
     def _try(self, problems, action, *args):
         try:
@@ -173,6 +180,75 @@ class LogSetup:
         if uid is None or gid is None:
             return False
         return self._try(problems, os.chown, path, uid, gid)
+
+    def _set_up_file(self, path, problems):
+        """
+        Makes the log file `path` when it is missing (0660), and gives it to the web server's user and group, mode 0660
+        (SEC.63): all through one descriptor opened without following a link, and only for a regular file with no other
+        name. A link, a second name or anything but a file at `path` is reported and left as it is.
+        """
+        made = False
+        try:
+            # What is at the name is looked at first, without following a link, so a FIFO or a device node there is
+            # never opened at all; the descriptor below is checked again, for a swap in between.
+            found = os.lstat(path)
+        except FileNotFoundError:
+            found = None
+        except OSError as exc:
+            problems.append(f"couldn't look at {path}: {exc.strerror or exc}")
+            return
+        if found is not None and stat.S_ISLNK(found.st_mode):
+            problems.append(f"{path} is a symbolic link, so it was left alone")
+            return
+        if found is not None and not stat.S_ISREG(found.st_mode):
+            problems.append(f"{path} exists but isn't a file")
+            return
+        try:
+            # An existing file is opened for reading only: nothing is written, the owner and mode are set through the
+            # descriptor. O_NONBLOCK: a FIFO swapped in since the look above is found below, never waited on.
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except FileNotFoundError:
+            try:
+                fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o660)
+            except OSError as exc:
+                problems.append(f"couldn't create {path}: {exc.strerror or exc}")
+                return
+            made = True
+        except OSError as exc:
+            if exc.errno == errno.ELOOP or os.path.islink(path):
+                problems.append(f"{path} is a symbolic link, so it was left alone")
+            elif os.path.exists(path) and not os.path.isfile(path):
+                problems.append(f"{path} exists but isn't a file")
+            else:
+                problems.append(f"couldn't open {path}: {exc.strerror or exc}")
+            return
+        try:
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode):
+                problems.append(f"{path} exists but isn't a file")
+                return
+            if info.st_nlink != 1:
+                problems.append(f"{path} is a second name of another file (a hard link), so it was left alone")
+                return
+            try:
+                if made:
+                    os.fchmod(fd, 0o660)        # the umask took the group's write
+            except OSError as exc:
+                problems.append(f"couldn't set the mode of {path}: {exc.strerror or exc}")
+                return
+            if self.uid is None or self.gid is None:
+                return
+            try:
+                os.fchown(fd, self.uid, self.gid)
+            except OSError as exc:
+                problems.append(f"couldn't set the owner of {path}: {exc.strerror or exc}")
+                return
+            try:
+                os.fchmod(fd, 0o660)
+            except OSError as exc:
+                problems.append(f"couldn't set the mode of {path}: {exc.strerror or exc}")
+        finally:
+            os.close(fd)
 
     def _make_folder(self, folder, problems):
         """Creates `folder` (and its parents) unless something on the way
@@ -237,13 +313,8 @@ class LogSetup:
         problems = self._identity_problems()
         if not os.path.isdir(folder):
             self._make_folder(folder, problems)
-        if os.path.isdir(folder) and not os.path.exists(path):
-            self._try(problems, _touch, path)
-        if os.path.isfile(path):
-            if self._owner(path, self.uid, self.gid, problems):
-                self._try(problems, os.chmod, path, 0o660)
-        elif os.path.exists(path):
-            problems.append(f"{path} exists but isn't a file")
+        if os.path.isdir(folder):
+            self._set_up_file(path, problems)
         if not problems:
             self._check_access(path, problems)
         state = "on" if debug_on else "off; nothing is written until it's on"
@@ -268,13 +339,7 @@ class LogSetup:
             # Owned by whoever runs this (root, from install.sh/update.sh).
             if self._owner(folder, os.geteuid(), self.gid, problems):
                 self._try(problems, os.chmod, folder, 0o2770)
-            if not os.path.exists(path):
-                self._try(problems, _touch, path)
-        if os.path.isfile(path):
-            if self._owner(path, self.uid, self.gid, problems):
-                self._try(problems, os.chmod, path, 0o660)
-        elif os.path.exists(path):
-            problems.append(f"{path} exists but isn't a file")
+            self._set_up_file(path, problems)
         if not problems:
             self._check_access(path, problems)
         if problems:
@@ -293,13 +358,7 @@ class LogSetup:
         """OPS.116: `error.log` beside the activity log, made here (as Apache's user and group, 0660) because the first error may come from
         root's update or from the web server, and a file root makes first must not shut the web server out."""
         problems = self._identity_problems()
-        if not os.path.exists(path):
-            self._try(problems, _touch, path)
-        if os.path.isfile(path):
-            if self._owner(path, self.uid, self.gid, problems):
-                self._try(problems, os.chmod, path, 0o660)
-        elif os.path.exists(path):
-            problems.append(f"{path} exists but isn't a file")
+        self._set_up_file(path, problems)
         if not problems:
             self._check_access(path, problems)
         if problems:
@@ -307,12 +366,6 @@ class LogSetup:
             self.warn(f"the error log {path}", problems, commands, '"log_dir" in config.json (or PLANETGEN_LOG_DIR)')
         else:
             print(f"Error log: {path} (every error and crash of every planetGen program; file {self.user}:{self.group} 0660)")
-
-
-def _touch(path):
-    with open(path, "a", encoding="utf-8"):
-        pass
-    os.chmod(path, 0o660)
 
 
 def _quote(path):

@@ -2547,11 +2547,11 @@ def estimate_cell(density, systems, config=None):
             "seconds": round(result.seconds, 1), "measured": result.measured}
 
 
-def _generate_batch_as_runs(args, batch, title, edge_pc, config, center_pc):
+def _generate_batch_as_runs(args, batch, title, edge_pc, config):
     """
     The runs of an API job that generates sectors (PERF.119): the sectors of `batch` as one run of `generate-sectors`,
-    then, when any were made, the bright-star backfill around `center_pc` (GEN.30, once, around the requested sector) as a
-    run of `scatter-backfill` and the paths of the new sectors and their neighbors as a run of `settle-sector-paths`
+    then, when any were made, the bright-star backfill out from every sector made (GEN.2022: the way `planetgen galaxy` and `generate_block` do it,
+    whichever door the fill came through) as a run of `scatter-backfill` and the paths of the new sectors and their neighbors as a run of `settle-sector-paths`
     (GEN.126), each through the wrapper like the stages of `planetgen galaxy`. A run that finds the machine taken waits in
     line for it (PERF.153).
 
@@ -2561,7 +2561,6 @@ def _generate_batch_as_runs(args, batch, title, edge_pc, config, center_pc):
         title (str): What the run of the sectors is called.
         edge_pc (float): The sector edge, parsecs.
         config (MySQLConfig): The database.
-        center_pc (tuple or None): The point the backfill goes out from; `None` backfills out from every sector made.
 
     Returns:
         tuple: `(created_ids, generated)`: the ids of the sectors made, in the order they were saved, and how many.
@@ -2570,7 +2569,7 @@ def _generate_batch_as_runs(args, batch, title, edge_pc, config, center_pc):
     saved = _submit_batch(args, batch, title, edge_pc, count=len(batch), collect=True)
     created_ids = [item["sector_id"] for item in saved]
     if created_ids:
-        _backfill_on_queue(args, started_at, center_pc=center_pc)
+        _backfill_on_queue(args, started_at)
         _settle_on_queue(args, started_at, extra={"sector_ids": sorted(created_ids)})
     return created_ids, len(created_ids)
 
@@ -2585,10 +2584,11 @@ def generate_sector_neighborhood(center_sector_id, radius_ly=None, config=None, 
 
     The default radius is `program_constants.DEFAULT_GENERATE_RADIUS_PC`
     (12 pc, about 100 candidate addresses; GEN.23). Once they are all
-    generated, the sectors around the center sector get their bright stars
-    (the `scatter-backfill` stage, GEN.30): the four steps of
-    `BRIGHT_STAR_BACKFILL_RING_MASSES_SOL` out from the center's sector, a
-    face apart each (`backfill_targets`), less the sectors filled.
+    generated, the sectors around every sector the fill made get their bright
+    stars (the `scatter-backfill` stage, GEN.30, as `planetgen galaxy
+    --center-sector` and `generate_block` do it, GEN.2022): the four steps of
+    `BRIGHT_STAR_BACKFILL_RING_MASSES_SOL` out from each new sector, a face
+    apart each (`backfill_targets`), less the sectors filled.
     A larger `radius_ly` (100 ly holds roughly 1,500-2,000 addresses) can
     take minutes to hours.
 
@@ -2654,8 +2654,7 @@ def generate_sector_neighborhood(center_sector_id, radius_ly=None, config=None, 
 
     args = _api_fill_args(config)
     pending = _Pending.of_candidates(args, candidates, occupied, batch_density)
-    return _api_fill(args, pending, len(candidates), outside, f"Sectors (around sector {center_sector_id})", edge_pc, config,
-                     center, estimate_only)
+    return _api_fill(args, pending, len(candidates), outside, f"Sectors (around sector {center_sector_id})", edge_pc, config, estimate_only)
 
 
 def _api_fill_args(config):
@@ -2668,7 +2667,7 @@ def _api_fill_args(config):
     return args
 
 
-def _api_fill(args, pending, candidates, outside, title, edge_pc, config, center_pc, estimate_only):
+def _api_fill(args, pending, candidates, outside, title, edge_pc, config, estimate_only):
     """The end of an API job's fill (`generate_sector_neighborhood`, `generate_block`): the sectors of `pending` counted and estimated
     (PERF.3, PERF.36), the estimate alone when `estimate_only`, a refusal when the disk cannot hold them, else the runs
     (`_generate_batch_as_runs`). Returns the result dict both callers give."""
@@ -2682,7 +2681,7 @@ def _api_fill(args, pending, candidates, outside, title, edge_pc, config, center
     if estimate.refusal:
         run_common._RUN_STATS.clear()
         raise GenerationRefused(estimate.refusal)
-    _created_ids, generated = _generate_batch_as_runs(args, batch, title, edge_pc, config, center_pc=center_pc)
+    _created_ids, generated = _generate_batch_as_runs(args, batch, title, edge_pc, config)
     return {"generated": generated, "estimate": estimate.as_dict(), **counts}
 
 
@@ -2761,8 +2760,7 @@ def generate_block(block_key, config=None, estimate_only=False):
     args = _api_fill_args(config)
     pending = _Pending.of_addresses(args, _block_addresses_inside(block, bounds), _occupied_in_shells(config, shells),
                                     batch_density, edge_pc)
-    return _api_fill(args, pending, inside, outside, f"Sectors (block {drill.format_drill_key(block)})", edge_pc, config,
-                     None, estimate_only)
+    return _api_fill(args, pending, inside, outside, f"Sectors (block {drill.format_drill_key(block)})", edge_pc, config, estimate_only)
 
 
 def _whole_neighborhood_inside(bounds, position_pc, radius_pc, edge_pc):

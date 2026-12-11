@@ -14,9 +14,11 @@ branch_labels = None
 depends_on = None
 
 BATCH = 1000
+"""int: Read by nothing since the fill was emptied (see `_fill`)."""
 
 
 def upgrade():
+    """Creates the empty `galaxy_block_stats` table unless it is there."""
     connection = op.get_bind()
     exists = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()"

@@ -27,9 +27,11 @@ _COLUMNS = (
     ("ring_optical_depth", "DOUBLE NULL"),
     ("ring_ice_fraction", "DOUBLE NULL"),
 )
+"""tuple: `(column, definition)` added to `planets` and `moons`, in table order."""
 
 
 def upgrade():
+    """Adds the ring columns that `planets` or `moons` lacks, in one `ALTER TABLE` a table."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} {definition}" for column, definition in _COLUMNS

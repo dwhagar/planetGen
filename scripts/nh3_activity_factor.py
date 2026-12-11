@@ -11,7 +11,8 @@ The folder holds four files (downloaded by hand, never committed; `h5py` is need
   (1991 to 2005) and UARS SOLSTICE (1991 to 2001), M. DeLand, https://sbuv.gsfc.nasa.gov/solar/compositev2/
 
 For each instrument the rate J is the integral of the cross section times the photon flux over 120 to 230 nm, for every year of its record (the
-median of the days of the year that carry no fill flag). The quiet Sun of an instrument is its weakest year and the active Sun its strongest, and
+median of the days of the year that carry no fill flag; a year counts when it has `MINIMUM_DAYS` such days and its median spectrum
+has no gap over 120 to 230 nm). The quiet Sun of an instrument is its weakest year and the active Sun its strongest, and
 the factor is the strongest year's rate over the weakest year's. Each instrument is paired with itself, never with another: the three instruments
 differ in absolute scale by several percent at 200 nm (Yeo and others 2015), which would otherwise pass for solar activity.
 
@@ -28,16 +29,22 @@ import sys
 import numpy as np
 
 PLANCK_J_S = 6.62607015e-34
+"""float: The Planck constant, J s."""
 LIGHT_M_S = 2.99792458e8
+"""float: The speed of light, m/s."""
 LOW_NM = 120.0
+"""float: The shortest wavelength of the rate, nm (included)."""
 HIGH_NM = 230.0
+"""float: The end of the wavelengths of the rate, nm (left out)."""
 MINIMUM_DAYS = 30
+"""int: The fewest days with unflagged data a year needs to count."""
 FILES = {
     "cross section": "NH3_partial_cross_sections.h5",
     "SORCE SOLSTICE": "sorcesols_v16_1nm.h5",
     "UARS SUSIM": "susim_v22_1nm.h5",
     "UARS SOLSTICE": "uarssols_v18_1nm.h5",
 }
+"""dict: The four files the folder holds, by what each is (the cross section and the three instruments)."""
 
 
 def photodissociation_rate_per_s(wavelength_nm, irradiance_mw_m2_nm, sigma_wavelength_nm, sigma_cm2):
@@ -85,6 +92,8 @@ def activity_factor(rates):
 
 
 def main():
+    """Reads the cross section, then for each instrument its yearly rates and factor, and prints each factor with its quiet and
+    active years, then the mean and the range of the three. Exits with a message when `h5py` is missing."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("folder", help="the folder holding the four files named in the module docstring")
     folder = parser.parse_args().folder

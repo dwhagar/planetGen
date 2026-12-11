@@ -256,6 +256,23 @@ def test_wrong_codes_lock_the_address(real_app):
     assert len(loginguard.memory_store) == 0
 
 
+def test_wrong_codes_lock_the_address_when_turning_it_off(real_app):
+    """SEC.61: the right password typed with each wrong code no longer clears the count of the codes before it, so three
+    wrong codes lock the address as at the login's second step (they answered 400 every time), and it stays on."""
+    admin = real_app.admin_client
+    secret, _codes = _turn_on(admin)
+    where = {"REMOTE_ADDR": "93.184.216.41"}
+    bad = "000000" if _now_code(secret) != "000000" else "111111"
+    for _ in range(3):
+        assert admin.post("/api/auth/totp/disable", json={"current_password": "violet-orbit-ledger-91", "code": bad},
+                          environ_base=where).status_code == 400
+    response = admin.post("/api/auth/totp/disable", json={"current_password": "violet-orbit-ledger-91",
+                                                          "code": _now_code(secret)}, environ_base=where)
+    assert response.status_code == 429 and response.get_json()["scope"] == "ip"
+    assert admin.get("/api/auth/totp").get_json()["enabled"] is True
+    assert len(loginguard.memory_store) == 0
+
+
 def test_a_password_change_voids_pending_logins(real_app):
     secret, _codes = _turn_on(real_app.admin_client)
     browser = real_app.test_client()

@@ -13,10 +13,15 @@ back as `SectorPath`s.
 
 A path starts at the body's stored position and velocity, so it is as old
 as the last time paths were computed for its sector: the orbit update
-(`planetgen.cli.orbits`) recomputes them for every sector holding a body,
-and a `galaxy` run settles the sectors it created and the sectors around
-them as its last step (`settle_sectors`, GEN.126). They are never computed
-sector by sector during the run: a path depends on the neighbouring sectors
+(`planetgen.cli.orbits`) recomputes them for every sector holding a body
+and every sector something moved in or out of, so one that emptied loses
+its paths. A `galaxy` run settles the sectors it created and the sectors
+around them in its `settle` stage, after the territories (GEN.126), and
+`planetgen settle --since TIME` does it after a `sectors` run (PERF.123):
+both run the queue's `settle-sector-paths` command, a batch of sectors at
+a time (`settle_batch`, OPS.202). An edit through the API settles the
+sectors it changes on its own (`settle_sectors`). They are never computed
+sector by sector during the run: a path depends on the neighboring sectors
 that exist at the time, which varies with the order workers fill sectors
 in, and generated data must not.
 
@@ -48,10 +53,18 @@ NEIGHBOUR_REACH_EDGES = 2.5
 many edges of the sector's, along each axis."""
 
 _PC = _pc_to_m(1.0)
+"""float: Meters in a parsec."""
 _YEAR = _yr_to_s(1.0)
+"""float: Seconds in a year (the unit registry's `yr`)."""
 
 
 def _sector(conn, sector_id):
+    """
+    The `sectors` row of `sector_id`: its id, edge, address and center.
+
+    Raises:
+        ValueError: There is no such sector.
+    """
     row = conn.execute(
         "SELECT id, edge_mpc, shell_index, band_index, wedge_index, center_x_pc, center_y_pc, center_z_pc"
         " FROM sectors WHERE id = ?", (sector_id,)).fetchone()
@@ -61,6 +74,7 @@ def _sector(conn, sector_id):
 
 
 def _center(row):
+    """A row's `center_*_pc` as `(x, y, z)`: a sector's center in the galaxy frame, in parsecs."""
     return (row["center_x_pc"], row["center_y_pc"], row["center_z_pc"])
 
 
@@ -81,7 +95,7 @@ _MASS_LOOKUP_SECTORS = 400
 
 def _read_masses(conn, centers):
     """
-    `{sector id: (systems, black holes, neutron stars)}`, each a list of `PointMass`es (metres, kilograms) keyed
+    `{sector id: (systems, black holes, neutron stars)}`, each a list of `PointMass`es (meters, kilograms) keyed
     `(table, id)` and in id order, for the sectors `centers` (`{sector id: center_pc}`) names: every star system with a
     place, black hole and neutron star in them. One lookup per kind for each `_MASS_LOOKUP_SECTORS` sectors.
     """
@@ -119,21 +133,24 @@ def _mass_table(found, ids):
 
 def _point_masses(conn, centers):
     """Every star system, black hole and neutron star in the sectors `centers`
-    names, as `PointMass`es (metres, kilograms) keyed `(table, id)`."""
+    names, as `PointMass`es (meters, kilograms) keyed `(table, id)`."""
     return _mass_table(_read_masses(conn, centers), centers)
 
 
 class _Neighbourhoods:
     """
-    The neighbourhoods of a batch of sectors, read once (GEN.1477): `{sector id: {neighbour id: center_pc}}` as
-    `_neighbour_centers` finds them, and the point masses of the union of every neighbourhood read a single time,
+    The neighborhoods of a batch of sectors, read once (GEN.1477): `{sector id: {neighbor id: center_pc}}` as
+    `_neighbour_centers` finds them, and the point masses of the union of every neighborhood read a single time,
     so the 125 or so sectors around a sector are not read again for each of the sectors that share them. A
     sector's `MassTable` is built from the same sectors in the same order as `_point_masses` would, so the
     paths are bit-identical to a read of its own.
     """
 
     def __init__(self, conn, sectors):
+        """Reads the neighborhood of each of `sectors` (`sectors` rows) that is a placed cell of the grid, then the
+        point masses of all of them at once."""
         self.centers = {}
+        """dict: Sector id -> `{neighbor id: center_pc}`, for each placed sector of the batch."""
         union = {}
         for sector in sectors:
             if sector["center_x_pc"] is None or sector["shell_index"] is None or not sector["edge_mpc"]:
@@ -142,6 +159,7 @@ class _Neighbourhoods:
             self.centers[sector["id"]] = around
             union.update(around)
         self.found = _read_masses(conn, union)
+        """dict: `_read_masses`' answer for every sector of every neighborhood."""
 
     def masses(self, sector_id):
         """The `MassTable` around sector `sector_id`, which was among the batch's sectors."""
@@ -212,10 +230,10 @@ def compute_sector_paths(conn, sector_id, pool=None, neighbourhoods=None):
         conn (Connection): An open, schema-initialized, read-write connection.
         sector_id (int): The `sectors.id`.
         pool (concurrent.futures.Executor, optional): A process pool to
-            integrate a crowded sector's bodies in (`settle_sectors` makes
-            one for `workers` above 1); the paths saved are the same.
-        neighbourhoods (_Neighbourhoods, optional): The neighbourhoods
-            `settle_sectors` read once for a batch of sectors including this one
+            integrate a crowded sector's bodies in (`settle_pool` makes
+            one for more than one worker); the paths saved are the same.
+        neighbourhoods (_Neighbourhoods, optional): The neighborhoods
+            `settle_batch` read once for a batch of sectors including this one
             (GEN.1477); read for this sector alone when not given.
 
     Returns:
@@ -242,7 +260,7 @@ def compute_sector_paths(conn, sector_id, pool=None, neighbourhoods=None):
 def _delete_paths(conn, select_sql, params):
     """Deletes the paths `select_sql` finds, by primary key: a DELETE with a
     non-key WHERE on a missing row takes gap locks, and workers filling
-    neighbouring sectors at once deadlock on them."""
+    neighboring sectors at once deadlock on them."""
     ids = [row["id"] for row in conn.execute(select_sql, params).fetchall()]
     for path_id in ids:
         conn.execute("DELETE FROM sector_paths WHERE id = ?", (path_id,))
@@ -287,12 +305,15 @@ def _save_paths(conn, sector_id, results):
 def sectors_to_settle(conn, sector_ids):
     """
     The sectors whose saved paths a change to `sector_ids` can alter: the
-    sectors themselves and every sector within the neighbour reach of one
+    sectors themselves and every sector within the neighbor reach of one
     (a body's path sees the point masses of the sectors around its own).
 
     Returns:
         list: Sector ids, ascending. Ids that are not placed galaxy sectors
         are kept (their paths clear to nothing).
+
+    Raises:
+        ValueError: If one of `sector_ids` is no sector.
     """
     wanted = set(sector_ids)
     for sector_id in sector_ids:
@@ -304,14 +325,15 @@ def sectors_to_settle(conn, sector_ids):
 
 
 SETTLE_BATCH = 100
-"""int: Sectors whose neighbourhoods `settle_sectors` reads together (GEN.1477); a batch of sectors that sit together
-(`sectors_in_cell_order`) shares most of its neighbours, so the point masses around them are read about once each."""
+"""int: Sectors whose neighborhoods `settle_batch` reads together (GEN.1477), the batch `settle_sectors` and the queue's
+`settle-sector-paths` command cut; a batch of sectors that sit together (`sectors_in_cell_order`) shares most of its
+neighbors, so the point masses around them are read about once each."""
 
 
 def sectors_in_cell_order(conn, sector_ids):
     """
     `sector_ids` in the order of their centers' cell keys (a Morton curve, `galaxy/cellkey.py`), so that sectors that are
-    neighbours in space are neighbours in the list and a chunk cut from it reads a small set of neighbourhoods
+    neighbors in space are neighbors in the list and a chunk cut from it reads a small set of neighborhoods
     (GEN.1477). Sectors with no center come last, in id order; ties break on id.
     """
     ids = sorted(set(sector_ids))
@@ -330,7 +352,7 @@ def sectors_in_cell_order(conn, sector_ids):
 def sectors_to_settle_in(conn, sector_ids, expand=True):
     """
     The sectors a settle works on, in the order it works on them: `sector_ids` and the sectors around them (`sectors_to_settle`) when `expand`; otherwise exactly
-    `sector_ids`, ascending, those that still exist (for a caller that worked the neighbours out before deleting a sector).
+    `sector_ids`, ascending, those that still exist (for a caller that worked the neighbors out before deleting a sector).
     """
     if expand:
         return sectors_to_settle(conn, list(sector_ids))
@@ -342,7 +364,7 @@ def sectors_to_settle_in(conn, sector_ids, expand=True):
 
 def settle_batch(conn, batch, pool, commit, on_sector=None):
     """
-    Saves the paths of one batch of sectors (OPS.202): the neighbourhoods around the batch read once together (GEN.1477), then each sector's paths computed and
+    Saves the paths of one batch of sectors (OPS.202): the neighborhoods around the batch read once together (GEN.1477), then each sector's paths computed and
     committed as it finishes (`commit()`, the job engine's `ctx.commit` for the queue's command).
 
     Args:
@@ -376,10 +398,12 @@ def settle_sectors(conn, sector_ids, on_progress=None, expand=True, workers=1):
     """
     Recomputes the saved paths of `sector_ids` and the sectors around them
     (`sectors_to_settle`), committing every sector as it finishes: the last
-    step of a generation run or of an edit that changes the masses in a
-    sector (GEN.126), when the neighbour set is final. The queue's
-    `settle-sector-paths` command runs the same batches through the job
-    engine (`settle_batch`); this is for a caller that settles on its own.
+    step of an edit through the API that changes the masses in a sector
+    (`api/edits.py`: a star changed, a phenomenon deleted or made again, a
+    sector deleted; GEN.126), when the neighbor set is final. A generation
+    run settles through the queue's `settle-sector-paths` command, which
+    runs the same batches through the job engine (`settle_batch`); this is
+    for a caller that settles on its own.
     Nothing here is random or depends on the clock, so it leaves a
     reproducible galaxy reproducible.
 
@@ -389,7 +413,7 @@ def settle_sectors(conn, sector_ids, on_progress=None, expand=True, workers=1):
         on_progress (callable, optional): `on_progress(done, total)` after each sector.
         expand (bool, optional): Also settle the sectors around `sector_ids`
             (the default). With `False`, exactly `sector_ids` (those that still exist),
-            for a caller that worked the neighbours out before deleting a sector.
+            for a caller that worked the neighbors out before deleting a sector.
         workers (int, optional): Above 1, a crowded sector's bodies are
             integrated in that many worker processes (PERF.80); the paths
             saved are the same, the saving and the order stay in this process.
@@ -403,6 +427,7 @@ def settle_sectors(conn, sector_ids, on_progress=None, expand=True, workers=1):
     done = [0]
 
     def sector_done():
+        """Counts one more sector done and tells `on_progress`."""
         done[0] += 1
         if on_progress is not None:
             on_progress(done[0], len(sectors))
@@ -434,7 +459,7 @@ def load_sector_paths(conn, sector_id):
     The saved paths of sector `sector_id`.
 
     Returns:
-        dict: `(object table, object id)` -> `SectorPath` (metres, seconds,
+        dict: `(object table, object id)` -> `SectorPath` (meters, seconds,
         galactic axes), for every body that has one.
     """
     paths = {}
