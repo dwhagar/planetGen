@@ -192,6 +192,7 @@ def apply(planet, primary_mass_kg):
         for moon in born:
             if abs(moon.distance / moon._birth_distance_au - 1.0) > 1.0e-12:
                 planets.move_orbit(moon, moon._birth_distance_au, planet.mass)
+        born, _dragged = _settle(planet, born)      # GEN.2035: the rules a generated lunar system keeps hold here too: a moon `drop_unstable_moons` took out (past the stable range of the eccentricity a pump gave it, or too big for its planet) does not come back at its birth orbit
         planet.moons[:] = born
         found = body_spin.evolve(planet, primary_mass_kg, semi_major_axis_m, birth[0], age_s, getattr(planet, "eccentricity", 0.0) or 0.0, capture_units=birth[2])
         planets.generate_spin(planet, primary_mass_kg, birth=birth, found=found)
