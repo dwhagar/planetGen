@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2117 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2118 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2090 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2091 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
 | T2 | 197 | 80 | 5 | 0 | 0 | 282 |
-| T3 | 145 | 82 | 14 | 10 | 0 | 251 |
+| T3 | 145 | 83 | 14 | 10 | 0 | 252 |
 | T4 | 98 | 17 | 11 | 27 | 13 | 166 |
 | T5 | 123 | 31 | 8 | 1 | 2 | 165 |
 | T6 | 265 | 150 | 47 | 89 | 8 | 559 |
 | T7 | 77 | 48 | 12 | 35 | 0 | 172 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 116 | 42 | 245 |
-| All | 1196 | 453 | 117 | 285 | 66 | 2117 |
+| All | 1196 | 454 | 117 | 285 | 66 | 2118 |
 
 ## How the labels were given
 
@@ -3749,7 +3749,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | PR3 | P | T7 | L3 | `small_body_pairs.ECCENTRICITY` 0: the eccentricity of the mutual orbit when the pair is made (the tide settles a tight pair after) | 0 to 0.3 | pairs of 100 km and more | measured mutual eccentricities of wide cold classical binaries that are mostly over 0.1 | measured mutual eccentricities of cold classical binaries | the large systems are near circular (0.0009 to 0.021) and the circular orbits are mostly among the tightly bound binaries; the wide ones have no read distribution [R5398] | predicted only | GEN.2004 | no data |
 | PR4 | P | T7 | L0 | `small_body_pairs.DENSITY_RATIO` 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after) | 0.7 to 1.3 | cold classical pairs | measured densities of the two members of cold classical binaries that differ by more than 30 percent | none (the member's own makeup replaces it when the planet generator runs) | the members of a cold classical binary are the same colour, so alike in makeup [R5398]; the value is the plain no-difference choice and has no fit | predicted only | GEN.2004 | - |
 
-## 6.346 Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050)
+## 6.346 Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050, GEN.2051)
 
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -3759,6 +3759,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | LT4 | P | T3 | L1 | `tuning.LARGE_TNO_MOON_RATIO_MEDIAN` 5e-3 and `LARGE_TNO_MOON_RATIO_SIGMA_DEX` 0.8: the moon-to-host mass ratio of a large trans-Neptunian body, drawn log-normal and cut at LT5 and at a tenth of the host; FITTED to six measured bodies | median 2e-3 to 1e-2, spread 0.5 to 1.2 dex | the same bodies | a ratio distribution of the moons of the bodies of 500 to 1,500 km that is not log-normal at 5e-3, or a seventh measured host far outside 4e-4 to 1e-2 (Charon's 0.12 is the one over) | a debiased moon-to-host mass distribution by host size from a survey with measured masses | Pluto 0.12, Eris 0.005 [R5417], Haumea 4.5e-3, Gonggong 1e-2, Makemake 2e-3, Quaoar 4e-4 (four assume equal densities); giant-impact moons 1e-3 to 1e-1 [R5416] | predicted only | - | - |
 | LT5 | P | T3 | L1 | `tuning.LARGE_TNO_MOON_MIN_MASS_RATIO` 1e-4: the lightest moon the gate holds a large trans-Neptunian body to, as a share of its mass (in place of the fixed 1e20 kg `MOON_MIN_MASS_KG`) | 1e-5 to 1e-3 | the same bodies | a moon of a body of 500 to 1,500 km found at under 1e-5 of its host in numbers, or none found under 1e-3 down to a complete survey | the faintest moon ratio of a complete moon survey | the lightest of the six measured hosts' moons is Quaoar's at 4e-4, so the floor sits a factor 4 under it; moons lighter still (the small moons of Pluto, tens of kilometers across) are not drawn: a gap of this table, not a measurement | predicted only | - | - |
 | LT6 | P | T2 | L1 | `tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE` 3 to 4 host radii: where the first moon is born, outside its own Roche limit | 2.5 to 6 | the same bodies | a giant-impact model of these bodies whose moons form beyond 4 radii, or measured orbits that the tide cannot reach from 3 to 4 radii in the age of the belt | the orbit a giant impact's debris accretes at, from its simulations | giant impacts leave moons at 3 to 4 radii [R5416]; the measured orbits are 16 to 61 radii, which the tide of the generator's history carries them to (the census checks it) | predicted only | - | - |
+| LT7 | P | T3 | L1 | `tuning.LARGE_TNO_MOON_OUTER_RADII` 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies) | 50 to 100 | the same bodies | a moon of a body of 500 to 1,500 km found past 100 radii, or a multi-moon host whose outermost moon is past 65 | a measured outer edge by host size from a deep moon survey | the outermost moons of the two multi-moon hosts: Hi'iaka at 49,880 km [R5419] is 61 radii of the 816 km of [R5416] (the older photometric radius of [R5419], 652 km, is not used), Hydra at 65,186 km [R5418] is 55 radii of 1,187 km; the sample is two hosts, and the radius of [R5416] is not stated there to be a volume-equivalent mean | predicted only | - | - |
 
 ## 6.347 Stand-ins of the satellite of a large small body (GEN.2002)
 

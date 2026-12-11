@@ -82745,10 +82745,48 @@
           "tweak": "L1",
           "unread": null,
           "what": "tuning.LARGE_TNO_MOON_BIRTH_RADII_RANGE 3 to 4 host radii: where the first moon is born, outside its own Roche limit"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies)"
+            ],
+            [
+              "The range it moves in",
+              "50 to 100"
+            ],
+            [
+              "Where it holds",
+              "the same bodies"
+            ],
+            [
+              "What would show it wrong",
+              "a moon of a body of 500 to 1,500 km found past 100 radii, or a multi-moon host whose outermost moon is past 65"
+            ],
+            [
+              "What replaces it",
+              "a measured outer edge by host size from a deep moon survey"
+            ],
+            [
+              "Evidence",
+              "the outermost moons of the two multi-moon hosts: Hi'iaka at 49,880 km [R5419] is 61 radii of the 816 km of [R5416] (the older photometric radius of [R5419], 652 km, is not used), Hydra at 65,186 km [R5418] is 55 radii of 1,187 km; the sample is two hosts, and the radius of [R5416] is not stated there to be a volume-equivalent mean"
+            ]
+          ],
+          "id": "LT7",
+          "key": "6.346:LT7",
+          "kind": "P",
+          "slug": "6-346-lt7",
+          "tier": "T3",
+          "tier_code": "T3",
+          "tweak": "L1",
+          "unread": null,
+          "what": "tuning.LARGE_TNO_MOON_OUTER_RADII 65: the outer edge of the orbits of a large trans-Neptunian body's moons, in host radii (it replaces only the upper bound of the draw; the stable limit of [R1138] still applies)"
         }
       ],
-      "slug": "6-346-stand-ins-of-the-moons-of-the-large-trans-neptunian-bodies-gen-2049-gen-2050",
-      "title": "Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050)"
+      "slug": "6-346-stand-ins-of-the-moons-of-the-large-trans-neptunian-bodies-gen-2049-gen-2050-gen-2051",
+      "title": "Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050, GEN.2051)"
     },
     {
       "key": "6.347",
