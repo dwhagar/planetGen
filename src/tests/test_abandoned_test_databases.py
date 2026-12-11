@@ -9,6 +9,7 @@ or not its tests used the server, the names of the test databases say which mach
 (`dbpool.drop_abandoned`). Skipped without the MySQL test server.
 """
 
+import os
 import subprocess
 import sys
 
@@ -40,10 +41,14 @@ def _create(name):
         conn.close()
 
 
+SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+"""str: The `src` folder, where the child run below is started: the path it is given is `tests/...` (TEST.875: with no folder of its own it took the caller's, and found no such file under `scripts/test.py`, which runs from the repository's root)."""
+
+
 def test_a_run_of_tests_that_use_no_database_leaves_none_behind(_mysql_server_available):
     """A real pytest process on one test that needs no server: its control database is made at its start and must be gone at its end."""
     child = subprocess.Popen([sys.executable, "-m", "pytest", "tests/test_version_key.py::test_the_design_example", "-n", "0", "-q", "-p", "no:randomly", "-p", "no:cacheprovider"],
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=SRC)
     out, _ = child.communicate(timeout=600)
     assert child.returncode == 0, out[-2000:]
     left = _databases(f"%h%p{child.pid}\\_%")

@@ -5,8 +5,10 @@ formatters and handlers (`log`), the job logs (`joblog`) and the `error.log` and
 a file or a stream with a secret in it.
 
 A secret is found three ways:
-- by the name beside it: `api_key=...`, `"password": "..."`, `Authorization: Bearer ...`, `--mysql-password ...`, and a log field with such a name;
-- by its place in an address: `scheme://user:password@host` (the database and Redis URLs);
+- by the name beside it: `api_key=...`, `"password": "..."`, `--mysql-password ...`, and a log field with such a name; in an `Authorization`
+  header, the credential after its scheme word, whatever the scheme (`Bearer ...`, `token ...`, `Digest ...`: SEC.75);
+- by its place in an address: `scheme://user:password@host` (the database and Redis URLs; the password runs to the last `@` before the host,
+  so it may hold an `@` or a quote: SEC.59);
 - by its value: every secret option of `config.json` / the environment (`x-secret`), every environment variable whose name says secret, and any
   value given to `register`, wherever it turns up.
 
@@ -23,6 +25,9 @@ FILL = "X"
 MIN_PARTIAL = 2 * (KEEP_FIRST + KEEP_LAST)
 """int: The shortest value that shows its first and last characters (OPS.320): from here the X's between are as many as the characters shown (`abcdXXXXXXyz` is 12 characters, 6 shown and 6 hidden), so no secret shows more than it hides.
 A shorter one is all X's (a 7 character secret showed 6 of its 7 characters)."""
+KEY_LENGTH = 12
+"""int: The shortest word that looks like a key after a name and a space, or after `Bearer` or `Basic` (`_looks_secret`): shorter, "token ended"
+is a sentence."""
 MIN_KNOWN = 4
 """int: A known value shorter than this is not searched for (it would mask ordinary words); it is still masked by name."""
 
@@ -35,9 +40,20 @@ _NAME = rf"[\w.-]*(?:{_WORD}|(?<![a-z])key(?![a-z])|reset[_-]?(?:code|key|link))
 _SENSITIVE_NAME = re.compile(rf"^{_NAME}$", re.IGNORECASE)
 _VALUE = r"""(?:"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;&"'<>)\]}]+)"""
 _ASSIGNED = re.compile(rf"""(?P<name>(?<![\w.-])(?:--)?{_NAME})(?P<sep>["']?\s*(?:=|:)\s*|(?<=[a-z0-9])\s+(?=[^\s-]))(?P<value>{_VALUE})""", re.IGNORECASE)
+# An `Authorization` header (`Proxy-Authorization`, or a name that ends in it, such as HTTP_AUTHORIZATION) holds a scheme word and then the
+# credential, which is the secret whatever the scheme: the token of `Bearer`, `Basic` or GitHub's `token`, or `Digest`'s list of parameters
+# (all of what a quote opened after the name holds). `_ASSIGNED` took the scheme word for the header's value and masked it, so the credential
+# of any scheme but Bearer and Basic was logged (SEC.75).
+_PARAM = r"""[\w-]+=(?:"[^"\r\n]*"|[^\s"',;]*)"""
+_AUTH_HEADER = re.compile(rf"""(?P<head>(?<![\w.-])(?:[\w.-]*[_-])?(?:proxy-)?authorization["']?\s*(?:=|:)\s*(?P<quote>["'])?(?:[a-z][\w.+-]*\s+)?)"""
+                          rf"""(?P<value>(?(quote)[^"'\r\n]+|(?:{_PARAM}(?:\s*,\s*{_PARAM})*|[^\s"',;]+)))""", re.IGNORECASE)
+# Outside a header, `Bearer` or `Basic` marks a credential only before a word that looks like one (`_looks_secret`, the test `_assigned` makes
+# after a space): it masked whatever word came next, so "basic checks passed" was logged as "basic XXXXXX passed" (SEC.75).
 _BEARER = re.compile(r"(?P<head>\b(?:Bearer|Basic)\s+)(?P<value>[A-Za-z0-9._~+/=-]+)", re.IGNORECASE)
-_URL_CREDENTIALS = re.compile(r"(?P<head>\b[a-z][a-z0-9+.-]*://[^\s/:@\"']*:)(?P<value>[^\s/@\"']+)(?=@)", re.IGNORECASE)
-_URL_USERONLY = re.compile(r"(?P<head>\b(?:redis|rediss|unix)://:)(?P<value>[^\s/@\"']+)(?=@)", re.IGNORECASE)
+# An address's password ends at the last `@` before its host, where urllib and redis-py split the user from the host: it ended at the first
+# `@` or quote, so the rest of a password holding one was logged (SEC.59).
+_URL_CREDENTIALS = re.compile(r"(?P<head>\b[a-z][a-z0-9+.-]*://[^\s/:@\"']*:)(?P<value>[^\s/]+)(?=@[^\s/@]*(?:[/\s]|$))", re.IGNORECASE)
+_URL_USERONLY = re.compile(r"(?P<head>\b(?:redis|rediss|unix)://:)(?P<value>[^\s/]+)(?=@[^\s/@]*(?:[/\s]|$))", re.IGNORECASE)
 
 _lock = threading.Lock()
 _registered = set()
@@ -109,7 +125,19 @@ def known_values():
 
 def _looks_secret(text):
     """Whether a word that only a space follows a secret name with looks like a key: 12 characters or more with a letter and a digit."""
-    return len(text) >= 12 and "=" not in text and any(c.isdigit() for c in text) and any(c.isalpha() for c in text)
+    return len(text) >= KEY_LENGTH and "=" not in text and any(c.isdigit() for c in text) and any(c.isalpha() for c in text)
+
+
+def _auth_header(match):
+    value = match.group("value")
+    if value.lower() in ("bearer", "basic", "<withheld>", "(set)"):
+        return match.group(0)            # a scheme with no credential after it, or a header already withheld
+    return match.group("head") + mask_value(value)
+
+
+def _bearer(match):
+    value = match.group("value")
+    return match.group("head") + mask_value(value) if _looks_secret(value) else match.group(0)
 
 
 def _assigned(match):
@@ -126,16 +154,28 @@ def _assigned(match):
         return match.group(0)            # "token ended" is a sentence; "token 9f8e7d6c5b4a" is a secret
     if inner.lower() in ("bearer", "basic"):
         return match.group(0)
+    if not match.group("sep").isspace() and match.group("name").lower().endswith("authorization"):
+        return match.group(0)            # an Authorization header is `_AUTH_HEADER`'s: its first word is the scheme, not the secret (SEC.75)
     return f"{match.group('name')}{match.group('sep')}{quote}{mask_value(inner)}{quote}"
+
+
+def mask_addresses(text):
+    """`text` with the password of every credentialed address in it masked (`scheme://user:password@host`) and nothing else: what a place
+    that shows a setting holding an address uses (the Settings page, `config get`, a settings change: SEC.60), where the other rules of
+    `mask_text` have no place. Anything but a string comes back as it is."""
+    if not text or not isinstance(text, str):
+        return text
+    text = _URL_CREDENTIALS.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
+    return _URL_USERONLY.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
 
 
 def mask_text(text):
     """`text` with every secret in it masked (see the module note); text without one comes back unchanged."""
     if not text or not isinstance(text, str):
         return text
-    text = _URL_CREDENTIALS.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
-    text = _URL_USERONLY.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
-    text = _BEARER.sub(lambda m: m.group("head") + mask_value(m.group("value")), text)
+    text = mask_addresses(text)
+    text = _AUTH_HEADER.sub(_auth_header, text)
+    text = _BEARER.sub(_bearer, text)
     text = _ASSIGNED.sub(_assigned, text)
     for secret in known_values():
         if secret in text:
@@ -158,4 +198,21 @@ def mask_fields(fields):
     return shown
 
 
-__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_fields", "mask_text", "mask_value", "register"]
+def shell_patterns():
+    """
+    What `scripts/logrecord.sh`'s mask is generated with (SEC.74), as (variable, value) pairs that `logrecord.shell_vocabulary` writes into
+    its block: the shell cannot import this module before the virtual environment exists, and the check it had, written there by hand, knew
+    fewer words than `SECRET_WORDS` and only a first capital, so `MYSQL_PASSWORD=...` was logged whole with Python there. The two patterns
+    are POSIX extended, matched in any case: `LOG_SECRET_NAME` says whether a name is a secret's (`_NAME`: one of the words but Bearer, a
+    `key` word, a reset code, key or link), and `LOG_SECRET_HINT` whether a line may hold a secret by name at all (one of those, or Bearer
+    or Basic), which sends it to `mask_text`. The rest is `mask_value`'s form and `_looks_secret`'s length.
+    """
+    words = "|".join(dict.fromkeys(word.replace("_", "[_-]?") for word in SECRET_WORDS if word != "bearer"))
+    name = f"{words}|(^|[^a-z])key([^a-z]|$)|reset[_-]?(code|key|link)"
+    return (("LOG_MASK_KEEP_FIRST", str(KEEP_FIRST)), ("LOG_MASK_KEEP_LAST", str(KEEP_LAST)), ("LOG_MASK_MIN_PARTIAL", str(MIN_PARTIAL)),
+            ("LOG_MASK_FILL", FILL), ("LOG_MASK_KEY_LENGTH", str(KEY_LENGTH)), ("LOG_SECRET_NAME", name),
+            ("LOG_SECRET_HINT", f"{name}|bearer|basic"))
+
+
+__all__ = ["FILL", "KEEP_FIRST", "KEEP_LAST", "KEY_LENGTH", "MIN_PARTIAL", "forget_registered", "is_secret_name", "known_values", "mask_addresses",
+           "mask_fields", "mask_text", "mask_value", "register", "shell_patterns"]

@@ -105,7 +105,7 @@ def help_index():
 
 @bp.route("/help/habitability")
 def habitability_levels():
-    """UX.90, UX.180: what the equipment levels and PHI-6 colours on the planet pages mean. The symbols, life scores
+    """UX.90, UX.180: what the equipment levels and PHI-6 colors on the planet pages mean. The symbols, life scores
     and chips on every page link to its sections (UX.181)."""
     return render_page(
         "habitability.html",

@@ -258,6 +258,7 @@ _BODY_GROUPS = (
            ("cloud_cover", "Cloud cover"), ("cloud_chemistry", "Sulfur-cloud chemistry (the Venus set the air, light and ground allow)", TEXT), ("ozone_column_du", "Ozone column"),
            ("ozone_loss_flag", "Ozone layer lost", FLAG)),
     *_rows("climate", ("bond_albedo", "Bond albedo"), ("greenhouse_factor", "Greenhouse factor"),
+           ("climate_heat_flux_w_m2", "Own heat in the surface temperature (interior and tides)"),
            ("surface_temperature_k", "Mean surface temperature"),
            ("temp_mean_swing_k", "Day and night swing, whole surface (hottest to coldest)"),
            ("temp_livable_share", "Livable share of the surface and the year (no suit needed)"), ("temp_livable_area", "Surface livable at least half of the year"),

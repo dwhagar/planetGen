@@ -17,6 +17,7 @@ from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
 from planetgen import tuning as prog_c
 from planetgen.physics import constants, giant_disk, hosting_gate, planet_kind, planet_moons, planets
+from planetgen.util import draw
 
 EARTH = constants.EARTH_MASS_TO_KG
 
@@ -28,9 +29,11 @@ HOSTS_AND_ZONES = [
 
 @pytest.fixture(scope="module")
 def host_star():
+    """A G2V star drawn on a fixed stream: an unseeded star put the disk chance of the 100 Earth mass giant outside 0.1 to 0.9 for about 8 percent of stars (12 of 150 on the Train 74 head), so the disk-chance test failed about 1 run in 12 (TEST.961)."""
     cfg = SystemConfig()
     cfg.STAR_TYPE = "G2V"
-    return Star(cfg)
+    with draw.bound(draw.Stream("test-moons-host-star")):
+        return Star(cfg)
 
 
 def distance_for_zone(star, zone):

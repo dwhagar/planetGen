@@ -45,7 +45,7 @@ from scipy.optimize import brentq
 
 from planetgen.physics import (
     ice_species, aerosols, albedo_color, atmosphere, atmosphere_state, clathrate_brine, climate_branches, cloud_albedo, climate_draws, constants, carbonate_buffer, continental_weathering, gas_equilibrium, gases, giant_draw, greenhouse, hydrosphere, impact_history, interior_heat, ionization, mixture_draw, orbits,
-    mixture_escape, mixture_rocky, moist_limit, photochemical_loss,
+    mixture_escape, mixture_giant, mixture_rocky, moist_limit, photochemical_loss,
     melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
 )
 from planetgen import tuning
@@ -224,8 +224,9 @@ class Setting:
         water_kg (float): The water at the surface (ocean, ice, the part of the mantle's that the surface holds), the reservoir the water
             vapor of the air stands in contact with.
         absorbed_flux_w_m2 (float): The starlight the surface absorbs, averaged over the sphere (`greenhouse.absorbed_flux_w_m2`).
-        internal_flux_w_m2 (float): A giant's own heat flux at its reference level (`giant_draw.own_flux_w_m2`, GEN.816), radiated with the
-            absorbed starlight; 0 for a body with a surface, whose heat flow is too small to warm the air.
+        internal_flux_w_m2 (float): The body's own heat flux, radiated with the absorbed starlight: a giant's at its reference level
+            (`giant_draw.own_flux_w_m2`, GEN.816), and the heat flow of the interior and the tides of a body with a surface (`own_heat_w_m2`,
+            GEN.1111 for a body with no star, GEN.1932 for every one).
         age_gy (float): The body's age (its star's, or its own host's when it has no star), Gy: the span the degassed sulfur arrived over. Required: a setting with no age is refused (GEN.1956).
         released_at_seal_j (float): The heat the interior had carried out by `waterworld_carbon.SEAL_TIME_GY` (or the body's age, if younger):
             what has degassed into the closed system of a world whose ocean seals the seafloor.
@@ -481,6 +482,22 @@ def freeze_out(moles, gravity_m_s2, area_m2, temperature_k, reservoirs=None):
 
 
 # --- the solution ----------------------------------------------------------------------------------------------------------------
+
+def _level_partials(mole_fractions, temperature_k):
+    """
+    The partial pressures (Pa) of an air with no surface at its reference level, `REFERENCE_PRESSURE_BAR`, where that level has `temperature_k` (GEN.1938). The mixture of a giant is quoted for a
+    thinner and warmer layer than the one that is stored (`mixture_giant.LAYER_PRESSURE_BAR` at the subject's layer temperature), so each gas with a saturation curve is held to what the stored
+    level carries (`mixture_giant.held_at_level`) and the gases under their curve fill the rest. The pressures sum to the reference pressure.
+    """
+    pressure_pa = REFERENCE_PRESSURE_BAR * 1.0e5
+    return {formula: share * pressure_pa for formula, share in mixture_giant.held_at_level(mole_fractions, temperature_k, REFERENCE_PRESSURE_BAR).items()}
+
+
+def _kept(partials_pa, pressure_pa):
+    """The partial pressures an air stores: those of at least `STORE_MIN_FRACTION` of `pressure_pa`."""
+    floor = pressure_pa * STORE_MIN_FRACTION
+    return {formula: partial for formula, partial in partials_pa.items() if partial >= floor and partial > 0.0}
+
 
 def liquid_ocean(ocean_cover, temperature_k, pressure_pa):
     """Whether a surface with water that could cover `ocean_cover` of it has a liquid ocean: between the freezing point and the critical
@@ -956,7 +973,7 @@ def _solve(setting, start_temperature_k):
         condensed_kg = {}
         if family in GIANT_FAMILIES:
             new_pressure = REFERENCE_PRESSURE_BAR * 1.0e5
-            partials = {f: x * new_pressure for f, x in mixture.mole_fractions.items()}
+            partials = _level_partials(mixture.mole_fractions, temperature)       # GEN.1938: what the reference level carries at the step's own temperature
         elif family in VAPOR_FAMILIES:
             new_pressure = mixture.pressure_bar * 1.0e5
             partials = {f: x * new_pressure for f, x in mixture.mole_fractions.items()}
@@ -987,8 +1004,7 @@ def _solve(setting, start_temperature_k):
                 # to 1,000 bar, so the stored air is the 1,000 bar level of the same mixture and the water under it is the envelope (the body's hydrosphere keeps all of its water)
                 partials = {f: p * tuning.ENVELOPE_START_PA / new_pressure for f, p in partials.items()}
                 new_pressure = tuning.ENVELOPE_START_PA
-        floor = new_pressure * STORE_MIN_FRACTION
-        partials = {f: p for f, p in partials.items() if p >= floor and p > 0.0}
+        partials = _kept(partials, new_pressure)
         new_pressure = math.fsum(partials.values())
         if new_pressure <= 0.0:
             return "air", _airless(setting, mixture, step, design, ocean)
@@ -1174,6 +1190,11 @@ def _solve(setting, start_temperature_k):
         temperature_k, knee = jump_k, True
     elif not converged:
         temperature_k, knee = sliding_temperature(window, temperature_k)
+    if mixture.family in GIANT_FAMILIES:
+        # GEN.1938: the level is stored at `temperature_k`, the answer of the last step, and that step held its ices at the temperature it started from (within `TOLERANCE_K` of the answer for a settled
+        # air, where the saturation pressure of methane at 60 K moves by 3 percent). The stored ices are those of the stored temperature, so no body stores a gas over what its own level carries.
+        partials = _kept(_level_partials(mixture.mole_fractions, temperature_k), REFERENCE_PRESSURE_BAR * 1.0e5)
+        pressure = math.fsum(partials.values())
     state = atmosphere_state.air_state(partials, temperature_k, setting.gravity_m_s2)
     return Air(mixture=mixture, partials_pa=partials, pressure_pa=pressure, temperature_k=temperature_k, warming=warming, state=state,
                condensed_kg=condensed_kg, steps=step, converged=converged, ocean_present=ocean, constants=design, haze=haze, albedo=albedo_of_step,
@@ -1236,17 +1257,25 @@ def cloud_law_of(body, starlight_w_m2, star_distance_au):
     return cloud_albedo.CloudLaw(starlight_w_m2=starlight_w_m2, locked=locked)
 
 
-def airless_state(law, starlight_w_m2, start_temperature_k):
+def own_heat_w_m2(body):
+    """The heat a body with a surface carries out through it, W/m2: the flow of its interior and of its tides as they stand (`interior_heat.update_heat`, the one
+    writer of both), 0 for a body with neither. It is the flux its surface balance takes beside the starlight (`Setting.internal_flux_w_m2`, GEN.1111, GEN.1932)."""
+    return (getattr(body, "internal_heat_flux_w_m2", None) or 0.0) + (getattr(body, "tidal_flux_w_m2", None) or 0.0)
+
+
+def airless_state(law, starlight_w_m2, start_temperature_k, internal_flux_w_m2=0.0):
     """
     The mean surface temperature and the Bond albedo of a body with surface water and no air (GEN.972): the fixed point of the starlight it absorbs at the albedo
     the ice law gives its temperature (`climate_branches.settle`), reached from `start_temperature_k`, so a far icy moon is bright and cold as the ice it keeps
-    makes it and a warm one is not. The temperature is the equilibrium one at the albedo returned (greenhouse quantity 0).
+    makes it and a warm one is not. The temperature is the equilibrium one at the albedo returned (greenhouse quantity 0), with the body's own heat
+    `internal_flux_w_m2` in it (GEN.1932; left out, an icy body with no star was stored at the 2.725 K floor whatever heat it carried out, GEN.1945).
 
     Returns:
         tuple: `(temperature_k, albedo)`.
     """
-    branch = climate_branches.settle(lambda albedo: climate_draws.equilibrium_temperature_k(albedo, starlight_w_m2), law, start_temperature_k)
-    return climate_draws.equilibrium_temperature_k(branch.albedo, starlight_w_m2), branch.albedo     # the pair GEN.412 stores reproduces the temperature exactly
+    branch = climate_branches.settle(lambda albedo: climate_draws.equilibrium_temperature_k(albedo, starlight_w_m2, internal_flux_w_m2), law, start_temperature_k)
+    # the numbers GEN.412 stores reproduce the temperature exactly
+    return climate_draws.equilibrium_temperature_k(branch.albedo, starlight_w_m2, internal_flux_w_m2), branch.albedo
 
 
 SUN_TEMPERATURE_K = 5772.0
@@ -1334,8 +1363,7 @@ def setting_of(body, *, albedo, starlight_w_m2, star_distance_au, heat, surface_
         mantle_water_kg=0.0 if giant else max(0.0, (body.water_mass_fraction or 0.0) * body.mass - surface_w * body.mass),
         subject_of=subject_of, age_gy=age_gy,
         bulk_water_fraction=0.0 if giant else (body.water_mass_fraction or 0.0), giant=giant,
-        internal_flux_w_m2=giant_draw.own_flux_w_m2(body) if giant else (((getattr(body, "internal_heat_flux_w_m2", None) or 0.0) + (getattr(body, "tidal_flux_w_m2", None) or 0.0))
-                             if getattr(star, "starless", False) else 0.0),
+        internal_flux_w_m2=giant_draw.own_flux_w_m2(body) if giant else own_heat_w_m2(body),      # GEN.1932: the own heat of every body with a surface, not only of one with no star
         haze_draws=aerosols.draw_haze_draws(aerosols.haze_stream_of(body)),
         star_temperature_k=getattr(star, "temperature", None), orbital_speed_ms=orbital_speed,
         far_uv=aerosols.far_uv_of(star, star_distance_au),
