@@ -251,8 +251,21 @@ def stored_bodies(belt_id, members):
             "status": {"word": member["status"], "soter_mu": member["soter_mu"]},
             "strength": {name: member.get(name) for name in body_strength.MEMBER_FIELDS},
             "population": member.get("scatter_tag"),
+            "pair": pair_block(belt_id, member),
         })
     return out
+
+
+def pair_block(belt_id, member):
+    """
+    The pair a stored member is half of (GEN.2004, `belt_pairs`): `{"partner_rank", "partner_designation", "separation", "period", "eccentricity", "offset"}`, the separation and offset in metres and the period in
+    seconds as stored, or `None` for a body with no partner (and for a member that carries no pair fields, one made on demand).
+    """
+    rank = member.get("pair_rank")
+    if rank is None:
+        return None
+    return {"partner_rank": rank, "partner_designation": None if belt_id is None else object_uid.designation(belt_id, rank), "separation": _q(member["pair_separation_m"], "m"),
+            "period": _q(member["pair_period_s"], "s"), "eccentricity": member["pair_eccentricity"], "offset": _q(member["pair_offset_m"], "m")}
 
 
 def _raw_mass_and_count(law, belt_mass_kg, low_kg, high_kg):

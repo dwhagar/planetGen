@@ -187,10 +187,10 @@ TABLES = {
     },
     "belt_members": {
         "id": ("id", "belt_id"),
-        "index": ("member_rank",),
+        "index": ("member_rank", "pair_rank"),
         "kg": ("mass_kg",),
         "km": ("radius_km", "distance_km"),
-        "orbit-e": ("eccentricity",),
+        "orbit-e": ("eccentricity", "pair_eccentricity"),
         "deg": ("inclination_deg", "ascending_node_deg", "arg_periapsis_deg", "mean_anomaly_deg"),
         "g_cm3": ("density_g_cm3",),
         "frac": ("rock_fraction", "metal_fraction", "water_fraction", "ice_fraction"),
@@ -198,6 +198,8 @@ TABLES = {
         "round-ratio": ("roundness_ratio",),
         "Pa": ("yield_strength_pa",),
         "J": ("binding_energy_j",),
+        "m": ("pair_separation_m", "pair_offset_m"),
+        "s": ("pair_period_s",),
     },
     "field_members": {
         "id": ("id", "field_id"),

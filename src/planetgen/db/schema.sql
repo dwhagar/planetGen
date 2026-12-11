@@ -3654,6 +3654,11 @@ CREATE TABLE IF NOT EXISTS belt_members (
     roundness_ratio   DOUBLE NULL,  -- the mean radius over the round radius, 1 or more is round (GEN.1159, `physics/body_strength.py`), NULL for a member stored before v282
     yield_strength_pa DOUBLE NULL,  -- the whole-body strength of its material mix at the cold strength, Pa
     binding_energy_j  DOUBLE NULL,  -- the energy that assembling it from infinity releases, J
+    pair_rank         INT NULL,  -- the member_rank of the other body of its pair (GEN.2004, `physics/belt_pairs.py`), NULL for a body with no partner and for a belt made before v290
+    pair_separation_m DOUBLE NULL,  -- the distance between the two, m
+    pair_period_s     DOUBLE NULL,  -- their period about each other, s
+    pair_eccentricity DOUBLE NULL,  -- the eccentricity of the orbit they have about each other
+    pair_offset_m     DOUBLE NULL,  -- the distance of this body from the pair's barycenter, m
 
     CONSTRAINT fk_belt_members_belt
         FOREIGN KEY (belt_id) REFERENCES asteroid_belts(id) ON DELETE CASCADE,
@@ -5545,6 +5550,7 @@ CREATE TABLE IF NOT EXISTS lost_moons (
         FOREIGN KEY (star_system_id) REFERENCES star_systems(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- v290 (GEN.2004 slice c): `belt_members` gains `pair_rank`, `pair_separation_m`, `pair_period_s`, `pair_eccentricity` and `pair_offset_m`, the pair a stored member of a belt is half of (NULL for a body with no partner and for a belt made before).
 -- v282 (GEN.1874): `body_history` gains `tilt_chaotic` (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and `fallen_moons` keeps the moons a planet's tide brought
 -- inside its Roche limit with the years after the planet formed that each fell (`fall_index` is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows,
 -- which reads as 'not kept'.

@@ -28,6 +28,8 @@ Commit each file came from:
 - v213: train 12 after GEN.1254's migration 0213 (scatter Object IDs), before GEN.1276 nebula composition (0214)
 - v214: train 12 after GEN.1276's migration 0214 (nebula composition), before GEN.1277 nebula field composition (0215)
 - v220: train 12 after TEST.602's migration 0220 (sector content leaf), before GEN.1256 Object ID names (0221)
+- v238: after migration 0238 (system_summary), before migration 0239 (block_light_parts) (kept because test_block_light_parts loads it by number)
+- v239: after migration 0239 (block_light_parts), before migration 0240 (effect_ledger) (kept because test_effect_ledger loads it by number)
 - v242: after GEN.1484's migration 0242 (light_factor column), before GEN.1497 body history table (0243)
 - v243: after GEN.1497's migration 0243 (body history table), before GEN.1314 class fudge columns (0244)
 - v245: after GEN.1425's migration 0245 (cloud_chemistry column), before GEN.1498 system_summary ledger_stamp column (0246)
@@ -60,3 +62,4 @@ Commit each file came from:
 - v286: after DB.137's migration 0286 (the rogue planets' descriptor index reads the body type), before GEN.688's migration 0287 (system_config_slots takes conditions in place of a class letter) (main's schema.sql with its comment and blank lines removed)
 - v287: after GEN.688's migration 0287 (system_config_slots takes conditions in place of a class letter), before GEN.1976's migration 0288 (the age column of the second step of life is life_age_first_producers_gyr) (the train's schema.sql before 0288, with its comment lines and blank lines removed)
 - v288: after GEN.1976's migration 0288 (the age column of the second step of life is life_age_first_producers_gyr), before GEN.1932's migration 0289 (planets, moons and rogue_planets gain climate_heat_flux_w_m2) (main's schema.sql with its comment and blank lines removed)
+- v289: after GEN.1932's migration 0289 (planets, moons and rogue_planets gain climate_heat_flux_w_m2), before GEN.2004's migration 0290 (belt_members keeps the pair a member is half of) (main's schema.sql with its comment and blank lines removed)
