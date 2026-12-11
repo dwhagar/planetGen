@@ -15,7 +15,7 @@ from planetgen.generation import plausibility
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.planet import Planet
 from planetgen.generation.star import Star
-from planetgen.physics import albedo_color, atmosphere, climate_branches, climate_draws, cloud_albedo, constants, giant_draw, greenhouse, ground_albedo, ionization, orbit_elements, surface_air
+from planetgen.physics import albedo_color, atmosphere, climate_branches, climate_draws, cloud_albedo, constants, giant_draw, greenhouse, ground_albedo, ionization, orbit_elements, planet_type, surface_air
 from planetgen.util import draw
 
 TOLERANCE = 1e-9
@@ -65,9 +65,11 @@ def test_nothing_is_colder_than_the_background():
 
 
 def _temperature_of_draws(planet, flux):
-    """What the stored albedo and greenhouse quantity give: the starlight alone, `T_e (1 + G)^(1/4)`, for a giant too (its own heat flux radiated with the
-    starlight is inside the stored G, GEN.1030, so the pair reproduces the temperature, GEN.412); the air solve stops at the ionization ceiling of its air."""
-    return min(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux), ionization.ceiling_of(atmosphere.gas_partials_pa(planet)))
+    """What the stored albedo, greenhouse quantity and own heat give: `T_e (1 + G)^(1/4)`, with the own heat of a body with a surface in `T_e` (GEN.1932) and a
+    giant's against the starlight alone (its own heat flux radiated with the starlight is inside the stored G, GEN.1030), so the stored numbers reproduce the
+    temperature (GEN.412); the air solve stops at the ionization ceiling of its air."""
+    return min(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux, planet.climate_heat_flux_w_m2),
+               ionization.ceiling_of(atmosphere.gas_partials_pa(planet)))
 
 
 @pytest.mark.parametrize("zone", ["h", "e", "c"])
@@ -80,6 +82,11 @@ def test_every_body_stores_the_draws_its_temperature_is_made_of(host_star, zone)
         assert planet.albedo_basis == climate_draws.BASIS_GENERATED
         assert planet.bond_albedo is not None and 0.0 <= planet.bond_albedo < 1.0
         assert planet.greenhouse_factor is not None and planet.greenhouse_factor >= 0.0
+        assert planet.climate_heat_flux_w_m2 is not None and planet.climate_heat_flux_w_m2 >= 0.0
+        if not planet_type.has_ground(planet):
+            assert planet.climate_heat_flux_w_m2 == 0.0         # GEN.1030: the own heat of a giant (or of a planet under a deep envelope) is inside its G
+        elif (planet.internal_heat_flux_w_m2 or 0.0) > 0.0:
+            assert planet.climate_heat_flux_w_m2 > 0.0          # GEN.1932: a body with a surface carries heat out, and its temperature is made with it
         assert planet.surface_temperature == pytest.approx(_temperature_of_draws(planet, flux), rel=TOLERANCE)
         if planet.atmosphere == "None":
             assert planet.greenhouse_factor == 0.0
@@ -102,6 +109,7 @@ def test_a_giant_stores_the_pair_that_gives_its_temperature_with_its_own_heat_in
         assert planet.body_type == "g"
         low, high = climate_draws.GIANT_BOND_ALBEDO_RANGE
         assert low <= planet.bond_albedo <= high
+        assert planet.climate_heat_flux_w_m2 == 0.0
         assert planet.surface_temperature == pytest.approx(
             climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, _flux(planet, host_star)), rel=TOLERANCE)
 
@@ -125,7 +133,7 @@ def test_a_body_held_at_the_ionization_ceiling_stores_the_greenhouse_that_gives_
     ceiling = ionization.ceiling_k(atmosphere.gas_partials_pa(planet))
     assert planet.surface_temperature == pytest.approx(ceiling)
     assert planet.greenhouse_factor != 1.0e6
-    assert climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, _flux(planet, host_star)) == pytest.approx(
+    assert climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, _flux(planet, host_star), planet.climate_heat_flux_w_m2) == pytest.approx(
         ceiling, rel=TOLERANCE)
 
 
@@ -217,6 +225,51 @@ def test_the_heat_of_a_rocky_planet_changes_its_temperature_under_a_star_by_less
     earth = climate_draws.equilibrium_temperature_k(0.3, 1361.0)
     assert climate_draws.equilibrium_temperature_k(0.3, 1361.0, 0.09) == pytest.approx(earth, rel=1e-3)
     assert climate_draws.equilibrium_temperature_k(0.3, 1361.0, 0.0) == earth, "no internal heat is the old value exactly"
+
+
+def test_the_heat_of_a_small_body_under_a_dim_star_is_most_of_its_temperature():
+    """GEN.1932: the part-in-a-thousand rule is the Earth's. A small body far from a white dwarf absorbs a fraction of a microwatt per square meter and carries out
+    a few milliwatts, so its own heat sets its temperature: about 20 K, where the light alone leaves it on the 2.725 K floor."""
+    light, heat = 2.0e-7, 9.3e-3                # W/m2 at the orbit (one seventh of a microwatt absorbed at albedo 0.3) and the own heat of a body of 0.023 Earth masses
+    lit_only = climate_draws.equilibrium_temperature_k(0.3, light)
+    assert lit_only == constants.COSMIC_BACKGROUND_TEMPERATURE_K
+    with_heat = climate_draws.equilibrium_temperature_k(0.3, light, heat)
+    assert with_heat == pytest.approx((heat / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25, rel=1e-4)
+    assert 19.0 < with_heat < 21.0
+
+
+@pytest.mark.parametrize("albedo, factor, light, heat", [(0.3, 0.0, 1361.0, 0.0), (0.3, 0.62, 1361.0, 0.09), (0.12, 0.0, 3.0e-3, 9.3e-3), (0.5, 3.0, 0.0, 0.026), (0.07, 0.0, 14.0, 2.4)])
+def test_the_stored_numbers_and_their_inverses_agree_with_the_own_heat_in_the_balance(albedo, factor, light, heat):
+    """GEN.1932: `sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G)`, and each inverse gives back the number it is the inverse for."""
+    temperature = climate_draws.surface_temperature_k(albedo, factor, light, heat)
+    assert constants.STEFAN_BOLTZMANN_CONSTANT * temperature ** 4 == pytest.approx(((1.0 - albedo) * light / 4.0 + heat) * (1.0 + factor), rel=1e-12)
+    assert climate_draws.greenhouse_from_temperature(temperature, albedo, light, heat) == pytest.approx(factor, abs=1e-9)
+    if light > 0.0:
+        no_air = climate_draws.equilibrium_temperature_k(albedo, light, heat)
+        assert climate_draws.albedo_for_temperature(no_air, light, heat) == pytest.approx(albedo, abs=1e-9)
+    else:
+        assert climate_draws.albedo_for_temperature(temperature, light, heat) is None        # no light to keep a balance in
+
+
+def test_with_no_own_heat_the_formulas_are_the_ones_they_were_to_the_last_bit():
+    """GEN.1932 changes no body that has no own heat in its record (a giant, a row made before the column): the same floats as the form without the term."""
+    sigma = constants.STEFAN_BOLTZMANN_CONSTANT
+    for albedo, factor, light in ((0.3, 0.0, 1361.0), (0.29, 12.5, 50.3), (0.503, 0.37, 3.7), (0.06, 0.0, 9126.0), (0.343, 1.0e-4, 1.1e-5)):
+        assert climate_draws.equilibrium_temperature_k(albedo, light) == max(constants.COSMIC_BACKGROUND_TEMPERATURE_K, ((1.0 - albedo) * light / (4.0 * sigma) + 0.0 / sigma) ** 0.25)
+        assert climate_draws.surface_temperature_k(albedo, factor, light) == max(constants.COSMIC_BACKGROUND_TEMPERATURE_K, ((1.0 - albedo) * light * (1.0 + factor) / (4.0 * sigma)) ** 0.25)
+        temperature = climate_draws.surface_temperature_k(albedo, factor, light)
+        assert climate_draws.greenhouse_from_temperature(temperature, albedo, light) == pytest.approx(4.0 * sigma * temperature ** 4 / ((1.0 - albedo) * light) - 1.0, rel=1e-13, abs=1e-13)
+    assert climate_draws.greenhouse_from_temperature(288.0, 0.3, 0.0) is None and climate_draws.greenhouse_from_temperature(288.0, 1.0, 1361.0) is None
+
+
+def test_the_record_keeps_the_own_heat_beside_the_albedo_and_the_greenhouse():
+    from types import SimpleNamespace
+    body = SimpleNamespace()
+    climate_draws.record(body, 0.31, 0.5, 0.0123)
+    assert (body.bond_albedo, body.greenhouse_factor, body.climate_heat_flux_w_m2, body.albedo_basis) == (0.31, 0.5, 0.0123, climate_draws.BASIS_GENERATED)
+    climate_draws.record(body, 0.4, 2.0)
+    assert body.climate_heat_flux_w_m2 == 0.0                # a giant's record: its heat is inside its G
+    assert "climate_heat_flux_w_m2" in climate_draws.CLIMATE_FIELDS
 
 
 @pytest.mark.parametrize("mass_earth", [5.0, 12.0, 20.0, 50.0, 95.0, 150.0, 300.0, 600.0, 1500.0, 4000.0])
