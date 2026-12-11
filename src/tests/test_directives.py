@@ -249,3 +249,36 @@ def test_a_minimum_with_no_star_type_is_refused_before_any_sector_is_drawn(capsy
         generate_cli.process_args(["sector", "--directive", "type:>=1"])
     assert stopped.value.code == 2
     assert "'type:>=1': star type must be one of O, B, A, F, G, K, M, wd, bh, ns" in capsys.readouterr().err
+
+
+def test_a_minimum_of_zero_asks_for_nothing_and_leaves_the_digest_alone():
+    """GEN.2060: a minimum of 0 stayed in the directive, so its digest (the attempt seeds) differed from the same run without it, and
+    the record kept only the minimums over 0: a repair could not make the digest again and refused to draw the sector."""
+    assert directives.parse(["systems>=5", "habitable>=0"]).minimums == {"systems": 5}
+    assert directives.parse(["systems>=5", "type:G>=0", "habitable>=0"]).digest() == directives.parse(["systems>=5"]).digest()
+    assert directives.parse(["systems>=0", "systems>=5"]).minimums == directives.parse(["systems>=5", "systems>=0"]).minimums == {"systems": 5}
+    nothing = directives.parse(["habitable>=0", "type:wd>=0"])
+    assert not nothing and nothing.minimums == {}
+    for text in ("planets>=0", "type:Z>=0", "type:>=0"):       # a 0 does not excuse a key that is not one
+        with pytest.raises(directives.DirectiveError):
+            directives.parse([text])
+
+
+@pytest.mark.parametrize("texts", [["systems>=5", "habitable>=0"], ["habitable>=2", "type:G>=0", "type:K>=1"], ["systems>=3"]])
+def test_the_record_of_a_directed_sector_makes_its_directive_again(texts):
+    """GEN.2060: the minimums a sector's record keeps give back the texts of a directive with the record's digest, so `repair-db
+    --regenerate` can draw the sector again under it (`db/repair.py`)."""
+    directive = directives.parse(texts)
+    sector = _Sector([_Entry("G2", hab=1), _Entry("K5")])
+    record = directives.record_of(directive, directives.Outcome(directives.MET_NATURALLY, 1, {}), sector)
+    again = directives.directive_texts_of(record.digest, [(key, wanted) for key, wanted, _got in record.minimums])
+    assert again is not None and directives.parse(again).digest() == directive.digest()
+
+
+def test_a_sector_stored_under_a_minimum_of_zero_before_the_fix_is_still_refused_by_a_repair():
+    """GEN.2060: a sector drawn before the fix under `systems>=5 habitable>=0` holds the digest made with the 0, which its record
+    does not keep. Its redraws were seeded from that digest, so drawing it under the digest without the 0 would make another sector:
+    the texts its record gives back still do not make its digest, and a repair still refuses it (`db/repair.py`)."""
+    stored = directives.Directive({"systems": 5, "habitable": 0}).digest()      # what such a sector holds: 853dc74364ae846e
+    assert stored != directives.parse(["systems>=5"]).digest()
+    assert directives.directive_texts_of(stored, [("systems", 5)]) is None

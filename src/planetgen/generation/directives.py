@@ -92,7 +92,9 @@ def parse(texts):
     """
     A `Directive` from `--directive` strings: `systems>=N`, `habitable>=N`
     or `type:X>=N` (X one of O B A F G K M wd bh ns). The same key given
-    twice keeps the larger count.
+    twice keeps the larger count. A minimum of 0 asks for nothing and is
+    left out, so it changes neither the digest (the attempt seeds) nor the
+    record a repair draws the sector again from (GEN.2060).
 
     Raises:
         DirectiveError: Anything else.
@@ -114,7 +116,8 @@ def parse(texts):
             key = TYPE_PREFIX + kind
         else:
             raise DirectiveError(f"{text!r}: unknown directive {key!r}")
-        minimums[key] = max(count, minimums.get(key, 0))
+        if count:
+            minimums[key] = max(count, minimums.get(key, 0))
     return Directive(minimums)
 
 
