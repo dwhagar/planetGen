@@ -26,9 +26,11 @@ _COLUMNS = (
     ("ring_optical_depth", "DOUBLE NULL"),
     ("ring_ice_fraction", "DOUBLE NULL"),
 )
+"""tuple: `(column, definition)` added to `rogue_planets`, in table order (the ring columns of a planet, 0160)."""
 
 
 def upgrade():
+    """Adds the ring columns that `rogue_planets` lacks, in one `ALTER TABLE`."""
     connection = op.get_bind()
     changes = [f"ADD COLUMN {column} {definition}" for column, definition in _COLUMNS
                if not helpers.exists_column(connection, "rogue_planets", column)]

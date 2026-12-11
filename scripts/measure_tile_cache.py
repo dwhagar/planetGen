@@ -4,17 +4,21 @@ Measures what a full build of the Galaxy Map's tile cache costs (PERF.233): how 
 level, how many bytes one takes on disk, how many seconds one takes to build, and from those the disk and the hours of a build
 of all of them on this machine.
 
-A "tile" of the single-space Galaxy Map is a sector-block node (`src/planetgen/db/nodes.py`): a block of the ladder (`galaxy/drill.py`, 177,147
-shells down to 3) that holds a generated sector or a pre-placed object, and a node for each generated sector (the ladder's
-last step). The blocks are the stored rows of `galaxy_block_stats` and `galaxy_block_lights`; the sectors are `sectors`.
+A "tile" of the single-space Galaxy Map is a sector-block node (`src/planetgen/db/nodes.py`): a block of the ladder
+(`galaxy/drill.py`, 177,147 shells down to 3) that holds a generated sector or a pre-placed object, and a node for each
+generated sector (the ladder's last step). The blocks are the stored rows of `galaxy_block_stats` and `galaxy_block_lights`;
+the sectors are `sectors`.
 
 It only reads the database. It builds a random sample of each level through `tilecache.fetch_nodes`, the call the map's own
-request and `planetgen warm` make, into a private folder it makes and removes (`--scratch`), never the site's cache folder, and
-its numbers come from that sample: the count of a level is exact, the bytes and seconds are the sample's mean. The sample is built
-once on one process for the seconds and the bytes of each node, then again on `--workers` processes in the chunks `planetgen warm`
-builds (`warmup.NODE_CHUNK`) for the throughput of a parallel build.
+request and `planetgen warm` make, into a private folder (`--scratch`, or a new one in the temp folder), never the site's
+cache folder, and its numbers come from that sample: the count of a level is exact, the bytes and seconds are the sample's
+mean. The sample is built once on one process for the seconds and the bytes of each node, then again on `--workers` processes
+for the throughput of a parallel build, in chunks of at most `warmup.NODE_CHUNK` (the chunk `planetgen warm` builds), small
+enough that each process gets about four. The scratch folder, given or made, is removed at the end unless `--keep` is given.
 
     python scripts/measure_tile_cache.py --database planetgen --sample 40 --workers 4
+
+The script does not put `src` on the import path itself: run it with `PYTHONPATH=src` (or the package installed).
 """
 
 import argparse
@@ -34,6 +38,7 @@ LEVEL_ONE = 1
 
 
 def _parse(argv):
+    """The command line; the help text's description is the module text's first paragraph."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--database", required=True, help="the galaxy's database (the site's `?db=` value)")
     parser.add_argument("--sample", type=int, default=40, help="nodes built per level for the timings (default 40)")
@@ -56,7 +61,8 @@ def level_counts(conn):
 
 
 def sample_keys(conn, counts, per_level, rng):
-    """`{m: [node keys]}`: up to `per_level` populated nodes of each level, chosen at random."""
+    """`{m: [node keys]}`: up to `per_level` populated nodes of each level, chosen at random from `rng` (the sectors by
+    their place in `id` order, the blocks by MySQL's `RAND` with a seed `rng` draws)."""
     from planetgen.galaxy.drill import DrillBlock, format_drill_key
     found = {}
     for m, total in counts.items():
@@ -85,7 +91,8 @@ def _node_files(root):
 
 
 def _build(database, keys):
-    """Builds `keys` through `tilecache.fetch_nodes`, one request per call, the way the warm-up does; returns the seconds."""
+    """Builds `keys` through `tilecache.fetch_nodes` in chunks of `warmup.NODE_CHUNK`, one request each, the way the warm-up
+    does; returns the seconds."""
     from planetgen.web import warmup
     from planetgen.web.lib import tilecache
     app = warmup.build_app()
@@ -97,11 +104,13 @@ def _build(database, keys):
 
 
 def _build_chunk(job):
+    """`_build` of one `(database, keys)` job, for the process pool."""
     return _build(*job)
 
 
 def time_each(database, keys_by_level, root):
-    """`{m: [(seconds, bytes), ...]}`: every sampled node built alone, with the size of the file it left."""
+    """`{m: [(seconds, bytes), ...]}`: every sampled node built alone, with the size of the files it left (or of its own file
+    when it left none, having been built already)."""
     from planetgen.web import warmup
     from planetgen.web.lib import tilecache
     app = warmup.build_app()
@@ -125,7 +134,8 @@ def time_each(database, keys_by_level, root):
 
 
 def parallel_pass(database, keys_by_level, workers, root):
-    """Builds every sampled node once more on `workers` processes in chunks of `warmup.NODE_CHUNK`; returns (nodes, seconds)."""
+    """Empties `root`, then builds every sampled node once more on `workers` forked processes, in chunks of at most
+    `warmup.NODE_CHUNK`, small enough that each process gets about four; returns `(nodes, seconds)`."""
     from planetgen.web import warmup
     shutil.rmtree(root, ignore_errors=True)
     os.makedirs(root, exist_ok=True)
@@ -139,7 +149,9 @@ def parallel_pass(database, keys_by_level, workers, root):
 
 
 def summarize(counts, measured, nodes_parallel, seconds_parallel, workers, budget_mb):
-    """The report: per level the count, the sample's mean bytes and seconds and the projection; and the totals."""
+    """The report: per level the count, the sample's mean and 95th percentile bytes, its mean seconds and the projection to the
+    whole level; the totals; the nodes a second of one process (the timed pass) and of `workers` (the parallel pass), the
+    speedup, the projected seconds of a full parallel build, and the site's cache budget `budget_mb`."""
     levels = []
     total_bytes = total_seconds = 0.0
     for m in sorted(counts, reverse=True):
@@ -167,10 +179,13 @@ def summarize(counts, measured, nodes_parallel, seconds_parallel, workers, budge
 
 
 def _hours(seconds):
+    """`seconds` as hours to two places from an hour up, else as minutes to one place."""
     return f"{seconds / 3600:.2f} h" if seconds >= 3600 else f"{seconds / 60:.1f} min"
 
 
 def render(report):
+    """The report as the table `main` prints: a row per level and one for all of them, then the rates of one process and of
+    `workers`, and the projected full build."""
     lines = [f"{'level (shells)':>14} {'nodes':>12} {'sampled':>8} {'bytes/node':>11} {'p95 bytes':>10} {'s/node':>8} "
              f"{'disk':>11} {'serial time':>12}"]
     for level in report["levels"]:
@@ -190,6 +205,9 @@ def render(report):
 
 
 def main(argv=None):
+    """Counts and samples the levels of `--database`, times the sample alone and in parallel in the scratch folder, prints the
+    report and, with `--json`, writes its numbers there too; the scratch folder is removed at the end unless `--keep`.
+    Returns 0."""
     args = _parse(argv)
     from planetgen.util.settings import get_settings
     budget_mb = float(get_settings().cache.max_mb)       # the site's own, before this run sets its own
@@ -197,7 +215,7 @@ def main(argv=None):
     os.makedirs(scratch, exist_ok=True)
     root = os.path.join(scratch, "tiles")
     os.makedirs(root, exist_ok=True)
-    os.environ["PLANETGEN_TILE_CACHE_DIR"] = root
+    os.environ["PLANETGEN_TILE_CACHE_DIR"] = root                # the cache builds into the scratch folder
     os.environ["PLANETGEN_CACHE_MAX_MB"] = str(10 ** 7)          # nothing in the sample is pruned or left out
     try:
         from planetgen.db import store

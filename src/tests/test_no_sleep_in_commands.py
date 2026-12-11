@@ -45,7 +45,6 @@ ALLOWED = {
     ("cli/warm.py", "_cancel_other_warm_up"): OUTSIDE,
     ("cli/warm.py", "_wait_for_generation"): OUTSIDE,
     ("cli/warm.py", "_settle_with_other_runs"): OUTSIDE,
-    ("cli/reset_jobs.py", "reset_jobs"): OUTSIDE,
 }
 
 

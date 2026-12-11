@@ -21,7 +21,9 @@ RESULTS = """
         result        MEDIUMTEXT NOT NULL,
         PRIMARY KEY (job_id, piece_index)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `engine_piece_results` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `engine_piece_results` when it is missing."""
     op.get_bind().execute(sa.text(RESULTS))

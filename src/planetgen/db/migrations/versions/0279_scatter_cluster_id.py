@@ -17,12 +17,14 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `phenomenon_scatter.cluster_id` when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "phenomenon_scatter", "cluster_id"):
         connection.execute(sa.text("ALTER TABLE phenomenon_scatter ADD COLUMN cluster_id BIGINT UNSIGNED NULL"))
 
 
 def downgrade():
+    """Takes the revision back: drops `phenomenon_scatter.cluster_id` when it is there."""
     connection = op.get_bind()
     if helpers.exists_column(connection, "phenomenon_scatter", "cluster_id"):
         connection.execute(sa.text("ALTER TABLE phenomenon_scatter DROP COLUMN cluster_id"))

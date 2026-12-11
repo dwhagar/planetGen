@@ -29,6 +29,7 @@ COLUMNS = (
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `planets` or `moons` lacks, in one `ALGORITHM=COPY` statement a table."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} DOUBLE NULL" for column in COLUMNS

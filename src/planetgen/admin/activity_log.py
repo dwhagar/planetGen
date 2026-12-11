@@ -201,6 +201,9 @@ def _current_handler():
         return None
     if path == _disabled_path:
         return None
+    if log.log_path_refused("log_dir", config):      # SEC.64: never a folder another user's config.json picks
+        _disabled_path = path
+        return None
     folder = os.path.dirname(path)
     try:
         if not os.path.isdir(folder):

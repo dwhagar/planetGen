@@ -16,6 +16,10 @@ Now a PR never touches those three places. It adds one note file under
 PRs can't collide, and `.github/workflows/stamp-version.yml` runs this
 script on `main` after every merge: each pending note becomes its own
 release (oldest merge first), bumping all three places together.
+A stamp also names the release in `epochs.json` and `api-versions.json`
+when its note says so (rebuilding `api-compatibility.md` with the second),
+and reruns the builders of the pages that print the version
+(`VERSION_PAGE_BUILDERS`, OPS.391), so its commit holds them current.
 
 Usage
 =====
@@ -25,6 +29,10 @@ Usage
     python scripts/bump_version.py --check      # validate pending note files only
     python scripts/bump_version.py --check-pr origin/main
                                                 # CI's PR guard (see check_pr)
+    python scripts/bump_version.py --check-pr origin/main --allow-no-fragment
+                                                # the same, for a PR that adds no note
+    python scripts/bump_version.py --date YYYY-MM-DD
+                                                # stamp with that release date (default: today, UTC)
 
 Version numbers
 ===============
@@ -34,13 +42,14 @@ for each category added up"):
 
 - MAJOR goes up for a `major` note, and REVISION resets to 0. Exception:
   while `REVISION_HOLD` is on a `major` note is treated like `minor` (Boss,
-  2026-10-10: nobody authorised the accidental 9.0 and 10.0), and the PR
+  2026-10-10: nobody authorized the accidental 9.0 and 10.0), and the PR
   check refuses to accept a new `major` note.
 - REVISION goes up by one for every other release (`minor` or `patch`
   note), so each release still gets its own number. Exception: while
   `REVISION_HOLD` is on (Boss: no 8.1 until Phase 1 is complete) it stays
   put, and a release with the same version as the top changelog entry
-  joins that entry.
+  joins that entry. (No stamp makes such a release any more: BUILD goes
+  up at every stamp, so no two releases share a version.)
 - BUILD counts stamped releases (Boss, 2026-10-10: "I want build to always
   change"): every note takes the previous BUILD plus one, so it changes on
   every stamp and never resets, not on a revision or a major bump either.
@@ -73,21 +82,34 @@ import subprocess
 import sys
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+"""str: The checkout this script belongs to: the default `--root`, and where the builders it loads are read from."""
 
 VERSION_FILE = os.path.join("src", "planetgen", "_version.py")
+"""str: The file whose `__version__` states the version, the first of the three places (paths here are relative to the root)."""
 README_FILE = "README.md"
+"""str: The file whose `**Version:**` badge states the version."""
 CHANGELOG_FILE = "CHANGELOG.md"
+"""str: The changelog: its top entry states the version, and each release adds an entry."""
 CHANGES_DIR = "changes"
+"""str: The folder of the pending release notes, `<slug>.<level>.md`."""
 TODO_FILE = os.path.join("docs", "TODO.md")
+"""str: The TODO list, whose IDs must stay below the next free ones."""
 TODO_MAP_FILE = os.path.join("docs", "plan", "todo-number-map.md")
+"""str: The file whose "Next free IDs" table allocates the TODO IDs."""
 GOLDEN_DIR = os.path.join("src", "tests", "golden")
+"""str: The folder of the golden files and the epoch list."""
 EPOCHS_FILE = os.path.join(GOLDEN_DIR, "epochs.json")
+"""str: The generator epoch list."""
 GENERATION_OUTPUT_RE = re.compile(r"^generation-output: changed[ \t]*$", re.M)
+"""re.Pattern: The note line `generation-output: changed`: the stamp names its release in the pending epoch."""
 GENERATION_AFFECTS_RE = re.compile(r"^generation-affects:[ \t]*(?P<list>[^\n]*?)[ \t]*$", re.M)
+"""re.Pattern: The note line `generation-affects: <stages or none>` (`parse_generation_affects`)."""
 GENERATION_STAGES = ("plan", "scatter", "fill", "population", "derived")
 """tuple: The stages of generation a change can alter, the `stages` list of `epochs.json` (a test keeps the two equal)."""
 API_VERSION_FILE = os.path.join("src", "planetgen", "api", "version.py")
+"""str: The file that holds `API_VERSION`."""
 API_VERSIONS_FILE = os.path.join("docs", "reference", "api-versions.json")
+"""str: The API version history: the stamp names its release in the pending row."""
 API_COMPATIBILITY_FILE = os.path.join("docs", "reference", "api-compatibility.md")
 """str: The page `scripts/build_api_compatibility.py` builds from `api-versions.json`; the stamp rebuilds it when it fills a `first_release` (OPS.383)."""
 VERSION_PAGE_BUILDERS = (
@@ -98,15 +120,19 @@ VERSION_PAGE_BUILDERS = (
 `README.md` (its badge, and the navigation file). The stamp runs each builder in `root` after it writes the release, so the release commit holds them current and no page goes
 stale on main after a stamp. `test_every_committed_page_that_prints_the_version_is_rebuilt_by_the_stamp` reads the tree for a page that names the version and is not listed."""
 API_VERSION_NOTE_RE = re.compile(r"^api-version: changed[ \t]*$", re.M)
+"""re.Pattern: The note line `api-version: changed`: the stamp names its release in the pending row of the API history."""
 API_NUMBER_RE = re.compile(r"^API_VERSION\s*=\s*(?P<number>\d+)", re.M)
+"""re.Pattern: The `API_VERSION = <number>` line of `api/version.py`."""
 
 BUMP_LEVELS = ("patch", "minor", "major")
+"""tuple: The levels a note's name can carry. Nothing reads it (`FRAGMENT_RE` spells them out)."""
 
 # Boss, 2026-10-09 18:12Z: "let's also not stamp to 8.1 until phase 1 is
 # complete". While this is True a `patch` or `minor` note leaves REVISION
-# alone (it still takes the current BUILD), and a release whose version is
+# alone (BUILD still goes up by one), and a release whose version is
 # already the top CHANGELOG entry joins that entry instead of opening a
-# second one. A `major` note is held back the same way, and the PR check
+# second one (no stamp makes such a release: BUILD goes up every time).
+# A `major` note is held back the same way, and the PR check
 # refuses a new one. Set it to False when Boss calls Phase 1 complete; the next
 # note then goes to MAJOR.(REVISION+1).BUILD as usual.
 REVISION_HOLD = True
@@ -119,9 +145,13 @@ SECTIONS = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 HEADLINE_RE = re.compile(r"^\*\*Headline:\*\* \S")
 
 FRAGMENT_RE = re.compile(r"^(?P<slug>[A-Za-z0-9][A-Za-z0-9_-]*)\.(?P<level>patch|minor|major)\.md$")
+"""re.Pattern: The name of a note, `<slug>.<patch|minor|major>.md`; the slug names the release commit."""
 VERSION_RE = re.compile(r"^__version__\s*=\s*(['\"])(?P<version>[^'\"]+)\1", re.M)
+"""re.Pattern: The `__version__` line of `_version.py` (either quote) and the version in it."""
 BADGE_RE = re.compile(r"(\*\*Version:\*\*\s*)(?P<version>\S+)")
+"""re.Pattern: The README's `**Version:**` badge and the version after it."""
 CHANGELOG_TOP_RE = re.compile(r"^## \[(?P<version>[^\]]+)\]", re.M)
+"""re.Pattern: The heading of a changelog entry, `## [<version>]`; the first one is the top entry."""
 
 # The TODO categories (docs/TODO.md's table) and the ID forms they use.
 TODO_CATEGORIES = (
@@ -130,7 +160,9 @@ TODO_CATEGORIES = (
 )
 NEXT_FREE_RE = re.compile(
     r"^\|\s*(?P<cat>[A-Z]+)\s*\|\s*(?P=cat)\.(?P<next>\d+)\s*\|\s*$", re.M)
+"""re.Pattern: A row of the "Next free IDs" table, `| CAT | CAT.N |`."""
 TODO_HEADING_RE = re.compile(r"\*\*(?P<cat>%s)\.(?P<n>\d+) " % "|".join(TODO_CATEGORIES))
+"""re.Pattern: The bold ID that opens a TODO item, `**CAT.N `."""
 
 
 class BumpError(Exception):
@@ -142,8 +174,11 @@ class Fragment:
 
     def __init__(self, filename, level, body):
         self.filename = filename
+        """str: The note's file name under `changes/`."""
         self.level = level
+        """str: `patch`, `minor` or `major`, from the name."""
         self.body = body
+        """str: The note's text."""
 
     def __repr__(self):
         return f"Fragment({self.filename!r})"
@@ -152,16 +187,19 @@ class Fragment:
 # -- small file helpers ------------------------------------------------------
 
 def _read(root, relative_path):
+    """The text of the file `relative_path` under `root`."""
     with open(os.path.join(root, relative_path), encoding="utf-8") as f:
         return f.read()
 
 
 def _write(root, relative_path, contents):
+    """Writes `contents` to the file `relative_path` under `root`, with Unix line ends on every system."""
     with open(os.path.join(root, relative_path), "w", encoding="utf-8", newline="\n") as f:
         f.write(contents)
 
 
 def _git(root, *args):
+    """The output of git run in `root`; a command that fails raises `subprocess.CalledProcessError`."""
     return subprocess.run(
         ["git", *args], cwd=root, check=True, capture_output=True, text=True
     ).stdout
@@ -172,7 +210,9 @@ def _git(root, *args):
 LOCAL_RE = re.compile(r"\+db(?P<db>\d+)\.gen(?P<gen>\d+)\.api(?P<api>\d+)$")
 """re.Pattern: The PEP 440 local suffix a stamped version carries (OPS.64): `8.2.2100+db134.gen62.api5`."""
 MIGRATIONS_DIR = os.path.join("src", "planetgen", "db", "migrations", "versions")
+"""str: The folder of the migration revisions; the newest one's number is the schema version of the suffix."""
 MIGRATION_RE = re.compile(r"^(?P<version>\d{4})_.*\.py$")
+"""re.Pattern: A migration revision's file name, four digits and `_`."""
 
 
 def release_of(version):
@@ -197,6 +237,7 @@ def version_suffix(root):
 
 
 def parse_version(version):
+    """`(MAJOR, REVISION, BUILD)` of `version`, its local suffix left out; `BumpError` when it is not three numbers."""
     parts = release_of(version).split(".")
     if len(parts) != 3 or not all(p.isdigit() for p in parts):
         raise BumpError(f"version {version!r} isn't in MAJOR.MINOR.PATCH form")
@@ -209,6 +250,7 @@ def next_version(version, level):
     where BUILD is the previous BUILD plus one. A `major` note bumps MAJOR
     and resets REVISION, anything else bumps REVISION (and under
     `REVISION_HOLD` nothing bumps MAJOR or REVISION, `major` included).
+    The result has no local suffix; `apply_release` adds the tree's.
     """
     major, minor, build = parse_version(version)       # a local suffix is the stamp's own: the next release is plain
     if level == "major" and not REVISION_HOLD:
@@ -233,6 +275,8 @@ def todo_counters(root):
         BumpError: if the table is missing a category, or `docs/TODO.md`
                    uses an ID at or past its category's next free one (the
                    table wasn't moved up when the ID was issued).
+
+    `--check` and `--check-pr` call it for its check only.
     """
     if not os.path.isfile(os.path.join(root, TODO_MAP_FILE)):
         return None
@@ -257,6 +301,7 @@ def todo_counters(root):
 
 
 def version_in(text, pattern, what):
+    """The version `pattern` finds in `text`; `BumpError` naming `what` when it finds none."""
     match = pattern.search(text)
     if not match:
         raise BumpError(f"couldn't find the version in {what}")
@@ -302,7 +347,11 @@ def parse_generation_affects(body):
 
 
 def validate_fragment_body(filename, body):
-    """Returns a list of problems with one note's contents (empty if fine)."""
+    """
+    Returns a list of problems with one note's contents (empty if fine). A note opens with its Headline line and then a `###`
+    section; every `###` heading is one of `SECTIONS`, a `#` or `##` heading is refused, and a `generation-affects:` line must be valid.
+    A note without its Headline gets that one problem only.
+    """
     problems = []
     lines = [line for line in body.splitlines() if line.strip()]
     if not lines:
@@ -341,6 +390,8 @@ def find_fragments(root):
     Raises:
         BumpError: listing every problem found, if any note is misnamed or
                    malformed, so nothing is stamped half-way.
+
+    `README.md`, `.gitkeep` and hidden files in the folder are not notes.
     """
     directory = os.path.join(root, CHANGES_DIR)
     if not os.path.isdir(directory):
@@ -388,12 +439,16 @@ def order_fragments(root, fragments):
 def merge_bodies(new, old):
     """
     Joins two release bodies section by section (`### Added` and so on),
-    the new bullets above the old ones in each section.
+    the new bullets above the old ones in each section. The new Headline
+    is kept (the old one when the new body has none), and the
+    `generation-affects:` lines are left out.
     """
     def headline(body):
+        """The body's Headline line, or None."""
         return next((line for line in body.splitlines() if HEADLINE_RE.match(line)), None)
 
     def sections(body):
+        """`(section names in order, name -> its lines)` of a body."""
         order, found, name = [], {}, None
         for line in body.strip().splitlines():
             if line.startswith("### "):
@@ -493,7 +548,8 @@ def _epochs_text(data):
 
 def apply_release(root, version, date, body):
     """Writes one release into all three places at once (and names the release in `epochs.json` when the note
-    carries a `generation-output: changed` line)."""
+    carries a `generation-output: changed` line). `version` is the plain release: the three places get it with the tree's local
+    suffix (`version_suffix`), and the epoch list and the API history (on an `api-version: changed` line) get it plain."""
     if GENERATION_OUTPUT_RE.search(body):
         fill_pending_epoch(root, version)
     if API_VERSION_NOTE_RE.search(body):
@@ -509,7 +565,8 @@ def apply_release(root, version, date, body):
     text = _read(root, CHANGELOG_FILE)
     top = CHANGELOG_TOP_RE.search(text)
     if top and top.group("version") == version:
-        # Same version as the newest entry (REVISION_HOLD): join it.
+        # Same version as the newest entry (REVISION_HOLD): join it. A stamp never gets here now that BUILD goes up at every
+        # release; `merge_bodies` is still tested on its own.
         nxt = CHANGELOG_TOP_RE.search(text, top.end())
         end = nxt.start() if nxt else len(text)
         old_body = text[text.index("\n", top.start()):end]
@@ -526,7 +583,9 @@ def apply_release(root, version, date, body):
 
 def stamp(root, date=None, dry_run=False, commit=False, out=sys.stdout):
     """
-    Turns each pending note into its own release, oldest first.
+    Turns each pending note into its own release, oldest first. The three places must agree first. With `dry_run` it only prints
+    what it would do; otherwise each release writes the three places, removes its note and reruns the page builders, and with
+    `commit` it is one commit, `Release <version> (<slug>)`.
 
     Returns:
         list[str]: the versions released, in order (empty if nothing was
@@ -555,6 +614,7 @@ def stamp(root, date=None, dry_run=False, commit=False, out=sys.stdout):
         os.remove(os.path.join(root, CHANGES_DIR, fragment.filename))
         pages = rebuild_version_pages(root)
         if commit:
+            # the commit also takes the epoch list, the API history and its page, when the checkout has them
             epochs = [EPOCHS_FILE] if os.path.exists(os.path.join(root, EPOCHS_FILE)) else []
             epochs += [API_VERSIONS_FILE] if os.path.exists(os.path.join(root, API_VERSIONS_FILE)) else []
             epochs += [API_COMPATIBILITY_FILE] if os.path.exists(os.path.join(root, API_COMPATIBILITY_FILE)) else []
@@ -604,6 +664,8 @@ def check_generator_epoch(root, base, merge_base, added_notes):
 
     Returns:
         list[str]: problems found (empty means the PR is fine or there is no epoch file yet).
+
+    `base` and `added_notes` are not read.
     """
     after = _epochs_at(root, "HEAD")
     before = _epochs_at(root, merge_base)
@@ -664,6 +726,7 @@ def check_api_version(root, merge_base, added_notes):
 
 
 def _versions_at(root, ref):
+    """The version each of the three places states at the commit `ref`."""
     def show(path):
         return _git(root, "show", f"{ref}:{path}")
     return {
@@ -676,7 +739,11 @@ def _versions_at(root, ref):
 def check_pr(root, base, allow_no_fragment=False):
     """
     CI's guard for a PR branch checked out at `root`, compared against
-    `base` (e.g. `origin/main`).
+    `base` (e.g. `origin/main`): the three places keep the version, every
+    pending note is valid, `docs/TODO.md` stays below the next free IDs,
+    no `major` note is added under `REVISION_HOLD`, the epoch and API
+    version rules hold, and the PR adds a note unless `allow_no_fragment`.
+    The pre-gate runs it too.
 
     Returns:
         list[str]: problems found (empty means the PR is fine).
@@ -726,6 +793,7 @@ def check_pr(root, base, allow_no_fragment=False):
 # -- CLI ---------------------------------------------------------------------
 
 def main(argv=None):
+    """The command line: stamp (the default), `--dry-run`, `--commit`, `--check` or `--check-pr BASE`; returns 1 on a problem."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="only validate pending note files")
@@ -735,7 +803,7 @@ def main(argv=None):
     parser.add_argument("--allow-no-fragment", action="store_true",
                         help="with --check-pr: don't require the PR to add a note")
     parser.add_argument("--date", help="release date to write (default: today, UTC)")
-    parser.add_argument("--root", default=REPO_ROOT, help=argparse.SUPPRESS)
+    parser.add_argument("--root", default=REPO_ROOT, help=argparse.SUPPRESS)  # another checkout to work on (hidden from --help)
     args = parser.parse_args(argv)
 
     try:

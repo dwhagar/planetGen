@@ -327,7 +327,7 @@ def format_duration_seconds(seconds):
     if size < 1.0 or size >= YEAR_SECONDS - 0.5:
         return format_quantity(ladders.TIME, seconds)
     sign = "-" if seconds < 0 else ""
-    if size >= 86400:
+    if size >= 86400 - 0.5:         # OPS.337: from half a second under a day the seconds round to the day ("1d"; the clock branch below said "24h")
         minutes = int(size / 60 + 0.5)
         days, rest = divmod(minutes, 1440)
         hours, minutes = divmod(rest, 60)

@@ -6,13 +6,19 @@ The albedo and the greenhouse quantity a body's temperature is made of (GEN.412)
 `planets.calculate_atmospheric_conditions` draws a Bond albedo A from the range of the body's regime (`albedo_range`, GEN.684) and a greenhouse quantity G (the
 CO2-likeness of the air), and the surface temperature is exactly what they give:
 
-    T_e = ((1 - A) S / (4 sigma))^(1/4)         the temperature with no air
+    T_e = (((1 - A) S / 4 + F) / sigma)^(1/4)   the temperature with no air
     T_s = T_e (1 + G)^(1/4)                      G = (T_s / T_e)^4 - 1
 
-`S` is the starlight at the body's orbit (W/m2; a moon's is its parent planet's) and nothing is colder than the cosmic
-microwave background, so `T = max(2.725 K, formula)`. The generator now keeps both numbers on the body (`bond_albedo`,
-`greenhouse_factor`) instead of the temperature alone, and `albedo_basis` says where they came from. The design is
+`S` is the starlight at the body's orbit (W/m2; a moon's is its parent planet's), `F` the body's own heat flux through its surface (W/m2, below) and nothing is
+colder than the cosmic microwave background, so `T = max(2.725 K, formula)`. The generator keeps the three numbers on the body (`bond_albedo`,
+`greenhouse_factor`, `climate_heat_flux_w_m2`) instead of the temperature alone, and `albedo_basis` says where they came from. The design is
 docs/design/composition/atmosphere-colour.md sections 5 and 8.
+
+The own heat `F` (GEN.1932) is the heat flow of the interior and of the tides (`interior_heat.update_heat`: `internal_heat_flux_w_m2` plus `tidal_flux_w_m2`) as it
+stood when the air was made, for every body with a surface: the same law under a star as without one (GEN.1111 added it for a starless body only, on the ground that
+it is under a part in a thousand of the absorbed light; that holds for an Earth, and not for the small, far or dimly lit bodies that are most of a system, whose few
+milliwatts of own heat are more than the light they absorb). A giant keeps `F = 0`: its own heat is radiated by its air and is inside its `G`, which is taken against
+the starlight alone (GEN.1030). A row made before the column existed has no `F` and reads as 0, which is what it was made with unless it has no star.
 
 A galaxy made before the columns existed keeps its stored scale height, whose barometric law holds the no-air
 temperature, so `from_stored` recovers both draws exactly (`BASIS_INVERSE`) and says when it cannot, and
@@ -26,8 +32,8 @@ from planetgen import tuning
 from planetgen.physics import albedo_color, constants
 from planetgen.util import draw
 
-CLIMATE_FIELDS = ("bond_albedo", "greenhouse_factor", "albedo_basis")
-"""tuple: The attributes (and `planets`/`moons` columns) this module sets."""
+CLIMATE_FIELDS = ("bond_albedo", "greenhouse_factor", "albedo_basis", "climate_heat_flux_w_m2")
+"""tuple: The attributes (and `planets`/`moons`/`rogue_planets` columns) this module sets."""
 
 BASIS_GENERATED = 0
 BASIS_INVERSE = 1
@@ -61,45 +67,54 @@ def starlight_w_m2(luminosity_w, distance_km):
     return (luminosity_w / (4.0 * math.pi * distance_km ** 2)) / 1e6
 
 
+def balance_flux_w_m2(albedo, flux_w_m2, internal_flux_w_m2=0.0):
+    """What the surface of a body takes in, W/m2, averaged over the sphere: the starlight it absorbs, `(1 - A) S / 4`, and its own heat flux `F`
+    (`internal_flux_w_m2`, the module note). With no air it radiates exactly this, `sigma T_e^4`."""
+    return (1.0 - albedo) * flux_w_m2 / 4.0 + internal_flux_w_m2
+
+
 def equilibrium_temperature_k(albedo, flux_w_m2, internal_flux_w_m2=0.0):
     """T_e, K: the temperature the starlight gives a body of Bond albedo `albedo` with no air, floored at the cosmic
-    microwave background. `internal_flux_w_m2` is the body's own heat flux through its surface (`Planet.internal_heat_flux_w_m2`), added as a flux
-    to the absorbed starlight (the way `giant_draw.effective_temperature_k` adds a giant's): `T^4 = (1 - A) F / 4 sigma + F_int / sigma`. It is
-    what sets the temperature of a body with no star (GEN.1111, TEST.498: the rogue chain's `rogue_surface.effective_temperature_k`), and under the
-    light of a star it is below a part in a thousand of T^4 for a rocky planet, so a bound planet leaves it at 0."""
+    microwave background. `internal_flux_w_m2` is the body's own heat flux through its surface (interior and tides, the module note), added as a flux
+    to the absorbed starlight (the way `giant_draw.effective_temperature_k` adds a giant's): `T^4 = (1 - A) S / 4 sigma + F / sigma`. It is
+    what sets the temperature of a body with no star (GEN.1111, TEST.498: the rogue chain's `rogue_surface.effective_temperature_k`) and of a small or far
+    body under a dim one (GEN.1932); under the light an Earth gets it is below a part in a thousand of T^4."""
     return max(constants.COSMIC_BACKGROUND_TEMPERATURE_K,
-               ((1.0 - albedo) * flux_w_m2 / (4.0 * constants.STEFAN_BOLTZMANN_CONSTANT)
-                + internal_flux_w_m2 / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25)
+               (balance_flux_w_m2(albedo, flux_w_m2, internal_flux_w_m2) / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25)
 
 
-def surface_temperature_k(albedo, greenhouse_factor, flux_w_m2):
-    """T_s, K: `T_e (1 + G)^(1/4)` with the same floor. `greenhouse_factor` 0 is no air."""
+def surface_temperature_k(albedo, greenhouse_factor, flux_w_m2, internal_flux_w_m2=0.0):
+    """T_s, K: `T_e (1 + G)^(1/4)` with the same floor. `greenhouse_factor` 0 is no air; `internal_flux_w_m2` is the stored own heat `F`
+    (`climate_heat_flux_w_m2`, 0 for a giant and for a row with none)."""
     return max(constants.COSMIC_BACKGROUND_TEMPERATURE_K,
-               ((1.0 - albedo) * flux_w_m2 * (1.0 + greenhouse_factor)
-                / (4.0 * constants.STEFAN_BOLTZMANN_CONSTANT)) ** 0.25)
+               (balance_flux_w_m2(albedo, flux_w_m2, internal_flux_w_m2) * (1.0 + greenhouse_factor) / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25)
 
 
-def greenhouse_from_temperature(surface_k, albedo, flux_w_m2):
-    """G = (T_s / T_e)^4 - 1 for a stored `surface_k`, `albedo` and starlight (the inverse of `surface_temperature_k`
-    for a temperature above the floor). `None` when the starlight is zero."""
-    if not flux_w_m2 or flux_w_m2 <= 0.0 or albedo >= 1.0:
+def greenhouse_from_temperature(surface_k, albedo, flux_w_m2, internal_flux_w_m2=0.0):
+    """G = (T_s / T_e)^4 - 1 for a stored `surface_k`, `albedo`, starlight and own heat (the inverse of `surface_temperature_k`
+    for a temperature above the floor). `None` when the body takes in nothing to work from (no starlight it can absorb and no own heat)."""
+    taken = balance_flux_w_m2(min(albedo, 1.0), max(flux_w_m2 or 0.0, 0.0), internal_flux_w_m2)
+    if taken <= 0.0:
         return None
-    return 4.0 * constants.STEFAN_BOLTZMANN_CONSTANT * surface_k ** 4 / ((1.0 - albedo) * flux_w_m2) - 1.0
+    return constants.STEFAN_BOLTZMANN_CONSTANT * surface_k ** 4 / taken - 1.0
 
 
-def albedo_for_temperature(surface_k, flux_w_m2):
-    """The Bond albedo at which a surface of `surface_k` with no greenhouse is in balance with the starlight `flux_w_m2` (`1 - A = 4 sigma T^4 / S`), or `None` when the starlight is zero.
+def albedo_for_temperature(surface_k, flux_w_m2, internal_flux_w_m2=0.0):
+    """The Bond albedo at which a surface of `surface_k` with no greenhouse is in balance with the starlight `flux_w_m2` and its own heat
+    (`1 - A = 4 (sigma T^4 - F) / S`), or `None` when the starlight is zero.
     A body whose haze keeps more sunlight from the ground than its greenhouse returns (the anti-greenhouse of Titan) is colder than its albedo alone gives; the greenhouse quantity is not
     negative, so the balance is kept in the albedo."""
     if not flux_w_m2 or flux_w_m2 <= 0.0:
         return None
-    return 1.0 - 4.0 * constants.STEFAN_BOLTZMANN_CONSTANT * surface_k ** 4 / flux_w_m2
+    return 1.0 - 4.0 * (constants.STEFAN_BOLTZMANN_CONSTANT * surface_k ** 4 - internal_flux_w_m2) / flux_w_m2
 
 
-def record(planet, albedo, greenhouse_factor):
-    """Sets the three fields on a body just drawn."""
+def record(planet, albedo, greenhouse_factor, heat_flux_w_m2=0.0):
+    """Sets the four fields on a body just drawn: the albedo, the greenhouse quantity, the own heat flux the temperature was made with (0 for a giant, the module note)
+    and the basis."""
     planet.bond_albedo = albedo
     planet.greenhouse_factor = greenhouse_factor
+    planet.climate_heat_flux_w_m2 = heat_flux_w_m2
     planet.albedo_basis = BASIS_GENERATED
 
 

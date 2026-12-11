@@ -19,6 +19,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `star_systems.planetesimals_ejected_kg` when it is not there yet (a plain add when the instant one is refused)."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "star_systems", "planetesimals_ejected_kg"):
         try:
@@ -28,6 +29,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops the column (a plain drop when the instant one is refused)."""
     connection = op.get_bind()
     if helpers.exists_column(connection, "star_systems", "planetesimals_ejected_kg"):
         try:

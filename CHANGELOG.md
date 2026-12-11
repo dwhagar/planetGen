@@ -2,6 +2,685 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5147+db288.gen150.api15] - 2026-12-11
+
+**Headline:** A test that runs the command line in its own process with `--quiet` no longer silences the program's log for the tests after it, so their checks of the program's lines no longer fail by the order the tests are dealt in.
+
+### Fixed
+- TEST.947 (bug): `tests/bughunt_support.run_cli`, the helper that runs `planetgen`'s `main()` in a test's own process, put back only `sys.argv` and the flavor settings. `main()` configures the program's log for its own command line, and `--quiet` leaves it at ERROR, so every later test of that pytest worker that read the program's INFO lines through `caplog` saw none: `test_cache_warmup.py`'s four phase-line tests failed after `test_web_fresh_after_cli.py` in one process, on main as on any branch, while the file alone passed. `run_cli` now puts the log back as the tests have it (`log.configure(log.NORMAL)`, as the log tests' fixtures do), and `test_web_fresh_after_cli.py` runs its commands through `run_cli` instead of a copy of it. New test in `tests/test_fuzz_cli.py`: after a quiet `run_cli`, the program's log is where it was and takes INFO lines; it fails before the fix.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5146+db288.gen150.api15] - 2026-12-11
+
+**Headline:** Renaming or renumbering a moon of a rogue planet now marks the sector its rogue planet is filed in, so the sector reads as unprotected until the next seal and a repair from parity never puts the old name back.
+
+### Fixed
+- DB.152 (bug): a moon of a rogue planet has no system (DB.73), and the sector's storage checksum covers it through `rogue_planet_id`, but `storage_checksum.mark_rows` reached a moon's sector only through `star_systems`. Renaming such a moon (`PATCH /api/moons/<id>`, `store.rename_body`) or renumbering it (`designation_rows.renumber`) left a sealed sector unmarked, so `check_sector` said damaged instead of unprotected, the parity file was not touched, and a repair from parity would have written the old name back. `mark_rows` now also reaches a moon's sector through its rogue planet (`rogue_planets.sector_id`), and `rename_body` takes that sector's before-image and touches it when the moon has no system, so the edit is a parity delta like any other. New tests in `tests/test_storage_checksum.py` (rename, renumber and `mark_rows` of a rogue planet's moon, and the control for a system's moon) and `tests/test_parity.py` (the rename is a delta and the group a fresh encode).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5145+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The galaxy's cluster field file is made again whenever any code its numbers come from changes.
+
+### Fixed
+- GEN.2053: The cluster field is kept as a file named by the stored clusters and a hash of the code that works out its numbers (`galaxy/field_job.py`, PERF.225). That hash read 8 of the 34 modules the numbers run through: the mean system mass goes on through the white dwarf, lifetime, companion and mass function code and the isochrone datasets, and the field through the King profiles. A change to any of the other 26 kept the file's name, so the site and every generation run (which read the field through the galaxy's shape) went on reading a field worked out by the old code until the cluster rows changed. The hash now reads all 34, and a test traces every module a fresh process runs while it works out the means and a field of each kind of component, and fails on one the hash does not read, so a module that joins the chain later is caught too.
+- Every field file a server keeps is made again once, at the next warm-up (its cluster field stage, 20 to 60 seconds of small parts on a galaxy of tens of thousands of clusters), or by the next generation run, which makes it before its workers start. Until then a visitor's page that needs the field of a big galaxy is refused for a moment, as on a new galaxy.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5144+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The comments and docstrings of 38 more modules use American spelling (color, neighbor, catalog, license, labeled, normalized, kilometer, honor, stabilize): 102 words in 70 docstrings and 3 comments, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 10c, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. The British spellings of the project's own word list (`util/plainwords.british_spellings`, which the guard of DOC.102 holds the pages to) are written the American way in the comments and docstrings of the modules that no kept table keys and no open work holds: `admin/plans.py`; `api/ids.py`, `routes.py` and `schemas.py`; eight dataset modules (the list of datasets itself, `gaia_nearby`, `harris_clusters`, `hyg_stars`, `ir_ktables`, `methane_visible`, `ozone_uv`, `stellar_spectra`); `names/naming_key.py`; `population/facility_attrs.py`, `facility_icons.py`, `facility_ratings.py`, `facility_suggest.py`, `facility_types.py` and `model.py`; `queue/engine.py` and `roughtime.py`; and 17 web modules (`class_pages`, `job_steps`, `seo`, `system_species` and `update_page`; `bodyview`, `facility_display`, `habitability_cells`, `habitability_chips`, `habitability_symbols`, `pagetags` and `poi_icons` in `web/lib/`; `galaxymap3d`, `moonorbits`, `navribbon`, `ringlook` and `systemscene` in `web/maps/`).
+- What stays as it is: a name or path that holds one of these words (a function of `gaia_nearby`, the path of the list of datasets, the path of the design note on the phenomena list), the field of `db/precision.py` named for the unit, the proper name "Gaia Catalogue of Nearby Stars", and the line of `web/lib/references_site.py` that names the British spelling of "license" on purpose, since it is the line that rewrites it. In the search route's text in `api/routes.py` a colon takes the place of a double hyphen on the line that changed.
+- The modules a kept table keys (`physics/`, `galaxy/`, `util/`, `tuning.py` and the files `band_table_cache.INPUT_FILES` names) keep their spellings until the table-keyed batch, and the files of work still open keep theirs until it lands.
+- 32 first lines of existing docstrings changed, which the generated pages show; the pull request lists them. The list of routes (`docs/generated/api-routes.md`), which quotes the first sentence of each route's docstring, is rebuilt for the one route whose first sentence changed (`system_scene`), and its page of the docs site with it.
+- How it was checked: for the 38 files the parsed code (Python's `ast`) is the same before and after once the docstrings are taken out, so nothing that executes moved; every changed line differs from the old one only in these words (and the one double hyphen); the word list finds none of them left in the 38 files except the two kept spots; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5143+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A password inside the Redis address, the credential of an Authorization header and every secret in the update and install scripts' log lines are now masked, whole and in Boss's form.
+
+### Security
+- SEC.59 (bug): the log mask ended the password of an address such as `redis://:password@host:6379/0` at its first `@` or quote, but the password runs to the last `@` before the host, so the rest of a password holding an `@` reached the log (`redis://:XXXXXXX@longsecret99@host...`), and a password holding a quote was not masked at all. It is now masked whole in Boss's form: the first 4 and last 2 characters with X's between, and all X's under 12 characters. The update and install scripts' own mask, used when Python is not there, ends it at the same place.
+- SEC.60 (bug): `redis.url` and `ratelimit.storage_uri` are not secret settings, so the Settings page and `python3 -m planetgen.cli.config get` showed a password inside them whole, while the database password was hidden. They now show it masked the same way, and so do the review of a save, its audit row and what `config set` prints. Such a setting is changed on the server (`python3 -m planetgen.cli.config set`, `config.json` or its environment variable) while it holds a password, because the page's box would hold the masked text and a save would write that over the password; the file still gets the address as it was typed.
+- SEC.75 (bug): in a log line holding an `Authorization` header with a scheme other than Bearer or Basic, such as GitHub's `Authorization: token ...` or `Digest ...`, the mask hid the scheme word and logged the credential after it whole. It now masks the credential after the scheme word, whatever the scheme. Outside a header, the word after `basic` or `bearer` was masked whatever it was ("basic checks passed" was logged as "basic XXXXXX passed"); now only a word that looks like a credential is.
+- SEC.74 (bug): the update, install and deploy scripts asked Python to mask a log line only when their own quick check, written by hand, thought it held a secret, and that check knew fewer words than the mask and only a first capital, so lines such as `MYSQL_PASSWORD=...`, `API_KEY=...`, `TOKEN: ...` or a `Bearer` token were logged whole even with Python there. The check is now made from the mask's own words, so it cannot know fewer. Without Python, the scripts' own mask now follows the same rules and writes Boss's form too (it wrote six X's whatever the length and knew only an address and `name=value`); the one thing it cannot know without Python is the settings' secret values.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5142+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A sign-in lock now counts every spelling of a name that signs in to the same account; a guesser used to get ten free tries per spelling.
+
+### Security
+- SEC.58 (bug): the accounts table compares names blind to case, accents, width and the characters it ignores, so `ädmîñ`, `ＡＤＭＩＮ` and `ad` + a zero-width space + `min` all sign in to `admin`, but the per-name sign-in lock only lowered case and trimmed spaces, so it counted each spelling apart. Someone guessing passwords from many addresses got ten free tries per spelling instead of ten in all. A failed sign-in is now counted under the name of the account the database finds for what was typed, and a name that finds no account is folded the way the table compares names (case, accents, width and the characters it ignores), so every spelling adds to one count and locks the account itself. The Lockouts page and `python3 -m planetgen.cli.lift_lockout --user` lift a lock by any spelling that reaches the account. A browser that holds the account's device cookie still passes its lock when it types the account's own name.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5141+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The check that every broad error handler logs or re-raises passes on main again.
+
+### Fixed
+- OPS.409: PR 7763 (OPS.357) left one broad `except` in the supervisor's `Launches._reconnect` that neither logged nor re-raised: the one that asks the launcher's own control connection whether it still answers. `test_every_broad_except_reraises_or_logs` has failed on main since that merge. When the connection answers with an error of its own, the handler now writes `log.swallowed`'s debug line before it leaves the reconnect, as the method's two other handlers do.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5140+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A test of the giant's moons no longer fails about one run in twelve: its host star is now drawn on a fixed stream.
+
+### Fixed
+- TEST.961 (bug): `tests/test_moons.py` built its module-wide G2V host star unseeded, and the disk chance of the 100 Earth mass giant at three times the outer edge of the habitable zone, which `test_a_giant_left_to_chance_has_moons_as_often_as_its_disk_allows` asserts to lie between 0.1 and 0.9, falls outside it for about 8 percent of such stars (12 of 150 stars on the Train 74 head, 14 of 150 on another branch), so the test failed about 1 run in 12. The star is now drawn on the fixed stream `test-moons-host-star` (disk chance 0.256); the assertion and the giant are unchanged. Test-only.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5139+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The texts of five job queue modules, of the duration clock in the pages and of two pointers to a gone section of TODO.md now say what the code does today: 9 descriptions are corrected or extended, 2 are new, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 10a, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It covers the spots an earlier slice left until the job engine's fixes (PR 7763) merged: `src/planetgen/queue/held.py`, `unitstuck.py`, `profileclaim.py`, `pressurelearn.py` and `commands.py`, and the page script `src/html/static/unitladder.js`; and two old pointers, in `src/planetgen/names/wordlists.py` and `.gitattributes`.
+- Statements that were not true are corrected:
+  - `held.py` named `units.unit_failed`, which does not exist (a unit's error reaches `units.fail_unit`, which `forkedjob.run` calls), and said a held unit's queued retry finds it held (a hand-out of the unit asks `is_held`, in `units.run_unit_on`). It said a failed conclusion or end of a stage fails the run "until OPS.218's jobs carry the same state"; OPS.218 is done, a failed conclusion still fails the run, and an opening that could not be started holds it at once (OPS.283, OPS.349).
+  - `held.drain_run` said a drain takes the run off every worker. It writes what the run is held for and the generator epoch on its record, then holds it, and each running unit's row goes back to `waiting` when its attempt ends.
+  - `held.retry_held` said it puts the units back to `waiting` and queues each one again. It sets their rows to `ready` for the launcher to hand out, takes them out of the held hashes and queues an opening the hold skipped (`units.reopen_pending`); the count it returns is of those rows.
+  - `profileclaim.py` described the kill floor as if killed runs still stored profile rows. No code stores one since RQ went (OPS.235): a kill grows the claim of the retry (`launcher.Launcher._grow`, `memorygate.grow`), and the floor reads only the rows stored before.
+  - `commands.CommandSpec` said a command with no `unit` is inline. A command that gives neither `unit` nor `pieces` is, and no registered command is inline now.
+  - `names/wordlists.py` and `.gitattributes` pointed at the "Deployment bugs found in production" section of `docs/TODO.md`, which is gone. The word list's pointer now names `CHANGELOG.md` 5.2.1, which records that incident; the line ending incident in `.gitattributes` has no changelog entry, so its comment keeps its own account of it. Both said the web pages were CGI scripts: the Flask app serves every page, and the one Python file left under `src/html/` is `wsgi.py`, which Apache and gunicorn load.
+- New text on what had none: `Recorder.__init__` and `Recorder._write` in `pressurelearn.py` (how a minute that has a row already is merged into it, the daily purge of OPS.365 and the wait after a failed write); what `unitstuck.Stuck._follow_stop` and `_fail` do once a stop takes or does not; that a stop which has not taken within `STOP_WAIT_SECONDS` fails the run too (OPS.360); the `details` and the kill floor that `profileclaim.target` returns; what `kind`, `summary` and `split` mean in `CommandSpec`; and, in `unitladder.js`, that a zero part is left off at either end, where the clock rounds (OPS.337), what a missing or endless value gives, and which test holds the script to the Python copy. "honours" in `commands.py` is "honors".
+- One first line of an existing docstring changed, for the generated pages: `held.drain_run`.
+- How it was checked: for the six Python files the parsed code (Python's `ast`) is the same before and after once the docstrings are taken out, so nothing that executes moved; the page script's code is the same once its comments are taken out; only comment lines of `.gitattributes` changed, and `git check-attr` gives every tracked file the same attributes before and after; no added line writes an SQL write word before a table name; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5138+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The test that every standalone command takes the debug flag checks the commands that exist, all of them.
+
+### Fixed
+- TEST.945: `test_every_standalone_command_takes_debug` still listed `worker`, whose command went with OPS.235 slice 2 (#7180), so its `worker` case failed on main with ModuleNotFoundError. The list drops it and adds the six commands it never named (`accounts`, `clear_caches`, `pressure`, `smoke`, `supervisor`, `tiles`), so each is now checked for `--debug-areas`. `generate` (covered by the planetgen command test) and `queue` (standard library and Redis only, by design) stay out, and a comment says why.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5137+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Eleven more modules of the database package (the storage checksum, the parity groups, the galaxy fingerprint, the system sums and seven small ones) now describe what they do today: 34 descriptions are new, 12 are corrected or extended, 72 comment lines explain the steps, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 8f, comments and docstrings only: no statement that runs is changed, and no number, seed or stream. It is the sixth part of the database package (`src/planetgen/db`), read line by line, and these 11 modules change: `__init__.py`, `cloudcontents.py`, `compact_pairs.py`, `connection_loss.py`, `contention.py`, `fingerprint.py`, `parity.py`, `population_slot.py`, `shell_specs.py`, `storage_checksum.py` and `system_summary.py`.
+- 34 new docstrings on what had none: in `parity.py` (15) the file name, the size classes, the id ranges of the group index and three methods of that index, the codes and the stores kept per process, the path of the file, a member reader, a group joined, a sector released and the four results of `protect_sector`; in `fingerprint.py` (10) the section of each table, the column types and the batch size it skips and uses, the region digest, and the reader's column, key and digest helpers; in `storage_checksum.py` (9) the four groups of columns the orbit update moves, the batch size, the reader's helpers and the marking of a sector.
+- 72 new comment lines say why a step is there: how `fingerprint.py` turns a foreign key, a row id no key declares and a body's parent into the key of the row it names, and how it sorts and labels the cells of a region; which field entry of the checksum's volatile columns wins and why a table's rows are kept once; how a lost MySQL connection is told apart (a restart, an idle timeout, an aborted client, something else); how the X-ray pairs of a member tree get their kind; and the batches, sorts and samples of the rest.
+- Statements that were not true are corrected:
+  - `ParityStore.release` said that with neither `before` nor `read_member` the sector is only forgotten, and that it may return `"released"`; it raises `NeedBefore` then and writes nothing, and it never returns `"released"` (`protect_sector` does).
+  - `storage_checksum.mark_star` said a star with no system is marked through its own `sector_id`; every star row has a system, and the system is the only way it marks.
+  - `storage_checksum.py` and its `sector_rows` said each table's rows come in primary key order; they are sorted by the key compared as text (`repr`), the same order at every read.
+  - `contention.py`'s docstring began with the file's path, so the architecture map showed the path as the module's description.
+  - `cloudcontents.cloud_contents` says the order of what it lists and that `total` counts the objects past `limit` too; `system_summary.py` says a system's row goes with it through the foreign key and that migration 0241 keeps its own copy of the sums.
+- The package's docstring now names the rest of its modules by what they serve (the shared declarations, the stored sums, the guards against damage and the statement helpers), and says that `models.py` is written by `scripts/generate_db_models.py`. British spellings in the touched text are American ("localize" twice in `fingerprint.py`, "neighboring" in `parity.py`).
+- Left for later parts: `body_fields.py` (an open pull request edits it), `models.py` (generated, never edited by hand), `statementmark.py` (its bytes key the kept star tables, so it waits for that batch) and the eleven modules an unmerged database change of the bug hunt holds.
+- Five first lines of existing docstrings changed, for the generated pages: the module `contention.py`, `fingerprint.sector_sections` (spelling only), `parity.ParityStore.release`, `storage_checksum.sector_rows` and `storage_checksum.mark_star`.
+- What the reading found that is not a comment went to the TODO and bug hunt threads.
+- How it was checked: for each of the 11 files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out, so nothing that executes moved; no added line writes an SQL write word before a table name, which the storage checksum test reads in every function's text; and none of the files is one whose bytes key a kept table or a derived stamp, so no table is rebuilt and no row is refreshed because of this.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5136+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The test of a run's log file expects the time the units code writes ("30s"), and passes again.
+
+### Fixed
+- TEST.904 (bug): `tests/test_log_records.py::test_a_run_log_file_is_file_lines_and_the_admin_run_log_shows_the_same_lines` has been red on main since every time output went to hours, minutes and seconds (UX.319): it still expected "Stage 1 of 1 finished after 30 s", and the line reads "finished after 30s". The expectation follows, and so does the example in the docstring of `logrecord.stage_finish`. Nothing a run writes changes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5135+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The dependency map test passes inside a run of `scripts/test.py` too; it failed in every gate whose file list held it.
+
+### Fixed
+- TEST.894 (bug): `tests/test_depmap.py::test_a_recorded_run_lists_the_files_the_test_used` starts a small pytest run of a project of its own and reads the map that run writes. Inside a run of `scripts/test.py` the child inherited `PLANETGEN_PROGRESS_LOG`, the gate's own log, and the recording plugin adds the passes that log carries to the map it writes (TEST.694), so the child's map held every test the gate had passed so far and the test failed. Run alone it passed. The child now starts without the gate's two log variables, and a second case of the test names such a log in the environment.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5134+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Two tests that were red on main pass again: the launcher window kill test and the abandoned test databases test.
+
+### Fixed
+- TEST.875 (bug): `tests/test_engine_kill_launcher_windows.py` failed wherever it ran. The last commit it counts is not a window's: it is the durable copy of the run record (`runstore.persist`, OPS.284), which the end of the test's run writes through the control connection the test counts, so the last kill landed in the test's own end of the run and passed out of the test. That commit is a kill point like the others now, and the test says what a kill there leaves: the run is over in Redis either way (its state, the machine freed, the keys' time to live), and the copy is whole, the one the run had (`running`, one change behind) when the kill came before the commit and the new one when it came after. The stage's rows are not touched by it.
+- TEST.875 (bug): `tests/test_abandoned_test_databases.py::test_a_run_of_tests_that_use_no_database_leaves_none_behind` failed under `scripts/test.py`, which runs from the repository's root: its child pytest was given `tests/test_version_key.py` with no folder of its own. The child now starts in `src`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5133+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A restart of MySQL no longer leaves a run standing still for good: the supervisor's launcher takes a new connection and goes on with the jobs it had started, and the Queue page says when a part of the supervisor is failing.
+
+### Fixed
+- OPS.357 (bug): the supervisor's launcher keeps one connection to the control database for its whole life, and a lost connection does not open again by itself. After MySQL restarted, or the server dropped the connection, every later turn of the launcher failed. The supervisor went on past the failure and kept reporting itself alive, so no job was handed out or finished again, the run stayed live, and nothing took the supervisor's place. A turn that fails because the connection is gone now gives the launcher a new connection, and the next turn works on it. The launcher and the job processes it had started are kept.
+- A job whose end could not be written (the connection was lost while it was being written) is no longer lost with that turn. Its end, and the ends of the jobs that finished in the same turn, are kept and written at the next turn with what each process reported. Before, the first of them was ended 30 seconds later as a job lost with its supervisor, and the others stayed in the launcher's hands for the supervisor's life, holding their memory claims. An end that cannot be written for a reason of its own in three turns is given up as before, so one job never stops the others.
+- A job process that was started is recorded by the launcher before anything else can fail. Before, a connection lost at that moment left a process the launcher did not know of, and the stage's opening could be handed out a second time beside it.
+- A part of the supervisor that fails at every turn is no longer silent. The first failure is written once to the log as a warning with its cause, and shown in the supervisor's list of acts, and it is said again when it works. While it fails, the Queue page's supervisor panel shows a line that begins "Not well", with the part, how long it has failed, how many turns, and its last error; `GET /api/admin/work/supervisor` returns the same as `failing`; and the supervisor's own log line names it.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5132+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A job no longer waits up to 30 seconds to start when the supervisor is already running with nothing to do: a new run, a Generate page job and Retry held start at the supervisor's next turn.
+
+### Fixed
+- OPS.356 (bug): the supervisor's launcher keeps one connection to the control database for its whole life, and that connection does not commit by itself. A turn that found no job ready read the job ledger and committed nothing, so its read stayed open and every later turn saw the ledger as it stood at that moment. That lasted until a job the launcher had started ended, or until its 30 second check for lost jobs. A job another process made ready in that time (the first job of a new run, the first step of a Generate page job, the jobs of Retry held, the jobs queued again at the end of an update) was therefore handed out up to 30 seconds late, whenever the supervisor was alive with nothing running. Every turn now begins with a new look at the ledger.
+- The same open read held a shared lock on the ledger's tables between turns, the lock OPS.323 removed from the database probe. It is now given up at every turn.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5131+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A generation run no longer stands still and then fails whole when one of its jobs is killed twice: the job is held, the rest of the run goes on, and Retry held runs the job again.
+
+### Fixed
+- OPS.349 (bug): a job whose process died without ending its work (killed by the kernel for memory, killed by hand, crashed, or gone without a word) is handed out once more. When it died a second time the launcher marked its row failed and told nobody. The run stayed running with a unit that would never end, it was never held, so the Queue page had no Retry held for it, and the stuck-run rule failed the whole run later. The launcher now holds what it fails: the unit joins its stage's held units with how its process ended, the rest of the stage goes on, the run is held when nothing more can run, and Retry held hands the unit out again. A run whose process was ended by a signal says so on its record, as it did before the launcher handed the units out.
+- OPS.349 (bug): the same holds for a job found gone after the supervisor that started it ended, and for the job that cuts a stage into its units: with no retry left, the run is held at once with "stage N could not be opened" and why, and Retry held queues the cut again.
+- OPS.349 (bug): a job that was lost with its supervisor had its tries counted by the attempt number alone, so a unit that had been asked once to stop and give memory back had no try left. Its tries are now counted as they are for a job that dies under a living supervisor: a stop for memory is not one of them.
+- A run that is over, or that Redis no longer has, is written nothing when one of its jobs dies for good: the failed row is its history.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5130+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A generation run that is stopped for an update, or held for a full disk, no longer loses the units that were waiting to start: they run when the run goes on.
+
+### Fixed
+- OPS.348 (bug): while a run was held, its units that were queued and not yet started stayed ready in the job ledger. A supervisor that turned in that time (the one the update's own warm-up starts, or the one that goes on once a full disk has room again) handed them out; each found its run held and did nothing, and the launcher then ended its row as canceled. The end of the update, and Retry held, queue again only the rows that are not done or canceled, so those units were never run: the run went on, its stage could not finish, and it stood until the stuck-run rule failed it. A held run's ready rows are now left where they are until the run goes on.
+- OPS.348 (bug): a unit that was handed out in the moment the hold came is no longer canceled either. It goes back to waiting, and it is queued again when the run goes on. If the run was carried on before the launcher looked, the unit is ready again at once. A unit that did nothing because its run is over, or because another process had already done it, ends canceled as before.
+- OPS.348 (bug): Retry held took a unit off the held list after it had shown the unit's row ready, so a launcher that looked in between handed the unit out, the unit saw itself still held, and its row was ended. The unit now leaves the held list before its row is shown ready.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5129+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A run stopped for an update is carried on at the end of the update even when the machine restarted in between, and a run a person carried on is no longer retried by the next update.
+
+### Fixed
+- OPS.346 (bug): an update holds the running generation "stopped for update" and its end carries on every run whose record says it is held for the update. The record got that mark after the hold, and the hold is what writes the run's durable copy, so the copy never had it. When the machine restarted in the middle of an update, the run came back from its copy held for nothing and stood held until somebody pressed Retry held. The mark is now written before the hold, so the copy carries it, and the update's own stop of the job that follows the run can no longer fall between the hold and the mark.
+- OPS.346 (bug): the end of an update looked only at the runs Redis still had. It now puts back the runs Redis lost first (as `finish-run` does), so a drained run that was lost with a restart is found and carried on. When the control database cannot be read, the runs Redis has are carried on as before.
+- OPS.346 (bug): Retry held on a run stopped for an update (after an update that ended badly, or under a changed generator) left the mark on the record. If a job of that run failed for good later, the end of the next update took that hold for its own and retried the run by itself, though a failed job waits for a person to look. A run that goes on now forgets what it was held for, whoever carries it on. The same holds for a run held for a full disk.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5128+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A generation run that had finished is no longer shown as failed after a restart of the machine takes its record away.
+
+### Fixed
+- OPS.340 (bug): the durable copy of a run's record is written after each change, best effort, so a process killed in that write left the copy `running` for a run that had ended. When Redis then lost the run (a restart of the machine), `runstore.settle_lost` put it back live and ended it `failed` with "the machine restarted and took the run's process away before the run ended": a generation that had ended done was shown failed, and `finish-run` took it for the run to carry on. The ledger's run row is written before the copy and says how the run stood (`runstore.ledger_verdict`); the record now says the same: `done` with the time it ended, `failed` when a job of it failed and `canceled` otherwise (with words that say the run had ended), or held with the ledger's reason. The ledger's rows are left as they stand. A ledger that cannot be read leaves the old behavior.
+- OPS.340 (bug): a run that came back over or held had no lifetime in Redis any more, so after one restart of Redis every finished run of the last 30 days stood there, and on the Queue page, until somebody cleared it. It is given what is left of the 30 days (at least an hour).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5127+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Four small edges no longer raise or misread: a Poisson draw of exactly zero, a duration half a second under a day, a star count in digits Python refuses, and a matrix product over nothing.
+
+### Fixed
+- OPS.337 (bug): `util/poisson.py`, the rejection method for a mean of 10 or more: a first draw of exactly 0.0 divided by zero (about 1 pair in 9 quadrillion). The pair is rejected, as the reference rejects it, with both of its draws taken, so every other count of a seed is the one it was.
+- OPS.337 (bug): `format_duration_seconds` and its browser copy (`unitladder.js`) wrote "24h" for a duration from 86,399.5 s up to a day. It reads "1d".
+- OPS.337 (bug): the stars filter of a search (`parse_star_count`) answered a digit Python's `int` refuses (a superscript 2, a circled 1), or a count of over 4,300 digits, with `int`'s own error text. Every refusal now has the filter's words; counts written in another script's decimal digits read as before.
+- OPS.337 (bug): `detmath.matmul` raised IndexError for a product over an empty inner index (now the zeros numpy gives), and gave the product of the first columns, with no word, for an array with more columns than the matrix has rows (now a ValueError, as numpy refuses it). No caller in the code passes either.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5126+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A stage whose end was cut short by a killed process is carried on at once instead of standing for up to 30 minutes.
+
+### Fixed
+- OPS.336 (bug): the process that ends a stage holds a lease for it (`runrecord.ending_key`, 1,800 s). A process killed in the end (out of memory, a restart) left its lease behind, and nothing freed it: the unit's retry and the supervisor's reconciler both found the lease held and left the stage, so the run stood until the lease ran out. Meanwhile the retry answered that it had carried the end on (`resumed`) with exit code 0, which the launcher read as a failure with no attempt used, so it handed the same unit out again at every turn (a new process every 1 to 2 seconds for up to 30 minutes).
+- The lease now names its holder: host, process id and the process's start (`runrecord.lease_token`, with `process.start_identity` as in the supervisor's own claim, OPS.319). A lease whose holder is a process of this host that is gone, or whose id another process has now, is taken over at once by the next attempt (`runrecord.take_lease`, one Redis script, so of two that find the holder gone only one takes it); a holder on another host, or a value that names nobody, is waited out as before. The reconciler skips a stage only while a process that may still be running holds its lease (`runrecord.ending_held`).
+- The lease is given back only by the process that holds it (`runrecord.release_lease`): the end of a stage used to delete the key whoever held it, so an attempt whose lease had run out could delete the lease of the attempt that took over.
+- A unit that finds its work done and carries the end of its stage on is settled like one that had nothing to do (`canceled`, as a unit found already done always was) and is not handed out again.
+- Taking the lease over at once brought a second fault within reach, so it is closed here too. A process killed after it queued the next stage's opening and before it marked the end done leaves the next attempt to queue the opening again. That used to come half an hour later, when the stage had long been cut. Coming at once, it found the opening's row `running`, and `planrows.queue_opening` made any row `ready`: the launcher's next turn then started a second cut of the same stage beside the first and let go of the first. `queue_opening` now leaves a `running` row as it is (one whose process is gone is the launcher's to settle, `Launcher.recover`), and the end of a stage queues nothing when the opening is cut, waiting or in the launcher's hands (`units._opening_under_way`).
+- The comments of the stage's end named things that are gone (`runrecord.ended_key`, `ENDED_CONCLUDED`, `ENDED_QUEUED`, `run_unit`, `unit_failed`, "left to RQ"); they now name what the code calls.
+- The comment of `units.ENDING_LEASE_SECONDS` named `horse_killed`, a function that OPS.235 removed; it now says what frees the lease.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5125+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The TODO list and number map file every item handed out since 2026-12-09's evening docs pass and retire the ones merged since.
+
+### Fixed
+
+- Docs: GEN.2036 to GEN.2050, TEST.945 to TEST.958, OPS.393 to OPS.406, ADM.160 to ADM.162, SEC.59 to SEC.73, DB.149 to DB.152, UX.350, UX.351, DOC.127 and PERF.305 are filed (the merged ones straight into the number map as done). TEST.942, TEST.923, DB.142 to DB.145, TEST.879 and GEN.1998 are retired as done, GEN.1980 and GEN.2042 are closed on Boss's cards, and GEN.2002, GEN.2028, OPS.338 and TEST.912 carry new notes.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5124+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The band table cache names its temporary file from the process and thread ids, so the generation packages again draw nothing outside the draw module.
+
+### Fixed
+
+- TEST.958: `test_reproducible_draws.py::test_generation_draws_only_through_the_draw_module` was red on main since PR 7810 (SEC.71), because `generation/band_table_cache.py` imported `secrets` to name its temporary file. The name is now `tmp<pid>-<thread id>.tmp`, opened with `O_EXCL | O_NOFOLLOW` at mode 0600 inside the cache folder's descriptor; a stale file of that name left by a dead process is removed and the open is tried once more. SEC.71's protection (no symlink follow, no shared name between writers) is kept. This file is an input of the band tables' own key, so the tables rebuild once after this update.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5123+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The interrupted-galaxy-run test now passes in 4m 37s instead of failing after 25m, because its first sector is one system, not four.
+
+### Fixed
+
+- TEST.955: `test_interrupted_galaxy_run.py` failed all three signal cases with "no sector was saved" inside its own 480 s wait, on main as well as on the train. The cause is not the band tables (a measurement with the tables folder emptied built and kept all 581 in 88 s) but the first sector itself: four systems, each costing 4 to 9 minutes under a gate's load (the air history, PERF.300 and PERF.301), saved together in one transaction (985 s, then 2,187 s beside other runs). `NUM_SYSTEMS` is now 1. The 480 s wait is unchanged and all three cases still run. A sector and its systems are written in one transaction, and that all-or-nothing is proved by `test_db_sector_save_failure.py::test_a_save_failing_after_the_systems_leaves_nothing_behind`; this test keeps "no charted sector without its systems".
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5122+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The install, update and deploy shell scripts now describe what they do: 13 scripts get 331 comment lines, 114 of them in place of old ones that had gone stale, and bash reads every script as the same commands as before.
+
+### Changed
+- DOC.121 slice 9d, comment lines only: no command that runs is changed. It covers `update.sh`, `install.sh`, `datasets.sh`, `scripts/deploy-common.sh`, `scripts/logrecord.sh`, `scripts/install-python-deps.sh`, `scripts/enable-swap.sh`, `scripts/lock-requirements.sh`, `scripts/lane_up.sh`, `examples/apache/create-cache-dir.sh`, `examples/apache/set-permissions.sh`, `examples/apache/setup-debug-log.sh` and `examples/maintenance/install-maintenance-timer.sh`. Every line the scripts print, every heredoc and the vocabulary block that `scripts/build_log_vocabulary.py` writes into `scripts/logrecord.sh` stay byte for byte. No comment was added to the end of a line of code.
+- The headers say what each script does now. `update.sh`'s steps name the cache wipe (OPS.329), the settings a release retired (OPS.235), the mean system mass of each cluster age, the secret key, the Redis server and its settings (OPS.21, OPS.48), the maintenance timers and the Update button's units (OPS.110, SEC.43), and the note on a changed Apache or Redis example. `install.sh` names the `planetgen` command and its closing steps. `create-cache-dir.sh` lists all five folders it makes. `set-permissions.sh` says it covers the whole checkout. `install-maintenance-timer.sh` lists every unit it switches on.
+- New comments on what had none: each variable a script sets up, each root check, each call of a helper script, the functions of `scripts/deploy-common.sh` that had no description (`update_guard`, `finish_update_guard`, `reexec_when_script_changed`, `run_warm_stage`, `check_app_imports` and others), the four record wrappers and `log_summary` of `scripts/logrecord.sh`, and what each mode in `set-permissions.sh` lets Apache's user do.
+- Statements that were not true are corrected:
+  - `create-cache-dir.sh` and `setup-debug-log.sh` said `update.sh` runs them only when there is nothing new to install; it runs them every time (step 7).
+  - The list of functions in `scripts/logrecord.sh` named `log_tail` and `log_summary_note`, which do not exist, and left out `log_count`, `log_mask`, `log_file_begin` and `log_summary_begin`; its example stage line said "Stage 4 of 9" for a check that is gone.
+  - `install.sh` named the `sectorgen` and `systemgen` commands, which are gone.
+  - Pointers to the "Deployment bugs found in production" section of `docs/TODO.md`, which is gone, now name `CHANGELOG.md` 5.2.1 and 5.2.3.
+  - The comment above `set_secret_key` described `check_app_imports`; a comment about `use_site_python` sat above another function.
+  - `deploy-paths.py` prints three folders, not two; the Python in `setup-debug-log.sh` prints two lines, not one; running `setup-debug-log.sh` with no Python is an error too.
+  - `--skip-update-timer` leaves out only the update timer, not every unit but the orbit timers; `PLANETGEN_MYSQL_DATABASE_PREFIX` is described in `docs/reference/config.md`.
+- One thing happens on the first `./update.sh` after this merges: the pull changes `update.sh`, so the script starts once more from the top with the new copy (OPS.301), as after any change to it. Nothing else changes at a deploy: the rotation files, units and folders it writes are the same.
+- Left as they are: `examples/cloud-environment/setup-planetgen-env.sh` prints its own line numbers when a step fails, so a new comment line would change what it prints; `examples/apache/apache-identity.sh` is fully described already.
+- What the reading found that is not a comment went to the TODO thread.
+- How it was checked: bash read each script, before and after, as the body of a function and printed it back (`declare -f`), which drops the comments and keeps every command, string and heredoc; the two printouts are the same for all 13. Each file keeps its mode and first line, and no line of code was added, removed or changed. Every string a test looks for in these scripts was checked against the change, the tests that read or run them pass, no file's set of source IDs changed, the citation guard's rewrite changes nothing, and every repository path a script names exists.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5121+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A number setting refuses infinity, which could stop the site from starting or from reading its galaxy.
+
+### Fixed
+- ADM.161 (bug): the settings model left Pydantic's `allow_inf_nan` on, so eleven number options (among them `mysql.statement_timeout_seconds`, `cache.max_mb`, `page_cache.max_mb` and `queue.wait_minutes`) took infinity, typed as "inf" or "1e999" on the settings page, given to `planetgen config set`, sent to the settings API, set in an environment variable or edited in by hand; their lower bounds only stopped NaN. The save then wrote `Infinity` into config.json, and no reader takes it for "no limit": the page cache raised an error when the web app started, so no page loaded after the restart (the settings page included), the read-only database connection's statement limit turned every galaxy read into an error page, and the tile cache, the share-card cache and the automatic warm-up raised the same error. Every number option now refuses infinity and NaN with "Input should be a finite number" and nothing is written; a config.json that already holds one names each such option when the site starts and in `planetgen config check`. New tests in `tests/test_settings.py` and `tests/test_settings_writer.py`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5120+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A unit that met a passing failure and was then killed for memory goes out once more, alone on a larger claim, instead of failing its run.
+
+### Fixed
+- OPS.401 (bug): the launcher gives a unit whose process died one more hand-out (`launcher.RETRIES`; after a kernel kill it runs alone on a claim 1.5 times as large, OPS.236), and it counted the unit's attempts as its hand-outs, less those that stopped to give memory back. But a passing failure (a deadlock, a lock wait timeout, a lost MySQL or Redis connection) is run again inside the unit's own process under an attempt of its own (OPS.220), so a unit that lost its connection once and was then killed by the kernel had used its hand-out already: its row was failed, nothing handed it out again, and the stuck-run rule ended the whole run failed ten minutes later. Both come from the same memory pressure (the kernel kills the database server, every unit in flight loses its connection, then it kills a unit). `ledger.uncounted_attempts` (reusing the ledger's attempt rows and their process ids) leaves out the attempts that stopped to give memory back (OPS.231) and each attempt followed by another of the same process; `Launcher.ended`, `Launcher.recover` (a unit lost with the supervisor that started it, which also counted a stop as a try) and the retries a job is handed out with all count by it. New tests in `tests/test_launcher.py`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5119+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The update no longer gives execute bits to whatever a link planted in the web server's folders points at.
+
+### Security
+- SEC.72 (bug): before any of its scripts runs, `update.sh` (and `install.sh`) gave every `*.sh` under the checkout, and every `*.py` under `src/html`, its execute bits with `find ... -exec chmod +x`. The checkout holds the web server's user's own folders (`state/`, `jobs/`), and chmod follows a link it is handed, so a link planted there under a `.sh` name made root add execute bits to whatever it named: a private folder such as `/root` or a home folder became 0711, so every world-readable file in it could be opened by name. The lines now hand chmod regular files only, and walk no folder whose owner is not the checkout's, so the web server's folders are not walked at all. New test in `tests/test_deploy_scripts.py`: for both scripts, a link planted under a `.sh` or `.py` name is not followed, a folder of another owner is not walked (as root), and the checkout's own scripts still get their bits.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5118+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The site's workers keep the star sampling tables after an update again, and root no longer follows a link or waits on a pipe planted where a table or a lock goes.
+
+### Fixed
+- PERF.305 (bug): after every update the site's workers kept no star sampling table at all. The update's version key step runs as root right after the update's cache wipe emptied the tables' folder, so the folder of the current code key was root's, the web server's user could not write in it, and root's tables there could be read by root alone: the workers built every table in every process (a galaxy's first sector fill took 267 s and 1.8 GB instead of 36 s and 0.5 GB, PERF.188) until the next update did the same again. What root makes in the tables' folder (a key's folder, a table, its lock) is now given that folder's owner through its descriptor (SEC.62's `backup.match_owner`), so from this update on the workers read the tables the update built and keep their own beside them. New test in `tests/test_band_table_cache.py` (as root): what root keeps in a folder of another user is that user's.
+
+### Security
+- SEC.71 (bug): a process that builds a star sampling table holds a lock file beside it, opened by name to append, and keeps the tables of one code key in a folder of their own inside the tables' folder (`/var/cache/planetgen/band-tables`), which belongs to the web server's user. Root builds tables there at every update (the version key step works out the generator battery after the update's cache wipe emptied the folder) and when it runs generation by hand, so a link planted under a lock's name made root create the file it names, such as `/etc/nologin`, which stops every login but root's, and a link put at a key folder's name had root read, lock and write tables in whatever folder it named. The lock is now opened with SEC.62's `backup.open_lock_file`: a link under its name is refused, never followed (the table is then built without the lock, as where locks cannot be had), and a lock file root makes is given the folder's owner, so the site's workers can still take it. Each key folder is opened once without following a link (`log.opened_folder`), and every name in it (the table, its lock, the new file a table is written to) is used through that descriptor; a key folder that is a link is refused and its table built without being kept. This file is one of the inputs of the tables' key, so the tables are built once more after the update. New tests in `tests/test_band_table_cache.py`: a link planted where a table's lock goes, or at a key folder's name, is not followed, and the table is still built.
+- SEC.73 (bug): a lock file already there (the backups' lock, the settings lock that the update's `config retire` takes as root, a sampling table's lock) was opened to append with nothing to stop a wait at a FIFO, and a kept table was read the same way, so a FIFO the web server's user made under such a name in its own folder held root's step there for good and the update hung. A lock already there is now opened the way a log file is (SEC.63's `log.open_log_file`: never through a link, a FIFO refused at once, only a regular file of one name), and a kept table is read only from a regular file. New tests in `tests/test_planted_links.py` and `tests/test_band_table_cache.py`: a FIFO under the settings lock's, the backup lock's, a table's or a table lock's name is refused at once, and the table is still built.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5117+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The swap script's status now agrees with its message when swap will not survive a reboot, and the permissions script takes the same state folder as the app.
+
+### Fixed
+- OPS.405: `scripts/enable-swap.sh` logged an ERROR that swap was on but would not come back after a reboot (no swap line in `/etc/fstab`) and then exited 0; a swap file it made but could not add to `/etc/fstab` stopped the script with no message of its own. Both cases are now one ERROR that says what is missing and the line to add, and the exit status is 1: keeping swap across reboots is half of what the script is for.
+- OPS.406: `examples/apache/set-permissions.sh` defaulted the state folder to `<checkout>/state`, while the app, the maintenance switch, the backups and `create-cache-dir.sh` use `PLANETGEN_STATE_DIR`, else `/var/lib/planetGen/state`. With no second argument it now asks `deploy-paths.py` (under `-I`, as `create-cache-dir.sh` does), so an update gives the web user the folder the app writes to.
+
+generation-affects: none
+
+## [8.0.5116+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A system regenerated in place now keeps its stored sums and its sector's figures right.
+
+### Fixed
+- DB.144: a system regenerated in place (`PATCH /api/systems/<id>` with a recipe, and the wide binary re-roll) swapped its bodies but never wrote its `system_summary` row again for the kept system (the stand-in row's was deleted with it) or restated its sector's figures, so the summary, `sector_stats`, the block totals and the galaxy's counts kept the old system's sums (a system of 1 star and 11 planets listed as 2 stars and 14 planets). The swap now ends as every other edit of a system's content does: summary, cloud doses, and the sector's figures.
+
+generation-affects: none
+
+## [8.0.5115+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The database migrations, the 159 revisions 0130 to 0288 that bring a database from v130 up to today's schema, now describe what they do: 337 descriptions are new and 10 are corrected or extended in the revisions, their helpers, the Alembic environment, the template and the README, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 8e, comments and docstrings only: no statement that runs is changed. It covers all of `src/planetgen/db/migrations/`: `README.md`, `env.py`, `helpers.py`, the template `script.py.mako` and the 159 revisions 0130 to 0288 in `versions/`. The first paragraph of every revision's docstring (Alembic's message for the revision) is kept byte for byte, and the template writes the same revision file. The rest of a revision's docstring is kept as the history it is, apart from the statements below that were wrong when they were written.
+- 337 new docstrings on what had none: every `upgrade()` and `downgrade()`, each helper of a revision (`_has_column`, `_check_clause`, `from_likelihood` ...), its SQL templates and its constants (`STEPS`, `COLUMNS`, `BATCH` ...), the `config` and `run_migrations_online` of `env.py`, and in the helpers module the checks `exists_table`, `exists_column` and `exists_index` and the parts of `StoreConnection`. Five helpers (`add_column_instant`, `drop_column_instant`, `add_index_online`, `drop_index_online`, `batched_update`) now name every argument and what they return.
+- 61 new comment lines where a step needs one: where a revision commits and how a stopped run starts again, what an `ON DUPLICATE KEY UPDATE` keeps, a value taken from the code that runs the migration (the habitability floors, the planet classes, the life classes), why 0201 switches the foreign key checks off, a circumbinary planet's snow line in 0132, and that 0214 writes no `composition` for a supernova remnant (the table has no such column).
+- The template has four Mako comment lines, which are not written out, on how a new revision is made and what `revision`, `down_revision`, `branch_labels` and `depends_on` hold. The README says that nothing calls a revision's `downgrade()`, and it names two more helpers, `add_expression_indexes` and `StoreConnection`.
+- Statements that were not true are corrected:
+  - 0166, 0167, 0172, 0173 and 0176 said a system that already has a row for a reason is left as it is; the code deletes the reason's rows first and counts them again.
+  - 0139 and 0146 said `mass_sum_kg` is added by 0162 (0168 adds it).
+  - The README named `tests/test_db_models.py` and `tests/fixtures/old_schemas/`, which are under `src/tests/`.
+- Notes where the code does what a reader would not expect: 0140's `OLD_PARENT_TYPES` is read by nothing, 0175's progress line jumps from 4 to its total of 7 at the end, and 0233's `downgrade()` takes nothing back.
+- Text added is American and has no long dashes; the history text of the revisions keeps its spelling (`db/migrations/` is outside the spelling sweep).
+- What the reading found that is not a comment went to the TODO thread: 0132 cannot be run again when it stopped between adding `snow_line_km` and committing the fill, since a second run skips the fill and then fails to make the column NOT NULL; the example Object ID `FE81000A2B-0000005-000` (0221 and six files outside this change) has 10 sector digits where `object_uid.format_id` writes 14; and for the last cleanup change, 0140's `OLD_PARENT_TYPES` and the `downgrade()` functions, which nothing runs (21 hold steps, 0233's does nothing and 5 refuse).
+- How it was checked: for each of the 161 Python files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out; each revision's first docstring paragraph is the same byte for byte, and Alembic walks the same 159 revisions with the same ids, down revisions and messages; all 159 revisions import against today's package; the template renders the same revision file for two sets of values; no docstring's first line changed; no file's set of source IDs changed, and the citation guard's rewrite changes nothing.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5114+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Resetting the jobs as root no longer kills whatever process a record in Redis names.
+
+### Security
+- SEC.70 (bug): `update.sh --reset-jobs` (root) and `python3 -m planetgen.cli.reset_jobs` killed (SIGKILL, with its whole process group when it led one) every live process of this host that a queue worker's record in Redis named. RQ, which wrote those records, is gone, and the web server's user holds the site's Redis login, so whoever took over the web user could have root kill any process of the machine, such as the SSH server or MySQL, at the next reset. The worker kill is removed: the reset still stops what the update guard lists, has the supervisor stop every job process it forked and end the ledger's rows, and removes the RQ keys an older release left (the workers' records among them), the run records and the pause flag; stop-all (`update.sh --kill-all`) is what ends every planetgen process. The test that a worker process was killed now checks that the record is removed and the process it names is left running.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5113+db288.gen150.api15] - 2026-12-10
+
+**Headline:** After a parity file is put back from a backup, a group record that fails its checksum is written again from the sectors' rows instead of being counted as made again and left damaged.
+
+### Fixed
+- DB.145: `parity.reconcile` counted a record that fails its CRC as "recomputed" and left it damaged, because `protect_sector` answered "current" from the index entry (the sector's checksum matched what the entry said) and wrote nothing, and `ParityStore.remake` could not read the damaged record it was meant to replace. `protect_sector` now makes the group's parity again from its members' rows when the record fails its CRC (the index entry still names the members), and says "unprotectable", so the reconcile reports it as damaged, when a member's rows do not verify. `remake` takes the members from the index entry when the record cannot be read.
+
+generation-affects: none
+
+## [8.0.5112+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Canceling a Generate job as root no longer stops whatever process the web server's user names.
+
+### Security
+- SEC.69 (bug): when the runner of a Generate job is gone, Cancel ends the step's process group from the job folder's `step.pid` (SIGTERM, then SIGKILL). The jobs folder belongs to the web server's user, which writes that file and can keep a job running with its runner gone, and root cancels the job too: the update guard when the operator answers y or passes `--yes`, and stop-all with `update.sh --kill-all`. So whoever took over the web user could have root stop any process group of the machine, such as the SSH server or MySQL, at the next update that canceled the job. Now `step.pid` is believed the way the update guard believes a run's marker: it is read only from a plain file, never through a link, and its group is signaled only when the group's leader runs as the user who owns the file (`updateguard.runs_as`, the rule `marker_is_genuine` already used, now shared); as root, a group whose owner cannot be told is left alone. New tests in `tests/test_stopall.py`: a `step.pid` naming another user's group, read through a link, or naming a group whose owner root cannot tell is not signaled, also through a whole cancel; the group of the user who wrote it still is.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5111+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The test of a supervisor start claim whose process id is reused no longer fails one run in ten.
+
+### Fixed
+- TEST.951: `test_a_claim_whose_process_id_another_process_now_has_is_taken_at_once` (OPS.319) made the claim of "the same id, started at another time" by setting the last digit of the test process's start time to 7, which is the same start time whenever it already ends in 7, so about one run in ten said the claim was the caller's own and failed. The claim's start time is now one tick later, which always differs.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5110+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The update's cache wipe no longer removes files outside the caches when the web server's user swaps a folder for a link.
+
+### Security
+- SEC.68 (bug): every update wipes the map's node cache and the band tables as root (`planetgen clear_caches`), and both folders belong to the web server's user. The wipe listed each folder and then removed every file by its path, looked up again at each removal, so a folder inside that the web user swapped for a link once it was listed had root remove, in whatever folder the link named, every file whose name the web user had put in its own folder: the galaxy database's files, `/etc/shadow` or the code, at an update the web user can start itself with the Update button (a probe with 20,000 files: root removed 18,342 of its own through the link). Now the wipe walks with `os.fwalk`, which opens each folder once and checks it is the folder it listed, and measures and removes every name through that folder's descriptor, as `shutil.rmtree` does; a link inside is still removed as a link. New test in `tests/test_clear_caches.py`: a folder swapped for a link at the first removal, in each of the two caches, leaves the files of the folder the link names in place.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5109+db288.gen150.api15] - 2026-12-10
+
+**Headline:** An update run as root no longer makes a folder the web server's user names world-writable, or removes files in it.
+
+### Security
+- SEC.67 (bug): the stop reasons (`stop-reasons`) and the run markers (`running`) are kept in world-open folders inside the state folder, which belongs to the web server's user, so that user could put a link at either folder's name. Root followed it: leaving a stop reason (the update guard canceling a run, which every update started by the Update button does for everything but generation, and stop-all) and registering a run root started (`orbits`, `tiles`, `warm`) made the folder the link named mode 1777 and wrote a file in it, so `/etc` or `/usr/local/bin` became writable by everyone and the web user could have root run its code; the update guard's look at what runs, at the start of every update, removed every JSON file in that folder that named no live process. Now each of those folders is opened once without following a link (`log.opened_folder`, the opener the unit debug folder already used, moved beside `log.open_log_file`), gets its mode through that descriptor, and every file in it is made, read, listed and removed through it; a link at the folder's name is refused, so the run only goes unregistered, as with any folder that can't be written. The guard judges a marker by the status of the file it read, never by looking its name up again. New tests in `tests/test_run_folders_untrusted.py` plant a link at each folder's name and check that the folder it names keeps its mode and its files.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5108+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A semicolon in a schema comment can no longer cut a table in half: the database server splits the schema script, not a hand-written split on every semicolon.
+
+### Fixed
+- DB.139: `Connection.executescript` (loading `schema.sql`, `control_schema.sql` and the old schemas of the tests) cut the script at every `;`, so a semicolon inside a column's trailing comment broke Train 73's `CREATE TABLE planets` and no database test could start. The script is now sent whole and the server reads it, so a semicolon in a comment, a quoted default or a full-line comment is not a split. It goes over a connection of its own that takes several statements, opened and closed inside `executescript`; the pooled connections every query uses never take several statements at once. A failing statement still stops the script and raises its own error.
+- TEST.918: the pre-gate's schema step cut the schema files with `store.split_script`, which nothing loads a database with any more, so it would have checked a splitter no database uses. `store.split_script` is removed and the step loads `schema.sql` and `control_schema.sql` into a scratch database with the store's own code (the way every real database gets them), drops it, and names the server's own error when a script does not load. A machine with no database skips the load and says so.
+
+generation-affects: none
+
+## [8.0.5107+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The infrared strength measurement finishes cleanly when it weighs no gas, and the JWST selection fit skips a cut-off row instead of stopping.
+
+### Fixed
+- OPS.400 (bug): `scripts/measure_infrared_strength.py` closes its run with the number of gases it weighed and the range of their weights, taken with `min()` and `max()`. A run that weighs no gas (every gas warms Earth's air too little to tell, or the model reads it with a stand-in band) wrote its file and then ended with a ValueError traceback and exit status 1. The closing line now gives the range only when there is one ("0 gases weighed, 80 left at 1"). New tests: `tests/test_measure_infrared_strength.py` runs the script from a work file that already holds every model run, with no gas weighed and with two.
+- OPS.400 (bug): `scripts/fit_jwst_selection.py` read the archive's spectra table with `"James Webb" in row["facility"]`. A short row (a cut-off download; `csv.DictReader` fills the missing fields with None) raised TypeError and stopped the fit. A spectrum with no facility now counts as not a JWST one, and `number()` takes a missing field as it takes a blank one, so a short planet row is left out as an incomplete one. New test in `tests/test_jwst_selection.py`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5106+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A restarted unit's debug files no longer follow a link the web server's user left in the log folder, and no longer copy a file a job's row names.
+
+### Security
+- SEC.65 (bug): the `unit-debug` folder of the log folder is made by whoever needs it first (usually the web server's workers), inside the folder the web server's group may change, so whoever took over the web user could put a link at a stack file's name or swap the whole folder for a link. A process run as root that kept a stack (a supervisor or unit started by root: `planetgen` by hand, a stuck unit's stop) then truncated and overwrote the file the link named, made its stack file in another folder, and removed the oldest files of that folder past the newest 400 (with the link at `/usr/bin`, all but its newest 400 programs). Now the folder is opened once, never through a link, and every file of it is made, moved and removed by its name through that descriptor (`log.open_log_file` and the rotating handler take the folder's descriptor); a link at a file's name is refused or removed, never followed.
+- SEC.66 (bug): the debug log of a restarted attempt opened with up to 12,000 characters of whatever file the earlier attempt's row named (`engine_attempts.stack_file`), which the web user can write with the database password it has, and that log is readable by the web server's group: a restarted attempt run by root copied a root-only file there. Now it reads only the earlier attempt's own stack file in the folder, through the same descriptor, never through a link. New tests: `tests/test_unit_debug_links.py` plants a link at a stack file's name, swaps the folder for a link (the stack file, the prune and a restarted attempt's debug log) and names a file only its owner may read in a row, and checks that nothing there is written, made, removed or copied; a stack is still kept and the folder still keeps its newest files.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5105+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The `legacy/` folder, the one way to bring a database from before 8.0 up to v130, now describes what it does: 248 descriptions are new and 18 are corrected or extended in the 70 old revisions, the bump script and its Alembic setup, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 9e, comments and docstrings only: no statement that runs is changed. It covers all of `legacy/`: `README.md`, `bump_database_to_8_0.py`, the Alembic environment `db_revisions/env.py`, the template `db_revisions/script.py.mako` and the 70 revisions 0061 to 0130 in `db_revisions/versions/`. Nothing in the program, the installer or an update reads `legacy/`; the bump script's `--help` is the same byte for byte, the first paragraph of every revision's docstring (Alembic's message for the revision) is kept byte for byte, and the template writes the same revision file. The rest of a revision's docstring is kept as the history it is, apart from the two statements below that were wrong when they were written.
+- 248 new docstrings on what had none: every `upgrade()`, helper, constant and table statement of the revisions, among them the spherical-sector conversion 0091 (37), the object IDs 0078 (17), the 96-bit object IDs 0093 (15) and the point columns 0102 (14), and the bump script's `_stored_version`, `main` and paths. A Mako comment in the template says that nothing reads it, and the README names what `db_revisions/` holds.
+- Statements that were not true are corrected:
+  - 0065's docstring said Schema v64 (it is v65), and 0103's said revision 0101 (DB.55) gave every free object its movement vector (0102 did).
+  - 0125's `COLUMNS` said the columns go after `parity_dirty` (they go at the end of `sectors`, after `run_id`); 0091's `_id_ranges` said its ranges hold `_CHUNK` rows (they are `_CHUNK` ids wide).
+  - `env.py` named itself `planetgen/db/migrations/env.py` and said `alembic_runner` hands it the connection (in `legacy/` the bump script does).
+  - The bump script's `bump` said it returns an int (it returns None for a database with no version), and its module text did not say that a database older than v61 is left alone too.
+- Notes where the code does what a reader would not expect: run today, 0064's facility speeds come from the fallback galaxy's potential, and 0091 places objects on today's spherical grid and builds the outline with today's skeleton, with no nuclear structures (GEN.280 changed that line); in 0091 each `TRUNCATE` commits the transaction, so the conversion is not one transaction as its docstring says; the revisions' progress reports show nothing when the bump script runs them; 0086's `BATCH` and `_fill` are read by nothing.
+- Text added is American; the history text of the revisions keeps its spelling (`legacy/db_revisions/` is outside the spelling sweep), except three 0091 docstrings that were extended and now say "center".
+- What the reading found that is not a comment went to the TODO thread: 0091's conversion commits at each `TRUNCATE`, so a failure after the first leaves the old sectors without addresses and a second run converts nothing, and its error text "nothing was changed" is then wrong; `env.py`'s error text still names `alembic_runner`; and for the last cleanup change, 0086's `BATCH` and `_fill`.
+- How it was checked: for each of the 72 Python files the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out; each revision's first docstring paragraph is the same byte for byte; all 70 revisions import against today's package; the bump script's `--help` is the same byte for byte; the template renders the same revision file for two sets of values; no file's set of source IDs changed, and the citation guard's rewrite changes nothing. No generated page reads `legacy/` (neither the architecture map nor the documentation site walks it).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5104+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A command run as root no longer writes its logs into a file or folder the web server's user named in config.json, unless root's own scripts would use that place.
+
+### Security
+- SEC.64 (bug): config.json is the web server's user's file (the Settings page rewrites it), and root's commands (update.sh runs several, such as `planetgen.cli.config check`) took the debug log's file (`log_file`) and the log folder (`log_dir`) from it: whoever took over the web user could name `/root/.bashrc`, and the next update appended the command's lines to it as root, a setting's name included, so a command of their choosing, written as a setting's name, would run in root's next shell. Now a process writes its logs where config.json says only when the file is its own user's, or root's and no one else's to change; any other process, root's commands above all, writes there only where root's own scripts would (`rootpaths.check`, SEC.44: under /var/log and the other allowed folders, no link on the way, not a file or folder of someone else's), judged against the file's owner and read through one descriptor, so a file swapped between two reads is refused too (`logpaths.refused`). Elsewhere it says so once on stderr (`log.log_path_refused`) and keeps no debug log, `error.log`, activity log, job log or unit debug file there; a path from root's own environment (`PLANETGEN_LOG_FILE`, `PLANETGEN_LOG_DIR`) is not asked about. New tests: `tests/test_config_log_paths.py` runs `planetgen.cli.config check` and each log writer as root with a config.json of the web server's user naming a file or folder only root may read and write, and checks that nothing is written there and that it is said once, and that root still writes its logs into the log folder the setup leaves (root, the web group, 2770).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5103+db288.gen150.api15] - 2026-12-10
+
+**Headline:** An update or install run as root no longer follows a link the web server's user left in the log folder.
+
+### Security
+- SEC.63 (bug): the log folder (`/var/log/planetgen`) is the web server's group's (root, that group, 2770), and install.sh and update.sh run as root, so whoever took over the web user could put a link, or a second name of another file, where a log goes. At every update the log setup (`examples/apache/log-locations.py`) then gave the link's target to the web user and made it 0660 (with `/etc/passwd` as the target, root's account was theirs), or made the target when the link was dangling; the scripts appended `update.log` and `error.log` through it (`>>` by name, as root); and root's commands wrote their logs, `error.log` and its crash dumps through it, and set its mode by name. Now the log setup looks at what is at each name first, makes each file and sets its owner and mode through one descriptor opened without following a link, and leaves a link, a second name or anything but a file alone with a warning (a FIFO or a device node there is never opened); the scripts' records reach `update.log` and `error.log` through `scripts/log_append.py`, which opens the file once, never through a link, takes the records through a pipe written through its descriptor (so a command the script starts as the web server's user adds to `error.log` too), and is closed and waited for when the script ends (`log_close_files`); and every log handler opens its file the same way (`log.open_log_file`, also when it reopens a file after a rotation). A refused file is said once and the update goes on. New tests: `tests/test_log_folder_links.py` plants a link (dangling, or to a file only root may read and write) or a second name at each log of the folder and checks that its target is neither made nor changed, that the scripts' logs hold every record once they are closed, that a run of update.sh started again after a pull does not inherit them, that a FIFO where a log goes is never opened, and that a command run as the web server's user still adds to the script's error log.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5102+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The project's census, measurement, benchmark and fit scripts now describe what they do today: 251 descriptions are new and 126 are corrected, extended or rewrapped in 35 scripts, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 9c, comments and docstrings only: no statement that runs is changed, and nothing the scripts print or write changes. It is the third part of `scripts/`: the censuses and measurements (`census_interactions.py`, `census_keep_out_overlap.py`, `census_stale_water.py`, `class_counts.py`, `earth_analog.py`, `extinction_census.py`, `gen1554_zone_edge_sweep.py`, `giant_scatter_census.py`, `m_dwarf_density_modes.py`, `measure_habitable_count.py`, `measure_infrared_strength.py`, `measure_region_cells.py`, `measure_region_clumps.py`, `measure_sky_backfill.py`, `measure_sky_sphere.py`, `measure_tile_cache.py`, `nh3_activity_factor.py`, `sheet_fill_report.py`, `small_planet_radius_census.py`, `stand_in_sensitivity.py`, `star_type_by_radius.py`, `validation_sweep_planets.py`, `white_dwarf_assemblage.py`), the benchmarks (`bench_nav.py`, `bench_region_queries.py`, `nbody_spotcheck.py`) and the fits behind data files and constants (`fit_comet_admission.py`, `fit_jwst_selection.py`, `fit_kepler_recovery.py`, `fit_mass_radius_sample.py`, `fit_sector_separation.py`, `fit_small_body_radius.py`, `fit_stellar_xfe_iron_peak.py`, `fit_stellar_xfe_refit.py`, `fit_trojan_scales.py`). The part of a module's text that a script prints is kept byte for byte (the `--help` description, the whole text for the four that print it whole, and the first line two fits print on a usage error), and no script gains or loses a source ID. `earth_analog.py`, `class_counts.py` and `measure_habitable_count.py`, which Lane 05 and the physics review run after each physics train, keep their commands and their printed lines exactly.
+- 251 new docstrings on what had none: every path, constant, pattern and helper, among them `fit_kepler_recovery.py` (18), `gen1554_zone_edge_sweep.py` (17), `fit_jwst_selection.py` (16), `stand_in_sensitivity.py` (16), `bench_region_queries.py` (14), `m_dwarf_density_modes.py` (13) and `earth_analog.py` (12).
+- Statements that were no longer true are corrected:
+  - Usage lines: `measure_region_cells.py`'s `--max-shell` defaults to 9226 (9227 was written); `gen1554_zone_edge_sweep.py`'s `--stars` draws K0V too; `measure_habitable_count.py` names `--fresh` and `StarSystem.habitable_class_count`; `earth_analog.py`'s `run` takes no `--out`; `stand_in_sensitivity.py` names `combine`, `--frozen`, `--movers-of` and `--checkpoint`; `census_interactions.py` names `--stars`.
+  - Return values: `measure_sky_sphere.py`'s `timed_cells` returns four values (three were named), `fit_mass_radius_sample.py`'s `planets` yields eight (seven were named), `fit_stellar_xfe_refit.py`'s `fit_thin` returns the star count too, `fit_jwst_selection.py`'s `logistic` returns each row's fitted chance too, `measure_sky_backfill.py`'s `cells_around` returns the seconds too and its `sample_regimes` has three regimes (four were named), and `fit_trojan_scales.py`'s `fit` gives four numbers per law (a pair was named).
+  - What the code does: `fit_jwst_selection.py`'s `RADIUS_RATIO` is one Earth radius in solar radii, 6378.1 km over 695700 km (the note had the ratio upside down and named 6371 km); `measure_sky_backfill.py`'s luminosity floor is `tuning.BRIGHT_STAR_MIN_LUMINOSITY_SOL` (the note said 9,000 Lsun, where the constant is 18,000); in `stand_in_sensitivity.py` an override also sets every module that copied the constant with `from x import NAME` (the module text said such a copy does not move), and `strongest` scales no unit; `census_interactions.py` reads the planets of every host (it said the primary star's); `census_keep_out_overlap.py` reads the enclosed mass on a grid of 64 radii (it said at each object's radius); `fit_trojan_scales.py`'s `moments` uses the midpoint rule (it said the trapezoid rule); the parallel pass of `measure_tile_cache.py` builds chunks of at most `warmup.NODE_CHUNK`, small enough that each process gets about four; `measure_infrared_strength.py`'s `MIN_WEIGHT` says a gas that warms nothing is written as unmeasured and counted 1; `fit_stellar_xfe_refit.py`'s scatter scale is one weighted fit over the bins with `MIN_STARS` or more; `fit_comet_admission.py` admits the comets with `0.3 <= q < 8` AU (it said up to and with 8); `class_counts.py` counts the ocean bodies from `O_LINE` up.
+- British spellings in the touched text are American ("modeled", "standardized", "neighbor", "color", "aluminum", "optimizer", "normalizes"); names spelled the British way in code, paths, the commands and the text the scripts print are kept (the subcommand `analyse`, the reports' "neighbouring", "neighbour" and "neighbours").
+- What the reading found that is not a comment went to the TODO thread: text the scripts print that is no longer true (`measure_sky_backfill.py --help` says the bands run "from 50 to 9,000 Lsun" and "Nothing is stored", and its ledger's JSON keys name 9000; `measure_infrared_strength.py --help` says a gas that warms nothing takes `MIN_WEIGHT`; `giant_scatter_census.py --help` says nothing is stored while `--out` writes JSON; the `--scratch` help of `measure_tile_cache.py` does not say the folder is removed after the run unless `--keep`); four fits that read their flags by hand treat `--help` as a plain run and so query the archives and rewrite their data file (`fit_comet_admission.py`, `fit_jwst_selection.py`, `fit_kepler_recovery.py`, `fit_mass_radius_sample.py`); `measure_infrared_strength.py`'s last line fails when no gas is weighed; and a short CSV row stops `fit_jwst_selection.py` instead of being skipped. For the last cleanup change, names nothing uses: `fit_small_body_radius.py`'s `WATER_RANGE`, `fit_stellar_xfe_iron_peak.py`'s `BRANCH_NAMES`, the `binary` argument of `fit_comet_admission.py`'s `load`, the two entries of `white_dwarf_assemblage.py`'s `PUBLISHED` that no report prints, `fit_trojan_scales.py`'s `mean_a`, the `shape` and `site` arguments of `measure_sky_backfill.py`'s `expected_counts` and the `site` of its `expected_band`, and `stand_in_sensitivity.py`'s `strongest`.
+- How it was checked: for each of the 35 scripts the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out; the printed parts of each module's text are the same byte for byte, and the `--help` text of all 26 scripts that have one is the same byte for byte before and after; `fit_trojan_scales.py`, which takes no arguments, prints the same report; no script's set of source IDs changed; the citation guard's rewrite changes nothing in the 35; and the constants census puts every constant in the class it had. None of the scripts is read by a derived stamp or a table key, and no generated page shows a script's docstrings.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5101+db288.gen150.api15] - 2026-12-10
+
+**Headline:** An update run as root no longer follows a link the web server's user left in its own folders.
+
+### Security
+- SEC.62 (bug): update.sh runs as root and writes in folders that belong to the web server's user (the state folder, the backups folder, the band tables, the tile cache), by names that user can put a link under. Whoever took over the web user could have root make a file anywhere and hand it over (the settings lock `config.json.lock`, taken by `config retire` at every update, and the backups' `.lock`: a dangling link there made root create its target and give it to the web user, so `/etc/ld.so.preload` became theirs), overwrite any file and make it readable by all (the fudge table record's `fudge-table.json.tmp`, the update lock's `update.lock.<pid>.tmp`, a field file's `<file>.<pid>.tmp`), or, by swapping a temporary file for a link while root wrote it, have root set a mode or an owner on any file (`atomic_write`, a backup archive, the parity restore, the maintenance switch, the stop-all hold, the kept battery digest, a tile built ahead). The web user can start update.sh itself (the Update button's request file). Now a lock file is made only under a new name and a link under it is refused, never followed (`backup.open_lock_file`, used by both locks); every other file is written under a new temporary name (`mkstemp`, through `backup.atomic_write` for the update lock and the fudge record) and gets its mode and owner through its open descriptor, never by its name. New tests: `tests/test_planted_links.py` plants a link at each of those names, or swaps one in for each new temporary file, and checks that its target is neither made nor changed; the parity restore's case is in `tests/test_backup_parity_part.py`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5100+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Emptying a sector no longer leaves a damaged neighbor behind for the repair to undo, and an orbit update that moves a system into another sector keeps the galaxy's counts right.
+
+### Fixed
+- DB.142: emptying or deleting a sector deletes what was born in it wherever it is filed now, but only the rogue planets' sectors were told. A sector that held a system born elsewhere and drifted in kept its `modified_at`, got no checksum mark, no parity before-image and no figure refresh, so with parity on the storage check called it damaged and `repair-db` put the deleted system and its star back. Every other sector that held something born in the emptied sector now takes the same steps a single system delete takes (`parity_before` before, `touch_sector` and `refresh_edited_sectors` after).
+- DB.143: the orbit update moved a system from one sector's rows to another's and left both sectors' stored figures (`sector_stats`, `sector_facets`) as they were, so the next edit in the receiving sector counted the system twice ("The galaxy holds 3 systems but the stored counts say 4") and one in the losing sector dropped it. The update now states the figures of every sector something moved in or out of again (new step under stage 3, "Sector figures: sectors", with its count), and the galaxy's running totals move by the right difference.
+
+generation-affects: none
+
+## [8.0.5099+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Turning two-factor sign-in off now counts wrong codes: three from one address lock it, as at sign-in.
+
+### Security
+- SEC.61 (bug): turning two-factor sign-in off (`POST /api/auth/totp/disable`, the account page's button) checked the password first, and a right password cleared the address's and the username's failure counts before the code was checked, so each wrong code was the first one again and no lock ever started: someone holding a signed-in session and the password could guess the code at 10 a minute an address for as long as the session lasted. The right password now leaves the counts as they are, and they clear only once the code is right too, so three wrong codes from one address lock it for 5 minutes, doubling, as at the sign-in's second step. New test: three wrong codes from one address, then the fourth try is refused (429) and two-factor stays on (`tests/test_two_factor.py`).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5098+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The citation rewriter no longer takes the address inside a JavaScript string for a comment.
+
+### Fixed
+- OPS.397: `scripts/rewrite_citations.py` found JavaScript comments with `JS_COMMENT = //[^\n]*|/\*.*?\*/`, which does not skip strings, so a `//` inside one (`"https://doi.org/..."`) began a "comment" that ran to the end of the line and handed code and string text to the rewriter. `JS_TOKEN` matches the strings (`'...'`, `"..."`, template literals) first and only a `//` or `/* */` outside them counts as a comment. A regular expression literal is not told from a division (documented on the pattern).
+- Tests: `test_rewrite_citations_js.py` (strings with `//`, a comment after a string, block comments, an apostrophe inside a comment); it fails on the old pattern.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5097+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Resetting the reference search no longer unties the probables a person accepted, and accepting no longer loses a batch to one failed query.
+
+### Fixed
+- OPS.395: `scripts/settle_references.py reset` untied every key whose evidence began like a reason of `accept` ("the only record ..."), which is also the text `accept` writes when a person ties a probable by hand, so a reset threw that hand work away. A key marked `hand` (the `accept` command, a PICK, a hand-identified title) is now left as it is, with its record and its `tried` list.
+- OPS.395: `cmd_accept` called Crossref without catching `SearchFailed`; one query that failed all seven tries stopped the command before the cache was saved and lost the ties made earlier in the batch. A key whose query fails now stays on the review list, the command goes on, and it says which keys it did not reach.
+- Tests: `test_settle_references_hand_ties.py` (both fail on the old script).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5096+db288.gen150.api15] - 2026-12-10
+
+**Headline:** Tests that call the test runner no longer end the queue workers of the tests beside them, and the runner's times read in hours, minutes and seconds.
+
+### Fixed
+
+- TEST.948: `scripts/test.py main()` ends every queue worker and supervisor on test Redis databases 1 to 15 before and after a run. Four test files (`test_progress_log.py`, `test_lane_services.py`, `test_redis_cleanup.py`, `test_resume_across_builds.py`) call `main()` without patching that, so under xdist they ended their neighbors' queue processes ("HostError: the template ended before it answered"). The conftest now switches the sweep off for every test (`PLANETGEN_TEST_RUNNER_NO_REAP`); `test_stray_workers.py` tests the sweep itself.
+- OPS.396: `scripts/test.py` printed `120.0 min 0.0 s` in the HUNG RUN line. Every time it prints is now in the standard form (`2h 0m 0s`, `55m 12s`).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5095+db288.gen150.api15] - 2026-12-10
+
+**Headline:** `--help` of the vendor, models and lock scripts prints the usage and no longer rewrites or empties files.
+
+### Fixed
+- OPS.398: `scripts/vendor_shoelace.py --help` took `--help` as its package folder and emptied `src/html/static/vendor/shoelace/` before it failed, `scripts/generate_db_models.py --help` ran in full and rewrote `db/models.py`, and `scripts/vendor_lock.py --help` (and any other argument, such as a typo of `--check`) rewrote `VENDORED.json`. Each script now reads its command line with `argparse`: `--help` and `-h` print the usage and exit, an unknown option is an error (exit 2) before anything is touched, and `vendor_shoelace.py` without its folder is an error.
+- Tests: `test_script_help_changes_nothing.py` copies each script into a stand-in tree with a sentinel where it writes and checks that `--help` and `-h` leave it (8 tests; all 8 fail on the old scripts).
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5094+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The project's tool scripts (the test runner and pre-gate, the release stamp, the reference tools, the dependency and vendor tools) now describe what they do today: 253 descriptions are new and 47 are corrected or extended in 22 scripts, and nothing that runs is changed.
+
+### Changed
+- DOC.121 slice 9b, comments and docstrings only: no statement that runs is changed, and no file the scripts write changes. It is the second part of `scripts/`: the test and gate tools (`test.py`, `pick_tests.py`, `pregate.py`, `regenerate_generated.py`, `allocate_numbers.py`, `wiring_guard.py`, `constants_census.py`, `band_table_share.py`), the release stamp (`bump_version.py`), the reference tools (`rewrite_citations.py`, `settle_references.py`, `references_curated.py`, `rewrite_bibliographies.py`), the dependency and vendor tools (`lock_pins.py`, `probe_requirements.py`, `vendor_lock.py`, `vendor_shoelace.py`, `readme_external_files.py`), and `american_spelling_sweep.py`, `check_redis_settings.py`, `generate_db_models.py` and `github_cleanup.py`. The part of a module's text that a script prints (the `--help` description, or the whole text where a script prints it) is kept byte for byte, and no script gains or loses a source ID.
+- 253 new docstrings on what had none: every path, constant, pattern and helper, among them `rewrite_citations.py` (43), `bump_version.py` (36), `settle_references.py` (29), `test.py` (23) and `wiring_guard.py` (23).
+- Statements that were no longer true are corrected:
+  - `test.py`: `failed`'s `--limit` is minutes of wall clock on the workers asked for (it said minutes of test time), `budget` runs one phase and `area` has a browser phase only for `web`, and the module text gives the exit statuses and the lines that can come before the first line and after the last.
+  - `bump_version.py`: under `REVISION_HOLD` a note still raises BUILD by one (a comment said it takes the current BUILD), and no stamp joins a release to the top changelog entry any more, since BUILD changes at every stamp; the module text says a stamp also names the release in `epochs.json` and `api-versions.json` and reruns the page builders (OPS.391).
+  - `pregate.py` lists the `schema.sql` step (TEST.918) as step 6; the tests are step 7. `regenerate_generated.py` says the release stamp rebuilds the architecture map and the site after every merge, and `Generated` names its `paths`.
+  - `constants_census.py`: the test does not refuse a longer list; it fails on a name the committed list does not hold, and `--write` writes whatever the census finds. `band_table_share.py`: since PERF.281 the local key of a kept table is one of contents too (`_code_key`), and the share key is the stricter one. `github_cleanup.py`: missing settings fall back to `DEFAULTS`, which also protects `master`, and with `"dry_run": false` a run deletes.
+  - `allocate_numbers.py`: the plan holds `base_data` and `base_files` (it named `base_epochs`). `wiring_guard.py` says the app is every module outside `LIBRARY`, a module named in a string included. `check_redis_settings.py` names its warning about the default user with no password (SEC.39). `rewrite_bibliographies.py` names `--drop-unverified` and `--log`.
+  - `rewrite_citations.py`: the text files include `.yaml` and `.toml`, the syntax tree is compared only without `--strings`, a mention can also be chosen by the title words around it, and `--all-candidates` cites every candidate. `settle_references.py`: `local` matches the first author (for a pair, both names side by side among the first five), not any author position; the year and author windows of `bare`, `fulltext` and `hints` are stated, and the module text names every command.
+- British spellings in the touched text are American ("license", "organization", "labeled", "neighboring", "catalog", "authorized"); names spelled the British way in code and the text the scripts write are kept (the class label `settle_references.py` writes into the reference cache, and the module text `american_spelling_sweep.py` prints).
+- For the last cleanup change, names nothing uses: `rewrite_citations.py`'s `BRACKET`, `Registry.key_of` (which would fail if called: it reads named groups the pattern does not have), `rewrite_text`'s `where` and the `json` import; `bump_version.py`'s `BUMP_LEVELS`, the changelog join a stamp no longer reaches, and two parameters of `check_generator_epoch`; the branch of `settle_references.py`'s `apply_curated` whose two sides are the same; and `allocate_numbers.py`'s "already main's" refusal, which no number reaches.
+- How it was checked: for each of the 22 scripts the parsed code (Python's `ast`) is the same before and after once the bare string statements (docstrings) are taken out; the printed parts of each module's text are the same byte for byte (`bump_version.py --help` and `test.py --help` compared whole); no script's set of source IDs changed; the citation guard's rewrite changes nothing in the 18 scripts it reads; and the read-only modes pass on this change: `allocate_numbers.py --check`, `american_spelling_sweep.py check`, `readme_external_files.py --check`, `vendor_lock.py --check`, `wiring_guard.py --check`, `bump_version.py --check`, `rewrite_bibliographies.py report`, `rewrite_citations.py check`, `settle_references.py report`, `constants_census.py`, `check_redis_settings.py` and `regenerate_generated.py --check`. None of the scripts is read by a derived stamp or a table key, and no generated page shows a script's docstrings.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5093+db288.gen150.api15] - 2026-12-10
+
+**Headline:** The habitability browser test's seeded system now asks for its moons, so the lists test no longer depends on how many moons a seed happens to draw.
+
+### Fixed
+- TEST.923: the habitability browser fixture drew one moon from its seed (65) after Train 73, so the moons case of `test_the_lists_draw_each_bodys_stored_rating_as_the_symbol_of_its_tier` (which needs more than three rated moons) failed on main. The fixture's habitable system is now generated with `MOONS = True` (every planet asks for moons) and the fixture itself checks that it holds more than three rated planets and more than three rated moons, with a message that says to raise what it asks for instead of hunting for another seed. The test's check is unchanged. Test files only; nothing generated or stored changes.
+
+generation-affects: none
+
+## [8.0.5092+db288.gen150.api15] - 2026-12-10
+
+**Headline:** A long run's admin page ends with the run's newest log lines again, and reads only the lines it shows.
+
+### Fixed
+- OPS.394 (bug): the admin run page (`GET /api/admin/work/<id>`) took a run's last 300 events as the tail of its first 100,000 (`read_events(..., count=100_000)`). The event stream is trimmed only roughly to 100,000 (`XADD MAXLEN ~`, whole stream nodes), so a run past that holds a few dozen events more, and the page stopped short of the newest ones, such as the line that says why a long run stopped; every view also read and decoded all 100,000 events (1.55 s of Redis read alone) to show 300. The page now reads its 300 from the end of the stream (`runrecord.last_events`, `XREVRANGE`). New tests: `last_events` on a stream `log` trimmed roughly (`tests/test_run_record.py`) and the page's API on a run of 100,500 events (`tests/test_queue_page.py`), which ended at line 99,996 before the fix.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5091+db288.gen150.api15] - 2026-12-10
 
 **Headline:** The update's health wait always says what its first probe saw, even when its time has already run out.
