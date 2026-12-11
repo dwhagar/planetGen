@@ -12,7 +12,7 @@ Each column was typed out three times in `schema.sql`, once more in `column_unit
 * `c` is the comment written after it in `schema.sql`, `lead` the comment lines written above it and `post` the lines of a key written right after it (one, in `rogue_planets`);
 * `t` is the tables that have it, as letters, `p` planets, `m` moons, `r` rogue planets (all three when left out).
 
-Any of `type`, `nn`, `extra`, `unit`, `c`, `lead` and `post` can be a dict `{letters: value}` where the tables differ (a moon's `parent_type` defaults to `'planet'`, a planet's to `'star'`).
+Any of `type`, `nn`, `extra`, `unit`, `c`, `lead` and `post` can be a dict `{letters: value}` where the tables differ (a moon's `parent_type` defaults to `'planet'`, a planet's to `'star'` and a rogue planet's to `'free'`).
 The columns are in the order a new database holds them; a table keeps its own columns in that order.
 
 `scripts/build_body_tables.py` writes the three `CREATE TABLE` statements into `schema.sql` between the marker lines `-- BEGIN GENERATED body tables` and `-- END GENERATED body tables`
@@ -25,6 +25,7 @@ from dataclasses import dataclass
 TABLES = {"p": "planets", "m": "moons", "r": "rogue_planets"}
 """dict: The letter of each body table."""
 ALL = "pmr"
+"""str: The letters of all three tables, what a column's `t` is when left out."""
 
 
 @dataclass(frozen=True)
@@ -53,6 +54,7 @@ class Field:
 
 
 F = Field
+"""type: `Field` under a short name, so each row of `FIELDS` reads `F(...)`."""
 
 FIELDS = (
     F('id', 'BIGINT UNSIGNED', extra='AUTO_INCREMENT PRIMARY KEY', unit='id'),
@@ -615,7 +617,10 @@ END = "-- END GENERATED body tables"
 """str: The marker lines around the generated statements in `schema.sql`; each table is written between the two lines of its own (`BEGIN`/`END` plus the table's name)."""
 
 NAME_WIDTH = 32
+"""int: The width a column's name is padded to in its line of `schema.sql` (`table_sql`)."""
+
 COMMENT_GAP = "  "
+"""str: The spaces between a column's SQL and the comment after it (`table_sql`)."""
 
 
 def fields_of(letter):
