@@ -2,8 +2,8 @@
 
 """
 The Gaia DR3 stars within 25 parsecs (GEN.1534): 5,323 sources with a parallax over 40 milliarcseconds measured to better than 10 sigma, each with its position, parallax, proper motion,
-G magnitude and BP-RP colour. Gaia is complete to the faintest M dwarfs at this distance, which the HYG catalogue (`hyg_stars`: incomplete, and mixing wide pairs) is not, so it is the
-sample the spacing of stars is read from: how near a system's nearest neighbour is (`nearest_neighbour_distances_pc`). The galaxy's random placement keeps two systems apart by a share of
+G magnitude and BP-RP color. Gaia is complete to the faintest M dwarfs at this distance, which the HYG catalog (`hyg_stars`: incomplete, and mixing wide pairs) is not, so it is the
+sample the spacing of stars is read from: how near a system's nearest neighbor is (`nearest_neighbour_distances_pc`). The galaxy's random placement keeps two systems apart by a share of
 their galactic Hill radii (`tuning.SECTOR_HILL_SEPARATION_SHARE`, stand-in 6.192 SEP1), and this is the statistic that share is fitted to (`scripts/fit_sector_separation.py`,
 `tests/test_sector_separation_fit.py`). Nothing in the generator reads the data: it is a fit target and a test oracle, so its dataset is `required` False, as HYG's is.
 
@@ -65,7 +65,7 @@ MAX_ROWS = 5700
 """int: The most rows a file of this sample holds (see `MIN_ROWS`)."""
 
 MIN_ROWS = 5000
-"""int: The rows a file of this sample holds, between these (DR3 gives 5,323; another catalogue's cuts may differ a little, which is why a source that is not byte for byte the same must stay inside)."""
+"""int: The rows a file of this sample holds, between these (DR3 gives 5,323; another catalog's cuts may differ a little, which is why a source that is not byte for byte the same must stay inside)."""
 
 COLUMNS = ("source_id", "ra", "dec", "parallax", "parallax_error", "pmra", "pmdec", "phot_g_mean_mag", "bp_rp")
 """tuple: The file's columns, in order, under their Gaia archive names: the header `accept_rows` asks for and `vizier_to_file` writes."""
@@ -74,10 +74,10 @@ LIMIT_PC = 25.0
 """float: The distance the sample reaches, parsecs (parallax 40 mas)."""
 
 MERGE_PC = 0.1
-"""float: Stars closer than this to a neighbour are one system (wide pairs and their companions, whose separations run to 20,000 AU), as the galaxy places a system once however many stars it holds."""
+"""float: Stars closer than this to a neighbor are one system (wide pairs and their companions, whose separations run to 20,000 AU), as the galaxy places a system once however many stars it holds."""
 
 CENTER_PC = 15.0
-"""float: Only systems nearer than this are asked for their nearest neighbour, so that the neighbour is always inside the complete sample (`LIMIT_PC`) and none is missed at its edge: the nearest neighbour of a system nearer than `CENTER_PC` is nearer than 10 pc."""
+"""float: Only systems nearer than this are asked for their nearest neighbor, so that the neighbor is always inside the complete sample (`LIMIT_PC`) and none is missed at its edge: the nearest neighbor of a system nearer than `CENTER_PC` is nearer than 10 pc."""
 
 
 def _post(opener, url, fields, timeout, cookies=None):
@@ -150,7 +150,7 @@ _VIZIER_NAMES = {"source_id": ("source", "gaiaedr3", "gaiadr3"), "ra": ("ra_icrs
 def vizier_to_file(data):
     """
     A VizieR csv answer as this sample's file: the columns under their Gaia archive names, in `COLUMNS` order, the rows sorted by `source_id` and kept only where the parallax is
-    measured to better than 10 sigma (the cut a catalogue that only cuts on parallax leaves to be made here). Raises `ValueError` when a column cannot be found.
+    measured to better than 10 sigma (the cut a catalog that only cuts on parallax leaves to be made here). Raises `ValueError` when a column cannot be found.
     """
     rows = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
     if not rows:
@@ -200,7 +200,7 @@ MIRRORS = (
         "I/360/gcnsmain", ("GaiaEDR3", "RA_ICRS", "DE_ICRS", "Plx", "e_Plx", "pmRA", "pmDE", "Gmag", "BP-RP"))), convert=vizier_to_file, accept=accept_rows),
 )
 """tuple: What is tried, in order, when the archive's own synchronous query fails or is capped (OPS.183, Boss: have all four and if one fails go to the next). The first two give the file byte for byte
-(held to the sha256); the VizieR ones are the same stars from another catalogue, taken when their file keeps to `accept_rows`."""
+(held to the sha256); the VizieR ones are the same stars from another catalog, taken when their file keeps to `accept_rows`."""
 
 DATASET = fetch.Dataset(
     key="gaia_nearby",
@@ -261,8 +261,8 @@ def systems(positions=None, merge_pc=MERGE_PC):
 
 def nearest_neighbour_distances_pc(centers=None, center_pc=CENTER_PC):
     """
-    The distance to the nearest other system, parsecs, of every system within `center_pc` of the Sun (sorted), from the system centers `centers` (`systems()` when omitted). The neighbours are
-    searched among all the systems of the sample, which is complete out to 25 pc, so a system within 15 pc never misses its nearest neighbour at the edge.
+    The distance to the nearest other system, parsecs, of every system within `center_pc` of the Sun (sorted), from the system centers `centers` (`systems()` when omitted). The neighbors are
+    searched among all the systems of the sample, which is complete out to 25 pc, so a system within 15 pc never misses its nearest neighbor at the edge.
     """
     import numpy as np
     from scipy.spatial import cKDTree

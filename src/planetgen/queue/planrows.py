@@ -273,13 +273,16 @@ def queue_opening(conn, run_id, index):
     """
     Makes the opening of stage `index` a job the supervisor's launcher hands out (OPS.228; `units.enqueue_open` calls this): the stage's `opening` row, added if it is not there and made `ready`
     (a row of an opening that ended or failed is handed out again, as a queued job of it would be). Claims the cut's memory (`claims.CUT_MB`). Returns the row's id.
+
+    A row that is `running` is left as it is (OPS.336): its process is cutting the stage. Made `ready` beside that process, the row was handed out a second time at the launcher's next turn, which forked a
+    second cut of the same stage and let go of the first. An opening whose process is gone is the launcher's to settle (`Launcher.recover`), which hands it out again.
     """
     from planetgen.queue import claims
     control = control_connection(conn, run_id)
     try:
         run, stage = engine_run(conn, run_id, control), _stage_key(conn, run_id, index)
         ledger.add_jobs(control, run, [{"stage": stage, "command": OPENING, "arguments": {"run_id": run_id, "index": index}, "claim_mb": claims.CUT_MB, "job_class": job_class(conn, run_id)}])
-        control.execute("UPDATE engine_jobs SET state = 'ready', waited = NULL, updated_at = NOW(6) WHERE run_id = ? AND stage = ? AND command = ? AND item_key = ''", (run, stage, OPENING))
+        control.execute("UPDATE engine_jobs SET state = 'ready', waited = NULL, updated_at = NOW(6) WHERE run_id = ? AND stage = ? AND command = ? AND item_key = '' AND state <> 'running'", (run, stage, OPENING))
         found = control.execute("SELECT id FROM engine_jobs WHERE run_id = ? AND stage = ? AND command = ? AND item_key = ''", (run, stage, OPENING)).fetchone()["id"]
         control.commit()
         return found

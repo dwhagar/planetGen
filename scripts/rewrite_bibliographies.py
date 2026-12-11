@@ -10,7 +10,8 @@ The imported notes (`docs/design/research/imported/`, `docs/design/interface/3d-
 tied to the reference list (`docs/reference/references-data.json`) when the first author, the year and most of the list's title words are in
 the entry; otherwise Crossref is searched with the entry, and a record whose first author, year (within one) and title words agree is added to
 the list (`src="crossref-search"`), as `build_references.py add` does. A tied entry becomes `* [R0123]`. An entry that nothing verifies is left
-as it is and listed, because an unverifiable paper is treated as not real (the text is removed by hand, or the source added with `build_references.py add`).
+as it is and listed, because an unverifiable paper is treated as not real (the text is removed by hand, or the source added with `build_references.py add`);
+with `--drop-unverified`, `apply` removes such an entry itself (and the blank line after it when one stands before it too), and `--log FILE` lists what it removed.
 After `apply`, run `python scripts/build_references.py render` and `python scripts/build_reference_pages.py`.
 """
 
@@ -24,17 +25,24 @@ import time
 import unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+"""str: The scripts folder, put on the import path for `build_references`."""
 ROOT = os.path.dirname(HERE)
+"""str: The checkout."""
 sys.path.insert(0, HERE)
 
 import build_references as br  # noqa: E402
 
 FILES = ("docs/design/research/imported/*.md", "docs/design/interface/3d-rendering-camera-research.md")
+"""tuple: The notes whose lists are read, as glob patterns from the checkout."""
 APA = re.compile(r"^(?P<lead>\s*(?:[*\-]|\d+\.)?\s*)(?P<first>[A-Z][A-Za-zÀ-ſ'’\- ]*?),\s+(?:[A-Z]\.[ -]?)+.*?\((?P<year>(?:19|20)\d\d)[a-z]?\)\.\s*(?P<rest>.*)$")
+"""re.Pattern: An entry line: its bullet or number (`lead`), the first author's surname (`first`), the initials, the year in
+brackets (`year`, a letter after it allowed) and what follows the year (`rest`, the title onward)."""
 IDS = re.compile(r"\[(R\d{4,})\]")
+"""re.Pattern: A citation ID in brackets; an entry that holds one already is kept as tied."""
 COVER = 0.7
 """float: The share of a record's title words that must be in the entry for the two to be one paper."""
 STOP = {"the", "and", "for", "with", "from", "that", "this", "are", "was", "into", "over", "under", "its", "their", "of", "in", "on", "an", "a", "to"}
+"""set: Words a title's words are counted without."""
 
 
 def title_words(text):
@@ -54,11 +62,13 @@ def covers(entry_text, title):
 
 
 def surname(first):
+    """The last word of a name, folded the way `build_references` folds names (no accents, lower case); empty for an empty name."""
     return br.fold(first.split()[-1]) if first.split() else ""
 
 
 def local_match(cache, first, year, rest):
-    """The key of the listed source this entry names, or `None`."""
+    """The key of the listed source this entry names: the one source whose first author has the entry's surname, whose
+    year is within one of the entry's and whose title the entry covers (`covers`); `None` when none or more than one does."""
     found = []
     for key, e in cache["entries"].items():
         if e.get("authors") and e.get("year") and surname(e["authors"][0][0]) == surname(first) and abs(int(e["year"]) - int(year)) <= 1:
@@ -90,6 +100,8 @@ def crossref_match(first, year, rest):
 
 
 def entries(path):
+    """`(line index, all the lines, match)` for each line of the file at `path` (from the checkout) that reads as an entry;
+    every item shares the one list of lines, so a change to it is seen by the caller."""
     with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
         lines = handle.read().split("\n")
     for i, line in enumerate(lines):
@@ -99,6 +111,8 @@ def entries(path):
 
 
 def cmd(args):
+    """Ties each entry of `FILES` to a listed source, or to a Crossref record it adds to the list, and rewrites it as its ID;
+    `apply` writes the files and the list, `report` only prints. Prints the counts and every entry left unverified."""
     cache = br.load_cache()
     br.assign_ids(cache)
     tied = unresolved = added = 0
@@ -111,6 +125,8 @@ def cmd(args):
                 lead, first, year, rest = m.group("lead"), m.group("first"), m.group("year"), m.group("rest")
                 have = sorted(set(IDS.findall(lines[i])))
                 key = None
+                # An entry with no ID yet: the list first, then Crossref (a pause between searches); a record found there is
+                # added to the list under its DOI.
                 if not have:
                     key = local_match(cache, first, year, rest)
                     if key is None:
@@ -139,6 +155,7 @@ def cmd(args):
                     if args.drop_unverified:
                         drop.add(i)
                         changed = True
+            # The dropped entries go, with a blank line after one when the line kept before it is blank too.
             if drop:
                 kept = []
                 for i, line in enumerate(lines):
@@ -160,6 +177,7 @@ def cmd(args):
             handle.write("\n".join(left) + "\n")
 
 
+# `report` or `apply`, with the two options of `apply`.
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=("report", "apply"))

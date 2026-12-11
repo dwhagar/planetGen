@@ -29,8 +29,10 @@ TABLE = """
         extent_radius_pc  DOUBLE NOT NULL,
         PRIMARY KEY (shell_index, band_index, wedge_index)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The `region_stats` table, made only when it is missing (IF NOT EXISTS)."""
 
 
 def upgrade():
+    """Makes `region_stats` when it is missing; 0168 fills it."""
     connection = op.get_bind()
     connection.execute(sa.text(TABLE))    # `schema.sql` is applied first, so the table is usually there already

@@ -39,16 +39,23 @@ COLUMNS = (
     ("life_animal_grade", "TINYINT UNSIGNED NULL"),
     ("life_complexity", "DOUBLE NULL"),
 )
+"""tuple: `(column, definition)` added to `planets` and `moons`, in table order."""
 STEPS = 7
+"""int: The total of the progress line: each table reports two steps (its columns, then its fill), and the last report
+jumps to the total."""
 
 
 def _case(number_part):
+    """A CASE over `life_chemical` that gives each chemistry of `CLASS_OF_CHEMISTRY` its class number (`number_part` true) or
+    its letter (`''` for none); any other chemistry gives NULL."""
     whens = " ".join(f"WHEN '{name}' THEN {value!r}" for name, value in
                      ((n, c[0] if number_part else c[1]) for n, c in CLASS_OF_CHEMISTRY.items()))
     return f"CASE life_chemical {whens} ELSE NULL END"
 
 
 def upgrade():
+    """Adds the life class columns and folds each body's chemistry into its class, dropping `life_chemical` and its index,
+    then does the same for `species`."""
     connection = op.get_bind()
     done = 0
     for table in ("planets", "moons"):
@@ -58,7 +65,7 @@ def upgrade():
             connection.execute(sa.text(f"ALTER TABLE {table} {', '.join(changes)}"))
         done += 1
         alembic_runner.report_progress("Life classes", done, STEPS)
-        if helpers.exists_column(connection, table, "life_chemical"):
+        if helpers.exists_column(connection, table, "life_chemical"):    # the chemistry is read only while it is there
             connection.execute(sa.text(
                 f"UPDATE {table} SET life_class = {_case(True)}, life_class_variant = NULLIF({_case(False)}, '') WHERE life_chemical IS NOT NULL AND life_class IS NULL"))
             helpers.drop_index_online(connection, table, f"idx_{table}_life_chemical")

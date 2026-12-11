@@ -122,7 +122,7 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>A restarted unit's files</td>
-<td>A unit that runs again writes <code>job&lt;job&gt;-unit&lt;unit&gt;-attempt&lt;n&gt;.log</code>, every debug area, opening with how the attempt before it ended and its stack, and a failed or stopped attempt leaves <code>job&lt;job&gt;-attempt&lt;n&gt;-stack.txt</code> (a traceback, or the stack the follower had the horse write); both in the <code>unit-debug</code> folder of the log folder, and the run's log names the debug file. <code>queue.debug_restarts</code> (on) turns the debug files off; each is capped at 20 MB and the folder keeps the newest 400 files.</td>
+<td>A unit that runs again writes <code>job&lt;job&gt;-unit&lt;unit&gt;-attempt&lt;n&gt;.log</code>, every debug area, opening with how the attempt before it ended and its stack, and a failed or stopped attempt leaves <code>job&lt;job&gt;-attempt&lt;n&gt;-stack.txt</code> (a traceback, or the stack the follower had the horse write); both in the <code>unit-debug</code> folder of the log folder, and the run's log names the debug file. <code>queue.debug_restarts</code> (on) turns the debug files off; each is capped at 20 MB and the folder keeps the newest 400 files. Each is made, read, moved and removed through the folder opened once, never through a link, and the earlier stack is read from its own file there, never from the path a row names (SEC.65, SEC.66).</td>
 <td>The attempt's row in the job ledger (<code>engine_attempts.stack_file</code>) names its stack file; <code>tail</code> the file.</td>
 </tr>
 <tr>

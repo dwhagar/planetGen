@@ -287,9 +287,13 @@ def test_every_planetgen_command_takes_debug_and_debug_areas():
         assert {"--debug", "--debug-areas"} <= options, name
 
 
-_STANDALONE = ["backup", "benchmark", "config", "datasets", "forget_devices", "lift_lockout", "lockouts", "maintenance",
-               "migrate", "orbits", "query", "reset", "reset_jobs", "reset_two_factor", "species_check",
-               "update_guard", "version_history", "warm_shape", "worker"]
+# Every command in planetgen/cli with a main() of its own (TEST.945). Two are left out on purpose: `generate` is
+# planetgen itself (the test above), and `queue` imports nothing but the standard library and Redis, so that its
+# stop-all works when the rest of the install is in trouble, and so it has no debug flag.
+_STANDALONE = ["accounts", "backup", "benchmark", "clear_caches", "config", "datasets", "forget_devices",
+               "lift_lockout", "lockouts", "maintenance", "migrate", "orbits", "pressure", "query", "reset",
+               "reset_jobs", "reset_two_factor", "smoke", "species_check", "supervisor", "tiles", "update_guard",
+               "version_history", "warm_shape"]
 
 
 @pytest.mark.parametrize("module", _STANDALONE)

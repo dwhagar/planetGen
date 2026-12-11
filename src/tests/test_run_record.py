@@ -106,6 +106,23 @@ def new_york(monkeypatch):
     time.tzset()
 
 
+def test_the_newest_events_are_read_from_the_end_of_a_stream_trimmed_roughly(conn, monkeypatch):
+    """OPS.394: `log` trims the stream only roughly (whole stream nodes), so it holds a few events more than
+    `EVENTS_MAXLEN`; `last_events` reads the newest from the end and gives them oldest first, as `read_events` does."""
+    monkeypatch.setattr(runrecord, "EVENTS_MAXLEN", 1000)
+    run_id = runrecord.start_run(conn, "Fill", [Stage("mass", "Mass", units=1)], now=100.0)
+    for number in range(1, 1251):
+        runrecord.log(conn, run_id, f"line {number}", now=100.0 + number, stage=0)
+    kept = conn.xlen(runrecord.events_key(run_id))
+    assert 1000 <= kept < 1250                                   # trimmed, and never below the limit
+    newest = runrecord.last_events(conn, run_id, 300)
+    assert [fields["message"] for _id, fields in newest] == [f"line {number}" for number in range(951, 1251)]
+    assert newest[-1][1]["stage"] == "0" and isinstance(newest[-1][0], str)
+    assert runrecord.last_events(conn, run_id, 5000) == runrecord.read_events(conn, run_id, count=5000)   # all it holds
+    assert len(runrecord.last_events(conn, run_id, 5000)) == kept
+    assert runrecord.last_events(conn, "20260101-000000-deadbeef", 300) == []                         # no such run
+
+
 def test_the_event_stream_is_the_log_and_can_be_followed_and_kept(conn, tmp_path, new_york):
     run_id = runrecord.start_run(conn, "Fill", [Stage("mass", "Mass", units=1)], now=100.0)
     runrecord.log(conn, run_id, "scatter layer 3 saved", now=101.0, stage=0)

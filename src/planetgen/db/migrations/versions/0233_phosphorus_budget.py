@@ -17,10 +17,13 @@ branch_labels = None
 depends_on = None
 
 TABLES = ("planets", "moons", "rogue_planets")
+"""tuple: The tables that gain the columns."""
 COLUMNS = ("crust_p2o5_wt", "crust_apatite_share", "crust_merrillite_share", "crust_schreibersite_share", "ocean_phosphate_umol_l")
+"""tuple: The DOUBLE columns added to each table."""
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that a table of `TABLES` lacks, in one statement a table."""
     connection = op.get_bind()
     for table in TABLES:
         missing = [name for name in COLUMNS if not helpers.exists_column(connection, table, name)]
@@ -30,4 +33,5 @@ def upgrade():
 
 
 def downgrade():
+    """Takes nothing back: the columns stay."""
     pass
