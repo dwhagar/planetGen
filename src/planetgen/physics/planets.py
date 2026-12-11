@@ -1977,6 +1977,8 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
 
     low_orbit, high_orbit = moon_orbit_bounds_km(planet)
     total_orbit_distance = low_orbit
+    if large_tno:      # GEN.2051: no measured moon of these bodies is past 61 host radii, the stable limit is hundreds to thousands
+        high_orbit = min(high_orbit, tuning.LARGE_TNO_MOON_OUTER_RADII * planet.radius)
     parent_kind = moon_composition.parent_kind(planet.envelope_mass_fraction or 0.0, planet.mass)
     # GEN.466: a giant's regular moons share one circumplanetary disk (the lifetime, the ice line, the ice ramp)
     disk_system = moon_composition.draw_disk_system(planet.mass) if regular and parent_kind == moon_composition.GIANT else None
