@@ -12531,7 +12531,7 @@
             ],
             [
               "What would show it wrong",
-              "test_planet_mass::test_the_inner_disc_is_steeper_than_the_nebula_inside_one_au; an M dwarf occurrence of 1 to 20 Earth-mass planets inside 0.45 AU outside 1 to 2.5"
+              "test_planet_mass::test_the_inner_disk_is_steeper_than_the_nebula_inside_one_au; an M dwarf occurrence of 1 to 20 Earth-mass planets inside 0.45 AU outside 1 to 2.5"
             ],
             [
               "What replaces it",
@@ -14841,7 +14841,7 @@
             ],
             [
               "What would show it wrong",
-              "test_tidal_rheology::test_cold_ice_gives_europa_the_k2_over_q_that_tidal_heating_uses_and_a_warm_shell_far_more"
+              "test_tidal_rheology::test_a_warm_ice_sphere_is_far_more_dissipative_than_a_cold_one"
             ],
             [
               "What replaces it",
@@ -15461,7 +15461,7 @@
             ],
             [
               "What would show it wrong",
-              "test_spin_torques::test_one_star_with_constant_q_is_the_built_despinning"
+              "test_spin_torques::test_one_star_with_constant_q_is_the_closed_form_despinning"
             ],
             [
               "What replaces it",
@@ -16409,7 +16409,7 @@
             ],
             [
               "What would show it wrong",
-              "test_dynamo::test_the_share_of_the_dipole_is_the_rule_the_magnetism_module_uses and the Ganymede test"
+              "test_dynamo::test_the_share_of_the_dipole_follows_the_rotation_at_earths_power and the Ganymede test"
             ],
             [
               "What replaces it",
@@ -17451,7 +17451,7 @@
             ],
             [
               "Evidence",
-              "test_stellar_spectra::test_a_star_with_a_corona_has_more_far_ultraviolet_and_ionising_light_and_the_same_visible"
+              "test_stellar_spectra::test_a_star_with_a_corona_has_more_far_ultraviolet_and_ionizing_light_and_the_same_visible"
             ]
           ],
           "id": "SL3",
@@ -17915,7 +17915,7 @@
             ],
             [
               "Evidence",
-              "test_alpha_and_age_metallicity::test_the_thick_disc_ends_at_its_anchor_and_is_held_outside_its_window"
+              "test_alpha_and_age_metallicity::test_the_thick_disk_ends_at_its_anchor_and_is_held_outside_its_window"
             ]
           ],
           "id": "AR2",
@@ -17991,7 +17991,7 @@
             ],
             [
               "Evidence",
-              "test_alpha_and_age_metallicity::test_the_thick_disc_exists_only_past_the_gate"
+              "test_alpha_and_age_metallicity::test_the_thick_disk_exists_only_past_the_gate"
             ]
           ],
           "id": "AR4",
@@ -18037,7 +18037,7 @@
             ],
             [
               "Evidence",
-              "test_condensate_shares::test_the_water_share_steps_down_at_each_ice_line_as_table_11_prints"
+              "test_condensate_shares::test_oxygen_after_the_rock_makes_the_water"
             ]
           ],
           "id": "CS1",
@@ -18075,7 +18075,7 @@
             ],
             [
               "Evidence",
-              "test_condensate_shares::test_the_water_share_steps_down_at_each_ice_line_as_table_11_prints"
+              "test_condensate_shares::test_oxygen_after_the_rock_makes_the_water"
             ]
           ],
           "id": "CS2",
@@ -18277,7 +18277,7 @@
             ],
             [
               "What would show it wrong",
-              "test_planet_architecture::test_a_heavier_disc_builds_heavier_inner_planets; the mass-radius sample of the inner planets outside 1 to 10 Earth masses"
+              "test_planet_architecture::test_a_heavier_disk_builds_heavier_inner_planets; the mass-radius sample of the inner planets outside 1 to 10 Earth masses"
             ],
             [
               "What replaces it",
@@ -18685,7 +18685,7 @@
             ],
             [
               "What would show it wrong",
-              "test_formation_snow_line::test_an_evolved_star_gets_the_snow_line_of_its_birth_not_of_today; a white dwarf's snow line under 1 AU"
+              "test_formation_snow_line::test_an_evolved_star_gets_the_snow_line_of_its_progenitors_birth_not_of_today; a white dwarf's snow line under 1 AU"
             ],
             [
               "What replaces it",
@@ -19521,7 +19521,7 @@
             ],
             [
               "Evidence",
-              "test_taxon_kernel::test_the_families_change_at_the_ice_lines_of_lodders; test_taxon_kernel::test_the_trojans_sit_at_the_ammonia_line_and_the_belt_changes_at_the_snow_line"
+              "test_taxon_kernel::test_the_families_change_at_the_ice_lines_of_lodders; test_taxon_kernel::test_the_trojans_sit_past_the_ammonia_line_and_the_belt_changes_at_the_snow_line"
             ]
           ],
           "id": "TK1",
@@ -20923,7 +20923,7 @@
             ],
             [
               "Evidence",
-              "test_comet_ice_budget::test_a_comet_forms_between_the_snow_line_and_the_edge_of_the_disc_in_equal_masses_per_interval_of_ln_r; test_comet_population::test_the_bounds_move_with_the_zones_median_and_a_zone_beyond_the_observed_range_is_drawn"
+              "test_comet_ice_budget::test_a_comet_forms_between_the_snow_line_and_the_edge_of_the_disk_in_equal_masses_per_interval_of_ln_r; test_comet_population::test_the_bounds_move_with_the_zones_median_and_a_zone_beyond_the_observed_range_is_drawn"
             ]
           ],
           "id": "CI6",
@@ -22417,7 +22417,7 @@
             ],
             [
               "Evidence",
-              "test_stellar_xfe_brewer_fischer::test_the_thin_disc_oxygen_magnesium_and_silicon_medians_are_within_a_twentieth_of_a_dex_of_the_table"
+              "test_stellar_xfe_brewer_fischer::test_the_thin_disk_oxygen_magnesium_and_silicon_medians_are_within_a_twentieth_of_a_dex_of_the_table"
             ]
           ],
           "id": "XF1",
@@ -55009,7 +55009,7 @@
             ],
             [
               "Evidence",
-              "test_activity::test_the_decay_exponents_hold_the_old_table_level_at_the_reference_age"
+              "test_activity::test_the_decay_exponent_of_a_solar_mass_star_is_in_the_skumanich_band"
             ]
           ],
           "id": "AB1",
@@ -59133,7 +59133,7 @@
             ],
             [
               "Evidence",
-              "[R3782] database, per-comet medians of 16 comets (GEN.520, comet-composition-tuning.md); test_comet_species::test_hale_bopps_argon_and_c2016_r2s_nitrogen_fall_inside_and_reach_the_ends"
+              "[R3782] database, per-comet medians of 16 comets (GEN.520, comet-composition-tuning.md); test_comet_species::test_a_comet_measured_falls_inside_its_species_bracket"
             ]
           ],
           "id": "CK4",
@@ -74497,7 +74497,7 @@
             ],
             [
               "Evidence",
-              "COMPUTED (the gas table section 6.3, T6: equilibrium of condensed and gas phases from NASA polynomials; 406, 504, 605, 763 and 882 K at 1 mPa, 1 Pa, 100 Pa, 10 kPa and 100 kPa; test_saturation::test_the_held_back_sulfur_curve_reproduces_the_gas_tables_rows)"
+              "COMPUTED (the gas table section 6.3, T6: equilibrium of condensed and gas phases from NASA polynomials; 406, 504, 605, 763 and 882 K at 1 mPa, 1 Pa, 100 Pa, 10 kPa and 100 kPa; test_saturation::test_the_sulfur_curve_reproduces_the_gas_tables_rows)"
             ]
           ],
           "id": "SV1",
@@ -74825,7 +74825,7 @@
             ],
             [
               "Evidence",
-              "test_disk_history::test_a_disc_slower_than_the_milky_ways_is_fed_ever_more_slowly_and_a_faster_one_the_other_way"
+              "test_disk_history::test_a_disk_slower_than_the_milky_ways_is_fed_ever_more_slowly_and_a_faster_one_the_other_way"
             ]
           ],
           "id": "GI3",
