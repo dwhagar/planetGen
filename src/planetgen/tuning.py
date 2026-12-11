@@ -1721,6 +1721,9 @@ CLUSTER_HALF_MASS_RADIUS_PC = 5.0
 CLUSTER_HALF_MASS_RADIUS_SIGMA_DEX = 0.3
 CLUSTER_HALF_MASS_RADIUS_RANGE_PC = (1.5, 40.0)
 CLUSTER_RADIUS_GROWTH = 0.3
+CLUSTER_RADIUS_GROWTH_FLOOR_PC = 1000.0
+"""float: The distance from the center, parsecs (times the galaxy's scale), inside which a cluster's half-mass radius stops shrinking with
+`CLUSTER_RADIUS_GROWTH` (`clusters._structure`; GEN.2020): 1 kpc, the halo's inner limit. [Stand-in 6.335 GC4, tier T4, tweak L0]."""
 CLUSTER_RADIUS_REFERENCE_SCALE_LENGTHS = 8000.0 / 2600.0
 """float: The radius clusters have their typical size at, in the disk's scale lengths (the Milky Way's 8 kpc over its
 2.6 kpc, scaled to the galaxy; GEN.404 took the fixed 8 kpc out)."""
@@ -1730,6 +1733,12 @@ CLUSTER_CONCENTRATION_SIGMA = 0.4
 CLUSTER_AGE_RANGE_GY = (10.0, 13.0)
 CLUSTER_FE_H_GROUPS = ((0.65, -1.55, 0.3), (0.35, -0.55, 0.25))
 CLUSTER_BULGE_MEDIAN_PC = 3000.0
+CLUSTER_BULGE_DISTANCE_SIGMA_DEX = 0.3
+"""float: The width, in dex, of the lognormal of the metal-rich (bulge) clusters' distance about `CLUSTER_BULGE_MEDIAN_PC`
+(`clusters._bulge_distance`; GEN.2020). No source gives it; [Stand-in 6.335 GC2, tier T4, tweak L0]."""
+CLUSTER_BULGE_INNER_LIMIT_DIVISOR = 3.0
+"""float: The metal-rich clusters come no nearer the center than the halo's inner limit (`CLUSTER_HALO_RADIUS_RANGE_PC` low end) divided by
+this, a third of it (`clusters._bulge_distance`; GEN.2020); [Stand-in 6.335 GC3, tier T4, tweak L0]."""
 CLUSTER_BULGE_FLATTENING = 0.5
 CLUSTER_HALO_RADIUS_RANGE_PC = (1000.0, 120000.0)
 CLUSTER_HALO_SLOPE = 4.0
@@ -3282,7 +3291,9 @@ RADIOGENIC_SILICATE_MASS_FRACTION = 0.675
 GCR_SOLAR_MODULATION_RANGE = (0.5, 1.64)
 """tuple: The cosmic-ray dose as a fraction of its mean over the solar cycle, drawn log-uniformly per body (GEN.453): the
 Mars dose equivalent runs from 0.35 to 1.15 mSv/day around a mean of 0.7 ([R1730, R1843]; a total spread of
-3.3). The same field at another star differs in the same way, so the draw stands for the host's modulation level."""
+3.3). The same field at another star differs in the same way, so the draw stands for the host's modulation level. A rogue planet
+(a starless host) has no heliosphere and takes the top of the range, 1.64: the least-modulated cosmic-ray flux the solar cycle
+reaches, the stand-in for the interstellar flux (GEN.1949; tier T3, tweak level L0, the interstellar spectrum itself is not modeled)."""
 
 
 RADIOGENIC_OFFSET_SIGMA_DEX = 0.22

@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2109 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2112 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2082 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2085 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -52,13 +52,13 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
 | T2 | 197 | 76 | 5 | 0 | 0 | 278 |
 | T3 | 145 | 79 | 14 | 10 | 0 | 248 |
-| T4 | 98 | 17 | 11 | 27 | 13 | 166 |
+| T4 | 101 | 17 | 11 | 27 | 13 | 169 |
 | T5 | 124 | 31 | 8 | 1 | 2 | 166 |
 | T6 | 265 | 149 | 47 | 89 | 8 | 558 |
 | T7 | 77 | 48 | 12 | 34 | 0 | 171 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 116 | 42 | 245 |
-| All | 1197 | 445 | 117 | 284 | 66 | 2109 |
+| All | 1200 | 445 | 117 | 284 | 66 | 2112 |
 
 ## How the labels were given
 
@@ -2521,6 +2521,9 @@ The tier says how good the source of a number is; the **evidence status** says w
 | fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | GC1 | D | T2 | L0 | tuning.CLUSTER_HALO_SLOPE 4.0 and CLUSTER_HALO_CORE_PC 1800: the number density of the metal-poor halo clusters is `(1 + D / Dc)^-gamma` between the halo's limits, drawn by `generation/clusters._halo_distance` | gamma 3.5 to 4.0; Dc 0.5 to 2 kpc (gamma 3.5 with Dc 0.9 to 1.0; gamma 4.0 with Dc 1.7 to 1.9) | the halo group of a generated galaxy, any size (distances scale with the galaxy) | a measured halo cluster system of a Milky Way mass galaxy whose median distance is far from 6.5 kpc, or a profile steeper than 4.9 | a fit to the halo clusters of other galaxies with their own slope and break | [R5363: Eq. 1, Table 2] (read: `rho = rho0 (1 + D / Dc)^-gamma`, fixed gamma 4.0 gives Dc 1.7 to 1.9 kpc, fixed 3.5 gives 0.9 to 1.0 kpc, free fit 3.7 to 4.9); [R5361] (the outer fall-off is R^-3.9 and the inner distribution flattens inside 2 kpc, abstract read); gives a median 6.5 kpc and 16th to 84th percentiles 2.1 to 24 kpc against the file's metal-poor 7.1 and 2.1 to 21.4; the halo group alone is fitted, as the sources fit it ([Fe/H] under -0.8) | predicted only | - | - |
+| GC2 | D | T4 | L0 | tuning.CLUSTER_BULGE_DISTANCE_SIGMA_DEX 0.3: the width, in dex, of the lognormal of the metal-rich clusters' distance about `CLUSTER_BULGE_MEDIAN_PC` (3000 pc), drawn by `generation/clusters._bulge_distance` | 0.2 to 0.4 dex | the metal-rich group of a generated galaxy, any size (distances scale with the galaxy) | a measured metal-rich cluster system of a Milky Way mass galaxy whose 16th to 84th percentile distances are not 0.5 to 2 times the median | a fit to the bulge and disk clusters of other galaxies | no source gives the width; the median is the bulge group's own constant; the width is the same 0.3 dex as the clusters' half-mass radius scatter (`CLUSTER_HALF_MASS_RADIUS_SIGMA_DEX`) and is not fitted (GEN.2020) | predicted only | - | - |
+| GC3 | D | T4 | L0 | tuning.CLUSTER_BULGE_INNER_LIMIT_DIVISOR 3.0: the metal-rich clusters come no nearer the center than the halo's inner limit (1 kpc) over this, a third of it, 333 pc, drawn by `generation/clusters._bulge_distance` | 2 to 5 | the metal-rich group of a generated galaxy, any size (distances scale with the galaxy) | a measured metal-rich cluster closer to a Milky Way mass galaxy's center than 150 pc | a bulge cluster census of other galaxies | no source; a floor that keeps a draw from landing on the center, not a fit (GEN.2020) | predicted only | - | - |
+| GC4 | D | T4 | L0 | tuning.CLUSTER_RADIUS_GROWTH_FLOOR_PC 1000.0: inside this distance from the center (times the galaxy's scale) a cluster's half-mass radius stops shrinking with `CLUSTER_RADIUS_GROWTH`, drawn by `generation/clusters._structure` | 500 to 2000 pc | every cluster of a generated galaxy (distances scale with the galaxy) | a measured cluster system whose half-mass radii keep falling inside 1 kpc as `R^0.3` | a cluster size law fitted to the inner galaxy | no source; the halo's inner limit used as the end of the law (GEN.2020) | predicted only | - | - |
 
 ## 6.336 Stand-ins of the globular clusters' own bright floor (GEN.161)
 
