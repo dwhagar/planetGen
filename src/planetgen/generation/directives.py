@@ -108,7 +108,7 @@ def parse(texts):
         elif key.lower().startswith(TYPE_PREFIX):
             kind = key[len(TYPE_PREFIX):]
             kind = kind.upper() if kind.upper() in STAR_LETTERS and len(kind) == 1 else kind.lower()
-            if kind not in SPECIAL_TYPES and kind not in STAR_LETTERS:
+            if kind not in SPECIAL_TYPES and kind not in tuple(STAR_LETTERS):       # one letter each: as text, "" is in "OBAFGKM" too (GEN.2059)
                 raise DirectiveError(f"{text!r}: star type must be one of {', '.join(STAR_LETTERS)}, "
                                      f"{', '.join(SPECIAL_TYPES)}")
             key = TYPE_PREFIX + kind

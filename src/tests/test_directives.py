@@ -31,7 +31,8 @@ def test_parse_reads_each_kind_and_keeps_the_larger_repeat():
     assert d.minimums == {"systems": 7, "habitable": 2, "type:G": 3, "type:wd": 1}
 
 
-@pytest.mark.parametrize("text", ["systems=5", "type:Z>=1", "planets>=2", "systems>=-1", ""])
+@pytest.mark.parametrize("text", ["systems=5", "type:Z>=1", "planets>=2", "systems>=-1", "",
+                                  "type:>=1", "TYPE:>=3", "type: >= 2"])       # GEN.2059: no star type was taken, and no sector could meet it
 def test_parse_refuses_what_it_cannot_read(text):
     with pytest.raises(directives.DirectiveError):
         directives.parse([text])
@@ -227,3 +228,24 @@ def test_a_huge_habitable_minimum_is_refused_at_once(capsys, monkeypatch):
         generate_cli.main()
     assert stopped.value.code == 2
     assert "habitable >= 100000000 cannot be met" in capsys.readouterr().err
+
+
+
+def test_every_star_type_a_minimum_can_name_is_read_in_either_case():
+    """GEN.2059: the refusal of a `type:` with no star type leaves every letter and short name readable, in either case."""
+    for letter in directives.STAR_LETTERS:
+        assert directives.parse([f"type:{letter.lower()}>=1"]).minimums == {f"type:{letter}": 1}
+        assert directives.parse([f"Type:{letter}>=2"]).minimums == {f"type:{letter}": 2}
+    for short in directives.SPECIAL_TYPES:
+        assert directives.parse([f"type:{short.upper()}>=1"]).minimums == {f"type:{short}": 1}
+    assert not directives.parse(["type:G>=0"])      # a minimum of 0 asks for nothing
+
+
+def test_a_minimum_with_no_star_type_is_refused_before_any_sector_is_drawn(capsys):
+    """GEN.2059: `--directive type:>=1` passed the checks, and the sector was drawn `tuning.DIRECTIVE_ATTEMPTS` (200) times for a key
+    no star counts under (`_star_key` always names a letter or a short name) before it was kept as unmet."""
+    from planetgen.cli import generate as generate_cli
+    with pytest.raises(SystemExit) as stopped:
+        generate_cli.process_args(["sector", "--directive", "type:>=1"])
+    assert stopped.value.code == 2
+    assert "'type:>=1': star type must be one of O, B, A, F, G, K, M, wd, bh, ns" in capsys.readouterr().err
