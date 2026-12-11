@@ -21,7 +21,9 @@ branch_labels = None
 depends_on = None
 
 _INTERIOR_KINDS = ("gas_giant", "ice_giant", "brown_dwarf")
+"""tuple: The values `interior_kind` may take."""
 _KINDS = ", ".join(f"'{kind}'" for kind in _INTERIOR_KINDS)
+"""str: `_INTERIOR_KINDS` as an SQL list of quoted values."""
 _COLUMNS = (
     ("interior_kind", f"VARCHAR(16) NULL CHECK (interior_kind IN ({_KINDS}))"),
     ("core_mass_earth", "DOUBLE NULL"),
@@ -30,11 +32,15 @@ _COLUMNS = (
     ("helium_depletion", "DOUBLE NULL"),
     ("has_helium_shell", "BOOLEAN NULL"),
 )
+"""tuple: `(column, definition)` added to `planets` and `moons`, in table order."""
 _LAYER_KINDS = ", ".join(f"'{kind}'" for kind in (
     "molecular_envelope", "metallic_envelope", "helium_gradient", "helium_shell", "dilute_core", "compact_core", "ice_mantle",
     "rock_core"))
+"""str: The values a layer's `kind` may take, as an SQL list of quoted values."""
 _STATES = ", ".join(f"'{state}'" for state in ("molecular_fluid", "metallic_fluid", "ionic_fluid", "superionic", "molten"))
+"""str: The values a layer's `state` may take, as an SQL list of quoted values."""
 _MATERIALS = ("hydrogen", "helium", "iron", "rock", "water_liquid", "ice_x", "nh3_ice", "ch4_ice")
+"""tuple: The materials of a layer, a DOUBLE column each: the layer's mass of it, in Earth masses."""
 
 _LAYER_TABLE = """
     CREATE TABLE {table} (
@@ -53,15 +59,23 @@ _LAYER_TABLE = """
         CONSTRAINT fk_{table}_{owner}
             FOREIGN KEY ({owner}_id) REFERENCES {parent}(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The layer table of planets or of moons (`{table}`, `{owner}`, `{parent}`, `{kinds}`, `{states}` and `{materials}`
+are filled per table)."""
 
 
 def _has(connection, table, column=None):
+    """With `column`, whether `table` has that column; without, whether `table` exists at all.
+
+    Returns:
+        int: The count of matching columns (0 when there is none).
+    """
     sql = ("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :table_name"
            + (" AND COLUMN_NAME = :column_name" if column else ""))
     return connection.execute(sa.text(sql), {"table_name": table, "column_name": column}).scalar()
 
 
 def upgrade():
+    """Makes the two layer tables when they are missing, then adds each column of `_COLUMNS` that `planets` or `moons` lacks."""
     connection = op.get_bind()
     for owner, parent in (("planet", "planets"), ("moon", "moons")):
         table = f"{owner}_interior_layers"

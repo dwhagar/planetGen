@@ -22,6 +22,9 @@ depends_on = None
 
 
 def upgrade():
+    """Adds the three velocity columns when they are missing, then sets the velocity of each stand-alone facility that has
+    a place: the circular speed at its distance from the galactic axis, along the tangent there, in km/s.
+    """
     connection = op.get_bind()
     has_column = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
@@ -33,10 +36,12 @@ def upgrade():
     rows = connection.execute(sa.text(
         "SELECT id, center_x_pc, center_y_pc, center_z_pc FROM facilities"
         " WHERE host_type = 'space' AND center_x_pc IS NOT NULL")).fetchall()
+    # Run today, the speed comes from the potential `galactic_orbit` uses now (GEN.338): outside a job unit that is the
+    # fallback seed's galaxy, not this database's, and not the rotation curve of the time.
     for facility_id, x, y, z in rows:
         speed_kms, _period_gy = calculate_galactic_orbit(math.hypot(x, y) * constants.PARSEC_M / constants.LIGHTYEAR_M)
         velocity = galactic_velocity_ms((x, y, z), speed_kms)
         connection.execute(
             sa.text("UPDATE facilities SET velocity_x_kms = :vx, velocity_y_kms = :vy, velocity_z_kms = :vz,"
-                    " modified_at = modified_at WHERE id = :id"),
+                    " modified_at = modified_at WHERE id = :id"),     # keeps the row's change time as it was
             {"vx": velocity[0] / 1000.0, "vy": velocity[1] / 1000.0, "vz": velocity[2] / 1000.0, "id": facility_id})

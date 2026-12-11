@@ -33,7 +33,6 @@ Skipped without a MySQL server.
 import math
 import os
 import re
-import sys
 import time
 
 import pytest
@@ -42,7 +41,6 @@ from markupsafe import escape
 from planetgen.web.app import create_app
 from planetgen.api.config import Config
 
-from planetgen.cli import generate as generate_cli
 from planetgen import web
 from planetgen.web.lib import apiclient  # noqa: E402
 from planetgen.web.lib import pagecache  # noqa: E402
@@ -50,6 +48,7 @@ from planetgen.web.lib import tilecache  # noqa: E402
 from planetgen.db import store  # noqa: E402
 from planetgen import tuning
 from tests import first_fill
+from tests.bughunt_support import run_cli
 from tests.toy_shape import toy_shape
 from tests.publicids import pid
 from planetgen.galaxy import spherical
@@ -163,14 +162,10 @@ def _mysql_argv(mysql_config):
     ]
 
 
-def _generate(mysql_config, *argv):
-    """Runs `planetgen <argv...>` in-process, as from a shell."""
-    old_argv = sys.argv
-    try:
-        sys.argv = ["planetgen", *argv, *_mysql_argv(mysql_config), "--quiet"]
-        generate_cli.main()
-    finally:
-        sys.argv = old_argv
+def _generate(mysql_config, subcommand, *argv):
+    """Runs `planetgen <subcommand> <argv...>` in-process, as from a shell (`bughunt_support.run_cli`, which also puts the
+    program's log back after `--quiet`, TEST.947)."""
+    run_cli(subcommand, [*argv, *_mysql_argv(mysql_config), "--quiet"])
 
 
 GALAXY_SEED = bytes(range(16))

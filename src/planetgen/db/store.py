@@ -65,6 +65,7 @@ from collections import namedtuple
 
 import numpy as np
 import pymysql
+import pymysql.constants
 import pymysql.cursors
 import sqlalchemy.event
 import sqlalchemy.exc
@@ -567,6 +568,27 @@ def _get_pool(config, statement_timeout_s=None, lock_wait_s=None):
         return _pools[key]
 
 
+@contextlib.contextmanager
+def _script_connection(config):
+    """
+    A connection for one DDL script, opened with the multi-statements flag and closed at the end of the block (DB.139).
+    It is not pooled, it is never handed to a query, and the factory every other connection comes from (`_get_pool`)
+    never sets the flag: a connection that takes several statements in one string would widen what an injected string
+    could do, so this one lives only inside `Connection.executescript`.
+    """
+    init = "SET time_zone = '+00:00'"
+    sql_mode = _session_sql_mode()
+    if sql_mode:
+        init += f", SESSION sql_mode = '{sql_mode}'"
+    conn = login.connect(
+        host=config.host, port=config.port, user=config.user, password=config.password, database=config.database,
+        charset="utf8mb4", autocommit=False, init_command=init, client_flag=pymysql.constants.CLIENT.MULTI_STATEMENTS)
+    try:
+        yield conn
+    finally:
+        conn.close()
+
+
 def _ping_on_checkout(dbapi_connection, _record, _proxy):
     """Replaces a pooled connection the server has dropped, before the
     caller gets it."""
@@ -927,17 +949,6 @@ def _row_literal(escape, pieces, row):
 
 
 
-def split_script(script):
-    """
-    The statements of a `;`-separated DDL script, in order. Comment lines (`--`, matching this project's own SQL style throughout
-    `schema.sql`) are stripped before splitting; safe specifically for this project's own DDL, which never embeds a `;` inside a string
-    literal. `scripts/pregate.py` runs this on `schema.sql` and `control_schema.sql` before any gate (TEST.918), so a script this cannot cut
-    into whole statements is found before a database is touched.
-    """
-    lines = [line for line in script.splitlines() if not line.strip().startswith("--")]
-    return [statement.strip() for statement in "\n".join(lines).split(";") if statement.strip()]
-
-
 class Connection:
     """
     Thin wrapper around a pooled `pymysql` connection that keeps this
@@ -1238,18 +1249,28 @@ class Connection:
 
     def executescript(self, script):
         """
-        Runs a `;`-separated sequence of DDL statements -- `pymysql` has
-        no `sqlite3.Connection.executescript` equivalent (no
-        multi-statement single `execute` call). The text is cut into
-        statements by `split_script`.
+        Runs a `;`-separated script of DDL (`schema.sql`, `control_schema.sql`, an old schema in a test) and commits.
+
+        The server splits the script, not this code (DB.139): it is sent whole on a connection of its own opened with the
+        multi-statements flag, so a `;` inside a comment, a string or a default is the server's to read. A hand split on
+        every `;` once cut a `CREATE TABLE` in half over a semicolon in a column comment. That connection (`_script_connection`)
+        is opened here and closed here; no pool ever holds one and no query ever goes through it. A statement that fails
+        stops the script, as before, and raises its own error.
+
+        Raises:
+            ValueError: This connection was built without its `MySQLConfig`, so no script connection can be opened.
         """
         self.flush()
-        for statement in split_script(script):
-            if log.debug_log_active():
-                log.trace(f"SQL script statement: {statement[:200]}", area="sql")
-            with statementmark.statement(statement):
-                self._conn.cursor().execute(statement)
-        self._conn.commit()
+        self._conn.commit()      # a script connection works on the same tables: this one must hold no metadata lock
+        if self._config is None:
+            raise ValueError("executescript needs the connection's MySQLConfig")
+        with _script_connection(self._config) as script_conn:
+            cursor = script_conn.cursor()
+            with statementmark.statement(script):
+                cursor.execute(script)
+                while cursor.nextset():     # a failed later statement raises here, not at `execute`
+                    pass
+            script_conn.commit()
 
     def lock_until_commit(self, name, timeout_s=NAMED_LOCK_TIMEOUT_S):
         """
@@ -2240,12 +2261,21 @@ def rename_body(conn, table, body_id, new_name):
     """
     if table not in ("planets", "moons"):
         raise ValueError(f"not a body table: {table!r}")
-    row = conn.execute(f"SELECT star_system_id FROM {table} WHERE id = ?", (body_id,)).fetchone()
+    columns = "star_system_id, rogue_planet_id" if table == "moons" else "star_system_id"
+    row = conn.execute(f"SELECT {columns} FROM {table} WHERE id = ?", (body_id,)).fetchone()
     if row is None:
         return False
-    conn.parity_before("id = (SELECT sector_id FROM star_systems WHERE id = ?)", (row["star_system_id"],))
+    # DB.152: a rogue planet's moon has no system; the sector it is filed in is its rogue planet's.
+    rogue_id = row["rogue_planet_id"] if table == "moons" and row["star_system_id"] is None else None
+    if rogue_id is None:
+        conn.parity_before("id = (SELECT sector_id FROM star_systems WHERE id = ?)", (row["star_system_id"],))
+    else:
+        conn.parity_before("id = (SELECT sector_id FROM rogue_planets WHERE id = ?)", (rogue_id,))
     designation_rows.set_name(conn, table, body_id, new_name, "rename")
-    touch_star_system(conn, row["star_system_id"])
+    if rogue_id is None:
+        touch_star_system(conn, row["star_system_id"])
+    else:
+        touch_sector(conn, conn.execute("SELECT sector_id FROM rogue_planets WHERE id = ?", (rogue_id,)).fetchone()["sector_id"])
     return True
 
 
@@ -9069,6 +9099,12 @@ def replace_star_system_content(conn, star_system_id, star_system, system_config
     _rename_bodies_with_prefix(conn, star_system_id, temp_name, row["name"], reason=None)  # new rows: the placeholder was never a name
     _carry_body_numbers(conn, star_system_id)  # a body keeps the number its slot has had (DB.75)
     assign_uids(conn, system_ids=[star_system_id])  # the others take the system's next body numbers
+    # DB.144: what every edit of a system's content ends with (`edits.save_system_edits`): the sums of the system that was written for the stand-in row
+    # are written again for the kept one (the stand-in's went with it), the cloud doses follow the container the kept system is inside, and its
+    # sector's figures and the blocks above them follow the new bodies.
+    system_summary.refresh(conn, [star_system_id])
+    refresh_system_dose(conn, star_system_id)
+    refresh_edited_sectors(conn, [kept["sector_id"]])
     return True
 
 

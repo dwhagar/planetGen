@@ -27,6 +27,7 @@ CREATE TABLE sector_directives (
     KEY idx_sector_directives_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The `sector_directives` table: one row a sector drawn under a directive."""
 
 MINIMUMS = """
 CREATE TABLE sector_directive_minimums (
@@ -39,9 +40,11 @@ CREATE TABLE sector_directive_minimums (
         FOREIGN KEY (sector_id) REFERENCES sector_directives(sector_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The `sector_directive_minimums` table: each minimum of a sector's directive, wanted and got."""
 
 
 def upgrade():
+    """Makes `sector_directives` and `sector_directive_minimums` when they are missing."""
     connection = op.get_bind()
     if not helpers.exists_table(connection, "sector_directives"):
         connection.execute(sa.text(DIRECTIVES))
@@ -50,6 +53,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops the two tables, the minimums first."""
     connection = op.get_bind()
     for table in ("sector_directive_minimums", "sector_directives"):
         if helpers.exists_table(connection, table):

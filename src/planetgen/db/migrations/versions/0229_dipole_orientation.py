@@ -28,6 +28,7 @@ COLUMNS = (
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that its table lacks, one statement a column."""
     connection = op.get_bind()
     for table, column, definition in COLUMNS:
         if not helpers.exists_column(connection, table, column):

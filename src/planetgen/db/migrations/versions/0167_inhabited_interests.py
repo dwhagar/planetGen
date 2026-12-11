@@ -3,7 +3,7 @@
 Schema v167. No column changes: `system_interests` (v165) also holds the reason `inhabited`, counted here from the planets and moons already
 stored the way the system page decides it: a world whose timeline reached a technological civilization (a class that can carry life only), or
 that has a terrestrial colony facility on it. The row keeps the count and the best habitability score among them. A system that already has
-a row for it is left as it is, so a stopped run can be started again.
+a row for it is counted again: the reason's rows are deleted first, so a stopped run can be started again.
 """
 
 import sqlalchemy as sa
@@ -18,11 +18,13 @@ branch_labels = None
 depends_on = None
 
 STEPS = 3
+"""int: The steps the progress line counts: the clearing, the planets, then the moons."""
 
 _CLASSES = ", ".join(f"'{letter}'" for letter in ("E", "F", "G", "H", "K", "L", "M", "O", "P", "V"))      # the list of life classes as it stood then (it is gone: GEN.1387)
 
 
 def upgrade():
+    """Counts the `inhabited` reason again from the planets and moons."""
     connection = op.get_bind()
     connection.execute(sa.text("DELETE FROM system_interests WHERE reason = 'inhabited'"))
     alembic_runner.report_progress("Inhabited interests", 1, STEPS)
@@ -36,6 +38,8 @@ def upgrade():
             " GROUP BY b.star_system_id) c"
             " JOIN star_systems ss ON ss.id = c.star_system_id WHERE ss.galaxy_x_pc IS NOT NULL"
             " AND ss.galaxy_y_pc IS NOT NULL AND ss.galaxy_z_pc IS NOT NULL"
+            # A system already counted from its planets: its moons add to the count and may raise the best score
+            # (-1 stands in for no score).
             " ON DUPLICATE KEY UPDATE n = LEAST(65535, system_interests.n + VALUES(n)),"
             " best_score = GREATEST(COALESCE(system_interests.best_score, -1), COALESCE(VALUES(best_score), -1))"))
         alembic_runner.report_progress("Inhabited interests", step, STEPS)

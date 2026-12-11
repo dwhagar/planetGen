@@ -16,16 +16,23 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = os.path.join(HERE, "..", "src", "planetgen", "physics", "data", "life_classes.json")
+"""str: The rule file the page is built from."""
 OUT = os.path.join(HERE, "..", "docs", "design", "habitability", "life-class-rules.md")
+"""str: The page this writes."""
 
 GATE_WORDS = (("min", ">="), ("max", "<="), ("gt", ">"), ("lt", "<"), ("equals", "="), ("not_equals", "!="), ("in", "in"), ("not_in", "not in"))
+"""tuple: `(key, word)`: a key a gate of the rule file can hold and the word the page writes for it, in the order
+they are looked for."""
 
 
 def _cell(text):
+    """`text` as a table cell: its bars escaped and its line breaks made spaces."""
     return str(text).replace("|", "\\|").replace("\n", " ")
 
 
 def gate_text(gate):
+    """A gate of the rule file as text: its quantity, the word of the first key of `GATE_WORDS` it holds and that key's
+    value (a list joined with commas); the bare quantity when it holds none of them."""
     for key, word in GATE_WORDS:
         if key in gate:
             value = gate[key]
@@ -36,10 +43,12 @@ def gate_text(gate):
 
 
 def window_text(window):
+    """A window of the rule file as text: its quantity, its range and how far it falls off below and above it."""
     return f"{window['quantity']} {window['low']:g} to {window['high']:g} (falls off over {window['sigma_low']:g} below, {window['sigma_high']:g} above)"
 
 
 def energy_text(energy):
+    """The energy of a class as text: its light band and efficiency, or chemical."""
     if energy["source"] == "light":
         return f"light, {energy['band_nm'][0]:g} to {energy['band_nm'][1]:g} nm, efficiency {energy['efficiency']:g}"
     return "chemical (internal and tidal heat)"
@@ -52,12 +61,16 @@ def supplies_of(row):
 
 
 def supply_text(supplies):
+    """`supplies` as text: each quantity, the share of Earth's at which it is full and its placeholder; "none" when
+    there are none."""
     if not supplies:
         return "none"
     return "; ".join(f"{supply['quantity']} (full at {supply['ref']:g} of Earth's, placeholder {supply['placeholder']:g})" for supply in supplies)
 
 
 def life_text(life, row=None):
+    """The life of a class as text: its metabolism, its oxidant and yield (from the air when the file gives none) and the
+    scale of its first step, with the layer it lives in and its animal cap when the class `row` names them."""
     oxidant_yield = "from the air" if life["oxidant_yield"] is None else f"{life['oxidant_yield']:g}"
     text = f"{life['metabolism']}; breathes {life['oxidant']} (yield {oxidant_yield}); first step x{life['first_step_scale']:g}"
     if row is not None and row.get("habitat"):
@@ -68,6 +81,8 @@ def life_text(life, row=None):
 
 
 def render(document):
+    """The text of the page for the rule file `document`: the classes, what each needs, what each lives on, the basis
+    of each number, and the hydrogen floor of the classes that do not drink water."""
     lines = [
         "# Life class rules", "",
         "Generated from `src/planetgen/physics/data/life_classes.json` by `scripts/build_life_class_rules.py`; do not edit by hand. "
@@ -113,11 +128,14 @@ def render(document):
 
 
 def load():
+    """The rule file."""
     with open(RULES, encoding="utf-8") as handle:
         return json.load(handle)
 
 
 def main(argv=None):
+    """Writes the page, or with `--check` writes nothing and gives 1 when the committed page differs. Returns the exit
+    status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)

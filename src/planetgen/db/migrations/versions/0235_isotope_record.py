@@ -14,6 +14,7 @@ branch_labels = None
 depends_on = None
 
 TABLES = {"planets": "planet", "moons": "moon", "rogue_planets": "rogue_planet"}
+"""dict: Each body table and the prefix of its isotope table."""
 
 CHILD = """
     CREATE TABLE IF NOT EXISTS {prefix}_isotopes (
@@ -28,9 +29,11 @@ CHILD = """
         CONSTRAINT fk_{prefix}_isotopes_{prefix}
             FOREIGN KEY ({prefix}_id) REFERENCES {table}(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"""
+"""str: The isotope table of one body table (`{prefix}` and `{table}` are filled per table)."""
 
 
 def upgrade():
+    """Makes the isotope table of each body table when it is missing."""
     connection = op.get_bind()
     for table, prefix in TABLES.items():
         connection.execute(sa.text(CHILD.format(prefix=prefix, table=table)))
