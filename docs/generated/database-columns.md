@@ -677,6 +677,7 @@ planets -- top-level planets only as of schema v2 (see the header comment's "v2"
 | `bond_albedo` | DOUBLE | NULL | v142 (GEN.412): the Bond albedo drawn for the temperature |
 | `greenhouse_factor` | DOUBLE | NULL | v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air |
 | `albedo_basis` | TINYINT UNSIGNED | NULL | v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw |
+| `climate_heat_flux_w_m2` | DOUBLE | NULL | v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before |
 | `metal_mass_fraction` | DOUBLE | NULL | v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included |
 | `rock_mass_fraction` | DOUBLE | NULL | v144: the silicate (or silicon carbide and graphite) share |
 | `ice_mass_fraction` | DOUBLE | NULL | v144: every ice other than water, as one share |
@@ -1204,6 +1205,7 @@ moons -- one row per moon, as of schema v2 (see the header comment's "v2" note).
 | `bond_albedo` | DOUBLE | NULL | v142 (GEN.412): the Bond albedo drawn for the temperature |
 | `greenhouse_factor` | DOUBLE | NULL | v142: the greenhouse quantity G (T_s = T_e (1 + G)^(1/4)), 0 for no air |
 | `albedo_basis` | TINYINT UNSIGNED | NULL | v142: 0 recorded at generation, 1 exact inverse of a stored row, 2 seeded class draw |
+| `climate_heat_flux_w_m2` | DOUBLE | NULL | v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before |
 | `metal_mass_fraction` | DOUBLE | NULL | v144 (DB.69, GEN.428): the iron-rich core's share of the whole body's mass, light elements included |
 | `rock_mass_fraction` | DOUBLE | NULL | v144: the silicate (or silicon carbide and graphite) share |
 | `ice_mass_fraction` | DOUBLE | NULL | v144: every ice other than water, as one share |
@@ -2250,6 +2252,7 @@ rogue_planets -- v16 exotic phenomenon, always standalone (a rogue planet is by 
 | `bond_albedo` | DOUBLE | NULL | v207 (GEN.1111) |
 | `greenhouse_factor` | DOUBLE | NULL | v207 (GEN.1111) |
 | `albedo_basis` | TINYINT UNSIGNED | NULL | v207 (GEN.1111) |
+| `climate_heat_flux_w_m2` | DOUBLE | NULL | v289 (GEN.1932): the body's own heat flux (interior and tides) in its surface balance, sigma T_s^4 = ((1 - A) S / 4 + F)(1 + G), 0 for a giant (its heat is inside G), NULL in a row made before |
 | `metal_mass_fraction` | DOUBLE | NULL | v207 (GEN.1111) |
 | `rock_mass_fraction` | DOUBLE | NULL | v207 (GEN.1111) |
 | `ice_mass_fraction` | DOUBLE | NULL | v207 (GEN.1111) |
