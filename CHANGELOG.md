@@ -2,6 +2,23 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5148+db289.gen150.api15] - 2026-12-11
+
+**Headline:** The temperature of every place on a world now adds up to the energy the body takes in, which brings the day side of an airless world down to what its star can give.
+
+### Fixed
+- **The temperature map was closed on the plain mean of its places, which broke its energy balance** (GEN.1931, bug). The stored surface temperature is the one a body radiates at: its record is `sigma Ts^4 = ((1 - A) S / 4 + F)(1 + G)`. The temperature of every place (`seasonal_swing.temperature_series`) lowered the emission of the whole surface until the plain mean of the places was that temperature, and added what was left as a shift. Hot places radiate far more than cold ones take back, so a body with a strong contrast was given a surface that radiates less than it can: the rock of an airless body that turns once a month emitted 0.41 of what a black body does, 0.24 close to its star and 0.11 where it keeps one face to it. Its day side came out at 473 K where its star can make a black surface 382 K, 881 K against 618 K close in, and 1.7 times the limit on a body that keeps one face to its star.
+- The series closes on energy and nothing is added to it. The places are given the light and the heat the record takes in, they emit with the record's own emissivity `1 / (1 + G)`, and the air moves heat between them and makes none, so the mean of their fourth powers is `Ts^4` (`TemperatureSeries.radiating_mean_k`). The plain mean of the places lies under the stored temperature by what the contrast costs: about 1 K for an Earth-like world, 7 K for a thin-air one and 60 K for an airless body that turns once a month. The hottest place of an airless body is at the limit its star sets, `sqrt(2)` times its stored temperature. In the review's census of 120 systems 134 of the 1,439 airless bodies with a map read over that limit before, by up to 65 percent, and 12 do now, by up to 2.4 percent: bodies whose year is long against their day, whose day the series samples too coarsely to follow (GEN.1963, a fix of its own).
+- The steady state the series starts from (`_mean_balance`) balances each place against the area mean of the places themselves, where it was held to the stored mean and moved there by hand.
+- **The seven analytic bands close the same way** (`latitude_bands._temperatures`, used for a body with no series). They were scaled so their plain mean was the stored temperature, which put the day center of an airless world that keeps one face to its star at 2.2 times it. Together they now radiate what the body does at its stored temperature: an Earth's equator band reads 28.4 C where it read 29.7 C and its poles -21.5 C where they read -20.5 C.
+- `EMISSION_PASSES`, `EMISSION_TOLERANCE_K`, `MIN_EMISSIVITY` and `TemperatureSeries.shift_k` are gone with the old closure (registry row SS11).
+- In that census the map changes on 1,723 of 1,907 bodies and the stored temperature on 3 (by under 0.03 percent). One class changes: a tidally locked ocean world passes from G to M, its day side read 9 K cooler.
+
+Reuse: the stored record (`climate_draws`, `temperature_coverage.starlight_w_m2`) gives the emissivity; the filter, its Anderson passes and the grid of `surface_cycle` are unchanged.
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5147+db288.gen150.api15] - 2026-12-11
 
 **Headline:** A test that runs the command line in its own process with `--quiet` no longer silences the program's log for the tests after it, so their checks of the program's lines no longer fail by the order the tests are dealt in.
