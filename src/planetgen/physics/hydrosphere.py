@@ -102,7 +102,14 @@ REFERENCE_PRESSURE_MPA = 0.1
 ice Ih melting curve (`water_layer.ice_ih_melting_k`, [R4585]). GEN.1190 replaced the straight 0.0074 K per bar, which falls short of the curve past a few hundred bar."""
 
 EARTH_OCEAN_FRACTION = 2.34e-4
-MANTLE_BUFFER_RANGE = (1.0, 8.0)
+MANTLE_WATER_EARTH = 5.8e-4
+"""float: The water Earth's mantle holds now, as a mass fraction of the mantle (about 1.7 oceans in a mantle of 4.0e24 kg; Earth's total water 6.2e-4 of its mass is this
+and the surface's 2.34e-4). [R0914] take it as their anchor and call it the dominant uncertainty; the draw is `MANTLE_WATER_EARTH_FACTOR` times it. Stand-in row HY7."""
+MANTLE_WATER_EARTH_FACTOR = (0.3, 3.0)
+"""tuple: The range the mantle water of Earth is drawn from, times `MANTLE_WATER_EARTH`, log-uniform (a factor of a few; Dai and Karato's one to two oceans bound the factor-10
+extreme of [R0914]'s sensitivity test out). Stand-in row HY7."""
+MANTLE_PRESSURE_EXPONENT = (1.0, 3.0)
+"""tuple: The exponent of the seafloor pressure in the mantle's water uptake, `x = x_Earth (P / P_Earth)^phi`, drawn uniformly ([R0914] take 2 and find 1 to 3 moves the answer under a factor of 2). Stand-in row HY7."""
 COVER_SNAP = 0.999
 """float: A cover this high is all of the surface: the last tenth of a percent of a Gaussian tail is a seamount, not an island."""
 ISOSTATIC_BASIN_KM = 11.4
@@ -307,10 +314,47 @@ def mantle_max_water_fraction(mass_kg, radius_m, rock_fraction):
     return mantle_reservoirs.water_capacity_fraction(mass_kg, radius_m, min(rock_fraction, 1.0))
 
 
+def seafloor_pressure_ratio(surface_fraction, mass_kg, radius_m):
+    """The pressure a surface ocean of `surface_fraction` of a body's mass puts on its sea floor, in Earth's (the weight of the water over the body's area,
+    `g * surface_fraction * mass / area`, over the same for Earth's 2.34e-4 of its mass)."""
+    def load(fraction, mass, radius):
+        return constants.G * mass * fraction * mass / (radius ** 2 * 4.0 * math.pi * radius ** 2)
+    return load(surface_fraction, mass_kg, radius_m) / load(EARTH_OCEAN_FRACTION, constants.EARTH_MASS_TO_KG, constants.EARTH_RADIUS_KM * 1000.0)
+
+
+def mantle_water_fraction(surface_fraction, mass_kg, radius_m, rock_fraction, exponent, earth_fraction):
+    """The water a mantle keeps under a surface ocean of `surface_fraction` of the body's mass, as a mass fraction of the body (GEN.1574, [R0914: Eq. 18]): the
+    uptake of a mantle rises with the seafloor pressure, `x = x_Earth (P / P_Earth)^phi` of the mantle (`exponent` phi, `earth_fraction` x_Earth), the mantle being the body's
+    rock; never more than its minerals hold (`mantle_max_water_fraction`)."""
+    if rock_fraction <= 0.0 or surface_fraction <= 0.0:
+        return 0.0
+    ratio = seafloor_pressure_ratio(surface_fraction, mass_kg, radius_m)
+    return min(earth_fraction * ratio ** exponent * min(rock_fraction, 1.0), mantle_max_water_fraction(mass_kg, radius_m, rock_fraction))
+
+
+SURFACE_SOLVE_STEPS = 80
+"""int: The halvings of the search for the surface water of a body (the bracket is 0 to its total water, so the answer is good to 1e-24 of it). [Iteration count, GEN.1574; not a tuned value.]"""
+
+
 def surface_water_fraction(water_mass_fraction, mass_kg, radius_m, rock_fraction, rng=draw):
-    """Rule 1: what the mantle leaves at the surface of a body of `mass_kg`, `radius_m` and `rock_fraction`."""
-    buffer = log_uniform(*MANTLE_BUFFER_RANGE, rng=rng)
-    return max(water_mass_fraction / buffer, water_mass_fraction - mantle_max_water_fraction(mass_kg, radius_m, rock_fraction))
+    """
+    Rule 1 (GEN.1574): what the mantle leaves at the surface of a body of `mass_kg`, `radius_m` and `rock_fraction`. The water is shared between the surface and the mantle
+    in the steady state of [R0914]: the mantle takes up more the harder the sea floor is pressed (`mantle_water_fraction`), so a body that has more water at the surface has the
+    mantle hold more of it, and one whose gravity is higher presses harder. The two things that are not known are drawn: the exponent phi (`MANTLE_PRESSURE_EXPONENT`) and
+    the water Earth's mantle holds (`MANTLE_WATER_EARTH_FACTOR`), both from `rng` and always, so the stream does not move with the body. The surface water is the root of
+    `surface + mantle = total` (the sum rises with the surface water), found by halving.
+    """
+    exponent = rng.uniform(*MANTLE_PRESSURE_EXPONENT)
+    earth_fraction = MANTLE_WATER_EARTH * log_uniform(*MANTLE_WATER_EARTH_FACTOR, rng=rng)
+    total = max(water_mass_fraction, 0.0)
+    low, high = 0.0, total
+    for _ in range(SURFACE_SOLVE_STEPS):
+        middle = 0.5 * (low + high)
+        if middle + mantle_water_fraction(middle, mass_kg, radius_m, rock_fraction, exponent, earth_fraction) < total:
+            low = middle
+        else:
+            high = middle
+    return 0.5 * (low + high)
 
 
 def salts_concentrated(surface_fraction):
@@ -353,8 +397,7 @@ def water_loss_kg(body):
 
 def draw_surface_water(body):
     """
-    The water mass fraction at the surface of a rocky body: what its mantle leaves of the bulk water (rule 1, a seeded draw of the
-    mantle's buffer), less what escape has stripped (GEN.639), plus the part of the mantle's that volcanism returns. Drawn before the
+    The water mass fraction at the surface of a rocky body: what its mantle leaves of the bulk water (rule 1: the mantle's pressure law, GEN.1574, with two seeded draws), less what escape has stripped (GEN.639), plus the part of the mantle's that volcanism returns. Drawn before the
     air (`planets.calculate_atmospheric_conditions`): the ocean is the reservoir the air's water vapor stands in contact with, and the
     carbonate cycle needs it, so the air and the ocean are solved together.
 
