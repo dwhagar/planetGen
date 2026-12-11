@@ -29,7 +29,8 @@ def test_text_that_is_not_a_request_is_refused_in_words(text, word):
 
 def test_conditions_that_are_not_conditions_are_refused():
     for bad in ([], (), "mass_earth>=1", [{"quantity": "mass_earth"}], [{"quantity": "mass_earth", "min": 1, "lt": 2}], [{"min": 1}], [5],
-                [{"quantity": "mass_earth", "min": "heavy"}], [{"quantity": "mass_earth", "min": True}], [{"quantity": "bogus", "min": 1}]):
+                [{"quantity": "mass_earth", "min": "heavy"}], [{"quantity": "mass_earth", "min": True}], [{"quantity": "bogus", "min": 1}],
+                [{"quantity": 5, "min": 1}], [{"quantity": ["mass_earth"], "min": 1}]):     # GEN.2055: a quantity that is not text
         with pytest.raises(cr.ConditionError):
             cr.checked(bad)
     assert isinstance(cr.ConditionError("x"), ValueError)

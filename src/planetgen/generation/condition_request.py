@@ -65,7 +65,7 @@ def _one(condition):
     quantity = condition["quantity"]
     try:
         planet_classes.quantity_entry(quantity)
-    except (KeyError, TypeError):
+    except (AttributeError, KeyError, TypeError):      # a quantity that is not text (a number, a list) is not one either (GEN.2055)
         raise ConditionError(f"{quantity!r} is not a quantity a request can name; they are the ones the class table reads (mass_earth, gravity_g, temperature_k, pressure_pa, "
                              "ocean_fraction, share_o2, o2_partial_pa, hydrosphere ...)") from None
     value = condition[tests[0]]
