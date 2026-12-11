@@ -91,6 +91,8 @@ class Moon:
         retrograde (bool): Whether it goes round against the planet's spin.
         damping_rate_s (callable, optional): `damping_rate_s(axis_m)`, the rate (1/s) the planet's tide cuts this moon's eccentricity by e at the semi-major axis `axis_m`
             (`orbit_elements.circularisation_time_yr`); the evection resonance holds it only while that is under the resonance's coupling (`evection.sustained`, GEN.1804). `None`: not checked.
+        heated_damping_rate_s (callable, optional): `heated_damping_rate_s(axis_m, eccentricity)`, the rate (1/s) the tide cuts the eccentricity by when the heat it makes at that eccentricity has
+            softened the mantle (GEN.2067); the larger of it and `damping_rate_s` is the rate of a held moon (`evection.held_state`). `None`: the cold rate only.
     """
 
     mass_kg: float
@@ -98,6 +100,7 @@ class Moon:
     density_kg_m3: float = 3000.0
     retrograde: bool = False
     damping_rate_s: object = None
+    heated_damping_rate_s: object = None
 
 
 @dataclass(frozen=True)
@@ -215,11 +218,10 @@ def _hold_lasts(planet, resonance, moon, axis_m, spin, remaining_s):
     """
     if moon.damping_rate_s is None:
         return True
-    damping = moon.damping_rate_s(axis_m)
-    share = evection.damping_share(evection.coupling_rad_s(resonance, planet.mass_kg, axis_m), damping)
+    held_e, share, damping = evection.held_state(axis_m, planet.radius_m, evection.coupling_rad_s(resonance, planet.mass_kg, axis_m), moon.damping_rate_s(axis_m),
+                                                 None if moon.heated_damping_rate_s is None else (lambda e: moon.heated_damping_rate_s(axis_m, e)))      # GEN.2067: the eccentricity the heated mantle can sustain
     if not evection.sustained(share):
         return False
-    held_e = evection.held_eccentricity(axis_m, planet.radius_m, share)
     return evection.affordable(evection.hold_power_w(planet.mass_kg, moon.mass_kg, axis_m, held_e, damping), remaining_s, 0.5 * planet.inertia * spin ** 2)
 
 
