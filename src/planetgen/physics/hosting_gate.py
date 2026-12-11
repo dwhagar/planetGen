@@ -147,6 +147,24 @@ class Verdict:
     reason: str
 
 
+def impact_moon_chances(radius_km, distance_au, snow_line_au):
+    """
+    The chance that a rocky body with no row in `satellite-share` (population `planet`) holds a massive moon, and the chance of each further one, `(first, further)` (GEN.962, GEN.2049): a giant-impact chance of
+    `tuning.ROCKY_IMPACT_MOON_CHANCE` for both, but for a large trans-Neptunian body (radius from `tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM` up to `tuning.LARGE_TNO_MAX_RADIUS_KM`, past
+    `tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES` snow lines) the measured rate of the large trans-Neptunian objects, `tuning.LARGE_TNO_MOON_CHANCE` for the first and
+    `tuning.LARGE_TNO_FURTHER_MOON_CHANCE` for each next.
+
+    Args:
+        radius_km (float): The body's radius, km.
+        distance_au (float): Its distance from its star, AU.
+        snow_line_au (float or None): The star's snow line, AU (`None` for a body with no star: a rogue planet).
+    """
+    if (snow_line_au and tuning.HOSTING_SMALL_BODY_MAX_RADIUS_KM <= radius_km < tuning.LARGE_TNO_MAX_RADIUS_KM
+            and distance_au >= tuning.HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES * snow_line_au):
+        return tuning.LARGE_TNO_MOON_CHANCE, tuning.LARGE_TNO_FURTHER_MOON_CHANCE
+    return tuning.ROCKY_IMPACT_MOON_CHANCE, tuning.ROCKY_IMPACT_MOON_CHANCE
+
+
 def smallest_satellite_mass_kg():
     """The mass of a floor-sized satellite at `SATELLITE_DENSITY_KG_M3`."""
     return SATELLITE_DENSITY_KG_M3 * math.pi / 6.0 * FLOOR_DIAMETER_M ** 3
