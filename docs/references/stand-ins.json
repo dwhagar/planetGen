@@ -75705,7 +75705,7 @@
           "fields": [
             [
               "What it is",
-              "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a), a floor the tide does not wear away (_resonance_e)"
+              "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a) less the share the tide takes back, read from the larger of its cold and its heated rate (GEN.2067, held_state), a floor the tide does not wear away (_resonance_e)"
             ],
             [
               "The range it moves in",
@@ -75736,7 +75736,7 @@
           "tier_code": "T6",
           "tweak": "L1",
           "unread": null,
-          "what": "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a), a floor the tide does not wear away (_resonance_e)"
+          "what": "evection.ECCENTRICITY_CEILING 0.5 and PERIAPSIS_MARGIN 2.0: a held moon's eccentricity is min(0.5, 1 - 2 R / a) less the share the tide takes back, read from the larger of its cold and its heated rate (GEN.2067, held_state), a floor the tide does not wear away (_resonance_e)"
         }
       ],
       "slug": "6-302-stand-ins-of-a-moon-swept-by-the-evection-resonance-gen-1750",
