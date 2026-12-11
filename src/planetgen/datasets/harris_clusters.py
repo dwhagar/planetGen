@@ -2,7 +2,7 @@
 
 """
 The Harris catalog of parameters for Milky Way globular clusters (GEN.297): 157 clusters with positions, distances,
-metallicities, integrated magnitudes and colours, radial velocities, velocity dispersions and structural parameters.
+metallicities, integrated magnitudes and colors, radial velocities, velocity dispersions and structural parameters.
 
 The file is `mwgc.dat`, the December 2010 revision of the catalog, from Harris's page at McMaster
 (https://physwww.mcmaster.ca/~harris/mwgc.dat; [R1827]; cite it as "[R1827] (2010 edition)"). It is three

@@ -92,19 +92,25 @@ def _galaxy(config):
     return _digest(config)
 
 
+def _holder_pid(held):
+    """The process id the lease value `held` names (`runrecord.lease_token`, `host:pid:identity`, OPS.336), or `None` for a value that names none."""
+    parts = (runrecord._s(held) or "").rsplit(":", 2)
+    return int(parts[1]) if len(parts) == 3 and parts[1].isdigit() else None
+
+
 def _killer(conn, killed, stop):
     """Kills, once, the process that holds the lease of a stage's end: the unit that completed the stage, in the middle of its conclusion."""
     pattern = runrecord.ending_key("*", "*")
     deadline = time.monotonic() + KILL_WITHIN_SECONDS
     while not stop.is_set() and time.monotonic() < deadline and not killed:
         for key in conn.scan_iter(match=pattern):
-            pid = conn.get(key)
-            if pid and int(runrecord._s(pid)) != os.getpid():
+            pid = _holder_pid(conn.get(key))
+            if pid and pid != os.getpid():
                 try:
-                    os.kill(int(runrecord._s(pid)), signal.SIGKILL)
+                    os.kill(pid, signal.SIGKILL)
                 except ProcessLookupError:
                     continue
-                killed.append((runrecord._s(key), int(runrecord._s(pid))))
+                killed.append((runrecord._s(key), pid))
                 return
         time.sleep(0.02)
 

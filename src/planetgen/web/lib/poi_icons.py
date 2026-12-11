@@ -2,12 +2,12 @@
 
 """
 The point-of-interest symbols (MAP.320): the one place that names the seven vector icons of `static/poi/` and builds
-their markup, so a page, a legend row and a list row draw the same shape, colour and words for a kind.
+their markup, so a page, a legend row and a list row draw the same shape, color and words for a kind.
 
 Each icon is one SVG file (`static/poi/<id>.svg`, a solid silhouette with its name in its `<title>`); this module puts
 one on a page as inline `<svg>` that references the file (`<use href="poi/<id>.svg#poi">`) and carries its words
-(`role="img"`, an `aria-label`), so a kind never depends on colour alone. The paint comes from the `poi-*` classes of
-`static/style.css`: a world the habitability score colours (the habitable and the inhabited one) takes the class of its
+(`role="img"`, an `aria-label`), so a kind never depends on color alone. The paint comes from the `poi-*` classes of
+`static/style.css`: a world the habitability score colors (the habitable and the inhabited one) takes the class of its
 PHI-6 tier, the rest the token of their kind. `static/poiicons.js` lists the same icons for the map, and
 `src/tests/test_poi_icons.py` holds the two lists and the files to each other. A page reaches this through the Jinja
 global `poi_icon(id, tier)`.
@@ -23,7 +23,7 @@ from planetgen.physics.habitability_world import TIER_INDEX, TIER_NAMES
 
 PoiIcon = namedtuple("PoiIcon", "id label shape meaning scored")
 """A symbol: its file's name `id`, its accessible name `label`, what its `shape` looks like (the sign that does not
-depend on colour), what it `meaning` marks, and whether the habitability score colours it (`scored`)."""
+depend on color), what it `meaning` marks, and whether the habitability score colors it (`scored`)."""
 
 ICONS = (
     PoiIcon("habitable-world", "Habitable world", "a disk with a hill cut out",
@@ -50,16 +50,16 @@ SPRITE_ID = "poi"
 """str: The id of the root `<svg>` of every icon file, what a `<use>` points at."""
 
 TIER_CLASSES = tuple(f"poi-tier-{tier}" for tier in range(len(TIER_NAMES)))
-"""tuple: The CSS class of each habitability colour by tier number (0 Blue to 3 Red)."""
+"""tuple: The CSS class of each habitability color by tier number (0 Blue to 3 Red)."""
 
 DEFAULT_TIER = 1
-"""int: The tier a score-coloured symbol is drawn in when the caller has none (Green, the habitable colour)."""
+"""int: The tier a score-colored symbol is drawn in when the caller has none (Green, the habitable color)."""
 
 
 def symbol_html(icon_id, file_url, tier=None):
     """
     The `<svg>` of one symbol as markup. `file_url` is a function from a path under `static/` ("poi/region.svg") to its URL
-    (the site's `static_url`, which carries the release); `tier` is the PHI-6 tier (0 Blue to 3 Red) that colours a symbol the score colours, and is
+    (the site's `static_url`, which carries the release); `tier` is the PHI-6 tier (0 Blue to 3 Red) that colors a symbol the score colors, and is
     ignored by the others (None draws a scored symbol Green).
 
     Raises:
