@@ -156,7 +156,7 @@ def test_the_sheet_rule_says_which_stars_have_disk_rows():
 def test_the_share_of_sun_like_stars_with_a_disk_is_near_the_surveys():
     held = sum(bool(system.star.disk_kind) for system in _systems(60))
     survey = dict((upper, share) for upper, share in SURVEY_SHARE_BY_MASS)[1.04]
-    assert 0.03 <= held / 60 <= 2.0 * survey, held         # the tuned flux cut (stand-in DU1 with the survey distance of DU5, GEN.1884 and GEN.1892) holds 17 of 100 G2V stars in the sweep (A 13, F 28, K 7) against the survey's 14 (GEN.1261: 1.3 percent at the earlier cut 1.5e-4, once the cold belts lost their unformed share)
+    assert 0.03 <= held / 60 <= 2.0 * survey, held         # the tuned flux cut (stand-in DU1 with the survey distance of DU5, GEN.1884 and GEN.1892) holds 18 of 100 G2V stars in the sweep (A 12, F 24, K 9) against the survey's 14 (GEN.1261: 1.3 percent at the earlier cut 1.5e-4, once the cold belts lost their unformed share)
 
 
 def test_a_hot_young_star_holds_a_disk_as_often_as_the_surveys_find_one():
