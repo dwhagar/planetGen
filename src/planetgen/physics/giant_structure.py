@@ -440,6 +440,22 @@ def _own_radius_m(model, log_s0):
     return 0.5 * (low + high)
 
 
+def radius_at_temperature_m(subject, temperature_k):
+    """
+    The radius (m) at the one-bar level of `subject` on the adiabat that is at `temperature_k` there: the model run the other way
+    round from `fit_adiabat`, the temperature given and the radius the unknown (GEN.1974). The subject's own radius is only where the
+    search starts. A body whose adiabat the search cannot close inside `ADIABAT_RANGE_K` is held at that range's edge.
+
+    Raises:
+        fetch.DataMissing: The hydrogen-helium tables were not downloaded.
+        StructureError: The subject cannot describe a body.
+    """
+    model = _Model(subject)
+    low, high = (model.grid.log_entropy_of_surface_temperature(t) for t in ADIABAT_RANGE_K)
+    log_s0 = min(max(model.grid.log_entropy_of_surface_temperature(temperature_k), low), high)
+    return _own_radius_m(model, log_s0)
+
+
 def fit_adiabat(subject):
     """
     The profile of `subject` on the adiabat whose entropy makes the model close inside the subject's radius (see the module note).

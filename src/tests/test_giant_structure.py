@@ -51,6 +51,22 @@ def test_pressure_rises_and_the_mass_and_radius_inside_fall_with_depth():
     assert profile.central_pressure_pa > 3.0 / (8.0 * math.pi) * constants.G * SATURN["mass_kg"] ** 2 / SATURN["radius_m"] ** 4
 
 
+@pytest.mark.parametrize("spec", [SATURN, NEPTUNE], ids=["saturn", "neptune"])
+def test_the_radius_at_a_temperature_is_the_inverse_of_the_fit(spec):
+    """GEN.1974: fit the adiabat to a radius, then ask for the radius of that adiabat's one-bar temperature: the radius comes back."""
+    profile = gs.fit_adiabat(gs.StructureSubject(**spec))
+    radius = gs.radius_at_temperature_m(gs.StructureSubject(**spec), profile.adiabat_1bar_k)
+    assert radius == pytest.approx(spec["radius_m"], rel=3 * gs.RADIUS_TOLERANCE + 1e-3)
+
+
+def test_a_warmer_adiabat_gives_a_larger_radius_and_a_heavier_composition_a_smaller_one():
+    subject = gs.StructureSubject(**NEPTUNE)
+    radii = [gs.radius_at_temperature_m(subject, t) for t in (60.0, 120.0, 240.0)]
+    assert radii[0] < radii[1] < radii[2]
+    heavier = gs.StructureSubject(**{**NEPTUNE, "heavy_mass_kg": 16.0 * EARTH})
+    assert gs.radius_at_temperature_m(heavier, 120.0) < radii[1]
+
+
 def test_the_readers_are_inverses_of_each_other():
     profile = fit()
     for fraction in (0.9, 0.5, 0.1):

@@ -45,13 +45,15 @@ def test_no_heat_means_the_cmb_temperature():
     assert rs.effective_temperature_k(0.0) == pytest.approx(constants.COSMIC_BACKGROUND_TEMPERATURE_K)
 
 
-def test_jupiter_mass_rogue_matches_boss_numbers():
+def test_jupiter_mass_rogue_is_near_jupiter_without_jupiter_being_an_input():
+    """GEN.1982: the heat is the evolution models' (`giant_cooling`), Jupiter's measured 5.4 W/m2 (T_int 99 K) a check only. The models
+    leave out the helium's rain (`giant_heat`), so the contraction heat is a third to a half under the measured."""
     flux = rs.giant_internal_flux_w_m2(JUPITER, constants.JUPITER_RADIUS_KM, 4.5)
-    assert flux == pytest.approx(5.4, rel=1e-6)
+    assert 2.5 < flux < 5.4
     t_eff = rs.effective_temperature_k(flux)
-    assert t_eff == pytest.approx(99, abs=1)
+    assert 80 < t_eff < 99
     gravity = rs.surface_gravity_m_s2(JUPITER, constants.JUPITER_RADIUS_KM)
-    assert 130 <= rs.giant_temperature_at_k(t_eff, gravity, 1e5) <= 170
+    assert 110 <= rs.giant_temperature_at_k(t_eff, gravity, 1e5) <= 170
 
 
 def test_giants_cool_with_age_and_heavier_ones_are_hotter():

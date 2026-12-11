@@ -15,8 +15,11 @@ fixed and is part of the generator epoch:
    takes a share of its mass from `HEAVY_FRACTION`.
 3. **The radius**, unless the caller gave one: where the [R1429] tables hold the body (`giant_radius.in_range`
    and `covers`), their radius for the mass, core, starlight and age plus the [R4029] inflation; elsewhere the old
-   anchored mass-radius relation, which the caller passes as `fallback_radius_km` (an ice giant, a giant under 17 Earth
-   masses, a moon, a body whose heavy elements outweigh what the tables hold).
+   anchored mass-radius relation, which the caller passes as `fallback_radius_km` (a giant under 17 Earth masses, a moon, a body
+   whose heavy elements outweigh what the tables hold). An ice giant the tables do not hold takes its radius from the
+   hydrostatic structure (`ice_giant_radius_km`, GEN.1974): the radius of its mass and heavy elements on the adiabat that is at its
+   one-bar temperature, which the starlight and its own heat give, and the relation is its fall-back only where the hydrogen-helium
+   tables are not downloaded.
 4. **The interior** (`giant_interior.draw_interior`): the layers, whose whole-body totals are the body's bulk composition.
 
 The star's age is fixed when the star is made (GEN.1546), so a table radius is drawn at the final age and
@@ -95,13 +98,25 @@ def starlight_w_m2(planet):
     return climate_draws.starlight_w_m2(planet.star.luminosity, planet.distance * constants.AU_TO_KM) * eclipses.kept_share(eclipses.light_factor_of(planet))       # GEN.1484
 
 
-def own_flux_w_m2(planet):
-    """A giant's own heat flux at its 1 bar level, W/m2, at its star's age: the cooling law through Jupiter and Neptune of
-    `rogue_surface.giant_internal_flux_w_m2` (L ~ M^1.65 below a Jupiter mass, t^-1.3 in age; GEN.816). It stands in for the heat a
-    body of this mass and age has left until the cooling tracks of the radius tables give it, and it has no helium-rain share yet
-    (GEN.810), which is why a Saturn-like giant comes out cooler than Saturn."""
+def heavy_fraction_of(planet):
+    """The heavy elements' share of a giant's mass from its stored bulk composition (the metal, rock, water and ice and the envelope's
+    own heavy elements), or `None` where none is stored yet."""
+    bulk = bulk_composition.bulk_fractions(planet)
+    if bulk is None:
+        return None
+    return bulk.metal + bulk.rock + bulk.water + bulk.ice + bulk.envelope * (bulk.envelope_z or 0.0)
+
+
+def own_flux_w_m2(planet, heavy_fraction=None):
+    """A giant's own heat flux at its 1 bar level, W/m2, at its star's age: the cooling law of `rogue_surface.giant_internal_flux_w_m2`,
+    the evolution models of [R0252] at its mass, heavy-element share and age (`giant_cooling`, GEN.1982). `heavy_fraction` is the
+    share of its mass in heavy elements: given by the draw while the interior is being made, else read from the stored composition
+    (`heavy_fraction_of`), else the heavy-element law's median. It has no helium-rain share yet (GEN.810), which is why a Saturn-like
+    giant comes out cooler than Saturn."""
     age_gy = getattr(getattr(planet, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
-    return rogue_surface.giant_internal_flux_w_m2(planet.mass, planet.radius, age_gy)
+    if heavy_fraction is None:
+        heavy_fraction = heavy_fraction_of(planet)
+    return rogue_surface.giant_internal_flux_w_m2(planet.mass, planet.radius, age_gy, heavy_fraction)
 
 
 TABLE_FLUX_FLOOR_EARTH = 1.0e-6
@@ -163,6 +178,39 @@ class DrawnGiant:
         self.ratios, self.envelope_z, self.heavy_earth, self.radius_km = ratios, envelope_z, heavy_earth, radius_km
 
 
+ICE_RADIUS_PASSES = 4
+"""int: How many times an ice giant's radius and one-bar temperature are taken in turn (its own heat per area depends on the radius, the
+radius on the temperature). The change per pass is a few hundredths of a percent after the second. [Iteration count, GEN.1974; not a tuned value.]"""
+
+ICE_RADIUS_START_EARTH = 4.0
+"""float: The radius, in Earth radii, an ice giant's own heat is first read at before its structure gives one. [Start of an iteration, GEN.1974;
+not a tuned value.]"""
+
+
+def ice_giant_radius_km(planet, mass_earth, ratios, heavy_earth, envelope_z, flux_w_m2, ice_shares):
+    """
+    An ice giant's radius, km, from its structure (GEN.1974): the radius at which its mass and heavy elements (core and envelope,
+    with the ices of `ice_shares`) stand on the adiabat that is at its one-bar temperature there. The one-bar temperature is the
+    effective temperature (starlight and own heat) times `ONE_BAR_OVER_EFFECTIVE`, where the own heat per area reads the radius, so
+    the two are taken in turn `ICE_RADIUS_PASSES` times. `None` where the hydrogen-helium tables are missing and the run disregards
+    that (the relation answers instead).
+    """
+    part = bulk_draw.dry_partition(ratios, *REFERENCE_FRACTIONS, False)
+    radius_km = ICE_RADIUS_START_EARTH * constants.EARTH_RADIUS_KM
+    for _ in range(ICE_RADIUS_PASSES):
+        planet.radius = radius_km
+        temperature_k = (MOON_ONE_BAR_K if flux_w_m2 is None
+                         else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet, heavy_earth / mass_earth)))
+        subject = giant_interior.GiantSubject(
+            mass_earth=mass_earth, radius_km=radius_km, heavy_mass_earth=heavy_earth, envelope_z=envelope_z,
+            helium_share=ratios.y_envelope, temperature_1bar_k=temperature_k, iron_share_of_refractory=part.metal,
+            ice_shares=ice_shares)
+        radius_km = giant_interior.radius_at_one_bar_km(subject)
+        if radius_km is None:
+            return None
+    return radius_km
+
+
 def draw_giant(planet, radius_given, fallback_radius_km):
     """
     Draws a giant's heavy elements, radius (unless given) and interior, and stores its bulk composition and density.
@@ -184,30 +232,37 @@ def draw_giant(planet, radius_given, fallback_radius_km):
     envelope_z = min(MAX_ENVELOPE_Z, ratios.z * log_uniform(z_low, z_high))
     heavy_earth = _heavy_mass_earth(regime, mass_earth)
     flux_w_m2 = starlight_w_m2(planet)
+    ice_shares = None
     setattr(planet, SETTLE_ATTRIBUTE, None)
     if not radius_given:
         core_earth = None if flux_w_m2 is None else _table_core_earth(mass_earth, heavy_earth, envelope_z)
-        if core_earth is None:
+        radius_km = None
+        if core_earth is None and regime == ICE:
+            ice_shares = _ice_shares(planet, regime)
+            radius_km = ice_giant_radius_km(planet, mass_earth, ratios, heavy_earth, envelope_z, flux_w_m2, ice_shares)   # GEN.1974
+        if radius_km is not None:
+            planet.radius = radius_km
+        elif core_earth is None:
             planet.radius = fallback_radius_km(planet.mass)
         else:
             planet.radius = _table_radius_km(mass_earth, core_earth, flux_w_m2, planet.star.age)
             setattr(planet, SETTLE_ATTRIBUTE, DrawnGiant(ratios, envelope_z, heavy_earth, planet.radius))
-    _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flux_w_m2)
+    _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flux_w_m2, ice_shares)
 
 
-def _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flux_w_m2):
+def _store_body(planet, mass_earth, ratios, regime, heavy_earth, envelope_z, flux_w_m2, ice_shares=None):
     """Stores the density of the radius the giant has, draws its interior to that radius and stores the bulk composition, the text
-    and the interior's values."""
+    and the interior's values (`ice_shares` where the radius already drew them)."""
     volume_m3 = (4 / 3) * math.pi * (planet.radius * constants.KM_TO_M_FACTOR) ** 3
     planet.density = planet.mass / volume_m3 / 1000
 
     part = bulk_draw.dry_partition(ratios, *REFERENCE_FRACTIONS, False)
     temperature_k = (MOON_ONE_BAR_K if flux_w_m2 is None
-                     else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet)))
+                     else ONE_BAR_OVER_EFFECTIVE * effective_temperature_k(flux_w_m2, own_flux_w_m2(planet, heavy_earth / mass_earth)))
     subject = giant_interior.GiantSubject(
         mass_earth=mass_earth, radius_km=planet.radius, heavy_mass_earth=heavy_earth, envelope_z=envelope_z,
         helium_share=ratios.y_envelope, temperature_1bar_k=temperature_k, iron_share_of_refractory=part.metal,
-        ice_shares=_ice_shares(planet, regime))
+        ice_shares=_ice_shares(planet, regime) if ice_shares is None else ice_shares)
     interior = giant_interior.draw_interior(subject)
     shares = interior.whole_body_shares()
     bulk = bulk_composition.BulkFractions(
