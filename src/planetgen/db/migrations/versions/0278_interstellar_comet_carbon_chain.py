@@ -24,12 +24,14 @@ DEFINITION = "TINYINT(1) NULL CHECK (carbon_chain_depleted IS NULL OR carbon_cha
 
 
 def upgrade():
+    """Adds `COLUMN` to `interstellar_comets` when it is not there yet."""
     connection = op.get_bind()
     if not helpers.exists_column(connection, "interstellar_comets", COLUMN):
         connection.execute(sa.text(f"ALTER TABLE interstellar_comets ADD COLUMN {COLUMN} {DEFINITION}"))
 
 
 def downgrade():
+    """Takes the revision back: drops `COLUMN` when it is there."""
     connection = op.get_bind()
     if helpers.exists_column(connection, "interstellar_comets", COLUMN):
         connection.execute(sa.text(f"ALTER TABLE interstellar_comets DROP COLUMN {COLUMN}"))

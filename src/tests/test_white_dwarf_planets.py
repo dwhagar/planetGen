@@ -77,8 +77,8 @@ def test_a_white_dwarfs_survivors_lie_past_its_progenitors_engulfment_radius_wid
             inner_edge = body.lower_limit if body.body_type == "a" else body.distance
             assert inner_edge >= mass_loss.engulfment_radius_au(progenitor) * factor * 0.99
             if body.body_type != "a":
-                assert body.period == pytest.approx(planet_physics.calculate_orbital_period_years(body.distance, star.mass),
-                                                    rel=1e-6)
+                assert body.period == pytest.approx(planet_physics.calculate_orbital_period_years(body.distance, star.mass, body.mass),
+                                                    rel=1e-9)
                 found += 1
     assert found
 

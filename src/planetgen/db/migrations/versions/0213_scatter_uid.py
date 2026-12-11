@@ -19,6 +19,7 @@ _TABLES = (("bright_stars", "uq_bright_stars_uid"), ("phenomenon_scatter", "uq_p
 
 
 def upgrade():
+    """Adds a `uid` column and its unique index to each scatter table (`helpers` skips what is there already)."""
     connection = op.get_bind()
     for table, index in _TABLES:
         helpers.add_column_instant(connection, table, "uid", "BINARY(12) NULL")
@@ -26,6 +27,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops each table's unique index, then its `uid` column."""
     connection = op.get_bind()
     for table, index in _TABLES:
         helpers.drop_index_online(connection, table, index)

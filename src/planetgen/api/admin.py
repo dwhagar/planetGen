@@ -43,7 +43,7 @@ from planetgen._version import __version__
 
 from .authz import audit, require_admin
 from .common import ApiError, get_control_db, iso_utc, require_json_body
-from .loginguard import with_store
+from .loginguard import account_name, with_store
 from .version import API_VERSION
 from .schemas import LockoutLift, NamingKeyChange, parse_body
 from .routes import _paginate, _resolve_requested_db_config, get_db
@@ -389,7 +389,9 @@ def lift_lockout():
     `POST /api/admin/lockouts/lift` `{"scope": "ip"|"user", "subject": str}`
     lifts one lockout and forgets its count (an address's doubling level
     too); `{"all": true}` lifts every one. Returns `{"lifted": n}`.
-    Written to the audit and activity logs as `lockout.lift`.
+    A username is lifted by any spelling that reaches its account, as it
+    is counted (`loginguard.account_name`, SEC.58). Written to the audit
+    and activity logs as `lockout.lift`.
     """
     body = parse_body(LockoutLift, require_json_body())
     if body.all is True:
@@ -398,7 +400,7 @@ def lift_lockout():
         return jsonify({"lifted": lifted})
     scope, subject = body.scope, body.subject.strip()
     if scope == throttle.SCOPE_USER:
-        subject = throttle.normalize_username(subject)
+        subject = throttle.normalize_username(account_name(subject))
     lifted = with_store(lambda store: store.lift(scope, subject))
     audit("lockout.lift", target=f"{scope}:{subject}", detail=f"lifted={lifted}")
     return jsonify({"lifted": lifted})

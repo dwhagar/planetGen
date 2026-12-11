@@ -45,9 +45,11 @@ TABLES = {
             CONSTRAINT fk_object_timing_samples_sector FOREIGN KEY (sector_id) REFERENCES sectors(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci""",
 }
+"""dict: The `CREATE TABLE` statement of each of the two tables, by name."""
 
 
 def upgrade():
+    """Creates each table of `TABLES` that is not there yet, empty."""
     connection = op.get_bind()
     for name, statement in TABLES.items():
         exists = connection.execute(sa.text(

@@ -105,7 +105,7 @@ def resolve(conn, kind, attrs, current=None):
         conn (Connection): An open connection.
         kind (str): The facility's kind (its type must be of that kind).
         attrs (dict): Any of `type_id`, `affiliation_polity_id`, `affiliation_name`, `ratings` (`{dimension:
-            colour or None}`), `ratings_note` and `fields` (`{key: value or None}`); only the keys present
+            color or None}`), `ratings_note` and `fields` (`{key: value or None}`); only the keys present
             change anything.
         current (dict, optional): `current_attrs` of a facility being changed; `None` for a new one.
 

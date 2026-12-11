@@ -7,11 +7,16 @@ Resets every job and the queue: for the day a job is stuck somewhere and nothing
     python3 -m planetgen.cli.reset_jobs [--yes] [--dry-run]
 
 It stops what the update guard lists (Generate jobs, runs in the run record, queued jobs, registered command-line runs), asks the supervisor to stop every job process it forked and ends the
-ledger's rows (OPS.234: `controls.stop_everything`, the rows ended here when no supervisor is alive), kills the queue workers on this host, then removes what is left:
+ledger's rows (OPS.234: `controls.stop_everything`, the rows ended here when no supervisor is alive), then removes what is left:
 
 * **Redis**: every RQ key (`rq:*`: the queues, their registries, the jobs, the workers), every run record
   (`planetgen:run:*`, with the active-run keys and event streams) and the pause flag of the Queue page (the queues are
   un-paused). Every cache is kept.
+
+It signals no process a Redis record names (SEC.70): the workers' records RQ left are removed with the other keys, and
+nothing more. RQ is gone (OPS.235), the job processes are ended through the supervisor above, stop-all
+(`update.sh --kill-all`) ends every planetgen process, and the site holds the Redis login, so a record there names no
+process root may kill.
 
 The databases and the Generate page's job directories are not touched. `update.sh --reset-jobs` runs this
 first. It asks before it changes anything (`--yes` is the answer for a script); `--dry-run` only prints what
@@ -19,15 +24,11 @@ there is. It exits 0 when it finished (or has nothing to do) and 1 when it was c
 """
 
 import argparse
-import os
-import signal
-import socket
 import sys
-import time
 
 from planetgen.admin import updateguard
-from planetgen.queue import controls, pause, redisqueue, runrecord, workers
-from planetgen.util import log, process
+from planetgen.queue import controls, pause, redisqueue, runrecord
+from planetgen.util import log
 from planetgen.util.format import format_duration_seconds
 
 STOP_SECONDS = 20
@@ -48,8 +49,8 @@ def _redis(url):
         return None
 
 
-QUEUE_PREFIX, STARTED_PREFIX, WORKER_PREFIX = "rq:queue:", "rq:wip:", "rq:worker:"
-"""str: The names of the keys RQ left in Redis (the queue's list, its registry of started jobs, a worker's record). Read as keys, not through RQ: this command removes them all (`KEY_PATTERNS`), and
+QUEUE_PREFIX, STARTED_PREFIX = "rq:queue:", "rq:wip:"
+"""str: The names of the keys RQ left in Redis (the queue's list and its registry of started jobs). Read as keys, not through RQ: this command removes them all (`KEY_PATTERNS`), and
 RQ is gone (OPS.235), and what a run of an older version left behind is still found and removed."""
 
 
@@ -68,31 +69,6 @@ def _redis_keys(connection):
     for pattern in (*KEY_PATTERNS, pause.key()):
         keys.extend(connection.scan_iter(match=pattern, count=500))
     return keys
-
-
-def _local_workers(connection):
-    """The registered workers whose process runs on this host: `(worker name, pid)`."""
-    here = socket.gethostname()
-    found = []
-    for key in connection.scan_iter(match=WORKER_PREFIX + "*", count=500):
-        record = {runrecord._s(field): runrecord._s(value) for field, value in connection.hgetall(key).items()}
-        pid = int(record["pid"]) if record.get("pid", "").isdigit() else None
-        if record.get("hostname") == here and pid is not None and process.pid_alive(pid):
-            found.append((runrecord._s(key)[len(WORKER_PREFIX):], pid))
-    return found
-
-
-def _kill_worker(pid, write):
-    """Kills the worker and its work horse (a worker started detached leads its own process group)."""
-    try:
-        if os.getpgid(pid) == pid:
-            os.killpg(pid, signal.SIGKILL)
-        else:
-            os.kill(pid, signal.SIGKILL)
-    except ProcessLookupError:
-        return
-    except OSError as exc:
-        write(f"  could not kill worker process {pid}: {exc}")
 
 
 def reset_jobs(redis_url=None, assume_yes=False, dry_run=False, sources=None, write=print, answer=input,
@@ -115,7 +91,6 @@ def reset_jobs(redis_url=None, assume_yes=False, dry_run=False, sources=None, wr
     connection = _redis(redis_url)
     running = updateguard.list_running(sources)
     queues = _count_queues(connection) if connection is not None else {}
-    local = _local_workers(connection) if connection is not None else []
     keys = _redis_keys(connection) if connection is not None else []
 
     write("Running or queued work the update guard sees:" if running else "The update guard sees no running or queued work.")
@@ -126,11 +101,11 @@ def reset_jobs(redis_url=None, assume_yes=False, dry_run=False, sources=None, wr
     else:
         for name, (waiting, started) in sorted(queues.items()):
             write(f"Redis queue {name}: {waiting} waiting, {started} running")
-        write(f"Redis: {len(keys)} key(s) of the queues, {len(local)} worker process(es) on this host")
+        write(f"Redis: {len(keys)} key(s) of the queues")
     if dry_run:
         write("Dry run: nothing was changed.")
         return True
-    if not (running or keys or local):
+    if not (running or keys):
         write("Nothing to reset.")
         return True
     if not assume_yes:
@@ -154,12 +129,6 @@ def reset_jobs(redis_url=None, assume_yes=False, dry_run=False, sources=None, wr
         stopped = controls.stop_everything(connection, who="reset-jobs")
         if stopped["jobs"] or stopped["rows"]:
             write(f"The supervisor stopped {stopped['jobs']} job process(es); {stopped['rows']} job row(s) of the ledger ended.")
-        for name, pid in _local_workers(connection):
-            write(f"Killing worker {name} (process {pid})")
-            _kill_worker(pid, write)
-        deadline = time.monotonic() + 5
-        while _local_workers(connection) and time.monotonic() < deadline:
-            time.sleep(0.2)
         keys = _redis_keys(connection)
         for start in range(0, len(keys), 500):
             connection.delete(*keys[start:start + 500])

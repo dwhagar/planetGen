@@ -14,10 +14,15 @@ An attempt's row in the ledger (`engine_attempts`) says how it ended and what it
   it ended and its stack. The setting `queue.debug_restarts` (on) turns it off; with it off nothing extra is written. The run log gets one line naming the file.
 
 Every file is bounded: a debug log is rotated at `FILE_BYTES` (one older copy), and the folder keeps the newest `KEEP_FILES` files, oldest removed as new ones are made.
+
+The folder is inside the log folder, which the web server's group may change (2770), so whoever runs as the web server can put a link at a file's name in it, or swap the folder
+itself for a link. Every file is made, read, moved and removed by its name through the folder opened once (`log.opened_folder`), never through a link (SEC.65), and the earlier attempt's
+stack is read from its own file there, never from a path its row names (SEC.66: the web user can write the rows).
 """
 
 import contextlib
 import os
+import stat
 import time
 
 from planetgen.util import log, logpaths
@@ -42,18 +47,29 @@ HEADER_STACK_CHARS = 12_000
 
 
 def folder():
-    """The folder of the files: `unit-debug` in the log folder."""
-    return os.path.join(os.path.abspath(logpaths.log_dir_path()), FOLDER)
+    """The folder of the files: `unit-debug` in the log folder; `None` when this process may not write in the log folder
+    `config.json` names (SEC.64, `log.log_path_refused`)."""
+    config = logpaths.read_config_file()
+    if log.log_path_refused("log_dir", config):
+        return None
+    return os.path.join(os.path.abspath(logpaths.log_dir_path(config)), FOLDER)
 
 
 def debug_path(row, unit, number):
-    """The debug log of attempt `number` of the unit whose ledger job is `row`."""
-    return os.path.join(folder(), f"job{row}-unit{unit}-attempt{number}.log")
+    """The debug log of attempt `number` of the unit whose ledger job is `row` (`None` with no `folder`)."""
+    root = folder()
+    return root and os.path.join(root, f"job{row}-unit{unit}-attempt{number}.log")
+
+
+def _stack_name(row, number):
+    """The name of the stack file of attempt `number` of the ledger job `row`, in `folder`."""
+    return f"job{row}-attempt{number}-stack.txt"
 
 
 def stack_path(row, number):
-    """The stack file of attempt `number` of the ledger job `row`."""
-    return os.path.join(folder(), f"job{row}-attempt{number}-stack.txt")
+    """The stack file of attempt `number` of the ledger job `row` (`None` with no `folder`)."""
+    root = folder()
+    return root and os.path.join(root, _stack_name(row, number))
 
 
 def enabled():
@@ -62,17 +78,21 @@ def enabled():
     return bool(settings.get_settings().queue.debug_restarts)
 
 
-def _prune(keep=None):
-    """Removes the oldest files of the folder past `keep` (`KEEP_FILES`)."""
+def _prune(where, keep=None):
+    """Removes the oldest files of the folder opened as `where` past `keep` (`KEEP_FILES`), by name through that descriptor: a link goes, never what it
+    points at (SEC.65). A folder inside is left alone."""
     keep = KEEP_FILES if keep is None else keep
-    root = folder()
     try:
-        names = [os.path.join(root, name) for name in os.listdir(root)]
-        names.sort(key=os.path.getmtime)
-        for path in names[:max(0, len(names) - keep)]:
-            os.unlink(path)
+        found = []
+        for name in os.listdir(where):
+            info = os.stat(name, dir_fd=where, follow_symlinks=False)
+            if not stat.S_ISDIR(info.st_mode):
+                found.append((info.st_mtime, name))
+        found.sort()
+        for _modified, name in found[:max(0, len(found) - keep)]:
+            os.unlink(name, dir_fd=where)
     except OSError as exc:
-        log.debug(f"The unit debug folder {root} was not pruned ({exc}).", area="queue")
+        log.debug(f"The unit debug folder was not pruned ({exc}).", area="queue")
 
 
 def keep_stack(row, number, text):
@@ -83,40 +103,48 @@ def keep_stack(row, number, text):
     if not text:
         return None
     path = stack_path(row, number)
+    if path is None:
+        return None
     try:
-        os.makedirs(os.path.dirname(path), mode=0o770, exist_ok=True)
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o660)
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(text[:STACK_CHARS])
-        _prune()
+        with log.opened_folder(os.path.dirname(path)) as where:
+            fd = log.open_log_file(os.path.basename(path), 0o660, dir_fd=where)     # SEC.65: never through a link, only a file of one name
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                os.ftruncate(fd, 0)
+                handle.write(text[:STACK_CHARS])
+            _prune(where)
         return path
     except OSError as exc:
         log.debug(f"The stack of attempt {number} of job {row} was not kept ({exc}).", area="queue")
         return None
 
 
-def _read(path, limit):
-    """At most `limit` characters of the file at `path`, or `""` when it cannot be read or `path` is `None` (an attempt that left no stack file)."""
+def _read(name, limit, where):
+    """At most `limit` characters of the file `name` in the folder opened as `where`, or `""` when it cannot be read: never through a link, and only a regular file
+    with no other name (SEC.66)."""
     try:
-        with open(path, "r", encoding="utf-8", errors="replace") as handle:
-            return handle.read(limit)
-    except (OSError, TypeError):
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0), dir_fd=where)
+        with os.fdopen(fd, "r", encoding="utf-8", errors="replace") as handle:
+            info = os.fstat(fd)
+            return handle.read(limit) if stat.S_ISREG(info.st_mode) and info.st_nlink == 1 else ""
+    except OSError:
         return ""
 
 
-def _header(attempt, run_id, stage, unit, kind, before):
+def _header(attempt, run_id, stage, unit, kind, before, where, root):
     """
     The text that opens a restarted attempt's debug log: which attempt of which unit this is and, when the attempt before it left a row (`before`, from `attempts.Attempt.previous`), how
-    that one ended and up to `HEADER_STACK_CHARS` of the stack file its row names.
+    that one ended and, when its row says it left a stack, up to `HEADER_STACK_CHARS` of that attempt's own stack file in the folder `root`, opened as `where` (SEC.66: never the path
+    the row names, which the web user can write).
     """
     lines = [f"=== debug log of attempt {attempt.number} of unit {unit} of stage {stage} of run {run_id} ({kind}), ledger job {attempt.row}, pid {os.getpid()}, "
              f"started {time.strftime('%Y-%m-%d %H:%M:%S %Z')}"]
     if before:
         ended = before["ended_at"].strftime("%Y-%m-%d %H:%M:%S") if before.get("ended_at") else "never (nothing wrote its end)"
         lines.append(f"=== attempt {attempt.number - 1} ended {before['outcome']} at {ended}: {before.get('error_kind') or ''} {before.get('error_text') or ''}".rstrip())
-        stack = _read(before.get("stack_file"), HEADER_STACK_CHARS)
+        name = _stack_name(attempt.row, attempt.number - 1)
+        stack = _read(name, HEADER_STACK_CHARS, where) if before.get("stack_file") else ""
         if stack:
-            lines.append(f"=== its stack ({before['stack_file']}):\n{stack}")
+            lines.append(f"=== its stack ({os.path.join(root, name)}):\n{stack}")
     lines.append("=== the debug lines of this attempt follow")
     return "\n".join(lines)
 
@@ -131,16 +159,21 @@ def capture(conn, attempt, run_id, stage, unit, kind):
         yield None
         return
     path = debug_path(attempt.row, unit, attempt.number)
-    try:
-        os.makedirs(os.path.dirname(path), mode=0o770, exist_ok=True)
-        _prune()
-        before = attempt.previous()
-    except OSError as exc:
-        log.debug(f"The debug folder for unit {unit} was not made ({exc}).", area="queue")
+    if path is None:
         yield None
         return
-    with log.captured(path, rotate=(FILE_BYTES, FILE_COPIES), header=_header(attempt, run_id, stage, unit, kind, before)) as written:
-        if written:
-            from planetgen.queue import runrecord
-            runrecord.log(conn, run_id, f"unit {unit} is at attempt {attempt.number}: its debug log is {written}", "info", "unit-debug-file", stage=stage, unit=unit)
-        yield written
+    with contextlib.ExitStack() as held:
+        try:
+            where = held.enter_context(log.opened_folder(os.path.dirname(path)))
+        except OSError as exc:
+            log.debug(f"The debug folder for unit {unit} was not made ({exc}).", area="queue")
+            yield None
+            return
+        _prune(where)
+        before = attempt.previous()
+        header = _header(attempt, run_id, stage, unit, kind, before, where, os.path.dirname(path))
+        with log.captured(path, rotate=(FILE_BYTES, FILE_COPIES), header=header, dir_fd=where) as written:
+            if written:
+                from planetgen.queue import runrecord
+                runrecord.log(conn, run_id, f"unit {unit} is at attempt {attempt.number}: its debug log is {written}", "info", "unit-debug-file", stage=stage, unit=unit)
+            yield written

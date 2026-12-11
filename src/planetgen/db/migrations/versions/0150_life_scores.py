@@ -36,12 +36,15 @@ _SELECT = """
     FROM {table}
     WHERE id > :last AND phi4 IS NOT NULL AND life_microbial IS NULL
     ORDER BY id LIMIT :n"""
+"""str: One page of the scored rows that have no life scores yet (`{table}` is filled per table)."""
 
 
 def scores_at_v150(phi_bio, phi_cpx, stage, milestone_age_gyr, system_age_gyr):
     """`life_scores.scores` as v150 had it (the later class switch, v175, gave Flora and Fauna their own rules), kept here so the
     migration stays what it was."""
     def from_likelihood(likelihood):
+        """A likelihood as a score: 0 with none or below `HABITABILITY_LIFE_SCORE_MIN`, else its share of `LIFE_SCORE_MAX`,
+        rounded up (at least 1)."""
         if likelihood is None or likelihood < tuning.HABITABILITY_LIFE_SCORE_MIN:
             return 0
         return max(1, min(tuning.LIFE_SCORE_MAX, math.ceil(tuning.LIFE_SCORE_MAX * likelihood)))
@@ -77,6 +80,8 @@ def worked_out(row):
 
 
 def upgrade():
+    """Adds the four life score columns, works out every scored row's scores from its old ones a page at a time, then drops
+    the old columns."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} TINYINT UNSIGNED NULL" for column in life_scores.FIELDS
@@ -85,7 +90,7 @@ def upgrade():
             connection.execute(sa.text(f"ALTER TABLE {table} {', '.join(changes)}"))
     for table in ("planets", "moons"):
         if not helpers.exists_column(connection, table, "phi_bio"):
-            continue
+            continue    # the old scores are gone: this table was done already
         query = sa.text(_SELECT.format(table=table))
         total = connection.execute(sa.text(
             f"SELECT COUNT(*) FROM {table} WHERE phi4 IS NOT NULL AND life_microbial IS NULL")).scalar()
@@ -97,7 +102,7 @@ def upgrade():
                 break
             connection.execute(sa.text(f"UPDATE {table} SET {assignments} WHERE id = :id"), [
                 {"id": row["id"], **dict(zip(life_scores.FIELDS, worked_out(row)))} for row in rows])
-            connection.commit()
+            connection.commit()    # each page on its own: a restart goes on from the rows still without scores
             last = rows[-1]["id"]
             done += len(rows)
             alembic_runner.report_progress(f"Life scores of {table}", done, total)

@@ -15,6 +15,7 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `phenomenon_scatter.mass_solar` when it is missing; the rows keep NULL."""
     connection = op.get_bind()
     present = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
