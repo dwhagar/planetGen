@@ -130,3 +130,28 @@ def test_a_reduced_belt_s_dry_members_are_enstatite_and_hold_its_own_grains():
     assert REDUCED.grains.get("fayalite", 0.0) < DRY.grains["fayalite"]
     member = bm.member(0.1, 0.5, 1e20, 2.0, SNOW_AU, AL26_POOR, REDUCED)
     assert member.taxon == "E" and member.makeup.components.get("fayalite", 0.0) < 0.05
+
+
+def test_planet_block_takes_the_belt_order_of_a_companions_belt():
+    """TEST.877: a belt of a companion star has its place among that star's belts (here the nearest, 0), the order the belt page and a promoted planet keep, not the fallback 1."""
+    from types import SimpleNamespace
+    from planetgen.describe import belt_member_info
+    from planetgen.generation import belt_ondemand
+
+    def belt():
+        return SimpleNamespace(body_type="a", lagrange_point=None)
+    near, far = belt(), belt()
+    system = SimpleNamespace(primary=SimpleNamespace(orbiters=[]), hosts=[("A", []), ("B", [near, far])])
+    seen = {}
+
+    def planet_of_rank(system_, star, belt_, order, rank):
+        seen["order"] = order
+        raise RuntimeError("stop")
+    original = belt_ondemand.planet_of_rank
+    belt_ondemand.planet_of_rank = planet_of_rank
+    try:
+        with pytest.raises(RuntimeError):
+            belt_member_info.planet_block(system, "B", near, 3)
+    finally:
+        belt_ondemand.planet_of_rank = original
+    assert seen["order"] == 0

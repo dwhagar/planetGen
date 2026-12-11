@@ -175,3 +175,17 @@ def test_territories_grow_to_systems_filled_after_the_first_pass(mysql_config, c
     # then still has multicellular life).
     on_late = conn.execute("SELECT COUNT(*) AS n FROM species WHERE star_system_id = ?", (late,)).fetchone()["n"]
     assert counts["new_species"] == on_late
+
+
+@pytest.mark.parametrize("order", [[(1, 10), (2, 10)], [(2, 10), (1, 10)]])
+def test_two_capitals_in_one_system_go_to_the_lowest_polity_id(order):
+    """TEST.877: the tie at distance 0 is the lowest id, whichever order the rows come in."""
+    owners = {}
+    model.hold_capitals(owners, order)
+    assert owners == {10: (1, 0.0)}
+
+
+def test_a_capital_system_replaces_a_farther_claim_but_not_a_capital_claim():
+    owners = {10: (5, 3.0), 11: (6, 0.0)}
+    model.hold_capitals(owners, [(2, 11), (1, 10)])
+    assert owners == {10: (1, 0.0), 11: (6, 0.0)}
