@@ -22119,7 +22119,7 @@
           "fields": [
             [
               "What it is",
-              "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass)"
+              "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass; and, for GEN.1971, a star heavier than the heaviest node of a track that has samples, which holds that node's shares of the main-sequence lifetime at each landmark, with no extrapolation)"
             ],
             [
               "The range it moves in",
@@ -22150,7 +22150,7 @@
           "tier_code": "T5",
           "tweak": "L1",
           "unread": null,
-          "what": "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass)"
+          "what": "evolved_tracks.MASS_NODES_SOL (130 log-spaced masses from 0.8 to 300) and the linear mapping of each generator window onto a stretch of the track's equivalent evolutionary points (and, for GEN.940, the straight-line fall of the mass of a star of 6.5 solar masses and more, whose track stops before the thermal pulses, over its asymptotic window to the white dwarf mass; and, for GEN.1971, a star heavier than the heaviest node of a track that has samples, which holds that node's shares of the main-sequence lifetime at each landmark, with no extrapolation)"
         },
         {
           "burn_down": null,
