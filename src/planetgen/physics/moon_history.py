@@ -183,7 +183,8 @@ def apply(planet, primary_mass_kg):
         # (`moon_orbits.inspiral_times_s`): one that falls in less than the age of the system is lost to its planet at that time (a `FallenMoon`, its ring material), the others stay
         # as they were born, and the planet's spin is the one it would have without them
         planet.build.moon_history_unfinished = True      # recorded, so a census counts the planets read by the inspiral time alone
-        born = [moon for moon in born if not isinstance(moon, LostMoon)]      # a stand-in is no body of the system
+        max_moon_radius, max_moon_mass = planets.moon_size_limits(planet)
+        born = [moon for moon in born if not isinstance(moon, LostMoon) and moon.radius <= max_moon_radius and moon.mass <= max_moon_mass]      # a stand-in is no body of the system; a moon the size rule dropped does not come back (GEN.1856, GEN.2065)
         times = moon_orbits.inspiral_times_s(body, star, body_spin.dissipation_of(planet, body), [moon_orbits.Moon(m.mass, m._birth_distance_au * constants.AU_TO_M, density_kg_m3(m), retrograde(m)) for m in born],
                                              birth[0], body_spin.thermal_tide_of(planet, star))
         lost = [(moon, t) for moon, t in zip(born, times) if t < age_s]
