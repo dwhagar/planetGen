@@ -80,7 +80,7 @@ from planetgen import tuning
 from planetgen.galaxy import resident_mass, bubble_field as bubbleField, component_field as componentField, dials, components as galaxyComponents, containment, mass_chain as massChain, nebula_field as nebulaField, object_uid as objectUid, scales, scatter_limits as scatterLimits, seed as galaxySeed, shape_draw, uid as galaxyUid, version_key as versionKey
 from planetgen.physics import activity, atmosphere, bulk_mass, constants as physical_constants, climate_draws, habitability, habitability_world, hydrosphere, insolation, interior_heat, kepler, magnetism, pre_main_sequence, radiation, radiogenic, spin
 from planetgen.physics import nebula_columns as nebulaColumns, oddities, phosphorus_budget
-from planetgen.physics import stellar_library
+from planetgen.physics import belt_pairs, stellar_library
 from planetgen.physics import body_history, effect_ledger, moon_history, isotope_record, light_ledger, ore_deposits
 from planetgen.physics import aerosols, body_colour, belt_history, body_strength, bulk_composition, comet_coma, class_code, core_composition, daylight, giant_interior, adaptation_record, exosphere, life_ages, life_classes, moon_composition, ocean_tides, orbit_elements, planet_type, rings, surface_composition
 from planetgen.generation import generator_battery as generatorBattery, irregular_moons
@@ -3732,12 +3732,12 @@ def insert_asteroid_belt(conn, belt: AsteroidBelt, star_system_id, orbital_index
         conn.execute(
             "INSERT INTO belt_members (belt_id, member_rank, mass_kg, radius_km, distance_km, eccentricity, inclination_deg, ascending_node_deg, arg_periapsis_deg,"
             " mean_anomaly_deg, taxon, density_g_cm3, rock_fraction, metal_fraction, water_fraction, ice_fraction, status, soter_mu, scatter_tag,"
-            " roundness_ratio, yield_strength_pa, binding_energy_j)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " roundness_ratio, yield_strength_pa, binding_energy_j, pair_rank, pair_separation_m, pair_period_s, pair_eccentricity, pair_offset_m)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (belt_id, member["rank"], member["mass_kg"], member["radius_km"], member["distance_au"] * _AU_KM, member["eccentricity"], member["inclination_deg"],
              member["node_deg"], member["periapsis_deg"], member["anomaly_deg"], member["taxon"], member["density_g_cm3"], member["rock_fraction"],
              member["metal_fraction"], member["water_fraction"], member["ice_fraction"], member["status"], member["soter_mu"], member["scatter_tag"],
-             member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"]),
+             member["roundness_ratio"], member["yield_strength_pa"], member["binding_energy_j"], *(member[key] for key in belt_pairs.PAIR_KEYS)),
         )
 
     return belt_id
@@ -10600,7 +10600,8 @@ def _belt_row_to_dict(row, composition_pairs, member_rows=()):
                         "periapsis_deg": m["arg_periapsis_deg"], "anomaly_deg": m["mean_anomaly_deg"], "taxon": m["taxon"], "density_g_cm3": m["density_g_cm3"],
                         "rock_fraction": m["rock_fraction"], "metal_fraction": m["metal_fraction"], "water_fraction": m["water_fraction"],
                         "ice_fraction": m["ice_fraction"], "status": m["status"], "soter_mu": m["soter_mu"], "scatter_tag": m["scatter_tag"],
-                        "roundness_ratio": m["roundness_ratio"], "yield_strength_pa": m["yield_strength_pa"], "binding_energy_j": m["binding_energy_j"]} for m in member_rows]
+                        "roundness_ratio": m["roundness_ratio"], "yield_strength_pa": m["yield_strength_pa"], "binding_energy_j": m["binding_energy_j"],
+                        **{key: m[key] for key in belt_pairs.PAIR_KEYS}} for m in member_rows]
     return data
 
 
