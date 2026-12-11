@@ -31,6 +31,7 @@ from planetgen.util import draw
 from planetgen.util import log
 from planetgen.names.wordsalad import LazySaladName
 from planetgen.generation.mass_object import GALACTIC_MOTION_UNITS
+from planetgen.generation.phenomena import small_body_age
 from planetgen.generation.planetary_object import PlanetaryObject
 from planetgen.generation.small_body import SmallBody
 from planetgen.util.format import format_flux_w_m2, format_number
@@ -232,12 +233,16 @@ class InterstellarComet(SmallBody):
         velocity_kms (float): Hyperbolic excess speed, in km/s.
         is_active (bool): Whether it currently shows a coma/tail from
             sublimating ices.
+        age_gy (float): The age of its material, Gy (GEN.2046, `small_body_age`); `None` for a comet read back from a row made before v290.
     """
+
+    age_gy = None
+    """float or None: Set by `__init__`; `None` on a comet read back from a row that has none."""
 
     FIELD_UNITS = {
         "name": "text", "flavor_key": "text", "nucleus_diameter_km": "km", "mass_kg": "kg", "velocity_kms": "km_s", "is_active": "flag",
         "density_g_cm3": "g_cm3", "ice_mass_fraction": "frac", "roundness_ratio": "ratio", "yield_strength_pa": "Pa", "binding_energy_j": "J",
-        **comet_coma.UNITS, "carbon_chain_depleted": "flag", **GALACTIC_MOTION_UNITS, "rotation_period_hours": "h", **spin.SPIN_UNITS,
+        **comet_coma.UNITS, "carbon_chain_depleted": "flag", "age_gy": "Gyr", **GALACTIC_MOTION_UNITS, "rotation_period_hours": "h", **spin.SPIN_UNITS,
     }
     SERIALIZABLE_FIELDS = list(FIELD_UNITS)
     """Every attribute set by `__init__`, with its native unit (GEN.570), excluding `system_config` (a
@@ -282,6 +287,7 @@ class InterstellarComet(SmallBody):
         body_strength.generate_comet(self)    # GEN.1162: its density, ice share, roundness ratio, strength and binding energy
         comet_coma.generate(self)    # GEN.455: the coma of an active comet, on a stream of its own (an interstellar comet has no host: the Sun's far ultraviolet)
         self.carbon_chain_depleted = bool(self.makeup.detail["carbon_chain_depleted"])    # GEN.1227: the flag the nucleus was drawn with (no draw), which the coma rows do not hold
+        self.age_gy = small_body_age.draw_age_gy(system_config, f"comet:{float(self.nucleus_diameter_km)!r}:{float(self.mass_kg)!r}:{float(self.velocity_kms)!r}")    # GEN.2046: the age of its material, on a stream of its own (no other draw moves)
 
         self.set_galactic_motion()
         # GEN.104: a small body's spin, YORP-tilted from the galactic pole.

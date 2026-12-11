@@ -238,7 +238,7 @@ TABLES = {
     "asteroid_fields": {
         "id": ("id", "sector_id", "origin_event_id", "inside_nebula_id", "inside_remnant_id"),
         "ly": ("radius_ly",),
-        "Gyr": ("galactic_orbital_period_gy",),
+        "Gyr": ("galactic_orbital_period_gy", "age_gy"),
         "deg": ("galactic_orbital_phase_deg",),
         "yr": ("galactic_min_update_interval_years", "birth_age_yr"),
         "unix_s": ("epoch_unix", "next_update_due", "formed_at"),
@@ -499,7 +499,7 @@ TABLES = {
         "km": ("nucleus_diameter_km",),
         "km_s": ("velocity_kms", "velocity_x_kms", "velocity_y_kms", "velocity_z_kms", "coma_outflow_1au_kms"),
         "flag": ("is_active", "carbon_chain_depleted"),
-        "Gyr": ("galactic_orbital_period_gy",),
+        "Gyr": ("galactic_orbital_period_gy", "age_gy"),
         "deg": ("galactic_orbital_phase_deg", "axial_tilt_deg"),
         "yr": ("galactic_min_update_interval_years",),
         "unix_s": ("epoch_unix", "next_update_due"),
