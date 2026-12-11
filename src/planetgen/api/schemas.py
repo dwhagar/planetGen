@@ -197,7 +197,11 @@ class SystemRecipe(Body):
     @field_validator("name")
     @classmethod
     def _recipe_name(cls, value):
-        """A name given in the recipe is at most `SYSTEM_NAME_MAX_LENGTH` characters."""
+        """A name given in the recipe has a character that is not white space, as a rename's does (`Rename`; a blank one ended the
+        naming of the whole system, GEN.2054; an empty one is no name and draws one, as before), and is at most
+        `SYSTEM_NAME_MAX_LENGTH` characters."""
+        if value and not value.strip():
+            raise ValueError("'name' has nothing but white space in it; send a name, or leave 'name' out to draw one")
         return _at_most(value, SYSTEM_NAME_MAX_LENGTH)
 
     @model_validator(mode="after")
