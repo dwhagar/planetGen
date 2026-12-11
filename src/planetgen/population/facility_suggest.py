@@ -60,7 +60,7 @@ def _noise(facility_id, dimension):
 
 
 def color_for(score):
-    """The colour word of a 0 to 1 score."""
+    """The color word of a 0 to 1 score."""
     if score >= tuning.FACILITY_RATING_GREEN:
         return "green"
     return "yellow" if score >= tuning.FACILITY_RATING_YELLOW else "red"
@@ -85,7 +85,7 @@ def scores(inputs, facility_id):
 
 
 def suggest(inputs, facility_id):
-    """`{dimension: colour word}` for a facility's `gather`ed inputs."""
+    """`{dimension: color word}` for a facility's `gather`ed inputs."""
     return {dimension: color_for(score) for dimension, score in scores(inputs, facility_id).items()}
 
 

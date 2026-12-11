@@ -5,12 +5,13 @@ The trojan swarm of a giant, as the regions at its L4 and L5 (GEN.1150, docs/des
 =================================================================================================================
 
 A giant that swept an outer disk (`belt_birth.hand_on`) holds the part of what it swept that the swept split gives the 1:1 zone (`swept_hand_on.trojan_part`, the scatter's `trojans` row, less what its
-neighbours leave it, GEN.1455). `build` makes that mass the **leading** (L4) and **trailing** (L5) `TrojanRegion` of the giant (`trojan_swarm.draw_regions`: the split between the two, the libration of
+neighbors leave it, GEN.1455). `build` makes that mass the **leading** (L4) and **trailing** (L5) `TrojanRegion` of the giant (`trojan_swarm.draw_regions`: the split between the two, the libration of
 each region's bodies, its mean eccentricity and inclination). A region is a belt-like object: the mass the star's age of collisions leaves of its share, its largest body, its composition (the
 belt's, drawn at the giant's distance), and a stretch of orbit radii about the giant's own (the region's mean eccentricity either side). Nothing here sets how often a giant has a swarm; a giant
 that swept no outer disk has none, and a swarm under `belt_birth.MIN_PRESENT_MASS_EARTH` is not kept (as a belt of that little is not).
 
-A region is made once the system is final (after the spacing pass, the irregular moons and the comets), so the pass never sees a body sharing a giant's orbit, and it is placed in the list of its host.
+A region is made once the system is final (after the spacing pass, the trojan planets and the irregular moons, before the comets), so the pass never sees a body sharing a giant's orbit, and it is put at the end
+of the list of the star its host orbits (`StarSystem._add_trojan_regions`).
 It has no members in this slice. It is stored as a row of `asteroid_belts` whose parent is its host planet (`parent_type` `planet`), with the columns `lagrange_point`, `libration_amplitude_deg`,
 `libration_phase_deg`, `mean_eccentricity` and `mean_inclination_deg`.
 """

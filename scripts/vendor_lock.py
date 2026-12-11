@@ -1,7 +1,7 @@
 """Write or check src/html/static/vendor/VENDORED.json (OPS.35), the lock of the libraries the site ships itself.
 
 Per package: its version, the npm `dist.integrity` of the release it was taken from, the tool it was built with (the
-bundles are made with esbuild), its licence, the libraries of other authors bundled into it, and the SHA-256 of
+bundles are made with esbuild), its license, the libraries of other authors bundled into it, and the SHA-256 of
 every file shipped for it. `tests/test_vendored_lock.py` hashes every file under `vendor/` against it, so an
 accidental edit, a stale file or an unlisted file fails a test, and a reviewer sees in the lock's diff exactly what a
 vendor bump changed.
@@ -16,6 +16,7 @@ already in the lock at the same version keeps its recorded string, so a rewrite 
 package. `scripts/vendor_shoelace.py` calls this when it has copied Shoelace.
 """
 
+import argparse
 import hashlib
 import json
 import os
@@ -23,7 +24,9 @@ import subprocess
 import sys
 
 VENDOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "html", "static", "vendor")
+"""str: The folder of the libraries the site ships, `src/html/static/vendor/`."""
 LOCK = os.path.join(VENDOR, "VENDORED.json")
+"""str: The lock this writes and checks."""
 NOT_LOCKED = ("VENDORED.json", "THIRD_PARTY_NOTICES.txt")
 """tuple: Files under vendor/ that are not libraries."""
 
@@ -32,6 +35,7 @@ ESBUILD = "esbuild 0.28.2"
 three.module.min.js and both TanStack files byte for byte (checked 2026-10-24)."""
 
 COPIED = "not rebuilt: the files are copied from the npm package"
+"""str: The `built_with` of a package whose files are taken from its npm release as they are."""
 
 PACKAGES = (
     {"package": "three", "version": "0.186.0", "license": "MIT", "built_with": ESBUILD,
@@ -57,6 +61,7 @@ PACKAGES = (
 
 
 def sha256_of(path):
+    """The SHA-256 of a file's bytes, as hex, read a megabyte at a time."""
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -76,7 +81,8 @@ def shipped_files():
 
 
 def files_of(entry, shipped):
-    """The shipped files an entry covers, `{path: sha256}`."""
+    """The shipped files an entry covers, `{path: sha256}`: each file it names, and every shipped file under a folder it
+    names (a name ending in `/`)."""
     paths = [p for want in entry["files"] for p in (
         [q for q in shipped if q.startswith(want)] if want.endswith("/") else [want])]
     return {path: sha256_of(os.path.join(VENDOR, path)) for path in sorted(paths)}
@@ -93,7 +99,8 @@ def integrity_of(entry, old):
 
 
 def build(old=None):
-    """The lock as a dict."""
+    """The lock as a dict: for each package of PACKAGES its version, integrity string, builder, license, the libraries
+    bundled into it and the SHA-256 of each of its files. `old` is the lock as it was, whose integrity strings are kept."""
     old = old or {}
     shipped = shipped_files()
     packages = []
@@ -109,6 +116,7 @@ def build(old=None):
 
 
 def read_lock():
+    """The lock as committed, or `{}` when there is none yet."""
     try:
         with open(LOCK, encoding="utf-8") as handle:
             return json.load(handle)
@@ -117,6 +125,7 @@ def read_lock():
 
 
 def render(lock):
+    """The lock's text: JSON indented by two, the keys in the order `build` gives them, and a closing newline."""
     return json.dumps(lock, indent=2, sort_keys=False) + "\n"
 
 
@@ -142,8 +151,16 @@ def differences():
     return problems
 
 
+def command_line(argv=None):
+    """The options of the script (OPS.398: any argument, `--help` among them, rewrote the lock): `--check`; an unknown option is an error and `--help` prints the usage and exits."""
+    parser = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
+    parser.add_argument("--check", action="store_true", help="exit 1 and say what differs, change nothing")
+    return parser.parse_args(argv)
+
+
+# `--check` prints what differs (or that the lock matches) and exits 1 when anything does; without it the lock is rewritten.
 if __name__ == "__main__":
-    if "--check" in sys.argv[1:]:
+    if command_line().check:
         found = differences()
         print("\n".join(found) if found else "the lock matches")
         sys.exit(1 if found else 0)

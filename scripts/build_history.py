@@ -12,11 +12,13 @@ compares it with its sources. Run it (in a full clone) when the record should be
 What it writes
 ==============
 * `README.md`: the index, the method and the as-of commit.
-* `timeline.md`: commits, releases, items filed, items retired and pull requests per week, by category of work.
+* `timeline.md`: commits, releases, items filed, items retired, pull requests and train commits per week, and the work by
+  category.
 * `releases-YYYY-MM.md`: every release headline of CHANGELOG.md, day by day (the headline is "the single best feature
   that release brought").
 * `items-<CATEGORY>.md`: the life of every item ID that appears in a commit title: the first and last date, whether it
-  is open in `docs/TODO.md` now, the pull requests, and the commit titles in order.
+  is open in `docs/TODO.md` now, and the commit titles in order, with their pull requests (the first six and the last five
+  of an item with more than twelve).
 * `dropped-and-closed.md`: every commit that retired, dropped, closed, rejected, reverted or replaced something, with the
   items named, so a path that was tried and left is findable.
 * `decisions-YYYY-MM.md`: every sentence in the documents that names Boss and a date (the choices as they were made),
@@ -38,15 +40,22 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "history")
+"""str: The folder this writes."""
 ID = re.compile(r"\b(UX|MAP|NAV|GEN|PERF|DB|API|ADM|SEC|TEST|USR|OPS|DOC|VIEW|POP)\.(\d+)\b")
+"""re.Pattern: An item ID; group 1 is its category and group 2 its number."""
 PR = re.compile(r"\(#(\d+)\)\s*$")
+"""re.Pattern: The pull request number a squash-merged commit title ends with."""
 DROP = re.compile(r"\b(retire[ds]?|drop(?:ped|s)?|close[ds]?|reject(?:ed|s)?|revert(?:ed|s)?|replace[ds]?|supersede[ds]?|abandon(?:ed)?|withdraw[ns]?|"
                   r"delete[ds]?|remove[ds]?|not built|as a finding|won'?t|no longer)\b", re.I)
+"""re.Pattern: A word of a commit title that retires, drops, closes or replaces something."""
 CATEGORIES = {"UX": "Web pages", "MAP": "Maps", "NAV": "Navigation", "GEN": "Generation and physics", "PERF": "Speed",
               "DB": "Database", "API": "API", "ADM": "Admin", "SEC": "Security", "TEST": "Tests", "USR": "Accounts",
               "OPS": "Operations", "DOC": "Documentation", "VIEW": "Views", "POP": "Population"}
+"""dict: Each category of item IDs to what its work is, in the order the pages list them."""
 DECISION = re.compile(r"(Boss[^.\n]{0,100}20\d\d-\d\d-\d\d|20\d\d-\d\d-\d\d[^.\n]{0,100}Boss)")
+"""re.Pattern: Boss and a date at most 100 characters apart, with no full stop between them."""
 DATE = re.compile(r"20\d\d-\d\d-\d\d")
+"""re.Pattern: A date."""
 
 
 def american(text):
@@ -70,6 +79,7 @@ def citations_by_id(name, text):
 
 
 def git(*args):
+    """The output of `git` run with `args` in the checkout."""
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout
 
 
@@ -85,6 +95,8 @@ def commits():
 
 
 def write(name, lines):
+    """Writes the page `name` under `OUT` from `lines`, in American spelling and with its sources named by name made
+    IDs."""
     os.makedirs(OUT, exist_ok=True)
     text = american("\n".join(lines) + "\n")
     text = citations_by_id("docs/history/" + name, text)
@@ -93,22 +105,26 @@ def write(name, lines):
 
 
 def esc(text):
+    """`text` safe in a Markdown table: its bars escaped and its `<` made an entity."""
     return text.replace("|", "\\|").replace("<", "&lt;")
 
 
 def week_of(date):
+    """The Monday of the week of the date `date`, both as `YYYY-MM-DD`."""
     d = datetime.date.fromisoformat(date)
     start = d - datetime.timedelta(days=d.weekday())
     return start.isoformat()
 
 
 def open_items():
-    """Item IDs written as an open item in docs/TODO.md."""
+    """The item IDs docs/TODO.md lists as items (a `- [ ]` or `- [x]` line), which are the open ones."""
     with open(os.path.join(ROOT, "docs", "TODO.md"), encoding="utf-8") as handle:
         return set(m.group(1) for m in re.finditer(r"^\s*- \[[ x]\] \*\*([A-Z]+\.\d+) ", handle.read(), re.M))
 
 
 def build():
+    """Writes every page of the history. Returns the numbers of commits, of items named in commit titles and of dated
+    decisions."""
     log = commits()
     live = open_items()
     head = git("rev-parse", "--short", "HEAD").strip()
@@ -274,6 +290,7 @@ def build():
 
 
 def main(argv=None):
+    """Builds the history and prints its counts. Returns 0."""
     commits_count, item_count, decision_count = build()
     print(f"docs/history: {commits_count} commits, {item_count} items, {decision_count} decisions")
     return 0

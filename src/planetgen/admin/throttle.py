@@ -18,7 +18,9 @@ Two counters guard every password check:
   since PR #131): 10 free failures, then 1 s doubling to 15 minutes; an
   hour without failures starts over; a successful login clears it.
   Unknown usernames are counted like real ones, so a lock never reveals
-  which usernames exist.
+  which usernames exist. Every spelling the accounts table takes as one
+  name (`ädmîñ` and `ＡＤＭＩＮ` sign in to `admin`) is one count
+  (`normalize_username`, SEC.58).
 
 While either is locked a login is refused with 429 before the password
 is checked. Both live in Redis (`RedisStore`), the same server as
@@ -35,6 +37,7 @@ import json
 import math
 import threading
 import time
+import unicodedata
 from collections import namedtuple
 
 SCOPE_IP = "ip"
@@ -83,9 +86,23 @@ and then the oldest unlocked ones go first."""
 # ---------------------------------------------------------------------
 
 def normalize_username(username):
-    """The key a username is counted under: stripped, case-folded and
-    cut to `MAX_SUBJECT_LENGTH`, so `Admin` and `admin ` share a count."""
-    return (username or "").strip().casefold()[:MAX_SUBJECT_LENGTH]
+    """
+    The key a username is counted under: the name folded the way the
+    accounts table compares names (`admin_users.username` is
+    `utf8mb4_unicode_ci`, blind to case, accents and width, SEC.58), so
+    the spellings that reach one account share one count: case-folded,
+    compatibility forms turned into their plain letters (NFKD: full-width
+    `ＡＤＭＩＮ`, ligatures), accents and other marks dropped, and the
+    control and format characters the collation ignores (a zero-width
+    space) dropped; then stripped and cut to `MAX_SUBJECT_LENGTH`.
+    `Admin`, `admin ` and `ädmîñ` share a count. A caller that can read
+    the accounts first turns the typed name into the account's own
+    (`api.loginguard.account_name`), which covers the equalities no fold
+    here reaches.
+    """
+    decomposed = unicodedata.normalize("NFKD", (username or "").casefold())
+    kept = "".join(ch for ch in decomposed if unicodedata.category(ch)[0] not in "MC")
+    return kept.strip()[:MAX_SUBJECT_LENGTH]
 
 
 def parse_allowlist(entries):

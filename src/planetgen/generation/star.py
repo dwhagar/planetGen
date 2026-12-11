@@ -35,6 +35,7 @@ from planetgen.physics.orbits import calculate_habitable_zone
 from planetgen.util.checks import finite_domain
 from planetgen.physics import unit_registry as units
 
+# The unit converters the star needs, looked up once when the module loads.
 _percm3_to_perm3 = units.converter("cm-3", "m-3")
 _m_to_au = units.converter("m", "au")
 _kg_to_msun = units.converter("kg", "Msun")
@@ -104,9 +105,9 @@ class Star(StellarObject):
     Note: `self.type` here is a full descriptive string (e.g.
     "G2V Yellow Main Sequence Star"), unrelated in shape and purpose to
     `Planet.body_type`/`AsteroidBelt.body_type` (single-character 't'/'g'/'a'
-    discriminators used to tell those two classes apart within `StarSystem`'s
-    mixed `planets` list) -- the two just happen to share a common English
-    word as their name.
+    discriminators used to tell those two classes apart within the mixed list
+    of planets and belts a `StarSystem` keeps for each star, `Host.orbiters`) --
+    the two just happen to share a common English word as their name.
     """
 
     @staticmethod
@@ -180,20 +181,22 @@ class Star(StellarObject):
         Initializes a Star object, generating its properties based on specified constraints.
 
         This constructor orchestrates the creation of a star. It can generate a
-        star randomly or be guided by specific parameters provided through the
-        `config` module. The `config.STAR_TYPE` parameter allows for the creation
-        of a star with a specific spectral class, subclass, and Yerkes
-        classification (e.g., 'G2V'). If `config.LARGE_STAR` is True, this
-        influences the star's initial generation to favor larger, more massive
-        stars.
+        star randomly or be guided by the settings of the shared `SystemConfig`.
+        Its `STAR_TYPE` asks for a star of a specific spectral class, subclass and
+        Yerkes classification (e.g., 'G2V'). If its `LARGE_STAR` is True, the mass
+        is drawn from `tuning.LARGE_STAR_MIN_MASS_SOL` up; if it is False, a star
+        born that massive is drawn again.
 
-        If a `name` is provided, it will be used for the star; otherwise, a
-        random name will be generated using `generate_phoneme_salad_name`.
+        If a `name` is provided, it is used for the star; otherwise the name is a
+        word salad drawn the first time it is read (`names.wordsalad.LazySaladName`,
+        PERF.43).
 
         Once the core properties (`type`, `radius`, `mass`, `temperature`, `luminosity`)
-        are established by `generate_star()`, this constructor calculates derived
-        properties such as the `age`, `lifespan`, `habitable_zone`,
-        `system_perimeter` (Hill sphere), and `heliosphere_radius`.
+        are established by `generate_star()`, `_finish_init` sets the rest: the `age`
+        and `lifespan` the model fixed with them, the `habitable_zone`, the
+        `system_perimeter` (Hill sphere), the galactic orbit, the spin, the activity,
+        the `heliosphere_radius`, the [Fe/H], the evolutionary state, the snow line
+        and a young star's disk.
 
         Args:
             system_config (SystemConfig): The shared SystemConfig object for the system.
@@ -264,7 +267,7 @@ class Star(StellarObject):
         # GEN.158: [Fe/H], from its own stream so no older draw moves.
         self.metallicity_fe_h = kwargs.get('metallicity_fe_h')
         if self.metallicity_fe_h is None:
-            # A horizontal-branch star's [Fe/H] was drawn with its colour (GEN.286).
+            # A horizontal-branch star's [Fe/H] was drawn with its color (GEN.286).
             self.metallicity_fe_h = self._model_fe_h
         if self.metallicity_fe_h is None:
             self.metallicity_fe_h = metallicity.sample_fe_h(
@@ -293,19 +296,20 @@ class Star(StellarObject):
     def _generate_from_population_model(self, initial_mass_sol=None, age_gy=None, fe_h=None):
         """
         Sets this star's properties from the population model
-        (`stellarEvolution`): a Kroupa-IMF mass and a star-formation-history
+        (`physics/stellar_evolution.py`): a mass from the mass function of a
+        system's primary (`physics/imf.py`) and a star-formation-history
         age (or the given ones), evolved to its present state. The letter,
         subclass and Yerkes class follow from the resulting temperature and
         luminosity; the radius from Stefan-Boltzmann (a white dwarf's from
         its mass-radius relation). Also fixes `age`/`lifespan` (read by
-        `__init__`),
+        `_finish_init`),
         `initial_mass_sol` (a binary secondary's mass is a fraction of it)
         and `phase_end_age_gy` (the age the star is drawn at stays
         inside the present phase).
 
         `+large_star` truncates the IMF at `LARGE_STAR_MIN_MASS_SOL`, and a
         primary that has already collapsed to a neutron star or black hole
-        is redrawn (see `stellarEvolution.sample_living_star`). The config's
+        is redrawn (see `stellar_evolution.sample_living_star`). The config's
         `POPULATION` sets the age range and `MAX_STAR_LUMINOSITY_SOL` redraws
         any star at least that bright.
         """
@@ -321,6 +325,7 @@ class Star(StellarObject):
             age = age_gy if age_gy is not None else age_metallicity.tilted_age(
                 fe_h, population, lambda: sample_star_age_gy(age_bias), draw)
             def evolved(mass_sol):
+                """The state of a star born with `mass_sol` at this age and [Fe/H] (`evolve_star`); `None` for one that has collapsed by then."""
                 return evolve_star(mass_sol, age, fe_h=fe_h, population=population, fe_h_peaks=fe_h_peaks,
                                    galactic_center_dist_ly=self.galactic_center_dist_ly)
             state = evolved(initial_mass_sol)
@@ -339,6 +344,7 @@ class Star(StellarObject):
             max_luminosity_sol = getattr(self.system_config, "MAX_STAR_LUMINOSITY_SOL", None)
             max_mass_sol = getattr(self.system_config, "MAX_STAR_MASS_SOL", None)
             def living(large_star):
+                """`(initial mass, age, state)` of a random living star under this system's settings (`sample_living_star`), a large one when `large_star` is True."""
                 return sample_living_star(
                     age_bias, large_star, habitable_host=habitable_host,
                     population=population, max_luminosity_sol=max_luminosity_sol, max_mass_sol=max_mass_sol,
@@ -364,7 +370,7 @@ class Star(StellarObject):
 
     def _apply_params(self, params):
         """Sets this star's generated properties from a `star_params` dict
-        (see `stellarEvolution.star_params`), rolling nothing."""
+        (see `stellar_evolution.star_params`), rolling nothing."""
         self.type = params["type"]
         self.yerkes_class = params["yerkes_class"]
         self.radius = params["radius_km"]
@@ -381,7 +387,7 @@ class Star(StellarObject):
     @classmethod
     def from_params(cls, params, system_config, name=None, **kwargs):
         """
-        Builds a real `Star` from a `stellarEvolution.star_params` dict (a
+        Builds a real `Star` from a `stellar_evolution.star_params` dict (a
         pre-placed bright star read back from storage, or a draw from
         `star_population`) without re-rolling any of its generated
         properties: only the derived ones (habitable zone, Hill sphere,
@@ -416,9 +422,9 @@ class Star(StellarObject):
     def generate_star(self, initial_mass_sol=None, age_gy=None, fe_h=None):
         """
         Generates the physical properties of the star from the population
-        model in `stellarEvolution.py`, either at random (see
+        model in `physics/stellar_evolution.py`, either at random (see
         `_generate_from_population_model`) or, for a specified
-        `config.STAR_TYPE`, as a star of that type the same model makes (see
+        `SystemConfig.STAR_TYPE`, as a star of that type the same model makes (see
         `_generate_forced_type`). `initial_mass_sol`/`age_gy` pin the random
         model's mass and age (a binary secondary: a fraction of the primary's
         initial mass, at the primary's age).
@@ -430,7 +436,7 @@ class Star(StellarObject):
 
     def _generate_forced_type(self, fe_h=None):
         """
-        Sets this star's properties from a forced `config.STAR_TYPE` (GEN.941), e.g. 'G2V': a star of that spectral
+        Sets this star's properties from a forced `SystemConfig.STAR_TYPE` (GEN.941), e.g. 'G2V': a star of that spectral
         letter, subclass and Yerkes class drawn from the population model (`forced_star.sample`), so its mass,
         luminosity, age and lifespan are the model's. A type the model never makes (a B giant) is the model's nearest
         star of that Yerkes class by temperature, at the temperature the type stands for, and says so in the log.

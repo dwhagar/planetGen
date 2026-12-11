@@ -1,6 +1,6 @@
 """The scalar galactic speed is dropped; the movement vector is the one record (GEN.336).
 
-Schema v103. Revision 0101 (DB.55) gave every free object a movement vector (`velocity_x/y/z_kms`, galactic axes) and
+Schema v103. Revision 0102 (DB.55) gave every free object a movement vector (`velocity_x/y/z_kms`, galactic axes) and
 backfilled it from the scalar `galactic_orbital_speed_kms` as the tangent of the galaxy's rotation at the same speed.
 The code now writes and reads the vector (a speed is its length: `store._speed_kms`), so the scalar goes from `stars`,
 `black_holes`, `neutron_stars`, `nebulae`, `supernova_remnants`, `rogue_planets`, `interstellar_comets` and
@@ -34,6 +34,7 @@ DROPS = {
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has a column named `column`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -41,6 +42,7 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Drops each column of `DROPS` that is still there."""
     connection = op.get_bind()
     for table, column in DROPS.items():
         if _has_column(connection, table, column):

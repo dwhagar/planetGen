@@ -24,9 +24,11 @@ _BODY_COLUMNS = (
     ("l_solv", "DOUBLE"), ("l_chem", "DOUBLE"), ("l_ener", "DOUBLE"), ("l_rad", "DOUBLE"),
     ("equipment_tier", "TINYINT"), ("hab_note", "VARCHAR(255)"), ("energy_flux_w_m2", "DOUBLE"),
 )
+"""tuple: `(column, definition)` of the habitability columns `planets` and `moons` gain, in table order."""
 
 
 def _has_column(connection, table, column):
+    """The count of columns named `column` in `table` (0 or 1), from `information_schema`."""
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -34,6 +36,7 @@ def _has_column(connection, table, column):
 
 
 def _add(connection, table, columns, after):
+    """Adds `columns` to `table` one after another from `after`, unless its first column is there already."""
     if _has_column(connection, table, columns[0][0]):
         return
     clauses = []
@@ -44,6 +47,7 @@ def _add(connection, table, columns, after):
 
 
 def upgrade():
+    """Adds the habitability columns to `planets` and `moons` after `ozone_loss_flag`, all NULL."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         _add(connection, table, _BODY_COLUMNS, "ozone_loss_flag")

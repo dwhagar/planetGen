@@ -17,20 +17,26 @@ branch_labels = None
 depends_on = None
 
 CHECK = "chk_galaxy_shape_scatter_limits"
+"""str: The name of the one CHECK on the three settings."""
 COLUMNS = (
     ("core_min_luminosity_sol", "DOUBLE NULL", "fill_luminosity_cap_sol"),
     ("core_mass_limit_sol", "DOUBLE NULL", "core_min_luminosity_sol"),
     ("halo_min_luminosity_sol", "DOUBLE NOT NULL DEFAULT 500", "core_mass_limit_sol"),
 )
+"""tuple: `(column, definition, the column it goes after)` of the three settings `galaxy_shape` gains."""
 
 
 def _has_column(connection, name):
+    """Whether `galaxy_shape` has a column named `name`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = 'galaxy_shape' AND COLUMN_NAME = :name"), {"name": name}).scalar())
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `galaxy_shape` lacks, then the CHECK `CHECK` where it is missing (the halo
+    floor at least 50, each core limit NULL or above 0).
+    """
     connection = op.get_bind()
     for name, definition, after in COLUMNS:
         if not _has_column(connection, name):

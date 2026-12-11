@@ -24,9 +24,11 @@ _COMMON = (
     "dust_to_gas", "dust_to_metals", "grain_amorphous_olivine", "grain_amorphous_pyroxene", "grain_crystalline_silicate", "grain_iron", "grain_amorphous_carbon", "grain_graphite", "grain_pah", "grain_sic",
     "grain_ice", "progenitor_mass_sol",
 )
+"""tuple: The DOUBLE columns both tables gain."""
 _REMNANT = (
     "ejecta_mass_sol", "swept_mass_sol", "ejecta_mass_fraction_h", "ejecta_mass_fraction_he", "ejecta_mass_fraction_z", "swept_mass_fraction_h", "swept_mass_fraction_he", "swept_mass_fraction_z",
 )
+"""tuple: The DOUBLE columns only `supernova_remnants` gains: its ejecta and its swept-up gas."""
 _COLUMNS = {"nebulae": _COMMON, "supernova_remnants": _COMMON + _REMNANT}
 """dict: Table -> the DOUBLE columns it gains."""
 
@@ -34,10 +36,13 @@ _READ = {
     "nebulae": "id, name, uid, nebula_class, density_cm3, radius_ly, galactic_radius_pc, center_x_pc, center_y_pc, center_z_pc, hosts",
     "supernova_remnants": "id, name, uid, remnant_class, progenitor_type, compact_remnant_kind, density_cm3, radius_ly, galactic_radius_pc",
 }
+"""dict: Per table, the columns the model reads off a row."""
 BATCH = 500
+"""int: Rows worked out and written before a commit."""
 
 
 def upgrade():
+    """Adds the composition columns, then fills every row that has none (`_fill`)."""
     connection = op.get_bind()
     for table, columns in _COLUMNS.items():
         for column in columns:
@@ -55,7 +60,7 @@ def _fill(connection):
         total = connection.execute(sa.text(f"SELECT COUNT(*) FROM {table} WHERE mass_fraction_h IS NULL")).scalar()
         done, last = 0, -1
         assignments = ", ".join(f"{column} = :{column}" for column in nebula_columns.COLUMNS[table]) + ", composition = :composition, dominant_species = :dominant_species"
-        if table == "supernova_remnants":
+        if table == "supernova_remnants":    # a remnant has no `composition` column: only its species are written
             assignments = ", ".join(f"{column} = :{column}" for column in nebula_columns.COLUMNS[table]) + ", dominant_species = :dominant_species"
         while True:
             rows = connection.execute(sa.text(f"SELECT {_READ[table]} FROM {table} WHERE id > :last AND mass_fraction_h IS NULL ORDER BY id LIMIT :n"), {"last": last, "n": BATCH}).mappings().all()

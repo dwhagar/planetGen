@@ -637,6 +637,27 @@ def test_an_edit_is_a_parity_delta_and_never_reads_the_other_sectors(conn, on, m
     _assert_every_group_is_a_fresh_encode(conn, on)
 
 
+def test_renaming_a_rogue_planets_moon_is_a_parity_delta(conn, on, monkeypatch, redis_server):
+    """DB.152: a rogue planet's moon has no system, so its sector's before-image comes through `rogue_planet_id`; the edit is a delta and the group a fresh encode."""
+    from tests.test_rogue_body_storage import _insert, _rogue
+    sector_id, _system_id = _sector_with_system(conn, "Rogue")
+    _sector_with_system(conn, "Neighbour")
+    planet, landing = _rogue(1, 3.0, 1)
+    rogue_id = _insert(conn, sector_id, planet, landing)
+    moon_id = conn.execute("SELECT id FROM moons WHERE rogue_planet_id = ?", (rogue_id,)).fetchone()["id"]
+    _assert_current(conn, on)
+    modes = []
+    for name in ("put", "release"):
+        real = getattr(parity.ParityStore, name)
+        monkeypatch.setattr(parity.ParityStore, name,
+                            lambda self, *args, _real=real, **kwargs: modes.append(_real(self, *args, **kwargs)) or modes[-1])
+    with conn:
+        assert store.rename_body(conn, "moons", moon_id, "Renamed Rogue Moon")
+    assert modes and set(modes) == {"delta"}, modes
+    _assert_current(conn, on)
+    _assert_every_group_is_a_fresh_encode(conn, on)
+
+
 def test_a_sector_edited_twice_in_one_transaction_is_still_a_delta(conn, on, monkeypatch):
     """The second edit finds the sector already looked at, so the image stays the one from before the first write."""
     sector_id, system_id = _sector_with_system(conn, "Twice")

@@ -33,9 +33,15 @@ _COLUMNS = (
     ("carbon_rock", "BOOLEAN NULL"),
     ("composition_origin", "VARCHAR(8) NULL CHECK (composition_origin IN ('drawn', 'inverse'))"),
 )
+"""tuple: `(column, definition)` added to `planets` and `moons`, in table order."""
 
 
 def _has_column(connection, table, column):
+    """Whether `table` has `column` in the current database (the check `helpers.exists_column` makes).
+
+    Returns:
+        int: 1 when the column is there, 0 when not (a count).
+    """
     return connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = :table_name AND COLUMN_NAME = :column_name"),
@@ -43,6 +49,7 @@ def _has_column(connection, table, column):
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column, definition in _COLUMNS:

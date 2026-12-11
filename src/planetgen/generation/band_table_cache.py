@@ -20,6 +20,10 @@ In production (PERF.188, Boss's call 11:24 AM EST on 2026-11-04) the folder is `
 (`examples/apache/create-cache-dir.sh`, owned by the web user whose workers write it): the first sector fill of a galaxy went from 267 s and
 1,842 MB to 36 s and 534 MB with the same output. The tables of an older version of the code can never be read again, so a new code key removes every
 other folder of the root; a folder named by `ENV` (a test run) keeps its siblings for `STALE_DAYS`. A host without the folder builds the tables as before.
+Root builds tables in it too (the update's version key step, generation run by hand), so every name in a key's folder is used through that folder,
+opened once without following a link, never through a link the web user put at the folder's name or a table's (SEC.71). What root makes there (a key's
+folder, a table, its lock) is given the folder's owner, so the workers read root's tables and keep their own beside them (PERF.305: after the update's version
+key step had made a key's folder root's, the workers kept no table at all until the next update).
 """
 
 import ast
@@ -29,13 +33,15 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import sys
-import tempfile
+import threading
 import time
 
-from planetgen import tuning
+from planetgen import backup, tuning
 from planetgen.generation import battery_digest_cache, battery_progress, bodybeat
 from planetgen.queue import unitbeat
+from planetgen.util import log
 
 ENV = "PLANETGEN_BAND_TABLE_CACHE"
 """str: The environment variable that names the folder the tables are kept in (the test suite sets it); set but empty, the tables are not kept. Unset, the folder is `DEFAULT_ROOT` where it exists."""
@@ -198,13 +204,45 @@ def _folder(base):
     return folder
 
 
-def _read(path, decode):
-    """The table kept at `path`, or `None` when none is kept or it does not read."""
+def _read(name, decode, where):
+    """The table kept as `name` in the folder opened as `where`, or `None` when none is kept or it does not read; never read through a link (SEC.71), and only from a
+    regular file: a FIFO the web user made under the name is refused at once (`O_NONBLOCK`), never waited on (SEC.73)."""
     try:
-        with open(path, encoding="utf-8") as handle:
+        descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | getattr(os, "O_CLOEXEC", 0), dir_fd=where)
+        with os.fdopen(descriptor, encoding="utf-8") as handle:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                return None
             return decode(json.load(handle))
     except (OSError, ValueError, KeyError, TypeError):
         return None
+
+
+def _write(name, form, where):
+    """
+    Keeps `form` (a table's JSON form) as `name` in the folder opened as `where`, best effort (a folder that cannot be written keeps nothing): written whole to a new file under a
+    name of this process and thread created new (`O_EXCL`, so never through a link put there), then moved over `name`, so a reader sees the old table or the whole new one.
+    A file already at that name (left by a process that stopped, or put there) is removed first, by name, which never follows a link. Both go through the folder's
+    descriptor, so a folder swapped for a link after it was opened is not written into either (SEC.71). The name draws nothing: generation code draws only through
+    `util.draw` (TEST.958, `tests/test_reproducible_draws.py`).
+    """
+    temporary = f"tmp{os.getpid()}-{threading.get_ident()}.tmp"
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | getattr(os, "O_CLOEXEC", 0)
+    try:
+        try:
+            descriptor = os.open(temporary, flags, 0o600, dir_fd=where)
+        except FileExistsError:
+            os.unlink(temporary, dir_fd=where)
+            descriptor = os.open(temporary, flags, 0o600, dir_fd=where)
+    except OSError:
+        return
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            backup.match_owner(handle.fileno(), where)      # PERF.305: a table root makes is the folder owner's, for the workers to read
+            json.dump(form, handle)
+        os.replace(temporary, name, src_dir_fd=where, dst_dir_fd=where)
+    except OSError:
+        with contextlib.suppress(OSError):
+            os.unlink(temporary, dir_fd=where)
 
 
 _built = [0]
@@ -215,16 +253,20 @@ LOCK_POLL_SECONDS = 0.2
 
 
 @contextlib.contextmanager
-def _building(path):
+def _building(name, where):
     """
     Holds the table's own lock while one process builds it (PERF.281): the workers of a run that start together on the same tables (a run's first, or the first after an update that changed what a table reads) each
     built every table before, three at once for work that one did, and now one builds and the others read what it kept. The lock is on a file beside the table and the system lets it go when the process ends, however
     it ends. Where locks cannot be had (no `fcntl`, a folder that cannot be written) the table is built without one, as before.
+
+    The folder is the web user's and root builds tables too (the update's version key step, generation run by hand), so the lock file, `name` and ".lock" in the folder opened as `where`,
+    is opened through that descriptor by SEC.62's `backup.open_lock_file`: a link planted under its name is refused, never followed (the table is then built without the lock), and a
+    lock file root makes is given the folder's owner (SEC.71).
     """
     handle = None
     try:
         import fcntl
-        handle = open(path + ".lock", "a", encoding="utf-8")
+        handle = backup.open_lock_file(name + ".lock", where, dir_fd=where)
         with unitbeat.waiting("a sampling table another process is building"):
             while True:
                 try:
@@ -273,34 +315,31 @@ def kept_by_code(kind, arguments, compute, encode, decode):
     base = root()
     if not base:
         return compute()
-    try:
-        folder = os.path.join(base, f"galaxy-{_model_code_key()[:20]}")
-        if not os.path.isdir(folder):
-            os.makedirs(folder, exist_ok=True)
-            for name in os.listdir(base):
-                old = os.path.join(base, name)
-                if name.startswith("galaxy-") and old != folder and os.path.isdir(old):
-                    shutil.rmtree(old, ignore_errors=True)
-        path = os.path.join(folder, f"{kind}-{hashlib.sha256(repr(arguments).encode('utf-8')).hexdigest()}.json")
-    except OSError:
-        return compute()
-    found = _read(path, decode)
-    if found is not None:
-        return found
-    with _building(path):
-        found = _read(path, decode)
+    with contextlib.ExitStack() as held:
+        try:
+            folder = os.path.join(base, f"galaxy-{_model_code_key()[:20]}")
+            if not os.path.isdir(folder):
+                os.makedirs(folder, exist_ok=True)
+                for name in os.listdir(base):
+                    old = os.path.join(base, name)
+                    if name.startswith("galaxy-") and old != folder and os.path.isdir(old):
+                        shutil.rmtree(old, ignore_errors=True)
+            where = held.enter_context(log.opened_folder(folder, make=False))     # SEC.71: a link at the folder's name is refused, never followed
+            backup.match_owner(where, base)                     # PERF.305: a key's folder root made is the tables folder owner's, for the workers to write
+        except OSError:
+            return compute()
+        name = f"{kind}-{hashlib.sha256(repr(arguments).encode('utf-8')).hexdigest()}.json"
+        found = _read(name, decode, where)
         if found is not None:
             return found
-        unitbeat.phase(f"Working out the galaxy's {kind} table (kept for the other units once it is done)")
-        table = compute()
-        try:
-            descriptor, temporary = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
-            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-                json.dump(encode(table), handle)
-            os.replace(temporary, path)
-        except OSError:
-            pass
-    return table
+        with _building(name, where):
+            found = _read(name, decode, where)
+            if found is not None:
+                return found
+            unitbeat.phase(f"Working out the galaxy's {kind} table (kept for the other units once it is done)")
+            table = compute()
+            _write(name, encode(table), where)
+        return table
 
 
 def kept(kind, arguments, compute, encode, decode):
@@ -312,27 +351,24 @@ def kept(kind, arguments, compute, encode, decode):
     base = root()
     if not base:
         return compute()
-    try:
-        name = hashlib.sha256(f"{kind}|{repr(arguments)}|{_tuning_key()}".encode("utf-8")).hexdigest()
-        path = os.path.join(_folder(base), f"{kind}-{name}.json")
-    except OSError:
-        return compute()
-    found = _read(path, decode)
-    if found is not None:
-        return found
-    with _building(path):
-        found = _read(path, decode)               # a process that held the table's lock built it while this one waited
+    with contextlib.ExitStack() as held:
+        try:
+            key = hashlib.sha256(f"{kind}|{repr(arguments)}|{_tuning_key()}".encode("utf-8")).hexdigest()
+            name = f"{kind}-{key}.json"
+            where = held.enter_context(log.opened_folder(_folder(base), make=False))     # SEC.71: a link at the folder's name is refused, never followed
+            backup.match_owner(where, base)                     # PERF.305: a key's folder root made is the tables folder owner's, for the workers to write
+        except OSError:
+            return compute()
+        found = _read(name, decode, where)
         if found is not None:
             return found
-        _built[0] += 1
-        unitbeat.phase(f"Building the {kind} sampling table {_built[0]:,} of this process (not kept yet by any other)")      # a table built cold is seconds of work with nothing else moving
-        table = compute()
-        battery_progress.table_built()      # OPS.184: the digest process counts the tables it works out
-        try:
-            descriptor, temporary = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
-            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-                json.dump(encode(table), handle)
-            os.replace(temporary, path)
-        except OSError:
-            pass
-    return table
+        with _building(name, where):
+            found = _read(name, decode, where)               # a process that held the table's lock built it while this one waited
+            if found is not None:
+                return found
+            _built[0] += 1
+            unitbeat.phase(f"Building the {kind} sampling table {_built[0]:,} of this process (not kept yet by any other)")      # a table built cold is seconds of work with nothing else moving
+            table = compute()
+            battery_progress.table_built()      # OPS.184: the digest process counts the tables it works out
+            _write(name, encode(table), where)
+        return table

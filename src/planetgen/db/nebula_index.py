@@ -25,6 +25,7 @@ _STORED_TABLES = {"nebula": "nebulae", "supernova_remnant": "supernova_remnants"
 
 
 def _hex(value):
+    """An Object ID's bytes as hex; `None` for anything else (a NULL `uid`)."""
     return value.hex() if isinstance(value, (bytes, bytearray)) else None
 
 

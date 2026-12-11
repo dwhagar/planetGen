@@ -16,6 +16,7 @@ depends_on = None
 
 
 def upgrade():
+    """Creates the empty `nebula_field` table unless it is there."""
     connection = op.get_bind()
     exists = connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'nebula_field'")
