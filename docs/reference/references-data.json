@@ -126961,6 +126961,34 @@
    "volume": "3",
    "year": 2019
   },
+  "10.1038/s41550-019-0797-9": {
+   "arxiv": "1906.10833",
+   "authors": [
+    [
+     "Arakawa",
+     "S."
+    ],
+    [
+     "Hyodo",
+     "R."
+    ],
+    [
+     "Genda",
+     "H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-019-0797-9",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "802",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Early formation of moons around large trans-Neptunian objects via giant impacts",
+   "type": "journal-article",
+   "volume": "3",
+   "year": 2019
+  },
   "10.1038/s41550-019-0832-x": {
    "authors": [
     [
@@ -283745,6 +283773,28 @@
    "volume": "",
    "year": 2023
   },
+  "arXiv:2307.04848": {
+   "arxiv": "2307.04848",
+   "authors": [
+    [
+     "Brown",
+     "M. E."
+    ],
+    [
+     "Butler",
+     "B. J."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Masses and densities of dwarf planet satellites measured with ALMA",
+   "type": "preprint",
+   "volume": "",
+   "year": 2023
+  },
   "arXiv:2307.09838": {
    "arxiv": "2307.09838",
    "authors": [
@@ -289694,7 +289744,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5416,
+ "id_next": 5418,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -291375,6 +291425,7 @@
   "10.1038/s41550-018-0684-9": "R0456",
   "10.1038/s41550-018-0688-5": "R2678",
   "10.1038/s41550-019-0747-6": "R0401",
+  "10.1038/s41550-019-0797-9": "R5416",
   "10.1038/s41550-019-0832-x": "R1700",
   "10.1038/s41550-019-0880-2": "R0931",
   "10.1038/s41550-019-0915-8": "R4541",
@@ -295657,6 +295708,7 @@
   "arxiv:1906.00812": "R3446",
   "arxiv:1906.02210": "R3192",
   "arxiv:1906.04253": "R4880",
+  "arxiv:1906.10833": "R5416",
   "arxiv:1907.02638": "R1675",
   "arxiv:1907.03198": "R5188",
   "arxiv:1907.03732": "R1735",
@@ -295998,6 +296050,7 @@
   "arxiv:2306.11807": "R0322",
   "arxiv:2306.12455": "R0050",
   "arxiv:2306.13121": "R1105",
+  "arxiv:2307.04848": "R5417",
   "arxiv:2307.09838": "R0116",
   "arxiv:2307.11486": "R1163",
   "arxiv:2307.11847": "R4856",

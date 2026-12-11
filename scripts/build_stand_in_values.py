@@ -683,7 +683,7 @@ SECTIONS = (
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.345", "6.345 Stand-ins of the pair of near-equal small bodies (GEN.2004)",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
-    ("6.346", "6.346 Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049)",
+    ("6.346", "6.346 Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049, GEN.2050)",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
     ("6.347", "6.347 Stand-ins of the satellite of a large small body (GEN.2002)",
      ("fill_id", "kind", "tier", "tweak", "constant", "knobs", "validity", "falsifier", "replaced_by", "evidence")),
