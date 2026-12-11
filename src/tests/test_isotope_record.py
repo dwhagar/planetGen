@@ -310,7 +310,9 @@ def test_a_member_with_its_own_fractions_and_an_interstellar_body_with_no_star_g
     outer = ir.galactic_gas_metallicity(12000.0)
     inner = ir.galactic_gas_metallicity(4000.0)
     assert inner > outer                                                                              # the gas is richer toward the center
-    assert ir.small_body_record("interstellar_comet", outer, None, 0.4, seed=7) and ir.small_body_record("asteroid_field", inner, None, 0.1, seed=8)
+    assert ir.small_body_record("interstellar_comet", outer, 4.5, 0.4, seed=7) and ir.small_body_record("asteroid_field", inner, 4.5, 0.1, seed=8)
+    with pytest.raises(ValueError, match="needs the age of its star"):                              # GEN.1956: no age is refused, not taken as 4.5 Gyr
+        ir.small_body_record("interstellar_comet", outer, None, 0.4, seed=7)
     with pytest.raises(ValueError):
         ir.small_body_record("planet", 0.0, 4.5, 0.4)
 
