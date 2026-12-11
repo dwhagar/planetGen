@@ -248,14 +248,24 @@ taken as impossible (`impossible` only judges a request the forced fill cannot r
 
 
 def _poisson_tail(mean, need):
-    """P(X >= `need`) for X Poisson(`mean`), summed from the top so a tiny tail keeps its digits."""
+    """
+    P(X >= `need`) for X Poisson(`mean`), summed from the top so a tiny tail keeps its digits. When the first term underflows
+    (under e^-700) the answer is 0 or 1 to the last bit, and is given without the sum, which would never end on a total of 0.0
+    (GEN.2056: a galaxy or sectors run is judged at a mean of about 1,000, where every minimum under about 70 underflows):
+    above the mean the whole tail is under 1e-300; at or below it each term under `need` is smaller than the first (the one
+    before term k is term k times k / mean), so the part of the distribution under `need` is under `need` x e^-700. A count
+    past the largest float is out of reach of any mean.
+    """
     if need <= 0:
         return 1.0
     if mean <= 0:
         return 0.0
-    log_term = -mean + need * math.log(mean) - math.lgamma(need + 1)
-    if log_term < -700.0 and need > mean:       # the first term underflows: the whole tail is below 1e-300
+    try:
+        log_term = -mean + need * math.log(mean) - math.lgamma(need + 1)
+    except OverflowError:
         return 0.0
+    if log_term < -700.0:
+        return 0.0 if need > mean else 1.0
     term, total, k = math.exp(log_term), 0.0, need
     while True:
         total += term
@@ -267,9 +277,14 @@ def _poisson_tail(mean, need):
 
 def _compound_poisson_tail(mean, need, pmf=HABITABLE_COUNT_PMF):
     """P(S >= `need`) where S sums the counts (`pmf`: index = count) of a Poisson(`mean`) number of systems, by Panjer's
-    recursion; exact."""
+    recursion; exact. The recursion takes `need` steps, so a sum no number of systems the Poisson can reach could make is
+    0 at once (GEN.2056: `habitable>=100000000` held the command's checks for minutes and gigabytes): it needs at least
+    `need` / the largest count systems."""
     if need <= 0:
         return 1.0
+    largest = len(pmf) - 1
+    if largest < 1 or _poisson_tail(mean, -(-need // largest)) == 0.0:
+        return 0.0
     rates = [mean * share for share in pmf]
     mass = [math.exp(-mean * (1.0 - pmf[0]))]
     for s in range(1, need):

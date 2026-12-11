@@ -179,3 +179,51 @@ def test_the_command_line_refuses_an_impossible_directive_before_drawing(capsys,
             generate_cli.main()
         assert stopped.value.code == 2
         assert quoted in capsys.readouterr().err
+
+
+def _densest_mean():
+    """The mean a galaxy or sectors run is judged at (`cli.generate._impossible_directive`): the densest sector of the model."""
+    from planetgen import tuning
+    from planetgen.galaxy.sector import SpaceSector
+    return SpaceSector("directive check").expected_system_count() * tuning.PEAK_RELATIVE_DENSITY
+
+
+@pytest.mark.timeout(60)
+def test_both_tails_answer_at_the_galaxys_densest_mean():
+    """GEN.2056: at the densest mean (about 1,000) the first term of a small minimum underflows; the plain tail looped on a total of
+    0.0 for ever. Each answers 1 under the mean and 0 far over it, and the loop's own answer near the mean is untouched."""
+    mean = _densest_mean()
+    assert mean > 745.0, "the case this test is for: exp(-mean) underflows"
+    assert directives._poisson_tail(mean, 5) == 1.0 and directives._poisson_tail(mean, 70) == 1.0
+    assert directives._poisson_tail(mean, round(mean)) == pytest.approx(0.5, abs=0.02)
+    assert directives._poisson_tail(mean, 3 * round(mean)) == 0.0
+    assert directives._poisson_tail(mean, 10 ** 400) == 0.0, "a count past the largest float is out of reach"
+    tails = [directives._poisson_tail(mean, need) for need in range(3 * round(mean))]
+    assert all(0.0 <= tail <= 1.0 for tail in tails)
+    assert all(later <= earlier + 1e-9 for earlier, later in zip(tails, tails[1:])), "the tail never rises with the minimum"
+    assert directives._compound_poisson_tail(mean, 2) == 1.0 and directives._compound_poisson_tail(mean, 200) == 1.0
+    assert directives._compound_poisson_tail(mean, 100_000) == 0.0
+
+
+@pytest.mark.timeout(60)
+@pytest.mark.parametrize("argv", [
+    ["sectors", "--shell", "1", "--directive", "systems>=5", "--estimate-only"],
+    ["galaxy", "--directive", "habitable>=2", "--directive", "type:G>=3", "--estimate-only"],
+    ["sector", "--density", "200", "--directive", "habitable>=2"],
+], ids=["sectors", "galaxy", "dense sector"])
+def test_a_small_minimum_on_a_dense_run_passes_the_command_line_checks(argv):
+    """GEN.2056: these never got past `validate_shared_generation_args` (the Generate page's sectors job with an Override minimum the same)."""
+    from planetgen.cli import generate as generate_cli
+    assert generate_cli.process_args(argv).directive == [text for text in argv if ">=" in text]
+
+
+@pytest.mark.timeout(60)
+def test_a_huge_habitable_minimum_is_refused_at_once(capsys, monkeypatch):
+    """GEN.2056: the compound tail took one step for each world asked for (`habitable>=100000000` held the checks at 1.2 GB)."""
+    from planetgen.cli import generate as generate_cli
+    assert directives._compound_poisson_tail(6.3, 10 ** 8) == 0.0
+    monkeypatch.setattr("sys.argv", ["planetgen", "sector", "--density", "1", "--directive", "habitable>=100000000"])
+    with pytest.raises(SystemExit) as stopped:
+        generate_cli.main()
+    assert stopped.value.code == 2
+    assert "habitable >= 100000000 cannot be met" in capsys.readouterr().err
