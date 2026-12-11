@@ -620,9 +620,14 @@ induces in its parent's turning field. The parent's equatorial dipole field at
 the moon's orbit, <code>mu0 M f_dip / (4 pi a^3)</code> (Jupiter at Europa: 520 nT),
 reaches the moon as 0.4 of its strength at the synodic period
 (<code>1 / |1/P_rot - 1/P_orb|</code>, 11.2 h for Europa); the ocean answers as a thin
-conducting shell with <code>|A| = x / sqrt(1 + x^2)</code>, <code>x = omega mu0 sigma h R / 2</code>
-(Europa: 0.9997, Galileo's fit about 0.97), and the moment is <code>2 pi R^3 A B / mu0</code>: 3.9e18 A m2 for Europa, 103 nT at its equator, and 6.5e17 A m2 (4.6 nT)
-for Callisto. <code>sigma</code> is 2.75 S/m for a neutral ocean ([R1785]'s
+conducting shell with <code>|A| = x / sqrt(1 + x^2)</code>, <code>x = omega mu0 sigma h R / 3</code>
+(Europa: 0.9993, Galileo's fit about 0.97), and the moment is <code>2 pi R^3 A B / mu0</code>: 3.9e18 A m2 for Europa, 103 nT at its equator, and 6.5e17 A m2 (4.7 nT)
+for Callisto. The third is the shell's own (GEN.1940; the divisor was 2): the
+field drives a current sheet <code>K sin(theta)</code>, <code>K = i omega sigma h R (B + B_i) / 2</code>
+by Faraday's law round a circle of latitude, and the sheet makes the uniform
+field <code>B_i = -(2/3) mu0 K</code> inside itself, so the answer is <code>i x / (1 + i x)</code>.
+An ocean many skin depths thick answers with 1 either way; a thin or slowly
+excited one (<code>x</code> under 1) had half again the moment it has. <code>sigma</code> is 2.75 S/m for a neutral ocean ([R1785]'s
 Europa), 0.5 ice-sealed, 5 chloride brine, 3 soda and 10 acid sulfate. No draw
 is made. A moon whose parent turns with it (tidally locked) sees no change and
 gets 0.</p>
