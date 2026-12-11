@@ -6,31 +6,31 @@
   "papers": {
     "books": 32,
     "datasets": 26,
-    "entries": 5290,
-    "with_arxiv": 1577,
-    "with_doi": 5044,
+    "entries": 5291,
+    "with_arxiv": 1578,
+    "with_doi": 5045,
     "without_doi": 246
   },
   "stand_ins": {
     "by_tier": {
       "T1": 269,
       "T2": 281,
-      "T3": 248,
+      "T3": 249,
       "T4": 166,
       "T5": 165,
-      "T6": 558,
-      "T7": 169,
+      "T6": 559,
+      "T7": 172,
       "T8": 8,
       "T9": 245
     },
     "by_tweak": {
-      "L0": 1194,
-      "L1": 449,
-      "L2": 116,
-      "L3": 284,
+      "L0": 1196,
+      "L1": 450,
+      "L2": 117,
+      "L3": 285,
       "L4": 66
     },
-    "rows": 2109
+    "rows": 2114
   },
   "tiers": [
     [
@@ -113,11 +113,11 @@
     },
     "educated_guess_from_physics": {
       "percent": 43,
-      "rows": 900
+      "rows": 904
     },
     "fitted_to_a_result": {
       "percent": 22,
-      "rows": 466
+      "rows": 468
     },
     "read_from_a_source": {
       "percent": 26,
@@ -125,7 +125,7 @@
     },
     "unverified": {
       "percent": 20,
-      "rows": 414
+      "rows": 415
     }
   }
 }

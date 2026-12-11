@@ -315,17 +315,22 @@ def mark_star(conn, star_id):
 
 
 def mark_rows(conn, table, row_ids):
-    """Marks the sectors of rows of `table` that carry a `sector_id` (a phenomenon, a facility) or a `star_system_id`."""
+    """Marks the sectors of rows of `table` that carry a `sector_id` (a phenomenon, a facility) or a `star_system_id` (a moon of a rogue planet: its `rogue_planet_id`)."""
     ids = sorted({int(i) for i in row_ids if i is not None})
     if table not in CONTENT_TABLES:
         raise ValueError(f"{table} is not a table a sector's checksum covers")
     for first in range(0, len(ids), _IN_BATCH):
         chunk = ids[first:first + _IN_BATCH]
         marks = ", ".join("?" * len(chunk))
-        # A table filed both ways (facilities) runs both conditions; one filed neither way (`sectors` itself, a child
-        # table) marks nothing here.
+        # A table filed both ways (facilities) runs both conditions, and a moon also runs the rogue planet condition below
+        # (a rogue planet's moon has no system: DB.152); one filed neither way (`sectors` itself, a child table) marks
+        # nothing here.
         if table in SECTOR_TABLES:
             _mark(conn, f"id IN (SELECT sector_id FROM `{table}` WHERE id IN ({marks}))", chunk)
         if table in SYSTEM_TABLES:
             _mark(conn, f"id IN (SELECT sector_id FROM star_systems WHERE id IN"
                         f" (SELECT star_system_id FROM `{table}` WHERE id IN ({marks})))", chunk)
+        if table == "moons":
+            # DB.73/DB.152: a rogue planet's moon has no system; the sector it is filed in is its rogue planet's.
+            _mark(conn, f"id IN (SELECT sector_id FROM rogue_planets WHERE id IN"
+                        f" (SELECT rogue_planet_id FROM moons WHERE id IN ({marks})))", chunk)
