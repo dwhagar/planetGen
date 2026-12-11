@@ -188,7 +188,7 @@ def test_inputs_the_model_cannot_use_are_refused():
         ss.seasonal_swing([0.0], 23.44, 0.1, 288.0, 1361.0, 0.3, 1.013e5, 9.81, 1.5, 1.0)
 
 
-def _anderson_with_the_whole_gram_matrix_each_pass(step, start):
+def _anderson_with_the_whole_gram_matrix_each_pass(step, start, floor_k):
     """`ss._anderson` as it was before PERF.249: the whole Gram matrix of the held differences formed anew at every pass. The oracle."""
     from planetgen.util import detmath
     state = start
@@ -215,7 +215,7 @@ def _anderson_with_the_whole_gram_matrix_each_pass(step, start):
             mixed = current_g - detmath.matmul(gamma, delta_g[:used])
         else:
             mixed = current_g
-        state = np.maximum(mixed.reshape(shape), ss.FLOOR_K)
+        state = np.maximum(mixed.reshape(shape), floor_k)
         updated = step(state)
     return updated, passes, False
 
@@ -234,6 +234,6 @@ def test_the_anderson_mixing_keeps_the_gram_matrix_row_by_row_with_the_bits_of_f
         return target + coupling * (temperature - target) + skew * np.sin(temperature * 0.05) * 30.0 * (1.0 - coupling)
 
     start = np.full(cells, 250.0)
-    got, want = ss._anderson(step, start.copy()), _anderson_with_the_whole_gram_matrix_each_pass(step, start.copy())
+    got, want = ss._anderson(step, start.copy(), 20.0), _anderson_with_the_whole_gram_matrix_each_pass(step, start.copy(), 20.0)
     assert got[0].tobytes() == want[0].tobytes() and got[1:] == want[1:]
     assert got[1] > ss.ANDERSON_DEPTH + 1        # the slots wrapped: the row of an overwritten slot was formed against every row held

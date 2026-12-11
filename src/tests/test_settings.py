@@ -12,6 +12,7 @@ Run with: pytest tests/test_settings.py
 import json
 import os
 import re
+from typing import get_args
 
 import pytest
 
@@ -91,6 +92,66 @@ def test_errors_name_every_field():
         _load({"mysql": {"port": 99999}, "log_rotation": "sometimes", "cache": {"max_mb": "lots"}})
     text = str(raised.value)
     assert "mysql.port" in text and "log_rotation" in text and "cache.max_mb" in text
+
+
+# --- Finite numbers (ADM.161) -----------------------------------------------
+
+FINITE = "Input should be a finite number"
+"""str: Pydantic's message for infinity or NaN where `allow_inf_nan` is off."""
+
+
+def _float_options():
+    """The dotted path of every option the model reads as a float."""
+    return [path for path, _info, meta in settings.iter_fields() if float in (meta["annotation"], *get_args(meta["annotation"]))]
+
+
+def _layer(path, value):
+    """A `config.json` dict holding only `value`, at the dotted `path`."""
+    tree = {}
+    *sections, leaf = path.split(".")
+    node = tree
+    for name in sections:
+        node = node.setdefault(name, {})
+    node[leaf] = value
+    return tree
+
+
+@pytest.mark.parametrize("raw", ["inf", "-inf", "Infinity", "1e999", "nan", float("inf"), float("-inf"), float("nan")])
+def test_no_float_option_takes_infinity_or_nan(raw):
+    """ADM.161: a float option took infinity (its lower bound stops NaN only), and the page cache, the read-only pool's
+    statement limit, the tile and card caches and the warm-up then raised OverflowError on it, the page cache when the
+    web app started. Every float option refuses it, as text or as a number, naming the option."""
+    options = _float_options()
+    assert {"mysql.statement_timeout_seconds", "page_cache.max_mb", "cache.max_mb", "queue.wait_minutes"} <= set(options)
+    for path in options:
+        with pytest.raises(settings.SettingsError, match=re.escape(f"{path}: {FINITE}")):
+            _load(_layer(path, raw))
+
+
+def test_an_environment_variable_cannot_set_infinity_either():
+    with pytest.raises(settings.SettingsError, match=re.escape(f"cache.max_mb: {FINITE}")):
+        _load(None, {"PLANETGEN_CACHE_MAX_MB": "inf"})
+
+
+def test_a_large_finite_number_still_fits():
+    result = _load({"cache": {"max_mb": 1e12}, "mysql": {"statement_timeout_seconds": 1e9}, "queue": {"wait_minutes": 1e6}})
+    assert (result.cache.max_mb, result.mysql.statement_timeout_seconds, result.queue.wait_minutes) == (1e12, 1e9, 1e6)
+    assert _load({"mysql": {"statement_timeout_seconds": 0}}).mysql.statement_timeout_seconds == 0      # still "no limit"
+
+
+def test_a_config_json_holding_infinity_names_each_option_when_it_is_read(files, capsys):
+    """ADM.161: what every reader of the settings meets when config.json already holds infinity (the old writer
+    wrote `Infinity`, and json reads it and `1e999`): a SettingsError at the first read that names each option, so
+    the log says which one to fix, where the web app used to start and then stop on an OverflowError naming none.
+    The check of `planetgen config check` (`run_check`) names them the same way."""
+    files.write_text('{"page_cache": {"max_mb": Infinity}, "mysql": {"statement_timeout_seconds": 1e999}}')
+    settings.reset_cache()
+    with pytest.raises(settings.SettingsError) as raised:
+        settings.get_settings()
+    assert f"page_cache.max_mb: {FINITE}" in str(raised.value)
+    assert f"mysql.statement_timeout_seconds: {FINITE}" in str(raised.value)
+    assert config_cli.main(["check"]) == 1
+    assert f"page_cache.max_mb: {FINITE}" in capsys.readouterr().err
 
 
 # --- The files ------------------------------------------------------------

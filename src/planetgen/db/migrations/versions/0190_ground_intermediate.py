@@ -29,6 +29,7 @@ _COLUMNS = (
 
 
 def upgrade():
+    """Adds each column of `_COLUMNS` that its table lacks, one statement a column."""
     connection = op.get_bind()
     for table, column, definition in _COLUMNS:
         if not helpers.exists_column(connection, table, column):    # a plain ALTER: `planets` and `moons` carry a FULLTEXT key, which refuses INSTANT

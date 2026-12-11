@@ -5,15 +5,15 @@ The precision table (DB.77, UN10): each length column declares its role, its ref
 frame's origin it must hold, and the table works out the smallest body it can place.
 
 A double's spacing grows with the number (1 AU 3.1e-5 m, 10,000 AU 0.25 m, 1 pc 4 m, 8 kpc 32,768 m), so a position
-stored in a column's unit keeps a metre only within a distance that depends on the unit. This is a limit of the
+stored in a column's unit keeps a meter only within a distance that depends on the unit. This is a limit of the
 floating-point type, not of the unit class (docs/design/architecture/unified-unit-quantity.md, section 6); the table makes it a
 number a test can read.
 
 * `RESOLUTION_M` and `FLOOR_BODY_M`: a body is placed well when the column's spacing at its farthest reach is at most
-  a tenth of the body (a 10 m body keeps a metre).
-* `spacing_m(value, unit)` and `metre_reach_m(unit)`: the spacing of a double at a value in a unit, in metres, and the
-  largest distance at which a unit keeps a metre.
-* `REACHES`: the largest distance each kind of position must hold, in metres, each with the source of its number.
+  a tenth of the body (a 10 m body keeps a meter).
+* `spacing_m(value, unit)` and `metre_reach_m(unit)`: the spacing of a double at a value in a unit, in meters, and the
+  largest distance at which a unit keeps a meter.
+* `REACHES`: the largest distance each kind of position must hold, in meters, each with the source of its number.
 * `PRECISION`: for each length column of `column_units`, a `Precision`: its `role`, its `frame` and the key of its
   `reach`.
 * `floor_body_m(table)`: the smallest body the table's position columns place, the spacing at their reach times
@@ -29,7 +29,7 @@ Roles:
 * `size`: the extent of the object itself (a radius, a depth, a scale length); it keeps its relative precision at any
   size, so it declares no reach.
 * `derived`: a magnitude worked out from a position (the galactic radius of a point, the distance of a listed
-  neighbour); it is not stored for precision.
+  neighbor); it is not stored for precision.
 """
 
 import dataclasses
@@ -43,29 +43,30 @@ _au_to_m = units.converter("au", "m")
 _pc_to_m = units.converter("pc", "m")
 
 RESOLUTION_M = 1.0
-"""float: The metre a well-placed body keeps."""
+"""float: The meter a well-placed body keeps."""
 
 FLOOR_BODY_M = 10.0
-"""float: The smallest body the project places (GEN.550's floor), metres."""
+"""float: The smallest body the project places (GEN.550's floor), meters."""
 
 PLACEMENT_FRACTION = 10.0
 """float: A body is placed well when its size is this many times the column's spacing."""
 
 ROLES = ("position", "separation", "size", "derived")
+"""tuple: The roles a length column can declare (the list of roles at the top of this module says what each means)."""
 
 
 def spacing_m(value, unit):
-    """The spacing of a double at `value` of `unit`, in metres: the smallest step the column can store there."""
+    """The spacing of a double at `value` of `unit`, in meters: the smallest step the column can store there."""
     return math.ulp(abs(value)) * column_units.unit_info(unit).factor
 
 
 def metre_reach_m(unit, resolution_m=RESOLUTION_M):
     """
-    The largest distance in metres a column of `unit` holds to `resolution_m`.
+    The largest distance in meters a column of `unit` holds to `resolution_m`.
 
     A double of magnitude `v` steps by `2 ** (floor(log2 v) - 52)`, so the step stays within `resolution_m / factor`
     units while `floor(log2 v)` does not pass `52 + log2(resolution_m / factor)`; the reach is the first power of two
-    above that, in metres.
+    above that, in meters.
     """
     factor = column_units.unit_info(unit).factor
     exponent = math.floor(52 + math.log2(resolution_m / factor))
@@ -87,6 +88,7 @@ class Reach:
 
 
 def _edge_maximum_pc():
+    """The largest Edge the galaxy dials allow, in parsecs: the `maximum` of the `edge` lever of `galaxy.dials.LEVERS`."""
     from planetgen.galaxy import dials
     return next(lever.maximum for lever in dials.LEVERS if lever.name == "edge")
 
@@ -126,6 +128,7 @@ class Precision:
     reach: str | None = None
 
     def __post_init__(self):
+        """Refuses an unknown role or reach, a position or separation with no reach, and a reach on any other role."""
         if self.role not in ROLES:
             raise ValueError(f"unknown role {self.role!r}")
         if (self.role in ("position", "separation")) != (self.reach is not None):
@@ -139,11 +142,16 @@ _SYSTEM_REACH = {"planets": "bound-orbit", "moons": "bound-orbit", "asteroid_bel
 """dict: Table -> the reach of its `system` frame position."""
 
 _FRAME_REACH = {"galaxy": "galaxy-edge", "sector": "sector"}
+"""dict: Frame -> the reach of a `galaxy` or `sector` frame position."""
 
 _SEPARATION_WORDS = ("distance", "separation", "periapsis", "apoapsis", "perihelion", "orbit_distance", "reflex_offset",
                      "wobble", "min_orbit", "habitable_zone", "lower_limit", "upper_limit", "a_crit",
                      "impact_parameter")
+"""tuple: The words that make a column a separation (a distance between two bodies of a system) when its name holds one."""
+
 _DERIVED = {("nearest_systems", "distance_pc"), ("system_owners", "distance_ly")}
+"""set: The `(table, column)` pairs worked out from a position (as every `galactic_radius_pc` is), not stored for precision."""
+
 _RECORDED = {("body_history", "formation_distance_au"), ("body_history", "birth_distance_au"), ("lost_moons", "birth_distance_au")}
 """set: The `(table, column)` pairs of the numbers the generator drew for a body and `body_history` keeps to run its history again (GEN.1753): where the body formed and the orbit a moon was born on. They are read back as
 drawn, at their own relative precision, and place nothing, so they are a `size` and no table with only these has a floor."""
@@ -187,13 +195,13 @@ PRECISION = {
 
 
 def reach_m(table, column):
-    """The distance in metres a position or separation column must hold, `None` for another role."""
+    """The distance in meters a position or separation column must hold, `None` for another role."""
     precision = PRECISION[table, column]
     return None if precision.reach is None else REACHES[precision.reach].metres
 
 
 def column_spacing_m(table, column):
-    """The spacing in metres of the column at its reach, `None` for a column with none."""
+    """The spacing in meters of the column at its reach, `None` for a column with none."""
     metres = reach_m(table, column)
     if metres is None:
         return None
@@ -203,7 +211,7 @@ def column_spacing_m(table, column):
 
 def floor_body_m(table):
     """
-    The smallest body the table's position and separation columns place well, in metres: the largest spacing at the
+    The smallest body the table's position and separation columns place well, in meters: the largest spacing at the
     reach of any of them, times `PLACEMENT_FRACTION`. `None` for a table with no such column.
     """
     spacings = [column_spacing_m(t, c) for (t, c), p in PRECISION.items() if t == table and p.reach is not None]

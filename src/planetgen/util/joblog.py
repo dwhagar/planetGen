@@ -62,7 +62,12 @@ class JobLog:
     def __enter__(self):
         self.started = time.monotonic()
         try:
-            path = self.path or logpaths.job_log_path(self.name)
+            path = self.path
+            if not path:
+                config = logpaths.read_config_file()
+                path = logpaths.job_log_path(self.name, config)
+                if log.log_path_refused("log_dir", config):       # SEC.64: said once; the run goes on, its lines on the screen
+                    return self
             self.handler = log.file_handler(path, "display", self.component)
         except (OSError, TypeError, ValueError) as exc:
             log.warning(f"Cannot write the {self.words} ({exc}); the run goes on without it.")

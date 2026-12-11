@@ -27,6 +27,7 @@ from planetgen.physics import neutron_star_structure as structure  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "src", "planetgen", "physics", "data", "neutron_star_curves.json")
 MASSES_PER_CURVE = 25
+"""int: The stars each curve is drawn through, rising in mass to the heaviest (`structure.curve_with_crust`)."""
 
 
 def build():
@@ -50,6 +51,8 @@ def build():
 
 
 def main():
+    """Writes the table, or with `--check` integrates again, writes nothing and gives 1 when the committed file differs.
+    Returns the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed file differs from a new integration")
     arguments = parser.parse_args()

@@ -58,7 +58,8 @@ sensible pool (the 2 million-object ceiling's 95% of 64 cores) busy to the end."
 
 
 ENDING_LEASE_SECONDS = 1800
-"""int: How long the process that ends a stage holds the lease (`runrecord.ending_key`) against a second attempt; a kill with a retry left frees it (`horse_killed`)."""
+"""int: How long the process that ends a stage holds the lease (`runrecord.ending_key`) against a second attempt, at most. It gives the lease back when it is done; the lease of a process that was killed
+while it held it is taken over by the next attempt of this host at once (`runrecord.take_lease`, OPS.336), and only a holder nobody can ask (another host's) is waited out for this long."""
 
 OPEN_TRIES = 4
 """int: How many times the queuing of an opening is tried before the run fails (a Redis hiccup is not the run's end)."""
@@ -396,18 +397,22 @@ def repair_unended_stages(conn, run_id, wrapper=None):
 
 def _end_stage(conn, run_id, stage, wrapper, sleep=time.sleep):
     """
-    What the unit that completes `stage` does for the run (PERF.172): the command's conclusion, the stage's
-    statistics, and the queuing of the next stage's opening (`enqueue_open`). A failure in the conclusion is the run's failure, said at
-    once with the stage named; left to RQ it would read as a unit that failed after it was done, and the run would wait for a stage
-    nobody queues.
+    What the unit that completes `stage` does for the run (PERF.172): the command's conclusion (`wrapper.conclude_stage_job`), the stage's
+    statistics (`wrapper.finish_stage_job`), and the queuing of the next stage's opening (`enqueue_open`). A failure in the conclusion is the run's failure, said at
+    once with the stage named (`wrapper.conclude_stage_job` ends the run `failed` and raises).
 
-    OPS.186: idempotent and resumable. `runrecord.ended_key` says how far it got (`ENDED_CONCLUDED`, `ENDED_QUEUED`), so the retry of a unit
-    whose horse was killed here (`run_unit`) goes on from there and never concludes twice or queues the opening twice, and the queuing is tried
-    `OPEN_TRIES` times before it fails the run (`unit_failed` fails it loudly, with the stage named, when the opening is still not queued). A lease
-    keeps a second attempt from ending the stage beside the first.
+    OPS.186: idempotent and resumable. The stage's end jobs in the ledger say how far it got (`planrows.ended`: `CONCLUDE`, `FINISH` and `RELEASE`, each marked when it is done, `planrows.mark_ended`), so a
+    later attempt (the retry of a unit whose process was killed here, `run_unit_on`; the supervisor's reconciler, `repair_unended_stages`) goes on from there and never concludes twice. The queuing is tried
+    `OPEN_TRIES` times, and its last failure is raised. A lease
+    keeps a second attempt from ending the stage beside the first. The lease names its holder (OPS.336): one left by a process that was killed here is taken over by the next attempt (the unit's retry, the
+    supervisor's reconciler) at once, where it stood for `ENDING_LEASE_SECONDS` and the stage with it; and it is given back only by the process that holds it.
+
+    A process killed after it queued the opening and before it marked `RELEASE` leaves the next attempt to find the opening queued, cutting, or done. That attempt queues nothing then
+    (`_opening_under_way`, OPS.336) and only writes the mark: while the lease stood for half an hour the cut was long over when it came; taken over at once, it comes while the cut runs.
     """
     lease = runrecord.ending_key(run_id, stage)
-    if not conn.set(lease, os.getpid(), nx=True, ex=ENDING_LEASE_SECONDS):
+    mine = runrecord.take_lease(conn, lease, ENDING_LEASE_SECONDS)
+    if mine is None:
         return                      # another attempt is ending this stage
     try:
         got = planrows.ended(conn, run_id, stage)
@@ -418,7 +423,8 @@ def _end_stage(conn, run_id, stage, wrapper, sleep=time.sleep):
             wrapper.finish_stage_job(conn, run_id, stage, took)
         for attempt in range(OPEN_TRIES):
             try:
-                enqueue_open(conn, run_id, stage + 1)
+                if not _opening_under_way(conn, run_id, stage + 1):
+                    enqueue_open(conn, run_id, stage + 1)
                 break
             except Exception as exc:        # noqa: BLE001 -- a Redis hiccup is tried again; the last one is raised
                 if attempt == OPEN_TRIES - 1:
@@ -427,7 +433,17 @@ def _end_stage(conn, run_id, stage, wrapper, sleep=time.sleep):
                 sleep(0.5 * 2 ** attempt)
         planrows.mark_ended(conn, run_id, stage, planrows.RELEASE)
     finally:
-        conn.delete(lease)
+        runrecord.release_lease(conn, lease, mine)
+
+
+def _opening_under_way(conn, run_id, index):
+    """
+    Whether the opening of stage `index` was queued already by an earlier attempt at the end of the stage before it (OPS.336): the stage is cut (`runrecord.opened_key`), or its opening row is waiting for or in
+    the launcher's hands (`planrows.opening_pending`, the test `reopen_pending` makes). Never for an index past the last stage, which has no opening: there `enqueue_open` finishes the run.
+    """
+    if index >= len(runrecord.declared_stages(conn, run_id)):
+        return False
+    return bool(conn.exists(runrecord.opened_key(run_id, index))) or planrows.opening_pending(conn, run_id, index)
 
 
 def enqueue_open(conn, run_id, index):

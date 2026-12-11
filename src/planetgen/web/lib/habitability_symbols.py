@@ -2,11 +2,11 @@
 
 """
 The PHI-6 habitability symbols (UX.101): the one place that names them and builds their markup, so every page draws
-the same shape, colour and words for a rating.
+the same shape, color and words for a rating.
 
 The shapes are in the site's icon sprite (`static/icons.svg`, ids `hab-<domain>` and `hab-overall`); this module
 puts one on a page as inline `<svg>` that carries its words (`role="img"`, an `aria-label` and a `<title>` tooltip,
-"Pressure: Blue"), so the rating never depends on colour alone. The colour comes from the `tier-blue` to `tier-red`
+"Pressure: Blue"), so the rating never depends on color alone. The color comes from the `tier-blue` to `tier-red`
 classes of `static/style.css`, which draw in both themes. A page reaches this through the Jinja global
 `habitability_symbol(domain, tier)` or, in Python that has the sprite's URL, `symbol_html`; `symbol_row` is the
 seven symbols of one body.
@@ -71,7 +71,7 @@ LIFE_SHAPES = {
 """dict: What each life symbol looks like, for the legend on the habitability levels page."""
 
 TIER_CLASSES = tuple(f"tier-{name.lower()}" for name in TIER_NAMES)
-"""tuple: The CSS class of each rating colour by tier number (0 Blue to 3 Red)."""
+"""tuple: The CSS class of each rating color by tier number (0 Blue to 3 Red)."""
 
 
 # --- Links into the habitability page (UX.181) -------------------------------------------------------------
@@ -148,7 +148,7 @@ def help_link(inner_html, help_url, anchor):
 
 
 def tier_text(tier):
-    """The colour name of a stored tier number (0 Blue to 3 Red). `ValueError` for anything else."""
+    """The color name of a stored tier number (0 Blue to 3 Red). `ValueError` for anything else."""
     if isinstance(tier, bool) or not isinstance(tier, int) or not 0 <= tier < len(TIER_NAMES):
         raise ValueError(f"no habitability tier {tier!r}: expected 0 to {len(TIER_NAMES) - 1}")
     return TIER_NAMES[tier]
@@ -175,8 +175,8 @@ def symbol_html(name, tier, sprite_url, detail=None, help_url=None, page=None):
 
 def overall_tier(body):
     """
-    The overall rating of a body's row as a tier number (0 Blue to 3 Red): the colour of its stored PHI-6 score
-    (`phi4`, held under the colour gates), not the worst domain. `None` for a body that was not scored (a gas giant,
+    The overall rating of a body's row as a tier number (0 Blue to 3 Red): the color of its stored PHI-6 score
+    (`phi4`, held under the color gates), not the worst domain. `None` for a body that was not scored (a gas giant,
     or one saved before v76).
     """
     score = body.get("phi4")

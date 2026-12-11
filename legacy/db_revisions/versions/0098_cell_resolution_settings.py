@@ -19,15 +19,18 @@ COLUMNS = (
     ("cell_star_ceiling", "DOUBLE NOT NULL DEFAULT 50000", "reach_shell_index"),
     ("fill_luminosity_cap_sol", "DOUBLE NOT NULL DEFAULT 100", "cell_star_ceiling"),
 )
+"""tuple: `(column, definition, the column it goes after)` of the two settings `galaxy_shape` gains."""
 
 
 def _has_column(connection, name):
+    """Whether `galaxy_shape` has a column named `name`."""
     return bool(connection.execute(sa.text(
         "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()"
         " AND TABLE_NAME = 'galaxy_shape' AND COLUMN_NAME = :name"), {"name": name}).scalar())
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `galaxy_shape` lacks, with its default."""
     connection = op.get_bind()
     for name, definition, after in COLUMNS:
         if not _has_column(connection, name):

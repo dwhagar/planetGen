@@ -16,5 +16,6 @@ depends_on = None
 
 
 def upgrade():
+    """Adds `system_summary.ledger_stamp`, after `habitability_stamp`, when it is not there yet."""
     connection = op.get_bind()
     helpers.add_column_instant(connection, "system_summary", "ledger_stamp", "INT UNSIGNED NULL", after="habitability_stamp")

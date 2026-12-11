@@ -14,15 +14,15 @@ them are. Sources, all read on the day the files were built:
   (https://ciaaw.org/atomic-weights.htm, https://www.ciaaw.org/abridged-atomic-weights.htm), the "Atomic Weights 2021"
   report with the 2024 revisions of Gd, Lu and Zr (Prohaska et al., Pure Appl. Chem. 94, 573, 2022,
   [R3615]).
-* `nist-compositions.txt`: NIST, Atomic Weights and Isotopic Compositions with Relative Atomic Masses (the ASCII listing
-  of https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl, `isotype=some` for the natural composition and
-  `isotype=all` for every isotope's mass); the isotopic compositions are IUPAC's, the masses the atomic mass evaluation's.
+* `nist-compositions.txt` and `nist-natural.txt`: NIST, Atomic Weights and Isotopic Compositions with Relative Atomic
+  Masses (the ASCII listing of https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl, `isotype=all` for every
+  isotope's mass and `isotype=some` for the natural composition); the isotopic compositions are IUPAC's, the masses the atomic mass evaluation's.
 * `nubase2020.txt`: NUBASE2020 (Kondev et al., Chin. Phys. C 45, 030001, 2021, [R2443]), from
   https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt: half-lives, decay modes and branchings, and the mass
   excesses of the atomic mass evaluation AME2020 (Wang et al., Chin. Phys. C 45, 030003, 2021).
 * The decay energies of the radionuclides come from Lugaro, Ott and Kereszturi, Prog. Part. Nucl. Phys. 102, 1 (2018),
-  [R2768: Table 4] [R2768], and the heat constants of the four long-lived parents
-  from Dye, Rev. Geophys. 50, RG3007 (2012), [R1203: Table 2] [R1203], typed in below.
+  [R2768: Table 4], and the heat constants of the four long-lived parents
+  from Dye, Rev. Geophys. 50, RG3007 (2012), [R1203: Table 2], typed in below.
 """
 
 import argparse
@@ -39,7 +39,9 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))  # the standard User-Agent c
 
 from planetgen.util.user_agent import user_agent  # noqa: E402
 DATA = os.path.join(HERE, "..", "src", "planetgen", "physics", "data")
+"""str: The folder the three files are written to."""
 RETRIEVED = "2026-10-17"
+"""str: The date the files give as the one their sources were read."""
 
 URLS = {
     "ciaaw-standard.html": "https://ciaaw.org/atomic-weights.htm",
@@ -48,6 +50,7 @@ URLS = {
     "nist-natural.txt": "https://physics.nist.gov/cgi-bin/Compositions/stand_alone.pl?ele=&ascii=ascii2&isotype=some",
     "nubase2020.txt": "https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt",
 }
+"""dict: The address each source table is fetched from, by the file name `--from` reads it under."""
 
 SECONDS = {"ys": 1e-24, "zs": 1e-21, "as": 1e-18, "fs": 1e-15, "ps": 1e-12, "ns": 1e-9, "us": 1e-6, "ms": 1e-3,
            "s": 1.0, "m": 60.0, "h": 3600.0, "d": 86400.0, "y": 365.25 * 86400.0}
@@ -56,11 +59,13 @@ for _prefix, _power in (("k", 3), ("M", 6), ("G", 9), ("T", 12), ("P", 15), ("E"
 """dict: NUBASE2020's half-life units in seconds (the year is the Julian year of 365.25 days)."""
 
 MEV_PER_KEV = 1e-3
+"""float: One keV in MeV; nothing reads it."""
 ERG_J = 1e-7
+"""float: One erg in joules."""
 KEV_J = 1.602176634e-16
-"""float: One keV in joules (the exact value of the elementary charge)."""
+"""float: One keV in joules (the exact value of the elementary charge); nothing reads it."""
 HE4_MASS_EXCESS_KEV = None
-"""float: Filled from NUBASE2020's 4He line."""
+"""float: The mass excess of 4He, keV, which `build` fills from NUBASE2020's 4He line."""
 
 MIN_BRANCH_PERCENT = 0.005
 """float: A decay branch below this share is left out of the chains, as Lugaro et al. leave out branchings below one per
@@ -114,6 +119,8 @@ def _clean(value):
 
 
 def _fetch(name, source_dir):
+    """The text of the source table `name`: read from the folder `source_dir` when it holds it, else fetched from its
+    address in `URLS`."""
     path = os.path.join(source_dir, name) if source_dir else None
     if path and os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
@@ -140,6 +147,7 @@ def _number(text):
 
 
 def _cells(row):
+    """The cells of the HTML table row `row`, as plain text."""
     return [re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", cell)).replace("\xa0", " ")).strip()
             for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, flags=re.S)]
 
@@ -198,6 +206,8 @@ def read_nubase(text):
     """`{(Z, A): dict}` of the ground states: mass excess (keV), half-life (s) and uncertainty, `stable`, the decay modes
     `[[mode, percent]]` and the isotopic abundance (percent). Values NUBASE marks as extrapolated (#) are left out."""
     states = {}
+    # a line's fixed columns: the mass number, the atomic number and the state (0 for the ground state), the mass
+    # excess, the half-life with its unit and uncertainty, and from column 119 the decay modes
     for line in text.splitlines():
         if not line or line.startswith("#"):
             continue
@@ -253,6 +263,7 @@ def _modes(field):
 
 
 def _name(z, a, elements):
+    """The name of the isotope of atomic number `z` and mass number `a`, as `Symbol-A`."""
     return f"{elements[z]['symbol']}-{a}"
 
 
@@ -275,6 +286,8 @@ def _daughters(state):
 
 
 def _q_kev(parent, daughter, label, states):
+    """The energy, keV, of the step from `parent` to `daughter` by the decay `label`: the difference of their mass
+    excesses, less that of 4He for an alpha decay; `None` when either mass excess is missing."""
     me_parent, me_daughter = states[parent]["mass_excess_kev"], states.get(daughter, {}).get("mass_excess_kev")
     if me_parent is None or me_daughter is None:
         return None
@@ -284,15 +297,17 @@ def _q_kev(parent, daughter, label, states):
 
 
 def build(source_dir=None):
+    """The three files as dicts, by file name, from the source tables (read from `source_dir` where it holds them, else
+    fetched). Stops when an isotope the files need is missing from NIST or NUBASE2020."""
     global HE4_MASS_EXCESS_KEV
     ciaaw = read_ciaaw(_fetch("ciaaw-standard.html", source_dir), _fetch("ciaaw-abridged.html", source_dir))
     nist_all = read_nist(_fetch("nist-compositions.txt", source_dir))
     nist_natural = read_nist(_fetch("nist-natural.txt", source_dir))
     nubase = read_nubase(_fetch("nubase2020.txt", source_dir))
     HE4_MASS_EXCESS_KEV = nubase[(2, 4)]["mass_excess_kev"]
-    by_name = {f"{ciaaw[z]['symbol']}-{a}": (z, a) for z in ciaaw for a in range(1, 320)}
+    by_name = {f"{ciaaw[z]['symbol']}-{a}": (z, a) for z in ciaaw for a in range(1, 320)}   # every name to its (Z, A)
 
-    # --- the chains ---
+    # --- the chains: each followed breadth-first from its parent down every branch of at least MIN_BRANCH_PERCENT ---
     series, wanted = {}, {}
     for parent, end in NATURAL_SERIES.items():
         parent_key = by_name[parent]
@@ -396,6 +411,8 @@ def build(source_dir=None):
 
 
 def main():
+    """Writes the three files, or with `--check` writes nothing and gives 1 when one differs from a fresh build. Returns
+    the exit status."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--from", dest="source_dir", help="a directory holding the source tables")
     parser.add_argument("--check", action="store_true", help="fail if the committed files differ from a fresh build")
