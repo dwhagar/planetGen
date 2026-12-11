@@ -226,27 +226,9 @@ def _validate_oddities(args, parser):
             parser.error(f"--force-oddities: {exc}.")
 
 
-def _name_problem(name, label, limit=store.SYSTEM_NAME_MAX_LENGTH):
-    """
-    What is wrong with a chosen name, in words that start with `label` (`--name`, or a system file's name), or `None`. `None` and an
-    empty name are no name: one is drawn. A name must be text with a character that is not white space: a system's stars are named
-    from the first word of its name (`names.tree_names`), so a blank one ended the naming of the whole system (GEN.2054). A system's
-    name must also fit the database with room for the planets and moons named after it (`limit`; `None` checks no length).
-    """
-    if not name:
-        return None
-    if not isinstance(name, str):
-        return f"{label} {name!r} is not text."
-    if not name.strip():
-        return f"{label} has nothing but white space in it; give a name, or leave it out to draw one."
-    if limit is not None and len(name) > limit:
-        return f"{label} is {len(name)} characters; a system name can be at most {limit}."
-    return None
-
-
 def _validate_name(args, parser):
-    """--name by `_name_problem`'s rules, checked here rather than failing at the naming or the save."""
-    problem = _name_problem(getattr(args, "name", None), "--name")
+    """--name by `run_system.name_problem`'s rules, checked here rather than failing at the naming or the save."""
+    problem = run_system.name_problem(getattr(args, "name", None), "--name")
     if problem:
         parser.error(problem)
 
@@ -526,21 +508,10 @@ def validate_system_args(args, parser):
         if not isinstance(file_data, dict):
             parser.error(f"--system-file {args.system_file!r} must contain a JSON object, "
                          f"not {type(file_data).__name__}.")
-        file_star_type = file_data.get("star_type")
-        if file_star_type is not None and not (
-                isinstance(file_star_type, str) and STAR_TYPE_PATTERN.fullmatch(file_star_type.upper())):
-            parser.error(f"--system-file {args.system_file!r}: star_type {file_star_type!r} is not a "
-                         f"spectral type (e.g. G2V).")
-        file_num_orbits = file_data.get("num_orbits")
-        if file_num_orbits is not None and not (
-                isinstance(file_num_orbits, int) and not isinstance(file_num_orbits, bool)
-                and 0 <= file_num_orbits <= limits.MAX_NUM_ORBITS):
-            parser.error(f"--system-file {args.system_file!r}: num_orbits {file_num_orbits!r} must be a "
-                         f"whole number from 0 to {limits.MAX_NUM_ORBITS}.")
-        # The file's name is the system's name, as --name is (`run_system.apply_system_file`): the same rules.
-        file_name_problem = _name_problem(file_data.get("name"), f"--system-file {args.system_file!r}: name")
-        if file_name_problem:
-            parser.error(file_name_problem)
+        # Every value of the file by the rules of its option (GEN.2055): the run sets them on the config as they come.
+        file_problem = run_system.system_file_problem(file_data)
+        if file_problem:
+            parser.error(f"--system-file {args.system_file!r}: {file_problem}")
 
     _validate_num_orbits(args, parser)
 
@@ -652,8 +623,9 @@ def add_shared_generation_options(parser):
 def _impossible_directive(directive, args):
     """
     Why the `--directive` minimums cannot be met by a sector of this run (GEN.180), or `None`: judged before any drawing
-    from the sector's count, which is `--num-systems` exactly or, for a `sector` run, about `--density` times the
-    sector's expected systems. A `galaxy` or `sectors` run draws a different count in every sector, so the densest sector
+    from the sector's count, which is `--num-systems` exactly (10 for a `sector` run given neither it nor `--density`:
+    `validate_shared_generation_args` sets it first) or, for a `sector` run, about `--density` times the sector's
+    expected systems. A `galaxy` or `sectors` run draws a different count in every sector, so the densest sector
     the model has (`program_constants.PEAK_RELATIVE_DENSITY`) is judged: a minimum even that one cannot hold is refused.
     """
     if not directive:
@@ -702,15 +674,6 @@ def validate_shared_generation_args(args, parser):
     if args.density is not None and args.num_systems is not None:
         parser.error("--density cannot be combined with --num-systems.")
     _validate_workers(args, parser)
-    if args.directive_attempts < 1:
-        parser.error("--directive-attempts must be 1 or more.")
-    try:
-        directive = directives.parse(args.directive)
-    except directives.DirectiveError as exc:
-        parser.error(f"--directive {exc}")
-    reason = _impossible_directive(directive, args)
-    if reason:
-        parser.error(f"--directive {reason}")
 
     if args.density is not None and args.density <= 0:
         parser.error("--density must be a positive number.")
@@ -739,6 +702,19 @@ def validate_shared_generation_args(args, parser):
 
     if args.min_habitable < 0:
         parser.error("--min-habitable cannot be negative.")
+
+    # The minimums are judged from the sector's count, so after the count is checked and a `sector` run given neither
+    # --num-systems nor --density has its 10 (before, such a run was not judged at all, and a negative --density was
+    # judged as a negative count: GEN.2061).
+    if args.directive_attempts < 1:
+        parser.error("--directive-attempts must be 1 or more.")
+    try:
+        directive = directives.parse(args.directive)
+    except directives.DirectiveError as exc:
+        parser.error(f"--directive {exc}")
+    reason = _impossible_directive(directive, args)
+    if reason:
+        parser.error(f"--directive {reason}")
 
     _validate_star_type(args, parser)
     _validate_name(args, parser)
@@ -1503,7 +1479,7 @@ def validate_phenomenon_args(args, parser):
         parser.error("--sector-id cannot be combined with --anchor-system -- an anchored compact remnant "
                      "belongs to its own StarSystem, not directly to a sector.")
     # A blank name ended the naming of an anchored system (GEN.2054); its length is left to the save, as before.
-    name_problem = _name_problem(args.name, "--name", limit=None)
+    name_problem = run_system.name_problem(args.name, "--name", limit=None)
     if name_problem:
         parser.error(name_problem)
 

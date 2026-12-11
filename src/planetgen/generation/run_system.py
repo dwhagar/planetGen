@@ -15,8 +15,9 @@ import sys
 from planetgen.db import store
 from planetgen import tuning as program_constants
 from planetgen.util import log
-from planetgen.generation import condition_request
+from planetgen.generation import condition_request, limits
 from planetgen.generation.config import SystemConfig
+from planetgen.generation.star import STAR_TYPE_PATTERN
 from planetgen.generation.system import StarSystem
 from planetgen import describe
 from planetgen.physics import oddities
@@ -226,6 +227,94 @@ def build_system_config(args):
         system_config.LARGE_STAR = True
 
     return system_config
+
+
+SYSTEM_FILE_AGES = ("young", "old")
+"""tuple: The ages a system file's `age` may name, the choices of `--age` (`null` leaves the age to chance)."""
+
+SLOT_TYPES = ("planet", "asteroid_belt")
+"""tuple: The kinds of body a system file's slot may ask for (`StarSystem.generate_slot_object`); a slot with no `type` is a planet."""
+
+
+def name_problem(name, label, limit=store.SYSTEM_NAME_MAX_LENGTH):
+    """
+    What is wrong with a chosen name, in words that start with `label` (`--name`, or a system file's `name`), or `None`. `None` and
+    an empty name are no name: one is drawn. A name must be text with a character that is not white space: a system's stars are named
+    from the first word of its name (`names.tree_names`), so a blank one ended the naming of the whole system (GEN.2054). A system's
+    name must also fit the database with room for the planets and moons named after it (`limit`; `None` checks no length).
+    """
+    if not name:
+        return None
+    if not isinstance(name, str):
+        return f"{label} {name!r} is not text."
+    if not name.strip():
+        return f"{label} has nothing but white space in it; give a name, or leave it out to draw one."
+    if limit is not None and len(name) > limit:
+        return f"{label} is {len(name)} characters; a system name can be at most {limit}."
+    return None
+
+
+def system_file_problem(data):
+    """
+    What is wrong with the values of a system file (`load_system_file`), or `None` (GEN.2055): `apply_system_file` sets each key on
+    the config as it comes, so each is checked here first, by the rules of its command-line option, for `planetgen system
+    --system-file` (`cli.generate.validate_system_args`) and the system form's file box alike (`web.system_page.system_request`).
+    Unchecked, a yes/no given as text was read as yes (`"planets": "no"` built planets and stored the request for them), an age
+    other than young or old failed the save after the whole system was built, and a flavor chance given as text or a slot list of
+    the wrong shape stopped the run. The star counts are checked with the command line's own values (`stars_problem`), which win.
+
+    Returns:
+        str or None: The first problem, naming the key and its value.
+    """
+    for key, _attr, _words in TRISTATE_OPTIONS:
+        value = data.get(key)
+        if value is not None and not isinstance(value, bool):
+            return f"{key} {value!r} must be true, false or null."
+    value = data.get("max_planet_flavor")
+    if value is not None and not isinstance(value, bool):
+        return f"max_planet_flavor {value!r} must be true, false or null."
+    value = data.get("age")
+    if value is not None and value not in SYSTEM_FILE_AGES:
+        return f"age {value!r} must be \"young\", \"old\" or null."
+    value = data.get("star_type")
+    if value is not None and not (isinstance(value, str) and STAR_TYPE_PATTERN.fullmatch(value.upper())):
+        return f"star_type {value!r} is not a spectral type (e.g. G2V)."
+    value = data.get("num_orbits")
+    if value is not None and not (isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= limits.MAX_NUM_ORBITS):
+        return f"num_orbits {value!r} must be a whole number from 0 to {limits.MAX_NUM_ORBITS}."
+    problem = name_problem(data.get("name"), "name")
+    if problem:
+        return problem
+    for key in ("flavor_chance_system", "flavor_chance_planet"):
+        value = data.get(key)
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float)) or not 0.0 <= value <= 1.0):
+            return f"{key} {value!r} must be a number from 0 to 1."
+    return _slots_problem(data.get("slots"))
+
+
+def _slots_problem(slots):
+    """What is wrong with a system file's `slots` (`system_file_problem`), or `None`: a list whose entries are `null` or an object
+    asking for a body of `SLOT_TYPES`, with `moons` a whole number of 0 or more and its conditions as `condition_request.slot_conditions`
+    reads them."""
+    if slots is None:
+        return None
+    if not isinstance(slots, list):
+        return f"slots {slots!r} must be a list whose entries are objects or null."
+    for number, slot in enumerate(slots, 1):
+        if slot is None:
+            continue
+        if not isinstance(slot, dict):
+            return f"slot {number} ({slot!r}) must be an object or null."
+        if slot.get("type", "planet") not in SLOT_TYPES:
+            return f"slot {number}'s type {slot.get('type')!r} must be \"planet\" or \"asteroid_belt\"."
+        moons = slot.get("moons")
+        if moons is not None and (isinstance(moons, bool) or not isinstance(moons, int) or moons < 0):
+            return f"slot {number}'s moons {moons!r} must be a whole number of 0 or more."
+        try:
+            condition_request.slot_conditions(slot)
+        except ValueError as exc:
+            return f"slot {number}: {exc}."
+    return None
 
 
 def max_stars_problem(max_stars):

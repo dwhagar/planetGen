@@ -2,6 +2,33 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5169+db289.gen150.api15] - 2026-12-11
+
+**Headline:** Every value of a system file is checked before anything is generated, so a wrong one is refused by name instead of being read as yes, failing the save or stopping the run.
+
+### Fixed
+- GEN.2055: `planetgen system --system-file` set each value of the file on the run as it came, and checked only `star_type`, `num_orbits` and `name` first. A yes or no written as text was read as yes (`"planets": "no"` built a system of planets and stored the request for them, and `"max_planet_flavor": "no"` turned the most flavor on), an age other than young or old failed the save after the whole system was built ("Check constraint 'system_configs_chk_8' is violated"), a flavor chance above 1 was taken, and a flavor chance written as text, a `slots` that is not a list, or a slot condition whose quantity is not text stopped the run with a Python error (a TypeError or AttributeError from the generator's own code). Each value is now held to the rule of its option before anything runs, and a file that breaks one is refused with the key and its value: the yes/no keys and `max_planet_flavor` take true, false or null; `age` takes "young", "old" or null; `flavor_chance_system` and `flavor_chance_planet` are numbers from 0 to 1; each slot is null or an object whose `type` is "planet" (the default) or "asteroid_belt", with `moons` a whole number of 0 or more and its conditions read as before.
+- The system form's file box refuses such a file in the same words, where it started a run that failed or ran with the wrong value.
+- A system file's name is held to the one rule of `--name` (GEN.2054).
+- The example system file in the command-line reference names its slots' conditions; its slots named class letters (`"planet_class"`), which a slot no longer takes, so a run of the example failed.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5168+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A galaxy or sectors run with a small directive minimum, such as at least 5 systems, starts instead of hanging in its own checks.
+
+### Fixed
+- GEN.2056: Before it draws anything, a run judges whether each `--directive` minimum can be met, and a galaxy or sectors run is judged at the densest sector the model has, about 1,000 systems. There the chance of a small minimum (under about 70: `systems>=5`, `habitable>=2`, `type:G>=3`) was summed from a first term too small for the computer's numbers, which is zero, and the sum never ended: `planetgen galaxy` and `planetgen sectors` with such a minimum kept a processor busy for ever and wrote nothing, and so did the check step of a sectors job given an Override minimum on the Generate page. The chance is now 1 for those minimums and 0 for those far over the densest sector, given at once; a minimum near the mean is worked out as before.
+- A huge habitable minimum on the command line (the Generate page takes at most 1,000) took one step and one stored number for each world asked for: `habitable>=100000000` held the checks for minutes and gigabytes. A minimum that no number of systems within reach could hold is now refused at once.
+- GEN.2059: A `--directive type:>=N` with nothing after the colon was taken (as text, the empty name is found in "OBAFGKM"), though no star counts under it: the run passed its checks and drew the sector 200 times before keeping it with the minimum unmet. It is refused as an unknown star type is ("star type must be one of O, B, A, F, G, K, M, wd, bh, ns").
+- GEN.2060: A `--directive` minimum of 0, such as `habitable>=0` beside `systems>=5`, asks for nothing, but it stayed in the directive and changed its digest, which seeds the sector's redraws, while the sector's stored record kept only the minimums over 0: `repair-db --regenerate` could not make the digest again and refused to draw such a sector. A minimum of 0 is now left out, as the Generate page already leaves it out, so the run draws the same sectors as the run without it, and a repair can draw them again. A sector stored before this release under a minimum of 0 still cannot be drawn again: its redraws came from the old digest.
+- GEN.2061: A `planetgen sector` run given neither `--num-systems` nor `--density` makes sectors of 10 systems, but its `--directive` minimums were judged before that count was set, so they were not judged at all: `systems>=50` was drawn 200 times and kept unmet, and `habitable>=100000000` was drawn 200 times and then filled with a sector of 100,000,000 systems, which ran out of memory before its first system. They are now judged against the 10 systems, as with `--num-systems 10`. A `--density` of 0 or less is refused as such ("--density must be a positive number.") before any minimum is judged; it was judged as a sector of no systems or fewer, and on a galaxy run its chance overflowed.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5167+db289.gen150.api15] - 2026-12-11
 
 **Headline:** A system name of only white space is refused where it is chosen, instead of stopping the naming of the whole system.

@@ -141,16 +141,18 @@ it, `system` exits with an error and saves nothing.
   "habitable_world": true,
   "asteroid_belt": true,
   "slots": [
-    {"type": "planet", "planet_class": "M", "moons": 1},
+    {"type": "planet", "conditions": "mass_earth>=0.5, mass_earth<2", "moons": 1},
     {"type": "asteroid_belt"},
     null,
-    {"type": "planet", "planet_class": "J", "moons": 4},
+    {"type": "planet", "conditions": "mass_earth>=100", "moons": 4},
     null
   ]
 }
 ```
 
-`slots` is an optional, per-orbit list: each entry is either `null` (generate that slot normally) or an object with a required `"type"` (`"planet"` or `"asteroid_belt"`) and, for planets, an optional `"planet_class"` (e.g. `"M"`) and/or `"moons"` (an exact moon count, `0` for none). The list doesn't need to cover every orbit — slots past the end of the list are generated normally too.
+`slots` is an optional, per-orbit list: each entry is either `null` (generate that slot normally) or an object with a `"type"` (`"planet"`, the default, or `"asteroid_belt"`) and, for planets, optional `"conditions"` (a list of `{"quantity", "min" | "lt" | "equals"}` entries, or text such as `"mass_earth>=1, mass_earth<10"`) and/or `"moons"` (an exact moon count, `0` for none). A slot no longer names a class letter (`"planet_class"`). The list doesn't need to cover every orbit — slots past the end of the list are generated normally too.
+
+Each value is checked the way its option is, before anything is generated (GEN.2055): the yes/no keys take `true`, `false` or `null`, `age` takes `"young"`, `"old"` or `null`, `name` must have a character that is not white space, `flavor_chance_system` and `flavor_chance_planet` are numbers from 0 to 1, and each slot is held to the rules above. A file that breaks one is refused with the key and its value; the system form's file box refuses it the same way.
 
 ### Sector Generation
 

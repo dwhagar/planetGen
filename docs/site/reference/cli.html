@@ -164,15 +164,16 @@ it, <code>system</code> exits with an error and saves nothing.</p>
   &quot;habitable_world&quot;: true,
   &quot;asteroid_belt&quot;: true,
   &quot;slots&quot;: [
-    {&quot;type&quot;: &quot;planet&quot;, &quot;planet_class&quot;: &quot;M&quot;, &quot;moons&quot;: 1},
+    {&quot;type&quot;: &quot;planet&quot;, &quot;conditions&quot;: &quot;mass_earth&gt;=0.5, mass_earth&lt;2&quot;, &quot;moons&quot;: 1},
     {&quot;type&quot;: &quot;asteroid_belt&quot;},
     null,
-    {&quot;type&quot;: &quot;planet&quot;, &quot;planet_class&quot;: &quot;J&quot;, &quot;moons&quot;: 4},
+    {&quot;type&quot;: &quot;planet&quot;, &quot;conditions&quot;: &quot;mass_earth&gt;=100&quot;, &quot;moons&quot;: 4},
     null
   ]
 }
 </code></pre>
-<p><code>slots</code> is an optional, per-orbit list: each entry is either <code>null</code> (generate that slot normally) or an object with a required <code>&quot;type&quot;</code> (<code>&quot;planet&quot;</code> or <code>&quot;asteroid_belt&quot;</code>) and, for planets, an optional <code>&quot;planet_class&quot;</code> (e.g. <code>&quot;M&quot;</code>) and/or <code>&quot;moons&quot;</code> (an exact moon count, <code>0</code> for none). The list doesn't need to cover every orbit — slots past the end of the list are generated normally too.</p>
+<p><code>slots</code> is an optional, per-orbit list: each entry is either <code>null</code> (generate that slot normally) or an object with a <code>&quot;type&quot;</code> (<code>&quot;planet&quot;</code>, the default, or <code>&quot;asteroid_belt&quot;</code>) and, for planets, optional <code>&quot;conditions&quot;</code> (a list of <code>{&quot;quantity&quot;, &quot;min&quot; | &quot;lt&quot; | &quot;equals&quot;}</code> entries, or text such as <code>&quot;mass_earth&gt;=1, mass_earth&lt;10&quot;</code>) and/or <code>&quot;moons&quot;</code> (an exact moon count, <code>0</code> for none). A slot no longer names a class letter (<code>&quot;planet_class&quot;</code>). The list doesn't need to cover every orbit — slots past the end of the list are generated normally too.</p>
+<p>Each value is checked the way its option is, before anything is generated (GEN.2055): the yes/no keys take <code>true</code>, <code>false</code> or <code>null</code>, <code>age</code> takes <code>&quot;young&quot;</code>, <code>&quot;old&quot;</code> or <code>null</code>, <code>name</code> must have a character that is not white space, <code>flavor_chance_system</code> and <code>flavor_chance_planet</code> are numbers from 0 to 1, and each slot is held to the rules above. A file that breaks one is refused with the key and its value; the system form's file box refuses it the same way.</p>
 <h3 id="sector-generation">Sector Generation</h3>
 <p><code>planetgen sector</code> generates a whole sector of independently-random star systems in one pass, reusing <code>planetgen system</code>'s own generation logic for each one:</p>
 <pre><code class="language-bash">planetgen sector [options]

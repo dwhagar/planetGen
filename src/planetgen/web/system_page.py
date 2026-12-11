@@ -40,7 +40,8 @@ from planetgen.queue import api_jobs
 from planetgen import describe
 from planetgen.describe import DOCUMENT_FORMAT, html as describe_html
 from planetgen.generation.limits import MAX_NUM_ORBITS
-from planetgen.generation.run_system import ODDS_OPTIONS, class_request_problem, forced_oddity_ids, max_stars_problem, stars_problem
+from planetgen.generation.run_system import (ODDS_OPTIONS, class_request_problem, forced_oddity_ids, max_stars_problem, stars_problem,
+                                             system_file_problem)
 from planetgen.physics import oddities
 from planetgen.generation.star import STAR_TYPE_PATTERN
 from planetgen.db.store import SYSTEM_NAME_MAX_LENGTH
@@ -225,6 +226,9 @@ def system_request(form):
             raise FormError(f"The system file isn't valid JSON: {exc}.") from None
         if not isinstance(system_file, dict):
             raise FormError("The system file must be a JSON object ({ ... }).")
+        problem = system_file_problem(system_file)      # GEN.2055: each value by the rules of its option, as the command line checks it
+        if problem:
+            raise FormError(f"The system file's {problem}")
 
     # A form value wins over the system file's, as on the command line.
     resolved = lambda key, value: (system_file or {}).get(key) if value is None else value  # noqa: E731
