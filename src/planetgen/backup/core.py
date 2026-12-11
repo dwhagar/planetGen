@@ -176,7 +176,8 @@ def match_owner(path, reference):
     """When running as root, gives `path` the owner and group of `reference` (the state folder belongs to the web
     server's user; a file root made there would otherwise be unreadable to the site). `path` may be an open file's
     descriptor, and a file root writes in a folder of the web user's is given its owner that way, never by its name:
-    the web user can swap a name in its own folder for a link, which `os.chown` would follow (SEC.62)."""
+    the web user can swap a name in its own folder for a link, which `os.chown` would follow (SEC.62). `reference` may be an
+    open folder's descriptor too (PERF.305: a band table root makes is given the owner of the folder it is in)."""
     if os.name != "posix" or os.geteuid() != 0:
         return
     try:
@@ -220,22 +221,26 @@ def atomic_write(path, data, mode=None, hint=None):
     fsync_folder(folder)
 
 
-def open_lock_file(path, folder):
+def open_lock_file(path, folder, dir_fd=None):
     """
     Opens the lock file `path` to append (the caller takes `fcntl.flock` on it). A file this call makes is given
-    `folder`'s owner when root (`match_owner`); one already there is only opened.
+    `folder`'s owner when root (`match_owner`); one already there is only opened. With `dir_fd`, `path` is a name in the
+    folder opened as that descriptor, and `folder` may be the descriptor too, so a folder swapped for a link after it was
+    opened is not followed either (SEC.71: the band tables' locks).
 
     The folder may be the web user's while root runs this (update.sh's `config retire`, a backup), so the file is made
     only under a name that does not exist yet (`O_EXCL`), a link under the name is refused (`O_NOFOLLOW`), never
     followed, and the owner goes to the open file: a link the web user planted cannot make root create a file elsewhere
-    and hand it over (SEC.62). Raises `OSError` when it can't be opened.
+    and hand it over (SEC.62). One already there is opened the way a log file is (SEC.63's `log.open_log_file`): never
+    through a link, and only a regular file of one name, so a FIFO the web user made under the name is refused at once
+    (`O_NONBLOCK`), never waited on (SEC.73: root's step waited there for good). Raises `OSError` when it can't be opened.
     """
     flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW
     try:
-        descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o666)
+        descriptor = os.open(path, flags | os.O_CREAT | os.O_EXCL, 0o666, dir_fd=dir_fd)
         made = True
     except FileExistsError:
-        descriptor = os.open(path, flags)
+        descriptor = log.open_log_file(path, create=False, dir_fd=dir_fd)
         made = False
     handle = os.fdopen(descriptor, "a")
     if made:

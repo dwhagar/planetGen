@@ -91,6 +91,20 @@ def with_store(operation):
         return operation(memory_store)
 
 
+def account_name(username):
+    """
+    The name the per-username lock counts `username` under, before `throttle.normalize_username` folds it (SEC.58): the stored
+    name of the account the accounts table finds for it (`auth.account_username`: the table is blind to case, accents and width,
+    so `ädmîñ` signs in to `admin` and must add to `admin`'s count), or `username` itself when it names no account or the
+    accounts can't be read (the sign-in's own check then says what is wrong with the database).
+    """
+    try:
+        return auth.account_username(get_control_db(), username) or username
+    except Exception as exc:  # noqa: BLE001 -- the count falls back to the typed name, folded
+        log.swallowed("api/loginguard", "account_name", exc)
+        return username
+
+
 def wait_text(seconds):
     """`seconds` as words for a message, on the duration ladder (`format_duration_seconds`, UX.318), never under one second:
     `1s`, `40s`, `5m`, `3h`."""
@@ -120,9 +134,9 @@ class LoginGuard:
             trusted_device (bool): The browser holds that username's device cookie (SEC.22).
 
         `enabled` is the app's `LOGIN_BACKOFF_ENABLED`. `ip` and `user` are the subjects counted
-        (`throttle.ip_subject`, `throttle.normalize_username`), each `None` when its lock does not apply to this
-        attempt: both while the guard is off, `ip` for a loopback or allowlisted address, `user` for a trusted
-        device.
+        (`throttle.ip_subject`; `throttle.normalize_username` of `account_name`, so every spelling that reaches one account
+        is one count, SEC.58), each `None` when its lock does not apply to this attempt: both while the guard is off, `ip`
+        for a loopback or allowlisted address, `user` for a trusted device.
         """
         self.username = username
         self.admin_user_id = admin_user_id
@@ -133,7 +147,7 @@ class LoginGuard:
         # held back nor counted by the per-username lock, so failures on
         # purpose from elsewhere can't lock the real admin out; the
         # per-address lock still applies to it.
-        self.user = throttle.normalize_username(username) if self.enabled and not trusted_device else None
+        self.user = throttle.normalize_username(account_name(username)) if self.enabled and not trusted_device else None
 
     def refusal(self):
         """

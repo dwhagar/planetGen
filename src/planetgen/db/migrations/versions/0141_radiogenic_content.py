@@ -24,6 +24,7 @@ COLUMNS = ("c_k0_ppm", "c_th0_ppm", "c_u0_ppm", "al26_ratio", "urey_ratio")
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `planets` or `moons` lacks, in one `ALTER TABLE` a table."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} DOUBLE NULL" for column in COLUMNS if not helpers.exists_column(connection, table, column)]

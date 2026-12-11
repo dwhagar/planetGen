@@ -38,6 +38,8 @@ _SELECT = """
     FROM {table} b {joins}
     WHERE b.id > :last AND b.albedo_basis IS NULL AND b.bond_albedo IS NULL
     ORDER BY b.id LIMIT :n"""
+"""str: One page of the rows that have no albedo yet, with their distance from the star and their star's light (`{table}`,
+`{orbit}` and `{joins}` are filled per table from `_JOINS`)."""
 
 _JOINS = {
     "planets": ("b.distance_km",
@@ -63,6 +65,8 @@ def worked_out(row, table):
 
 
 def upgrade():
+    """Adds the three columns, then works out the albedo and the greenhouse factor of every row that has none, a page at a time
+    with a commit after each page."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         changes = [f"ADD COLUMN {column} {definition}" for column, definition in COLUMNS
@@ -82,13 +86,13 @@ def upgrade():
             updates = []
             for row in rows:
                 albedo, factor, basis = worked_out(row, table)
-                if basis is not None:
+                if basis is not None:    # a row with no starlight or no temperature stays NULL
                     updates.append({"id": row["id"], "albedo": albedo, "factor": factor, "basis": basis})
             if updates:
                 connection.execute(sa.text(
                     f"UPDATE {table} SET bond_albedo = :albedo, greenhouse_factor = :factor, albedo_basis = :basis"
                     " WHERE id = :id"), updates)
-            connection.commit()
+            connection.commit()    # each page on its own: a restart goes on from the rows still without an albedo
             last = rows[-1]["id"]
             done += len(rows)
             alembic_runner.report_progress(f"Albedo and greenhouse of {table}", done, total)

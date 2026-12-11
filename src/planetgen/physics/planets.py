@@ -155,9 +155,9 @@ def apply_class(planet):
 
 
 @finite_domain()
-def calculate_orbital_period_years(distance_au, primary_mass_kg):
+def calculate_orbital_period_years(distance_au, primary_mass_kg, body_mass_kg=0.0):
     """
-    Kepler's third law: T(years) = sqrt(a(AU)^3 / M_primary(Msun)).
+    Kepler's third law for two bodies: T(years) = sqrt(a(AU)^3 / (M_primary + m_body)(Msun)).
 
     "Primary" is whatever body this orbit is actually around -- the host
     star for an ordinary planet, but the parent planet for a moon (see
@@ -167,9 +167,16 @@ def calculate_orbital_period_years(distance_au, primary_mass_kg):
     adjusts `distance` after generation to resolve overlapping orbits and
     must keep `period` in sync with it.
 
+    The distance a body stores is the size of its orbit about its primary (the separation of the two), and that orbit turns at the rate the two
+    masses together give (GEN.1934): a moon with 8 percent of its planet's mass goes round 4 percent sooner than a grain of dust at the same distance,
+    a giant of 3 Jupiter masses round a red dwarf of a tenth of a solar mass 1.4 percent sooner. A planet or a moon passes its own mass; a body whose
+    mass is nothing to its primary's (a comet, a station) leaves it out. The state vector and the motion along the orbit take their gravitational
+    parameter from this period (`Planet.orbit_mu_au3_per_year2`), so they follow it.
+
     Args:
         distance_au (float): Orbital distance from the primary, in AU.
         primary_mass_kg (float): The primary's mass, in kg.
+        body_mass_kg (float): The orbiting body's own mass, in kg (0 for a body of no weight beside its primary).
 
     Returns:
         float: Orbital period in years.
@@ -189,8 +196,10 @@ def calculate_orbital_period_years(distance_au, primary_mass_kg):
             f"calculate_orbital_period_years: distance_au ({distance_au}) and primary_mass_kg "
             f"({primary_mass_kg}) must both be positive."
         )
-    primary_mass_sol = _kg_to_msun(primary_mass_kg)
-    return math.sqrt(distance_au ** 3 / primary_mass_sol)
+    if body_mass_kg < 0:
+        raise ValueError(f"calculate_orbital_period_years: body_mass_kg ({body_mass_kg}) must not be negative.")
+    total_mass_sol = _kg_to_msun(primary_mass_kg + body_mass_kg)
+    return math.sqrt(distance_au ** 3 / total_mass_sol)
 
 
 def formation_distance_au(planet):
@@ -750,20 +759,19 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
     planet.surface_temperature = None               # the regime and the temperature the pass before it left (the regime is drawn after the hydrosphere, below)
     heat = interior_heat.update_heat(planet)
     giant = not planet_type.has_ground(planet)      # GEN.1334: a giant, or a rocky planet under a deep envelope, has no surface; the air is solved at its 1 bar level
-    own_heat_w_m2 = (getattr(planet, "internal_heat_flux_w_m2", None) or 0.0) + (getattr(planet, "tidal_flux_w_m2", None) or 0.0)
-    no_air_internal_w_m2 = 0.0
-    if getattr(planet.star, "starless", False) and not giant and own_heat_w_m2 > 0.0:
-        # GEN.1111: a body with no star (an ejected one) lives on its own heat, which is a flux through its surface; under a star it is below a part in
-        # a thousand of the absorbed flux for an ordinary rocky planet and is left out, so a lit planet is as it was (a giant's is added by its setting)
-        no_air_internal_w_m2 = own_heat_w_m2
-        surface_temperature_no_atmosphere = climate_draws.equilibrium_temperature_k(albedo, solar_output_at_orbit, internal_flux_w_m2=own_heat_w_m2)
+    # GEN.1111, GEN.1932: the body's own heat (interior and tides) is a flux through its surface and is added to the starlight it absorbs, the same law with a star
+    # as without one. It is a part in a few thousand of the balance of an Earth, and most of the balance of a small or far body under a dim star and of every body
+    # with no star (a giant's is added by its setting, at its 1 bar level, and stays inside its greenhouse quantity: GEN.1030)
+    no_air_internal_w_m2 = 0.0 if giant else surface_air.own_heat_w_m2(planet)
+    if no_air_internal_w_m2 > 0.0:
+        surface_temperature_no_atmosphere = climate_draws.equilibrium_temperature_k(albedo, solar_output_at_orbit, internal_flux_w_m2=no_air_internal_w_m2)
     surface_w = None if giant else hydrosphere.draw_surface_water(planet)
     planet.build.surface_w = surface_w                   # GEN.839: kept for `refresh_at_final_age`, not stored
     water_lost = (not giant) and hydrosphere.water_loss_kg(planet) > 0.0
 
     planet.surface_temperature = surface_temperature_no_atmosphere
     planet.atmospheric_pressure = 0.0
-    climate_draws.record(planet, albedo, 0.0)       # the mixture subject reads the albedo
+    climate_draws.record(planet, albedo, 0.0, no_air_internal_w_m2)       # the mixture subject reads the albedo
     setting = surface_air.setting_of(planet, albedo=albedo, starlight_w_m2=solar_output_at_orbit, star_distance_au=distance,
                                      heat=heat, surface_w=surface_w, water_lost=water_lost)
     # GEN.1657: the start temperature, the oddities of the air and the airless state are the solver's own step (`air_final`); the body stores what comes out
@@ -772,7 +780,7 @@ def _calculate_atmospheric_conditions(planet, distance_override=None, host_eccen
     planet.surface_temperature = final.temperature_k
     planet.atmospheric_pressure = final.pressure_pa
     planet.atm_molar_density, planet.atm_density, planet.scale_height = final.molar_density_kg_mol, final.density_kg_m3, final.scale_height_km
-    climate_draws.record(planet, final.albedo, final.greenhouse_factor)     # GEN.412: the two numbers the temperature is made of
+    climate_draws.record(planet, final.albedo, final.greenhouse_factor, no_air_internal_w_m2)     # GEN.412, GEN.1932: the three numbers the temperature is made of
     atmosphere.store_air(planet, final.partials_pa, None if giant else _mantle_redox(planet, final.air, distance, water_lost))
 
     # GEN.88: water, land, ice and the ocean's chemistry.
@@ -1688,7 +1696,7 @@ def move_orbit(body, distance_au, primary_mass_kg):
         phase_deg = body_state.argument_of_latitude_deg((body.position_x, body.position_y, body.position_z),
                                                         body.orbital_inclination_deg, body.orbital_ascending_node_deg)
         body.distance = distance_au
-        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg)
+        body.period = calculate_orbital_period_years(distance_au, primary_mass_kg, body.mass)
         update_hill_sphere(body)
         _update_orbital_position(body, phase_deg, arg_periapsis_deg)
 

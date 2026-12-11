@@ -38,12 +38,15 @@ CREATE TABLE {prefix}comet_coma (
     KEY idx_{prefix}comet_coma_species (species)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The coma table of one comet table (`{prefix}` and `{owner}` are filled from `OWNERS`)."""
 
 OWNERS = (("", "comets"), ("interstellar_", "interstellar_comets"))
 """tuple: `(table prefix, owning table)` of the two coma tables."""
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `comets` or `interstellar_comets` lacks, then makes the two coma tables when they
+    are missing."""
     connection = op.get_bind()
     for _, owner in OWNERS:
         for name, definition in COLUMNS:
@@ -55,6 +58,7 @@ def upgrade():
 
 
 def downgrade():
+    """Takes the revision back: drops the two coma tables, then each column of `COLUMNS`, the last first."""
     connection = op.get_bind()
     for prefix, _ in reversed(OWNERS):
         if helpers.exists_table(connection, f"{prefix}comet_coma"):

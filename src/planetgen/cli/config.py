@@ -39,7 +39,7 @@ import os
 import sys
 
 from planetgen.admin import auth
-from planetgen.util import log, logpaths, settings, settings_view, settings_writer
+from planetgen.util import log, logpaths, secrets_mask, settings, settings_view, settings_writer
 
 DOCS_PATH = os.path.join(logpaths.PROJECT_ROOT, "docs", "reference", "config.md")
 """str: The settings reference, whose option table `docs` rewrites."""
@@ -194,8 +194,8 @@ def _source(option, meta, config, environ):
 
 
 def run_get(option):
-    """`get`: prints the value of `option` that applies (of every option when it is `None`) and where it comes from; a secret shows only whether it is set. Returns 0, or 1 when the settings
-    cannot be read or `option` is not a setting."""
+    """`get`: prints the value of `option` that applies (of every option when it is `None`) and where it comes from; a secret shows only whether it is set, and the
+    password of an address in any other option is masked (SEC.60). Returns 0, or 1 when the settings cannot be read or `option` is not a setting."""
     try:
         config = settings._read_json_object(logpaths.CONFIG_PATH, "config.json")
         current = settings.get_settings()
@@ -208,7 +208,7 @@ def run_get(option):
         return 1
     for path, meta in rows:
         value = settings._lookup(current, path)
-        shown = ("(set)" if value else "(empty)") if meta["x-secret"] else json.dumps(value)
+        shown = ("(set)" if value else "(empty)") if meta["x-secret"] else json.dumps(secrets_mask.mask_addresses(value))
         print(f"{path} = {shown}    [{_source(path, meta, config, os.environ)}]")
     return 0
 

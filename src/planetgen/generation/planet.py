@@ -550,7 +550,9 @@ class Planet(PlanetaryObject):
     def _draw_body(self, zone_override, primary_mass_kg, planned_objects, distance_override):
         """The body itself and the shape of its orbit, before any climate (what `__init__` does ahead of the air)."""
         planetPhysics.generate_planet_properties(self, zone_override)  # sets self.volume (km^3) and self.mass
-        self.period = planetPhysics.calculate_orbital_period_years(self.distance, primary_mass_kg)
+        self.period = planetPhysics.calculate_orbital_period_years(self.distance, primary_mass_kg, self.mass)      # GEN.1934: the two masses together
+        if self.build.trojan_of is not None:
+            self.period = self.build.trojan_of[0].period      # a planet at L4 or L5 turns at its giant's own rate (the 1:1 lock that holds it 60 degrees away); the two-body period at the same distance (GEN.1934) would drift it off the point
         planetPhysics.calculate_surface_gravity(self)
         # Class M tiers, envelope dial: under a tier a share of the ecosphere's rocky planets is a late core (GEN.1323), one draw, made here once. `build.late_core` is a stored
         # plain attribute, so the settle at the final age (`refresh_at_final_age`) reads the decision and neither draws again nor brings the envelope back. Science: no draw.
@@ -736,35 +738,63 @@ class Planet(PlanetaryObject):
         """
         The numbers behind a gas giant's depth sentences, from its already-computed reference-level pressure
         (`self.atmospheric_pressure`): the depth relative to the standard 1-atmosphere level from the isothermal
-        barometric law used to derive that pressure (see planetPhysics.calculate_atmospheric_conditions); the
-        depth and temperature at which rising pressure would turn the atmosphere from gas to liquid metallic
-        hydrogen, from extending `self.surface_temperature` down a dry adiabat (see
-        `constants.ADIABATIC_INDEX_H2_HE` and `HYDROGEN_METALLIZATION_PRESSURE_PA`); and a core-pressure
-        estimate from the analytic n=1 polytrope (Lane-Emden) solution to hydrostatic equilibrium. None of
-        these are stitched into one continuous profile -- the adiabat only holds for the shallow gas layer,
-        and the polytrope only describes the deep interior, with a poorly understood transition in between
-        that neither approximation covers.
+        barometric law used to derive that pressure (see planetPhysics.calculate_atmospheric_conditions), which holds
+        over the fraction of a scale height that separates the two levels; the depth at which rising pressure turns
+        the hydrogen from a molecular fluid into a liquid metal, and the temperature there (`_metallic_level`); and
+        the pressure at the center.
+
+        The deep numbers are the body's own (GEN.1935): the metallic level and the central pressure are read from its
+        stored interior (`giant_interior.interior_of`, the layers its structure model placed), so the sentences agree
+        with the layers the same page lists. Only a body that stores no interior falls back on the two closed forms:
+        the ideal-gas dry adiabat down to `constants.HYDROGEN_METALLIZATION_PRESSURE_PA` and the central pressure of
+        the analytic n=1 polytrope (Lane-Emden), `pi G M^2 / (8 R^4)`, which leaves a core out and so reads several
+        times low for a giant that has one.
 
         Returns:
             dict: `depth_km` (below the 1 atmosphere level; negative above it), `doubling_km` (the depth over
-                which pressure doubles), `transition_depth_km`, `transition_temperature_k` and
-                `core_pressure_pa`; or `None` if the scale height, pressure or temperature aren't available.
+                which pressure doubles), `transition_depth_km`, `transition_temperature_k` (both `None` for a giant
+                whose hydrogen never turns metallic) and `core_pressure_pa`; or `None` if the scale height, pressure
+                or temperature aren't available.
         """
         if not self.scale_height or not self.atmospheric_pressure or not self.surface_temperature:
             return None
 
         reference_pressure_pa = constants.STANDARD_ATMOSPHERE_PA
-        transition_pressure_pa = constants.HYDROGEN_METALLIZATION_PRESSURE_PA
         adiabatic_exponent = (constants.ADIABATIC_INDEX_H2_HE - 1) / constants.ADIABATIC_INDEX_H2_HE
         radius_m = self.radius * 1000
+        interior = giant_interior.interior_of(self)
+        transition_depth_km, transition_pressure_pa = self._metallic_level(interior, adiabatic_exponent)
         return {
             "depth_km": self.scale_height * math.log(self.atmospheric_pressure / reference_pressure_pa),
             "doubling_km": self.scale_height * math.log(2),
-            "transition_depth_km": self.scale_height * math.log(transition_pressure_pa / self.atmospheric_pressure),
-            "transition_temperature_k": self.surface_temperature
+            "transition_depth_km": transition_depth_km,
+            "transition_temperature_k": None if transition_pressure_pa is None else self.surface_temperature
             * (transition_pressure_pa / self.atmospheric_pressure) ** adiabatic_exponent,
-            "core_pressure_pa": math.pi * constants.G * self.mass ** 2 / (8 * radius_m ** 4),
+            "core_pressure_pa": (math.pi * constants.G * self.mass ** 2 / (8 * radius_m ** 4) if interior is None
+                                 else interior.layers[-1].bottom_pressure_gpa * 1e9),
         }
+
+    def _metallic_level(self, interior, adiabatic_exponent):
+        """
+        `(depth_km, pressure_pa)` of the level where a giant's hydrogen turns from a molecular fluid into a liquid metal (GEN.1935), `(None, None)` for a giant
+        that has none. `interior` is the body's stored `GiantInterior`, or `None`.
+
+        The level is the body's own: the bottom of the molecular layer of its interior, which the structure model placed at the body's drawn
+        `metallization_pressure_gpa`, where the layer under it is a metallic fluid. An ice giant's envelope ends on its mantle well short of that pressure, and
+        a small giant's center never reaches it, so neither has the level. A body that stores no interior falls back on the dry adiabat of an ideal gas from
+        the reference level down to `constants.HYDROGEN_METALLIZATION_PRESSURE_PA`: with `T = T_0 (P / P_0)^k` the scale height grows with depth and
+        `z = (H_0 / k) ((P_t / P_0)^k - 1)`. The depth used to be the isothermal `H_0 ln(P_t / P_0)` beside the adiabat's temperature for every giant: tens of
+        times too shallow for a Jupiter (300 km where its own interior has 12,000), and a level of liquid metal stated for ice giants that have none. The
+        temperature stated at the level is the ideal-gas adiabat's from the stored temperature in every case; the structure model's adiabat is not stored.
+        """
+        if interior is None:
+            pressure_pa = constants.HYDROGEN_METALLIZATION_PRESSURE_PA
+            ratio = pressure_pa / self.atmospheric_pressure
+            return self.scale_height / adiabatic_exponent * (ratio ** adiabatic_exponent - 1.0), pressure_pa
+        for upper, lower in zip(interior.layers, interior.layers[1:]):
+            if upper.state == "molecular_fluid" and lower.state == "metallic_fluid":
+                return self.radius * (1.0 - upper.bottom_radius_fraction), upper.bottom_pressure_gpa * 1e9
+        return None, None
 
     def _gas_giant_pressure_depth_text(self):
         """
@@ -784,11 +814,11 @@ class Planet(PlanetaryObject):
         else:
             depth_sentence = f"That's about {format_number(abs(depth_km))} km above the 1 atmosphere level, where pressure roughly doubles every {format_number(doubling_km)} km with depth."
 
-        return [
-            depth_sentence,
-            f"Around {format_number(depth['transition_depth_km'])} km down, rising pressure would compress the atmosphere into a liquid metallic state near {format_temperature_k(depth['transition_temperature_k'])}.",
-            f"Deep in the interior, a simplified polytrope model estimates core pressure on the order of {format_pressure_pa(depth['core_pressure_pa'])}.",
-        ]
+        sentences = [depth_sentence]
+        if depth["transition_depth_km"] is not None:        # GEN.1935: only a giant whose hydrogen turns metallic has the level
+            sentences.append(f"Around {format_number(depth['transition_depth_km'])} km down, rising pressure would compress the atmosphere into a liquid metallic state near {format_temperature_k(depth['transition_temperature_k'])}.")
+        sentences.append(f"Deep in the interior, the pressure at the center is on the order of {format_pressure_pa(depth['core_pressure_pa'])}.")
+        return sentences
 
     def habitability_world(self):
         """

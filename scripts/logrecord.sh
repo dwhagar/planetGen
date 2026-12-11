@@ -5,7 +5,7 @@
 # command line's debug log:
 #
 #     2026-10-24 14:40:00 EDT INFO     update: Already up to date (abc123).
-#     2026-10-24 14:40:00 EDT INFO     update: === Stage 4 of 9: Checking the generator's math ===
+#     2026-10-24 14:40:00 EDT INFO     update: === Stage 4 of 8: Migrating the configured MySQL database to the current schema ===
 #
 # local time with its zone, the severity upper case and padded to eight, the component and the message. Severities are
 # the RFC 5424 names the standard uses (debug, info, notice, warning, error, critical); warning and above go to
@@ -14,18 +14,21 @@
 #
 #     log_record SEVERITY MESSAGE     one record
 #     log_info, log_notice, log_warning, log_error MESSAGE
-#     log_stage FIRST TOTAL LABEL     the divider of a stage
+#     log_stage NUMBER TOTAL LABEL    the divider of a stage
+#     log_count WORD NUMBER TOTAL     a count in one of the counting words, the only place a script words one (OPS.103)
 #     log_lines [SEVERITY]            every non-empty line read from stdin, as a record (a heredoc of instructions)
-#     log_tail PREFIX                 the lines a command wrote to stdout, as records (OPS.98)
+#     log_mask TEXT                   TEXT with every key, token, password and credentialed address masked (SEC.48)
+#     log_file_begin                  keep every record for the script's own log file (OPS.101); log_file_to PATH writes it
 #     log_error_file_begin ORIGIN     every error is also written to error.log (OPS.116): ORIGIN is the log it also went to
 #     log_error_file_to PATH          ... once the log folder is known; log_error_only MSG writes to it alone
 #     log_close_files                 the end of the script's log and error log (SEC.63): the EXIT trap calls it last
 #     log_track_failures              remember the command that stops a `set -e` script; log_exit_failure TITLE STATUS names it
-#     log_summary_note SEVERITY MSG   a line for the closing summary, and what log_summary repeats (OPS.100)
-#     log_summary HEADLINE            the closing block of a script
+#     log_summary_begin               start the clock and keep every warning for the closing summary (OPS.100)
+#     log_summary TITLE [DETAILS]     the closing block of a script: the time it took, DETAILS and every warning again
 #
-# The severities, the stage word and the divider are generated from the module (the block below, scripts/build_log_vocabulary.py), and
-# tests/test_log_shell.py runs these against `logrecord.display_line`, so the two cannot drift apart.
+# The severities, the stage and counting words, the divider, the component names and the mask's words and form are generated
+# from the modules (the block below, scripts/build_log_vocabulary.py), and src/tests/test_log_shell.py runs these against
+# `logrecord.display_line`, so the two cannot drift apart.
 
 # BEGIN generated vocabulary (scripts/build_log_vocabulary.py from planetgen/util/logrecord.py; do not edit)
 LOG_SEVERITIES="debug info notice warning error critical"
@@ -34,16 +37,23 @@ LOG_STAGE_WORD="Stage"
 LOG_DIVIDER="==="
 LOG_COUNTING_WORDS="Stage Part Phase"
 LOG_COMPONENTS="update install warm tiles orbits generate queue web job activity command lib logs permissions cache-dir swap python-deps"
+LOG_MASK_KEEP_FIRST='4'
+LOG_MASK_KEEP_LAST='2'
+LOG_MASK_MIN_PARTIAL='12'
+LOG_MASK_FILL='X'
+LOG_MASK_KEY_LENGTH='12'
+LOG_SECRET_NAME='password|passwd|passphrase|secret|token|api[_-]?key|apikey|api-key|credential|authorization|private[_-]?key|access[_-]?key|session[_-]?id|sessionid|cookie|csrf|(^|[^a-z])key([^a-z]|$)|reset[_-]?(code|key|link)'
+LOG_SECRET_HINT='password|passwd|passphrase|secret|token|api[_-]?key|apikey|api-key|credential|authorization|private[_-]?key|access[_-]?key|session[_-]?id|sessionid|cookie|csrf|(^|[^a-z])key([^a-z]|$)|reset[_-]?(code|key|link)|bearer|basic'
 # END generated vocabulary
 
 # SEC.48: `log_mask TEXT` writes TEXT with every key, token, password and credentialed address masked (the first 4 characters, the last 2 and
-# X's between; the same rules as util/secrets_mask.py, which does the work when Python is there). Text with nothing that looks like a secret
-# costs no process. With no Python, the secret itself is replaced by X's.
+# X's between; the same rules as util/secrets_mask.py, which does the work when Python is there). A line with no address and none of the
+# module's secret words (LOG_SECRET_HINT, generated from them, in any case) costs no process. SEC.74: that check was written here by hand,
+# knew fewer words and only a first capital, so `MYSQL_PASSWORD=...`, `API_KEY=...` or `Bearer ...` were logged whole with Python there.
+# With no Python, `_log_mask_rules` applies the module's rules here, in the same form.
 log_mask() {
     local text="$1"
-    if [[ "$text" != *"://"*@* ]] \
-            && [[ ! "$text" =~ ([Pp]ass(word|wd|phrase)|[Tt]oken|[Ss]ecret|[Aa]pi[_-]?[Kk]ey|[Cc]redential|[Aa]uthorization)[\"\']?[[:space:]]*[=:] ]] \
-            && [[ ! "$text" =~ --[a-z-]*(password|passwd|token|secret) ]]; then
+    if [[ "$text" != *"://"*@* ]] && ! _log_matches "$text" "$LOG_SECRET_HINT"; then
         printf '%s' "$text"
         return 0
     fi
@@ -52,8 +62,105 @@ log_mask() {
             && [[ -n "$masked" ]]; then
         printf '%s' "$masked"
     else
-        printf '%s' "$text" | sed -E 's#(://[^/:@[:space:]]*:)[^/@[:space:]]+@#\1XXXXXX@#g; s#((pass(word|wd|phrase)|token|secret|api[_-]?key)[a-z_-]*["'"'"']?[[:space:]]*[=:][[:space:]]*["'"'"']?)[^[:space:]"'"'"',;&]+#\1XXXXXX#Ig'
+        _log_mask_rules "$text"
     fi
+}
+
+# `_log_matches TEXT PATTERN`: whether TEXT holds a match of the extended regular expression PATTERN, in any case, as the module's patterns
+# match (re.IGNORECASE); BASH_REMATCH holds the match. The caller's nocasematch is left as it was.
+_log_matches() {
+    local had=0 status
+    shopt -q nocasematch && had=1
+    shopt -s nocasematch
+    [[ "$1" =~ $2 ]]
+    status=$?
+    (( had )) || shopt -u nocasematch
+    return "$status"
+}
+
+# `log_mask_value VALUE`: VALUE in Boss's form, as secrets_mask.mask_value writes it: its first 4 characters, its last 2 and X's between,
+# or all X's under 12 characters, where it would show more than it hides (the counts and the X are the module's, from the block above).
+log_mask_value() {
+    local value="$1" fill
+    if (( ${#value} < LOG_MASK_MIN_PARTIAL )); then
+        printf -v fill '%*s' "${#value}" ''
+        printf '%s' "${fill// /$LOG_MASK_FILL}"
+    else
+        printf -v fill '%*s' "$(( ${#value} - LOG_MASK_KEEP_FIRST - LOG_MASK_KEEP_LAST ))" ''
+        printf '%s' "${value:0:LOG_MASK_KEEP_FIRST}${fill// /$LOG_MASK_FILL}${value:${#value}-LOG_MASK_KEEP_LAST}"
+    fi
+}
+
+# The rules `_log_mask_rules` masks by, secrets_mask.mask_text's in bash (matched in any case), in its order: an address's password (to
+# the last `@` before its host), an Authorization header's credential after its scheme word (all of what a quote opened after the name
+# holds, or a token or Digest's parameters), a word after Bearer or Basic, and the value after a name and `=` or `:`, or a space. Group 1
+# is what comes before the value; `_log_mask_rules` names the value's group and the name's.
+LOG_MASK_PARAM="[a-z0-9_-]+=(\"[^\"]*\"|[^[:space:]\"',;]*)"
+LOG_MASK_AUTH="(^|[^a-z0-9_.-])([a-z0-9_.-]*[_-])?(proxy-)?authorization[\"']?[[:space:]]*[=:][[:space:]]*"
+LOG_MASK_ADDRESS="(://[^/:@[:space:]\"']*:)([^/[:space:]]+)(@[^/[:space:]@]*([/[:space:]]|\$))"
+LOG_MASK_HEADER_QUOTED="(${LOG_MASK_AUTH}[\"']([a-z][a-z0-9_.+-]*[[:space:]]+)?)([^\"']+)"
+LOG_MASK_HEADER="(${LOG_MASK_AUTH}([a-z][a-z0-9_.+-]*[[:space:]]+)?)(${LOG_MASK_PARAM}([[:space:]]*,[[:space:]]*${LOG_MASK_PARAM})*|[^[:space:]\"',;]+)"
+LOG_MASK_TOKEN="((^|[^a-z0-9_])(bearer|basic)[[:space:]]+)([a-z0-9._~+/=-]+)"
+LOG_MASK_ASSIGNED="((^|[^a-z0-9_.-])(--)?([a-z0-9_.-]+)[\"']?[[:space:]]*[=:][[:space:]]*)(\"[^\"]*\"|'[^']*'|[^][:space:]\"',;&<>)}]+)"
+LOG_MASK_SPACED="((^|[^a-z0-9_.-])(--)?([a-z0-9_.-]*[a-z0-9])[[:space:]]+)(\"[^\"]*\"|'[^']*'|[^][:space:]\"',;&<>)}-][^][:space:]\"',;&<>)}]*)"
+
+# `log_mask` with no Python (SEC.74): secrets_mask.mask_text's rules but its known values (only the settings know them), here and in the
+# same form. The sed this replaces knew two of the rules and wrote six X's whatever a secret's length.
+_log_mask_rules() {
+    local text="$1"
+    text="$(_log_mask_each address 2 0 "$LOG_MASK_ADDRESS" "$text")"
+    text="$(_log_mask_each header 6 0 "$LOG_MASK_HEADER_QUOTED" "$text")"
+    text="$(_log_mask_each header 6 0 "$LOG_MASK_HEADER" "$text")"
+    text="$(_log_mask_each token 4 0 "$LOG_MASK_TOKEN" "$text")"
+    text="$(_log_mask_each assigned 5 4 "$LOG_MASK_ASSIGNED" "$text")"
+    _log_mask_each spaced 5 4 "$LOG_MASK_SPACED" "$text"
+}
+
+# `_log_mask_each KIND VALUE NAME PATTERN TEXT`: TEXT with the value (group VALUE) of each match of PATTERN in Boss's form, left to right,
+# unless `_log_mask_keeps` keeps it; NAME is the name's group (0: none, else group 3 holds its dashes). A value kept is read again, as a
+# value the module's regular expression passed over is, so a name inside it is found.
+_log_mask_each() {
+    local kind="$1" value_group="$2" name_group="$3" pattern="$4" rest="$5" out="" match before head pre name value inner quote
+    while _log_matches "$rest" "$pattern"; do
+        match="${BASH_REMATCH[0]}" head="${BASH_REMATCH[1]}" pre="${BASH_REMATCH[2]}" value="${BASH_REMATCH[value_group]}" name=""
+        (( name_group )) && name="${BASH_REMATCH[3]}${BASH_REMATCH[name_group]}"
+        before="${rest%%"$match"*}"
+        quote="" inner="$value"
+        if [[ ${#value} -ge 2 && ( "$value" == \"*\" || "$value" == \'*\' ) ]]; then
+            quote="${value:0:1}" inner="${value:1:${#value}-2}"
+        fi
+        if _log_mask_keeps "$kind" "$out$before$pre" "$name" "$inner"; then
+            out+="$before$head"
+            rest="${rest:${#before}+${#head}}"
+        else
+            out+="$before$head$quote$(log_mask_value "$inner")$quote"
+            rest="${rest:${#before}+${#head}+${#value}}"
+        fi
+    done
+    printf '%s' "$out$rest"
+}
+
+# `_log_mask_keeps KIND PRIOR NAME INNER`: whether a value stays as it is, as secrets_mask's `_auth_header`, `_bearer` and `_assigned`
+# have it. PRIOR is the text before the name, NAME the name with its dashes, INNER the value without its quotes.
+_log_mask_keeps() {
+    local kind="$1" prior="$2" name="$3" inner="$4"
+    case "$kind" in
+        address) return 1 ;;
+        header) _log_matches "$inner" '^(bearer|basic|<withheld>|\(set\))$'; return ;;
+        token) ! _log_looks_like_key "$inner"; return ;;
+    esac
+    [[ -z "$inner" || "$inner" == "<withheld>" || "$inner" == "(set)" ]] && return 0
+    _log_matches "$name" "$LOG_SECRET_NAME" || return 0
+    _log_matches "$inner" '^(yes|no)$' && _log_matches "$prior" 'using $' && return 0             # MySQL's "(using password: NO)"
+    [[ "$kind" == spaced && "$name" != --* ]] && { ! _log_looks_like_key "$inner" || [[ "$name" == *.* ]]; } && return 0
+    _log_matches "$inner" '^(bearer|basic)$' && return 0
+    [[ "$kind" == assigned ]] && _log_matches "$name" 'authorization$' && return 0                 # the header rule's (SEC.75)
+    return 1
+}
+
+# Whether VALUE looks like a key (secrets_mask._looks_secret): LOG_MASK_KEY_LENGTH characters or more, no `=`, a letter and a digit.
+_log_looks_like_key() {
+    [[ ${#1} -ge LOG_MASK_KEY_LENGTH && "$1" != *=* && "$1" == *[[:alpha:]]* && "$1" == *[[:digit:]]* ]]
 }
 
 # Adds one line to a log file the records also go to (SEC.63): `log_tee_write TARGET LINE`, TARGET being LOG_TEE or LOG_ERROR_TEE. Until
@@ -69,6 +176,9 @@ log_tee_write() {
     esac
 }
 
+# One record for each line of MESSAGE at SEVERITY (an unknown severity is info): its secrets masked, warning and above on
+# stderr and the rest on stdout. A warning, an error or a critical is also kept for the closing summary, every record
+# goes to the script's log file when it has one, and an error or a critical to the error log too.
 log_record() {
     local severity="$1" message="$2" stamp upper line record
     [[ " $LOG_SEVERITIES " == *" $severity "* ]] || severity=info
@@ -108,12 +218,15 @@ log_error_only() {
     log_tee_write "$LOG_ERROR_TEE" "$record"      # as in log_record (SEC.63)
 }
 
+# One record at each of the severities the scripts use.
 log_info() { log_record info "$1"; }
 log_notice() { log_record notice "$1"; }
 log_warning() { log_record warning "$1"; }
 log_error() { log_record error "$1"; }
 
-# The divider of one stage, as `logrecord.stage_start` writes it: "=== Stage 4 of 9: label ===", an info record.
+# The divider of one stage, as `logrecord.stage_start` writes it: "=== Stage 4 of 8: label ===", an info record. It also
+# sets UPDATE_STEP, the step a failed script names (log_exit_failure): "stage 4 of 8, label", the label's first letter
+# in lower case.
 log_stage() {
     log_record info "$LOG_DIVIDER $LOG_STAGE_WORD $1 of $2: $3 $LOG_DIVIDER"
     UPDATE_STEP="$(log_lower "$LOG_STAGE_WORD") $1 of $2, $(log_lower "${3:0:1}")${3:1}"
@@ -171,6 +284,7 @@ log_duration() {
     fi
 }
 
+# The closing block itself (see log_summary_begin above): `log_summary TITLE [DETAILS]`.
 log_summary() {
     local title="$1" details="${2:-}" warnings="" count=0 line
     if [[ -n "${LOG_WARNING_FILE:-}" && -r "$LOG_WARNING_FILE" ]]; then
@@ -202,6 +316,8 @@ log_summary() {
 # link, and the records reach it through a pipe on file descriptor 7: LOG_TEE is /dev/fd/7. A file it refuses (a link, not a regular file,
 # a second name) is said in one warning and the records stay on the screen only; the script's exit status does not change.
 # `log_close_files` ends the pipe when the script ends.
+# The folder of this file, where log_append.py is too, and the mark files of the appenders started, which
+# log_close_files waits for.
 LOG_LIBRARY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOG_APPENDER_MARKS=()
 

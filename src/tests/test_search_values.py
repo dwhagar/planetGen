@@ -27,11 +27,15 @@ def _rows(config, table, columns):
         conn.close()
 
 
+PAGE = 100_000
+"""int: Rows a page asks for: more than the sample has bodies of any kind, so that a body the range holds is never cut by the page (TEST.954: with 300 rows a sample whose planets mostly have an air ran past one page, and the names that sort last were missing from the answer, though the range holds them)."""
+
+
 def _search(config, ranges=None, sorts=None):
     conn = query.open_readonly(config)
     try:
         tags = {name: set() for name in query.SEARCH_TAG_FACETS}
-        return query.search(conn, {}, tags, sorts=sorts, ranges=ranges, limit=300)
+        return query.search(conn, {}, tags, sorts=sorts, ranges=ranges, limit=PAGE)
     finally:
         conn.close()
 
@@ -145,6 +149,7 @@ def test_a_range_returns_exactly_the_bodies_whose_stored_value_is_in_it(scored_g
     near = {b["name"] for b in bodies if least * (1 - 1e-9) <= b[column] <= most * (1 + 1e-9)}
     answer = _search(scored_galaxy.config, ranges={entity: {key: (shown(least), shown(most), unit)}})
     got = answer["results"][panel]["rows"]
+    assert not answer["results"][panel]["truncated"], "the answer is cut by its page, so a body of the range may be missing"
     assert sure <= {r["name"] for r in got} <= near and want
     for row in got:
         assert row["values"][key]["unit"] == unit

@@ -61,6 +61,7 @@ export LOG_COMPONENT
 # shellcheck source=scripts/logrecord.sh
 source "$(dirname "${BASH_SOURCE[0]}")/logrecord.sh"
 
+# The one option (see Usage above): --check is update.sh's way, which installs only what is missing or unusable.
 ACTION=install
 case "${1:-}" in
     "") ;;
@@ -70,6 +71,7 @@ case "${1:-}" in
         exit 1 ;;
 esac
 
+# The checkout this script belongs to (the folder above scripts/).
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ -z "${PYTHON:-}" && "$(uname -s)" == Darwin ]]; then
     # Homebrew's python3 (Apple Silicon, then Intel), not the Command Line
@@ -79,6 +81,8 @@ if [[ -z "${PYTHON:-}" && "$(uname -s)" == Darwin ]]; then
         if [[ -x "$candidate" ]]; then PYTHON="$candidate"; break; fi
     done
 fi
+# The interpreter the venv is made from (see Environment above), the venv, and the link that puts the venv's
+# `planetgen` command on the PATH.
 PYTHON="${PYTHON:-$(command -v python3 || command -v python || true)}"
 VENV="${PLANETGEN_VENV:-/usr/local/planetgen/venv}"
 PLANETGEN_COMMAND=/usr/local/bin/planetgen
@@ -122,6 +126,7 @@ if [[ -z "$PYTHON" ]]; then
     exit 1
 fi
 
+# The requirements as the probe and the closing report are given them, one argument each.
 SPECS=()
 for line in "${REQUIREMENTS[@]}"; do
     SPECS+=("$line")
@@ -233,6 +238,7 @@ install_venv() {
     "$VENV/bin/python" -m pip install --quiet --require-hashes -r "$SERVER_LOCK"
 }
 
+# Whether the venv's python is there and imports every requirement, and gunicorn, at or above its floor.
 venv_ready() {
     [[ -x "$VENV/bin/python" ]] || return 1
     local status
@@ -240,6 +246,9 @@ venv_ready() {
     ! grep -qv '^ok ' <<< "$status"
 }
 
+# update.sh (--check) installs only when something is missing or unusable; install.sh installs from the lock every time
+# (pip leaves alone what is already at the locked version). Either way the checkout is installed into the venv when it
+# is not yet, and every library is checked once more at the end.
 if [[ "$ACTION" == check ]]; then
     log_info "Checking the Python libraries in $VENV."
     if ! venv_ready; then

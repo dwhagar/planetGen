@@ -256,6 +256,52 @@ def test_the_update_never_offers_the_population_pass():
     assert "planetgen population" in shell
 
 
+def _execute_bit_lines(script):
+    """The lines of `script` (install.sh or update.sh) that give the checkout's scripts their execute bits: the owner they
+    read, if any, and each `find ... chmod +x`."""
+    with open(os.path.join(REPO_DIR, script), encoding="utf-8") as f:
+        lines = [line for line in f.read().splitlines() if not line.lstrip().startswith("#")]
+    return [line for line in lines if line.startswith("code_owner=") or (line.startswith("find ") and "chmod +x" in line)]
+
+
+@pytest.mark.parametrize("script", ["install.sh", "update.sh"])
+def test_the_scripts_get_their_execute_bits_through_no_link(script, tmp_path):
+    """SEC.72: root runs these lines over the checkout, which holds the web user's own folders (state/, jobs/). A link
+    planted there under a .sh or .py name is not followed (chmod follows a link it is handed), and, as root, a folder
+    of another owner is not walked at all; the checkout's own scripts still get their bits."""
+    checkout, outside = tmp_path / "checkout", tmp_path / "outside"
+    for folder in ("scripts", "src/html", "state"):
+        (checkout / folder).mkdir(parents=True)
+    outside.mkdir()
+    outside.chmod(0o700)
+    secret = outside / "secret.txt"
+    secret.write_text("private\n")
+    secret.chmod(0o600)
+    own_script, page = checkout / "scripts" / "real.sh", checkout / "src" / "html" / "wsgi.py"
+    for path in (own_script, page):
+        path.write_text("#!/bin/sh\n")
+        path.chmod(0o644)
+    (checkout / "state" / "a.sh").symlink_to(outside)
+    (checkout / "state" / "b.sh").symlink_to(secret)
+    (checkout / "src" / "html" / "c.py").symlink_to(secret)
+    theirs = None
+    if os.geteuid() == 0:          # as root: the web user's folder, another owner's, is not walked
+        theirs = checkout / "state" / "d.sh"
+        theirs.write_text("#!/bin/sh\n")
+        theirs.chmod(0o644)
+        os.chown(theirs, 65534, 65534)
+        os.chown(checkout / "state", 65534, 65534)
+    lines = _execute_bit_lines(script)
+    assert sum(line.startswith("find ") for line in lines) == 2, lines
+    subprocess.run(["bash", "-c", "set -euo pipefail; umask 022\n" + "\n".join(lines)], check=True,
+                   env={**os.environ, "SCRIPT_DIR": str(checkout), "HTML_DIR": str(checkout / "src" / "html")})
+    assert stat.S_IMODE(outside.stat().st_mode) == 0o700
+    assert stat.S_IMODE(secret.stat().st_mode) == 0o600
+    assert stat.S_IMODE(own_script.stat().st_mode) == 0o755 and stat.S_IMODE(page.stat().st_mode) == 0o755
+    if theirs is not None:
+        assert stat.S_IMODE(theirs.stat().st_mode) == 0o644
+
+
 # --- log-locations.py (OPS.5), run as the current user -----------------------
 
 LOG_LOCATIONS = os.path.join(APACHE_DIR, "log-locations.py")
@@ -425,11 +471,12 @@ def _make_checkout(root):
     return repo
 
 
-def _run_permissions(repo, tmp_path, *args):
+def _run_permissions(repo, tmp_path, *args, state_env=None):
     envvars = tmp_path / "envvars"
     envvars.write_text("export APACHE_RUN_USER=www-data\nexport APACHE_RUN_GROUP=www-data\n")
     env = {k: v for k, v in os.environ.items() if not k.startswith("PLANETGEN_")}
     env["APACHE_ENVVARS"] = str(envvars)
+    env["PLANETGEN_STATE_DIR"] = str(state_env or pathlib.Path(repo) / "state")      # OPS.406: the default is the one the app reads; these tests look in the checkout
     # The jobs folder is the operator's choice (rootpaths.py trusts it), so a machine that already has the default /var/lib/planetGen/jobs, root's and not
     # empty as on a lane that ran an update, does not put a warning into a run that has nothing to do with it (TEST.683).
     config = pathlib.Path(repo) / "config.json"
@@ -539,6 +586,20 @@ def test_set_permissions_takes_a_state_directory_outside_the_checkout(tmp_path):
     assert (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (uid, gid, 0o770)
     assert not (repo / "state").exists()
     assert os.readlink(repo / "config.json") == str(state.resolve() / "config.json")
+
+
+@needs_www_data
+def test_set_permissions_reads_the_state_folder_the_app_reads_when_none_is_named(tmp_path):
+    """OPS.406: without a second argument the state folder is `PLANETGEN_STATE_DIR` (else /var/lib/planetGen/state, as the app, the
+    maintenance switch, the backups and create-cache-dir.sh read it), not a `state/` inside the checkout."""
+    uid, gid = _www_data()
+    repo = _make_checkout(tmp_path)
+    state = tmp_path / "from-the-environment" / "state"
+    proc = _run_permissions(repo, tmp_path, state_env=state)
+    assert proc.returncode == 0, proc.stderr
+    info = os.stat(state)
+    assert (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) == (uid, gid, 0o770)
+    assert not (repo / "state").exists()
 
 
 @needs_www_data
@@ -1461,3 +1522,37 @@ def test_the_other_checks_still_hold_in_a_home_folder(home, tmp_path):
         rootpaths.check(str(base / "alice"), "jobs", os.getuid() + 1, os.getgid() + 1)
     with pytest.raises(rootpaths.UnsafePath, match="hidden"):
         rootpaths.check(str(base / "alice" / ".ssh" / "jobs"), "jobs")
+
+
+# --- scripts/enable-swap.sh (OPS.405) ----------------------------------------------------------------------------------
+
+def _swap_script(tmp_path, fstab_lines, swap_on=True):
+    """enable-swap.sh run as root against a fake fstab and a fake `swapon`: returns (exit status, the log it printed)."""
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    shutil.copy(os.path.join(REPO_DIR, "scripts", "logrecord.sh"), scripts / "logrecord.sh")
+    fstab = tmp_path / "fstab"
+    fstab.write_text(fstab_lines)
+    text = open(os.path.join(REPO_DIR, "scripts", "enable-swap.sh"), encoding="utf-8").read().replace("/etc/fstab", str(fstab))
+    (scripts / "enable-swap.sh").write_text(text)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    swapon = bin_dir / "swapon"
+    swapon.write_text("#!/bin/sh\n" + ('echo "/swapfile  file 8G 0B -2"\n' if swap_on else "") + "exit 0\n")
+    swapon.chmod(0o755)
+    env = dict(os.environ, PATH=f"{bin_dir}:{os.environ['PATH']}")
+    proc = subprocess.run(["bash", str(scripts / "enable-swap.sh")], env=env, capture_output=True, text=True, check=False)
+    return proc.returncode, proc.stdout + proc.stderr
+
+
+@pytest.mark.skipif(os.geteuid() != 0, reason="enable-swap.sh refuses to run unless root")
+def test_swap_that_is_on_without_an_fstab_line_is_an_error_and_a_failed_exit(tmp_path):
+    """OPS.405: swap that will not come back after a reboot is half the job undone: the record says ERROR and the status agrees."""
+    status, log = _swap_script(tmp_path, "UUID=abc / ext4 defaults 0 1\n")
+    assert status == 1 and "ERROR" in log and "will not come back after a reboot" in log
+
+
+@pytest.mark.skipif(os.geteuid() != 0, reason="enable-swap.sh refuses to run unless root")
+def test_swap_that_is_on_with_its_fstab_line_is_left_alone_and_succeeds(tmp_path):
+    status, log = _swap_script(tmp_path, "/swapfile none swap sw 0 0\n")
+    assert status == 0 and "ERROR" not in log

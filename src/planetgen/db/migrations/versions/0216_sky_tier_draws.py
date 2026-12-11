@@ -40,9 +40,11 @@ CREATE TABLE sky_tier_draws (
     KEY idx_sky_tier_draws_kind (kind, band_low)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
 """
+"""str: The `sky_tier_draws` table."""
 
 
 def upgrade():
+    """Makes `sky_tier_draws` when it is missing."""
     connection = op.get_bind()
     if not helpers.exists_table(connection, "sky_tier_draws"):
         connection.execute(sa.text(TABLE))
