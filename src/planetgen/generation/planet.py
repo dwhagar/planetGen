@@ -676,7 +676,7 @@ class Planet(PlanetaryObject):
         `satellite-share` table for its population and size (GEN.761), for a rocky planet the impact moon's chance (GEN.962), moved by the run's moons prevalence (GEN.52)."""
         chance = planetPhysics.satellite_share(self)
         if chance is None and self.body_type != "g":
-            chance = tuning.ROCKY_IMPACT_MOON_CHANCE    # GEN.962: a rocky planet's massive moon comes from a giant impact
+            chance = planetPhysics.impact_moon_chances(self)[0]    # GEN.962: a rocky planet's massive moon comes from a giant impact; GEN.2049: a large trans-Neptunian body's from the measured rate
         elif chance is None:
             chance = giant_disk.regular_system_chance(self)      # GEN.1977: a giant has a regular system when it formed a disk of its own, which its mass against the disk's thermal mass allows
         if prevalence.percent(self.system_config, "moons"):

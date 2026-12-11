@@ -101,12 +101,13 @@ def test_a_small_body_has_the_share_of_the_table_and_a_planet_has_none(sun_like)
     assert planet_physics.satellite_share(big) is None
 
 
-@pytest.mark.parametrize("share,body_type,expected", [(0.2, "t", 0.2), (None, "g", 0.3), (None, "t", 1.0 / 12.0)])
-def test_the_chance_of_moons_is_the_tables_share_else_the_disk_chance_for_a_giant_and_the_impact_rate_for_a_rocky_planet(monkeypatch, share, body_type, expected):
+@pytest.mark.parametrize("share,body_type,expected,radius_km,distance_au", [(0.2, "t", 0.2, 6000.0, 1.0), (None, "g", 0.3, 60000.0, 5.0), (None, "t", 1.0 / 12.0, 6000.0, 1.0),
+                                                                          (None, "t", 0.85, 700.0, 40.0)])      # the last: a large trans-Neptunian body (GEN.2049), 700 km past 10 snow lines of 3 AU
+def test_the_chance_of_moons_is_the_tables_share_else_the_disk_chance_for_a_giant_and_the_impact_rate_for_a_rocky_planet(monkeypatch, share, body_type, expected, radius_km, distance_au):
     """GEN.962: a rocky planet with no row in the table has the chance of a massive moon from a giant impact [R5127]. GEN.1977: a giant has the chance that it formed a disk (`giant_disk`, here set to 0.3), no longer an even chance."""
     monkeypatch.setattr(planet_physics, "satellite_share", lambda planet: share)
     monkeypatch.setattr(giant_disk, "regular_system_chance", lambda planet: 0.3)
-    body = types.SimpleNamespace(system_config=SystemConfig(), body_type=body_type)
+    body = types.SimpleNamespace(system_config=SystemConfig(), body_type=body_type, radius=radius_km, distance=distance_au, star=types.SimpleNamespace(snow_line_au=3.0))
     runs = 6000
     with draw.bound(11):
         hits = sum(Planet._draw_moons(body) for _ in range(runs))

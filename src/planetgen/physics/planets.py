@@ -1845,6 +1845,12 @@ def hosting_host(planet):
         orbit_radius_m=_au_to_m(planet.distance), fluid=planet.body_type != "t")
 
 
+def impact_moon_chances(planet):
+    """`(first, further)`: the chance that `planet`, a body with no row in the gate's `satellite-share` table, holds a massive moon and the chance of each further one (`hosting_gate.impact_moon_chances`, GEN.962,
+    GEN.2049); `planet.star.snow_line_au` places a large trans-Neptunian body, as `hosting_population` does."""
+    return hosting_gate.impact_moon_chances(planet.radius, planet.distance, getattr(planet.star, "snow_line_au", None))
+
+
 def satellite_share(planet):
     """The chance that `planet` has satellites from the gate's `satellite-share` table, or `None` for a planet the table has
     no rows for (the host-class chance of the draw decides)."""
@@ -1957,6 +1963,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
     # are the captured ones of `captured_moons`
     impact_moons = not parent_is_giant and hosting_gate.satellite_share(hosting_host(planet)) is None
     impact_floor_kg = tuning.ROCKY_MASSIVE_MOON_MASS_RATIO * planet.mass if impact_moons else None
+    further_impact_chance = impact_moon_chances(planet)[1]      # GEN.2049: a large trans-Neptunian body's further moons come at the measured rate, not the terrestrial planets' impact chance
     # a massive moon is often denser or lighter than its parent can hold (the radius limit), so its draws are repeated further before the slot is given up
     rejection_limit = MOON_REJECTION_LIMIT * 4 if impact_moons else MOON_REJECTION_LIMIT
 
@@ -2030,7 +2037,7 @@ def generate_moons(planet, moon_count=None, bare=False, regular=True):
         total_orbit_distance = _au_to_km(new_moon.distance) + _au_to_km(new_moon.min_orbit_distance)
         if host.population in hosting_gate.SATELLITE_SHARE_CLASSES:    # GEN.1996: the table's share is of bodies that are binary, each with one satellite (a triple is a gap of the table's sources, GEN.1997)
             break
-        if impact_moons and moon_count is None and draw.random() >= tuning.ROCKY_IMPACT_MOON_CHANCE:    # GEN.962: a further impact, or no more
+        if impact_moons and moon_count is None and draw.random() >= further_impact_chance:    # GEN.962: a further impact, or no more
             break
 
     # GEN.1157: a giant may also hold one moon of planet size taken by capture (`planet_moons`), drawn after its disk moons and made as a planet is; only its orbit is a captured one

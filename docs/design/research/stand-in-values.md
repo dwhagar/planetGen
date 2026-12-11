@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2113 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2116 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2086 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2089 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -51,14 +51,14 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|---|---|---|---|
 | T1 | 233 | 23 | 12 | 1 | 0 | 269 |
 | T2 | 197 | 76 | 5 | 0 | 0 | 278 |
-| T3 | 145 | 79 | 14 | 10 | 0 | 248 |
+| T3 | 145 | 80 | 14 | 10 | 0 | 249 |
 | T4 | 101 | 17 | 11 | 27 | 13 | 169 |
 | T5 | 124 | 31 | 8 | 1 | 2 | 166 |
-| T6 | 265 | 149 | 47 | 89 | 8 | 558 |
-| T7 | 77 | 48 | 12 | 34 | 0 | 171 |
+| T6 | 265 | 150 | 47 | 89 | 8 | 559 |
+| T7 | 77 | 48 | 12 | 35 | 0 | 172 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
 | T9 | 57 | 22 | 8 | 117 | 42 | 246 |
-| All | 1200 | 445 | 117 | 285 | 66 | 2113 |
+| All | 1200 | 447 | 117 | 286 | 66 | 2116 |
 
 ## How the labels were given
 
@@ -3753,3 +3753,11 @@ The tier says how good the source of a number is; the **evidence status** says w
 | PR2 | P | T7 | L2 | `small_body_pairs.SEPARATION_HILL_RANGE` (0.001, 0.1): the distance between the two members is log-uniform between a thousandth and a tenth of the pair's Hill radius about the star, held outside contact and inside the stable limit | 0.0005 to 0.002 for the low end, 0.05 to 0.2 for the high end | pairs of 100 km and more at 40 to 50 AU | a debiased distribution of the mutual orbits of cold classical binaries in Hill radii that puts a large share outside 0.1 or under 0.001 | a debiased distribution of the mutual orbits of cold classical binaries | close binaries are under 0.1 Hill radii, the widest over about 0.05, and the satellites of the large systems at 0.0023 to 0.0047 [R5398]; the survey separations at discovery are not an intrinsic distribution; the log-uniform shape is the plain choice inside that range, not fitted | predicted only | GEN.2004 | - |
 | PR3 | P | T7 | L3 | `small_body_pairs.ECCENTRICITY` 0: the eccentricity of the mutual orbit when the pair is made (the tide settles a tight pair after) | 0 to 0.3 | pairs of 100 km and more | measured mutual eccentricities of wide cold classical binaries that are mostly over 0.1 | measured mutual eccentricities of cold classical binaries | the large systems are near circular (0.0009 to 0.021) and the circular orbits are mostly among the tightly bound binaries; the wide ones have no read distribution [R5398] | predicted only | GEN.2004 | no data |
 | PR4 | P | T7 | L0 | `small_body_pairs.DENSITY_RATIO` 1: the density of the lighter member over the heavier one's when its mass is made from the ratio of diameters (the caller's planet generator gives it its own interior after) | 0.7 to 1.3 | cold classical pairs | measured densities of the two members of cold classical binaries that differ by more than 30 percent | none (the member's own makeup replaces it when the planet generator runs) | the members of a cold classical binary are the same colour, so alike in makeup [R5398]; the value is the plain no-difference choice and has no fit | predicted only | GEN.2004 | - |
+
+## 6.346 Stand-ins of the moons of the large trans-Neptunian bodies (GEN.2049)
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence | Evidence status (GEN.1428) | Not read yet (item) | Burn-down (GEN.946) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| LT1 | P | T3 | L1 | `tuning.LARGE_TNO_MOON_CHANCE` 0.85: the chance that a trans-Neptunian body of 500 to 1,500 km radius holds a moon | 0.65 to 1.0 | trans-Neptunian objects over about 1,000 km across, past 10 snow lines of their star | a count of the bodies over 1,000 km across with a satellite outside 0.65 to 1.0 (a seventh or eighth body found with none puts the count under it) | a debiased satellite fraction by size from a survey of the bodies of 500 to 1,500 km | 6 of 7 with a satellite (6 of 6 without Sedna), [R5411: Table 1] and Sec 3, [R5412] Sec 5.1 ("11 of the top 15 largest TNOs have known satellites"; all those "well over 1000 km" do), [R5413] (3 of the 4 brightest then known); the satellite count is a floor (the faintest are found last) | predicted only | - | - |
+| LT2 | P | T6 | L1 | `tuning.LARGE_TNO_FURTHER_MOON_CHANCE` 1/3: the chance of each further moon of such a body | 0.15 to 0.5 | the same bodies | a count of hosts with more than one moon far from 1 in 3 | a measured count of moons per host by size | 2 of the 6 hosts (Pluto, Haumea) have more than one [R5411: Table 1] | predicted only | - | - |
+| LT3 | P | T7 | L3 | `tuning.LARGE_TNO_MAX_RADIUS_KM` 1500: the radius up to which a body takes the measured rate; a body over it is a rocky planet of 6.186 | 1,200 to 2,500 | the bodies of the trans-Neptunian belt | a satellite fraction measured for bodies of 1,500 km and up in the belt that differs from the rate under it | the size at which the satellite rate of trans-Neptunian bodies changes | the six measured bodies are 1,100 to 2,400 km across; Eris and Pluto have radius 1,165 to 1,190 km, and Triton (1,353 km), a captured body, is the next size up; no source gives an upper cut | predicted only | - | - |

@@ -2773,7 +2773,7 @@
     },
     "R0555": {
       "kind": "paper",
-      "label": "Brown et al. 2006",
+      "label": "Brown et al. 2006a",
       "title": "Direct Measurement of the Size of 2003 UB313 from theHubble Space Telescope"
     },
     "R0556": {
@@ -26905,6 +26905,21 @@
       "kind": "paper",
       "label": "Noll et al. 2020",
       "title": "Trans-Neptunian binaries (2018)"
+    },
+    "R5411": {
+      "kind": "paper",
+      "label": "Parker 2021",
+      "title": "Trans-Neptunian Space and the Post-Pluto Paradigm"
+    },
+    "R5412": {
+      "kind": "paper",
+      "label": "Sheppard et al. 2018",
+      "title": "The Albedos, Sizes, Colors, and Satellites of Dwarf Planets Compared with Newly Measured Dwarf Planet 2013 FY27"
+    },
+    "R5413": {
+      "kind": "paper",
+      "label": "Brown et al. 2006b",
+      "title": "Satellites of the Largest Kuiper Belt Objects"
     }
   }
 }
