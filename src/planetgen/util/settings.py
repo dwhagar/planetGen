@@ -118,7 +118,14 @@ def _loose_bool(value):
 
 
 class _Section(BaseModel):
-    model_config = ConfigDict(extra="ignore", validate_default=True)
+    """
+    The base of every section and of `Settings`. `allow_inf_nan=False` (ADM.161): a float option refuses infinity and
+    NaN ("Input should be a finite number"), whether it comes as "inf" or "1e999" from the settings form, the command
+    line, the API, an environment variable or a hand edit; the lower bounds stop NaN only. No reader takes infinity
+    for "no limit": the page cache, the read-only pool's statement limit, the tile and card caches and the warm-up
+    all raise OverflowError on it, the page cache when the web app starts.
+    """
+    model_config = ConfigDict(extra="ignore", validate_default=True, allow_inf_nan=False)
 
 
 class MySQL(_Section):

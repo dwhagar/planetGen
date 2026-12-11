@@ -15,19 +15,19 @@ Operations (`OPERATIONS`), each aimed at an object by a `Ref` (system, star, pla
 * `Move`: a planet's or belt's distance from its star, a moon's distance from its planet, or a system's position in
   its sector.
 * `SetAspect`: one aspect of an object (`ASPECTS`: the name, a single star's type; a body's class is derived from its conditions, so it is not set).
-  The aspect catalogue (ADM.62) widens the list; `register_aspect` is where an aspect joins it.
+  The aspect catalog (ADM.62) widens the list; `register_aspect` is where an aspect joins it.
 * `Regenerate`: redraw a planet, moon or belt, with a keep set (`KEEPABLE`: the name, the orbit).
 * `Add`: a planet, a moon or a belt. It gets a provisional id (`new-1`, ...) that later operations of the same plan
   may name.
 * `Remove`: a planet (with its moons), a moon or a belt.
 
 `simulate` applies the operations, in order, to copies of the systems with the edit functions of `admin/edits.py`,
-which stabilise a system after every change (they move bodies and never remove one), so the effect is the whole
+which stabilize a system after every change (they move bodies and never remove one), so the effect is the whole
 effect. Every draw comes from a stream seeded by the plan's seed and the operation's place in the plan, so the same
 plan on the same stored state gives the same effect. `compute_effect` diffs the copies against the originals: one
 `Change` per field that differs, `indirect` for an object no operation aimed at, with a plain sentence per
 operation and the layout problems that are new (`Effect.warnings`). An operation that cannot be applied raises
-`PlanError` naming why; a layout problem the stabilising could not remove is a warning for the approval screen.
+`PlanError` naming why; a layout problem the stabilizing could not remove is a warning for the approval screen.
 
 A plan's state is one of `STATES`, moved only along `TRANSITIONS`; every move records who made it and in which role
 (`Transition`). An admin's own plan goes draft, proposed, approved with no second approver (Boss, 2026-10-16, 1:49
@@ -216,7 +216,7 @@ def _locate(sim, ref):
 
 
 _settle = edits.finish
-"""Stabilises the changed system (`validation.stabilize_star_system`) and wraps up the result."""
+"""Stabilizes the changed system (`validation.stabilize_star_system`) and wraps up the result."""
 
 _letter_moons = edits.name_moons
 """Names a planet's moons `<planet name><letter>` in orbital order."""
@@ -520,7 +520,7 @@ ASPECTS = {
     "name": Aspect("name", (SYSTEM, STAR, PLANET, MOON), _set_name),
     "star_type": Aspect("star_type", (STAR,), _set_star_type),
 }
-"""dict: The aspects `SetAspect` can set, by name. The aspect catalogue (ADM.62) grows it with `register_aspect`."""
+"""dict: The aspects `SetAspect` can set, by name. The aspect catalog (ADM.62) grows it with `register_aspect`."""
 
 
 def register_aspect(name, kinds, apply):
@@ -699,7 +699,7 @@ class Change:
     """
     One row of the effect: `field` of `ref` goes from `before` to `after`. An object that is added or removed is one
     change with `field` `"*"` and the object's summary on the side that has it. `indirect` is true for an object no
-    operation was aimed at (a neighbour the stabilising moved, a moon that was renamed).
+    operation was aimed at (a neighbor the stabilizing moved, a moon that was renamed).
     """
 
     ref: Ref

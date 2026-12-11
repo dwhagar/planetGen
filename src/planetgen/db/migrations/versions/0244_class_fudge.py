@@ -21,6 +21,7 @@ COLUMNS = (("class_fudge_values", "VARCHAR(120) NULL"), ("class_fudge_amount", "
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets`, `moons` or `rogue_planets` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons", "rogue_planets"):
         for column, definition in COLUMNS:

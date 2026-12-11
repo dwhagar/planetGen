@@ -21,6 +21,7 @@ COLUMNS = (("planet_type", "VARCHAR(12) NULL"), ("class_variant", "TINYINT NULL"
 
 
 def upgrade():
+    """Adds each column of `COLUMNS` that `planets` or `moons` lacks, one statement a column."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         for column, definition in COLUMNS:

@@ -180,6 +180,13 @@ fail2ban lines did not change:
 - **SEC.31** (PR #457) is a bug fix, not a library move: a sign-in
   form sent a second time after the first already signed in no longer
   ends on a "form expired" error (`web/csrf.py`).
+- **SEC.58** is a bug fix too: the accounts table compares names blind
+  to case, accents and width (`ädmîñ` signs in to `admin`), so a failure
+  is counted under the name of the account the database finds for what
+  was typed (`api/loginguard.py` `account_name`), and a name that finds
+  none is folded the same way (`throttle.normalize_username`). Every
+  spelling adds to one count, and the lockouts page and `lift_lockout`
+  lift a lock by any of them.
 
 Still open: the password hash is PBKDF2-SHA256 (OWASP lists it last) and
 user accounts add reset and invite flows that need the same throttles;

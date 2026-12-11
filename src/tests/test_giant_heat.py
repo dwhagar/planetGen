@@ -130,3 +130,23 @@ def test_update_heat_stores_a_giants_heat_and_leaves_a_rocky_body_to_its_own_his
 
 def test_a_body_with_no_stored_interior_has_no_giant_heat():
     assert gh.of(SimpleNamespace(radius=1000.0, star=SimpleNamespace(age=4.6))) is None
+
+
+def test_a_giant_whose_star_has_no_age_is_refused_and_not_given_the_age_of_one_known_system():
+    # GEN.1944: `of` took 4.6 Gyr for a body whose star had no age. No generated body reached the line (a planet with no star carries its own age on its host), so it is a fault to name
+    for age in (None, 0.0):
+        body, _ = body_of(SATURN, age=age)
+        with pytest.raises(ValueError, match="needs the age of its star"):
+            gh.of(body)
+    body, _ = body_of(SATURN)
+    body.star = None
+    with pytest.raises(ValueError, match="needs the age of its star"):
+        gh.of(body)
+    assert gh.of(SimpleNamespace(radius=1000.0, star=None)) is None      # a body that stores no giant interior is no giant, with or without an age
+
+
+def test_the_heat_of_a_giant_follows_the_age_it_is_given_and_not_a_fixed_one():
+    young, _ = body_of(JUPITER, age=1.0)
+    old, _ = body_of(JUPITER, age=9.0)
+    middle, _ = body_of(JUPITER, age=4.6)
+    assert gh.of(young).flux_w_m2 > gh.of(middle).flux_w_m2 > gh.of(old).flux_w_m2

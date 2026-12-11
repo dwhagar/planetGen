@@ -17,6 +17,7 @@ depends_on = None
 
 
 def upgrade():
+    """Drops `description` from `planets` and from `moons` where it is still there."""
     connection = op.get_bind()
     for table in ("planets", "moons"):
         if helpers.exists_column(connection, table, "description"):

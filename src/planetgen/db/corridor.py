@@ -20,6 +20,10 @@ distance to the segment in the galaxy frame:
 A long segment is cut into pieces and each piece gets its own box, so the
 read grows with the length of the line and not with the volume of the box
 around it. Only generated objects count; nothing is generated here.
+
+`unknown_cells` and `UnknownEdges` answer another question of a route
+(NAV.12, NAV.48): which cells a hop's straight line crosses that hold no
+generated sector, read by their addresses (`generated_cells`).
 """
 
 import math
@@ -71,6 +75,7 @@ def _pieces(start, end, reach):
 
 
 def _sector_edge_pc(conn):
+    """The sector edge of the stored galaxy shape, parsecs, or `tuning.DEFAULT_SECTOR_EDGE_PC` when there is none yet."""
     shape = get_galaxy_shape(conn)
     return float(shape.edge_pc) if shape is not None else float(tuning.DEFAULT_SECTOR_EDGE_PC)
 
@@ -138,6 +143,7 @@ class UnknownEdges:
     """
 
     def __init__(self, conn, budget):
+        """Reads the sector edge once and starts with no cell and no answer known."""
         self._conn = conn
         self._edge = _sector_edge_pc(conn)
         self._budget = budget
@@ -145,6 +151,13 @@ class UnknownEdges:
         self._answers = {}
 
     def __call__(self, a_ly, b_ly):
+        """
+        Whether the straight hop between `a_ly` and `b_ly` crosses a cell with no generated sector (the same answer either
+        way round).
+
+        Raises:
+            BypassBudgetExceeded: A new edge would pass the budget.
+        """
         key = (a_ly, b_ly) if a_ly <= b_ly else (b_ly, a_ly)
         if key not in self._answers:
             if len(self._answers) >= self._budget:

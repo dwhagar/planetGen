@@ -19,7 +19,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HISTORY = os.path.join(HERE, "..", "docs", "reference", "api-versions.json")
+"""str: The history the page is built from."""
 OUT = os.path.join(HERE, "..", "docs", "reference", "api-compatibility.md")
+"""str: The page this writes."""
 
 CLIENTS = (
     ("The web pages", "`static/apiversion.js` (adds the version header to each call a page makes), `web/lib/apiclient.py`",
@@ -36,11 +38,13 @@ CLIENTS = (
 
 
 def load(path=HISTORY):
+    """The rows of the history at `path`, oldest first."""
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)["versions"]
 
 
 def _release(row):
+    """The release that first carried the version of `row`, or "next release" while it is pending or names none."""
     return "next release" if row.get("pending") or not row.get("first_release") else row["first_release"]
 
 
@@ -59,6 +63,8 @@ def _releases_served(rows, index):
 
 
 def render(rows):
+    """The text of the page for the history `rows`: the versions newest first, the clients, and the releases that
+    speak each version."""
     lines = [
         "# API compatibility",
         "",
@@ -111,6 +117,8 @@ def render(rows):
 
 
 def main(argv=None):
+    """Writes the page, or with `--check` writes nothing and gives 1 when the committed page differs. Returns the exit
+    status."""
     parser = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     parser.add_argument("--check", action="store_true", help="fail if the committed page differs from the history")
     args = parser.parse_args(argv)

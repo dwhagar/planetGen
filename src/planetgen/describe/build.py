@@ -384,12 +384,12 @@ def _gas_giant_depth_sentences(planet):
     else:
         first = inline("That is ", _km(abs(km)), " above the 1 atmosphere level, where pressure roughly doubles ",
                        "every ", _km(depth["doubling_km"]), " of depth.")
-    return [
-        first,
-        inline("Around ", _km(depth["transition_depth_km"]), " down, the gas is squeezed into liquid metal at about ",
-               _kelvin(depth["transition_temperature_k"]), "."),
-        inline("The pressure at the core is of the order of ", _pascal(depth["core_pressure_pa"]), "."),
-    ]
+    sentences = [first]
+    if depth["transition_depth_km"] is not None:        # GEN.1935: the level of the body's own interior; an ice giant has none
+        sentences.append(inline("Around ", _km(depth["transition_depth_km"]), " down, the gas is squeezed into liquid metal at about ",
+                                _kelvin(depth["transition_temperature_k"]), "."))
+    sentences.append(inline("The pressure at the core is of the order of ", _pascal(depth["core_pressure_pa"]), "."))
+    return sentences
 
 
 def _atmosphere_composition(planet):

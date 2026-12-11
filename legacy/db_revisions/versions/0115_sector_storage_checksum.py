@@ -26,6 +26,7 @@ COLUMNS = (("storage_checksum", "BINARY(32) NULL"), ("parity_dirty", "TINYINT NO
 
 
 def upgrade():
+    """Adds the columns of `COLUMNS` that `sectors` lacks, in one statement that copies the table."""
     connection = op.get_bind()
     missing = [f"ADD COLUMN {column} {definition}" for column, definition in COLUMNS
                if not helpers.exists_column(connection, "sectors", column)]
