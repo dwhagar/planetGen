@@ -5,10 +5,13 @@ name: PR tests
 # way the merge button would leave it.
 #
 #   pregate        the static checks and the pre-gate test set of scripts/pregate.py (minutes, no database)
-#   changed-tests  the test files the changes reach, scripts/train_gate.py's list: the files the PR edits, the files that name a
-#                  changed module, the guard list (scripts/data/guard_tests.txt), the pre-gate set and the train fast set, each
-#                  file in a pytest of its own against MySQL 8.0 and Redis. A red that scripts/data/known_reds.json lists (red on a
-#                  clean main) does not fail the check; any other does.
+#   select          the test files the changes reach, scripts/train_gate.py's list: the files the PR edits, the files that name a
+#                   changed module, the guard list (scripts/data/guard_tests.txt), the pre-gate set and the train fast set; and how
+#                   many machines they need (one per 45 minutes of their last durations, at most 12)
+#   changed-tests   those files split over that many machines, each file in a pytest of its own against MySQL 8.0 and Redis. A red
+#                   that scripts/data/known_reds.json lists (red on a clean main) does not fail the check; any other does.
+#                   The guard list alone is about 4 hours of test time (never cut, TEST.895), so even a documentation-only pull
+#                   request takes about 5 machines.
 #
 # What a pull request does not run is left to the full suite, ci.yml > Run workflow (full suite), before a version bump: the
 # census and fuzz files the gate leaves out (SLOW_CENSUS in scripts/train_gate.py) and every test no changed file reaches by name.
@@ -44,11 +47,49 @@ jobs:
       - name: Pre-gate (static checks and the pre-gate test set)
         run: python scripts/pregate.py --base origin/main
 
+  select:
+    runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
+    timeout-minutes: 15
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      count: ${{ steps.plan.outputs.count }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: The test files these changes reach, and how many machines they need
+        id: plan
+        # The checkout is the merge of the pull request with main (a merge commit): its first parent is the main this merge was made
+        # on, so the diff against it is exactly the pull request's changes, even when main has moved on since.
+        run: |
+          base=$(git rev-parse HEAD^1)
+          python3 scripts/train_gate.py files --base "$base" --out gate-files.txt
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, math
+          durations = json.load(open("scripts/data/gate_durations.json"))
+          files = open("gate-files.txt").read().split()
+          known = sorted(v for v in durations.values() if v > 0)
+          typical = known[len(known) // 2]
+          minutes = sum(durations.get(f, typical) for f in files) / 60
+          count = min(12, max(1, math.ceil(minutes / 45)))
+          print("shards=" + json.dumps(list(range(1, count + 1))))
+          print("count=" + str(count))
+          PY
+          echo "$(wc -l < gate-files.txt) test files picked" >> "$GITHUB_STEP_SUMMARY"
+
   changed-tests:
+    needs: select
+    name: changed tests, shard ${{ matrix.shard }} of ${{ needs.select.outputs.count }}
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
     # GitHub stops any job at 6 hours; a pull request whose files take longer is a change that reaches too much for a pull request
     # check (the file that was running is in the log).
     timeout-minutes: 345
+    strategy:
+      # One shard's red never cancels the others: the point is the whole list of reds.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.select.outputs.shards) }}
 
     services:
       mysql:
@@ -91,13 +132,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: The test files these changes reach
-        # The checkout is the merge of the pull request with main (a merge commit): its first parent is the main this merge was made
-        # on, so the diff against it is exactly the pull request's changes, even when main has moved on since.
+      - name: This shard's share of the test files these changes reach
         run: |
           base=$(git rev-parse HEAD^1)
-          python3 scripts/train_gate.py files --base "$base" --out gate-files.txt
-          echo "base=$base" >> "$GITHUB_ENV"
+          python3 scripts/train_gate.py files --base "$base" --out all-files.txt
+          python3 scripts/train_gate.py shard --files all-files.txt --of ${{ needs.select.outputs.count }} | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
+          echo "$(wc -l < all-files.txt) files in all, $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
           if grep -q 'test_web_' gate-files.txt; then echo "BROWSER=true" >> "$GITHUB_ENV"; else echo "BROWSER=false" >> "$GITHUB_ENV"; fi
 
       - uses: ./.github/actions/test-env
@@ -117,8 +157,8 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Test files for this pull request"
-            echo "$(wc -l < gate-files.txt) files picked, $(grep -c '^PASS' gate-results.txt || true) passed, $(grep -c '^FAIL' gate-results.txt || true) failed."
+            echo "### Test files, shard ${{ matrix.shard }} of ${{ needs.select.outputs.count }}"
+            echo "$(wc -l < gate-files.txt) files in the shard, $(grep -c '^PASS' gate-results.txt || true) passed, $(grep -c '^FAIL' gate-results.txt || true) failed."
             echo '```'
             grep '^FAIL' gate-results.txt || true
             echo '```'
@@ -136,7 +176,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: pr-test-results
+          name: pr-test-results-${{ matrix.shard }}
           path: |
             gate-files.txt
             gate-results.txt

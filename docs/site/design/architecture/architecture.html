@@ -2155,7 +2155,7 @@ without it. See <a href="../../reference/testing.html">testing.md</a>.</p>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/blob/main/.github/workflows/pr-tests.yml"><code>pr-tests.yml</code></a></td>
-<td>On every PR into main, on the merge with main (Boss, 2026-12-15): <code>scripts/pregate.py</code>, then the test files the changes reach (<code>scripts/train_gate.py files</code>, run file by file against MySQL 8.0 and Redis, reds listed in <code>scripts/data/known_reds.json</code> excepted). The shared setup is <a href="https://github.com/dwhagar/planetGen/blob/main/.github/actions/test-env/action.yml"><code>.github/actions/test-env</code></a>.</td>
+<td>On every PR into main, on the merge with main (Boss, 2026-12-15): <code>scripts/pregate.py</code>, then the test files the changes reach (<code>scripts/train_gate.py files</code>, split over as many machines as their last durations need, run file by file against MySQL 8.0 and Redis, reds listed in <code>scripts/data/known_reds.json</code> excepted). The shared setup is <a href="https://github.com/dwhagar/planetGen/blob/main/.github/actions/test-env/action.yml"><code>.github/actions/test-env</code></a>.</td>
 </tr>
 <tr>
 <td><code>deep-fuzz.yml</code></td>

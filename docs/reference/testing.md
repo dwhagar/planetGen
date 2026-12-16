@@ -767,14 +767,17 @@ prints it, together with a `@reproduce_failure(...)` line. To fix it:
 Three workflows run the tests on GitHub (Boss, 2026-12-15: build first, let GitHub run the tests, run the whole suite once before a
 version bump):
 
-- **On every pull request into main**, `.github/workflows/pr-tests.yml` runs on the merge of the pull request with main, in two jobs.
-  `pregate` runs `scripts/pregate.py` (the static checks and the pre-gate set, a few minutes, no database). `changed-tests` runs the
-  test files the changes reach, the list `scripts/train_gate.py files` prints (the files the PR edits, the files that name a changed
-  module, the guard list, the pre-gate set and the train fast set), each file in a pytest of its own against MySQL 8.0 and Redis, after
-  the math check. A file that `scripts/data/known_reds.json` lists (red on a clean main) does not fail the check; any other red does.
-  The log of every failing file is in the job's log, and the results and logs are the job's artifact `pr-test-results`. What a pull
-  request does not run is left to the full suite: the census and fuzz files the gate leaves out and every test no changed file reaches
-  by name. A change to a very central module (`store.py` and the like) is picked by name only, never by import.
+- **On every pull request into main**, `.github/workflows/pr-tests.yml` runs on the merge of the pull request with main, in three
+  jobs. `pregate` runs `scripts/pregate.py` (the static checks and the pre-gate set, no database). `select` lists the test files the
+  changes reach, the list `scripts/train_gate.py files` prints (the files the PR edits, the files that name a changed module, the
+  guard list, the pre-gate set and the train fast set), and counts the machines they need, one per 45 minutes of their last
+  durations, at most 12. The guard list alone is about 4 hours of test time (it is never cut), so even a pull request that changes
+  only documents uses about 5 machines. `changed-tests` runs those files split over that many machines, each file in a pytest of its
+  own against MySQL 8.0 and Redis, after the math check. A file that `scripts/data/known_reds.json` lists (red on a clean main)
+  does not fail the check; any other red does. The log of every failing file is in the job's log, and the results and logs are the
+  job's artifact `pr-test-results-N`. What a pull request does not run is left to the full suite: the census and fuzz files the gate
+  leaves out and every test no changed file reaches by name. A change to a very central module (`store.py` and the like) is picked
+  by name only, never by import.
 - **The full suite**, by hand: **Actions > CI > Run workflow** (leave "full-suite" ticked), on any branch, before a version bump.
   The `full-suite` job of `.github/workflows/ci.yml` splits every test file over 16 machines by its last duration
   (`scripts/train_gate.py shard`), runs each file in a pytest of its own and fails a shard on any red the known-red list does not
