@@ -98,9 +98,9 @@ jobs:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: planetgen
         ports:
-          # Any free host port: a self-hosted machine may run several jobs
-          # (or its own MySQL) at once, so 3306 itself may be taken.
-          - 3306
+          # The stock port: the tests that run the program's own commands read the server from its default settings. A self-hosted
+          # machine that runs another MySQL or several of these jobs at once needs its own runner for it.
+          - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=10s
@@ -110,7 +110,7 @@ jobs:
       redis:
         image: redis:7
         ports:
-          - 6379
+          - 6379:6379
         options: >-
           --health-cmd="redis-cli ping"
           --health-interval=10s
@@ -126,12 +126,6 @@ jobs:
       PLANETGEN_REQUIRE_MYSQL: "1"
 
     steps:
-      - name: The ports GitHub gave the MySQL and Redis services
-        # The job context is not available in a job's env, only in a step.
-        run: |
-          echo "PLANETGEN_TEST_MYSQL_PORT=${{ job.services.mysql.ports['3306'] }}" >> "$GITHUB_ENV"
-          echo "PLANETGEN_TEST_REDIS_URL=redis://127.0.0.1:${{ job.services.redis.ports['6379'] }}/0" >> "$GITHUB_ENV"
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - uses: ./.github/actions/test-env

@@ -98,7 +98,7 @@ jobs:
           MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
           MYSQL_DATABASE: planetgen
         ports:
-          - 3306
+          - 3306:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1"
           --health-interval=10s
@@ -107,7 +107,7 @@ jobs:
       redis:
         image: redis:7
         ports:
-          - 6379
+          - 6379:6379
         options: >-
           --health-cmd="redis-cli ping"
           --health-interval=10s
@@ -116,18 +116,20 @@ jobs:
 
     env:
       PLANETGEN_TEST_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_TEST_MYSQL_PORT: 3306
       PLANETGEN_TEST_MYSQL_USER: root
       PLANETGEN_TEST_MYSQL_PASSWORD: ""
+      PLANETGEN_TEST_REDIS_URL: redis://127.0.0.1:6379/0
+      # The tests that run the program's own commands read the server from its default settings, not from the test variables: the
+      # stock ports (3306 and 6379), as on a lane machine.
+      PLANETGEN_MYSQL_HOST: 127.0.0.1
+      PLANETGEN_MYSQL_PORT: 3306
+      PLANETGEN_MYSQL_USER: root
+      PLANETGEN_MYSQL_PASSWORD: ""
       # A database test whose server cannot be reached fails instead of skipping (TEST.723).
       PLANETGEN_REQUIRE_MYSQL: "1"
 
     steps:
-      - name: The ports GitHub gave the MySQL and Redis services
-        # The job context is not available in a job's env, only in a step.
-        run: |
-          echo "PLANETGEN_TEST_MYSQL_PORT=${{ job.services.mysql.ports['3306'] }}" >> "$GITHUB_ENV"
-          echo "PLANETGEN_TEST_REDIS_URL=redis://127.0.0.1:${{ job.services.redis.ports['6379'] }}/0" >> "$GITHUB_ENV"
-
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
@@ -151,7 +153,7 @@ jobs:
         working-directory: src
 
       - name: Run the files, one pytest each
-        run: python scripts/train_gate.py run --files gate-files.txt --results gate-results.txt --workers 3
+        run: python scripts/train_gate.py run --files gate-files.txt --results gate-results.txt --workers 3 --limit 5400
 
       - name: What failed, and the log of each failing file
         if: always()
