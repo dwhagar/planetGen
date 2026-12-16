@@ -11,7 +11,7 @@ inputs:
     description: The pip extras to install with the package.
     default: "test,api"
   datasets:
-    description: "Fetch the datasets the tests and the math check read (TEST_DATASETS in src/tests/lane_services.py): true or false."
+    description: "Fetch the datasets the tests and the math check read (TEST_DATASETS in src/tests/lane_services.py and the Baraffe isochrones): true or false."
     default: "true"
   browser:
     description: "Install Chromium and its system libraries for Playwright: true or false (the extras then need browser)."
@@ -52,9 +52,20 @@ runs:
         # The datasets folder is the runner's own temporary folder: nothing here needs root, and the folder is empty for every job.
         echo "PLANETGEN_DATA_DIR=$RUNNER_TEMP/datasets" >> "$GITHUB_ENV"
         export PLANETGEN_DATA_DIR="$RUNNER_TEMP/datasets"
-        # The same list as TEST_DATASETS in src/tests/lane_services.py, read from there so the two never drift apart.
-        keys=$(python -c "import sys; sys.path.insert(0, 'src'); from tests import lane_services; print(' '.join(lane_services.TEST_DATASETS))")
-        echo "Datasets: $keys"
+        # Required: TEST_DATASETS of src/tests/lane_services.py (read from there so the two never drift apart) and the Baraffe
+        # isochrones the math check's brown dwarf checks read. Optional, tried once and only warned about: every other dataset
+        # except the 3.3 GB IR k-tables, which the tests replace with small fixtures (src/tests/datasets_support.py).
+        keys=$(python -c "import sys; sys.path.insert(0, 'src'); from tests import lane_services; print(' '.join(lane_services.TEST_DATASETS), 'baraffe_isochrones')")
+        optional=$(python - <<'PY'
+        import sys
+        sys.path.insert(0, 'src')
+        from planetgen.datasets import catalogue
+        from tests import lane_services
+        have = set(lane_services.TEST_DATASETS) | {'baraffe_isochrones', 'ir_ktables'}
+        print(' '.join(d.key for d in catalogue.ALL if d.key not in have))
+        PY
+        )
+        echo "Datasets: $keys (optional: $optional)"
         sleep $((STAGGER * 5))
         # A data host that is slow or briefly down is tried again; fetch keeps every file it already has.
         for attempt in 1 2 3 4; do
@@ -63,6 +74,7 @@ runs:
           sleep $((attempt * 45))
         done
         [ -n "$ok" ] || { echo "::error::A dataset could not be downloaded after 4 tries (see the lines above for the host)"; exit 1; }
+        python -m planetgen.cli.datasets fetch $optional || echo "::warning::An optional dataset could not be downloaded; the tests that read it use their fixtures or skip"
 
     - name: Install Chromium for Playwright
       if: ${{ inputs.browser == 'true' }}

@@ -39,8 +39,7 @@ jobs:
           fetch-depth: 0
 
       - uses: ./.github/actions/test-env
-        with:
-          datasets: "false"
+        # The pre-gate's tests start with the math check, which reads the stellar data.
 
       - name: Pre-gate (static checks and the pre-gate test set)
         run: python scripts/pregate.py --base origin/main
