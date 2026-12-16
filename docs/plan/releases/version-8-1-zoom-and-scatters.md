@@ -617,6 +617,30 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.322 | Unused imports in the queue code | none | TODO, 2026-11-29 backfill |
 | TEST.840 | (bug) The queue page's phone accessibility check fails under load | none | TODO, 2026-11-29 |
 | TEST.859 | (bug) The calibration fence classifies every Solar System row | none | TODO, 2026-11-29 |
+| GEN.2051 | (bug) The further moons of large trans-Neptunian bodies sit outside every measured system | none | TODO, 2026-12-15 |
+| GEN.2052 | (bug) A rogue planet's kind label is always Terrestrial | none | TODO, 2026-12-15 |
+| GEN.2057 | (bug) A phase quantity of no family is accepted as a request and never met | none | TODO, 2026-12-15 |
+| GEN.2058 | The nahcolite and trona line in a drying brine is the sourced line, not a stand-in | none | TODO, 2026-12-15 |
+| GEN.2063 | (bug) A giant's planet-size captured moon crashes the build for parents over about 500 Earth masses | none | TODO, 2026-12-15 |
+| GEN.2064 | (bug) A huge sector run's estimate runs out of memory | none | TODO, 2026-12-15 |
+| GEN.2065 | (bug) A moon the size rule dropped comes back bare when the moon history fails to integrate | none | TODO, 2026-12-15 |
+| GEN.2066 | (bug) The compaction mass-to-radius and radius-to-density lines disagree by up to 0.6 percent under 1e20 kg | none | TODO, 2026-12-15 |
+| GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | TODO, 2026-12-15 |
+| GEN.2068 | (bug) A gas giant's day is drawn with no breakup check | none | TODO, 2026-12-15 |
+| GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | TODO, 2026-12-15 |
+| TEST.959 | (bug) The site galaxy fixture of test_web_a11y takes 4,797 s alone | none | TODO, 2026-12-15 |
+| TEST.960 | (bug) test_work_queue's parallel galaxy run goes past its hang guard | none | TODO, 2026-12-15 |
+| TEST.963 | (bug) The world-requested redraw baseline is stale | none | TODO, 2026-12-15 |
+| TEST.964 | (bug) redraw_rates.unregistered_kinds misses kinds with no ceiling | none | TODO, 2026-12-15 |
+| OPS.407 | (bug) A Unix socket Redis address makes every client raise TypeError | none | TODO, 2026-12-15 |
+| OPS.408 | (bug) Under cgroup v1 the memory gate sees no container limit | none | TODO, 2026-12-15 |
+| OPS.410 | (bug) check-steps with --steps-json fails with a Python error on text that is not a list | none | TODO, 2026-12-15 |
+| OPS.411 | (bug) The pressure report names its kills file from the last dot of the path | none | TODO, 2026-12-15 |
+| OPS.412 | (bug) check-db exits 1 for a usage error | none | TODO, 2026-12-15 |
+| DOC.129 | (bug) The docs site pages mark a star's type, a page number and a suspended hyphen as formulas | none | TODO, 2026-12-15 |
+| API.61 | (bug) The sky route keeps the lowest ids, not the brightest | none | TODO, 2026-12-15 |
+| API.62 | (bug) A polity's systems list sorts by name when order alone is given | none | TODO, 2026-12-15 |
+| UX.352 | (bug) The References pages mark a star's type, a page number and a suspended hyphen as formulas | none | TODO, 2026-12-15 |
 | GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | TODO, 2026-12-10 |
 | GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | TODO, 2026-12-10 |
 | GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | TODO, 2026-12-10 |
