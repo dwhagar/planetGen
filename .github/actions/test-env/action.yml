@@ -43,6 +43,14 @@ runs:
       shell: bash
       run: python -m nltk.downloader words
 
+    - name: Restore the datasets kept by an earlier run
+      id: datasets-cache
+      if: ${{ inputs.datasets == 'true' }}
+      uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/datasets
+        key: datasets-v1-${{ hashFiles('src/planetgen/datasets/**') }}
+
     - name: Fetch the datasets the tests read
       if: ${{ inputs.datasets == 'true' }}
       shell: bash
@@ -68,13 +76,20 @@ runs:
         echo "Datasets: $keys (optional: $optional)"
         sleep $((STAGGER * 5))
         # A data host that is slow or briefly down is tried again; fetch keeps every file it already has.
-        for attempt in 1 2 3 4; do
+        for attempt in 1 2 3 4 5 6; do
           if python -m planetgen.cli.datasets fetch $keys; then ok=1; break; fi
           echo "Dataset fetch attempt $attempt failed; waiting before the next"
           sleep $((attempt * 45))
         done
-        [ -n "$ok" ] || { echo "::error::A dataset could not be downloaded after 4 tries (see the lines above for the host)"; exit 1; }
+        [ -n "$ok" ] || { echo "::error::A dataset could not be downloaded after 6 tries (see the lines above for the host)"; exit 1; }
         python -m planetgen.cli.datasets fetch $optional || echo "::warning::An optional dataset could not be downloaded; the tests that read it use their fixtures or skip"
+
+    - name: Keep the datasets for the next run
+      if: ${{ inputs.datasets == 'true' && steps.datasets-cache.outputs.cache-hit != 'true' }}
+      uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      with:
+        path: ${{ runner.temp }}/datasets
+        key: datasets-v1-${{ hashFiles('src/planetgen/datasets/**') }}
 
     - name: Install Chromium for Playwright
       if: ${{ inputs.browser == 'true' }}
