@@ -119,15 +119,19 @@ jobs:
 
     env:
       PLANETGEN_TEST_MYSQL_HOST: 127.0.0.1
-      PLANETGEN_TEST_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
       PLANETGEN_TEST_MYSQL_USER: root
       PLANETGEN_TEST_MYSQL_PASSWORD: ""
-      PLANETGEN_TEST_REDIS_URL: redis://127.0.0.1:${{ job.services.redis.ports['6379'] }}/0
       PLANETGEN_WORKERS: ${{ inputs.workers || '1' }}
       # A database test whose server cannot be reached fails instead of skipping (TEST.723).
       PLANETGEN_REQUIRE_MYSQL: "1"
 
     steps:
+      - name: The ports GitHub gave the MySQL and Redis services
+        # The job context is not available in a job's env, only in a step.
+        run: |
+          echo "PLANETGEN_TEST_MYSQL_PORT=${{ job.services.mysql.ports['3306'] }}" >> "$GITHUB_ENV"
+          echo "PLANETGEN_TEST_REDIS_URL=redis://127.0.0.1:${{ job.services.redis.ports['6379'] }}/0" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - uses: ./.github/actions/test-env
@@ -243,8 +247,7 @@ jobs:
         # database) is visible in the log; the check below fails the job
         # if nothing actually ran.
         env:
-          PLANETGEN_TEST_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
-          PLANETGEN_A11Y_SCREENSHOTS: a11y-screenshots
+              PLANETGEN_A11Y_SCREENSHOTS: a11y-screenshots
         run: pytest src/tests/test_web_a11y.py src/tests/test_web_browser_layout.py src/tests/test_web_browser_maps.py src/tests/test_web_browser_fixture_maps.py -rs -p no:cacheprovider --junitxml=a11y.xml
 
       - name: Upload page screenshots
