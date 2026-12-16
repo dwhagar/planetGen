@@ -775,13 +775,15 @@ version bump):
   only documents uses about 5 machines. `changed-tests` runs those files split over that many machines, each file in a pytest of its
   own against MySQL 8.0 and Redis, after the math check. A file that `scripts/data/known_reds.json` lists (red on a clean main)
   does not fail the check; any other red does. The log of every failing file is in the job's log, and the results and logs are the
-  job's artifact `pr-test-results-N`. What a pull request does not run is left to the full suite: the census and fuzz files the gate
-  leaves out and every test no changed file reaches by name. A change to a very central module (`store.py` and the like) is picked
+  job's artifact `pr-test-results-N`. Twelve files that ran past their own time limit on a hosted machine (they build a rich galaxy
+  cold; the lane machines keep the tables) are left out of the check and listed in the `select` job's summary: the list is
+  `scripts/data/hosted_skip.txt`, the lane machines still gate them, and the full suite runs them. What a pull request does not run is
+  left to the full suite: the census and fuzz files the gate leaves out and every test no changed file reaches by name. A change to a very central module (`store.py` and the like) is picked
   by name only, never by import.
 - **The full suite**, by hand: **Actions > CI > Run workflow** (leave "full-suite" ticked), on any branch, before a version bump.
-  The `full-suite` job of `.github/workflows/ci.yml` splits every test file over 16 machines by its last duration
+  The `full-suite` job of `.github/workflows/ci.yml` splits every test file over 32 machines by its last duration
   (`scripts/train_gate.py shard`), runs each file in a pytest of its own and fails a shard on any red the known-red list does not
-  explain. It takes about 2 hours. To run one shard again, give `shards` as a list, for example `[7]`; `db-image`, `python-version`
+  explain. A hosted machine runs about three times slower than a lane machine, and the files in `scripts/data/hosted_skip.txt` can still reach their time limit there. To run one shard again, give `shards` as a list, for example `[7]`; `db-image`, `python-version`
   and `workers` pick the MySQL image (8.0 or 8.4), the Python (3.12 or 3.13) and the generation workers (1, 2 or 4, the legs of TEST.74).
 - **The rest of CI**, `.github/workflows/ci.yml` (the math check, browser and accessibility, the installer checks, the dependency
   audit), also runs on a schedule on main (every day at 07:00 UTC; the `cron` line in the file), where the same run starts CI on every
@@ -789,7 +791,7 @@ version bump):
   full suite.
 
 The jobs that need the stellar data (the math check and every test job) first download the datasets the tests read (`TEST_DATASETS` in
-`src/tests/lane_services.py`) into the runner's temporary folder, trying a slow host again up to four times. GitHub stops a job at 6
+`src/tests/lane_services.py`) into the runner's temporary folder, trying a slow host again up to six times and keeping what it got for the next run. GitHub stops a job at 6
 hours, so no job here runs longer than 5 hours 45 minutes. A newer run on the same branch or pull request cancels the older one that is
 still going; canceled runs stay in the Actions history. The post-merge `stamp-version.yml` and the PR check `release-note.yml` still
 run on their own.

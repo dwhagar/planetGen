@@ -2151,7 +2151,7 @@ without it. See <a href="../../reference/testing.html">testing.md</a>.</p>
 <tbody>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/blob/main/.github/workflows/ci.yml"><code>ci.yml</code></a></td>
-<td>Daily at 07:00 UTC on <code>main</code>, and by hand on any branch (never on a push or PR). A math check (<code>planetgen.physics.mathcheck</code>, after the datasets are fetched) gates the rest: the browser layout and accessibility tests in Chromium, <code>install.sh</code> then <code>update.sh</code> run for real on Linux, the installers on macOS under bash 3.2, a dependency audit, and the dispatch of <code>dev-*</code> branches. A manual run also runs the full suite (<code>full-suite</code>): every test file, split over 16 machines by its last duration, each file in a pytest of its own with MySQL and Redis services (Boss, 2026-12-15).</td>
+<td>Daily at 07:00 UTC on <code>main</code>, and by hand on any branch (never on a push or PR). A math check (<code>planetgen.physics.mathcheck</code>, after the datasets are fetched) gates the rest: the browser layout and accessibility tests in Chromium, <code>install.sh</code> then <code>update.sh</code> run for real on Linux, the installers on macOS under bash 3.2, a dependency audit, and the dispatch of <code>dev-*</code> branches. A manual run also runs the full suite (<code>full-suite</code>): every test file, split over 32 machines by its last duration, each file in a pytest of its own with MySQL and Redis services (Boss, 2026-12-15).</td>
 </tr>
 <tr>
 <td><a href="https://github.com/dwhagar/planetGen/blob/main/.github/workflows/pr-tests.yml"><code>pr-tests.yml</code></a></td>

@@ -2,8 +2,9 @@
 
 ### Added
 - `.github/workflows/pr-tests.yml` runs on every pull request into main, on the merge with main: the pre-gate (`scripts/pregate.py`), then the test files the changes reach (`scripts/train_gate.py files`, split over as many machines as their last durations need, run file by file against MySQL 8.0 and Redis, the known-red list excepted).
+- `scripts/data/hosted_skip.txt` lists the twelve test files that ran past their time limit on a hosted machine; the PR check leaves them out and names them in its summary, the lane machines gate them and the full suite runs them (Boss, 2026-12-16).
 - `.github/actions/test-env` is the setup the CI jobs share: the virtualenv, the NLTK words, the datasets the tests read, and Chromium when a browser test is picked.
-- The CI workflow has a `full-suite` job, started by hand (Actions > CI > Run workflow): every test file split over 16 machines by its last duration, with inputs to run one shard again, pick MySQL 8.0 or 8.4, Python 3.12 or 3.13 and the generation workers.
+- The CI workflow has a `full-suite` job, started by hand (Actions > CI > Run workflow): every test file split over 32 machines by its last duration, with inputs to run one shard again, pick MySQL 8.0 or 8.4, Python 3.12 or 3.13 and the generation workers.
 
 ### Changed
 - The CI math check fetches the datasets it reads first (it had failed on every scheduled run since it needs the stellar data), and CI no longer skips `claude/*` branches.

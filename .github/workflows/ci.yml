@@ -7,7 +7,7 @@ name: CI
 #   2. The scheduled run also dispatches this workflow (workflow_dispatch) on every remote branch named dev-* (the
 #      trigger-dev-branches job).
 #   3. By hand: Actions > CI > Run workflow, on any branch. A manual run also runs THE FULL SUITE (the `full-suite` job below,
-#      sharded over 16 machines, about 2 hours), the dedicated run to make before a version bump. Untick "full-suite" to skip it.
+#      sharded over 32 machines), the dedicated run to make before a version bump. Untick "full-suite" to skip it.
 # No push or pull request starts this workflow.
 on:
   schedule:
@@ -15,12 +15,12 @@ on:
   workflow_dispatch:
     inputs:
       full-suite:
-        description: "Run the full test suite, sharded (about 2 hours on 16 machines)"
+        description: "Run the full test suite, sharded (32 machines, each about an hour of lane time and about three hours on a hosted machine)"
         type: boolean
         default: true
       shards:
-        description: "Which of the 16 shards to run, as a JSON list (to run one again, e.g. [7])"
-        default: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]"
+        description: "Which of the 32 shards to run, as a JSON list (to run one again, e.g. [7])"
+        default: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]"
       python-version:
         description: "Python for the full suite"
         default: "3.12"
@@ -75,13 +75,13 @@ jobs:
 
   full-suite:
     # The dedicated full run before a version bump (Boss, 2026-12-15). By hand only. The 1,770 test files add up to about 28 hours of
-    # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 16 machines by their last durations
+    # estimated test time (scripts/data/gate_durations.json; a file with no time counts as the median), so they are split over 32 machines by their last durations
     # (scripts/train_gate.py shard), each file in a pytest of its own (scripts/train_gate.py run), the way the train gate runs them.
     # A shard is red when a file fails that scripts/data/known_reds.json does not list; the log of each failing file is in the
     # job's log and, with the results, in the shard's artifact. To run one shard again: Run workflow, shards [N].
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.full-suite }}
     needs: mathcheck
-    name: full suite, shard ${{ matrix.shard }} of 16
+    name: full suite, shard ${{ matrix.shard }} of 32
     runs-on: ${{ fromJSON((!github.event.pull_request.head.repo.fork && vars.SELF_HOSTED == 'true' && (vars.RUNNER_LINUX || '["self-hosted", "Linux"]')) || '"ubuntu-latest"') }}
     # GitHub stops any job at 6 hours; a shard is about 1.8 hours of estimated test time.
     timeout-minutes: 345
@@ -139,7 +139,7 @@ jobs:
       - name: Every test file, and this shard's share of them
         run: |
           (cd src && ls tests/test_*.py) > all-files.txt
-          python3 scripts/train_gate.py shard --files all-files.txt --of 16 | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
+          python3 scripts/train_gate.py shard --files all-files.txt --of 32 | awk -v k=${{ matrix.shard }} '/^# shard /{split($3,a,"/"); on=(a[1]==k); next} on' > gate-files.txt
           echo "$(wc -l < all-files.txt) test files, $(wc -l < gate-files.txt) in shard ${{ matrix.shard }}"
 
       - name: Run the files, one pytest each
@@ -150,7 +150,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "### Full suite, shard ${{ matrix.shard }} of 16"
+            echo "### Full suite, shard ${{ matrix.shard }} of 32"
             echo "$(wc -l < gate-files.txt) files in the shard, $(grep -c '^PASS' gate-results.txt || true) passed, $(grep -c '^FAIL' gate-results.txt || true) failed."
             echo '```'
             grep '^FAIL' gate-results.txt || true
