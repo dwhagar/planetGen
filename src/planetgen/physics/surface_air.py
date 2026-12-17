@@ -15,9 +15,9 @@ GEN.422 fixes, repeating until the pressure and the temperature stop moving:
    (`sulfur_balance`, which the ocean then dissolves some of, `mixture_sinks`), and the carbonate cycle takes the carbon that weathering locks up at the
    temperature (`continental_weathering.pco2_bar`), the carbon of the impacts as well as the degassed.
 2. *Pressure.* The moles of gas are an air mass, `P = g M_air / (4 pi R^2)`, and the gas that stays is what the light-gas escape
-   (`mixture_escape`) leaves. The escape stays out until the fixed point has settled without it; it then compares its loss to
-   that settled pressure and the fixed point goes on with the loss in it (a loss compared to the pressure of the step before is
-   compared to what stays already and takes its share again at every step).
+   (`mixture_escape`) leaves. The escape stays out until the fixed point has settled without it; it then takes its loss from the air that stands, the
+   one left once the rest has frozen out (GEN.1933), and the fixed point goes on with the loss in it: the loss is worked from the fresh moles of every step, so it
+   is never taken twice, and what leaves makes the heavier gases that are left freeze out again (`ESCAPE_FREEZE_PASSES`).
 3. *Freeze-out.* What a gas holds above its saturation pressure at the surface temperature is condensate (an ocean, a cap): the
    column loses it, exactly, with the mean molar mass it leaves (`freeze_out`); the retention regime of the recipe (`d`) caps the
    total.
@@ -46,7 +46,7 @@ from scipy.optimize import brentq
 from planetgen.physics import (
     ice_species, aerosols, albedo_color, atmosphere, atmosphere_state, clathrate_brine, climate_branches, cloud_albedo, climate_draws, constants, carbonate_buffer, continental_weathering, gas_equilibrium, gases, giant_draw, greenhouse, hydrosphere, impact_history, interior_heat, ionization, mixture_draw, orbits,
     mixture_escape, mixture_giant, mixture_rocky, moist_limit, photochemical_loss,
-    melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
+    melt_sulfur, mixture_sinks, mixture_subject, planet_type, radiation_field, radiogenic, saturation, starlight_aloft, sulfur_balance, surface_pressure, unit_registry, waterworld_carbon,
 )
 from planetgen import tuning
 from planetgen.generation import abundance_tier
@@ -61,6 +61,10 @@ _kg_to_mearth = unit_registry.converter("kg", "Mearth")
 
 MAX_STEPS = 60
 """int: The most steps of the fixed point. A body that has not settled by then keeps its last step and says so (`Air.converged`)."""
+
+ESCAPE_FREEZE_PASSES = 3
+"""int: The most times the light gases of the standing air are tried again after what leaves has made the rest freeze out again (GEN.1933: a numerical limit; the second pass moves
+what leaves by a part in a thousand for the air this was measured on)."""
 
 ESCAPE_MIN_STEPS = 12
 """int: The fewest steps the light-gas escape pass gets after the air has settled without it (GEN.1594: `MAX_STEPS` ended a loop that settled on its last step with the escape never in the air, and the air was called converged)."""
@@ -239,6 +243,8 @@ class Setting:
         haze_draws (HazeDraws or None): The body's haze draws (`aerosols.draw_haze_draws` of `aerosols.haze_stream_of`), `None` for a setting
             whose air makes no haze (the haze takes sunlight aloft, GEN.851).
         star_temperature_k (float or None): The star's effective temperature, whose blackbody the haze's share of the sunlight is weighted by.
+        hottest_star_k (float or None): The effective temperature of the hottest star that lights the body (`hottest_star_k`), which the starlight's part of the surface's heat cannot pass
+            (`star_limit_k`, GEN.1957); `None` for a body no star lights and a setting built by hand, which have no such limit.
         far_uv (FarUv or None): The far-ultraviolet light the body is under (`aerosols.far_uv_of`), which limits the methane the haze is made of (GEN.982).
         starlight_w_m2 (float): The starlight at the body's orbit (`greenhouse.absorbed_flux_w_m2` takes the albedo off it); used only with `albedo_law`.
         cloud_law (CloudLaw or None): The cloud terms of the albedo of a body with surface water (GEN.974, `cloud_albedo`): added to the ice law's albedo at each step that has a
@@ -275,6 +281,7 @@ class Setting:
     internal_flux_w_m2: float = 0.0
     haze_draws: object = None
     star_temperature_k: object = None
+    hottest_star_k: object = None
     far_uv: object = None
     starlight_w_m2: float = 0.0
     albedo_law: object = None
@@ -532,6 +539,17 @@ ICE_CUT_GASES = ("N2",)
 covered at that temperature (`climate_branches.IceAlbedoLaw.ice_fraction`, the law that sets the albedo and the weathering land). A frozen sea holds none of the air's nitrogen and a warm
 one the whole of its column, with no step between them for the temperature solve to rest on (a step at 273.15 K left the first air of a seeded body with no steady state). The sulfur
 gases (GEN.757) keep the whole column at every temperature."""
+
+
+def _stand(moles, setting, temperature_k, reservoirs, ocean):
+    """`(left, condensed, remaining)`: the gases of a column that stand once they have frozen out (`freeze_out`) and, over an ocean, once it has dissolved its share (`_dissolve`);
+    `condensed` holds what froze or dissolved, `remaining` the moles left in the reservoirs."""
+    left, condensed, remaining = freeze_out(moles, setting.gravity_m_s2, setting.area_m2, temperature_k, reservoirs or None)
+    if ocean:
+        left, dissolved = _dissolve(left, temperature_k, setting)
+        for formula, moles_ in dissolved.items():
+            condensed[formula] = condensed.get(formula, 0.0) + moles_
+    return left, condensed, remaining
 
 
 def _dissolve(moles, temperature_k, setting):
@@ -950,8 +968,7 @@ def _solve(setting, start_temperature_k):
                          water_world, late, sink_record)
         try:
             with _draw_stream(seed):
-                mixture = mixture_draw.draw_mixture(subject, recipe_subject=st['recipe_subject'], supply=shares, escape=st['escape_bar'] is not None,
-                                                    escape_column_bar=st['escape_bar'])
+                mixture = mixture_draw.draw_mixture(subject, recipe_subject=st['recipe_subject'], supply=shares, escape=False)
         except gas_equilibrium.EquilibriumError:
             if last is None:
                 raise
@@ -980,12 +997,19 @@ def _solve(setting, start_temperature_k):
             moles = _column_moles(mixture, setting.mantle_kg)
             reservoirs = {"H2O": (RELATIVE_HUMIDITY, water_moles)} if water_moles > 0.0 else {}
             reservoirs.update({formula: (ICE_HUMIDITY, count) for formula, count in ices.items()})
-            left, condensed, remaining = freeze_out(moles, setting.gravity_m_s2, setting.area_m2, temperature, reservoirs or None)
+            left, condensed, remaining = _stand(moles, setting, temperature, reservoirs, ocean)
+            if st['escape_bar'] is not None and family in mixture_escape.FAMILIES:
+                # GEN.1933: the light gases are tried against the air that STANDS, the one left once the rest has frozen out (a cold body's carbon monoxide that is ice does not
+                # carry its hydrogen up or slow it); what leaves is taken out of the column and the rest freezes out again, as the heavier air that is left has a higher mean mass
+                # and so higher partial pressures (`freeze_out`). The loss is worked from the fresh moles every step, so it is never taken twice, and at the pressure the air settled at (`escape_bar`), not at the thinner one a step that has lost its share stands at (that would lose the air again at every step).
+                for _ in range(ESCAPE_FREEZE_PASSES):
+                    kept = mixture_escape.standing_kept(subject, left, st['escape_bar'] * 1.0e5, fed=reservoirs)
+                    lost = {f: n * (1.0 - kept[f]) for f, n in left.items() if kept[f] < 1.0}
+                    if not lost:
+                        break
+                    moles = {f: max(0.0, n - lost.get(f, 0.0)) for f, n in moles.items()}
+                    left, condensed, remaining = _stand(moles, setting, temperature, reservoirs, ocean)
             st['reservoir_left'] = remaining.get("H2O", 0.0)
-            if ocean:
-                left, dissolved = _dissolve(left, temperature, setting)
-                for formula, moles_ in dissolved.items():
-                    condensed[formula] = condensed.get(formula, 0.0) + moles_
             condensed_kg = {f: n * gases.gas(f).molar_mass for f, n in condensed.items() if n > 0.0}
             weight = math.fsum(n * gases.gas(f).molar_mass for f, n in left.items())
             total = math.fsum(left.values())
@@ -1025,6 +1049,8 @@ def _solve(setting, start_temperature_k):
         # GEN.1580: the surface stops where the air's main gas is half ionized at its pressure (`ionization.ceiling_k`), a limit no generated body should reach
         ceiling_of_step = ionization.ceiling_k(partials, new_pressure)
         new_temperature = min(max(constants.COSMIC_BACKGROUND_TEMPERATURE_K, warming.surface_temperature_k), ceiling_of_step)
+        # GEN.1957: the part of a surface's heat that starlight gives cannot pass the temperature of the star that sends it (`star_limit_k`); the warming kept is the one the air asked for
+        new_temperature = min(new_temperature, star_limit_k(setting.hottest_star_k, absorbed_w_m2, setting.internal_flux_w_m2, warming.surface_temperature_k))
         if held_cool:       # GEN.1579: the hottest surface a moist state of this air can have, not one number for every air
             new_temperature = min(new_temperature, moist_limit.limit_k(partials, setting.gravity_m_s2))
         return "stepped", (mixture, partials, new_pressure, new_temperature, warming, condensed_kg, ocean, haze, albedo_of_step, ceiling_of_step, subject)
@@ -1200,6 +1226,39 @@ def _solve(setting, start_temperature_k):
                retention_cap_pa=None if setting.giant else _retention_cap_pa(mixture, subject), knee=knee, jump=jumped, co2_sink=st['sink_record'].get("sink"), late=late, degassed=st['sink_record'].get("degassed", {}), late_state=late_state, ceiling_k=ceiling_k, entry_state=entry_state)
 
 
+def star_limit_k(star_k, absorbed_w_m2, own_w_m2, asked_k):
+    """
+    The hottest a surface that asks for `asked_k` can be under the starlight it absorbs and its own heat, K (GEN.1957, registry row CC19); infinity for a body no star lights.
+
+    The air's warming closes `sigma T^4 = (A + F)(1 + G)`: one blanket `G` over two sources, the starlight absorbed `A` (`absorbed_w_m2`) and the body's own heat `F` (`own_w_m2`), so the heat
+    of the surface is a part the starlight gives, `A (1 + G)`, and a part its own heat gives, `F (1 + G)`. Starlight is the radiation of a surface at the star's effective temperature `star_k`,
+    thinned by distance, and nothing it lights through a passive air is raised over the temperature of its source (the second law: a surface that hot gives the star's light back as fast as it
+    takes it, whatever the air above it does), so the starlight's part is at most `sigma star_k^4`. The own heat comes from inside and has no such bound. With `(1 + G)` the one the air asked
+    for, `sigma asked^4 / (A + F)`:
+
+        T^4 = star_k^4 + F / (A + F) * asked^4
+
+    which is the star's temperature for a body with no heat of its own, and above `asked_k` (no limit) for a body with no light. The greenhouse table is a fit of a model that puts the
+    starlight at the ground and follows the adiabat under any depth of air (`greenhouse_table._deep_air_rise`, row IR16), so under thousands of bar it can ask for more; where the light
+    is really laid down in such an air is GEN.1964.
+    """
+    if not star_k or absorbed_w_m2 <= 0.0:
+        return math.inf
+    return (star_k ** 4 + own_w_m2 / (absorbed_w_m2 + own_w_m2) * asked_k ** 4) ** 0.25
+
+
+def hottest_star_k(star, distance_au):
+    """
+    The effective temperature of the hottest star that lights a body `distance_au` from its host `star`, K (GEN.1957): the host's own, each star's of a close pair the host stands for and
+    each companion's, the sources `radiation_field.sources_of` sums its starlight over. `None` for a body no star lights (a host with no luminosity, a body with no host).
+    """
+    if star is None or not distance_au or distance_au <= 0.0:
+        return None
+    found = [leaf.temperature for _member, source, _g in radiation_field.sources_of(star, distance_au) for leaf in (getattr(source, "leaf_stars", None) or (source,))
+             if getattr(leaf, "luminosity", None) and getattr(leaf, "temperature", None)]
+    return max(found, default=None)
+
+
 def _retention_cap_pa(mixture, subject):
     """The most pressure the retention regime of the recipe (`d6`) lets the air keep, Pa; `None` for no cap."""
     recipe = mixture.recipe
@@ -1364,7 +1423,7 @@ def setting_of(body, *, albedo, starlight_w_m2, star_distance_au, heat, surface_
         bulk_water_fraction=0.0 if giant else (body.water_mass_fraction or 0.0), giant=giant,
         internal_flux_w_m2=giant_draw.own_flux_w_m2(body) if giant else own_heat_w_m2(body),      # GEN.1932: the own heat of every body with a surface, not only of one with no star
         haze_draws=aerosols.draw_haze_draws(aerosols.haze_stream_of(body)),
-        star_temperature_k=getattr(star, "temperature", None), orbital_speed_ms=orbital_speed,
+        star_temperature_k=getattr(star, "temperature", None), hottest_star_k=hottest_star_k(star, star_distance_au), orbital_speed_ms=orbital_speed,
         far_uv=aerosols.far_uv_of(star, star_distance_au),
         starlight_w_m2=starlight_w_m2, albedo_law=ice_law,
         cloud_law=None if ice_law is None else cloud_law_of(body, starlight_w_m2, star_distance_au),

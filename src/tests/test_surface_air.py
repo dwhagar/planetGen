@@ -480,7 +480,7 @@ def test_an_air_the_damped_step_swings_across_settles_and_does_not_depend_on_the
         assert again.converged and again.temperature_k == pytest.approx(first.temperature_k, abs=0.5), (key, start)
 
 
-NO_STEADY_STATE_KEYS = (22, 58, 126, 238, 260, 364)     # TEST.867: (335, 338, 459, 116, 166, 206) before the second refit of the greenhouse table (none of them has no steady state now; a scan of keys 0 to 500 lists 22, 58, 126, 159, 238, 260, 364, 375 and 455); Train 69: (116, 166, 206, 335, 338, 459) before it (keys 116, 166, 206 settle now); GEN.1868: (126, 130, 156, 260, 298, 81) before the hot-air refit
+NO_STEADY_STATE_KEYS = (18, 238, 364, 455, 459)     # GEN.1933: (22, 58, 126, 238, 260, 364) before the standing loss of the second slice (22, 58, 126 and 260 have a steady state now; a scan of keys 0 to 499 with GEN.1933 lists 18, 74, 129, 156, 217, 238, 270, 346, 364, 374, 455 and 459 with `jump`, and 18, 238 and 364 are the ones the test reads, inside 250 to 335 K); TEST.867: (335, 338, 459, 116, 166, 206) before the second refit of the greenhouse table (none of them has no steady state now; a scan of keys 0 to 500 lists 22, 58, 126, 159, 238, 260, 364, 375 and 455); Train 69: (116, 166, 206, 335, 338, 459) before it (keys 116, 166, 206 settle now); GEN.1868: (126, 130, 156, 260, 298, 81) before the hot-air refit
 """tuple: Seeded keys of `_first_air_of` whose first air has no steady state on the star table of the day (GEN.1718). A change of the star draws (GEN.1623's star table) moves which keys these are, as it moved key 49 and key 156 before them, and keys 96, 121 and 159 with the slope of the greenhouse table in the minor infrared gases (GEN.1854): the test takes the first of the list that is one and fails if none is, so the
 list is the thing to refresh then (a scan of keys 0 to 500 lists them, `jump` True)."""
 
@@ -561,7 +561,7 @@ def test_no_ocean_flag_stands_over_the_critical_temperature_of_water(monkeypatch
             assert not (air.ocean_present and air.temperature_k >= 647.0), (key, start, air.temperature_k)
 
 
-CREEP_KEYS = (242, 468)     # GEN.2048: (468, 1041) before the refit with rock-vapor airs (1041 settles within the steps now; 242 creeps in 62 and 468 in 66); TEST.867: (223, 468) before the train carried 7719 physics (223 settles in 17 steps there; 468 creeps in 66 and 1041 in 65); (26, 468) before the second refit of the greenhouse table (26 settles in 15 steps now; 223 and 468 creep in 61 or more); (314, 468) before the first; (314, 468) before the refit of the greenhouse table (314 settles in 20 steps now; 26 creeps in 64, 468 in 66); Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
+CREEP_KEYS = (242, 126)     # GEN.1933: key 468 settles in 14 steps now with the standing loss (126 creeps and settles in 97, 242 in 62; a scan of keys 0 to 499 finds no other); GEN.2048: (468, 1041) before the refit with rock-vapor airs (1041 settles within the steps now; 242 creeps in 62 and 468 in 66); TEST.867: (223, 468) before the train carried 7719 physics (223 settles in 17 steps there; 468 creeps in 66 and 1041 in 65); (26, 468) before the second refit of the greenhouse table (26 settles in 15 steps now; 223 and 468 creep in 61 or more); (314, 468) before the first; (314, 468) before the refit of the greenhouse table (314 settles in 20 steps now; 26 creeps in 64, 468 in 66); Train 69: (314, 539) before it (key 539 settles in 57 steps now, key 468 creeps in 64); GEN.1894: (254, 280) before the refit of the greenhouse table (GEN.1868: (299, 314) before the hot-air refit); key 254 now settles in 43 steps
 """tuple: Seeded keys of `_first_air_of` whose first air creeps at the end of its 60 steps on the star table of the day and settles in the steps `CREEP_EXTENSION` gives (GEN.1718 part 2). The star draws and the greenhouse table move which keys
 these are (key 175 before GEN.1623's star table, key 274 before Train 36's nebular water of rocky bodies, GEN.1754, key 387 before the photochemical loss of the air, GEN.1732, keys 156 and 63 before the dissolved nitrogen of the ocean, GEN.1834, key 270 before the greenhouse table's slope in the minor infrared gases, GEN.1854; a scan of keys 0 to 400 lists keys 299, 314, 345 and 349 on Train 62's draws and the table of GEN.1854; the test takes 299 and 314); a scan of keys 0 to 500 lists the airs that settle after `MAX_STEPS` steps."""
 
@@ -665,6 +665,76 @@ def test_a_runaway_greenhouse_stops_at_the_ionization_ceiling_and_the_body_is_na
     assert planet.surface_temperature == pytest.approx(sa.ionization.ceiling_k(atmosphere.gas_partials_pa(planet)))
     lines = [record.getMessage() for record in caplog.records if "Ionization ceiling" in record.getMessage()]
     assert len(lines) == 1 and "asked for 1000000 K" in lines[0] and "main gas" in lines[0]
+
+
+# --- the star's limit (GEN.1957; stand-in CC19) ----------------------------------------------------------------------------------------
+
+def test_the_part_of_a_surfaces_heat_that_starlight_gives_cannot_pass_the_stars_temperature():
+    """`sigma T^4 = (A + F)(1 + G)` is a part the starlight gives and a part the own heat gives; the first is at most `sigma T_star^4` (the second law), the second has no bound."""
+    # no heat of its own: the star's temperature, whatever the air asks for
+    for asked in (4000.0, 9000.0, 1.0e6):
+        assert sa.star_limit_k(3600.0, 5569.0, 0.0, asked) == pytest.approx(3600.0, rel=1e-12)
+    # the closed form with both sources, and its two ends
+    star, light, heat, asked = 3600.0, 5569.0, 0.105, 3865.6
+    assert sa.star_limit_k(star, light, heat, asked) == pytest.approx((star ** 4 + heat / (light + heat) * asked ** 4) ** 0.25, rel=1e-12)
+    assert 3600.0 < sa.star_limit_k(star, light, heat, asked) < 3600.1                      # the body of the census: a hundred thousandth of its heat is its own
+    assert sa.star_limit_k(1000.0, 1.0e-6, 90.0, 1500.0) == pytest.approx((1000.0 ** 4 + 1500.0 ** 4) ** 0.25, rel=1e-6)     # all but none of the heat is its own: the limit lies over what it asked for
+    assert sa.star_limit_k(1000.0, 1.0e-6, 90.0, 1500.0) > 1500.0
+    # the limit binds exactly when the starlight's part of what was asked is over the star's
+    for star, light, heat, asked in ((5772.0, 240.0, 0.087, 288.0), (3000.0, 50.0, 50.0, 3400.0), (3000.0, 50.0, 50.0, 3700.0), (2500.0, 900.0, 1.0, 2400.0), (2500.0, 900.0, 1.0, 2600.0)):
+        binds = light / (light + heat) * asked ** 4 > star ** 4
+        assert (sa.star_limit_k(star, light, heat, asked) < asked) is binds, (star, light, heat, asked)
+    # a hotter star and a hotter asking both raise it; a body no star lights has none
+    assert sa.star_limit_k(4000.0, 100.0, 10.0, 5000.0) > sa.star_limit_k(3600.0, 100.0, 10.0, 5000.0)
+    assert sa.star_limit_k(3600.0, 100.0, 10.0, 6000.0) > sa.star_limit_k(3600.0, 100.0, 10.0, 5000.0)
+    assert sa.star_limit_k(None, 100.0, 10.0, 5000.0) == math.inf
+    assert sa.star_limit_k(3600.0, 0.0, 10.0, 5000.0) == math.inf
+
+
+def test_the_hottest_star_of_a_sky_is_the_hottest_of_the_host_its_pair_and_its_companions():
+    cool = types.SimpleNamespace(luminosity=1.0e25, temperature=3100.0)
+    warm = types.SimpleNamespace(luminosity=3.0e26, temperature=5700.0)
+    hot = types.SimpleNamespace(luminosity=2.0e27, temperature=8500.0)
+    dark = types.SimpleNamespace(luminosity=0.0, temperature=9000.0)             # a member that gives no light sets no limit
+    assert sa.hottest_star_k(cool, 1.0) == 3100.0
+    pair = types.SimpleNamespace(luminosity=cool.luminosity + warm.luminosity, temperature=4400.0, leaf_stars=[cool, warm])
+    assert sa.hottest_star_k(pair, 1.0) == 5700.0                              # each star of a close pair, not the mean the pair goes by
+    radiation_field.attach(cool, [radiation_field.Companion(star=hot, member_no=2, axis_au=40.0, eccentricity=0.1),
+                                  radiation_field.Companion(star=dark, member_no=3, axis_au=90.0, eccentricity=0.0)])
+    assert sa.hottest_star_k(cool, 1.0) == 8500.0
+    starless = types.SimpleNamespace(luminosity=0.0, temperature=None)
+    assert sa.hottest_star_k(starless, 1.0) is None
+    assert sa.hottest_star_k(None, 1.0) is None and sa.hottest_star_k(warm, None) is None and sa.hottest_star_k(warm, 0.0) is None
+
+
+def test_an_air_that_asks_for_more_than_its_star_can_give_is_held_at_the_stars_limit_and_the_body_is_named(monkeypatch, caplog):
+    """GEN.1957: the fitted table puts all the starlight at the ground and follows the adiabat under any depth of air, so under thousands of bar it can ask for a ground hotter than the
+    star. The fixed point holds the surface at `star_limit_k`, the stored greenhouse quantity is the one of the stored temperature, and a run says so in one normal-log line. It is not
+    an error (the suite's ceiling switch stays set): the body is kept at the limit until the light is laid where such an air takes it (GEN.1964)."""
+    import logging
+
+    real = sa.atmosphere_state.greenhouse_warming
+    asked = 7000.0
+    monkeypatch.setattr(sa.atmosphere_state, "greenhouse_warming", lambda *args: dataclasses.replace(real(*args), surface_temperature_k=asked))
+    monkeypatch.setattr(sa, "_steam_possible", lambda *args: True)
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="planetgen"):
+        planet = _earth_like_planet()
+    star_k = planet.star.temperature
+    assert asked > star_k, "the fixture asks for more than its star's temperature"
+    assert planet.atmospheric_pressure > 0.0
+    own = planet.climate_heat_flux_w_m2             # the own heat the temperature was made with (GEN.1932)
+    flux = radiation_field.starlight_w_m2(planet.star, orbit_elements.flux_distance_au(float(planet.distance), planet.eccentricity)) * (planet.light_factor or 1.0)
+    absorbed = climate_draws.balance_flux_w_m2(planet.bond_albedo, flux, 0.0)
+    assert own > 0.0 and absorbed > 100.0 * own
+    # an Earth's own heat is a few parts in ten thousand of its light, so the limit is the star's temperature and a part in a thousand of it
+    assert star_k < planet.surface_temperature < star_k * (1.0 + 1e-3)
+    assert planet.surface_temperature == pytest.approx(sa.star_limit_k(star_k, absorbed, own, asked), rel=1e-6)
+    # the stored albedo, greenhouse quantity and own heat give the stored temperature back: the greenhouse quantity is taken from the held temperature, not from what the air asked for
+    assert planet.surface_temperature == pytest.approx(climate_draws.surface_temperature_k(planet.bond_albedo, planet.greenhouse_factor, flux, planet.climate_heat_flux_w_m2), rel=1e-6)
+    lines = [record.getMessage() for record in caplog.records if "Star's limit" in record.getMessage()]
+    assert len(lines) == 1 and f"asked for {asked:.0f} K" in lines[0] and f"a star of {star_k:.0f} K" in lines[0]
+    assert not [record for record in caplog.records if "Ionization ceiling" in record.getMessage()]
 
 
 def test_a_pressure_that_falls_to_a_vacuum_is_airless(monkeypatch):
@@ -773,47 +843,59 @@ def test_an_airless_wet_body_settles_on_the_albedo_its_temperature_keeps():
     assert albedo_warm == 0.3 and warm == pytest.approx(climate_draws.equilibrium_temperature_k(0.3, hot_light), rel=1e-12)
 
 
-def test_the_escape_is_compared_to_the_pressure_the_air_settled_at_without_it(monkeypatch):
-    """The loss acts on the air that stands. Compared to the pressure of the step before it (already what stays) it took its share again at every step,
-    and the reducing mixtures of the first steps, which a settled air does not keep, took the whole air: an Earth-mass world in the habitable zone of a Sun-like
-    star fell to a vacuum in most seeds."""
-    real = sa.mixture_escape.apply
+def test_the_escape_takes_its_loss_from_the_air_that_stands_and_never_from_the_fresh_mixture(monkeypatch):
+    """The loss acts on the air that stands (GEN.1933: the one left once the rest has frozen out). The mixture draw is never asked for it: a loss taken from the fresh mixture,
+    compared to the pressure of the step before (already what stays), took its share again at every step, and the reducing mixtures of the first steps, which a settled
+    air does not keep, took the whole air (an Earth-mass world in the habitable zone of a Sun-like star fell to a vacuum in most seeds)."""
+    real = sa.mixture_escape.standing_kept
+    real_draw = sa.mixture_draw.draw_mixture
     real_solve = sa._solve
-    columns = []          # GEN.1921: one list per fixed point (the air of a body is solved at each step of its history as well as at its end)
+    solves, asked = [], []          # GEN.1921: one list per fixed point (the air of a body is solved at each step of its history as well as at its end)
 
-    def recording(subject, result, column_bar=None):
-        columns[-1].append(column_bar)
-        return real(subject, result, column_bar)
+    def recording(subject, moles, column_pa, fed=()):
+        solves[-1].append(column_pa)
+        return real(subject, moles, column_pa, fed)
+
+    def drawing(subject, **kwargs):
+        asked.append(kwargs.get("escape", True))
+        return real_draw(subject, **kwargs)
 
     def one_fixed_point(*args):
-        columns.append([])
+        solves.append([])
         return real_solve(*args)
 
-    monkeypatch.setattr(sa.mixture_escape, "apply", recording)
+    monkeypatch.setattr(sa.mixture_escape, "standing_kept", recording)
+    monkeypatch.setattr(sa.mixture_draw, "draw_mixture", drawing)
     monkeypatch.setattr(sa, "_solve", one_fixed_point)
     for seed in (3, 4, 5):                                           # (a seed whose air needs no escape step, or that leaves no air at all, is no sample of the order; 6 was one until GEN.1323, 2 until GEN.1836)
-        columns.clear()
+        solves.clear()
+        asked.clear()
         planet = _earth_like_planet(seed)
         assert planet.atmospheric_pressure > 0.0, seed
-        steps = [column for column in columns if column]
-        assert steps and all(None not in column for column in steps), seed                 # no step before the air settled lost anything
-        assert all(len(set(column)) == 1 for column in steps), seed                        # and every step after it compares to the one settled pressure
+        assert asked and not any(asked), seed                        # the draw takes no loss of its own
+        assert any(solves), seed                                     # and the air that stands is asked for it
 
 
 def _escape_flags(monkeypatch, seed, max_steps=None):
-    """The `escape` flag of every mixture draw of one solve (a seed's Earth-like planet), in step order."""
-    flags = []
+    """For every mixture draw of one solve (a seed's Earth-like planet), in step order, whether the escape of the standing air was worked on the step."""
+    events = []
     real = sa.mixture_draw.draw_mixture
+    real_kept = sa.mixture_escape.standing_kept
 
-    def recording(subject, **kwargs):
-        flags.append(bool(kwargs.get("escape")))
+    def drawing(subject, **kwargs):
+        events.append(False)
         return real(subject, **kwargs)
 
-    monkeypatch.setattr(sa.mixture_draw, "draw_mixture", recording)
+    def asking(subject, moles, column_pa, fed=()):
+        events[-1] = True
+        return real_kept(subject, moles, column_pa, fed)
+
+    monkeypatch.setattr(sa.mixture_draw, "draw_mixture", drawing)
+    monkeypatch.setattr(sa.mixture_escape, "standing_kept", asking)
     if max_steps is not None:
         monkeypatch.setattr(sa, "MAX_STEPS", max_steps)
     _earth_like_planet(seed)
-    return flags
+    return events
 
 
 def test_an_air_that_settles_without_the_escape_on_its_last_allowed_step_still_gets_the_pass_that_has_it_in(monkeypatch):
@@ -982,3 +1064,16 @@ def test_the_subject_function_of_a_setting_can_be_pickled_for_a_process_pool():
     subject = sa._BodySubject(types.SimpleNamespace(name="body"), True, 1.5)
     again = pickle.loads(pickle.dumps(subject))
     assert (again.body.name, again.water_lost, again.star_distance_au) == ("body", True, 1.5)
+
+
+def test_the_greenhouse_table_asking_for_23654_k_over_a_b9_supergiant_stores_the_stars_own_temperature():
+    """TEST.908: a 0.006 Earth-mass moon (1,389 km, 1.25 m/s2) 10.4 AU from a B9 supergiant (10,500 K, 4.68e30 W, mass 1.88e31 kg, 0.027 Gy) held a steam air of 14 bar
+    whose warming (a factor of 720,060 on the 812 K the body radiates) asked for 23,654.8 K, 2.25 times the star's own temperature; the numbers are the ones the three fuzz star-type
+    cases (B9IAB seed 3019 and two more) stored on 10529bd83, where Train 71's draws hid them on main. No surface lit through an air is hotter than its star (GEN.1957): the limit stays
+    at the star's temperature for a moon with no heat of its own and within 0.03 percent of it for any heat flow up to 1 W/m2."""
+    star_k, asked_k, radiated_w_m2 = 10500.0, 23654.800207101707, 5.670374419e-8 * 812.0390204787132 ** 4
+    for own_w_m2 in (0.0, 0.01, 1.0):
+        absorbed_w_m2 = radiated_w_m2 - own_w_m2
+        limit = sa.star_limit_k(star_k, absorbed_w_m2, own_w_m2, asked_k)
+        assert star_k <= limit < star_k * 1.0003, (own_w_m2, limit)
+        assert limit < asked_k / 2.0

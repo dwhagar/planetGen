@@ -182,7 +182,9 @@ def test_a_generated_body_gives_a_subject_the_draw_accepts(host, mass_earth, zon
     with draw.bound(draw.Stream("mixture-subject")):
         result = mixture_draw.draw_mixture(subject)
     assert result.mole_fractions and sum(result.mole_fractions.values()) == pytest.approx(1.0)
-    assert all(math.isfinite(float(value)) for value in subject.quantities.values() if not isinstance(value, (str, bool)))
+    assert all(math.isfinite(float(value)) for value in subject.quantities.values() if not isinstance(value, (str, bool, tuple)))
+    rock = subject.quantities.get("rock_oxides_wt_percent")      # GEN.1986: the stored rock is a table of oxide shares (pairs, so the recipe memory can hash it), each finite and non-negative
+    assert rock is None or all(math.isfinite(share) and share >= 0.0 for _, share in rock)
 
 
 def test_the_stored_makeup_gives_the_ammonia_the_water_and_the_rock_a_titan_like_air_reads_and_a_body_without_makeup_gives_none():

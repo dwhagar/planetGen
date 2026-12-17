@@ -118,6 +118,7 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
                         scale_height_km=None, partials_pa={})
     if air.at_ceiling:
         _warn_at_ceiling(planet, air, distance_au)
+    _note_star_limit(planet, setting, air, distance_au)
     factor = air.greenhouse_factor
     albedo_kept = albedo if air.albedo is None else air.albedo      # a body with ice has the albedo of its last step (GEN.972)
     # GEN.1236: the fixed point holds the surface at the ionization ceiling (`ionization.ceiling_k`, GEN.1580; a guard no generated body should reach, the equilibrium of the gas does
@@ -169,6 +170,25 @@ def _warn_at_ceiling(planet, air, distance_au):
     log.normal(message)
     if os.environ.get(CEILING_IS_ERROR_VARIABLE) == "1":
         raise CeilingReached(message)
+
+
+def _note_star_limit(planet, setting, air, distance_au):
+    """
+    GEN.1957: one normal-log line per body whose air asked for a hotter surface than its starlight and its own heat can make (`surface_air.star_limit_k`) and was held there: the body, the
+    surface the greenhouse asked for, the limit, the hottest star of its sky and the air. Not an error: the limit is a law the fitted table does not know under thousands of bar of air, and the
+    body is kept at it until the table lays the light where such an air takes it (GEN.1964).
+    """
+    if air.warming is None or getattr(planet, "_star_limit_noted", False):
+        return
+    asked = air.warming.surface_temperature_k
+    limit = surface_air.star_limit_k(setting.hottest_star_k, setting.absorbed_flux_at(air.temperature_k, air.ocean_present), setting.internal_flux_w_m2, asked)
+    if asked <= limit * (1.0 + CAP_TOLERANCE):
+        return
+    planet._star_limit_noted = True
+    name = getattr(planet, "name", None) or "a body not yet named"
+    composition = ", ".join(f"{formula} {pressure:.4g} Pa" for formula, pressure in sorted(air.partials_pa.items(), key=lambda item: -item[1])[:6])
+    log.normal(f"Star's limit: {name} ({_kg_to_mearth(planet.mass):.4g} Earth masses, {distance_au:.4g} au) asked for {asked:.0f} K under a star of {setting.hottest_star_k:.0f} K "
+               f"and was held at {limit:.0f} K, the most its starlight and its own heat can make it ({composition}).")
 
 
 def _air_oddities(planet, setting, air, steam, starlight_w_m2, distance_au, albedo, giant):

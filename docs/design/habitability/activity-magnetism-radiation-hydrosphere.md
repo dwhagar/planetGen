@@ -311,9 +311,13 @@ the moon's orbit, `mu0 M f_dip / (4 pi a^3)` (Jupiter at Europa: 520 nT),
 reaches the moon as 0.4 of its strength at the synodic period
 (`1 / |1/P_rot - 1/P_orb|`, 11.2 h for Europa); the ocean answers as a thin
 conducting shell with `|A| = x / sqrt(1 + x^2)`, `x = omega mu0 sigma h R / 3`
-(Europa: 0.9993, Galileo's fit about 0.97), and the moment is `2 pi R^3 A B /
-mu0`: 3.9e18 A m2 for Europa, 103 nT at its equator, and 6.5e17 A m2 (4.7 nT)
-for Callisto. The third is the shell's own (GEN.1940; the divisor was 2): the
+(Europa: 0.9993), and the moment is `2 pi R^3 A B / mu0`, with `R` the radius
+of the shell that carries the current, the top of the ocean under its ice
+(GEN.1955; the moon's own radius was cubed there, which gave a buried ocean
+the dipole of one at the surface, `(R_moon / R)^3` too large): 3.8e18 A m2 for
+Europa under 20 km of ice, 99 nT at its equator, and 5.8e17 A m2 (4.1 nT) for
+Callisto under 100 km. Measured against a perfect conductor of the moon's own
+size, as Galileo's fit of about 0.97 is, Europa's answer is 0.96. The third is the shell's own (GEN.1940; the divisor was 2): the
 field drives a current sheet `K sin(theta)`, `K = i omega sigma h R (B + B_i) / 2`
 by Faraday's law round a circle of latitude, and the sheet makes the uniform
 field `B_i = -(2/3) mu0 K` inside itself, so the answer is `i x / (1 + i x)`.

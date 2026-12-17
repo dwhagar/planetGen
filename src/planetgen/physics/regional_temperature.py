@@ -148,6 +148,29 @@ def is_locked(rotation_period_hours, period_years):
     return abs(rotation_period_hours - orbital_hours) <= LOCK_TOLERANCE * orbital_hours
 
 
+def star_year_hours(values):
+    """
+    The year the body's star is seen through, hours, from its column-named `values`: its solar day times its days in a year where both are stored (`solar_day_hours`,
+    `days_per_year`), else its own orbit (`period_years`); `None` with neither. A planet's is its own orbit. A moon's own orbit is of its planet: its star rises and sets
+    and makes its seasons by the planet's year, which is what its solar day and its days in a year were counted in (`daylight`).
+    """
+    solar_day, days = values.get("solar_day_hours"), values.get("days_per_year")
+    if solar_day and days:
+        return solar_day * days
+    period = values.get("period_years")
+    return period * constants.HOURS_PER_YEAR if period else None
+
+
+def star_stands_still(values):
+    """
+    Whether the body's star stands still in its sky: the body turns once in the year its star is seen through (`star_year_hours`). A planet locked to its star does; a moon
+    locked to its planet does not (GEN.1966: the lock was tested against the body's own orbit, which gave such a moon the rings of a permanent day side and night side, though
+    its star rises and sets once a month).
+    """
+    year_hours = star_year_hours(values)
+    return is_locked(values.get("rotation_period_hours"), year_hours / constants.HOURS_PER_YEAR if year_hours else None)
+
+
 def surface_balance_w_m2(values):
     """
     `(taken, own)`, W/m2, of a stored body: what its surface balance holds, `sigma T_s^4 / (1 + G)` (the starlight it absorbs and its own heat together, from
@@ -228,8 +251,10 @@ def compute(values):
     if not bands:
         return out
     series = temperature_coverage.series_of_values(values)
-    if series is not None and math.isfinite(series.solar_days) != (bands[0].state in latitude_bands.RING_STATES):
-        series = None            # the series and the bands disagree on whether the star stands still in the sky (a moon held by its planet): the bands keep their own
+    if series is not None and math.isfinite(series.solar_days) == (bands[0].state in latitude_bands.RING_STATES):
+        # the series and the bands disagree on whether the star stands still in the sky (a body that turns backwards once an orbit: the lock does not read the tilt): the bands keep their own.
+        # GEN.1954: the test was the other way round (`!=`), so the series was dropped where the two agree, on every ordinary body, and read only where they disagree
+        series = None
     if series is not None:       # GEN.1265: the mean and the swing of a band are read off the temperature of every place, so the bands agree with the Temperature score
         bands = [latitude_bands.with_climate(band, mean, swing) if math.isfinite(mean) else band
                  for band, (mean, swing) in zip(bands, temperature_coverage.band_climate(series))]

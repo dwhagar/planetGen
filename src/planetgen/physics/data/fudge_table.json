@@ -29,7 +29,7 @@
  },
  "inputs": {
   "registry": "b9e02cafe8166952907f43275b3754b7f84ebfdd008561302ea969fceb04a213",
-  "class_table": "0c37ea52f3720d12130dfda834476464e46521be3a727bf44be36df633683fa7",
+  "class_table": "d850bc72487dc7c72c921e3db2dc34581b2425fa6c7d7b0adf18609c4ab80c07",
   "matrix": "6cc05ee357e842e259e0fdf5ca80576db3a16098889032b2f4f70bf2e8cd7122",
   "matrix_epoch": 143
  },
@@ -904,63 +904,6 @@
      "cap": 0.1,
      "binds": false,
      "width": 0.084338
-    }
-   ]
-  },
-  "share_h2": {
-   "unit": "plain",
-   "basis": "measured",
-   "rows": 20,
-   "clip": 0.15,
-   "sigma": 0.106537,
-   "width": 0.213073,
-   "fallback_base": null,
-   "tier": "T6",
-   "tweak": "L0",
-   "tuned_share": 0.0,
-   "contributors": [
-    {
-     "fill_id": "PT1",
-     "tier": "T9",
-     "tweak": "L0",
-     "movement": 0.044256,
-     "share": 0.6903
-    },
-    {
-     "fill_id": "AM70",
-     "tier": "T3",
-     "tweak": "L0",
-     "movement": 0.04801,
-     "share": 0.2031
-    },
-    {
-     "fill_id": "OD1",
-     "tier": "T6",
-     "tweak": "L0",
-     "movement": 0.012417,
-     "share": 0.0306
-    },
-    {
-     "fill_id": "SAB2",
-     "tier": "T6",
-     "tweak": "L1",
-     "movement": 0.008792,
-     "share": 0.0153
-    },
-    {
-     "fill_id": "CA2",
-     "tier": "T6",
-     "tweak": "L0",
-     "movement": 0.008767,
-     "share": 0.0152
-    }
-   ],
-   "edges": [
-    {
-     "edge": 0.3,
-     "cap": 0.15,
-     "binds": true,
-     "width": 0.15
     }
    ]
   },

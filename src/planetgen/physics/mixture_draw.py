@@ -250,7 +250,7 @@ def _draw_family(subject, recipe, family, supply, drawn):
     elif family == "airless":
         result = _airless(subject, drawn)
     elif family == "lava":
-        result = mixture_lava.vapor_mixture(subject, recipe, temperature_name="ts_k" if "l" in recipe.groups else "tp_k")
+        result = mixture_lava.vapor_mixture(subject, recipe, temperature_name="ts_k" if "l" in recipe.groups else "tp_k", oxides_wt_percent=None if subject.get("rock_oxides_wt_percent") is None else dict(subject.get("rock_oxides_wt_percent")))
     elif family in mixture_evolved.FAMILIES:
         try:
             result = mixture_evolved.draw(subject, recipe, family, supply)

@@ -30,7 +30,7 @@ import types
 import pytest
 from scipy.optimize import brentq
 
-from planetgen.physics import atmosphere_state, climate_branches as cb, cloud_albedo, gases, mixture_draw, surface_air as sa
+from planetgen.physics import atmosphere_state, climate_branches as cb, cloud_albedo, gases, mixture_draw, mixture_escape, surface_air as sa
 from planetgen.util import draw
 
 SENSITIVITY_K_PER_W_M2 = (2.0 / 3.7, 5.0 / 3.7)
@@ -61,12 +61,13 @@ def _solve(flux_w_m2):
 
 
 def _hold_the_air_of_the_earth(monkeypatch):
-    """The mixture draw stands in with the Earth's dry air, in the moles one bar of it holds over the Earth's area."""
+    """The mixture draw stands in with the Earth's dry air, in the moles one bar of it holds over the Earth's area, and the air loses nothing."""
     area = 4.0 * math.pi * EARTH_RADIUS_M ** 2
     mean_molar_mass = sum(x * gases.gas(formula).molar_mass for formula, x in EARTH_DRY_AIR.items())
     moles = 1.0e5 * area / EARTH_GRAVITY_M_S2 / mean_molar_mass
     air = types.SimpleNamespace(family="rocky", mole_fractions=dict(EARTH_DRY_AIR), moles=moles / (EARTH_MANTLE_KG / 0.1), pressure_bar=1.0, recipe=None)
     monkeypatch.setattr(mixture_draw, "draw_mixture", lambda subject, **_: air)
+    monkeypatch.setattr(mixture_escape, "standing_kept", lambda subject, moles, column_pa, fed=(): {formula: 1.0 for formula in moles})    # the stand-in has no body to lose a gas from (GEN.1933 works the loss in the solver, on a real subject)
 
 
 @pytest.fixture(scope="module")

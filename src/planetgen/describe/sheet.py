@@ -1008,10 +1008,10 @@ _AIR = ("atm_density", "atm_molar_density", "scale_height_km", "tau_haze", "tau_
 
 
 def _locked(row):
-    """Whether a body's stored rotation period is its orbital period (the regional temperatures are then three zones); `None` for no row, or one that lacks either period."""
+    """Whether a body's star stands still in its sky (the regional temperatures are then three zones, and it has no daylight hours): its stored rotation period is the year its star is seen through, which for a moon is its planet's year and not its own orbit of the planet (GEN.1966); `None` for no row, or one that lacks either period."""
     if row is None or row.get("rotation_period_hours") is None or row.get("period_years") is None:
         return None
-    return regional_temperature.is_locked(row["rotation_period_hours"], row["period_years"])
+    return regional_temperature.star_stands_still(row)
 
 
 _DISK_COLUMNS = ("moon_disk_lifetime_myr", "moon_disk_alpha_over_f", "moon_disk_f_inf", "moon_disk_ice_line_km")
