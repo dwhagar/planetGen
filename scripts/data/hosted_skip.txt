@@ -1,0 +1,17 @@
+# Test files the PR check on GitHub's own machines (.github/workflows/pr-tests.yml) leaves out, and lists in its summary (Boss, 2026-12-16).
+# Each one builds a rich galaxy or a long generation cold and ran past its own pytest time limit (1500 s, 3600 s for two) on a hosted
+# machine (4 cores, 16 GB, no kept tables) in PR 7855's runs, though a lane machine with its kept tables finishes each in minutes to an
+# hour. A time limit is never raised for them. They still run on the lane machines (the train gate), and in the full suite of ci.yml
+# (Run workflow), which does not read this list. One file a line (the first word), a hash starts a comment.
+tests/test_fingerprint.py
+tests/test_golden_seed.py
+tests/test_db_check_constraints.py
+tests/test_db_column_round_trip.py
+tests/test_oddity_plausibility.py
+tests/test_gen_stored_trees.py
+tests/test_redraw_rates.py
+tests/test_planet_rings.py
+tests/test_census_multiplicity.py
+tests/test_sweep_atmosphere.py
+tests/test_life_text_consistency.py
+tests/test_star_count_slices.py

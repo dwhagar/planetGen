@@ -764,20 +764,37 @@ prints it, together with a `@reproduce_failure(...)` line. To fix it:
 
 ## When CI runs
 
-`.github/workflows/ci.yml` (the math check, the four test legs described under "Database engines", browser and
-accessibility, the JS tests, the installer checks, the dependency audit) never runs on a push or a pull request. It runs:
+Three workflows run the tests on GitHub (Boss, 2026-12-15: build first, let GitHub run the tests, run the whole suite once before a
+version bump):
 
-- **On a schedule**, on main (every day at 07:00 UTC; the `cron` line in
-  the file). The same scheduled run starts CI on every remote branch named
-  `dev-*` (the `trigger-dev-branches` job).
-- **By hand**: **Actions > CI > Run workflow**, on any branch except
-  `claude/*` and `claude-*`. Those branches never run the test jobs: the
-  run is created and every job is skipped.
+- **On every pull request into main**, `.github/workflows/pr-tests.yml` runs on the merge of the pull request with main, in three
+  jobs. `pregate` runs `scripts/pregate.py` (the static checks and the pre-gate set, no database). `select` lists the test files the
+  changes reach, the list `scripts/train_gate.py files` prints (the files the PR edits, the files that name a changed module, the
+  guard list, the pre-gate set and the train fast set), and counts the machines they need, one per 45 minutes of their last
+  durations, at most 12. The guard list alone is about 4 hours of test time (it is never cut), so even a pull request that changes
+  only documents uses about 5 machines. `changed-tests` runs those files split over that many machines, each file in a pytest of its
+  own against MySQL 8.0 and Redis, after the math check. A file that `scripts/data/known_reds.json` lists (red on a clean main)
+  does not fail the check; any other red does. The log of every failing file is in the job's log, and the results and logs are the
+  job's artifact `pr-test-results-N`. Twelve files that ran past their own time limit on a hosted machine (they build a rich galaxy
+  cold; the lane machines keep the tables) are left out of the check and listed in the `select` job's summary: the list is
+  `scripts/data/hosted_skip.txt`, the lane machines still gate them, and the full suite runs them. What a pull request does not run is
+  left to the full suite: the census and fuzz files the gate leaves out and every test no changed file reaches by name. A change to a very central module (`store.py` and the like) is picked
+  by name only, never by import.
+- **The full suite**, by hand: **Actions > CI > Run workflow** (leave "full-suite" ticked), on any branch, before a version bump.
+  The `full-suite` job of `.github/workflows/ci.yml` splits every test file over 32 machines by its last duration
+  (`scripts/train_gate.py shard`), runs each file in a pytest of its own and fails a shard on any red the known-red list does not
+  explain. A hosted machine runs about three times slower than a lane machine, and the files in `scripts/data/hosted_skip.txt` can still reach their time limit there. To run one shard again, give `shards` as a list, for example `[7]`; `db-image`, `python-version`
+  and `workers` pick the MySQL image (8.0 or 8.4), the Python (3.12 or 3.13) and the generation workers (1, 2 or 4, the legs of TEST.74).
+- **The rest of CI**, `.github/workflows/ci.yml` (the math check, browser and accessibility, the installer checks, the dependency
+  audit), also runs on a schedule on main (every day at 07:00 UTC; the `cron` line in the file), where the same run starts CI on every
+  remote branch named `dev-*` (the `trigger-dev-branches` job), and by hand like the full suite. The scheduled run does not run the
+  full suite.
 
-A newer run on the same branch cancels the older one that is still going;
-canceled runs stay in the Actions history. The post-merge
-`stamp-version.yml` and the PR check `release-note.yml` still run on their
-own. Run the suite locally before merging (see above).
+The jobs that need the stellar data (the math check and every test job) first download the datasets the tests read (`TEST_DATASETS` in
+`src/tests/lane_services.py`) into the runner's temporary folder, trying a slow host again up to six times and keeping what it got for the next run. GitHub stops a job at 6
+hours, so no job here runs longer than 5 hours 45 minutes. A newer run on the same branch or pull request cancels the older one that is
+still going; canceled runs stay in the Actions history. The post-merge `stamp-version.yml` and the PR check `release-note.yml` still
+run on their own.
 
 ## The Deep fuzz workflow
 

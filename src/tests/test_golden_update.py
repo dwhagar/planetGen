@@ -11,6 +11,12 @@ import pytest
 
 from tests import golden_update
 
+@pytest.fixture(autouse=True)
+def _not_under_ci(monkeypatch):
+    """The command refuses under CI; a runner that sets `CI` (GitHub's does) must not change a test that is not about that."""
+    monkeypatch.delenv("CI", raising=False)
+
+
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
 
 
