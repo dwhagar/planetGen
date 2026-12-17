@@ -55589,6 +55589,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "hydrosphere.SEA_MIN_DEPTH_KM 0.01 (the least liquid depth of a halite-saturated sea that is a surface ocean, km, ten metres; a shallower one is a brine seep, a puddle the sea laws leave out)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "hydrosphere.MANTLE_WATER_EARTH 5.8e-4 (the water Earth's mantle holds now, a mass fraction of the mantle), MANTLE_WATER_EARTH_FACTOR (0.3, 3.0) (log-uniform, times that) and MANTLE_PRESSURE_EXPONENT (1.0, 3.0) (uniform): the mantle's water is x = x_Earth (P_sea / P_Earth)^phi of the mantle for a sea floor pressed by the surface water's weight, capped by the mineral capacity of GEN.1365, and the surface keeps the rest (GEN.1574; the log-uniform 1 to 8 buffer MANTLE_BUFFER_RANGE it replaces had no row)"
+            ],
+            [
+              "The range it moves in",
+              "x_Earth factor 0.1 to 10; phi 1 to 3"
+            ],
+            [
+              "Where it holds",
+              "rocky bodies with water"
+            ],
+            [
+              "What would show it wrong",
+              "Earth's total water 6.2e-4 of its mass not splitting 2.34e-4 and 3.9e-4 between the sea and the mantle, or a measured mantle water of a super-Earth far from the law"
+            ],
+            [
+              "What replaces it",
+              "a mantle-temperature model of the regassing (the hybrid of Komacek and Abbot, which needs a thermal history not available at generation)"
+            ],
+            [
+              "Evidence",
+              "[R0914: Eq. 18] (steady state of degassing falling and hydration rising with sea floor pressure, phi = 2, x_Earth the dominant uncertainty, 1 to 3 for phi moving the boundary under a factor of 2); the range of x_Earth from Dai and Karato's one to two oceans bounding the factor-10 extreme out (reports/water-land-split-h-m-o-2026-11-12.md section 9, Lane 14)"
+            ]
+          ],
+          "id": "HY7",
+          "key": "6.134:HY7",
+          "kind": "P",
+          "slug": "6-134-hy7",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "hydrosphere.MANTLE_WATER_EARTH 5.8e-4 (the water Earth's mantle holds now, a mass fraction of the mantle), MANTLE_WATER_EARTH_FACTOR (0.3, 3.0) (log-uniform, times that) and MANTLE_PRESSURE_EXPONENT (1.0, 3.0) (uniform): the mantle's water is x = x_Earth (P_sea / P_Earth)^phi of the mantle for a sea floor pressed by the surface water's weight, capped by the mineral capacity of GEN.1365, and the surface keeps the rest (GEN.1574; the log-uniform 1 to 8 buffer MANTLE_BUFFER_RANGE it replaces had no row)"
         }
       ],
       "slug": "6-134-stand-ins-of-the-ocean-cover-law-and-the-mantle-s-water-store",

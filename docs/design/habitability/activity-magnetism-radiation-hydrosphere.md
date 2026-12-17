@@ -535,8 +535,8 @@ is `L = 10.5 km` at most: observed icy relief is a few to 20 km on bodies of any
 is strength-limited, so below Earth's gravity it does not grow as 1 / g the way a rock basin's does. A 200 km moon with a fifth of its
 mass as water is all ice-covered; with a thousandth it is covered in part.
 
-Generator: `f_land = 1 - f_ocean` with a buffer log-uniform 1 to 8; a
-stagnant-lid planet takes buffer 1. `ROGUE_WATER_MASS_FRACTION_RANGE` (1e-4 to
+Generator: `f_land = 1 - f_ocean`, with the surface water of a rocky body what its mantle leaves: since GEN.1574 the mantle's uptake follows the pressure on the sea floor
+(`hydrosphere.surface_water_fraction`, row HY7: `x = x_Earth (P / P_Earth)^phi`, phi 1 to 3, capped by the mineral capacity), where the log-uniform 1 to 8 buffer stood. `ROGUE_WATER_MASS_FRACTION_RANGE` (1e-4 to
 0.1, log-uniform) makes about 68 percent of water-rich rogues exceed Earth by 4x
 and a third exceed 1 percent.
 

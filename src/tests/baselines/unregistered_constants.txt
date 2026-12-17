@@ -663,7 +663,6 @@ planetgen.physics.hosting_gate:SUBMOON_DEFAULT_RADIUS_M
 planetgen.physics.hydrosphere:ACID_SO2_SHARE
 planetgen.physics.hydrosphere:HYCEAN_MIN_H2_SHARE
 planetgen.physics.hydrosphere:ICE_CONDUCTIVITY_A_W_M
-planetgen.physics.hydrosphere:MANTLE_BUFFER_RANGE
 planetgen.physics.hydrosphere:SODA_MIN_CO2_KPA
 planetgen.physics.hydrosphere:SODA_MIN_OCEAN_FRACTION
 planetgen.physics.hydrosphere:VACUUM_ICE_MAX_K
