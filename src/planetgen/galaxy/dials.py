@@ -413,10 +413,10 @@ LEVERS = (
         unit="", minimum=-1.0, maximum=1.0, step=0.1, auto_value=0.4,
         law="a multiplier of 2 to the power of the setting on the energy a world's life has: the starlight its light classes use and the heat its chemical classes use, in the class's energy score "
             "and in its net primary production (physics/life_classes.energy_scale); -1 halves the energy, 0 is the generator's own, +1 doubles it; no class, count or age is forced",
-        auto_text="0.4, a first-pass default (tuning.LIFE_ENERGY_DEFAULT): flora and fauna common, civilizations uncommon",
+        auto_text="0.4, a first-pass default: flora and fauna common, civilizations uncommon",
         help="How much energy a world's life has to live on: -1 is half of what the star and the planet's heat give it, 0 is as they give it, +1 is double. More energy makes flora, fauna and "
              "civilizations more likely; less makes them rarer. It scales the energy and never forces a world or a count.",
-        source="Boss, 5:24 PM EST 2026-12-17 (GEN.2074); a complete stand-in registered in GEN.725 (tuning.LIFE_ENERGY_FACTOR_BASE)", status="placeholder", tweak="L4"),
+        source="Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census", status="placeholder", tweak="L4"),
     Lever(
         name="comet_abundance", flag="--comet-abundance", dial="census", label="Comet abundance", kind="enum", unit="", minimum=None, maximum=None, step=None,
         choices=("science", "sparse", "scattered", "plentiful", "abundant"),
