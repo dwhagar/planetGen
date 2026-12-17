@@ -349,7 +349,8 @@ def _jupiter():
 
 def _icy_moon(distance_m, period_days, radius_km, ocean_km, ice_km):
     return types.SimpleNamespace(hydrosphere="ice-covered ocean", ocean_depth_km=ocean_km, ice_shell_km=ice_km, ocean_class="neutral",
-                                 period=period_days / 365.25, distance=distance_m / 1.496e11, radius=radius_km)
+                                 period=period_days / 365.25, distance=distance_m / 1.496e11, radius=radius_km,
+                                 star=types.SimpleNamespace(age=4.6))        # the heat of a body needs its star's age (`star_age.of_body`): the Sun's, as the Galilean moons have
 
 
 def test_europas_ocean_gives_the_induced_dipole_galileo_saw():

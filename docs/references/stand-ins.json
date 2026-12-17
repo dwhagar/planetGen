@@ -82789,7 +82789,11 @@
           "what": "tuning.LARGE_TNO_FURTHER_MOON_CHANCE 1/3: the chance of each further moon of such a body"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2049: no source gives the size at which the satellite rate of trans-Neptunian bodies changes (the six measured bodies are 1,100 to 2,400 km across and the next size up, Triton, is a captured body), so the 1,500 km cut is set by hand inside 1,200 to 2,500; a satellite fraction measured for bodies of 1,500 km and up in the belt that differs from the rate under it replaces it"
+          ],
           "fields": [
             [
               "What it is",

@@ -95,7 +95,7 @@ LIMIT_ROWS = (
     Limit("armoured_heat_c", 400.0, "C", "hotter than this an armored, thermal-capacitor suit (hours of sortie)", None, None),
     Limit("vehicle_heat_c", 500.0, "C", "hotter than this no suit exists: a vehicle", None, None),
     Limit("vehicle_pressure_kpa", 100_000.0, "kPa", "higher than this no suit exists: a vehicle", None, None),
-    Limit("frame_gravity_rec_g", 1.25, "g", "from here a powered frame is recommended, and the gravity score leaves Blue (the Blue edge of the Pressure domain's gravity band, GEN.2036)", None, None),
+    Limit("frame_gravity_rec_g", 1.25, "g", "from here a powered frame is recommended, and the gravity score leaves Blue (the Blue edge of the Pressure domain's gravity band)", None, None),
     Limit("frame_gravity_g", 1.5, "g", "from here a powered frame is required, and the gravity score is at the edge of Green", None, None),
     Limit("vehicle_gravity_g", 3.0, "g", "greater than this no suit or frame helps: a vehicle, and the gravity score is at the edge of Yellow", None, None),
     Limit("gravity_outer_g", 30.0, "g", "the Pressure domain's gravity score reaches 0 here, a decade past the vehicle limit (the rule of the other bands' outer edges)", None, None),
