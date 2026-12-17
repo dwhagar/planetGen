@@ -2,6 +2,40 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5172+db289.gen150.api15] - 2026-12-16
+
+**Headline:** Sixteen stand-in rows that named a test which does not exist now name the one that does, and a test keeps them so.
+
+### Fixed
+- Sixteen test names in the stand-in table (TQ6 and fifteen more) were spelled by an older name (disc for disk, ionising for ionizing) or named a test that was never written; each now names the test that checks it, in the table, the gap-filling plan, the reference data and the site pages.
+- `test_stand_in_tests_exist.py` fails when a row names a test that is not in `src/tests`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5171+db289.gen150.api15] - 2026-12-16
+
+**Headline:** The TODO list and number map file every item handed out since docs pass d, retire the ones merged since, and give the items of the closed lanes no owner.
+
+### Fixed
+
+- Docs: GEN.2051 to GEN.2069, TEST.959 to TEST.964, OPS.407 to OPS.412, DOC.128, DOC.129, API.61, API.62, UX.352, SEC.74 and SEC.75 are filed (the merged ones straight into the number map as done; GEN.2062 closes as a duplicate of GEN.2067). GEN.2068 and GEN.2069 are the spin limit finds of the first physics thread.
+- Docs: the items of Train 74 (GEN.1931 to GEN.1950, GEN.1969, GEN.2030, GEN.2048, TEST.867, TEST.885 to TEST.887, TEST.954), the job engine PR 7763 (OPS.336 to OPS.357, TEST.875, TEST.894) and the bug hunt, cleanup and storage merges (TEST.929, TEST.945 to TEST.947, SEC.58 to SEC.60, DB.152, OPS.399) are retired as done, and GEN.1860 is closed.
+- Docs: the open items the closed lanes held say "unassigned" and keep their lock, PR and train text, and GEN.2004, GEN.2038, GEN.1973, DB.138 and DOC.121 carry the state their threads left.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5170+db289.gen150.api15] - 2026-12-11
+
+**Headline:** A test run no longer starts a phase over the first time MySQL is slow to greet; a slow server has to miss three answers in a row, as the watchdog meant.
+
+### Fixed
+- TEST.946 (bug): the watchdog of `scripts/test.py` (`tests/lane_services.py`, TEST.376) asks MySQL every 15 seconds and gives a server that holds its port and answers late three answers in a row before it acts, but it read only a timed-out connection as late. A server that took the connection and was slow with its greeting (one stalled on its disk, as under a full gate) made pymysql report a lost connection (2013, "timed out"), which counted as a server that is gone: the watchdog acted at once, and the runner stopped the phase's pytest and started it again, losing every test in flight (a kill test runs about 48 minutes). `mysql_state` now reads a timed-out greeting as late too. New tests in `tests/test_lane_services.py`: a stand-in server on a local port that takes the connection and says nothing, or hangs up; each error `pymysql.connect` can raise and the state it reads as; `SELECT 1` answered, timed out and lost; and the watchdog on the silent stand-in, which restarts nothing before its third late answer. Three of them fail before the fix.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5169+db289.gen150.api15] - 2026-12-11
 
 **Headline:** Every value of a system file is checked before anything is generated, so a wrong one is refused by name instead of being read as yes, failing the save or stopping the run.

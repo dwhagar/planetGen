@@ -13,19 +13,19 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.352 |
+| UX | UX.353 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2051 |
+| GEN | GEN.2070 |
 | PERF | PERF.306 |
 | DB | DB.153 |
-| API | API.61 |
+| API | API.63 |
 | ADM | ADM.163 |
-| SEC | SEC.74 |
-| TEST | TEST.959 |
+| SEC | SEC.76 |
+| TEST | TEST.965 |
 | USR | USR.33 |
-| OPS | OPS.407 |
-| DOC | DOC.128 |
+| OPS | OPS.413 |
+| DOC | DOC.130 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
 
@@ -589,6 +589,8 @@ Parents marked "new parent" had no old number of their own.
 | API.58 | (bug) The adjusted course speaks printed ids | none | done (PR 7732, 2026-12-09) |
 | API.59 | (bug) apiclient errors share one base | none | done (PR 7684, 2026-12-02) |
 | API.60 | (bug) The nearest dense-core refusal message is circular and drops smaller-rung rows | none | open (bug hunt) |
+| API.61 | (bug) The sky route keeps the lowest ids, not the brightest | none | open (unassigned) |
+| API.62 | (bug) A polity's systems list sorts by name when order alone is given | none | open (unassigned) |
 | DB.1 | Starbases, colonies and outposts in the database | 30 (2026-09-30 18:14Z); 35 (2026-09-30 18:39Z to 2026-10-01 02:24Z) | done in 7.35.0, PR #152 |
 | DB.2 | Asteroid field and comet composition rows are written but never read (bug) | none | done, PR #347 |
 | DB.3 | resetDb while another process holds id blocks can duplicate primary keys (bug) | none | done, PR #347 |
@@ -2341,7 +2343,7 @@ Parents marked "new parent" had no old number of their own.
 | ADM.152 | An Owner-only Integration keys screen: make, name, show once, rotate and revoke a key for a linked site, with its last use and audit | SEC.47 | open |
 | ADM.156 | (bug) _generation_since | none | open (bug hunt) |
 | ADM.157 | (bug) "Around a sector" reads a printed hex id | none | open (bug hunt) |
-| ADM.158 | (bug) The editor's belt save writes 8 of about 31 columns and no members | none | open (Lane 16, PR 7750) |
+| ADM.158 | (bug) The editor's belt save writes 8 of about 31 columns and no members | none | open (unassigned, PR 7750) |
 | ADM.159 | (bug) Restoring the oldest backup of a full folder deletes it and answers 500 | none | open (bug hunt) |
 | ADM.160 | (bug) The backup download reads the whole archive into memory and may be cached | none | open (bug hunt) |
 | ADM.161 | (bug) Settings float options accept infinity | none | done (PR 7814, 2026-12-10) |
@@ -3178,26 +3180,26 @@ Parents marked "new parent" had no old number of their own.
 | OPS.333 | GitHub branch cleanup script | none | done (PR 7646, 2026-12-01) |
 | OPS.334 | (bug) A New galaxy job validates before it resets | none | done (PR 7654, 2026-12-01) |
 | OPS.335 | (bug) The launcher reads the oldest ready rows of every stage | none | done (PR 7653, 2026-12-02) |
-| OPS.336 | (bug) end_stage's lease of a dead holder | none | open (bug hunt) |
-| OPS.337 | (bug) Five small util bugs | none | open (bug hunt) |
-| OPS.338 | The command line redo | none | open (Lane 15) |
+| OPS.336 | (bug) end_stage's lease of a dead holder | none | done (PR 7763, 2026-12-10) |
+| OPS.337 | (bug) Five small util bugs | none | done (PR 7763, 2026-12-10) |
+| OPS.338 | The command line redo | none | open (unassigned) |
 | OPS.339 | (bug) Holders report what their processes hold | none | done (PR 7655, 2026-12-02) |
-| OPS.340 | (bug) settle_lost ends a restored run failed | none | open (bug hunt) |
+| OPS.340 | (bug) settle_lost ends a restored run failed | none | done (PR 7763, 2026-12-10) |
 | OPS.341 | (bug) dataset_problems exit 1 means missing | none | done (PR 7730, 2026-12-09) |
 | OPS.342 | (bug) The masker turns "password: NO" into X's | none | done (PR 7730, 2026-12-09) |
 | OPS.343 | (bug) The generate update refusal ends in a traceback | none | open (bug hunt) |
-| OPS.346 | (bug) drain_run held fields after the durable copy | none | open (bug hunt) |
+| OPS.346 | (bug) drain_run held fields after the durable copy | none | done (PR 7763, 2026-12-10) |
 | OPS.347 | (bug) Two log messages start lowercase | none | done (PR 7653, 2026-12-02) |
-| OPS.348 | (bug) A held run's ready units were canceled by the warm-up launcher | none | open (bug hunt) |
-| OPS.349 | (bug) A killed unit with no retry is held | none | open (bug hunt) |
+| OPS.348 | (bug) A held run's ready units were canceled by the warm-up launcher | none | done (PR 7763, 2026-12-10) |
+| OPS.349 | (bug) A killed unit with no retry is held | none | done (PR 7763, 2026-12-10) |
 | OPS.350 | (bug) A running job reported its whole claim | none | closed (duplicate of OPS.339) |
 | OPS.351 | (bug) Fair share is charged for engine jobs | none | open (bug hunt) |
 | OPS.352 | (bug) A SIGKILL that is not a memory kill does not grow the claim | none | open (bug hunt) |
 | OPS.353 | (bug) A script's memory gate claim is renewed | none | open (bug hunt) |
 | OPS.354 | (bug) The database probe's wait does not restart | none | open (bug hunt) |
 | OPS.355 | (bug) "the host has been calm" text | none | done (PR 7731, 2026-12-09) |
-| OPS.356 | (bug) The launcher takes a fresh look every turn | none | open (bug hunt) |
-| OPS.357 | (bug) A launcher that lost its connection reconnects | none | open (bug hunt) |
+| OPS.356 | (bug) The launcher takes a fresh look every turn | none | done (PR 7763, 2026-12-10) |
+| OPS.357 | (bug) A launcher that lost its connection reconnects | none | done (PR 7763, 2026-12-10) |
 | OPS.358 | (bug) The Queue page shows the memory gate's sentence | none | open (bug hunt) |
 | OPS.359 | (bug) PLANETGEN_MEMORY_GATE=0 switches nothing off | none | open (bug hunt) |
 | OPS.360 | (bug) unitstuck says "stuck twice" once | none | done (PR 7731, 2026-12-09) |
@@ -3239,7 +3241,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.396 | (bug) The hung-run line prints decimal minutes | none | done (PR 7791, 2026-12-09) |
 | OPS.397 | (bug) rewrite_citations reads // inside a JS string as a comment | none | done (PR 7790, 2026-12-09) |
 | OPS.398 | (bug) --help empties or rewrites files in three scripts | none | done (PR 7788, 2026-12-09) |
-| OPS.399 | (bug) 17 scripts read sys.argv without argparse | none | open (Lane 16) |
+| OPS.399 | (bug) 17 scripts read sys.argv without argparse | none | done (PR 7840, 2026-12-10) |
 | OPS.400 | (bug) Two measuring scripts crash on empty or short input | none | done (PR 7801, 2026-12-10) |
 | OPS.401 | (bug) The launcher counts reruns and yields as hand-outs | none | done (PR 7812, 2026-12-10) |
 | OPS.402 | (bug) Queue pressure reads the host's memory pressure inside a container | none | open (bug hunt) |
@@ -3247,6 +3249,12 @@ Parents marked "new parent" had no old number of their own.
 | OPS.404 | datasets.sh logs a component the log record does not know | none | open (bug hunt) |
 | OPS.405 | (bug) enable-swap.sh logs ERROR and exits 0 | none | done (PR 7809, 2026-12-10) |
 | OPS.406 | (bug) set-permissions.sh defaults the state folder to the checkout's | none | done (PR 7809, 2026-12-10) |
+| OPS.407 | (bug) A Unix socket Redis address makes every client raise TypeError | none | open (unassigned) |
+| OPS.408 | (bug) Under cgroup v1 the memory gate sees no container limit | none | open (unassigned) |
+| OPS.409 | (bug) The supervisor's reconnect check swallows its error without logging | none | done (PR 7829, 2026-12-10) |
+| OPS.410 | (bug) check-steps with --steps-json fails with a Python error on text that is not a list | none | open (unassigned) |
+| OPS.411 | (bug) The pressure report names its kills file from the last dot of the path | none | open (unassigned) |
+| OPS.412 | (bug) check-db exits 1 for a usage error | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -4159,7 +4167,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1661 | (bug) Belt secular pull crashes with a singular matrix for about 3.8% of systems asked for a habitable world and an asteroid belt | none | closed, already fixed on main (Lane 04, 3:07 AM EST 11-16: secular_chain._drive solves a rank-short block by least squares and holds belt rings at a zero fixed point, comment names GEN.1661; the five seeds and 56 more systems give no singular matrix) |
 | GEN.1662 | Bright-star backfill: one Band object and one loop replace the two parallel luminosity and mass pipelines in run_plan and bright_stars (about 85% identical) | none | done, Train 26 PR #6402 (10:56 PM EST 11-13, epoch 148) |
 | GEN.1663 | Sector phenomena: generate_sector_phenomena's five per-kind branches become columns of phenomena/registry.py | none | done, Train 26 PR #6402 (10:56 PM EST 11-13, epoch 148) |
-| GEN.1664 | StarSystem.hosts (host, orbiters) becomes the one list, replacing planets, secondary_planets and member_planets (135 sites) and the 52 binary_type tests; store and load loop once | GEN.1656 | open |
+| GEN.1664 | StarSystem.hosts (host, orbiters) becomes the one list, replacing planets, secondary_planets and member_planets (135 sites) and the 52 binary_type tests; store and load loop once | GEN.1656 | open (unassigned) |
 | GEN.1665 | One _advance_rows with a per-kind stepper replaces the three copies of one loop in store.advance_galactic_positions and its five sibling advance_* functions | none | done, Train 26 PR #6402 (10:56 PM EST 11-13, epoch 148) |
 | GEN.1666 | describe/sheet.sheet becomes per-kind row providers on the kind-table registry; query.resolve_object follows when DB.73 lands | DB.128 | done, Train 26 PR #6402 (10:56 PM EST 11-13, epoch 148) |
 | GEN.1667 | (bug) test_secular_exchange_generation has 2 failures on Train 25: seed 1 no longer makes a belt | none | done, green on main 08333800ca (Lane 07, 11:09 AM EST 11-15; fixed by earlier trains) |
@@ -4201,7 +4209,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1703 | The Air rating gives Blue with less oxygen than Class M needs: Blue Air must need at least 16 kPa of O2, the same floor as Class M | none | done, PR #6479 in Train 27, PR #6485 (11:13 AM EST 11-14) |
 | GEN.1704 | Class M abundance tier setting (Science, Sparse, Scattered, Plentiful, Abundant) stored with the galaxy and shown on the Generate page; Science is the default and adjusts nothing | GEN.1702 | done earlier (PR 6469 (Class M abundance tiers, merged 9:11 AM EST 11-14); found in Lane 07's stale sweep, 11-16) |
 | GEN.1705 | A meter of Class M and Blue worlds per 1,000 Sun-like systems, with the habitable-zone funnel, reusing the repo census | none | done earlier (PR 6469 (the Class M meter, merged 9:11 AM EST 11-14); found in Lane 07's stale sweep, 11-16) |
-| GEN.1706 | Calibrate the Class M tier dial values by census once the phase 1 bugs are fixed | GEN.1694-1698 | open |
+| GEN.1706 | Calibrate the Class M tier dial values by census once the phase 1 bugs are fixed | GEN.1694-1698 | open (unassigned) |
 | GEN.1707 | Two-threshold oxygen law: oxygen rises first to a plateau when the reductant sink falls below the source, then to the balance level when the sink falls below a third of the source | none | done, PR #6466 in Train 27, PR #6485 (11:13 AM EST 11-14) |
 | GEN.1708 | (bug) The Bern water law is read in the wrong snow-line unit since GEN.1611, so rocky planets sit about 1.7 times too far out on the law and are born too wet | none | closed as done by GEN.1678 (Lane 21, 2:18 AM EST 11-14): GEN.1678 moves the snow line to about 2.47 AU, the law reads x 0.40 at 1 AU against its own 0.37; PR 6472 closed |
 | GEN.1709 | Measure-first: habitable-zone planet supply looks 2 to 4 times low (0.205 planets of 0.5 to 1.5 Earth radii and 0.061 of 1.5 to 2.5 per Sun-like system in 0.36 to 1.1 sunlight, against 0.37 to 0.79 and 0.16 to 0.29 per star) | none | done (PR 6884, merged in Train 40, PR 6938, 6:47 PM EST 11-16) |
@@ -4276,7 +4284,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1778 | (bug) A habitable request can end with no class and still at "aim" | done (PR 7042, 4:13 AM EST 11-17: aim only when a world meets the conditions and has life; F5V case is GEN.1783) |
 | GEN.1779 | (bug, high) A system build got about 2.4 times slower (test_gen1254_scatter_uid past its guard) | closed, not a regression (Lane 14, 2:16 AM EST 11-17: 144 s on main against 161 s on the 617 s commit; heavy list kept; speed work in PERF.276) |
 | GEN.1780 | The GEN.1732 haze loss ramp may have two branches (seed 106: 229 K to 134 K) | done (PR 7197, Train 46, PR 7215, merged 6:54 AM EST 11-18: monotone guard on the old table; refit continues under GEN.1796 and GEN.1781) |
-| GEN.1781 | Doubling methane cools hydrogen-rich airs: pair absorption missing or real anti-greenhouse? | open (Lane 02) |
+| GEN.1781 | Doubling methane cools hydrogen-rich airs: pair absorption missing or real anti-greenhouse? | open (unassigned) |
 | GEN.1782 | Class D small bodies do not scale with metallicity (more in the halo) | closed, not a bug (Lane 06, 3:33 AM EST 11-17: 11.2 disk against 11.9 halo over 130 systems each, within noise; the count is pinned at ten per belt; cap question stays GEN.1674) |
 | GEN.1783 | (bug) A wide-binary planet's apoapsis passes the stability limit the validator uses | done (Train 43, PR 7084, 11-17) |
 | GEN.1784 | The exobase search underestimates the exobase height (median 6 percent, up to 25) (lock) | done (Train 43, PR 7084, 11-17) |
@@ -4359,7 +4367,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1857 | Small-planet count after the envelope change | none | done (Lane 04, report) |
 | GEN.1858 | Hot-zone planet share window | TEST.838 | done (Lane 16, PR 7509) |
 | GEN.1859 | Inner-planet core mass spread | none | done (Lane 04, report) |
-| GEN.1860 | The radius valley's loss law and period slope | none | open (Lane 04) |
+| GEN.1860 | The radius valley's loss law and period slope | none | closed (the valley tests pass on main at a 1 Gyr onset: slope -0.121, valley 1.851; GEN.1862 is held separately) |
 | GEN.1861 | The inner core mass cap is 20 Earth masses | none | done (PR 7506, Train 66, 2026-11-29) |
 | GEN.1862 | Bare cores follow a sourced mass-radius law | none | done (PR 7500, 2026-12-02) |
 | GEN.1863 | (bug) The polar orbit's final roll plane | none | done (Lane 17) |
@@ -4427,73 +4435,73 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1925 | Ejected planetesimals held to the giants' cores | GEN.1918 | done (Train 71, PR 7693, 2026-12-02) |
 | GEN.1926 | The enclosed-mass build screens empty columns | GEN.395 | done (PR 7644, 2026-12-01) |
 | GEN.1927 | Research: Sector-Lite probed sectors | none | open (8.2, research) |
-| GEN.1928 | (bug) Spin tide torque factor 3 against 3/2 | GEN.957 | open (physics review) |
+| GEN.1928 | (bug) Spin tide torque factor 3 against 3/2 | GEN.957 | open (unassigned) |
 | GEN.1929 | (bug) Uncharted-system job config differs from the fill | GEN.1927 | done (PR 7656, 2026-12-01) |
 | GEN.1930 | Stars and planets on separate stage D streams | GEN.1927 | open (8.2) |
-| GEN.1931 | (bug) The seasonal temperature map closes its energy | none | open (physics review, PR 7719) |
-| GEN.1932 | (bug) A lit body keeps its own heat in its balance | none | open (physics review, PR 7719) |
+| GEN.1931 | (bug) The seasonal temperature map closes its energy | none | done (PR 7835, Train 74, 2026-12-10) |
+| GEN.1932 | (bug) A lit body keeps its own heat in its balance | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1933 | (bug) Light gases escape before the rest freeze out | none | open (physics review) |
-| GEN.1934 | (bug) The orbital period uses both masses, not the primary's alone | none | open (physics review, PR 7719) |
-| GEN.1935 | (bug) A giant's depth text reads the stored levels | none | open (physics review, PR 7719) |
+| GEN.1934 | (bug) The orbital period uses both masses, not the primary's alone | none | done (PR 7835, Train 74, 2026-12-10) |
+| GEN.1935 | (bug) A giant's depth text reads the stored levels | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1936 | The oxygen buffer of a molten surface follows the melt's own chemistry | none | open (physics review) |
-| GEN.1937 | One melting-curve set | none | open (physics review) |
-| GEN.1938 | Giant ices capped at the stored 1 bar level | none | open (physics review, PR 7719) |
+| GEN.1937 | One melting-curve set | none | open (unassigned) |
+| GEN.1938 | Giant ices capped at the stored 1 bar level | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1939 | Class T has no pressure floor | none | open (physics review) |
-| GEN.1940 | Thin-shell induction takes the derived factor 1/3 | none | open (physics review, PR 7719) |
+| GEN.1940 | Thin-shell induction takes the derived factor 1/3 | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1941 | (bug) Pre-placed bright stars take the galaxy's own abundance and comet tiers | none | done (Train 72, PR 7711, 2026-12-04) |
-| GEN.1942 | (bug) A star past the heaviest track node gets a NaN lifetime | none | open (Lane 06, PR 7749) |
-| GEN.1943 | (bug) A ring's cold flag was always true | none | open (physics review, PR 7719) |
-| GEN.1944 | A giant's heat refuses a missing age instead of taking 4.6 Gyr | none | open (physics review, PR 7719) |
+| GEN.1942 | (bug) A star past the heaviest track node gets a NaN lifetime | none | open (unassigned, PR 7749) |
+| GEN.1943 | (bug) A ring's cold flag was always true | none | done (PR 7835, Train 74, 2026-12-10) |
+| GEN.1944 | A giant's heat refuses a missing age instead of taking 4.6 Gyr | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1945 | (bug) An airless rogue with surface water was stored at 2.725 K | none | open (physics review, PR 7719) |
 | GEN.1946 | (bug) A rogue's temperature map had a day side | none | open (physics review, PR 7719) |
 | GEN.1947 | (bug) Same seed gave another system under load | none | done (false alarm: the census script asked for habitable systems on the first seeds) |
-| GEN.1948 | (bug) The iron core adiabat is a straight line | none | open (Lane 04, PR 7774) |
+| GEN.1948 | (bug) The iron core adiabat is a straight line | none | open (unassigned, PR 7774) |
 | GEN.1949 | (bug) A rogue planet draws a star's cosmic-ray modulation | none | open (Lane 05, PR 7745) |
-| GEN.1950 | (bug) The 20 K night floor becomes the body's own heat, then 2.725 K | none | open (physics review, PR 7719) |
-| GEN.1951 | (bug) Sea relief is bounded by the body's size | none | open (physics review) |
-| GEN.1952 | (bug) A water table is bounded by the radius | none | open (physics review) |
-| GEN.1953 | (bug) Ground heat uses the half-space form | none | open (physics review) |
-| GEN.1954 | (bug) The stored bands read the map | none | open (physics review) |
+| GEN.1950 | (bug) The 20 K night floor becomes the body's own heat, then 2.725 K | none | done (PR 7835, Train 74, 2026-12-10) |
+| GEN.1951 | (bug) Sea relief is bounded by the body's size | none | open (unassigned) |
+| GEN.1952 | (bug) A water table is bounded by the radius | none | open (unassigned) |
+| GEN.1953 | (bug) Ground heat uses the half-space form | none | open (unassigned) |
+| GEN.1954 | (bug) The stored bands read the map | none | open (unassigned) |
 | GEN.1955 | (bug) Magnetic induction uses the conducting shell's radius | none | open (physics review) |
-| GEN.1956 | (bug) The 4.5 Gyr no-age fallback in 13 more places | none | open (Lane 14) |
+| GEN.1956 | (bug) The 4.5 Gyr no-age fallback in 13 more places | none | open (unassigned) |
 | GEN.1957 | (bug) A thick air's greenhouse runs past the star's own temperature | none | open (physics review) |
-| GEN.1958 | (bug) A lava-family body ends under the melting point | none | open (Lane 04, PR 7751) |
-| GEN.1959 | (bug) Sulfur fills the crust's sinks while the surface is molten | none | open (Lane 04) |
-| GEN.1960 | A sourced solidus | none | open (physics review) |
+| GEN.1958 | (bug) A lava-family body ends under the melting point | none | open (unassigned, PR 7751) |
+| GEN.1959 | (bug) Sulfur fills the crust's sinks while the surface is molten | none | open (unassigned) |
+| GEN.1960 | A sourced solidus | none | open (unassigned) |
 | GEN.1961 | (bug) Diffusion-limited escape uses the rest of the air's mass | none | open (physics review) |
-| GEN.1962 | A main light gas drags heavier gases with it | none | open (physics review) |
-| GEN.1963 | (bug) The temperature series aliases and rings the day | none | open (physics review) |
-| GEN.1964 | How deep starlight reaches in a thick air over ground | none | open (physics review) |
+| GEN.1962 | A main light gas drags heavier gases with it | none | open (unassigned) |
+| GEN.1963 | (bug) The temperature series aliases and rings the day | none | open (unassigned) |
+| GEN.1964 | How deep starlight reaches in a thick air over ground | none | open (unassigned) |
 | GEN.1965 | (bug) Each ring draws its own stream | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1966 | (bug) A moon's climate reads its planet's year, not its month | none | open (physics review) |
 | GEN.1967 | (bug) Work days per year count standard-year hours | none | open (physics review) |
 | GEN.1968 | (bug) Airless icy rogue at 2.725 K | none | closed (duplicate of GEN.1945) |
-| GEN.1969 | (bug) The band law spreads only the starlight's share | none | open (physics review, PR 7719) |
+| GEN.1969 | (bug) The band law spreads only the starlight's share | none | done (PR 7835, Train 74, 2026-12-10) |
 | GEN.1970 | (bug) Generator maths go through util.detmath | none | done (Train 72, PR 7711, 2026-12-04) |
-| GEN.1971 | A star above the heaviest track node holds that node's shares | none | open (Lane 06, PR 7749) |
+| GEN.1971 | A star above the heaviest track node holds that node's shares | none | open (unassigned, PR 7749) |
 | GEN.1972 | Moon occurrence by planet mass and orbit | none | done (report, Lane 07, 2026-12-02) |
-| GEN.1973 | Seasons of an eccentric orbit | none | open (physics review) |
-| GEN.1974 | (bug) An ice giant's radius comes from giant_structure | none | open (Lane 04) |
-| GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | open (Lane 06, PR 7755) |
+| GEN.1973 | Seasons of an eccentric orbit | none | open (unassigned) |
+| GEN.1974 | (bug) An ice giant's radius comes from giant_structure | none | open (unassigned) |
+| GEN.1975 | (bug) Belt dose follows the field at the belt's peak | none | open (unassigned, PR 7755) |
 | GEN.1976 | The second hard life milestone is named for the class's energy source | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.1977 | (bug) A giant's regular moons follow circumplanetary disk physics | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.1978 | Small-body binary rate | none | done (report, Lane 07, 2026-12-03; found GEN.1996) |
-| GEN.1979 | (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios | none | open (Lane 07, PR 7770) |
+| GEN.1979 | (bug) The Eggleton-Kiseleva criterion takes the source's mass ratios | none | open (unassigned, PR 7770) |
 | GEN.1980 | (bug) A sub-Neptune's radius includes R_atm | none | closed (Boss card 2026-12-09: the current law stays) |
-| GEN.1981 | (bug) Cassini state tilt sign | none | open (Lane 07, PR 7758) |
-| GEN.1982 | (bug) A giant's own heat comes from a sourced cooling law | none | open (Lane 04) |
-| GEN.1983 | (bug) The planetesimal share counts per radian, not per orbit | none | open (Lane 06) |
-| GEN.1984 | (bug) A resonant pair's outer coefficient takes the outer body's own term | none | open (Lane 07, PR 7766) |
-| GEN.1985 | (bug) The cascade ratio takes the star's mass | none | open (Lane 07) |
+| GEN.1981 | (bug) Cassini state tilt sign | none | open (unassigned, PR 7758) |
+| GEN.1982 | (bug) A giant's own heat comes from a sourced cooling law | none | open (unassigned) |
+| GEN.1983 | (bug) The planetesimal share counts per radian, not per orbit | none | open (unassigned) |
+| GEN.1984 | (bug) A resonant pair's outer coefficient takes the outer body's own term | none | open (unassigned, PR 7766) |
+| GEN.1985 | (bug) The cascade ratio takes the star's mass | none | open (unassigned) |
 | GEN.1986 | (bug) Lava vapor reads the body's own rock | none | open (physics review) |
 | GEN.1987 | (bug) One white dwarf mass-radius relation | none | open (Lane 05, PR 7745) |
-| GEN.1988 | (bug) Trona's charge balance, and trona or natron below 305.65 K | none | open (Lane 04, PR 7746) |
+| GEN.1988 | (bug) Trona's charge balance, and trona or natron below 305.65 K | none | open (unassigned, PR 7746) |
 | GEN.1989 | Why a solver-tolerance difference flips a class | none | done (report, Lane 02, 2026-12-02) |
 | GEN.1990 | Life-stage carbon burial and the CO2 floor | none | closed (not a bug: the cold floor is the sealed ocean carbonate capacity, 2026-12-03) |
 | GEN.1991 | Belt members keep the water ice their size, temperature and age allow | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1992 | The refractory-inclusion share of a zone sets every dry body's inclusions | none | done (Train 72, PR 7711, 2026-12-04) |
 | GEN.1993 | A carbon-grain retention law for the dry zone (S, E, K, L) | none | open (Lane 04) |
-| GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world | none | open (Lane 02) |
+| GEN.1994 | Ice cover limits the air-ocean CO2 exchange of a sealed world | none | open (unassigned) |
 | GEN.1995 | The ice an icy body keeps at formation | none | done (Train 72, PR 7711, 2026-12-04; formation part a reported gap) |
 | GEN.1996 | (bug) Small bodies get the moons their draw gives them | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.1997 | The size ratio of real small-body binaries | none | done (report, Boss answered, 2026-12-03) |
@@ -4501,55 +4509,74 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.1999 | (bug) A moon's tide rate takes the sign of its planet's spin | none | done (Train 73, PR 7721, 2026-12-05) |
 | GEN.2000 | A formation law for the ice comet-forming pebbles lose | none | closed (no source found, search 2026-12-03; gap kept on GEN.1995) |
 | GEN.2001 | The tide on small-body moons | none | done (report, Lane 07, 2026-12-03) |
-| GEN.2002 | A small-body binary is built as one fission pair | none | open (Lane 07) |
+| GEN.2002 | A small-body binary is built as one fission pair | none | open (unassigned) |
 | GEN.2003 | (bug) A moon's eccentricity settles through its own tide history | none | done (Train 73, PR 7721, 2026-12-05) |
-| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | open (Lane 07, PR 7754) |
+| GEN.2004 | Near-equal cold classical pairs are built as a pair node | none | open (unassigned, PR 7754) |
 | GEN.2005 | (bug) Trojan regions after Train 71 | none | closed (not a bug: chance, 2026-12-04) |
 | GEN.2006 | (bug) A close moon's tide heats the Earth analog 90 K | none | closed (not a tide fault, 2026-12-04) |
 | GEN.2007 | How steep the air history is in a planet's heat flow | none | done (report, Lane 02, 2026-12-04) |
-| GEN.2008 | (bug) The air is made on the lid the body ends with | none | open (Lane 02) |
-| GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | open (Lane 06, PR 7723) |
+| GEN.2008 | (bug) The air is made on the lid the body ends with | none | open (unassigned) |
+| GEN.2009 | (bug) Aqueous alteration's full_until clamp stores C and B bodies nearly fully altered | none | open (unassigned, PR 7723) |
 | GEN.2010 | (bug) A collision remnant's ice share is the field's mass-weighted mean | none | done (PR 7724, 2026-12-09) |
-| GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | open (Lane 04, PR 7729) |
-| GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | open (Lane 02) |
-| GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | open (Lane 02) |
-| GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | open (Lane 02) |
-| GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | open (Lane 02) |
-| GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | open (Lane 02) |
+| GEN.2011 | (bug) Carbon-rock planets get drawn FeO | none | open (unassigned, PR 7729) |
+| GEN.2012 | (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean | none | open (unassigned) |
+| GEN.2013 | (bug) Volcanic water return is not set against the remaining escape potential | none | open (unassigned) |
+| GEN.2014 | (bug) The air history holds the whole bulk water at the surface | none | open (unassigned) |
+| GEN.2015 | (bug) The W19 nightside collapse is asked at any pressure and drops the whole air | none | open (unassigned) |
+| GEN.2016 | (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio | none | open (unassigned) |
 | GEN.2017 | (bug) The one-off rogue planet is always a brown dwarf | none | open (Lane 05, PR 7745) |
 | GEN.2018 | (bug) A supernova remnant's black hole core has no age or mass class | none | open (Lane 05, PR 7745) |
 | GEN.2019 | (bug) cloud.py holds its own parsec in centimetres | none | open (Lane 05, PR 7745) |
 | GEN.2020 | (bug) clusters.py holds unregistered literals | none | open (Lane 05, PR 7745) |
-| GEN.2021 | (bug) Three modules hold their own Earth mass | none | open (Lane 04, PR 7738) |
+| GEN.2021 | (bug) Three modules hold their own Earth mass | none | open (unassigned, PR 7738) |
 | GEN.2022 | (bug) The API neighborhood fill backfills bright stars from the center sector only | none | done (PR 7760, 2026-12-09) |
-| GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | open (Lane 02) |
+| GEN.2023 | (bug) Carbon dioxide never condenses in the air column | none | open (unassigned) |
 | GEN.2024 | (bug) A world that fits no class is named Carbon dioxide world | none | open (Lane 05, PR 7748) |
-| GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | open (bug hunt) |
-| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | open (Lane 02) |
-| GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | open (Lane 04, PR 7747) |
-| GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | open (Lane 02) |
-| GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | open (Lane 06) |
-| GEN.2030 | (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K | none | open (Lane 02, PR 7737 (Train 74)) |
-| GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | open (Lane 02) |
+| GEN.2025 | (bug) A close pair read back from the database has no [Fe/H] | none | open (unassigned) |
+| GEN.2026 | (bug) HCl and HF stay in the air over frozen seas, ice and brines | none | open (unassigned) |
+| GEN.2027 | (bug) The air's argon is right only at the Solar System's age | none | open (unassigned, PR 7747) |
+| GEN.2028 | (bug) Four rules freeze wet worlds at 255 to 262 K | none | open (unassigned) |
+| GEN.2029 | (bug) Ice in a vacuum is kept up to an unregistered 220 K | none | open (unassigned) |
+| GEN.2030 | (bug) The greenhouse table reads hot steam airs at 12,000 to 18,000 K | none | done (PR 7835, Train 74, 2026-12-10) |
+| GEN.2031 | (bug) Carbon burial compares the source after the rise with the sink at the old balance | none | open (unassigned) |
 | GEN.2032 | (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression | none | open (Lane 07, PR 7758) |
-| GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | open (Lane 02) |
-| GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | open (Lane 02) |
-| GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | open (Lane 07) |
-| GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | open (Lane 05, PR 7792) |
+| GEN.2033 | (bug) The greenhouse table strays from its model for argon, trace gases and airs of 3 bar or more | none | open (unassigned) |
+| GEN.2034 | (bug) A world can lose all its carbon as methane before photolysis keeps it | none | open (unassigned) |
+| GEN.2035 | (bug) A moon's stable range can end at 0 km, and a dropped moon comes back | none | open (unassigned) |
+| GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | open (unassigned, PR 7792) |
 | GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | open (Lane 05) |
-| GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | open (physics review) |
+| GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | open (unassigned) |
 | GEN.2039 | The land-life weathering factor (fringe F1) | none | open (Lane 05) |
 | GEN.2040 | Early photosystem II shortens the steps from first life to oxygen (fringe F29) | none | open (Lane 05) |
 | GEN.2041 | Pebble flux gives two modes of planet mass (fringe F14) | none | open (Lane 05) |
 | GEN.2042 | (bug) Far too many planets are tidally locked | none | closed (Boss card 2026-12-09: the law stays, 114 of 129 locked habitable-zone worlds orbit M dwarfs; GEN.2038 fixes locked climates; the real star mix stays) |
-| GEN.2043 | (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10 | none | open (Lane 05) |
-| GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | open (Lane 02) |
-| GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | open (Lane 07, PR 7805) |
-| GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | open (Lane 14) |
-| GEN.2047 | The column's stratosphere absorbs no sunlight | none | open (Lane 02) |
-| GEN.2048 | (bug) The air table read a silicate-vapor air far too hot | none | open (Lane 02) |
-| GEN.2049 | (bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate | none | open (Lane 07, PR 7817) |
-| GEN.2050 | The moons of large trans-Neptunian bodies are too heavy | none | open (Lane 07) |
+| GEN.2043 | (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10 | none | open (unassigned) |
+| GEN.2044 | (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column | none | open (unassigned) |
+| GEN.2045 | (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules | none | open (unassigned, PR 7805) |
+| GEN.2046 | Interstellar comets and asteroid fields draw their own age, not Earth's 4.5 Gyr | none | open (unassigned) |
+| GEN.2047 | The column's stratosphere absorbs no sunlight | none | open (unassigned) |
+| GEN.2048 | (bug) The air table read a silicate-vapor air far too hot | none | done (PR 7835, Train 74, 2026-12-10) |
+| GEN.2049 | (bug) Large trans-Neptunian bodies hold moons at 1 in 12 instead of the measured rate | none | open (unassigned, PR 7817) |
+| GEN.2050 | The moons of large trans-Neptunian bodies are too heavy | none | open (unassigned) |
+| GEN.2051 | (bug) The further moons of large trans-Neptunian bodies sit outside every measured system | none | open (unassigned, PR 7824) |
+| GEN.2052 | (bug) A rogue planet's kind label is always Terrestrial | none | open (unassigned) |
+| GEN.2053 | (bug) The cluster field file's version hash covers 8 of the 34 modules its numbers come from | none | done (PR 7833, 2026-12-10) |
+| GEN.2054 | (bug) A system name of only white space crashes naming | none | done (PR 7844, 2026-12-10) |
+| GEN.2055 | (bug) System file values are applied unchecked | none | done (PR 7848, 2026-12-10) |
+| GEN.2056 | (bug) A directive minimum under about 70 loops forever | none | done (PR 7845, 2026-12-10) |
+| GEN.2057 | (bug) A phase quantity of no family is accepted as a request and never met | none | open (unassigned) |
+| GEN.2058 | The nahcolite and trona line in a drying brine is the sourced line, not a stand-in | none | open (unassigned, PR 7843) |
+| GEN.2059 | (bug) A directive type with an empty star type is accepted | none | done (PR 7845, 2026-12-10) |
+| GEN.2060 | (bug) A directive minimum of 0 is kept in the digest but not the record | none | done (PR 7845, 2026-12-10) |
+| GEN.2061 | (bug) Plain sector run directive minimums are never judged | none | done (PR 7845, 2026-12-10) |
+| GEN.2062 | (bug) test_generated_moons_draw_their_origin_first raises CeilingReached | none | closed (duplicate of GEN.2067; not red on main, the Train 75 head's own red) |
+| GEN.2063 | (bug) A giant's planet-size captured moon crashes the build for parents over about 500 Earth masses | none | open (unassigned, PR 7847) |
+| GEN.2064 | (bug) A huge sector run's estimate runs out of memory | none | open (unassigned) |
+| GEN.2065 | (bug) A moon the size rule dropped comes back bare when the moon history fails to integrate | none | open (unassigned, PR 7852) |
+| GEN.2066 | (bug) The compaction mass-to-radius and radius-to-density lines disagree by up to 0.6 percent under 1e20 kg | none | open (unassigned, PR 7849) |
+| GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | open (unassigned, PR 7850) |
+| GEN.2068 | (bug) A gas giant's day is drawn with no breakup check | none | open (unassigned) |
+| GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4614,10 +4641,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | PERF.298 | (bug) Sectors sort budget cases ran without stored counts | TEST.133 | done (PR 7603) |
 | PERF.299 | (bug) Sky pages of a new sector time out | OPS.324 | open (Lane 13) |
 | PERF.300 | (bug) The mass table is kept on disk | none | done (PR 7642, 2026-12-01) |
-| PERF.301 | (bug) The air history solve makes generation slow | none | open (Lane 02) |
+| PERF.301 | (bug) The air history solve makes generation slow | none | open (unassigned) |
 | PERF.302 | (bug) breakpoints.Declaration.legal_cuts is rebuilt per read | none | open (bug hunt) |
 | PERF.303 | A full random system takes 20 to 554 s, 96 percent in the air solver | none | open (Lane 13, PR 7728) |
-| PERF.304 | (bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core | none | open (Lane 13) |
+| PERF.304 | (bug) Seed 7 sector (2,0,0) with 4 systems takes 28 minutes on one core | none | open (unassigned) |
 | PERF.305 | (bug) Web workers rebuild the sampling tables after every update | none | done (PR 7810, 2026-12-10) |
 | SEC.2.1 | SEC.3 |
 | SEC.2.2 | SEC.4 |
@@ -4657,8 +4684,10 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | DOC.123 | (bug) No item ever gets the status dropped in the TODO pages | none | done (PR 7761, 2026-12-09) |
 | DOC.124 | (bug) The compaction table's text says the taper starts at 1e19 kg | none | done (PR 7761, 2026-12-09) |
 | DOC.125 | (bug) The life class page writes Colour | none | done (PR 7761, 2026-12-09) |
-| DOC.126 | (bug) The page builders hold 22 British spellings and no guard reads them | none | open (Lane 16) |
+| DOC.126 | (bug) The page builders hold 22 British spellings and no guard reads them | none | open (unassigned) |
 | DOC.127 | The Object ID example shows 10 sector digits | none | open (Lane 16) |
+| DOC.128 | (bug) database-columns.md is stale after Train 74 | none | done (PR 7842, 2026-12-10) |
+| DOC.129 | (bug) The docs site pages mark a star's type, a page number and a suspended hyphen as formulas | none | open (unassigned) |
 | SEC.42 | Hardening after 8.1: pin and limit the workflows, harden the gunicorn unit, parse the SVG check with defusedxml | none | done, PR #5457 |
 | SEC.45 | A worker-side allowlist of the functions a queue job may name, so a Redis user without the password cannot get a worker to run an arbitrary function | none | done, PR #5468 |
 | SEC.46 | Accept /home and /Users in the config.json folder check, for installs in a home folder on a shared machine (SEC.44 follow-up, Boss) | none | done, PR #5444 |
@@ -4675,9 +4704,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | SEC.55 | (bug) Ten admin read routes ask for a fresh login | none | open (bug hunt) |
 | SEC.56 | (bug) assets._NAME ends in \Z | none | done (PR 7730, 2026-12-09) |
 | SEC.57 | (bug) The job argument encoder stores the MySQL password in the Redis job hash | none | open (bug hunt) |
-| SEC.58 | (bug) The per-username sign-in lock counts each spelling of a name apart | none | open (bug hunt) |
-| SEC.59 | (bug) The log mask ends a URL password at the first @ | none | open (bug hunt) |
-| SEC.60 | (bug) The Settings page and config get show the Redis URL password whole | none | open (bug hunt) |
+| SEC.58 | (bug) The per-username sign-in lock counts each spelling of a name apart | none | done (PR 7830, 2026-12-10) |
+| SEC.59 | (bug) The log mask ends a URL password at the first @ | none | done (PR 7831, 2026-12-10) |
+| SEC.60 | (bug) The Settings page and config get show the Redis URL password whole | none | done (PR 7831, 2026-12-10) |
 | SEC.61 | (bug) Disabling TOTP clears sign-in failures before checking the code | none | done (PR 7793, 2026-12-10) |
 | SEC.62 | (bug) Root follows links the web user can plant in the state folder | none | done (PR 7794, 2026-12-10) |
 | SEC.63 | (bug) update.sh appends logs by name as root in a web-group folder | none | done (PR 7796, 2026-12-10) |
@@ -4691,6 +4720,8 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | SEC.71 | (bug) The band table lock follows a dangling link as root | none | done (PR 7810, 2026-12-10) |
 | SEC.72 | (bug) update.sh's chmod follows links in state/ or jobs/ | none | done (PR 7811, 2026-12-10) |
 | SEC.73 | (bug) The backup lock open hangs on a planted FIFO | none | done (PR 7810, 2026-12-10) |
+| SEC.74 | (bug) log_mask's quick check is narrower than the Python mask | none | done (PR 7831, 2026-12-10) |
+| SEC.75 | (bug) An Authorization header with another scheme leaks its credential | none | done (PR 7831, 2026-12-10) |
 | TEST.1 | Test category and suite markers | none | done, PR #251 (db/slow/browser markers; test_todo_tags reads bump_version.TODO_CATEGORIES) |
 | TEST.2 | Parallel test runs | none | done, PRs #246 and #248 (pytest-xdist, per-worker control DB; the template schema was dropped, about 0.35 s per DB test) |
 | TEST.3 | MariaDB in CI | none | done, PR #251 (CI legs MySQL 8.0, MySQL 8.4, MariaDB 11.4; 10.11 covered by local runs) |
@@ -5544,7 +5575,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.864 | (bug) The galaxy speed at the Sun pin | GEN.618 | done (PR 7595) |
 | TEST.865 | (bug) The life-class migration test met a belt | none | done (PR 7596) |
 | TEST.866 | (bug) Two launcher tests fail together | none | done (PR 7606, 2026-11-29) |
-| TEST.867 | (bug) test_radiation_sweep class N doubling corner | GEN.1781 | open (Lane 02) |
+| TEST.867 | (bug) test_radiation_sweep class N doubling corner | GEN.1781 | done (PR 7835, Train 74, 2026-12-10) |
 | TEST.868 | (bug) test_oddities_wiring red since Train 65 | none | done (PR 7618, 2026-11-30) |
 | TEST.869 | (bug) The Earth analog clears rings and oddities | GEN.1923 | done (PR 7624, 2026-11-30) |
 | TEST.870 | (bug) Disk size test used binary units | none | done (PR 7631, 2026-11-30) |
@@ -5552,9 +5583,9 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.872 | (bug) Region fill test stale after OPS.304 | OPS.304 | done (PR 7640, 2026-11-30) |
 | TEST.873 | (bug) Interrupted galaxy run saved no sector | PERF.300 | done (PR 7642, 2026-12-01) |
 | TEST.874 | (bug) class_domains import cycle | none | done (PR 7647, 2026-12-01) |
-| TEST.875 | (bug) Engine kill launcher windows and abandoned test databases | none | open (bug hunt) |
+| TEST.875 | (bug) Engine kill launcher windows and abandoned test databases | none | done (PR 7763, 2026-12-10) |
 | TEST.876 | (bug) finite_domain takes dicts and complex numbers | none | done (PR 7730, 2026-12-09) |
-| TEST.877 | Four low finds of the bug hunt | none | open (Lane 14, PR 7735) |
+| TEST.877 | Four low finds of the bug hunt | none | open (unassigned, PR 7735) |
 | TEST.878 | (bug) Sheet fill audit misses magnetopause_rp | none | open (bug hunt) |
 | TEST.879 | Class M census by tier on the Train 71 head | none | done (report, 2026-12-10) |
 | TEST.880 | (bug) test_finish_run_generation cases miss 900 s alone | none | open (Lane 14) |
@@ -5562,16 +5593,16 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.882 | (bug) Census sample fixture tests always hit 900 s when picked | none | open (Train Manager) |
 | TEST.883 | (bug) Owner settings test expected "10 minutes" | none | done (PR 7661, 2026-12-01) |
 | TEST.884 | (bug) Warm-up tests shared one database name | none | done (PR 7662, 2026-12-01) |
-| TEST.885 | (bug) test_melt_sulfur's seed no longer drew a lava world | none | open (physics review, PR 7719) |
-| TEST.886 | (bug) test_hot_cloud_deck's seeds drew no giant | none | open (physics review, PR 7719) |
-| TEST.887 | (bug) The circumbinary light bound comes from the law | none | open (physics review, PR 7719) |
+| TEST.885 | (bug) test_melt_sulfur's seed no longer drew a lava world | none | done (PR 7835, Train 74, 2026-12-10) |
+| TEST.886 | (bug) test_hot_cloud_deck's seeds drew no giant | none | done (PR 7835, Train 74, 2026-12-10) |
+| TEST.887 | (bug) The circumbinary light bound comes from the law | none | done (PR 7835, Train 74, 2026-12-10) |
 | TEST.888 | Help texts tied to LIFE_SCORE_MAX and the rule file | none | done (PR 7732, 2026-12-09) |
 | TEST.889 | (bug) leversliders.js rounds a number with toPrecision | none | open (bug hunt) |
 | TEST.890 | (bug) The api51 page test reads AGE_KILL_THRESHOLD | none | done (PR 7703, 2026-12-03) |
 | TEST.891 | (bug) test_web_generate's system test takes up to 98 s of 120 | none | open (Lane 14) |
 | TEST.892 | (bug) The hostile fuzz galaxy test misses its cap | none | open (Lane 14) |
 | TEST.893 | (bug) Abandoned test databases under scripts/test.py | none | closed (duplicate of TEST.875) |
-| TEST.894 | (bug) The depmap test's child inherits PLANETGEN_PROGRESS_LOG | none | open (bug hunt) |
+| TEST.894 | (bug) The depmap test's child inherits PLANETGEN_PROGRESS_LOG | none | done (PR 7763, 2026-12-10) |
 | TEST.895 | (bug) File-list gates always run the static guards | none | done (PR 7713, 2026-12-04) |
 | TEST.896 | (bug) The uncharted star test seeds a galaxy shape | none | done (PR 7672, 2026-12-02) |
 | TEST.897 | (bug) The wide binary helper asks for moons | none | done (PR 7688, 2026-12-02) |
@@ -5593,7 +5624,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.913 | (bug) The moon ring test builds 60 systems over its limit | none | open (Lane 14) |
 | TEST.914 | (bug) test_generation_mix's sample takes 6,366 s against 3,000 | none | open (Lane 14) |
 | TEST.915 | (bug) The Trojan and mean-orbit belt columns were NULL in the rich galaxy | none | done (Train 72, PR 7711, 2026-12-04) |
-| TEST.916 | (bug) The VY Canis Majoris case in test_examples is not seeded | none | open (Lane 02) |
+| TEST.916 | (bug) The VY Canis Majoris case in test_examples is not seeded | none | open (unassigned) |
 | TEST.917 | (bug) test_work_units galaxy-run test misses its limit | none | open (Lane 14) |
 | TEST.918 | (bug) Pregate checks schema.sql's body tables and statement split | none | done (PR 7714, 2026-12-05) |
 | TEST.919 | (bug) test_oddities_wiring read the machine's own config.json | none | done (PR 7709, 2026-12-05) |
@@ -5603,39 +5634,45 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.923 | (bug) The habitability browser test's fixture has one rated moon | none | done (PR 7783, 2026-12-09) |
 | TEST.924 | (bug) Hand mass multiplies in cai_zone.py and db/store.py | none | done (PR 7718, 2026-12-05) |
 | TEST.925 | (bug) test_melt_sulfur's hot body reads 0 against 1000 | none | open (physics review, PR 7719) |
-| TEST.926 | (bug) test_redraw_rates' harness depends on the machine's load | none | open (Lane 02) |
+| TEST.926 | (bug) test_redraw_rates' harness depends on the machine's load | none | open (unassigned) |
 | TEST.927 | (bug) Four test_web_browser_fixture_maps reds on main | none | done (PR 7720, 2026-12-05) |
 | TEST.928 | (bug) circumbinary_light's close-pair factor falls below one | none | open (physics review, PR 7719) |
-| TEST.929 | Every load_old_schema(N) in the tests has its fixture file | none | open (Lane 14) |
+| TEST.929 | Every load_old_schema(N) in the tests has its fixture file | none | done (PR 7836, 2026-12-10) |
 | TEST.930 | (bug) A killed generate command left its run running in worker Redis | none | done (PR 7727, 2026-12-09) |
 | TEST.931 | (bug) The SQL tap read a multi-table DELETE as a read | none | done (PR 7733, 2026-12-09) |
 | TEST.932 | Function tests of the job engine's small functions | none | open (bug hunt) |
 | TEST.933 | Function tests of the job engine's judges | none | open (bug hunt) |
 | TEST.934 | (bug) test_commands_touch_only_what_they_declare takes about 29 minutes against 900 s | none | done (PR 7742, 2026-12-09) |
-| TEST.935 | (bug) 16 of 310 test names cited in stand-in-values.md do not exist | none | open (Lane 14, PR 7736) |
-| TEST.936 | (bug) rich_galaxy_cache.key_of hashes comments and templates | none | open (Lane 13) |
-| TEST.937 | (bug) The site_db build takes 1,140 s against 900 s on a 4-core box | none | open (Lane 13) |
-| TEST.938 | (bug) test_near builds its galaxy per test from random sectors | none | open (Lane 13) |
+| TEST.935 | (bug) 16 of 310 test names cited in stand-in-values.md do not exist | none | open (unassigned, PR 7736) |
+| TEST.936 | (bug) rich_galaxy_cache.key_of hashes comments and templates | none | open (unassigned) |
+| TEST.937 | (bug) The site_db build takes 1,140 s against 900 s on a 4-core box | none | open (unassigned) |
+| TEST.938 | (bug) test_near builds its galaxy per test from random sectors | none | open (unassigned) |
 | TEST.939 | (bug) test_map_black.py is missing from guard_tests.txt | none | done (TODO docs pass PR, 2026-12-09) |
 | TEST.940 | (bug) Two test_cache_warmup tests depended on order | none | done (PR 7740, 2026-12-09) |
-| TEST.941 | (bug) test_work_units' galaxy run went past 3,840 s; its own 3,600 s limit did not stop it | none | open (Lane 13) |
+| TEST.941 | (bug) test_work_units' galaxy run went past 3,840 s; its own 3,600 s limit did not stop it | none | open (unassigned) |
 | TEST.942 | (bug) The deploy health wait checks its deadline before it prints | none | done (PR 7780, 2026-12-09) |
 | TEST.943 | (bug) The missing job row test checks a code that PR 7415 removed | none | done (PR 7772, 2026-12-09) |
 | TEST.944 | (bug) The SQL tap misses parameter locks sent through a cursor | none | open (bug hunt, PR 4) |
-| TEST.945 | (bug) test_debug_mode's standalone list names the removed worker module | none | open (bug hunt) |
-| TEST.946 | (bug) The gate's MySQL watchdog calls a slow-greeting server down at once | none | open (bug hunt) |
-| TEST.947 | (bug) An in-process CLI run with --quiet leaves the planetgen logger at ERROR | none | open (bug hunt) |
+| TEST.945 | (bug) test_debug_mode's standalone list names the removed worker module | none | done (PR 7826, 2026-12-10) |
+| TEST.946 | (bug) The gate's MySQL watchdog calls a slow-greeting server down at once | none | done (PR 7853, 2026-12-11) |
+| TEST.947 | (bug) An in-process CLI run with --quiet leaves the planetgen logger at ERROR | none | done (PR 7834, 2026-12-10) |
 | TEST.948 | Tests that call scripts/test.py main() unpatched reap other workers' queue processes | none | done (PR 7791, 2026-12-09) |
-| TEST.949 | The pinned galaxy test runs past its cap alone | none | open (Lane 14) |
+| TEST.949 | The pinned galaxy test runs past its cap alone | none | open (unassigned) |
 | TEST.950 | Two forced-system tests run past 900 s | none | open (Lane 14) |
 | TEST.951 | (bug) test_supervisor builds another start time that matches one run in ten | none | done (PR 7804, 2026-12-10) |
 | TEST.952 | pick_tests matches env inside envelope | none | open (Lane 13) |
-| TEST.953 | Failure reruns drop the run's pytest options | none | open (Lane 13) |
-| TEST.954 | test_search_values' helper cuts planets at 300 rows | none | open (Lane 13) |
+| TEST.953 | Failure reruns drop the run's pytest options | none | open (unassigned) |
+| TEST.954 | test_search_values' helper cuts planets at 300 rows | none | done (PR 7835, Train 74, 2026-12-10) |
 | TEST.955 | (bug) The interrupted-run test's first sector cannot land inside its wait | none | done (PR 7816, 2026-12-10) |
-| TEST.956 | The thin-air locked planet seed search runs past the 900 s cap | none | open (Lane 02) |
+| TEST.956 | The thin-air locked planet seed search runs past the 900 s cap | none | open (unassigned) |
 | TEST.957 | (bug) With no test Redis a test that runs a real plan writes to the product's Redis | none | open (bug hunt) |
 | TEST.958 | (bug) The band table cache imported secrets inside the generation packages | none | done (PR 7819, 2026-12-10) |
+| TEST.959 | (bug) The site galaxy fixture of test_web_a11y takes 4,797 s alone | none | open (unassigned) |
+| TEST.960 | (bug) test_work_queue's parallel galaxy run goes past its hang guard | none | open (unassigned) |
+| TEST.961 | (bug) The moons test's host star is an unseeded random star | none | done (PR 7828, 2026-12-10) |
+| TEST.962 | (bug) The guard list misses test_old_schema_fixtures_kept | none | done (PR 7842, 2026-12-10) |
+| TEST.963 | (bug) The world-requested redraw baseline is stale | none | open (unassigned) |
+| TEST.964 | (bug) redraw_rates.unregistered_kinds misses kinds with no ceiling | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
@@ -5730,7 +5767,7 @@ Each citation below resolves to one item by its date.
 | DB.135 | A redraw may lose effect_ledger rows | DB.75b | done (PR 7060, 11-17) |
 | DB.136 | (bug) A thrown-out rogue stores its mass class | none | done (Train 72, PR 7711, 2026-12-04) |
 | DB.137 | (bug) The Phenomena table lists a rogue giant by body type | none | done (Train 72, PR 7711, 2026-12-04) |
-| DB.138 | A system's stored location text | none | open (Lane 15) |
+| DB.138 | A system's stored location text | none | open (unassigned) |
 | DB.139 | (bug) The store's schema splitter split inside comments | none | done (PR 7714, 2026-12-05) |
 | DB.140 | (bug) countcache serves a too-old answer and ignores Redis after local memory | none | open (bug hunt) |
 | DB.141 | (bug) stats.bright_star_counts overcounts after deletes | none | open (bug hunt) |
@@ -5744,7 +5781,7 @@ Each citation below resolves to one item by its date.
 | DB.149 | (bug) The count cache serves an old count after the last change | none | open (bug hunt) |
 | DB.150 | (bug) A count started in a job process leaves a 10-minute claim | none | open (bug hunt) |
 | DB.151 | Migration 0132 cannot be rerun after stopping mid-fill | none | open (bug hunt) |
-| DB.152 | (bug) Renaming a rogue planet's moon leaves its sector unmarked | none | open (Lane 15, PR 7813) |
+| DB.152 | (bug) Renaming a rogue planet's moon leaves its sector unmarked | none | done (PR 7813, 2026-12-10) |
 | items 64-69 (PR #154) | 2026-10-01 02:25Z | USR.2 to USR.7 |
 | TODO 64-73 (PR #155, commit a18bc46) | 2026-10-01 02:24Z to 02:26Z | drill-down: 64 MAP.28, 65 MAP.29, 66 MAP.16, 67 MAP.20, 68 MAP.21, 69 MAP.22, 70 MAP.23, 71 MAP.24, 72 MAP.25, 73 MAP.27 (note 6) |
 | "renumber the drill-down items to 70-79" (PR #156) | 2026-10-01 02:31Z | MAP.28, MAP.29, MAP.16 to MAP.27 |
@@ -5866,6 +5903,7 @@ Each citation below resolves to one item by its date.
 | UX.349 | (bug) admin/stats flashes its success off-screen | none | open (bug hunt) |
 | UX.350 | (bug) The preview card is written non-atomically | none | open (bug hunt) |
 | UX.351 | (bug) The list jump box misses rows | none | open (bug hunt) |
+| UX.352 | (bug) The References pages mark a star's type, a page number and a suspended hyphen as formulas | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 
