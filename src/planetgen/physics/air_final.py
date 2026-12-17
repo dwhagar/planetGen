@@ -17,7 +17,7 @@ import os
 from typing import Optional
 
 from planetgen import tuning
-from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, ground_albedo, oddities, orbits, surface_air
+from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, gases, ground_albedo, oddities, orbits, surface_air
 from planetgen.physics import unit_registry as units
 from planetgen.util import log
 
@@ -63,6 +63,14 @@ def past_runaway_with_water(planet, starlight_w_m2, surface_w):
     return effective > orbits.runaway_greenhouse_flux(planet.star.temperature, units.converter("kg", "Mearth")(planet.mass))
 
 
+def has_column_gas(partials_pa):
+    """
+    Whether an air (formula -> Pa) has a gas a column is made of (`air_column.partials_pa`: a gas with a Rayleigh cross section). An air of radicals or sodium alone (chlorine, hydroxyl and nitric oxide at 14 K) is no column,
+    so the aerosols made from the column are none; it stands as no air (GEN.2075), not as stored gases with nothing over them.
+    """
+    return any(gases.gas(formula).rayleigh is not None and pascal > 0.0 for formula, pascal in partials_pa.items())
+
+
 def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, albedo, giant, surface_w, dry_ground=False, no_air_internal_w_m2=0.0):
     """
     The air of `planet` as it ends: solved from the start temperature the body's water gives (`past_runaway_with_water`, or the warm side for a body with the ice law, GEN.1696), replaced by the air of an oddity of lever L7 when a row names the body
@@ -103,7 +111,7 @@ def make(planet, setting, no_air_temperature_k, starlight_w_m2, distance_au, alb
     air = _air_oddities(planet, setting, air, steam, starlight_w_m2, distance_au, albedo, giant)
     planet.build.co2_sink = None if air is None else air.co2_sink                      # GEN.1309 A: kept, not stored; the life stage balances the CO2 again at the temperature the oxygen rise leaves
     planet._air_haze = None if air is None or setting.haze_draws is None else (setting.haze_draws, setting.star_temperature_k, setting.far_uv, setting.internal_flux_w_m2)    # GEN.1589: kept, not stored; the haze of the air kept, for the life stage
-    if air is None or not air.partials_pa:
+    if air is None or not has_column_gas(air.partials_pa):
         temperature_k, albedo_kept = no_air_temperature_k, albedo
         if dry_ground:
             # GEN.684 A: a surface with no air over it is darkened by space weathering (`ground_albedo`), the ice-free albedo the ice law starts from too

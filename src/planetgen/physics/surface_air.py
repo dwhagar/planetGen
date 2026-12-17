@@ -553,17 +553,6 @@ def _stand(moles, setting, temperature_k, reservoirs, ocean):
     return left, condensed, remaining
 
 
-def _standing_column(left):
-    """
-    `left` (formula -> moles) as the air that STANDS, or `{}` when none of its gases is one a column is made of: the stored air is read back as a column (`air_column.partials_pa`), which leaves
-    out a gas with no Rayleigh cross section (sodium, a radical such as OH, Cl or NO), so an air of those alone is no column and no air (GEN.2075). Cold bodies the escape of GEN.1933 and the freeze-out
-    leave with nothing else (15 K and 2 Pa of chlorine) had stored it while their aerosols, made from the column, were `None`. With any gas of a column the air is kept whole, radicals too.
-    """
-    if any(gases.gas(formula).rayleigh is not None and moles_ > 0.0 for formula, moles_ in left.items()):
-        return left
-    return {}
-
-
 def _dissolve(moles, temperature_k, setting):
     """`moles` (formula -> moles in the column) less the gases an ocean of all the surface water dissolves (Henry's law,
     `mixture_sinks.remaining_fraction`: the sulfur gases, GEN.757, and the nitrogen, GEN.1834), and the moles each lost. The nitrogen is taken by the open water only
@@ -1021,7 +1010,6 @@ def _solve(setting, start_temperature_k):
                         break
                     moles = {f: max(0.0, n - lost.get(f, 0.0)) for f, n in moles.items()}
                     left, condensed, remaining = _stand(moles, setting, temperature, reservoirs, ocean)
-            left = _standing_column(left)
             st['reservoir_left'] = remaining.get("H2O", 0.0)
             condensed_kg = {f: n * gases.gas(f).molar_mass for f, n in condensed.items() if n > 0.0}
             weight = math.fsum(n * gases.gas(f).molar_mass for f, n in left.items())
