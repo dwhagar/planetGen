@@ -209469,6 +209469,33 @@
    "volume": "65",
    "year": 2002
   },
+  "10.1103/physrevb.65.165118": {
+   "authors": [
+    [
+     "Alfè",
+     "D."
+    ],
+    [
+     "Price",
+     "G. D."
+    ],
+    [
+     "Gillan",
+     "M. J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1103/physrevb.65.165118",
+   "editors": [],
+   "journal": "PhRvB",
+   "page": "165118",
+   "publisher": "American Physical Society (APS)",
+   "src": "crossref",
+   "title": "Iron under Earth’s core conditions: Liquid-state thermodynamics and high-pressure melting curve from ab initio calculations",
+   "type": "journal-article",
+   "volume": "65",
+   "year": 2002
+  },
   "10.1103/physrevb.66.233402": {
    "authors": [
     [
@@ -239692,6 +239719,185 @@
    "title": "A compositional link between rocky exoplanets and their host stars",
    "type": "journal-article",
    "volume": "374",
+   "year": 2021
+  },
+  "10.1126/science.abi7730": {
+   "authors": [
+    [
+     "Stähler",
+     "S. C."
+    ],
+    [
+     "Khan",
+     "A."
+    ],
+    [
+     "Banerdt",
+     "W. B."
+    ],
+    [
+     "Lognonné",
+     "P."
+    ],
+    [
+     "Giardini",
+     "D."
+    ],
+    [
+     "Ceylan",
+     "S."
+    ],
+    [
+     "Drilleau",
+     "M."
+    ],
+    [
+     "Duran",
+     "A. C."
+    ],
+    [
+     "Garcia",
+     "R. F."
+    ],
+    [
+     "Huang",
+     "Q."
+    ],
+    [
+     "Kim",
+     "D."
+    ],
+    [
+     "Lekic",
+     "V."
+    ],
+    [
+     "Samuel",
+     "H."
+    ],
+    [
+     "Schimmel",
+     "M."
+    ],
+    [
+     "Schmerr",
+     "N."
+    ],
+    [
+     "Sollberger",
+     "D."
+    ],
+    [
+     "Stutzmann",
+     "É."
+    ],
+    [
+     "Xu",
+     "Z."
+    ],
+    [
+     "Antonangeli",
+     "D."
+    ],
+    [
+     "Charalambous",
+     "C."
+    ],
+    [
+     "Davis",
+     "P. M."
+    ],
+    [
+     "Irving",
+     "J. C. E."
+    ],
+    [
+     "Kawamura",
+     "T."
+    ],
+    [
+     "Knapmeyer",
+     "M."
+    ],
+    [
+     "Maguire",
+     "R."
+    ],
+    [
+     "Marusiak",
+     "A. G."
+    ],
+    [
+     "Panning",
+     "M. P."
+    ],
+    [
+     "Perrin",
+     "C."
+    ],
+    [
+     "Plesa",
+     "A. C."
+    ],
+    [
+     "Rivoldini",
+     "A."
+    ],
+    [
+     "Schmelzbach",
+     "C."
+    ],
+    [
+     "Zenhäusern",
+     "G."
+    ],
+    [
+     "Beucler",
+     "É."
+    ],
+    [
+     "Clinton",
+     "J."
+    ],
+    [
+     "Dahmen",
+     "N."
+    ],
+    [
+     "van Driel",
+     "M."
+    ],
+    [
+     "Gudkova",
+     "T."
+    ],
+    [
+     "Horleston",
+     "A."
+    ],
+    [
+     "Pike",
+     "W. T."
+    ],
+    [
+     "Plasman",
+     "M."
+    ],
+    [
+     "Smrekar",
+     "S. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1126/science.abi7730",
+   "editors": [],
+   "journal": "Science",
+   "page": "443",
+   "publisher": "American Association for the Advancement of Science (AAAS)",
+   "src": "crossref",
+   "title": "Seismic detection of the martian core",
+   "type": "journal-article",
+   "volume": "373",
    "year": 2021
   },
   "10.1126/science.abl7164": {
@@ -289491,7 +289697,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5399,
+ "id_next": 5406,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -293123,6 +293329,7 @@
   "10.1103/physrevb.64.125209": "R1922",
   "10.1103/physrevb.64.134406": "R0839",
   "10.1103/physrevb.65.085106": "R0911",
+  "10.1103/physrevb.65.165118": "R5402",
   "10.1103/physrevb.66.233402": "R4830",
   "10.1103/physrevb.70.054425": "R2480",
   "10.1103/physrevb.70.174446": "R0358",
@@ -293695,6 +293902,7 @@
   "10.1126/science.abb3091": "R2677",
   "10.1126/science.abc1796": "R1229",
   "10.1126/science.abg8794": "R0032",
+  "10.1126/science.abi7730": "R5401",
   "10.1126/science.abl7164": "R2774",
   "10.1126/science.ady0539": "R4261",
   "10.1127/ejm/4/1/0105": "R1989",
