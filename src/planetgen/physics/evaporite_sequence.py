@@ -19,7 +19,9 @@ is the cation charge (a brine is neutral). Nothing is a named world: the class i
 2. *Calcite* takes calcium and carbonate in equal moles. What is left over decides the path: carbonate left over is the alkaline path (soda), calcium left over the calcium
    path.
 3. *Alkaline path*: the carbonate left takes magnesium (hydromagnesite, magnesite from `MAGNESITE_MIN_K`) and then sodium, as nahcolite where the carbon dioxide is high
-   (`NAHCOLITE_MIN_PCO2_PA`) and trona where it is low, or the hydrate of sodium carbonate the temperature allows (`sodium_carbonate_row`).
+   (`NAHCOLITE_MIN_PCO2_PA`), trona where it is lower but above `TRONA_MIN_PCO2_PA`, and below that the hydrate of sodium carbonate the temperature allows
+   (`sodium_carbonate_row`: natron, thermonatrite or natrite). Trona is Na3H(CO3)2.2H2O, a carbonate and a bicarbonate for three sodium: 1.5 carbonates in charge (a
+   nahcolite is half a carbonate in charge for one sodium).
 4. *Calcium path*: calcium sulfate (`calcium_sulfate_row`: gypsum or anhydrite from [R5164]), then, if calcium is still left, calcium chloride; sulfate left takes magnesium
    (`magnesium_sulfate_row`: epsomite, hexahydrite or kieserite), then sodium (`sodium_sulfate_row`: mirabilite or thenardite).
 5. *Chlorides*: perchlorate (magnesium, then calcium) where the air supplies the oxidant and no ozone shield stands, halite, carnallite, sylvite, bischofite and last
@@ -85,8 +87,11 @@ MAGNESIUM_SULFATE_K = (321.15, 341.15)
 SODIUM_CARBONATE_K = (305.65, 382.15)
 """tuple: The sodium carbonate that dries is the decahydrate below the first temperature (natron), the monohydrate below the second (thermonatrite), anhydrous natrite above, K
 (32.5 and 109 degrees C, registry row EV6)."""
+TRONA_MIN_PCO2_PA = 1.0
+"""float: Below this carbon dioxide partial pressure trona is not stable against the carbonate hydrates (natron, thermonatrite, natrite): the trona and thermonatrite boundary
+lies at 10 to 20 ppm of 1 bar at about 25 to 40 degrees C, 1 Pa, Pa (registry row EV12)."""
 NAHCOLITE_MIN_PCO2_PA = 5.0e4
-"""float: Above this carbon dioxide partial pressure the sodium that is left with carbonate dries as the bicarbonate (nahcolite), below it as trona, Pa (registry row EV7)."""
+"""float: Above this carbon dioxide partial pressure the sodium that is left with carbonate dries as the bicarbonate (nahcolite), below it as trona (or, below `TRONA_MIN_PCO2_PA`, as a carbonate hydrate), Pa (registry row EV7)."""
 MAGNESITE_MIN_K = 333.15
 """float: Below this temperature the magnesium carbonate that dries is the hydrated one (hydromagnesite), above it magnesite, K (60 degrees C, registry row EV8)."""
 PERCHLORATE_SHARE = 0.01
@@ -147,12 +152,15 @@ def magnesium_sulfate_row(temperature_k):
 
 
 def sodium_carbonate_row(temperature_k, pco2_pa):
-    """`nahcolite` where the carbon dioxide is high, else `natron`, `thermonatrite` or `natrite` by temperature (`SODIUM_CARBONATE_K`) or, between them, `trona`."""
+    """`nahcolite` where the carbon dioxide is high (`NAHCOLITE_MIN_PCO2_PA`), `trona` where it is lower but at least `TRONA_MIN_PCO2_PA`, and below that the carbonate hydrate
+    the temperature allows: `natron` below the first of `SODIUM_CARBONATE_K`, `thermonatrite` below the second, `natrite` above."""
     if pco2_pa >= NAHCOLITE_MIN_PCO2_PA:
         return "nahcolite"
+    if pco2_pa >= TRONA_MIN_PCO2_PA:
+        return "trona"
     low, high = SODIUM_CARBONATE_K
     if temperature_k < low:
-        return "trona"
+        return "natron"
     return "thermonatrite" if temperature_k < high else "natrite"
 
 
@@ -244,7 +252,7 @@ def allocate(ions, temperature_k, pco2_pa=0.0, pressure_pa=0.0, o2_shield=False,
         if sodium_carbonate == "nahcolite":
             take("nahcolite", Na=1.0, CO3=0.5)                            # one sodium and one bicarbonate (half a carbonate's charge) per formula
         elif sodium_carbonate == "trona":
-            take("trona", Na=3.0, CO3=2.0)
+            take("trona", Na=3.0, CO3=1.5)                              # a carbonate and a bicarbonate (one and a half carbonate charges) to three sodium: a neutral formula
         else:
             take(sodium_carbonate, Na=2.0, CO3=1.0)
     sulfate_form = None

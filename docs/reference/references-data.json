@@ -83587,6 +83587,29 @@
    "volume": "47",
    "year": 1983
   },
+  "10.1016/0016-7037(84)90285-0": {
+   "authors": [
+    [
+     "Monnin",
+     "C."
+    ],
+    [
+     "Schott",
+     "J."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/0016-7037(84)90285-0",
+   "editors": [],
+   "journal": "GeCoA",
+   "page": "571",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "Determination of the solubility products of sodium carbonate minerals and an application to trona deposition in Lake Magadi (Kenya)",
+   "type": "journal-article",
+   "volume": "48",
+   "year": 1984
+  },
   "10.1016/0016-7037(85)90070-5": {
    "authors": [
     [
@@ -118631,6 +118654,25 @@
    "type": "journal-article",
    "volume": "70",
    "year": 1965
+  },
+  "10.1029/jz071i014p03369": {
+   "authors": [
+    [
+     "Eugster",
+     "H. P."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1029/jz071i014p03369",
+   "editors": [],
+   "journal": "JGR",
+   "page": "3369",
+   "publisher": "American Geophysical Union (AGU)",
+   "src": "crossref",
+   "title": "Sodium carbonate-bicarbonate minerals as indicators ofPco2",
+   "type": "journal-article",
+   "volume": "71",
+   "year": 1966
   },
   "10.1029/rg018i004p00813": {
    "authors": [
@@ -246641,6 +246683,29 @@
    "volume": "",
    "year": 2015
   },
+  "10.2465/jmps.080402": {
+   "authors": [
+    [
+     "LIU",
+     "X."
+    ],
+    [
+     "FLEET",
+     "M. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.2465/jmps.080402",
+   "editors": [],
+   "journal": "Journal of Mineralogical and Petrological Sciences",
+   "page": "25",
+   "publisher": "Japan Association of Mineralogical Sciences",
+   "src": "crossref",
+   "title": "Phase relations of nahcolite and trona at high P-T conditions",
+   "type": "journal-article",
+   "volume": "104",
+   "year": 2009
+  },
   "10.2472/jsms.18.240": {
    "authors": [
     [
@@ -289491,7 +289556,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5399,
+ "id_next": 5406,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -289844,6 +289909,7 @@
   "10.1016/0016-7037(79)90180-7": "R3156",
   "10.1016/0016-7037(82)90056-4": "R3548",
   "10.1016/0016-7037(83)90260-0": "R0942",
+  "10.1016/0016-7037(84)90285-0": "R5404",
   "10.1016/0016-7037(85)90070-5": "R3415",
   "10.1016/0016-7037(86)90348-0": "R4629",
   "10.1016/0016-7037(89)90286-x": "R0100",
@@ -290975,6 +291041,7 @@
   "10.1029/jz068i006p01605": "R1454",
   "10.1029/jz070i001p00248-01": "R2981",
   "10.1029/jz070i006p01553": "R2982",
+  "10.1029/jz071i014p03369": "R5403",
   "10.1029/rg018i004p00813": "R3981",
   "10.1029/sp016p0382": "R2139",
   "10.1037/e536912011-064": "R4506",
@@ -293962,6 +294029,7 @@
   "10.2458/azu_uapress_9780816532131-ch026": "R3150",
   "10.2458/azu_uapress_9780816532131-ch027": "R4568",
   "10.2458/azu_uapress_9780816532131-ch035": "R2216",
+  "10.2465/jmps.080402": "R5405",
   "10.2472/jsms.18.240": "R4069",
   "10.2475/001c.118215": "R2694",
   "10.2475/ajs.254.4.239": "R5314",
