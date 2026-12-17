@@ -1077,3 +1077,12 @@ def test_the_greenhouse_table_asking_for_23654_k_over_a_b9_supergiant_stores_the
         limit = sa.star_limit_k(star_k, absorbed_w_m2, own_w_m2, asked_k)
         assert star_k <= limit < star_k * 1.0003, (own_w_m2, limit)
         assert limit < asked_k / 2.0
+
+
+def test_an_air_of_radicals_with_no_rayleigh_cross_section_is_no_air_and_one_with_a_column_gas_is_kept_whole():
+    """GEN.2075: chlorine, hydroxyl and nitric oxide at 15 K were stored as 2 Pa of air while the column made of the stored air is none (`air_column.partials_pa` leaves them out), so a body had air and no aerosols."""
+    radicals = {"Cl": _moles_for_bar("Cl", 1.0e-5), "OH": _moles_for_bar("OH", 1.0e-7), "NO": _moles_for_bar("NO", 1.0e-7)}
+    assert all(gases.gas(formula).rayleigh is None for formula in radicals)
+    assert sa._standing_column(radicals) == {}
+    with_column = {**radicals, "N2": _moles_for_bar("N2", 1.0e-6)}
+    assert sa._standing_column(with_column) == with_column
