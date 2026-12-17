@@ -3503,6 +3503,14 @@ COMET_TIER_MULTIPLIERS = {"sparse": 0.25, "scattered": 0.5, "plentiful": 1.0, "a
 of Science"). `science`, the default, is not a row: the stand-in does not act. `plentiful` is the chance the generator held before the tier. FIRST-PASS values, not calibrated. A planetGen stand-in past known
 science (tier T9 "from needed output", tweak L4; registry row 6.303:CMT10)."""
 
+LIFE_ENERGY_FACTOR_BASE = 2.0
+"""float: The base of the Life energy setting's factor (GEN.2074, Boss, 5:24 PM EST 2026-12-17): the energy a world's life has is multiplied by this to the power of the setting, so -1 halves it, 0 leaves it and +1
+doubles it (`life_classes.energy_scale`). A complete stand-in past known science (tier T9 "from needed output", tweak L4; registry row 6.303:LE1); the default setting a galaxy takes is calibrated by census."""
+
+LIFE_ENERGY_DEFAULT = 0.4
+"""float: The Life Abundance setting a galaxy takes when its plan left it on Auto (GEN.2074): +0.4, an energy factor of 1.32. First-pass value from one system per star type at 21 settings (reports/energy-slider/sweep-2026-12-17.md and the
+second sweep): flora and fauna on every star type, a civilization on the red dwarf. NOT calibrated by census (registry row 6.303:LE2, tier T9, tweak L4)."""
+
 # --- Prevalence (generation/prevalence.py, GEN.52) ---
 # The share of systems that come out with each feature that no single draw
 # decides, measured over 20,000 systems generated with default options

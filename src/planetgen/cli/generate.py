@@ -428,6 +428,9 @@ def add_system_arguments(parser):
     parser.add_argument('--comet-abundance', type=dials.lever("comet_abundance").parse, metavar="{" + ",".join(dials.lever("comet_abundance").choices) + "}",
                         help="Make the system under this comet abundance tier (a galaxy carries its own, set when it is planned). Default: science, comets only where the star's own outer disk puts them.")
 
+    parser.add_argument('--life-energy', type=dials.lever("life_energy").parse, metavar="-1..1",
+                        help="Scale the energy a world's life has (GEN.2074): -1 halves it, 0 is the baseline, +1 doubles it. A galaxy carries its own, set when it is planned.")
+
     _add_flavor_arguments(parser)
 
 
