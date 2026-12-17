@@ -666,7 +666,6 @@ planetgen.physics.hydrosphere:ICE_CONDUCTIVITY_A_W_M
 planetgen.physics.hydrosphere:MANTLE_BUFFER_RANGE
 planetgen.physics.hydrosphere:SODA_MIN_CO2_KPA
 planetgen.physics.hydrosphere:SODA_MIN_OCEAN_FRACTION
-planetgen.physics.hydrosphere:VACUUM_ICE_MAX_K
 planetgen.physics.ice_giant_heat:SEED_DIGITS
 planetgen.physics.icy_tide:MIN_FLUX_W_M2
 planetgen.physics.impact_history:AMU_KG

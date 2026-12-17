@@ -54,9 +54,9 @@ def test_a_thin_skin_holds_less_and_the_guests_share_the_cages():
     assert sum(thin.values()) / (mean_molar_mass * 1.35) == pytest.approx(cages_mol, rel=0.01)
 
 
-def _dry_cold_body(temperature=210.0):
+def _dry_cold_body(temperature=210.0, pressure_pa=700.0):
     return types.SimpleNamespace(body_type="t", planet_class="C", mass=0.3 * EARTH, radius=4000.0, rock_mass_fraction=0.67, water_mass_fraction=1e-5, gravity=0.5,
-                                 surface_temperature=temperature, atmospheric_pressure=600.0, is_moon=False, mantle_redox="intermediate",
+                                 surface_temperature=temperature, atmospheric_pressure=pressure_pa, is_moon=False, mantle_redox="intermediate",
                                  p_co2_kpa=0.6, p_so2_kpa=0.0, p_h2_kpa=0.0)
 
 
@@ -72,6 +72,15 @@ def test_a_cold_body_with_little_water_keeps_a_brine_ocean_below_the_ice_point()
             assert body.hydrosphere in ("ice-covered ocean", "brine seep")
     assert classes == {"chloride brine"}
     assert activities & {cb.water_activity("Ca(ClO4)2"), cb.water_activity("Mg(ClO4)2")}  # the drawn salt's own activity
+
+
+def test_a_cold_body_with_air_under_the_triple_point_loses_a_thin_ocean_to_sublimation():
+    """GEN.2029: under water's triple-point pressure the water at the surface stands only while its Hertz-Knudsen loss over the age is under its layer; at 210 K a layer of 1e-5 of the body is long gone, brine or not."""
+    for seed in range(12):
+        draw.set_run_seed(seed)
+        body = _dry_cold_body(pressure_pa=600.0)
+        _generate_hydrosphere(body, 0.03)
+        assert body.hydrosphere == "dry"
 
 
 def test_the_brine_lid_is_thinner_than_the_pure_water_lid():

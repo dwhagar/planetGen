@@ -44,7 +44,7 @@ from dataclasses import dataclass, field
 
 from planetgen import tuning
 from planetgen.generation import possibility_table as pt
-from planetgen.physics import bulk_draw, constants, evaporite_sequence, hydrosphere, ice_species, mantle_oxides, materials, mixture, planet_type, rock_assemblage, rock_types, saturation, surface_liquid_world, waterworld_carbon
+from planetgen.physics import bulk_draw, constants, evaporite_sequence, hydrosphere, ice_retention, ice_species, mantle_oxides, materials, mixture, planet_type, rock_assemblage, rock_types, saturation, surface_liquid_world, waterworld_carbon
 from planetgen.util import draw
 from planetgen.util.random import log_uniform
 
@@ -112,9 +112,6 @@ ICE_FORMULAS = {"water_ice": "H2O", "co2_ice": "CO2", "ch4_ice": "CH4", "nh3_ice
 ICE_ROW_OF_FORMULA = {formula: row for row, formula in ICE_FORMULAS.items() if row != "water_ice"}
 """dict: The materials row of each non-water ice, by the formula comet volatiles are listed under."""
 
-VACUUM_ICE_PA = saturation.pressure_pa("H2O", hydrosphere.VACUUM_ICE_MAX_K)
-"""float: The vapor pressure at which an ice survives in vacuum for billions of years: water's at the 220 K that
-`hydrosphere` already uses, so every ice shares one criterion."""
 
 
 # The assemblages of Hu et al. 2012 Table 2, on rows of the materials table. The ultramafic, anorthositic, basaltic and intermediate crusts are not recipes: they are the norm of the rock
@@ -266,36 +263,33 @@ class SurfaceComposition:
     grain: str
 
 
-def ice_stable(material_name, temperature_k, pressure_pa, partial_pa=0.0):
+def ice_stable(material_name, temperature_k, pressure_pa, column_kg_m2, age_s, partial_pa=0.0):
     """
-    Whether the ice `material_name` stands on a surface at `temperature_k`.
+    Whether the ice `material_name` stands on a surface at `temperature_k` after `age_s` (GEN.2029), `column_kg_m2` of it per area of the surface.
 
-    Water ice stands under 273.15 K where the air holds at least water's triple-point pressure, and where it does not under the
-    220 K that `hydrosphere` uses for exposed ice in vacuum; any other ice stands where its vapor pressure is no higher than its
-    own partial pressure in the air or, with less than that, the vacuum floor `VACUUM_ICE_PA`.
+    Water ice stands under 273.15 K where the air holds at least water's triple-point pressure. Where it does not, and for any other ice, the ice stands while its loss to the air above it
+    (`ice_retention.exposed_ice_stands`: the Hertz-Knudsen rate at the ice's vapor pressure, less the vapor's own partial pressure `partial_pa` in the air) over the age is under its column: an ice
+    whose vapor pressure is no higher than its partial pressure loses nothing. There is no one temperature: a thin layer on a small body is gone at 130 K, a deep one on a large body stands past 200 K.
     """
     formula = ICE_FORMULAS[material_name]
-    if formula == "H2O":
-        if pressure_pa >= saturation.WATER_TRIPLE_POINT_PA:
-            return temperature_k < hydrosphere.WATER_MELTING_K
-        return temperature_k < hydrosphere.VACUUM_ICE_MAX_K
-    if not saturation.has(formula):
-        return False
-    return saturation.pressure_pa(formula, temperature_k) <= max(partial_pa, VACUUM_ICE_PA)
+    if formula == "H2O" and pressure_pa >= saturation.WATER_TRIPLE_POINT_PA:
+        return temperature_k < hydrosphere.WATER_MELTING_K
+    return temperature_k > 0.0 and ice_retention.exposed_ice_stands(formula, temperature_k, column_kg_m2, age_s, partial_pa)
 
 
 def _frozen_components(inputs):
     """The ices that stand at the surface, as mass shares adding up to 1 (water ice first); empty if none stands."""
     other = {m: s for m, s in inputs.volatile_shares.items() if s > 0.0}
     water = max(inputs.water_mass_fraction, 0.0)
+    age_s = inputs.age_gy * 1.0e9 * constants.SECONDS_PER_YEAR
     ices = {}
-    if water > 0.0 and ice_stable("water_ice", inputs.surface_temperature_k, inputs.pressure_pa):
+    if water > 0.0 and ice_stable("water_ice", inputs.surface_temperature_k, inputs.pressure_pa, ice_retention.surface_column_kg_m2(water, inputs.gravity_m_s2), age_s):
         ices["water_ice"] = water
     total_other = math.fsum(other.values())
     scale = inputs.ice_mass_fraction / total_other if total_other > 0.0 else 0.0
     for name, share in other.items():
         partial = inputs.partial_pressures_pa.get(ICE_FORMULAS[name], 0.0)
-        if ice_stable(name, inputs.surface_temperature_k, inputs.pressure_pa, partial):
+        if ice_stable(name, inputs.surface_temperature_k, inputs.pressure_pa, ice_retention.surface_column_kg_m2(share * scale, inputs.gravity_m_s2), age_s, partial):
             ices[name] = share * scale
     total = math.fsum(ices.values())
     return {name: share / total for name, share in ices.items()} if total > 0.0 else {}
