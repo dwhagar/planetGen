@@ -311,3 +311,11 @@ def test_the_exobase_of_a_repeated_question_is_the_same_numbers():
     for _ in range(2):
         with pytest.raises(ValueError):
             ts.exobase(6.371e6, 9.81, 4.8e-26, float("nan"), 250.0)
+
+
+def test_a_trace_whose_column_is_zero_in_floating_point_keeps_everything_instead_of_dividing_by_zero():
+    """GEN.2074: a hydrogen air with an S2 share of 9.4e-323 (the air solve left a denormal, found in block 7 of the radius valley sweep) made a column of 0.0 and a division by zero in the share kept; the trace keeps 1."""
+    air = {"H2": 0.9999929010497791, "N2": 4.2276218498230594e-08, "SO": 7.056227504418381e-06, "S2": 9.4e-323, "Ar": 3.5050134886889125e-10}
+    kept, _exobase = ts.kept_shares(air, 5.8527154904473e+22, 1922640.0176255733, 22.78311906973242, 0.013261437135425795, 4.998519865936379, 2.588769510116829e-05,
+                                    0.9922569434603361, 3.8523295772810955e+26, magnetopause_rp=None, log_lx_lbol=-7.327766357577823, companions=())
+    assert kept["S2"] == 1.0
