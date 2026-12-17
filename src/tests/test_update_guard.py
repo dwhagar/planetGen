@@ -188,6 +188,8 @@ def fake_machine(monkeypatch):
     monkeypatch.setattr(updateguard, "STOP_SECONDS", 0.2)
     monkeypatch.setattr(updateguard, "POLL_SECONDS", 0.0)
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    for name in ("JOURNAL_STREAM", "INVOCATION_ID"):     # a machine whose test runner is a systemd service (a GitHub runner) sets these: the test is of a run by hand
+        monkeypatch.delenv(name, raising=False)
     return work
 
 
