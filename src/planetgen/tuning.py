@@ -349,6 +349,14 @@ MOON_TERRESTRIAL_PARENT_MAX_MASS_RATIO = 0.1
 ROCKY_IMPACT_MOON_CHANCE = 1.0 / 12.0
 ROCKY_MASSIVE_MOON_MASS_RATIO = 0.006
 
+# GEN.2049: the large bodies of the trans-Neptunian belt are not rocky planets of a disk like the Sun's, and the giant-impact chance above (a result for terrestrial planets) does not describe them: 6 of the 6
+# trans-Neptunian objects over about 1,000 km across have a known satellite (Pluto 5, Haumea 2, Eris, Makemake, Gonggong and Quaoar 1 each; Sedna, at the size cut, none: 6 of 7; [R5411, R5412, R5413]), reports/gen1998-large-tno-moon-rate-2026-12-10/REPORT.md.
+# A body from the gate's `HOSTING_SMALL_BODY_MAX_RADIUS_KM` up to LARGE_TNO_MAX_RADIUS_KM past `HOSTING_TRANS_NEPTUNIAN_MIN_SNOW_LINES` snow lines of its star takes the first moon with LARGE_TNO_MOON_CHANCE and
+# each further one with LARGE_TNO_FURTHER_MOON_CHANCE (2 of the 6 hosts have more than one). Stand-ins of registry section 6.346.
+LARGE_TNO_MOON_CHANCE = 0.85
+LARGE_TNO_FURTHER_MOON_CHANCE = 1.0 / 3.0
+LARGE_TNO_MAX_RADIUS_KM = 1500.0
+
 # The water a rocky terrestrial body is born with (GEN.849; `physics/delivered_water`): its class (dry, low, high, rich) comes from the Bern
 # population synthesis law the atmosphere recipes already read (`data/ngpps_formation_water.json`), by its mass and the snow lines it formed
 # at; inside a class the share of its whole mass is log-uniform. The class edges are the model's. The dry class reaches down to
