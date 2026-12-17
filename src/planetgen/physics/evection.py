@@ -44,7 +44,7 @@ PERIAPSIS_MARGIN = 2.0
 """float: A caught moon's periapsis stays outside this many planet radii (the eccentricity is `min(ceiling, 1 - margin R / a)`), where a moon is lost to the planet ([R5290] eq. 41 is
 1 R). [Stand-in 6.302 EV3, tier T6, tweak L1.]"""
 HELD_STATE_HALVINGS = 24
-"""int: The halvings of the search for the eccentricity a heated moon is held at (`held_state`); the bracket is under 0.5, so the root is found to 3e-8."""
+"""int: The halvings of the search for the eccentricity a heated moon is held at (`held_state`); the bracket is under 0.5, so the root is found to 3e-8. A numerical resolution of the search, not a physical value (GEN.2067; no draw, no stand-in)."""
 SPIN_EXPONENT = 4.0 / 7.0
 """float: A moon held at the resonance has `a` going as `omega^(4/7)` (from `nu` going as `omega^2 a^(-7/2)`); it stays held for the rest of the age, with its tide still braking the planet and
 the planet's angular momentum leaving to the star's orbit. [Stand-in 6.302 EV2, tier T6, tweak L1.]"""
