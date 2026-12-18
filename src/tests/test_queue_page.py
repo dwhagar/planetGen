@@ -474,8 +474,7 @@ def test_retry_refuses_another_database_and_a_run_with_no_command(web_app, admin
     assert "/admin/queue/confirm/retry" not in admin_client.get(f"/admin/queue/{maintenance}").get_data(as_text=True)
 
 
-@pytest.mark.db         # `jobs.start_job` writes the job to the control database, which a lane with no MySQL does not have
-def test_retry_plan_for_a_run_a_web_job_started_begins_at_the_step_that_failed(tmp_path, monkeypatch):
+def test_retry_plan_for_a_run_a_web_job_started_begins_at_the_step_that_failed(tmp_path, monkeypatch, mysql_config):      # `mysql_config`: `jobs.start_job` writes the job to the control database; a lane with no MySQL skips the test
     from tests import page_jobs
     root_dir = tmp_path / "jobs"
     monkeypatch.setenv("PLANETGEN_JOBS_DIR", str(root_dir))
