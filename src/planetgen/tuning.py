@@ -3273,7 +3273,7 @@ stars (and so ejected planets) at a roughly steady rate for ~10 Gyr (a
 default)."""
 
 ROGUE_EARTH_REFERENCE_AGE_GY = 4.5
-"""float: The Earth's age, the reference a giant's cooling law is scaled from (`ROGUE_GIANT_COOLING_TIME_EXPONENT`)."""
+"""float: The Earth's age, Gy, the age a body is given where its star has none."""
 
 RADIOGENIC_SILICATE_MASS_FRACTION = 0.675
 """float: The heat-producing (bulk silicate) share of a rocky body's mass: the Earth's 1 minus its core mass fraction 0.325 (part E
@@ -3313,18 +3313,6 @@ INTERIOR_LIQUIDUS_OFFSET_GPA = 29.102
 
 INTERIOR_LIQUIDUS_EXPONENT = 0.5337
 """float: `c_l` of the liquidus (the same table)."""
-
-ROGUE_GIANT_COOLING_TIME_EXPONENT = -1.3
-"""float: Giant planets and brown dwarfs fade as L ~ t^-1.3 ([R0606]:719)."""
-
-ROGUE_JUPITER_INTERNAL_FLUX_W_M2 = 5.4
-"""float: Jupiter's internal heat flux at 4.5 Gyr (T_int ~ 99 K), the
-anchor for a rogue giant's own heat."""
-
-ROGUE_NEPTUNE_INTERNAL_TEMPERATURE_K = 53.0
-"""float: Neptune's internal temperature [R3466]. With
-Jupiter it fixes how a sub-Jupiter giant's heat scales with mass
-(L ~ M^1.65)."""
 
 # Brown dwarfs as stars (GEN.252, GEN.549, GEN.948, docs/design/systems/brown-dwarf-state.md): the cooling track (the Baraffe table,
 # `datasets/baraffe_isochrones.py`), the mass function and the map from temperature to spectral type.

@@ -123,7 +123,9 @@ PLANET_DENSITY = {
     "g": (0.69, 1.64)   # Gas Giant: Range from Saturn to Neptune
 }
 
-# Giant-planet mass-radius relation (GEN.34), the shape of Chen & Kipping
+# Giant-planet mass-radius relation (GEN.34; since GEN.1974 an ice giant no longer takes its radius from it: its radius is the
+# structure's at its one-bar temperature, `giant_draw.ice_giant_radius_km`; the relation still sizes a giant moon, a giant of a run
+# without the hydrogen-helium tables, a rogue gas giant and a collision's remnant), the shape of Chen & Kipping
 # (2017, ApJ 834:17): below about 0.4 Jupiter masses a volatile-rich giant
 # grows as R ~ M^0.52 (their "Neptunian" regime, anchored here on Saturn);
 # above it electron degeneracy holds the radius nearly flat, R ~ M^-0.04
