@@ -426,8 +426,8 @@ def test_the_opening_says_how_far_the_cluster_field_is_instead_of_standing_silen
     monkeypatch.setattr(field_job, "ensure_file", making)
     said, clock = [], iter(range(0, 1000, 4))        # each part is 4 seconds after the one before
     wrapper._ensure_cluster_field({"database": {"host": "h", "port": 3306, "user": "u", "database": "galaxy_db"}}, said.append, clock=lambda: next(clock))
-    assert said[0] == "making the cluster field: part 0 of 10 done (0 worked out, 0 kept from before)"
-    assert said[-1] == "making the cluster field: part 10 of 10 done (10 worked out, 0 kept from before)"
+    assert said[0] == "making the cluster field: Part 0 of 10 done (0 worked out, 0 kept from before)"
+    assert said[-1] == "making the cluster field: Part 10 of 10 done (10 worked out, 0 kept from before)"
     assert 4 <= len(said) <= 6, said                  # about one line in four parts, never one for each
 
 

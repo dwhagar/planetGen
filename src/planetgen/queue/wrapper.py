@@ -130,7 +130,7 @@ def _ensure_cluster_field(params, say=None, clock=time.monotonic):
         if say is None or (0 < done < total and last[0] is not None and now - last[0] < CLUSTER_FIELD_SAY_SECONDS):
             return
         last[0] = now
-        say(f"making the cluster field: part {done:,} of {total:,} done ({built:,} worked out, {cached:,} kept from before)")
+        say(f"making the cluster field: {logrecord.counting_text('Part', f'{done:,}', f'{total:,}')} done ({built:,} worked out, {cached:,} kept from before)")
     try:
         from planetgen.db import store
         from planetgen.galaxy import field_job
