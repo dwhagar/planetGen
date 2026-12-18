@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5201+db291.gen150.api15] - 2026-12-18
+
+**Headline:** A regular moon now orbits in its local Laplace plane (its planet's equator close in, its planet's orbit plane far out, as our Moon does) in place of always in its planet's equator, and a locked moon's tilt is measured against that plane, so a moon far from a tipped planet is no longer put in a plane the physics rules out.
+
+### Fixed
+- GEN.2045: `planets.orient_moons` set every moon in its planet's equator. The pole of a moon's orbit circles the Laplace pole, the plane where the pull of the planet's bulge and the pull of the star balance (`w_J sin(2 theta) = w_s sin(2 (eps - theta))` for the planet's obliquity `eps`, [R5224]): where the star's pull wins that is the planet's orbit plane, and a regular moon (one that formed where it is: a disk, impact, ring or binary moon) lies in it, because the disk it came from was held there (stand-in KZ5 already read the moon's stored inclination as its free one on this footing). A moon of a planet tipped 95 degrees, 0.003 AU out, had been put 80 to 115 degrees from the plane it must hold, and `locked_moon_tilt_deg` took its 22-degree inclination to the equator as the amplitude of its node regression (seed 50087's Eljizos IIa was given 54.3 degrees). Now `orient_moons` turns each regular moon onto `cassini_state.moon_laplace_pole` (the solver is the Kozai module's `laplace_tilt_rad`, reused); a captured moon keeps the equator, the irregular moons keep their own frames; `spin.moon_orbit_normal` reads the moon's frame. The Laplace pole stays on the side of the planet's spin axis, so a moon still goes round the way its planet turns. The tilt is the Cassini relation for the regression `sqrt((w_J cos^2 theta + w_s cos^2 (eps - theta)) (w_J cos 2 theta + w_s cos 2 (eps - theta)))` of the moon's pole about the Laplace pole, at the moon's angle from it (`cassini_state.laplace_pole`; `planets._laplace_planes` passes the three vectors). A moon inside the Laplace radius is where it was. Tests: `tests/test_cassini_state.py`, `tests/test_settle_obliquity.py`, `tests/test_moon_frame.py`.
+
+generation-affects: fill
+
 ## [8.0.5200+db291.gen150.api15] - 2026-12-18
 
 **Headline:** A world that needs a powered frame for its gravity no longer reads Blue or Green for habitability.
