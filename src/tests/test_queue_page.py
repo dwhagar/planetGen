@@ -202,6 +202,19 @@ def test_clear_finished_deletes_every_finished_run_and_keeps_the_live_one(web_ap
     assert "work.clear" in _audit(control_config)
 
 
+def test_clear_all_cancels_and_deletes_the_live_run_too(web_app, admin_client, control_config, conn):
+    """A run nobody can finish (held, or live with no one following) stands in the way of the next: one button takes every run's record, whatever its state."""
+    old = _run(conn, title="Old run")
+    runrecord.finish_run(conn, old, "done")
+    _run(conn, title="Still going")
+    page = admin_client.get("/admin/queue/confirm/clear-all")
+    assert page.status_code == 200 and "Clear ALL runs" in page.get_data(as_text=True)
+    assert "Clear ALL runs" in admin_client.get("/admin/queue").get_data(as_text=True)
+    assert _post(web_app, admin_client, action="clear-all", run="").status_code == 303
+    assert admin_client.get("/api/admin/work").get_json()["total"] == 0
+    assert "work.clear" in _audit(control_config)
+
+
 def test_the_time_left_and_the_progress_read_as_words():
     estimate = {"seconds": 125.0, "stalled": False}
     low, high = progress_rate.eta_range(125.0)

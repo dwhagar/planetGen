@@ -359,6 +359,18 @@ def clear_finished():
     return jsonify({"cleared": cleared})
 
 
+@bp.route("/clear-all", methods=["POST"])
+@require_admin(fresh=True)
+def clear_all():
+    """`POST /api/admin/work/clear-all` cancels every run that is not over, held ones included, and deletes every run's record. `{"canceled": <count>, "cleared": <count>}`."""
+    connection = _connection()
+    if connection is None:
+        raise ApiError("Redis is not answering.", 503)
+    canceled, cleared = runcontrol.clear_all(connection, who=g.admin_user["username"])
+    audit("work.clear", detail=f"all runs: {canceled} canceled, {cleared} deleted")
+    return jsonify({"canceled": canceled, "cleared": cleared})
+
+
 @bp.route("/queue", methods=["POST"])
 @require_admin(fresh=True)
 def queue():

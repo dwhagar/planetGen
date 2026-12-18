@@ -1142,7 +1142,9 @@ forced credential change. They back the admin stats page
   Answers `{"ok": bool, "canceled": n, "stopped": n}`.
   `POST /api/admin/work/<id>/delete` deletes a finished run's record;
   `POST /api/admin/work/clear-finished` deletes every finished run and
-  answers `{"cleared": count}`. `POST /api/admin/work/queue`
+  answers `{"cleared": count}`; `POST /api/admin/work/clear-all` cancels every
+  run that is not over (held ones too) and deletes every run's record, and
+  answers `{"canceled": count, "cleared": count}`. `POST /api/admin/work/queue`
   `{"action": "pause"|"resume"}` pauses the whole queue (a flag in Redis,
   `planetgen:queue:paused`: the workers of a run's units and of the maintenance work take no job
   until it is cleared, a unit already running finishes, and the two API lanes are never held; PERF.152)

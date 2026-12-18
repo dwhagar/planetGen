@@ -14,6 +14,7 @@ import dataclasses
 import json
 import os
 import pickle
+import types
 
 import pytest
 
@@ -405,14 +406,39 @@ def test_ensure_file_has_nothing_to_make_for_a_galaxy_without_clusters(mysql_con
 def test_a_stage_whose_workers_read_the_shape_gets_the_field_made_before_it_is_cut(monkeypatch):
     from planetgen.queue import wrapper
     made = []
-    monkeypatch.setattr(field_job, "ensure_file", lambda config: made.append(config.database))
+    monkeypatch.setattr(field_job, "ensure_file", lambda config, progress=None: made.append(config.database))
     named = {"host": "h", "port": 3306, "user": "u", "database": "galaxy_db"}
     wrapper._ensure_cluster_field({"database": named})
     assert made == ["galaxy_db"]
     wrapper._ensure_cluster_field({})                                                           # a command with no database
     assert made == ["galaxy_db"]
-    monkeypatch.setattr(field_job, "ensure_file", lambda config: (_ for _ in ()).throw(RuntimeError("no room")))
+    monkeypatch.setattr(field_job, "ensure_file", lambda config, progress=None: (_ for _ in ()).throw(RuntimeError("no room")))
     wrapper._ensure_cluster_field({"database": named})                                          # best effort: the stage goes on
+
+
+def test_the_opening_says_how_far_the_cluster_field_is_instead_of_standing_silent(monkeypatch):
+    """Making the field in the process that cuts a stage took hours on a big galaxy and the log said nothing for all of it: it says the parts done at the first, the last and every 15 seconds between."""
+    from planetgen.queue import wrapper
+
+    def making(config, progress=None):
+        for done in range(0, 11):
+            progress(done, 10, done, 0)
+    monkeypatch.setattr(field_job, "ensure_file", making)
+    said, clock = [], iter(range(0, 1000, 4))        # each part is 4 seconds after the one before
+    wrapper._ensure_cluster_field({"database": {"host": "h", "port": 3306, "user": "u", "database": "galaxy_db"}}, said.append, clock=lambda: next(clock))
+    assert said[0] == "making the cluster field: part 0 of 10 done (0 worked out, 0 kept from before)"
+    assert said[-1] == "making the cluster field: part 10 of 10 done (10 worked out, 0 kept from before)"
+    assert 4 <= len(said) <= 6, said                  # about one line in four parts, never one for each
+
+
+def test_warm_inline_reports_each_part_it_finishes(mysql_config, monkeypatch):
+    units = [({"part": index}, 1.0) for index in range(3)]
+    monkeypatch.setattr(field_job, "expand_field", lambda params: types.SimpleNamespace(units=units, plan=None))
+    monkeypatch.setattr(field_job, "run_unit", lambda args: {"built": 1, "cached": 0})
+    monkeypatch.setattr(field_job, "conclude_field", lambda *args: None)
+    seen = []
+    assert field_job.warm_inline("db", lambda *step: seen.append(step)) == (3, 0)
+    assert seen == [(0, 3, 0, 0), (1, 3, 1, 0), (2, 3, 2, 0), (3, 3, 3, 0)]
 
 
 def test_only_the_stages_whose_units_read_the_shape_ask_for_the_field():
