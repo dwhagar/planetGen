@@ -136,9 +136,13 @@ class Planet(PlanetaryObject):
                                          plane, in degrees, relative to its
                                          primary's reference plane: a
                                          planet's, the star's; a moon's, the
-                                         equator of its planet (GEN.1352,
-                                         `planets.orient_moons` sets its
-                                         position and velocity in the
+                                         plane its orbit is held to (GEN.1352,
+                                         GEN.2045): its local Laplace plane for
+                                         a regular moon, which is its planet's
+                                         equator close in and its planet's
+                                         orbit plane far out, the equator for
+                                         a captured one (`planets.orient_moons`
+                                         sets its position and velocity in the
                                          system's frame by it).
         orbital_ascending_node_deg (float): The longitude of the ascending
                                             node, in degrees -- together
