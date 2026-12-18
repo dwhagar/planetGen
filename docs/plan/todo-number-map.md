@@ -13,18 +13,18 @@ release is stamped.
 
 | Category | Next free ID |
 |---|---|
-| UX | UX.353 |
+| UX | UX.364 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2070 |
+| GEN | GEN.2081 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
-| ADM | ADM.163 |
+| ADM | ADM.166 |
 | SEC | SEC.76 |
-| TEST | TEST.965 |
+| TEST | TEST.970 |
 | USR | USR.33 |
-| OPS | OPS.413 |
+| OPS | OPS.422 |
 | DOC | DOC.130 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
@@ -2348,6 +2348,9 @@ Parents marked "new parent" had no old number of their own.
 | ADM.160 | (bug) The backup download reads the whole archive into memory and may be cached | none | open (bug hunt) |
 | ADM.161 | (bug) Settings float options accept infinity | none | done (PR 7814, 2026-12-10) |
 | ADM.162 | (bug) planetgen config dies at import on a refused config.json | none | open (bug hunt) |
+| ADM.163 | Admin database search that bypasses the job queue | none | open (unassigned) |
+| ADM.164 | An Orbital update admin section | none | open (unassigned) |
+| ADM.165 | A Downloaded data admin page | none | open (unassigned) |
 | MAP.407 | A database with only migration bookkeeping answers 404 'no page at this address' on every page instead of saying there is no galaxy yet (bug, low) | none | done, PR #5688 |
 | MAP.408 | The Galaxy Map key has no line for the globular cluster layer (bug) | none | done, PR #5688 |
 | MAP.1 | Galaxy Map follow-ups (edge cases) | 11 (2026-09-30 16:44Z); 12 (2026-09-30 16:49Z to 18:09Z); 19 (2026-09-30 18:14Z to 2026-10-01 04:16Z) | done in 7.42.1, PR #168 |
@@ -3255,6 +3258,15 @@ Parents marked "new parent" had no old number of their own.
 | OPS.410 | (bug) check-steps with --steps-json fails with a Python error on text that is not a list | none | open (unassigned) |
 | OPS.411 | (bug) The pressure report names its kills file from the last dot of the path | none | open (unassigned) |
 | OPS.412 | (bug) check-db exits 1 for a usage error | none | open (unassigned) |
+| OPS.413 | (bug) The stage number differs in three places and the description sticks at stage 4 | none | open (unassigned) |
+| OPS.414 | (bug) The massive-stars stage opening hangs after the backfill, and Resume run prints nothing | none | open (unassigned) |
+| OPS.415 | (bug) A cache warm-up must wait and retry while the galaxy is locked | none | open (unassigned) |
+| OPS.416 | (bug) Only one held warm-up may exist | none | open (unassigned) |
+| OPS.417 | The admin Clear button wipes errors, past job logs and all runs, and keeps timings | none | open (unassigned) |
+| OPS.418 | A setting for days to keep old job data | none | open (unassigned) |
+| OPS.419 | (bug) The backfill shows no progress bar in debug mode | none | open (unassigned) |
+| OPS.420 | (bug) Stale waiting queue rows 28 to 32 days old never clear | none | open (unassigned) |
+| OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | open (unassigned) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -4577,6 +4589,17 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2067 | (bug) A held moon's eccentricity is more than its heated mantle can sustain | none | open (unassigned, PR 7850) |
 | GEN.2068 | (bug) A gas giant's day is drawn with no breakup check | none | open (unassigned) |
 | GEN.2069 | (bug) The rocky spin cap is past what a balanced body holds | none | open (unassigned) |
+| GEN.2070 | (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries | none | open (unassigned) |
+| GEN.2071 | Reduce Tidally Locked Worlds: a generation setting, on by default | none | open (unassigned) |
+| GEN.2072 | (bug) The class digit is not in the help | none | open (unassigned) |
+| GEN.2073 | The life section says why a world has no animal, plant or sentient life | none | open (unassigned) |
+| GEN.2074 | Life Abundance slider (energy scale on life) | none | done (PR 7856, 2026-12-18) |
+| GEN.2075 | Rogue planets get a letter class like any other world | none | open (unassigned) |
+| GEN.2076 | Planet Material slider: scales the material that accretes into the planets around a star | none | open (unassigned, PR 7858) |
+| GEN.2077 | The first system of a run that makes more than one system is a large, bright star | none | open (unassigned) |
+| GEN.2078 | (bug) Relative humidity clamps at 99 percent on a hot ocean world | none | open (unassigned) |
+| GEN.2079 | (bug) Ocean pH and water activity ignore temperature and air | none | open (unassigned) |
+| GEN.2080 | (bug) kept_shares raises ZeroDivisionError for a denormal trace share | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -5643,7 +5666,7 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.932 | Function tests of the job engine's small functions | none | open (bug hunt) |
 | TEST.933 | Function tests of the job engine's judges | none | open (bug hunt) |
 | TEST.934 | (bug) test_commands_touch_only_what_they_declare takes about 29 minutes against 900 s | none | done (PR 7742, 2026-12-09) |
-| TEST.935 | (bug) 16 of 310 test names cited in stand-in-values.md do not exist | none | open (unassigned, PR 7736) |
+| TEST.935 | (bug) 16 of 310 test names cited in stand-in-values.md do not exist | none | done (PR 7736, 2026-12-16) |
 | TEST.936 | (bug) rich_galaxy_cache.key_of hashes comments and templates | none | open (unassigned) |
 | TEST.937 | (bug) The site_db build takes 1,140 s against 900 s on a 4-core box | none | open (unassigned) |
 | TEST.938 | (bug) test_near builds its galaxy per test from random sectors | none | open (unassigned) |
@@ -5673,6 +5696,11 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.962 | (bug) The guard list misses test_old_schema_fixtures_kept | none | done (PR 7842, 2026-12-10) |
 | TEST.963 | (bug) The world-requested redraw baseline is stale | none | open (unassigned) |
 | TEST.964 | (bug) redraw_rates.unregistered_kinds misses kinds with no ceiling | none | open (unassigned) |
+| TEST.965 | (bug) The hosted full suite does not finish and its slow files are skipped | none | open (unassigned) |
+| TEST.966 | (bug) test_deploy_scripts and the linux-update job fail on non-root log folder warnings | none | open (unassigned) |
+| TEST.967 | (bug) test_helium_fractionation is red on the hosted runner | none | open (unassigned) |
+| TEST.968 | Rerun the 400-system Class M meter and the near-miss table after Trains 75 and 76 | none | open (unassigned) |
+| TEST.969 | (bug) test_sweep_atmosphere's temperature rule is red on main | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |
@@ -5904,6 +5932,17 @@ Each citation below resolves to one item by its date.
 | UX.350 | (bug) The preview card is written non-atomically | none | open (bug hunt) |
 | UX.351 | (bug) The list jump box misses rows | none | open (bug hunt) |
 | UX.352 | (bug) The References pages mark a star's type, a page number and a suspended hyphen as formulas | none | open (unassigned) |
+| UX.353 | (bug) The planet page life summary is a list written as a paragraph | none | open (unassigned) |
+| UX.354 | (bug) The life detail legend shows raw HTML as text | none | open (unassigned) |
+| UX.355 | (bug) The life history lists are 37 lines of repeated text | none | open (unassigned) |
+| UX.356 | Admin option to override the generation lock-out on any section | none | open (unassigned) |
+| UX.357 | (bug) The gas giant page prints rows of zero | none | open (unassigned) |
+| UX.358 | (bug) Stellar energy received shows the usable share, not the starlight | none | open (unassigned) |
+| UX.359 | The job queue sits at the top of the Jobs page, with a better menu | none | open (unassigned) |
+| UX.360 | A Machine data page: memory, timings, disk, Linux version, URLs | none | open (unassigned) |
+| UX.361 | A DB data page: size, disk left small, space remaining large | none | open (unassigned) |
+| UX.362 | A Generated stats page: a big table of every type created | none | open (unassigned) |
+| UX.363 | The galaxy map zooms to the generated region at the closest zoom that shows it cleanly | none | open (unassigned) |
 
 ### Code tags `TODO(<area> #N)`
 

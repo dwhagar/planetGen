@@ -1017,6 +1017,61 @@ with `clamp()`.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, bug hunt queue.
   Filed by the coordinator.
 
+- [ ] **UX.353 (bug) The planet page life summary is a list written as a paragraph**
+  Boss, 6:35 PM EST 12-16: the summary (Life here is Class 1a ... Also living here ... Conditions suit ...) reads as a paragraph; render it as lists. Same work as UX.354, UX.355 and GEN.2073.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.354 (bug) The life detail legend shows raw HTML as text**
+  Boss, 6:35 PM EST 12-16: the stage key and the mass extinction key print markup such as `<li><span class=life-air-key life-air-stage-key>` as text; fix the escaping.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.355 (bug) The life history lists are 37 lines of repeated text**
+  Boss, 6:37 PM EST 12-16: the Mass extinctions bulleted list and the ages of life numbered list (one line per extinction, repeated text, 4.51 to now Gyr, 1.50 to 1.50) want one table (age, cause, percent killed, age of life span, length) or a timeline.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.356 Admin option to override the generation lock-out on any section**
+  Boss, 5:31 PM EST 12-17: an admin-only option that overrides the generation lock-out on any section and forces entry into the sector, galaxy, search and so on.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.357 (bug) The gas giant page prints rows of zero**
+  Boss, 5:34 PM EST 12-17: the Class I page prints lines like Most germane the gas can hold 0.000 molecules per hydrogen atom at most for arsine, hydrogen selenide, MgH, CaH, NaH, LiCl, LiF, AlCl, PN and phosphaethyne. Drop all-zero rows or collapse them into one Negligible line, and show small values in scientific notation.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.358 (bug) Stellar energy received shows the usable share, not the starlight**
+  Algini Sratas II (12-18): the row shows the 6 percent LIGHT_SHARE (68.3 W/m2, `habitability_world.energy_flux_w_m2`, life's usable power) where the real starlight is 1,138 W/m2. Show the real flux and name the usable share separately.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.359 The job queue sits at the top of the Jobs page, with a better menu**
+  Boss, 1:05 PM EST 12-18 (admin redesign, item 1): the job queue at the top of the Jobs page with a better menu there; the pure data that sits there now moves to the new Data pages (UX.360 to UX.362).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.360 A Machine data page: memory, timings, disk, Linux version, URLs**
+  Boss, 12-18 (admin redesign, item 2): a Data page for the machine it runs on.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.361 A DB data page: size, disk left small, space remaining large**
+  Boss, 12-18 (admin redesign, item 2): the database size; the disk left in a small font and the space remaining in a large font.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.362 A Generated stats page: a big table of every type created**
+  Boss, 12-18 (admin redesign, item 2): every type created with its count, and the unique names, which move here from the Jobs page.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **UX.363 The galaxy map zooms to the generated region at the closest zoom that shows it cleanly**
+  Boss, 1:38 PM EST 12-18: the Galaxy Map opens zoomed to the region or regions that were generated, at the closest zoom that shows the generated areas cleanly. No earlier map auto-zoom item exists.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
 ## MAP: Galaxy Map, Sector Map, System Map
 
 MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
@@ -6524,6 +6579,56 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned.
   Filed by the coordinator.
 
+- [ ] **GEN.2070 (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries**
+  Found by the GitHub full-suite run (12-16). Check first whether it is red on main as well as on the hosted runner; a real code red if so (the air solve past its ceiling for a hot close pair). Never raise the ceiling or the test's cap.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2071 Reduce Tidally Locked Worlds: a generation setting, on by default**
+  Boss, 6:17 PM EST 12-16: too many planets come out tidally locked (see the closed thread Check too many tidally locked planets and GEN.2042). A setting in the generation settings section, default ON, with text that says plainly what it does: it artificially reduces how many worlds are tidally locked. Registered in GEN.725 as a stand-in with its tier and tweak level, since it is a tuning knob and not physics. Comes right after Train 75.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2072 (bug) The class digit is not in the help**
+  Boss, 6:23 PM EST 12-16: add a Class codes: the digit table to `classes.html`, pointers from `class.html` and `class_type.html`, an optional ? link beside the code in `planet_summary.py` (about lines 21 to 26), and name the limiting domain for the digit 9.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2073 The life section says why a world has no animal, plant or sentient life**
+  Boss, 6:35 PM EST 12-16: the detailed life section states why there is no animal, plant or sentient life, and whether life there is still evolving and has not arrived yet. Combine with UX.353 to UX.355 (the life section's page work).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2075 Rogue planets get a letter class like any other world**
+  Boss, 5:29 PM EST 12-17: a rogue planet carries a class letter and digit the way a planet of a star does, from the same classing code (reuse it, no second table).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2076 Planet Material slider: scales the material that accretes into the planets around a star**
+  Boss, 5:12 AM EST 12-18: a slider beside the Life Abundance slider (GEN.2074), range -1 to +1, 0 = today (identical draws, no golden or epoch renewal), factor 2^setting on the disk solids; stand-ins DM1 and DM2 in 6.303. Built as PR 7858 (ready to merge; the hosted CI red is only the downloads CeilingReached, not the slider). Sweep: reports at /mnt/project-files/material-slider/sweep-2026-12-18.md.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned, PR 7858. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2077 The first system of a run that makes more than one system is a large, bright star**
+  Boss, 5:13 AM EST 12-18: in any run that generates more than one star system, the first system generated is a large, bright star. Touches generated output and the first-system order, so it is a lock item; it asks for a star class, not a fixed system (NO FIXED CONTENT).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned, lock. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2078 (bug) Relative humidity clamps at 99 percent on a hot ocean world**
+  From the Algini Sratas II check (12-18): `habitability_world.saturation_kpa` uses the Magnus fit, valid to 60 C, so a 600 K ocean world stores 0.99 where the real value is about 0.77 (`surface_air.RELATIVE_HUMIDITY`). Use the real saturation curve (reuse the water vapor-pressure law the air code already holds). Found in Boss's Algini Sratas II paste.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2079 (bug) Ocean pH and water activity ignore temperature and air**
+  `hydrosphere.OCEAN_CHEMISTRY` draws pH and activity from the class range, so a hot CO2 sea is not acidic (Algini Sratas II, 12-18). Draw them from the temperature and the dissolved air.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **GEN.2080 (bug) kept_shares raises ZeroDivisionError for a denormal trace share**
+  `thermosphere.kept_shares` divides by a trace share that underflows to a denormal; test_radius_valley failed on Train 75 with it. The fix is a commit on the Train 75 branch (named GEN.2080 there); this item holds the id.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned, Train 75. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
 ## PERF: Speed, caching, bulk generation and parallel work
 
 - [ ] **PERF.35 An interval or chunk ledger for untouched sectors once block-first backfill lands**
@@ -8330,6 +8435,21 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-10): bug hunt, patch.
   Filed by the TODO thread.
 
+- [ ] **ADM.163 Admin database search that bypasses the job queue**
+  Boss, 1:05 PM EST 12-18 (admin redesign, item 3): replaces the what has been made so far link. Default view is the last changed 50 per page; a search bar takes field directives (planet-class, star-class, stars:N), with built-in help and Discord-style autocomplete. It reads the database directly, never through the job queue.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **ADM.164 An Orbital update admin section**
+  Boss, 12-18 (admin redesign, item 5): shows what the last orbital update changed and can run it by hand.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **ADM.165 A Downloaded data admin page**
+  Boss, 1:33 PM EST 12-18 (admin redesign): each downloaded dataset has its own download, delete and backup buttons, plus global versions of the same, for backups and offline installs.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
 ## SEC: Security
 
 The login protection of 2026-10-01 (SEC.1, SEC.20 to
@@ -9588,11 +9708,6 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-09): bug hunt, job engine PR 3.
   Filed by the TODO thread.
 
-- [ ] **TEST.935 (bug) 16 of 310 test names cited in stand-in-values.md do not exist**
-  Fix every citation and add a guard that each cited test exists.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, PR 7736 (was Lane 14).
-  Filed by the TODO thread.
-
 - [ ] **TEST.936 (bug) rich_galaxy_cache.key_of hashes comments and templates**
   Every PR rebuilds the rich galaxy (over an hour). The key must hash only what changes the built galaxy.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 13).
@@ -9666,6 +9781,31 @@ clears each one.
 - [ ] **TEST.964 (bug) redraw_rates.unregistered_kinds misses kinds with no ceiling**
   It checks only KINDS, not kinds with no ceiling in their group, so it does not do what its docstring says; `disk_edge.scatter` fired 24 times in 12 systems unchecked (bug hunt find 96). Beside TEST.926.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned.
+  Filed by the coordinator.
+
+- [ ] **TEST.965 (bug) The hosted full suite does not finish and its slow files are skipped**
+  From PR 7855 (12-16): even at 32 shards the full suite on GitHub's runners does not finish in the job cap, and `scripts/data/hosted_skip.txt` lists 12 files skipped in the PR check. Fix with TEST.936 (narrow the dump key) plus a cached dump; never raise a hang limit.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **TEST.966 (bug) test_deploy_scripts and the linux-update job fail on non-root log folder warnings**
+  On a hosted runner the tests run as a non-root user and the log folder ownership warnings fail them (PR 7855 notes).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **TEST.967 (bug) test_helium_fractionation is red on the hosted runner**
+  0.268 against the 1.1 x 0.245 bound; check whether it is red on main or only on the platform.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **TEST.968 Rerun the 400-system Class M meter and the near-miss table after Trains 75 and 76**
+  Boss chose HOLD on the fix-layer card (5:49 AM EST 12-18). After both trains merge, rerun the meter and the near-miss table (reports/fix-layer-2026-12-18/, nearmiss.py, groups.py), then ask Boss again whether to build the switchable fix search. Beside the census Boss asked for when Train 75 merges.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **TEST.969 (bug) test_sweep_atmosphere's temperature rule is red on main**
+  Found by the Train 75 gate thread (11:02 PM EST 12-16). Its aerosol-airless red was fixed on the train; this one is on main as well.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
 ## USR: User accounts
@@ -10485,6 +10625,51 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
 - [ ] **OPS.412 (bug) check-db exits 1 for a usage error**
   `run_check_db`'s two usage errors should exit `db_check.EXIT_UNCHECKED` (2), not 1 (bug hunt find 93). Not built; the probe is in the bug hunt's findings.md.
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, bug hunt queue.
+  Filed by the coordinator.
+
+- [ ] **OPS.413 (bug) The stage number differs in three places and the description sticks at stage 4**
+  Boss, 12-18: the run header says Stage 4 of 23, the run list 8 of 20 and the log 11 of 23; the description stays on stage 4 while the log shows later stages. One stage number, one total, one description, everywhere. Thread Fix stalled massive-stars stage.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned, thread Fix stalled massive-stars stage. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.414 (bug) The massive-stars stage opening hangs after the backfill, and Resume run prints nothing**
+  New-galaxy log job-20261215-220737-0244 stalls after the Stage 11 backfill with Waiting for plan of stage 9: job opening of stage mass for 6 h and more, no counts; Resume run of finish-run 20261215-220948-9816eb52 prints only self-tuning lines, then nothing for 15 minutes or more, and gives no wait reason. Needs a box to reproduce. Thread Fix stalled massive-stars stage (running).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned, thread Fix stalled massive-stars stage. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.415 (bug) A cache warm-up must wait and retry while the galaxy is locked**
+  The warm-up failed at 12:03 AM EST 12-18 because /galaxy answered 503 during generation, and the run was held. It waits and retries on a 503 while the galaxy is locked instead of failing.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.416 (bug) Only one held warm-up may exist**
+  8 or more held warm-up runs piled up since 12-12 (every warm-up failed on the /galaxy 503). Boss: only one held warm-up at a time.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.417 The admin Clear button wipes errors, past job logs and all runs, and keeps timings**
+  Boss, 12-18: a Clear button on the queue page that clears errors, past job logs and ALL runs including held ones to a clean job list, but keeps the timings and the learned claims. Part one rides the thread Fix stalled massive-stars stage.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.418 A setting for days to keep old job data**
+  Boss, 12-18: the last job of each job type is always kept; the others are deleted after the setting's days, default 30; 0 keeps everything; the maximum is the largest unsigned integer.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.419 (bug) The backfill shows no progress bar in debug mode**
+  Run 103 sat at Bright-star backfill 923 of 935 units for 6 h with the page reading not answering. Thread Fix stalled massive-stars stage.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned, thread Fix stalled massive-stars stage. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.420 (bug) Stale waiting queue rows 28 to 32 days old never clear**
+  597 waiting bulk and maintenance jobs 28 to 32 days old are never cleared (queue page, 12-18). Pairs with OPS.418.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
+- [ ] **OPS.421 (bug) test_example_files_lint reports the runner image's own systemd units**
+  On GitHub's runner image systemd-analyze reports the host's own units (10 failures); the lint must read only the repo's example files (PR 7855 notes).
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
 ## DOC: Documentation

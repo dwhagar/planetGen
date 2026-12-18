@@ -641,6 +641,44 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | API.61 | (bug) The sky route keeps the lowest ids, not the brightest | none | TODO, 2026-12-15 |
 | API.62 | (bug) A polity's systems list sorts by name when order alone is given | none | TODO, 2026-12-15 |
 | UX.352 | (bug) The References pages mark a star's type, a page number and a suspended hyphen as formulas | none | TODO, 2026-12-15 |
+| GEN.2070 | (bug) test_binary_pair_age_and_mass raises CeilingReached from air_final for B3V and A0V binaries | none | TODO, 2026-12-18 |
+| GEN.2071 | Reduce Tidally Locked Worlds: a generation setting, on by default | none | TODO, 2026-12-18 |
+| GEN.2072 | (bug) The class digit is not in the help | none | TODO, 2026-12-18 |
+| GEN.2073 | The life section says why a world has no animal, plant or sentient life | none | TODO, 2026-12-18 |
+| GEN.2075 | Rogue planets get a letter class like any other world | none | TODO, 2026-12-18 |
+| GEN.2076 | Planet Material slider: scales the material that accretes into the planets around a star | none | TODO, 2026-12-18 |
+| GEN.2077 | The first system of a run that makes more than one system is a large, bright star | none | TODO, 2026-12-18 |
+| GEN.2078 | (bug) Relative humidity clamps at 99 percent on a hot ocean world | none | TODO, 2026-12-18 |
+| GEN.2079 | (bug) Ocean pH and water activity ignore temperature and air | none | TODO, 2026-12-18 |
+| GEN.2080 | (bug) kept_shares raises ZeroDivisionError for a denormal trace share | none | TODO, 2026-12-18 |
+| UX.353 | (bug) The planet page life summary is a list written as a paragraph | none | TODO, 2026-12-18 |
+| UX.354 | (bug) The life detail legend shows raw HTML as text | none | TODO, 2026-12-18 |
+| UX.355 | (bug) The life history lists are 37 lines of repeated text | none | TODO, 2026-12-18 |
+| UX.356 | Admin option to override the generation lock-out on any section | none | TODO, 2026-12-18 |
+| UX.357 | (bug) The gas giant page prints rows of zero | none | TODO, 2026-12-18 |
+| UX.358 | (bug) Stellar energy received shows the usable share, not the starlight | none | TODO, 2026-12-18 |
+| UX.359 | The job queue sits at the top of the Jobs page, with a better menu | none | TODO, 2026-12-18 |
+| UX.360 | A Machine data page: memory, timings, disk, Linux version, URLs | none | TODO, 2026-12-18 |
+| UX.361 | A DB data page: size, disk left small, space remaining large | none | TODO, 2026-12-18 |
+| UX.362 | A Generated stats page: a big table of every type created | none | TODO, 2026-12-18 |
+| UX.363 | The galaxy map zooms to the generated region at the closest zoom that shows it cleanly | none | TODO, 2026-12-18 |
+| ADM.163 | Admin database search that bypasses the job queue | none | TODO, 2026-12-18 |
+| ADM.164 | An Orbital update admin section | none | TODO, 2026-12-18 |
+| ADM.165 | A Downloaded data admin page | none | TODO, 2026-12-18 |
+| TEST.965 | (bug) The hosted full suite does not finish and its slow files are skipped | none | TODO, 2026-12-18 |
+| TEST.966 | (bug) test_deploy_scripts and the linux-update job fail on non-root log folder warnings | none | TODO, 2026-12-18 |
+| TEST.967 | (bug) test_helium_fractionation is red on the hosted runner | none | TODO, 2026-12-18 |
+| TEST.968 | Rerun the 400-system Class M meter and the near-miss table after Trains 75 and 76 | none | TODO, 2026-12-18 |
+| TEST.969 | (bug) test_sweep_atmosphere's temperature rule is red on main | none | TODO, 2026-12-18 |
+| OPS.413 | (bug) The stage number differs in three places and the description sticks at stage 4 | none | TODO, 2026-12-18 |
+| OPS.414 | (bug) The massive-stars stage opening hangs after the backfill, and Resume run prints nothing | none | TODO, 2026-12-18 |
+| OPS.415 | (bug) A cache warm-up must wait and retry while the galaxy is locked | none | TODO, 2026-12-18 |
+| OPS.416 | (bug) Only one held warm-up may exist | none | TODO, 2026-12-18 |
+| OPS.417 | The admin Clear button wipes errors, past job logs and all runs, and keeps timings | none | TODO, 2026-12-18 |
+| OPS.418 | A setting for days to keep old job data | none | TODO, 2026-12-18 |
+| OPS.419 | (bug) The backfill shows no progress bar in debug mode | none | TODO, 2026-12-18 |
+| OPS.420 | (bug) Stale waiting queue rows 28 to 32 days old never clear | none | TODO, 2026-12-18 |
+| OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | TODO, 2026-12-18 |
 | GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | TODO, 2026-12-10 |
 | GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | TODO, 2026-12-10 |
 | GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | TODO, 2026-12-10 |
