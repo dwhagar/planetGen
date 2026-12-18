@@ -76353,7 +76353,7 @@
             ],
             [
               "Evidence",
-              "design: the isolation mass law (Lissauer 1987, as in the registered outer chain); no change at the default setting; test_planet_material"
+              "design: the isolation mass law, as in the registered outer chain; no change at the default setting; test_planet_material"
             ]
           ],
           "id": "DM2",
