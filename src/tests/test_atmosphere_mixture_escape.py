@@ -134,7 +134,9 @@ def test_no_abiotic_oxygen_world_is_drawn_above_95_percent_oxygen():
     # photolysis leaves: the hydrogen of up to 100 percent of the ocean is lost, but 90 to 99 percent of the oxygen goes with it ([R3946: Sec. 5.2], `OXYGEN_ESCAPE`), against
     # 0.01 to 0.2 carbon per water molecule, so oxygen reaches tens of percent only in the few draws with the most hydrogen lost, the least oxygen escaped and the least carbon
     # (seed 178: 0.98 of the water photolysed, 0.94 of the oxygen escaped, 0.02 carbon per water: 0.31; 6 of 300 draws are over 0.1).
-    assert 0.25 < top <= 0.95 + 1e-12
+    # GEN.2016: the reduced gas's own lack of oxygen (its hydrogen, carbon monoxide and hydrogen sulfide) is no longer scaled down with the carbon ratio but taken whole or by its own element, so the
+    # reduced gases consume more of the oxygen and the top of the 300 draws is 0.19 (seed 179), not 0.31; 5 of 300 are over 0.1.
+    assert 0.15 < top <= 0.95 + 1e-12
 
 
 STEAM_OCEAN_BODY = dict(age_gy=8.8, host_type="K", insolation=1.37, is_moon=False, long_lived_geology=False, luminosity_solar=0.396, mass_earth=0.4446, pressure_bar=4.68,

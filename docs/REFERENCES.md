@@ -8,7 +8,7 @@ References follow the AAS journal and NASA Astrophysics Data System (ADS) style:
 
 This page is written by `scripts/build_references.py` from `docs/reference/references-data.json`; the HTML twin [REFERENCES.html](REFERENCES.html) is built from the same data. Do not edit either by hand.
 
-**5276 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
+**5277 papers and books, 26 datasets with their own DOI, and 46 archives, catalogs and tools. Of the 4,147 author-year citations in the notes, reports and code (30,843 places), 3,854 are tied to a paper above, 286 are labelled as not a paper, and 7 are listed for review.**
 
 ## Contents
 
@@ -5249,6 +5249,7 @@ This page is written by `scripts/build_references.py` from `docs/reference/refer
 - <a id="paper-r4809"></a>**R4809** Yan, P. G. & Babb, J. F. 2023, Fine-structure transitions of Si and S induced by collisions with atomic hydrogen, MNRAS, 522, 1265, doi:10.1093/mnras/stad1050. [paper](https://doi.org/10.1093/mnras/stad1050) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnras/stad1050/abstract)
 - <a id="paper-r4810"></a>**R4810** Yan, Z. & Sanders, J. L. 2025, Denoising Milky Way stellar survey data with normalizing flow models, MNRAS, 540, 2289, doi:10.1093/mnras/staf852. [paper](https://doi.org/10.1093/mnras/staf852) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1093/mnras/staf852/abstract)
 - <a id="paper-r4811"></a>**R4811** Yang, C. C. & Krumholz, M. 2012, THERMAL-INSTABILITY-DRIVEN TURBULENT MIXING IN GALACTIC DISKS. I. EFFECTIVE MIXING OF METALS, ApJ, 758, 48, doi:10.1088/0004-637x/758/1/48. [paper](https://doi.org/10.1088/0004-637x/758/1/48) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1088/0004-637x/758/1/48/abstract)
+- <a id="paper-r5399"></a>**R5399** Yang, J., Boué, G., Fabrycky, D. C., & Abbot, D. S. 2014, STRONG DEPENDENCE OF THE INNER EDGE OF THE HABITABLE ZONE ON PLANETARY ROTATION RATE, ApJ, 787, L2, doi:10.1088/2041-8205/787/1/l2. [paper](https://doi.org/10.1088/2041-8205/787/1/l2) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1088/2041-8205/787/1/l2/abstract)
 - <a id="paper-r4812"></a>**R4812** Yang, J. Y., Xie, J. W., & Zhou, J. L. 2020, Occurrence and Architecture of Kepler Planetary Systems as Functions of Stellar Mass and Effective Temperature, AJ, 159, 164, doi:10.3847/1538-3881/ab7373, arXiv:2002.02840. [paper](https://doi.org/10.3847/1538-3881/ab7373) · [ADS](https://ui.adsabs.harvard.edu/abs/10.3847/1538-3881/ab7373/abstract)
 - <a id="paper-r4813"></a>**R4813** Yang, M., Trizio, E., & Parrinello, M. 2024, Structure and polymerization of liquid sulfur across the λ-transition, Chem. Sci., 15, 3382, doi:10.1039/d3sc06282a, arXiv:2311.04572. [paper](https://doi.org/10.1039/d3sc06282a) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1039/d3sc06282a/abstract)
 - <a id="paper-r4814"></a>**R4814** Yang, R. & Wang, L. 2013, Multi-zone building energy management using intelligent control and optimization, Sustainable Cities and Society, 6, 16, doi:10.1016/j.scs.2012.07.001. [paper](https://doi.org/10.1016/j.scs.2012.07.001) · [ADS](https://ui.adsabs.harvard.edu/abs/10.1016/j.scs.2012.07.001/abstract)

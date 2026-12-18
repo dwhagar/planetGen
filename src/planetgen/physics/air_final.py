@@ -17,7 +17,7 @@ import os
 from typing import Optional
 
 from planetgen import tuning
-from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, gases, ground_albedo, oddities, orbits, surface_air
+from planetgen.physics import air_branches, air_history, air_record, climate_draws, constants, gases, ground_albedo, oddities, runaway_history, surface_air
 from planetgen.physics import unit_registry as units
 from planetgen.util import log
 
@@ -51,7 +51,7 @@ class FinalAir:
 def past_runaway_with_water(planet, starlight_w_m2, surface_w):
     """
     Whether the body holds surface water under starlight past its runaway greenhouse limit (GEN.1238): an effective flux (in the Sun's at the
-    Earth, `starlight_w_m2` over `RUNAWAY_FLUX_REFERENCE_W_M2`) above `orbits.runaway_greenhouse_flux` of the star's temperature and the body's mass,
+    Earth, `starlight_w_m2` over `RUNAWAY_FLUX_REFERENCE_W_M2`) above `orbits.runaway_limit_flux` of the star's temperature, the body's mass and its rotation (`runaway_history.limit_flux_of`, GEN.2013),
     the limit the water-loss history already follows (`runaway_history`, GEN.639). Past it no ocean can stand, but the air's fixed point has two
     answers there (a cool air with a few bar of vapor, whose greenhouse the table gives no limit to, and the steam air that holds the water),
     and which one it finds depends on where it starts, so a body past the limit starts hot and finds the steam one; a body below it, or with no
@@ -60,7 +60,7 @@ def past_runaway_with_water(planet, starlight_w_m2, surface_w):
     if not surface_w or planet.body_type == "g" or not getattr(planet.star, "temperature", None) or not planet.mass:
         return False
     effective = starlight_w_m2 / tuning.RUNAWAY_FLUX_REFERENCE_W_M2
-    return effective > orbits.runaway_greenhouse_flux(planet.star.temperature, units.converter("kg", "Mearth")(planet.mass))
+    return effective > runaway_history.limit_flux_of(planet, planet.star.temperature, units.converter("kg", "Mearth")(planet.mass))
 
 
 def has_column_gas(partials_pa):

@@ -27,7 +27,7 @@ def _body(mass_earth=1.0, temperature_k=3400.0, own_w_m2=0.0, tidal_w_m2=0.0):
 
 
 def test_steam_is_possible_only_past_the_runaway_limit_of_the_star_and_the_mass():
-    limit = orbits.runaway_greenhouse_flux(3400.0, 6.0)
+    limit = orbits.runaway_limit_flux(3400.0, 6.0)      # GEN.2013: a stand-in body spins fast, so the limit is the 3D one of a fast rotator
     s = tuning.RUNAWAY_FLUX_REFERENCE_W_M2
     body = _body(mass_earth=6.0)
     assert sa._steam_possible(body, 0.3, 1.2 * limit * s)
@@ -36,7 +36,7 @@ def test_steam_is_possible_only_past_the_runaway_limit_of_the_star_and_the_mass(
 
 
 def test_the_heat_of_the_body_counts_toward_the_limit_as_the_starlight_that_would_absorb_the_same():
-    limit = orbits.runaway_greenhouse_flux(3400.0, 6.0)
+    limit = orbits.runaway_limit_flux(3400.0, 6.0)      # GEN.2013: a stand-in body spins fast, so the limit is the 3D one of a fast rotator
     s = tuning.RUNAWAY_FLUX_REFERENCE_W_M2
     at_limit_w_m2 = limit * s * (1.0 - 0.3) / 4.0                  # what the body absorbs at the limit
     assert sa._steam_possible(_body(mass_earth=6.0, tidal_w_m2=1.1 * at_limit_w_m2), 0.3, 0.0)
@@ -45,7 +45,7 @@ def test_the_heat_of_the_body_counts_toward_the_limit_as_the_starlight_that_woul
 
 def test_a_body_with_no_star_takes_the_limit_of_the_sun():
     body = types.SimpleNamespace(star=types.SimpleNamespace(), mass=5.972e24, internal_heat_flux_w_m2=0.0, tidal_flux_w_m2=0.0)
-    limit = orbits.runaway_greenhouse_flux(sa.SUN_TEMPERATURE_K, 1.0)
+    limit = orbits.runaway_limit_flux(sa.SUN_TEMPERATURE_K, 1.0)
     s = tuning.RUNAWAY_FLUX_REFERENCE_W_M2
     assert sa._steam_possible(body, 0.3, 1.1 * limit * s) and not sa._steam_possible(body, 0.3, 0.9 * limit * s)
 

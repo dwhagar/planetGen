@@ -812,3 +812,16 @@ def test_a_forced_eccentricity_is_held_where_the_neighbours_keep_their_spacing()
         assert outer.distance * (1.0 - e_out - kappa / 2.0) >= inner.distance * (1.0 + e_in + kappa / 2.0) - 1e-12
     far = [types.SimpleNamespace(distance=distance, eccentricity=0.0, mass=1.5e24) for distance in (0.5, 1.0, 2.0)]
     assert resonant_chains._clear_of_neighbours(far, [0.01, 0.02, 0.03], host) == [0.01, 0.02, 0.03]    # a wide gap changes nothing
+
+
+def test_a_locked_world_past_its_runaway_limit_with_water_does_not_lose_its_air_to_the_night_side():
+    """GEN.2015: the night side of a steam world is a hot rock the steam keeps warm; the rule for thin air freezing onto it is not asked, whatever main gas the grey balance gives."""
+    import types
+
+    from planetgen.physics import air_branches
+
+    air = types.SimpleNamespace(partials_pa={"H2O": 1.0e7}, pressure_pa=1.0e7)
+    body = types.SimpleNamespace(is_moon=False, mass=1.0e25, radius=7000.0)
+    setattr(body, air_branches.CONTEXT_ATTRIBUTE, types.SimpleNamespace(air=air, steam=True))
+    assert air_branches.collapse_air(body, None) is False
+    assert getattr(body, air_branches.CHOICE_ATTRIBUTE, None) is None

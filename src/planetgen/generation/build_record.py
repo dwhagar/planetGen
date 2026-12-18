@@ -33,6 +33,7 @@ class BuildRecord:
         air_light_au (float or None): The distance the air, the temperature, the dose and the spectrum were made on; a later settled orbit moves
             `star_distance_au` and leaves this one.
         surface_w (float or None): The heat flow at the surface, kept for `planets.refresh_at_final_age` (GEN.839).
+        first_surface_w (float or None): The surface water mass fraction the mantle first left (`hydrosphere.draw_surface_water`, before escape stripped it and volcanism returned part), the water the air's history starts from (GEN.2014).
         retention_cap_pa (float or None): The retention cap of the first air solve (GEN.1340); the life stage keeps its oxygen inside it.
         co2_sink (callable or None): The carbon sink of the air kept (GEN.1309 A); the life stage balances the CO2 again at the temperature the oxygen
             rise leaves. A closure over the body, so a pickle leaves it out.
@@ -67,6 +68,7 @@ class BuildRecord:
     air_eccentricity: float = None
     air_light_au: float = None
     surface_w: float = None
+    first_surface_w: float = None
     retention_cap_pa: float = None
     co2_sink: object = None
     birth_spin: tuple = None

@@ -350,7 +350,7 @@ class Column:
             self.cp_condensable = self.cp_water
             self._saturation, self._latent = saturation_pressure_pa, latent_heat_j_mol
         # GEN.2023: carbon dioxide condenses where its vapor meets its saturation curve, whatever else the column condenses lower down: an air that is mostly carbon dioxide and cold enough at the top rides the
-        # carbon dioxide pseudo-adiabat there (Kasting 1991, Kopparapu and others 2013 [R2447] for the maximum greenhouse); the rest of the air, the water vapor with it, is its background.
+        # carbon dioxide pseudo-adiabat there (Kasting and others 1993, [R2281], for the maximum greenhouse); the rest of the air, the water vapor with it, is its background.
         self.co2_surface = fractions.get("CO2", 0.0)
         others = {formula: fraction / (1.0 - self.co2_surface) for formula, fraction in fractions.items() if formula != "CO2"} if 0.0 < self.co2_surface < 1.0 else {}
         self.co2_has_background = bool(others)

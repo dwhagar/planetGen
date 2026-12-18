@@ -402,7 +402,7 @@ def _clear(body):
 
 def water_loss_kg(body):
     """The water escape has stripped from a body, kg (GEN.639; `runaway_history.loss_kg`; no draws)."""
-    return runaway_history.loss_kg(getattr(body, "star", None), record_of(body).star_distance_au, body.mass, body.radius)
+    return runaway_history.loss_kg(getattr(body, "star", None), record_of(body).star_distance_au, body.mass, body.radius, locked=runaway_history.body_locked(body))
 
 
 def draw_surface_water(body):
@@ -418,11 +418,18 @@ def draw_surface_water(body):
     if w is None:
         raise ValueError("the body has no water mass fraction: its bulk composition is drawn first")
     surface_w = surface_water_fraction(w, body.mass, body.radius * 1000.0, body.rock_mass_fraction or 0.0)
-    lost_kg = water_loss_kg(body)
+    if getattr(body, "build", None) is not None:
+        body.build.first_surface_w = surface_w      # GEN.2014: the air's history starts from the water the mantle first left
+    trace = []
+    lost_kg = runaway_history.loss_kg(getattr(body, "star", None), record_of(body).star_distance_au, body.mass, body.radius, trace=trace, locked=runaway_history.body_locked(body))
     if lost_kg:  # GEN.639: escape strips the air and the oceans, and volcanism later returns part of the mantle's water
-        lost = min(surface_w, lost_kg / body.mass)
+        potential = lost_kg / body.mass
+        lost = min(surface_w, potential)
         mantle = w - surface_w  # volcanism returns part of the mantle's water, never more than was lost
-        surface_w = surface_w - lost + min(lost, tuning.MANTLE_OUTGAS_SHARE * mantle)
+        returned = min(lost, tuning.MANTLE_OUTGAS_SHARE * mantle)
+        if runaway_history.still_running(trace):      # GEN.2013: a body still past its limit at its age goes on losing what comes up: the escape left after the first water is gone strips the return too
+            returned -= min(returned, potential - lost)
+        surface_w = surface_w - lost + returned
     return surface_w
 
 

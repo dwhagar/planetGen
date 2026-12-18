@@ -35,7 +35,7 @@ rocky family and gives the pieces their own seeded design brackets, each a stand
 
 import dataclasses
 
-from planetgen.physics import mixture_oxygen, mixture_rocky, oxygen_fugacity, saturation, tidal_heating, tidal_rheology
+from planetgen.physics import mixture_oxygen, mixture_rocky, oxygen_fugacity, saturation, species_thermo, tidal_heating, tidal_rheology
 from planetgen.physics.mixture_base import MixtureDraw, NotApplicable, atoms_of, bracket, finish, require
 
 WATER_RESIDUAL = (1e-6, 1e-4, "log")
@@ -142,6 +142,24 @@ def held_diw(redox_diw, crust_diw, surface_k):
     return redox_diw + (1.0 - melt) * max(crust_diw - redox_diw, 0.0)
 
 
+def _redox_oxygen_by_element(equilibrium):
+    """
+    `(hydrogen's, carbon's, sulfur's)` parts of the oxygen the gas of `equilibrium` holds beyond its water, carbon dioxide and sulfur dioxide, in atoms (negative for a reduced gas; GEN.2016): a species'
+    oxygen goes to its carbon first (two per carbon), then to its sulfur, and the rest to its hydrogen (half an atom per hydrogen), so carbon monoxide's lack of oxygen is the carbon's, hydrogen sulfide's
+    the sulfur's and molecular hydrogen's the hydrogen's. The three parts add to the gas's `O - H/2 - 2 C - 2 S`.
+    """
+    part_hydrogen = part_carbon = part_sulfur = 0.0
+    for name, moles in equilibrium.moles.items():
+        counts = species_thermo.SPECIES[name].elements
+        oxygen, carbon, sulfur = counts.get("O", 0.0), counts.get("C", 0.0), counts.get("S", 0.0)
+        to_carbon = min(oxygen, 2.0 * carbon)
+        to_sulfur = min(oxygen - to_carbon, 2.0 * sulfur)
+        part_carbon += moles * (to_carbon - 2.0 * carbon)
+        part_sulfur += moles * (to_sulfur - 2.0 * sulfur)
+        part_hydrogen += moles * (oxygen - to_carbon - to_sulfur - counts.get("H", 0.0) / 2.0)
+    return part_hydrogen, part_carbon, part_sulfur
+
+
 def evolved_oxidized(subject, recipe, row, supply=None):
     """
     The gas of a Venus-like (`j1`), Mars-like (`j2`) or abiotic-oxygen (`j5`) body.
@@ -171,9 +189,12 @@ def evolved_oxidized(subject, recipe, row, supply=None):
         # the oxygen the volcanic gas has beyond its water, carbon dioxide and sulfur dioxide is its redox (negative for a reduced gas); it stays per
         # carbon atom like the nitrogen and the sulfur, and the oxygen of the carbon and sulfur that replace the gas's follows them, so the old gas's oxygen
         # is not left free in the new one (GEN.1769 slice 2: it was 0.004 to 0.006 atoms per 100 g against 0.00005 to 0.0001 that the photolysis leaves)
-        old_carbon = atoms.get("C", 0.0)
-        excess = atoms["O"] - atoms.get("H", 0.0) / 2.0 - 2.0 * old_carbon - 2.0 * atoms.get("S", 0.0)
-        excess *= carbon / old_carbon if old_carbon > 0.0 else 0.0
+        old_carbon, old_sulfur = atoms.get("C", 0.0), atoms.get("S", 0.0)
+        part_hydrogen, part_carbon, part_sulfur = _redox_oxygen_by_element(volcanic)
+        # GEN.2016: each element's part of the oxygen follows its own element (the whole excess multiplied by new over old carbon went to 2e13 times and negative when the carbon
+        # sink had emptied the old gas of carbon, and the oxygen was dropped in silence); the hydrogen's part stays with the old hydrogen, which the row keeps, the carbon's follows the
+        # carbon that replaces the gas's, the sulfur's the new sulfur (set below), and each is at most what its element can carry
+        excess = part_hydrogen
         # GEN.1813: nitrogen and sulfur stay per carbon atom of the delivered inventory times the share the surface holds: `supply` carries the sulfate and
         # sulfide sinks of `sulfur_balance` (and the nitrogen's melt share), which the delivered ratio skipped (a 600 K ocean world kept 265 kPa of H2S whatever the
         # sinks did). The carbon is the ocean's, so its own share is not read.
@@ -181,6 +202,7 @@ def evolved_oxidized(subject, recipe, row, supply=None):
         for symbol in ("N", "S"):
             atoms[symbol] = carbon * inventory[symbol] / inventory["C"] * min(shares.get(symbol, 1.0), 1.0)
         atoms["C"] = carbon
+        excess += part_carbon * (carbon / old_carbon if old_carbon > 0.0 else 0.0) + part_sulfur * (atoms["S"] / old_sulfur if old_sulfur > 0.0 else 0.0)
         atoms["H"] = atoms.get("H", 0.0) + ocean
         atoms["O"] = excess + atoms["H"] / 2.0 + 2.0 * (atoms["C"] + atoms["S"])
         lost = atoms["H"] * bracket(constants, "water_photolysed", WATER_PHOTOLYSED)
