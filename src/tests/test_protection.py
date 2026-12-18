@@ -375,3 +375,13 @@ def test_radiation_need_names_the_ultraviolet_when_it_is_the_worse_term():
     rank, gear, why = protection.radiation_need(_world(surface_dose_sv_yr=0.002, uv_index=100.0))
     assert gear == "a shielded shelter for long stays" and "ultraviolet" in why
     assert "ultraviolet" not in protection.radiation_need(_world(surface_dose_sv_yr=0.5, uv_index=1.0))[2]
+
+
+def test_the_pressure_row_names_the_gravity_from_the_frames_recommended_limit():
+    """GEN.2036: the Pressure domain reads gravity, so its reason says so when the gravity reaches the limit a powered frame is first recommended at."""
+    from planetgen.physics import constants
+    from planetgen.physics.habitability import World
+    earth = World(101.3, 15, {"N2": 0.78, "O2": 0.21}, gravity_ms2=constants.EARTH_GRAVITY)
+    heavy = World(101.3, 15, {"N2": 0.78, "O2": 0.21}, gravity_ms2=1.6 * constants.EARTH_GRAVITY)
+    assert "gravity" not in protection.pressure_need(earth)[2]
+    assert "the gravity is 1.6 g" in protection.pressure_need(heavy)[2]

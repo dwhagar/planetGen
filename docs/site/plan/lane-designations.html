@@ -46,7 +46,8 @@ main{padding:16px 16px 60px}}
 <h1 id="lane-designations">Lane designations</h1><p class="meta">docs/plan/lane-designations.md</p>
 <p>Boss (5:31 PM EST on 2026-11-07): every active thread carries a number and its job. Docs, items and labels say &quot;Lane NN&quot; (for example &quot;Lane 11&quot;); the thread title carries the same number and job. Numbers are stable and are never reused. This page maps the numbers to the old names, so history stays traceable: older text in the design notes, reports, memory and pull requests still uses the old names.</p>
 <p>Numbering (Boss, 8:46 and 8:48 PM EST on 2026-11-14): 00 is TODO; 01 to 08 are the generator lanes (lock items that ride generator trains), 01 being Train Manager; 12 and up are non-lock lanes (job engine, tests, gate, storage, admin). Before that date the scheme was 0x system, 1x core, 2x composition; text written before 9:00 PM EST on 2026-11-14 uses the old numbers.</p>
-<h2 id="active-lanes">Active lanes</h2>
+<p><strong>All lanes are closed (Boss, 5:11 PM EST on 2026-12-15).</strong> The table below is the last numbering. The coordinator holds the TODO job, and work runs one thread at a time; see the current state at the top of <a href="lanes.html">lanes.md</a>.</p>
+<h2 id="lanes-as-last-numbered-all-closed-2026-12-15">Lanes as last numbered (all closed 2026-12-15)</h2>
 <div class="table"><table>
 <thead>
 <tr>

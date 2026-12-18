@@ -120,7 +120,8 @@ def test_the_cold_disk_keeps_only_the_share_of_solids_that_grew_to_planetesimals
     """GEN.1261: past the snow line only `planetesimal_share` of the disk's solids became planetesimals; inside it all of them did."""
     share = bo.planetesimal_share(1.0)
     assert 0.0 < share < 1.0
-    assert share == pytest.approx(bo.PEBBLE_CONVERSION_PER_ORBIT / (bo.PEBBLE_CONVERSION_PER_ORBIT + bo.PEBBLE_DRIFT_FACTOR * bo.PEBBLE_TO_GAS_SOLAR))
+    assert share == pytest.approx(bo.PEBBLE_CONVERSION_PER_ORBIT / (bo.PEBBLE_CONVERSION_PER_ORBIT + math.tau * bo.PEBBLE_DRIFT_FACTOR * bo.PEBBLE_TO_GAS_SOLAR))
+    assert share == pytest.approx(0.224, abs=0.001), "a solar disk turns 0.22 of its cold solids into planetesimals (GEN.1983: it was 0.48)"
     assert bo.planetesimal_share(3.0) < share < bo.planetesimal_share(0.3)
     chain = [rocky(1.0)]
     (tail,) = [b for b in build(chain) if b.origin == "tail"]
@@ -131,6 +132,15 @@ def test_the_cold_disk_keeps_only_the_share_of_solids_that_grew_to_planetesimals
     warm = belt_mass.primordial_mass_earth(tail.inner_au, min(tail.outer_au, SNOW), STAR, SNOW) if tail.inner_au < SNOW else 0.0
     cold = belt_mass.primordial_mass_earth(max(tail.inner_au, SNOW), tail.outer_au, STAR, SNOW) if tail.outer_au > SNOW else 0.0
     assert tail.primordial_mass_earth == pytest.approx(warm + share * cold, rel=1e-6)
+
+
+def test_the_share_compares_the_two_rates_in_the_same_unit_of_time():
+    """GEN.1983: the conversion rate is `zeta` of the mass an orbit, `zeta Omega / (2 pi)` per unit of time, against the drift rate `0.55 Z Omega` (Omega = 1 here)."""
+    zeta, drift = bo.PEBBLE_CONVERSION_PER_ORBIT, bo.PEBBLE_DRIFT_FACTOR * bo.PEBBLE_TO_GAS_SOLAR * 1.0
+    conversion_per_unit_time = zeta / (2.0 * math.pi)
+    assert bo.planetesimal_share(1.0) == pytest.approx(conversion_per_unit_time / (conversion_per_unit_time + drift), rel=1e-12)
+    assert bo.PEBBLE_DRIFT_FACTOR == 0.55, "the drift limit of the dust models, the 2 of the drift speed is already in the Stokes number"
+    assert bo.planetesimal_share(0.0) == pytest.approx(1.0), "a disk with no metals has no pebbles to lose"
 
 
 def test_a_disk_whose_pebbles_all_became_planetesimals_loses_nothing_to_drift(monkeypatch):

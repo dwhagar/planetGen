@@ -161,7 +161,7 @@ def test_regions_are_saved_with_their_giant_as_parent_and_read_back_beside_it(my
         assert all(row["parent_type"] == "planet" and row["parent_id"] == giant_row["id"] for row in rows)
         assert [row["libration_amplitude_deg"] for row in rows] == [region.libration_amplitude_deg for region in regions]
         loaded = store.load_star_system(conn, system_id)
-        back = [body for body in loaded.primary.orbiters if getattr(body, "lagrange_point", None)]
+        back = [body for body in loaded.primary.orbiters if isinstance(body, TrojanRegion)]       # a seed whose system also has trojan planets (GEN.1151, they carry a Lagrange point too) is read for its regions
         assert [body.lagrange_point for body in back] == ["L4", "L5"] and all(isinstance(body, TrojanRegion) for body in back)
         assert all(body.host is not None and body.host.body_type == "g" and body.host.db_id == giant_row["id"] for body in back)
         assert [body.mass_kg for body in back] == [region.mass_kg for region in regions] and [body.mean_eccentricity for body in back] == [region.mean_eccentricity for region in regions]

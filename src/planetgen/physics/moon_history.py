@@ -30,6 +30,7 @@ The pass draws nothing except the spin axis' precession angle that `spin.set_spi
 and `restore_born`), the moons the history lost as `LostMoon`s; one saved before that starts from the moons it has, each at the orbit it has now. A history no integrator can finish (`moon_orbits.IntegrationFailed`) is read by the inspiral time of each moon at birth: one that falls within the age is lost to its planet, the others stay as born, and `build.moon_history_unfinished` records it (TM8, GEN.1816). A planet cannot be spun past `spin.BREAKUP_FRACTION` of its breakup rate by the moons that fall (TM9). Stand-ins are TM5 to TM9 of `docs/design/research/gap-filling-plan.md` section 6.25.
 """
 
+import copy
 import math
 
 from planetgen.generation.build_record import HasBuildRecord
@@ -158,6 +159,42 @@ def _damping_rate_of(moon, planet_mass_kg):
     return rate
 
 
+def _heated_damping_rate_of(moon, planet_mass_kg):
+    """
+    `heated_damping_rate_s(axis_m, eccentricity)` of `moon_orbits.Moon` for a moon body (GEN.2067): the rate, 1/s, the tide cuts its eccentricity by e once the heat it makes at `eccentricity`
+    has softened the mantle: `P` the power `interior_heat.eccentricity_tide_w` gives that orbit, drawn from the orbit's energy `E_orb = G M m / (2 a)` as `E_orb d(e^2)/dt = -P`
+    (`orbit_elements.settled_eccentricity`), so `1/tau = P / (2 E_orb e^2)`. `None` for a stand-in of a lost moon or a moon with no size.
+    """
+    if isinstance(moon, LostMoon) or not getattr(moon, "radius", None) or not getattr(moon, "mass", None):
+        return None
+    from planetgen.physics import interior_heat      # imports this module's neighbours (a cycle at the top of the file)
+
+    def rate(axis_m, eccentricity):
+        if not eccentricity > 0.0:
+            return 0.0
+        power = interior_heat.eccentricity_tide_w(moon, eccentricity, planet_mass_kg, axis_m / constants.AU_TO_M)
+        return power * axis_m / (constants.G * planet_mass_kg * moon.mass * eccentricity ** 2) if power > 0.0 else 0.0
+    return rate
+
+
+def tide_rates_of(moon, planet_mass_kg):
+    """
+    `(damping_rate_s, heated_damping_rate_s)` of a moon (`_damping_rate_of`, `_heated_damping_rate_of`) read from the moon as it was the first time its planet's history ran, kept in its build record: the history starts
+    from the moons the planet was born with, so one run again must read the tide on them as born. A moon's rigidity follows its heat, which follows the orbit and the eccentricity the first run left it, and a rate read from
+    that moon moved the second run's moon to another place (a moon held in a resonance flipped between two places run after run). A stand-in of a lost moon has no body to read.
+    """
+    if isinstance(moon, LostMoon):
+        return None, None
+    record = getattr(moon, "build", None)
+    if record is not None and record.tide_rates is not None and record.tide_rates[0] == planet_mass_kg:
+        return record.tide_rates[1:]
+    born = copy.copy(moon)
+    rates = (_damping_rate_of(born, planet_mass_kg), _heated_damping_rate_of(born, planet_mass_kg))
+    if record is not None:
+        record.tide_rates = (planet_mass_kg, *rates)
+    return rates
+
+
 def apply(planet, primary_mass_kg):
     """
     Runs the history of `planet`'s moons and its spin together and sets them on the bodies (the module docstring). Called by `planets.generate_spin` for a planet with
@@ -172,7 +209,7 @@ def apply(planet, primary_mass_kg):
     semi_major_axis_m = planet.distance * constants.AU_TO_M
     body = body_spin.planet_of(planet)
     star = spin_torques.Raiser(primary_mass_kg, semi_major_axis_m, spin_torques.orbital_rate(primary_mass_kg, semi_major_axis_m))
-    moons = [moon_orbits.Moon(m.mass, m._birth_distance_au * constants.AU_TO_M, density_kg_m3(m), retrograde(m), _damping_rate_of(m, planet.mass)) for m in born]
+    moons = [moon_orbits.Moon(m.mass, m._birth_distance_au * constants.AU_TO_M, density_kg_m3(m), retrograde(m), *tide_rates_of(m, planet.mass)) for m in born]
     resonance = evection.Resonance(getattr(planet, "body_type", None) == "g", star.orbital_rate)
     try:
         result = moon_orbits.evolve(body, star, body_spin.dissipation_of(planet, body), moons, birth[0], age_s, body_spin.thermal_tide_of(planet, star),
@@ -183,7 +220,8 @@ def apply(planet, primary_mass_kg):
         # (`moon_orbits.inspiral_times_s`): one that falls in less than the age of the system is lost to its planet at that time (a `FallenMoon`, its ring material), the others stay
         # as they were born, and the planet's spin is the one it would have without them
         planet.build.moon_history_unfinished = True      # recorded, so a census counts the planets read by the inspiral time alone
-        born = [moon for moon in born if not isinstance(moon, LostMoon)]      # a stand-in is no body of the system
+        max_moon_radius, max_moon_mass = planets.moon_size_limits(planet)
+        born = [moon for moon in born if not isinstance(moon, LostMoon) and moon.radius <= max_moon_radius and moon.mass <= max_moon_mass]      # a stand-in is no body of the system; a moon the size rule dropped does not come back (GEN.1856, GEN.2065)
         times = moon_orbits.inspiral_times_s(body, star, body_spin.dissipation_of(planet, body), [moon_orbits.Moon(m.mass, m._birth_distance_au * constants.AU_TO_M, density_kg_m3(m), retrograde(m)) for m in born],
                                              birth[0], body_spin.thermal_tide_of(planet, star))
         lost = [(moon, t) for moon, t in zip(born, times) if t < age_s]
@@ -208,9 +246,12 @@ def apply(planet, primary_mass_kg):
                 planets.move_orbit(moon, target_au, planet.mass)
             survivors.append(moon)
             if fate.held:      # GEN.1750: caught in the evection resonance, held there with the eccentricity it raises (`evection.held_eccentricity`)
-                share = 0.0 if fate.moon.damping_rate_s is None else evection.damping_share(
-                    evection.coupling_rad_s(resonance, planet.mass, fate.distance_m), fate.moon.damping_rate_s(fate.distance_m))      # GEN.1804: the tide takes back its share of the growth
-                held_e = evection.held_eccentricity(fate.distance_m, planet.radius * 1000.0, share)
+                if fate.moon.damping_rate_s is None:
+                    held_e = evection.held_eccentricity(fate.distance_m, planet.radius * 1000.0)
+                else:      # GEN.1804: the tide takes back its share of the growth; GEN.2067: at the eccentricity the heated mantle can sustain
+                    heated = fate.moon.heated_damping_rate_s
+                    held_e = evection.held_state(fate.distance_m, planet.radius * 1000.0, evection.coupling_rad_s(resonance, planet.mass, fate.distance_m),
+                                                 fate.moon.damping_rate_s(fate.distance_m), None if heated is None else (lambda e: heated(fate.distance_m, e)))[0]
                 if held_e - (moon.eccentricity or 0.0) > planets.ECCENTRICITY_SETTLE_TOLERANCE:
                     moon.eccentricity = held_e
                     planets.update_orbital_position(moon)

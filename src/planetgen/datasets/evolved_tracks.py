@@ -335,4 +335,17 @@ class Grid:
         corners, _ = self._corners(mass_sol, fe_h)
         if corners is None:
             return None
-        return tuple(float(v) for v in self._blend(corners, lambda index, node: self._landmarks[index][node]))
+        held = [(index, *self._resolved_nodes(index, low, high, along), weight) for index, low, high, along, weight in corners]
+        return tuple(float(v) for v in self._blend(held, lambda index, node: self._landmarks[index][node]))
+
+    def _resolved_nodes(self, index, low, high, along):
+        """
+        `(low, high, along)` with both nodes among the ones that have samples (GEN.1942, GEN.1971): a star heavier than the heaviest node of a track that has samples holds that node's shares of
+        the main-sequence lifetime, with no extrapolation (a registered stand-in, row PS7). Its landmarks were NaN there, and so was the time of every phase a star of that mass passes through.
+        """
+        if self._counts[index][low] and self._counts[index][high]:
+            return low, high, along
+        node = low if self._counts[index][low] else high
+        while node > 0 and not self._counts[index][node]:
+            node -= 1
+        return node, node, 0.0

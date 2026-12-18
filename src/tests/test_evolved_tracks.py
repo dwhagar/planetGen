@@ -98,6 +98,51 @@ def test_the_grid_blends_the_nearest_tracks_and_a_lighter_mass_takes_the_lightes
     assert (tip, helium_end, asymptotic_end, last) == pytest.approx((0.151, 0.253, 0.955, 1.256), abs=1e-4)
 
 
+def _grid_without_the_heaviest_nodes(tracks, ms_age, first_missing):
+    """A grid whose nodes from `first_missing` up have no samples, as the real grid has above 238 to 300 solar masses (GEN.1942)."""
+    thin = tracks.copy()
+    thin[first_missing:] = np.nan
+    return et.Grid([0.0], [thin], [ms_age / 1e9])
+
+
+def test_a_star_heavier_than_the_heaviest_node_with_samples_holds_that_nodes_shares(built):
+    """GEN.1942, GEN.1971: the landmarks above the last resolved node were NaN; they are that node's, with no extrapolation (stand-in row PS7)."""
+    tracks, ms_age = built
+    last = 100
+    grid = _grid_without_the_heaviest_nodes(tracks, ms_age, last + 1)
+    held = grid.landmark_fracs(et.MASS_NODES_SOL[last], 0.0)
+    assert held == pytest.approx((0.151, 0.253, 0.955, 1.256), abs=1e-4)
+    for mass in (et.MASS_NODES_SOL[last] * 1.001, et.MASS_NODES_SOL[last + 1], et.MASS_NODES_SOL[last + 7], 300.0):
+        assert grid.landmark_fracs(mass, 0.0) == pytest.approx(held, abs=1e-12), mass
+    assert grid.landmark_fracs(et.MASS_NODES_SOL[last - 1] * 1.002, 0.0) == pytest.approx(held, abs=1e-3), "between two resolved nodes the blend is the ordinary one"
+    assert all(math.isfinite(value) for value in grid.landmark_fracs(250.0, 0.0))
+
+
+def test_a_blend_with_a_corner_that_has_no_samples_up_there_stays_finite(built):
+    tracks, ms_age = built
+    thin = tracks.copy()
+    thin[101:] = np.nan
+    grid = et.Grid([-1.0, 0.0], [tracks, thin], [ms_age / 1e9, ms_age / 1e9])
+    mixed = grid.landmark_fracs(200.0, -0.5)
+    assert all(math.isfinite(value) for value in mixed)
+    assert mixed == pytest.approx((0.151, 0.253, 0.955, 1.256), abs=1e-4), "the shares of this synthetic star are the same at every mass, so any blend of held and real nodes gives them"
+
+
+def test_the_timeline_of_a_star_past_the_heaviest_resolved_node_is_finite(built, monkeypatch):
+    """GEN.1942: `post_main_sequence.timeline` of such a star had a NaN window end, and a star past its main sequence was never found to end."""
+    from planetgen.physics import post_main_sequence
+    tracks, ms_age = built
+    grid = _grid_without_the_heaviest_nodes(tracks, ms_age, 101)
+    monkeypatch.setattr(isochrones, "post_main_sequence_grid", lambda: grid)
+    post_main_sequence.timeline.cache_clear()
+    try:
+        timeline = post_main_sequence.timeline(200.0, 0.0)
+        assert all(math.isfinite(window.start_gy) and math.isfinite(window.end_gy) for window in timeline.windows)
+        assert timeline.windows[-1].end_gy > timeline.main_sequence_gy
+    finally:
+        post_main_sequence.timeline.cache_clear()
+
+
 def test_a_track_is_read_between_its_samples_inside_a_window(built):
     tracks, ms_age = built
     grid = et.Grid([0.0], [tracks], [ms_age / 1e9])

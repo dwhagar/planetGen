@@ -109,7 +109,8 @@ def test_sector_rows_are_written_in_a_few_multi_row_inserts(mysql_config, monkey
         wide = sum(-(-conn.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"] // store._BATCH_ROWS)
                    for table in ("belt_members", "planet_isotopes", "moon_isotopes", "planet_life_ages", "moon_life_ages"))
         # 40 before Train 53; 46 now: the two adaptation tables (GEN.1809) each add their one statement (+2), and the count of one run has wavered by up to 3 statements above 40 even without them (main alone reached 42 against 40 on a second box in one run), so +4 keeps one statement of margin.
-        assert counter.statements.count("INSERT") < 46 + wide < planets + moons + 16 + wide
+        # Train 75: 48; a sector whose bodies include a comet writes two more tables (`comets`, `comet_composition`) and the draws of the train's sector made one (43 non-wide statements on main's, 46 on the train's)
+        assert counter.statements.count("INSERT") < 48 + wide < planets + moons + 16 + wide
         # Every child points at a parent written in the same save.
         orphans = conn.execute(
             "SELECT COUNT(*) AS n FROM moons m LEFT JOIN planets p ON p.id = m.planet_id WHERE p.id IS NULL"

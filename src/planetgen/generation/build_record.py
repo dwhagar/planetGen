@@ -52,6 +52,8 @@ class BuildRecord:
         late_accreted_percent (float or None): The percent of the body's mass the late accretion added (`planets.remake_air`).
         plan_eccentricity (float or None): The eccentricity the planet architecture drew for the body's slot and held to its neighbors (`planet_architecture.Seed.eccentricity`, GEN.1797), the birth value
             `planets.generate_orbit_shape` takes in place of a draw (cut at what the star's Roche limit allows); `None` for a body whose orbit is drawn there (a slot the author named, a moon, a body made on its own).
+        tide_rates (tuple or None): `(planet mass, damping_rate_s, heated_damping_rate_s)` of a moon as it was when its planet's history first ran (`moon_history.tide_rates_of`, closures over a copy of the moon), so a history run again reads the moon it was born, not the one the first run left; left empty in a pickle, as `co2_sink` is.
+        star_limit_noted (bool): The body's `Star's limit` log line (`air_final._note_star_limit`, GEN.1957) has been written, so it is written once.
         moon_history_unfinished (bool): No integrator finished the planet's moon history (`moon_orbits.IntegrationFailed`, GEN.1816): the moons that stay are as born, read by `moon_orbits.inspiral_times_s` alone.
         trojan_of (tuple or None): `(giant, point)` of a planet made at L4 or L5 of a giant (GEN.1151): `planets.generate_orbit_shape` and `generate_orbit_state` give it the giant's orbit and its place 60 degrees away on it; `None` for any other body.
         air_input (tuple or None): `(setting, start_k, entry_state)` of the final air solve (`air_final.make`): what `air_history.temperatures` solves the air again from at each age (GEN.1745).
@@ -89,12 +91,15 @@ class BuildRecord:
     air_risen: dict = None
     air_rise_gyr: float = None
     moon_history_unfinished: bool = False
+    star_limit_noted: bool = False
+    tide_rates: tuple = None
 
     def __getstate__(self):
         """What a pickle of the record holds: every field, with `co2_sink` left empty (a closure over the body cannot be
         pickled), so an unpickled record has no sink."""
         state = dict(self.__dict__)
         state["co2_sink"] = None
+        state["tide_rates"] = None
         return state
 
     def __copy__(self):
@@ -109,7 +114,7 @@ class BuildRecord:
         clone = object.__new__(type(self))
         memo[id(self)] = clone
         for name, value in self.__dict__.items():
-            clone.__dict__[name] = value if name == "co2_sink" else copy.deepcopy(value, memo)
+            clone.__dict__[name] = value if name in ("co2_sink", "tide_rates") else copy.deepcopy(value, memo)
         return clone
 
 

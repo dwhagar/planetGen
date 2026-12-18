@@ -436,11 +436,18 @@ def _inputs(values):
         return None
     ring = tuple(values.get(name) for name in ("ring_inner_km", "ring_outer_km", "ring_optical_depth", "radius_km"))
     water = (values.get("water_mass_fraction"), values.get("mass_kg"), values.get("star_teff_k"), values.get("ground_ice_fraction"))
-    solar_day, days = values.get("solar_day_hours"), values.get("days_per_year")
-    year_h = solar_day * days if solar_day and days else period * _YEAR_H       # a moon is lit through its planet's year, not its own orbit of the planet
+    year_h = regional_temperature.star_year_hours(values)                        # a moon is lit through its planet's year, not its own orbit of the planet
     return (rotation, year_h, values.get("axial_tilt_deg") or 0.0, mean, flux, albedo, values.get("atmospheric_pressure_pa") or 0.0,
             (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY, values.get("ground_ocean_fraction") or 0.0, ring, water, values.get("sky_suns") or None,
-            values.get("climate_heat_flux_w_m2") or 0.0)
+            values.get("climate_heat_flux_w_m2") or 0.0, *_air_of(values))
+
+
+def _air_of(values):
+    """`(radius_m, gas_constant)` of a body for a locked world's heat redistribution (GEN.2038): its radius, and its air's specific gas constant from the stored scale height
+    (`R = H g / T`); `None` for what it does not store."""
+    radius_km, scale_km, mean = values.get("radius_km"), values.get("scale_height_km"), values.get("surface_temperature_k")
+    gravity = (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY
+    return (radius_km * 1000.0 if radius_km else None), (scale_km * 1000.0 * gravity / mean if scale_km and gravity and mean else None)
 
 
 _YEAR_H = constants.HOURS_PER_YEAR
@@ -449,7 +456,7 @@ _YEAR_H = constants.HOURS_PER_YEAR
 
 @functools.lru_cache(maxsize=64)
 def _series(key):
-    rotation, orbital, tilt, mean, flux, albedo, pressure, gravity, ocean, ring, water, suns_text, own_heat = key
+    rotation, orbital, tilt, mean, flux, albedo, pressure, gravity, ocean, ring, water, suns_text, own_heat, radius_m, gas_constant = key
     values = {"ring_inner_km": ring[0], "ring_outer_km": ring[1], "ring_optical_depth": ring[2], "radius_km": ring[3], "axial_tilt_deg": tilt,
               "water_mass_fraction": water[0], "mass_kg": water[1], "star_teff_k": water[2], "ground_ice_fraction": water[3]}
     law = ice_law_of(values, albedo)
@@ -457,7 +464,7 @@ def _series(key):
     return seasonal_swing.temperature_series(
         rotation, orbital, tilt, mean, flux, albedo, pressure, gravity, ocean, ice_fraction=water[3], ice_law=law,
         transmission=None if locked else ring_transmission(values), suns=sky_suns.decode(suns_text),        # GEN.1458: the other suns of the sky
-        internal_flux_w_m2=own_heat)                                                                       # GEN.1932: the own heat the stored temperature was made with warms every place alike
+        internal_flux_w_m2=own_heat, radius_m=radius_m, gas_constant=gas_constant)                                                                       # GEN.1932: the own heat the stored temperature was made with warms every place alike
 
 
 def series_of_values(values):

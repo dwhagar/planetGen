@@ -106,10 +106,11 @@ single-year limit)."""
 SINGLE_YEAR_DOSE_SV = limit("dose_single_year_sv")
 """float: ICRP's limit for any one year, 50 mSv."""
 
-Bands = namedtuple("Bands", "armstrong o2_min o2_chronic o2_acute wet_bulb pressure temperature dose o2_high uv o2_low gas_scale gear_temperature")
+Bands = namedtuple("Bands", "armstrong o2_min o2_chronic o2_acute wet_bulb pressure temperature dose o2_high uv o2_low gas_scale gear_temperature gravity")
 """namedtuple: The limits the five core domains are scored against: the Armstrong pressure, the least inspired
 O2, the chronic and acute inspired O2 edges, the uncompensable wet bulb, and the pressure, temperature and
-dose bands with `o2_high`, the band of too much O2, and the `gas_scale` of the four gas bands of `gas_inputs`, one factor each for `GAS_ORDER` (all 1 for the human visitor). `HUMAN` is the visitor's; `bands` builds a species'
+dose bands with `o2_high`, the band of too much O2, and the `gas_scale` of the four gas bands of `gas_inputs`, one factor each for `GAS_ORDER` (all 1 for the human visitor), and the `gravity` band
+(g, log) the Pressure domain also reads (GEN.2036). `HUMAN` is the visitor's; `bands` builds a species'
 (POP.12)."""
 
 
@@ -143,7 +144,10 @@ def bands(overrides=None):
         uv=(None, None, None, None, value("uv_blue_index"), value("uv_green_index"), value("uv_lethal_index"), value("uv_outer_index")),
         gear_temperature=(value("cold_outer_c"), value("cold_suit_c"), value("cold_clothing_c"), value("comfort_low_c"),
                           value("comfort_high_c"), value("heat_garment_c"), value("heat_max_c"), value("hot_outer_c")),
-        o2_low=_o2_low_band(value("inspired_o2_min_kpa"), value), gas_scale=tuple(value(f"{gas.lower()}_scale") for gas in GAS_ORDER))
+        o2_low=_o2_low_band(value("inspired_o2_min_kpa"), value), gas_scale=tuple(value(f"{gas.lower()}_scale") for gas in GAS_ORDER),
+        # The gravity the Pressure domain also reads (GEN.2036, Boss 10:20 PM EST 12-09: the gear's limits set the colours). The edges ARE the equipment's: Blue to the gravity a powered frame is first recommended at,
+        # Green to where it is required, Yellow to where no frame helps (a vehicle), Red beyond, 0 a decade further out. One table (`protection_limits`), so the score and the gear cannot disagree.
+        gravity=(None, None, None, None, value("frame_gravity_rec_g"), value("frame_gravity_g"), value("vehicle_gravity_g"), value("gravity_outer_g")))
 
 
 def _o2_low_band(minimum, value):
@@ -398,8 +402,25 @@ def wet_bulb_c(temperature_c, relative_humidity):
             + 0.00391838 * rh ** 1.5 * math.atan(0.023101 * rh) - 4.686035)
 
 
-def pressure_score(world, limits=HUMAN):
+def gravity_g(world):
+    """The surface gravity of `world`, in Earth's g."""
+    return world.gravity_ms2 / constants.EARTH_GRAVITY
+
+
+def gravity_score(world, limits=HUMAN):
+    """The score of the surface gravity (`Bands.gravity`, GEN.2036): 1 up to the gravity a powered frame is first recommended at, 0.75 where one is required, 0.4 where no frame helps, 0 a decade further out."""
+    return band_score(gravity_g(world), limits.gravity, log=True)
+
+
+def pressure_band_score(world, limits=HUMAN):
+    """The score of the air pressure alone (the Pressure domain's other half, `gravity_score`)."""
     return band_score(world.pressure_kpa, pressure_band(limits), log=True)
+
+
+def pressure_score(world, limits=HUMAN):
+    """The Pressure domain: the lower of the air pressure's score and the gravity's (GEN.2036). A world whose gravity needs a powered frame is no better than the colour that gear limit gives it, the one
+    `equipment.compute` lists the frame from, so a Blue or Green world never lists a frame it does not need."""
+    return min(pressure_band_score(world, limits), gravity_score(world, limits))
 
 
 def temperature_extremes_c(world):

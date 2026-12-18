@@ -102,6 +102,7 @@ tests/test_small_body_wiring.py
 tests/test_sql_portability.py
 tests/test_stand_in_tags.py
 tests/test_stand_in_values.py
+tests/test_star_age_refused.py
 tests/test_static_css_wellformed.py
 tests/test_step_registry.py
 tests/test_storage_checksum.py

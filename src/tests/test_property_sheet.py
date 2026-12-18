@@ -385,9 +385,9 @@ def test_a_belt_with_ice_lists_the_isotopes_of_its_ices_and_one_without_does_not
 def test_an_interstellar_comet_and_field_list_isotopes_from_their_ice_and_galactic_radius_and_a_body_with_no_ice_does_not():
     """GEN.1487: a body with no host star takes the gas [Fe/H] of its galactic radius; the lines are the same record as a planet's."""
     for kind in ("interstellar_comet", "asteroid_field"):
-        wet = sheet._small_body_rows(None, kind, 5, {"ice_mass_fraction": 0.3, "galactic_radius_pc": 8000.0})
+        wet = sheet._small_body_rows(None, kind, 5, {"ice_mass_fraction": 0.3, "galactic_radius_pc": 8000.0, "age_gy": 6.0})
         assert {key for key, *_ in wet} >= {"isotope_D/H", "isotope_count"}
-        assert wet == sheet._small_body_rows(None, kind, 5, {"ice_mass_fraction": 0.3, "galactic_radius_pc": 8000.0})
+        assert wet == sheet._small_body_rows(None, kind, 5, {"ice_mass_fraction": 0.3, "galactic_radius_pc": 8000.0, "age_gy": 6.0})
         assert sheet._small_body_rows(None, kind, 5, {"ice_mass_fraction": 0.0, "galactic_radius_pc": 8000.0}) == []
         assert sheet._small_body_rows(None, kind, 5, {"ice_mass_fraction": 0.3, "galactic_radius_pc": None}) == []
 
