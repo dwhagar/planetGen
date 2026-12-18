@@ -431,6 +431,9 @@ def add_system_arguments(parser):
     parser.add_argument('--life-energy', type=dials.lever("life_energy").parse, metavar="-1..1",
                         help="Scale the energy a world's life has: -1 halves it, 0 is the baseline, +1 doubles it. A galaxy carries its own, set when it is planned.")
 
+    parser.add_argument('--disk-material', type=dials.lever("disk_material").parse, metavar="-1..1",
+                        help="Scale the material the planets of a star are built from: -1 halves the solids of its disk, 0 is the baseline, +1 doubles them. A galaxy carries its own, set when it is planned.")
+
     _add_flavor_arguments(parser)
 
 

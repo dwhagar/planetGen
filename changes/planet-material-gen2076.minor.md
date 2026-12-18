@@ -1,0 +1,4 @@
+**Headline:** A new Planet Material slider in the Census section scales the solids a star's disk builds its planets from, from half to double.
+
+### Added
+- **Planet Material (GEN.2076).** A Census dial beside Life Abundance, -1 to +1 in steps of 0.1 (`--disk-material`). The factor is 2 to the power of the setting: it multiplies the solids of the star's disk, which the planets, belts and trojans of the system are built from, as a heavier or lighter disk of the same star does, and the mass of the inner planets with it (the isolation mass law, to the 3/2 power). 0 is the physics as it was and the default, so a galaxy planned on Auto and a stand-alone system are unchanged. The draws are the same at every setting. Nothing is forced: no planet, count or mass. A complete stand-in (stand-ins DM1, tier T9, tweak L4, and DM2, tier T7, tweak L0).

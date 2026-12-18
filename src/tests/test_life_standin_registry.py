@@ -22,6 +22,8 @@ TUNING_PREFIXES = ("LIFE_", "STAR_EVOLUTION", "EVOLUTIONARY_", "HABITABILITY_LIF
 NEEDS_NO_ROW = {
     "tuning.EVOLUTIONARY_PACE_LABELS": "how each pace is worded: text",
     "tuning.LIFE_MILESTONES": "the names of the milestones in order: structure",
+    "tuning.LIFE_ENERGY_FACTOR_BASE": "the Life Abundance factor: its row is LE1 of section 6.303, beside the other settings' stand-ins",
+    "tuning.LIFE_ENERGY_DEFAULT": "the Life Abundance default: its row is LE2 of section 6.303, beside the other settings' stand-ins",
     "tuning.LIFE_SCHEDULE_FIELDS": "the column names of the milestone ages: structure",
     "tuning.LIFE_WORLD_STAGES": "which milestones make a world's life stage: structure",
     "habitability.TIERS": "the four colour names: structure",

@@ -3511,7 +3511,17 @@ LIFE_ENERGY_DEFAULT = 0.4
 """float: The Life Abundance setting a galaxy takes when its plan left it on Auto (GEN.2074): +0.4, an energy factor of 1.32. First-pass value from one system per star type at 21 settings (reports/energy-slider/sweep-2026-12-17.md and the
 second sweep): flora and fauna on every star type, a civilization on the red dwarf. NOT calibrated by census (registry row 6.303:LE2, tier T9, tweak L4)."""
 
-# --- Prevalence (generation/prevalence.py, GEN.52) ---
+PLANET_MATERIAL_FACTOR_BASE = 2.0
+"""float: The base of the Planet Material setting's factor (GEN.2076, Boss, 5:12 AM EST 2026-12-18): the solids of a star's disk that the planets are built from are multiplied by this to the power of the setting, so -1 halves
+them, 0 leaves them and +1 doubles them (`planet_mass.material_scale`, which scales the disk's scatter, `planet_mass.draw_disk_scatter`, as a heavier or lighter disk of the same star does). A complete stand-in past known science
+(tier T9 "from needed output", tweak L4; registry row 6.303:DM1; the inner system follows the same factor by `INNER_PLANET_MASS_MATERIAL_EXPONENT`); a galaxy's default is 0, the physics as it was."""
+
+INNER_PLANET_MASS_MATERIAL_EXPONENT = 1.5
+"""float: How an inner system's planet mass scale goes with the Planet Material factor (GEN.2076, `planet_architecture.inner_chain`): the isolation mass law the outer chain follows, mass as the solids' surface density to the 3/2
+power (`formation.isolation_mass_kg`), applied to the inner system whose registered scale hardly follows the disk's scatter (`INNER_PLANET_MASS_DISK_EXPONENT`, 0.017: the Kepler planets are alike over disks of very different mass). Inferred physics
+past known science (tier T7, tweak L0; registry row 6.303:DM2); at the default setting the factor is 1 and the scale is as it was."""
+
+# --- Prevalence (generation/prevalence.py, GEN.52) ---# --- Prevalence (generation/prevalence.py, GEN.52) ---
 # The share of systems that come out with each feature that no single draw
 # decides, measured over 20,000 systems generated with default options
 # (four seeds of 5,000; 2026-10-07, remeasured 2026-10-17 after GEN.447 to

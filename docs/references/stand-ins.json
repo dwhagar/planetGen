@@ -2399,6 +2399,28 @@
           "fields": [
             [
               "The range",
+              "-1 to 1"
+            ],
+            [
+              "Source",
+              "Boss, 5:12 AM EST 2026-12-18; a complete stand-in whose factor base is a first-pass value to be calibrated by census"
+            ]
+          ],
+          "id": "--disk-material",
+          "key": "6.3a:--disk-material",
+          "kind": "P",
+          "slug": "6-3a-disk-material",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L4",
+          "unread": null,
+          "what": "--disk-material: -1 to 1"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "The range",
               "science, sparse, scattered, plentiful, abundant"
             ],
             [
@@ -76263,6 +76285,86 @@
           "tweak": "L4",
           "unread": null,
           "what": "tuning.LIFE_ENERGY_DEFAULT 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the factor base is Boss's scale (5:12 AM EST 2026-12-18, GEN.2076): half to double; no measurement links a disk's mass to its planets' count and masses at fixed star mass and metallicity beyond the registered disk-solids scatter; tier T9 stays"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.PLANET_MATERIAL_FACTOR_BASE 2 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 2 to the power of the Planet Material setting (-1 to +1: half to double); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
+            ],
+            [
+              "The range it moves in",
+              "base 1.5 to 4; setting -1 to +1"
+            ],
+            [
+              "Where it holds",
+              "every planet, belt and trojan body of a system made under a setting other than 0"
+            ],
+            [
+              "What would show it wrong",
+              "a census at the default setting is unchanged; a census at an extreme that shows planet counts or masses outside what a disk 2 times lighter or heavier gives (the disk scatter itself is 0.7 dex, DISK_SOLIDS_SCATTER_DEX)"
+            ],
+            [
+              "What replaces it",
+              "a measured link between a disk's mass and its planets' count and masses at fixed star mass and metallicity"
+            ],
+            [
+              "Evidence",
+              "Boss, 5:12 AM EST 2026-12-18 (a scale beside the physics, like the Life Abundance and Rogue planets); the factor is a first-pass base and the stand-in it scales is the disk's solids, whose physics is unchanged; test_planet_material"
+            ]
+          ],
+          "id": "DM1",
+          "key": "6.303:DM1",
+          "kind": "P",
+          "slug": "6-303-dm1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": null,
+          "what": "tuning.PLANET_MATERIAL_FACTOR_BASE 2 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 2 to the power of the Planet Material setting (-1 to +1: half to double); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT 1.5 (GEN.2076): an inner system's planet mass scale goes with the Planet Material factor (DM1) to the 3/2 power, the isolation mass law (formation.isolation_mass_kg, mass as the solids' surface density to the 3/2) the outer chain already follows; the inner system's registered scale follows the disk's scatter hardly at all (INNER_PLANET_MASS_DISK_EXPONENT 0.017), so without it the slider would leave the Kepler-like planets where they were"
+            ],
+            [
+              "The range it moves in",
+              "exponent 1 to 2"
+            ],
+            [
+              "Where it holds",
+              "the inner system of every star made under a setting other than 0"
+            ],
+            [
+              "What would show it wrong",
+              "a census at an extreme that shows inner planets far from 2.8 times (+1) or 0.35 times (-1) the baseline mass scale"
+            ],
+            [
+              "What replaces it",
+              "a measured link between a disk's mass and its inner planets' masses"
+            ],
+            [
+              "Evidence",
+              "design: the isolation mass law (Lissauer 1987, as in the registered outer chain); no change at the default setting; test_planet_material"
+            ]
+          ],
+          "id": "DM2",
+          "key": "6.303:DM2",
+          "kind": "T",
+          "slug": "6-303-dm2",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT 1.5 (GEN.2076): an inner system's planet mass scale goes with the Planet Material factor (DM1) to the 3/2 power, the isolation mass law (formation.isolation_mass_kg, mass as the solids' surface density to the 3/2) the outer chain already follows; the inner system's registered scale follows the disk's scatter hardly at all (INNER_PLANET_MASS_DISK_EXPONENT 0.017), so without it the slider would leave the Kepler-like planets where they were"
         }
       ],
       "slug": "6-303-stand-ins-of-the-shape-of-a-star-s-own-comets-gen-595",

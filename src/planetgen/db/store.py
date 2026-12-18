@@ -9736,6 +9736,8 @@ def get_galaxy_shape(conn, light=False):
         shape = shape._replace(comet_tier=comet_tier)
     # the Census dial's Life Abundance (GEN.2074): what each system made here takes as its setting; left on Auto it is tuning.LIFE_ENERGY_DEFAULT
     shape = shape._replace(life_energy=float(pins["life_energy"]) if pins.get("life_energy") is not None else tuning.LIFE_ENERGY_DEFAULT)
+    # the Census dial's Planet Material (GEN.2076): the same, with 0 as its Auto
+    shape = shape._replace(disk_material=float(pins["disk_material"]) if pins.get("disk_material") is not None else dials.lever("disk_material").auto_value)
     return GalaxySkeletonInfo(
         shape=shape, edge_pc=row["edge_pc"], outer_shell_index=row["outer_shell_index"],
         expected_system_count_at_density_1=row["expected_system_count_at_density_1"],
