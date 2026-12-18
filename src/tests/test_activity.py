@@ -11,7 +11,7 @@ import pytest
 from planetgen.generation.config import SystemConfig
 from planetgen.generation.phenomena.compact_remnant import BlackHole, NeutronStar
 from planetgen.generation.system import StarSystem
-from planetgen.physics import activity, constants, dynamo, giant_dynamo, interior_heat, magnetism, orbit_elements, radiation_field, radiogenic, spin
+from planetgen.physics import activity, constants, core_composition, dynamo, giant_dynamo, interior_heat, magnetism, orbit_elements, radiation_field, radiogenic, spin
 from planetgen.util import draw
 
 from tests.fuzz_support import deterministic_entropy
@@ -212,12 +212,16 @@ def test_core_fractions_follow_density():
     assert magnetism.core_mass_fraction(0.055, 5.43) > 0.4    # Mercury
 
 
-def _core(mass_earth, radius_km, metal, age=4.5, lid=interior_heat.STAGNANT):
+MARS_CORE = core_composition.Mix(ni=0.05, s=0.2, si=0.0, o=0.0, c=0.0, h=0.0)
+"""core_composition.Mix: A sulfur-rich core of Mars's size (the InSight reading of its liquid core, [R5401]: about a fifth of its mass light elements; GEN.1948: the Earth's alloy at Mars's pressures grows an inner core and keeps a dynamo); a check only, not a target."""
+
+
+def _core(mass_earth, radius_km, metal, age=4.5, lid=interior_heat.STAGNANT, mix=None):
     """The `core_heat.Core` of a rocky planet (`interior_heat.heat`, bulk silicate Earth's radiogenic content)."""
     k, th, u = radiogenic.BULK_SILICATE_EARTH
     content = radiogenic.Content(k * radiogenic.formation_mix("K")[1], th * radiogenic.formation_mix("Th")[1],
                                  u * radiogenic.formation_mix("U")[1], radiogenic.SOLAR_AL26_RATIO)
-    rock = radiogenic.Rock(1.0 - metal, metal, 0.0, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION)
+    rock = radiogenic.Rock(1.0 - metal, metal, 0.0, radiogenic.BULK_SILICATE_EARTH_AL_MASS_FRACTION, *(() if mix is None else (mix,)))
     return interior_heat.heat_flow(content, interior_heat.Interior(1.0e12, 250.0), mass_earth * constants.EARTH_MASS_TO_KG, radius_km,
                                    age, rock, None, lid).core
 
@@ -300,7 +304,7 @@ def test_a_moons_core_is_run_like_a_planets():
 def test_the_core_decides_whether_a_planet_has_a_field():
     """GEN.838: a dead core (Mars) has no field at 4.5 Gyr and a young one has; a bigger planet's stronger core makes a stronger field."""
     draw.set_run_seed(5)
-    mars_old, mars_young = _core(0.107, 3390.0, 0.22), _core(0.107, 3390.0, 0.22, age=0.3)
+    mars_old, mars_young = _core(0.107, 3390.0, 0.22, mix=MARS_CORE), _core(0.107, 3390.0, 0.22, age=0.3, mix=MARS_CORE)
     assert not mars_old.running and mars_young.running
     old, young = _body(0.107, 3.93, 24.6), _body(0.107, 3.93, 24.6, age=0.3)
     magnetism.generate_field(old, mars_old)
