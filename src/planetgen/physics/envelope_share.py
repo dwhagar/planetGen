@@ -32,7 +32,7 @@ from planetgen.physics import atmosphere, composition_text, constants, elements,
 from planetgen.physics import unit_registry as units
 
 HYDROGEN_RICH_SHARE = 0.3
-"""float: STAND-IN ES1 (L0, the class T line of GEN.1142, registry CL1): an air with at least this share of its pressure as hydrogen is a hydrogen-rich air, whose
+"""float: STAND-IN ES1 (L0; GEN.1142 took the line from the class T row, registry CL1, which GEN.1939 retired): an air with at least this share of its pressure as hydrogen is a hydrogen-rich air, whose
 whole mass is an envelope; a smaller share is a secondary air with no envelope."""
 
 SOLIDS = ("metal_mass_fraction", "rock_mass_fraction", "water_mass_fraction", "ice_mass_fraction")

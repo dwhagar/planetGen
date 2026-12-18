@@ -154,10 +154,12 @@ def _turn(vector, axis, sense):
 
 
 def moon_orbit_normal(moon, planet):
-    """The unit normal of a moon's orbit in the system's frame: the one its stored elements give against its `planet`'s equator, turned onto the planet's
-    spin axis (GEN.1352); the elements as they are for a moon whose planet has no axis."""
+    """The unit normal of a moon's orbit in the system's frame: the one its stored elements give against the plane it was set in (`planets.orient_moons`, GEN.1352, GEN.2045: its Laplace plane, or its
+    planet's equator for a captured moon), turned onto the pole of that frame; for a moon not yet set, onto the planet's spin axis; the elements as they are for a moon whose planet has no axis."""
     normal = _stored_orbit_normal(moon)
-    axis = spin_axis_of(planet) if planet is not None else None
+    axis = getattr(getattr(moon, "build", None), "frame_axis", None)
+    if axis is None and planet is not None:
+        axis = spin_axis_of(planet)
     return normal if axis is None else turn_to_axis(normal, axis)
 
 

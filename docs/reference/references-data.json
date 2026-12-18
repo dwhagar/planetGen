@@ -91507,6 +91507,49 @@
    "volume": "167",
    "year": 2004
   },
+  "10.1016/j.icarus.2003.09.017": {
+   "authors": [
+    [
+     "Durda",
+     "D. D."
+    ],
+    [
+     "Bottke",
+     "W. F."
+    ],
+    [
+     "Enke",
+     "B. L."
+    ],
+    [
+     "Merline",
+     "W. J."
+    ],
+    [
+     "Asphaug",
+     "E."
+    ],
+    [
+     "Richardson",
+     "D. C."
+    ],
+    [
+     "Leinhardt",
+     "Z. M."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1016/j.icarus.2003.09.017",
+   "editors": [],
+   "journal": "Icarus",
+   "page": "382",
+   "publisher": "Elsevier BV",
+   "src": "crossref",
+   "title": "The formation of asteroid satellites in large impacts: results from numerical simulations",
+   "type": "journal-article",
+   "volume": "167",
+   "year": 2004
+  },
   "10.1016/j.icarus.2003.09.021": {
    "authors": [
     [
@@ -126918,6 +126961,34 @@
    "volume": "3",
    "year": 2019
   },
+  "10.1038/s41550-019-0797-9": {
+   "arxiv": "1906.10833",
+   "authors": [
+    [
+     "Arakawa",
+     "S."
+    ],
+    [
+     "Hyodo",
+     "R."
+    ],
+    [
+     "Genda",
+     "H."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1038/s41550-019-0797-9",
+   "editors": [],
+   "journal": "NatAs",
+   "page": "802",
+   "publisher": "Springer Science and Business Media LLC",
+   "src": "crossref",
+   "title": "Early formation of moons around large trans-Neptunian objects via giant impacts",
+   "type": "journal-article",
+   "volume": "3",
+   "year": 2019
+  },
   "10.1038/s41550-019-0832-x": {
    "authors": [
     [
@@ -161911,6 +161982,82 @@
    "volume": "643",
    "year": 2006
   },
+  "10.1086/501524": {
+   "arxiv": "astro-ph/0510029",
+   "authors": [
+    [
+     "Brown",
+     "M. E."
+    ],
+    [
+     "van Dam",
+     "M. A."
+    ],
+    [
+     "Bouchez",
+     "A. H."
+    ],
+    [
+     "Le Mignant",
+     "D."
+    ],
+    [
+     "Campbell",
+     "R. D."
+    ],
+    [
+     "Chin",
+     "J. C. Y."
+    ],
+    [
+     "Conrad",
+     "A."
+    ],
+    [
+     "Hartman",
+     "S. K."
+    ],
+    [
+     "Johansson",
+     "E. M."
+    ],
+    [
+     "Lafon",
+     "R. E."
+    ],
+    [
+     "Rabinowitz",
+     "D. L."
+    ],
+    [
+     "Stomski, Jr.",
+     "P. J."
+    ],
+    [
+     "Summers",
+     "D. M."
+    ],
+    [
+     "Trujillo",
+     "C. A."
+    ],
+    [
+     "Wizinowich",
+     "P. L."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1086/501524",
+   "editors": [],
+   "journal": "ApJ",
+   "page": "L43",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "Satellites of the Largest Kuiper Belt Objects",
+   "type": "journal-article",
+   "volume": "639",
+   "year": 2006
+  },
   "10.1086/502646": {
    "authors": [
     [
@@ -165781,6 +165928,30 @@
    "title": "THE PHYSICAL PROPERTIES OF THE RED SUPERGIANT WOH G64: THE LARGEST STAR KNOWN?",
    "type": "journal-article",
    "via": "crossref search on author, year and the citing sentences",
+   "volume": "137",
+   "year": 2009
+  },
+  "10.1088/0004-6256/137/6/4766": {
+   "arxiv": "0903.4213",
+   "authors": [
+    [
+     "Ragozzine",
+     "D."
+    ],
+    [
+     "Brown",
+     "M. E."
+    ]
+   ],
+   "book": "",
+   "doi": "10.1088/0004-6256/137/6/4766",
+   "editors": [],
+   "journal": "AJ",
+   "page": "4766",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "ORBITS AND MASSES OF THE SATELLITES OF THE DWARF PLANET HAUMEA (2003 EL61)",
+   "type": "journal-article",
    "volume": "137",
    "year": 2009
   },
@@ -251718,6 +251889,34 @@
    "volume": "156",
    "year": 2018
   },
+  "10.3847/1538-3881/aae92a": {
+   "arxiv": "1809.02184",
+   "authors": [
+    [
+     "Sheppard",
+     "S. S."
+    ],
+    [
+     "Fernandez",
+     "Y. R."
+    ],
+    [
+     "Moullet",
+     "A."
+    ]
+   ],
+   "book": "",
+   "doi": "10.3847/1538-3881/aae92a",
+   "editors": [],
+   "journal": "AJ",
+   "page": "270",
+   "publisher": "American Astronomical Society",
+   "src": "crossref",
+   "title": "The Albedos, Sizes, Colors, and Satellites of Dwarf Planets Compared with Newly Measured Dwarf Planet 2013 FY27",
+   "type": "journal-article",
+   "volume": "156",
+   "year": 2018
+  },
   "10.3847/1538-3881/aaf22f": {
    "arxiv": "1807.00549",
    "authors": [
@@ -282718,6 +282917,24 @@
    "volume": "",
    "year": 2021
   },
+  "arXiv:2107.02224": {
+   "arxiv": "2107.02224",
+   "authors": [
+    [
+     "Parker",
+     "A. H."
+    ]
+   ],
+   "doi": "",
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Trans-Neptunian Space and the Post-Pluto Paradigm",
+   "type": "preprint",
+   "volume": "",
+   "year": 2021
+  },
   "arXiv:2107.10405": {
    "arxiv": "2107.10405",
    "authors": [
@@ -283524,6 +283741,28 @@
    "volume": "",
    "year": 2023
   },
+  "arXiv:2306.08602": {
+   "arxiv": "2306.08602",
+   "authors": [
+    [
+     "Porter",
+     "S. B."
+    ],
+    [
+     "Canup",
+     "R. M."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Orbits and Masses of the Small Satellites of Pluto",
+   "type": "preprint",
+   "volume": "",
+   "year": 2023
+  },
   "arXiv:2306.09400": {
    "arxiv": "2306.09400",
    "authors": [
@@ -283576,6 +283815,28 @@
    "page": "",
    "src": "arxiv",
    "title": "Young Star Clusters Dominate the Production of Detached Black Hole-Star Binaries",
+   "type": "preprint",
+   "volume": "",
+   "year": 2023
+  },
+  "arXiv:2307.04848": {
+   "arxiv": "2307.04848",
+   "authors": [
+    [
+     "Brown",
+     "M. E."
+    ],
+    [
+     "Butler",
+     "B. J."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Masses and densities of dwarf planet satellites measured with ALMA",
    "type": "preprint",
    "volume": "",
    "year": 2023
@@ -286178,6 +286439,44 @@
    "page": "",
    "src": "arxiv",
    "title": "Earths composition: origin, evolution and energy budget",
+   "type": "preprint",
+   "volume": "",
+   "year": 2025
+  },
+  "arXiv:2505.03325": {
+   "arxiv": "2505.03325",
+   "authors": [
+    [
+     "Walsh",
+     "K. J."
+    ],
+    [
+     "Ballouz",
+     "R. L."
+    ],
+    [
+     "Agrusa",
+     "H. F."
+    ],
+    [
+     "Hanus",
+     "J."
+    ],
+    [
+     "Jutzi",
+     "M."
+    ],
+    [
+     "Michel",
+     "P."
+    ]
+   ],
+   "doi": null,
+   "journal": "",
+   "journal_ref": null,
+   "page": "",
+   "src": "arxiv",
+   "title": "Satellite formation around the largest asteroids",
    "type": "preprint",
    "volume": "",
    "year": 2025
@@ -289491,7 +289790,7 @@
   }
  },
  "id_aliases": {},
- "id_next": 5399,
+ "id_next": 5420,
  "ids": {
   "10.1001/archinte.1945.00210280021003": "R5019",
   "10.1002/0470033452": "R3877",
@@ -290124,6 +290423,7 @@
   "10.1016/j.hedp.2018.12.004": "R3069",
   "10.1016/j.humov.2016.08.002": "R3260",
   "10.1016/j.icarus.2003.04.001": "R0436",
+  "10.1016/j.icarus.2003.09.017": "R5414",
   "10.1016/j.icarus.2003.09.021": "R2461",
   "10.1016/j.icarus.2003.11.013": "R2739",
   "10.1016/j.icarus.2003.11.016": "R4523",
@@ -291171,6 +291471,7 @@
   "10.1038/s41550-018-0684-9": "R0456",
   "10.1038/s41550-018-0688-5": "R2678",
   "10.1038/s41550-019-0747-6": "R0401",
+  "10.1038/s41550-019-0797-9": "R5416",
   "10.1038/s41550-019-0832-x": "R1700",
   "10.1038/s41550-019-0880-2": "R0931",
   "10.1038/s41550-019-0915-8": "R4541",
@@ -291950,6 +292251,7 @@
   "10.1086/500163": "R2770",
   "10.1086/501344": "R3521",
   "10.1086/501516": "R1333",
+  "10.1086/501524": "R5413",
   "10.1086/502646": "R0131",
   "10.1086/503357": "R2043",
   "10.1086/503623": "R1277",
@@ -292047,6 +292349,7 @@
   "10.1088/0004-6256/137/5/4424": "R4298",
   "10.1088/0004-6256/137/5/4478": "R4985",
   "10.1088/0004-6256/137/6/4744": "R2652",
+  "10.1088/0004-6256/137/6/4766": "R5419",
   "10.1088/0004-6256/137/6/5134": "R3857",
   "10.1088/0004-6256/138/5/1243": "R1826",
   "10.1088/0004-6256/139/3/994": "R0483",
@@ -294113,6 +294416,7 @@
   "10.3847/1538-3881/aad697": "R0303",
   "10.3847/1538-3881/aae370": "R3669",
   "10.3847/1538-3881/aae828": "R1477",
+  "10.3847/1538-3881/aae92a": "R5412",
   "10.3847/1538-3881/aaf22f": "R1307",
   "10.3847/1538-3881/aaf23a": "R1928",
   "10.3847/1538-3881/ab05dc": "R4724",
@@ -294652,6 +294956,7 @@
   "arxiv:0903.3040": "R4985",
   "arxiv:0903.3554": "R4013",
   "arxiv:0903.4206": "R2821",
+  "arxiv:0903.4213": "R5419",
   "arxiv:0903.4479": "R3857",
   "arxiv:0904.0592": "R2127",
   "arxiv:0905.2512": "R0202",
@@ -295375,6 +295680,7 @@
   "arxiv:1809.01109": "R5303",
   "arxiv:1809.01240": "R2208",
   "arxiv:1809.01673": "R0961",
+  "arxiv:1809.02184": "R5412",
   "arxiv:1809.03537": "R0075",
   "arxiv:1809.04336": "R1440",
   "arxiv:1809.05639": "R3640",
@@ -295450,6 +295756,7 @@
   "arxiv:1906.00812": "R3446",
   "arxiv:1906.02210": "R3192",
   "arxiv:1906.04253": "R4880",
+  "arxiv:1906.10833": "R5416",
   "arxiv:1907.02638": "R1675",
   "arxiv:1907.03198": "R5188",
   "arxiv:1907.03732": "R1735",
@@ -295655,6 +295962,7 @@
   "arxiv:2106.07648": "R3954",
   "arxiv:2106.07652": "R3721",
   "arxiv:2106.14548": "R2809",
+  "arxiv:2107.02224": "R5411",
   "arxiv:2107.04434": "R0708",
   "arxiv:2107.06120": "R2288",
   "arxiv:2107.06348": "R0884",
@@ -295784,12 +296092,14 @@
   "arxiv:2305.18408": "R0701",
   "arxiv:2306.03743": "R4425",
   "arxiv:2306.07534": "R5196",
+  "arxiv:2306.08602": "R5418",
   "arxiv:2306.08739": "R3475",
   "arxiv:2306.09400": "R2519",
   "arxiv:2306.10150": "R4904",
   "arxiv:2306.11807": "R0322",
   "arxiv:2306.12455": "R0050",
   "arxiv:2306.13121": "R1105",
+  "arxiv:2307.04848": "R5417",
   "arxiv:2307.09838": "R0116",
   "arxiv:2307.11486": "R1163",
   "arxiv:2307.11847": "R4856",
@@ -295920,6 +296230,7 @@
   "arxiv:2504.20428": "R0051",
   "arxiv:2505.00762": "R5263",
   "arxiv:2505.02641": "R2986",
+  "arxiv:2505.03325": "R5415",
   "arxiv:2505.06013": "R2752",
   "arxiv:2505.09490": "R3038",
   "arxiv:2505.13407": "R2775",
@@ -296083,6 +296394,7 @@
   "arxiv:astro-ph/0507464": "R0686",
   "arxiv:astro-ph/0507551": "R5362",
   "arxiv:astro-ph/0508460": "R4824",
+  "arxiv:astro-ph/0510029": "R5413",
   "arxiv:astro-ph/0510224": "R3999",
   "arxiv:astro-ph/0510255": "R3185",
   "arxiv:astro-ph/0510285": "R5142",

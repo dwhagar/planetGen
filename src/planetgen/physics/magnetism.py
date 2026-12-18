@@ -35,7 +35,9 @@ section 3.5 (design defaults):
    ocean answers as a thin conducting shell, `|A| = x / sqrt(1 + x^2)`,
    `x = omega mu0 Sigma R / 3` for the shell's conductance `Sigma = sigma h`
    at the shell's radius R (Europa: A = 0.97 [R]), and the induced dipole is
-   `2 pi R_moon^3 A B_exc / mu0`, stored as `induced_moment_a_m2` beside the
+   `2 pi R^3 A B_exc / mu0` with that same radius, the top of the ocean under its ice
+   (GEN.1955: not the moon's, which gave a buried ocean the dipole of one at the surface),
+   stored as `induced_moment_a_m2` beside the
    intrinsic `magnetic_moment_a_m2`. `sigma` is a planetGen default per ocean
    class (`OCEAN_CONDUCTIVITY_S_M`; Europa's magnesium-sulfate ocean 2.75 S/m
    [[R1785]]). Nothing is drawn.
@@ -278,6 +280,11 @@ def _ocean_and_core_moment(body, excitation_t, synodic_s):
     latitude the sheet is `K = i omega sigma h r (B + B_i) / 2`, and it makes the uniform field `B_i = -(2/3) mu0 K` inside itself, so the answer is `i x / (1 + i x)` with
     `x = omega mu0 sigma h r / 3`, of size `x / sqrt(1 + x^2)`. GEN.1940: the divisor was 2, which gave a thin or slowly excited ocean half again the moment it has
     (an ocean many skin depths thick answers with 1 either way).
+
+    The moment of that sheet is `(4 pi / 3) r^3 K`, `2 pi r^3` times the answer times `B / mu0`, with `r` the radius of the shell that carries the current: the top of the
+    ocean, under its ice. GEN.1955: the body's radius was cubed there, so the dipole of an ocean under a lid was that of a conductor reaching the surface, `(R / r)^3` too large
+    (1.05 under a 25 km lid on a Europa-size moon, 1.19 under 150 km on a Ganymede-size one, 2.4 under 300 km on a 1,200 km body), and at the pole of a thick ocean it was
+    stronger than the field that drives it, which no induced current is.
     """
     from planetgen.physics import interior_heat  # late: interior_heat reads this module's LID_MOBILE
     radius_m = _km_to_m(body.radius)
@@ -291,7 +298,7 @@ def _ocean_and_core_moment(body, excitation_t, synodic_s):
         coverage = 1.0 if coverage is None else min(max(coverage, 0.0), 1.0)
         x = omega * VACUUM_PERMEABILITY * conductivity * depth_m * coverage * shell_radius_m / 3.0
         response = x / math.sqrt(1.0 + x * x)
-        moment = 2.0 * math.pi * radius_m ** 3 * response * excitation_t / VACUUM_PERMEABILITY
+        moment = 2.0 * math.pi * shell_radius_m ** 3 * response * excitation_t / VACUUM_PERMEABILITY
     core = interior_heat.core_of(body) if getattr(body, "body_type", None) != "g" else None
     return moment + core_induced_moment(core, excitation_t, synodic_s, math.sqrt(max(1.0 - response ** 2, 0.0)))
 

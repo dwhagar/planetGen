@@ -350,3 +350,70 @@ def test_the_night_side_of_a_locked_world_is_as_warm_as_its_own_heat_keeps_it():
     assert radiating_mean_k(warm) == pytest.approx(mean, rel=1e-12)
     assert [b.state for b in warm] == [b.state for b in cold]
 
+
+
+
+def test_the_stored_bands_are_read_off_the_temperature_of_every_place():
+    """GEN.1954: the mean and the swing of a band are read off the series of the world's temperature (GEN.1265) wherever the series and the bands agree on whether the star
+    stands still. The test of that was the other way round, so every ordinary body stored the analytic law's bands and the series was read only where the two disagree."""
+    from planetgen.physics import regional_temperature as rt, temperature_coverage as tc
+    for values in (dict(EARTH, bond_albedo=0.3, greenhouse_factor=0.63, ground_ocean_fraction=0.7, day_share_mean=0.5),
+                   dict(LOCKED, bond_albedo=0.3, greenhouse_factor=0.4, day_share_mean=0.5)):
+        series = tc.series_of_values(values)
+        analytic = lb.compute(values, lb.alpha_deg_of(values))
+        assert series is not None and math.isfinite(series.solar_days) != (analytic[0].state in lb.RING_STATES)       # the two agree
+        out = rt.compute(values)
+        read = tc.band_climate(series)
+        assert all(math.isfinite(mean) for mean, _ in read)
+        for number, ((mean, swing), band) in enumerate(zip(read, analytic), 1):
+            assert out[rt.column(number, "mean_k")] == pytest.approx(mean, rel=1e-12)
+            assert out[rt.column(number, "swing_k")] == pytest.approx(swing, rel=1e-12)
+            assert out[rt.column(number, "state")] == band.state and out[rt.column(number, "day_hours")] == band.day_hours       # the hours and the state stay the bands' own
+        assert any(abs(out[rt.column(number, "mean_k")] - band.mean_k) > 0.1 for number, band in enumerate(analytic, 1))            # and they are not the analytic law's numbers
+        assert out["temp_mean_swing_k"] == pytest.approx(sum(band.area_share * swing for band, (_, swing) in zip(analytic, read)) / sum(band.area_share for band in analytic), rel=1e-12)
+
+
+def test_the_bands_keep_their_own_climate_where_the_series_disagrees_on_the_star_standing_still(monkeypatch):
+    """GEN.1954: the guard's own case. A series that holds the star still (no solar day) for a body whose bands are latitude bands would give ring numbers to latitude bands,
+    so it is dropped and the bands keep the analytic law's climate."""
+    import dataclasses
+    from planetgen.physics import regional_temperature as rt, temperature_coverage as tc
+    values = dict(EARTH, bond_albedo=0.3, greenhouse_factor=0.63, ground_ocean_fraction=0.7, day_share_mean=0.5)
+    series = tc.series_of_values(values)
+    still = dataclasses.replace(series, solar_days=math.inf)
+    monkeypatch.setattr(tc, "series_of_values", lambda _values: still)
+    out = rt.compute(values)
+    for number, band in enumerate(lb.compute(values, lb.alpha_deg_of(values)), 1):
+        assert out[rt.column(number, "mean_k")] == band.mean_k and out[rt.column(number, "swing_k")] == band.swing_k
+
+MOON = dict(surface_temperature_k=250.0, atmospheric_pressure_pa=0.0, gravity_g=0.165, rotation_period_hours=655.72, axial_tilt_deg=1.54, period_years=655.72 / 8766.0,
+            solar_day_hours=708.73, days_per_year=8766.0 / 708.73)
+"""dict: A moon held by its planet, as its row stores it: it turns once a month (27.3 days), its star rises every 29.5 days, and the year of its star is its planet's, 365.25 days."""
+
+
+def test_the_year_of_a_moons_star_is_its_planets_year_and_not_its_month():
+    """GEN.1966: a moon's own orbit is of its planet. Its solar day and its days in a year (`daylight`) were counted in the planet's year, and their product gives it back; a body
+    that stores neither is on its own orbit of its star."""
+    from planetgen.physics import regional_temperature as rt
+    assert rt.star_year_hours(MOON) == pytest.approx(8766.0, rel=1e-12)
+    assert rt.star_year_hours(EARTH) == pytest.approx(8766.0, rel=1e-12)
+    assert rt.star_year_hours({"rotation_period_hours": 10.0}) is None
+    assert rt.is_locked(MOON["rotation_period_hours"], MOON["period_years"])       # it is locked to what it orbits, its planet
+    assert not rt.star_stands_still(MOON)                                           # and its star rises and sets all the same
+    assert rt.star_stands_still(LOCKED) and not rt.star_stands_still(EARTH)
+    assert not rt.star_stands_still({"rotation_period_hours": 10.0})
+
+
+def test_a_moon_locked_to_its_planet_has_days_and_nights_and_the_seasons_of_its_planets_year():
+    """GEN.1966: the bands tested "the star stands still" against the body's own orbit, so a moon that turns once a month had the rings of a permanent day side and night side,
+    with no hours. Its star rises and sets every 29.5 days: it has the seven latitude bands, about two weeks of day at the equator, and a polar day of half its planet's year."""
+    bands = lb.compute(MOON)
+    assert [b.name for b in bands] == list(lb.NAMES)
+    assert all(b.state not in lb.RING_STATES for b in bands)
+    equator = bands[lb.BAND_COUNT // 2]
+    assert equator.day_hours == pytest.approx(708.73 / 2.0, rel=0.02) and equator.night_hours == pytest.approx(708.73 / 2.0, rel=0.02)
+    assert bands[0].longest_day_days == pytest.approx(365.25 / 2.0, rel=0.1)        # the pole's day is half the planet's year, not half the month (13.7 days)
+    assert equator.swing_k > 100.0                                                   # bare ground through two weeks of night
+    # a moon that turns on its own, 62 days round a planet whose year is 329 years: its polar day is half that year (it was stored as 31 days, half the month)
+    free = dict(MOON, rotation_period_hours=28.3, period_years=62.19 / 365.25, axial_tilt_deg=7.2, solar_day_hours=28.3, days_per_year=120120.0 * 24.0 / 28.3)
+    assert lb.compute(free)[0].longest_day_days == pytest.approx(120120.0 / 2.0, rel=0.05)

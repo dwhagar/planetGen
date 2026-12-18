@@ -278,11 +278,9 @@ def test_gen_1142_lines():
     (and another class takes the body when it fits better) instead of the class ending at once."""
     hydrogen = body(mass_earth=5.0, atmospheric_pressure_pa=1.0e6, surface_temperature_k=600.0)
     put_kpa(hydrogen, "h2", 900.0)
-    assert pc.classify(hydrogen) == "T"                                  # a hydrogen-rich terrestrial-kind body under 10 Earth masses
-    heavier = pc.classify_detail(dict(hydrogen, mass_kg=12.0 * constants.EARTH_MASS_TO_KG))
-    assert heavier.letter != "N" and heavier.match < 1.0                 # not under 10 Earth masses, and hydrogen-dominated, so not a Venus-like air
+    assert pc.classify(hydrogen) != "T"                                  # GEN.1939: a terrestrial-kind body with a hydrogen air is named by its ground, a gas dwarf is a body under an envelope
     assert pc.classify(CASES["N"]) == "N" and pc.classify(dict(CASES["N"], surface_temperature_k=399.0)) != "N"      # hot
-    assert pc.describe("T").kind == pc.GIANT and {c.kind for c in pc.CLASSES if c.letter == "T"} == {pc.GIANT, pc.TERRESTRIAL}
+    assert pc.describe("T").kind == pc.GIANT and {c.kind for c in pc.CLASSES if c.letter == "T"} == {pc.GIANT}
     assert "E" in {c.letter for c in pc.CLASSES} and "E" not in pc.RESERVE                    # E is the deep-frozen world now
     assert pc.classify(body(surface_temperature_k=233.14)) == "E" and pc.classify(body(surface_temperature_k=200.0)) == "E"
     thin = body(atmospheric_pressure_pa=2999.0, surface_temperature_k=300.0, p_o2_kpa=0.0, p_n2_kpa=0.0, p_ar_kpa=0.0, p_co2_kpa=0.2)

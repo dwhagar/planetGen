@@ -8,7 +8,10 @@ with `M_Ch` 1.44 solar masses (the Chandrasekhar mass) and `M_p` 0.00057 solar m
 degenerate). It holds from planetary masses to the Chandrasekhar mass and is the standard first reading for the
 semi-degenerate donors of AM CVn systems, which it undersizes by up to a factor of two when the donor is still hot (Deloye
 et al. 2007); the generator takes it as the donor's radius (GEN.1686). A carbon-oxygen white dwarf with a known
-temperature uses `datasets.white_dwarf_models.radius_solar`, the cooling tracks, instead. Confident Unverified, L0.
+temperature uses `datasets.white_dwarf_models.radius_solar`, the cooling tracks, instead. For a white dwarf from 0.11 to 1.41
+solar masses the one zero-temperature relation is the integrated table of `stellar_abundances.white_dwarf_radius_solar`
+(GEN.1987), which this fit agrees with to 6 percent up to 1.1 solar masses and to 24 percent at 1.4; this fit serves the donors
+below the table. Confident Unverified, L0.
 """
 
 CHANDRASEKHAR_MASS_SOL = 1.44

@@ -239,7 +239,7 @@ def _tide_states_of(seed):
         state, turns = spin.spin_state(planet.rotation_period_hours, planet.period)
         seen[state] += 1
         if state != "free":
-            assert planet.axial_tilt_deg <= min(planet.orbital_inclination_deg, 180.0 - planet.orbital_inclination_deg) + 1e-9
+            assert planet.axial_tilt_deg <= 90.0 + 1e-9      # GEN.1981 lifted the cap at the inclination: the first Cassini state's modes sum to at most a right angle
         host = planet.primary_mass_kg
         locking = locking_time_s(planet, host, planet.distance * pc.AU_TO_M, 2.0 * math.pi / (planet.rotation_period_hours * 3600.0),
                                              planet.eccentricity)
@@ -285,7 +285,7 @@ def test_a_locked_or_resonant_planet_keeps_a_small_tilt_not_exactly_zero():
     assert len(tilts) >= 20
     tilts.sort()
     assert sum(1 for t in tilts if t > 0.0) >= 0.9 * len(tilts)
-    assert tilts[len(tilts) // 2] < 1.0 and tilts[int(0.95 * len(tilts))] < 5.0
+    assert tilts[len(tilts) // 2] < 1.0 and tilts[int(0.95 * len(tilts))] < 10.0      # GEN.1981: no cap at the inclination, so the 95th percentile is a few degrees (8.0 on these 24 seeds)
 
 
 def _giant_tilts_of(seed):

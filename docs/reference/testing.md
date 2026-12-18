@@ -566,6 +566,20 @@ planet the life model supports must be given life and one it does not support mu
 conditions put under every other class letter must give the same class, stage and schedule on the same stream. A failure names the letter and the
 class. The report `class-blind-life-draws-latest.md` lists, for each derived letter, the planets, the supported ones and the ones given life.
 
+## The full suite on any Ubuntu machine (one script, one result file)
+
+`scripts/run-full-suite.sh` sets an Ubuntu (24.04 or newer, Python 3.12+) or Debian machine up for the tests, runs `scripts/test.py full` in the background and, when the run ends, writes one result file to send back. From a git checkout of planetGen, as a normal user with sudo:
+
+```sh
+bash scripts/run-full-suite.sh            # installs MySQL, Redis, the Python packages and the datasets, then starts the run and returns
+bash scripts/run-full-suite.sh status     # what it is doing now
+bash scripts/run-full-suite.sh resume     # after a stop or a reboot: the tests that passed are not run again
+bash scripts/run-full-suite.sh stop
+bash scripts/run-full-suite.sh report     # writes the result file from what the run has so far
+```
+
+Everything lives in `~/planetgen-suite` (`PGSUITE_HOME` changes it): its own Python environment, a Redis of its own on port 6390 and the datasets, so a running site's files and Redis are never touched. The tests need a MySQL user that may create and drop databases, so the script makes `pgsuite` with a random password and a refusal on any machine whose MySQL already holds a planetGen database (`PGSUITE_ALLOW_SHARED=1` overrides it). The result file, `~/planetgen-suite/results/planetgen-suite-<host>-<date>.txt`, holds the machine, the commit and version, the end line (PASS or FAIL, how long, how many tests), every failing test with its verdict (passes alone or FAILS ALONE) and the head of its report, and the end of the log. The full suite is long (GitHub's 4-core runners needed well over a hundred machine-hours for it, see "CI runners"); more cores shorten it about in proportion.
+
 ## Setting up a cloud session
 
 A fresh container needs `pip install -e ".[test,api,browser]"`, the NLTK

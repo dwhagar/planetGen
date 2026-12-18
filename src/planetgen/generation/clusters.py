@@ -84,9 +84,11 @@ def _halo_distance(stream):
 
 def _bulge_distance(stream):
     """A distance from the center for the metal-rich group, parsecs: lognormal about `tuning.CLUSTER_BULGE_MEDIAN_PC`
-    with a width of 0.3 dex, no nearer than a third of the halo's inner limit."""
+    with a width of `tuning.CLUSTER_BULGE_DISTANCE_SIGMA_DEX`, no nearer than `tuning.CLUSTER_BULGE_INNER_LIMIT_DIVISOR` times
+    less than the halo's inner limit (GEN.2020)."""
     low, _high = tuning.CLUSTER_HALO_RADIUS_RANGE_PC
-    return max(tuning.CLUSTER_BULGE_MEDIAN_PC * 10.0 ** stream.gauss(0.0, 0.3), low / 3.0)
+    return max(tuning.CLUSTER_BULGE_MEDIAN_PC * 10.0 ** stream.gauss(0.0, tuning.CLUSTER_BULGE_DISTANCE_SIGMA_DEX),
+               low / tuning.CLUSTER_BULGE_INNER_LIMIT_DIVISOR)
 
 
 def _place(stream, group, scale, pot):
@@ -119,7 +121,7 @@ def _structure(stream, galactocentric_pc, scale=1.0):
     center: the King concentration is lowered where the Jacobi radius would cut the cluster's edge off."""
     low, high = tuning.CLUSTER_HALF_MASS_RADIUS_RANGE_PC
     reference_pc = tuning.CLUSTER_RADIUS_REFERENCE_SCALE_LENGTHS * tuning.HALO_SCALE_LENGTH_PC * scale
-    growth = (max(galactocentric_pc, 1000.0 * scale) / reference_pc) ** tuning.CLUSTER_RADIUS_GROWTH
+    growth = (max(galactocentric_pc, tuning.CLUSTER_RADIUS_GROWTH_FLOOR_PC * scale) / reference_pc) ** tuning.CLUSTER_RADIUS_GROWTH
     radius = tuning.CLUSTER_HALF_MASS_RADIUS_PC * 10.0 ** stream.gauss(
         0.0, tuning.CLUSTER_HALF_MASS_RADIUS_SIGMA_DEX) * growth
     radius = min(max(radius, low), high)
