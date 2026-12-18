@@ -65,6 +65,11 @@ TOP_FRACTION = 1.0e-4
 """float: The model top as a share of the surface pressure."""
 DIFFUSIVITY = 1.66
 """float: The diffusivity factor of the two-stream flux: the slant path that stands in for the angular integral of the radiance."""
+EFFECTIVE_HUMIDITY = 0.45
+"""float: The relative humidity of the whole column (GEN.2044, IR7 replaced; tier T1, tweak L1): the constant that makes the 1D column reproduce the 3D result. Leconte and others (2013, [R5411]) find the
+3D runaway threshold near 375 W/m2 absorbed (the saturated column's limit is 282) because the subtropics stay unsaturated, and match it in 1D with a relative humidity of 0.6 for the present Earth
+and about 0.45 near the runaway; this model's column gives the Earth's 287.8 K at 0.45 (288.9 K at 0.6) with its own radiative transfer, so 0.45 is the value that holds the Earth and the 3D limit together.
+A surface drier than this holds what the mixture gives."""
 HUMIDITY_TOP = 0.02
 """float: STAND-IN (IR7, tier T1 on Earth, T6 on any other world, L0): Manabe and Wetherald's (1967) `p/p_s` below which the relative humidity is zero; their profile
 (relative humidity linear in pressure from the surface value to zero here) is Earth's, applied to every world with water vapor in its air."""
@@ -74,6 +79,13 @@ WATER_TABLE_TOP_K = min(640.0, saturation.species("H2O").liquid.t_max_k)
 """float: Where the water table ends and above which the vapor is taken as unable to condense: 640 K, just under water's critical temperature (the
 `saturation` module's, 647.1 K), so the latent heat, which diverges at the critical point, stays finite on the grid. A numerical limit of this
 table, not a saturation constant: the curve itself is `saturation`'s."""
+CO2_TABLE_TOP_K = 300.0
+"""float: Where the carbon dioxide curve ends and above which it is taken as unable to condense: 300 K, just under its critical temperature (304.13 K), so the latent heat, which diverges at the critical
+point, stays finite (GEN.2023)."""
+CO2_CONDENSATION_MIN_PA = 1.0e4
+"""float: STAND-IN (IR27, tier T9, L3): the pressure under which carbon dioxide does not condense on the adiabat (GEN.2023). Under it the air is the mesosphere, held above the carbon dioxide curve by the heating of
+the ultraviolet absorbers and the cloud tops that this model leaves out (Venus: 170 to 200 K at 100 Pa to 10 kPa, the curve 150 K at 900 Pa); without the limit the clear-sky radiative equilibrium aloft, 150 K,
+meets the carbon dioxide curve at the model top and the cloudy Venus warms 90 K from the top. It is the one number the carbon dioxide condensation adds, with the test that would replace it: a stratosphere with the absorbers."""
 METHANE_TABLE_TOP_K = 188.0
 """float: Where the methane curve ends and above which methane is taken as unable to condense: 188 K, just under its critical temperature (190.56 K), so the latent
 heat, which diverges at the critical point, stays finite (GEN.1030)."""
@@ -175,7 +187,7 @@ class Solution:
 
 # ---- water and heat capacity ----
 
-@functools.lru_cache(maxsize=2)
+@functools.lru_cache(maxsize=4)
 def _curve(formula, top_k):
     """`(temperature grid, ln of the saturation pressure, latent heat J/mol)` of a condensable from 30 K to `top_k` on a half-kelvin grid: the saturation
     curve of `saturation` and the latent heat from its slope (Clausius and Clapeyron)."""
@@ -193,6 +205,11 @@ def _water_curve():
 def _methane_curve():
     """The `_curve` of methane, to `METHANE_TABLE_TOP_K` (GEN.1030)."""
     return _curve("CH4", METHANE_TABLE_TOP_K)
+
+
+def _co2_curve():
+    """The `_curve` of carbon dioxide, to `CO2_TABLE_TOP_K` (GEN.2023)."""
+    return _curve("CO2", CO2_TABLE_TOP_K)
 
 
 def _curve_pressure_pa(curve, temperature_k):
@@ -217,6 +234,16 @@ def saturation_pressure_pa(temperature_k):
 def latent_heat_j_mol(temperature_k):
     """Water's latent heat at `temperature_k`, J/mol, from the slope of its saturation curve (Clausius and Clapeyron)."""
     return _curve_latent_j_mol(_water_curve(), temperature_k)
+
+
+def co2_saturation_pressure_pa(temperature_k):
+    """Carbon dioxide's saturation (sublimation under 216.6 K) pressure at `temperature_k` (scalar or array), Pa; infinite above `CO2_TABLE_TOP_K` (GEN.2023)."""
+    return _curve_pressure_pa(_co2_curve(), temperature_k)
+
+
+def co2_latent_heat_j_mol(temperature_k):
+    """Carbon dioxide's latent heat at `temperature_k`, J/mol, from the slope of its saturation curve (Clausius and Clapeyron)."""
+    return _curve_latent_j_mol(_co2_curve(), temperature_k)
 
 
 def methane_saturation_pressure_pa(temperature_k):
@@ -322,33 +349,58 @@ class Column:
             self.condensable_surface, self.background_molar_mass, self.cp_background = 0.0, 0.0, self.cp_dry
             self.cp_condensable = self.cp_water
             self._saturation, self._latent = saturation_pressure_pa, latent_heat_j_mol
+        # GEN.2023: carbon dioxide condenses where its vapor meets its saturation curve, whatever else the column condenses lower down: an air that is mostly carbon dioxide and cold enough at the top rides the
+        # carbon dioxide pseudo-adiabat there (Kasting 1991, Kopparapu and others 2013 [R2447] for the maximum greenhouse); the rest of the air, the water vapor with it, is its background.
+        self.co2_surface = fractions.get("CO2", 0.0)
+        others = {formula: fraction / (1.0 - self.co2_surface) for formula, fraction in fractions.items() if formula != "CO2"} if 0.0 < self.co2_surface < 1.0 else {}
+        self.co2_has_background = bool(others)
+        self.cp_no_co2 = R * sum(fraction * _cp_over_r(formula) for formula, fraction in others.items()) if others else np.zeros_like(_CP_GRID)
+        self.cp_co2 = R * _cp_over_r("CO2")
         self.prepared = line_opacity.prepare(partial_pressures_pa)
 
     # -- the adiabat --
 
     def _dlnT_dlnP(self, temperature, pressure, condensing=None):
-        """d ln T / d ln P along the adiabat: dry or unsaturated, or the pseudo-adiabat of the condensable (water, else methane) once its vapor saturates
-        (`condensing`: take that branch whatever the state, so a step that starts on one branch uses it at its midpoint too; None decides from the state)."""
+        """d ln T / d ln P along the adiabat: dry or unsaturated, or the pseudo-adiabat of a condensable once its vapor saturates: carbon dioxide where its own vapor meets its saturation curve
+        (GEN.2023), else water (else methane) (`condensing`: the branch `_saturated` names, 0 unsaturated, 1 water or methane, 2 carbon dioxide, taken whatever the state, so a step that starts on one
+        branch uses it at its midpoint too; None decides from the state)."""
+        branch = self._saturated(temperature, pressure) if condensing is None else int(condensing)
+        if branch == 2:
+            cp_background = np.interp(temperature, _CP_GRID, self.cp_no_co2)
+            cp_co2 = np.interp(temperature, _CP_GRID, self.cp_co2)
+            saturated = float(co2_saturation_pressure_pa(temperature))
+            latent = float(co2_latent_heat_j_mol(temperature))
+            if not self.co2_has_background or pressure <= saturated * (1.0 + 1.0e-9):
+                return min(R * temperature / latent, R / cp_co2)
+            return self._pseudo_adiabat(temperature, pressure, saturated, latent, cp_background, cp_co2)
         x = self.condensable_surface
         if x <= 0.0:
             return R / np.interp(temperature, _CP_GRID, self.cp_dry)
         cp_dry = np.interp(temperature, _CP_GRID, self.cp_background)
         cp_water = np.interp(temperature, _CP_GRID, self.cp_condensable)
-        saturated = float(self._saturation(temperature))
-        if not (x * pressure >= saturated if condensing is None else condensing):
+        if branch == 0:
             return R / ((1.0 - x) * cp_dry + x * cp_water)
+        saturated = float(self._saturation(temperature))
         latent = float(self._latent(temperature))
         if self.background_molar_mass <= 0.0 or pressure <= saturated * (1.0 + 1.0e-9):
             return min(R * temperature / latent, R / cp_water)
+        return self._pseudo_adiabat(temperature, pressure, saturated, latent, cp_dry, cp_water)
+
+    @staticmethod
+    def _pseudo_adiabat(temperature, pressure, saturated, latent, cp_background, cp_condensable):
+        """d ln T / d ln P of the pseudo-adiabat of a condensable at its saturation pressure `saturated` in a background of heat capacity `cp_background`."""
         r = saturated / (pressure - saturated)
         numerator = (1.0 + r) * (R + r * latent / temperature)
-        denominator = (cp_dry + r * cp_water - r * latent / temperature + r * latent / temperature
+        denominator = (cp_background + r * cp_condensable - r * latent / temperature + r * latent / temperature
                        + r * (1.0 + r) * latent ** 2 / (R * temperature ** 2))
         return numerator / denominator
 
     def _saturated(self, temperature, pressure):
-        """Whether the surface's vapor mixing ratio of the condensable saturates at this temperature and pressure."""
-        return self.condensable_surface > 0.0 and self.condensable_surface * pressure >= float(self._saturation(temperature))
+        """The branch of the adiabat at this temperature and pressure: 2 where the surface's carbon dioxide mixing ratio meets its saturation (GEN.2023), else 1 where the vapor mixing
+        ratio of the condensable (water, else methane) saturates, else 0."""
+        if self.co2_surface > 0.0 and pressure >= CO2_CONDENSATION_MIN_PA and self.co2_surface * pressure >= float(co2_saturation_pressure_pa(temperature)):
+            return 2
+        return int(self.condensable_surface > 0.0 and self.condensable_surface * pressure >= float(self._saturation(temperature)))
 
     def _advance(self, temperature, log_pressure, step):
         """One second-order (midpoint) step of ln T along the adiabat, with the branch (dry or saturated) taken at the start."""
@@ -406,13 +458,13 @@ class Column:
         if self.water_surface <= 0.0:
             return np.zeros(self.layers)
         saturated_surface = float(saturation_pressure_pa(surface_temperature))
-        shape = np.ones(self.layers) if self.saturated else np.clip((self.layer_pressure / self.surface_pressure_pa - HUMIDITY_TOP) / (1.0 - HUMIDITY_TOP), 0.0, None)
         if math.isfinite(saturated_surface):
             humidity = min(1.0, self.water_surface * self.surface_pressure_pa / saturated_surface)
             saturated = saturation_pressure_pa(layer_temperature)
-            fraction = np.where(np.isfinite(saturated), humidity * shape * saturated / self.layer_pressure, self.water_surface * shape)
+            relative = humidity if self.saturated else min(EFFECTIVE_HUMIDITY, humidity)
+            fraction = np.where(np.isfinite(saturated), relative * saturated / self.layer_pressure, self.water_surface)
         else:
-            fraction = self.water_surface * shape
+            fraction = self.water_surface * np.clip((self.layer_pressure / self.surface_pressure_pa - HUMIDITY_TOP) / (1.0 - HUMIDITY_TOP), 0.0, None)
         fraction = np.minimum(fraction, MAX_WATER_FRACTION)
         return np.minimum.accumulate(fraction[::-1])[::-1]
 

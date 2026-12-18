@@ -161,16 +161,20 @@ def test_the_adiabat_is_continuous_and_rises_with_the_surface_temperature_across
 
 # ---- the humidity ----
 
-def test_the_vapor_follows_manabe_and_wetherald_and_is_cold_trapped():
+def test_the_vapor_has_the_effective_humidity_of_the_whole_column_and_is_cold_trapped():
+    """GEN.2044: the relative humidity is the same (`EFFECTIVE_HUMIDITY`) at every level, not Manabe and Wetherald's falling to nothing aloft; a drier surface holds what the mixture gives."""
     column = rc.Column(EARTHLIKE, 9.81)
     levels = np.linspace(215.0, 288.0, column.layers + 1)
     layer = 0.5 * (levels[1:] + levels[:-1])
     water = column.water_profile(layer, 288.0)
     assert water.shape == (column.layers,) and np.all(water >= 0.0) and np.all(np.diff(water) >= -1e-18)
     assert water[-1] <= column.water_surface * 1.0001           # the surface holds what the mixture gives when it is unsaturated
-    assert water[0] < 1.0e-3 * water[-1]                         # the cold trap and the humidity going to nothing aloft
+    assert water[0] == pytest.approx(water.min(), rel=1e-12)     # the cold trap: above the coldest humid level the air keeps that level's mixing ratio
     saturated = rc.saturation_pressure_pa(layer)
-    assert np.all(water * column.layer_pressure <= saturated * (1.0 + 1e-9))
+    humidity = water * column.layer_pressure / saturated
+    surface_humidity = min(1.0, column.water_surface * column.surface_pressure_pa / float(rc.saturation_pressure_pa(288.0)))
+    assert np.all(humidity <= min(rc.EFFECTIVE_HUMIDITY, surface_humidity) * (1.0 + 1e-9))
+    assert humidity.max() > 0.8 * min(rc.EFFECTIVE_HUMIDITY, surface_humidity)       # and no layer is drier than the column's own humidity until the cold trap takes it
 
 
 def test_a_dry_air_holds_no_vapor_and_a_pure_steam_air_is_all_vapor():
@@ -389,3 +393,21 @@ def test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step():
     assert steam.cloud_share(600.0) < steam.cloud_share(500.0)
     air = rc.Column({"N2": 1.0e5 - 1.0e3, "H2O": 1.0e3}, 9.81)       # the Earth's air keeps its share (IR12) at its own temperature
     assert air.cloud_share(288.0) == pytest.approx(rc.CLOUD_LONGWAVE_SHARE * 1.0e3 / saturation.pressure_pa("H2O", 288.0) / rc.EARTH_HUMIDITY)
+
+
+def test_carbon_dioxide_condenses_on_the_adiabat_and_its_latent_heat_warms_the_air_aloft():
+    """GEN.2023: the column had one condensable (water, else methane), so a carbon dioxide air held many times its saturation aloft (136 bar of it, 2.3 times at 285 K and 1e4 times at 4 bar). Carbon
+    dioxide is a condensable of the adiabat now: where its vapor meets its curve (and the air is over `CO2_CONDENSATION_MIN_PA`, under which the mesosphere's absorbers hold it above the curve) the air
+    rides the pseudo-adiabat, which falls less with height than the dry one, so the air aloft is warmer."""
+    air = {"CO2": 20.0e5, "N2": 1.0e5, "H2O": 0.03e5}
+    column = rc.Column(air, 10.4)
+    condensing = column.adiabat(270.0)
+    off = rc.Column(air, 10.4)
+    off.co2_surface = 0.0
+    dry = off.adiabat(270.0)
+    dense = column.level_pressure[:-1] >= rc.CO2_CONDENSATION_MIN_PA
+    assert np.all(condensing[dense] >= dry[dense] - 1e-9) and (condensing[dense] - dry[dense]).max() > 5.0
+    top = int(np.argmax(dense))
+    assert column._saturated(condensing[top], column.level_pressure[top]) == 2
+    assert column.co2_has_background and column._saturated(270.0, 20.0e5) != 2
+    assert rc.Column({"N2": 1.0e5}, 9.81).co2_surface == 0.0
