@@ -167,6 +167,15 @@ def _real(host, mass_earth, zone):
     return Planet(SystemConfig(), host, host.habitable_zone, distance, mass=mass_earth * constants.EARTH_MASS_TO_KG)
 
 
+def test_a_planet_the_star_has_locked_says_so_and_one_it_has_not_does_not(host):
+    """GEN.1958: `tidally_locked` rides in the subject of a planet whose despin time (`cloud_albedo.tidally_locked`) is under its star's age; Earth's is not."""
+    close = Planet(SystemConfig(), host, host.habitable_zone, 0.03, mass=constants.EARTH_MASS_TO_KG)
+    far = _real(host, 1.0, "e")
+    kwargs = dict(ts_k=1200.0, pressure_bar=1.0e-3, long_lived_geology=False)
+    assert ms.subject_of_body(close, **kwargs).quantities.get("tidally_locked") == 1.0
+    assert "tidally_locked" not in ms.subject_of_body(far, **kwargs).quantities
+
+
 # An Earth-mass rocky planet in the ecosphere, a gas giant and an ice giant in the cold zone.
 @pytest.mark.parametrize("mass_earth,zone", [(1.0, "e"), (300.0, "c"), (17.0, "c")])
 def test_a_generated_body_gives_a_subject_the_draw_accepts(host, mass_earth, zone):

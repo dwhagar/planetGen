@@ -34,7 +34,7 @@ The families, by what the recipe drew:
 | a coma row (`k`: a comet or an icy asteroid) | `coma` | `mixture_coma` |
 | an evolved-terrestrial row (`j1` Venus-like, `j2` Mars-like, `j5` abiotic oxygen) | `venus`, `mars`, `abiotic-oxygen` | `mixture_evolved` |
 | a cold-body row (`j3` Titan-like, `j4` Pluto-like) | `titan`, `frost` | `mixture_evolved` |
-| a molten surface (a hot-zone lava row `i` with the dayside temperature `tp_k` at or above `mixture_lava.MELT_MIN_K`; the silicate-vapor exosphere `l1` of a white-dwarf or pulsar planet at the surface temperature) | `lava` | `mixture_lava` |
+| a molten surface (a hot-zone lava row `i` with the temperature `_melting_temperature` (the dayside `tp_k` of a tidally locked body, the surface `ts_k` of one that is not: GEN.1958) at or above `mixture_lava.MELT_MIN_K`; the silicate-vapor exosphere `l1` of a white-dwarf or pulsar planet at the surface temperature) | `lava` | `mixture_lava` |
 | airless white-dwarf planet (`l2`, or `l1` of a surface below `MELT_MIN_K`) | `airless` (no gas: empty `mole_fractions`) | |
 | anything else rocky (`a` to `c`, `e1`, `e3`, `e4`) | `rocky` | `mixture_rocky` |
 """
@@ -116,6 +116,15 @@ def _surface_temperature(subject, name):
     return subject.get("ts_k") if value is None else value
 
 
+def _melting_temperature(subject):
+    """The temperature a hot-zone body's melt is read at (GEN.1958): the dayside temperature `tp_k` of a tidally locked body (its day side stays under the star and is molten), the surface temperature `ts_k`
+    (the mean the solve ends at) of a body that is not (no side is lit for long). A subject that does not say takes the mean."""
+    if subject.get("tidally_locked"):
+        return _surface_temperature(subject, "tp_k")
+    mean = subject.get("ts_k")
+    return _surface_temperature(subject, "tp_k") if mean is None else mean
+
+
 def family_of(recipe, subject):
     """The family the recipe's draw and the subject's surface temperature call for (see the module text)."""
     groups = recipe.groups
@@ -137,7 +146,7 @@ def family_of(recipe, subject):
             temperature = _surface_temperature(subject, "ts_k")
             return "lava" if temperature is not None and temperature >= mixture_lava.MELT_MIN_K else "airless"
     if "i" in groups:
-        temperature = _surface_temperature(subject, "tp_k")
+        temperature = _melting_temperature(subject)
         if temperature is not None and temperature >= mixture_lava.MELT_MIN_K:
             return "lava"
     if "j" in groups and groups["j"].name in mixture_evolved.FAMILY_OF_ROW:
