@@ -2377,6 +2377,28 @@
           "fields": [
             [
               "The range",
+              "-1 to 1"
+            ],
+            [
+              "Source",
+              "Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census"
+            ]
+          ],
+          "id": "--life-energy",
+          "key": "6.3a:--life-energy",
+          "kind": "P",
+          "slug": "6-3a-life-energy",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L4",
+          "unread": null,
+          "what": "--life-energy: -1 to 1"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "The range",
               "science, sparse, scattered, plentiful, abundant"
             ],
             [
@@ -76157,6 +76179,90 @@
           "tweak": "L4",
           "unread": null,
           "what": "tuning.COMET_TIER_MULTIPLIERS 0.25, 0.5, 1 and 2 (sparse, scattered, plentiful, abundant): the factor a galaxy's comet abundance tier puts on CMT8's chance for a star with no scattered outer disk (comet_abundance.presence_chance); science, the default, is the physics and has no factor"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the factor base is Boss's scale (5:24 PM EST 2026-12-17, GEN.2074): half to double; no measurement links a world's energy to the pace and reach of its biosphere; tier T9 stays"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.LIFE_ENERGY_FACTOR_BASE 2 (GEN.2074): the energy a world's life has is multiplied by 2 to the power of the Life Abundance setting (-1 to +1: half to double); it scales the starlight a light class uses and the heat a chemical class uses in the class's energy score and net primary production, and the pace of the five hard steps (life_classes.energy_scale); nothing else, and no class, count or age is forced"
+            ],
+            [
+              "The range it moves in",
+              "base 1.5 to 4; setting -1 to +1"
+            ],
+            [
+              "Where it holds",
+              "every body with life in a system made under a setting other than 0"
+            ],
+            [
+              "What would show it wrong",
+              "a census at the default setting that shows flora, fauna and civilizations outside the bands Boss set"
+            ],
+            [
+              "What replaces it",
+              "a measured link between a world's available energy and the pace and reach of its biosphere"
+            ],
+            [
+              "Evidence",
+              "Boss, 5:24 PM EST 2026-12-17 (a scale beside the physics, like the Class M abundance and Rogue planets); the factor is a first-pass base and the stand-in it scales is the energy term and the clock, whose physics is unchanged; test_life_abundance"
+            ]
+          ],
+          "id": "LE1",
+          "key": "6.303:LE1",
+          "kind": "P",
+          "slug": "6-303-le1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": null,
+          "what": "tuning.LIFE_ENERGY_FACTOR_BASE 2 (GEN.2074): the energy a world's life has is multiplied by 2 to the power of the Life Abundance setting (-1 to +1: half to double); it scales the starlight a light class uses and the heat a chemical class uses in the class's energy score and net primary production, and the pace of the five hard steps (life_classes.energy_scale); nothing else, and no class, count or age is forced"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the default setting is a first-pass value from one system per star type at 21 settings; a census would replace it, but no data says how common flora, fauna or civilizations are; tier T9 stays"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.LIFE_ENERGY_DEFAULT 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32"
+            ],
+            [
+              "The range it moves in",
+              "-1 to +1"
+            ],
+            [
+              "Where it holds",
+              "galaxies planned with the dial on Auto"
+            ],
+            [
+              "What would show it wrong",
+              "a census of 5,000 systems showing flora, fauna or civilizations outside Boss's bands (flora and fauna very common, civilizations somewhat uncommon but more common than before)"
+            ],
+            [
+              "What replaces it",
+              "a census-calibrated value"
+            ],
+            [
+              "Evidence",
+              "needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance"
+            ]
+          ],
+          "id": "LE2",
+          "key": "6.303:LE2",
+          "kind": "P",
+          "slug": "6-303-le2",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": null,
+          "what": "tuning.LIFE_ENERGY_DEFAULT 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32"
         }
       ],
       "slug": "6-303-stand-ins-of-the-shape-of-a-star-s-own-comets-gen-595",

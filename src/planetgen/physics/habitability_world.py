@@ -202,6 +202,7 @@ def values_from_body(body):
         "water_base_pressure_pa": getattr(body, "water_base_pressure_pa", None),
         "ground_ice_fraction": getattr(body, "ground_ice_fraction", None),
         "is_moon": bool(getattr(body, "is_moon", False)),
+        "life_energy_setting": getattr(body, "life_energy_setting", None),       # GEN.2074: the run's Life energy setting, -1 to +1 (`life_classes.energy_scale`)
         "energy_flux_w_m2": getattr(body, "energy_flux_w_m2", None),
         "native_life": native_life(getattr(body, "life_class", None), getattr(body, "life_stage", None),
                                    getattr(body, "life_system_age_gyr", None) is not None),
