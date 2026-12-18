@@ -375,7 +375,7 @@ def kept_shares(fractions, mass_kg, radius_m, teq_k, pressure_pa, age_gy, xuv_fl
         for formula, value in rate.items():
             column[formula] = alive[formula] * math.exp(-min((scale * value + ion_per_m2 * now[formula]) * dt / alive[formula], 700.0))
         t0 = t1
-    return {formula: (column[formula] / column0[formula] if column0[formula] > 0.0 else 1.0) for formula in shares}, present       # a trace so small its column is 0.0 in floating point has nothing to lose: it keeps 1 (GEN.2074)
+    return {formula: (column[formula] / column0[formula] if column0[formula] > 0.0 else 1.0) for formula in shares}, present       # a trace so small its column is 0.0 in floating point has nothing to lose: it keeps 1 (GEN.2080)
 
 
 # --- the hydrodynamic rate of a hydrogen envelope -------------------------------------------------------------------------

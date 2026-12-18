@@ -77,7 +77,7 @@ def test_a_hazy_envelope_colder_than_its_albedo_gives_keeps_the_balance_in_the_a
 
 
 def test_an_air_of_radicals_alone_has_no_column_gas_and_one_with_nitrogen_has():
-    """GEN.2075: chlorine, hydroxyl and nitric oxide have no Rayleigh cross section, so the column read back from them is none."""
+    """chlorine, hydroxyl and nitric oxide have no Rayleigh cross section, so the column read back from them is none."""
     assert not air_final.has_column_gas({"Cl": 2.09, "OH": 0.0184, "NO": 0.00744})
     assert not air_final.has_column_gas({})
     assert air_final.has_column_gas({"Cl": 2.09, "N2": 1e-12})
