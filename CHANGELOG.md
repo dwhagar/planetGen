@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5174+db289.gen150.api15] - 2026-12-18
+
+**Headline:** A new Life Abundance slider in the Census section scales the energy a world's life has, from half to double.
+
+### Added
+- **Life Abundance (GEN.2074).** A Census dial beside Rogue planets, -1 to +1 in steps of 0.1 (`--life-energy`). The energy factor is 2 to the power of the setting: it multiplies the starlight and heat that life uses, in each class's energy score and net primary production, and the pace of the five hard steps, so flora, fauna and civilizations all follow it. 0 is the physics as it was; a galaxy planned on Auto takes +0.4, a first-pass default from one system per star type at 21 settings (stand-ins LE1 and LE2, tier T9, tweak L4). Nothing is forced.
+
 ## [8.0.5173+db289.gen150.api15] - 2026-12-17
 
 **Headline:** Every pull request now gets a green or red check from GitHub for the tests its changes reach, and the full suite is one button before a version bump.
