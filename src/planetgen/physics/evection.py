@@ -43,6 +43,8 @@ ECCENTRICITY_CEILING = 0.5
 PERIAPSIS_MARGIN = 2.0
 """float: A caught moon's periapsis stays outside this many planet radii (the eccentricity is `min(ceiling, 1 - margin R / a)`), where a moon is lost to the planet ([R5290] eq. 41 is
 1 R). [Stand-in 6.302 EV3, tier T6, tweak L1.]"""
+HELD_STATE_HALVINGS = 24
+"""int: The halvings of the search for the eccentricity a heated moon is held at (`held_state`); the bracket is under 0.5, so the root is found to 3e-8."""
 SPIN_EXPONENT = 4.0 / 7.0
 """float: A moon held at the resonance has `a` going as `omega^(4/7)` (from `nu` going as `omega^2 a^(-7/2)`); it stays held for the rest of the age, with its tide still braking the planet and
 the planet's angular momentum leaving to the star's orbit. [Stand-in 6.302 EV2, tier T6, tweak L1.]"""
@@ -94,6 +96,30 @@ def damping_share(coupling, damping_rate):
     """The share of the resonance's growth that the planet's tide on the moon takes back: the rate (1/s) the tide cuts the moon's eccentricity by e (`orbit_elements.circularisation_time_yr`) over the
     `coupling` (rad/s). `inf` for a resonance with no coupling."""
     return math.inf if coupling <= 0.0 else damping_rate / coupling
+
+
+def held_state(axis_m, radius_m, coupling, cold_rate, heated_rate=None):
+    """
+    `(eccentricity, share, rate)` of a moon held at the resonance at `axis_m` (GEN.2067): the held eccentricity, the share of the resonance's growth the tide takes back there, and the
+    damping rate (1/s) at it. The rate is the cold one (`cold_rate`, from the moon's own `k2/Q`) until the tide at the held eccentricity warms the mantle: `heated_rate(e)`, the rate
+    the power the heat model gives that orbit (`interior_heat.eccentricity_tide_w`) cuts the eccentricity by (`orbit_elements.settled_eccentricity` reads the same), is the larger one
+    then. A hotter moon takes back more, so a lower eccentricity is held, which heats it less: the held eccentricity is where the two agree (a root by halving, the rate rising with the
+    eccentricity). With no `heated_rate` it is the cold hold, as before.
+    """
+    share = damping_share(coupling, cold_rate)
+    eccentricity = held_eccentricity(axis_m, radius_m, share)
+    if heated_rate is None or not eccentricity > 0.0 or heated_rate(eccentricity) <= cold_rate:      # the tide at the cold hold is no hotter than the cold rate says (the rate rises with the eccentricity)
+        return eccentricity, share, cold_rate
+    low, high = 0.0, eccentricity
+    for _ in range(HELD_STATE_HALVINGS):
+        middle = 0.5 * (low + high)
+        rate = max(cold_rate, heated_rate(middle))
+        if held_eccentricity(axis_m, radius_m, damping_share(coupling, rate)) >= middle:
+            low = middle
+        else:
+            high = middle
+    rate = max(cold_rate, heated_rate(low if low > 0.0 else high))      # no eccentricity the heat can sustain: the rate at the least one tried, over the coupling, ends the hold
+    return low, damping_share(coupling, rate), rate
 
 
 def hold_power_w(planet_mass_kg, moon_mass_kg, axis_m, eccentricity, damping_rate):
