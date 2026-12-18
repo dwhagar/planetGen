@@ -59,6 +59,7 @@ import threading
 from dataclasses import dataclass
 
 from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.physics import (aquifers, bulk_structure, constants, core_heat, giant_heat, hydrosphere, icy_tide, magnetism, moon_orbits, radiogenic,
                                spin_torques, tidal_heating, tidal_rheology, unit_registry as units)
 from planetgen.util import draw
@@ -737,7 +738,7 @@ def tide_temperature_k(body):
     agree whenever each is worked out. The tide warms the real mantle (the box in `heat` runs with it); this is the temperature it starts from. No draws.
     """
     content, interior = radiogenic.content_of(body), interior_of(body)
-    age_gy = getattr(body.star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    age_gy = star_age.of_body(body, "a body's tidal mantle temperature")
     return heat_flow(content, interior, body.mass, body.radius, age_gy, radiogenic.rock_of(body), None, STAGNANT,
                      SURFACE_TEMPERATURE_K).mantle_temperature_k
 
@@ -821,7 +822,7 @@ def icy_own_flux_w_m2(body):
     own = getattr(body, "internal_heat_flux_w_m2", None)
     if own is None:
         content, interior = radiogenic.content_of(body), interior_of(body)
-        own = heat_flow(content, interior, body.mass, body.radius, getattr(body.star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY,
+        own = heat_flow(content, interior, body.mass, body.radius, star_age.of_body(body, "an icy body's own heat flux"),
                         radiogenic.rock_of(body), None, lid_of(body), surface_of(body)).own_flux_w_m2 if content is not None and interior is not None else icy_tide.OWN_FLUX_FALLBACK_W_M2
     return max(own, icy_tide.MIN_FLUX_W_M2)
 
@@ -897,7 +898,7 @@ def heat_of(body):
     heats its ice shell (`icy_tide`, GEN.960) and is not in the box. `None` for a body with no stored content or interior (a gas giant, or a row
     from before GEN.699). No draws.
     """
-    return heat_at(body, getattr(getattr(body, "star", None), "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY)
+    return heat_at(body, star_age.of_body(body, "a rocky body's heat"))
 
 
 def heat_at(body, age_gy):
@@ -921,7 +922,7 @@ def eccentricity_tide_w(body, eccentricity, host_mass_kg, distance_au):
     content, interior = radiogenic.content_of(body), interior_of(body)
     if content is None or interior is None or not eccentricity > 0.0 or not host_mass_kg or not distance_au:
         return 0.0
-    age_gy = getattr(body.star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    age_gy = star_age.of_body(body, "a body's tidal heating")
     semi_major_axis_m = distance_au * constants.AU_TO_M
     if is_ice_bound(body):
         if icy_regime(body) == FROZEN:

@@ -42,7 +42,7 @@ Use:
 import math
 from dataclasses import dataclass, field
 
-from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.generation import possibility_table as pt
 from planetgen.physics import bulk_draw, constants, evaporite_sequence, hydrosphere, ice_species, mantle_oxides, materials, mixture, planet_type, rock_assemblage, rock_types, saturation, surface_liquid_world, waterworld_carbon
 from planetgen.util import draw
@@ -633,7 +633,7 @@ def inputs_of(body):
         ocean_fraction=getattr(body, "ocean_fraction", None) or 0.0, ice_cover_fraction=getattr(body, "ice_cover_fraction", None) or 0.0,
         ocean_class=getattr(body, "ocean_class", None),
         internal_heat_flux_w_m2=planets.internal_heat_flux_w_m2(body), tidal_heat_flux_w_m2=getattr(body, "tidal_flux_w_m2", None) or 0.0,
-        age_gy=getattr(body.star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY,
+        age_gy=star_age.of_body(body, "a body's surface composition"),
         mobile_lid=interior_heat.lid_of(body) == magnetism.LID_MOBILE, rock_oxides=_rock_oxides_of(body),
         gravity_m_s2=(getattr(body, "gravity", None) or 1.0) * constants.EARTH_GRAVITY)
 

@@ -25,7 +25,7 @@ its star is not given) is refused by name (`MixtureError`), never defaulted.
 from planetgen.generation.build_record import record_of
 import math
 
-from planetgen import tuning
+from planetgen.physics import star_age
 from planetgen.generation.possibility_table import Subject
 from planetgen.physics import (activity, bulk_composition, bulk_draw, bulk_structure, climate_draws, comet_ice_budget, constants, delivered_water, disk_size, eclipses, formation_snow_line, giant_draw,
                                giant_interior, ice_species, mixture_draw, orbit_elements, orbits, planet_type, radiation_field, unit_registry as units)
@@ -132,7 +132,7 @@ def quantities_of_body(body, *, ts_k, pressure_bar, ocean_present=False, long_li
         quantities["core_radius_earth"] = bulk_structure.core_radius_earth(core)
     if star is None:
         return quantities
-    quantities["age_gy"] = getattr(star, "age", None) or tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+    quantities["age_gy"] = star_age.of_star(star, "the quantities a mixture is drawn from")
     quantities["host_type"] = host_type_of(star)
     quantities["host_mass_solar"] = _kg_to_msun(star.mass)
     if getattr(star, "metallicity_fe_h", None) is not None:      # GEN.524 part 2: the host's halogens scale with its iron

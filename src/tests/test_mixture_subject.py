@@ -127,9 +127,10 @@ def test_a_moon_needs_the_distance_of_its_parent_from_the_star():
     assert subject["insolation"] == pytest.approx(1.0 / 5.2 ** 2)
 
 
-def test_a_star_with_no_age_takes_the_reference_age():
-    q = ms.quantities_of_body(_earth(star=_sun(age=None)), ts_k=288.0, pressure_bar=1.0)
-    assert q["age_gy"] == tuning.ROGUE_EARTH_REFERENCE_AGE_GY
+def test_a_star_with_no_age_is_refused_not_given_the_reference_age():
+    """GEN.1956: a missing age was taken as 4.5 Gyr in silence."""
+    with pytest.raises(ValueError, match="needs the age of its star"):
+        ms.quantities_of_body(_earth(star=_sun(age=None)), ts_k=288.0, pressure_bar=1.0)
 
 
 def test_a_giant_gets_its_layer_temperatures_and_the_photosphere_pressure():

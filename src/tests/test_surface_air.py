@@ -120,7 +120,7 @@ LAND = sa.WaterWorld(sealed=False, draws=None, law=None)
 
 
 def _setting(water=0.3, gravity=1.35):
-    return sa.Setting(gravity_m_s2=gravity, radius_m=2.5e6, mantle_kg=1.0e22, released_j=0.0, heat_flux_w_m2=0.0, ocean_cover=0.0,
+    return sa.Setting(age_gy=4.5, gravity_m_s2=gravity, radius_m=2.5e6, mantle_kg=1.0e22, released_j=0.0, heat_flux_w_m2=0.0, ocean_cover=0.0,
                       water_kg=1.0e18, absorbed_flux_w_m2=1.0, released_at_seal_j=0.0, subject_of=None, bulk_water_fraction=water)
 
 
@@ -172,7 +172,7 @@ def test_the_ice_cuts_the_nitrogen_off_from_the_sea_by_the_ice_law_with_no_step_
 
 
 def test_the_sulfur_the_air_keeps_is_what_the_sulfate_and_sulfide_sinks_leave():
-    setting = sa.Setting(gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=1.0e30, heat_flux_w_m2=0.0614, ocean_cover=0.7,
+    setting = sa.Setting(age_gy=4.5, gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=1.0e30, heat_flux_w_m2=0.0614, ocean_cover=0.7,
                          water_kg=1.4e21, absorbed_flux_w_m2=240.0, released_at_seal_j=2.0e29, subject_of=None)
     draw.set_run_seed(26)
     design = {}
@@ -205,7 +205,7 @@ def test_the_shares_the_surface_holds_start_from_the_heat_released_times_each_el
     cycle = continental_weathering.draw_cycle(design)
     lifetimes = sulfur_balance.draw_lifetimes(design)
     for released_j in (1.0e30, 0.0):
-        setting = sa.Setting(gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=released_j, heat_flux_w_m2=0.0614,
+        setting = sa.Setting(age_gy=4.5, gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=released_j, heat_flux_w_m2=0.0614,
                              ocean_cover=0.7, water_kg=1.4e21, absorbed_flux_w_m2=240.0, released_at_seal_j=2.0e29, subject_of=None)
         shares = sa._shares(setting, efficiencies, cycle, (lifetimes, 4.5 * sa.GY_S, 0.9), False, False, 288.0, LAND, {})({})
         base = surface_pressure.degassed_share(released_j, setting.mantle_kg)
@@ -215,7 +215,7 @@ def test_the_shares_the_surface_holds_start_from_the_heat_released_times_each_el
 
 
 def test_a_crust_too_small_for_the_sulfur_leaves_the_excess_in_the_air():
-    setting = sa.Setting(gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=1.0e24, heat_flux_w_m2=0.0614, ocean_cover=0.7,
+    setting = sa.Setting(age_gy=4.5, gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=1.0e24, heat_flux_w_m2=0.0614, ocean_cover=0.7,
                          water_kg=1.4e21, absorbed_flux_w_m2=240.0, released_at_seal_j=2.0e29, subject_of=None)
     draw.set_run_seed(27)
     design = {}
@@ -229,7 +229,7 @@ def test_a_crust_too_small_for_the_sulfur_leaves_the_excess_in_the_air():
 
 
 def _ocean_setting(ocean_cover, water_kg, released_j=1.0e30, released_at_seal_j=2.0e29, **fields):
-    return sa.Setting(gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=released_j, heat_flux_w_m2=0.0614,
+    return sa.Setting(age_gy=4.5, gravity_m_s2=9.81, radius_m=EARTH_R_M, mantle_kg=4.0e24, released_j=released_j, heat_flux_w_m2=0.0614,
                       ocean_cover=ocean_cover, water_kg=water_kg, absorbed_flux_w_m2=240.0, released_at_seal_j=released_at_seal_j,
                       subject_of=None, **fields)
 
