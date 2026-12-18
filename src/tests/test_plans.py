@@ -585,3 +585,10 @@ def test_a_plan_of_a_newer_version_or_an_unknown_state_is_refused():
         Plan.from_dict({"plan_version": 99, "state": "draft", "id": "x", "operations": []})
     with pytest.raises(PlanError, match="unknown plan state"):
         Plan.from_dict({"state": "dreaming", "id": "x", "operations": []})
+
+
+def test_adding_a_planet_inside_the_star_is_refused_like_moving_one_there(world, monkeypatch):
+    """TEST.877: `_add_planet` keeps the floor `_move_orbit` keeps (the radius the star's history has emptied of planets)."""
+    monkeypatch.setattr(plans.system_module.StarSystem, "_engulfment_radius_au", staticmethod(lambda star: 1.0e6))
+    with pytest.raises(PlanError, match="inside the star"):
+        planned(world, Add(Ref("s1"), plans.PLANET, free_orbit(world), name="Engulfed"))
