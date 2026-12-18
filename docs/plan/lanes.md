@@ -10,7 +10,7 @@ reports (Lane 15 as last reported before its restart).
 
 Updated: 2026-12-18 1:42 PM EST (docs pass f). The lane table below is HISTORY from 2026-11-13; the current state is the next section.
 
-CURRENT STATE on 2026-12-18: every lane thread was closed by Boss on 2026-12-15 (5:11 PM EST), so there are no lanes, no Train Manager and no gate boxes. The TODO job (items, ids, docs, merges of lock-free PRs) moved to the coordinator. Work now runs ONE THREAD AT A TIME (Boss, 10:19 PM EST 2026-12-15): a thread takes one task, finishes it and retires, and then the next starts. Everything Boss raised on 2026-12-18 is high priority and is filed in TODO.md. Order of threads (the plan is `reports/plan-2026-12-18.md`):
+CURRENT STATE on 2026-12-18: every lane thread was closed by Boss on 2026-12-15 (5:11 PM EST), so there are no lanes, no Train Manager and no gate boxes. The TODO job (items, ids, docs, merges of lock-free PRs) moved to the coordinator. Work now runs ONE THREAD AT A TIME (Boss, 10:19 PM EST 2026-12-15): a thread takes one task, finishes it and retires, and then the next starts. Everything Boss raised on 2026-12-18 is high priority and is filed in TODO.md. Standing order (Boss, 1:53 PM EST 2026-12-18): build everything left for 8.1 and streamline as much as is safe, with changed-file checks only per PR; one full suite (`scripts/run-full-suite.sh`) and one full census once at the end, then debug from that baseline. Order of threads (the plan is `reports/plan-2026-12-18.md`):
 
 | Step | Thread | Items |
 |---|---|---|

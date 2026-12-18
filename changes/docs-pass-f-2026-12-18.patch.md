@@ -6,5 +6,9 @@
 - Docs: OPS.413 and TEST.968 had been handed out twice; the 12-18 meanings stand and the CI findings moved to OPS.421 and TEST.969. The next free ids are GEN.2081, TEST.970, OPS.422, UX.364 and ADM.167.
 - Docs: `docs/plan/lanes.md` and `lane-designations.md` say that every lane closed on 2026-12-15, the coordinator holds the TODO job, and the order of the next eight threads follows `reports/plan-2026-12-18.md`.
 
+### Added
+
+- `scripts/run-full-suite.sh`: on any Ubuntu machine one command sets up MySQL, Redis, the Python packages and the datasets, runs the full suite in the background, and writes one result file (failing tests with their verdicts, the machine, the commit) that can be attached. It is described in `docs/reference/testing.md`.
+
 generation-affects: none
 generation-output: unchanged
