@@ -223,7 +223,7 @@ def test_the_time_left_and_the_progress_read_as_words():
     assert queue_page._eta_text({"seconds": None, "stalled": False}, True) == "estimating"
     assert queue_page._eta_text(None, True) == "estimating"
     assert queue_page._eta_text({"seconds": 90.0, "stalled": True}, True) == "waiting on progress"
-    run = {"stage": {"index": 1, "count": 3, "label": "Settle"}, "live": True, "units": 10, "units_done": 4}
+    run = {"stage": {"index": 1, "count": 3, "number": 2, "of": 3, "label": "Settle"}, "live": True, "units": 10, "units_done": 4}
     assert queue_page._progress_text(run) == "Stage 2 of 3: Settle, 4 of 10 units"
     assert queue_page._progress_text({**run, "live": False}) == "3 stages, 4 of 10 units"
 

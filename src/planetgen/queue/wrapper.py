@@ -892,7 +892,8 @@ def run(title, steps, on_plan, on_result, on_progress=None, workers_count=None, 
     by_key = {step.key: step for step in steps}
     recorded = [by_key.get(step.key, step) for step in (listing or steps)]
     times = stagetimes.lookup(conn, [step.key for step in steps])
-    stages = [runrecord.Stage(step.key, step.label, workers=workers_count or 1, cap=workers_count,
+    place = {step.key: number for number, step in enumerate(recorded, 1)}      # the stage's place in the command's whole list, the inline stages too: every page and line numbers by it
+    stages = [runrecord.Stage(step.key, step.label, number=place.get(step.key, 0), of=len(recorded), workers=workers_count or 1, cap=workers_count,
                               expected_seconds=(expected_seconds(step, (rows or {}).get(step.key))
                                                 or times.get(step.key, {}).get("seconds")),
                               worker_rate=times.get(step.key, {}).get("worker_rate"),
