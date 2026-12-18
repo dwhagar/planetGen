@@ -93,13 +93,13 @@ this gives."""
 
 LOCKED_TAU_EARTH = 2.29
 """float: Earth's grey longwave optical thickness in [R2434]'s sense (`-ln` of the share of the surface's emission that gets through the air): the air's window passes about 40 of
-the surface's 396 W/m2 (Kiehl and Trenberth 1997), `ln(396 / 40)`. The anchor of `locked_tau_lw` (registry row SS7: DESIGN, T7, L3)."""
+the surface's 396 W/m2 [R5420], `ln(396 / 40)`. The anchor of `locked_tau_lw` (registry row SS7: DESIGN, T7, L3)."""
 
 LOCKED_GREENHOUSE_EARTH = (288.15 / 254.6) ** 4 - 1.0
 """float: Earth's greenhouse quantity `G` (`sigma T_s^4 = absorbed (1 + G)`) at 288.15 K and an effective temperature of 254.6 K, 0.64: the other half of the anchor."""
 
 OCEAN_TRANSPORT_SHARE = 0.37
-"""float: The ocean's share of the day to night heat transport of a locked world that is all sea (registry row SS7: DESIGN, T7, L1). [R5406] (Hu and Yang 2014, a locked
+"""float: The ocean's share of the day to night heat transport of a locked world that is all sea (registry row SS7: DESIGN, T7, L1). [R5406] (a locked
 super-Earth of an M dwarf with a dynamic ocean) has the ocean carrying 0.7 PW and the air 1.2 PW at 355 ppmv of carbon dioxide (0.37 of the 1.9), 2.0 and 0.9 PW at 200,000 ppmv
 (0.69). The smaller end is taken, where the open water is narrowest."""
 
@@ -107,7 +107,7 @@ LOCKED_DEFAULT_RADIUS_M = constants.EARTH_RADIUS_M
 """float: The radius used for a body that stores none (`locked_transport_share`)."""
 
 LOCKED_DEFAULT_GAS_CONSTANT_J_KG_K = 287.0
-"""float: The air's specific gas constant used for a body that stores no scale height: air's own, J/(kg K)."""
+"""float: The air's specific gas constant used for a body that stores no scale height: dry air's own, J/(kg K) (derived: the gas constant 8.314 J/(mol K) over dry air's molar mass 0.02897 kg/mol)."""
 
 EARTH_COLUMN_PA_PER_MS2 = constants.STANDARD_ATMOSPHERE_PA / constants.EARTH_GRAVITY
 """float: Earth's air column, pressure over gravity, Pa s2/m: the unit of `x`."""
@@ -200,7 +200,7 @@ def locked_transport_share(pressure_pa, gravity_ms2, equilibrium_k, greenhouse, 
     removed is `X / (k + X)`, with `X = tau_LW (p_s / 1 bar)^(2/3) (T_eq / 600 K)^(-4/3)` (`locked_tau_lw`, `locked_k`). `equilibrium_k` is the equilibrium temperature for uniform
     redistribution at the body's albedo; `radius_m` and `gas_constant` (J/(kg K)) are the body's own where it stores them, else Earth's.
 
-    The sea carries heat as well ([R5406]): the transport is a conductance toward the world's mean, so the transports add as conductances. The ocean's share of the whole is
+    The sea carries heat as well [R5406]: the transport is a conductance toward the world's mean, so the transports add as conductances. The ocean's share of the whole is
     `w = OCEAN_TRANSPORT_SHARE * ocean_fraction`, the conductance the air gave (`s / (1 - s)`) becomes `s / (1 - s) / (1 - w)` and the share follows. A dry world is the air's alone.
     """
     if not pressure_pa or pressure_pa <= 0.0 or not gravity_ms2 or gravity_ms2 <= 0.0 or not equilibrium_k or equilibrium_k <= 0.0 or not greenhouse or greenhouse <= 0.0:

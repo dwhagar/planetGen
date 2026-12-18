@@ -285,7 +285,7 @@ def _with_heat(values, share):
 @pytest.mark.parametrize("values", [EARTH, URANUS_LIKE, VENUS, LOCKED])
 def test_a_body_with_no_heat_of_its_own_keeps_the_bands_it_had_to_the_last_bit(values):
     plain = lb.compute(values, ALPHA_EARTH_DEG)
-    # GEN.2038: a world that keeps one face to its star shares its heat by the air's longwave thickness ([R2434]), which is read from the greenhouse quantity, so the quantity given
+    # GEN.2038: a world that keeps one face to its star shares its heat by the air's longwave thickness [R2434], which is read from the greenhouse quantity, so the quantity given
     # is part of what such a world's bands are; every other body reads it only to tell its own heat's share
     with_greenhouse = lb.compute(dict(values, greenhouse_factor=0.5), ALPHA_EARTH_DEG)
     for heat in ({}, {"climate_heat_flux_w_m2": None}, {"climate_heat_flux_w_m2": 0.0}):
