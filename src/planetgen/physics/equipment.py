@@ -71,19 +71,29 @@ RAD_STEP_KEYS = tuple(step.key for step in RADIATION_STEPS)
 REQUIRED, RECOMMENDED = "required", "recommended"
 SEVERITIES = (REQUIRED, RECOMMENDED)
 
+ANY = "Any"
+"""str: The seventh category of the equipment line, beside the six PHI-6 domains: an item that works for more than one of them (a pressure suit
+keeps out the vacuum, the cold and the bad air; a hardened habitat does the same under the radiation shield) is of no one domain's, so it is
+`Any`. An item of one domain is of that domain's category."""
+
 _Item = namedtuple("_Item", "slot name severity domains")
 
 
 class Item(_Item):
     """An item of the equipment line: its `slot`, `name`, `severity` and the PHI-6 `domains` it can come from, the likeliest
-    first (GEN.702: a self-contained air supply may be for the air, the pressure or the cold; a hardened pressure suit is for
-    the pressure and the radiation). `domain` is the first."""
+    first and each once (GEN.702: a self-contained air supply may be for the air, the pressure or the cold; a hardened pressure suit is for
+    the pressure and the radiation). `domain` is the first and `category` is `ANY` for an item of more than one domain."""
 
     __slots__ = ()
 
     @property
     def domain(self):
         return self.domains[0]
+
+    @property
+    def category(self):
+        """The item's category: its one domain, or `ANY` when it serves more than one."""
+        return ANY if len(self.domains) > 1 else self.domains[0]
 
     def rows(self, colours):
         """The PHI-6 rows the item is listed under: those of its domains whose colour (`colours`, domain to Blue, Green, Yellow
@@ -93,7 +103,7 @@ class Item(_Item):
 
 
 def _item(slot, name, severity, *domains):
-    return Item(slot, name, severity, tuple(domains))
+    return Item(slot, name, severity, tuple(dict.fromkeys(domains)))
 
 R_J_MOL_K = constants.GAS_CONSTANT
 """float: The gas constant, J/(mol K)."""
@@ -538,7 +548,8 @@ def _list(levels, severity):
         out.append(_item("supply", SUPPLY_NAMES[supply], severity,
                          *(("Air", "Pressure", "Temperature") if supply < 3 else ("Pressure",))))
     if shelter:
-        out.append(_item("radiation", SHELTER_NAMES[shelter], severity, "Radiation"))
+        # A hardened habitat is a sealed place with its own air and climate under 300 g/cm2 of shielding, so it answers every need that a pressure suit does (Boss, 12-18): it is `Any`.
+        out.append(_item("radiation", SHELTER_NAMES[shelter], severity, "Radiation", *(("Pressure", "Temperature", "Air") if shelter == 2 else ())))
     return out
 
 
@@ -627,7 +638,7 @@ def summary(levels):
     return {
         "required": required_names(levels), "recommended": recommended_names(levels), "code": code(levels),
         "items": [{"slot": item.slot, "item": item.name, "severity": item.severity, "domain": item.domain,
-                   "domains": list(item.domains)}
+                   "domains": list(item.domains), "category": item.category}
                   for item in items(levels)],
         "line": line(levels), "required_line": required_line, "recommended_line": recommended_line,
         "shelter_column_g_cm2": levels.get("shelter_column_g_cm2"),

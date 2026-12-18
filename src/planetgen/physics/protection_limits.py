@@ -81,7 +81,8 @@ LIMIT_ROWS = (
     Limit("dose_outer_sv_yr", 1000.0, "Sv/yr", "the score reaches 0 here", 1000.0, None),
     Limit("dose_single_year_sv", 0.05, "Sv", "ICRP's limit for any one year", 0.05, None),
     Limit("uv_lethal_index", 300.0, "x Earth", "a DNA-weighted UV dose from here is the unfiltered light of a star with no ozone layer "
-          "(280 to 356 times Earth's, radiation-model.md section 13): past it a hardened habitat (Red)", None, None),
+          "(280 to 356 times Earth's, radiation-model.md section 13): past it the score is Red and the gear is the full-cover suit, which stops ultraviolet "
+          "whole (`uv_suit_index`); no heavier gear is listed for ultraviolet", None, None),
     Limit("uv_outer_index", 3000.0, "x Earth", "the UV score reaches 0 here", None, None),
     # --- Survival equipment (GEN.655): where gear is required and where it is only recommended. The gear follows the
     # physics even where the score's bands are looser (Boss, 2026-10-23, decision B) ---

@@ -148,15 +148,15 @@ def test_every_example_world_gets_one_paragraph_naming_each_category_its_colour_
 
 
 def test_the_lines_of_an_airless_frozen_world_read_like_the_examples_boss_gave():
-    """GEN.216: Boss's own example lines (2026-10-15) are the wording."""
+    """GEN.216: Boss's own example lines (2026-10-15) are the wording, except that the hardened habitat, an Any item (Boss, 12-18), is under every row that is not Blue."""
     world = _world(pressure_kpa=0.0, temperature_c=-227.0, gases={}, solvent=None, life_stage="none",
                    water_source=None, surface_dose_sv_yr=0.742)
     text = _paragraph(world)
     for line in (
             "**PHI-6 habitability** is 0.00. Required: hardened pressure suit + dust-tight seals. Recommended: hardened habitat.",
-            "**Pressure: Red** (0.00). The air pressure is 0 kPa. Required: hardened pressure suit. "
-            "**Temperature: Red** (0.00). The air temperature is -227 C. Required: hardened pressure suit. "
-            "**Air: Red** (0.00). There is no atmosphere (0 kPa). Required: hardened pressure suit + dust-tight seals.",
+            "**Pressure: Red** (0.00). The air pressure is 0 kPa. Required: hardened pressure suit. Recommended: hardened habitat. "
+            "**Temperature: Red** (0.00). The air temperature is -227 C. Required: hardened pressure suit. Recommended: hardened habitat. "
+            "**Air: Red** (0.00). There is no atmosphere (0 kPa). Required: hardened pressure suit + dust-tight seals. Recommended: hardened habitat.",
             "**Water: Red** (0.00). There is no liquid water to support life.",
             "**Radiation: Yellow** (0.45). The radiation dose is a mean of 742 mSv a year, inside the Yellow band "
             "(up to 1 Sv a year). Required: hardened pressure suit. Recommended: hardened habitat."):
@@ -365,15 +365,17 @@ def test_an_item_sits_under_the_rows_that_ask_for_it_not_under_a_blue_one():
                        dose_gcr_sv_yr=0.236, dose_sep_sv_yr=0.0, dose_ground_sv_yr=0.001, gravity_ms2=3.7))
     for domain in ("Pressure", "Temperature", "Radiation"):
         assert "hardened pressure suit" in mars[domain]["text"], domain
-    assert "hardened habitat" in mars["Radiation"]["text"] and "hardened habitat" not in mars["Pressure"]["text"]
+    for domain in ("Radiation", "Pressure", "Temperature"):      # a hardened habitat is an Any item (equipment.ANY): it answers every domain that is not Blue
+        assert "hardened habitat" in mars[domain]["text"], domain
 
 
 def test_radiation_need_names_the_ultraviolet_when_it_is_the_worse_term():
     """GEN.445: the description agrees with the score; a Blue dose under unfiltered ultraviolet is not 'inside the Blue band'."""
     rank, gear, why = protection.radiation_need(_world(surface_dose_sv_yr=0.002, uv_index=1000.0))
-    assert gear == "a hardened, shielded habitat" and "ultraviolet" in why and "Blue" not in why
+    assert gear == "a full-cover suit" and "ultraviolet" in why and "Blue" not in why        # the gear `equipment` lists: a suit stops ultraviolet whole, no habitat
     rank, gear, why = protection.radiation_need(_world(surface_dose_sv_yr=0.002, uv_index=100.0))
-    assert gear == "a shielded shelter for long stays" and "ultraviolet" in why
+    assert gear == "a full-cover suit" and "ultraviolet" in why
+    assert protection.radiation_need(_world(surface_dose_sv_yr=0.002, uv_index=20.0))[1] == "sun-cover clothing"
     assert "ultraviolet" not in protection.radiation_need(_world(surface_dose_sv_yr=0.5, uv_index=1.0))[2]
 
 

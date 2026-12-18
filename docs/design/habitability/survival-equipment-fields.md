@@ -136,15 +136,15 @@ The levels nest: each one does everything the one below it does, so "the lowest 
 | 1 | garment | weather clothing: warm, cooling or sun-cover | T from -20 up to 0 C (cold_clothing, comfort_low); T from 31 to 45 C (comfort_high, heat_garment); wet bulb at or above 31 C; UV index 3 to 30 (DESIGN) |
 | 2 | thermal suit | insulated or liquid-conditioned suit, not sealed; mask or hood to breathe | T from -50 to -20 C (cold_suit); T from 45 to 140 C (heat_garment, heat_shielded); 400 to 10,000 kPa (the heated diving suit helium needs); UV index over 30 |
 | 3 | sealed suit | fully encapsulated, own microclimate, ambient pressure | T below -50 C (heated, aerogel); T from 140 to 400 C (heat-shielded, aluminised, liquid cooling); a corrosive or skin-absorbed gas (HF, HCl, NH3, Cl2) over its IDLH; a surface liquid below pH 2 or above 12 |
-| 4 | pressure suit | counterpressure or gas-pressurised suit (a 30 kPa shell) with thermal control | P below 14.3 kPa (mask_min); the form is counterpressure from 6.3 to 14.3 and full gas-pressurised below 6.3 (armstrong) |
-| 5 | armoured suit | rigid suit that keeps 1 atm inside, thermal-capacitor class | P over 10,000 kPa (pressure_hyperbaric_max); T over 400 C (Venus class, sorties of hours) (DESIGN) |
+| 4 | pressure suit | counterpressure or gas-pressurised suit (a 30 kPa shell) with thermal control | P below 16 kPa (`suit_required_kpa`, recommended from 20); the form is counterpressure from 6.3 to 16 and full gas-pressurised below 6.3 (armstrong) |
+| 5 | armoured suit | rigid suit that keeps 1 atm inside, thermal-capacitor class | best-mix breathing-gas density over 10 g/L (`density_max_g_l`, recommended from 6; about 5,850 kPa at 20 C); T over 400 C (Venus class, sorties of hours) (DESIGN) |
 | 6 | vehicle only | no suit exists for it | T over 500 C; gravity over 3 g; P over 100 MPa (DESIGN) |
 
 **Severity bands (physics first, decision B).** Required past the physical limit; recommended in the band before it:
 
 | Stress | Recommended | Required | Source of the band |
 |---|---|---|---|
-| Low pressure | pressure suit from 20 down to 16 kPa | pressure suit below 16 kPa | a mask on pure oxygen is unusable below 16 to 20 kPa (notes; index design 7.2). The score keeps its 14.3 kPa Green edge |
+| Low pressure | pressure suit from 20 down to 16 kPa | pressure suit below 16 kPa | a mask on pure oxygen is unusable below 16 to 20 kPa (notes; index design 7.2). The score's own Green edge is the Everest summit's 33.7 kPa, never the gear's |
 | Cold | heated sealed suit from -40 to -50 C | insulated suit from -20 C, heated sealed suit below -50 C | notes give -40, the table -50 |
 | Humid heat | cooling clothing at a wet bulb of 30 to 31 C | at 31 C or more | Penn State's 30.55 plus or minus 0.98 C |
 | High pressure | armoured suit at a best-mix density of 6 to 10 g/L | over 10 g/L | work capacity halves at 6 g/L, ventilation fails at 10 |
@@ -176,15 +176,29 @@ Toxic table (new rows in `protection_limits`, long-term limit and IDLH, kPa part
 
 The built table's acute values (0.05 kPa for H2S, 0.1 for CO) are looser than NIOSH's IDLH for H2S (100 ppm, 0.0101 kPa). Boss's rule of 2026-10-14 (the more permissive value wins) keeps 0.05; the table above shows both so the choice is visible.
 
+### 5.2b The seventh category, Any (Boss, 12-18)
+
+Every item belongs to a **category**: one of the six PHI-6 domains it answers (Pressure, Temperature, Air, Water, Radiation, Suitability; Water and Suitability list no gear of their own), or **Any**. An item whose `domains` (`equipment.Item.domains`, likeliest first, each once) hold more than one is Any: it is of no one domain's, since taking it away leaves several domains unanswered. The category is `equipment.Item.category`, and the API's `items` carry it as `category` beside `domain` (the first of `domains`) and `domains`.
+
+| Any item | Domains it serves |
+|---|---|
+| Pressure suit, armored suit, vehicle only (Body level 4 and up) | its own stress, Pressure, Temperature, Air |
+| Heated sealed suit, heat-shielded suit (level 3; a chemical-barrier suit is Air alone, so it is not Any) | its own stress and Air |
+| Hardened suit worn over a level 3 or heavier body ("hardened pressure suit") | the body's domains and Radiation |
+| Self-contained air, gas-mix mask (Supply 1 and 2) | Air, Pressure, Temperature |
+| Hardened habitat | Radiation, Pressure, Temperature, Air (a sealed place with its own air and climate under 300 g/cm2 of shielding) |
+
+A single-domain item stays in its domain's category: cooling and cold-weather clothing (Temperature), sun-cover clothing and the shielded garment, storm vest and shielded shelter (Radiation), the powered frame (Pressure, which carries gravity), the filters and the CO2 scrubber (Air), the mixed-gas rig and isolated air (Pressure). An Any item is still listed under every domain row that is not Blue (`Item.rows`), so a Red Temperature row still says what answers it; the category only says that the same item answers other rows too.
+
 ### 5.3 Slot 3: Air Supply (`eq_supply`, 0 to 4)
 
 | Lv | Name | What it is | Triggers (any one) |
 |---|---|---|---|
 | 0 | ambient air | breathe the air | none below |
-| 1 | gas-mix mask | open mask that adds oxygen or dilutes it | inspired O2 under 8 kPa with P at or over 14.3 kPa; inspired O2 over 50 kPa (to the 160 acute limit); P from 250 to 400 kPa (the Green band's mix mask) |
-| 2 | own gas | sealed full mask or suit on its own gas: hose, bottle or closed loop with its scrubber | P under 14.3 kPa (a suit's loop); O2 over 160 kPa; CO2 over 5 kPa; any filterable gas over IDLH, or over 1,000 times its long-term limit; breathing air colder than -50 C or hotter than 140 C; and any time level 1 and a filter are both wanted (the open mask cannot be sealed for a filter) |
-| 3 | mixed gas | heliox or trimix at ambient pressure, density-managed | P from 400 to 10,000 kPa |
-| 4 | isolated | the wearer breathes 101 kPa inside a rigid suit or vehicle | P over 10,000 kPa; Body Protection 5 or 6 |
+| 1 | gas-mix mask | open mask that adds oxygen or dilutes it | inspired O2 under 8 kPa with P at or over 16 kPa; inspired O2 over 50 kPa (to the 160 acute limit); P from 250 to 400 kPa (the Green band's mix mask) |
+| 2 | own gas | sealed full mask or suit on its own gas: hose, bottle or closed loop with its scrubber | P under 16 kPa (a suit's loop); O2 over 160 kPa; CO2 over 5 kPa; any filterable gas over IDLH, or over 1,000 times its long-term limit; breathing air colder than -50 C or hotter than 140 C; and any time level 1 and a filter are both wanted (the open mask cannot be sealed for a filter) |
+| 3 | mixed gas | heliox or trimix at ambient pressure, density-managed | P over 400 kPa (up to the density that makes it isolated air) |
+| 4 | isolated | the wearer breathes 101 kPa inside a rigid suit or vehicle | best-mix density over 10 g/L; Body Protection 5 or 6 |
 
 Body Protection 4 carries a level-2 loop with it (the suit's own); 5 and 6 carry level 4. So the supply is not named again beside a pressure suit unless it is mixed gas (hyperbaric inside a suit never happens in the sample).
 

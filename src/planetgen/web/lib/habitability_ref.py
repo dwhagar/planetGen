@@ -43,7 +43,8 @@ EQUIPMENT_ITEMS = (
     ("Shielded garment, storm vest, hardened suit", "Three steps of radiation shielding worn on the body, from a "
                                                     "thin shielded layer to a hardened suit with storm warning."),
     ("Shielded shelter and hardened habitat", "Thick shielding to stay in: water or regolith walls, or a buried "
-                                              "habitat when cosmic rays are the problem."),
+                                              "habitat when cosmic rays are the problem. A hardened habitat has its own "
+                                              "air and climate, so it is an Any item."),
 )
 """tuple: `(item, what makes it needed)` for the survival equipment line (GEN.655; UX.153 builds the page from the
 limits table)."""
@@ -188,7 +189,9 @@ EQUIPMENT_RULE = (
     "cosmic rays and how much is storm particles. Where no lighter gear brings the year under the Green edge (cosmic "
     "rays on Mars or the Moon) the hardened suit is required and the hardened habitat recommended. "
     f"Air hotter than {limit('heat_shielded_c'):g} C burns a mask-only "
-    "visitor's skin at the seal, so it needs a heat-shielded suit."
+    "visitor's skin at the seal, so it needs a heat-shielded suit. An item that answers more than one domain (a pressure "
+    "suit, which also keeps out the cold and the bad air, or a hardened habitat) is in the category Any, the seventh beside "
+    "the six domains, and shows under every domain row that is not Blue."
 )
 """str: The page's paragraph on what the equipment line lists and when an item is required or recommended; the heat limit is read from
 `protection_limits`."""
