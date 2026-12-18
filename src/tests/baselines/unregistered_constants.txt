@@ -282,7 +282,6 @@ planetgen.generation.generator_battery:SCATTER_SEED
 planetgen.generation.generator_battery:SCATTER_THRESHOLD_SOL
 planetgen.generation.generator_battery:SECTOR_ADDRESSES
 planetgen.generation.generator_battery:SECTOR_SYSTEMS
-planetgen.generation.late_accretion:EARTH_KG
 planetgen.generation.mass_ratio:QUANTILE_BISECTIONS
 planetgen.generation.mass_ratio:_NO_COMPANIONS
 planetgen.generation.multistar:CIRCULAR_BELOW_DAYS
@@ -749,7 +748,6 @@ planetgen.physics.mantle_reservoirs:PRESSURE_STEP_PA
 planetgen.physics.mantle_stripping:EARTH_LIKE_CORE_FRACTION
 planetgen.physics.mantle_stripping:_IRON_FIT
 planetgen.physics.mantle_stripping:_REFERENCE_DENSITY
-planetgen.physics.mass_radius_sample:M_EARTH_G
 planetgen.physics.materials:UNIT_MASS_TOLERANCE_G_MOL
 planetgen.physics.mathcheck:CHI_SQUARE_P_MIN
 planetgen.physics.mathcheck:MIST_STEP_TOLERANCE
