@@ -19,7 +19,7 @@ is the cation charge (a brine is neutral). Nothing is a named world: the class i
 2. *Calcite* takes calcium and carbonate in equal moles. What is left over decides the path: carbonate left over is the alkaline path (soda), calcium left over the calcium
    path.
 3. *Alkaline path*: the carbonate left takes magnesium (hydromagnesite, magnesite from `MAGNESITE_MIN_K`) and then sodium, as nahcolite where the carbon dioxide is high
-   (`NAHCOLITE_MIN_PCO2_PA`), trona where it is lower but above `TRONA_MIN_PCO2_PA`, and below that the hydrate of sodium carbonate the temperature allows
+   (`nahcolite_min_pco2_pa`, [R5405]), trona where it is lower but above `TRONA_MIN_PCO2_PA`, and below that the hydrate of sodium carbonate the temperature allows
    (`sodium_carbonate_row`: natron, thermonatrite or natrite). Trona is Na3H(CO3)2.2H2O, a carbonate and a bicarbonate for three sodium: 1.5 carbonates in charge (a
    nahcolite is half a carbonate in charge for one sodium).
 4. *Calcium path*: calcium sulfate (`calcium_sulfate_row`: gypsum or anhydrite from [R5164]), then, if calcium is still left, calcium chloride; sulfate left takes magnesium
@@ -43,7 +43,7 @@ instead of anhydrite, is not formed; the activity of water is the halite one whe
 import math
 from dataclasses import dataclass, field
 
-from planetgen.physics import elements
+from planetgen.physics import constants, elements
 
 OXIDE_CATIONS = {"CaO": ("Ca", 2, 1), "MgO": ("Mg", 2, 1), "Na2O": ("Na", 1, 2), "K2O": ("K", 1, 2)}
 """dict: Oxide -> (cation, its charge, cations per formula unit)."""
@@ -90,8 +90,12 @@ SODIUM_CARBONATE_K = (305.65, 382.15)
 TRONA_MIN_PCO2_PA = 1.0
 """float: Below this carbon dioxide partial pressure trona is not stable against the carbonate hydrates (natron, thermonatrite, natrite): the trona and thermonatrite boundary
 lies at 10 to 20 ppm of 1 bar at about 25 to 40 degrees C, 1 Pa, Pa (registry row EV12)."""
-NAHCOLITE_MIN_PCO2_PA = 5.0e4
-"""float: Above this carbon dioxide partial pressure the sodium that is left with carbonate dries as the bicarbonate (nahcolite), below it as trona (or, below `TRONA_MIN_PCO2_PA`, as a carbonate hydrate), Pa (registry row EV7)."""
+NAHCOLITE_TRONA_LOG_SLOPE = 0.0240
+"""float: The slope of the nahcolite and trona boundary in log10 of the carbon dioxide partial pressure in bar against the temperature in K, per K ([R5405], whose
+fit to its own experiments gives 0.0240 +- 0.0001; the experiments ran at 328 to 848 K and 0.1 to 10 kbar, and the line agrees with the 1 atm experiments and the
+calculation it quotes, so it is carried down to the cold end of the brines here)."""
+NAHCOLITE_TRONA_LOG_INTERCEPT = -9.80
+"""float: The intercept of that line, log10 of the partial pressure in bar at 0 K, dimensionless ([R5405]: -9.80 +- 0.06)."""
 MAGNESITE_MIN_K = 333.15
 """float: Below this temperature the magnesium carbonate that dries is the hydrated one (hydromagnesite), above it magnesite, K (60 degrees C, registry row EV8)."""
 PERCHLORATE_SHARE = 0.01
@@ -151,10 +155,17 @@ def magnesium_sulfate_row(temperature_k):
     return "epsomite" if temperature_k < low else "hexahydrite" if temperature_k < high else "kieserite"
 
 
+def nahcolite_min_pco2_pa(temperature_k):
+    """The carbon dioxide partial pressure above which the sodium that is left with carbonate dries as the bicarbonate (nahcolite) and below which as trona at
+    `temperature_k`, Pa: log10 of it in bar is `NAHCOLITE_TRONA_LOG_SLOPE` times the temperature plus `NAHCOLITE_TRONA_LOG_INTERCEPT` [R5405]. It rises with the
+    temperature (about 250 Pa at 300 K, 0.6 bar at 400 K), so a warm brine needs more carbon dioxide for the bicarbonate."""
+    return constants.BAR_PA * 10.0 ** (NAHCOLITE_TRONA_LOG_SLOPE * temperature_k + NAHCOLITE_TRONA_LOG_INTERCEPT)
+
+
 def sodium_carbonate_row(temperature_k, pco2_pa):
-    """`nahcolite` where the carbon dioxide is high (`NAHCOLITE_MIN_PCO2_PA`), `trona` where it is lower but at least `TRONA_MIN_PCO2_PA`, and below that the carbonate hydrate
-    the temperature allows: `natron` below the first of `SODIUM_CARBONATE_K`, `thermonatrite` below the second, `natrite` above."""
-    if pco2_pa >= NAHCOLITE_MIN_PCO2_PA:
+    """`nahcolite` where the carbon dioxide is above the boundary of `nahcolite_min_pco2_pa` at `temperature_k`, `trona` where it is lower but at least `TRONA_MIN_PCO2_PA`, and
+    below that the carbonate hydrate the temperature allows: `natron` below the first of `SODIUM_CARBONATE_K`, `thermonatrite` below the second, `natrite` above."""
+    if pco2_pa >= nahcolite_min_pco2_pa(temperature_k):
         return "nahcolite"
     if pco2_pa >= TRONA_MIN_PCO2_PA:
         return "trona"
