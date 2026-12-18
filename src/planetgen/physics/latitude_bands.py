@@ -23,7 +23,7 @@ For a body that turns on its own, each band holds, from a circular orbit round a
 
 A world that turns once an orbit has no latitude day: its seven bands are rings round the point under the star, the same width, from the day side to the night side. Their
 states are `permanent day side`, `terminator band` (the ring that holds the line between them) and `permanent night side`; the temperatures follow the cosine of the angle
-from the substellar point, shared by the air and the sea (`regional_temperature.locked_transport_share`, [R2434] and [R5406], GEN.2038). A ring no light reaches and no air warms is as warm as the body's own heat
+from the substellar point, shared by the air and the sea (`regional_temperature.locked_transport_share`, [R2434, R5406], GEN.2038). A ring no light reaches and no air warms is as warm as the body's own heat
 keeps it (GEN.1969, GEN.1950: `mean f^(1/4)` with `f` the heat's share of the balance, where a floor of 20 K stood in for that heat before it was stored), and no band is under
 the cosmic background.
 

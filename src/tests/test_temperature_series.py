@@ -107,7 +107,7 @@ def test_a_thick_air_locked_world_is_livable_everywhere_and_a_thin_one_about_a_q
     thick, thin, bare = (ss.temperature_series(*locked(p)) for p in (101325.0, 10132.0, 1013.0))
     assert livable_share(thick) == pytest.approx(1.0, abs=0.02)
     assert 0.12 < livable_share(thin) < 0.35
-    # GEN.2038: a tenth of an atmosphere with a tenth of its greenhouse is optically thin and carries 15 percent of the contrast ([R2434]) where the pressure-only share gave it half; on this
+    # GEN.2038: a tenth of an atmosphere with a tenth of its greenhouse is optically thin and carries 15 percent of the contrast [R2434] where the pressure-only share gave it half; on this
     # grid the terminator belt alone is livable (7 cells of 36) with that air and with a hundredth of it, so the air's share is what is told apart
     assert livable_share(bare) <= livable_share(thin) and livable_share(bare) < 0.25
     assert bare.share < thin.share < 0.3 and thick.share > 0.9

@@ -587,7 +587,7 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
         raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2} W/m2) is all the mean temperature ({mean_k} K) radiates, which leaves no starlight to place.")
     floor_k = coldest_place_k(internal_flux_w_m2, eps_sigma)       # GEN.1950: no place is colder than the body's own heat keeps it
     locked = regional_temperature.is_locked(rotation_hours, orbital_hours / (constants.DAYS_PER_YEAR * 24.0))
-    if locked:         # GEN.2038: [R2434]'s scaling from the body's own air and light, and the sea's share ([R5406])
+    if locked:         # GEN.2038: [R2434]'s scaling from the body's own air and light, and the sea's share [R5406]
         equilibrium_k = (absorbed_world / sigma) ** 0.25
         share = min(regional_temperature.locked_transport_share(pressure_pa, gravity_ms2, equilibrium_k, 1.0 / emissivity - 1.0, ocean_fraction, radius_m, gas_constant), MAX_SHARE)
     else:

@@ -30009,7 +30009,7 @@
             ],
             [
               "Evidence",
-              "Earth's window passes about 40 of the surface's 396 W/m2 (Kiehl and Trenberth 1997 [R5420]): ln(396 / 40) = 2.29, at G = (288.15 / 254.6)^4 - 1 = 0.64; [R2434]'s section 4 puts solar system atmospheres at 1 to 10 at 1 bar. One anchor, linear in G"
+              "Earth's window passes about 40 of the surface's 396 W/m2 [R5420]: ln(396 / 40) = 2.29, at G = (288.15 / 254.6)^4 - 1 = 0.64; [R2434]'s section 4 puts solar system atmospheres at 1 to 10 at 1 bar. One anchor, linear in G"
             ]
           ],
           "id": "SS7",
@@ -30587,7 +30587,7 @@
             ],
             [
               "Evidence",
-              "[R5406] (Hu and Yang 2014, a locked super-Earth of an M dwarf): the ocean carries 0.7 PW and the air 1.2 PW at 355 ppmv of carbon dioxide (0.37 of the 1.9), 2.0 and 0.9 PW at 200,000 ppmv (0.69). The smaller end is taken, where the open water is narrowest; one planet, one model"
+              "[R5406] (a locked super-Earth of an M dwarf): the ocean carries 0.7 PW and the air 1.2 PW at 355 ppmv of carbon dioxide (0.37 of the 1.9), 2.0 and 0.9 PW at 200,000 ppmv (0.69). The smaller end is taken, where the open water is narrowest; one planet, one model"
             ]
           ],
           "id": "SS22",
