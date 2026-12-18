@@ -409,6 +409,15 @@ LEVERS = (
         source="Boss, 11:19 PM EST 2026-11-13 (Class M abundance tiers) and 3:26 PM EST 2026-11-22 (one box, on by default; the Sparse, Scattered and Plentiful words are gone); the dial values behind the box are first-pass stand-ins "
                "(tuning.ABUNDANCE_TIER_DIALS) to be calibrated by census", status="placeholder", tweak="L4"),
     Lever(
+        name="life_energy", typical=0.0, flag="--life-energy", dial="census", label="Life Abundance", kind="float",
+        unit="", minimum=-1.0, maximum=1.0, step=0.1, auto_value=0.4,
+        law="a multiplier of 2 to the power of the setting on the energy a world's life has: the starlight its light classes use and the heat its chemical classes use, in the class's energy score "
+            "and in its net primary production (physics/life_classes.energy_scale); -1 halves the energy, 0 is the generator's own, +1 doubles it; no class, count or age is forced",
+        auto_text="0.4, a first-pass default: flora and fauna common, civilizations uncommon",
+        help="How much energy a world's life has to live on: -1 is half of what the star and the planet's heat give it, 0 is as they give it, +1 is double. More energy makes flora, fauna and "
+             "civilizations more likely; less makes them rarer. It scales the energy and never forces a world or a count.",
+        source="Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census", status="placeholder", tweak="L4"),
+    Lever(
         name="comet_abundance", flag="--comet-abundance", dial="census", label="Comet abundance", kind="enum", unit="", minimum=None, maximum=None, step=None,
         choices=("science", "sparse", "scattered", "plentiful", "abundant"),
         law="how many stars hold comets: on science only those whose outer disk a giant scattered, the physics; a higher tier gives the others the hand-set chance of a star holding comets "
