@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5208+db291.gen150.api15] - 2026-12-18
+
+**Headline:** A gas so rare its column is zero in floating point no longer stops an air solve with a division by zero
+
+### Fixed
+- GEN.2080 (bug): `thermosphere.kept_shares` divided each gas's remaining column by its starting column, and a trace of 9.4e-323 (S2 in a hydrogen air, left by the air solve of a belt-member planet, found in block 7 of the radius valley sweep on the Train 75 head) has a starting column of 0.0, so the whole system failed with `ZeroDivisionError`. A gas with no column has nothing to lose and keeps 1; every other gas is worked as before.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5207+db291.gen150.api15] - 2026-12-18
 
 **Headline:** A moon the evection resonance holds is held at the eccentricity its own heated mantle can sustain, not at one whose tide would boil its surface
