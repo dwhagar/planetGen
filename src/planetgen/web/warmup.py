@@ -30,7 +30,7 @@ from planetgen.api.limiter import PAGE_LIMITS_OFF
 from planetgen.db import nodes, objectindex, store
 from planetgen.galaxy.nodecut import node_cut
 from planetgen.physics.units import ly_to_pc
-from planetgen.queue import commands, splitter, unitbeat
+from planetgen.queue import commands, redisqueue, runrecord, splitter, unitbeat
 from planetgen.queue import units as units_module
 from planetgen.tuning import DEFAULT_SECTOR_EDGE_LY
 from planetgen.util import log, logrecord
@@ -387,6 +387,10 @@ def app_for(config=None):
     return _KEPT[None]
 
 
+GENERATING_POLL_SECONDS = 15.0
+"""float: How often a visitor whose page answered 503 during generation looks whether the run has ended."""
+
+
 class _Visitor:
     """Visits pages through the app the way a browser does, counting what answered from the cache."""
 
@@ -409,12 +413,34 @@ class _Visitor:
         `failed` with what it said. Returns the last response."""
         response = self.client.get(path)
         self.pages += 1
+        if response.status_code == 503 and self._wait_while_generating(path):
+            response = self.client.get(path)
         if response.status_code != 200:
             # OPS.312: a page that does not answer is asked once more (a server or database hiccup that passes), and one that still does not is named with what it said.
             response = self.client.get(path)
             if response.status_code != 200:
                 self.failed.append(f"{path} answered {response.status_code}{_said(response)}")
         return response
+
+    def _wait_while_generating(self, path):
+        """
+        The Galaxy Map answers `503` while a generation run changes the galaxy (`galaxy_views._generating_page`). That is not a failure of
+        the page: this waits, polling every `GENERATING_POLL_SECONDS`, for the run to end (a dead one is let go), and says so once. Returns
+        whether it waited, so the page is asked again; a `503` with no run live is left to the ordinary second ask.
+        """
+        try:
+            conn = redisqueue.connect()
+            holder = runrecord.active_run(conn, runrecord.GENERATION)
+            if holder is None or runrecord.holder_is_dead(conn, holder):
+                return False
+            log.normal(f"{path} answered 503 while a generation run changes the galaxy ({runrecord.busy_message(conn, holder)}): waiting for it to end.")
+            while holder is not None and not runrecord.holder_is_dead(conn, holder):
+                time.sleep(GENERATING_POLL_SECONDS)
+                holder = runrecord.active_run(conn, runrecord.GENERATION)
+        except Exception as exc:       # noqa: BLE001 -- no Redis: the page's own second ask says what answered
+            log.swallowed("web/warmup", "_wait_while_generating", exc)
+            return False
+        return True
 
     @property
     def cached(self):
