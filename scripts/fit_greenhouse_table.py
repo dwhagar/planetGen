@@ -892,6 +892,13 @@ def solve_one(item):
         return [index, None, False, time.time() - started, repr(error)]
 
 
+def column_changed(air):
+    """GEN.2044, GEN.2023: whether the radiative-convective column of Train 76 can answer this air differently from the column of Train 74: its condensable is water or methane (the effective humidity replaced the
+    Manabe and Wetherald profile) or it holds carbon dioxide at 5 kPa or more (the carbon dioxide curve of the adiabat). A dry air with neither is solved to the same temperature (checked on 40 rock-vapour airs: 0.0 K)."""
+    partials = air[0]
+    return partials.get("H2O", 0.0) > 0.0 or partials.get("CH4", 0.0) > 0.0 or partials.get("CO2", 0.0) >= 5.0e3
+
+
 def solve(args):
     """The model's answer for every sample, in a random order so that any prefix of the file is a fair sample; resumable."""
     from planetgen.physics import constants, greenhouse_table
@@ -911,6 +918,10 @@ def solve(args):
     if args.cold_dense:
         # GEN.1796: the airs a set holds at the starting file's answer where that answer was the thing wrong (a clear air of 0.5 MPa or more under an effective temperature of 170 K)
         todo = [(i, air) for i, air in todo if air[3] == 0.0 and sum(air[0].values()) >= 5.0e5 and (air[2] / constants.STEFAN_BOLTZMANN_CONSTANT) ** 0.25 < 170.0]
+    if args.affected:
+        todo = [(i, air) for i, air in todo if column_changed(air)]
+    if args.limit:
+        todo = todo[: max(args.limit - len(done), 0)]
     print(f"{len(done)} solved, {len(todo)} to go", flush=True)
     with multiprocessing.Pool(args.workers) as pool, open(path, "a", encoding="utf-8") as out:
         for count, row in enumerate(pool.imap(solve_one, todo, chunksize=4), 1):
@@ -1356,6 +1367,8 @@ def main():
     parser.add_argument("--no-perturb", action="store_true")
     parser.add_argument("--count", type=int, default=6000)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--affected", action="store_true", help="solve: only the airs the column of GEN.2044 and GEN.2023 can answer differently (`column_changed`); the others keep their old answers")
+    parser.add_argument("--limit", type=int, default=0, help="solve: stop at this many solved samples (the order is random, so a prefix is a fair sample; GEN.2044 refit)")
     parser.add_argument("--hidden", type=int, nargs="+", default=(96, 96))
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--iterations", type=int, default=6000)

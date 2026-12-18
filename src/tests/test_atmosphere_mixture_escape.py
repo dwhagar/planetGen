@@ -155,3 +155,15 @@ def test_the_vapor_over_a_standing_ocean_is_not_stripped_with_the_gases_that_not
     assert wet.family == "rocky" and wet.mole_fractions == {"H2O": pytest.approx(1.0)}
     assert wet.constants["escape_kept"].get("H2", 1.0) < 1e-3 and wet.constants["escape_kept"].get("N2", 1.0) < 1e-3
     assert "H2O" not in wet.constants["escape_kept"]                               # a species that stays whole is not listed
+
+
+def test_the_carbon_of_methane_and_the_nitrogen_of_ammonia_leave_as_the_carbon_dioxide_and_nitrogen_the_light_makes_of_them():
+    """GEN.2034: the star's far ultraviolet breaks methane and ammonia far below the exobase (`surface_air._photolysed`: "what is lost leaves nitrogen and carbon dioxide"), so the filter
+    must not let methane (16) leave whole and take the carbon of a methane air with it (seed 30004's Oalnairos I: kept 0.000003 of its methane where carbon dioxide keeps 0.987)."""
+    subject = Subject("terrestrial", dict(SMALL_WARM, xuv_flux_earth=3.0))
+    methane, _ = escape.kept_in_column(subject, {"N2": 0.5, "CH4": 0.5})
+    dioxide, _ = escape.kept_in_column(subject, {"N2": 0.5, "CO2": 0.5})
+    assert methane["CH4"] == pytest.approx(dioxide["CO2"]) and methane["CH4"] > 0.5
+    ammonia, _ = escape.kept_in_column(subject, {"CO2": 0.5, "NH3": 0.5})
+    assert ammonia["NH3"] == pytest.approx(escape.kept_in_column(subject, {"CO2": 0.5, "N2": 0.25})[0]["N2"])
+    assert escape.PHOTOLYSIS_PRODUCT.keys() == {"CH4", "NH3"}

@@ -92,3 +92,22 @@ def test_a_giant_a_world_with_no_life_and_a_body_with_no_radius_take_no_burial()
     assert carbon_burial.rate_of(SimpleNamespace(body_type="g", radius=60000.0), [object()]) == 0.0
     assert carbon_burial.rate_of(SimpleNamespace(radius=6371.0), []) == 0.0
     assert carbon_burial.rate_of(SimpleNamespace(radius=None), [object()]) == 0.0
+
+
+def test_a_world_whose_oxygen_stands_buries_the_reductant_flux_whatever_the_source_is_at_the_temperature_it_ended_at(monkeypatch):
+    """GEN.2031: while no oxygen stands the net burial is all of the source `S`; once oxygen stands it is `R`, the reductant flux (registry 6.322 CB3), at the balance, at the fire limit and on the
+    plateau alike, and never more than `S`. The old `S - W` read the source at one temperature and the weathering at an oxygen balanced at another (nothing to nine times `R`)."""
+    body = SimpleNamespace(radius=6371.0, body_type="t")
+    living = [object()]
+    monkeypatch.setattr(carbon_burial.life_air, "_oxygenic", lambda b, l, forever=False: [(1.0, 1.0, biogenic_oxygen.PAR_BAND)])
+    area = biogenic_oxygen.area_m2(body)
+    reductant = 3.0e12 * area / biogenic_oxygen.EARTH_AREA_M2
+    monkeypatch.setattr(biogenic_oxygen, "reductant_flux", lambda b, a: reductant)
+    for source, oxygen_pa, expected in ((10.0e12 * area / biogenic_oxygen.EARTH_AREA_M2, 0.0, 10.0e12 * area / biogenic_oxygen.EARTH_AREA_M2),      # none stands: all of S
+                                        (10.0e12 * area / biogenic_oxygen.EARTH_AREA_M2, 21.2e3, reductant),                                       # the balance
+                                        (30.0e12 * area / biogenic_oxygen.EARTH_AREA_M2, 35.5e3, reductant),                                       # the fire limit: S - W would be 7 times R
+                                        (30.0e12 * area / biogenic_oxygen.EARTH_AREA_M2, 600.0, reductant),                                        # the plateau
+                                        (1.0e12 * area / biogenic_oxygen.EARTH_AREA_M2, 21.2e3, 1.0e12 * area / biogenic_oxygen.EARTH_AREA_M2)):  # S under R: never more than S
+        monkeypatch.setattr(biogenic_oxygen, "source_of", lambda b, a, p, source=source: source)
+        monkeypatch.setattr(carbon_burial.atmosphere, "gas_partials_pa", lambda b, oxygen_pa=oxygen_pa: {"O2": oxygen_pa, "N2": 80000.0})
+        assert carbon_burial.oxygenic_net_mol_yr(body, living) == pytest.approx(expected)

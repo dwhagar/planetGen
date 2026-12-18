@@ -752,7 +752,7 @@ def _shares(setting, efficiencies, cycle, sulfur, ocean, weathers, temperature_k
         shares_ = {element: base * efficiency for element, efficiency in efficiencies.items()}
         chloride_mol_m2 = inventory.get("Cl", 0.0) * shares_.get("Cl", 0.0) * moles_per_100_g / setting.area_m2       # GEN.1319: the chloride the volcanoes gave the ocean
         sulfate_mol_m2 = 0.0
-        if ocean:   # GEN.524 part 2: hydrogen chloride and fluoride are so soluble that an ocean takes all the volcanoes give (the air keeps none)
+        if ocean or (weathers and temperature_k < surface_pressure.LIQUID_WATER_K[0]):   # GEN.524 part 2: hydrogen chloride and fluoride are so soluble that an ocean takes all the volcanoes give (the air keeps none); GEN.2026: so does a frozen sea, ice or a brine under 273.15 K (water that is not all vapor, `weathers`), at which the old rule left them in the air as a main gas (53 of 671 solved airs of the default sample held 1 percent or more, up to 71 percent)
             shares_["Cl"] = shares_["F"] = 0.0
         degassed_sulfur = inventory.get("S", 0.0) * shares_.get("S", 0.0) * moles_per_100_g
         if degassed_sulfur > 0.0:

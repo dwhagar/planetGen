@@ -1077,3 +1077,21 @@ def test_the_greenhouse_table_asking_for_23654_k_over_a_b9_supergiant_stores_the
         limit = sa.star_limit_k(star_k, absorbed_w_m2, own_w_m2, asked_k)
         assert star_k <= limit < star_k * 1.0003, (own_w_m2, limit)
         assert limit < asked_k / 2.0
+
+
+def _acid_shares(ocean, weathers, temperature_k):
+    """The share of the chlorine and fluorine the volcanoes give that stays in the air at one step (`_shares`), for a setting with no sulfur or carbon to keep it simple."""
+    setting = types.SimpleNamespace(released_j=1.0e30, released_at_seal_j=1.0e30, mantle_kg=4.0e24, mantle_water_kg=1.0e21, radius_m=EARTH_R_M, area_m2=EARTH_AREA, gravity_m_s2=EARTH_G,
+                                    giant=False, water_kg=1.0e21, ocean_cover=0.7, heat_flux_w_m2=0.06)
+    water_world = types.SimpleNamespace(sealed=False)
+    shares = sa._shares(setting, {"Cl": 1.0, "F": 1.0, "H": 1.0}, (1.0, 1.5), (None, 4.0e9 * 3.15e7, 0.0), ocean, weathers, temperature_k, water_world, {})
+    return shares({"Cl": 1.0, "F": 1.0, "H": 1.0})
+
+
+def test_hydrogen_chloride_and_fluoride_follow_their_water_into_a_frozen_sea_as_into_a_liquid_one():
+    """GEN.2026: GEN.524 part 2 gave the sea all the chlorine and fluorine only at a step with liquid water (273.15 K or more); every colder wet body kept them in its air as main gases (53 of 671 airs
+    of the default sample held 1 percent or more, up to 71 percent, all solved at 259 K or colder). A frozen sea, ice or a brine takes them too; a body with no water left at its surface, and steam, keep them."""
+    assert _acid_shares(ocean=True, weathers=True, temperature_k=288.0)["Cl"] == 0.0
+    assert _acid_shares(ocean=False, weathers=True, temperature_k=259.0)["Cl"] == 0.0 and _acid_shares(ocean=False, weathers=True, temperature_k=259.0)["F"] == 0.0
+    assert _acid_shares(ocean=False, weathers=False, temperature_k=259.0)["Cl"] > 0.0        # no water at the surface: nothing takes them
+    assert _acid_shares(ocean=False, weathers=True, temperature_k=500.0)["Cl"] > 0.0         # steam over the boiling point: the vapor holds them
