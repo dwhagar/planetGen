@@ -6,7 +6,7 @@ This page is the map of everything under `docs/plan/` and its neighbours (DOC.11
 
 | Fact | Its one source | Written by | Pages built from it |
 |---|---|---|---|
-| What work is open: the item, what is wrong, where to start, what done means, the default taken | [../TODO.md](../TODO.md) (one block per ID) | TODO thread (lane 01) only | [todo-tree](../generated/todo-tree.html), [todo-reference](../generated/todo-reference.html), [version-plan](../generated/version-plan.html) |
+| What work is open: the item, what is wrong, where to start, what done means, the default taken | [../TODO.md](../TODO.md) (one block per ID) | the TODO job (the coordinator since 2026-12-15) only | [todo-tree](../generated/todo-tree.html), [todo-reference](../generated/todo-reference.html), [version-plan](../generated/version-plan.html) |
 | The next free ID of each category and the old-number to ID map | [todo-number-map.md](todo-number-map.md) | TODO thread | [todo-reference](../generated/todo-reference.html) |
 | Which version an open item belongs to, and in what order | the file for that version in [releases/](releases/) | TODO thread | [version-plan](../generated/version-plan.html) |
 | What a version is for: headline, phases, needs, share finished | [release-roadmap.md](release-roadmap.md) | TODO thread | [release-roadmap](../generated/release-roadmap.html) |
