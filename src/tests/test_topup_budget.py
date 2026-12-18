@@ -61,7 +61,7 @@ def test_the_rogues_level_does_not_limit_the_fields(monkeypatch):
 
 @pytest.mark.fresh_database
 def test_a_stored_system_gives_back_the_mass_it_threw_out(mysql_config, redis_server):
-    """The star system row keeps `planetesimals_ejected_kg` (GEN.1918): what its giants threw out of their chaotic zones and the debris of what its disks ejected (g1913-185 is a 3 solar mass star whose giant ejected 3.5 Earth masses of disk)."""
+    """The star system row keeps `planetesimals_ejected_kg` (GEN.1918): what its giants threw out of their chaotic zones and the debris of what its disks ejected (g1913-185 is a 3 solar mass star whose giant ejected 3.1 Earth masses of disk, 3.5 before GEN.1983 halved the cold solids per radian)."""
     from planetgen.db import store
     from planetgen.galaxy import spherical
     from planetgen.galaxy.sector import SpaceSector
@@ -89,6 +89,6 @@ def test_a_stored_system_gives_back_the_mass_it_threw_out(mysql_config, redis_se
         system_id = conn.execute("SELECT id FROM star_systems WHERE sector_id = ?", (sector_id,)).fetchone()["id"]
         assert store.load_star_system(conn, system_id).planetesimals_ejected_kg == pytest.approx(system.planetesimals_ejected_kg, rel=1e-9)     # and the loaded system holds it again
         assert stored >= sum(disk_ejection.debris_kg(kg) for kg in made) > 0.0
-        assert sum(disk_ejection.debris_kg(kg) for kg in made) / EARTH == pytest.approx(3.5, rel=0.1)
+        assert sum(disk_ejection.debris_kg(kg) for kg in made) / EARTH == pytest.approx(3.1, rel=0.1)
     finally:
         conn.close()
