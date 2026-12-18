@@ -659,7 +659,6 @@ planetgen.physics.hosting_gate:SUBMOON_DEFAULT_RADIUS_M
 planetgen.physics.hydrosphere:ACID_SO2_SHARE
 planetgen.physics.hydrosphere:HYCEAN_MIN_H2_SHARE
 planetgen.physics.hydrosphere:ICE_CONDUCTIVITY_A_W_M
-planetgen.physics.hydrosphere:MANTLE_BUFFER_RANGE
 planetgen.physics.hydrosphere:SODA_MIN_CO2_KPA
 planetgen.physics.hydrosphere:SODA_MIN_OCEAN_FRACTION
 planetgen.physics.hydrosphere:VACUUM_ICE_MAX_K
@@ -760,9 +759,7 @@ planetgen.physics.mixture_giant:QUENCH_DEEPEST_BAR
 planetgen.physics.mixture_lava:CARBON_GAS_PRESSURE_STEPS
 planetgen.physics.mixture_lava:SUPERCOOLED_BELOW_K
 planetgen.physics.mixture_lava:VOLATILE_BEARING_PER_CARBON
-planetgen.physics.mixture_rocky:K40_ABUNDANCE
 planetgen.physics.mixture_rocky:K40_ARGON_BRANCH
-planetgen.physics.mixture_rocky:K40_DECAY_PER_GY
 planetgen.physics.mixture_rocky:MAX_EQUILIBRIUM_K
 planetgen.physics.mixture_rocky:MIN_EQUILIBRIUM_K
 planetgen.physics.moon_composition:DISK_LIFETIME_MYR

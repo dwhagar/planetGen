@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2126 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2129 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2099</td>
+<td>2102</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -192,21 +192,21 @@ main{padding:16px 16px 60px}}
 <tbody>
 <tr>
 <td>T1</td>
-<td>233</td>
+<td>234</td>
 <td>23</td>
 <td>12</td>
 <td>1</td>
 <td>0</td>
-<td>269</td>
+<td>270</td>
 </tr>
 <tr>
 <td>T2</td>
-<td>197</td>
-<td>80</td>
+<td>199</td>
+<td>81</td>
 <td>5</td>
 <td>0</td>
 <td>0</td>
-<td>282</td>
+<td>285</td>
 </tr>
 <tr>
 <td>T3</td>
@@ -219,21 +219,21 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T4</td>
-<td>101</td>
+<td>100</td>
 <td>17</td>
 <td>11</td>
 <td>27</td>
 <td>14</td>
-<td>170</td>
+<td>169</td>
 </tr>
 <tr>
 <td>T5</td>
 <td>124</td>
-<td>31</td>
-<td>8</td>
+<td>30</td>
+<td>7</td>
 <td>1</td>
 <td>2</td>
-<td>166</td>
+<td>164</td>
 </tr>
 <tr>
 <td>T6</td>
@@ -247,11 +247,11 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>T7</td>
 <td>77</td>
-<td>48</td>
+<td>49</td>
 <td>12</td>
-<td>35</td>
+<td>36</td>
 <td>0</td>
-<td>172</td>
+<td>174</td>
 </tr>
 <tr>
 <td>T8</td>
@@ -273,12 +273,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>All</td>
-<td>1200</td>
-<td>454</td>
-<td>117</td>
-<td>286</td>
+<td>1202</td>
+<td>455</td>
+<td>116</td>
+<td>287</td>
 <td>69</td>
-<td>2126</td>
+<td>2129</td>
 </tr>
 </tbody>
 </table></div>
@@ -7225,7 +7225,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L2</td>
-<td>magnetism.CORE_POWER_SCALE 0.479: the core model's Earth drives its dynamo with 2.4 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (moment 0.84 of Earth's, dipole share 0.65)</td>
+<td>magnetism.CORE_POWER_SCALE 0.626 (0.479 before GEN.1948): the core model's Earth drives its dynamo with 1.84 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (the moment and dipole share of the model's Earth were 0.84 and 0.65 of Earth's at 0.479 and are not measured again)</td>
 <td>0.3 to 1</td>
 <td>rocky and icy cores of the thermal model</td>
 <td>an Earth-mass planet of the model whose moment is outside 0.5 to 2 times Earth's</td>
@@ -13405,17 +13405,17 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>SS7</td>
 <td>P</td>
-<td>T5</td>
-<td>L1</td>
-<td>regional_temperature.LOCKED_TRANSPORT_X0 0.1, the air column in Earth's at which the air removes half of the day to night contrast of a tidally locked world</td>
-<td>0.03 to 0.3</td>
+<td>T7</td>
+<td>L3</td>
+<td>regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical thickness of a tidally locked world's air in [R2434]'s sense (the log of how much of the surface's thermal emission the air shuts in) is Earth's, 2.29, in proportion to the body's greenhouse quantity <code>G</code> over Earth's 0.64 (<code>locked_tau_lw</code>; GEN.2038 replaced the stand-in <code>LOCKED_TRANSPORT_X0</code> 0.1, which read the air's pressure and gravity and nothing else, by the paper's own scaling, <code>X / (k + X)</code> with <code>X = tau (p / 1 bar)^(2/3) (T_eq / 600 K)^(-4/3)</code> and <code>k</code> from the planet's radius, gravity and the air's gas constant; the paper's <code>chi</code>, <code>C_d</code> and <code>n</code> are its own and reproduce its three values of <code>k</code>)</td>
+<td>1 to 4 (the paper's line-by-line values for one bar of CO<sub>2</sub> or H<sub>2</sub>O are 1 to 30, for CO under 1)</td>
 <td>tidally locked bodies with air</td>
-<td>a published locked-planet circulation model whose night side of a 1 bar world is more than 15 K under the day side's mean</td>
-<td>the day to night contrast of a general circulation model grid of locked worlds by pressure</td>
-<td>the order that general circulation models of locked Earth-like worlds give: a bar of air removes about 90 percent of the contrast, a Mars-thin one about 14 percent</td>
+<td>a published locked-planet circulation model whose night side of an Earth-like 1 bar world is more than 15 K under (or over) what this share gives, or a line-by-line optical thickness of an Earth-like air far from 2.3</td>
+<td>the equivalent grey thickness worked from the body's own gases and temperature (the paper's equation 13)</td>
+<td>Earth's window passes about 40 of the surface's 396 W/m2 (Kiehl and Trenberth 1997 [R5420]): <code>ln(396 / 40) = 2.29</code>, at <code>G = (288.15 / 254.6)^4 - 1 = 0.64</code>; [R2434]'s section 4 puts solar system atmospheres at 1 to 10 at 1 bar. One anchor, linear in <code>G</code></td>
 <td>predicted only</td>
 <td>-</td>
-<td>-</td>
+<td>no data</td>
 </tr>
 <tr>
 <td>SS8</td>
@@ -13623,6 +13623,21 @@ main{padding:16px 16px 60px}}
 <td>a body under the floor whose hottest place its star warms by more than 0.001 K (at the floor a body absorbs at most 2.5e-10 W/m2, 8 parts in 100,000 of what the 2.725 K background alone gives any surface: the place under the star of an airless body that keeps one face to it is 0.0002 K warmer than with no star, and any warmer body less)</td>
 <td>the series itself, if its checks are opened to any light above 0</td>
 <td>a numerical choice. The share test of the same balance is <code>temperature_coverage.OWN_HEAT_ONLY</code> (1e-9 of the balance, the rounding of the back-computation); the planets of a cold neutron star fall between the two (2e-11 to 9e-10 W/m2, about a billionth of a balance their own heat makes), which is how GEN.1932 found the floor: with the own heat in their temperature they no longer sat on the 2.725 K floor that had kept them from the series</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>SS22</td>
+<td>P</td>
+<td>T7</td>
+<td>L1</td>
+<td>regional_temperature.OCEAN_TRANSPORT_SHARE 0.37, the share of the day to night heat of a locked world that its ocean carries when the world is all sea; the share is that times the liquid fraction of the surface, and the transports add as conductances</td>
+<td>0.37 to 0.69</td>
+<td>tidally locked bodies with a liquid ocean</td>
+<td>a coupled ocean-atmosphere model of a locked world whose ocean carries under a fifth or over a half of the day to night heat at Earth-like carbon dioxide</td>
+<td>the ocean's transport from its depth, its winds and its open-water width</td>
+<td>[R5406] (Hu and Yang 2014, a locked super-Earth of an M dwarf): the ocean carries 0.7 PW and the air 1.2 PW at 355 ppmv of carbon dioxide (0.37 of the 1.9), 2.0 and 0.9 PW at 200,000 ppmv (0.69). The smaller end is taken, where the open water is narrowest; one planet, one model</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -16868,14 +16883,14 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>CC3</td>
 <td>P</td>
-<td>T5</td>
-<td>L2</td>
-<td>core_heat.CORE_ADIABAT_K_GPA 6.74 K per GPa below the top of the core</td>
-<td>5 to 8</td>
+<td>T2</td>
+<td>L0</td>
+<td>core_heat.CORE_GRUNEISEN 1.51 (GEN.1948): the Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure; the core's adiabat is <code>T = T_top (rho / rho_top)^gamma</code> with the density of the iron Vinet fit (<code>bulk_structure.CORE</code>)</td>
+<td>1.4 to 1.6</td>
 <td>all cores</td>
-<td>a core adiabat from a Gruneisen parameter at a super-Earth's pressures</td>
-<td>a Gruneisen adiabat</td>
-<td>tuned to the Earth's 4,100 K at 136 GPa and 5,400 K at 329 GPa</td>
+<td>a measured Gruneisen parameter of iron alloy at a super-Earth core's pressures outside 1.3 to 1.8</td>
+<td>a Gruneisen parameter from a thermodynamic model of the alloy</td>
+<td>[R5402] (Section V), Section V: 1.51 to 1.52 from 280 to 340 GPa on the liquid Hugoniot, 1.5 for the solid; read in the arXiv text (cond-mat/0107307); the form reproduces Earth's 4,100 K at 136 GPa to 5,404 K at 329 GPa with no fit</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -16975,7 +16990,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T7</td>
 <td>L2</td>
-<td>core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W: the unit of the dipole moment's buoyancy-flux scaling <code>(R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)</code></td>
+<td>core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W (1.84 TW since GEN.1948, 2.4 TW before): the unit of the dipole moment's buoyancy-flux scaling <code>(R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)</code></td>
 <td>the exponents</td>
 <td>cores with a running dynamo</td>
 <td>a measured field of a body with another core</td>
@@ -22177,14 +22192,14 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>EV7</td>
 <td>P</td>
-<td>T4</td>
+<td>T1</td>
 <td>L0</td>
-<td>evaporite_sequence.NAHCOLITE_MIN_PCO2_PA 5e4: above it the sodium left with carbonate dries as nahcolite, below as trona</td>
-<td>1e3 to 1e5 Pa</td>
+<td>evaporite_sequence.NAHCOLITE_TRONA_LOG_SLOPE 0.0240 and NAHCOLITE_TRONA_LOG_INTERCEPT -9.80 (GEN.2058, replacing the fixed 5e4 Pa): above the line log10(pCO2 in bar) = 0.0240 T - 9.80 the sodium left with carbonate dries as nahcolite, below it as trona</td>
+<td>slope 0.0239 to 0.0241, intercept -9.86 to -9.74 (the fit's own errors)</td>
 <td>the alkaline path</td>
-<td>a trona deposit in an air of more than 0.5 bar of carbon dioxide or nahcolite in an air of less than 0.01 bar</td>
-<td>the trona and nahcolite boundary of Eugster as a function of carbon dioxide and temperature</td>
-<td>no source: the direction (more carbon dioxide, more bicarbonate) is chemistry, the size is chosen</td>
+<td>a trona deposit in an air above the line (1 bar at 408 K, about 250 Pa at 300 K) or nahcolite in an air below it</td>
+<td>the line below 328 K, where the experiments stop (it is carried to the cold end on the agreement the paper reports with the 1 atm experiments of Eugster and the calculation of Monnin and Schott)</td>
+<td>[R5405]: abstract and text read, the fit of its experiments at 328 to 848 K and 0.1 to 10 kbar</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -22245,6 +22260,21 @@ main{padding:16px 16px 60px}}
 <td>a crust whose measured alkali content differs from them by a factor of 3</td>
 <td>a stored alkali content of the rock (a later bulk-composition item)</td>
 <td>[R1494] through [R2381] for sodium (read, tier 1, GEN.1319) and N-MORB [R1494] for the potassium</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>EV12</td>
+<td>P</td>
+<td>T2</td>
+<td>L0</td>
+<td>evaporite_sequence.TRONA_MIN_PCO2_PA 1 Pa (GEN.1988): below it trona is not stable against the sodium carbonate hydrates, so the sodium that is left with carbonate dries as natron, thermonatrite or natrite by temperature (EV6) and not as trona; at or above it, trona up to the nahcolite boundary (EV7)</td>
+<td>0.07 to 2 Pa</td>
+<td>the alkaline path</td>
+<td>a trona deposit in an air of under 0.07 Pa of carbon dioxide, or thermonatrite or natron in a brine of an air above 2 Pa</td>
+<td>the sodium carbonate and bicarbonate phase diagram as a function of temperature and carbon dioxide (the boundary at one temperature only is read here)</td>
+<td>[R5403]: trona and thermonatrite boundary at under 20 ppm of 1 bar, [R5404] under 10 ppm, both as quoted in [R5405] ( Journal of Mineralogical and Petrological Sciences 104: 25-36), whose own calculation gives 0.7 ppm at 298.15 K and the literature 10 to 20 ppm at about 313 K (1 ppm of 1 bar is 0.1 Pa); not opened in the originals</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -25428,6 +25458,21 @@ main{padding:16px 16px 60px}}
 <td>a measured lake of 5 m whose life and weathering the sea laws should count, or a 50 m one they should not</td>
 <td>a depth from the sea laws' own need (the lit and mixed layer of the oxygen law, the surface-area law of a lake)</td>
 <td>needed output: a shallow lake is not a puddle; no source gives the line</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr>
+<td>HY7</td>
+<td>P</td>
+<td>T2</td>
+<td>L1</td>
+<td>hydrosphere.MANTLE_WATER_EARTH 5.8e-4 (the water Earth's mantle holds now, a mass fraction of the mantle), MANTLE_WATER_EARTH_FACTOR (0.3, 3.0) (log-uniform, times that) and MANTLE_PRESSURE_EXPONENT (1.0, 3.0) (uniform): the mantle's water is <code>x = x_Earth (P_sea / P_Earth)^phi</code> of the mantle for a sea floor pressed by the surface water's weight, capped by the mineral capacity of GEN.1365, and the surface keeps the rest (GEN.1574; the log-uniform 1 to 8 buffer MANTLE_BUFFER_RANGE it replaces had no row)</td>
+<td>x_Earth factor 0.1 to 10; phi 1 to 3</td>
+<td>rocky bodies with water</td>
+<td>Earth's total water 6.2e-4 of its mass not splitting 2.34e-4 and 3.9e-4 between the sea and the mantle, or a measured mantle water of a super-Earth far from the law</td>
+<td>a mantle-temperature model of the regassing (the hybrid of Komacek and Abbot, which needs a thermal history not available at generation)</td>
+<td>[R0914: Eq. 18] (steady state of degassing falling and hydration rising with sea floor pressure, phi = 2, x_Earth the dominant uncertainty, 1 to 3 for phi moving the boundary under a factor of 2); the range of x_Earth from Dai and Karato's one to two oceans bounding the factor-10 extreme out (reports/water-land-split-h-m-o-2026-11-12.md section 9, Lane 14)</td>
 <td>predicted only</td>
 <td>-</td>
 <td>-</td>
@@ -36299,7 +36344,7 @@ main{padding:16px 16px 60px}}
 <td>T</td>
 <td>T7</td>
 <td>L1</td>
-<td>the melt takes what the crust sinks could not, up to its capacity, as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)</td>
+<td>the melt takes the sulfur first, up to its capacity, and a surface with a melt has no solid crust sinks (GEN.1959), as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)</td>
 <td>none</td>
 <td>a molten surface</td>
 <td>a lava world whose melt holds less than its SCSS at the gas's fugacities</td>

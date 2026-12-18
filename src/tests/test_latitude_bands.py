@@ -285,9 +285,14 @@ def _with_heat(values, share):
 @pytest.mark.parametrize("values", [EARTH, URANUS_LIKE, VENUS, LOCKED])
 def test_a_body_with_no_heat_of_its_own_keeps_the_bands_it_had_to_the_last_bit(values):
     plain = lb.compute(values, ALPHA_EARTH_DEG)
-    for heat in ({"greenhouse_factor": 0.5}, {"greenhouse_factor": 0.5, "climate_heat_flux_w_m2": None}, {"greenhouse_factor": 0.5, "climate_heat_flux_w_m2": 0.0},
-                 {"climate_heat_flux_w_m2": 0.05}):       # the last: a heat with no greenhouse quantity to work the balance from is not read
-        assert lb.compute(dict(values, **heat), ALPHA_EARTH_DEG) == plain
+    # GEN.2038: a world that keeps one face to its star shares its heat by the air's longwave thickness ([R2434]), which is read from the greenhouse quantity, so the quantity given
+    # is part of what such a world's bands are; every other body reads it only to tell its own heat's share
+    with_greenhouse = lb.compute(dict(values, greenhouse_factor=0.5), ALPHA_EARTH_DEG)
+    for heat in ({}, {"climate_heat_flux_w_m2": None}, {"climate_heat_flux_w_m2": 0.0}):
+        assert lb.compute(dict(values, greenhouse_factor=0.5, **heat), ALPHA_EARTH_DEG) == with_greenhouse
+    assert lb.compute(dict(values, climate_heat_flux_w_m2=0.05), ALPHA_EARTH_DEG) == plain       # a heat with no greenhouse quantity to work the balance from is not read
+    if not lb.rt.star_stands_still(values):
+        assert with_greenhouse == plain
 
 
 def test_a_body_its_own_heat_keeps_warm_has_no_contrast_its_star_cannot_make():
@@ -332,7 +337,8 @@ def test_a_little_heat_moves_a_night_side_the_air_keeps_warm_by_no_more_than_it_
                  axial_tilt_deg=0.0, period_years=20.0 / 365.25, greenhouse_factor=0.5514262928617661)
     plain = lb.compute(world)
     bands = lb.compute(dict(world, climate_heat_flux_w_m2=0.03526590088277713))
-    assert plain[-1].state == lb.NIGHT_SIDE and 240.0 < plain[-1].mean_k < 260.0
+    # GEN.2038: the night side stood at 250 K under the pressure-only share (0.9 of the contrast); [R2434]'s share for this air (0.9 bar, greenhouse 0.55, 1.36 g) is 0.75 and it stands at 222 K
+    assert plain[-1].state == lb.NIGHT_SIDE and plain[-1].mean_k == pytest.approx(222.1, abs=0.1)
     assert 0.0 < bands[-1].mean_k - plain[-1].mean_k < 0.02                              # the night side: warmer by what the heat can do, hundredths of a kelvin
     assert 0.0 < plain[0].mean_k - bands[0].mean_k < 0.02                                # the day center gives it up
     assert all(abs(after.mean_k - before.mean_k) < 0.02 for before, after in zip(plain, bands))

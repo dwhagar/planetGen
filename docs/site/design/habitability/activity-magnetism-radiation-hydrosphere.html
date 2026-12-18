@@ -967,8 +967,8 @@ all the water it holds at ice's density (917 kg/m3), not to the part a liquid oc
 is <code>L = 10.5 km</code> at most: observed icy relief is a few to 20 km on bodies of any gravity (Enceladus, Callisto, Iapetus), because ice
 is strength-limited, so below Earth's gravity it does not grow as 1 / g the way a rock basin's does. A 200 km moon with a fifth of its
 mass as water is all ice-covered; with a thousandth it is covered in part.</p>
-<p>Generator: <code>f_land = 1 - f_ocean</code> with a buffer log-uniform 1 to 8; a
-stagnant-lid planet takes buffer 1. <code>ROGUE_WATER_MASS_FRACTION_RANGE</code> (1e-4 to
+<p>Generator: <code>f_land = 1 - f_ocean</code>, with the surface water of a rocky body what its mantle leaves: since GEN.1574 the mantle's uptake follows the pressure on the sea floor
+(<code>hydrosphere.surface_water_fraction</code>, row HY7: <code>x = x_Earth (P / P_Earth)^phi</code>, phi 1 to 3, capped by the mineral capacity), where the log-uniform 1 to 8 buffer stood. <code>ROGUE_WATER_MASS_FRACTION_RANGE</code> (1e-4 to
 0.1, log-uniform) makes about 68 percent of water-rich rogues exceed Earth by 4x
 and a third exceed 1 percent.</p>
 <h3 id="52-ocean-depth-before-high-pressure-ice">5.2 Ocean depth before high-pressure ice</h3>

@@ -19,11 +19,11 @@ A class edge is a line on a finished quantity (a temperature, a pressure, a grav
 |---|---|---|---|---|---|---|
 | ammonia_water_mass_fraction | 0.01092 | plain | measured | 3 | 0% | OD1 (64%) |
 | co2_partial_pa | 2.749 | ln of a ratio | measured | 19 | 0% | OD1 (41%) |
-| coldest_region_k | 4.696 | plain | measured | 30 | 0% | SAB2 (27%) |
+| coldest_region_k | 4.696 | plain | measured | 30 | 22% | SAB2 (27%) |
 | gravity_g | 0.1343 | ln of a ratio | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
-| hottest_region_k | 10.22 | plain | measured | 30 | 0% | SAB2 (40%) |
+| hottest_region_k | 10.22 | plain | measured | 30 | 18% | SAB2 (40%) |
 | mass_earth | 0.7322 | ln of a ratio | fallback | 0 | - | none (hand shoulder times 1 + score / 12, row FT1) |
-| night_temperature_k | 4.497 | plain | measured | 31 | 0% | SS7 (23%) |
+| night_temperature_k | 4.497 | plain | measured | 31 | 23% | SS7 (23%) |
 | o2_partial_pa | 0.2024 | ln of a ratio | measured | 5 | 0% | OD1 (71%) |
 | ocean_fraction | 0.02593 | plain | measured | 7 | 0% | PT1 (85%) |
 | pressure_pa | 0.4633 | ln of a ratio | measured | 19 | 0% | PT1 (43%) |
@@ -32,11 +32,11 @@ A class edge is a line on a finished quantity (a temperature, a pressure, a grav
 | share_co2 | 0.08434 | plain | measured | 15 | 0% | OD1 (43%) |
 | share_so2 | 0.001889 | plain | measured | 8 | 0% | MR1 (42%) |
 | temperature_k | 7.311 | plain | measured | 25 | 0% | SAB2 (27%) |
-| wet_bulb_c | 6.245 | plain | measured | 31 | 0% | SAB2 (41%) |
+| wet_bulb_c | 6.245 | plain | measured | 31 | 17% | SAB2 (41%) |
 
 ## The stand-ins, largest share of any quantity first
 
-Every stand-in that makes at least 1 percent of the variance of a class quantity (25 of the 2007 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
+Every stand-in that makes at least 1 percent of the variance of a class quantity (25 of the 2010 registry rows that have a constant and a knob to move). The shares column names each quantity it moves and its share.
 
 | Rank | Id | Section | Tier | Tweak | Score | Largest share | Width falls by | Shares of the quantities it moves | What it is |
 |---|---|---|---|---|---|---|---|---|---|
@@ -44,7 +44,7 @@ Every stand-in that makes at least 1 percent of the variance of a class quantity
 | 2 | OD1 | 6.72 | T6 | L0 | 5 | o2_partial_pa 71% | 47% of o2_partial_pa | o2_partial_pa 71%, ammonia_water_mass_fraction 64%, share_co2 43%, co2_partial_pa 41%, share_so2 35%, pressure_pa 23%, night_temperature_k 8%, coldest_region_k 7%, hottest_region_k 7%, wet_bulb_c 6%, reducing_share 3%, ocean_fraction 3%, temperature_k 3%, share_ch4 1% | tuning.WEIRDNESS_DIAL 1.0, the multiplier on every oddity rate (0 turns every oddity off) |
 | 3 | MR1 | 6.219 | T4 | L1 | 3.5 | share_so2 42% | 24% of share_so2 | share_so2 42%, co2_partial_pa 5%, share_co2 3%, hottest_region_k 3%, o2_partial_pa 2%, wet_bulb_c 2%, ocean_fraction 2%, coldest_region_k 2%, night_temperature_k 2% | mantle_reservoirs.CAPACITY_FRACTION upper mantle 0.02 wt% (200 ppm): the top of the 50 to 200 ppm the upper ... |
 | 4 | SAB2 | 6.122 | T6 | L1 | 5.5 | wet_bulb_c 41% | 23% of wet_bulb_c | wet_bulb_c 41%, hottest_region_k 40%, temperature_k 27%, coldest_region_k 27%, night_temperature_k 10%, pressure_pa 5%, ocean_fraction 3%, co2_partial_pa 3%, reducing_share 2%, share_so2 1% | albedo_color.WET_SHARE 0.5: the share of the ocean row's shift the wet range (ocean under cloud) takes |
-| 5 | SS7 | 6.91 | T5 | L1 | 4.5 | night_temperature_k 23% | 12% of night_temperature_k | night_temperature_k 23%, coldest_region_k 21%, hottest_region_k 18%, wet_bulb_c 17% | regional_temperature.LOCKED_TRANSPORT_X0 0.1, the air column in Earth's at which the air removes half of the ... |
+| 5 | SS7 | 6.91 | T7 | L3 | 9 | night_temperature_k 23% | 12% of night_temperature_k | night_temperature_k 23%, coldest_region_k 21%, hottest_region_k 18%, wet_bulb_c 17% | regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical ... |
 | 6 | DSC9 | 6.213 | T6 | L2 | 6 | share_ch4 23% | 12% of share_ch4 | share_ch4 23%, temperature_k 10%, co2_partial_pa 7%, reducing_share 3% | disk_condensation.ENVELOPE_METAL_SHARE 0.06: the share of a giant's bulk heavy-element enrichment (f5) that ... |
 | 7 | CC17 | 6.22 | T5 | L0 | 4 | share_so2 22% | 11% of share_so2 | share_so2 22%, share_co2 3%, ocean_fraction 2%, wet_bulb_c 1%, co2_partial_pa 1%, hottest_region_k 1% | tuning.RUNAWAY_START_TEMPERATURE_K 1500 and RUNAWAY_FLUX_REFERENCE_W_M2 1361 (the temperature the air fixed ... |
 | 8 | DSC8 | 6.213 | T6 | L2 | 6 | share_ch4 19% | 10% of share_ch4 | share_ch4 19%, temperature_k 7% | disk_condensation.RECIPE_C_OVER_O_SPREAD_EXPONENT 0.5: the power of the ratio of f7 to its median that ... |

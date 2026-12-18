@@ -16583,7 +16583,7 @@
           "fields": [
             [
               "What it is",
-              "magnetism.CORE_POWER_SCALE 0.479: the core model's Earth drives its dynamo with 2.4 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (moment 0.84 of Earth's, dipole share 0.65)"
+              "magnetism.CORE_POWER_SCALE 0.626 (0.479 before GEN.1948): the core model's Earth drives its dynamo with 1.84 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (the moment and dipole share of the model's Earth were 0.84 and 0.65 of Earth's at 0.479 and are not measured again)"
             ],
             [
               "The range it moves in",
@@ -16614,7 +16614,7 @@
           "tier_code": "T9",
           "tweak": "L2",
           "unread": null,
-          "what": "magnetism.CORE_POWER_SCALE 0.479: the core model's Earth drives its dynamo with 2.4 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (moment 0.84 of Earth's, dipole share 0.65)"
+          "what": "magnetism.CORE_POWER_SCALE 0.626 (0.479 before GEN.1948): the core model's Earth drives its dynamo with 1.84 TW (CC10) and the scaling's Earth with 1.15 TW (DY3), so the model's power is multiplied by the ratio to put the model's Earth on the scaling's (the moment and dipole share of the model's Earth were 0.84 and 0.65 of Earth's at 0.479 and are not measured again)"
         },
         {
           "burn_down": [
@@ -29981,15 +29981,19 @@
           "what": "surface_cycle.PERIODIC_TOLERANCE 0.02 and MAX_PERIODIC_ORBITS 12 (the solar day may be stretched by 2 percent, or the span lengthened to up to 12 orbits, so the series repeats exactly)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "the grey longwave optical thickness of an air is Earth's, scaled by the greenhouse quantity; [R2434] gives it for four pure gases and defines it by the share of the surface's emission the air lets through (its equation 13), which needs the body's own gases and temperature through a line-by-line transfer the generator does not have"
+          ],
           "fields": [
             [
               "What it is",
-              "regional_temperature.LOCKED_TRANSPORT_X0 0.1, the air column in Earth's at which the air removes half of the day to night contrast of a tidally locked world"
+              "regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical thickness of a tidally locked world's air in [R2434]'s sense (the log of how much of the surface's thermal emission the air shuts in) is Earth's, 2.29, in proportion to the body's greenhouse quantity G over Earth's 0.64 (locked_tau_lw; GEN.2038 replaced the stand-in LOCKED_TRANSPORT_X0 0.1, which read the air's pressure and gravity and nothing else, by the paper's own scaling, X / (k + X) with X = tau (p / 1 bar)^(2/3) (T_eq / 600 K)^(-4/3) and k from the planet's radius, gravity and the air's gas constant; the paper's chi, C_d and n are its own and reproduce its three values of k)"
             ],
             [
               "The range it moves in",
-              "0.03 to 0.3"
+              "1 to 4 (the paper's line-by-line values for one bar of CO2 or H2O are 1 to 30, for CO under 1)"
             ],
             [
               "Where it holds",
@@ -29997,26 +30001,26 @@
             ],
             [
               "What would show it wrong",
-              "a published locked-planet circulation model whose night side of a 1 bar world is more than 15 K under the day side's mean"
+              "a published locked-planet circulation model whose night side of an Earth-like 1 bar world is more than 15 K under (or over) what this share gives, or a line-by-line optical thickness of an Earth-like air far from 2.3"
             ],
             [
               "What replaces it",
-              "the day to night contrast of a general circulation model grid of locked worlds by pressure"
+              "the equivalent grey thickness worked from the body's own gases and temperature (the paper's equation 13)"
             ],
             [
               "Evidence",
-              "the order that general circulation models of locked Earth-like worlds give: a bar of air removes about 90 percent of the contrast, a Mars-thin one about 14 percent"
+              "Earth's window passes about 40 of the surface's 396 W/m2 (Kiehl and Trenberth 1997 [R5420]): ln(396 / 40) = 2.29, at G = (288.15 / 254.6)^4 - 1 = 0.64; [R2434]'s section 4 puts solar system atmospheres at 1 to 10 at 1 bar. One anchor, linear in G"
             ]
           ],
           "id": "SS7",
           "key": "6.91:SS7",
           "kind": "P",
           "slug": "6-91-ss7",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L1",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
           "unread": null,
-          "what": "regional_temperature.LOCKED_TRANSPORT_X0 0.1, the air column in Earth's at which the air removes half of the day to night contrast of a tidally locked world"
+          "what": "regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical thickness of a tidally locked world's air in [R2434]'s sense (the log of how much of the surface's thermal emission the air shuts in) is Earth's, 2.29, in proportion to the body's greenhouse quantity G over Earth's 0.64 (locked_tau_lw; GEN.2038 replaced the stand-in LOCKED_TRANSPORT_X0 0.1, which read the air's pressure and gravity and nothing else, by the paper's own scaling, X / (k + X) with X = tau (p / 1 bar)^(2/3) (T_eq / 600 K)^(-4/3) and k from the planet's radius, gravity and the air's gas constant; the paper's chi, C_d and n are its own and reproduce its three values of k)"
         },
         {
           "burn_down": null,
@@ -30557,6 +30561,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "seasonal_swing.MIN_FLUX_W_M2 1e-9, the least starlight the series places, W/m2. The floor is absolute: it is the refusal the two laws of the module always made (a bare number in both until GEN.1932 named it), not a share of the body's balance; under it temperature_coverage makes no series and the body has one temperature everywhere"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "regional_temperature.OCEAN_TRANSPORT_SHARE 0.37, the share of the day to night heat of a locked world that its ocean carries when the world is all sea; the share is that times the liquid fraction of the surface, and the transports add as conductances"
+            ],
+            [
+              "The range it moves in",
+              "0.37 to 0.69"
+            ],
+            [
+              "Where it holds",
+              "tidally locked bodies with a liquid ocean"
+            ],
+            [
+              "What would show it wrong",
+              "a coupled ocean-atmosphere model of a locked world whose ocean carries under a fifth or over a half of the day to night heat at Earth-like carbon dioxide"
+            ],
+            [
+              "What replaces it",
+              "the ocean's transport from its depth, its winds and its open-water width"
+            ],
+            [
+              "Evidence",
+              "[R5406] (Hu and Yang 2014, a locked super-Earth of an M dwarf): the ocean carries 0.7 PW and the air 1.2 PW at 355 ppmv of carbon dioxide (0.37 of the 1.9), 2.0 and 0.9 PW at 200,000 ppmv (0.69). The smaller end is taken, where the open water is narrowest; one planet, one model"
+            ]
+          ],
+          "id": "SS22",
+          "key": "6.91:SS22",
+          "kind": "P",
+          "slug": "6-91-ss22",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L1",
+          "unread": null,
+          "what": "regional_temperature.OCEAN_TRANSPORT_SHARE 0.37, the share of the day to night heat of a locked world that its ocean carries when the world is all sea; the share is that times the liquid fraction of the surface, and the transports add as conductances"
         }
       ],
       "slug": "6-91-stand-ins-of-the-seasonal-swing",
@@ -37671,11 +37713,11 @@
           "fields": [
             [
               "What it is",
-              "core_heat.CORE_ADIABAT_K_GPA 6.74 K per GPa below the top of the core"
+              "core_heat.CORE_GRUNEISEN 1.51 (GEN.1948): the Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure; the core's adiabat is T = T_top (rho / rho_top)^gamma with the density of the iron Vinet fit (bulk_structure.CORE)"
             ],
             [
               "The range it moves in",
-              "5 to 8"
+              "1.4 to 1.6"
             ],
             [
               "Where it holds",
@@ -37683,26 +37725,26 @@
             ],
             [
               "What would show it wrong",
-              "a core adiabat from a Gruneisen parameter at a super-Earth's pressures"
+              "a measured Gruneisen parameter of iron alloy at a super-Earth core's pressures outside 1.3 to 1.8"
             ],
             [
               "What replaces it",
-              "a Gruneisen adiabat"
+              "a Gruneisen parameter from a thermodynamic model of the alloy"
             ],
             [
               "Evidence",
-              "tuned to the Earth's 4,100 K at 136 GPa and 5,400 K at 329 GPa"
+              "[R5402] (Section V), Section V: 1.51 to 1.52 from 280 to 340 GPa on the liquid Hugoniot, 1.5 for the solid; read in the arXiv text (cond-mat/0107307); the form reproduces Earth's 4,100 K at 136 GPa to 5,404 K at 329 GPa with no fit"
             ]
           ],
           "id": "CC3",
           "key": "6.136:CC3",
           "kind": "P",
           "slug": "6-136-cc3",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L2",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
           "unread": null,
-          "what": "core_heat.CORE_ADIABAT_K_GPA 6.74 K per GPa below the top of the core"
+          "what": "core_heat.CORE_GRUNEISEN 1.51 (GEN.1948): the Gruneisen parameter of liquid iron at core conditions, nearly constant with pressure; the core's adiabat is T = T_top (rho / rho_top)^gamma with the density of the iron Vinet fit (bulk_structure.CORE)"
         },
         {
           "burn_down": null,
@@ -37945,7 +37987,7 @@
           "fields": [
             [
               "What it is",
-              "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W: the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
+              "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W (1.84 TW since GEN.1948, 2.4 TW before): the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
             ],
             [
               "The range it moves in",
@@ -37976,7 +38018,7 @@
           "tier_code": "T7",
           "tweak": "L2",
           "unread": null,
-          "what": "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W: the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
+          "what": "core_heat.EARTH_CORE_RADIUS_M, EARTH_CORE_DENSITY_KG_M3 and EARTH_DYNAMO_W (1.84 TW since GEN.1948, 2.4 TW before): the unit of the dipole moment's buoyancy-flux scaling (R / R_e)^2 (P / P_e)^(1/3) (rho / rho_e)^(1/6)"
         },
         {
           "burn_down": null,
@@ -49201,11 +49243,11 @@
           "fields": [
             [
               "What it is",
-              "evaporite_sequence.NAHCOLITE_MIN_PCO2_PA 5e4: above it the sodium left with carbonate dries as nahcolite, below as trona"
+              "evaporite_sequence.NAHCOLITE_TRONA_LOG_SLOPE 0.0240 and NAHCOLITE_TRONA_LOG_INTERCEPT -9.80 (GEN.2058, replacing the fixed 5e4 Pa): above the line log10(pCO2 in bar) = 0.0240 T - 9.80 the sodium left with carbonate dries as nahcolite, below it as trona"
             ],
             [
               "The range it moves in",
-              "1e3 to 1e5 Pa"
+              "slope 0.0239 to 0.0241, intercept -9.86 to -9.74 (the fit's own errors)"
             ],
             [
               "Where it holds",
@@ -49213,26 +49255,26 @@
             ],
             [
               "What would show it wrong",
-              "a trona deposit in an air of more than 0.5 bar of carbon dioxide or nahcolite in an air of less than 0.01 bar"
+              "a trona deposit in an air above the line (1 bar at 408 K, about 250 Pa at 300 K) or nahcolite in an air below it"
             ],
             [
               "What replaces it",
-              "the trona and nahcolite boundary of Eugster as a function of carbon dioxide and temperature"
+              "the line below 328 K, where the experiments stop (it is carried to the cold end on the agreement the paper reports with the 1 atm experiments of Eugster and the calculation of Monnin and Schott)"
             ],
             [
               "Evidence",
-              "no source: the direction (more carbon dioxide, more bicarbonate) is chemistry, the size is chosen"
+              "[R5405]: abstract and text read, the fit of its experiments at 328 to 848 K and 0.1 to 10 kbar"
             ]
           ],
           "id": "EV7",
           "key": "6.226:EV7",
           "kind": "P",
           "slug": "6-226-ev7",
-          "tier": "T4",
-          "tier_code": "T4",
+          "tier": "T1",
+          "tier_code": "T1",
           "tweak": "L0",
           "unread": null,
-          "what": "evaporite_sequence.NAHCOLITE_MIN_PCO2_PA 5e4: above it the sodium left with carbonate dries as nahcolite, below as trona"
+          "what": "evaporite_sequence.NAHCOLITE_TRONA_LOG_SLOPE 0.0240 and NAHCOLITE_TRONA_LOG_INTERCEPT -9.80 (GEN.2058, replacing the fixed 5e4 Pa): above the line log10(pCO2 in bar) = 0.0240 T - 9.80 the sodium left with carbonate dries as nahcolite, below it as trona"
         },
         {
           "burn_down": null,
@@ -49385,6 +49427,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "surface_composition.weathered_oxides puts back the sodium of waterworld_carbon.CRUST_SODIUM_WT and the potassium of the basaltic reservoir, because the stored rock carries no alkalis"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "evaporite_sequence.TRONA_MIN_PCO2_PA 1 Pa (GEN.1988): below it trona is not stable against the sodium carbonate hydrates, so the sodium that is left with carbonate dries as natron, thermonatrite or natrite by temperature (EV6) and not as trona; at or above it, trona up to the nahcolite boundary (EV7)"
+            ],
+            [
+              "The range it moves in",
+              "0.07 to 2 Pa"
+            ],
+            [
+              "Where it holds",
+              "the alkaline path"
+            ],
+            [
+              "What would show it wrong",
+              "a trona deposit in an air of under 0.07 Pa of carbon dioxide, or thermonatrite or natron in a brine of an air above 2 Pa"
+            ],
+            [
+              "What replaces it",
+              "the sodium carbonate and bicarbonate phase diagram as a function of temperature and carbon dioxide (the boundary at one temperature only is read here)"
+            ],
+            [
+              "Evidence",
+              "[R5403]: trona and thermonatrite boundary at under 20 ppm of 1 bar, [R5404] under 10 ppm, both as quoted in [R5405] ( Journal of Mineralogical and Petrological Sciences 104: 25-36), whose own calculation gives 0.7 ppm at 298.15 K and the literature 10 to 20 ppm at about 313 K (1 ppm of 1 bar is 0.1 Pa); not opened in the originals"
+            ]
+          ],
+          "id": "EV12",
+          "key": "6.226:EV12",
+          "kind": "P",
+          "slug": "6-226-ev12",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L0",
+          "unread": null,
+          "what": "evaporite_sequence.TRONA_MIN_PCO2_PA 1 Pa (GEN.1988): below it trona is not stable against the sodium carbonate hydrates, so the sodium that is left with carbonate dries as natron, thermonatrite or natrite by temperature (EV6) and not as trona; at or above it, trona up to the nahcolite boundary (EV7)"
         }
       ],
       "slug": "6-226-stand-ins-of-the-evaporite-sequence",
@@ -55691,6 +55771,44 @@
           "tweak": "L3",
           "unread": null,
           "what": "hydrosphere.SEA_MIN_DEPTH_KM 0.01 (the least liquid depth of a halite-saturated sea that is a surface ocean, km, ten metres; a shallower one is a brine seep, a puddle the sea laws leave out)"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "hydrosphere.MANTLE_WATER_EARTH 5.8e-4 (the water Earth's mantle holds now, a mass fraction of the mantle), MANTLE_WATER_EARTH_FACTOR (0.3, 3.0) (log-uniform, times that) and MANTLE_PRESSURE_EXPONENT (1.0, 3.0) (uniform): the mantle's water is x = x_Earth (P_sea / P_Earth)^phi of the mantle for a sea floor pressed by the surface water's weight, capped by the mineral capacity of GEN.1365, and the surface keeps the rest (GEN.1574; the log-uniform 1 to 8 buffer MANTLE_BUFFER_RANGE it replaces had no row)"
+            ],
+            [
+              "The range it moves in",
+              "x_Earth factor 0.1 to 10; phi 1 to 3"
+            ],
+            [
+              "Where it holds",
+              "rocky bodies with water"
+            ],
+            [
+              "What would show it wrong",
+              "Earth's total water 6.2e-4 of its mass not splitting 2.34e-4 and 3.9e-4 between the sea and the mantle, or a measured mantle water of a super-Earth far from the law"
+            ],
+            [
+              "What replaces it",
+              "a mantle-temperature model of the regassing (the hybrid of Komacek and Abbot, which needs a thermal history not available at generation)"
+            ],
+            [
+              "Evidence",
+              "[R0914: Eq. 18] (steady state of degassing falling and hydration rising with sea floor pressure, phi = 2, x_Earth the dominant uncertainty, 1 to 3 for phi moving the boundary under a factor of 2); the range of x_Earth from Dai and Karato's one to two oceans bounding the factor-10 extreme out (reports/water-land-split-h-m-o-2026-11-12.md section 9, Lane 14)"
+            ]
+          ],
+          "id": "HY7",
+          "key": "6.134:HY7",
+          "kind": "P",
+          "slug": "6-134-hy7",
+          "tier": "T2",
+          "tier_code": "T2",
+          "tweak": "L1",
+          "unread": null,
+          "what": "hydrosphere.MANTLE_WATER_EARTH 5.8e-4 (the water Earth's mantle holds now, a mass fraction of the mantle), MANTLE_WATER_EARTH_FACTOR (0.3, 3.0) (log-uniform, times that) and MANTLE_PRESSURE_EXPONENT (1.0, 3.0) (uniform): the mantle's water is x = x_Earth (P_sea / P_Earth)^phi of the mantle for a sea floor pressed by the surface water's weight, capped by the mineral capacity of GEN.1365, and the surface keeps the rest (GEN.1574; the log-uniform 1 to 8 buffer MANTLE_BUFFER_RANGE it replaces had no row)"
         }
       ],
       "slug": "6-134-stand-ins-of-the-ocean-cover-law-and-the-mantle-s-water-store",
@@ -78393,7 +78511,7 @@
           "fields": [
             [
               "What it is",
-              "the melt takes what the crust sinks could not, up to its capacity, as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
+              "the melt takes the sulfur first, up to its capacity, and a surface with a melt has no solid crust sinks (GEN.1959), as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
             ],
             [
               "The range it moves in",
@@ -78424,7 +78542,7 @@
           "tier_code": "T7",
           "tweak": "L1",
           "unread": null,
-          "what": "the melt takes what the crust sinks could not, up to its capacity, as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
+          "what": "the melt takes the sulfur first, up to its capacity, and a surface with a melt has no solid crust sinks (GEN.1959), as one number for the oxidized and the reduced sulfur (the sulfide saturation for both; sulfate is more soluble at high oxygen fugacity), and keeps it (no burden, no lifetime)"
         }
       ],
       "slug": "6-319-stand-ins-of-the-sulfur-a-lava-world-s-melt-holds-gen-1814",

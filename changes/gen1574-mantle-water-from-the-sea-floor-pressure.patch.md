@@ -1,0 +1,7 @@
+**Headline:** The water a mantle keeps follows the pressure on the sea floor, so a heavier body leaves less at the surface for the same water, not one log-uniform buffer for every body.
+
+### Fixed
+- GEN.1574 (bug): `hydrosphere.surface_water_fraction` split a body's water between its surface and its mantle with one buffer drawn log-uniform from 1 to 8 for every body, whatever its gravity or its sea, limited only by the mantle's mineral capacity. The mantle's uptake is a feedback on the sea floor pressure ([R0914: Eq. 18]: degassing falls and hydration rises with it): `x = x_Earth (P / P_Earth)^phi` of the mantle (the body's rock), the pressure being the weight of the surface water over the body's area, capped by the mineral capacity of GEN.1365; the surface keeps the rest, found by halving from `surface + mantle = total`. The two unknowns are drawn instead of fixing one model: phi uniform 1 to 3 and the water of Earth's mantle (5.8e-4 of it) times 0.3 to 3, log-uniform (registry row HY7; Earth's own total water leaves the sea at 2.34e-4 for any phi). The old buffer had no registry row; the constant is gone. Where the mineral capacity binds (a heavy body: 3.0e-4 of the body at five Earth masses against 1.1e-3 at one) the mantle keeps its capacity and the surface the rest, as before. The cover histogram before and after is in the pull request.
+
+generation-affects: fill
+generation-output: changed
