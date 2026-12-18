@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2123 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2126 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2096</td>
+<td>2099</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -223,8 +223,8 @@ main{padding:16px 16px 60px}}
 <td>17</td>
 <td>11</td>
 <td>27</td>
-<td>13</td>
-<td>169</td>
+<td>14</td>
+<td>170</td>
 </tr>
 <tr>
 <td>T5</td>
@@ -268,8 +268,8 @@ main{padding:16px 16px 60px}}
 <td>22</td>
 <td>8</td>
 <td>117</td>
-<td>42</td>
-<td>246</td>
+<td>44</td>
+<td>248</td>
 </tr>
 <tr>
 <td>All</td>
@@ -277,8 +277,8 @@ main{padding:16px 16px 60px}}
 <td>454</td>
 <td>117</td>
 <td>286</td>
-<td>66</td>
-<td>2123</td>
+<td>69</td>
+<td>2126</td>
 </tr>
 </tbody>
 </table></div>
@@ -1314,6 +1314,17 @@ main{padding:16px 16px 60px}}
 <td>T4</td>
 <td>L4</td>
 <td>Boss, 11:19 PM EST 2026-11-13 (Class M abundance tiers) and 3:26 PM EST 2026-11-22 (one box, on by default; the Sparse, Scattered and Plentiful words are gone); the dial values behind the box are first-pass stand-ins (tuning.ABUNDANCE_TIER_DIALS) to be calibrated by census</td>
+<td>predicted only</td>
+<td>-</td>
+<td>no data</td>
+</tr>
+<tr>
+<td><code>--life-energy</code></td>
+<td>-1 to 1</td>
+<td>placeholder</td>
+<td>T4</td>
+<td>L4</td>
+<td>Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
@@ -35258,6 +35269,36 @@ main{padding:16px 16px 60px}}
 <td>a measured count of comets per star far from 30 percent times the factor of the tier a galaxy is asked for</td>
 <td>a comet census of other stars, or a dynamical lifetime ratio read from the supply of CMT5's replacement</td>
 <td>Boss, 8:43 PM EST 2026-11-16 (a scale beside the physics, like the Class M abundance and Rogue planets); the factors are first-pass words, the stand-in they scale is CMT8 and nothing in the physics is changed; test_comet_abundance</td>
+<td>predicted only</td>
+<td>-</td>
+<td>no data</td>
+</tr>
+<tr>
+<td>LE1</td>
+<td>P</td>
+<td>T9</td>
+<td>L4</td>
+<td><code>tuning.LIFE_ENERGY_FACTOR_BASE</code> 2 (GEN.2074): the energy a world's life has is multiplied by 2 to the power of the Life Abundance setting (-1 to +1: half to double); it scales the starlight a light class uses and the heat a chemical class uses in the class's energy score and net primary production, and the pace of the five hard steps (<code>life_classes.energy_scale</code>); nothing else, and no class, count or age is forced</td>
+<td>base 1.5 to 4; setting -1 to +1</td>
+<td>every body with life in a system made under a setting other than 0</td>
+<td>a census at the default setting that shows flora, fauna and civilizations outside the bands Boss set</td>
+<td>a measured link between a world's available energy and the pace and reach of its biosphere</td>
+<td>Boss, 5:24 PM EST 2026-12-17 (a scale beside the physics, like the Class M abundance and Rogue planets); the factor is a first-pass base and the stand-in it scales is the energy term and the clock, whose physics is unchanged; test_life_abundance</td>
+<td>predicted only</td>
+<td>-</td>
+<td>no data</td>
+</tr>
+<tr>
+<td>LE2</td>
+<td>P</td>
+<td>T9</td>
+<td>L4</td>
+<td><code>tuning.LIFE_ENERGY_DEFAULT</code> 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32</td>
+<td>-1 to +1</td>
+<td>galaxies planned with the dial on Auto</td>
+<td>a census of 5,000 systems showing flora, fauna or civilizations outside Boss's bands (flora and fauna very common, civilizations somewhat uncommon but more common than before)</td>
+<td>a census-calibrated value</td>
+<td>needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>

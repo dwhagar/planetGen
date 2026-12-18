@@ -562,15 +562,26 @@ def retinal_supplement_w_m2(row, found, world, values):
     return RETINAL_SHARE * world.energy_flux_w_m2 * star_band_share(teff, found.get("_star_logg"), RETINAL_BAND_NM, RETINAL_BAND_NM)
 
 
+def energy_scale(values):
+    """
+    The factor the "Life energy" setting (GEN.2074, `SystemConfig.LIFE_ENERGY`, -1 to +1) puts on the energy a world's life has: 2 to the power of the setting, so 0 is today's baseline (1), +1 doubles
+    the energy and -1 halves it. It multiplies the starlight a light class uses and the heat a chemical class uses, in the energy term and in the net primary production (and so the complexity index and the
+    animal grade), and nothing else: no class, count or age is forced. A complete stand-in (registry GEN.725).
+    """
+    setting = values.get("life_energy_setting")
+    return tuning.LIFE_ENERGY_FACTOR_BASE ** setting if setting else 1.0
+
+
 def _energy_term(row, found, world, values):
     energy = row.energy
+    scale = energy_scale(values)
     if energy["source"] == "chemical":
         heat = (values.get("internal_heat_flux_w_m2") or 0.0) + (values.get("tidal_flux_w_m2") or 0.0)
-        return _energy_curve(habitability_world.CHEMICAL_SHARE * heat + retinal_supplement_w_m2(row, found, world, values))
+        return _energy_curve(scale * (habitability_world.CHEMICAL_SHARE * heat + retinal_supplement_w_m2(row, found, world, values)))
     sunlit = found.get("_refuge_sunlit") or (values.get("hydrosphere") not in ("ice-covered ocean",) and world.life_on_surface)
     if not sunlit:
         return 0.0
-    return _energy_curve(max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0)) * band_ratio(row, found))
+    return _energy_curve(scale * max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0)) * band_ratio(row, found))
 
 
 def score_class(row, found, world, values):
@@ -647,13 +658,13 @@ def net_primary_production(row, found, world, values):
     """
     if row.energy["source"] == "chemical":
         from_heat = tuning.LIFE_NPP["chemosynthesis_share"] * life_supply.heat_share(values)
-        return min(from_heat, sealed_fuel_npp(values)) if ocean_oxygen.is_sealed(values) else from_heat
+        return energy_scale(values) * (min(from_heat, sealed_fuel_npp(values)) if ocean_oxygen.is_sealed(values) else from_heat)      # GEN.2074: the setting scales the fuel cap too
     if not (found.get("_refuge_sunlit") or (values.get("hydrosphere") != "ice-covered ocean" and world.life_on_surface)):
         return 0.0
     teff = found.get("_teff_k")
     ratio = 1.0 if not teff else star_band_share(teff, found.get("_star_logg"), row.energy["band_nm"]) * row.energy["efficiency"]
     flux = max(world.energy_flux_w_m2, found.get("_refuge_flux_w_m2", 0.0))
-    return flux / earth_light_w_m2() * min(ratio, tuning.LIFE_NPP["light_ratio_max"]) * found.get("_refuge_npp_share", 1.0)
+    return flux * energy_scale(values) / earth_light_w_m2() * min(ratio, tuning.LIFE_NPP["light_ratio_max"]) * found.get("_refuge_npp_share", 1.0)
 
 
 def derived_quantities(values):
