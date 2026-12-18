@@ -186,13 +186,15 @@ def _note_star_limit(planet, setting, air, distance_au):
     surface the greenhouse asked for, the limit, the hottest star of its sky and the air. Not an error: the limit is a law the fitted table does not know under thousands of bar of air, and the
     body is kept at it until the table lays the light where such an air takes it (GEN.1964).
     """
-    if air.warming is None or getattr(planet, "_star_limit_noted", False):
+    record = getattr(planet, "build", None)
+    if air.warming is None or (record is not None and record.star_limit_noted):
         return
     asked = air.warming.surface_temperature_k
     limit = surface_air.star_limit_k(setting.hottest_star_k, setting.absorbed_flux_at(air.temperature_k, air.ocean_present), setting.internal_flux_w_m2, asked)
     if asked <= limit * (1.0 + CAP_TOLERANCE):
         return
-    planet._star_limit_noted = True
+    if record is not None:
+        record.star_limit_noted = True      # in the build record, not a private attribute of its own (DB.134)
     name = getattr(planet, "name", None) or "a body not yet named"
     composition = ", ".join(f"{formula} {pressure:.4g} Pa" for formula, pressure in sorted(air.partials_pa.items(), key=lambda item: -item[1])[:6])
     log.normal(f"Star's limit: {name} ({_kg_to_mearth(planet.mass):.4g} Earth masses, {distance_au:.4g} au) asked for {asked:.0f} K under a star of {setting.hottest_star_k:.0f} K "

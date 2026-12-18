@@ -428,7 +428,7 @@ _NEBULA = (
 _ASTEROID_FIELD = (
     *_rows("identity", ("field_class", "Class", TEXT), ("density", "Density", TEXT)),
     *_rows("physical", ("radius_ly", "Radius"), ("mass_kg", "Mass"), ("density_g_cm3", "Mean bulk density of its members"), ("largest_body_kg", "Mass of its largest piece"),
-           ("rms_speed_kms", "Speed its pieces spread at"), ("birth_age_yr", "Age"), ("shape", "Made as", TEXT),
+           ("rms_speed_kms", "Speed its pieces spread at"), ("birth_age_yr", "Age"), ("age_gy", "Age of its material"), ("shape", "Made as", TEXT),
            ("origin", "Where it came from", TEXT), ("history", "History", TEXT)),
     *_rows("composition", ("composition_family", "Composition family", TEXT),
            ("composition_summary", "Composition", TEXT), ("ice_mass_fraction", "Mean ice share of the mass of its members"),
@@ -528,7 +528,7 @@ _ROGUE_PLANET = _rogue_rows()
 _INTERSTELLAR_COMET = (
     *_rows("identity", ("is_active", "Active", FLAG)),
     *_rows("physical", ("nucleus_diameter_km", "Nucleus diameter"), ("mass_kg", "Mass"),
-           ("velocity_kms", "Speed"), ("density_g_cm3", "Density"),
+           ("velocity_kms", "Speed"), ("age_gy", "Age of its material"), ("density_g_cm3", "Density"),
            ("roundness_ratio", "Roundness ratio (radius over the radius at which its own weight beats its strength; 1 or more is round)"),
            ("yield_strength_pa", "Strength of its material"), ("binding_energy_j", "Binding energy")),
     *_rows("composition", ("composition_summary", "Composition", TEXT), ("ice_mass_fraction", "Ice share of its mass"),

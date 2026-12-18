@@ -30,6 +30,7 @@ The pass draws nothing except the spin axis' precession angle that `spin.set_spi
 and `restore_born`), the moons the history lost as `LostMoon`s; one saved before that starts from the moons it has, each at the orbit it has now. A history no integrator can finish (`moon_orbits.IntegrationFailed`) is read by the inspiral time of each moon at birth: one that falls within the age is lost to its planet, the others stay as born, and `build.moon_history_unfinished` records it (TM8, GEN.1816). A planet cannot be spun past `spin.BREAKUP_FRACTION` of its breakup rate by the moons that fall (TM9). Stand-ins are TM5 to TM9 of `docs/design/research/gap-filling-plan.md` section 6.25.
 """
 
+import copy
 import math
 
 from planetgen.generation.build_record import HasBuildRecord
@@ -176,6 +177,24 @@ def _heated_damping_rate_of(moon, planet_mass_kg):
     return rate
 
 
+def tide_rates_of(moon, planet_mass_kg):
+    """
+    `(damping_rate_s, heated_damping_rate_s)` of a moon (`_damping_rate_of`, `_heated_damping_rate_of`) read from the moon as it was the first time its planet's history ran, kept in its build record: the history starts
+    from the moons the planet was born with, so one run again must read the tide on them as born. A moon's rigidity follows its heat, which follows the orbit and the eccentricity the first run left it, and a rate read from
+    that moon moved the second run's moon to another place (a moon held in a resonance flipped between two places run after run). A stand-in of a lost moon has no body to read.
+    """
+    if isinstance(moon, LostMoon):
+        return None, None
+    record = getattr(moon, "build", None)
+    if record is not None and record.tide_rates is not None and record.tide_rates[0] == planet_mass_kg:
+        return record.tide_rates[1:]
+    born = copy.copy(moon)
+    rates = (_damping_rate_of(born, planet_mass_kg), _heated_damping_rate_of(born, planet_mass_kg))
+    if record is not None:
+        record.tide_rates = (planet_mass_kg, *rates)
+    return rates
+
+
 def apply(planet, primary_mass_kg):
     """
     Runs the history of `planet`'s moons and its spin together and sets them on the bodies (the module docstring). Called by `planets.generate_spin` for a planet with
@@ -190,7 +209,7 @@ def apply(planet, primary_mass_kg):
     semi_major_axis_m = planet.distance * constants.AU_TO_M
     body = body_spin.planet_of(planet)
     star = spin_torques.Raiser(primary_mass_kg, semi_major_axis_m, spin_torques.orbital_rate(primary_mass_kg, semi_major_axis_m))
-    moons = [moon_orbits.Moon(m.mass, m._birth_distance_au * constants.AU_TO_M, density_kg_m3(m), retrograde(m), _damping_rate_of(m, planet.mass), _heated_damping_rate_of(m, planet.mass)) for m in born]
+    moons = [moon_orbits.Moon(m.mass, m._birth_distance_au * constants.AU_TO_M, density_kg_m3(m), retrograde(m), *tide_rates_of(m, planet.mass)) for m in born]
     resonance = evection.Resonance(getattr(planet, "body_type", None) == "g", star.orbital_rate)
     try:
         result = moon_orbits.evolve(body, star, body_spin.dissipation_of(planet, body), moons, birth[0], age_s, body_spin.thermal_tide_of(planet, star),
