@@ -25,7 +25,7 @@ import math
 
 from planetgen.physics import moon_history, body_state, bulk_draw, clearance_ledger, composition_text, constants, envelope_capture, giant_draw, giant_interior, giant_tilt, hot_cloud_deck, kepler, metallicity, moon_composition, moon_disk_zone, orbit_elements, planet_classes, planet_kind, planet_mass, rings, oddities
 from planetgen.physics import aerosols, atmosphere, body_colour, body_spin, body_strength, class_code, daylight, envelope_share, planet_type, spin_torques, climate_draws, habitability_world, hosting_gate, hydrosphere, interior_heat, magnetism, ocean_tides, phosphorus_budget, radiation, radiogenic, relations, spin, surface_air, surface_composition, tidal_heating, tidal_spin, air_final, venus_spin
-from planetgen.physics import hill_perturbers, planet_moons, trojan_bodies, trojans
+from planetgen.physics import bulk_structure, hill_perturbers, planet_moons, trojan_bodies, trojans
 from planetgen.physics import disk_truncation, eclipses, formation_snow_line, ground_albedo, exosphere, isotope_record, ore_deposits, radiation_field, sky_suns
 from planetgen import tuning
 from planetgen.util import draw
@@ -1887,8 +1887,12 @@ def drop_unstable_moons(planet):
 
 def moon_size_limits(parent):
     """The largest moon `parent` can hold: `(radius_km, mass_kg)`, at most
-    `radius / 10**(1/3)` and a tenth of its mass."""
-    return parent.radius / (10 ** (1 / 3)), parent.mass / 10
+    `radius / 10**(1/3)` and a tenth of its mass, and never over the largest rocky body the
+    model builds (`bulk_structure.SOLVER_MASS_EARTH`, GEN.2063): a moon is built as a terrestrial,
+    and a body over that mass would have held gas, so a giant of over 500 Earth masses does not
+    draw a captured moon the solver cannot take (it raised `OutsideRange`)."""
+    heaviest_rocky_kg = units.convert(bulk_structure.SOLVER_MASS_EARTH[1], "Mearth", "kg")
+    return parent.radius / (10 ** (1 / 3)), min(parent.mass / 10, heaviest_rocky_kg)
 
 
 MOON_REJECTION_LIMIT = 5
