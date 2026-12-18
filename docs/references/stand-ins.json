@@ -2399,7 +2399,7 @@
           "fields": [
             [
               "The range",
-              "-1 to 1"
+              "-10 to 10"
             ],
             [
               "Source",
@@ -2414,7 +2414,7 @@
           "tier_code": "T4",
           "tweak": "L4",
           "unread": null,
-          "what": "--disk-material: -1 to 1"
+          "what": "--disk-material: -10 to 10"
         },
         {
           "burn_down": null,
@@ -76290,16 +76290,16 @@
           "burn_down": [
             "no data",
             "-",
-            "the factor base is Boss's scale (5:12 AM EST 2026-12-18, GEN.2076): half to double; no measurement links a disk's mass to its planets' count and masses at fixed star mass and metallicity beyond the registered disk-solids scatter; tier T9 stays"
+            "the factor base is Boss's scale (GEN.2076, range -10 to +10 on 1:49 PM EST 2026-12-18), first set by the sweep at 1.5 per step; no measurement links a disk's mass to its planets' count and masses at fixed star mass and metallicity beyond the registered disk-solids scatter; tier T9 stays"
           ],
           "fields": [
             [
               "What it is",
-              "tuning.PLANET_MATERIAL_FACTOR_BASE 2 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 2 to the power of the Planet Material setting (-1 to +1: half to double); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
+              "tuning.PLANET_MATERIAL_FACTOR_BASE 1.5 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 1.5 to the power of the Planet Material setting (-10 to +10: 1/58 to 58 times); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
             ],
             [
               "The range it moves in",
-              "base 1.5 to 4; setting -1 to +1"
+              "base 1.2 to 2; setting -10 to +10"
             ],
             [
               "Where it holds",
@@ -76307,7 +76307,7 @@
             ],
             [
               "What would show it wrong",
-              "a census at the default setting is unchanged; a census at an extreme that shows planet counts or masses outside what a disk 2 times lighter or heavier gives (the disk scatter itself is 0.7 dex, DISK_SOLIDS_SCATTER_DEX)"
+              "a census at the default setting is unchanged; a census at an extreme that shows planet counts or masses outside what a disk 1.5 times lighter or heavier per step gives (the disk scatter itself is 0.7 dex, DISK_SOLIDS_SCATTER_DEX)"
             ],
             [
               "What replaces it",
@@ -76315,7 +76315,7 @@
             ],
             [
               "Evidence",
-              "Boss, 5:12 AM EST 2026-12-18 (a scale beside the physics, like the Life Abundance and Rogue planets); the factor is a first-pass base and the stand-in it scales is the disk's solids, whose physics is unchanged; test_planet_material"
+              "Boss, 5:12 AM EST 2026-12-18 (a scale beside the physics, like the Life Abundance and Rogue planets); Boss widened the range to -10 to +10 (1:49 PM EST 2026-12-18) and the sweep of the whole range set the base: 2 per step left nothing forming under -6 and no planet growth past +6, 1.5 puts the useful span over the slider; the factor is a first-pass base and the stand-in it scales is the disk's solids, whose physics is unchanged; test_planet_material"
             ]
           ],
           "id": "DM1",
@@ -76326,7 +76326,7 @@
           "tier_code": "T9",
           "tweak": "L4",
           "unread": null,
-          "what": "tuning.PLANET_MATERIAL_FACTOR_BASE 2 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 2 to the power of the Planet Material setting (-1 to +1: half to double); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
+          "what": "tuning.PLANET_MATERIAL_FACTOR_BASE 1.5 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 1.5 to the power of the Planet Material setting (-10 to +10: 1/58 to 58 times); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
         },
         {
           "burn_down": null,
@@ -76345,7 +76345,7 @@
             ],
             [
               "What would show it wrong",
-              "a census at an extreme that shows inner planets far from 2.8 times (+1) or 0.35 times (-1) the baseline mass scale"
+              "a census at an extreme that shows inner planets far from 1.84 times (+1 step) or 0.54 times (-1 step) the baseline mass scale"
             ],
             [
               "What replaces it",

@@ -12,11 +12,12 @@ def test_the_factor_is_the_base_to_the_setting():
     assert planet_mass.material_scale(0.0) == 1.0
     assert planet_mass.material_scale(1.0) == pytest.approx(tuning.PLANET_MATERIAL_FACTOR_BASE)
     assert planet_mass.material_scale(-1.0) == pytest.approx(1.0 / tuning.PLANET_MATERIAL_FACTOR_BASE)
+    assert planet_mass.material_scale(10.0) == pytest.approx(tuning.PLANET_MATERIAL_FACTOR_BASE ** 10)
 
 
-def test_the_lever_is_a_tenth_step_slider_in_the_census_section_resting_at_zero():
+def test_the_lever_is_a_whole_step_slider_from_minus_ten_to_ten_in_the_census_section_resting_at_zero():
     row = dials.lever("disk_material")
-    assert (row.dial, row.label, row.minimum, row.maximum, row.step, row.auto_value) == ("census", "Planet Material", -1.0, 1.0, 0.1, 0.0)
+    assert (row.dial, row.label, row.minimum, row.maximum, row.step, row.auto_value) == ("census", "Planet Material", -10.0, 10.0, 1.0, 0.0)
 
 
 def _built(material):

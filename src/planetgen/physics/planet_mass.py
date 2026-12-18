@@ -97,7 +97,7 @@ def draw_disk_scatter(stream=None):
 
 
 def material_scale(setting):
-    """The factor on a disk's solids from the Planet Material setting (GEN.2076): `PLANET_MATERIAL_FACTOR_BASE` to the power of `setting`, -1 to +1 (half to double). `None` and 0 give 1.0, the disk as it was."""
+    """The factor on a disk's solids from the Planet Material setting (GEN.2076): `PLANET_MATERIAL_FACTOR_BASE` to the power of `setting`, -10 to +10 (about 1/58 to 58). `None` and 0 give 1.0, the disk as it was."""
     if not setting:
         return 1.0
     return tuning.PLANET_MATERIAL_FACTOR_BASE ** float(setting)
