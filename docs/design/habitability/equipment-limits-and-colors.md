@@ -63,6 +63,6 @@ Worked examples (today's gear): Mars (0.6 kPa, -60 C, hardened pressure suit, du
 
 ## 6. Open decisions for Boss
 
-1. Whether a recommended item (other than the dust filter) counts as "equipment needed" for the Blue caps. Recommended: yes (Blue means nothing more is wanted).
+1. **Decided (Boss, 4:43 PM EST 12-18, card option 1):** a recommended item counts as needed equipment for the Blue caps, except a recommended dust filter.
 2. The low-gravity edges of section 3. Recommended: the table above.
 3. Whether an Any item is listed once under Any or under every non-Blue row. Recommended: once under Any, with the row saying "see Any".
