@@ -18,13 +18,17 @@ from planetgen.physics import seasonal_swing as ss
 from planetgen.physics import temperature_coverage as tc
 
 YEAR_H = 8766.0
+# GEN.2038: the heat a locked world's air carries is [R2434]'s, which reads the air's longwave thickness, which grows with the greenhouse quantity. The three locked worlds keep the one
+# atmosphere's greenhouse (1.13) in proportion to their pressure and, as they always did, one mean temperature (285 K): the thinner the air, the nearer its star (the flux that
+# a greenhouse of 0.113 and of 0.0113 needs for 285 K at an albedo of 0.3), where before they were one flux and the pressure-only share alone told them apart.
+FLUX_01, FLUX_001 = 1920.7, 2113.8
 WORLDS = {
     "earth": (24.0, YEAR_H, 23.4, 288.0, 1361.0, 0.30, 101325.0, 9.8, 0.7),
     "earth tilt 0": (24.0, YEAR_H, 0.0, 288.0, 1361.0, 0.30, 101325.0, 9.8, 0.7),
     "spin 12 h thin": (12.0, YEAR_H, 30.0, 288.0, 1361.0, 0.30, 30000.0, 9.8, 0.0),
     "locked 1 bar": (720.0, 720.0, 0.0, 285.0, 1000.0, 0.30, 101325.0, 9.8, 0.0),
-    "locked 0.1 bar": (720.0, 720.0, 0.0, 285.0, 1000.0, 0.30, 10132.0, 9.8, 0.0),
-    "locked 0.01 bar": (720.0, 720.0, 0.0, 285.0, 1000.0, 0.30, 1013.0, 9.8, 0.0),
+    "locked 0.1 bar": (720.0, 720.0, 0.0, 285.0, FLUX_01, 0.30, 10132.0, 9.8, 0.0),
+    "locked 0.01 bar": (720.0, 720.0, 0.0, 285.0, FLUX_001, 0.30, 1013.0, 9.8, 0.0),
     "nitrikin 1 bar": (27.9 * 24.0, 28.5 * 24.0, 128.3, 288.0, 1361.0, 0.30, 101325.0, 9.8, 0.0),
     "nitrikin 0.3 bar": (27.9 * 24.0, 28.5 * 24.0, 128.3, 288.0, 1361.0, 0.30, 30000.0, 9.8, 0.0),
     "slow 60 d spin": (60.0 * 24.0, YEAR_H, 5.0, 288.0, 1361.0, 0.30, 101325.0, 9.8, 0.0),
@@ -207,7 +211,7 @@ def test_the_ten_worlds_of_the_note_read_as_the_note_says(reads):
 def test_a_thin_air_locked_world_is_livable_only_near_the_terminator():
     series = ss.temperature_series(*WORLDS["locked 0.1 bar"])
     read = tc.coverage(series)
-    assert read.sectors["terminator belt"][0] > 0.35
+    assert read.sectors["terminator belt"][0] > 0.3        # GEN.2038: 0.33 (it was 0.44 under the pressure-only share, which gave this air half the contrast where [R2434] gives it 15 percent)
     assert read.sectors["night side"][0] < 0.05 and read.sectors["day side"][0] < 0.05
     site = read.best_site
     # the best site lies in the belt round the terminator, whatever its longitude: the belt is a ring about the point under the star, and its cells near the poles have the
