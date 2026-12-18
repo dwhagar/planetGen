@@ -10,7 +10,7 @@ reports (Lane 15 as last reported before its restart).
 
 Updated: 2026-12-18 1:42 PM EST (docs pass f). The lane table below is HISTORY from 2026-11-13; the current state is the next section.
 
-CURRENT STATE (2026-12-18): every lane thread was closed by Boss on 2026-12-15 (5:11 PM EST), so there are no lanes, no Train Manager and no gate boxes. The TODO job (items, ids, docs, merges of lock-free PRs) moved to the coordinator. Work now runs ONE THREAD AT A TIME (Boss, 10:19 PM EST 2026-12-15): a thread takes one task, finishes it and retires, and then the next starts. Everything Boss raised on 2026-12-18 is high priority and is filed in TODO.md. Order of threads (the plan is `reports/plan-2026-12-18.md`):
+CURRENT STATE on 2026-12-18: every lane thread was closed by Boss on 2026-12-15 (5:11 PM EST), so there are no lanes, no Train Manager and no gate boxes. The TODO job (items, ids, docs, merges of lock-free PRs) moved to the coordinator. Work now runs ONE THREAD AT A TIME (Boss, 10:19 PM EST 2026-12-15): a thread takes one task, finishes it and retires, and then the next starts. Everything Boss raised on 2026-12-18 is high priority and is filed in TODO.md. Order of threads (the plan is `reports/plan-2026-12-18.md`):
 
 | Step | Thread | Items |
 |---|---|---|
@@ -18,7 +18,7 @@ CURRENT STATE (2026-12-18): every lane thread was closed by Boss on 2026-12-15 (
 | 2 | Merge the Planet Material slider | GEN.2076 (PR 7858) |
 | 3 | Train 75 (PR 7839), Train 76 (PR 7857), then the full census | GEN.2071 right after Train 75; TEST.968 after Train 76 |
 | 4 | Queue and warm-up bugs | OPS.415, OPS.416, OPS.418, OPS.420 |
-| 5 | Admin overhaul | UX.359 to UX.362, ADM.163 to ADM.165 |
+| 5 | Admin overhaul | UX.359 to UX.362, ADM.163 to ADM.166 |
 | 6 | Generator items | GEN.2075, GEN.2077, then UX.356 to UX.358, GEN.2078, GEN.2079, UX.363 |
 | 7 | Life section and help pages | GEN.2072, GEN.2073, UX.353 to UX.355 |
 | 8 | CI and test health | TEST.965 to TEST.967, TEST.969, OPS.421, GEN.2070 |

@@ -20,7 +20,7 @@ release is stamped.
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
-| ADM | ADM.166 |
+| ADM | ADM.167 |
 | SEC | SEC.76 |
 | TEST | TEST.970 |
 | USR | USR.33 |
@@ -2351,6 +2351,7 @@ Parents marked "new parent" had no old number of their own.
 | ADM.163 | Admin database search that bypasses the job queue | none | open (unassigned) |
 | ADM.164 | An Orbital update admin section | none | open (unassigned) |
 | ADM.165 | A Downloaded data admin page | none | open (unassigned) |
+| ADM.166 | An Idealize option on a planet's admin page, beside Regenerate | none | open (unassigned) |
 | MAP.407 | A database with only migration bookkeeping answers 404 'no page at this address' on every page instead of saying there is no galaxy yet (bug, low) | none | done, PR #5688 |
 | MAP.408 | The Galaxy Map key has no line for the globular cluster layer (bug) | none | done, PR #5688 |
 | MAP.1 | Galaxy Map follow-ups (edge cases) | 11 (2026-09-30 16:44Z); 12 (2026-09-30 16:49Z to 18:09Z); 19 (2026-09-30 18:14Z to 2026-10-01 04:16Z) | done in 7.42.1, PR #168 |

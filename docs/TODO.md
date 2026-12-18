@@ -8450,6 +8450,11 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
+- [ ] **ADM.166 An Idealize option on a planet's admin page, beside Regenerate**
+  Boss, 1:44 PM EST 12-18: in the admin items for a planet, along with Regenerate, an Idealize option that tweaks the planet's existing stats (temperature, gravity, composition and the rest) toward a more idealized version of its class. It runs only when the admin asks for it and never during generation. Reuse the admin edit path (`admin/edits.py`, `planets.remake_end_stages`) so everything that depends on the changed numbers is remade, and keep the logged change visible on the page.
+  Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
+  Filed by the coordinator.
+
 ## SEC: Security
 
 The login protection of 2026-10-01 (SEC.1, SEC.20 to

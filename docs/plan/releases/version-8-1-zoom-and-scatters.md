@@ -665,6 +665,7 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | ADM.163 | Admin database search that bypasses the job queue | none | TODO, 2026-12-18 |
 | ADM.164 | An Orbital update admin section | none | TODO, 2026-12-18 |
 | ADM.165 | A Downloaded data admin page | none | TODO, 2026-12-18 |
+| ADM.166 | An Idealize option on a planet's admin page, beside Regenerate | none | TODO, 2026-12-18 |
 | TEST.965 | (bug) The hosted full suite does not finish and its slow files are skipped | none | TODO, 2026-12-18 |
 | TEST.966 | (bug) test_deploy_scripts and the linux-update job fail on non-root log folder warnings | none | TODO, 2026-12-18 |
 | TEST.967 | (bug) test_helium_fractionation is red on the hosted runner | none | TODO, 2026-12-18 |
