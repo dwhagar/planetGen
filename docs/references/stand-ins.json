@@ -76181,7 +76181,11 @@
           "what": "tuning.COMET_TIER_MULTIPLIERS 0.25, 0.5, 1 and 2 (sparse, scattered, plentiful, abundant): the factor a galaxy's comet abundance tier puts on CMT8's chance for a star with no scattered outer disk (comet_abundance.presence_chance); science, the default, is the physics and has no factor"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "the factor base is Boss's scale (5:24 PM EST 2026-12-17, GEN.2074): half to double; no measurement links a world's energy to the pace and reach of its biosphere; tier T9 stays"
+          ],
           "fields": [
             [
               "What it is",
@@ -76219,7 +76223,11 @@
           "what": "tuning.LIFE_ENERGY_FACTOR_BASE 2 (GEN.2074): the energy a world's life has is multiplied by 2 to the power of the Life Abundance setting (-1 to +1: half to double); it scales the starlight a light class uses and the heat a chemical class uses in the class's energy score and net primary production, and the pace of the five hard steps (life_classes.energy_scale); nothing else, and no class, count or age is forced"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "the default setting is a first-pass value from one system per star type at 21 settings; a census would replace it, but no data says how common flora, fauna or civilizations are; tier T9 stays"
+          ],
           "fields": [
             [
               "What it is",
