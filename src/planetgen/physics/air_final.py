@@ -66,7 +66,7 @@ def past_runaway_with_water(planet, starlight_w_m2, surface_w):
 def has_column_gas(partials_pa):
     """
     Whether an air (formula -> Pa) has a gas a column is made of (`air_column.partials_pa`: a gas with a Rayleigh cross section). An air of radicals or sodium alone (chlorine, hydroxyl and nitric oxide at 14 K) is no column,
-    so the aerosols made from the column are none; it stands as no air (GEN.2075), not as stored gases with nothing over them.
+    so the aerosols made from the column are none; it stands as no air, not as stored gases with nothing over them.
     """
     return any(gases.gas(formula).rayleigh is not None and pascal > 0.0 for formula, pascal in partials_pa.items())
 
