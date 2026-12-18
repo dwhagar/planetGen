@@ -555,8 +555,6 @@ planetgen.physics.co2_far_wing:REFERENCE_PRESSURE_BAR
 planetgen.physics.collision_outcome:FLUID_ROCHE_FACTOR
 planetgen.physics.collision_outcome:RHO_1
 planetgen.physics.collision_outcome:RIGID_ROCHE_FACTOR
-planetgen.physics.comet_ice_formation:HALLEY_CO_OVER_H2O
-planetgen.physics.comet_ice_formation:HALLEY_TEMPERATURE_K
 planetgen.physics.comet_population:MAX_ATTEMPTS
 planetgen.physics.compaction:ICE_GRAIN_KG_M3
 planetgen.physics.component_profiles:_X_FIRST
