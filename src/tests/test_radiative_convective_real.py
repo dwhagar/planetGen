@@ -201,7 +201,7 @@ def test_the_balance_of_a_hot_air_has_one_root_across_the_water_tables_top():
 
 
 def test_a_world_past_the_three_dimensional_runaway_threshold_holds_no_cool_ocean():
-    """GEN.2044: Leconte and others (2013, [R5411]) put the runaway near 375 W/m2 absorbed (Earth 341). A Venus twin at 1.74 times its one-dimensional limit (595 W/m2 absorbed, 252 kPa of vapor and
+    """GEN.2044: Leconte and others (2013, [R2605]) put the runaway near 375 W/m2 absorbed (Earth 341). A Venus twin at 1.74 times its one-dimensional limit (595 W/m2 absorbed, 252 kPa of vapor and
     90 kPa of nitrogen, g 9.16) found a 407 K ocean under Manabe and Wetherald's humidity, which falls to nothing aloft and lets 595 W/m2 out; the column's effective humidity puts it over 500 K, where
     no ocean stands, and the Earth (240 W/m2) stays where it was."""
     twin = rc.solve({"N2": 90055.0, "H2O": 252259.0, "Ar": 64.0}, 9.163, 594.6)

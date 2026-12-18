@@ -86,6 +86,16 @@ HYDROSPHERE_STATES = ("dry", "vapor", "ice", "ice-covered ocean", "surface ocean
 OCEAN_CLASSES = ("ice-sealed", "chloride brine", "acid sulfate", "soda", "neutral")
 
 WATER_MELTING_K = aquifers.WATER_MELTING_K
+FROZEN_OVER_ICE_SHARE = 0.9
+"""float: GEN.2028 (a sea with open water is a sea): the share of the world the albedo law's ice must cover (`climate_branches.IceAlbedoLaw.ice_fraction`) before the sea counts as frozen over. Under it the sea has
+open water (the glacial Earth was open at the equator with 30 to 45 percent ice; the waterbelt states of the 3D studies are open-sea worlds). One meaning of frozen for the sea, the ice, the rain and the oxygen. TODO's
+ruling 12-10, option 1 of three (90 percent; the others were half and the mean at 273.15 K); tier educated guess from physics (the closing of the ice is not a sharp law), tweak L1."""
+
+
+def frozen_over_below_k():
+    """The mean temperature under which the albedo law's ice covers `FROZEN_OVER_ICE_SHARE` of the world (about 242 K for the law of the day): the sea is frozen over under it."""
+    law = climate_branches.IceAlbedoLaw()
+    return law.free_above_k - (law.free_above_k - law.covered_below_k) * FROZEN_OVER_ICE_SHARE ** (1.0 / law.exponent)
 FROZEN_COVER_STATES = ("ice", "ice-covered ocean")
 """tuple: The hydrosphere states whose surface is ice (GEN.833: their cover is the water layer the body holds, `frozen_cover`)."""
 LIQUID_WATER_DENSITY_KG_M3 = constants.LIQUID_WATER_DENSITY_KG_M3
@@ -470,12 +480,12 @@ def _generate_surface(body, internal_flux_w_m2, surface_w):
         return surface_w
     water_kg = surface_w * body.mass
     salt = None
-    if temperature >= WATER_MELTING_K:
+    if temperature >= WATER_MELTING_K or (temperature >= frozen_over_below_k() and not (halite_sea(surface_w, temperature) or salts_concentrated(surface_w))):      # GEN.2028: the sea has open water until the albedo law's ice has closed over it (the open part is at the melting point at least)
         if temperature >= water_boiling_k(pressure) or _all_vapor(body, water_kg, temperature, gravity):
             body.hydrosphere = "vapor"
             body.ocean_fraction, body.land_fraction = 0.0, 1.0
             return surface_w
-        column = water_layer.column(body.mass, body.radius, water_kg, covered=covered, bottom_temperature_k=temperature,
+        column = water_layer.column(body.mass, body.radius, water_kg, covered=covered, bottom_temperature_k=max(temperature, WATER_MELTING_K),
                                     pressure_pa=pressure)
         h2 = atmosphere.partial_kpa(body, "h2")
         state = "hycean" if h2 > HYCEAN_MIN_H2_SHARE * pressure / 1000.0 else "surface ocean"

@@ -66,7 +66,7 @@ TOP_FRACTION = 1.0e-4
 DIFFUSIVITY = 1.66
 """float: The diffusivity factor of the two-stream flux: the slant path that stands in for the angular integral of the radiance."""
 EFFECTIVE_HUMIDITY = 0.45
-"""float: The relative humidity of the whole column (GEN.2044, IR7 replaced; tier T1, tweak L1): the constant that makes the 1D column reproduce the 3D result. Leconte and others (2013, [R5411]) find the
+"""float: The relative humidity of the whole column (GEN.2044, IR7 replaced; tier T1, tweak L1): the constant that makes the 1D column reproduce the 3D result. Leconte and others (2013, [R2605]) find the
 3D runaway threshold near 375 W/m2 absorbed (the saturated column's limit is 282) because the subtropics stay unsaturated, and match it in 1D with a relative humidity of 0.6 for the present Earth
 and about 0.45 near the runaway; this model's column gives the Earth's 287.8 K at 0.45 (288.9 K at 0.6) with its own radiative transfer, so 0.45 is the value that holds the Earth and the 3D limit together.
 A surface drier than this holds what the mixture gives."""
@@ -85,7 +85,7 @@ point, stays finite (GEN.2023)."""
 CO2_CONDENSATION_MIN_PA = 1.0e4
 """float: STAND-IN (IR27, tier T9, L3): the pressure under which carbon dioxide does not condense on the adiabat (GEN.2023). Under it the air is the mesosphere, held above the carbon dioxide curve by the heating of
 the ultraviolet absorbers and the cloud tops that this model leaves out (Venus: 170 to 200 K at 100 Pa to 10 kPa, the curve 150 K at 900 Pa); without the limit the clear-sky radiative equilibrium aloft, 150 K,
-meets the carbon dioxide curve at the model top and the cloudy Venus warms 90 K from the top. It is the one number the carbon dioxide condensation adds, with the test that would replace it: a stratosphere with the absorbers."""
+meets the carbon dioxide curve at the model top and the cloudy Venus warms 90 K from the top. It is the one number the carbon dioxide condensation adds, with the test that would replace it: a stratosphere with the absorbers (GEN.2047)."""
 METHANE_TABLE_TOP_K = 188.0
 """float: Where the methane curve ends and above which methane is taken as unable to condense: 188 K, just under its critical temperature (190.56 K), so the latent
 heat, which diverges at the critical point, stays finite (GEN.1030)."""
