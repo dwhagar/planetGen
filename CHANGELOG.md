@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5205+db291.gen150.api15] - 2026-12-18
+
+**Headline:** The moons of the large bodies of a star's trans-Neptunian belt no longer sit hundreds of host radii out: every orbit is held inside 65 host radii, as far as the measured moons of Pluto, Haumea, Eris and Quaoar go.
+
+### Fixed
+- GEN.2051 (bug): after GEN.2050 the first moon of a large trans-Neptunian body is born at 3 to 4 radii and carried out, but the further moons (186 of 624 in 88 systems) kept the old log-uniform draw out to the stable limit (0.4895 of the Hill sphere [R1138]): median 158 host radii, 128 of 186 past 61, where no measured moon of these bodies is (Pluto's four small moons at 36 to 55 radii [R5418], Haumea's two at 31 and 61 [R5419, R5416]). `planets.generate_moons` now holds the orbits of a `trans-neptunian-large` host to the lower of the stable limit and `tuning.LARGE_TNO_MOON_OUTER_RADII` (65 host radii). The spacing rule and the log-uniform shape are unchanged; what the six bodies cannot pin (the shape, a size-dependent edge, moons the surveys miss) is in the report. Stand-in row LT7 of section 6.346 of the gap-filling plan; sources [R5418, R5419]. New test in `tests/test_large_tno_moons.py`.
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5204+db291.gen150.api15] - 2026-12-18
 
 **Headline:** The moons of the large bodies of a star's trans-Neptunian belt are now drawn at the mass ratios measured for Eris, Haumea, Makemake, Gonggong and Quaoar (a median of 1 part in 200 of the host), born close in and carried out by the tide, not a twentieth of the host on orbits of hundreds of radii.
