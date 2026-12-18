@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5182+db291.gen150.api15] - 2026-12-18
+
+**Headline:** A star or body with no age is refused instead of being given 4.5 billion years.
+
+### Fixed
+
+- GEN.1956: thirteen places in the physics (`isotope_record`, `giant_draw`, `ground_albedo`, `interior_heat` (four), `surface_composition`, `ore_deposits`, `mixture_subject`, `surface_air` (two)) silently used 4.5 Gyr when a star had no age. A new helper, `planetgen/physics/star_age.py`, raises `ValueError` naming the caller instead, and `surface_air.Setting.age_gy` is a required field. A body with no star carries its own age on its host, as the giant heat already does. The 4.5 Gyr reference stays only where it is a cooling-law scale (`rogue_surface`) and for interstellar comets and asteroid fields on the object sheet, which have no star.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5181+db291.gen150.api15] - 2026-12-18
 
 **Headline:** The magnetic answer of an ocean under ice is that of the ocean's own shell, not of the whole body: smaller by the cube of the shell's radius over the body's.
