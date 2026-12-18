@@ -1,5 +1,5 @@
 """
-GEN.2038: the heat the air and the sea carry across a world that keeps one face to its star is the scaling of [R2434] (Koll 2022) with the sea's transport of [R5406] (Hu and Yang
+GEN.2038: the heat the air and the sea carry across a world that keeps one face to its star is the scaling of [R2434] with the sea's transport of [R5406] (Hu and Yang
 2014), where the share was `column / (column + 0.1)` of the air's pressure over gravity alone.
 """
 
