@@ -24,9 +24,11 @@ shell `L` and drifts around the body, and it stays while the field is steady. Th
   at 1.5 to 2), between the two a slot where little is trapped for long.
 
 **Intensity.** The dose rate behind `SHIELD_G_CM2` of aluminium (100 mil, 0.69 g/cm2, the shield a spacecraft part is rated against) at the peak of each belt is
-Earth's (`EARTH_OUTER_PEAK_GY_YR`, `EARTH_INNER_PEAK_GY_YR`) times `(M_dip / M_earth)^INTENSITY_EXPONENT`: a stronger field holds particles of higher energy
-and more of them, because a particle diffusing inward gains energy as the field grows (the first adiabatic invariant), and the belts of Jupiter are some thousands of
-times Earth's at the peak. The profile of each belt is a rise `((L - L_in) / (L_pk - L_in))^p` to the peak (`INNER_RISE_EXPONENT` 2 for the protons, which reach down to the air, `OUTER_RISE_EXPONENT` 4 for the electrons, which leave a slot between the belts), a fall `(L_pk / L)^FALL_EXPONENT` beyond it and
+Earth's (`EARTH_OUTER_PEAK_GY_YR`, `EARTH_INNER_PEAK_GY_YR`) times `(B_pk / B_pk_earth)^INTENSITY_EXPONENT`, where `B_pk` is the field at the belt's own peak (`B_eq / L_pk^3`, equator,
+`peak_field_t`) and `B_pk_earth` Earth's at the peak of the same belt: a stronger field holds particles of higher energy and more of them, because a particle diffusing inward
+gains energy as the field grows (the first adiabatic invariant), and the belts of Jupiter are some thousands of times Earth's at the peak. The field that sets the intensity is the
+one where the particles are, not the one at the surface (GEN.1975): a wind-limited belt sits at a distance that grows as the cube root of the moment, so the field at its peak does not
+grow with the moment (it is set by the wind's pressure), and a giant whose belts the wind limits has belts of Earth's order, where the moment alone gave 7,560 times Earth's. The profile of each belt is a rise `((L - L_in) / (L_pk - L_in))^p` to the peak (`INNER_RISE_EXPONENT` 2 for the protons, which reach down to the air, `OUTER_RISE_EXPONENT` 4 for the electrons, which leave a slot between the belts), a fall `(L_pk / L)^FALL_EXPONENT` beyond it and
 a cut `1 - (L / L_max)^EDGE_EXPONENT` to nothing at the edge (`profile`).
 
 **What a moon in them takes (GEN.983).** A planet's own belts begin above its air, so its ground takes nothing from them. A moon that orbits inside the belts of its
@@ -37,7 +39,7 @@ taken (the ones a moon draws are weak beside the parent's belts). A moon deep in
 
 **What it does not do.** It is a model of the main belts of a dipole: no tilt or offset of the field (the South Atlantic Anomaly), no multipole body (the dipole
 share only), no moons or rings that sweep the belts clean (Saturn's), no plasma source of a moon (Io's torus), no solar-cycle or storm variation, no heavy ions,
-and the shield is aluminium of one thickness. The intensities are Earth's scaled, not derived; the stand-ins and their tiers are in the gap-filling plan (section 6.15).
+and the shield is aluminium of one thickness. The intensities are Earth's scaled by the field at the peak, not derived; the stand-ins and their tiers are in the gap-filling plan (section 6.15).
 """
 
 from planetgen.generation.build_record import record_of
@@ -59,7 +61,9 @@ INNER_RISE_EXPONENT = 2.0
 OUTER_RISE_EXPONENT = 4.0
 FALL_EXPONENT = 6.0
 EDGE_EXPONENT = 6.0
-INTENSITY_EXPONENT = 0.8
+INTENSITY_EXPONENT = 3.4
+"""float: The power of the field at a belt's peak that its dose rate follows (GEN.1975; it was 0.8 of the dipole moment). Fitted to Earth and Jupiter: Jupiter's peak field is 10 times
+Earth's and its dose some 2,450 times, the 1e2 to 1e5 range of the Galileo and Juno dose records. [Stand-in 6.15 RB6, tier T6, tweak L3.]"""
 EARTH_OUTER_PEAK_GY_YR = 3000.0
 EARTH_INNER_PEAK_GY_YR = 3000.0
 SHIELD_G_CM2 = 0.69
@@ -73,6 +77,19 @@ STOP_COLUMN_G_CM2 = 2.0
 EARTH_STANDOFF_RP = magnetism.EARTH_STANDOFF_RP
 EARTH_WIND_PA = magnetism.EARTH_WIND_PA
 EARTH_RADIUS_M = constants.EARTH_RADIUS_M
+
+
+def peak_field_t(moment_a_m2, radius_m, l_shell):
+    """The dipole field on the equator at `l_shell` body radii, tesla: `mu0 M / (4 pi R^3 L^3)`."""
+    return VACUUM_PERMEABILITY * moment_a_m2 / (4.0 * math.pi * radius_m ** 3 * l_shell ** 3)
+
+
+EARTH_OUTER_PEAK_L = WIND_PEAK_FRACTION * WIND_EDGE_FRACTION * EARTH_STANDOFF_RP
+"""float: Where the outer belt of a wind-limited body peaks when it has Earth's field and wind: 4.5 radii (Earth's flown peak is at 4 to 5)."""
+EARTH_INNER_PEAK_L = INNER_PEAK_FRACTION * EARTH_OUTER_PEAK_L
+"""float: Where the inner belt peaks for Earth's, 1.6 radii (flown at 1.5 to 2)."""
+EARTH_OUTER_PEAK_FIELD_T = peak_field_t(EARTH_MOMENT_A_M2, EARTH_RADIUS_M, EARTH_OUTER_PEAK_L)
+EARTH_INNER_PEAK_FIELD_T = peak_field_t(EARTH_MOMENT_A_M2, EARTH_RADIUS_M, EARTH_INNER_PEAK_L)
 
 
 @dataclass(frozen=True)
@@ -135,11 +152,12 @@ def belts_for(moment_a_m2, radius_m, mass_kg, rotation_s, wind_pressure_pa, scal
         return ()
     peak = (ROTATION_PEAK_FRACTION if spin_limited else WIND_PEAK_FRACTION) * outer
     peak = max(peak, inner * 1.5)
-    scale = (moment_a_m2 / EARTH_MOMENT_A_M2) ** INTENSITY_EXPONENT
     proton_peak = max(INNER_PEAK_FRACTION * peak, inner * 1.2)
+    inner_scale = (peak_field_t(moment_a_m2, radius_m, proton_peak) / EARTH_INNER_PEAK_FIELD_T) ** INTENSITY_EXPONENT
+    outer_scale = (peak_field_t(moment_a_m2, radius_m, peak) / EARTH_OUTER_PEAK_FIELD_T) ** INTENSITY_EXPONENT
     return (
-        Belt("inner", "protons", inner, proton_peak, peak, EARTH_INNER_PEAK_GY_YR * scale, INNER_RISE_EXPONENT),
-        Belt("outer", "electrons", inner, peak, outer, EARTH_OUTER_PEAK_GY_YR * scale, OUTER_RISE_EXPONENT),
+        Belt("inner", "protons", inner, proton_peak, peak, EARTH_INNER_PEAK_GY_YR * inner_scale, INNER_RISE_EXPONENT),
+        Belt("outer", "electrons", inner, peak, outer, EARTH_OUTER_PEAK_GY_YR * outer_scale, OUTER_RISE_EXPONENT),
     )
 
 
