@@ -190,14 +190,6 @@
       "basis": "design: 3 percent sulfur dioxide, which no non-volcanic mixture reaches, and an interior heat that melts rock (GEN.1617)"
     },
     {
-      "letter": "T",
-      "name": "Gas dwarf",
-      "phrase": "a gas dwarf: a solid interior of rock, metal, and some ice under an air of mostly hydrogen and helium, thick on most",
-      "kind": "t",
-      "sentence": "A gas dwarf: a world lighter than the ice giants whose air is mostly hydrogen, over a solid interior of rock, metal, and some ice. The air can be thin.",
-      "basis": "design stand-in (GEN.1142, registry CL1): 30 percent hydrogen and 10 Earth masses; the same T as the giant row, for the terrestrial-kind bodies whose air is mostly hydrogen: a thick envelope on most, and on 1.2 percent of bodies (851 of 73,247, the 11-16 census) a thin, cold hydrogen air that no other terrestrial row takes (GEN.1616)"
-    },
-    {
       "letter": "N",
       "name": "Hot dense world",
       "phrase": "a hot world under a very thick, heavy air",

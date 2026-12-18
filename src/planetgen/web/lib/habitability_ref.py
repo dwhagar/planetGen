@@ -120,6 +120,7 @@ def domains(bands=habitability.HUMAN):
         ("Pressure", [
             ("Air pressure", _between(pressure[3], pressure[4], "kPa"), _between(pressure[2], pressure[5], "kPa"),
              _between(pressure[1], pressure[6], "kPa")),
+            ("Gravity (the limits of the powered frame)", _up_to(bands.gravity[4], "g"), _up_to(bands.gravity[5], "g"), _up_to(bands.gravity[6], "g")),
         ]),
         ("Temperature", [
             ("Air temperature", _between(temperature[3], temperature[4], "C"),

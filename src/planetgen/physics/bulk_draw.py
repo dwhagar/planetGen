@@ -364,11 +364,13 @@ def dry_partition(ratios, rock_feo, light_elements, carbon_rock, graphite_over_r
     the Fe the mantle does not hold, with the star's Ni per Fe, and `light_elements` of the metal's mass as S, Si, O and C.
     A mantle that would take more Fe than the star has takes all of it and the metal is zero. A silicate rock also holds Na2O, K2O, TiO2, Cr2O3, MnO, NiO and P2O5
     (`mantle_oxides`, GEN.1362): the star's ratio of each times the share its volatility keeps at `cut_k`, less what the core took, which joins the metal (Cr, Mn, P, Na, K)
-    or, for nickel, is what the mantle does not keep of the star's Ni. A carbon rock holds only its phosphorus (GEN.1749: `oxides` is `{"P2O5": ...}` and its core takes the P) and none of the other six.
+    or, for nickel, is what the mantle does not keep of the star's Ni. A carbon rock holds only its phosphorus (GEN.1749: `oxides` is `{"P2O5": ...}` and its core takes the P) and none of the other six,
+    and **no FeO** whatever `rock_feo` says (GEN.2011): its silicon is carbide and its iron is metal, as `dry_oxidation.oxidation` says of a belt at a carbon-rich star (`fayalite_mol_percent` 0, reduced). Its stored
+    `rock_feo` is 0, so the structure solver, the redox the core's light elements split at (`core_composition.delta_iw`, its no-FeO floor) and the ground read it as a rock with no FeO.
 
     Args:
         ratios (HostRatios): The star's ratios.
-        rock_feo (float): FeO as a mass fraction of the rock.
+        rock_feo (float): FeO as a mass fraction of the rock; not used for a `carbon_rock`, which holds none.
         light_elements (float): The light elements' share of the metal's mass.
         carbon_rock (bool): Silicon carbide and graphite in place of silicate.
         graphite_over_rock (float): For `carbon_rock`, the graphite mass against the rest of the rock.
@@ -377,6 +379,8 @@ def dry_partition(ratios, rock_feo, light_elements, carbon_rock, graphite_over_r
     Returns:
         DryPartition: `metal + rock` is 1.
     """
+    if carbon_rock:
+        rock_feo = 0.0        # GEN.2011: silicon carbide and graphite hold no FeO; the draw of `rock_feo` is still made (the stream does not move), it is just not read here
     core_fraction = mantle_oxides.EARTH_CORE_FRACTION
     for _ in range(1 if carbon_rock else OXIDE_FIXED_POINT_PASSES):
         part = _partition(ratios, rock_feo, light_elements, carbon_rock, graphite_over_rock, cut_k, core_fraction)
@@ -607,7 +611,7 @@ def draw_terrestrial(body, radius_given, mass_given):
         origin = None
     # A moon that holds its origin (GEN.466) takes its water, ice, rock and metal from it, not from the range of its parent's origin
     water, ice, ice_shares = (0.0, 0.0, None) if origin or member is not None else _water_and_ice(body)
-    feo = draw.uniform(*RANGES["rock_feo"])
+    feo = draw.uniform(*RANGES["rock_feo"])      # GEN.2011: drawn for a carbon rock too, so the stream does not move with the rock's kind; `dry_partition` does not use it there (a carbon rock holds no FeO)
     light = core_light_elements()
     porosity = None if origin or member is not None else _porosity(body)
     graphite = draw.uniform(*RANGES["graphite_over_rock"]) if carbon_rock else 0.0

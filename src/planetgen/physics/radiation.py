@@ -524,7 +524,10 @@ def generate_dose(body):
     column = column_g_cm2(pressure_pa, getattr(body, "gravity", None))
     moment = getattr(body, "magnetic_moment_a_m2", None) or 0.0
     cutoff = cutoff_rigidity_gv(moment, body.radius)
-    modulation = log_uniform(*tuning.GCR_SOLAR_MODULATION_RANGE)
+    if getattr(star, "starless", False):     # GEN.1949: a rogue planet has no star and so no heliosphere to turn the cosmic rays back, and takes the unshielded top of the range
+        modulation = tuning.GCR_SOLAR_MODULATION_RANGE[1]
+    else:
+        modulation = log_uniform(*tuning.GCR_SOLAR_MODULATION_RANGE)
     shield_column, stopping = shielding_of_air(body, column)      # GEN.444: the gases of the air by their own interaction lengths and stopping powers
     gcr = gcr_dose_msv_yr(shield_column, cutoff, modulation)
     free = free_sep_msv_yr(getattr(star, "flare_n33_per_yr", None), distance, getattr(star, "flare_alpha", None)) \

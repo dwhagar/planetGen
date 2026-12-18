@@ -55,9 +55,9 @@ F_MAX_COEFFICIENT = 0.004
 CASCADE_MAX_KM = 2000.0
 """float: The largest body the dust cascade is reckoned for, km: the nominal `Dc` of [R4785] (their Fig. 2 and Eq. 21). [Stand-in 6.53 DU3, tier T1, tweak L1.]"""
 
-DETECTABLE_DUST_FLUX = 1.9e-7
+DETECTABLE_DUST_FLUX = 9.2e-8
 """float: The least dust a survey finds, as the dust's luminosity in solar units over the square of the distance of the sample in parsecs (`f L / d^2`): the flux its instrument tells from the star, one for every spectral type.
-Tuned on 100 stars each of A1V, F5V, G2V and K3V so that the F and G shares sit in the survey's bands and the K and A shares come nearest to theirs (A 13, F 28, G 17, K 7 percent against 20 to 33, 19 to 29, 10 to 19 and 9 to 17, [R4081]); a cut on the mass of the generator's heavy old outer disks, not the instrument's own limit (which is
+Tuned on 100 stars each of A1V, F5V, G2V and K3V so that the F and G shares sit in the survey's bands and the K and A shares come nearest to theirs (A 12, F 24, G 18, K 9 percent against 20 to 33, 19 to 29, 10 to 19 and 9 to 17, [R4081]; retuned from 1.9e-7 by GEN.1983, whose halved cold solids left that cut holding 0, 1, 1 and 0 of 100); a cut on the mass of the generator's heavy old outer disks, not the instrument's own limit (which is
 not given as a fractional luminosity in the paper, only as completeness contours; a fractional luminosity near 1e-5 is where its detected disks lie). [Stand-in 6.53 DU1, tier T9, tweak L3.]"""
 
 SURVEY_DISTANCE_PC = 21.0

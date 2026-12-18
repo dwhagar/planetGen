@@ -258,8 +258,11 @@ class PairHost(StellarObject):
         """
         Reconstructs a `PairHost` from a dict in the shape
         `to_dict()` produces, without re-running generation (`__init__` is
-        bypassed via `object.__new__`) and without recomputing any derived
-        field -- every stored value is assigned back as-is.
+        bypassed via `object.__new__`): every stored value is assigned back
+        as-is. Only what is not stored is taken from the two stars again, as
+        `__init__` takes it: the snow line and the primary's [Fe/H] (GEN.2025:
+        a host read back with none gave a close pair's top-up rogues and
+        on-demand belt bodies no [Fe/H]).
 
         Args:
             data (dict): A dict in the shape `to_dict()` produces.
@@ -285,6 +288,7 @@ class PairHost(StellarObject):
         host.turned = turned
         fields_from_dict(host, data, cls.SERIALIZABLE_FIELDS)
         host.snow_line_au = detmath.hypot(primary.snow_line_au, secondary.snow_line_au)  # derived from the stored pair, as in `__init__`
+        host.metallicity_fe_h = primary.metallicity_fe_h                                  # the pair's disk is the primary's, as in `__init__`
         host.habitable_zone = tuple(data["habitable_zone"])
         host.lifespan = float('inf') if data["lifespan"] is None else data["lifespan"]
         return host

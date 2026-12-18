@@ -8305,6 +8305,36 @@ main{padding:16px 16px 60px}}
 <td>NULL</td>
 <td>the energy that assembling it from infinity releases, J</td>
 </tr>
+<tr>
+<td><code>pair_rank</code></td>
+<td>INT</td>
+<td>NULL</td>
+<td>the member_rank of the other body of its pair (GEN.2004, <code>physics/belt_pairs.py</code>), NULL for a body with no partner and for a belt made before v290</td>
+</tr>
+<tr>
+<td><code>pair_separation_m</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>the distance between the two, m</td>
+</tr>
+<tr>
+<td><code>pair_period_s</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>their period about each other, s</td>
+</tr>
+<tr>
+<td><code>pair_eccentricity</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>the eccentricity of the orbit they have about each other</td>
+</tr>
+<tr>
+<td><code>pair_offset_m</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>the distance of this body from the pair's barycenter, m</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="field_members"><code>field_members</code></h2>
@@ -13481,6 +13511,12 @@ main{padding:16px 16px 60px}}
 <td>NULL</td>
 <td>v278 (GEN.1227): drawn with little CN and C2, so no green coma</td>
 </tr>
+<tr>
+<td><code>age_gy</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>v291 (GEN.2046): the age of the body it is made of, Gy, drawn from the galaxy's age law (<code>rogue_age.draw_age</code>), NULL for a row made before v291</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="interstellar_comet_composition"><code>interstellar_comet_composition</code></h2>
@@ -13773,6 +13809,12 @@ main{padding:16px 16px 60px}}
 <td>DOUBLE</td>
 <td>NULL</td>
 <td>v225 (GEN.1103): the mass of the largest piece, NULL where it is not known</td>
+</tr>
+<tr>
+<td><code>age_gy</code></td>
+<td>DOUBLE</td>
+<td>NULL</td>
+<td>v291 (GEN.2046): the age of the material the field is made of, Gy, drawn from the galaxy's age law (<code>rogue_age.draw_age</code>, the field's <code>birth_age_yr</code> is its dispersal age), NULL for a row made before v291</td>
 </tr>
 <tr>
 <td><code>galactic_radius_pc</code></td>
@@ -14888,7 +14930,7 @@ main{padding:16px 16px 60px}}
 </tbody>
 </table></div>
 <h2 id="fallen_moons"><code>fallen_moons</code></h2>
-<p>v282 (GEN.1874): <code>body_history</code> gains <code>tilt_chaotic</code> (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and <code>fallen_moons</code> keeps the moons a planet's tide brought inside its Roche limit with the years after the planet formed that each fell (<code>fall_index</code> is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows, which reads as 'not kept'.</p>
+<p>v290 (GEN.2004 slice c): <code>belt_members</code> gains <code>pair_rank</code>, <code>pair_separation_m</code>, <code>pair_period_s</code>, <code>pair_eccentricity</code> and <code>pair_offset_m</code>, the pair a stored member of a belt is half of (NULL for a body with no partner and for a belt made before). v282 (GEN.1874): <code>body_history</code> gains <code>tilt_chaotic</code> (1 when the planet's tilt wanders chaotically, the quantity oddities W6 and W61 read) and <code>fallen_moons</code> keeps the moons a planet's tide brought inside its Roche limit with the years after the planet formed that each fell (<code>fall_index</code> is the place in the planet's list), which its rings are made from. A galaxy made earlier has NULL and no rows, which reads as 'not kept'.</p>
 <div class="table"><table>
 <thead>
 <tr>

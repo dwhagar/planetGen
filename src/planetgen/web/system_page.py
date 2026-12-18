@@ -66,7 +66,7 @@ TRISTATE_FIELDS = (
 ODDITY_IDS = tuple(oddities.BY_ID)
 """tuple: The oddity ids the Force oddities box accepts (UX.299)."""
 
-STARLESS_RESULTS = (("", "A star system"), ("rogue-planet", "A rogue planet (no star)"), ("comet", "An interstellar comet (no star)"))
+STARLESS_RESULTS = (("", "A star system"), ("rogue-planet", "A free-floating brown dwarf (no star)"), ("comet", "An interstellar comet (no star)"))
 """tuple: (UX.298) What the page can generate: a star system, or one of the starless results `planetgen phenomenon --type` makes,
 described but not saved (`--output`). Only the name and the debug log apply to a starless result."""
 
@@ -134,7 +134,7 @@ def _starless_request(form, result_kind):
     if form.get("max_planet_flavor"):
         others.append("max_planet_flavor")
     if others:
-        raise FormError("A rogue planet or comet has no star, so only its name applies; clear: " + ", ".join(others).replace("_", " ") + ".")
+        raise FormError("A free-floating brown dwarf or comet has no star, so only its name applies; clear: " + ", ".join(others).replace("_", " ") + ".")
     name = _name(form)
     argv = ["--type", result_kind, f"--format={DOCUMENT_FORMAT}"]
     if name:
@@ -170,7 +170,7 @@ def system_request(form):
     """
     result_kind = _text(form, "result_kind")
     if result_kind not in {value for value, _label in STARLESS_RESULTS}:
-        raise FormError("The result must be a star system, a rogue planet or an interstellar comet.")
+        raise FormError("The result must be a star system, a free-floating brown dwarf or an interstellar comet.")
     if result_kind:
         return _starless_request(form, result_kind)
     states = {name: _tristate(form, name) for name, _label in TRISTATE_FIELDS}

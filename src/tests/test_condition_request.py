@@ -52,7 +52,8 @@ def test_the_air_gate_of_a_class_is_a_condition():
     assert {"quantity": "pressure_pa", "lt": class_fit.GATE_PRESSURE_PA} in cr.conditions_of_class("D")
     assert not any(condition["quantity"] == "pressure_pa" and condition.get("min") == class_fit.GATE_PRESSURE_PA for condition in cr.conditions_of_class("X"))
     assert cr.conditions_of_class("T") == cr.conditions_of_class("T", kind="g")
-    assert cr.conditions_of_class("T", kind="t") != cr.conditions_of_class("T")
+    with pytest.raises(cr.ConditionError, match="has no row of kind"):      # GEN.1939: a gas dwarf is a body with a real envelope, so class T has its giant row alone
+        cr.conditions_of_class("T", kind="t")
     for bad in ("1", "", "AB", None):
         with pytest.raises(cr.ConditionError, match="not a planet class"):
             cr.conditions_of_class(bad)
