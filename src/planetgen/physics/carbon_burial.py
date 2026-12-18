@@ -9,7 +9,7 @@ levelled so that the Earth balances **with** its biosphere (`surface_pressure.EA
 modern rate to balance its volcanoes, and a world with life gets the CO2 that its own burial leaves. This module is the burial, `b`, in units of Earth's outgassing per area:
 
 * **Oxygenic classes** (those that split water). The carbon they bury is the source `S` of the oxygen law (`biogenic_oxygen.source_of`); what the oxygen takes back is the oxidative weathering `W(p)` of the kerogen
-  (GEN.1733), so the net sink is `S - W(p)`: all of `S` while no oxygen stands, `R` at the balance of the oxygen. [Stand-in 6.322 CB3, tier T1 (the oxygen law's own numbers), tweak L0.]
+  (GEN.1733), so the net sink is `S - W(p)`: all of `S` while no oxygen stands, `R` (the reductant flux) once it stands, at the balance, at the fire limit or on the plateau (GEN.2031: the code now gives `R`, not a difference of `S` and `W` read at two temperatures). [Stand-in 6.322 CB3, tier T1 (the oxygen law's own numbers), tweak L0.]
 * **Classes 2 to 4**, which make no oxygen (the burial rows of `life_ledger.json`). The carbon fixed is the electrons the world's donors or hydrogen give (`life_supply`, a share of Earth's, times the area), a quarter of them
   to carbon at the ceiling (the light-fed Class 2, the figure of [R3393]: 80 Tmol of Fe2+ a year fix 20 Tmol of carbon) or at the growth yield of the chemical classes (`life_supply.json` `sealed_fuel_efficiency`, GEN.1825, [R5348]);
   of that `anoxic_burial_share` (2 percent, 10 times the modern ocean's, the anoxic bottom water of the Archean) is buried and the rest returns as carbon dioxide and methane. Classes that eat from one fuel
@@ -34,15 +34,22 @@ TMOL = life_air.TMOL
 
 
 def oxygenic_net_mol_yr(body, living):
-    """The net carbon, mol a year, that the oxygenic classes of `living` bury on `body`: `S - min(W(p), S)` (see the module's docstring); 0 for a body with none."""
+    """
+    The net carbon, mol a year, that the oxygenic classes of `living` bury on `body` (GEN.2031; see the module's docstring); 0 for a body with none. While no oxygen stands it is all of the source `S`. Once
+    oxygen stands (the air holds `biogenic_oxygen.MINIMUM_PA` or more, at its balance, at the fire limit or on the plateau alike) it is `R`, the reductant flux the volcanoes and the crust give the oxygen
+    (`biogenic_oxygen.reductant_flux`), as the registered design says, and never more than `S`: at the balance `S - R = W(p)`, so `S - W` is `R`; above the balance the oxygen held under the fire limit is
+    burnt back to carbon dioxide by fire and the surplus is not buried; on the plateau the level is set by rule and `W` is nearly nothing, so `S - W` would bury nearly all of `S`. The old form read `S` at the
+    temperature the rise left and `W` at the oxygen balanced at another, a difference of two large numbers that came out between nothing and nine times `R` (measured on 13 worlds, find 15).
+    """
     pairs = life_air._oxygenic(body, living, forever=False)
     if not pairs:
         return 0.0
     area = biogenic_oxygen.area_m2(body)
     source = biogenic_oxygen.source_of(body, area, [(share, band) for _, share, band in pairs])
     pascal = atmosphere.gas_partials_pa(body).get("O2", 0.0)
-    weathering = biogenic_oxygen.EARTH_SURPLUS_MOL_YR * (area / biogenic_oxygen.EARTH_AREA_M2) * (pascal / biogenic_oxygen.EARTH_O2_PA) ** biogenic_oxygen.OXIDATIVE_WEATHERING_EXPONENT
-    return max(source - min(weathering, source), 0.0)
+    if pascal < biogenic_oxygen.MINIMUM_PA:
+        return source
+    return min(biogenic_oxygen.reductant_flux(body, area), source)
 
 
 def fixed_carbon_mol_yr(body, row, supplies):
