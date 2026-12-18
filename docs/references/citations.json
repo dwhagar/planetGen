@@ -26931,6 +26931,11 @@
       "label": "LIU and Fleet 2009",
       "title": "Phase relations of nahcolite and trona at high P-T conditions"
     },
+    "R5406": {
+      "kind": "paper",
+      "label": "Hu and Yang 2013",
+      "title": "Role of ocean heat transport in climates of tidally locked exoplanets around M dwarf stars"
+    },
     "R5411": {
       "kind": "paper",
       "label": "Parker 2021",
@@ -26975,6 +26980,11 @@
       "kind": "paper",
       "label": "Ragozzine and Brown 2009",
       "title": "ORBITS AND MASSES OF THE SATELLITES OF THE DWARF PLANET HAUMEA (2003 EL61)"
+    },
+    "R5420": {
+      "kind": "paper",
+      "label": "Kiehl and Trenberth 1997",
+      "title": "Earth's Annual Global Mean Energy Budget"
     }
   }
 }

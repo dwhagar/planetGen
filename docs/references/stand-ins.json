@@ -29981,15 +29981,19 @@
           "what": "surface_cycle.PERIODIC_TOLERANCE 0.02 and MAX_PERIODIC_ORBITS 12 (the solar day may be stretched by 2 percent, or the span lengthened to up to 12 orbits, so the series repeats exactly)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "the grey longwave optical thickness of an air is Earth's, scaled by the greenhouse quantity; [R2434] gives it for four pure gases and defines it by the share of the surface's emission the air lets through (its equation 13), which needs the body's own gases and temperature through a line-by-line transfer the generator does not have"
+          ],
           "fields": [
             [
               "What it is",
-              "regional_temperature.LOCKED_TRANSPORT_X0 0.1, the air column in Earth's at which the air removes half of the day to night contrast of a tidally locked world"
+              "regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical thickness of a tidally locked world's air in [R2434]'s sense (the log of how much of the surface's thermal emission the air shuts in) is Earth's, 2.29, in proportion to the body's greenhouse quantity G over Earth's 0.64 (locked_tau_lw; GEN.2038 replaced the stand-in LOCKED_TRANSPORT_X0 0.1, which read the air's pressure and gravity and nothing else, by the paper's own scaling, X / (k + X) with X = tau (p / 1 bar)^(2/3) (T_eq / 600 K)^(-4/3) and k from the planet's radius, gravity and the air's gas constant; the paper's chi, C_d and n are its own and reproduce its three values of k)"
             ],
             [
               "The range it moves in",
-              "0.03 to 0.3"
+              "1 to 4 (the paper's line-by-line values for one bar of CO2 or H2O are 1 to 30, for CO under 1)"
             ],
             [
               "Where it holds",
@@ -29997,26 +30001,26 @@
             ],
             [
               "What would show it wrong",
-              "a published locked-planet circulation model whose night side of a 1 bar world is more than 15 K under the day side's mean"
+              "a published locked-planet circulation model whose night side of an Earth-like 1 bar world is more than 15 K under (or over) what this share gives, or a line-by-line optical thickness of an Earth-like air far from 2.3"
             ],
             [
               "What replaces it",
-              "the day to night contrast of a general circulation model grid of locked worlds by pressure"
+              "the equivalent grey thickness worked from the body's own gases and temperature (the paper's equation 13)"
             ],
             [
               "Evidence",
-              "the order that general circulation models of locked Earth-like worlds give: a bar of air removes about 90 percent of the contrast, a Mars-thin one about 14 percent"
+              "Earth's window passes about 40 of the surface's 396 W/m2 (Kiehl and Trenberth 1997 [R5420]): ln(396 / 40) = 2.29, at G = (288.15 / 254.6)^4 - 1 = 0.64; [R2434]'s section 4 puts solar system atmospheres at 1 to 10 at 1 bar. One anchor, linear in G"
             ]
           ],
           "id": "SS7",
           "key": "6.91:SS7",
           "kind": "P",
           "slug": "6-91-ss7",
-          "tier": "T5",
-          "tier_code": "T5",
-          "tweak": "L1",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L3",
           "unread": null,
-          "what": "regional_temperature.LOCKED_TRANSPORT_X0 0.1, the air column in Earth's at which the air removes half of the day to night contrast of a tidally locked world"
+          "what": "regional_temperature.LOCKED_TAU_EARTH 2.29 and LOCKED_GREENHOUSE_EARTH 0.64: the grey longwave optical thickness of a tidally locked world's air in [R2434]'s sense (the log of how much of the surface's thermal emission the air shuts in) is Earth's, 2.29, in proportion to the body's greenhouse quantity G over Earth's 0.64 (locked_tau_lw; GEN.2038 replaced the stand-in LOCKED_TRANSPORT_X0 0.1, which read the air's pressure and gravity and nothing else, by the paper's own scaling, X / (k + X) with X = tau (p / 1 bar)^(2/3) (T_eq / 600 K)^(-4/3) and k from the planet's radius, gravity and the air's gas constant; the paper's chi, C_d and n are its own and reproduce its three values of k)"
         },
         {
           "burn_down": null,
@@ -30557,6 +30561,44 @@
           "tweak": "L0",
           "unread": null,
           "what": "seasonal_swing.MIN_FLUX_W_M2 1e-9, the least starlight the series places, W/m2. The floor is absolute: it is the refusal the two laws of the module always made (a bare number in both until GEN.1932 named it), not a share of the body's balance; under it temperature_coverage makes no series and the body has one temperature everywhere"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "regional_temperature.OCEAN_TRANSPORT_SHARE 0.37, the share of the day to night heat of a locked world that its ocean carries when the world is all sea; the share is that times the liquid fraction of the surface, and the transports add as conductances"
+            ],
+            [
+              "The range it moves in",
+              "0.37 to 0.69"
+            ],
+            [
+              "Where it holds",
+              "tidally locked bodies with a liquid ocean"
+            ],
+            [
+              "What would show it wrong",
+              "a coupled ocean-atmosphere model of a locked world whose ocean carries under a fifth or over a half of the day to night heat at Earth-like carbon dioxide"
+            ],
+            [
+              "What replaces it",
+              "the ocean's transport from its depth, its winds and its open-water width"
+            ],
+            [
+              "Evidence",
+              "[R5406] (Hu and Yang 2014, a locked super-Earth of an M dwarf): the ocean carries 0.7 PW and the air 1.2 PW at 355 ppmv of carbon dioxide (0.37 of the 1.9), 2.0 and 0.9 PW at 200,000 ppmv (0.69). The smaller end is taken, where the open water is narrowest; one planet, one model"
+            ]
+          ],
+          "id": "SS22",
+          "key": "6.91:SS22",
+          "kind": "P",
+          "slug": "6-91-ss22",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L1",
+          "unread": null,
+          "what": "regional_temperature.OCEAN_TRANSPORT_SHARE 0.37, the share of the day to night heat of a locked world that its ocean carries when the world is all sea; the share is that times the liquid fraction of the surface, and the transports add as conductances"
         }
       ],
       "slug": "6-91-stand-ins-of-the-seasonal-swing",

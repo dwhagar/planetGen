@@ -51,7 +51,7 @@ gravity and the shares of ocean and ice. A tidally locked world, a world that tu
 
 `I` is the sunlight of the cell (`surface_cycle`, the cosine of the zenith angle where the star is up), `A` the Bond albedo of the cell, `a` the scale that makes the area-and-time
 mean of the absorbed light the world's own `(1 - A_world) S / 4`, and `h = 4 eps sigma Tm^3 s / (1 - s)` the heat the air carries toward the world's mean temperature at the same
-step, with `s = regional_temperature.transport_share` (the locked share, `LOCKED_TRANSPORT_X0`, for a body that turns once an orbit). The heat capacity depends on the cycle: the
+step, with `s = regional_temperature.transport_share` (for a body that turns once an orbit, `regional_temperature.locked_transport_share`: the heat redistribution scaling of [R2434] with the sea's transport of [R5406], GEN.2038). The heat capacity depends on the cycle: the
 layer a cycle reaches is thin for a day's and thick for a year's, so `C(w)` is the air column, the sea to the depth `sqrt(kappa P / pi)` (at most `OCEAN_MIXED_LAYER_M`) on the
 share `ocean_fraction` of the cell, and the ground's skin `GROUND_INERTIA sqrt(P / pi)` on the rest, for each harmonic of period `P`. That is a filter in the frequency domain:
 
@@ -537,7 +537,7 @@ def _with_heat(light_w_m2, internal_flux_w_m2):
 
 def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_flux_w_m2, bond_albedo, pressure_pa, gravity_ms2, ocean_fraction,
                        ice_fraction=None, ice_law=None, transmission=None, suns=(), rows=surface_cycle.CELL_ROWS, columns=None, samples_per_day=SAMPLES_PER_DAY, steps_per_year=STEPS_PER_YEAR, max_steps=TEMPERATURE_MAX_STEPS,
-                       ocean_heat_capacity_j_m3_k=WATER_HEAT_CAPACITY_J_M3_K, mixed_layer_m=OCEAN_MIXED_LAYER_M, diffusivity=OCEAN_EDDY_DIFFUSIVITY_M2_S, internal_flux_w_m2=0.0):
+                       ocean_heat_capacity_j_m3_k=WATER_HEAT_CAPACITY_J_M3_K, mixed_layer_m=OCEAN_MIXED_LAYER_M, diffusivity=OCEAN_EDDY_DIFFUSIVITY_M2_S, internal_flux_w_m2=0.0, radius_m=None, gas_constant=None):
     """
     The temperature of every cell of the grid at every step of the year (the module section "The temperature of every place"): `TemperatureSeries`.
 
@@ -555,6 +555,8 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
         samples_per_day, max_steps (int): The time resolution (`surface_cycle.time_step_days`).
         internal_flux_w_m2 (float): The body's own heat in its surface balance (`climate_heat_flux_w_m2`, GEN.1932), W/m2: the same at every place and every hour, where the
             starlight is the day side's alone. 0 for a body that stores none.
+        radius_m, gas_constant (float or None): The body's radius, m, and its air's specific gas constant, J/(kg K), which a locked world's heat redistribution reads
+            (`regional_temperature.locked_k`, GEN.2038); `None` for Earth's.
     """
     if not (math.isfinite(internal_flux_w_m2) and internal_flux_w_m2 >= 0.0):
         raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2}) must be a number that is not negative.")
@@ -584,9 +586,12 @@ def temperature_series(rotation_hours, orbital_hours, tilt_deg, mean_k, stellar_
     if lit_w_m2 <= 0.0:
         raise ValueError(f"temperature_series: the own heat ({internal_flux_w_m2} W/m2) is all the mean temperature ({mean_k} K) radiates, which leaves no starlight to place.")
     floor_k = coldest_place_k(internal_flux_w_m2, eps_sigma)       # GEN.1950: no place is colder than the body's own heat keeps it
-    column = regional_temperature.column_in_earths(pressure_pa, gravity_ms2)
     locked = regional_temperature.is_locked(rotation_hours, orbital_hours / (constants.DAYS_PER_YEAR * 24.0))
-    share = min(regional_temperature.transport_share(column, locked), MAX_SHARE)
+    if locked:         # GEN.2038: [R2434]'s scaling from the body's own air and light, and the sea's share ([R5406])
+        equilibrium_k = (absorbed_world / sigma) ** 0.25
+        share = min(regional_temperature.locked_transport_share(pressure_pa, gravity_ms2, equilibrium_k, 1.0 / emissivity - 1.0, ocean_fraction, radius_m, gas_constant), MAX_SHARE)
+    else:
+        share = min(regional_temperature.transport_share(regional_temperature.column_in_earths(pressure_pa, gravity_ms2)), MAX_SHARE)
     transport = 4.0 * eps_sigma * mean_k ** 3 * share / (1.0 - share)
 
     albedo = np.full((rows, columns), bond_albedo)
