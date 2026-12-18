@@ -563,7 +563,8 @@ def _dissolve(moles, temperature_k, setting):
     for formula in mixture_sinks.DISSOLVED_GASES:
         if left.get(formula, 0.0) > 0.0:
             column = column_kg_m2 * open_share if formula in ICE_CUT_GASES else column_kg_m2
-            kept = mixture_sinks.remaining_fraction(formula, temperature_k, setting.gravity_m_s2, column)
+            air_molar_mass = math.fsum(n * gases.gas(f).molar_mass for f, n in left.items()) / math.fsum(left.values())     # GEN.2012: the air's mean, not the gas's own
+            kept = mixture_sinks.remaining_fraction(formula, temperature_k, setting.gravity_m_s2, column, air_molar_mass)
             dissolved[formula] = left[formula] * (1.0 - kept)
             left[formula] *= kept
     return left, dissolved

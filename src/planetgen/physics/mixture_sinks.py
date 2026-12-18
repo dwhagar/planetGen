@@ -7,7 +7,7 @@ What an ocean takes out of a drawn mixture (GEN.757; docs/design/composition/mix
 The mixture draw (`physics/mixture_draw.py`) says what the air is made of before the surface touches it. A surface ocean then
 takes the sulfur gases (GEN.757) and the nitrogen (GEN.1834): sulfur dioxide, hydrogen sulfide and nitrogen dissolve in the ocean in proportion
 to their partial pressure (Henry's law, `physics/gases.py`, mol/(kg bar)). An ocean of `m` kg per square metre over an air whose column holds `p / (g M)` moles of the
-gas per square metre keeps `1 / (1 + kH m g M / P0)` of it in the air, with `P0` one bar in pascal (`remaining_fraction`,
+gas per square metre keeps `1 / (1 + kH m g M / P0)` of it in the air, with `M` the mean molar mass of the air (the column holds `p / (g M)` moles of a gas of partial pressure `p`, whatever the gas weighs, GEN.2012) and `P0` one bar in pascal (`remaining_fraction`,
 read by `surface_air`; for sulfur once the sulfur sinks of the crust have taken theirs). The share does not depend on the pressure of the gas, so one
 law serves a thin air and a thick one. An Earth ocean keeps 0.6 percent of its air's nitrogen dissolved; an ocean 10 times as deep, 6 percent.
 
@@ -36,21 +36,25 @@ BAR_PA = constants.BAR_PA
 """float: One bar, Pa (the unit of the Henry constant's pressure)."""
 
 
-def remaining_fraction(formula, ts_k, gravity_m_s2, ocean_column_kg_m2):
+def remaining_fraction(formula, ts_k, gravity_m_s2, ocean_column_kg_m2, air_molar_mass):
     """
     The share of a gas of `DISSOLVED_GASES` that stays in the air over an ocean of `ocean_column_kg_m2` (kg of water per square metre of the whole
-    surface) at `ts_k`: `1 / (1 + kH m g M / P0)`. 1 for no ocean.
+    surface) at `ts_k`: `1 / (1 + kH m g M / P0)`, with `M` the mean molar mass of the air, `air_molar_mass` (kg/mol): the air's weight per square metre is `P / g`, so a gas of partial
+    pressure `p` is `p / (g M)` moles of it per square metre, whatever the gas weighs (GEN.2012: the gas's own molar mass took 1.6 times too much nitrogen out of a carbon dioxide air and
+    far too little sulfur dioxide out of a hydrogen one). 1 for no ocean.
 
     Raises:
-        ValueError: `formula` is not one of `DISSOLVED_GASES`, or the gravity is not positive.
+        ValueError: `formula` is not one of `DISSOLVED_GASES`, or the gravity or the air's molar mass is not positive.
     """
     if formula not in DISSOLVED_GASES:
         raise ValueError(f"{formula!r} is not one of the dissolved gases {DISSOLVED_GASES}")
     if not gravity_m_s2 > 0.0:
         raise ValueError(f"the gravity must be positive, not {gravity_m_s2!r}")
+    if not air_molar_mass > 0.0:
+        raise ValueError(f"the air's molar mass must be positive, not {air_molar_mass!r}")
     if not ocean_column_kg_m2 or ocean_column_kg_m2 <= 0.0:
         return 1.0
     gas = gases.gas(formula)
     low, high = gases.HENRY_RANGE_K
     kh = gas.henry.kh(min(max(ts_k, low), high))
-    return 1.0 / (1.0 + kh * ocean_column_kg_m2 * gravity_m_s2 * gas.molar_mass / BAR_PA)
+    return 1.0 / (1.0 + kh * ocean_column_kg_m2 * gravity_m_s2 * air_molar_mass / BAR_PA)
