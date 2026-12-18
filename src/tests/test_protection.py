@@ -360,7 +360,7 @@ def test_an_item_sits_under_the_rows_that_ask_for_it_not_under_a_blue_one():
     """GEN.702: a cold world's own air is for the cold (Air is Blue), a hardened pressure suit is for the pressure and the
     radiation, and a suit that seals keeps out the cold and the thin air as well."""
     cold = _rows(_world(temperature_c=-80.0))
-    assert "self-contained air" in cold["Temperature"]["text"] and "Required" not in cold["Air"]["text"]
+    assert "self-contained air" in cold["Temperature"]["text"] and cold["Air"]["tier"] == "Green"      # GEN.2082: an air supply is never Blue, so the Air row lists it too
     mars = _rows(World(pressure_kpa=0.6, temperature_c=-60.0, gases={"CO2": 0.95}, surface_dose_sv_yr=0.236,
                        dose_gcr_sv_yr=0.236, dose_sep_sv_yr=0.0, dose_ground_sv_yr=0.001, gravity_ms2=3.7))
     for domain in ("Pressure", "Temperature", "Radiation"):
