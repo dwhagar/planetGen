@@ -147,6 +147,35 @@ def test_a_hardened_suit_is_a_hardened_version_of_the_suit_the_world_asks_for():
     assert "hardened pressure suit" in required and "pressure suit" not in required
 
 
+def _category_of(levels):
+    return {item.name: item.category for item in equipment.items(levels)}
+
+
+def test_an_item_of_more_than_one_domain_is_of_the_category_any_and_one_of_a_single_domain_is_of_its_own():
+    """Boss, 12-18: the seventh category. A pressure suit, a self-contained air supply and a hardened habitat answer several domains; a
+    cold-weather garment answers one."""
+    mars = _category_of(equipment.compute(_world(pressure=0.6, temperature=-60.0, gases={"CO2": 0.95}, dose=0.236, parts=(0.236, 0.0, 0.001))))
+    assert mars["hardened pressure suit"] == equipment.ANY and mars["hardened habitat"] == equipment.ANY
+    assert mars["dust-tight seals"] == "Air"
+    assert _category_of(equipment.compute(_world(temperature=-35.0))) == {"insulated suit": "Temperature"}
+    assert _category_of(equipment.compute(_world(temperature=-5.0))) == {"cold-weather clothing": "Temperature"}
+    assert _category_of(equipment.compute(_world(pressure=1000.0, gases={"O2": 0.5}))) == {"heated diving suit": "Pressure", "mixed-gas rig": "Pressure"}
+
+
+def test_a_hardened_habitat_serves_every_domain_a_pressure_suit_does_and_the_radiation_too():
+    habitat = next(item for item in equipment.items(equipment.compute(_world(dose=50000.0))) if item.name == "hardened habitat")
+    assert set(habitat.domains) == {"Radiation", "Pressure", "Temperature", "Air"} and habitat.domain == "Radiation"
+    shelter = next(item for item in equipment.items({"eq_body": 0, "eq_shelter": 1}) if item.name == "shielded shelter")
+    assert shelter.category == "Radiation"
+
+
+def test_an_item_never_names_a_domain_twice_and_the_summary_carries_the_category():
+    item = equipment._item("body", "chemical-barrier suit", "required", "Air", "Air")
+    assert item.domains == ("Air",) and item.category == "Air"
+    summary = equipment.summary(equipment.compute(_world(pressure=0.6, temperature=-60.0, gases={"CO2": 0.95})))
+    assert {entry["item"]: entry["category"] for entry in summary["items"]} == {"pressure suit": equipment.ANY, "dust-tight seals": "Air"}
+
+
 def test_the_summary_is_none_for_an_unscored_body_and_carries_the_code_and_items():
     assert equipment.summary({}) is None
     summary = equipment.summary(equipment.compute(_world(pressure=33.7, temperature=-30.0)))

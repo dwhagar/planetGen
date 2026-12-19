@@ -593,6 +593,12 @@ SLOT_LABELS = {"body": "Body protection", "filter": "Air filter", "supply": "Air
 """dict: The label of each slot of the survival equipment in a body's details."""
 
 
+def _category_words(item):
+    """The category of an equipment item in words: its one PHI-6 domain, or "any" and the domains it serves when it is of more than one (`equipment.ANY`)."""
+    domains = " and ".join(domain.lower() for domain in item.domains)
+    return f"{equipment.ANY.lower()}: {domains}" if item.category == equipment.ANY else domains
+
+
 def _equipment_block(planet):
     """UX.163: the survival equipment of a scored rocky body as a facts table, one row per item with how badly it is
     needed, the PHI-6 category it comes from and the tech level to make it, then the shelter's shielding and the hours
@@ -607,7 +613,7 @@ def _equipment_block(planet):
         made = "no tech level makes it" if tech >= 99 else f"made at tech level {tech:g}"
         rows.append(fact(f"equipment-{index}", SLOT_LABELS[item.slot],
                          model.chem_text(item.name[:1].upper() + item.name[1:]),
-                         f": {item.severity}; {' and '.join(domain.lower() for domain in item.domains)}; {made}"))
+                         f": {item.severity}; {_category_words(item)}; {made}"))
     if levels.get("shelter_column_g_cm2"):
         rows.append(fact("shelter-shielding", "Shelter shielding", f"{round(levels['shelter_column_g_cm2']):,} g/cm2"))
     if levels.get("outside_hours") is not None:

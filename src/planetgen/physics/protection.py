@@ -157,9 +157,10 @@ def radiation_need(world):
             "past the Yellow band")
         if colour in ("Blue", "Green"):
             return "none", None, f"{why}, {band}"
+        gear = "a full-cover suit" if world.uv_index > limit("uv_suit_index") else "sun-cover clothing"      # the gear `equipment._body` lists for ultraviolet: a suit stops it whole
         if colour == "Yellow":
-            return "garment", "a shielded shelter for long stays", f"{why}, {band}"
-        return "hardened", "a hardened, shielded habitat", f"{why}, past the Yellow band (up to {three_figures_or_tiny(limit('uv_lethal_index'))} times Earth's)"
+            return "garment", gear, f"{why}, {band}"
+        return "garment", gear, f"{why}, past the Yellow band (up to {three_figures_or_tiny(limit('uv_lethal_index'))} times Earth's)"
     colour = tier(habitability.radiation_score(world))
     if colour == "Blue":
         return "none", None, f"{why}, inside the Blue band (up to {_dose(limit('dose_blue_sv_yr'))})"
