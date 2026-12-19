@@ -76607,7 +76607,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.LIFE_ENERGY_DEFAULT 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32"
+              "tuning.LIFE_ENERGY_DEFAULT 0.7 (GEN.2074, raised from 0.4 by GEN.2085): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.62"
             ],
             [
               "The range it moves in",
@@ -76627,7 +76627,7 @@
             ],
             [
               "Evidence",
-              "needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance"
+              "needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance; Boss chose 0.7 on 12-19 from a meter of 0, 0.4 and 1.0 (Class M 15, 18, 18; fauna 71, 74, 87; reports/oxygen-energy-sinks-2026-12-19/)"
             ]
           ],
           "id": "LE2",
@@ -76638,7 +76638,7 @@
           "tier_code": "T9",
           "tweak": "L4",
           "unread": null,
-          "what": "tuning.LIFE_ENERGY_DEFAULT 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32"
+          "what": "tuning.LIFE_ENERGY_DEFAULT 0.7 (GEN.2074, raised from 0.4 by GEN.2085): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.62"
         },
         {
           "burn_down": [

@@ -410,10 +410,10 @@ LEVERS = (
                "(tuning.ABUNDANCE_TIER_DIALS) to be calibrated by census", status="placeholder", tweak="L4"),
     Lever(
         name="life_energy", typical=0.0, flag="--life-energy", dial="census", label="Life Abundance", kind="float",
-        unit="", minimum=-1.0, maximum=1.0, step=0.1, auto_value=0.4,
+        unit="", minimum=-1.0, maximum=1.0, step=0.1, auto_value=0.7,
         law="a multiplier of 2 to the power of the setting on the energy a world's life has: the starlight its light classes use and the heat its chemical classes use, in the class's energy score "
             "and in its net primary production (physics/life_classes.energy_scale); -1 halves the energy, 0 is the generator's own, +1 doubles it; no class, count or age is forced",
-        auto_text="0.4, a first-pass default: flora and fauna common, civilizations uncommon",
+        auto_text="0.7, a first-pass default (Boss, 12-19: measured on 157 systems): flora and fauna common, civilizations uncommon",
         help="How much energy a world's life has to live on: -1 is half of what the star and the planet's heat give it, 0 is as they give it, +1 is double. More energy makes flora, fauna and "
              "civilizations more likely; less makes them rarer. It scales the energy and never forces a world or a count.",
         source="Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census", status="placeholder", tweak="L4"),
@@ -454,7 +454,7 @@ LEVERS = (
                "because a flat pitch divides by zero (density-limits report, 10-21)", status="placeholder"),
     Lever(
         name="arm_contrast", flag="--arm-contrast", dial="pattern", label="Arm contrast", kind="float", unit="",
-        minimum=0.0, maximum=1.0, step=0.01, auto_value=0.4,
+        minimum=0.0, maximum=1.0, step=0.01, auto_value=0.7,
         law="how much denser the thin disk is on an arm crest than between arms: the arm factor is 1 + contrast x cos, "
             "so the crest is 1 + contrast and the trough 1 - contrast of the disk's own density (0 is no arms, 1 an "
             "empty trough)",

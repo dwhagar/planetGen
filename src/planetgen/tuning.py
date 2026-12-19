@@ -3544,8 +3544,8 @@ LIFE_ENERGY_FACTOR_BASE = 2.0
 """float: The base of the Life energy setting's factor (GEN.2074, Boss, 5:24 PM EST 2026-12-17): the energy a world's life has is multiplied by this to the power of the setting, so -1 halves it, 0 leaves it and +1
 doubles it (`life_classes.energy_scale`). A complete stand-in past known science (tier T9 "from needed output", tweak L4; registry row 6.303:LE1); the default setting a galaxy takes is calibrated by census."""
 
-LIFE_ENERGY_DEFAULT = 0.4
-"""float: The Life Abundance setting a galaxy takes when its plan left it on Auto (GEN.2074): +0.4, an energy factor of 1.32. First-pass value from one system per star type at 21 settings (reports/energy-slider/sweep-2026-12-17.md and the
+LIFE_ENERGY_DEFAULT = 0.7
+"""float: The Life Abundance setting a galaxy takes when its plan left it on Auto (GEN.2074, raised from +0.4 by Boss, 3:47 PM EST 2026-12-19, GEN.2085): +0.7, an energy factor of 1.62. Measured on 157 Sun-like Abundant systems (reports/oxygen-energy-sinks-2026-12-19/): 0, +0.4 and +1.0 give Class M 15, 18, 18 and fauna 71, 74, 87, so +0.7 sits between; first-pass value from one system per star type at 21 settings (reports/energy-slider/sweep-2026-12-17.md and the
 second sweep): flora and fauna on every star type, a civilization on the red dwarf. NOT calibrated by census (registry row 6.303:LE2, tier T9, tweak L4)."""
 
 PLANET_MATERIAL_FACTOR_BASE = 1.5

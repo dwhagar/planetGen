@@ -4,6 +4,8 @@ Boss asked (12-19): would a higher Life energy default give more oxygen-making a
 
 ## Short answer
 
+**The biggest problem for Class M is frozen seas, not oxygen:** 102 of 227 candidates have an ice-covered ocean and 7 more are frozen solid; 20 more have seas outside the producers' temperature span. With the 1 kPa CO2 limit, a mild sea exists only close to the inner edge of the ecosphere (GEN.2028, GEN.2029, `class-m-diagnosis-2026-12-09`). The lever is the greenhouse and ice-cover physics (the air stack), not energy or the sink.
+
 1. **The Life energy default is already worth most of what energy can give.** Same 157 Sun-like Abundant systems, same planets, three settings. Class M worlds: 15 at 0, 18 at +0.4 (today's default), 18 at +1.0. Fauna: 71, 74, 87. Flora 243, 248, 252. Civilizations 0, 0, 1. Oxygen on the sea worlds that could hold it: 61, 67, 68. More energy mostly buys fauna and a slightly earlier oxygen rise, not more Class M. The class meter runs at setting 0, so its 42.5 per 1,000 (12-18) reads low for a galaxy at the default: +0.4 is 18 against 15 worlds, about 51 per 1,000.
 2. **More carbon-cycle life does not mean more oxygen, because oxygen is already over-supplied where it forms.** Of 102 sea worlds whose oxygen rose, 31 sit at the 35.5 kPa fire cap. Scaling the oxygen source with energy (x1.15 at +0.4, x1.41 at +1.0, the same square-root law the light already uses) would move worlds from the 16 to 35.4 kPa window onto the cap: 49 in the window today, 39 and 30 with the scaling. It was drafted and not built.
 3. **The oxygen sink is already small in generated worlds, and today's value is the best one for Class M.** Measured combined sink factor over 172 rocky bodies: median 0.2 of Earth's heat-scaled value (most mantles are oxidized and sit on the floor of the 0.2 to 5 range, plus the one-third factor of quiet interiors). Multiply the sink by 0.5, 1, 1.5, 2, 3 or 6 and the window count is 45, 49, 47, 45, 41, 31. A smaller sink only adds worlds at the cap; a larger one removes oxygen.
@@ -20,7 +22,7 @@ Seeds and star types as the 12-18 meter (`class_m_meter`, Abundant, seed 30000, 
 | +0.4 | 18 | 67 | 44 | 248 | 74 | 0 | 1,191 |
 | +1.0 | 18 | 68 | 44 | 252 | 87 | 1 | 1,205 |
 
-(157 systems common to the three runs; the +1.0 run on all 161: Class M 16 to 19, fauna 73 to 90.) The effect is gentle and runs through the pace of the five hard steps only: oxygen rises at a median age of 0.96 Gyr at +0.4 and 0.81 Gyr at +1.0 on 110 bodies (0.09 Gyr earlier on the 109 paired). Recommendation: keep +0.4 for Class M; going to +0.7 or +1.0 buys fauna (+4 percent, +18 percent over +0.4) and the first civilization, which is Boss's call (a decision card goes with this report).
+(157 systems common to the three runs; the +1.0 run on all 161: Class M 16 to 19, fauna 73 to 90.) The effect is gentle and runs through the pace of the five hard steps only: oxygen rises at a median age of 0.96 Gyr at +0.4 and 0.81 Gyr at +1.0 on 110 bodies (0.09 Gyr earlier on the 109 paired). Recommendation: keep +0.4 for Class M; going to +0.7 or +1.0 buys fauna (+4 percent, +18 percent over +0.4) and the first civilization, which is Boss's call. **Decision (Boss, 3:47 PM EST 12-19): the default is now +0.7** (`tuning.LIFE_ENERGY_DEFAULT`, the Life Abundance dial's Auto, registry row LE2); it was not run itself, it sits between the two measured settings.
 
 ## What the oxygen law does with more energy
 
