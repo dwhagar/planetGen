@@ -91,6 +91,12 @@ class SystemConfig:
     system at 0 is what it was before the setting existed. Not saved with the system.
     """
 
+    DISK_MATERIAL = None
+    """
+    float or None: The "Planet Material" setting of this run (GEN.2076), -10 to +10 (0 is today's baseline; each step multiplies the solids of a star's disk by `tuning.PLANET_MATERIAL_FACTOR_BASE`, so +10 is about 58 times and -10 about 1/58, the solids of a star's disk that its planets are built from, `planet_mass.material_scale`).
+    None is 0. A class attribute like `LIFE_ENERGY`, so a config holds it only when set and a seeded system at 0 is what it was before the setting existed. Not saved with the system.
+    """
+
     COMET_TIER = None
     """
     str or None: The comet abundance tier the system is made under (GEN.1775, `generation.comet_abundance.TIERS`: "sparse", "scattered", "plentiful" or "abundant"), which gives a star with no scattered

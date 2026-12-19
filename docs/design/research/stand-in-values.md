@@ -6,7 +6,7 @@ A stand-in is any value that is not a verified measurement of the thing it stand
 
 Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.
 
-There are 2129 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
+There are 2132 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.
 
 ## The source tiers
 
@@ -42,7 +42,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 |---|---|---|
 | observed in a planet | the thing itself has been measured in a planet, moon, star or other body (a solar-system body counts) | 3 |
 | observed in a lab | made or measured in a laboratory, shock or diamond-cell experiment, but not found in a body | 21 |
-| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2102 |
+| predicted only | theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has | 2105 |
 | disputed | a detection or a measurement is claimed and doubted, or the sources disagree about whether it exists | 3 |
 
 ## How many rows are at each tier and tweak level
@@ -52,13 +52,13 @@ The tier says how good the source of a number is; the **evidence status** says w
 | T1 | 234 | 23 | 12 | 1 | 0 | 270 |
 | T2 | 199 | 81 | 5 | 0 | 0 | 285 |
 | T3 | 145 | 83 | 14 | 10 | 0 | 252 |
-| T4 | 100 | 17 | 11 | 27 | 14 | 169 |
+| T4 | 100 | 17 | 11 | 27 | 15 | 170 |
 | T5 | 124 | 30 | 7 | 1 | 2 | 164 |
 | T6 | 265 | 150 | 47 | 89 | 8 | 559 |
-| T7 | 77 | 49 | 12 | 36 | 0 | 174 |
+| T7 | 78 | 49 | 12 | 36 | 0 | 175 |
 | T8 | 1 | 0 | 0 | 6 | 1 | 8 |
-| T9 | 57 | 22 | 8 | 117 | 44 | 248 |
-| All | 1202 | 455 | 116 | 287 | 69 | 2129 |
+| T9 | 57 | 22 | 8 | 117 | 45 | 249 |
+| All | 1203 | 455 | 116 | 287 | 71 | 2132 |
 
 ## How the labels were given
 
@@ -167,6 +167,7 @@ The tier says how good the source of a number is; the **evidence status** says w
 | `--rogues` | none, few, normal, many | placeholder | T4 | L3 | Boss, 5:36 PM and 5:39 PM EDT (region-object-store.md 8.5): the four words are accepted, normal on the low side of the observed 2 to 10 per star; the number behind each word is a registered stand-in (tuning.ROGUE_LEVEL_CEILINGS) | predicted only | - | no data |
 | `--class-m` | science, abundant | placeholder | T4 | L4 | Boss, 11:19 PM EST 2026-11-13 (Class M abundance tiers) and 3:26 PM EST 2026-11-22 (one box, on by default; the Sparse, Scattered and Plentiful words are gone); the dial values behind the box are first-pass stand-ins (tuning.ABUNDANCE_TIER_DIALS) to be calibrated by census | predicted only | - | no data |
 | `--life-energy` | -1 to 1 | placeholder | T4 | L4 | Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census | predicted only | - | no data |
+| `--disk-material` | -10 to 10 | placeholder | T4 | L4 | Boss, 5:12 AM EST 2026-12-18; a complete stand-in whose factor base is a first-pass value to be calibrated by census | predicted only | - | no data |
 | `--comet-abundance` | science, sparse, scattered, plentiful, abundant | placeholder | T4 | L4 | Boss, 8:43 PM EST 2026-11-16 (physics at Science, a scale beside it, as the Class M abundance and Rogue planets); the factors behind each word are first-pass stand-ins (tuning.COMET_TIER_MULTIPLIERS) | predicted only | - | no data |
 | `--arm-count` | 1 to 10 | placeholder | T4 | L0 | [R1836] counts 1 to 5 or more arms; the ceiling of 10 is a placeholder | predicted only | - | - |
 | `--pitch-angle-deg` | -90 to 90 degrees, at least 1 away from 0 | placeholder | T4 | L0 | [R1836] draws 10 to 40; the full quarter turn is a placeholder; under 1 degree from 0 is refused because a flat pitch divides by zero (density-limits report, 10-21) | predicted only | - | - |
@@ -3426,6 +3427,8 @@ The tier says how good the source of a number is; the **evidence status** says w
 | CMT10 | P | T9 | L4 | `tuning.COMET_TIER_MULTIPLIERS` 0.25, 0.5, 1 and 2 (`sparse`, `scattered`, `plentiful`, `abundant`): the factor a galaxy's comet abundance tier puts on CMT8's chance for a star with no scattered outer disk (`comet_abundance.presence_chance`); `science`, the default, is the physics and has no factor | each factor 0.1 to 3 | stars with no outer disk a giant scattered, in a galaxy made under a tier | a measured count of comets per star far from 30 percent times the factor of the tier a galaxy is asked for | a comet census of other stars, or a dynamical lifetime ratio read from the supply of CMT5's replacement | Boss, 8:43 PM EST 2026-11-16 (a scale beside the physics, like the Class M abundance and Rogue planets); the factors are first-pass words, the stand-in they scale is CMT8 and nothing in the physics is changed; test_comet_abundance | predicted only | - | no data |
 | LE1 | P | T9 | L4 | `tuning.LIFE_ENERGY_FACTOR_BASE` 2 (GEN.2074): the energy a world's life has is multiplied by 2 to the power of the Life Abundance setting (-1 to +1: half to double); it scales the starlight a light class uses and the heat a chemical class uses in the class's energy score and net primary production, and the pace of the five hard steps (`life_classes.energy_scale`); nothing else, and no class, count or age is forced | base 1.5 to 4; setting -1 to +1 | every body with life in a system made under a setting other than 0 | a census at the default setting that shows flora, fauna and civilizations outside the bands Boss set | a measured link between a world's available energy and the pace and reach of its biosphere | Boss, 5:24 PM EST 2026-12-17 (a scale beside the physics, like the Class M abundance and Rogue planets); the factor is a first-pass base and the stand-in it scales is the energy term and the clock, whose physics is unchanged; test_life_abundance | predicted only | - | no data |
 | LE2 | P | T9 | L4 | `tuning.LIFE_ENERGY_DEFAULT` 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32 | -1 to +1 | galaxies planned with the dial on Auto | a census of 5,000 systems showing flora, fauna or civilizations outside Boss's bands (flora and fauna very common, civilizations somewhat uncommon but more common than before) | a census-calibrated value | needed output: first pass from one system per star type at 21 settings (reports/energy-slider/), not yet a census; test_life_abundance | predicted only | - | no data |
+| DM1 | P | T9 | L4 | `tuning.PLANET_MATERIAL_FACTOR_BASE` 1.5 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 1.5 to the power of the Planet Material setting (-10 to +10: 1/58 to 58 times); the factor multiplies the disk's drawn scatter (`planet_mass.material_scale`, `planet_architecture.build`), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was | base 1.2 to 2; setting -10 to +10 | every planet, belt and trojan body of a system made under a setting other than 0 | a census at the default setting is unchanged; a census at an extreme that shows planet counts or masses outside what a disk 1.5 times lighter or heavier per step gives (the disk scatter itself is 0.7 dex, `DISK_SOLIDS_SCATTER_DEX`) | a measured link between a disk's mass and its planets' count and masses at fixed star mass and metallicity | Boss, 5:12 AM EST 2026-12-18 (a scale beside the physics, like the Life Abundance and Rogue planets); Boss widened the range to -10 to +10 (1:49 PM EST 2026-12-18) and the sweep of the whole range set the base: 2 per step left nothing forming under -6 and no planet growth past +6, 1.5 puts the useful span over the slider; the factor is a first-pass base and the stand-in it scales is the disk's solids, whose physics is unchanged; test_planet_material | predicted only | - | no data |
+| DM2 | T | T7 | L0 | `tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT` 1.5 (GEN.2076): an inner system's planet mass scale goes with the Planet Material factor (DM1) to the 3/2 power, the isolation mass law (`formation.isolation_mass_kg`, mass as the solids' surface density to the 3/2) the outer chain already follows; the inner system's registered scale follows the disk's scatter hardly at all (`INNER_PLANET_MASS_DISK_EXPONENT` 0.017), so without it the slider would leave the Kepler-like planets where they were | exponent 1 to 2 | the inner system of every star made under a setting other than 0 | a census at an extreme that shows inner planets far from 1.84 times (+1 step) or 0.54 times (-1 step) the baseline mass scale | a measured link between a disk's mass and its inner planets' masses | design: the isolation mass law, as in the registered outer chain; no change at the default setting; test_planet_material | predicted only | - | - |
 
 ## 6.304 Stand-ins of the scatter of a star's own snow line (GEN.1611)
 

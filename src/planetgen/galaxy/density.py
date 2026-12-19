@@ -59,10 +59,10 @@ GalaxyShape = namedtuple(
         "k_norm", "components", "masses", "structure", "system_mass_scale", "abundance_tier", "comet_tier",
         "family", "bar_present", "bar_axis_ratio_b", "bar_axis_ratio_c", "bar_angle_rad", "thick_disk_amplitude",
         "spheroid_amplitude", "spheroid_sersic_n", "spheroid_effective_radius_pc", "spheroid_axis_ratio_b",
-        "spheroid_axis_ratio_c", "spheroid_orientation_rad", "body_clump_share", "bubbles", "life_energy",
+        "spheroid_axis_ratio_c", "spheroid_orientation_rad", "body_clump_share", "bubbles", "life_energy", "disk_material",
     ],
     defaults=(None, None, galaxyStructure.REFERENCE_STRUCTURE, 1.0, "science", "science",
-              "spiral", None, None, None, None, None, 0.0, 0.0, 0.0, 1.0, 1.0, (0.0, 0.0, 0.0), 0.0, None, 0.0),
+              "spiral", None, None, None, None, None, 0.0, 0.0, 0.0, 1.0, 1.0, (0.0, 0.0, 0.0), 0.0, None, 0.0, 0.0),
 )
 """A galaxy's disk/bulge/spiral shape, at whatever physical scale the
 caller chooses -- see `GalaxyShape.build` to construct one with `k_norm`
@@ -78,7 +78,7 @@ drawn again from the galaxy's seed; a shape built with no seed has the Milky Way
 part of the stored row (the plan's pins hold the richness, `with_system_richness` sets it again).
 `abundance_tier` is the galaxy's Class M abundance tier (`generation.abundance_tier.TIERS`; the Census dial `class_m`), `"science"` on a shape built outside a stored galaxy
 (a stand-alone system, a test), and the stored galaxy's own choice when it is read back: `"abundant"` unless the plan unticked "More Habitable Worlds" (GEN.1832, `abundance_tier.GALAXY_DEFAULT`); like the richness it is not part of the stored row (the pins hold it) and each system made in the galaxy takes it as its
-`SystemConfig.ABUNDANCE_TIER`. `life_energy` is the galaxy's Life energy setting (GEN.2074, the Census dial `life_energy`, -1 to +1, 0 unless the plan pinned another; each system takes it as `SystemConfig.LIFE_ENERGY`). `comet_tier` is the galaxy's comet abundance tier (`generation.comet_abundance.TIERS`; the Census dial `comet_abundance`, GEN.1775), `"science"` unless the plan pinned another,
+`SystemConfig.ABUNDANCE_TIER`. `life_energy` is the galaxy's Life energy setting (GEN.2074, the Census dial `life_energy`, -1 to +1, 0 unless the plan pinned another; each system takes it as `SystemConfig.LIFE_ENERGY`). `disk_material` is the galaxy's Planet Material setting (GEN.2076, the Census dial `disk_material`, -1 to +1, 0 unless the plan pinned another; each system takes it as `SystemConfig.DISK_MATERIAL`). `comet_tier` is the galaxy's comet abundance tier (`generation.comet_abundance.TIERS`; the Census dial `comet_abundance`, GEN.1775), `"science"` unless the plan pinned another,
 kept and read in the same way (`SystemConfig.COMET_TIER`).
 
 The thirteen fields before `bubbles` are the stored family and component numbers (`galaxy_shape`, DB.66, GEN.379). `family` is the
@@ -422,7 +422,7 @@ def shape_with_terms(shape):
     """`shape`'s fields and its `model_terms` and `halo_terms` in one plain dict: what the
     Galaxy Map's prisms read (`db.query.galaxy_density_shape`)."""
     fields = shape._asdict()
-    for name in ("components", "masses", "structure", "system_mass_scale", "abundance_tier", "comet_tier", "spheroid_orientation_rad", "bubbles", "life_energy"):
+    for name in ("components", "masses", "structure", "system_mass_scale", "abundance_tier", "comet_tier", "spheroid_orientation_rad", "bubbles", "life_energy", "disk_material"):
         del fields[name]
     for name in FAMILY_COLUMNS:
         fields.pop(name, None)

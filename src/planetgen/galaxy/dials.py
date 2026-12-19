@@ -418,6 +418,15 @@ LEVERS = (
              "civilizations more likely; less makes them rarer. It scales the energy and never forces a world or a count.",
         source="Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census", status="placeholder", tweak="L4"),
     Lever(
+        name="disk_material", typical=0.0, flag="--disk-material", dial="census", label="Planet Material", kind="float",
+        unit="", minimum=-10.0, maximum=10.0, step=1.0, auto_value=0.0,
+        law="a multiplier of 1.5 to the power of the setting on the solids of a star's disk that its planets, belts and trojans are built from (physics/planet_mass.material_scale, applied as a heavier or lighter disk of the same "
+            "star); 0 is the generator's own, +10 is about 58 times the solids and -10 about 1/58 of them, each step 1.5 times the one before; the draws are the same at every setting and no planet, count or mass is forced",
+        auto_text="0, the disk the physics gives",
+        help="How much material there is around a star to build planets from: 0 is as the disk holds it, each step up multiplies it by 1.5 (+10 is about 58 times the disk) and each step down divides it by 1.5. More material makes more and heavier planets; less makes fewer and "
+             "lighter ones. It scales the disk and never forces a planet, a count or a mass.",
+        source="Boss, 5:12 AM EST 2026-12-18; a complete stand-in whose factor base is a first-pass value to be calibrated by census", status="placeholder", tweak="L4"),
+    Lever(
         name="comet_abundance", flag="--comet-abundance", dial="census", label="Comet abundance", kind="enum", unit="", minimum=None, maximum=None, step=None,
         choices=("science", "sparse", "scattered", "plentiful", "abundant"),
         law="how many stars hold comets: on science only those whose outer disk a giant scattered, the physics; a higher tier gives the others the hand-set chance of a star holding comets "
