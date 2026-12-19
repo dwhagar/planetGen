@@ -100,6 +100,8 @@ EQUIPMENT_ANCHORS = (
     ("equipment-shelter", ("shelter", "habitat")),
     ("equipment-radiation-garment", ("shielded garment", "storm vest", "hardened")),
     ("equipment-powered-frame", ("powered frame",)),
+    ("equipment-antigravity-rig", ("antigravity rig",)),
+    ("equipment-gravity-rig", ("gravity rig", "magnetic boots")),
     ("equipment-dust", ("dust",)),
     ("equipment-gas-filter", ("gas filter",)),
     ("equipment-co2-scrubber", ("scrubber",)),

@@ -75,7 +75,9 @@ def test_an_opening_left_running_by_a_process_that_is_gone_is_still_the_launcher
     try:
         other.one._gone = lambda pid: True      # the first supervisor's process is gone
         assert planrows.queue_opening(conn, run_id, 0) == row and _job_state(conn, run_id, row) == "running"
+        runrecord.begin_opening(conn, run_id, 0)        # the mark the killed process set and never took off
         assert other.one.recover() == [row] and _job_state(conn, run_id, row) == "ready"
+        assert runrecord.opening(conn, run_id) is None, "a follower is not told an opening is under way when its process is gone"
     finally:
         other.close()
 

@@ -85,6 +85,7 @@ def summary(run, now, cause=""):
         "updated": run["updated"], "finished": run["finished"],
         "seconds": None if started is None else max((end or now) - started, 0.0),
         "stage": None if current is None else {"index": stages.index(current), "count": len(stages),
+                                               "number": runrecord.stage_place(stages, stages.index(current))[0], "of": runrecord.stage_place(stages, stages.index(current))[1],
                                                "label": current["label"], "state": stage_state(current)},
         "units": sum(stage["units"] for stage in stages), "units_done": sum(stage["done"] for stage in stages),
         "percent": runeta.cost_percent(stages, 100.0 if run["state"] == "done" else None),

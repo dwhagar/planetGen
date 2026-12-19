@@ -47,7 +47,7 @@ main{padding:16px 16px 60px}}
 <p>Status: generated from the stand-in registry of <a href="gap-filling-plan.html">gap-filling-plan.md</a> by <code>scripts/build_stand_in_values.py</code>; do not edit it by hand (<code>python scripts/build_stand_in_values.py --write</code> rewrites it, and a test fails when it differs from the registry). The tier and the tweak level of each row are the registry's; a row's owner confirms them.</p>
 <p>A stand-in is any value that is not a verified measurement of the thing it stands for. Every one carries two labels (Boss, 3:40 PM EDT on 2026-10-24; the tweak scale decided 4:01 PM EDT): <strong>where its number came from</strong> (the source tier) and <strong>how far it was bent to give the outcome wanted</strong> (the tweak level). Any change that adds a stand-in adds its row to the registry with both labels in the same pull request.</p>
 <p>Where tweaks go (Boss, 8:47 PM EST on 2026-11-16): a tweak toward a wanted outcome reshapes a registered stand-in that already exists (its value, its curve or its tier dial) rather than adding a modifier on top of sourced physics. Only when no registered stand-in carries the quantity is a new one added, with its tier and tweak level, and then it is the stand-in that bends, never the sourced law.</p>
-<p>There are 2129 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
+<p>There are 2133 rows below. A row may be a family of values (a recipe table, a set of bands); its tier cell then names the tier of each part, and its tweak is the highest level any part has.</p>
 <h2 id="the-source-tiers">The source tiers</h2>
 <div class="table"><table>
 <thead>
@@ -167,7 +167,7 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>predicted only</td>
 <td>theory, a model or a recalled value stands for it: nobody has seen the thing, or the row has not recorded that someone has</td>
-<td>2102</td>
+<td>2106</td>
 </tr>
 <tr>
 <td>disputed</td>
@@ -223,8 +223,8 @@ main{padding:16px 16px 60px}}
 <td>17</td>
 <td>11</td>
 <td>27</td>
-<td>14</td>
-<td>169</td>
+<td>15</td>
+<td>170</td>
 </tr>
 <tr>
 <td>T5</td>
@@ -246,12 +246,12 @@ main{padding:16px 16px 60px}}
 </tr>
 <tr>
 <td>T7</td>
-<td>77</td>
+<td>78</td>
 <td>49</td>
 <td>12</td>
 <td>36</td>
 <td>0</td>
-<td>174</td>
+<td>175</td>
 </tr>
 <tr>
 <td>T8</td>
@@ -267,18 +267,18 @@ main{padding:16px 16px 60px}}
 <td>57</td>
 <td>22</td>
 <td>8</td>
-<td>117</td>
-<td>44</td>
-<td>248</td>
+<td>118</td>
+<td>45</td>
+<td>250</td>
 </tr>
 <tr>
 <td>All</td>
-<td>1202</td>
+<td>1203</td>
 <td>455</td>
 <td>116</td>
-<td>287</td>
-<td>69</td>
-<td>2129</td>
+<td>288</td>
+<td>71</td>
+<td>2133</td>
 </tr>
 </tbody>
 </table></div>
@@ -1325,6 +1325,17 @@ main{padding:16px 16px 60px}}
 <td>T4</td>
 <td>L4</td>
 <td>Boss, 5:24 PM EST 2026-12-17; a complete stand-in whose factor base and default are first-pass values to be calibrated by census</td>
+<td>predicted only</td>
+<td>-</td>
+<td>no data</td>
+</tr>
+<tr>
+<td><code>--disk-material</code></td>
+<td>-10 to 10</td>
+<td>placeholder</td>
+<td>T4</td>
+<td>L4</td>
+<td>Boss, 5:12 AM EST 2026-12-18; a complete stand-in whose factor base is a first-pass value to be calibrated by census</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
@@ -5437,12 +5448,27 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T9</td>
 <td>L3</td>
-<td>protection_limits <code>frame_gravity_rec_g</code> 1.25, <code>frame_gravity_g</code> 1.5, <code>vehicle_gravity_g</code> 3 and <code>gravity_outer_g</code> 30 (GEN.2036): the gravity band of the Pressure domain (<code>Bands.gravity</code>: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs</td>
+<td>protection_limits <code>antigravity_rec_g</code> 1.25, <code>antigravity_g</code> 1.5, <code>frame_gravity_g</code> 2, <code>vehicle_gravity_g</code> 3 and <code>gravity_outer_g</code> 30 (GEN.2036, GEN.2083): the high side of the gravity band of the Pressure domain (<code>Bands.gravity</code>: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists an antigravity rig and a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a rig or frame it needs</td>
 <td>Blue edge 1.1 to 1.5 g</td>
 <td>Boss's choice of 10:20 PM EST 12-09: the gear's limits set the colours; the frame limits are the earlier equipment stand-ins (GEN.655), the outer edge is a decade past the vehicle limit as the other bands' outer edges are</td>
 <td>a census in which Earth is not Blue for pressure, or a Blue world that lists a powered frame</td>
 <td>1.5 g (only a required frame ends Blue and Green; Boss's other card option)</td>
 <td>Boss 10:20 PM EST 12-09 (option 1). Census: 23 of 39 Blue and 64 of 111 Green worlds of the 12-09 meter sample list a frame</td>
+<td>predicted only</td>
+<td>-</td>
+<td>no data</td>
+</tr>
+<tr>
+<td>LF77</td>
+<td>P</td>
+<td>T9</td>
+<td>L3</td>
+<td>protection_limits <code>gravity_blue_low_g</code> 0.75, <code>gravity_green_low_g</code> 0.37, <code>gravity_boots_g</code> 0.2, <code>gravity_tether_g</code> 0.03 and <code>gravity_outer_low_g</code> 0.003 (GEN.2083): the low side of the gravity band (<code>Bands.gravity</code>: Blue from 0.75 g, Green from 0.37 g, Yellow from 0.03 g, 0 at 0.003 g), the same rows the equipment line lists a gravity rig (under 0.37 g), magnetic boots (under 0.2 g) and the vehicle and tether (under 0.03 g) from</td>
+<td>Blue edge 0.5 to 0.9 g</td>
+<td>No human data exists under 1 g (it is unknown whether long exposure to gravity between 0 and 1 g is tolerable); Mars (0.38 g) and the Moon (0.17 g) are the lowest levels any plan treats as a long stay, so the Green edge sits just under Mars and the boots edge just over the Moon; the Blue edge is the high side's 1.25 g read the other way (1 / 1.25 = 0.8, a little wider); the tether edge is where a standing jump of about 2.5 m/s leaves a body of a few kilometers (a fixed gravity edge here, where the rule reads each body's own radius)</td>
+<td>a census in which Mars needs a rig, or a world under 0.75 g is Blue</td>
+<td>Blue 0.9 g and Green 0.5 g (Boss's other card option)</td>
+<td>Boss 4:43 PM EST 12-18 (option 1, Blue 0.75 g, rig 0.38 g, boots 0.2 g); the rig edge is 0.37 g so that Mars (0.378 g) itself needs no rig, which is what the card's 'down to Mars' says</td>
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
@@ -35347,6 +35373,36 @@ main{padding:16px 16px 60px}}
 <td>predicted only</td>
 <td>-</td>
 <td>no data</td>
+</tr>
+<tr>
+<td>DM1</td>
+<td>P</td>
+<td>T9</td>
+<td>L4</td>
+<td><code>tuning.PLANET_MATERIAL_FACTOR_BASE</code> 1.5 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 1.5 to the power of the Planet Material setting (-10 to +10: 1/58 to 58 times); the factor multiplies the disk's drawn scatter (<code>planet_mass.material_scale</code>, <code>planet_architecture.build</code>), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was</td>
+<td>base 1.2 to 2; setting -10 to +10</td>
+<td>every planet, belt and trojan body of a system made under a setting other than 0</td>
+<td>a census at the default setting is unchanged; a census at an extreme that shows planet counts or masses outside what a disk 1.5 times lighter or heavier per step gives (the disk scatter itself is 0.7 dex, <code>DISK_SOLIDS_SCATTER_DEX</code>)</td>
+<td>a measured link between a disk's mass and its planets' count and masses at fixed star mass and metallicity</td>
+<td>Boss, 5:12 AM EST 2026-12-18 (a scale beside the physics, like the Life Abundance and Rogue planets); Boss widened the range to -10 to +10 (1:49 PM EST 2026-12-18) and the sweep of the whole range set the base: 2 per step left nothing forming under -6 and no planet growth past +6, 1.5 puts the useful span over the slider; the factor is a first-pass base and the stand-in it scales is the disk's solids, whose physics is unchanged; test_planet_material</td>
+<td>predicted only</td>
+<td>-</td>
+<td>no data</td>
+</tr>
+<tr>
+<td>DM2</td>
+<td>T</td>
+<td>T7</td>
+<td>L0</td>
+<td><code>tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT</code> 1.5 (GEN.2076): an inner system's planet mass scale goes with the Planet Material factor (DM1) to the 3/2 power, the isolation mass law (<code>formation.isolation_mass_kg</code>, mass as the solids' surface density to the 3/2) the outer chain already follows; the inner system's registered scale follows the disk's scatter hardly at all (<code>INNER_PLANET_MASS_DISK_EXPONENT</code> 0.017), so without it the slider would leave the Kepler-like planets where they were</td>
+<td>exponent 1 to 2</td>
+<td>the inner system of every star made under a setting other than 0</td>
+<td>a census at an extreme that shows inner planets far from 1.84 times (+1 step) or 0.54 times (-1 step) the baseline mass scale</td>
+<td>a measured link between a disk's mass and its inner planets' masses</td>
+<td>design: the isolation mass law, as in the registered outer chain; no change at the default setting; test_planet_material</td>
+<td>predicted only</td>
+<td>-</td>
+<td>-</td>
 </tr>
 </tbody>
 </table></div>

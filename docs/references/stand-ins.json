@@ -2399,6 +2399,28 @@
           "fields": [
             [
               "The range",
+              "-10 to 10"
+            ],
+            [
+              "Source",
+              "Boss, 5:12 AM EST 2026-12-18; a complete stand-in whose factor base is a first-pass value to be calibrated by census"
+            ]
+          ],
+          "id": "--disk-material",
+          "key": "6.3a:--disk-material",
+          "kind": "P",
+          "slug": "6-3a-disk-material",
+          "tier": "T4",
+          "tier_code": "T4",
+          "tweak": "L4",
+          "unread": null,
+          "what": "--disk-material: -10 to 10"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "The range",
               "science, sparse, scattered, plentiful, abundant"
             ],
             [
@@ -12407,7 +12429,7 @@
           "fields": [
             [
               "What it is",
-              "protection_limits frame_gravity_rec_g 1.25, frame_gravity_g 1.5, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036): the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs"
+              "protection_limits antigravity_rec_g 1.25, antigravity_g 1.5, frame_gravity_g 2, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036, GEN.2083): the high side of the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists an antigravity rig and a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a rig or frame it needs"
             ],
             [
               "The range it moves in",
@@ -12438,7 +12460,49 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "protection_limits frame_gravity_rec_g 1.25, frame_gravity_g 1.5, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036): the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a frame it needs"
+          "what": "protection_limits antigravity_rec_g 1.25, antigravity_g 1.5, frame_gravity_g 2, vehicle_gravity_g 3 and gravity_outer_g 30 (GEN.2036, GEN.2083): the high side of the gravity band of the Pressure domain (Bands.gravity: Blue to 1.25 g, Green to 1.5 g, Yellow to 3 g, 0 at 30 g), the same rows the equipment line lists an antigravity rig and a powered frame from (recommended, required, vehicle only), so a Blue or Green world never lists a rig or frame it needs"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2083: the low-gravity edges (0.75 blue, 0.37 rig, 0.2 boots, 0.03 tether) are Boss's choice; no rated catalogue of worlds exists to fit them"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "protection_limits gravity_blue_low_g 0.75, gravity_green_low_g 0.37, gravity_boots_g 0.2, gravity_tether_g 0.03 and gravity_outer_low_g 0.003 (GEN.2083): the low side of the gravity band (Bands.gravity: Blue from 0.75 g, Green from 0.37 g, Yellow from 0.03 g, 0 at 0.003 g), the same rows the equipment line lists a gravity rig (under 0.37 g), magnetic boots (under 0.2 g) and the vehicle and tether (under 0.03 g) from"
+            ],
+            [
+              "The range it moves in",
+              "Blue edge 0.5 to 0.9 g"
+            ],
+            [
+              "Where it holds",
+              "No human data exists under 1 g (it is unknown whether long exposure to gravity between 0 and 1 g is tolerable); Mars (0.38 g) and the Moon (0.17 g) are the lowest levels any plan treats as a long stay, so the Green edge sits just under Mars and the boots edge just over the Moon; the Blue edge is the high side's 1.25 g read the other way (1 / 1.25 = 0.8, a little wider); the tether edge is where a standing jump of about 2.5 m/s leaves a body of a few kilometers (a fixed gravity edge here, where the rule reads each body's own radius)"
+            ],
+            [
+              "What would show it wrong",
+              "a census in which Mars needs a rig, or a world under 0.75 g is Blue"
+            ],
+            [
+              "What replaces it",
+              "Blue 0.9 g and Green 0.5 g (Boss's other card option)"
+            ],
+            [
+              "Evidence",
+              "Boss 4:43 PM EST 12-18 (option 1, Blue 0.75 g, rig 0.38 g, boots 0.2 g); the rig edge is 0.37 g so that Mars (0.378 g) itself needs no rig, which is what the card's 'down to Mars' says"
+            ]
+          ],
+          "id": "LF77",
+          "key": "6.19:LF77",
+          "kind": "P",
+          "slug": "6-19-lf77",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
+          "unread": null,
+          "what": "protection_limits gravity_blue_low_g 0.75, gravity_green_low_g 0.37, gravity_boots_g 0.2, gravity_tether_g 0.03 and gravity_outer_low_g 0.003 (GEN.2083): the low side of the gravity band (Bands.gravity: Blue from 0.75 g, Green from 0.37 g, Yellow from 0.03 g, 0 at 0.003 g), the same rows the equipment line lists a gravity rig (under 0.37 g), magnetic boots (under 0.2 g) and the vehicle and tether (under 0.03 g) from"
         },
         {
           "burn_down": [
@@ -76689,6 +76753,86 @@
           "tweak": "L4",
           "unread": null,
           "what": "tuning.LIFE_ENERGY_DEFAULT 0.4 (GEN.2074): the Life Abundance setting a galaxy takes when its plan leaves it on Auto, an energy factor of 1.32"
+        },
+        {
+          "burn_down": [
+            "no data",
+            "-",
+            "the factor base is Boss's scale (GEN.2076, range -10 to +10 on 1:49 PM EST 2026-12-18), first set by the sweep at 1.5 per step; no measurement links a disk's mass to its planets' count and masses at fixed star mass and metallicity beyond the registered disk-solids scatter; tier T9 stays"
+          ],
+          "fields": [
+            [
+              "What it is",
+              "tuning.PLANET_MATERIAL_FACTOR_BASE 1.5 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 1.5 to the power of the Planet Material setting (-10 to +10: 1/58 to 58 times); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
+            ],
+            [
+              "The range it moves in",
+              "base 1.2 to 2; setting -10 to +10"
+            ],
+            [
+              "Where it holds",
+              "every planet, belt and trojan body of a system made under a setting other than 0"
+            ],
+            [
+              "What would show it wrong",
+              "a census at the default setting is unchanged; a census at an extreme that shows planet counts or masses outside what a disk 1.5 times lighter or heavier per step gives (the disk scatter itself is 0.7 dex, DISK_SOLIDS_SCATTER_DEX)"
+            ],
+            [
+              "What replaces it",
+              "a measured link between a disk's mass and its planets' count and masses at fixed star mass and metallicity"
+            ],
+            [
+              "Evidence",
+              "Boss, 5:12 AM EST 2026-12-18 (a scale beside the physics, like the Life Abundance and Rogue planets); Boss widened the range to -10 to +10 (1:49 PM EST 2026-12-18) and the sweep of the whole range set the base: 2 per step left nothing forming under -6 and no planet growth past +6, 1.5 puts the useful span over the slider; the factor is a first-pass base and the stand-in it scales is the disk's solids, whose physics is unchanged; test_planet_material"
+            ]
+          ],
+          "id": "DM1",
+          "key": "6.303:DM1",
+          "kind": "P",
+          "slug": "6-303-dm1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L4",
+          "unread": null,
+          "what": "tuning.PLANET_MATERIAL_FACTOR_BASE 1.5 (GEN.2076): the solids of a star's disk that its planets, belts and trojans are built from are multiplied by 1.5 to the power of the Planet Material setting (-10 to +10: 1/58 to 58 times); the factor multiplies the disk's drawn scatter (planet_mass.material_scale, planet_architecture.build), as a heavier or lighter disk of the same star does, and the inner system's mass scale (DM2), so the draws are the same at every setting; 0, the default, is the physics as it was"
+        },
+        {
+          "burn_down": null,
+          "fields": [
+            [
+              "What it is",
+              "tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT 1.5 (GEN.2076): an inner system's planet mass scale goes with the Planet Material factor (DM1) to the 3/2 power, the isolation mass law (formation.isolation_mass_kg, mass as the solids' surface density to the 3/2) the outer chain already follows; the inner system's registered scale follows the disk's scatter hardly at all (INNER_PLANET_MASS_DISK_EXPONENT 0.017), so without it the slider would leave the Kepler-like planets where they were"
+            ],
+            [
+              "The range it moves in",
+              "exponent 1 to 2"
+            ],
+            [
+              "Where it holds",
+              "the inner system of every star made under a setting other than 0"
+            ],
+            [
+              "What would show it wrong",
+              "a census at an extreme that shows inner planets far from 1.84 times (+1 step) or 0.54 times (-1 step) the baseline mass scale"
+            ],
+            [
+              "What replaces it",
+              "a measured link between a disk's mass and its inner planets' masses"
+            ],
+            [
+              "Evidence",
+              "design: the isolation mass law, as in the registered outer chain; no change at the default setting; test_planet_material"
+            ]
+          ],
+          "id": "DM2",
+          "key": "6.303:DM2",
+          "kind": "T",
+          "slug": "6-303-dm2",
+          "tier": "T7",
+          "tier_code": "T7",
+          "tweak": "L0",
+          "unread": null,
+          "what": "tuning.INNER_PLANET_MASS_MATERIAL_EXPONENT 1.5 (GEN.2076): an inner system's planet mass scale goes with the Planet Material factor (DM1) to the 3/2 power, the isolation mass law (formation.isolation_mass_kg, mass as the solids' surface density to the 3/2) the outer chain already follows; the inner system's registered scale follows the disk's scatter hardly at all (INNER_PLANET_MASS_DISK_EXPONENT 0.017), so without it the slider would leave the Kepler-like planets where they were"
         }
       ],
       "slug": "6-303-stand-ins-of-the-shape-of-a-star-s-own-comets-gen-595",
@@ -79223,7 +79367,7 @@
           "fields": [
             [
               "What it is",
-              "carbon_burial.oxygenic_net_mol_yr = S - min(W(p), S): the net organic sink of the oxygenic classes (all of S while no oxygen stands, R at the oxygen balance); no new number"
+              "carbon_burial.oxygenic_net_mol_yr = all of S while no oxygen stands, and min(R, S) once it stands (R the reductant flux; at the balance, at the fire limit and on the plateau alike, GEN.2031); no new number"
             ],
             [
               "The range it moves in",
@@ -79254,7 +79398,7 @@
           "tier_code": "T1",
           "tweak": "L0",
           "unread": null,
-          "what": "carbon_burial.oxygenic_net_mol_yr = S - min(W(p), S): the net organic sink of the oxygenic classes (all of S while no oxygen stands, R at the oxygen balance); no new number"
+          "what": "carbon_burial.oxygenic_net_mol_yr = all of S while no oxygen stands, and min(R, S) once it stands (R the reductant flux; at the balance, at the fire limit and on the plateau alike, GEN.2031); no new number"
         },
         {
           "burn_down": null,

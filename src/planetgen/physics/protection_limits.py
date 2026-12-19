@@ -81,7 +81,8 @@ LIMIT_ROWS = (
     Limit("dose_outer_sv_yr", 1000.0, "Sv/yr", "the score reaches 0 here", 1000.0, None),
     Limit("dose_single_year_sv", 0.05, "Sv", "ICRP's limit for any one year", 0.05, None),
     Limit("uv_lethal_index", 300.0, "x Earth", "a DNA-weighted UV dose from here is the unfiltered light of a star with no ozone layer "
-          "(280 to 356 times Earth's, radiation-model.md section 13): past it a hardened habitat (Red)", None, None),
+          "(280 to 356 times Earth's, radiation-model.md section 13): past it the score is Red and the gear is the full-cover suit, which stops ultraviolet "
+          "whole (`uv_suit_index`); no heavier gear is listed for ultraviolet", None, None),
     Limit("uv_outer_index", 3000.0, "x Earth", "the UV score reaches 0 here", None, None),
     # --- Survival equipment (GEN.655): where gear is required and where it is only recommended. The gear follows the
     # physics even where the score's bands are looser (Boss, 2026-10-23, decision B) ---
@@ -95,10 +96,19 @@ LIMIT_ROWS = (
     Limit("armoured_heat_c", 400.0, "C", "hotter than this an armored, thermal-capacitor suit (hours of sortie)", None, None),
     Limit("vehicle_heat_c", 500.0, "C", "hotter than this no suit exists: a vehicle", None, None),
     Limit("vehicle_pressure_kpa", 100_000.0, "kPa", "higher than this no suit exists: a vehicle", None, None),
-    Limit("frame_gravity_rec_g", 1.25, "g", "from here a powered frame is recommended, and the gravity score leaves Blue (the Blue edge of the Pressure domain's gravity band)", None, None),
-    Limit("frame_gravity_g", 1.5, "g", "from here a powered frame is required, and the gravity score is at the edge of Green", None, None),
+    # Gravity (GEN.2036, GEN.2083). The score's band and the gear's limits are the same rows. High side: an antigravity rig (light, easy to put on and keep on) from the Blue edge, a powered frame
+    # where the rig is not enough, a vehicle past it. Low side (Boss, 12-18; no human data exists under 1 g, so the edges are stand-ins, registry LF77): a gravity rig for gravity too low for
+    # healthy living, magnetic boots where a person cannot control an ascent, a tether and a vehicle where a standing jump leaves the body.
+    Limit("antigravity_rec_g", 1.25, "g", "from here an antigravity rig is recommended, and the gravity score leaves Blue (the Blue edge of the Pressure domain's gravity band)", None, None),
+    Limit("antigravity_g", 1.5, "g", "from here an antigravity rig is required, and the gravity score is at the edge of Green", None, None),
+    Limit("frame_gravity_g", 2.0, "g", "from here the rig is not enough: a powered frame is required (up to `vehicle_gravity_g`)", None, None),
     Limit("vehicle_gravity_g", 3.0, "g", "greater than this no suit or frame helps: a vehicle, and the gravity score is at the edge of Yellow", None, None),
     Limit("gravity_outer_g", 30.0, "g", "the Pressure domain's gravity score reaches 0 here, a decade past the vehicle limit (the rule of the other bands' outer edges)", None, None),
+    Limit("gravity_blue_low_g", 0.75, "g", "the least gravity that is Blue: below it a person does not live as well as under the 1 g that is the only level known to be well tolerated (1 / 1.25, taken a little wider)", None, None),
+    Limit("gravity_green_low_g", 0.37, "g", "the gravity score's Green edge on the low side, and where a gravity rig is required: just under Mars (0.38 g), the lowest gravity any plan treats as a long stay, so Mars itself needs no rig", None, None),
+    Limit("gravity_boots_g", 0.2, "g", "under this a person cannot control an ascent (the Moon, 0.17 g: a standing jump rises about six times as high): magnetic boots as well as the gravity rig", None, None),
+    Limit("gravity_tether_g", 0.03, "g", "under this a standing jump of about 2.5 m/s leaves a body of a few kilometers: a tether and a vehicle only, and the gravity score is at the edge of Yellow", None, None),
+    Limit("gravity_outer_low_g", 0.003, "g", "the Pressure domain's gravity score reaches 0 here on the low side, a decade under the tether limit", None, None),
     Limit("uv_blue_index", 3.0, "x Earth", "the score's Blue edge for ultraviolet: the DNA-weighted dose of Earth's own tropical high-altitude peak, which people live under (no clothing in the reason)", 3.0, None),
     Limit("uv_green_index", 10.0, "x Earth", "the score's Green edge for ultraviolet: fair skin burns in minutes at full sun (about 15 to 20 minutes at UV index 10, WHO) but shade, night and the angle of the star leave much of every day below it; a stand-in, tier educated guess from physics, tweak L3", 10.0, None),
     Limit("uv_cover_index", 3.0, "x Earth", "a DNA-weighted UV index from here: sun-cover clothing", None, None),

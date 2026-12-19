@@ -43,7 +43,7 @@ main{padding:16px 16px 60px}}
 <div class="layout">
 <nav id="nav" data-root="../../" data-here="design/habitability/survival-equipment-fields.html"><a href="../../index.html">Site index</a></nav>
 <main>
-<h1 id="survival-equipment-fields-a-combinable-body--filter--supply-system-for-the-habitability-index-gen655-db93">Survival equipment fields: a combinable Body + Filter + Supply system for the habitability index (GEN.655, DB.93)</h1><p class="meta">docs/design/habitability/survival-equipment-fields.md</p><details class="toc"><summary>On this page (37 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-short-version">1. The short version</a></li><li style="margin-left:0px"><a href="#2-bosss-decisions-737-pm-edt-2026-10-23">2. Boss's decisions (7:37 PM EDT 2026-10-23)</a></li><li style="margin-left:0px"><a href="#3-what-exists-today-and-what-it-cannot-say">3. What exists today, and what it cannot say</a></li><li style="margin-left:0px"><a href="#4-the-science-by-category">4. The science, by category</a></li><li style="margin-left:14px"><a href="#41-body-protection-what-shields-the-skin-and-the-body-from-pressure-heat-cold-and-chemistry">4.1 Body protection (what shields the skin and the body from pressure, heat, cold and chemistry)</a></li><li style="margin-left:14px"><a href="#42-air-filter-or-scrubber-what-is-taken-out-of-the-air-before-it-is-breathed">4.2 Air filter or scrubber (what is taken out of the air before it is breathed)</a></li><li style="margin-left:14px"><a href="#43-air-supply-where-the-breathing-gas-comes-from">4.3 Air supply (where the breathing gas comes from)</a></li><li style="margin-left:14px"><a href="#44-a-check-i-made-on-the-density-ceiling">4.4 A check I made on the density ceiling</a></li><li style="margin-left:14px"><a href="#45-radiation-what-a-person-cannot-wear">4.5 Radiation (what a person cannot wear)</a></li><li style="margin-left:0px"><a href="#5-the-slots-levels-thresholds-and-the-fields-that-feed-them">5. The slots: levels, thresholds and the fields that feed them</a></li><li style="margin-left:14px"><a href="#50-the-conditions-every-slot-reads-all-from-the-stored-row-unless-marked">5.0 The conditions every slot reads (all from the stored row unless marked)</a></li><li style="margin-left:14px"><a href="#51-slot-1-body-protection-eq_body-0-to-6-and-eq_body_kind">5.1 Slot 1: Body Protection (eq_body, 0 to 6, and eq_body_kind)</a></li><li style="margin-left:14px"><a href="#52-slot-2-air-filter-or-scrubber-three-parts-that-combine">5.2 Slot 2: Air Filter or Scrubber (three parts that combine)</a></li><li style="margin-left:14px"><a href="#53-slot-3-air-supply-eq_supply-0-to-4">5.3 Slot 3: Air Supply (eq_supply, 0 to 4)</a></li><li style="margin-left:14px"><a href="#54-slot-4-radiation-protection-eq_rad_suit-1-to-3-then-eq_shelter-1-or-2">5.4 Slot 4: Radiation Protection (eq_rad_suit 1 to 3, then eq_shelter 1 or 2)</a></li><li style="margin-left:14px"><a href="#55-regions-and-the-day-and-night-swing-decision-c-replaced">5.5 Regions and the day and night swing (decision C, replaced)</a></li><li style="margin-left:0px"><a href="#6-how-the-combination-is-built">6. How the combination is built</a></li><li style="margin-left:14px"><a href="#61-the-algorithm">6.1 The algorithm</a></li><li style="margin-left:14px"><a href="#62-the-name">6.2 The name</a></li><li style="margin-left:14px"><a href="#63-the-strip">6.3 The strip</a></li><li style="margin-left:14px"><a href="#64-required-or-recommended">6.4 Required or recommended</a></li><li style="margin-left:0px"><a href="#7-fields-to-store-and-how-they-are-served">7. Fields to store, and how they are served</a></li><li style="margin-left:0px"><a href="#8-relation-to-the-phi-6-domains-and-to-the-old-line">8. Relation to the PHI-6 domains and to the old line</a></li><li style="margin-left:14px"><a href="#81-domains">8.1 Domains</a></li><li style="margin-left:14px"><a href="#82-the-old-line-mapped-and-retired">8.2 The old line, mapped and retired</a></li><li style="margin-left:0px"><a href="#9-worked-examples-and-what-the-sample-shows">9. Worked examples and what the sample shows</a></li><li style="margin-left:14px"><a href="#91-named-worlds-old-line-against-new">9.1 Named worlds, old line against new</a></li><li style="margin-left:14px"><a href="#92-what-160-generated-systems-give-2261-rocky-planets-and-moons">9.2 What 160 generated systems give (2,261 rocky planets and moons)</a></li><li style="margin-left:14px"><a href="#93-species-and-tech-level-pop12">9.3 Species and tech level (POP.12)</a></li><li style="margin-left:0px"><a href="#10-what-it-touches">10. What it touches</a></li><li style="margin-left:0px"><a href="#11-proposed-items-numbers-for-todo-to-assign">11. Proposed items (numbers for TODO to assign)</a></li><li style="margin-left:0px"><a href="#12-evidence-notes">12. Evidence notes</a></li><li style="margin-left:0px"><a href="#13-files">13. Files</a></li><li style="margin-left:0px"><a href="#14-built-notes-gen655-db93">14. Built notes (GEN.655, DB.93)</a></li><li style="margin-left:0px"><a href="#15-bosss-follow-up-of-1125-pm-edt-2026-10-23-gen671-ux163">15. Boss's follow-up of 11:25 PM EDT 2026-10-23 (GEN.671, UX.163)</a></li><li style="margin-left:0px"><a href="#16-which-row-an-item-sits-under-gen702">16. Which row an item sits under (GEN.702)</a></li><li style="margin-left:0px"><a href="#17-hours-outside-in-a-day-gen768-boss-2026-10-24">17. Hours outside in a day (GEN.768, Boss 2026-10-24)</a></li></ul></details>
+<h1 id="survival-equipment-fields-a-combinable-body--filter--supply-system-for-the-habitability-index-gen655-db93">Survival equipment fields: a combinable Body + Filter + Supply system for the habitability index (GEN.655, DB.93)</h1><p class="meta">docs/design/habitability/survival-equipment-fields.md</p><details class="toc"><summary>On this page (38 headings)</summary><ul><li style="margin-left:0px"><a href="#1-the-short-version">1. The short version</a></li><li style="margin-left:0px"><a href="#2-bosss-decisions-737-pm-edt-2026-10-23">2. Boss's decisions (7:37 PM EDT 2026-10-23)</a></li><li style="margin-left:0px"><a href="#3-what-exists-today-and-what-it-cannot-say">3. What exists today, and what it cannot say</a></li><li style="margin-left:0px"><a href="#4-the-science-by-category">4. The science, by category</a></li><li style="margin-left:14px"><a href="#41-body-protection-what-shields-the-skin-and-the-body-from-pressure-heat-cold-and-chemistry">4.1 Body protection (what shields the skin and the body from pressure, heat, cold and chemistry)</a></li><li style="margin-left:14px"><a href="#42-air-filter-or-scrubber-what-is-taken-out-of-the-air-before-it-is-breathed">4.2 Air filter or scrubber (what is taken out of the air before it is breathed)</a></li><li style="margin-left:14px"><a href="#43-air-supply-where-the-breathing-gas-comes-from">4.3 Air supply (where the breathing gas comes from)</a></li><li style="margin-left:14px"><a href="#44-a-check-i-made-on-the-density-ceiling">4.4 A check I made on the density ceiling</a></li><li style="margin-left:14px"><a href="#45-radiation-what-a-person-cannot-wear">4.5 Radiation (what a person cannot wear)</a></li><li style="margin-left:0px"><a href="#5-the-slots-levels-thresholds-and-the-fields-that-feed-them">5. The slots: levels, thresholds and the fields that feed them</a></li><li style="margin-left:14px"><a href="#50-the-conditions-every-slot-reads-all-from-the-stored-row-unless-marked">5.0 The conditions every slot reads (all from the stored row unless marked)</a></li><li style="margin-left:14px"><a href="#51-slot-1-body-protection-eq_body-0-to-6-and-eq_body_kind">5.1 Slot 1: Body Protection (eq_body, 0 to 6, and eq_body_kind)</a></li><li style="margin-left:14px"><a href="#52-slot-2-air-filter-or-scrubber-three-parts-that-combine">5.2 Slot 2: Air Filter or Scrubber (three parts that combine)</a></li><li style="margin-left:14px"><a href="#52b-the-seventh-category-any-boss-12-18">5.2b The seventh category, Any (Boss, 12-18)</a></li><li style="margin-left:14px"><a href="#53-slot-3-air-supply-eq_supply-0-to-4">5.3 Slot 3: Air Supply (eq_supply, 0 to 4)</a></li><li style="margin-left:14px"><a href="#54-slot-4-radiation-protection-eq_rad_suit-1-to-3-then-eq_shelter-1-or-2">5.4 Slot 4: Radiation Protection (eq_rad_suit 1 to 3, then eq_shelter 1 or 2)</a></li><li style="margin-left:14px"><a href="#55-regions-and-the-day-and-night-swing-decision-c-replaced">5.5 Regions and the day and night swing (decision C, replaced)</a></li><li style="margin-left:0px"><a href="#6-how-the-combination-is-built">6. How the combination is built</a></li><li style="margin-left:14px"><a href="#61-the-algorithm">6.1 The algorithm</a></li><li style="margin-left:14px"><a href="#62-the-name">6.2 The name</a></li><li style="margin-left:14px"><a href="#63-the-strip">6.3 The strip</a></li><li style="margin-left:14px"><a href="#64-required-or-recommended">6.4 Required or recommended</a></li><li style="margin-left:0px"><a href="#7-fields-to-store-and-how-they-are-served">7. Fields to store, and how they are served</a></li><li style="margin-left:0px"><a href="#8-relation-to-the-phi-6-domains-and-to-the-old-line">8. Relation to the PHI-6 domains and to the old line</a></li><li style="margin-left:14px"><a href="#81-domains">8.1 Domains</a></li><li style="margin-left:14px"><a href="#82-the-old-line-mapped-and-retired">8.2 The old line, mapped and retired</a></li><li style="margin-left:0px"><a href="#9-worked-examples-and-what-the-sample-shows">9. Worked examples and what the sample shows</a></li><li style="margin-left:14px"><a href="#91-named-worlds-old-line-against-new">9.1 Named worlds, old line against new</a></li><li style="margin-left:14px"><a href="#92-what-160-generated-systems-give-2261-rocky-planets-and-moons">9.2 What 160 generated systems give (2,261 rocky planets and moons)</a></li><li style="margin-left:14px"><a href="#93-species-and-tech-level-pop12">9.3 Species and tech level (POP.12)</a></li><li style="margin-left:0px"><a href="#10-what-it-touches">10. What it touches</a></li><li style="margin-left:0px"><a href="#11-proposed-items-numbers-for-todo-to-assign">11. Proposed items (numbers for TODO to assign)</a></li><li style="margin-left:0px"><a href="#12-evidence-notes">12. Evidence notes</a></li><li style="margin-left:0px"><a href="#13-files">13. Files</a></li><li style="margin-left:0px"><a href="#14-built-notes-gen655-db93">14. Built notes (GEN.655, DB.93)</a></li><li style="margin-left:0px"><a href="#15-bosss-follow-up-of-1125-pm-edt-2026-10-23-gen671-ux163">15. Boss's follow-up of 11:25 PM EDT 2026-10-23 (GEN.671, UX.163)</a></li><li style="margin-left:0px"><a href="#16-which-row-an-item-sits-under-gen702">16. Which row an item sits under (GEN.702)</a></li><li style="margin-left:0px"><a href="#17-hours-outside-in-a-day-gen768-boss-2026-10-24">17. Hours outside in a day (GEN.768, Boss 2026-10-24)</a></li></ul></details>
 <p>Research thread &quot;Survival equipment fields&quot;. Written for Boss's message of 6:56 PM EDT 2026-10-23: &quot;change the equipment system to be a +/- system where we just combine the different things a person could need and then derive a name from that. Categories of equipment are: Body Protection (like a suit, the lowest kind of suit that fits the environment) / Air Filter or Scrubber / Air Supply. Research first and give me a suggestion for the equipment fields for a world's habitability index to provide an accurate idea of survival equipment for the planet based on the possible needs.&quot;</p>
 <p><strong>Status.</strong> Built in 8.1 (GEN.655 the equipment module and its inputs, DB.93 the columns, API object and migration 0136; GEN.656 the regional temperatures, migration 0137, section 5.5). This page was the design draft of 2026-10-23, revised with Boss's answers (section 2); where the build differs from the draft, the difference is in section 14. Still to come, each its own item: the chips (UX.154), the wiring of the toxic-species rows to the stored gases (GEN.657, the limits are verified; the wiring waits for the generation lock, section 14) and the dust input's toxicity half (GEN.658 built the loading half; toxicity waits for the surface composition to be stored, GEN.441). The numbers in sections 8 and 9 come from a scratch prototype run against the repo's own physics on 17 named worlds and on 2,261 planets and moons from 160 generated systems; the module's own tests (<code>tests/test_equipment.py</code>) hold the named worlds. Values marked DESIGN are planetGen defaults meant to be tuned by a sweep; values marked RECALLED are from memory and must be checked against the source before they are leaned on; section 12 says which is which.</p>
 <h2 id="1-the-short-version">1. The short version</h2>
@@ -479,13 +479,13 @@ main{padding:16px 16px 60px}}
 <td>4</td>
 <td>pressure suit</td>
 <td>counterpressure or gas-pressurised suit (a 30 kPa shell) with thermal control</td>
-<td>P below 14.3 kPa (mask_min); the form is counterpressure from 6.3 to 14.3 and full gas-pressurised below 6.3 (armstrong)</td>
+<td>P below 16 kPa (<code>suit_required_kpa</code>, recommended from 20); the form is counterpressure from 6.3 to 16 and full gas-pressurised below 6.3 (armstrong)</td>
 </tr>
 <tr>
 <td>5</td>
 <td>armoured suit</td>
 <td>rigid suit that keeps 1 atm inside, thermal-capacitor class</td>
-<td>P over 10,000 kPa (pressure_hyperbaric_max); T over 400 C (Venus class, sorties of hours) (DESIGN)</td>
+<td>best-mix breathing-gas density over 10 g/L (<code>density_max_g_l</code>, recommended from 6; about 5,850 kPa at 20 C); T over 400 C (Venus class, sorties of hours) (DESIGN)</td>
 </tr>
 <tr>
 <td>6</td>
@@ -510,7 +510,7 @@ main{padding:16px 16px 60px}}
 <td>Low pressure</td>
 <td>pressure suit from 20 down to 16 kPa</td>
 <td>pressure suit below 16 kPa</td>
-<td>a mask on pure oxygen is unusable below 16 to 20 kPa (notes; index design 7.2). The score keeps its 14.3 kPa Green edge</td>
+<td>a mask on pure oxygen is unusable below 16 to 20 kPa (notes; index design 7.2). The score's own Green edge is the Everest summit's 33.7 kPa, never the gear's</td>
 </tr>
 <tr>
 <td>Cold</td>
@@ -531,16 +531,22 @@ main{padding:16px 16px 60px}}
 <td>work capacity halves at 6 g/L, ventilation fails at 10</td>
 </tr>
 <tr>
-<td>Gravity</td>
-<td>powered frame from 1.25 to 1.5 g</td>
-<td>from 1.5 g (vehicle only over 3 g)</td>
-<td>DESIGN</td>
+<td>Gravity (high)</td>
+<td>antigravity rig from 1.25 to 1.5 g</td>
+<td>antigravity rig from 1.5 to 2 g, powered frame from 2 to 3 g (vehicle only over 3 g)</td>
+<td>DESIGN (GEN.2083)</td>
+</tr>
+<tr>
+<td>Gravity (low)</td>
+<td>none</td>
+<td>gravity rig under 0.37 g, with magnetic boots under 0.2 g (vehicle and tether under 0.03 g)</td>
+<td>DESIGN stand-ins, no human data under 1 g (GEN.2083, registry LF77)</td>
 </tr>
 </tbody>
 </table></div>
 <p><strong>Radiation suit levels</strong> (shielded garment, storm vest, hardened suit) sit in their own slot (5.4); a hardened suit hardens whatever suit the world needs (&quot;hardened pressure suit&quot;).</p>
-<p>Add-on <code>eq_mobility</code>: a powered frame (recommended from 1.25 g, required from 1.5 to 3 g, DESIGN).</p>
-<p>New limits-table rows: <code>armoured_heat_c</code> 400, <code>vehicle_heat_c</code> 500, <code>frame_gravity_g</code> 1.5, <code>vehicle_gravity_g</code> 3.0, <code>uv_cover_index</code> 3, <code>uv_suit_index</code> 30, <code>corrosive_ph_low</code> 2, <code>corrosive_ph_high</code> 12, <code>vehicle_pressure_kpa</code> 100,000.</p>
+<p>Add-on <code>eq_mobility</code> (GEN.2083): 0 none; 1 an antigravity rig recommended (1.25 to 1.5 g); 5 an antigravity rig required (1.5 to 2 g); 2 a powered frame required (2 to 3 g); 3 a gravity rig required (under 0.37 g); 4 a gravity rig and magnetic boots required (under 0.2 g). The rigs are light and easy to put on and keep on; a frame is not. A body under 0.03 g or over 3 g has the vehicle in the Body slot (a body under 0.03 g also has the rig and boots). The edges are the rows of <code>protection_limits</code> that the gravity band of the Pressure domain reads, so the score and the gear cannot disagree (Bands.gravity).</p>
+<p>New limits-table rows: <code>armoured_heat_c</code> 400, <code>vehicle_heat_c</code> 500, <code>antigravity_rec_g</code> 1.25, <code>antigravity_g</code> 1.5, <code>frame_gravity_g</code> 2.0, <code>vehicle_gravity_g</code> 3.0, <code>gravity_blue_low_g</code> 0.75, <code>gravity_green_low_g</code> 0.37, <code>gravity_boots_g</code> 0.2, <code>gravity_tether_g</code> 0.03, <code>gravity_outer_low_g</code> 0.003, <code>uv_cover_index</code> 3, <code>uv_suit_index</code> 30, <code>corrosive_ph_low</code> 2, <code>corrosive_ph_high</code> 12, <code>vehicle_pressure_kpa</code> 100,000.</p>
 <h3 id="52-slot-2-air-filter-or-scrubber-three-parts-that-combine">5.2 Slot 2: Air Filter or Scrubber (three parts that combine)</h3>
 <div class="table"><table>
 <thead>
@@ -628,6 +634,39 @@ main{padding:16px 16px 60px}}
 </tbody>
 </table></div>
 <p>The built table's acute values (0.05 kPa for H<sub>2</sub>S, 0.1 for CO) are looser than NIOSH's IDLH for H<sub>2</sub>S (100 ppm, 0.0101 kPa). Boss's rule of 2026-10-14 (the more permissive value wins) keeps 0.05; the table above shows both so the choice is visible.</p>
+<h3 id="52b-the-seventh-category-any-boss-12-18">5.2b The seventh category, Any (Boss, 12-18)</h3>
+<p>Every item belongs to a <strong>category</strong>: one of the six PHI-6 domains it answers (Pressure, Temperature, Air, Water, Radiation, Suitability; Water and Suitability list no gear of their own), or <strong>Any</strong>. An item whose <code>domains</code> (<code>equipment.Item.domains</code>, likeliest first, each once) hold more than one is Any: it is of no one domain's, since taking it away leaves several domains unanswered. The category is <code>equipment.Item.category</code>, and the API's <code>items</code> carry it as <code>category</code> beside <code>domain</code> (the first of <code>domains</code>) and <code>domains</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Any item</th>
+<th>Domains it serves</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pressure suit, armored suit, vehicle only (Body level 4 and up)</td>
+<td>its own stress, Pressure, Temperature, Air</td>
+</tr>
+<tr>
+<td>Heated sealed suit, heat-shielded suit (level 3; a chemical-barrier suit is Air alone, so it is not Any)</td>
+<td>its own stress and Air</td>
+</tr>
+<tr>
+<td>Hardened suit worn over a level 3 or heavier body (&quot;hardened pressure suit&quot;)</td>
+<td>the body's domains and Radiation</td>
+</tr>
+<tr>
+<td>Self-contained air, gas-mix mask (Supply 1 and 2)</td>
+<td>Air, Pressure, Temperature</td>
+</tr>
+<tr>
+<td>Hardened habitat</td>
+<td>Radiation, Pressure, Temperature, Air (a sealed place with its own air and climate under 300 g/cm2 of shielding)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A single-domain item stays in its domain's category: cooling and cold-weather clothing (Temperature), sun-cover clothing and the shielded garment, storm vest and shielded shelter (Radiation), the antigravity rig, gravity rig, magnetic boots and powered frame (Pressure, which carries gravity), the filters and the CO<sub>2</sub> scrubber (Air), the mixed-gas rig and isolated air (Pressure). An Any item is still listed under every domain row that is not Blue (<code>Item.rows</code>), so a Red Temperature row still says what answers it; the category only says that the same item answers other rows too.</p>
 <h3 id="53-slot-3-air-supply-eq_supply-0-to-4">5.3 Slot 3: Air Supply (<code>eq_supply</code>, 0 to 4)</h3>
 <div class="table"><table>
 <thead>
@@ -649,25 +688,25 @@ main{padding:16px 16px 60px}}
 <td>1</td>
 <td>gas-mix mask</td>
 <td>open mask that adds oxygen or dilutes it</td>
-<td>inspired O<sub>2</sub> under 8 kPa with P at or over 14.3 kPa; inspired O<sub>2</sub> over 50 kPa (to the 160 acute limit); P from 250 to 400 kPa (the Green band's mix mask)</td>
+<td>inspired O<sub>2</sub> under 8 kPa with P at or over 16 kPa; inspired O<sub>2</sub> over 50 kPa (to the 160 acute limit); P from 250 to 400 kPa (the Green band's mix mask)</td>
 </tr>
 <tr>
 <td>2</td>
 <td>own gas</td>
 <td>sealed full mask or suit on its own gas: hose, bottle or closed loop with its scrubber</td>
-<td>P under 14.3 kPa (a suit's loop); O<sub>2</sub> over 160 kPa; CO<sub>2</sub> over 5 kPa; any filterable gas over IDLH, or over 1,000 times its long-term limit; breathing air colder than -50 C or hotter than 140 C; and any time level 1 and a filter are both wanted (the open mask cannot be sealed for a filter)</td>
+<td>P under 16 kPa (a suit's loop); O<sub>2</sub> over 160 kPa; CO<sub>2</sub> over 5 kPa; any filterable gas over IDLH, or over 1,000 times its long-term limit; breathing air colder than -50 C or hotter than 140 C; and any time level 1 and a filter are both wanted (the open mask cannot be sealed for a filter)</td>
 </tr>
 <tr>
 <td>3</td>
 <td>mixed gas</td>
 <td>heliox or trimix at ambient pressure, density-managed</td>
-<td>P from 400 to 10,000 kPa</td>
+<td>P over 400 kPa (up to the density that makes it isolated air)</td>
 </tr>
 <tr>
 <td>4</td>
 <td>isolated</td>
 <td>the wearer breathes 101 kPa inside a rigid suit or vehicle</td>
-<td>P over 10,000 kPa; Body Protection 5 or 6</td>
+<td>best-mix density over 10 g/L; Body Protection 5 or 6</td>
 </tr>
 </tbody>
 </table></div>
@@ -768,14 +807,14 @@ main{padding:16px 16px 60px}}
 <li>Name and code are formed from the final slots (6.2). Nothing but the levels is stored.</li>
 </ol>
 <h3 id="62-the-name">6.2 The name</h3>
-<p>Two lists, each joined with &quot; + &quot; in Boss's order (Body, Filter parts, Supply, Shelter): <strong>Required: ...</strong> and <strong>Recommended: ...</strong>. A list with nothing in it is left out, and a world with nothing in either shows no equipment line (decision E). A powered frame goes after the body word; a radiation suit step joins the body word: &quot;pressure suit + storm vest&quot;, or &quot;hardened pressure suit&quot; (or &quot;hardened suit&quot; with no other suit).</p>
+<p>Two lists, each joined with &quot; + &quot; in Boss's order (Body, Filter parts, Supply, Shelter): <strong>Required: ...</strong> and <strong>Recommended: ...</strong>. A list with nothing in it is left out, and a world with nothing in either shows no equipment line (decision E). An antigravity rig, a gravity rig, magnetic boots or a powered frame goes after the body word; a radiation suit step joins the body word: &quot;pressure suit + storm vest&quot;, or &quot;hardened pressure suit&quot; (or &quot;hardened suit&quot; with no other suit).</p>
 <ul>
 <li>Body words by level and kind: 1 cold &quot;cold-weather clothing&quot;, heat &quot;cooling clothing&quot;, UV &quot;sun-cover clothing&quot;; 2 cold &quot;insulated suit&quot;, heat &quot;liquid-cooled suit&quot;, diving &quot;heated diving suit&quot;, UV &quot;full-cover suit&quot;; 3 cold &quot;heated sealed suit&quot;, heat &quot;heat-shielded suit&quot;, chemical &quot;chemical-barrier suit&quot;; 4 &quot;pressure suit&quot;; 5 &quot;armoured suit&quot;; 6 &quot;vehicle only&quot;.</li>
 <li>Filter words: &quot;dust filter&quot; (or &quot;dust-tight seals&quot; when Supply is 2 or more); &quot;gas filter&quot;, &quot;full-face gas filter&quot;, &quot;powered gas filter&quot;; &quot;CO2 scrubber&quot;.</li>
 <li>Supply words: &quot;gas-mix mask&quot;, &quot;self-contained air&quot;, &quot;mixed-gas rig&quot;, &quot;isolated air&quot;. Not named when the body already carries it (pressure suit, armoured suit).</li>
 <li>Radiation words: &quot;shielded garment&quot;, &quot;storm vest&quot;, &quot;hardened suit&quot;; &quot;shielded shelter&quot;, &quot;hardened habitat&quot;.</li>
 </ul>
-<p>The code lists required items, then recommended ones in brackets: <code>B&lt;level&gt;&lt;kind&gt; F&lt;dust&gt;&lt;gas&gt;&lt;co2&gt; S&lt;level&gt; H&lt;suit step&gt; R&lt;shelter level&gt;</code>, then <code>[...]</code> with only what is recommended. <code>H1</code> shielded garment, <code>H2</code> storm vest, <code>H3</code> hardened suit; <code>R1</code> shielded shelter, <code>R2</code> hardened habitat. Kind letters c cold, h heat, p pressure, x chemical, d diving, u UV, g gravity. Mars: <code>B4p F100 S2 [R2]</code>.</p>
+<p>The code lists required items, then recommended ones in brackets: <code>B&lt;level&gt;&lt;kind&gt; F&lt;dust&gt;&lt;gas&gt;&lt;co2&gt; S&lt;level&gt; M|A|L|L B H&lt;suit step&gt; R&lt;shelter level&gt;</code> (M a powered frame, A an antigravity rig, L a gravity rig, B magnetic boots), then <code>[...]</code> with only what is recommended. <code>H1</code> shielded garment, <code>H2</code> storm vest, <code>H3</code> hardened suit; <code>R1</code> shielded shelter, <code>R2</code> hardened habitat. Kind letters c cold, h heat, p pressure, x chemical, d diving, u UV, g gravity. Mars: <code>B4p F100 S2 [R2]</code>.</p>
 <h3 id="63-the-strip">6.3 The strip</h3>
 <p>Only listed items get a chip: a solid chip for required, an outlined chip for recommended. Nothing is drawn for a slot that needs nothing.</p>
 <pre><code>Mars        Body: pressure suit (required)   Filter: dust-tight seals (required)   Radiation: hardened habitat (recommended)
@@ -812,8 +851,8 @@ Earth       (no equipment line)
 </tr>
 <tr>
 <td><code>eq_mobility</code></td>
-<td>TINYINT 0 to 2</td>
-<td>powered frame, same encoding</td>
+<td>TINYINT 0 to 5</td>
+<td>gravity gear: 0 none, 1 antigravity rig recommended, 2 powered frame, 3 gravity rig, 4 gravity rig and magnetic boots, 5 antigravity rig (2 to 5 required)</td>
 </tr>
 <tr>
 <td><code>eq_dust</code></td>

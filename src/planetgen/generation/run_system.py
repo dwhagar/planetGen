@@ -133,6 +133,8 @@ def apply_tier_arguments(system_config, args):
         system_config.ABUNDANCE_TIER = args.class_m
     if getattr(args, "life_energy", None):        # GEN.2074: 0 and Auto set nothing
         system_config.LIFE_ENERGY = args.life_energy
+    if getattr(args, "disk_material", None):        # GEN.2076: 0 and Auto set nothing
+        system_config.DISK_MATERIAL = args.disk_material
     if getattr(args, "comet_abundance", None) is not None:
         system_config.COMET_TIER = args.comet_abundance
     return system_config

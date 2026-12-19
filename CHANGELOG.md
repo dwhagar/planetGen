@@ -2,6 +2,82 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5224+db291.gen150.api15] - 2026-12-19
+
+**Headline:** A world's colors now follow the gear a person needs there (Blue means no gear, Green only light clothing, anything with a mask or a suit is Yellow at best), and gravity has a low side with a gravity rig and magnetic boots, plus a lighter antigravity rig on the high side.
+
+### Changed
+- **Each domain's color is capped by its required equipment (GEN.2082).** Pressure is Yellow at best for any pressure or diving suit, any air supply or any gravity gear, and Red for a vehicle. Temperature is Green with cold-weather or cooling clothes, Yellow with a heavier suit, Red past that. Air is Green with a dust filter required, a gas filter or a scrubber, a self-contained supply, and Yellow with chemical protection. Radiation is Green with a radiation suit or ultraviolet clothing and Yellow with a shelter or a full-cover suit; a recommended dust filter alone does not stop Blue, any other recommended gear holds a domain at Green. `equipment.domain_caps` holds the rule and `habitability.core_scores` applies it.
+- **The overall color follows the whole kit (GEN.2082).** A human's Suitability is held under the weight class of the whole kit (`equipment.kit_ceiling`: Blue for none, Green for light or recommended gear, Yellow for a mask, a suit, a filter or a shelter, Red for a heavy suit or a hardened habitat). The kit is also reported (`equipment.kit`, `summary()["kit"]`): which items are shared by several domains (Any) and which are of one. A species' own Suitability keeps the domain caps and not the kit ceiling. The items nest already (a body level carries the lower ones, a pressure suit carries its own air), so no item of the line is dropped by finding common gear; the algorithm reports the sharing and the ceiling.
+- **Gravity gear has more steps (GEN.2083).** `eq_mobility` runs 0 to 5: 1 an antigravity rig recommended, 2 a powered frame, 3 a gravity rig, 4 a gravity rig and magnetic boots, 5 an antigravity rig. The gravity rig and the antigravity rig are light and easy to put on and keep on. The high side: 1.25 g recommended rig, 1.5 g required rig, 2 g powered frame, 3 g vehicle. The old `frame_gravity_rec_g` limit is gone.
+
+### Added
+- **A low-gravity band (GEN.2083).** Blue from 0.75 g, Green down to 0.37 g (Mars, at 0.378 g, needs no rig), a gravity rig below that so a person can easily move to heavier gravity, a gravity rig and magnetic boots under 0.2 g (the Moon), Red under 0.03 g where a jump leaves the body (a vehicle). Pressure's score reads the gravity from both sides. Stand-in rows LF76 (high side) and LF77 (low side), help pages for the three rigs, and three equipment ticks (`antigravity_rig`, `gravity_rig`, `magnetic_boots`).
+
+generation-affects: derived
+generation-output: changed
+
+## [8.0.5223+db291.gen150.api15] - 2026-12-19
+
+**Headline:** The equipment line has a seventh category, Any, for gear that answers several domains at once, and the UV wording and the equipment design doc now agree with the code.
+
+### Changed
+- **A seventh equipment category, Any.** An equipment item of more than one PHI-6 domain (a pressure suit, which also keeps out the cold and the bad air; a self-contained air supply; a hardened habitat) is now of the category `Any` (`equipment.ANY`, `Item.category`). `GET /api/systems/<id>` gives each item a `category` beside `domain` and `domains` (additive, so the API version stays). The property sheet's equipment rows say "any: pressure and temperature and air" where they said the domains alone, and the habitability page's equipment rule names the category. The hardened habitat now serves the Pressure, Temperature and Air domains as well as Radiation, so it is listed under each of their rows when they are not Blue (it was under Radiation only). An item's domain list no longer holds a domain twice.
+
+### Added
+- **A design for equipment-capped colors.** `docs/design/habitability/equipment-limits-and-colors.md` sets out the caps Boss asked for (any pressure or gravity gear is Yellow at best, Blue needs no gear), a low-gravity band with a gravity rig and magnetic boots, and the shared overall kit; nothing in it is built.
+
+### Fixed
+- **The ultraviolet gear text named a hardened habitat the equipment line never lists.** The `uv_lethal_index` limit and the radiation description said ultraviolet past 300 times Earth's needs a hardened habitat, and a Yellow ultraviolet world a shielded shelter, while `equipment.py` lists sun-cover clothing from 3 and a full-cover suit from 30 times (a suit stops ultraviolet whole). The text now says that.
+- **The survival equipment design doc disagreed with the code in six places.** An armored suit and isolated air start at a breathing-gas density of 10 g/L (recommended from 6 g/L), not at 10,000 kPa; the pressure suit and the first mask limits are 16 kPa (recommended from 20), not 14.3; mixed gas starts at 400 kPa and has no upper edge.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5222+db291.gen150.api15] - 2026-12-19
+
+**Headline:** The package names its license as the SPDX expression CC0-1.0 and no longer carries the deprecated `License ::` classifier, so building or installing it prints no license deprecation warning.
+
+### Fixed
+
+- OPS.422 (bug): building the package with a current setuptools printed "License classifiers are deprecated" (the `License :: CC0 1.0 Universal` classifier beside the license) three times. `setup.py` now gives `license_expression='CC0-1.0'` (PEP 639, the valid SPDX identifier of the same license; the license itself is unchanged), drops the classifier and keeps `license_files=('LICENSE.md',)`. `pyproject.toml` asks for `setuptools>=77.0.0`, the first release that reads a license expression. The built wheel carries `License-Expression: CC0-1.0` and `licenses/LICENSE.md`.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5221+db291.gen150.api15] - 2026-12-19
+
+**Headline:** `scripts/run-full-suite.sh --production-db` runs the full suite on a test machine's own site MySQL, Redis and dataset folder.
+
+### Added
+
+- `scripts/run-full-suite.sh --production-db` (or `PGSUITE_PRODUCTION_DB=1`, default off): for a test machine or VM that already runs a planetGen site. It lifts the refusal for a machine whose MySQL holds a planetGen database, makes no `pgsuite` user and starts no Redis of its own: the tests use the site's MySQL login and Redis URL (from `config.json`, with `PLANETGEN_CONFIG_FILE` and the `PLANETGEN_MYSQL_*` and `PLANETGEN_REDIS_URL` variables over it) and the site's dataset folder. It prints one warning line and the servers it will use, never the password, and gives the site's MySQL user `ALL ON *.* WITH GRANT OPTION` when the tests need it. The tests still build and drop only their own `pgtest_*`, `planetgen_test_*`, `planetgen_a11y_*` and `planetgen_twice_*` databases; the site's `planetgen` and `planetgen_control` tables are never read or changed, and Redis databases 1 to 15 are emptied (database 0 is left alone). `docs/reference/testing.md` says what it cannot do.
+
+generation-affects: none
+generation-output: unchanged
+
+## [8.0.5220+db291.gen150.api15] - 2026-12-19
+
+**Headline:** A new Planet Material slider in the Census section scales the solids a star's disk builds its planets from, from about 1/58 to 58 times, in whole steps.
+
+### Added
+- **Planet Material (GEN.2076).** A Census dial beside Life Abundance, -10 to +10 in whole steps (`--disk-material`). The factor is 1.5 to the power of the setting (+10 is about 58 times the disk, -10 about 1/58): it multiplies the solids of the star's disk, which the planets, belts and trojans of the system are built from, as a heavier or lighter disk of the same star does, and the mass of the inner planets with it (the isolation mass law, to the 3/2 power). 0 is the physics as it was and the default, so a galaxy planned on Auto and a stand-alone system are unchanged. The draws are the same at every setting. Nothing is forced: no planet, count or mass. A complete stand-in (stand-ins DM1, tier T9, tweak L4, and DM2, tier T7, tweak L0).
+
+## [8.0.5219+db291.gen150.api15] - 2026-12-19
+
+**Headline:** A generation run no longer waits for ever for a stage whose opening died with its supervisor, and the Queue page can clear every run, held ones too.
+
+### Fixed
+
+- A generation run no longer waits for ever at "Waiting for the plan of stage N: job opening of stage ... is running" after the opening of a stage dies with its supervisor. The follower had stopped asking for a supervisor while a stage was marked as being opened, so nothing ever started one to settle the dead opening; it asks every few seconds now, and a supervisor that settles a dead opening takes the mark off the run.
+- The opening of a stage says how far it is while it works: the cluster field's parts done out of all (every 15 seconds) and when it starts reading the stored galaxy, where it said nothing for as long as it took.
+- A warm-up page that answers 503 because a generation run is changing the galaxy waits for the run to end (polling every 15 seconds) and asks again, instead of being counted as a failed page.
+- A stage has one number: the run record, the run list and the log all count it in the command's whole list (23 stages, not 20 queued plus 3 inline).
+
+### Added
+
+- The Queue page has "Clear ALL runs (held ones too)": it cancels every run that is not over, held ones included, and deletes every run's record (`POST /api/admin/work/clear-all`). "Clear finished runs" leaves live and held runs behind.
+
 ## [8.0.5218+db291.gen150.api15] - 2026-12-18
 
 **Headline:** A moon the size rule dropped no longer comes back, bare, when the integration of its planet's moon history fails
