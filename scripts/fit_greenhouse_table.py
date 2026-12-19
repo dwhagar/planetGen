@@ -971,7 +971,7 @@ def runtime_ratio(sample):
     return greenhouse_table.log_ratio(greenhouse_table.features(partials, gravity, flux, share, pressure_aloft))
 
 
-def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=False, pairs=None):
+def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=False, pairs=None, unchanged_only=False):
     """The feature matrix and the target `ln(T_s / T_e)` of the converged samples of `name`. With `distill` (a network), every sample the model was not asked about
     (not in the jsonl) that the starting file puts at `distill_from_k` or hotter (a set held whole, `hold`, also takes the airs above the model's top pressure, which the network reads at its edge, GEN.1854) (the airs `solve --cool-below` leaves out, which cost minutes each) takes that network's own
     answer as its target (GEN.1304); the cool ones it was not asked about are a random part of the set (`solve` takes them in a random order) and are left out."""
@@ -1011,7 +1011,8 @@ def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=Fal
         else:
             held_index = [index for index, sample in enumerate(samples)
                           if index not in asked and (hold or sum(sample[0].values()) <= greenhouse_table.PRESSURE_MAX_PA) and (hold or not temperate_wet(sample))
-                          and (hold or greenhouse_table.warming(*sample).surface_temperature_k >= distill_from_k)]
+                          and (hold or greenhouse_table.warming(*sample).surface_temperature_k >= distill_from_k)
+                          and not (unchanged_only and column_changed(sample))]
             held_airs = [samples[index] for index in held_index]
             answers = None
             if held_airs:
@@ -1025,6 +1026,8 @@ def load(work, name, distill=None, distill_from_k=340.0, hold=False, runtime=Fal
             held = np.array([greenhouse_table.features(*sample) for sample in held_airs])
             rows.extend(held)
             targets.extend(answers)
+    if not rows:
+        return np.zeros((0, len(greenhouse_table.FEATURE_NAMES))), np.zeros(0)
     return np.array(rows), np.array(targets)
 
 
@@ -1327,7 +1330,7 @@ def fit(args):
     pairs, loaded, offset = [], [], 0
     for name in args.train:
         local = []
-        loaded.append(load(args.work, name, start if args.distill else None, hold=name in args.hold, runtime=args.runtime_hold, pairs=local))
+        loaded.append(load(args.work, name, start if args.distill else None, hold=name in args.hold, runtime=args.runtime_hold, pairs=local, unchanged_only=args.unchanged_only))
         pairs.extend((a + offset, b + offset) for a, b in local)
         offset += len(loaded[-1][1])
     features, targets = np.concatenate([f for f, _ in loaded]), np.concatenate([t for _, t in loaded])
@@ -1403,6 +1406,7 @@ def main():
     parser.add_argument("--sweep-airs", default=None, help="fixture: a pickle of the radiation sweep's airs `(partials, gravity, flux, class, seed)` kept under `sweep` for the doubling check")
     parser.add_argument("--near-file", default=None, help="slope: a pickle of `(partials, gravity, flux)` centers; `--count` bases are drawn around each (GEN.1894: the airs of the radiation sweep at which the table cooled the ground for twice the infrared gases)")
     parser.add_argument("--pair-boost", type=float, default=10.0, help="fit: how much more a doubled twin reading under its base air counts than the base air's own error (GEN.1854)")
+    parser.add_argument("--unchanged-only", action="store_true", help="fit with --distill: hold only the airs `column_changed` says the new column answers as the old one did (an air the new column can change and the model was not asked about is left out, never held at the old answer)")
     parser.add_argument("--distill", action="store_true", help="fit with --start: an air the model was not asked about takes the starting file's answer")
     args = parser.parse_args()
     os.makedirs(args.work, exist_ok=True)
