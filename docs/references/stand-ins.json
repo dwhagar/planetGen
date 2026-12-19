@@ -12865,7 +12865,7 @@
             ],
             [
               "Evidence",
-              "READ ([R5300: Table 1]: reduced volcanic and metamorphic gases, minus (3 plus or minus 1) x 10^12 mol O2 a year,; the same paper finds the mantle changes the H2 over CO2 ratio by only about 1.8 and metamorphic gases do not follow it; GEN.1789; earlier RECALLED [R1980])"
+              "READ ([R5300: Table 1]: reduced volcanic and metamorphic gases, minus (3 plus or minus 1) x 10^12 mol O2 a year,; the same paper finds the mantle changes the H2 over CO2 ratio by only about 1.8 and metamorphic gases do not follow it; GEN.1789; earlier RECALLED [R1980]; GEN.2085, 12-19: [R5425] sums the non-weathering sinks to 6.6 Tmol O2 a year (volcanic 1.5, metamorphic 3.1, submarine 0.8, seafloor Fe2+ 1.2), twice this row's 3, so the two sources span 3 to 6.6 and the range here is the low end of them; measured on 102 sea worlds whose oxygen rose, the count inside 16 to 35.4 kPa is highest at this value, 49 against 45 at half and 47 at 1.5 times, so it is kept)"
             ]
           ],
           "id": "BO2",
@@ -13105,7 +13105,7 @@
             ],
             [
               "Evidence",
-              "design"
+              "design; GEN.2085, 12-19: the sourced slope for a buffered gas is 0.5 per log unit ([R5421], equation S-26: H2 over H2O goes as the fugacity to the minus one half; the upper mantle rose 1.3 to 1.5 log units since the early Archean), while [R5425] reads the basalt Cr/V record as under 0.3 log units since 3.5 Ga; not changed, because the 172 generated bodies measured hold a median combined factor of 0.2 (most on the floor of the range) and a steeper slope moves almost none of them"
             ]
           ],
           "id": "BO8",

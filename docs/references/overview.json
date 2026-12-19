@@ -6,9 +6,9 @@
   "papers": {
     "books": 32,
     "datasets": 26,
-    "entries": 5302,
+    "entries": 5307,
     "with_arxiv": 1582,
-    "with_doi": 5054,
+    "with_doi": 5059,
     "without_doi": 248
   },
   "stand_ins": {
