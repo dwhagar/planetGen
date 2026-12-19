@@ -172,11 +172,15 @@ def _moves_of_list(conditions, found, relax):
 
 def moves_of(cls, found, relax=()):
     """`{value: widths}` the body would have to move to fit `cls`: the conditions in the domains `relax` are left out; the thermal quantities count as one value (the largest of their moves).
-    A class with alternatives (`FitClass.alternatives`, GEN.1910) takes the way that needs the fewest values moved, then the smallest total move."""
+    A class with alternatives (`FitClass.alternatives`, GEN.1910) takes the way that fits in the smallest cap tier, then needs the fewest values moved, then the smallest total move: the order
+    that ranks separate classes (`_order`), so that alternatives that were classes of their own (class M's cold, dry, wet and hot ends, GEN.2084) grade a body as those classes did."""
+    def rank(moves):
+        tier = tier_of(moves)
+        return (len(CAP_TIERS) if tier is None else tier, len(moves), sum(moves.values()))
     best = _moves_of_list(cls.when, found, relax)
     for conditions in cls.alternatives:
         moves = _moves_of_list(conditions, found, relax)
-        if (len(moves), sum(moves.values())) < (len(best), sum(best.values())):
+        if rank(moves) < rank(best):
             best = moves
     return best
 
@@ -290,11 +294,11 @@ LIMIT_DOMAINS = ("gravity", "air_amount")
 """tuple: The domains a hole body is judged without (GEN.1207, registry HC1): a body whose class is found only with its gravity and its air amount set aside is limited by
 another domain, digit 9 of the class code."""
 
-NEAREST_FAMILIES = ("M", "R", "P", "O", "H", "F", "G")
+NEAREST_FAMILIES = ("M", "F", "G")
 """tuple: The classes a body that fits none takes its nearest from (registry HC2): the ordinary worlds with air. A class with a narrow window (Y, Z, U, X) or one defined by an edge
 (B, V, K, N, L, E) is never the nearest of a body that missed all of them."""
 
-LIMITED_FAMILIES = ("M", "R", "P", "O", "H", "F", "G", "Y", "U", "X")
+LIMITED_FAMILIES = ("M", "F", "G", "Y", "U", "X")
 """tuple: The classes a body can be limited in (`class_code.LETTERS`, less Z): a class defined by its gravity or its air amount (B, V, K, N, Z, L, E) has those conditions as its
 own edges, so setting them aside would match it to everything."""
 

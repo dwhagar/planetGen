@@ -2,8 +2,13 @@
   "title": "Planet and moon classes as conditions of the finished body",
   "version": 2,
   "status": "the conditions of every class are its row of physics/data/planet_class_fit.json (GEN.1207: the best-fit classifier); a row here gives only the name, the phrase, the sentence and the basis of a class (GEN.1432: the phrase is what a body's page says after \"It is\"; the sentence is a class page's own words and holds no number, because the page lists the conditions from that file under it). Every number marked design is a planetGen default refitted by the class sweep, not a measured constant",
-  "reserve": [],
-  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT).",
+  "reserve": [
+    "H",
+    "O",
+    "P",
+    "R"
+  ],
+  "reserve_note": "Letters no class uses. Boss (6:26 PM EDT 2026-10-23): a letter is never retired without asking him, and free letters are kept for new designations that make more sense; use none of them for anything else. Q was retired by Boss (6:07 PM EDT 2026-10-30, GEN.1135): a class that was only an orbit; the swing of the starlight is the stored flux_variation and an At a glance flag, and the letter Q now names the hot world with a moderate air (GEN.1618, revived by Boss). The old wet reducing E was retired by Boss (6:57 PM EDT 2026-10-30, GEN.1142; it was F with steam and got no body) and the letter E now names the deep-frozen world (7:06 PM EDT). GEN.2084 (Boss, 6:28 AM EST 12-19): H, O, P and R were retired by Boss and their worlds are Class M; the letters are free.",
   "quantities": {
     "mass_earth": {
       "label": "mass",
@@ -238,14 +243,6 @@
       "basis": "design stand-in (GEN.1142, registry CL7): -40 C, where Boss ended class P (the old wet reducing world E was retired, 6:57 PM EDT 10-30)"
     },
     {
-      "letter": "P",
-      "name": "Glaciated world",
-      "phrase": "a glaciated world with air you could breathe, ice-covered except where the season melts it",
-      "kind": "t",
-      "sentence": "A glaciated world, the oxygen-water world too cold: a cool mean surface whose hottest region still melts in season, with poles that stay frozen.",
-      "basis": "design stand-in (GEN.1142, registry CL5, CL7): freezing (273.15 K) at the top, up from 210 K, and -40 C (233.15 K) at the bottom, below which a body is class E"
-    },
-    {
       "letter": "W",
       "name": "Frozen world",
       "phrase": "a frozen world with air, below freezing but not deep-frozen",
@@ -278,36 +275,12 @@
       "basis": "design"
     },
     {
-      "letter": "O",
-      "name": "Ocean world",
-      "phrase": "an ocean world with air you could breathe, its surface nearly all liquid water",
-      "kind": "t",
-      "sentence": "An ocean world, the oxygen-water world too wet: water covers nearly all of the surface, with at most islands, at a mild mean surface temperature.",
-      "basis": "design stand-in (GEN.1142, GEN.1570, registry CL6): the liquid sea covers 95 percent or more, Boss's edge (was 80 percent, 90 before that)"
-    },
-    {
-      "letter": "H",
-      "name": "Desert world",
-      "phrase": "a desert world with air you could breathe and little liquid water",
-      "kind": "t",
-      "sentence": "A desert world, the oxygen-water world too dry: some water but little of the surface, with groundwater below it, at a mild mean surface temperature.",
-      "basis": "design stand-in (GEN.1142, registry CL6): 20 percent, from 15"
-    },
-    {
       "letter": "M",
       "name": "Temperate world",
       "phrase": "a temperate world with liquid water and breathable air",
       "kind": "t",
-      "sentence": "A temperate world, the Earth-like sweet spot: a mild mean surface with liquid water over part of it, and an air with enough oxygen to breathe and little carbon dioxide.",
-      "basis": "design: the rest of the worlds with air"
-    },
-    {
-      "letter": "R",
-      "name": "Hothouse world",
-      "phrase": "a hothouse world with air you could breathe that is too hot and too wet to cool",
-      "kind": "t",
-      "sentence": "A hothouse world, the oxygen-water world too hot and wet for its air to cool: a hot mean surface and a high wet-bulb temperature.",
-      "basis": "design (GEN.1221, Boss confirmed the letter at 11:59 AM EDT 2026-10-31); the conditions are its row of physics/data/planet_class_fit.json"
+      "sentence": "A temperate world, the oxygen-water world: breathable air with little carbon dioxide and liquid water, from a cool mean surface whose poles stay frozen to a hothouse near the limit of what the body can cool, and from a world of a few small seas to a global ocean.",
+      "basis": "design (GEN.2084): the oxygen-water family in one class, the Earth-like sweet spot and the ends of its range (too cold, too dry, too wet, too hot) that were classes P, H, O and R; the conditions are its row of physics/data/planet_class_fit.json"
     },
     {
       "letter": "Z",
@@ -343,9 +316,6 @@
     }
   ],
   "core": [
-    "H",
-    "P",
-    "O",
     "J",
     "M",
     "I",
@@ -353,7 +323,7 @@
     "D",
     "N"
   ],
-  "core_note": "Boss (6:30 PM EDT 2026-10-23): H, P, O, J, M, I, C, D and N are the core classes. Keep their letters and meanings as close to today's as the conditions allow.",
+  "core_note": "Boss (6:30 PM EDT 2026-10-23): H, P, O, J, M, I, C, D and N are the core classes. Keep their letters and meanings as close to today's as the conditions allow. GEN.2084 (Boss, 12-19): H, P and O are retired and M holds their worlds (R too); only M of the oxygen-water family is left.",
   "asteroid": {
     "name": "Asteroid",
     "phrase": "an asteroid, a body too small for its own weight to pull it round",

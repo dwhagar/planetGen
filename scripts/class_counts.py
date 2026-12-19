@@ -11,7 +11,7 @@ moon's class from the finished body (`planet_classes.classify`). Prints:
 2. per class, the bodies between 250 and 330 K whose water is a liquid ocean (a surface ocean; a hycean ocean is counted beside it);
 3. the hydrogen-rich N bodies under 15 Earth masses (hydrogen at least 30 percent of the air; helium is not a stored species), with their masses,
    and the hydrogen-rich bodies of any class under that mass;
-4. how many bodies reach E, H and L, and how many would match each row's own conditions if the rows before it did not take them;
+4. how many bodies reach E and L, and how many would match each row's own conditions if the rows before it did not take them;
 5. the ocean-fraction spread of the temperate (273.15 to 320 K) bodies with air (GEN.1145): a histogram in tenths with the
    classes in each tenth, the bodies under `H_LINE` and from `O_LINE` up of ocean with their current class and water state,
    and the same split of the bodies whose water is a surface ocean.
@@ -39,15 +39,15 @@ HYDROGEN_RICH_SHARE = 0.3
 """float: The share of hydrogen in the air from which a body counts as hydrogen-rich."""
 HYDROGEN_RICH_MAX_EARTH = 15.0
 """float: The mass, Earth masses, under which a hydrogen-rich body is counted."""
-WATCHED = ("E", "H", "L")
-"""tuple: The classes counted against the bodies that would match their own conditions (deep-frozen, desert and marginal
+WATCHED = ("E", "L")
+"""tuple: The classes counted against the bodies that would match their own conditions (deep-frozen and marginal
 thin-air worlds)."""
 AIR_TEMPERATE_K = (273.15, 320.0)
 """tuple: The temperatures, K, of the bodies of the ocean-fraction spread (both ends included)."""
 H_LINE = 0.2
-"""float: The ocean fraction under which a temperate body is on the desert side (class H) of the spread."""
+"""float: The ocean fraction under which a temperate body is on the desert side (the old class H, retired into M by GEN.2084) of the spread."""
 O_LINE = 0.8
-"""float: The ocean fraction from which a temperate body is on the ocean side (class O) of the spread."""
+"""float: The ocean fraction from which a temperate body is on the ocean side (the old class O, retired into M by GEN.2084) of the spread."""
 
 
 def measure(seed):
