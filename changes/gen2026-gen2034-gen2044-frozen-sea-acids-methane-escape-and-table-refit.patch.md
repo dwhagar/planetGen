@@ -8,5 +8,5 @@
 ### Changed
 - `test_surface_air.py` seeded keys (SWING, NO_STEADY_STATE, STEAM_FALL, BISTABLE_STEAM, ENVELOPE, CREEP) are the ones a scan of keys 0 to 599 finds on the new table; the unsettled-air share is read on seeds 10 to 19 (2 of 39; 6 of 151 on seeds 0 to 39, under the tenth). TEST.956: the W19 test pins its draw key (no run-time search, no cap raised); `test_surface_air_runaway_start` reads the rotation-aware limit of GEN.2013.
 
-### Generation affects
+**Generation affects:**
 - the surface temperature of every world with a humid or carbon dioxide air (the table the generator reads), the air of frozen weathering worlds (acids), and the carbon and nitrogen an escaping air keeps.
