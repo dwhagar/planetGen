@@ -2260,10 +2260,10 @@ main{padding:16px 16px 60px}}
 <tr>
 <td>IR7</td>
 <td>T</td>
-<td>T1 on Earth, T6 elsewhere</td>
-<td>L0</td>
-<td>the water vapour profile: Manabe and Wetherald's (1967) relative humidity (<code>HUMIDITY_TOP</code> 0.02) with the surface humidity the mixture's own, no vapour above the cold trap, at most half the layer (<code>MAX_WATER_FRACTION</code>, T7)</td>
-<td>a computed humidity (moist convection with a mixing parameterisation)</td>
+<td>T1</td>
+<td>L1</td>
+<td>the water vapour profile (GEN.2044): one relative humidity at every level, <code>EFFECTIVE_HUMIDITY</code> 0.45, or the surface's own when drier, no vapour above the cold trap (the mixing ratio of the coldest humid level holds above it), at most half the layer (<code>MAX_WATER_FRACTION</code>, T7); Manabe and Wetherald's falling profile (<code>HUMIDITY_TOP</code> 0.02) stays only for a surface over the water table's top; range Leconte and others 2013 [R2605]: 0.6 for the present Earth to about 0.45 near the runaway in their radiative transfer; this model's column holds the Earth at 287.8 K with 0.45 and 288.9 K with 0.6; where the air with water below its critical point; falsifier: a 3D run whose upper troposphere is wetter or drier than 0.45 of saturation at the Earth's flux; evidence: the law and its numbers are published (the 3D threshold near 375 W/m2 absorbed against the saturated column's 282); the constant is the one that holds the Earth and the 3D limit in this column, so the tweak is L1; tests: tests/test_radiative_convective.py::test_the_vapor_has_the_effective_humidity_of_the_whole_column_and_is_cold_trapped, tests/test_radiative_convective_real.py::test_a_world_past_the_three_dimensional_runaway_threshold_holds_no_cool_ocean</td>
+<td>a 3D result of the upper-troposphere humidity as a function of the flux</td>
 </tr>
 <tr>
 <td>IR8</td>
@@ -2441,6 +2441,18 @@ main{padding:16px 16px 60px}}
 <td>tests/test_radiative_convective.py::test_the_cloud_thins_to_nothing_toward_the_critical_point_with_no_step</td>
 <td>a measured coexistence exponent for water outside 0.30 to 0.36, or a published cloud model of a hot steam air that keeps its cloud to the critical point</td>
 <td>the form is physics (the critical scaling of the density contrast), the exponent is recalled, so the tier is an educated guess from physics; replaces a hand 500 K start TODO asked to tie to the physics</td>
+</tr>
+<tr>
+<td>IR27</td>
+<td>P</td>
+<td>T9</td>
+<td>L3</td>
+<td><code>radiative_convective.CO2_CONDENSATION_MIN_PA</code> 1e4 (GEN.2023): carbon dioxide condenses on the adiabat where its vapor meets its saturation curve and the air is over 0.1 bar; under it the air is the mesosphere, held above the curve by the ultraviolet absorbers and cloud-top heating this model leaves out (Venus 170 to 200 K at 100 Pa to 10 kPa, the curve 150 K at 900 Pa); the condensation itself is physics (Kasting and others 1993, [R2281]), only the limit is a stand-in</td>
+<td>1e3 to 3e4</td>
+<td>the pressure under which a carbon dioxide air's top layers are over the curve</td>
+<td>a stratosphere with the absorbers (GEN.2047) that holds Venus's 170 to 200 K by itself</td>
+<td>a stratosphere with the absorbers (GEN.2047)</td>
+<td>an educated guess from physics: without the limit the clear-sky radiative equilibrium aloft (150 K) meets the curve at the model top and the cloudy Venus warms 90 K; tests: tests/test_radiative_convective_real.py::test_venus_with_the_acid_cloud_is_near_its_measured_surface_and_the_droplet_size_moves_it</td>
 </tr>
 </tbody>
 </table></div>
@@ -14135,6 +14147,18 @@ main{padding:16px 16px 60px}}
 <td>the paper says N<sub>2</sub> collapse is left to future work (Section 3.6); N<sub>2</sub> freezes under 126 K so at Earth's flux it holds at any pressure here</td>
 </tr>
 <tr>
+<td>NEB9</td>
+<td>P</td>
+<td>T7</td>
+<td>L0</td>
+<td><code>nightside_collapse.FIT_PRESSURE_RANGE_PA</code> 0.01 to 10 bar (GEN.2015): the collapse is asked only inside the pressure range of the runs, and an air over its top is taken to hold (and a world past its runaway limit with water is not asked, <code>air_branches.collapse_air</code>)</td>
+<td>1 to 100 bar</td>
+<td>the top of the paper's Table 1 runs; thick airs of any gas</td>
+<td>a 3D run of a thick N<sub>2</sub> or steam air on a locked planet that collapses at over 10 bar</td>
+<td>a 3D collapse pressure for thick airs of N<sub>2</sub>, CO<sub>2</sub> or steam on a locked planet</td>
+<td>the paper's own runs end at 10 bar and its fit gives 0.03 to 0.14 bar as the critical pressure; no published 3D run freezes a thicker air; the grey balance of the other gases gave 1,000 bar of steam and carbon dioxide frozen in 300 systems; tests: tests/test_nightside_collapse.py::test_an_air_over_the_highest_pressure_of_the_runs_holds_at_any_flux_and_for_any_gas</td>
+</tr>
+<tr>
 <td>NEB6</td>
 <td>P</td>
 <td>T9</td>
@@ -21489,7 +21513,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T5</td>
 <td>L0</td>
-<td>surface_air._steam_possible and the moist limit of the air (<code>moist_limit.limit_k</code>, row ML1): a body holds steam only when its effective flux (starlight over 1361 W/m2 plus 4 times its own heat flow over 1361 times one less its albedo) is past <code>orbits.runaway_greenhouse_flux</code> of its star's temperature and its mass (the Sun's temperature for a body with no star); under it a body with water has its surface held at or under the moist limit of its air (ML1)</td>
+<td>surface_air._steam_possible and the moist limit of the air (<code>moist_limit.limit_k</code>, row ML1): a body holds steam only when its effective flux (starlight over 1361 W/m2 plus 4 times its own heat flow over 1361 times one less its albedo) is past <code>orbits.runaway_limit_flux</code> of its star's temperature, its mass and its rotation (SV2; the Sun's temperature for a body with no star); under it a body with water has its surface held at or under the moist limit of its air (ML1)</td>
 <td>the limit's own range ([R2446] runaway sets, 0.9 to 1.5 S by star and mass)</td>
 <td>rocky bodies with surface water, under or near the limit</td>
 <td>test_surface_air_steam_limit; a rocky planet under 0.8 of the limit with a steam air of over 1e8 Pa in a generated sample</td>
@@ -21507,6 +21531,18 @@ main{padding:16px 16px 60px}}
 <td>a line-by-line or three-dimensional model that holds a moist state well above the ceiling of a thin nitrogen air (clouds move it [R1607]), or a flat of the published saturated limit (282 to 296 W/m2 [R1607] [R4773]) at a temperature far from the table's; a body past the ceiling whose air the sources hold stable</td>
 <td>a table from a line-by-line or three-dimensional model, the ceiling of each air of the grid</td>
 <td>educated guess from physics: the stable branch of a moist climate ends where its outgoing flux stops rising [R1607]; the model's flat top is 315 to 335 W/m2, not the 282 of the line-by-line limit, so the temperature is the model's, not a source value; the slope floor is a design constant and the clouds are left out</td>
+</tr>
+<tr>
+<td>SV2</td>
+<td>P</td>
+<td>T1</td>
+<td>L1</td>
+<td><code>orbits.RUNAWAY_3D_FACTOR_FAST</code> 1.33, <code>RUNAWAY_3D_FACTOR_LOCKED</code> 2.0, <code>RUNAWAY_3D_FACTOR_LOCKED_COOL</code> 1.5 and <code>RUNAWAY_3D_COOL_TEFF_K</code> 3700 (GEN.2013): the flux at which a planet runs away to steam and loses its oceans is the one-dimensional limit (<code>runaway_greenhouse_flux</code>, [R2447]) times the factor of its rotation, <code>orbits.runaway_limit_flux</code>; the one verdict of the water-loss history, the steam start, the steam fall and the air history (the habitable zone's own edge stays the 1D one)</td>
+<td>fast rotator 1.1 to 1.33; locked 1.5 to 2.0</td>
+<td>every rocky planet with surface water</td>
+<td>a table of 3D inner edges by star temperature and rotation period (the factor of a locked planet is a step at 3,700 K because [R2448] gives its limits at 3300 to 4500 K only in a figure)</td>
+<td>a table of 3D inner edges by star temperature and rotation period</td>
+<td>the sources: Leconte and others 2013 [R2605] (375 against 282 W/m2 absorbed, 1.33), Yang and others 2014 [R5399] (1.21 fast and 2.23 slow of the Sun's flux, 1.1 and 2.0 times the 1D limit), Kopparapu and others 2016 [R2448] (up to 25 percent lower fluxes for locked planets of mid to late M dwarfs); the widest range of the sources is kept in the range column and the factor of a fast rotator is the upper end, where the column of <code>radiative_convective</code> runs away since GEN.2044; tests: tests/test_runaway_history.py::test_the_verdict_is_the_one_dimensional_limit_times_the_factor_of_the_rotation, tests/test_runaway_history.py::test_the_fast_rotator_verdict_is_the_threshold_the_column_runs_away_at</td>
 </tr>
 </tbody>
 </table></div>
@@ -30285,7 +30321,7 @@ main{padding:16px 16px 60px}}
 <td>P</td>
 <td>T1</td>
 <td>L0</td>
-<td><code>carbon_burial.oxygenic_net_mol_yr</code> = <code>S - min(W(p), S)</code>: the net organic sink of the oxygenic classes (all of <code>S</code> while no oxygen stands, <code>R</code> at the oxygen balance); no new number</td>
+<td><code>carbon_burial.oxygenic_net_mol_yr</code> = all of <code>S</code> while no oxygen stands, and <code>min(R, S)</code> once it stands (<code>R</code> the reductant flux; at the balance, at the fire limit and on the plateau alike, GEN.2031); no new number</td>
 <td>the oxygen law's own ranges</td>
 <td>the classes that split water</td>
 <td>an oxygen balance whose burial is not the source less the oxidative weathering</td>
