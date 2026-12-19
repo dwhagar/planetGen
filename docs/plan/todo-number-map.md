@@ -16,16 +16,16 @@ release is stamped.
 | UX | UX.364 |
 | MAP | MAP.443 |
 | NAV | NAV.85 |
-| GEN | GEN.2081 |
+| GEN | GEN.2127 |
 | PERF | PERF.306 |
 | DB | DB.153 |
 | API | API.63 |
 | ADM | ADM.167 |
 | SEC | SEC.76 |
-| TEST | TEST.970 |
+| TEST | TEST.975 |
 | USR | USR.33 |
-| OPS | OPS.422 |
-| DOC | DOC.130 |
+| OPS | OPS.423 |
+| DOC | DOC.132 |
 | VIEW | VIEW.50 |
 | POP | POP.52 |
 
@@ -3268,6 +3268,7 @@ Parents marked "new parent" had no old number of their own.
 | OPS.419 | (bug) The backfill shows no progress bar in debug mode | none | open (unassigned) |
 | OPS.420 | (bug) Stale waiting queue rows 28 to 32 days old never clear | none | open (unassigned) |
 | OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | open (unassigned) |
+| OPS.422 | The package says its license as an SPDX expression | none | done (PR 7864, 2026-12-19) |
 | DOC.120 | Self-tuning jobs design note (docs/design/operations/self-tuning-jobs.md) | none | done, PR #6271 |
 | PERF.1 | Generation at scale | none | done, PR #425 |
 | PERF.2 | Cache so pages don't hit the database every request | 6 (2026-09-24 01:32Z to 02:18Z); 3 (2026-09-24 01:57Z to 02:02Z); 1 (2026-09-24 02:25Z to 2026-09-30 18:09Z); 8 (2026-09-30 18:14Z to 2026-10-01 05:05Z) | done in 7.56.0, PR #178 |
@@ -4601,6 +4602,52 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | GEN.2078 | (bug) Relative humidity clamps at 99 percent on a hot ocean world | none | open (unassigned) |
 | GEN.2079 | (bug) Ocean pH and water activity ignore temperature and air | none | open (unassigned) |
 | GEN.2080 | (bug) kept_shares raises ZeroDivisionError for a denormal trace share | none | open (unassigned) |
+| GEN.2081 | (title not recorded here) | none | done (shipped on main before this pass; the map's counter was stale) |
+| GEN.2082 | Cap each domain's color by its gear | none | done (PR 7865) |
+| GEN.2083 | The low-gravity band and rigs of the survival equipment | none | done (PR 7865) |
+| GEN.2084 | Retire classes H, O, P and R into Class M | none | open (unassigned, PR 7867 (merge as a pair with PR 7868)) |
+| GEN.2085 | Measure the Life energy default and the oxygen sink | none | open (unassigned, PR 7869) |
+| GEN.2086 | Oxygen sink research: an age and crust-maturity factor on the reductant flux R | none | open (unassigned, PR 7869 holds the research) |
+| GEN.2087 | (bug) Carbon dioxide on class 3 worlds ends near zero | none | open (unassigned) |
+| GEN.2088 | The Class M meter reads the galaxy's Life energy default | none | open (unassigned) |
+| GEN.2089 | Reserved by the oxygen thread, never used | none | closed (spare, never used) |
+| GEN.2090 | An oxygen-free route to complex cells (fiction F1, absurdity index 15) | none | open (unassigned, PR 7866) |
+| GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | none | open (unassigned, PR 7866) |
+| GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | none | open (unassigned, PR 7866) |
+| GEN.2093 | Pressure-aware upper temperature limit for water classes (fiction F4, index 45) | none | open (unassigned, PR 7866) |
+| GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | none | open (unassigned) |
+| GEN.2095 | Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30) | none | open (unassigned) |
+| GEN.2096 | Headline of the Earth-assumption removal: no Earth-fitted life rule is left | none | open (unassigned) |
+| GEN.2097 | Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate | none | open (unassigned, after PR 7868) |
+| GEN.2098 | Weatherability is a per-planet draw (fringe F2) | none | open (unassigned) |
+| GEN.2099 | The weathering law follows land by a sourced exponent, not linearly | none | open (unassigned) |
+| GEN.2100 | Water made in place and the Al-26 water budget (fringe F11, F12) | none | open (unassigned) |
+| GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | none | open (unassigned) |
+| GEN.2102 | Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25) | none | open (unassigned) |
+| GEN.2103 | Day length gates the oxygen a mat exports (fringe F30) | none | open (unassigned) |
+| GEN.2104 | Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index | none | open (unassigned) |
+| GEN.2105 | The stability library: molecules, activation energies, half-lives, solvent and pH behaviour | none | open (unassigned) |
+| GEN.2106 | Shadow sweep: the chemistry solver's windows beside today's windows | none | open (unassigned) |
+| GEN.2107 | Power per genome replaces the oxygen gate on complex cells (plan H1) | none | open (unassigned) |
+| GEN.2108 | Temperature windows from molecular stability (plan H11) | none | open (unassigned) |
+| GEN.2109 | Sentience from energy and pace per class, with no cap (plan H14, N2) | none | open (unassigned) |
+| GEN.2110 | Complexity thresholds derived from energy per genome and cell area (plan H7) | none | open (unassigned) |
+| GEN.2111 | The oxygenic step from a photon budget, not the chlorophyll classes (plan H2) | none | open (unassigned) |
+| GEN.2112 | The oxygen store from the planet's own reductants, not Earth's 0.714 Gyr (plan H3) | none | open (unassigned) |
+| GEN.2113 | Gated steps instead of lucky steps (plan H5) | none | open (unassigned) |
+| GEN.2114 | Layer habitats from droplet residence time (plan H10) | none | open (unassigned) |
+| GEN.2115 | No Boltzmann clamp: each class's own activation energy sets its pace (plan M6) | none | open (unassigned) |
+| GEN.2116 | An explicit chemosynthesis budget from Gibbs-energy flux (plan M8) | none | open (unassigned) |
+| GEN.2117 | Life classes from chemistry triples: the class solver (plan M9) | none | open (unassigned) |
+| GEN.2118 | Abiogenesis rate from precursor availability (plan M4) | none | open (unassigned) |
+| GEN.2119 | Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) | none | open (unassigned) |
+| GEN.2120 | Unusual energy sources in the library: vent light, radiolysis (plan N3) | none | open (unassigned) |
+| GEN.2121 | Gravity, spin and shape change what a habitat can be (plan N4) | none | open (unassigned) |
+| GEN.2122 | Periodic habitability around variable and dimming stars (plan N5) | none | open (unassigned) |
+| GEN.2123 | Dependent and parasitic life, same-biosphere hosts only (plan N6) | none | open (unassigned) |
+| GEN.2124 | (bug) Eight census draws die in generate_moons, and moons rose from 5,102 to 41,212 with 18,763 unclassed | none | open (unassigned) |
+| GEN.2125 | (bug) The air stack warms worlds with sampled water by 7 K and puts 34 over 343 K | none | open (unassigned) |
+| GEN.2126 | A fiction setting: ideas with absurdity index 50 and over, off by default | none | open (unassigned) |
 | MAP.2.1 | MAP.16 |
 | MAP.2.1.1 | MAP.17 |
 | MAP.2.1.2 | MAP.18 |
@@ -4712,6 +4759,8 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | DOC.127 | The Object ID example shows 10 sector digits | none | open (Lane 16) |
 | DOC.128 | (bug) database-columns.md is stale after Train 74 | none | done (PR 7842, 2026-12-10) |
 | DOC.129 | (bug) The docs site pages mark a star's type, a page number and a suspended hyphen as formulas | none | open (unassigned) |
+| DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | open (unassigned, after PR 7866) |
+| DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | none | open (unassigned) |
 | SEC.42 | Hardening after 8.1: pin and limit the workflows, harden the gunicorn unit, parse the SVG check with defusedxml | none | done, PR #5457 |
 | SEC.45 | A worker-side allowlist of the functions a queue job may name, so a Redis user without the password cannot get a worker to run an arbitrary function | none | done, PR #5468 |
 | SEC.46 | Accept /home and /Users in the config.json folder check, for installs in a home folder on a shared machine (SEC.44 follow-up, Boss) | none | done, PR #5444 |
@@ -5702,6 +5751,11 @@ parent; it is gone, and its bugs are top-level items (UX.15, UX.16).
 | TEST.967 | (bug) test_helium_fractionation is red on the hosted runner | none | open (unassigned) |
 | TEST.968 | Rerun the 400-system Class M meter and the near-miss table after Trains 75 and 76 | none | open (unassigned) |
 | TEST.969 | (bug) test_sweep_atmosphere's temperature rule is red on main | none | open (unassigned) |
+| TEST.970 | Measure the air stack: default census and the Abundant meter on the PR 7868 branch | none | open (unassigned, before PR 7868 merges) |
+| TEST.971 | Measure PR 7866: default census and a complex-cell count | none | open (unassigned, before PR 7866 merges) |
+| TEST.972 | Run the paired lever harness for 400 systems after PR 7868 merges | none | open (unassigned, after PR 7868) |
+| TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | none | open (unassigned) |
+| TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | none | open (unassigned) |
 | USR.1.1 | USR.2 |
 | USR.1.2 | USR.3 |
 | USR.1.3 | USR.4 |

@@ -11,7 +11,9 @@ This page is the map of everything under `docs/plan/` and its neighbours (DOC.11
 | Which version an open item belongs to, and in what order | the file for that version in [releases/](releases/) | TODO thread | [version-plan](../generated/version-plan.html) |
 | What a version is for: headline, phases, needs, share finished | [release-roadmap.md](release-roadmap.md) | TODO thread | [release-roadmap](../generated/release-roadmap.html) |
 | The version of an item that has shipped | [progress-ledger.md](progress-ledger.md) | TODO thread | progress bars on the roadmap |
-| Which lane (thread) holds which item, and each lane's state | [lanes.md](lanes.md); the lane numbers and old names are in [lane-designations.md](lane-designations.md) | TODO thread, from the lanes' own status lines | [execution-plan](../generated/execution-plan.html) |
+| The order of the threads now that no lane is open (one thread at a time) | [lanes.md](lanes.md); the lane numbers and old names are in [lane-designations.md](lane-designations.md); the whole old board is [archived](../archive/lanes-board-history-2026-12-19.md) | the coordinator | [execution-plan](../generated/execution-plan.html) |
+| The order of the Class M, air and life work, with the item of every fiction and fringe tweak | [unified-plan-2026-12-19.md](unified-plan-2026-12-19.md) (the facts behind it: [class-m-obstacles-and-fix-ranking.md](../design/habitability/class-m-obstacles-and-fix-ranking.md) and [earth-assumption-removal-plan.md](../design/habitability/earth-assumption-removal-plan.md)) | the coordinator | none |
+| Boss's standing rules for how work is built, tested and merged | [standing-rules.md](standing-rules.md) | the coordinator | none |
 | What two lanes might both break, and what needs Boss | [execution-notes.md](execution-notes.md) | TODO thread | [execution-plan](../generated/execution-plan.html) |
 | Which GitHub issue (goal) groups which items | [issue-groups.md](issue-groups.md) | TODO thread | every page that links items to goals |
 | The plan for space beyond the galaxy | [intergalactic-space-plan.md](intergalactic-space-plan.md) | TODO thread | none (read as written) |
