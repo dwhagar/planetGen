@@ -40,7 +40,7 @@ from dataclasses import dataclass
 
 from planetgen import tuning
 from planetgen.generation.build_record import record_of
-from planetgen.physics import biogenic_oxygen, constants, gas_equilibrium, interior_heat, life_air, runaway_history, surface_air
+from planetgen.physics import biogenic_oxygen, constants, gas_equilibrium, interior_heat, life_air, runaway_history, surface_air, waterworld_carbon
 from planetgen.util import draw
 
 FIRST_STEP_GYR = 1.0e-5
@@ -156,7 +156,7 @@ def aged_setting(setting, body, age_gyr):
     flux = light[0] / (4.0 * math.pi * (distance_au * constants.AU_M) ** 2)
     scale = flux / setting.starlight_w_m2
     aged = dataclasses.replace(setting, age_gy=age_gyr, released_j=heat.released_j, heat_flux_w_m2=heat.flux_w_m2,
-                               released_at_seal_j=interior_heat.released_by(body, min(age_gyr, 0.5)),
+                               released_at_seal_j=interior_heat.released_by(body, min(age_gyr, waterworld_carbon.SEAL_TIME_GY)),
                                starlight_w_m2=setting.starlight_w_m2 * scale, absorbed_flux_w_m2=setting.absorbed_flux_w_m2 * scale)
     return _with_water_of_age(aged, body, age_gyr)
 
