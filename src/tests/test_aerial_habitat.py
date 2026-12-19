@@ -6,7 +6,7 @@ import copy
 
 from planetgen import tuning
 from planetgen.physics import aerial_habitat, atmosphere, life_classes
-from test_class_5a_cloud_life import EARTH
+from tests.test_life_classes import EARTH
 
 
 def steam_world(surface_k=520.0, pressure_pa=5.0e6, water_share=0.3):
