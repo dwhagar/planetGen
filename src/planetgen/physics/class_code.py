@@ -51,7 +51,7 @@ POSITION = {
 """dict: What each digit says about the body, on the one scale of every family."""
 
 LETTERS = {
-    "M": "temperate world, the oxygen-water family (cold, dry, wet and hot ends included, GEN.2084)",
+    "M": "temperate world, the oxygen-water family (cold, dry, wet and hot ends included)",
     "F": "anoxic water family",
     "G": "dense carbon dioxide family",
     "Y": "sulfuric acid family (Boss: a Demon world)",
