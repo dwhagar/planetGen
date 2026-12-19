@@ -2,6 +2,13 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5220+db291.gen150.api15] - 2026-12-19
+
+**Headline:** A new Planet Material slider in the Census section scales the solids a star's disk builds its planets from, from about 1/58 to 58 times, in whole steps.
+
+### Added
+- **Planet Material (GEN.2076).** A Census dial beside Life Abundance, -10 to +10 in whole steps (`--disk-material`). The factor is 1.5 to the power of the setting (+10 is about 58 times the disk, -10 about 1/58): it multiplies the solids of the star's disk, which the planets, belts and trojans of the system are built from, as a heavier or lighter disk of the same star does, and the mass of the inner planets with it (the isolation mass law, to the 3/2 power). 0 is the physics as it was and the default, so a galaxy planned on Auto and a stand-alone system are unchanged. The draws are the same at every setting. Nothing is forced: no planet, count or mass. A complete stand-in (stand-ins DM1, tier T9, tweak L4, and DM2, tier T7, tweak L0).
+
 ## [8.0.5219+db291.gen150.api15] - 2026-12-19
 
 **Headline:** A generation run no longer waits for ever for a stage whose opening died with its supervisor, and the Queue page can clear every run, held ones too.
