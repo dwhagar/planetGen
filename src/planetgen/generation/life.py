@@ -206,7 +206,8 @@ def _apply(planet, keep_stored, key, barred):
     result = final[row.id]
     anoxic = _anoxic_animals(planet, row, keep_stored)
     ocean_o2 = _ocean_o2_kpa(planet)
-    complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, ocean_o2)
+    ages = tuple(getattr(planet, field) for field in evolution.SCHEDULE_FIELDS)
+    complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, ocean_o2, life_timeline.takes_other_plan(ages))
     if ocean_o2 is not None:
         log.choice("Sealed ocean oxygen", f"{ocean_o2:.3g} kPa", "the lid's oxidant, the water's radiolysis and the faults' radicals over the reductants of the floor")
     _set_evolutionary_state(planet, evolution.get_evolutionary_state(
@@ -385,7 +386,7 @@ def _living_entries(planet, cands, final, key):
         else:
             result = final.get(row.id) or cand.score
             anoxic = _anoxic_animals(planet, row, False, draw.Stream(f"{key}:class:{row.id}:anoxic"))
-            complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, _ocean_o2_kpa(planet))
+            complexity = life_complexity.assess(row, result.npp, atmosphere.partial_kpa(planet, "o2"), _clock_k(planet, row), anoxic, _ocean_o2_kpa(planet), life_timeline.takes_other_plan(cand.ages))
             state = evolution.get_evolutionary_state(planet.star, cand.ages, max_stage=complexity.top_stage)
             stage, milestone, system_age = state["stage"], state["milestone_age_gyr"], state["system_age_gyr"]
             grade = _animal_grade(complexity, stage)

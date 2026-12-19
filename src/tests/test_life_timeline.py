@@ -142,3 +142,14 @@ def test_every_pace_reaches_complex_cells_inside_the_age_of_the_universe(pace, f
     ages = timeline.schedule(median, factor, 1.0)
     assert ages[timeline.OXYGEN_STEP] < tuning.UNIVERSE_AGE_GY
     assert ages[timeline.OXYGEN_STEP + 1] < tuning.UNIVERSE_AGE_GY
+
+
+def test_the_other_body_plan_route_takes_its_share_and_is_kept_by_the_schedule():
+    """GEN.2091: a fifth of worlds, by the finer digits of the first age, reach sentience in a body plan other than the large active animal."""
+    import random
+    chance = random.Random(5)
+    taken = sum(timeline.takes_other_plan((chance.uniform(0.1, 1.0), 2.0)) for _ in range(4000))
+    assert taken / 4000 == pytest.approx(tuning.LIFE_COMPLEXITY["other_plan_share"], abs=0.03)
+    ages = timeline.schedule(UNIT, 1.0, 0.0)
+    assert timeline.takes_other_plan(ages) == timeline.takes_other_plan(ages)
+    assert not timeline.takes_other_plan(None) and not timeline.takes_other_plan((None, None))

@@ -71,6 +71,15 @@ def takes_anoxic_route(waits):
     return 1.0 - math.exp(-waits[STEPS]) < tuning.LIFE_COMPLEXITY["anoxic_route_share"]
 
 
+def takes_other_plan(ages):
+    """Whether a world's life reaches sentience in a body plan other than the large active animal (GEN.2091: a cephalopod, a colony, a flock): a uniform
+    number taken from the finer digits of its first age (the draw the world already made, so an edit that keeps its schedule keeps the answer) is under
+    `tuning.LIFE_COMPLEXITY["other_plan_share"]`."""
+    if not ages or ages[0] is None:
+        return False
+    return math.modf(ages[0] * 1.0e9)[0] < tuning.LIFE_COMPLEXITY["other_plan_share"]
+
+
 def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False):
     """
     The age, Gyr, at which a world reaches each stage of `tuning.LIFE_MILESTONES`, from its `unit_waits` and its temperature `factor`
