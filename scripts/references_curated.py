@@ -356,3 +356,27 @@ DEMOTE = {
     "Siebert||etal|2012": "the automatic match (a religion journal) is a namesake; not found",
     "Sumi||etal|2011": "the automatic match (a library-management journal) is a namesake; not found",
 }
+
+
+INSPIRATIONS_NOTICE = ("Works of fiction are named as inspiration only. No text, characters or settings are copied. All rights remain with their authors and publishers.")
+"""str: The line the Inspirations page prints above the list."""
+
+INSPIRATIONS = [
+    {'id': 'S01', 'author': 'Hal Clement', 'work': 'Mission of Gravity', 'published': '1954', 'publisher': 'Doubleday', 'notice': '(c) 1954 Hal Clement', 'idea': 'Gravity and spin as habitat limits'},
+    {'id': 'S02', 'author': 'Hal Clement', 'work': 'Iceworld', 'published': '1953', 'publisher': 'Gnome Press', 'notice': '(c) 1953 Hal Clement', 'idea': 'Sulfur-breathing life, other chemistry'},
+    {'id': 'S03', 'author': 'Robert L. Forward', 'work': "Dragon's Egg; Starquake", 'published': '1980; 1985', 'publisher': 'Del Rey / Ballantine', 'notice': '(c) 1980 and (c) 1985 Robert L. Forward', 'idea': 'Life on nuclear chemistry, fast time scales (fiction setting only)'},
+    {'id': 'S04', 'author': 'Fred Hoyle', 'work': 'The Black Cloud', 'published': '1957', 'publisher': 'Heinemann', 'notice': '(c) 1957 Fred Hoyle', 'idea': 'A cloud-scale mind (fiction setting only)'},
+    {'id': 'S05', 'author': 'Peter Watts', 'work': 'Starfish (Rifters); Blindsight; Echopraxia', 'published': '1999; 2006; 2014', 'publisher': 'Tor', 'notice': '(c) 1999, 2006, 2014 Peter Watts', 'idea': 'Deep chemosynthetic ecologies, intelligence without consciousness'},
+    {'id': 'S06', 'author': 'Adrian Tchaikovsky', 'work': 'Children of Time; Children of Ruin; Children of Memory', 'published': '2015; 2019; 2022', 'publisher': 'Pan Macmillan', 'notice': '(c) 2015, 2019, 2022 Adrian Czajkowski (Tchaikovsky)', 'idea': 'Intelligence in other body plans'},
+    {'id': 'S07', 'author': 'Andy Weir', 'work': 'Project Hail Mary', 'published': '2021', 'publisher': 'Ballantine / Del Rey', 'notice': '(c) 2021 Andy Weir', 'idea': 'Hot, high-pressure tolerant life, energy-storing microbes'},
+    {'id': 'S08', 'author': 'Greg Egan', 'work': 'Diaspora; Orthogonal; Dichronauts', 'published': '1997; 2011 to 2013; 2017', 'publisher': 'Gollancz', 'notice': '(c) Greg Egan, years as printed', 'idea': 'Life under other physics (fiction setting only)'},
+    {'id': 'S09', 'author': 'Stanislaw Lem', 'work': 'Solaris', 'published': '1961 (Polish)', 'publisher': 'MON', 'notice': '(c) 1961 Stanislaw Lem; translations carry their own translator notices', 'idea': 'A mind we cannot recognise as life'},
+    {'id': 'S10', 'author': 'Arthur C. Clarke', 'work': '2010: Odyssey Two; A Meeting with Medusa', 'published': '1982; 1971', 'publisher': 'Del Rey; Playboy', 'notice': '(c) 1982 Arthur C. Clarke; (c) 1971 Arthur C. Clarke', 'idea': "Life under Europa's ice; floaters in a giant planet's air"},
+    {'id': 'S11', 'author': 'Kim Stanley Robinson', 'work': 'Aurora', 'published': '2015', 'publisher': 'Orbit', 'notice': '(c) 2015 Kim Stanley Robinson', 'idea': 'Habitable does not mean safe'},
+    {'id': 'S12', 'author': 'Vernor Vinge', 'work': 'A Fire Upon the Deep', 'published': '1992', 'publisher': 'Tor', 'notice': '(c) 1992 Vernor Vinge', 'idea': 'Group minds'},
+    {'id': 'S13', 'author': 'David Brin', 'work': 'Uplift series (from Sundiver)', 'published': '1980', 'publisher': 'Bantam', 'notice': '(c) 1980 David Brin', 'idea': 'Boosted evolution (fiction setting only)'},
+    {'id': 'S14', 'author': 'Isaac Asimov', 'work': "Foundation's Edge (Gaia)", 'published': '1982', 'publisher': 'Doubleday', 'notice': '(c) 1982 Isaac Asimov', 'idea': 'Planet-scale regulation (the fiction root of the Gaia feature; the real basis is the couplings of weathering, burial, albedo and greenhouse in the science papers)'},
+    {'id': 'S15', 'author': 'Larry Niven', 'work': 'Ringworld', 'published': '1970', 'publisher': 'Ballantine', 'notice': '(c) 1970 Larry Niven', 'idea': 'Ecology shaped by orbit'},
+    {'id': 'S16', 'author': 'Liu Cixin', 'work': 'The Three-Body Problem', 'published': '2008 (Chinese)', 'publisher': 'Chongqing Press', 'notice': '(c) 2008 Liu Cixin; English (c) 2014 Ken Liu', 'idea': 'Life through unstable multi-star systems'},
+]
+"""list: The science fiction the generator draws ideas from (Boss, 12-19), one dict for each work or series, for `/references/inspirations`. Fiction is not a source of numbers, so these carry S-ids, not R-ids. Titles, years and publishers are from memory and are shown as unverified until each is checked against its copyright page."""

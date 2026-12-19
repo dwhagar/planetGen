@@ -96,7 +96,7 @@ def overview(data):
         "sections": [],
         "pages": [{"text": "Papers", "href": reference_path("papers")}, {"text": "Data sets and archives", "href": reference_path("data")},
                   {"text": "Stand-ins", "href": reference_path("stand-in")}, {"text": "Fitted to a result", "href": reference_path("fitted")},
-                  {"text": "Speculative chemistry", "href": reference_path("speculative")},
+                  {"text": "Speculative chemistry", "href": reference_path("speculative")}, {"text": "Inspirations", "href": reference_path("inspirations")},
                   *[{"text": f"Method: {references_usage.AREA_TITLES[area]}", "href": reference_path("method", area)} for area in references_usage.AREAS],
                   {"text": "What we have and lack", "href": reference_path("gaps")}, {"text": "Scorecard", "href": reference_path("scorecard")}],
     }
@@ -820,6 +820,26 @@ def speculative(data, folder=None):
         page["sections"].append({"id": f"class-{row['id'].lower()}", "heading": f"Class {row['id']}: {row['name']}", "paragraphs": paragraphs, "table": None})
     for section in page["sections"]:
         section["paragraphs"] = [cite(text, folder) if "[R" in text else text for text in section["paragraphs"]]
+    return page
+
+
+def inspirations(data):
+    """
+    `/references/inspirations` as `{"title", "intro", "sections"}`: the science fiction the generator draws ideas from, with the copyright notice of each work or series. `data` is
+    `inspirations.json`, or `None` before the build has run. Each entry says whether its title, year and publisher have been checked against the book's copyright page.
+    """
+    page = {"title": "Inspirations", "intro": ["The generator's rules come from physics and the papers on the other pages. These stories are where some of its questions came from."], "sections": []}
+    if data is None:
+        page["sections"].append({
+            "id": "not-built", "heading": "The pages are not built", "table": None,
+            "paragraphs": ["The numbers on this page are built at setup by scripts/build_reference_pages.py. Run it, or run update.sh, and reload."]})
+        return page
+    page["sections"].append({
+        "id": "works", "heading": "Science fiction we take ideas from", "paragraphs": [
+            data["notice"], "A work marked unverified has a title, year and publisher given from memory and not yet checked against its copyright page."],
+        "table": {"head": ["Id", "Author", "Work", "First published", "Publisher", "Copyright notice", "Idea we took", "Checked"], "rows": [
+            [work["id"], work["author"], work["work"], work["published"], work["publisher"], work["notice"], work["idea"], "Yes" if work["verified"] else "Unverified"]
+            for work in data["works"]]}})
     return page
 
 

@@ -11383,7 +11383,7 @@
           "fields": [
             [
               "What it is",
-              "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3)"
+              "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3; anoxic route to complex cells share 0.25 and slowdown 3, GEN.2090; other body plan route to sentience share 0.2 and index 1e-2, GEN.2091)"
             ],
             [
               "The range it moves in",
@@ -11414,7 +11414,7 @@
           "tier_code": "T9",
           "tweak": "L3",
           "unread": null,
-          "what": "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3)"
+          "what": "tuning.LIFE_COMPLEXITY (thresholds complex cells 1e-5, multicellularity 3e-5, A1 1e-4, A2 1e-3, A3 1e-1; oxygen floors A1 0.1, A2 2, A3 6 kPa; full yield at 2 kPa; anaerobic yield 0.11; full complexity 0.3; fauna cap 0, 3, 6, 9; anoxic animal chance 0.03 with donor supply 0.3; anoxic route to complex cells share 0.25 and slowdown 3, GEN.2090; other body plan route to sentience share 0.2 and index 1e-2, GEN.2091)"
         },
         {
           "burn_down": null,
@@ -83363,114 +83363,76 @@
           "fields": [
             [
               "What it is",
-              "tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform"
+              "tuning.AERIAL_HABITAT (window 273.15 to 346 K, least pressure 10 kPa) and life_classes.AERIAL_LIT_HOURS 8760"
             ],
             [
               "The range it moves in",
-              "1e-7 to 1e-1"
+              "window upper edge 330 to 360 K; pressure 1 to 100 kPa"
             ],
             [
               "Where it holds",
-              "inner and belt small bodies of 13 km across and over"
+              "a ground above the water life window under an air that saturates with water on its adiabat"
             ],
             [
               "What would show it wrong",
-              "a measured, debiased mass-ratio distribution of the satellites of the large asteroids that is not flat in the logarithm, or satellites over 1e-2 (Antiope aside)"
+              "a measured aerial biosphere in a temperate cloud, or its absence on Venus"
             ],
             [
               "What replaces it",
-              "the debiased ratio distribution from a survey of the large asteroids"
+              "a source on cloud-borne life"
             ],
             [
               "Evidence",
-              "[R2874] Sec 2.5 and 5 (\"mass ratios between 1e-6 and 1e-2\" with the exception of Antiope); impact simulations give size ratios of 10 to 25 [R5414]; the low end is what is detected, the shape inside the range is a guess"
+              "Earth's cloud microbes ([R0992], recalled); design (Boss, 12-19)"
             ]
           ],
-          "id": "IM1",
-          "key": "6.347:IM1",
+          "id": "AH1",
+          "key": "6.347:AH1",
           "kind": "P",
-          "slug": "6-347-im1",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L1",
+          "slug": "6-347-ah1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
           "unread": null,
-          "what": "tuning.IMPACT_SATELLITE_MASS_RATIO_RANGE 1e-6 to 1e-2: the satellite-to-primary mass ratio of a large small body, drawn log-uniform"
+          "what": "tuning.AERIAL_HABITAT (window 273.15 to 346 K, least pressure 10 kPa) and life_classes.AERIAL_LIT_HOURS 8760"
         },
         {
           "burn_down": null,
           "fields": [
             [
               "What it is",
-              "tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE 3 to 14 primary radii: the satellite's orbit, drawn log-uniform"
+              "tuning.PRESSURE_LIMITS (reference 20 MPa, 30 K a decade, at most 40 K)"
             ],
             [
               "The range it moves in",
-              "2 to 20"
+              "10 to 60 K a decade"
             ],
             [
               "Where it holds",
-              "the same bodies"
+              "every water class window on temperature"
             ],
             [
               "What would show it wrong",
-              "a distribution of the satellites' semi-major axes that is not flat in the logarithm over 3 to 14 radii"
+              "a piezophile that grows at a record temperature under 100 MPa; one that does not"
             ],
             [
               "What replaces it",
-              "the debiased distribution of the satellites' orbits"
+              "measured growth limits of piezophiles"
             ],
             [
               "Evidence",
-              "observed satellites at about 3 to 14 primary radii and debris disks' circular orbits at 4 to 6 [R5415] Sec 1 and 3; bound clumps outside 2 to 3 radii [R5414]"
+              "Methanopyrus kandleri 122 C at 20 MPa (recalled); design (Boss, 12-19)"
             ]
           ],
-          "id": "IM2",
-          "key": "6.347:IM2",
+          "id": "PL1",
+          "key": "6.347:PL1",
           "kind": "P",
-          "slug": "6-347-im2",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L1",
+          "slug": "6-347-pl1",
+          "tier": "T9",
+          "tier_code": "T9",
+          "tweak": "L3",
           "unread": null,
-          "what": "tuning.IMPACT_SATELLITE_ORBIT_RADII_RANGE 3 to 14 primary radii: the satellite's orbit, drawn log-uniform"
-        },
-        {
-          "burn_down": null,
-          "fields": [
-            [
-              "What it is",
-              "tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite"
-            ],
-            [
-              "The range it moves in",
-              "3 to 10 hours"
-            ],
-            [
-              "Where it holds",
-              "the same bodies"
-            ],
-            [
-              "What would show it wrong",
-              "a spin distribution of the primaries of satellite-bearing large asteroids outside 4 to 7 hours, or satellites around slow primaries as often as around fast ones"
-            ],
-            [
-              "What replaces it",
-              "the spin the impact leaves, from its angular momentum"
-            ],
-            [
-              "Evidence",
-              "[R2874] Sec 5 (\"the primaries of most known binary and triple asteroids greater than 20 km have spin periods in the range of 4 h to 7 h\"); satellite incidence rises sharply at post-impact spins of 10 hours or less [R5415] Sec 2.3"
-            ]
-          ],
-          "id": "IM3",
-          "key": "6.347:IM3",
-          "kind": "P",
-          "slug": "6-347-im3",
-          "tier": "T2",
-          "tier_code": "T2",
-          "tweak": "L1",
-          "unread": null,
-          "what": "tuning.IMPACT_SATELLITE_SPIN_PERIOD_HOURS 4 to 7 hours: the spin period of the primary of such a satellite, drawn uniform, replacing the body's accretion spin (days) at birth when it draws a satellite"
+          "what": "tuning.PRESSURE_LIMITS (reference 20 MPa, 30 K a decade, at most 40 K)"
         }
       ],
       "slug": "6-347-stand-ins-of-the-satellite-of-a-large-small-body-gen-2002",
