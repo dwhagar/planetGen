@@ -894,7 +894,7 @@ def solve_one(item):
 
 def column_changed(air):
     """GEN.2044, GEN.2023: whether the radiative-convective column of Train 76 can answer this air differently from the column of Train 74: its condensable is water or methane (the effective humidity replaced the
-    Manabe and Wetherald profile) or it holds carbon dioxide at 5 kPa or more (the carbon dioxide curve of the adiabat). A dry air with neither is solved to the same temperature (checked on 40 rock-vapour airs: 0.0 K)."""
+    Manabe and Wetherald profile) or it holds carbon dioxide at 5 kPa or more (the carbon dioxide curve of the adiabat). A dry air with neither is solved to the same temperature (checked on 40 rock-vapor airs: 0.0 K)."""
     partials = air[0]
     return partials.get("H2O", 0.0) > 0.0 or partials.get("CH4", 0.0) > 0.0 or partials.get("CO2", 0.0) >= 5.0e3
 
