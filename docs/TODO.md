@@ -6348,28 +6348,28 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2012 (bug) Henry's law in mixture_sinks uses the gas's molar mass, not the air's mean**
   SO2 and H2S are stored 1.4 to 15 times too low. First physics thread find.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2013 (bug) Volcanic water return is not set against the remaining escape potential**
   hydrosphere.draw_surface_water: runaway worlds keep 139 to 813 bar of steam. First physics thread find 5.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
   Lane 02, 5:10 PM EST 12-09: the runaway limit asks the world's rotation and its star: a fast rotator is past it beyond about 1.1 times the one-dimensional limit of [R2447]; a slow or locked world of a Sun-like star beyond about 2.0; a locked world of an M dwarf beyond about 1.35. Two 3D climate model papers set these; Lane 02 registers them with its PR. One law for GEN.2013, 2014 and 2015; the census's 8 ocean worlds at 1.09 to 1.32 keep their oceans if locked or slow.
 
 - [ ] **GEN.2014 (bug) The air history holds the whole bulk water at the surface**
   air_history._with_water_of_age uses the uncapped potential (seed 8095, 2,681 K youth); runaway worlds near the limit are kept temperate. First physics thread find 6.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2015 (bug) The W19 nightside collapse is asked at any pressure and drops the whole air**
   14 thick airs are stored airless. First physics thread find 7.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2016 (bug) evolved_oxidized scales the excess oxygen whole by the carbon ratio**
   The abiotic-oxygen family makes no O2 (8 of 9); a negative oxygen is dropped silently. First physics thread find 8.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2017 (bug) The one-off rogue planet is always a brown dwarf**
@@ -6399,7 +6399,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2023 (bug) Carbon dioxide never condenses in the air column**
   radiative_convective.Column condenses water, else methane, nothing else, and greenhouse_table is fitted to it, so more CO2 always warms past the outer edge the generator cites ([R2447], orbits.KOPPARAPU_MAXIMUM_GREENHOUSE). 300 default systems on main 6546da4f8: 27 bodies past the outer edge stored at 273 K or more, 24 with a surface ocean (43 percent of the 56 ocean worlds, all with life). A wet world's Bond albedo is drawn whatever the air's depth, so a thick air's own scattering is missing too. Fix: CO2 as a condensable of the adiabat (as IR14 did for methane) and a refit, or a sourced bound from [R2447]. Removes false warm seas; Class M counts may fall. First physics thread find 9; files in its handover-2026-12-09/new-finds-2026-12-09/.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, with the table refit after TEST.867 (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, with the table refit after TEST.867 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2024 (bug) A world that fits no class is named Carbon dioxide world**
@@ -6414,7 +6414,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2026 (bug) HCl and HF stay in the air over frozen seas, ice and brines**
   mixture_rocky.cap_halogens outgasses up to 0.1 Cl and F atoms per hydrogen atom (AM92); a liquid sea takes both (surface_air._shares, GEN.524 part 2), but over a frozen sea, ice or brine nothing does, though they end as salt. Default sample: all 53 acid airs at 1 percent or more were solved at 259 K or colder; seed 8097 holds 0.64 bar HCl and 0.19 bar HF over an ice-covered ocean with life. First physics thread find 11.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, air train (Train 76) (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, air train (Train 76) (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2027 (bug) The air's argon is right only at the Solar System's age**
@@ -6424,7 +6424,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2028 (bug) Four rules freeze wet worlds at 255 to 262 K**
   hydrosphere._generate_surface lids the whole sea under a 273.15 K mean, IceAlbedoLaw ices ((305-T)/65)^3 of it, the weathering rain runs to 254.7 K and biogenic_oxygen.OCEAN_SPAN_K starts at 258 K, so the carbon balance is met frozen, where the design says CO2 builds until the world thaws. 13 of the first 43 Sun-like candidates; seed 30034 (31 kPa O2, 6 Pa CO2) misses Class M only by the freeze. Published work says such worlds cycle or are true snowballs. Lane 02 scopes it with GEN.2023, report first; a Boss card if a real choice is left. First physics thread find 13.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, report first (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, report first (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
   TODO, 2026-12-10: ruled under physics wins, option 1: a world is frozen over at 90 percent ice (about 242 K).
 
@@ -6435,7 +6435,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2031 (bug) Carbon burial compares the source after the rise with the sink at the old balance**
   The burial step reads the carbon source at the temperature after the rise and the weathering sink at the previous balance, unlike the CB3 rule; the fire limit takes the source minus the sink at the limit, and the buried carbon is counted both as column weight and as partial pressure, which leaves 0.005 to 0.1 Pa under the 0.5 Pa floor and drops the class (GEN.1736). One pass fixes all three. First physics thread find 15 (find-15-carbon-burial-balance-2026-12-09.md).
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2032 (bug) The Cassini tilt of a moon is too large when its precession constant is near its node regression**
@@ -6450,7 +6450,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2034 (bug) A world can lose all its carbon as methane before photolysis keeps it**
   When the quench draw turns all of a world's carbon into methane, the escape filter, which runs before _photolysed, lets the methane leave whole, though _photolysed keeps methane's carbon as CO2. Seed 30004 Oalnairos I ends as a 0.68 Earth-mass world with an HCl air and no carbon. First physics thread find 17.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2035 (bug) A moon's stable range can end at 0 km, and a dropped moon comes back**
@@ -6465,28 +6465,28 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2037 Mantle carbon from the soot line scales the outgassing constant (fringe F8)**
   Boss card, 10:40 PM EST 2026-12-09 (fringe top five): sweep the outgassing constant by the mantle carbon a world inherits from inside or outside the soot line (T7 L2). Report `reports/fringe-earthlike-formation-2026-12-10.md`; papers get [R] ids when built.
-  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains. Plan order 6 (docs/plan/unified-plan-2026-12-19.md): measured by the paired lever harness (TEST.972) after PR 7868 merges; the "Lane 05" owner is retired.
   Filed by the TODO thread.
 
 - [ ] **GEN.2038 (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27)**
   Boss card, 11:06 PM EST 2026-12-09: keep the tidal locking law and fix locked climates here. Replace the fixed factor with heat redistribution by the air and ocean transport [R2434]. Report `reports/fringe-earthlike-formation-2026-12-10.md`.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, map PR after GEN.1954 (was physics review).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, map PR after GEN.1954 (was physics review). Plan order 6 (docs/plan/unified-plan-2026-12-19.md): measured by the paired lever harness (TEST.972) after PR 7868 merges; the "Lane 05" owner is retired.
   Filed by the TODO thread.
   TODO, 2026-12-15: built, not pushed: patch `reports/map-pr/gen2038-commit-on-2ddcf89907.patch` (apply on main after Train 75; design in the same folder). Not measured: Earth analog count, the 200-system census compare, 109 of 127 picked test files, the change note's census line.
 
 - [ ] **GEN.2039 The land-life weathering factor (fringe F1)**
   Boss card, 10:40 PM EST 2026-12-09: sweep the factor land life adds to weathering at 1, 3 and 10 and report its effect on Class M. Report `reports/fringe-earthlike-formation-2026-12-10.md`.
-  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains. Plan order 6 (docs/plan/unified-plan-2026-12-19.md): measured by the paired lever harness (TEST.972) after PR 7868 merges; the "Lane 05" owner is retired.
   Filed by the TODO thread.
 
 - [ ] **GEN.2040 Early photosystem II shortens the steps from first life to oxygen (fringe F29)**
   Boss card, 10:40 PM EST 2026-12-09: sweep an earlier photosystem II (T3 L1). Report `reports/fringe-earthlike-formation-2026-12-10.md`.
-  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains. Plan order 6 (docs/plan/unified-plan-2026-12-19.md): measured by the paired lever harness (TEST.972) after PR 7868 merges; the "Lane 05" owner is retired.
   Filed by the TODO thread.
 
 - [ ] **GEN.2041 Pebble flux gives two modes of planet mass (fringe F14)**
   Boss card, 10:40 PM EST 2026-12-09: sweep a two-mode pebble-flux planet mass (T7 L1). Report `reports/fringe-earthlike-formation-2026-12-10.md`.
-  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains.
+  Version 8.1. Owner (TODO, 2026-12-10): Lane 05, sweep after the physics trains. Plan order 6 (docs/plan/unified-plan-2026-12-19.md): measured by the paired lever harness (TEST.972) after PR 7868 merges; the "Lane 05" owner is retired.
   Filed by the TODO thread.
 
 - [ ] **GEN.2043 (bug) The Abundant tier makes 30 Class M worlds per 1,000 Sun-like systems against 1 in 10**
@@ -6496,7 +6496,7 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
 
 - [ ] **GEN.2044 (bug) The air column's humidity falls to zero aloft, so the runaway limits read a dry column**
   The column uses a Manabe-Wetherald humidity profile, while the runaway limits it is held to are worked for a saturated column; a Venus twin keeps a 407 K ocean where a saturated column gives 517 K. Ruled under physics wins: effective relative humidity 0.45 [R2605]. `test_surface_air_runaway_start` is red on Train 74 until this lands (Boss card, 7:21 AM EST 2026-12-10). Scope `reports/train76/lane02-gen2044-scope.md`.
-  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02).
+  Version 8.1. Owner (TODO, 2026-12-15): unassigned, lock, Train 76 (was Lane 02). Plan order 2 (docs/plan/unified-plan-2026-12-19.md): built in PR 7868 (open); merge with PR 7867 after TEST.970 measures it.
   Filed by the TODO thread.
 
 - [ ] **GEN.2045 (bug) A regular moon's Cassini tilt is taken to the planet's equator where the Laplace plane rules**
@@ -6628,6 +6628,221 @@ MAP.2 with MAP.22 and MAP.23, MAP.15 and MAP.30 shipped in PR #234.
   `thermosphere.kept_shares` divides by a trace share that underflows to a denormal; test_radius_valley failed on Train 75 with it. The fix is a commit on the Train 75 branch (named GEN.2080 there); this item holds the id.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned, Train 75. Priority: high (Boss, 12-18).
   Filed by the coordinator.
+
+- [ ] **GEN.2084 Retire classes H, O, P and R into Class M**
+  Boss, 8:28 AM EST 12-19: the letters H, O, P and R share Class M's oxygen, CO2, pressure, gravity and SO2 limits and differ only in temperature and water cover, so they collapse into M and the habitability score is the filter. W, E, L, F and G stay. Built as PR 7867. Expected census: default 5,000 M 9 to about 29; Abundant meter unchanged at 42.5 (the row count moves, not the worlds); Science 0 to about 2.5 per 1,000.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7867 (merge as a pair with PR 7868). Plan order 1 PR 7867 (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2085 Measure the Life energy default and the oxygen sink**
+  Boss, 12-19: would a higher Life energy default give more oxygen-making life, and which geological processes make the oxygen sink less of an issue. Measured, no code moved: Class M 15, 18, 18 at energy 0, +0.4, +1.0; sink x0.5 to x6 gives window counts 45, 49, 47, 45, 41, 31; source scaling rejected by the numbers. Boss then set the default to +0.7 (3:47 PM EST 12-19). Report `reports/oxygen-energy-sinks-2026-12-19/report.md`; built as PR 7869 (docs only).
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7869. Plan order 3 PR 7869 (docs only) (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2086 Oxygen sink research: an age and crust-maturity factor on the reductant flux R**
+  The sink table of PR 7869 (sources R5421 to R5425). The one row with a mechanism, a source and room is a factor on R that falls as the crust matures (mafic to andesitic, 3.0 to 2.4 Ga) and stays high on stagnant-lid worlds. Candidate only: no gain measured in this sample, so not built. Revisit if the air stack moves the oxygen counts.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7869 holds the research. Plan order 3 PR 7869 (docs only) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2085.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2087 (bug) Carbon dioxide on class 3 worlds ends near zero**
+  Four of the seven temperate sea worlds that take class 3 in the 227-world sample hold 0.01 to 0.8 Pa of CO2 before life acts, and oxygenic life is not among the classes the world supports (the 0.5 Pa floor of GEN.1736). The air stack leaves 3 of the 4 as they were. The 1 kPa CO2 limit and the weathering law draw the abiotic CO2 to nothing on some worlds. Read the draw-down law for worlds that end near zero; the fix is a sourced law, never a floor.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 4 measured small fixes (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2088 The Class M meter reads the galaxy's Life energy default**
+  The meter draws at energy 0 (42.5 per 1,000, 15 worlds); at the default it reads about 51 (18 worlds, INFERRED), and the default is now +0.7. Make `class_m_meter` read `tuning.LIFE_ENERGY_DEFAULT` so every later number is comparable. Rerun the baseline once after the change.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 4 measured small fixes (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2089 Reserved by the oxygen thread, never used**
+  The oxygen, energy and sink thread reserved GEN.2085 to GEN.2089 and used four. This id is kept as taken and carries no work (ids are never reused).
+  Version 8.1. Owner (TODO, 2026-12-19): closed, unused.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2090 An oxygen-free route to complex cells (fiction F1, absurdity index 15)**
+  Plan row H1. An oxygen-breathing life class on a world that never gets free oxygen reaches complex cells in 1 world in 4, starting at once and three times slower; the route draw reads the finer digits of the world's own producer wait, so no random stream moves. The complexity index (anaerobic yield 0.11) still limits how far it goes. Built as PR 7866. Not measured: run TEST.971 before merging. GEN.2107 replaces the share with power per genome.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2091 No class is barred from animals or sentience by type (fiction F2, index 25)**
+  Plan row H14. Class 5a loses its animal cap (the only class that had one); 1 world in 5 reaches a civilization at grade A2 with an index a tenth of the A3 line. Draws from the world's first age digits; the stored schedule is unchanged. The A3 floor of 6 kPa oxygen is untouched for the ordinary route. Built as PR 7866; unmeasured. GEN.2109 replaces the draw with a per-class rate from energy and pace.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2092 Aerial habitat for hot wet worlds (fiction F3, index 42)**
+  Plan row H10. A ground above 346 K under a wet thick air has a temperate liquid water cloud layer (adiabat level 273 to 346 K, at least 10 kPa, water saturated); the water classes read that layer's temperature and pressure and 8,760 lit hours instead of the hot ground (new module `aerial_habitat.py`). Built as PR 7866. The least safe of the four: stability of aerial life is unshown and pinned tables of hot wet worlds may shift. GEN.2114 derives the layer rows from droplet residence time.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2093 Pressure-aware upper temperature limit for water classes (fiction F4, index 45)**
+  Plan row H11. The upper limit of the water classes rises 30 K per decade of habitat pressure over 20 MPa, at most 40 K (was a fixed 395 K). The cold edge (ice melting under pressure) is not done. Built as PR 7866; unmeasured. GEN.2108 replaces it with the stability window.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, PR 7866. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md). Prerequisites: TEST.971.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2094 A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30)**
+  Boss, 8:52 AM EST 12-19: strong regulation is a feature, built as emergent couplings and never as forced optimisation. Add a biotic enhancement term to the weathering law (the existing `continental_weathering` has none) and couple burial, albedo and greenhouse gases to the biosphere, so stability or failure is an output. A sign check on the burial feedback comes first, since fringe F1 already flipped a Class M world to V when CO2 fell under 0.5 Pa. Registers as stand-in F5. Acts on the 102 frozen seas through weathering and burial. Waits for the air stack, GEN.2098 and GEN.2099.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 8 Gaia (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028, GEN.2098, GEN.2099.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2095 Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30)**
+  Boss, 8:53 AM EST 12-19: tardigrades, spores and the ISS and EXPOSE exposures. Add a dormancy limit per life type, set by damage accumulated with repair stopped (hydrolysis, depurination, cosmic-ray dose as the deep-time cap), so a world that leaves the active window but stays inside the dormant one keeps its life dormant and restarts on cue (the Alien egg is the test case, index 25). Needs a stored dormant state, so a schema change and a migration. Registers as stand-in F6. Verified for days to years, Marginal Unverified over geological time.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 9 dormancy (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2094, GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2096 Headline of the Earth-assumption removal: no Earth-fitted life rule is left**
+  Closes the plan of docs/design/habitability/earth-assumption-removal-plan.md: every HIGH and MEDIUM row of its register is replaced, labelled or retired, the rebaseline is recorded, and sentience is kept as the rarest stage by check and not by cap.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 15 close and rebaseline (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2097 Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate**
+  Boss, 9:16 AM EST 12-19: any planet can have an air, even a thin one, and once a body has lost its air it very likely stays airless. Replace the 11-16 rule that skipped the air history under 500 Pa (GEN.1745 slice 2) with one decision tree: a quick physical-possibility gate first (escape, size, heat; a body that cannot hold an air under any draw is airless at once and cheap), then the full history for every body above it; airless means 500 Pa or under. Touches the air_history files the air stack changes, so it starts after PR 7868 merges. Generation gets slower (Boss accepts more generation work): measure the stage time and report it in HMS.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, after PR 7868. Plan order 5 air history for every body (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2098 Weatherability is a per-planet draw (fringe F2)**
+  Plan from the fringe report: tropical ophiolite and arc collisions make weatherability vary by planet. A spread in the weathering constant could knock worlds off the 255 to 262 K parking that traps the 102 frozen seas. Source: the F2 entries of reports/fringe-earthlike-formation-2026-12-10.md (read the full text before registering). A stand-in with its tier and tweak level.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2099 The weathering law follows land by a sourced exponent, not linearly**
+  Abbot 2012 says weathering is not linear in land area; the law today is linear (Lane 02, 12-10). Replace it with the sourced exponent and check the frozen-sea count. Same family as fringe F16 (GEN.2101); do this one first.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2100 Water made in place and the Al-26 water budget (fringe F11, F12)**
+  The 39 percent cut from 227 to 138 worlds comes from water cover outside 20 to 95 percent, the biggest measured Class M loss with no fix in progress. F11 makes water in place from nebular hydrogen and the magma ocean; F12 lets radioactive aluminium decide the water budget of a whole system. Speculative to confident; read the full texts for amounts before registering. Measure with the paired harness before any merge.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2101 Mantle water cycling and the land fraction (fringe F15, F16)**
+  Ocean to mantle water exchange and the weathering law's missing land fraction. Acts on water cover (B) and frozen seas (A). Low to medium gain (INFERRED). Share the weathering file with GEN.2099, so build after it.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2099.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2102 Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25)**
+  The zone-edge moves of GEN.1807 gave +3 to +5 Class M per 400, the only lever that beat noise in the Class M lever run; F24 is the same family. F25 stops assuming the rotation of a close-in world is locked. Needs a Boss card for the locked-world law (it nearly closes Class M to locked worlds).
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2038.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2103 Day length gates the oxygen a mat exports (fringe F30)**
+  One mat study (hours of light per day set how much oxygen the mat sends out); matters mostly for slow rotators. Low gain (INFERRED). Last of the frozen-sea and water-cover group.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2040.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2104 Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index**
+  Phases 0 and 1 of the plan. Read the list in section 8 of docs/design/habitability/earth-assumption-removal-plan.md and fix or mark each recalled number; add two columns to the stand-in registry (source rung: Verified, Reality, Fiction; absurdity index 0 to 100) and fill them for every HIGH and MEDIUM row. A row may not ship without both.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 10 baseline and library (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2105 The stability library: molecules, activation energies, half-lives, solvent and pH behaviour**
+  Phase 3, step 1. A data file with every row sourced and tiered; it must reproduce Earth's known limits (the 122 C record, DNA and peptide half-lives within range) before any class reads it. Data is fetched at setup, never in the repository.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 10 baseline and library (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2104.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2106 Shadow sweep: the chemistry solver's windows beside today's windows**
+  Phase 3, step 2. Run the solver on stored worlds without storing anything (the project's shadow-sweep pattern for classes), compare its windows with the hand-typed ones and list which classes move. No class changes in this item.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 10 baseline and library (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105, TEST.973.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2107 Power per genome replaces the oxygen gate on complex cells (plan H1)**
+  Replace BO7's hard gate (200 Pa of free oxygen) and GEN.2090's flat 1 in 4 share with an energy-per-genome ratio (Lane and Martin; Mills 2022: complex cells began without oxygen). Oxygen enters only through energy yield. Earth stays a test. Each merge alone, with a before and after meter.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2090, GEN.2105, TEST.973.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2108 Temperature windows from molecular stability (plan H11)**
+  Replace the fixed 395 K, 346 K and 253 K limits and GEN.2093's pressure rule with the window where every essential molecule's half-life beats repair; pressure shifts both the solvent range and the rates. Must reproduce the 122 C record.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2093, GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2109 Sentience from energy and pace per class, with no cap (plan H14, N2)**
+  Replace the A3 and 6 kPa oxygen floor and GEN.2091's flat 1 in 5 with a per-class rate from the brain-energy budget (Pfeiffer 2001) and the pace of the class. Includes other body plans (index 25), arthropod and eusocial hive minds (20 to 35). Standing assumption: every life type could reach sentience; limits are rates, never caps; a civilization is never forced.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2091, GEN.2105, TEST.973.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2110 Complexity thresholds derived from energy per genome and cell area (plan H7)**
+  Replace the fitted thresholds (LF58, T9 L3) with ones derived per class (Lane and Martin; the fruit-fly learning-cost paper cited in Blindsight).
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2107.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2111 The oxygenic step from a photon budget, not the chlorophyll classes (plan H2)**
+  Replace the one hard step of mean 0.9 Gyr times class scale, shared by 1a, 1b and 1c, with a wait that scales with the photons needed (2 photons for 1.55 eV, 3 to 4 out to about 1,400 nm; read second-hand) and allow non-photosynthetic oxygen as physics. Touches M-dwarf worlds (1c) and the 17 worlds with no producers.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2112 The oxygen store from the planet's own reductants, not Earth's 0.714 Gyr (plan H3)**
+  Replace BO3's store, BO11's plateau and BO12's second-rise ratio, all fitted to Earth, with a store from composition, hydrogen escape and the phosphorus limit; Earth becomes a test. Read GEN.2086 first.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2086, GEN.2111.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2113 Gated steps instead of lucky steps (plan H5)**
+  Replace the five exponential means (LF49, T7 L3; 60 Gyr for civilization is a needed output) with a wait of 1 over (turnover x mutation supply x chance), one chance per step (Mills et al., arXiv 2408.10293). Uplift (index 80) is off by default, in the fiction setting.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2107, GEN.2111.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2114 Layer habitats from droplet residence time (plan H10)**
+  Derive GEN.2092's aerial layer rows from how long a droplet stays aloft (cloud microbes on Earth; Seager 2024 acid-stable amino acids) instead of a fixed layer band. After the stability window exists.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 11 remove the HIGH rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2092, GEN.2108.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2115 No Boltzmann clamp: each class's own activation energy sets its pace (plan M6)**
+  Replace the one clamp (0.30 eV, 0.25 to 2.5, reference 288 K; LF51, LF52) with the activation energy of the class's slowest step.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2116 An explicit chemosynthesis budget from Gibbs-energy flux (plan M8)**
+  Replace the one share (1e-3 of Earth ocean production, LF57) with a budget per energy couple, the minimum quantum and an uncertainty band (Hoehler).
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2117 Life classes from chemistry triples: the class solver (plan M9)**
+  Phase 5. Classes are the output of a solver over a solvent, a polymer set and an energy couple, each with an active and a dormant window; the 15 classes stay as named clusters. Design: section 7 of docs/design/habitability/earth-assumption-removal-plan.md. Water classes first, each step merges alone, Class M meter before and after.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2106, GEN.2107, GEN.2108, GEN.2115, GEN.2116.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2118 Abiogenesis rate from precursor availability (plan M4)**
+  Replace the same 0.3 Gyr mean for every class with a rate from precursors (Hadean RNA-world timeline, index 12); tier unverifiable. Recent seeding (index 65) stays in the fiction setting.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2119 Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15)**
+  Liebig limits from the stored composition; could cut oxygen on some worlds, so measure.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 12 remove the MEDIUM rules (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2094.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2120 Unusual energy sources in the library: vent light, radiolysis (plan N3)**
+  Extra energy couples (index 20; vent infrared organisms are recalled and must be verified). Astrophage (index 45) only in the fiction setting.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2105.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2121 Gravity, spin and shape change what a habitat can be (plan N4)**
+  Centrifugal atmosphere cap and oblate planets (index 3 to 5; Mission of Gravity, Babylon 5 spin gravity). Acts on the fast rotators the spin cap items (GEN.2068, GEN.2069) now bound.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2069.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2122 Periodic habitability around variable and dimming stars (plan N5)**
+  Tie the dimming-star note to dormancy (index 30). Hibernation through a periodic star is the Vinge case.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2095.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2123 Dependent and parasitic life, same-biosphere hosts only (plan N6)**
+  A dependent-ecology row (parasitoids, eusocial hives; the filter of the Alien and Aliens films in section 3 of the removal plan). A parasitoid needs a co-evolved host from its own biosphere; hosts from another origin, fast growth and acid blood are excluded by default.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 13 new rows (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2095.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2124 (bug) Eight census draws die in generate_moons, and moons rose from 5,102 to 41,212 with 18,763 unclassed**
+  Seeds 51023, 51545, 52066, 52297, 53187, 53296, 54007 and 54414 (0.16 percent of draws) raise inside the moon-orbit code, and the 12-18 census shows 8 moons per system with 18,763 unclassed. Find the raise, fix it at its cause (never a try/except around the draw), and decide with a Boss card whether 8 moons per system is wanted. It blocks a clean census.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 4 measured small fixes (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2125 (bug) The air stack warms worlds with sampled water by 7 K and puts 34 over 343 K**
+  PR 7868's Earth-analog run: median +7 K with sampled water (Earth's own water is fine at 288.5 K), 34 worlds over 343 K (was 23), 273 failing the Class M mean (was 202). A cause in the water or humidity draw is likely (INFERRED); if it is overshoot, M and R pile into the hot end and the gain is smaller than the 114 M, O and R of the Earth analog. Find it before or just after PR 7868 merges.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 4 measured small fixes (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **GEN.2126 A fiction setting: ideas with absurdity index 50 and over, off by default**
+  Phase 7. The 8.2 pattern (per-material fictional-materials setting, ADM.144 to ADM.147) applied to life: strong Gaia as optimiser (60), seeding (65), acid blood (70), uplift (80), silicon rock-eater and methane animal (45 to 50). Setting off by default, with a visible "inspired by fiction" tag on every fiction-filled row. Nuclear life (90) and cosmic minds (94) never enter the generator.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 14 fiction setting and references (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2104.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
 ## PERF: Speed, caching, bulk generation and parallel work
 
@@ -9813,6 +10028,31 @@ clears each one.
   Version 8.1. Owner (TODO, 2026-12-18): unassigned. Priority: high (Boss, 12-18).
   Filed by the coordinator.
 
+- [ ] **TEST.970 Measure the air stack: default census and the Abundant meter on the PR 7868 branch**
+  Nobody has measured PR 7868 on the 102 frozen seas, which is its whole point. Run the default 5,000 census (about 7 to 8 hours) and the Abundant meter (about 4h 35m) on its branch, paired with main and with PR 7867 applied, in the cloud (long-run rule). Report M, M-family, frozen seas, worlds over 343 K and the stage time, in EST.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, before PR 7868 merges. Plan order 2 PR 7868 and its measurement (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **TEST.971 Measure PR 7866: default census and a complex-cell count**
+  None of GEN.2090 to GEN.2093 was measured (the box had no datasets or MySQL). Run the default census and count complex cells, animals and sentient worlds per class before and after, in the cloud. Also settle the red CI on the PR (a hang in test_deferred_sectors, a download timeout, a sleep flagged in web/warmup.py that its diff does not touch).
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, before PR 7866 merges. Plan order 7 life gate (PR 7866) (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **TEST.972 Run the paired lever harness for 400 systems after PR 7868 merges**
+  The harness (19 levers) has run 14 of 400 systems; about 3 hours per 200. After the air stack merges, run it so GEN.2037, 2039, 2040, 2098 to 2103 get a measured gain and not reasoning. In the cloud.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, after PR 7868. Plan order 6 frozen seas and water cover (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2028.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **TEST.973 The life baseline before anything in the removal plan moves (phase 2)**
+  At the default Life energy: the Class M meter, a census of animals and sentient worlds by class, and a shadow sweep of today's windows. Files saved so the rebaseline (TEST.974) compares like with like. Also record the 12-18 counts: producers 10,641, multicellular 920, complex cells 431, technological 1.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 10 baseline and library (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2088.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **TEST.974 Rebaseline the life stages and the prevalence bands after the removal plan (phase 8)**
+  Record the new bands; "sentience is rarest" stays as a check and not a cap.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 15 close and rebaseline (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2117.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
 ## USR: User accounts
 
 - [ ] **USR.1 User accounts**
@@ -11350,6 +11590,16 @@ OPS.1 shipped with the version scheme in `changes/README.md`.
   The same fault as UX.352 in `scripts/build_docs_site.py`; regenerates docs/site. Only after Train 75 merges (its regenerated pages overlap Train 75's stand-in pages).
   Version 8.1. Owner (TODO, 2026-12-15): unassigned, after Train 75.
   Filed by the coordinator.
+
+- [ ] **DOC.130 Add the franchise inspirations to the References page and check each against its copyright page**
+  Boss, 9:02 AM EST 12-19: Star Trek, Babylon 5, The Expanse and the Alien films (plus the 16 authors of S01 to S16 already in PR 7866), each with a copyright notice. Titles, authors, years and publishers were written from memory and must be checked against each copyright page before the page is merged; the holder of a franchise may be a studio or an estate. The page carries the disclaimer line, and a test checks every entry has all columns. Draft: reports/scifi-inspiration-references-draft-2026-12-19.md.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned, after PR 7866. Plan order 14 fiction setting and references (docs/plan/unified-plan-2026-12-19.md).
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
+
+- [ ] **DOC.131 A tweak register page: every fiction and fringe value with its source rung, index and item**
+  Boss, 12-19: every tweak, fictional or fringe, appears in the real docs. Generate one page from the stand-in registry (after GEN.2104 adds the columns) that lists each fiction (F1 to F6 and later) and fringe (F1 to F35) row with its rung, absurdity index, tier, tweak level, source and item. Until then the tables in docs/design/habitability/earth-assumption-removal-plan.md and class-m-obstacles-and-fix-ranking.md are the register.
+  Version 8.1. Owner (TODO, 2026-12-19): unassigned. Plan order 14 fiction setting and references (docs/plan/unified-plan-2026-12-19.md). Prerequisites: GEN.2104.
+  Filed by the coordinator (Boss, 12-19: unify the plan, prioritise applying every discussed change).
 
 ## POP: Population and politics
 

@@ -680,6 +680,56 @@ Release gate (standing, Boss, 2026-10-21, 5:10 PM EDT): this version is not stam
 | OPS.419 | (bug) The backfill shows no progress bar in debug mode | none | TODO, 2026-12-18 |
 | OPS.420 | (bug) Stale waiting queue rows 28 to 32 days old never clear | none | TODO, 2026-12-18 |
 | OPS.421 | (bug) test_example_files_lint reports the runner image's own systemd units | none | TODO, 2026-12-18 |
+| GEN.2084 | Retire classes H, O, P and R into Class M | none | TODO, 2026-12-19 |
+| GEN.2085 | Measure the Life energy default and the oxygen sink | none | TODO, 2026-12-19 |
+| GEN.2086 | Oxygen sink research: an age and crust-maturity factor on the reductant flux R | GEN.2085 | TODO, 2026-12-19 |
+| GEN.2087 | (bug) Carbon dioxide on class 3 worlds ends near zero | GEN.2028 | TODO, 2026-12-19 |
+| GEN.2088 | The Class M meter reads the galaxy's Life energy default | none | TODO, 2026-12-19 |
+| GEN.2089 | Reserved by the oxygen thread, never used | none | TODO, 2026-12-19 |
+| GEN.2090 | An oxygen-free route to complex cells (fiction F1, absurdity index 15) | TEST.971 | TODO, 2026-12-19 |
+| GEN.2091 | No class is barred from animals or sentience by type (fiction F2, index 25) | TEST.971 | TODO, 2026-12-19 |
+| GEN.2092 | Aerial habitat for hot wet worlds (fiction F3, index 42) | TEST.971 | TODO, 2026-12-19 |
+| GEN.2093 | Pressure-aware upper temperature limit for water classes (fiction F4, index 45) | TEST.971 | TODO, 2026-12-19 |
+| GEN.2094 | A biosphere regulates its planet: emergent Gaia (fiction F5, index about 30) | GEN.2028, GEN.2098, GEN.2099 | TODO, 2026-12-19 |
+| GEN.2095 | Dormancy: a dormant window beside the active window (fiction F6, index 3 to 30) | GEN.2094, GEN.2105 | TODO, 2026-12-19 |
+| GEN.2096 | Headline of the Earth-assumption removal: no Earth-fitted life rule is left | GEN.2107, GEN.2108, GEN.2109, GEN.2110, GEN.2111, GEN.2112, GEN.2113, GEN.2114, GEN.2115, GEN.2116, GEN.2117, GEN.2118, GEN.2119, GEN.2120, GEN.2121, GEN.2122, GEN.2123, GEN.2126, TEST.974 | TODO, 2026-12-19 |
+| GEN.2097 | Every planetary body gets an air history, with a 500 Pa decision tree and a quick physical-possibility gate | GEN.2028 | TODO, 2026-12-19 |
+| GEN.2098 | Weatherability is a per-planet draw (fringe F2) | GEN.2028 | TODO, 2026-12-19 |
+| GEN.2099 | The weathering law follows land by a sourced exponent, not linearly | GEN.2028 | TODO, 2026-12-19 |
+| GEN.2100 | Water made in place and the Al-26 water budget (fringe F11, F12) | none | TODO, 2026-12-19 |
+| GEN.2101 | Mantle water cycling and the land fraction (fringe F15, F16) | GEN.2099 | TODO, 2026-12-19 |
+| GEN.2102 | Zone edges shift with planet mass; rotation that is not locked (fringe F24, F25) | GEN.2038 | TODO, 2026-12-19 |
+| GEN.2103 | Day length gates the oxygen a mat exports (fringe F30) | GEN.2040 | TODO, 2026-12-19 |
+| GEN.2104 | Read the sources of the removal plan and label every stand-in with a source rung and an absurdity index | none | TODO, 2026-12-19 |
+| GEN.2105 | The stability library: molecules, activation energies, half-lives, solvent and pH behaviour | GEN.2104 | TODO, 2026-12-19 |
+| GEN.2106 | Shadow sweep: the chemistry solver's windows beside today's windows | GEN.2105, TEST.973 | TODO, 2026-12-19 |
+| GEN.2107 | Power per genome replaces the oxygen gate on complex cells (plan H1) | GEN.2090, GEN.2105, TEST.973 | TODO, 2026-12-19 |
+| GEN.2108 | Temperature windows from molecular stability (plan H11) | GEN.2093, GEN.2105 | TODO, 2026-12-19 |
+| GEN.2109 | Sentience from energy and pace per class, with no cap (plan H14, N2) | GEN.2091, GEN.2105, TEST.973 | TODO, 2026-12-19 |
+| GEN.2110 | Complexity thresholds derived from energy per genome and cell area (plan H7) | GEN.2107 | TODO, 2026-12-19 |
+| GEN.2111 | The oxygenic step from a photon budget, not the chlorophyll classes (plan H2) | GEN.2105 | TODO, 2026-12-19 |
+| GEN.2112 | The oxygen store from the planet's own reductants, not Earth's 0.714 Gyr (plan H3) | GEN.2086, GEN.2111 | TODO, 2026-12-19 |
+| GEN.2113 | Gated steps instead of lucky steps (plan H5) | GEN.2107, GEN.2111 | TODO, 2026-12-19 |
+| GEN.2114 | Layer habitats from droplet residence time (plan H10) | GEN.2092, GEN.2108 | TODO, 2026-12-19 |
+| GEN.2115 | No Boltzmann clamp: each class's own activation energy sets its pace (plan M6) | GEN.2105 | TODO, 2026-12-19 |
+| GEN.2116 | An explicit chemosynthesis budget from Gibbs-energy flux (plan M8) | GEN.2105 | TODO, 2026-12-19 |
+| GEN.2117 | Life classes from chemistry triples: the class solver (plan M9) | GEN.2106, GEN.2107, GEN.2108, GEN.2115, GEN.2116 | TODO, 2026-12-19 |
+| GEN.2118 | Abiogenesis rate from precursor availability (plan M4) | GEN.2105 | TODO, 2026-12-19 |
+| GEN.2119 | Nutrient limits on burial and biomass: phosphorus, nitrogen, iron (plan M15) | GEN.2094 | TODO, 2026-12-19 |
+| GEN.2120 | Unusual energy sources in the library: vent light, radiolysis (plan N3) | GEN.2105 | TODO, 2026-12-19 |
+| GEN.2121 | Gravity, spin and shape change what a habitat can be (plan N4) | GEN.2069 | TODO, 2026-12-19 |
+| GEN.2122 | Periodic habitability around variable and dimming stars (plan N5) | GEN.2095 | TODO, 2026-12-19 |
+| GEN.2123 | Dependent and parasitic life, same-biosphere hosts only (plan N6) | GEN.2095 | TODO, 2026-12-19 |
+| GEN.2124 | (bug) Eight census draws die in generate_moons, and moons rose from 5,102 to 41,212 with 18,763 unclassed | none | TODO, 2026-12-19 |
+| GEN.2125 | (bug) The air stack warms worlds with sampled water by 7 K and puts 34 over 343 K | none | TODO, 2026-12-19 |
+| GEN.2126 | A fiction setting: ideas with absurdity index 50 and over, off by default | GEN.2104 | TODO, 2026-12-19 |
+| TEST.970 | Measure the air stack: default census and the Abundant meter on the PR 7868 branch | none | TODO, 2026-12-19 |
+| TEST.971 | Measure PR 7866: default census and a complex-cell count | none | TODO, 2026-12-19 |
+| TEST.972 | Run the paired lever harness for 400 systems after PR 7868 merges | GEN.2028 | TODO, 2026-12-19 |
+| TEST.973 | The life baseline before anything in the removal plan moves (phase 2) | GEN.2088 | TODO, 2026-12-19 |
+| TEST.974 | Rebaseline the life stages and the prevalence bands after the removal plan (phase 8) | GEN.2117 | TODO, 2026-12-19 |
+| DOC.130 | Add the franchise inspirations to the References page and check each against its copyright page | none | TODO, 2026-12-19 |
+| DOC.131 | A tweak register page: every fiction and fringe value with its source rung, index and item | GEN.2104 | TODO, 2026-12-19 |
 | GEN.2036 | (bug) A world rated blue or green lists survival gear for its gravity | none | TODO, 2026-12-10 |
 | GEN.2037 | Mantle carbon from the soot line scales the outgassing constant (fringe F8) | none | TODO, 2026-12-10 |
 | GEN.2038 | (bug) A locked world's hottest point is its mean times 1.109, with no heat carried to the night side (fringe F26, F27) | none | TODO, 2026-12-10 |
