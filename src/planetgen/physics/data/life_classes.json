@@ -745,7 +745,7 @@
    "eats": "reduced sulfur, organic carbon, blue, and UV light",
    "breathes": "the acid itself (reduced to SO2 and sulfur); traces of oxygen",
    "gives_off": "SO2, sulfur, carbon dioxide, water",
-   "reaches": "Mats and aerial plankton; floating colonies; animals and a civilization where its energy and the air allow (GEN.2091: no class is barred by type)",
+   "reaches": "Mats and floating colonies, then animals where its energy allows",
    "habitat": "acid_cloud",
    "tier": "T6",
    "solvent": {
