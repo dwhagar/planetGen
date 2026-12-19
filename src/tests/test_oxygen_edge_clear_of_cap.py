@@ -1,19 +1,19 @@
 # tests/test_oxygen_edge_clear_of_cap.py
 
 """
-GEN.1582: the upper oxygen edge of the classes that need a living world's air (M, O, H, P and R) stays clear of the biotic oxygen cap, so a change to either number cannot
+GEN.1582: the upper oxygen edge of the classes that need a living world's air (M, which holds the old O, H, P and R since GEN.2084) stays clear of the biotic oxygen cap, so a change to either number cannot
 drop those classes silently. The cap is `mixture_oxygen.BIOTIC_O2_PRESSURE_MAX_PA`; the edges are the `o2_partial_pa` upper bounds in `physics/data/planet_class_fit.json`.
 """
 
 from planetgen.physics import class_fit, mixture_oxygen
 
-CLASSES_UNDER_THE_CAP = ("M", "O", "H", "P", "R")
+CLASSES_UNDER_THE_CAP = ("M",)
 EDGE_MARGIN = 0.001
 """float: The least share of the cap by which the edge sits above it (0.1 percent, about 35 Pa: the edge is the cap rounded up to the next 100 Pa)."""
 
 
 def _oxygen_edges(letter):
-    return [c["lt"] for cls in class_fit.CLASSES if cls.letter == letter and cls.kind == "t" for c in cls.when
+    return [c["lt"] for cls in class_fit.CLASSES if cls.letter == letter and cls.kind == "t" for conditions in (cls.when, *cls.alternatives) for c in conditions
             if c["quantity"] == "o2_partial_pa" and "lt" in c]
 
 

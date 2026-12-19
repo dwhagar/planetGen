@@ -35,7 +35,7 @@ def _rules(filename):
     found = []
     for row in table:
         key = row.get("letter") or row.get("id") or row.get("name")
-        conditions = list(row.get("when", [])) + list(row.get("gates", [])) + list(row.get("windows", []))
+        conditions = list(row.get("when", [])) + list(row.get("gates", [])) + list(row.get("windows", [])) + [c for alternative in row.get("or", []) for c in alternative]
         for condition in conditions:
             if condition.get("quantity") in PRESSURE + SHARE:
                 found.append((key, row.get("kind"), condition["quantity"], condition))
