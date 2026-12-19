@@ -212,56 +212,68 @@
    "unit": "plain",
    "basis": "measured",
    "rows": 30,
-   "clip": 6.25,
-   "sigma": 5.229216,
-   "width": 10.458432,
+   "clip": 2.5,
+   "sigma": 2.348152,
+   "width": 4.696303,
    "fallback_base": null,
    "tier": "T6",
    "tweak": "L0",
-   "tuned_share": 0.2648,
+   "tuned_share": 0.2151,
    "contributors": [
-    {
-     "fill_id": "SS7",
-     "tier": "T7",
-     "tweak": "L3",
-     "movement": 1.778883,
-     "share": 0.2604
-    },
     {
      "fill_id": "SAB2",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 1.61258,
-     "share": 0.214
+     "movement": 0.806603,
+     "share": 0.2655
+    },
+    {
+     "fill_id": "SS7",
+     "tier": "T7",
+     "tweak": "L3",
+     "movement": 0.719572,
+     "share": 0.2113
     },
     {
      "fill_id": "AM70",
      "tier": "T3",
      "tweak": "L0",
-     "movement": 1.761466,
-     "share": 0.1135
+     "movement": 0.764259,
+     "share": 0.1059
     },
     {
      "fill_id": "IC1",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 1.094056,
-     "share": 0.0985
+     "movement": 0.439907,
+     "share": 0.079
     },
     {
      "fill_id": "OD1",
      "tier": "T6",
      "tweak": "L0",
-     "movement": 0.985869,
-     "share": 0.08
+     "movement": 0.414286,
+     "share": 0.07
     }
    ],
    "edges": [
     {
-     "edge": 250.0,
-     "cap": 6.25,
+     "edge": 245.0,
+     "cap": 2.5,
      "binds": true,
-     "width": 6.25
+     "width": 2.5
+    },
+    {
+     "edge": 250.0,
+     "cap": 2.5,
+     "binds": true,
+     "width": 2.5
+    },
+    {
+     "edge": 295.0,
+     "cap": 22.5,
+     "binds": true,
+     "width": 22.5
     }
    ]
   },
@@ -314,56 +326,74 @@
    "unit": "plain",
    "basis": "measured",
    "rows": 30,
-   "clip": 6.25,
-   "sigma": 6.193516,
-   "width": 12.387033,
+   "clip": 5.0,
+   "sigma": 5.108742,
+   "width": 10.217484,
    "fallback_base": null,
    "tier": "T6",
    "tweak": "L0",
-   "tuned_share": 0.1897,
+   "tuned_share": 0.1787,
    "contributors": [
     {
      "fill_id": "SAB2",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 2.557511,
-     "share": 0.3837
+     "movement": 2.146297,
+     "share": 0.3971
     },
     {
      "fill_id": "SS7",
      "tier": "T7",
      "tweak": "L3",
-     "movement": 1.796623,
-     "share": 0.1893
+     "movement": 1.437613,
+     "share": 0.1782
     },
     {
      "fill_id": "AM70",
      "tier": "T3",
      "tweak": "L0",
-     "movement": 1.860816,
-     "share": 0.0903
+     "movement": 1.538904,
+     "share": 0.0907
     },
     {
      "fill_id": "OD1",
      "tier": "T6",
      "tweak": "L0",
-     "movement": 1.098557,
-     "share": 0.0708
+     "movement": 0.891763,
+     "share": 0.0686
     },
     {
      "fill_id": "IC1",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 1.093052,
-     "share": 0.0701
+     "movement": 0.87448,
+     "share": 0.0659
     }
    ],
    "edges": [
     {
-     "edge": 310.0,
-     "cap": 6.25,
+     "edge": 270.0,
+     "cap": 20.0,
      "binds": true,
-     "width": 6.25
+     "width": 20.0
+    },
+    {
+     "edge": 310.0,
+     "cap": 2.5,
+     "binds": true,
+     "width": 2.5
+    },
+    {
+     "edge": 315.0,
+     "cap": 2.5,
+     "binds": true,
+     "width": 2.5
+    },
+    {
+     "edge": 330.0,
+     "cap": 7.5,
+     "binds": true,
+     "width": 7.5
     }
    ]
   },
@@ -410,56 +440,56 @@
    "unit": "plain",
    "basis": "measured",
    "rows": 31,
-   "clip": 6.25,
-   "sigma": 4.993321,
-   "width": 9.986643,
+   "clip": 2.5,
+   "sigma": 2.248252,
+   "width": 4.496504,
    "fallback_base": null,
    "tier": "T6",
    "tweak": "L0",
-   "tuned_share": 0.2894,
+   "tuned_share": 0.2345,
    "contributors": [
     {
      "fill_id": "SS7",
      "tier": "T7",
      "tweak": "L3",
-     "movement": 1.778883,
-     "share": 0.2856
-    },
-    {
-     "fill_id": "IC1",
-     "tier": "T6",
-     "tweak": "L1",
-     "movement": 1.209941,
-     "share": 0.1321
+     "movement": 0.719572,
+     "share": 0.2305
     },
     {
      "fill_id": "AM70",
      "tier": "T3",
      "tweak": "L0",
-     "movement": 1.78063,
-     "share": 0.1272
+     "movement": 0.776127,
+     "share": 0.1192
     },
     {
-     "fill_id": "OD1",
+     "fill_id": "IC1",
      "tier": "T6",
-     "tweak": "L0",
-     "movement": 0.990766,
-     "share": 0.0886
+     "tweak": "L1",
+     "movement": 0.509734,
+     "share": 0.1157
     },
     {
      "fill_id": "SAB2",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 0.95373,
-     "share": 0.0821
+     "movement": 0.468465,
+     "share": 0.0977
+    },
+    {
+     "fill_id": "OD1",
+     "tier": "T6",
+     "tweak": "L0",
+     "movement": 0.425807,
+     "share": 0.0807
     }
    ],
    "edges": [
     {
      "edge": 245.0,
-     "cap": 6.25,
+     "cap": 2.5,
      "binds": true,
-     "width": 6.25
+     "width": 2.5
     }
    ]
   },
@@ -938,48 +968,48 @@
    "unit": "plain",
    "basis": "measured",
    "rows": 25,
-   "clip": 6.25,
-   "sigma": 7.641624,
-   "width": 15.283248,
+   "clip": 2.5,
+   "sigma": 3.655561,
+   "width": 7.311121,
    "fallback_base": null,
    "tier": "T6",
    "tweak": "L0",
-   "tuned_share": 0.0018,
+   "tuned_share": 0.0028,
    "contributors": [
     {
      "fill_id": "SAB2",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 2.620671,
-     "share": 0.2646
+     "movement": 1.268672,
+     "share": 0.271
     },
     {
      "fill_id": "PT1",
      "tier": "T9",
      "tweak": "L0",
-     "movement": 1.680327,
-     "share": 0.1934
-    },
-    {
-     "fill_id": "HZ2",
-     "tier": "T3",
-     "tweak": "L1",
-     "movement": 2.380322,
-     "share": 0.097
+     "movement": 0.674438,
+     "share": 0.1362
     },
     {
      "fill_id": "DSC9",
      "tier": "T6",
      "tweak": "L2",
-     "movement": 1.536821,
-     "share": 0.091
+     "movement": 0.783944,
+     "share": 0.1035
     },
     {
-     "fill_id": "DSC7",
+     "fill_id": "HZ2",
      "tier": "T3",
+     "tweak": "L1",
+     "movement": 1.120304,
+     "share": 0.0939
+    },
+    {
+     "fill_id": "DSC8",
+     "tier": "T6",
      "tweak": "L2",
-     "movement": 1.821047,
-     "share": 0.0568
+     "movement": 0.661698,
+     "share": 0.0737
     }
    ],
    "edges": [
@@ -997,9 +1027,21 @@
     },
     {
      "edge": 233.15,
-     "cap": 20.0,
+     "cap": 3.425,
      "binds": true,
-     "width": 20.0
+     "width": 3.425
+    },
+    {
+     "edge": 240.0,
+     "cap": 3.425,
+     "binds": true,
+     "width": 3.425
+    },
+    {
+     "edge": 270.0,
+     "cap": 1.575,
+     "binds": true,
+     "width": 1.575
     },
     {
      "edge": 273.15,
@@ -1026,22 +1068,40 @@
      "width": 2.5
     },
     {
-     "edge": 320.0,
-     "cap": 7.5,
+     "edge": 312.0,
+     "cap": 1.5,
      "binds": true,
-     "width": 7.5
+     "width": 1.5
+    },
+    {
+     "edge": 315.0,
+     "cap": 1.5,
+     "binds": true,
+     "width": 1.5
+    },
+    {
+     "edge": 320.0,
+     "cap": 2.5,
+     "binds": true,
+     "width": 2.5
     },
     {
      "edge": 340.0,
-     "cap": 5.0,
+     "cap": 2.5,
      "binds": true,
-     "width": 5.0
+     "width": 2.5
+    },
+    {
+     "edge": 345.0,
+     "cap": 2.5,
+     "binds": true,
+     "width": 2.5
     },
     {
      "edge": 350.0,
-     "cap": 5.0,
+     "cap": 2.5,
      "binds": true,
-     "width": 5.0
+     "width": 2.5
     },
     {
      "edge": 400.0,
@@ -1061,56 +1121,68 @@
    "unit": "plain",
    "basis": "measured",
    "rows": 31,
-   "clip": null,
-   "sigma": 55.28957,
-   "width": 110.579141,
+   "clip": 3.0,
+   "sigma": 3.122303,
+   "width": 6.244606,
    "fallback_base": null,
    "tier": "T6",
    "tweak": "L0",
-   "tuned_share": 0.1744,
+   "tuned_share": 0.1729,
    "contributors": [
     {
-     "fill_id": "AM70",
-     "tier": "T3",
-     "tweak": "L0",
-     "movement": 30.819632,
-     "share": 0.3107
+     "fill_id": "SAB2",
+     "tier": "T6",
+     "tweak": "L1",
+     "movement": 1.325786,
+     "share": 0.4057
     },
     {
      "fill_id": "SS7",
      "tier": "T7",
      "tweak": "L3",
-     "movement": 15.393854,
-     "share": 0.1744
+     "movement": 0.86351,
+     "share": 0.1721
     },
     {
      "fill_id": "IC1",
      "tier": "T6",
      "tweak": "L1",
-     "movement": 15.0159,
-     "share": 0.166
+     "movement": 0.586784,
+     "share": 0.0795
+    },
+    {
+     "fill_id": "AM70",
+     "tier": "T3",
+     "tweak": "L0",
+     "movement": 0.876058,
+     "share": 0.0787
     },
     {
      "fill_id": "OD1",
      "tier": "T6",
      "tweak": "L0",
-     "movement": 11.331454,
-     "share": 0.0945
-    },
-    {
-     "fill_id": "AM44",
-     "tier": "T4",
-     "tweak": "L0",
-     "movement": 9.593208,
-     "share": 0.0677
+     "movement": 0.525346,
+     "share": 0.0637
     }
    ],
    "edges": [
     {
+     "edge": 15.0,
+     "cap": 5.0,
+     "binds": true,
+     "width": 5.0
+    },
+    {
+     "edge": 25.0,
+     "cap": 3.0,
+     "binds": true,
+     "width": 3.0
+    },
+    {
      "edge": 31.0,
-     "cap": null,
-     "binds": false,
-     "width": 110.579141
+     "cap": 3.0,
+     "binds": true,
+     "width": 3.0
     }
    ]
   }

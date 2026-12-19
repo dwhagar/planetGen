@@ -155,7 +155,7 @@ def class_conditions(path=None):
 
     with open(path or os.path.join(DATA, "planet_class_fit.json"), encoding="utf-8") as handle:
         document = json.load(handle)
-    return [types.SimpleNamespace(letter=row["letter"], when=row["when"]) for row in document["classes"]]
+    return [types.SimpleNamespace(letter=row["letter"], when=[*row["when"], *(c for conditions in row.get("or", ()) for c in conditions)]) for row in document["classes"]]      # GEN.2084: the edges of a class's alternatives (class M's cold, dry, wet and hot ends) get widths too
 
 
 CLASS_TABLE = os.path.join(DATA, "planet_class_fit.json")
