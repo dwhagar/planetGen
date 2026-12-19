@@ -279,7 +279,7 @@
       "name": "Temperate world",
       "phrase": "a temperate world with liquid water and breathable air",
       "kind": "t",
-      "sentence": "A temperate world, the oxygen-water world: breathable air with little carbon dioxide and liquid water, from a cool mean surface whose poles stay frozen to a hothouse near the limit of what the body can cool, and from a world of a few small seas to a global ocean.",
+      "sentence": "A temperate world: breathable air with little carbon dioxide and liquid water, from a cool icy surface to a hothouse, and from a few seas to a global ocean.",
       "basis": "design (GEN.2084): the oxygen-water family in one class, the Earth-like sweet spot and the ends of its range (too cold, too dry, too wet, too hot) that were classes P, H, O and R; the conditions are its row of physics/data/planet_class_fit.json"
     },
     {
