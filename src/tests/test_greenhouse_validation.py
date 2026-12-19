@@ -72,8 +72,8 @@ and carbon dioxide airs of class N, the cold carbon monoxide and nitrogen airs),
 DIP_AIR = ({"CO2": 3097.747e3, "SO2": 192.253e3, "N2": 258.527e3, "OCS": 55.049e3, "Ar": 33.606e3, "CS2": 0.031e3, "CO": 0.018e3}, 14.2, 49.9)
 """tuple: GEN.1894: the air at which the table cooled the ground for twice the infrared-active gases, on the radiation sweep of Train 65 (a class W world of 3.1 MPa carbon dioxide, 55 kPa carbonyl sulfide, 1.45 g,
 49.9 W/m2 absorbed), `(partials in Pa, gravity in m/s2, absorbed flux in W/m2)`."""
-DIP_AIR_MODEL_K = {1.0: 460.7, 1.5: 495.1, 2.0: 520.6, 3.0: 558.6}
-"""dict: GEN.1894: the radiative-convective model's surface temperature (K) of `DIP_AIR` with every infrared-active gas at 1, 1.5, 2 and 3 times its pressure (solved 11-28; the table read 278.6, 268.5, 264.4 and
+DIP_AIR_MODEL_K = {1.0: 430.0, 1.5: 463.1, 2.0: 487.6, 3.0: 523.8}
+"""dict: GEN.1894: the radiative-convective model's surface temperature (K) of `DIP_AIR` with every infrared-active gas at 1, 1.5, 2 and 3 times its pressure (solved 11-28, and 12-18 on the column of GEN.2044 and GEN.2023: 460.7 to 430.0 K at 1; the table read 278.6, 268.5, 264.4 and
 265.7 K before the refit, 180 to 290 K cold and falling)."""
 
 
@@ -125,18 +125,18 @@ def test_the_thick_cold_air_of_carbon_dioxide_and_carbonyl_sulfide_warms_with_mo
 
 
 CORNER_AIRS = {
-    "Ilpekkos A III": ({"CO2": 1378046.1, "CO": 540797.6, "N2": 53238.0, "OCS": 194.9, "Ar": 47.2}, 7.97, 715.9, {1.0: 617.5, 1.5: 665.9, 2.0: 702.6, 3.0: 756.8}),
-    "Otanis Racyon IIIb": ({"CO2": 35794499.5, "CO": 12402859.5, "N2": 1885364.1, "OCS": 1481128.5, "CS2": 53598.0, "Ar": 154.7}, 3.03, 42.8, {1.0: 837.1, 1.5: 894.1, 2.0: 937.2, 3.0: 1003.1}),
+    "Ilpekkos A III": ({"CO2": 1378046.1, "CO": 540797.6, "N2": 53238.0, "OCS": 194.9, "Ar": 47.2}, 7.97, 715.9, {1.0: 617.5, 1.5: 666.0, 2.0: 702.6, 3.0: 756.8}),
+    "Otanis Racyon IIIb": ({"CO2": 35794499.5, "CO": 12402859.5, "N2": 1885364.1, "OCS": 1481128.5, "CS2": 53598.0, "Ar": 154.7}, 3.03, 42.8, {1.0: 804.8, 1.5: 864.5, 2.0: 912.9, 3.0: 988.3}),
     "Alalgiebas IV": ({"CO": 123403.0, "N2": 85682.7, "CH4": 3833.8, "Ar": 79.2, "H2": 56.5, "C2H6": 0.1, "HCOOH": 0.1, "C2H4": 0.0, "HCl": 0.0, "CO2": 0.0}, 4.67, 1.9, {1.0: 94.7, 1.5: 96.6, 2.0: 98.1, 3.0: 100.6}),
     "Almiiz Ananar VIII": ({"Ar": 804.7047534542903, "H2O": 128.2189836758623, "HCl": 21714.66009060244, "HF": 19035.089177689046, "N2": 13575.02076766477, "N2O": 0.00805269270467994}, 8.190347274655025, 184.19210878662324,
-                            {1.0: 255.2, 1.5: 256.3, 2.0: 257.4, 3.0: 259.4}),
+                            {1.0: 254.4, 1.5: 255.3, 2.0: 256.3, 3.0: 258.2}),
     "Osuebi II": ({"H2O": 763279.2, "SO2": 1283.8, "H2S": 16997.6, "N2": 184619.0, "CO2": 468965.0, "S2": 0.1234, "OCS": 101.307, "Ar": 1.7039, "CO": 0.00875}, 0.77018 * 9.80665, 359.742 * (1.0 - 0.24574) / 4.0,
-                  {1.0: 384.1, 1.5: 398.7, 2.0: 409.7, 3.0: 426.6}),
+                  {1.0: 387.1, 1.5: 402.1, 2.0: 413.6, 3.0: 431.1}),
 }
 """dict: TEST.867: the five bodies of the radiation sweep that had the table cool the ground for twice the infrared-active gases, each `(partials in Pa, gravity in m/s2, absorbed flux in W/m2, {multiplier: the radiative-convective model's
 surface temperature in K})`: Ilpekkos A III (class N, 1.4 MPa carbon dioxide and 0.54 MPa carbon monoxide), Otanis Racyon IIIb (class B, 36 MPa carbon dioxide and 12 MPa carbon monoxide) and Alalgiebas IV (class E, carbon monoxide
 and nitrogen with methane) of Train 71 (the table read 721.4 to 643.4 K, 185.7 to 166.9 K and 87.0 to 85.8 K for twice the gases), Almiiz Ananar VIII (class W, 55 kPa of hydrogen chloride and hydrogen fluoride air, Train 74: 258.2 to 245.9 K)
-and Osuebi II (Train 68: a class N world of 763 kPa water and 469 kPa carbon dioxide, 0.77 g, 359.7 W/m2 at the top of its air and an albedo of 0.246; the table read 478.4, 479.0, 476.2, 465.6 and 438.8 K for 1, 1.25, 1.5, 2 and 3 times the gases). The model's answers were solved 12-06 (`radiative_convective.warming` with every infrared-active gas at 1, 1.5, 2 and 3 times its pressure; airs as the sweep printed them, rounded to the digits shown)."""
+and Osuebi II (Train 68: a class N world of 763 kPa water and 469 kPa carbon dioxide, 0.77 g, 359.7 W/m2 at the top of its air and an albedo of 0.246; the table read 478.4, 479.0, 476.2, 465.6 and 438.8 K for 1, 1.25, 1.5, 2 and 3 times the gases). The model's answers were solved 12-06 and again 12-18 on the column of GEN.2044 and GEN.2023 (effective humidity, carbon dioxide condensing on the adiabat: Otanis Racyon IIIb 837 to 805 K, Osuebi II 384 to 387 K, Almiiz Ananar VIII 255 to 254 K, the rest unchanged) (`radiative_convective.warming` with every infrared-active gas at 1, 1.5, 2 and 3 times its pressure; airs as the sweep printed them, rounded to the digits shown)."""
 
 
 @pytest.mark.parametrize("body", sorted(CORNER_AIRS))
