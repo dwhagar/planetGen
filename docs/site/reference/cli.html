@@ -635,6 +635,14 @@ section 5.13, rows 4 to 6). The plan prints what was drawn.</p>
 </tr>
 <tr>
 <td>Census</td>
+<td><code>--disk-material</code></td>
+<td>a multiplier of 1.5 to the power of the setting on the solids of a star's disk that its planets, belts and trojans are built from (physics/planet_mass.material_scale, applied as a heavier or lighter disk of the same star); 0 is the generator's own, +10 is about 58 times the solids and -10 about 1/58 of them, each step 1.5 times the one before; the draws are the same at every setting and no planet, count or mass is forced</td>
+<td>-10 to 10</td>
+<td>0, the disk the physics gives</td>
+<td>Boss, 5:12 AM EST 2026-12-18; a complete stand-in whose factor base is a first-pass value to be calibrated by census (placeholder)</td>
+</tr>
+<tr>
+<td>Census</td>
 <td><code>--comet-abundance</code></td>
 <td>how many stars hold comets: on science only those whose outer disk a giant scattered, the physics; a higher tier gives the others the hand-set chance of a star holding comets times the tier's factor (0.25, 0.5, 1 and 2), and never changes what the physics gives (generation/comet_abundance)</td>
 <td>science, sparse, scattered, plentiful, abundant</td>
