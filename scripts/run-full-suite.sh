@@ -6,6 +6,7 @@
 #     bash scripts/run-full-suite.sh status       what the run is doing now, and where the result file will be
 #     bash scripts/run-full-suite.sh stop         stop the run (it can be resumed)
 #     bash scripts/run-full-suite.sh report       write the result file from what the run has so far (also done when it ends)
+#     bash scripts/run-full-suite.sh --production-db [start|resume]   the same, on this machine's own site database server (below)
 #     bash scripts/run-full-suite.sh --help       this text
 #
 # Run it from a git checkout of planetGen, as a normal user with sudo. The full suite takes hours: the script detaches itself, so a
@@ -15,6 +16,15 @@
 # password kept in ~/planetgen-suite/mysql-password), and the tests only create and drop databases of their own, named pgtest_,
 # planetgen_test_, planetgen_a11y_ and planetgen_twice_. A machine that holds a live planetGen database is refused unless
 # PGSUITE_ALLOW_SHARED=1 is set: prefer a machine that has none.
+#
+# --production-db (or PGSUITE_PRODUCTION_DB=1) is for a TEST machine that runs a planetGen site and where emptying or changing that site is
+# acceptable: no refusal for a planetGen database, no `pgsuite` user and no Redis of its own. The suite uses the site's MySQL server and login
+# (config.json's `mysql` section, PLANETGEN_CONFIG_FILE for another file, PLANETGEN_MYSQL_* in this shell over it), the site's Redis server
+# (config.json's `redis.url`, PLANETGEN_REDIS_URL over it; database 0 is left alone, databases 1 to 15 are emptied) and the site's dataset
+# folder (PLANETGEN_DATA_DIR, else /var/cache/planetgen/datasets, when you may write to it). It prints one warning line and the server it
+# will use. The tests STILL build their own throwaway databases (pgtest_, planetgen_test_, planetgen_a11y_, planetgen_twice_) on that server and
+# never read or write the site's `planetgen` or `planetgen_control` tables: a test builds its own schema and checks exact counts, which the
+# real galaxy would fail. If the site's MySQL user cannot create databases and grant, the script gives it ALL ON *.* WITH GRANT OPTION.
 #
 # The result file is ~/planetgen-suite/results/planetgen-suite-<host>-<date>.txt: the machine, the checkout, the end line (PASS or
 # FAIL, how long, how many tests), every failing test with its verdict (passes alone, or FAILS ALONE) and the start of its report,
@@ -35,6 +45,17 @@ die() { printf 'run-full-suite: STOPPED: %s\n' "$*" >&2; exit 1; }
 
 usage() { sed -n '2,/^$/p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
 
+PRODUCTION_DB="${PGSUITE_PRODUCTION_DB:-0}"
+rest=()
+for word in "$@"; do
+  case "$word" in
+    --production-db) PRODUCTION_DB=1 ;;
+    *) rest+=("$word") ;;
+  esac
+done
+set -- ${rest[@]+"${rest[@]}"}
+export PGSUITE_PRODUCTION_DB="$PRODUCTION_DB"
+
 command_word="${1:-start}"
 case "$command_word" in
   -h|--help|help) usage; exit 0 ;;
@@ -47,15 +68,91 @@ mkdir -p "$LOG_DIR" "$RESULT_DIR"
 running() { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; }
 
 # ---------------------------------------------------------------------------------------------------------------- the variables
+# What the production flag reads: the site's MySQL login, Redis URL and dataset folder, as shell assignments.
+production_settings() {
+  PGSUITE_CONFIG="${PLANETGEN_CONFIG_FILE:-$ROOT/config.json}" python3 - <<'PY'
+import json, os, shlex
+from urllib.parse import urlsplit, urlunsplit
+
+path = os.environ["PGSUITE_CONFIG"]
+try:
+    data = json.load(open(path, encoding="utf-8"))
+except (OSError, ValueError):
+    data = {}
+mysql, redis = data.get("mysql") or {}, data.get("redis") or {}
+env = os.environ
+url = env.get("PLANETGEN_REDIS_URL") or redis.get("url") or "redis://127.0.0.1:6379/0"
+parts = urlsplit(url)
+site_db = parts.path.strip("/") or "0"
+values = {
+    "PROD_CONFIG": path if os.path.exists(path) else "(no config.json found: the defaults and the PLANETGEN_* variables)",
+    "PROD_MYSQL_HOST": env.get("PLANETGEN_MYSQL_HOST") or mysql.get("host") or "127.0.0.1",
+    "PROD_MYSQL_PORT": env.get("PLANETGEN_MYSQL_PORT") or mysql.get("port") or 3306,
+    "PROD_MYSQL_USER": env.get("PLANETGEN_MYSQL_USER") or mysql.get("user") or "planetgen",
+    "PROD_MYSQL_PASSWORD": env.get("PLANETGEN_MYSQL_PASSWORD") or mysql.get("password") or "",
+    "PROD_REDIS_URL": urlunsplit(parts._replace(path="/0")),
+    "PROD_REDIS_SITE_DB": site_db,
+}
+for key, value in values.items():
+    print(f"{key}={shlex.quote(str(value))}")
+PY
+}
+
+# The services the tests use: the script's own (MySQL user pgsuite, Redis on $REDIS_PORT, datasets under $HOME_DIR), or with
+# --production-db the site's own. Sets MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD, REDIS_URL and DATA_DIR.
+choose_services() {
+  if [ "${PGSUITE_PRODUCTION_DB:-0}" != 1 ]; then
+    MYSQL_HOST=127.0.0.1 MYSQL_PORT=3306 MYSQL_USER=pgsuite
+    MYSQL_PASSWORD="$(cat "$HOME_DIR/mysql-password" 2>/dev/null || true)"
+    REDIS_URL="redis://127.0.0.1:$REDIS_PORT/0"
+    DATA_DIR="$HOME_DIR/datasets"
+    return
+  fi
+  eval "$(production_settings)"
+  MYSQL_HOST="$PROD_MYSQL_HOST" MYSQL_PORT="$PROD_MYSQL_PORT" MYSQL_USER="$PROD_MYSQL_USER" MYSQL_PASSWORD="$PROD_MYSQL_PASSWORD"
+  REDIS_URL="$PROD_REDIS_URL"
+  DATA_DIR="${PLANETGEN_DATA_DIR:-/var/cache/planetgen/datasets}"
+  if ! { mkdir -p "$DATA_DIR" 2>/dev/null && [ -w "$DATA_DIR" ]; }; then DATA_DIR="$HOME_DIR/datasets"; DATA_NOTE=" (the site's folder is not writable by you, so the suite keeps its own copy)"; fi
+}
+
 export_test_variables() {
-  local password
-  password="$(cat "$HOME_DIR/mysql-password" 2>/dev/null || true)"
-  export PLANETGEN_TEST_MYSQL_HOST=127.0.0.1 PLANETGEN_TEST_MYSQL_PORT=3306 PLANETGEN_TEST_MYSQL_USER=pgsuite
-  export PLANETGEN_TEST_MYSQL_PASSWORD="$password"
-  export PLANETGEN_MYSQL_HOST=127.0.0.1 PLANETGEN_MYSQL_PORT=3306 PLANETGEN_MYSQL_USER=pgsuite PLANETGEN_MYSQL_PASSWORD="$password"
-  export PLANETGEN_TEST_REDIS_URL="redis://127.0.0.1:$REDIS_PORT/0"
-  export PLANETGEN_DATA_DIR="$HOME_DIR/datasets"
-  export PLANETGEN_TEST_MYSQL_START=true PLANETGEN_TEST_REDIS_START="redis-server --port $REDIS_PORT --daemonize yes --save '' --appendonly no --dir $HOME_DIR"
+  choose_services
+  export PLANETGEN_TEST_MYSQL_HOST="$MYSQL_HOST" PLANETGEN_TEST_MYSQL_PORT="$MYSQL_PORT" PLANETGEN_TEST_MYSQL_USER="$MYSQL_USER"
+  export PLANETGEN_TEST_MYSQL_PASSWORD="$MYSQL_PASSWORD"
+  export PLANETGEN_MYSQL_HOST="$MYSQL_HOST" PLANETGEN_MYSQL_PORT="$MYSQL_PORT" PLANETGEN_MYSQL_USER="$MYSQL_USER" PLANETGEN_MYSQL_PASSWORD="$MYSQL_PASSWORD"
+  export PLANETGEN_TEST_REDIS_URL="$REDIS_URL"
+  export PLANETGEN_DATA_DIR="$DATA_DIR"
+  if [ "${PGSUITE_PRODUCTION_DB:-0}" = 1 ]; then
+    # the servers are the site's: the preflight restarts one only by its own default (nothing, when it already answers)
+    unset PLANETGEN_TEST_MYSQL_START PLANETGEN_TEST_REDIS_START
+  else
+    export PLANETGEN_TEST_MYSQL_START=true PLANETGEN_TEST_REDIS_START="redis-server --port $REDIS_PORT --daemonize yes --save '' --appendonly no --dir $HOME_DIR"
+  fi
+}
+
+# --production-db: the one warning line and a plain statement of what the run will use (the password is never printed).
+production_banner() {
+  say "WARNING: --production-db: the suite runs on THIS machine's own site servers (a test machine only): it creates and drops test databases on the site's MySQL and EMPTIES Redis databases 1 to 15 (the site's database 0 is left alone)."
+  say "  MySQL:    $MYSQL_USER@$MYSQL_HOST:$MYSQL_PORT (login from: $PROD_CONFIG); the tests create and drop only their own pgtest_*, planetgen_test_*, planetgen_a11y_* and planetgen_twice_* databases."
+  say "  Redis:    $(printf '%s' "$REDIS_URL" | sed -E 's#(://)[^@/]*@#\1***@#'), databases 1 to 15 (site configured database: $PROD_REDIS_SITE_DB)"
+  say "  Datasets: $DATA_DIR${DATA_NOTE:-}"
+  say "  NOT used: the site's real 'planetgen' and 'planetgen_control' tables and its galaxy. A test builds its own schema and galaxy and checks exact counts, so the real data would fail it; this flag cannot change that."
+  if [ "$PROD_REDIS_SITE_DB" != 0 ]; then say "  NOTE: the site's Redis URL names database $PROD_REDIS_SITE_DB: the suite uses 1 to 15 and so empties that database too."; fi
+}
+
+# --production-db: the site's MySQL login must connect, create and drop databases, and grant (one test makes a restricted user).
+production_mysql_rights() {
+  local current account name host
+  if ! current="$(MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -N -e 'SELECT CURRENT_USER()' 2>&1)"; then
+    die "the site's MySQL login ($MYSQL_USER@$MYSQL_HOST:$MYSQL_PORT, from $PROD_CONFIG) does not work: $current (give the right one in config.json, PLANETGEN_CONFIG_FILE or PLANETGEN_MYSQL_*)"
+  fi
+  if MYSQL_PWD="$MYSQL_PASSWORD" mysql -h "$MYSQL_HOST" -P "$MYSQL_PORT" -u "$MYSQL_USER" -N -e 'SHOW GRANTS' 2>/dev/null | grep -Eq 'GRANT ALL PRIVILEGES ON \*\.\* .*WITH GRANT OPTION'; then
+    return
+  fi
+  case "$MYSQL_HOST" in 127.0.0.1|localhost|::1) ;; *) die "the site's MySQL user $current needs ALL PRIVILEGES ON *.* WITH GRANT OPTION on $MYSQL_HOST for the tests, and this script can only grant it on this machine" ;; esac
+  name="${current%@*}"; host="${current##*@}"
+  say "the site's MySQL user $current lacks the rights the tests need: granting ALL ON *.* WITH GRANT OPTION to it (this machine's own MySQL, as root)"
+  $SUDO mysql -e "GRANT ALL ON *.* TO '$name'@'$host' WITH GRANT OPTION;" || die "could not grant the rights to $current (sudo mysql must work)"
 }
 
 # -------------------------------------------------------------------------------------------------------------------- the report
@@ -172,6 +269,7 @@ fi
 # ------------------------------------------------------------------------------------------------------------- the run (detached)
 if [ "$command_word" = _run ]; then
   export_test_variables
+  [ "${PGSUITE_PRODUCTION_DB:-0}" = 1 ] && { eval "$(production_settings)"; production_banner; }
   cd "$ROOT" || exit 1
   # shellcheck disable=SC1091
   . "$VENV/bin/activate"
@@ -208,23 +306,32 @@ $SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git build-essent
 $SUDO systemctl start mysql >/dev/null 2>&1 || $SUDO service mysql start >/dev/null 2>&1
 for _ in $(seq 1 60); do $SUDO mysqladmin ping >/dev/null 2>&1 && break; sleep 2; done
 $SUDO mysqladmin ping >/dev/null 2>&1 || die "MySQL does not answer (sudo systemctl status mysql)"
-if [ -z "${PGSUITE_ALLOW_SHARED:-}" ] && [ -n "$($SUDO mysql -N -e "SHOW DATABASES LIKE 'planetgen%'" 2>/dev/null | grep -Ev '^planetgen_(test|a11y|twice)_')" ]; then
-  die "this machine's MySQL holds a planetGen database; run the suite on a machine without one, or set PGSUITE_ALLOW_SHARED=1 (the tests only touch their own pgtest_ and planetgen_test_ databases)"
+if [ "$PRODUCTION_DB" != 1 ] && [ -z "${PGSUITE_ALLOW_SHARED:-}" ] && [ -n "$($SUDO mysql -N -e "SHOW DATABASES LIKE 'planetgen%'" 2>/dev/null | grep -Ev '^planetgen_(test|a11y|twice)_')" ]; then
+  die "this machine's MySQL holds a planetGen database; run the suite on a machine without one, or use --production-db to run on the site's own servers (a test machine only), or set PGSUITE_ALLOW_SHARED=1 (the tests only touch their own pgtest_ and planetgen_test_ databases)"
 fi
-if [ ! -s "$HOME_DIR/mysql-password" ]; then
-  umask 077
-  head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 24 > "$HOME_DIR/mysql-password"
-fi
-password="$(cat "$HOME_DIR/mysql-password")"
-$SUDO mysql -e "CREATE USER IF NOT EXISTS 'pgsuite'@'127.0.0.1' IDENTIFIED BY '$password'; ALTER USER 'pgsuite'@'127.0.0.1' IDENTIFIED BY '$password'; GRANT ALL ON *.* TO 'pgsuite'@'127.0.0.1' WITH GRANT OPTION;" \
-  || die "could not make the MySQL user pgsuite (sudo mysql must work)"
-# More connections than the default: the parallel workers each hold some.
-$SUDO mysql -e "SET GLOBAL max_connections = 500;" >/dev/null 2>&1
-
-# Redis: the suite's own, on port $REDIS_PORT.
 export_test_variables
-redis-cli -p "$REDIS_PORT" ping >/dev/null 2>&1 || redis-server --port "$REDIS_PORT" --daemonize yes --save '' --appendonly no --dir "$HOME_DIR" >/dev/null
-redis-cli -p "$REDIS_PORT" ping >/dev/null 2>&1 || die "Redis did not start on port $REDIS_PORT"
+if [ "$PRODUCTION_DB" = 1 ]; then
+  # The site's own servers: its MySQL login (made able to create databases and grant) and its Redis; no pgsuite user, no Redis of our own.
+  eval "$(production_settings)"
+  production_banner
+  production_mysql_rights
+  $SUDO mysql -e "SET GLOBAL max_connections = 500;" >/dev/null 2>&1   # the parallel workers each hold some
+  redis-cli -u "$REDIS_URL" ping >/dev/null 2>&1 || die "the site's Redis ($REDIS_URL) does not answer"
+else
+  if [ ! -s "$HOME_DIR/mysql-password" ]; then
+    umask 077
+    head -c 24 /dev/urandom | base64 | tr -d '/+=' | head -c 24 > "$HOME_DIR/mysql-password"
+  fi
+  password="$(cat "$HOME_DIR/mysql-password")"
+  $SUDO mysql -e "CREATE USER IF NOT EXISTS 'pgsuite'@'127.0.0.1' IDENTIFIED BY '$password'; ALTER USER 'pgsuite'@'127.0.0.1' IDENTIFIED BY '$password'; GRANT ALL ON *.* TO 'pgsuite'@'127.0.0.1' WITH GRANT OPTION;" \
+    || die "could not make the MySQL user pgsuite (sudo mysql must work)"
+  # More connections than the default: the parallel workers each hold some.
+  $SUDO mysql -e "SET GLOBAL max_connections = 500;" >/dev/null 2>&1
+
+  # Redis: the suite's own, on port $REDIS_PORT.
+  redis-cli -p "$REDIS_PORT" ping >/dev/null 2>&1 || redis-server --port "$REDIS_PORT" --daemonize yes --save '' --appendonly no --dir "$HOME_DIR" >/dev/null
+  redis-cli -p "$REDIS_PORT" ping >/dev/null 2>&1 || die "Redis did not start on port $REDIS_PORT"
+fi
 
 # The Python environment and the packages (the same install the GitHub CI does).
 if [ ! -x "$VENV/bin/python" ]; then "$PYTHON" -m venv "$VENV" || die "could not make the Python environment"; fi

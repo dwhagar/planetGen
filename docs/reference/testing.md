@@ -580,6 +580,23 @@ bash scripts/run-full-suite.sh report     # writes the result file from what the
 
 Everything lives in `~/planetgen-suite` (`PGSUITE_HOME` changes it): its own Python environment, a Redis of its own on port 6390 and the datasets, so a running site's files and Redis are never touched. The tests need a MySQL user that may create and drop databases, so the script makes `pgsuite` with a random password and a refusal on any machine whose MySQL already holds a planetGen database (`PGSUITE_ALLOW_SHARED=1` overrides it). The result file, `~/planetgen-suite/results/planetgen-suite-<host>-<date>.txt`, holds the machine, the commit and version, the end line (PASS or FAIL, how long, how many tests), every failing test with its verdict (passes alone or FAILS ALONE) and the head of its report, and the end of the log. The full suite is long (GitHub's 4-core runners needed well over a hundred machine-hours for it, see "CI runners"); more cores shorten it about in proportion.
 
+### On a test machine that already runs a site: `--production-db`
+
+On a machine whose MySQL holds a live planetGen database the script refuses to start. For a TEST machine (a VM or a test server where emptying or changing the site is acceptable) `--production-db` (or `PGSUITE_PRODUCTION_DB=1`) runs the suite on the site's own servers instead:
+
+```sh
+bash scripts/run-full-suite.sh --production-db            # same as start, on the site's servers
+bash scripts/run-full-suite.sh --production-db resume     # after a stop or a reboot
+```
+
+It prints one warning line and then what it will use (the password is never printed):
+
+- **MySQL**: the site's server and login, read from the install's `config.json` (`mysql` section; `PLANETGEN_CONFIG_FILE` names another file, and `PLANETGEN_MYSQL_HOST`, `_PORT`, `_USER` and `_PASSWORD` in the shell win over it, which is where a site that keeps them in its web server's environment gives them). No `pgsuite` user is made. The tests need a user that may create and drop databases and grant (one test makes a restricted user): when the site's user lacks `ALL ON *.* WITH GRANT OPTION` the script grants it through `sudo mysql` (this machine's MySQL only) and says so. The MySQL server has to be on this machine.
+- **Redis**: the site's server (`redis.url` of `config.json`, or `PLANETGEN_REDIS_URL`), not the script's own on port 6390. Database 0 is left alone; every test worker takes one of databases 1 to 15 and empties it at the start and the end, so anything the site keeps there is lost (the script says so when the site's URL names a database other than 0). A site that is serving or running jobs on database 0 is not touched by the stray-worker sweep, which ends only workers whose `--url` names databases 1 to 15.
+- **Datasets**: `PLANETGEN_DATA_DIR`, else the site's `/var/cache/planetgen/datasets`, when your user may write to it (only datasets missing there are downloaded); otherwise the suite keeps its own copy under `~/planetgen-suite/datasets` and says so.
+
+What it cannot do: the tests do not run on the site's real galaxy. Every database test builds its own schema from the migrations in a throwaway database on that server (`pgtest_*`, `planetgen_test_*`, `planetgen_a11y_*`, `planetgen_twice_*`) and asserts exact counts and exact generator output, so a real, differently filled galaxy would fail them, and the shared test galaxy is built under `/tmp` each run. The site's `planetgen` and `planetgen_control` tables are never read, changed or dropped by a test. The flag only moves the servers, the login and the dataset folder. The preflight may also run `PURGE BINARY LOGS BEFORE NOW()` on that MySQL when the disk is nearly full.
+
 ## Setting up a cloud session
 
 A fresh container needs `pip install -e ".[test,api,browser]"`, the NLTK
