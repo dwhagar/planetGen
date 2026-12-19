@@ -4754,7 +4754,7 @@ The chemical classes of an ocean under an ice lid (hydrosphere `ice-covered ocea
 | FU3 | P | T3 | L0 | `life_classes.sealed_fuel_npp` = FU1 x `ocean_oxygen.sink` / FU2: the fuel cap of a sealed ocean's chemical production | the sink's own range (Enceladus 1 to 4 times Earth's per area, Europa 0.2 times) | the chemical classes of an ice-covered ocean | an ocean under a lid whose life fixes more carbon than its reductants can supply; a measured H2 flux of Enceladus or Europa outside the range | the reductant flux of the floor from a model of the rock and the heat (GEN.1824's sink is already the share of Earth's) | [R4587] (Waite and others 2017: 1e9 to 5e9 mol of H2 a year, read), [R5339] (Worman and others 2016: Earth 1e12) |
 
 
-### 6.347 Stand-ins of the aerial habitat and the pressure-aware heat limit (GEN.2092, GEN.2093)
+### 6.349 Stand-ins of the aerial habitat and the pressure-aware heat limit (GEN.2092, GEN.2093)
 
 `physics/aerial_habitat.py` gives the water classes the temperate liquid water cloud of a thick air over a ground hotter than the water life window as a habitat (its temperature and pressure replace the ground's in `life_classes.quantities` and in the class clock), and `life_classes.pressure_shift_k` lets the upper temperature limit of water life rise with the pressure it lives under. Both are reasoned, unmeasured: Earth's clouds carry living microbes, and piezophiles grow hotter under pressure, but no source gives either limit for another world.
 
@@ -4762,6 +4762,17 @@ The chemical classes of an ocean under an ice lid (hydrosphere `ice-covered ocea
 |---|---|---|---|---|---|---|---|---|---|
 | AH1 | P | T9 | L3 | `tuning.AERIAL_HABITAT` (window 273.15 to 346 K, least pressure 10 kPa) and `life_classes.AERIAL_LIT_HOURS` 8760 | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground above the water life window under an air that saturates with water on its adiabat | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | Earth's cloud microbes ([R0992], recalled); design (Boss, 12-19) |
 | PL1 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (reference 20 MPa, 30 K a decade, at most 40 K) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | Methanopyrus kandleri 122 C at 20 MPa (recalled); design (Boss, 12-19) |
+
+### 6.350 Fiction-based values (F designations, Boss 12-19)
+
+Every value that rests on an idea taken from fiction carries an F-number here, beside its own registry row, with the source work (an S-id of the Inspirations page, `/references/inspirations`) and its absurdity index (0 logical to 100 fringe, `reports/life-absurdity-index-and-hard-scifi-2026-12-19.md`). The F row names the constants; the row it points at holds the tier, level and falsifier. Fiction is never a source of numbers: the values themselves are T9 stand-ins.
+
+| fill_id | kind | tier | tweak | constant | knobs | validity | falsifier | replaced_by | evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| F1 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `anoxic_route_share` 0.25 and `anoxic_route_slowdown` 3 (GEN.2090; row LF58) | share 0 to 0.5; slowdown 1 to 10 | oxygen-breathing worlds that never have free oxygen | a measured rate of complex cells on oxygen-free worlds | the measured rate | fiction: Watts, Starfish (S05) and Clarke, 2010: Odyssey Two (S10); absurdity index 15 |
+| F2 | P | T9 | L3 | `tuning.LIFE_COMPLEXITY` `other_plan_share` 0.2 and `other_plan_index` 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type | share 0 to 0.5; index 3e-3 to 1e-1 | every world that reaches small mobile animals | a measured share of intelligence outside the large land animal | the measured share | fiction: Tchaikovsky, Children of Time (S06); absurdity index 25 |
+| F3 | P | T9 | L3 | `tuning.AERIAL_HABITAT` window and least pressure, `life_classes.AERIAL_LIT_HOURS` (GEN.2092; row AH1) | window upper edge 330 to 360 K; pressure 1 to 100 kPa | a ground hotter than the water life window under a wet air | a measured aerial biosphere in a temperate cloud, or its absence on Venus | a source on cloud-borne life | fiction: Clarke, A Meeting with Medusa (S10); absurdity index 42 |
+| F4 | P | T9 | L3 | `tuning.PRESSURE_LIMITS` (GEN.2093; row PL1) | 10 to 60 K a decade | every water class window on temperature | a piezophile that grows at a record temperature under 100 MPa; one that does not | measured growth limits of piezophiles | fiction: Weir, Project Hail Mary (S07); absurdity index 45 |
 
 ### 6.326 Stand-ins of what a mass extinction does to the animals and the civilization (GEN.1746 slice 4)
 

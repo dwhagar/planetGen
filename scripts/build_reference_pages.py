@@ -475,7 +475,7 @@ SPECULATIVE_TWEAKS = ("L3", "L4")
 
 def build_inspirations():
     """The data of `/references/inspirations`: the notice line and the science fiction the generator draws ideas from (`references_curated.INSPIRATIONS`), each marked unverified until its copyright page is checked."""
-    return {"notice": curated.INSPIRATIONS_NOTICE, "works": [{**work, "verified": False} for work in curated.INSPIRATIONS]}
+    return {"notice": curated.INSPIRATIONS_NOTICE, "works": [{"values": "", **work, "verified": False} for work in curated.INSPIRATIONS]}
 
 
 BUILDERS = {"overview.json": build_overview, "citations.json": build_citations, "papers.json": build_papers, "data.json": build_data,

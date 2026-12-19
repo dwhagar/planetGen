@@ -837,8 +837,8 @@ def inspirations(data):
     page["sections"].append({
         "id": "works", "heading": "Science fiction we take ideas from", "paragraphs": [
             data["notice"], "A work marked unverified has a title, year and publisher given from memory and not yet checked against its copyright page."],
-        "table": {"head": ["Id", "Author", "Work", "First published", "Publisher", "Copyright notice", "Idea we took", "Checked"], "rows": [
-            [work["id"], work["author"], work["work"], work["published"], work["publisher"], work["notice"], work["idea"], "Yes" if work["verified"] else "Unverified"]
+        "table": {"head": ["Id", "Author", "Work", "First published", "Publisher", "Copyright notice", "Idea we took", "Values it feeds", "Checked"], "rows": [
+            [work["id"], work["author"], work["work"], work["published"], work["publisher"], work["notice"], work["idea"], work["values"] or "none yet", "Yes" if work["verified"] else "Unverified"]
             for work in data["works"]]}})
     return page
 
