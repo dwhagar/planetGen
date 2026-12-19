@@ -2691,6 +2691,8 @@ LIFE_COMPLEXITY = {
     "fauna_cap": (0, 3, 6, 9),
     "anoxic_animal_chance": 0.03,
     "anoxic_animal_donor_min": 0.3,
+    "anoxic_route_share": 0.25,
+    "anoxic_route_slowdown": 3.0,
 }
 """
 dict: The complexity index and the animal grades (GEN.890, GEN.877, GEN.882 to GEN.884; life-classes.md 7.3). A class's index C is its net primary
@@ -2701,7 +2703,9 @@ grades A1 (sessile), A2 (small mobile) and A3 (large active; a civilization need
 oxygen-breathing class needs for each grade: about 0.1 to 0.8 kPa for sponge-grade animals ([R3084]; recalled), rising with body size by the
 diffusion argument ([R0691]; recalled). `full_complexity` is the C at which the complex-life score is full. `fauna_cap` is the most
 Fauna each grade shows (0 to 9). `anoxic_animal_chance` is the share of anoxic worlds with a donor supply of `anoxic_animal_donor_min` or more that
-get animals that have lost aerobic respiration (route R4; contested: [R0992, R4803]). Stand-ins T9, L3 (the floors T2 for A1, T7 above;
+get animals that have lost aerobic respiration (route R4; contested: [R0992, R4803]). `anoxic_route_share` (GEN.2090) is the share of oxygen-breathing worlds that
+never have free oxygen but still get complex cells by an anoxic route (anaerobic eukaryotes with hydrogenosomes and mitosomes exist on Earth; whether complex
+cells need oxygen is open: [Mills 2022]); `anoxic_route_slowdown` is how much longer that wait is. Stand-ins T9, L3 (GEN.725), no source for either number. Stand-ins T9, L3 (the floors T2 for A1, T7 above;
 the R4 chance T4); set from the first census, not fixed.
 """
 

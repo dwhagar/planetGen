@@ -37,7 +37,7 @@ def test_the_unit_waits_are_exponential_with_mean_one_and_come_from_the_run():
     with draw.bound("timeline-waits"):
         waits = [timeline.unit_waits() for _ in range(4000)]
     assert all(w > 0.0 for row in waits for w in row)
-    assert sum(w for row in waits for w in row) / (4000 * timeline.STEPS) == pytest.approx(1.0, abs=0.05)
+    assert sum(w for row in waits for w in row) / (4000 * (timeline.STEPS + 1)) == pytest.approx(1.0, abs=0.05)
     with draw.bound("timeline-waits"):
         assert timeline.unit_waits() == waits[0]
 
@@ -75,6 +75,21 @@ def test_a_requested_civilization_moves_the_run_by_one_draw():
     with draw.bound("request-a"):
         draw.random()
         assert draw.random() == after, "one draw of the run's stream however many tries it took"
+
+
+def test_the_anoxic_route_share_of_worlds_without_oxygen_still_get_complex_cells():
+    """GEN.2090: a world that never has free oxygen takes the anoxic route in `anoxic_route_share` of draws, starting at once and slower."""
+    with draw.bound("anoxic-route"):
+        waits = [timeline.unit_waits() for _ in range(4000)]
+    taken = [w for w in waits if timeline.takes_anoxic_route(w)]
+    assert len(taken) / 4000 == pytest.approx(tuning.LIFE_COMPLEXITY["anoxic_route_share"], abs=0.03)
+    ages = timeline.schedule(taken[0], 1.0, None)
+    assert None not in ages
+    step = tuning.LIFE_STEP_MEANS_GYR[timeline.OXYGEN_STEP] * tuning.LIFE_STEP_SCALE * tuning.LIFE_COMPLEXITY["anoxic_route_slowdown"] * taken[0][timeline.OXYGEN_STEP]
+    assert ages[timeline.OXYGEN_STEP] == pytest.approx(ages[1] + step)
+    other = next(w for w in waits if not timeline.takes_anoxic_route(w))
+    assert timeline.schedule(other, 1.0, None)[timeline.OXYGEN_STEP] is None
+    assert timeline.schedule(taken[0], 1.0, 0.0, oxygen_at_start=True) == timeline.schedule(taken[0][:timeline.STEPS], 1.0, 0.0)
 
 
 def test_a_request_raises_the_odds_of_a_timeline_that_finishes_and_forces_none():

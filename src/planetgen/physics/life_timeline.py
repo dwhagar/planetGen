@@ -17,7 +17,9 @@ Two things change a world's clock:
   (`rate_factor`, activation energy `tuning.LIFE_ACTIVATION_ENERGY_EV`), kept inside `tuning.LIFE_RATE_FACTOR_RANGE`. Its pace
   ("fast", "normal", "slow") is a word for that factor.
 * **Oxygen.** Complex cells need free oxygen, so the wait for them starts only when the air has some: at once if it already does, else when
-  the world's oxygenic photosynthesis has built it (`biogenic_oxygen`), and never if it cannot (`oxygen_age_gyr` is `None`).
+  the world's oxygenic photosynthesis has built it (`biogenic_oxygen`). A world that never makes it is not closed: a share of such worlds
+  (`tuning.LIFE_COMPLEXITY["anoxic_route_share"]`, GEN.2090) takes an anoxic route to complex cells (anaerobic eukaryotes, hydrogenosomes), starting
+  at once and slower by `anoxic_route_slowdown`; the others never get there.
 
 A request for a technological civilization (`INTELLIGENT_LIFE`) raises the odds of a timeline that finishes inside the world's age and forces none
 (`raised_waits`; the draw is made on a stream of its own, so the run's stream moves by one draw however many tries it takes).
@@ -57,9 +59,16 @@ def pace_of(factor):
 
 
 def unit_waits(stream=None):
-    """Five waiting times of mean 1 (one exponential draw for each step), from `stream` (a `draw.Stream`) or the run's stream."""
+    """Five waiting times of mean 1 (one exponential draw for each step), then one more for the anoxic route (`takes_anoxic_route`), from `stream` (a `draw.Stream`) or the run's stream."""
     source = stream if stream is not None else draw
-    return tuple(-math.log(1.0 - source.random()) for _ in range(STEPS))
+    return tuple(-math.log(1.0 - source.random()) for _ in range(STEPS + 1))
+
+
+def takes_anoxic_route(waits):
+    """Whether a world that never has free oxygen still gets complex cells by the anoxic route (GEN.2090): its sixth unit wait, as a uniform draw, is under `tuning.LIFE_COMPLEXITY["anoxic_route_share"]`."""
+    if len(waits) <= STEPS:
+        return False
+    return 1.0 - math.exp(-waits[STEPS]) < tuning.LIFE_COMPLEXITY["anoxic_route_share"]
 
 
 def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False):
@@ -67,17 +76,23 @@ def schedule(waits, factor, oxygen_delay_gyr=0.0, oxygen_at_start=False):
     The age, Gyr, at which a world reaches each stage of `tuning.LIFE_MILESTONES`, from its `unit_waits` and its temperature `factor`
     (`rate_factor`). The wait for complex cells starts when the air holds free oxygen: at once if `oxygen_at_start` (an abiotic oxygen
     air), else `oxygen_delay_gyr` after photosynthesis (`biogenic_oxygen.Profile.delay_gyr`; `None` if the world never makes enough), in
-    which case the stages from complex cells on are `None` (never reached). Each age is later than the one before it.
+    which case the stages from complex cells on are `None` (never reached) unless the world takes the anoxic route (`takes_anoxic_route`): then the wait for
+    complex cells starts at once and is `tuning.LIFE_COMPLEXITY["anoxic_route_slowdown"]` times longer. Each age is later than the one before it.
     """
     ages = []
     now = tuning.LIFE_START_AGE_GYR
+    slow = 1.0
     for step, (wait, mean) in enumerate(zip(waits, tuning.LIFE_STEP_MEANS_GYR)):
         if step == OXYGEN_STEP and not oxygen_at_start:
             if oxygen_delay_gyr is None:
-                ages.extend([None] * (STEPS - step))
-                break
-            now = max(now, ages[-1] + oxygen_delay_gyr)
-        now += wait * mean * tuning.LIFE_STEP_SCALE / factor
+                if not takes_anoxic_route(waits):
+                    ages.extend([None] * (STEPS - step))
+                    break
+                slow = tuning.LIFE_COMPLEXITY["anoxic_route_slowdown"]
+            else:
+                now = max(now, ages[-1] + oxygen_delay_gyr)
+        now += wait * mean * tuning.LIFE_STEP_SCALE * slow / factor
+        slow = 1.0
         ages.append(now)
     return tuple(ages)
 
