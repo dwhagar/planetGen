@@ -235,6 +235,7 @@
   <h2 id="jobs-heading">Runs</h2>
   <p class="hint">Newest first. A <code>planetgen galaxy</code> or Generate page job is one or several runs; open a run to see its stages, their units and its log. Finished runs are kept for 30 days.</p>
   <p><a class="btn btn-secondary btn-small" href="{{ url_for('web.admin_queue_confirm', action='clear-finished') }}">Clear finished runs</a></p>
+  <p><a class="btn btn-danger btn-small" href="{{ url_for('web.admin_queue_confirm', action='clear-all') }}">Clear ALL runs (held ones too)</a></p>
   {%- if jobs_table %}
   {{ datatable(jobs_table) }}
   {%- endif %}

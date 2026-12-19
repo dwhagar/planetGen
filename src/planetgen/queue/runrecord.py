@@ -128,6 +128,18 @@ class Stage:
     workers: int = 1
     cap: int = None
     row: dict = None
+    number: int = 0
+    of: int = 0
+
+
+def stage_place(declared, index):
+    """
+    `(number, of)`: where the stage at `index` of the run's declared stages stands in the numbering every page and log line uses, "Stage 11 of 23". A run queues only its stages with units, but the
+    command's stage list (the one the command line and the Generate page count by) holds the inline ones too, so a stage's own `number` and the list's size `of` were recorded with it; a record
+    that has none (a run begun by hand) counts its own stages.
+    """
+    stage = declared[index]
+    return int(stage.get("number") or index + 1), int(stage.get("of") or len(declared))
 
 
 RUN_ID_RE = re.compile(r"^\d{8}-\d{6}-[0-9a-f]{8}$")
@@ -719,8 +731,9 @@ def begin_stage(conn, run_id, index, now=None):
     pipe.execute()
     _keep(conn, run_id)
     declared = declared_stages(conn, run_id)
-    log(conn, run_id, logrecord.stage_start(index + 1, len(declared), _s(declared[index]["label"])),
-        kind=logrecord.STAGE_START, now=now, stage=index, stages=len(declared))
+    number, of = stage_place(declared, index)
+    log(conn, run_id, logrecord.stage_start(number, of, _s(declared[index]["label"])),
+        kind=logrecord.STAGE_START, now=now, stage=index, stages=of)
 
 
 def set_galaxy_seed(conn, run_id, galaxy_seed):
@@ -776,8 +789,9 @@ def unit_done(conn, run_id, index, unit, cost=None, seconds=0.0, now=None, peak_
         seconds_taken = max(now - float(_s(started)), 0.0) if started else 0.0
         declared = declared_stages(conn, run_id)
         peak = float(_s(conn.hget(stage_key(run_id, index), "peak_mb")) or 0.0)
-        log(conn, run_id, logrecord.stage_finish(index + 1, len(declared), seconds_taken, peak_mb=peak),
-            kind=logrecord.STAGE_FINISH, now=now, stage=index, stages=len(declared), seconds=round(seconds_taken, 1),
+        number, of = stage_place(declared, index)
+        log(conn, run_id, logrecord.stage_finish(number, of, seconds_taken, peak_mb=peak),
+            kind=logrecord.STAGE_FINISH, now=now, stage=index, stages=of, seconds=round(seconds_taken, 1),
             **({"peak_mb": round(peak)} if peak else {}))
         _record_stage_time(conn, run_id, index, stage["key"])
     return UnitDone(bool(counted), bool(advance), int(done))

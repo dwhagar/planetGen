@@ -1073,7 +1073,7 @@ forced credential change. They back the admin stats page
   Generate page job that started it), "argv", "state" ("running",
   "canceling", "done", "failed" or "canceled"), "error", "live", "stale",
   "created", "started", "updated", "finished", "seconds", "stage": {"index",
-  "count", "label", "state"}, "units", "units_done", "percent", "eta":
+  "count", "number", "of" (the stage's place in the command's whole stage list, inline stages included: "Stage 11 of 23"), "label", "state"}, "units", "units_done", "percent", "eta":
   {"seconds", "low", "high", "source" ("live", "recorded", "earlier runs", "this run so far" or "not timed yet"),
   "from_earlier_runs", "partial", "stalled", "rough" (PERF.184: part of the time is an estimate from the host's workers and
   the stage's units, so `low` and `high` are wide)} or null}`, all read from the run record in Redis (`holder` is
@@ -1142,7 +1142,9 @@ forced credential change. They back the admin stats page
   Answers `{"ok": bool, "canceled": n, "stopped": n}`.
   `POST /api/admin/work/<id>/delete` deletes a finished run's record;
   `POST /api/admin/work/clear-finished` deletes every finished run and
-  answers `{"cleared": count}`. `POST /api/admin/work/queue`
+  answers `{"cleared": count}`; `POST /api/admin/work/clear-all` cancels every
+  run that is not over (held ones too) and deletes every run's record, and
+  answers `{"canceled": count, "cleared": count}`. `POST /api/admin/work/queue`
   `{"action": "pause"|"resume"}` pauses the whole queue (a flag in Redis,
   `planetgen:queue:paused`: the workers of a run's units and of the maintenance work take no job
   until it is cleared, a unit already running finishes, and the two API lanes are never held; PERF.152)

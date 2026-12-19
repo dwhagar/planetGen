@@ -667,7 +667,8 @@ def _sky_units(params, centers):
         cell, center = sky_charting.observer_cell(center)
         cells[cell] = center
     observers, spheres, seconds, floors = [], [], 0.0, []
-    for cell in sorted(cells):
+    for number, cell in enumerate(sorted(cells), 1):
+        log.normal(f"Planning the sky draw: observer cell {number:,} of {len(cells):,}.")
         center, tiers = sky_charting.plan(cells[cell], limit, skeleton.edge_pc, limits=limits, skeleton=skeleton)
         owed = sky_charting.owed_tiers(tiers, ledger, center)
         if not owed:
