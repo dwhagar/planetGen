@@ -72765,7 +72765,7 @@
           "tier": "T9",
           "tier_code": "T9",
           "tweak": "L3",
-          "unread": null,
+          "unread": "by design",
           "what": "radiative_convective.CO2_CONDENSATION_MIN_PA 1e4 (GEN.2023): carbon dioxide condenses on the adiabat where its vapor meets its saturation curve and the air is over 0.1 bar; under it the air is the mesosphere, held above the curve by the ultraviolet absorbers and cloud-top heating this model leaves out (Venus 170 to 200 K at 100 Pa to 10 kPa, the curve 150 K at 900 Pa); the condensation itself is physics (Kasting and others 1993, [R2281]), only the limit is a stand-in"
         }
       ],
