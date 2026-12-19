@@ -4773,3 +4773,19 @@ far above every other step; PERF.187 made its block light totals write each bloc
 block totals write one level at a time, and the run then measured 2,100 MB in the step (the nebula block totals pass,
 which still holds the cover of the level-3 blocks as dicts), 1,819 MB MySQL, 644 MB workers and 4,853 MB host
 (10-24). Set about twice that. A planetGen default."""
+
+
+AERIAL_HABITAT = {"window_k": (273.15, 346.0), "min_pa": 1.0e4}
+"""
+dict: The temperate liquid water cloud as a habitat (GEN.2092, `physics/aerial_habitat.py`): `window_k` is the temperature range of the cloud droplets that life may
+use (the freezing point of water to 346 K, the upper limit of the active water class), `min_pa` the least pressure of the layer (a droplet layer over 10 kPa shields
+the cells from the star's ultraviolet). Stand-ins T9, L3 (registry row AH1): no source says that aerial water life is stable, only that Earth's clouds carry living microbes.
+"""
+
+
+PRESSURE_LIMITS = {"reference_pa": 2.0e7, "k_per_decade": 30.0, "max_k": 40.0}
+"""
+dict: How the upper temperature limit of water life rises with the pressure it lives under (GEN.2093, `life_classes.pressure_shift_k`): none up to `reference_pa`
+(20 MPa, the pressure of the vent where the 395 K, 122 C, record of Methanopyrus kandleri was set), `k_per_decade` kelvin for each decade of pressure over it and at most
+`max_k` (high pressure stabilises proteins and membranes against heat; the growth limits of piezophiles are measured to about 120 MPa). Stand-ins T9, L3 (registry row PL1).
+"""
