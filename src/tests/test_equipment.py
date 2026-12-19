@@ -247,3 +247,84 @@ def test_a_sealed_suit_reads_dust_as_seals_and_a_thin_world_keeps_its_regolith_r
     assert thin["eq_dust"] == 2 and "dust-tight seals" in equipment.required_names(thin)
     sealed = equipment.compute(_world(pressure=40.0, temperature=-120.0, dust=0.5))
     assert sealed["eq_dust"] == 1 and "dust-tight seals" in equipment.recommended_names(sealed)
+
+
+# --- Gravity gear (GEN.2083) -----------------------------------------------------------------
+
+@pytest.mark.parametrize("gravity, mobility, line", [
+    (1.0, 0, ""), (0.5, 0, ""), (0.378, 0, ""),
+    (0.3, 3, "Required: gravity rig."),
+    (0.166, 4, "Required: gravity rig + magnetic boots."),
+    (1.3, 1, "Recommended: antigravity rig."),
+    (1.7, 5, "Required: antigravity rig."),
+    (2.5, 2, "Required: powered frame."),
+])
+def test_gravity_gear_follows_the_rig_and_frame_limits(gravity, mobility, line):
+    levels = equipment.compute(_world(gravity=gravity))
+    assert levels["eq_mobility"] == mobility and equipment.line(levels) == line
+
+
+def test_a_body_a_jump_leaves_or_too_heavy_for_any_frame_needs_the_vehicle():
+    for gravity in (0.02, 3.5):
+        levels = equipment.compute(_world(gravity=gravity))
+        assert (levels["eq_body"], equipment.BODY_KINDS[levels["eq_body_kind"]]) == (6, "gravity"), gravity
+    assert equipment.compute(_world(gravity=0.02))["eq_mobility"] == equipment.MOBILITY_RIG_BOOTS
+
+
+def test_the_gravity_gear_codes_and_ticks_are_in_the_line():
+    assert "L" in _code(gravity=0.3).split() and "B" not in _code(gravity=0.3).split()
+    assert "L B" in _code(gravity=0.166) and "A" in _code(gravity=1.7).split() and "[A]" in _code(gravity=1.3)
+    assert {"antigravity_rig", "gravity_rig", "magnetic_boots"} <= equipment.TICK_VALUES
+    assert "eq_mobility IN (3, 4)" in equipment.tick_condition("p", {"gravity_rig"})
+
+
+# --- Equipment sets the colours (GEN.2082) ----------------------------------------------------
+
+def _caps(**changes):
+    return equipment.domain_caps(equipment.compute(_world(**changes)))
+
+
+def test_a_world_that_needs_no_gear_has_no_cap():
+    assert set(_caps(gases={"O2": 0.21, "CO2": 0.0004}).values()) == {"Blue"}
+
+
+def test_pressure_gear_of_any_weight_makes_pressure_yellow_at_best():
+    assert _caps(pressure=33.7, temperature=15.0)["Pressure"] == "Yellow"          # a gas-mix mask
+    assert _caps(pressure=1000.0, gases={"O2": 0.5})["Pressure"] == "Yellow"        # a diving suit and a mixed-gas rig
+    assert _caps(gravity=1.7)["Pressure"] == "Yellow" and _caps(gravity=0.3)["Pressure"] == "Yellow"
+    assert _caps(gravity=1.3)["Pressure"] == "Green"                                  # recommended gear is "something more"
+
+
+def test_temperature_gear_caps_by_the_weight_of_the_suit():
+    assert _caps(temperature=-5.0)["Temperature"] == "Green"                         # cold-weather clothing
+    assert _caps(temperature=-35.0)["Temperature"] == "Yellow"                       # an insulated suit
+    assert _caps(temperature=-80.0)["Temperature"] == "Red"                          # a heated sealed suit
+
+
+def test_air_gear_caps_air_at_green_and_a_recommended_dust_filter_alone_keeps_blue():
+    assert _caps(gases={"O2": 0.21, "CO2": 0.03})["Air"] == "Green"                  # a scrubber
+    assert _caps(temperature=-80.0)["Air"] == "Green"                                # self-contained air
+    assert _caps(dust=0.5)["Air"] == "Blue"                                          # a recommended dust filter
+    assert _caps(dust=20.0)["Air"] == "Green"                                        # required dust seals
+
+
+def test_radiation_gear_caps_radiation_at_green_or_yellow():
+    assert _caps(uv=5.0)["Radiation"] == "Green"                                     # sun-cover clothing
+    assert _caps(uv=100.0)["Radiation"] == "Yellow"                                  # a full-cover suit
+    assert _caps(dose=0.5)["Radiation"] == "Green"                                   # a recommended habitat or a suit step: more than nothing
+    assert _caps(dose=50000.0)["Radiation"] == "Yellow"                              # a habitat
+
+
+def test_the_kit_ceiling_follows_the_weight_of_the_whole_kit():
+    ceiling = lambda **changes: equipment.kit_ceiling(equipment.compute(_world(**changes)))
+    assert (ceiling(), ceiling(dust=0.5), ceiling(temperature=-5.0), ceiling(temperature=-35.0), ceiling(temperature=-80.0)) == ("Blue", "Blue", "Green", "Yellow", "Red")
+    assert ceiling(dose=50000.0) == "Red" and ceiling(gravity=1.7) == "Yellow"
+
+
+def test_the_kit_names_the_shared_gear_apart_from_the_gear_of_one_domain():
+    levels = equipment.compute(_world(pressure=0.6, temperature=-60.0, gases={"CO2": 0.95}, dose=0.236, parts=(0.236, 0.0, 0.001)))
+    kit = equipment.kit(levels)
+    assert [item.name for item in kit["shared"]] == ["hardened pressure suit", "hardened habitat"]
+    assert {domain: [item.name for item in listed] for domain, listed in kit["by_category"].items()} == {"Air": ["dust-tight seals"]}
+    assert kit["ceiling"] == "Red"
+    assert equipment.summary(levels)["kit"]["shared"] == ["hardened pressure suit", "hardened habitat"]

@@ -148,13 +148,14 @@ The levels nest: each one does everything the one below it does, so "the lowest 
 | Cold | heated sealed suit from -40 to -50 C | insulated suit from -20 C, heated sealed suit below -50 C | notes give -40, the table -50 |
 | Humid heat | cooling clothing at a wet bulb of 30 to 31 C | at 31 C or more | Penn State's 30.55 plus or minus 0.98 C |
 | High pressure | armoured suit at a best-mix density of 6 to 10 g/L | over 10 g/L | work capacity halves at 6 g/L, ventilation fails at 10 |
-| Gravity | powered frame from 1.25 to 1.5 g | from 1.5 g (vehicle only over 3 g) | DESIGN |
+| Gravity (high) | antigravity rig from 1.25 to 1.5 g | antigravity rig from 1.5 to 2 g, powered frame from 2 to 3 g (vehicle only over 3 g) | DESIGN (GEN.2083) |
+| Gravity (low) | none | gravity rig under 0.37 g, with magnetic boots under 0.2 g (vehicle and tether under 0.03 g) | DESIGN stand-ins, no human data under 1 g (GEN.2083, registry LF77) |
 
 **Radiation suit levels** (shielded garment, storm vest, hardened suit) sit in their own slot (5.4); a hardened suit hardens whatever suit the world needs ("hardened pressure suit").
 
-Add-on `eq_mobility`: a powered frame (recommended from 1.25 g, required from 1.5 to 3 g, DESIGN).
+Add-on `eq_mobility` (GEN.2083): 0 none; 1 an antigravity rig recommended (1.25 to 1.5 g); 5 an antigravity rig required (1.5 to 2 g); 2 a powered frame required (2 to 3 g); 3 a gravity rig required (under 0.37 g); 4 a gravity rig and magnetic boots required (under 0.2 g). The rigs are light and easy to put on and keep on; a frame is not. A body under 0.03 g or over 3 g has the vehicle in the Body slot (a body under 0.03 g also has the rig and boots). The edges are the rows of `protection_limits` that the gravity band of the Pressure domain reads, so the score and the gear cannot disagree (Bands.gravity).
 
-New limits-table rows: `armoured_heat_c` 400, `vehicle_heat_c` 500, `frame_gravity_g` 1.5, `vehicle_gravity_g` 3.0, `uv_cover_index` 3, `uv_suit_index` 30, `corrosive_ph_low` 2, `corrosive_ph_high` 12, `vehicle_pressure_kpa` 100,000.
+New limits-table rows: `armoured_heat_c` 400, `vehicle_heat_c` 500, `antigravity_rec_g` 1.25, `antigravity_g` 1.5, `frame_gravity_g` 2.0, `vehicle_gravity_g` 3.0, `gravity_blue_low_g` 0.75, `gravity_green_low_g` 0.37, `gravity_boots_g` 0.2, `gravity_tether_g` 0.03, `gravity_outer_low_g` 0.003, `uv_cover_index` 3, `uv_suit_index` 30, `corrosive_ph_low` 2, `corrosive_ph_high` 12, `vehicle_pressure_kpa` 100,000.
 
 ### 5.2 Slot 2: Air Filter or Scrubber (three parts that combine)
 
@@ -188,7 +189,7 @@ Every item belongs to a **category**: one of the six PHI-6 domains it answers (P
 | Self-contained air, gas-mix mask (Supply 1 and 2) | Air, Pressure, Temperature |
 | Hardened habitat | Radiation, Pressure, Temperature, Air (a sealed place with its own air and climate under 300 g/cm2 of shielding) |
 
-A single-domain item stays in its domain's category: cooling and cold-weather clothing (Temperature), sun-cover clothing and the shielded garment, storm vest and shielded shelter (Radiation), the powered frame (Pressure, which carries gravity), the filters and the CO2 scrubber (Air), the mixed-gas rig and isolated air (Pressure). An Any item is still listed under every domain row that is not Blue (`Item.rows`), so a Red Temperature row still says what answers it; the category only says that the same item answers other rows too.
+A single-domain item stays in its domain's category: cooling and cold-weather clothing (Temperature), sun-cover clothing and the shielded garment, storm vest and shielded shelter (Radiation), the antigravity rig, gravity rig, magnetic boots and powered frame (Pressure, which carries gravity), the filters and the CO2 scrubber (Air), the mixed-gas rig and isolated air (Pressure). An Any item is still listed under every domain row that is not Blue (`Item.rows`), so a Red Temperature row still says what answers it; the category only says that the same item answers other rows too.
 
 ### 5.3 Slot 3: Air Supply (`eq_supply`, 0 to 4)
 
@@ -261,14 +262,14 @@ Stored (GEN.656; since GEN.1108, schema v196, as the seven bands of `physics/lat
 
 ### 6.2 The name
 
-Two lists, each joined with " + " in Boss's order (Body, Filter parts, Supply, Shelter): **Required: ...** and **Recommended: ...**. A list with nothing in it is left out, and a world with nothing in either shows no equipment line (decision E). A powered frame goes after the body word; a radiation suit step joins the body word: "pressure suit + storm vest", or "hardened pressure suit" (or "hardened suit" with no other suit).
+Two lists, each joined with " + " in Boss's order (Body, Filter parts, Supply, Shelter): **Required: ...** and **Recommended: ...**. A list with nothing in it is left out, and a world with nothing in either shows no equipment line (decision E). An antigravity rig, a gravity rig, magnetic boots or a powered frame goes after the body word; a radiation suit step joins the body word: "pressure suit + storm vest", or "hardened pressure suit" (or "hardened suit" with no other suit).
 
 - Body words by level and kind: 1 cold "cold-weather clothing", heat "cooling clothing", UV "sun-cover clothing"; 2 cold "insulated suit", heat "liquid-cooled suit", diving "heated diving suit", UV "full-cover suit"; 3 cold "heated sealed suit", heat "heat-shielded suit", chemical "chemical-barrier suit"; 4 "pressure suit"; 5 "armoured suit"; 6 "vehicle only".
 - Filter words: "dust filter" (or "dust-tight seals" when Supply is 2 or more); "gas filter", "full-face gas filter", "powered gas filter"; "CO2 scrubber".
 - Supply words: "gas-mix mask", "self-contained air", "mixed-gas rig", "isolated air". Not named when the body already carries it (pressure suit, armoured suit).
 - Radiation words: "shielded garment", "storm vest", "hardened suit"; "shielded shelter", "hardened habitat".
 
-The code lists required items, then recommended ones in brackets: `B<level><kind> F<dust><gas><co2> S<level> H<suit step> R<shelter level>`, then `[...]` with only what is recommended. `H1` shielded garment, `H2` storm vest, `H3` hardened suit; `R1` shielded shelter, `R2` hardened habitat. Kind letters c cold, h heat, p pressure, x chemical, d diving, u UV, g gravity. Mars: `B4p F100 S2 [R2]`.
+The code lists required items, then recommended ones in brackets: `B<level><kind> F<dust><gas><co2> S<level> M|A|L|L B H<suit step> R<shelter level>` (M a powered frame, A an antigravity rig, L a gravity rig, B magnetic boots), then `[...]` with only what is recommended. `H1` shielded garment, `H2` storm vest, `H3` hardened suit; `R1` shielded shelter, `R2` hardened habitat. Kind letters c cold, h heat, p pressure, x chemical, d diving, u UV, g gravity. Mars: `B4p F100 S2 [R2]`.
 
 ### 6.3 The strip
 
@@ -293,7 +294,7 @@ Replace `planets.equipment_tier` and `moons.equipment_tier` (TINYINT, 0 to 4) wi
 | `eq_body`, `eq_body_kind` | TINYINT 0 to 6, 0 to 7 | required Body Protection level and what set it (none, cold, heat, pressure, chemical, diving, UV, gravity) |
 | `eq_body_rec`, `eq_body_rec_kind` | TINYINT | recommended Body level and kind, stored only above the required one, else NULL |
 | `eq_rad_suit`, `eq_rad_suit_rec` | TINYINT 0 to 3 | required and recommended radiation suit step: 1 shielded garment, 2 storm vest, 3 hardened suit |
-| `eq_mobility` | TINYINT 0 to 2 | powered frame, same encoding |
+| `eq_mobility` | TINYINT 0 to 5 | gravity gear: 0 none, 1 antigravity rig recommended, 2 powered frame, 3 gravity rig, 4 gravity rig and magnetic boots, 5 antigravity rig (2 to 5 required) |
 | `eq_dust` | TINYINT 0 to 2 | dust filter or seals, same encoding |
 | `eq_gas_filter` | TINYINT 0 to 3 | required gas filter grade |
 | `eq_co2_scrub` | TINYINT 0 to 2 | CO2 scrubber on the intake, same encoding |
