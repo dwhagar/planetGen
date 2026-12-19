@@ -83481,7 +83481,11 @@
       "number": "6.349",
       "rows": [
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2092: no source says a temperate liquid water cloud holds a stable aerial biosphere (Earth's cloud microbes are alive but not a community), so the window and the least pressure are reasoned and nothing measured can replace them until an aerial biosphere is found or ruled out"
+          ],
           "fields": [
             [
               "What it is",
@@ -83519,7 +83523,11 @@
           "what": "tuning.AERIAL_HABITAT (window 273.15 to 346 K, least pressure 10 kPa) and life_classes.AERIAL_LIT_HOURS 8760"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2093: growth limits of piezophiles are measured at a few pressures only, so the 30 K a decade over 20 MPa and the 40 K cap are a reasoned line through the record at one vent"
+          ],
           "fields": [
             [
               "What it is",
@@ -83565,7 +83573,11 @@
       "number": "6.350",
       "rows": [
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2090: complex cells on a world that never has free oxygen cannot be observed on any second world, so the route share and its slowdown stay a fiction-inspired stand-in"
+          ],
           "fields": [
             [
               "What it is",
@@ -83603,7 +83615,11 @@
           "what": "tuning.LIFE_COMPLEXITY anoxic_route_share 0.25 and anoxic_route_slowdown 3 (GEN.2090; row LF58)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2091: whether intelligence arises outside a large land animal on another world cannot be observed, so the share and the index line stay a fiction-inspired stand-in"
+          ],
           "fields": [
             [
               "What it is",
@@ -83641,7 +83657,11 @@
           "what": "tuning.LIFE_COMPLEXITY other_plan_share 0.2 and other_plan_index 1e-2 (GEN.2091; row LF58); no life class is barred from animals or sentience by type"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2092: the same fiction-inspired aerial habitat as AH1, which holds the reasoning"
+          ],
           "fields": [
             [
               "What it is",
@@ -83679,7 +83699,11 @@
           "what": "tuning.AERIAL_HABITAT window and least pressure, life_classes.AERIAL_LIT_HOURS (GEN.2092; row AH1)"
         },
         {
-          "burn_down": null,
+          "burn_down": [
+            "no data",
+            "-",
+            "GEN.2093: the same fiction-inspired pressure line as PL1, which holds the reasoning"
+          ],
           "fields": [
             [
               "What it is",

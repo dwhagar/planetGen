@@ -59,16 +59,17 @@ def pace_of(factor):
 
 
 def unit_waits(stream=None):
-    """Five waiting times of mean 1 (one exponential draw for each step), then one more for the anoxic route (`takes_anoxic_route`), from `stream` (a `draw.Stream`) or the run's stream."""
+    """Five waiting times of mean 1 (one exponential draw for each step), from `stream` (a `draw.Stream`) or the run's stream."""
     source = stream if stream is not None else draw
-    return tuple(-math.log(1.0 - source.random()) for _ in range(STEPS + 1))
+    return tuple(-math.log(1.0 - source.random()) for _ in range(STEPS))
 
 
 def takes_anoxic_route(waits):
-    """Whether a world that never has free oxygen still gets complex cells by the anoxic route (GEN.2090): its sixth unit wait, as a uniform draw, is under `tuning.LIFE_COMPLEXITY["anoxic_route_share"]`."""
-    if len(waits) <= STEPS:
+    """Whether a world that never has free oxygen still gets complex cells by the anoxic route (GEN.2090): a uniform number taken from the finer digits of its wait for the first producers
+    (the draw the world already made, so no stream moves and an edit that keeps its waits keeps the answer) is under `tuning.LIFE_COMPLEXITY["anoxic_route_share"]`."""
+    if len(waits) < 2:
         return False
-    return 1.0 - math.exp(-waits[STEPS]) < tuning.LIFE_COMPLEXITY["anoxic_route_share"]
+    return math.modf(waits[1] * 1.0e9)[0] < tuning.LIFE_COMPLEXITY["anoxic_route_share"]
 
 
 def takes_other_plan(ages):

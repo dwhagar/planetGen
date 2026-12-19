@@ -41,15 +41,15 @@ NONE = Layer()
 def layer(values):
     """The `Layer` of a body's stored `values` (a column-named mapping with its gases), or `NONE`: no air, no gravity, no surface temperature, no water in the air or no
     level of its adiabat that is both inside the window and saturated."""
-    gas = atmosphere.gas_partials_pa(values)
     surface = values.get("surface_temperature_k")
+    low, high = tuning.AERIAL_HABITAT["window_k"]
+    if not surface or surface <= high:
+        return NONE         # the ground is in the window or colder than its top: the surface rules read it (and the adiabat only cools)
+    gas = atmosphere.gas_partials_pa(values)
     gravity = (values.get("gravity_g") or 0.0) * constants.EARTH_GRAVITY
     total = sum(gas.values()) if gas else 0.0
     if total <= 0.0 or not surface or gravity <= 0.0 or gas.get("H2O", 0.0) <= 0.0:
         return NONE
-    low, high = tuning.AERIAL_HABITAT["window_k"]
-    if surface <= high and surface >= low:
-        return NONE         # the ground itself is in the window: the surface rules read it
     mixing = gas["H2O"] / total
     column = air_column.from_partials(air_column.partials_pa(values), gravity)
     pressure, level = aerosols.profile(column, surface, skin_k=acid_medium.skin_k(values, surface))
