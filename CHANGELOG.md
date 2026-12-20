@@ -2,6 +2,15 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5244+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The Eggleton and Kiseleva stability test for a triple, used for an outer body far heavier or far lighter than its inner pair (a moon of a planet about a star, a brown dwarf pair about a massive star), now takes the mass ratios its source gives; before, it asked for an orbit 2.5 to 8.5 times too narrow.
+
+### Fixed
+- GEN.1979: `stability.eggleton_kiseleva_ycrit` was fed `q_out = m3 / (m1 + m2)` and `q_in = m2 / m1` in a form whose ratios are the inverses (the source writes `Q = (m1 + m2) / m3` and `m1 / m2`, [R4574] equation 1 with exponents of -1/3; the design text 5.1 had quoted it with `q_out` as the source's `Q` and the code followed it). In the module's ratios the form is `Y = 1 + 3.7 q^(1/3) - 2.2 q^(1/3) / (1 + q^(1/3)) + 1.4 q_in^(1/3) (1 - q^(1/3)) / (1 + q^(1/3))`: an outer test particle about an equal pair now gives 2.4 (Holman and Wiegert 2.39), a heavy outer body the Hill scaling `3.7 q^(1/3)`, and the Earth, the Moon and the Sun need an axis ratio of 272 where the old form gave 7 (the Moon at 390 still passes). The verifier's own copy, `clearance.eggleton_kiseleva_axis_ratio`, is rewritten from the source's ratios so that it cannot share the generator's reading, and the design text is corrected. The test is reached only when `q_out` is over 5 and the inner pair is light or the outer body is over 100 times it (0.11 percent of the criterion calls on the review's probe), where the old form passed pairs 2.5 to 8.5 times too wide. Tests: `tests/test_stability.py`, `tests/test_clearance.py`.
+
+generation-affects: fill
+
 ## [8.0.5243+db291.gen150.api15] - 2026-12-20
 
 **Headline:** A moon the settle pass has dropped for leaving its planet's stable range, or for being too big for its planet, no longer comes back when the history of its moons ends in the fallback.
