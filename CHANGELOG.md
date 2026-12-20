@@ -2,6 +2,16 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5248+db291.gen150.api15] - 2026-12-20
+
+**Headline:** A giant of over 500 Earth masses no longer draws a captured moon heavier than the largest rocky body the model builds, which crashed the build.
+
+### Fixed
+- GEN.2063 (bug): `planets.moon_size_limits` allowed a moon of a tenth of its parent's mass, and a giant's captured moon of planet size (`planet_moons.draw_exchange_moon`, held to that limit) is built as a terrestrial, whose structure solver takes at most `bulk_structure.SOLVER_MASS_EARTH` (50 Earth masses): a seeded system gave a moon of 56.7 Earth masses and the build raised `OutsideRange`. The mass limit is now the smaller of the tenth and that solver limit (a body over it would have held gas, so it is the model's largest rocky body, not a tuning). It moves the captured-moon draw only for a parent over about 500 Earth masses (1.6 Jupiter masses); every other body is as before.
+
+generation-affects: fill
+generation-output: changed
+
 ## [8.0.5247+db291.gen150.api15] - 2026-12-20
 
 **Headline:** Ice at the surface of an airless body now stands or goes by how fast it sublimates over the body's age, not by a fixed 220 K limit, so the ice and ice-covered oceans of warm airless bodies near a star are dry.
