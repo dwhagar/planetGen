@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5277+db291.gen150.api15] - 2026-12-20
+
+**Headline:** `run-full-suite.sh --console` now draws the live progress bars on your terminal while the log file keeps plain lines.
+
+### Changed
+
+- `scripts/test.py --console --log FILE`: the terminal gets the live bars with the test lines scrolling above them, and FILE gets the same lines as plain text, with no bar control codes. `scripts/run-full-suite.sh --console` uses it whenever its output is a terminal; piped, it still tees the periodic progress lines to the log.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5276+db291.gen150.api15] - 2026-12-20
 
 **Headline:** `--console` follows the system's progress rules: real counts, elapsed time and time left in H:M:S, live bars on a terminal.
