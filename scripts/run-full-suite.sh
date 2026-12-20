@@ -80,6 +80,7 @@ sys.exit(0 if str(value).strip().lower() in ("1", "true", "yes", "on") else 1)
 PY
 then PRODUCTION_DB=1; fi
 export PGSUITE_PRODUCTION_DB="$PRODUCTION_DB"
+export PGSUITE_CONSOLE="$CONSOLE"
 # `--console resume [COMMAND ...]`: resume (or start) is the script's word, not scripts/test.py's
 if [ "${TEST_ARGS[0]:-}" = resume ] || [ "${TEST_ARGS[0]:-}" = start ]; then rest+=("${TEST_ARGS[0]}"); TEST_ARGS=("${TEST_ARGS[@]:1}"); fi
 if [ ${#TEST_ARGS[@]} -gt 0 ]; then PGSUITE_TEST_ARGS="${TEST_ARGS[*]}"; fi   # (the detached child inherits it)
@@ -310,7 +311,9 @@ if [ "$command_word" = _run ]; then
   resume_flag=""
   [ "${PGSUITE_RESUME:-0}" = 1 ] && resume_flag="--resume"
   # shellcheck disable=SC2086   # the words of PGSUITE_TEST_ARGS are scripts/test.py's arguments
-  python scripts/test.py $PGSUITE_TEST_ARGS $resume_flag
+  console_flag=""
+  [ "${PGSUITE_CONSOLE:-0}" = 1 ] && console_flag="--console"
+  python scripts/test.py $PGSUITE_TEST_ARGS $resume_flag $console_flag
   code=$?
   echo "run-full-suite: test.py exited with $code"
   rm -f "$PIDFILE"
