@@ -20,8 +20,10 @@ connection, so the app already sees the real address and scheme.
    optional population pass (y/N, default N; see
    [below](#migrating-or-deleting-the-database)).
 4. Copy [`planetgen.conf.example`](../../examples/apache/planetgen.conf.example)
-   to `/etc/apache2/sites-available/planetgen.conf`, set `ServerName`,
-   then `sudo a2ensite planetgen && sudo systemctl reload apache2`.
+   to `/etc/apache2/sites-available/planetgen.conf`, set `ServerName` (and `ServerAlias localhost` when `api_base_url` in `config.json`
+   is `http://localhost/api`), then `sudo a2dissite 000-default && sudo a2ensite planetgen && sudo systemctl reload apache2`.
+   Ubuntu's default site `000-default` answers every name no other site claims and sorts before `planetgen`: left enabled it
+   answers 404 for the site and `update.sh`'s `/api/health` check fails. Disable it, or make sure `planetgen` claims every name you use.
 5. `sudo certbot --apache` for HTTPS (the admin pages need it), then log
    in at `/login` and change the admin username and password.
 6. Optional: the monthly maintenance timers in

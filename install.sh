@@ -270,15 +270,21 @@ Install steps complete. One manual step remains -- create the Apache2
 site from the example config (never done automatically, since
 ServerName/TLS/logging are your call):
 
-  1. Copy the example and edit it (at minimum, set ServerName):
+  1. Copy the example and edit it (at minimum, set ServerName; add "ServerAlias localhost"
+     if api_base_url in config.json is http://localhost/api):
 
        sudo cp "$SCRIPT_DIR/examples/apache/planetgen.conf.example" /etc/apache2/sites-available/planetgen.conf
        sudo \${EDITOR:-nano} /etc/apache2/sites-available/planetgen.conf
 
   2. Enable the site and reload Apache:
 
+       sudo a2dissite 000-default
        sudo a2ensite planetgen
        sudo systemctl reload apache2
+
+     (Ubuntu's default site, 000-default, answers every name no other site claims
+     and sorts first: left enabled it returns 404 and the update's /api/health
+     check fails. Disable it, or make planetgen claim every name you use.)
 
   3. Log in at https://<ServerName>/login with the admin username and
      password printed once in step 2/8 above, and change both (the

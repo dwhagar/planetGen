@@ -63,8 +63,10 @@ prints in step 2/8. After the NLTK step it asks whether to run the
 optional population pass (y/N, default N; see
 <a href="#migrating-or-deleting-the-database">below</a>).</li>
 <li>Copy <a href="https://github.com/dwhagar/planetGen/blob/main/examples/apache/planetgen.conf.example"><code>planetgen.conf.example</code></a>
-to <code>/etc/apache2/sites-available/planetgen.conf</code>, set <code>ServerName</code>,
-then <code>sudo a2ensite planetgen &amp;&amp; sudo systemctl reload apache2</code>.</li>
+to <code>/etc/apache2/sites-available/planetgen.conf</code>, set <code>ServerName</code> (and <code>ServerAlias localhost</code> when <code>api_base_url</code> in <code>config.json</code>
+is <code>http://localhost/api</code>), then <code>sudo a2dissite 000-default &amp;&amp; sudo a2ensite planetgen &amp;&amp; sudo systemctl reload apache2</code>.
+Ubuntu's default site <code>000-default</code> answers every name no other site claims and sorts before <code>planetgen</code>: left enabled it
+answers 404 for the site and <code>update.sh</code>'s <code>/api/health</code> check fails. Disable it, or make sure <code>planetgen</code> claims every name you use.</li>
 <li><code>sudo certbot --apache</code> for HTTPS (the admin pages need it), then log
 in at <code>/login</code> and change the admin username and password.</li>
 <li>Optional: the monthly maintenance timers in
