@@ -92,7 +92,7 @@ def test_a_body_inside_a_class_box_keeps_the_trees_letter_at_full_match():
         best, fit, runner, runner_fit = cf.best_class(values)
         assert pc.classify(values) == letter
         assert best == letter, f"{letter}: best fit {best} ({fit:.2f}), runner-up {runner} ({runner_fit:.2f})"
-        assert fit == pytest.approx(1.0, abs=1e-9) or letter in ("K", "P", "E", "B")  # these cases sit on a shoulder of one quantity
+        assert fit == pytest.approx(1.0, abs=1e-9) or letter in ("K", "E", "B")  # these cases sit on a shoulder of one quantity
 
 
 def test_best_class_is_total_over_gated_bodies():
@@ -201,7 +201,7 @@ def test_a_cold_air_world_between_minus_40_c_and_freezing_is_class_w_unless_clas
     assert cf.best_class(dict(cold, surface_temperature_k=274.0))[0] != "W"
     earthlike = body(surface_temperature_k=250.0, hydrosphere="ice", ocean_fraction=0.4, band1_mean_k=235.0, band4_mean_k=276.0)
     letter, fit, runner, _fit2 = cf.best_class(earthlike)
-    assert letter == "P" and fit == pytest.approx(1.0) and runner == "W"      # both fit fully; P holds more conditions, so P wins the tie
+    assert letter == "M" and fit == pytest.approx(1.0) and runner == "W"      # both fit fully; M (by its cold-end list, class P until GEN.2084) holds more conditions, so M wins the tie
 
 
 def test_a_fifth_carbon_dioxide_is_g_whatever_the_oxygen():
@@ -231,30 +231,18 @@ def test_carbon_dioxide_of_the_oxygen_water_classes_is_judged_by_pressure():
     assert cf.best_class(body(share_co2=0.3, share_o2=0.2))[0] == "G"
 
 
-def test_the_o_edge_is_95_percent_of_liquid_cover_and_m_runs_up_to_it():
-    # GEN.1570 (Boss's edge, registry CL6): M is 20 to 95 percent liquid cover, O is 95 percent or more. Each is 1 on its own side of the edge and falls across the
-    # 0.05 cover shoulder (CF5) on the other, so a body AT 0.95 scores 1.0 in both and the narrower description (M has more conditions) takes it; a full ocean is O at 1.0 and M at 0.
-    def at(cover):
-        found = cf.scores(body(surface_temperature_k=285.0, ocean_fraction=cover))
-        return found["M"], found["O"]
-    assert at(0.8) == (1.0, 0.0)                                              # the old O edge: a body of 80 percent is now plain M
-    assert at(0.949)[0] == 1.0 and at(0.949)[1] < 1.0
-    assert at(0.95) == (1.0, 1.0) and cf.best_class(body(surface_temperature_k=285.0, ocean_fraction=0.95))[0] == "M"
-    assert at(0.951)[1] == 1.0 and cf.best_class(body(surface_temperature_k=285.0, ocean_fraction=0.951))[0] == "O"
-    assert at(1.0) == (0.0, 1.0)
+def test_m_holds_every_liquid_cover_from_a_desert_to_a_global_ocean():
+    # GEN.2084 (Boss, 12-19): the classes O (95 percent or more liquid cover) and H (under 20 percent, with groundwater) are the wet and dry ends of M
+    for cover in (0.1, 0.5, 0.8, 0.95, 0.97, 1.0):
+        found = cf.best_class(body(surface_temperature_k=285.0, ocean_fraction=cover, groundwater="aquifer"))
+        assert found[:2] == ("M", 1.0), cover
 
 
-def test_a_cool_global_ocean_with_oxygen_is_o_and_a_cool_damp_desert_is_h_and_a_world_with_no_water_is_neither():
-    # GEN.1342 (Boss): O and H take their mean temperature from M's floor (275 K) up to their old ceilings (312 and 315 K)
-    for kelvin in (276.0, 285.0, 300.0):
-        ocean = body(surface_temperature_k=kelvin, ocean_fraction=0.97)
-        assert cf.best_class(ocean)[:2] == ("O", 1.0), kelvin
-        desert = body(surface_temperature_k=kelvin, ocean_fraction=0.1, groundwater="aquifer")
-        assert cf.best_class(desert)[0] == "H" and cf.best_class(desert)[1] > (0.9 if kelvin < 300.0 else 0.5), kelvin      # at 300 K the wet bulb (25.7 C) is 0.4 width past the 25 C line
-    assert cf.best_class(body(surface_temperature_k=285.0, ocean_fraction=0.5))[0] == "M"
-    assert cf.best_class(body(surface_temperature_k=305.0, ocean_fraction=0.97))[0] == "O"      # 309 K has a wet bulb of 33.7 C, past the 31 C line by 1.8 widths: a hole, nearest O at match 0
+def test_m_holds_the_cool_and_the_hot_ends_and_a_world_with_no_water_is_not_m():
+    for kelvin in (276.0, 285.0, 300.0, 305.0):
+        assert cf.best_class(body(surface_temperature_k=kelvin, ocean_fraction=0.97))[0] == "M", kelvin
     dry = body(surface_temperature_k=285.0, ocean_fraction=0.0, groundwater="none")
-    assert cf.best_class(dry)[0] != "H"
+    assert cf.best_class(dry)[0] != "M" or cf.best_class(dry)[1] < 1.0
 
 
 def test_a_nan_quantity_is_no_match_and_classification_refuses_it():
