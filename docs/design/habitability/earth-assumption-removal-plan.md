@@ -31,13 +31,13 @@ Rules for every row:
 
 | ID | Remove | Fill: Reality in order | Fill: Fiction in order | End state | Item |
 |---|---|---|---|---|---|
-| H1 | Oxygen gate on complex cells (BO7) | Complex cells began without oxygen (Mills 2022, idx 12); power per genome (Lane and Martin, recalled, idx 20); anaerobic eukaryotes | Anoxic complex ecologies (Watts, Clarke) idx 15 | Power-per-genome ratio replaces the gate; oxygen enters only through energy yield | GEN.2090 first form, GEN.2107 |
+| H1 | Oxygen gate on complex cells (BO7) | Complex cells began without oxygen (a 2022 oxygen study, idx 12); power per genome (Lane and Martin, recalled, idx 20); anaerobic eukaryotes | Anoxic complex ecologies (Watts, Clarke) idx 15 | Power-per-genome ratio replaces the gate; oxygen enters only through energy yield | GEN.2090 first form, GEN.2107 |
 | H2 | One oxygenic step, chlorophyll classes only | Photon budget: 2 photons for 1.55 eV, 3 to 4 out to about 1,400 nm (read second-hand) idx 12 | none needed | Wait scales with photons needed; non-photosynthetic oxygen as physics | GEN.2111 |
 | H3 | Oxygen store tuned to Earth's 0.714 Gyr (BO3) | The planet's own reductants, hydrogen escape, phosphorus limit | none | Store from composition; Earth a test | GEN.2112 |
-| H5 | Five exponential step means | Gated steps, not lucky steps (Mills et al., arXiv 2408.10293) idx 20 | Uplift (Brin, Tchaikovsky) idx 80, fiction setting only | Wait = 1 / (turnover x mutation supply x chance) | GEN.2113 |
+| H5 | Five exponential step means | Gated steps, not lucky steps (Mills and colleagues, 2024 preprint) idx 20 | Uplift (Brin, Tchaikovsky) idx 80, fiction setting only | Wait = 1 / (turnover x mutation supply x chance) | GEN.2113 |
 | H7 | Fitted complexity thresholds | Energy per genome, cell area to volume (Lane and Martin) | The fruit-fly cost-of-learning paper cited in Blindsight idx 15 | Thresholds derived per class | GEN.2110 |
-| H10 | Aerial life only as acid cloud | Cloud microbes on Earth; acid-stable amino acids (Seager 2024, read) idx 35 to 55 | Floaters (Clarke) idx 42 | Layer habitat rows from droplet residence time | GEN.2092 first form, GEN.2114 |
-| H11 | Fixed 395 K, 346 K, 253 K limits | The 122 C record (Takai 2008, read); hydrolysis half-lives (Schroeder 2006, read); the minimum energy quantum (recalled) idx 10 | Hot, high-pressure life (Weir) idx 45 | Window is where every essential molecule's half-life beats repair; pressure shifts it | GEN.2093 first form, GEN.2108 |
+| H10 | Aerial life only as acid cloud | Cloud microbes on Earth; acid-stable amino acids ([R3989], read) idx 35 to 55 | Floaters (Clarke) idx 42 | Layer habitat rows from droplet residence time | GEN.2092 first form, GEN.2114 |
+| H11 | Fixed 395 K, 346 K, 253 K limits | The 122 C record (the 2008 methanogen growth study, read); hydrolysis half-lives (a 2006 hydrolysis study, read); the minimum energy quantum (recalled) idx 10 | Hot, high-pressure life (Weir) idx 45 | Window is where every essential molecule's half-life beats repair; pressure shifts it | GEN.2093 first form, GEN.2108 |
 | H14 | The A3 and 6 kPa oxygen floor for sentience | Brain-energy budget; cephalopod and corvid evidence idx 25 | Other body plans (Tchaikovsky) 25; arthropod minds (Vinge) 35; eusocial hive minds (Alien films) 20 | Per-class sentience rate from energy and pace; never a cap | GEN.2091 first form, GEN.2109 |
 
 ### MEDIUM
@@ -46,8 +46,8 @@ Rules for every row:
 |---|---|---|---|---|---|
 | M4 | The same 0.3 Gyr abiogenesis for all | Precursor availability; Hadean RNA-world timeline idx 12 | Recent seeding (Trek, Chase) idx 65, fiction setting | Rate from precursors; tier "unverifiable" | GEN.2118 |
 | M6 | One Boltzmann clamp | Per-class activation energy of the slowest step | Dragon's Egg as an extreme test, idx 90, test only | No clamp | GEN.2115 |
-| M8 | One chemosynthesis share (1e-3, LF57) | Gibbs-energy flux per couple, minimum quantum | Clarke 2010, Watts Starfish idx 15 to 25 | Explicit budget with an uncertainty band | GEN.2116 |
-| M9 | Hand-built solvent classes | Seager 2024 (read); Sandstrom and Rahm 2020 (the azotosome fails, read); a solvent review | Clement (methane, a poor ionic solvent) 35; Horta 50 | Solver triples; speculative classes carry their index | GEN.2117 |
+| M8 | One chemosynthesis share (1e-3, LF57) | Gibbs-energy flux per couple, minimum quantum | Clarke's sequel novel, Watts Starfish idx 15 to 25 | Explicit budget with an uncertainty band | GEN.2116 |
+| M9 | Hand-built solvent classes | [R3989] (read); [R3913] (the azotosome fails, read); a solvent review | Clement (methane, a poor ionic solvent) 35; Horta 50 | Solver triples; speculative classes carry their index | GEN.2117 |
 | M12 | M-dwarf and locked-world stand-ins | TRAPPIST-1 escape; JWST results | none | Stays on the physics queue | GEN.2038 |
 | M13 | Life barely changes climate | Weathering, burial, albedo, greenhouse couplings; Daisyworld-type feedbacks idx 30 | Red Mars staged biosphere (to read); Asimov's Gaia as root only | Emergent regulation, stability an output | GEN.2094 |
 | M15 | Nutrients named, not limits | Phosphorus, nitrogen, iron supply from stored composition | The Martian soil and perchlorate; Ganymede farm idx 15 | Liebig limits on burial and biomass | GEN.2119 |
@@ -57,13 +57,13 @@ Rules for every row:
 | ID | Gap | Fill: Reality | Fill: Fiction | End state | Item |
 |---|---|---|---|---|---|
 | N1 | No dormancy | Tardigrades (Foton-M3, BIOPAN), spores, black fungi; damage over time with repair stopped idx 3 | Hibernation (Vinge) 30; the xenomorph egg stasis (Alien) 25 | A dormant window beside the active one | GEN.2095 |
-| N2 | The cost of cognition | Pfeiffer 2001 and the Blindsight-cited papers | Blindsight | Energy per brain enters H14 | inside GEN.2109 |
+| N2 | The cost of cognition | the 2001 brain-energy review and the Blindsight-cited papers | Blindsight | Energy per brain enters H14 | inside GEN.2109 |
 | N3 | Unusual energy sources | Vent infrared organisms (recalled, verify), radiolysis idx 20 | Astrophage (Weir) 45 | Extra energy couples in the library | GEN.2120 |
 | N4 | Gravity, spin, shape | Centrifugal atmosphere cap, oblate planets idx 3 | Mission of Gravity; Babylon 5 spin gravity idx 1 to 5 | Planet-shape and spin effects on habitat | GEN.2121 |
 | N5 | Variable and periodic stars | The dimming-star note in the repo | A Deepness in the Sky idx 30 | Periodic habitability tied to N1 | GEN.2122 |
 | N6 | No parasitic or host-dependent life | Parasitoid wasps, eusocial insects; an obligate parasite needs a co-evolved host | The xenomorph (Alien and Aliens only), section 3 | A dependent-ecology row, same-biosphere hosts only | GEN.2123 |
 
-## 3. The xenomorph (Alien 1979 and Aliens 1986 only)
+## 3. The xenomorph (the first two Alien films only)
 
 Only those two films were treated. The filter, with the index of each element:
 
@@ -133,7 +133,7 @@ Risks: many molecules have no measured stability outside water, so classes 5 to 
 
 ## 8. Reading list still to do (GEN.2104)
 
-Wolfenden on RNA and peptide hydrolysis; Lindahl on DNA damage; Hoehler on the minimum energy quantum and deep-biosphere power; Stevenson on water activity; Jonsson 2008 on tardigrade UV survival; the EXPOSE and Tanpopo results; the nucleobase-in-acid paper (Seager 2023); Lane and Martin on energy and genome size; Pfeiffer 2001; the fruit-fly learning-cost paper cited in Blindsight; Mills et al. 2022 and 2025 in full; the Hadean RNA-world paper; vent infrared photosynthesis (Beatty 2005); Robinson's and Weir's own science notes; the Daisyworld and Gaia-bottleneck papers.
+Wolfenden on RNA and peptide hydrolysis; Lindahl on DNA damage; Hoehler on the minimum energy quantum and deep-biosphere power; Stevenson on water activity; the 2008 low Earth orbit study on tardigrade UV survival; the EXPOSE and Tanpopo results; the nucleobase-in-acid paper (a 2023 study); Lane and Martin on energy and genome size; the 2001 brain-energy review; the fruit-fly learning-cost paper cited in Blindsight; Mills and colleagues, 2022 and 2025 in full; the Hadean RNA-world paper; vent infrared photosynthesis (a 2005 study); Robinson's and Weir's own science notes; the Daisyworld and Gaia-bottleneck papers.
 
 ## 9. Defaults taken (Boss may veto)
 

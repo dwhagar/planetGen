@@ -199,11 +199,22 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
+      # The page tests reach the work queue and rate limits in Redis (OPS.21) at PLANETGEN_TEST_REDIS_URL.
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
 
     env:
       PLANETGEN_TEST_MYSQL_HOST: 127.0.0.1
       PLANETGEN_TEST_MYSQL_USER: root
       PLANETGEN_TEST_MYSQL_PASSWORD: ""
+      PLANETGEN_TEST_REDIS_URL: redis://127.0.0.1:6379/0
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
