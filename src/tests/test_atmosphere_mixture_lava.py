@@ -258,3 +258,16 @@ def test_the_draw_gives_the_lava_vapor_over_the_bodys_own_rock_and_not_the_earth
         earths = ml.vapor_mixture(subject, recipe, temperature_name="ts_k" if "l" in recipe.groups else "tp_k")
     assert through_the_draw == own.mole_fractions
     assert earths.mole_fractions["K"] > 1.3 * through_the_draw["K"]      # potassium 51 against 34 percent of the vapor: a rock with a thousandth of its weight in K2O is not the Earth's mantle
+
+
+def test_the_lava_vapor_of_a_body_that_is_not_locked_is_read_at_the_surface_the_family_was_chosen_by():
+    """GEN.1958: `family_of` calls a body that is not tidally locked lava by its surface temperature `ts_k`, so the vapor is read at it too, and not at the cooler `tp_k` (the mixture then
+    raised "a surface at 334 K is not molten" for a body whose mean surface is at 1900 K)."""
+    subject = Subject("terrestrial", {**HOT, "ts_k": 1900.0, "tp_k": 900.0})
+    with draw.bound(draw.Stream("gen1958")):
+        recipe = md.RECIPES.draw_all(subject, categories=md.CATEGORIES)
+        if "l" in recipe.groups or "i" not in recipe.groups:
+            pytest.skip("the draw is not a hot-zone lava row")
+        assert md.family_of(recipe, subject) == "lava"
+        result = md._draw_family(subject, recipe, "lava", None, {})
+    assert result.temperature_k == pytest.approx(1900.0)

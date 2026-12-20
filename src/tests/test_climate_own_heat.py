@@ -136,7 +136,7 @@ def test_the_series_refuses_an_own_heat_that_leaves_no_starlight_to_place():
 def test_the_series_of_a_stored_row_is_made_with_its_stored_heat():
     row = _row(0.2, 0.0, 0.5, 0.2, rotation_period_hours=30.0, period_years=3.0, gravity_g=0.34, day_share_mean=0.5)
     key = temperature_coverage._inputs(row)
-    assert key[-1] == 0.2 and key[4] == pytest.approx(0.5, rel=1e-9)             # the heat, and the starlight left once it is taken off
+    assert key[12] == 0.2 and key[4] == pytest.approx(0.5, rel=1e-9)             # the heat, and the starlight left once it is taken off
     series = temperature_coverage.series_of_values(row)
     assert series.temperature_k.min() >= (0.2 / SIGMA) ** 0.25 * 0.999
 
