@@ -2,6 +2,17 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5275+db291.gen150.api15] - 2026-12-20
+
+**Headline:** `--console` now shows every test as it finishes and every failure's full report the moment it happens.
+
+### Changed
+
+- `scripts/test.py --console` (also passed by `scripts/run-full-suite.sh --console`): one line per test with its outcome and the share done, and each failure's full report printed at once instead of at the end of the phase. The console and the run log show the same lines. Before, a console run showed only dots until a phase ended.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5274+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The full-suite script no longer says it is granting MySQL rights that are already in place.
