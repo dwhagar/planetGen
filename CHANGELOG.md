@@ -2,6 +2,18 @@
 
 Every release starts with its **Headline**: the single best feature that release brought (Boss, 2026-10-10). The sections under it keep the full record. The headline features still to come are listed in the [README](README.md#headline-features).
 
+## [8.0.5273+db291.gen150.api15] - 2026-12-20
+
+**Headline:** The Add sectors screen shows a live estimate of the star systems a random start's radius and density will fill, and says what each density box does.
+
+### Added
+
+- Under the radius and density boxes of a random start, a line gives about how many star systems the sphere holds (volume times the Sun's neighborhood rate, scaled by the minimum density), updating as you type.
+- The Minimum start density and Density bias help texts now say what each does: a hard floor on the start's local density, and a weighting among several starts.
+
+generation-affects: none
+generation-output: unchanged
+
 ## [8.0.5272+db291.gen150.api15] - 2026-12-20
 
 **Headline:** The full-suite script now says its MySQL grant line is information only and prints the exact command if the grant fails.
