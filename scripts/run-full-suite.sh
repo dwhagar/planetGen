@@ -181,8 +181,9 @@ production_mysql_rights() {
   fi
   case "$MYSQL_HOST" in 127.0.0.1|localhost|::1) ;; *) die "the site's MySQL user $current needs ALL PRIVILEGES ON *.* WITH GRANT OPTION on $MYSQL_HOST for the tests, and this script can only grant it on this machine" ;; esac
   name="${current%@*}"; host="${current##*@}"
-  say "the site's MySQL user $current lacks the rights the tests need: granting ALL ON *.* WITH GRANT OPTION to it (this machine's own MySQL, as root)"
-  $SUDO mysql -e "GRANT ALL ON *.* TO '$name'@'$host' WITH GRANT OPTION;" || die "could not grant the rights to $current (sudo mysql must work)"
+  say "the site's MySQL user $current lacks the rights the tests need: granting ALL ON *.* WITH GRANT OPTION to it now with 'sudo mysql' (this machine's own MySQL, as root; nothing for you to do unless the next line says STOPPED)"
+  $SUDO mysql -e "GRANT ALL ON *.* TO '$name'@'$host' WITH GRANT OPTION;" \
+    || die "could not grant the rights to $current: 'sudo mysql' must log in as MySQL's root through the local socket. Run this yourself as a MySQL admin, then start the suite again: sudo mysql -e \"GRANT ALL ON *.* TO '$name'@'$host' WITH GRANT OPTION;\""
 }
 
 # -------------------------------------------------------------------------------------------------------------------- the report
