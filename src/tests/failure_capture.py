@@ -48,7 +48,19 @@ class FailureCapture:
             os.close(fd)
 
 
+class ConsoleEcho:
+    """`scripts/test.py --console` (PLANETGEN_CONSOLE_ECHO): prints each failure's full report the moment it happens, on the process that reads
+    every report (the controller under xdist), instead of at the end of the phase where pytest puts it."""
+
+    @pytest.hookimpl(trylast=True)
+    def pytest_runtest_logreport(self, report):
+        if report.outcome == "failed" and report.longrepr is not None:
+            print(f"\n=== FAILED ({report.when}) {report.nodeid}\n{report.longrepr}\n=== end of {report.nodeid}", flush=True)
+
+
 def register(config):
+    if os.environ.get("PLANETGEN_CONSOLE_ECHO") and not hasattr(config, "workerinput"):
+        config.pluginmanager.register(ConsoleEcho(), "planetgen-console-echo")
     path = os.environ.get("PLANETGEN_FAILURE_LOG")
     # Under xdist the controller sees every report the workers send; only the workers write.
     controller = bool(getattr(config.option, "numprocesses", None)) and not hasattr(config, "workerinput")

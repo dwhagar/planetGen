@@ -16,6 +16,7 @@ Picks and runs a slice of the test suite (TEST.139, docs/design/operations/test-
                                           also refreshes the map `changed` reads
     scripts/test.py full --check          ... and lists failing tests `changed` would not have selected
     scripts/test.py full -- -x -k login   anything after `--` goes to pytest as it is
+    scripts/test.py <command> --console   a line per test as it finishes and every failure's full report at once, on this terminal (a run in a VM)
     scripts/test.py <command> --global-docs  also the freshness tests of the generated global documents (TODO's and the stamp's)
     scripts/test.py <command> --slot N    TEST.724: run on slot N (0 to 4) of the machine's Redis, so up to five runs share one machine without meeting:
                                           the run takes only that slot's three Redis databases, has at most three workers and ends only its own
@@ -718,6 +719,9 @@ def main(argv=None):
                         help="TEST.724: run on slot N of the machine's Redis (0 to 4) so up to five runs can share one machine: the run takes only that "
                         "slot's three databases, ends only its own stray workers and has at most three workers. Needs PLANETGEN_TEST_REDIS_URL on "
                         "database 0")
+    parser.add_argument("--console", action="store_true",
+                        help="stay on this terminal and show everything live: one line per test as it finishes (name and outcome), and every failure's full "
+                        "report the moment it happens, not at the end of the phase; the run log and this console then say the same")
     parser.add_argument("--check", action="store_true",
                         help="for `full`: list the failing tests `changed` would not have selected")
     parser.add_argument("--global-docs", action="store_true",
@@ -779,6 +783,9 @@ def main(argv=None):
     if args.global_docs:
         os.environ["PLANETGEN_GLOBAL_DOCS"] = "1"
     # the map's options go ahead of what came after `--`; `failed` gets its limit as seconds of test time: minutes x 60 x workers
+    if args.console:    # one line per test (-v) ahead of whatever came after `--`, which can still say -q; failures are echoed by tests/failure_capture.py
+        extra = ["-v"] + extra
+        os.environ["PLANETGEN_CONSOLE_ECHO"] = "1"
     extra = depmap_options(args.command, args.base, args.check, round(args.limit * 60 * max(1, args.workers))) + extra
 
     key = args.command + (" " + " ".join(args.areas) if args.areas else "")  # the name of the command in the duration file and the log
