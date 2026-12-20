@@ -394,6 +394,39 @@ for attempt in 1 2 3 4 5 6; do
   say "a dataset download failed (try $attempt of 6); waiting"; sleep $((attempt * 45))
 done
 
+# What a machine with this much memory and these cores can run without MySQL being killed (a 16-core, 16 GB VM running 12 workers lost MySQL to the
+# kernel's out-of-memory killer 20 minutes in, and the slow generation tests then ran past their 900 s limit on shared cores): a safe worker count,
+# MySQL protected from the killer and its buffer pool capped, and a note when the machine has no swap.
+protect_machine() {
+  local cores mem_mb swap_mb workers pid pool cap
+  cores="$(nproc 2>/dev/null || echo 2)"
+  mem_mb="$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo 2>/dev/null)"; mem_mb="${mem_mb:-0}"
+  swap_mb="$(awk '/SwapTotal/ {print int($2/1024)}' /proc/meminfo 2>/dev/null)"; swap_mb="${swap_mb:-0}"
+  # 1,500 MB a worker (the generation tests peak well above test.py's own 1,000 MB estimate) after 3,000 MB kept for MySQL, Redis and the system
+  workers=$(( (mem_mb - 3000) / 1500 ))
+  (( workers > cores )) && workers=$cores
+  (( workers > 8 )) && workers=8
+  (( workers < 2 )) && workers=2
+  case " $PGSUITE_TEST_ARGS " in
+    *" -n "*|*" --workers"*) say "workers: as you asked (${PGSUITE_TEST_ARGS})" ;;
+    *) PGSUITE_TEST_ARGS="$PGSUITE_TEST_ARGS -n $workers"; export PGSUITE_TEST_ARGS
+       say "workers: $workers (of $cores cores, $mem_mb MB free: 1,500 MB a worker after 3,000 MB kept for MySQL; -n N overrides)" ;;
+  esac
+  pid="$(pidof mysqld mariadbd 2>/dev/null | awk '{print $1}')"
+  if [ -n "$pid" ] && [ -w "/proc/$pid/oom_score_adj" -o "$(id -u)" -eq 0 ]; then
+    echo -500 | $SUDO tee "/proc/$pid/oom_score_adj" >/dev/null 2>&1 && say "MySQL (process $pid) is protected from the out-of-memory killer: under memory pressure the kernel ends a test worker first"
+  fi
+  pool="$($SUDO mysql -N -e 'SELECT @@innodb_buffer_pool_size' 2>/dev/null || true)"
+  cap=$(( mem_mb / 4 * 1024 * 1024 ))
+  if [ -n "$pool" ] && [ "$pool" -gt "$cap" ] 2>/dev/null && [ "$cap" -ge 134217728 ]; then
+    $SUDO mysql -e "SET GLOBAL innodb_buffer_pool_size = $cap;" >/dev/null 2>&1 && say "MySQL's buffer pool cut from $(( pool / 1048576 )) MB to $(( cap / 1048576 )) MB for this run (a quarter of the free memory; it returns at MySQL's next restart)"
+  fi
+  if [ "$swap_mb" -lt 1024 ]; then
+    say "NOTE: this machine has no swap. A little swap turns a memory spike into a slow test instead of a killed MySQL: sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+  fi
+}
+protect_machine
+
 # Start the run, detached (or with --console on this terminal), with its own log.
 log="$LOG_DIR/run-$(date -u +%Y%m%d-%H%M%S).log"
 if [ "$command_word" = resume ]; then export PGSUITE_RESUME=1; else export PGSUITE_RESUME=0; fi
